@@ -2,7 +2,7 @@
 
 A part of `stages/land.md`, read only when GitHub calls this task's open pull request conflicting,
 or refuses the merge agent's merge of its proposed tip for a conflict (step 8 of
-`stages/land.md`). Each step it names is a step of `stages/land.md`.
+`stages/land-again.md`). Each step it names is a step of `stages/land.md`.
 
 After another task's merge, GitHub may call this task's pull request conflicting: `conflict` names
 it in `lem waiting --task SLUG`, and the board's server wakes this session (`lem: SLUG conflict`),
@@ -27,9 +27,10 @@ that is due.
   directory's full path. The step pushes with a lease and keeps the pull request. Its
   `say` is your one line to the owner, as it is. Then `lem land next SLUG`: when it names the
   merge (the read of the resolution found nothing, and no call makes the request careful), the
-  merge review of the tip before carried onto the new one, as step 7 says: start no merge agent.
-  When it names `merge-review`, step 7, a fresh merge agent's read of the new tip.
+  merge review of the tip before carried onto the new one, as `stages/land-again.md` says: start
+  no merge agent. When it names `merge-review`, step 7, a fresh merge agent's read of the new tip.
 
 The server wakes the session once for each head that conflicts. While another task holds the
 front of the merge line, the wake of a task whose owner's approval stands waits until that
-task holds the front, so that its run on the new base takes its turn (`stages/land.md`, step 8).
+task holds the front, so that its run on the new base takes its turn
+(`stages/land-owner.md`, step 8).

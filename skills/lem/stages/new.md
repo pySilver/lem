@@ -325,7 +325,7 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    order before that task lands or is answered: his "start SLUG now" (`stages/start.md`, "His word
    to build"). Two asks that only name the same thing (the same screen, the same file, the same
    function) each start on their own. Do not read the code to find an overlap the asks do not show;
-   the landing settles that one, as a conflict at its rebase (`stages/land.md`, step 2).
+   the landing settles that one, as a conflict at its rebase (`stages/land-repair.md`, step 2).
 8. **The read of the request, and the line.** The read names the task's path (`--then`) and
    carries the type of step 1, its reason, the track, and each `--careful` topic of step 1 when a
    topic is in reach. After the hold of an order that named no task (step 1), it is the read after

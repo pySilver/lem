@@ -12,7 +12,7 @@ and keeps the tip it starts at, and the board shows the pass from then on; keep 
 Before it keeps that tip, it takes the plan into the record as `checks` does (step 4 of
 `stages/land.md`), so a test line the lead committed after the build's last `lem criteria record`
 reaches the pass and its brief. A refusal there (`criteria-differ`, `track`, the other refusals of
-that read) starts no pass: it goes to the repair builder of step 4 of `stages/land.md`, as a
+that read) starts no pass: it goes to the repair builder of step 4 of `stages/land-repair.md`, as a
 refusal of the checks does, and `lem land polish SLUG` runs again after it.
 `spawn-builder` with the brief at the end of `stages/land.md`, the job "the polish pass", and as its
 path that file. The builder looks for a short fixed list and nothing else, inside the task's own

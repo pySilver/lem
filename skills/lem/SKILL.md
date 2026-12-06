@@ -310,7 +310,7 @@ background and a wake-up from the board's server.
   and his word that he reviews a task (`/lem i-review`) makes that task's merge his, as his "go
   alone" on it and his "busy" do; his careful
   word (`/lem be-careful`) gives the full review, not his merge. A gap a builder can
-  close in a careful change goes to one builder, once (`stages/land.md`, step 7); in any other
+  close in a careful change goes to one builder, once (`stages/land-again.md`, step 7); in any other
   change a gap is a call. A careful change the agent merged is in Done, and waits for nothing;
   its panel shows the agent's review.
   Every merge, his and the agent's, is `lem land merge SLUG --by owner|merger`, under one lock,

@@ -153,7 +153,7 @@ bullet.
 - **The status knows what merged, and changes only what already happened.**
   `skills/lem/stages/status.md` (its opening: what merged on GitHub is the board's server's, and the
   status only reads). (decided 2026-11-17)
-- **Nobody else's word is his.** `skills/lem/stages/land.md` (step 8, "The merge", `--by owner`).
+- **Nobody else's word is his.** `skills/lem/stages/land-owner.md` (step 8, "The merge", `--by owner`).
   (decided 2026-11-18)
 - **Lem composes the first line of a task, and its session says it as it is.**
   `src/lem/app/tasks/first_line.py` (the first line); `skills/lem/prompts/session.md` (the opening
