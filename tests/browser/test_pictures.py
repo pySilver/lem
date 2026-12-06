@@ -2,7 +2,8 @@
 `docs/plans/2026-12-05-images-open-in-an-overlay.md`): in the four places that show one, with the
 other pictures of its card or document a swipe or an arrow away, closed by Escape, a swipe down or
 its close control with the board where it was, open through the board's redraw, and zoomed on a
-phone by a double tap."""
+phone by a double tap. A picture that has not opened yet gives the board its keys back at Escape,
+at a move to another tab and at Back."""
 
 import re
 import struct
@@ -16,7 +17,9 @@ from browser.chromium import DESKTOP, PHONE
 from browser.test_keys import move, panel
 
 if TYPE_CHECKING:
-    from playwright.sync_api import Locator, Page
+    from collections.abc import Callable
+
+    from playwright.sync_api import Locator, Page, Request, Route
 
     from browser.conftest import OpenWindow
     from browser.server import Board
@@ -201,6 +204,112 @@ def test_escape_and_the_close_control_close_the_picture_and_leave_the_board_wher
     closed(page)
     panel(page, RECEIPT)
     assert page.url == address
+
+
+def hold(page: Page, name: str) -> list[Route]:
+    """The picture `name` of the pair as one the network has not brought yet: its link points to an
+    address whose answer waits in the list this returns, until `bring` gives it."""
+    page.locator(f'{PAIR} a.pic[href$="/{name}"]').evaluate(
+        "link => { link.href += '?held' }"
+    )
+    waiting: list[Route] = []
+
+    def keep(route: Route) -> None:
+        waiting.append(route)
+
+    page.route(re.compile(rf"/{re.escape(name)}\?held$"), keep)
+    return waiting
+
+
+def asked(name: str) -> Callable[[Request], bool]:
+    """Whether a request asks for the picture `name` that `hold` holds."""
+    return lambda request: request.url.endswith(f"/{name}?held")
+
+
+def bring(page: Page, waiting: list[Route], name: str) -> None:
+    """The held picture `name` comes, and its gallery has had a second to open after it."""
+    width, height, color = PICTURES[name.removesuffix(".png")]
+    for route in waiting:
+        route.fulfill(
+            status=200, content_type="image/png", body=png(width, height, color)
+        )
+    page.wait_for_timeout(1000)
+
+
+def test_escape_while_the_gallery_is_read_gives_the_keys_back_to_the_board_at_once(
+    board: Board, window: OpenWindow
+) -> None:
+    """A click on `media/form-after.png` while `media/form-before.png` is still on its way, then
+    Escape: the task stays open, Cmd-K opens the search before the other picture comes, and no
+    picture opens when it comes."""
+    lay(board)
+    page = window(DESKTOP).pages[0]
+    visit(page, board.task(RECEIPT), PAIR)
+    waiting = hold(page, "form-before.png")
+    pair = page.locator(f"{PAIR} a.pic")
+    pair.last.scroll_into_view_if_needed()
+    with page.expect_request(asked("form-before.png")):
+        pair.last.click()
+    page.keyboard.press("Escape")
+    panel(page, RECEIPT)
+    page.keyboard.press("Control+k")
+    expect(page.locator("#search")).to_have_attribute("data-js-open", "")
+    bring(page, waiting, "form-before.png")
+    closed(page)
+
+
+def test_a_picture_whose_gallery_is_read_does_not_open_over_the_tab_shown_after_it(
+    board: Board, window: OpenWindow
+) -> None:
+    """A click on `media/form-after.png` while `media/form-before.png` is still on its way, then a
+    click on the Files tab: the board's keys act there, and no picture of the Overview opens over
+    it when the other picture comes."""
+    lay(board)
+    page = window(DESKTOP).pages[0]
+    visit(page, board.task(RECEIPT), PAIR)
+    waiting = hold(page, "form-before.png")
+    pair = page.locator(f"{PAIR} a.pic")
+    pair.last.scroll_into_view_if_needed()
+    with page.expect_request(asked("form-before.png")):
+        pair.last.click()
+    files = page.locator("#ptab-artifacts")
+    files.click()
+    expect(files).to_have_attribute("aria-current", "page")
+    page.keyboard.press("Control+k")
+    expect(page.locator("#search")).to_have_attribute("data-js-open", "")
+    bring(page, waiting, "form-before.png")
+    closed(page)
+    panel(page, RECEIPT)
+
+
+def test_back_while_a_picture_fades_in_leaves_no_picture_that_takes_the_keys(
+    board: Board, window: OpenWindow
+) -> None:
+    """The board, then the task by a visit of the board's own; a click on `media/form-after.png`
+    and Back while it fades in: the board shows with no picture, Cmd-K opens the search there, and
+    the page throws nothing."""
+    lay(board)
+    page = window(DESKTOP).pages[0]
+    errors: list[str] = []
+    page.on("pageerror", lambda error: errors.append(str(error)))
+    board_address = f"{board.url}/"
+    visit(page, board_address)
+    page.evaluate("address => Turbo.visit(address)", board.task(RECEIPT))
+    panel(page, RECEIPT)
+    page.locator(f"{PAIR} a.pic").last.scroll_into_view_if_needed()
+    # the click and Back in one step of the page: Back comes in the frame where the picture
+    # starts to fade in, a third of a second before it is open
+    page.evaluate(
+        "pair => new Promise(done => { [...document.querySelectorAll(`${pair} a.pic`)].pop().click();"
+        " const back = () => { if (!document.querySelector('#pictures-large .pswp'))"
+        " return requestAnimationFrame(back); history.back(); done() }; back() })",
+        PAIR,
+    )
+    expect(page).to_have_url(board_address)
+    closed(page)
+    page.keyboard.press("Control+k")
+    expect(page.locator("#search")).to_have_attribute("data-js-open", "")
+    assert not errors
 
 
 def test_an_open_picture_stays_open_while_the_board_redraws_the_panel_and_refreshes(

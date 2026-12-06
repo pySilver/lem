@@ -14,7 +14,9 @@
 // listens on the document too, still reads it. A key with Cmd, Ctrl or Alt, which PhotoSwipe leaves to
 // the browser, stops on the window already, before the search reads it (Cmd-K, search.js). PhotoSwipe
 // reads no key until it starts to open, and closes on none while it opens (a third of a second), so an
-// Escape in that time is kept here: it stops the opening, or closes the picture once it is open.
+// Escape in that time is kept here: it stops the opening, or closes the picture once it is open. An
+// opening that Escape stops, or that a move of the panel to another tab stops, gives the board its keys
+// back at once, before its reads end.
 //
 // The open picture lives through the board's refresh: PhotoSwipe's root and its stylesheet stand in one
 // element of the body, outside every part the stream pushes, which a morph keeps (data-turbo-permanent),
@@ -42,12 +44,29 @@ document.addEventListener('keydown', ev => {
   if (!opening && !shown) return
   ev.stopPropagation()
   if (ev.key !== 'Escape') return
-  if (opening) opening.stopped = true
+  if (opening) stop()
   else if (!shown.opener.isOpen) {
     const pswp = shown
     pswp.on('openingAnimationEnd', () => pswp.close())
   }
 })
+
+// The opening that reads a gallery's sizes stops and gives the keys back to the board at once, before its
+// reads end: none of them opens a picture after it.
+function stop () {
+  if (opening) opening.stopped = true
+  opening = null
+}
+
+// No picture stays over a page Turbo leaves: the opening stops, and the PhotoSwipe closes at once. Its own
+// destroy() only closes a picture that is open, and leaves one that still fades in (a third of a second)
+// as it is, so that one is marked as closing first, which destroys it at once.
+function drop () {
+  stop()
+  if (!shown) return
+  if (!shown.opener.isOpen) shown.isDestroying = true
+  shown.destroy()
+}
 
 // The pictures the picture `link` opens with, in the order of the page: those of its document, else
 // those of its card outside the card's documents.
@@ -118,15 +137,17 @@ function show (items, index) {
 export default class extends Controller {
   connect () {
     this.onClick = ev => this.open(ev)
-    // a page Turbo keeps for the back button keeps no open picture
-    this.onCache = () => shown?.destroy()
     this.element.addEventListener('click', this.onClick)
-    document.addEventListener('turbo:before-cache', this.onCache)
+    // a page Turbo keeps for the back button keeps no open picture
+    document.addEventListener('turbo:before-cache', drop)
+    // a picture whose gallery is still read does not open over the tab the panel moves to
+    document.addEventListener('turbo:before-frame-render', stop)
   }
 
   disconnect () {
     this.element.removeEventListener('click', this.onClick)
-    document.removeEventListener('turbo:before-cache', this.onCache)
+    document.removeEventListener('turbo:before-cache', drop)
+    document.removeEventListener('turbo:before-frame-render', stop)
   }
 
   async open (ev) {
@@ -141,7 +162,8 @@ export default class extends Controller {
       const items = await Promise.all(links.map(sized))
       if (!now.stopped) show(items, links.indexOf(link))
     } finally {
-      opening = null
+      // an Escape or a move may have stopped this opening already, and a new one may have started
+      if (opening === now) opening = null
     }
   }
 }
