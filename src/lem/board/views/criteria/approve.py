@@ -1,8 +1,9 @@
 """The criteria that wait for the owner's yes, first on the tab (`board_task.approve_card` on
 `main`): as the task's session wrote them (`criteria.md` of its folder), with the personas' read
 in one line, the change from his note above them, and where he answers under them: their one
-place (`model/asks/place.py`), the task's session in a talk, else the task's thread in his Inbox,
-where his words typed in the session are the one exception. It is there
+place as the write of their ask kept it (`model/asks/place_kept.py`), the task's session in a
+talk, else the task's thread in his Inbox, where his words typed in the session are the one
+exception. It is there
 while a row of what waits for him is the criteria's (`owed.py`), and, once his answer is on
 record, it says so until the task's session takes it.
 """
@@ -14,7 +15,7 @@ from lem.board.views import owed
 from lem.board.views.criteria import asking, reading
 from lem.board.views.criteria.change import change_of
 from lem.board.views.criteria.sheet import written
-from lem.model.asks import place
+from lem.model.asks import place_kept
 from lem.model.criteria import waits
 from lem.model.owner import answers
 
@@ -58,7 +59,7 @@ def card(world: World, seen: Seen, took: str | None = None) -> Approve:
         change=None if text is None else change_of(task),
         criteria=written(world, seen, text),
         took=took,
-        words=words_of(text, took=took, talk=place.talk(task, seen.busy)),
+        words=words_of(text, took=took, talk=place_kept.in_session(task, seen.busy)),
     )
 
 
