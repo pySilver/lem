@@ -3,6 +3,7 @@ set, so the task runs to a pull request, and keeps a stop he asked for at the op
 said again (criteria 1, 2, 4 and 5 of
 `docs/plans/2026-12-06-later-go-alone-runs-to-a-pull-request.md`, task 1)."""
 
+import dataclasses
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -12,8 +13,9 @@ from msgspec.structs import replace
 
 from fakes.records import record
 from lem.app.decisions.writing import updated
-from lem.app.sessions import log, opening
+from lem.app.sessions import log, opening, seen
 from lem.app.tasks import alone
+from lem.app.tasks.alone_reach import Reach
 from lem.model.task import alone_word, build_word
 from lem.records.record import Record
 from lem.records.work import Plan
@@ -181,6 +183,106 @@ def test_a_later_go_alone_wakes_the_live_session_of_a_task_that_waits_at_its_pla
     went = world.said("alone", LATER, EXPORT).tasks[0]
     assert (went.woke, went.opened) == (True, False)
     assert ("session-1", f"lem: {EXPORT} owner") in world.terminal.told
+    assert len(world.terminal.openings) == 1
+
+
+def ended_at_plan(world: World) -> None:
+    """export-notes went alone with "plan only", its lead stopped at the plan, and its session
+    ended."""
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    waits_at_plan(world)
+    opening.open_session(world.reach.here, EXPORT, "new", None, MORNING)
+    world.terminal.end_agent("session-1")
+
+
+def faulted(world: World) -> None:
+    """His later "go alone" while agterm gives no list of its sessions: the write clears the
+    stop, and the wake after it fails."""
+    world.terminal.unreadable = "agtermctl gave no answer in its time"
+    with pytest.raises(seen.Unlisted):
+        world.said("alone", LATER, EXPORT)
+    world.terminal.unreadable = None
+    assert stop(world) == (False, False)
+    assert world.read(EXPORT).task.status == "planned"
+
+
+def newest_session(world: World) -> str | None:
+    """The newest open session of export-notes on its log."""
+    newest = log.newest_open(log.read(world.reach.here.folder(EXPORT)))
+    return None if newest is None else newest.session
+
+
+def test_the_same_go_alone_after_a_fault_of_the_wake_opens_the_session(
+    world: World,
+) -> None:
+    """The landing's review 1, finding 1: the word run again is not newer, writes nothing, and
+    still opens the session of the task that waits at its plan with no stop."""
+    ended_at_plan(world)
+    faulted(world)
+    again = world.said("alone", LATER, EXPORT)
+    went = again.tasks[0]
+    assert (went.changed, went.woke, went.opened) == (False, False, True)
+    assert newest_session(world) == "session-2"
+    assert alone.line(EXPORT, again) == alone.ROUSED.format(slug=EXPORT)
+
+
+def test_a_newer_go_alone_after_a_fault_of_the_wake_opens_the_session(
+    world: World,
+) -> None:
+    ended_at_plan(world)
+    faulted(world)
+    went = world.said("alone", NOON, EXPORT).tasks[0]
+    assert (went.changed, went.stop_cleared, went.opened) == (True, False, True)
+    assert newest_session(world) == "session-2"
+
+
+def test_the_same_go_alone_after_a_fault_wakes_the_lead_that_waits_at_its_plan(
+    world: World,
+) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    waits_at_plan(world)
+    opening.open_session(world.reach.here, EXPORT, "new", None, MORNING)
+    faulted(world)
+    went = world.said("alone", LATER, EXPORT).tasks[0]
+    assert (went.changed, went.woke, went.opened) == (False, True, False)
+    assert ("session-1", f"lem: {EXPORT} owner") in world.terminal.told
+    assert len(world.terminal.openings) == 1
+
+
+def test_the_same_go_alone_after_with_me_opens_nothing(world: World) -> None:
+    ended_at_plan(world)
+    faulted(world)
+    world.said("with-me", NOON, EXPORT)
+    went = world.said("alone", LATER, EXPORT).tasks[0]
+    assert (went.changed, went.woke, went.opened) == (False, False, False)
+    assert len(world.terminal.openings) == 1
+
+
+def test_a_cleared_stop_of_a_task_that_does_not_wait_at_its_plan_opens_no_session(
+    world: World,
+) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    went = world.said("alone", LATER, EXPORT).tasks[0]
+    assert went.stop_cleared
+    assert (went.woke, went.opened) == (False, False)
+    assert world.terminal.openings == []
+
+
+def test_a_later_go_alone_said_in_the_session_that_waits_at_its_plan_opens_none(
+    world: World,
+) -> None:
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    waits_at_plan(world)
+    opening.open_session(world.reach.here, EXPORT, "new", None, MORNING)
+    inside = Reach(
+        here=dataclasses.replace(world.reach.here, caller="session-1"),
+        inbox=world.inbox,
+    )
+    word = alone_word.Word(said=alone_word.ALONE, at=LATER)
+    went = alone.said(inside, EXPORT, word).tasks[0]
+    assert went.stop_cleared
+    assert (went.woke, went.opened) == (False, False)
+    assert world.terminal.told == []
     assert len(world.terminal.openings) == 1
 
 

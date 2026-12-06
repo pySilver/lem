@@ -11,9 +11,10 @@ with no stop whose plan is committed works as "go alone"; on a task with a stop 
 stop. A later "go alone" clears the stop his "go alone, plan only" set, so the task runs to a
 pull request, and keeps a stop he asked for at the open
 (`docs/plans/2026-12-06-later-go-alone-runs-to-a-pull-request.md`, task 1). The line for the owner
-says which, from what the one write did to the task (`alone_one.Went`). On a feature, a refusal
-of the feature itself refuses the word; a part whose merge went its way is named in the line and
-keeps its record.
+says which, from what the one write did to the task (`alone_one.Went`); a word that wrote
+nothing, on a task that waits at its plan with no stop, says that Lem woke its session to build
+it (`alone_wake.unwritten`). On a feature, a refusal of the feature itself refuses the word; a
+part whose merge went its way is named in the line and keeps its record.
 """
 
 from pathlib import PurePosixPath
@@ -40,6 +41,11 @@ WITH_ME = (
 )
 OLDER = (
     "{slug} has a newer word of the owner's on record, and this one changes nothing."
+)
+# A word that changed nothing on record, on a task that waits at its plan with no stop after it.
+ROUSED = (
+    "{slug} has a newer word of the owner's on record, and its plan waits with no stop after it: "
+    "Lem woke its session to build it."
 )
 PLAN_TAKEN = (
     " Its plan is committed, or it is on the fast track, so go alone, plan only works as go "
@@ -131,7 +137,8 @@ def said(reach: Reach, slug: str, word: alone_word.Word) -> Said:
 def line(slug: str, done: Said) -> str:
     """The line for the owner after his word."""
     if not any(one.changed for one in done.tasks):
-        return OLDER.format(slug=slug)
+        roused = any(one.woke or one.opened for one in done.tasks)
+        return (ROUSED if roused else OLDER).format(slug=slug)
     said_line = (WITH_ME if done.word == "with-me" else ALONE).format(slug=slug)
     said_line += done.stop_line()
     if done.past_merge:
