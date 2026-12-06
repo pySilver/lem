@@ -3,11 +3,12 @@
 
 First his answers in the Inbox are taken (`alone_acts.py`); then one write of the task's record
 (`model/task/alone_word.py`): the word, the merge mark, each question that waits withdrawn and
-its pick, but a question his own words answer, which stays open for the session's take. A stop
-after that write loses nothing: the withdrawals are due and run at the next look, and each pick is
-a decision that names its ask and its question. Then the withdrawals run, the picks go into the
-text of the task's pull request when one is on record (`app/landing/text_now.py`), and the task's
-live session is woken when the word was said outside it.
+its pick, but a question his own words answer and the criteria's ask that his note answers, which
+stay open for the session's take. A stop after that write loses nothing: the withdrawals are due
+and run at the next look, and each pick is a decision that names its ask and its question. Then
+the withdrawals run, the picks go into the text of the task's pull request when one is on record
+(`app/landing/text_now.py`), and the task's live session is woken when the word was said outside
+it.
 
 A sweep of "busy" gives the check that its word still holds (`Holds`), which the write reads on
 the record it makes: when the word in force changed while his replies were read, the write
@@ -47,15 +48,18 @@ type Taken = tuple[alone_word.Picks | None, bool]
 class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """The word on one task: whether it changed the task, the answers of the owner's it took
     from his Inbox first, the answers it could not read, each with the line of `lem ask took`
-    that takes his words, whose question stays open and takes no pick (`unread`), the questions
-    Lem took for him (a pick with no option waits for the session's own guess), each withdrawal
-    that did not run and stays due, why the pull request's newer text with the picks waits, when
-    it does, and whether the task's live session got `lem: SLUG owner`."""
+    that takes his words, whose question stays open and takes no pick (`unread`), the line of
+    his note on the criteria, whose ask stays open and takes no pick, with the command that
+    gives his words in each reply that carries it (`criteria`), the questions Lem took for him
+    (a pick with no option waits for the session's own guess), each withdrawal that did not run
+    and stays due, why the pull request's newer text with the picks waits, when it does, and
+    whether the task's live session got `lem: SLUG owner`."""
 
     task: str
     changed: bool
     answers: tuple[str, ...] = ()
     unread: tuple[str, ...] = ()
+    criteria: str | None = None
     picks: tuple[alone_picks.Pick, ...] = ()
     due: tuple[str, ...] = ()
     text_waits: tuple[str, ...] = ()
@@ -114,6 +118,7 @@ def gone(
             changed=False,
             answers=replies.answers,
             unread=replies.unread,
+            criteria=replies.criteria,
             woke=picks is not None
             and wakes
             and alone_acts.woken(reach.here, slug, now),
@@ -123,6 +128,7 @@ def gone(
         changed=True,
         answers=replies.answers,
         unread=replies.unread,
+        criteria=replies.criteria,
         picks=picks,
         due=alone_acts.ran(reach, saved),
         text_waits=texted(reach, slug, picks),

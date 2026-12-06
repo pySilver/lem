@@ -15,8 +15,9 @@ unless FILE names another. `--read`: the lead freezes the plan's own criteria af
 nobody was confused by, as the first contract of a standard-track task from a complete request.
 `--alone`: the session of a night's task, or of a task that goes alone now by the owner's word
 on it or his "busy", approves FILE without the owner; in a task that goes alone, only after the
-personas' read of those very criteria. Neither `--read` nor `--alone` is ever his yes, and `--small`
-is refused in a task of the day that goes alone.
+personas' read of those very criteria; in the same write it withdraws each criteria's ask that
+still waits in his Inbox, and that withdrawal runs after it. Neither `--read` nor `--alone` is ever
+his yes, and `--small` is refused in a task of the day that goes alone.
 
 `--question`: his yes to the criteria's wait that question ID asks (the criteria's ask names it),
 from where it came, recorded on that question in one write with the approval of the task's
@@ -34,7 +35,7 @@ import click
 import msgspec
 
 from lem.app.asks import inbox
-from lem.app.criteria import answer_yes, approve
+from lem.app.criteria import answer_yes, approve, approve_alone
 from lem.cli import place
 from lem.cli.checks import Given, at_most_one
 from lem.records.asks import SOURCES, Source
@@ -71,6 +72,9 @@ def asked(call: Call) -> approve.Asked:
 def run(call: Call) -> Approval | answer_yes.YesTaken:
     """Approve the task's criteria as the words ask."""
     folder = place.folder()
+    if call.alone and call.path is not None:
+        bound = inbox.bound(folder, os.environ)
+        return approve_alone.approved(folder, call.slug, Path(call.path), bound)
     if call.question is None or call.source is None:
         return approve.approved(folder, call.slug, asked(call))
     bound = inbox.bound(folder, os.environ)

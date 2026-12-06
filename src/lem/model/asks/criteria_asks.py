@@ -8,6 +8,12 @@ waits has its question marked answered, with no answer of its own, and owes the 
 question in the Inbox, with an idempotency key of the ask and the answer, and the stop of each
 page of it that still runs. So his answer, given anywhere, takes the criteria's question out of
 the other places.
+
+An approval of the criteria without him (`lem criteria approve --alone`) withdraws each criteria's
+ask that still waits, in its own write, with "No longer asked: the criteria were approved without
+you" and its withdrawal in the Inbox due: an ask that a note of his kept open past "go alone" or
+"busy", and that the session kept as a direction or took on the fast track, would wait in his
+Inbox for ever (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
 """
 
 from typing import TYPE_CHECKING
@@ -36,6 +42,25 @@ def answered(task: Task, question: str, words: tuple[str, str], now: Moment) -> 
     asks = tuple(
         answered_ask(ask, words, now)
         if ask.criteria and ask.criteria.question == question and made.waiting(ask)
+        else ask
+        for ask in task.asks
+    )
+    return replace(task, asks=asks)
+
+
+# The owner's line, and the part of the withdrawal's key, after an approval without him.
+APPROVED_ALONE = (
+    "No longer asked: the criteria were approved without you",
+    "approved-alone",
+)
+
+
+def approved_alone(task: Task, now: Moment) -> Task:
+    """`task` with each criteria's ask that still waits withdrawn, after an approval of the
+    criteria without him, and what that owes."""
+    asks = tuple(
+        owed.settled(ask, "withdrawn", APPROVED_ALONE, now)
+        if ask.criteria is not None and made.waiting(ask)
         else ask
         for ask in task.asks
     )

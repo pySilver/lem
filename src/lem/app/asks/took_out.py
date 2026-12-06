@@ -70,7 +70,9 @@ class CriteriaTook(Frozen, frozen=True, kw_only=True):
     """The owner's answer to the criteria as Lem read it: the wait's question, the reading, the
     option he picked (`Yes`, `No` or None) and whether he pressed Approve, which the session's
     read of a note needs, the approval on record when it is his yes, whether this command
-    recorded it, and the line the session says."""
+    recorded it, the line the session says, and each Inbox reply that carries a note of his on
+    the criteria, by its id, which `lem ask took SLUG --inbox REPLY` takes again while the
+    criteria's ask waits."""
 
     question: str
     reading: Reading
@@ -79,6 +81,7 @@ class CriteriaTook(Frozen, frozen=True, kw_only=True):
     approval: int | None = None
     recorded: bool = False
     say: str
+    replies: tuple[str, ...] = ()
 
 
 class Took(Frozen, frozen=True, kw_only=True):

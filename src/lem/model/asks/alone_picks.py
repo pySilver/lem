@@ -9,8 +9,11 @@ the session's own guess (`guesses.py`). A question he answered in his Inbox with
 which Lem could not read as an option (`model/asks/unread.py`), is his answer: it is neither
 withdrawn nor picked, and stays open for the session's take of his words (`held`, which the
 word's take of his replies gives). The criteria's ask is withdrawn and takes no decision:
-its path is `lem criteria approve --alone`; under "busy" it stays, while the criteria of a request
-somebody else wrote wait for his yes.
+its path is `lem criteria approve --alone`, which withdraws a criteria's ask that still waits
+(`app/criteria/approve_alone.py`); under "busy" it stays, while the criteria of a request
+somebody else wrote wait for his yes. A note of his on the criteria's ask, which the session reads,
+puts its question in `held` too, so the ask stays open with his note and takes no decision
+(`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
 """
 
 from typing import TYPE_CHECKING
