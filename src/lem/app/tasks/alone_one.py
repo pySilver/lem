@@ -63,7 +63,9 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     (a pick with no option waits for the session's own guess), each withdrawal that did not run
     and stays due, why the pull request's newer text with the picks waits, when it does, whether
     the task's live session got `lem: SLUG owner`, whether a session was opened for the task
-    that waits at its plan (`opened`), and what the word did to the stop after the plan
+    that waits at its plan (`opened`), why Lem could neither wake nor open one for it, when it
+    saw no live session to send the missed wake to again (`stranded`,
+    `alone_wake.Roused`), and what the word did to the stop after the plan
     (`model/task/alone_word.py`, `Stop`): his "plan only" worked as "go alone"
     (`plan_taken`), the stop his "go alone, plan only" set is gone (`stop_cleared`), or a stop
     stays (`stop_stays`)."""
@@ -78,6 +80,7 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     text_waits: tuple[str, ...] = ()
     woke: bool = False
     opened: bool = False
+    stranded: str | None = None
     plan_taken: bool = False
     stop_cleared: bool = False
     stop_stays: bool = False
@@ -96,6 +99,7 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
             criteria=replies.criteria,
             woke=roused.woke,
             opened=roused.opened,
+            stranded=roused.stranded,
         )
 
 
@@ -190,6 +194,7 @@ def written(
         text_waits=text_waits,
         woke=roused.woke,
         opened=roused.opened,
+        stranded=roused.stranded,
         plan_taken=stop.taken,
         stop_cleared=stop.cleared,
         stop_stays=stop.stays,

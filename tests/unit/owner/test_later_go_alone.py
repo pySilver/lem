@@ -46,6 +46,18 @@ ROUSED_LINE = (
     "export-notes has this word of the owner's or a newer one on record, and its plan waits with "
     "no stop after it: Lem woke its session to build it."
 )
+# The line of the same "go alone" run again while Lem still cannot wake or open the session.
+WAITS_LINE = (
+    "export-notes has this word of the owner's or a newer one on record, and its plan waits with "
+    "no stop after it."
+)
+# The sentence a word adds when Lem could not wake or open a session of the task that waits at
+# its plan, around the words of the terminal or of the refusal (the landing's review 3, findings
+# 1 and 2).
+STRANDED = (
+    " Lem could not wake or open a session of export-notes ({said}): the owner's same word "
+    "again wakes or opens one."
+)
 TAKEN = "works as go alone"
 NOON = LATER + timedelta(hours=2)
 # A task record of Lem 0.4.25 after "go alone, plan only": its stop has no `plan_only_word`.
@@ -308,6 +320,70 @@ def test_an_open_the_terminal_does_not_take_is_missed_and_the_same_word_opens_it
     assert (again.tasks[0].changed, again.tasks[0].opened) == (False, True)
     assert newest_session(world) == "session-2"
     assert alone.line(EXPORT, again) == ROUSED_LINE
+
+
+def test_the_line_of_a_go_alone_whose_open_the_terminal_does_not_take_says_so(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The landing's review 3, finding 2: the line says that no session took the word, and that
+    the same word again opens one, as no duty of the board opens it."""
+    ended_at_plan(world)
+
+    def unanswered(made_for: Opening) -> str:
+        raise Unanswered(
+            "agtermctl", f"the open of {made_for.name} printed no session id"
+        )
+
+    monkeypatch.setattr(world.terminal, "open", unanswered)
+    later = world.said("alone", LATER, EXPORT)
+    went = later.tasks[0]
+    assert went.stranded is not None
+    assert "printed no session id" in went.stranded
+    said = STRANDED.format(said=went.stranded)
+    assert alone.line(EXPORT, later) == CLEARED_LINE + said
+    again = world.said("alone", LATER, EXPORT)
+    assert alone.line(EXPORT, again) == WAITS_LINE + said
+
+
+def test_a_go_alone_with_no_workspace_to_open_in_ends_with_its_line_and_the_same_word_opens_it(
+    world: World,
+) -> None:
+    """The landing's review 3, finding 1: the lead stopped at its plan, its session ended, and
+    the owner closed the workspace of agterm; the open after his "go alone" is refused with
+    `no-workspace`, after the write that cleared the stop. The word ends with its line, the miss
+    is on record, and once a workspace is back the same word opens the session."""
+    ended_at_plan(world)
+    panes = dict(world.terminal.panes)
+    world.terminal.panes.clear()
+    later = world.said("alone", LATER, EXPORT)
+    went = later.tasks[0]
+    assert (went.stop_cleared, went.woke, went.opened) == (True, False, False)
+    assert went.stranded is not None
+    assert "no workspace of agterm" in went.stranded
+    assert alone.line(EXPORT, later) == CLEARED_LINE + STRANDED.format(
+        said=went.stranded
+    )
+    assert stop(world) == (False, False)
+    assert misses(world) == [("session-1", "owner")]
+    world.terminal.panes.update(panes)
+    again = world.said("alone", LATER, EXPORT)
+    assert (again.tasks[0].changed, again.tasks[0].opened) == (False, True)
+    assert again.tasks[0].stranded is None
+    assert newest_session(world) == "session-2"
+    assert alone.line(EXPORT, again) == ROUSED_LINE
+
+
+def test_a_wake_of_a_live_session_the_terminal_does_not_take_strands_nothing(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A live session carries the task, so the board's server sends the missed wake again, and
+    the line adds no sentence on the session."""
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    waits_at_plan(world)
+    opening.open_session(world.reach.here, EXPORT, "new", None, MORNING)
+    deafened(world.terminal, monkeypatch, "session-1")
+    went = world.said("alone", LATER, EXPORT).tasks[0]
+    assert went.stranded is None
 
 
 def test_the_same_go_alone_after_with_me_opens_nothing(world: World) -> None:
