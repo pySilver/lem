@@ -70,7 +70,19 @@ flowchart TD
   does not keep. git's merge of the approved tip onto the base now against the tree now answers
   one rebase and many alike, and it is the same test the review's carry already uses
   (`rebased.carried`). Rests on: `carry.source`, `base.judged` and `base_after.after` as read on
-  2026-12-06 at `1535c5d9c`.
+  2026-12-06 at `1535c5d9c`. The test reads the tree, not the way the rebase made it (question 2
+  of the talk):
+  - A builder's hand resolution whose tree is git's merge of his tip onto the base now keeps his
+    approval. The tree that merges is then the tree his approved tip merges to on that base, and
+    his ruling "The approval stands through a moved base and a conflict" (2026-11-25, 2026-11-30,
+    2026-12-01) keeps it through a conflict. A resolution with any other tree ends it
+    (criterion 3).
+  - A history where each rebase was clean but git's one merge of his tip onto the base now
+    conflicts or differs (a rename on the base, then a rewrite of the renamed file below git's
+    rename threshold) ends his approval with the reason `merge_approval_why.uncarried` gives, as
+    today. The test can end an approval
+    that a chain of rebases would keep, never keep one whose tree differs. Criterion 2's history
+    is plain clean rebases, which the test keeps.
 - **The new carry is his approval's only, and the merge agent's read carries with it.** The fact
   counts in `proposed_carries` only while his approval on record is of the tip proposed before.
   `read_carries` calls `proposed_carries`, and his ruling "A merge that is the owner's stays his
