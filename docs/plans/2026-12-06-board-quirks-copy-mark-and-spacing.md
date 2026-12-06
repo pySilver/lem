@@ -16,8 +16,13 @@ Size: full, because the ask holds thirteen changes of the board's look across th
    1. The owner clicks the copy icon beside "Branch fix/board-quirks-copy-mark-and-spacing".
    2. The branch name is on his clipboard, and the icon is a check mark.
    3. About 1.5 seconds later it is the copy icon again.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_copy_mark.py::test_each_copy_icon_turns_into_a_check_mark_then_back_into_the_copy_icon` in `tests/browser/test_copy_mark.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_copy_mark.py::test_a_copy_the_browser_refuses_shows_no_check_mark` in `tests/browser/test_copy_mark.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_copy_mark.py::test_a_copy_icon_that_back_puts_again_shows_the_copy_icon` in `tests/browser/test_copy_mark.py`
 2. In the Criteria, Decisions, Review and Checks cards of a task's panel, each entry has visible space between it and the next, and each entry's icon and time sit on the line of that entry and inside its box. In image #23, "14:24" belongs to round 1 and the check mark under it is round 2's icon, and after the change no reader can take one round's icon or time for the other's.
+   - no test: the base (6d0355dde) already holds it, so a new test would pass there (decision 6); `tests/browser/test_panel_rows.py` keeps each row's icon, text and time on one line and each box inside its card
 3. No text of the task panel touches the edge of its box: the numbered criteria of image #21 ("✓ 1. An item that lem land file writes…") and the decisions of image #22 have the same inner space on every side, and the line under an artifact ("It is at docs/plans/… in the task's worktree", image #24) and the count of the artifacts tree ("25 documents, read 16:27", image #26) start where the text above them starts.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_rows.py::test_the_count_under_the_files_starts_where_the_names_of_their_groups_start` in `tests/browser/test_panel_rows.py`
 4. The sidebar opens at 200 px wide in place of 252 px, and the owner drags its right edge to any width from 168 to 320 px. The board keeps his width on that device, as it keeps the task panel's width today, also after a reload. The edge shows a resize cursor and adds no new icon.
    1. The owner drags the sidebar's edge to 280 px.
    2. He reloads the board: the sidebar is 280 px.

@@ -2,7 +2,8 @@
 widths: a closed criterion or decision keeps its number and its text on one line, past the actor's
 bar and inside the card's right edge, and an open one wraps its text whole in the same space; a row
 of an event keeps its icon, its text and its time on one line; a card's line stands under its title,
-at the title's left edge; and the line under an artifact starts where the artifact's text starts.
+at the title's left edge; the line under an artifact starts where the artifact's text starts; and
+the count under the files starts where the names of their groups start.
 
 Each rule here was lost once with no check to see it: the rows' summary came with no style in the
 rebuild of 2026-11-25, and the sweep of 2026-12-02 removed the rules of the old rows as unused. A
@@ -181,6 +182,25 @@ def test_the_line_under_an_artifact_starts_where_the_artifacts_text_starts(
         view_x, _, view_w, _ = box(page.locator("#arts-view"))
         x, _, w, _ = box(where)
         assert start >= view_x + SIDE and x + w <= view_x + view_w + NEAR, screen
+
+
+def test_the_count_under_the_files_starts_where_the_names_of_their_groups_start(
+    board: Board,
+    window: OpenWindow,
+) -> None:
+    """The owner's picture of 0.4.25 showed "25 documents, read 16:27" left of every name of the
+    tree above it; it starts where the names of the groups start, past their chevrons."""
+    for screen in SCREENS:
+        page = opened(window, screen)
+        visit(page, board.task(RECEIPT, "/artifacts"), "#arts-side .art-tally")
+        tally = page.locator("#arts-side .art-tally")
+        expect(tally).to_be_visible()
+        names = page.locator("#arts-side .a-grp > summary .a-group")
+        expect(names.first).to_be_visible()
+        start = tally.evaluate(TEXT_START)
+        for index in range(names.count()):
+            name = names.nth(index).evaluate(TEXT_START)
+            assert abs(start - name) <= NEAR, (screen, index, start, name)
 
 
 def test_an_open_criterion_gives_its_text_the_line_and_its_label_goes_under_it(

@@ -35,7 +35,7 @@
 {% if part %}<div class="act-note a-{{ part.look }}" role="status">{{ icon(part.icon) }}<div>{{ part.said | inline | safe }}</div></div>{% endif %}
 {%- endmacro %}
 {% macro copy(words, label) -%}
-<button class="ibtn" type="button" title="{{ label }}" aria-label="{{ label }}" data-controller="copy" data-action="copy#copy" data-copy-text-value="{{ words }}">{{ icon('copy') }}<span class="copy-failed" role="status">Copy failed</span></button>
+<button class="ibtn copy" type="button" title="{{ label }}" aria-label="{{ label }}" data-controller="copy" data-action="copy#copy" data-copy-text-value="{{ words }}">{{ icon('copy') }}{{ icon('check', 'ic done') }}<span class="copy-failed" role="status">Copy failed</span></button>
 {%- endmacro %}
 {% macro go(part, cls='') -%}
 <button class="{{ cls }}" type="button" data-action="agterm#go" data-agterm-to-param="{{ part.to | address }}">{{ part.label }}</button>

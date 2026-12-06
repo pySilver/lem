@@ -392,10 +392,11 @@ kbd { font: 500 var(--text-xs)/16px var(--mono); padding: 0 4px; border-radius: 
 .av-meta { font: var(--text-sm)/1.5 var(--mono); color: var(--dim); overflow-wrap: anywhere; }
 .av-body { flex: 1; min-height: 0; overflow: auto; padding: 16px 16px 24px; }
 .av-body.frame { padding: 0; overflow: hidden; }
-/* the line under an artifact, and the count under the files, keep the side space of the artifact's
-   text */
+/* the line under an artifact keeps the side space of the artifact's text; the count under the files
+   starts where the names of their groups start: past the group's 8 px, its chevron of 12 px
+   (`.a-tree .chev`) and the gap of 8 px */
 .art-where { margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
-.art-tally { margin: 0; padding: 8px 12px; font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
+.art-tally { margin: 0; padding: 8px 8px 8px 28px; font-size: var(--text-sm); line-height: 20px; color: var(--dim); }
 .av-body iframe { width: 100%; height: 100%; border: 0; background: var(--bg); display: block; }
 pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; tab-size: 4; }
 /* markdown as a document to read */
@@ -538,7 +539,6 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .av-head { padding: 8px 12px; }
   .av-body { padding: 12px 12px 24px; }
   .art-where { padding: 8px 12px; }
-  .art-tally { padding: 8px; }
   .scroll { padding: 12px 12px 24px; }
   .bl-head { grid-template-columns: minmax(0, 1fr); }
   .bl-side { grid-row: auto; grid-column: 1; justify-content: flex-start; }
@@ -777,7 +777,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .p-top a.ibtn { color: var(--dim); }
 .app .p-top a.ibtn:hover { color: var(--fg); }
 .app .facts dd > .mono { font-family: var(--mono); }
-.app .ibtn.copy { width: 24px; height: 24px; }
+/* a copy: the check mark stands in place of the copy icon while the copy controller marks it done */
 .app .copy .done, .app .copy[data-js-done] .ic:not(.done) { display: none; }
 .app .copy[data-js-done] .done { display: inline; color: color-mix(in srgb, var(--ok) 58%, var(--fg)); }
 
@@ -853,7 +853,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .a-grp > summary, .app .a-sub > summary { list-style: none; display: flex; align-items: center; gap: 8px; padding: 4px 8px; border-radius: var(--r-sm); cursor: pointer; min-width: 0; }
 .app .a-grp > summary::-webkit-details-marker, .app .a-sub > summary::-webkit-details-marker { display: none; }
 .app .a-grp > summary:hover, .app .a-sub > summary:hover { background: var(--tile-hi); }
-.app .a-tree .chev { font-size: var(--text-xs); color: var(--dim); transition: transform .15s; flex: none; }
+.app .a-tree .chev { width: 12px; font-size: var(--text-xs); color: var(--dim); transition: transform .15s; flex: none; }
 .app .a-tree details[open] > summary > .chev { transform: rotate(90deg); }
 .app .a-sub > summary { font-size: var(--text-body); color: var(--fg); padding-left: 8px; }
 .app .a-sub > summary > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
