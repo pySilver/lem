@@ -8,7 +8,8 @@ that his note answers, which stay open for the session's take. A stop after that
 nothing: the withdrawals are due and run at the next look, and each pick is a decision that names
 its ask and its question. Then the withdrawals run, the picks go into the text of the task's pull
 request when one is on record (`app/landing/text_now.py`), and the task's live session is woken
-when the word was said outside it.
+when the word was said outside it; a word that cleared the stop of a task that waits at its plan
+opens its session when none carries it (`alone_acts.roused`).
 
 A sweep of "busy" gives the check that its word still holds (`Holds`), which the write reads on
 the record it makes: when the word in force changed while his replies were read, the write
@@ -34,7 +35,7 @@ from lem.app.tasks import alone_acts
 from lem.kernel import clock
 from lem.model.asks import alone_picks
 from lem.model.task import alone_word
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -59,8 +60,9 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     gives his words in each reply that carries it (`criteria`), the questions Lem took for him
     (a pick with no option waits for the session's own guess), each withdrawal that did not run
     and stays due, why the pull request's newer text with the picks waits, when it does, whether
-    the task's live session got `lem: SLUG owner`, and what the word did to the stop after the
-    plan (`model/task/alone_word.py`, `Stop`): his "plan only" worked as "go alone"
+    the task's live session got `lem: SLUG owner`, whether a session was opened for the task
+    that waits at its plan (`opened`), and what the word did to the stop after the plan
+    (`model/task/alone_word.py`, `Stop`): his "plan only" worked as "go alone"
     (`plan_taken`), the stop his "go alone, plan only" set is gone (`stop_cleared`), or a stop
     stays (`stop_stays`)."""
 
@@ -73,6 +75,7 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     due: tuple[str, ...] = ()
     text_waits: tuple[str, ...] = ()
     woke: bool = False
+    opened: bool = False
     plan_taken: bool = False
     stop_cleared: bool = False
     stop_stays: bool = False
@@ -139,16 +142,33 @@ def gone(
             and wakes
             and alone_acts.woken(reach.here, slug, now),
         )
+    return written(reach, replies, saved, (picks, stop), now)
+
+
+def written(
+    reach: Reach,
+    replies: alone_acts.Replies,
+    saved: Record,
+    taken: tuple[alone_word.Picks, alone_word.Stop],
+    now: Moment,
+) -> Went:
+    """The acts after a write `saved` that changed the task, in their order: the withdrawals,
+    the text of the pull request, and the wake (`alone_acts.roused`)."""
+    picks, stop = taken
+    due_now = alone_acts.ran(reach, saved)
+    text_waits = texted(reach, saved.task.slug, picks)
+    roused = alone_acts.roused(reach.here, saved, stop, now)
     return Went(
-        task=slug,
+        task=saved.task.slug,
         changed=True,
         answers=replies.answers,
         unread=replies.unread,
         criteria=replies.criteria,
         picks=picks,
-        due=alone_acts.ran(reach, saved),
-        text_waits=texted(reach, slug, picks),
-        woke=alone_acts.woken(reach.here, slug, now),
+        due=due_now,
+        text_waits=text_waits,
+        woke=roused.woke,
+        opened=roused.opened,
         plan_taken=stop.taken,
         stop_cleared=stop.cleared,
         stop_stays=stop.stays,
