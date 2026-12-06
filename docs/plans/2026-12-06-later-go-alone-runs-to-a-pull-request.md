@@ -11,13 +11,18 @@ Size: full, because the record must tell a stop the open set from one his word s
    2. He says "go alone, plan only".
    3. Later he says "go alone" on export-notes.
    4. The lead commits its plan, does not stop for his read, builds, and opens a pull request whose merge is his.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_later_go_alone.py` in `tests/unit/owner/test_later_go_alone.py`
 2. The line that his later "go alone" gets says that the stop after the plan is gone: "export-notes goes alone: Lem takes the recommended option of each question for the owner, and the merge is his. Its stop after the plan, which go alone, plan only set, is gone: it runs to a pull request."
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_later_go_alone.py` in `tests/unit/owner/test_later_go_alone.py`
 3. A lead that already waits at the plan for his read goes on to the build when his later "go alone" comes.
    1. export-notes went alone with "go alone, plan only", and its lead waits at the committed plan.
    2. He says "go alone" in the task's thread of his Inbox.
    3. The lead builds the plan and opens a pull request, with no "build it" from him.
+   - no test: a stage text (`skills/lem/stages/plan.md`, step 3); its test is a real task
 4. A stop he asked for when he opened the task stays after a later "go alone": export-notes opened with "plan only" (or `/lem plan`) and later sent alone still stops after its plan for his read.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_later_go_alone.py` in `tests/unit/owner/test_later_go_alone.py`
 5. "go alone, plan only" said again keeps the stop: export-notes waits at its committed plan after "go alone, plan only", he replies "go alone, plan only" once more, and it still waits for his read; the line does not say that the word works as go alone.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_later_go_alone.py` in `tests/unit/owner/test_later_go_alone.py`
 
 ## How it works
 
