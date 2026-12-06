@@ -131,6 +131,10 @@ Say the `say` line each prints:
 
 - "The owner is busy since TIME: every task of this machine goes alone.", TIME in UTC as
   `2026-12-05T08:00Z`.
+- "The owner is busy since TIME: every task of this machine goes alone but SLUG (WHY), ...; Lem
+  tries each again when the Inbox answers.", when the sweep could not take a task's question. A
+  repository that is no workspace of Lem's is named as "the repository CHECKOUT (WHY)", and with
+  only such a repository named the line ends after it.
 - "The owner is back: each task that went alone only because he was busy asks him again."
 - "The owner's busy of TIME is older than his back of TIME, and changes nothing.", or the
   reverse.
@@ -143,7 +147,11 @@ somebody else wrote goes alone too, but its criteria wait for his yes (`criteria
 task show SLUG`) until his own "go alone" on that task. Each joined machine takes the word at the
 next look between the two, and a machine that sleeps takes the newer word when it answers again.
 The board says "You are busy since 08:00." on each machine that has the word, in its own local
-time.
+time. A task whose question the sweep could not take (the Inbox does not run, or gives no answer
+to the read of his replies) stays behind: the line names it with why, and its row stays in "Waits
+for you". While he is busy, the board's server sweeps it again at each look of its Inbox poll
+that finds the Inbox running, and the first sweep the Inbox answers sends it alone and takes the
+row away. After "back" no sweep runs, and its question stays his.
 
 A criteria's question that carries his note, sent before the word, stays open under "busy" as
 under "go alone": each task's result in `lem owner busy` gives the same `criteria` line, and the
