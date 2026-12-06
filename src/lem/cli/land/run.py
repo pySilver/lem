@@ -13,7 +13,8 @@ import click
 import msgspec
 
 from lem.app.landing import fixed_run
-from lem.cli import place
+from lem.cli import place, thread
+from lem.store import places
 
 if TYPE_CHECKING:
     from lem.kernel.envelope import Envelope
@@ -27,8 +28,11 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Take the task's fixed steps, and say where they stop."""
-    return fixed_run.run(place.folder(), call.slug, go_on=call.go_on)
+    """Take the task's fixed steps, and say where they stop; a block for want of a command of
+    the checks says its line with the board's address of the task's thread."""
+    folder = place.folder()
+    link = thread.link(places.workspace(folder), call.slug)
+    return fixed_run.run(folder, call.slug, go_on=call.go_on, link=link)
 
 
 COMMAND = click.Command(

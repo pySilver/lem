@@ -83,10 +83,10 @@ names one of them, start `lem land run SLUG` with `run-in-background`, one at a 
 and go on with what the owner talks about. It takes the three steps one after the other while
 they need no judgment, under the locks and the gate of each, and stops at the first outcome that
 needs you or the owner. Its end wakes you. Say its top-level `say` once, as it is and with no
-question, when it has one (the line of the checks it ran). Its `result` names the steps it
-completed (`ran`), the step `due` now with its `why`, which says after "the session takes it"
-what needs you; when a step ended in a refusal, that refusal as the step gave it (`refused`: the
-`step`, its `code`, `why` and `fix`); and when the last run of the checks on this tip was red,
+question, when it has one (the line of the checks it ran, or of the block `no checks`). Its
+`result` names the steps it completed (`ran`), the step `due` now with its `why`, which says
+after "the session takes it" what needs you; when a step ended in a refusal, that refusal as the
+step gave it (`refused`: the `step`, its `code`, `why` and `fix`); and when the last run of the checks on this tip was red,
 refused or stopped, that run's end (`held`: its `outcome`, its `say` and each failed command
 with the file of its output), which holds `base` as well as `checks` until a new commit of the
 task. Act on a refusal, or on `held` as on the refusal of its outcome, as the steps below say for
@@ -108,8 +108,11 @@ turns true, say its `say` once.
    run` stops at it, and the builder commits or removes them. A project with no command in its
    checks cannot land through this skill, because "nothing failed" would then mean "nothing
    ran": the step holds the task `blocked: no checks`
-   instead, and you tell the owner in one line: the board's "Waits for you" shows the row, and its
-   push sends it. Once the commands are in the settings, `start` again takes the task it blocked.
+   instead, and the command gives the block's one line as its `say`, as every block of the owner's
+   does: what the task waits for, the key `checks.commands` of `.lem/settings.toml` with one
+   example, the link to the task's thread in his Inbox, and "or type your answer here". Say that
+   line once, as it is. Once the commands are in the settings, `start` again takes the task it
+   blocked.
    The one exception is the task that sets up the checks (`stages/init.md`): when the main
    checkout's settings have no command in `checks.commands` and the task's own branch adds them to its
    `.lem/settings.toml`, its checks are those commands, and its pull request is not green for that,

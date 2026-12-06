@@ -15,8 +15,10 @@ who holds the step.
 
 It stops at the first outcome that needs a judgment or the owner, and prints that outcome
 (`fixed_said.py`): a step's own refusal survives a fault of the look after it, which goes beside
-it as the due step's why; a fault of a step itself is a fault of the command (exit 3). A step
-that holds the lock it waits for. So a fresh session (each hand-over opens one) starts the same
+it as the due step's why; a fault of a step itself is a fault of the command (exit 3). The block
+of `start` for want of a command of the checks gives its line as the command's, with the board's
+address of the task's thread that the command line reads. A step that holds the lock it waits
+for. So a fresh session (each hand-over opens one) starts the same
 command: a valid pass on record gives the review at once, a run that holds the task gives its
 recorded end, a live run is waited for, and else the steps run.
 """
@@ -31,14 +33,16 @@ from lem.model.landing import fixed, phases
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from lem.app.landing import frame
     from lem.kernel.envelope import Envelope
     from lem.model.landing.world import Verb
 
-# The act of each step the command takes.
-ACTS: MappingProxyType[Verb, step.Act] = MappingProxyType(
+# The act of each step the command takes, on the step's context; the act of `start` takes the
+# board's address of the task's thread as `link` too, for the line of its block.
+ACTS: MappingProxyType[Verb, Callable[..., object]] = MappingProxyType(
     {
         "start": partial(start.act, conflicting=False),
         "base": base.act,
@@ -59,14 +63,16 @@ def run(
     pause: fixed_look.Pause | None = None,
     *,
     go_on: bool = False,
+    link: str | None = None,
 ) -> Envelope:
     """`lem land run SLUG`: take the due start, base and checks while they are the fixed kind,
-    and say where it stopped."""
+    and say where it stopped, with the board's address `link` of the task's thread."""
     driver = fixed_look.Driver(
         workspace=places.workspace(folder),
         slug=slug,
         pause=pause or fixed_look.Pause(),
         go_on=go_on,
+        link=link,
     )
     last: tuple[fixed_look.Look, fixed_said.StepRefused] | None = None
     for _ in range(LOOKS):
@@ -102,11 +108,16 @@ def took(
 
 def acted(driver: fixed_look.Driver, context: frame.Context, verb: Verb) -> None:
     """The step's act under its lock, and the line of the end of the checks that it wrote,
-    read there too, so that no other caller's line is this command's."""
+    read there too, so that no other caller's line is this command's; or the line of the block
+    its refusal says."""
+    act = ACTS[verb]
+    if verb == "start":
+        act = partial(act, link=driver.link)
     try:
-        ACTS[verb](context)
-    except Refusal:
+        act(context)
+    except Refusal as refusal:
         heard(driver, context)
+        driver.say = refusal.say or driver.say
         raise
     heard(driver, context)
 

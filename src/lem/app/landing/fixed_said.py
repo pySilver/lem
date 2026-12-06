@@ -3,8 +3,9 @@ step due now with who takes it and why, the refusal of the step that ended it as
 it (`refused`: the step, its code, why and fix), and the end of the checks that holds the task
 (`held`: red, refused or stopped on this tip, with each command that failed and the file of its
 output), so that a fresh session has the repair's inputs. The line of the run of the checks this
-command took (`say`), never an older one; the due step's own command (`next`) only when nothing
-refused and nothing holds, since that command would run the checks again."""
+command took, never an older one, or of the block for want of a command of the checks that its
+`start` wrote (`say`); the due step's own command (`next`) only when nothing refused and nothing
+holds, since that command would run the checks again."""
 
 from typing import TYPE_CHECKING
 
@@ -43,7 +44,7 @@ class Ran(Frozen, frozen=True, kw_only=True):
 
 def ended(record: Record, outcome: Ran, say: str | None) -> Envelope:
     """What the command prints of `outcome`, for the task of `record`, with the line `say` of
-    the run of the checks it took."""
+    the run of the checks it took, or of the block its `start` wrote."""
     step_release.reportable(record, outcome.due)
     then = None
     if outcome.refused is None and outcome.held is None:

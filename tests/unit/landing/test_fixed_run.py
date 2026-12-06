@@ -70,6 +70,7 @@ class Stand:
     taken: list[str] = field(default_factory=list)
     failing: Exception | None = None
     seen: int = 0
+    links: list[str | None] = field(default_factory=list)
 
     def looked(self) -> fixed_look.Look:
         self.seen += 1
@@ -89,7 +90,8 @@ class Stand:
         yield cast("frame.Context", Held(record=found))
 
     def act(self, verb: str) -> Callable[[frame.Context], object]:
-        def acted(_context: frame.Context) -> object:
+        def acted(_context: frame.Context, link: str | None = None) -> object:
+            self.links.append(link)
             said = self.writes.get(verb)
             if said is not None:
                 current = tasks.read(self.where.state, SLUG)
@@ -139,10 +141,11 @@ def stand_in(
     return stand
 
 
-def stood(stand: Stand) -> dict[str, Any]:
-    """What the command prints with the stand-ins of `stand`."""
+def stood(stand: Stand, link: str | None = None) -> dict[str, Any]:
+    """What the command prints with the stand-ins of `stand`, with the board's address `link`
+    of the task's thread."""
     pause = fixed_look.Pause(sleep=lambda _seconds: None)
-    said = fixed_run.run(stand.where.checkout, SLUG, pause)
+    said = fixed_run.run(stand.where.checkout, SLUG, pause, link=link)
     printed = msgspec.json.decode(msgspec.json.encode(said))
     assert isinstance(printed, dict)
     return printed
@@ -181,6 +184,20 @@ def test_a_refusal_stops_it_with_the_steps_own_result_and_its_line(
     assert said["result"]["ran"] == ["base"]
     assert said["say"] == "fix-the-login: the checks are red"
     assert "next" not in said
+
+
+def test_the_block_of_no_checks_of_start_gives_its_line_as_the_commands(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    link = f"http://127.0.0.1:4537/studio/repo/inbox/{SLUG}"
+    line = f"{SLUG} waits for a check command. Answer in the Inbox ({link}), ..."
+    blocked = Refusal("no-checks", "no command", "add the commands", say=line)
+    looks = [(START, True), (START, False)]
+    stand = stand_in(tmp_path, monkeypatch, looks=looks, refusals={"start": [blocked]})
+    said = stood(stand, link)
+    assert stand.links == [link]
+    assert said["result"]["refused"]["code"] == "no-checks"
+    assert said["say"] == line
 
 
 def test_a_refusal_before_any_end_of_the_checks_says_no_older_line(
