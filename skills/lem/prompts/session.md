@@ -122,7 +122,7 @@ you to `SKILL_DIR/stages/feature.md` first.
   which is the landing's, below), or a breaker's hold: read `brief.md` in the task directory and
   follow it; it names `prompts/lead.md`, and you are the task's lead. A task whose `shape.then` is
   `investigation` takes `SKILL_DIR/stages/investigate.md`, from its step 3 when its
-  report is there. A block with `the base is red`: step 4 of `SKILL_DIR/stages/land.md`, its wait
+  report is there. A block with `the base is red`: step 4 of `SKILL_DIR/stages/land-repair.md`, its wait
   for that task. A block of the reviewer's or the planner's seat: a seat of the plan talk gave an
   error and no fallback stood in for it; as the lead, take `SKILL_DIR/stages/plan.md`, step 4, at
   its wait, which waits for the owner's "go on".
@@ -287,14 +287,14 @@ A pull request that `conflict` marks takes `SKILL_DIR/stages/conflict.md`; a
 merge that `refused` marks (`merge_refused` in `lem waiting --task SLUG`) takes the refusals of its step
 8: the merge agent's merge that GitHub or Lem's rules refused, or the owner's that Lem refused because
 the base moved (`kind: base`), after which the task rebases and runs the checks while his approval
-stands, at the front of the merge line (step 8). On a `refused` wake with no refusal on record,
+stands, at the front of the merge line (`SKILL_DIR/stages/land-owner.md`, step 8). On a `refused` wake with no refusal on record,
 run `lem land next SLUG` and take the step it names as steps 7 and 8 of `SKILL_DIR/stages/land.md`
 say for that step. If it says the approval stands and the checks need a new base, take the landing
 from `start`; if it names `merge-review`, the base moved since the merge agent's read, and you
 start its read of the base as it is now (step 7); if it names `lem land merge SLUG --by merger`, a
 read of that base is on record already and the merge is the board's server's: run no merge, say in
 one line that the server merges it, and wait for the wake-up; if it names a wait behind the task at
-the front, wait for the next wake. A red run takes the repair builder of step 4. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
+the front, wait for the next wake. A red run takes the repair builder of `SKILL_DIR/stages/land-repair.md`. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
 says. `owner` follows his word: his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "His word to build"), or his "go alone", "go alone, plan
 only", "with me" or "busy" said outside this session, which ran already: read `alone`,

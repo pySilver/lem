@@ -235,7 +235,7 @@ def texts_with_lines() -> list[str]:
 
 
 def test_the_red_base_step_names_how_to_set_and_clear_the_hold() -> None:
-    stage = reading.ROOT / "skills/lem/stages/land.md"
+    stage = reading.ROOT / "skills/lem/stages/land-repair.md"
     lines = {line.text for line in reading.lines_in(stage)}
     assert "lem task red-base SLUG --after REPAIR" in lines
     assert 'lem task move SLUG ready --line "the base is green again"' in lines

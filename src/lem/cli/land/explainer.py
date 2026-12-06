@@ -5,7 +5,7 @@
     lem land explainer SLUG --tip TIP --missing WHY
 
 The task's session runs it once the read that calls the owner is on record (step 7 of
-`skills/lem/stages/land.md`), and again when the builder it names ends
+`skills/lem/stages/land-owner.md`), and again when the builder it names ends
 (`app/landing/explainer_page.py`).
 """
 

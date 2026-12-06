@@ -7,7 +7,7 @@
 # word, in the commit that raises it. A new text's line, at its count, needs no word of his while
 # the total holds; a removed text's line goes with it.
 
-total = 115271
+total = 115260
 
 "agents/lem-builder.md" = 2434
 "skills/lem/SKILL.md" = 7194
@@ -51,7 +51,10 @@ total = 115271
 "skills/lem/stages/interview.md" = 5593
 "skills/lem/stages/investigate.md" = 1508
 "skills/lem/stages/ladder.md" = 1164
-"skills/lem/stages/land.md" = 13506
+"skills/lem/stages/land-again.md" = 1926
+"skills/lem/stages/land-owner.md" = 1919
+"skills/lem/stages/land-repair.md" = 2414
+"skills/lem/stages/land.md" = 7236
 "skills/lem/stages/learn.md" = 3387
 "skills/lem/stages/nap.md" = 416
 "skills/lem/stages/new.md" = 6964
