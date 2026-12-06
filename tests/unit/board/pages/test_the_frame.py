@@ -14,8 +14,11 @@ from fixtures.board import columns, frame
 from lem.board.inputs.page import Page
 from lem.board.inputs.sidebar import Flag
 from lem.board.pages import render
+from lem.board.views.frame.page import Beside
+from lem.board.views.frame.page import frame as framed
 from lem.kernel import release
 from unit.board.pages.markup import Parsed
+from unit.board.views import small
 
 if TYPE_CHECKING:
     from lem.board.inputs.page import Frame
@@ -93,8 +96,10 @@ def test_the_shell_takes_the_sidebars_width_that_the_cookie_keeps() -> None:
 
 def test_the_sidebars_repository_hover_names_the_base_and_the_bar_does_not() -> None:
     """Criterion 8: the Tasks header shows "Tasks" and the search button; the hover of the
-    sidebar's repository still says where the tasks land."""
-    root = drawn(frame.FRAME)
+    sidebar's repository still says where the tasks land. The frame is the one the board builds
+    for a world of the repository `shop` whose base is `main`, so both halves read the words the
+    owner sees, not a fixture's."""
+    root = drawn(framed(small.world(), Beside()))
     bar = root.one(id_="bar")
     assert bar.words() == "Tasks"
     assert not bar.all(cls="bar-base")
