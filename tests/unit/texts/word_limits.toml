@@ -1,0 +1,68 @@
+# The word limit of each text for agents: every `.md` file under `skills/lem/` and `agents/`, by
+# its path, at its count of words (a whitespace split, as `wc -w` counts), and `total`, the sum of
+# those limits when the table was written. `tests/unit/texts/test_word_counts.py` reads it.
+#
+# A limit is a ceiling: a text under it passes. Only the owner raises a limit or the total
+# (docs/rulings/rulings.md, "The plan, the build and the tests"), so a line that goes up is his
+# word, in the commit that raises it. A new text's line, at its count, needs no word of his while
+# the total holds; a removed text's line goes with it.
+
+total = 112118
+
+"agents/lem-builder.md" = 2434
+"skills/lem/SKILL.md" = 7114
+"skills/lem/harness/README.md" = 1537
+"skills/lem/harness/claude-code/ask-experts.md" = 658
+"skills/lem/harness/claude-code/ask-merger.md" = 712
+"skills/lem/harness/claude-code/ask-owner.md" = 4027
+"skills/lem/harness/claude-code/correction-hook.md" = 482
+"skills/lem/harness/claude-code/onboarding.md" = 483
+"skills/lem/harness/claude-code/owner-steps.md" = 315
+"skills/lem/harness/claude-code/plan-talk.md" = 831
+"skills/lem/harness/claude-code/review-tool.md" = 791
+"skills/lem/harness/claude-code/second-opinion.md" = 1840
+"skills/lem/harness/claude-code/show-page.md" = 287
+"skills/lem/harness/claude-code/start-nap.md" = 395
+"skills/lem/harness/claude-code/take-screenshot.md" = 319
+"skills/lem/harness/claude-code/task-session.md" = 2388
+"skills/lem/harness/claude-code/tracker.md" = 205
+"skills/lem/harness/claude-code.md" = 1949
+"skills/lem/prompts/defender.md" = 697
+"skills/lem/prompts/feature-review.md" = 579
+"skills/lem/prompts/grilling.md" = 713
+"skills/lem/prompts/investigator.md" = 769
+"skills/lem/prompts/landing.md" = 3126
+"skills/lem/prompts/lead.md" = 804
+"skills/lem/prompts/merge.md" = 3601
+"skills/lem/prompts/nap.md" = 395
+"skills/lem/prompts/proposals.md" = 1335
+"skills/lem/prompts/review.md" = 3239
+"skills/lem/prompts/reviewer.md" = 905
+"skills/lem/prompts/scout.md" = 363
+"skills/lem/prompts/session.md" = 4712
+"skills/lem/prompts/small.md" = 1693
+"skills/lem/prompts/writing.md" = 1310
+"skills/lem/stages/breaker.md" = 922
+"skills/lem/stages/build.md" = 2756
+"skills/lem/stages/conflict.md" = 475
+"skills/lem/stages/correct.md" = 2909
+"skills/lem/stages/feature.md" = 2114
+"skills/lem/stages/init.md" = 6092
+"skills/lem/stages/interview.md" = 5464
+"skills/lem/stages/investigate.md" = 1427
+"skills/lem/stages/ladder.md" = 1164
+"skills/lem/stages/land.md" = 12954
+"skills/lem/stages/learn.md" = 3387
+"skills/lem/stages/nap.md" = 416
+"skills/lem/stages/new.md" = 6809
+"skills/lem/stages/night.md" = 1197
+"skills/lem/stages/park.md" = 802
+"skills/lem/stages/plan.md" = 4398
+"skills/lem/stages/polish.md" = 749
+"skills/lem/stages/start.md" = 1220
+"skills/lem/stages/status.md" = 2084
+"skills/lem/stages/talk.md" = 2531
+"skills/lem/templates/breaker.md" = 549
+"skills/lem/templates/handoff.md" = 355
+"skills/lem/templates/persona.md" = 170
+"skills/lem/templates/profile.md" = 166
