@@ -100,9 +100,9 @@ A later "go alone" ends the stop after the plan that his "go alone, plan only" s
 to a pull request, and a lead that waits at its committed plan builds it with no "build it"
 (`stages/plan.md`, step 3). When no session carries a task that waits at its plan, the word opens
 one, as his build does, and its lead builds. A "go alone" that changes nothing on record does the
-same for a task that went alone and waits at its plan with no stop: its line is "SLUG has a newer
-word of the owner's on record, and its plan waits with no stop after it: Lem woke its session to
-build it." A stop the open set ("plan only", `/lem plan`) stays: he did not rule
+same for a task that went alone and waits at its plan with no stop: its line is "SLUG has this
+word of the owner's or a newer one on record, and its plan waits with no stop after it: Lem woke
+its session to build it." A stop the open set ("plan only", `/lem plan`) stays: he did not rule
 on it, and only his build ends it. "go alone, plan only" said again, "with me" and "busy" end no
 stop.
 

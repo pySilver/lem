@@ -42,10 +42,11 @@ WITH_ME = (
 OLDER = (
     "{slug} has a newer word of the owner's on record, and this one changes nothing."
 )
-# A word that changed nothing on record, on a task that waits at its plan with no stop after it.
+# A word that changed nothing on record, on a task that waits at its plan with no stop after it:
+# the same word run again after a fault of the wake, or one older than the word on record.
 ROUSED = (
-    "{slug} has a newer word of the owner's on record, and its plan waits with no stop after it: "
-    "Lem woke its session to build it."
+    "{slug} has this word of the owner's or a newer one on record, and its plan waits with no "
+    "stop after it: Lem woke its session to build it."
 )
 PLAN_TAKEN = (
     " Its plan is committed, or it is on the fast track, so go alone, plan only works as go "
