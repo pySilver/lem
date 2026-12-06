@@ -1,7 +1,13 @@
 """The owner's note on the criteria, sent in his Inbox before "go alone" or "busy", stays for the
 task's session, and the task goes on alone with the criteria his note asks for; after the
 session's approval without him, no question of the old criteria waits in his Inbox (criteria 1,
-2 and 3 of `docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1)."""
+2 and 3 of `docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
+
+A talk's criteria wait in the session and never reach his Inbox (the owner's ruling of
+2026-12-05, `docs/plans/2026-12-05-one-question-one-place.md`). So each case builds a criteria
+question that is in his Inbox: the criteria of a request somebody else wrote, which wait for his
+yes there under his "busy", or, for "busy" itself, a criteria ask of the owner's own request as
+Lem 0.4.23 sent it, which reads as one of the Inbox."""
 
 import os
 from datetime import UTC, datetime
@@ -10,7 +16,7 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from lem.app.asks import criteria_put, took_inbox
+from lem.app.asks import criteria_put, send, took_inbox
 from lem.app.asks import inbox as inboxes
 from lem.app.criteria import (
     answer_no,
@@ -23,12 +29,13 @@ from lem.app.owner import busy, busy_repos
 from lem.app.tasks import alone_acts
 from lem.board import workspaces
 from lem.cli.criteria import approve as approve_command
-from lem.kernel import paths
+from lem.kernel import clock, paths
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
 from lem.model.criteria.read import sheet_of
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.approvals import Approval
+from lem.records.asks import Sender
 from lem.records.busy import Busy
 from lem.records.task import Shape
 from lem.store import places, tasks
@@ -76,15 +83,40 @@ TICKET = Shape(type="feat", why="a ticket", track="small", someone_else=True)
 
 
 def asked(found: World, text: str = EVERY_ROW) -> Ask:
-    """The criteria of export-notes wait for his yes, asked in his Inbox."""
-    asks.criteria_task(found.checkout, text)
+    """The criteria of export-notes, a request somebody else wrote, wait for his yes under his
+    "busy", asked in his Inbox: under "busy" that task is no talk."""
+    asks.inbox_criteria_task(found.checkout, text)
     criteria_put.put(found.checkout, SLUG, asks.SESSION, found.inbox)
     return found.read().task.asks[-1]
 
 
+def asked_before(found: World) -> Ask:
+    """The criteria of export-notes, the owner's own request, wait for his yes, asked as Lem
+    0.4.23 asked them: written, then sent to his Inbox. Today the same put keeps them in the
+    session, a talk's place; an ask of 0.4.23, which keeps no place, reads as one of the
+    Inbox, and the send writes its receipt."""
+    asks.criteria_task(found.checkout, EVERY_ROW)
+    criteria_put.put(found.checkout, SLUG, asks.SESSION, found.inbox)
+    state = found.checkout / places.STATE
+    record = found.read()
+    *before, kept = record.task.asks
+    assert kept.place == "session"
+    old = msgspec.structs.replace(kept, place="inbox")
+    tasks.update(
+        state,
+        SLUG,
+        lambda now: msgspec.structs.replace(
+            now, task=msgspec.structs.replace(now.task, asks=(*before, old))
+        ),
+        record.revision,
+    )
+    sender = Sender(by="session", claude=asks.SESSION)
+    return send.sent(found.inbox, (state, SLUG), old, sender, clock.now())
+
+
 @pytest.fixture
 def shop(tmp_path: Path) -> World:
-    """export-notes-in-order, of the owner's own request, its criteria in his Inbox."""
+    """A workspace for export-notes-in-order, with its own fake Inbox."""
     return alone_world.world_of(tmp_path / "shop")
 
 
@@ -243,6 +275,9 @@ def owed_again(found: World) -> busy_repos.Swept:
 def test_go_alone_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteria(
     shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """His No with a note, then go alone: the note stays for the session. Its criteria question
+    is in his Inbox as the criteria of a request somebody else wrote under his "busy": a talk's
+    criteria wait in the session (the owner's ruling of 2026-12-05)."""
     ask = asked(shop)
     reply = answered(shop, "No", NOTE)
     (went,) = shop.said("alone").tasks
@@ -265,7 +300,10 @@ def test_go_alone_keeps_his_no_with_a_note_for_the_session_which_changes_the_cri
 def test_busy_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteria(
     shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    ask = asked(shop)
+    """His No with a note, then busy: the note stays for the session. Its criteria question is
+    in his Inbox as Lem 0.4.23 sent the criteria of the owner's own request: a talk's criteria
+    wait in the session today (the owner's ruling of 2026-12-05)."""
+    ask = asked_before(shop)
     reply = answered(shop, "No", NOTE)
     swept = said_busy(shop)
     (went,) = swept.went
@@ -280,7 +318,10 @@ def test_busy_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteri
 def test_busy_heard_again_takes_the_criteria_after_a_first_sweep_his_inbox_did_not_answer(
     shop: World,
 ) -> None:
-    asked(shop)
+    """Busy heard again takes the criteria that a first sweep left. Its criteria question is in
+    his Inbox as Lem 0.4.23 sent the criteria of the owner's own request: a talk's criteria wait
+    in the session today (the owner's ruling of 2026-12-05)."""
+    asked_before(shop)
     shop.inbox.inbox_runs = False
     (left,) = said_busy(shop).left
     assert "Inbox does not run" in left
@@ -295,7 +336,10 @@ def test_busy_heard_again_takes_the_criteria_after_a_first_sweep_his_inbox_did_n
 def test_busy_heard_again_over_his_note_leaves_the_criteria_open_and_writes_nothing(
     shop: World,
 ) -> None:
-    asked(shop)
+    """Busy heard again over his note writes nothing. Its criteria question is in his Inbox as
+    Lem 0.4.23 sent the criteria of the owner's own request: a talk's criteria wait in the
+    session today (the owner's ruling of 2026-12-05)."""
+    asked_before(shop)
     shop.inbox.inbox_runs = False
     said_busy(shop)
     reply = answered(shop, "No", NOTE)
@@ -314,6 +358,9 @@ def test_busy_heard_again_over_his_note_leaves_the_criteria_open_and_writes_noth
 def test_a_direction_with_no_pick_is_closed_by_the_approval_without_him(
     shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """The approval without him closes a direction with no pick. Its criteria question is in his
+    Inbox as the criteria of a request somebody else wrote under his "busy": a talk's criteria
+    wait in the session (the owner's ruling of 2026-12-05)."""
     asked(shop)
     reply = answered(shop, None, DIRECTION)
     (went,) = shop.said("alone").tasks
@@ -333,6 +380,9 @@ def test_a_direction_with_no_pick_is_closed_by_the_approval_without_him(
 def test_a_direction_with_his_yes_stays_his_own_yes_after_go_alone(
     shop: World,
 ) -> None:
+    """A direction with his Yes stays his own yes. Its criteria question is in his Inbox as the
+    criteria of a request somebody else wrote under his "busy": a talk's criteria wait in the
+    session (the owner's ruling of 2026-12-05)."""
     ask = asked(shop)
     reply = answered(shop, "Yes", DIRECTION)
     (went,) = shop.said("alone").tasks
@@ -351,7 +401,10 @@ def test_a_direction_with_his_yes_stays_his_own_yes_after_go_alone(
 def test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion(
     shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    asks.criteria_task(shop.checkout, SMALL_EVERY_ROW)
+    """A note on the fast track ends in the changed criterion. Its criteria question is in his
+    Inbox as the criteria of a request somebody else wrote under his "busy": a talk's criteria
+    wait in the session (the owner's ruling of 2026-12-05)."""
+    asks.inbox_criteria_task(shop.checkout, SMALL_EVERY_ROW)
     state = shop.checkout / places.STATE
     record = shop.read()
     tasks.update(
@@ -382,6 +435,9 @@ def test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion(
 def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due(
     shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    """A failed withdrawal leaves the approval on record and the withdrawal due. Its criteria
+    question is in his Inbox as the criteria of a request somebody else wrote under his "busy":
+    a talk's criteria wait in the session (the owner's ruling of 2026-12-05)."""
     asked(shop)
     answered(shop, None, DIRECTION)
     shop.said("alone")
@@ -408,6 +464,9 @@ def test_the_line_of_his_note_names_lem_ask_show_when_no_reply_carries_it() -> N
 def test_no_note_on_the_criteria_withdraws_their_question_as_before(
     shop: World,
 ) -> None:
+    """With no note, go alone withdraws the criteria question. Its criteria question is in his
+    Inbox as the criteria of a request somebody else wrote under his "busy": a talk's criteria
+    wait in the session (the owner's ruling of 2026-12-05)."""
     asked(shop)
     (went,) = shop.said("alone").tasks
     assert went.criteria is None
