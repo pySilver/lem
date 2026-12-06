@@ -45,44 +45,77 @@ flowchart TD
 
 ## Tasks
 
-1. **The line and the row** (criteria 1 and 2). `line_of` in `src/lem/app/owner/busy.py` names
-   each task of `Swept.left` in every repository, with its reason, after the line of today, and
-   says that Lem tries it again when the Inbox answers; a repository that is no workspace (a
-   `left` with no `SLUG: ` prefix) is named as a repository. With nothing left, the line stays
-   word for word. `goes_on` in `src/lem/model/owner/turns.py` keeps a wait of the shape his under
+1. **The line and the row** (criteria 1 and 2). `line_of` in `src/lem/app/owner/busy.py`, when a
+   repository's `Swept.left` holds a task, says "The owner is busy since TIME: every task of this
+   machine goes alone but SLUG (WHY), ...; Lem tries each again when the Inbox answers." (question
+   6 of the plan talk): it never says "every task goes alone" with no exception while one stays
+   behind. A repository that is no workspace (a `left` with no `SLUG: ` prefix) is named as a
+   repository. With nothing left, the line stays word for word. A task's sweep that the Inbox
+   leaves with no answer, `Unanswered` of `ports/faults.py` (a call that timed out, or words no
+   port reads), is a task left with its reason too: `one_swept` and `effects_ran` in
+   `src/lem/app/owner/busy_task.py` catch it beside `Refusal`, so it stops neither the sweep of
+   the next task nor the typed command (question 3 of the plan talk). A `Fault` that is not
+   `Unanswered` stays a fault of Lem. `goes_on` in `src/lem/model/owner/turns.py` keeps a wait of the shape his under
    "busy" while the task's record holds a question that the sweep takes
    (`model/owner/owed.py`, `asked`), so `held.hold_rows` gives the row again. A task that went
    alone by its own "go alone" is not changed. Tests: a unit case of `line_of` with one `left`
    task and with none; a unit case of `his_turn` under "busy" with an open question and with
    none; one case where the sweep's Inbox call is refused for one task (the fake Inbox of
-   `tests/fakes/plannotator.py`), which shows the line and the row. Files:
-   `src/lem/app/owner/busy.py`, `src/lem/model/owner/turns.py`, tests under `tests/unit/owner/`.
-2. **The try again at the server's look** (criteria 3 and 4). A fourth step of the Inbox look,
-   after the owner's words (`src/lem/addons/inbox/before.py`), in a module of its own: when
-   `busy.json` of Lem's home folder says busy, it runs `busy_repos.owed` for the workspace with
-   that word, bound as the server binds the take of a joined machine's word
-   (`alone_reach.served`). It runs only while the Inbox runs (`door.status().running`, as
-   `words.step`), so a look with the Inbox down reads nothing. After "back", `owed` sweeps nothing
-   (`owed.owes` reads the word in force), and the sweep's write reads `busy.json` again
-   (`busy_task.still`). Its fault is a line of the look's problem, as the other steps' are. The
-   docstrings that say only a joined machine sweeps again (`app/owner/busy.py`,
+   `tests/fakes/plannotator.py`), which shows the line and the row; one case where the first of
+   two tasks' Inbox calls raises `Unanswered`, which names that task and sweeps the second.
+   Files: `src/lem/app/owner/busy.py`, `src/lem/app/owner/busy_task.py`,
+   `src/lem/model/owner/turns.py`, tests under `tests/unit/owner/`.
+2. **The try again at the server's look** (criteria 3 and 4). A pass of the Inbox poll after the
+   look of every workspace (`cycle` in `src/lem/addons/inbox/schedule.py`), in a module of its
+   own, not a step before one workspace's look (question 2 of the plan talk): so the owner's
+   words of every workspace's threads, a "back" among them, are read in that cycle before any
+   retry takes a pick. When `busy.json` of Lem's home folder says busy, the pass runs
+   `busy_repos.owed` for each workspace with that word, bound as the server binds the take of a
+   joined machine's word (`alone_reach.served`). It runs only while the Inbox runs
+   (`door.status().running`, as `words.step`), so a poll with the Inbox down reads nothing. Its
+   fault in one workspace is reported under that workspace's name by the poll's `report`, as
+   `problem_of` reports a look's, and stops neither the other workspaces nor their looks. After
+   "back", `owed` sweeps nothing (`owed.owes` reads the word in force). The sweep's write reads
+   `busy.json` again under the task's lock (question 1 of the plan talk): the change that
+   `alone_one.gone` hands to `app/decisions/writing.py` runs its `holds` check inside
+   `store/tasks.py`, `update`, and a word no longer in force there refuses the write as `stale`,
+   so `committed` reads the record again and the make, whose `holds` now says no, writes nothing
+   and takes no pick. This reaches every sweep: the typed "busy", a joined machine's and the
+   server's. The docstrings that say only a joined machine sweeps again (`app/owner/busy.py`,
    `app/owner/busy_task.py`, `app/owner/busy_repos.py`, `model/owner/owed.py`,
-   `addons/peers/busy_take.py`) say the server's look too. Tests: the case of task 1, then a look
-   with the Inbox up, which withdraws the question, takes its option and drops the row; the same
-   with "back" before the look, which leaves the question and the row. Files:
-   `src/lem/addons/inbox/before.py`, a new module under `src/lem/addons/inbox/`, the docstrings
-   named, tests under `tests/unit/addons/`.
+   `addons/peers/busy_take.py`) say the server's poll too, and those of `app/tasks/alone_one.py`
+   and `app/owner/busy_task.py` lose the gap of the record lock's wait. Tests: the case of task 1,
+   then a poll with the Inbox up, which withdraws the question, takes its option and drops the
+   row; the same with "back" before the poll, which leaves the question and the row; the same
+   with "back" replied in a thread of a second workspace before the poll, which leaves the first
+   workspace's question; a sweep whose `holds` says yes at the make and no at the locked write,
+   which writes nothing and takes no pick. Files: `src/lem/addons/inbox/schedule.py`, a new
+   module under `src/lem/addons/inbox/`, `src/lem/app/tasks/alone_one.py`, the docstrings named,
+   tests under `tests/unit/addons/` and `tests/unit/task/`.
 3. **The documents** the change makes false. `docs/when-lem-needs-you.md`, the bullet of "busy":
    a task whose question Lem could not take is named in the line, keeps its row, and goes alone
-   at the server's next look after the Inbox answers. `skills/lem/stages/correct.md`: check that
-   its text on the line of "busy" stays true with the longer line; change it only if it is false.
+   at the server's next look after the Inbox answers. `skills/lem/stages/correct.md`, "busy,
+   back": its list of the `say` lines gains the line that names the tasks left behind (question 6
+   of the plan talk), and its paragraph on what "busy" does says that the board's server tries
+   such a task again while he is busy.
 
 ## Decisions
 
-- **The retry runs in the server's Inbox look, not in a board duty.** The look runs only while
-  the Inbox runs, which is the one case where a try can succeed; a duty every 20 s would read the
-  records with the Inbox down too. It rests on `addons/inbox/words.py`, `step`, which returns
-  early when `door.status()` is not running.
+- **The retry runs in the server's Inbox poll, after every workspace's look, not in a board
+  duty.** The poll reads the Inbox only while it runs, which is the one case where a try can
+  succeed; a duty every 20 s would read the records with the Inbox down too. It rests on
+  `addons/inbox/words.py`, `step`, which returns early when `door.status()` is not running. It
+  runs after every workspace's look, not before one, so that a "back" in any workspace's thread
+  is read first (question 2 of the plan talk; `addons/inbox/schedule.py`, `cycle`, looks at the
+  workspaces one after another).
+- **The sweep's write reads the machine's word under the task's lock.** This changes decision 4
+  of `docs/plans/2026-12-05-go-alone-review-fixes.md`, the gate's pick that accepted the gap of
+  the lock's wait once for each word and named this change as its reversal. The retry opens that
+  gap at each poll while a task owes him (every 10 s, `schedule.INTERVAL`), and criterion 4 is
+  the owner's (question 1 of the plan talk).
+- **A sweep the Inbox leaves with no answer is a task left, not a fault.** `Unanswered` is what a
+  port raises when "the step or the duty tries again later" (`ports/faults.py`); the retry is
+  that later try (question 3 of the plan talk).
 - **This changes a choice of 2026-12-05.** `docs/plans/2026-12-05-go-alone-review-fixes.md` left
   the retry on the first machine to a second typed `lem owner busy`. That was a choice of the
   maintaining session, not a ruling (no bullet of `docs/rulings/rulings.md` names it); this
