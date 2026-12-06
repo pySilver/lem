@@ -1,21 +1,21 @@
 """The owner's words at each look of Lem's board server (criteria 1, 6 and 7 of
 `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 3 and decision 8 of the task;
-criterion 1 of `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task 1): the look lists
-every thread of the project once, also when nothing waits; it reads a task's thread, also of a
-task that ended, only when the owner's last message in it is new to it; a reply that is his word
-runs it in no session and wakes the task's live session; a word that waits is read again at the
-next look; the list's call names any session's threads, archived ones too, with the most rows the
+`docs/plans/2026-12-06-his-inbox-words-always-answered.md`, tasks 1 and 2): the look lists every
+thread of the project once, also when nothing waits; it reads a task's thread, also of a task
+that ended, only when the owner's last message in it is new to it; a reply that is his word runs
+it in no session and wakes the task's live session; a word that waits is read again at the next
+look; the list's call names any session's threads, archived ones too, with the most rows the
 Inbox gives; of the "busy" and "back" one look finds in every workspace, only the newest runs; a
-word refused for good gets one message in its reply's thread, which says why (criterion 2 of the
-plan of 2026-12-06, task 2). The Inbox is the fake port, and the look's own calls go to a
-stand-in that answers from it."""
+workspace whose read or bind fails is its own line; a message of a refusal for good that did not
+go keeps the word for the next look. The cases that hold criteria 1 and 2 of the plan of
+2026-12-06 are in `test_inbox_words_ended.py`. The Inbox is the fake port, and the look's own
+calls go to a stand-in that answers from it."""
 
 import dataclasses
 import json
 import math
 import os
 from dataclasses import dataclass, field
-from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
 import httpx
@@ -25,6 +25,7 @@ import pytest
 from fakes import inbox
 from lem.addons.inbox import (
     client,
+    effects,
     schedule,
     store,
     words,
@@ -34,10 +35,8 @@ from lem.addons.inbox import (
     words_taken,
 )
 from lem.addons.inbox import workspace as inbox_workspace
-from lem.addons.inbox.messages import Door
 from lem.addons.inbox.records import Record as InboxRecord
 from lem.addons.inbox.records import Taken
-from lem.app.asks import inbox_heard
 from lem.app.owner import busy_heard, heard, heard_kept, heard_told
 from lem.app.sessions import opening
 from lem.app.tasks import listing
@@ -47,11 +46,21 @@ from lem.kernel.errors import Refusal
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_list import MOST_ROWS, ThreadList
 from lem.ports.plannotator_threads import ThreadRead
-from lem.records.decisions import Taken as Took
-from lem.records.landing.merge import MergeIntent
-from lem.records.landing.record import Landing
 from lem.store import busy as busy_file
 from lem.store import places, tasks
+from unit.addons.outside.test_inbox_words_ended import (
+    BACK_AT,
+    ENDED,
+    GIFT,
+    NOW,
+    OPEN,
+    TWO_PM,
+    answers,
+    home_of,
+    landed,
+    lem_picks,
+    where_of,
+)
 from unit.asks import world as asks
 from unit.owner import alone_world
 from unit.owner.alone_world import INTERVIEW, MORNING, SLUG
@@ -64,12 +73,7 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_threads import Thread
     from unit.owner.alone_world import World
 
-OPEN = Door(running=True, url="http://127.0.0.1:19080")
-NOW = datetime(2026, 12, 5, 9, 0, tzinfo=UTC)
-GIFT = "gift-note-in-export"
 PDF = "notes-in-pdf"
-BACK_AT = MORNING + timedelta(minutes=30)
-CELL = "Keep an empty cell for a missing note?"
 
 
 @dataclass
@@ -154,13 +158,9 @@ def ears_of(world: World, *others: World) -> tuple[words_ears.Ears, Reading]:
     return ears, reading
 
 
-def where_of(world: World) -> places.Workspace:
-    return places.workspace(world.checkout)
-
-
 def taken(world: World, ears: words_ears.Ears) -> tuple[str, ...]:
     """One look's take of the owner's words in the workspace alone."""
-    (lines,) = words_all.taken_all(((where_of(world), ears),), NOW)
+    (lines,) = words_all.taken_all(((where_of(world), lambda: ears),), NOW)
     return lines
 
 
@@ -296,63 +296,12 @@ def test_the_servers_list_goes_through_its_own_call_of_the_inbox(
     assert served.calls[0]["limit"] == 5
 
 
-# ---- criterion 1 of the plan of 2026-12-06: his words in the thread of a task that ended ----
-
-
-def landed(world: World, slug: str = GIFT) -> str:
-    """A task of the workspace that landed, with a message of Lem's in its thread: the
-    thread's id."""
-    asks.task(world.checkout, slug=slug, status="landed", hold=None)
-    return world.inbox.send(Message(thread=slug, body="# Landed")).thread_id
-
-
-def home_of() -> Path:
-    """Lem's home folder of the machine in the cases, which the board's rows read too."""
-    return paths.home(os.environ)
-
-
-def lem_picks(world: World) -> list[tuple[str, str | None]]:
-    """Each option Lem took for the owner on export-notes-in-order."""
-    decisions = world.read().task.decisions
-    return [
-        (one.what, one.chose)
-        for one in decisions
-        if isinstance(one, Took) and one.by == "lem"
-    ]
+# ---- the plan of 2026-12-06: "busy" and "back" in the threads of tasks that ended ----
 
 
 def withdrawn(world: World) -> list[str]:
     """The body of each message that withdrew a question."""
     return [message.body for _, message in world.inbox.messages if message.supersedes]
-
-
-def test_the_thread_of_a_landed_task_with_a_fresh_busy_is_read(world: World) -> None:
-    thread = landed(world)
-    reply = world.inbox.owner_reply(thread, "busy", at=MORNING)
-    rows = world.inbox.listed(MOST_ROWS)
-    assert words_taken.fresh_of(where_of(world), rows, {}) == {(GIFT, thread): reply}
-
-
-def test_busy_then_back_in_a_landed_tasks_thread_each_reach_the_machine_at_its_look(
-    world: World,
-) -> None:
-    world.put(INTERVIEW)
-    thread = landed(world)
-    busy = world.inbox.owner_reply(thread, "busy", at=MORNING)
-    ears, _ = ears_of(world)
-    assert taken(world, ears) == ()
-    said = busy_file.read(home_of())
-    assert said is not None
-    assert (said.word, said.at) == ("busy", MORNING)
-    assert listing.shown(world.checkout, SLUG).alone_by == "busy"
-    assert (CELL, "Yes") in lem_picks(world)
-    back = world.inbox.owner_reply(thread, "back", at=BACK_AT)
-    assert taken(world, ears) == ()
-    said = busy_file.read(home_of())
-    assert said is not None
-    assert (said.word, said.at) == ("back", BACK_AT)
-    assert not listing.shown(world.checkout, SLUG).alone
-    assert world.read(GIFT).task.heard == (busy, back)
 
 
 def only_back_ran(world: World, busy: str, back: tuple[World, str, str]) -> None:
@@ -404,7 +353,10 @@ def test_a_late_busy_and_a_later_back_in_two_workspaces_run_only_the_back_in_any
     back = studio.inbox.owner_reply(landed(studio, PDF), "back", at=BACK_AT)
     shop_ears, _ = ears_of(world, studio)
     studio_ears, _ = ears_of(studio, world)
-    pairs = ((where_of(world), shop_ears), (where_of(studio), studio_ears))
+    pairs = (
+        (where_of(world), lambda: shop_ears),
+        (where_of(studio), lambda: studio_ears),
+    )
     served = pairs if busy_first else pairs[::-1]
     assert words_all.taken_all(served, NOW) == ((), ())
     only_back_ran(world, busy, (studio, PDF, back))
@@ -418,13 +370,79 @@ def test_a_workspace_whose_read_fails_is_its_own_line_and_the_others_words_run(
     shop_ears, _ = ears_of(world, studio)
     studio_ears, _ = ears_of(studio, world)
     studio.inbox.inbox_runs = False
-    served = ((where_of(studio), studio_ears), (where_of(world), shop_ears))
+    served = (
+        (where_of(studio), lambda: studio_ears),
+        (where_of(world), lambda: shop_ears),
+    )
     failed, done = words_all.taken_all(served, NOW)
     assert (len(failed), done) == (1, ())
     said = busy_file.read(home_of())
     assert said is not None
     assert (said.word, said.at) == ("busy", MORNING)
     assert world.read(GIFT).task.heard == (busy,)
+
+
+def test_a_workspace_whose_bind_is_refused_is_its_own_line_and_the_others_words_run(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    studio = alone_world.world_of(tmp_path / "studio")
+    busy = world.inbox.owner_reply(landed(world), "busy", at=MORNING)
+    shop_ears, _ = ears_of(world, studio)
+
+    def served(_: object, where: places.Workspace) -> words_ears.Ears:
+        if where.checkout == studio.checkout:
+            raise Refusal("lem-state", "studio holds the state of Lem 0.3", "move it")
+        return shop_ears
+
+    monkeypatch.setattr(words.door, "status", lambda: OPEN)
+    monkeypatch.setattr(words_ears, "served", served)
+    lines = words.steps((where_of(studio), where_of(world)), NOW)
+    assert lines == (f"{words.STEP} of studio: studio holds the state of Lem 0.3", None)
+    said = busy_file.read(home_of())
+    assert said is not None
+    assert (said.word, said.at) == ("busy", MORNING)
+    assert world.read(GIFT).task.heard == (busy,)
+
+
+def test_each_workspaces_call_of_the_inbox_has_its_time_from_the_start_of_its_read(
+    world: World, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    studio = alone_world.world_of(tmp_path / "studio")
+    world.inbox.owner_reply(landed(world), "busy", at=MORNING)
+    bound = {
+        world.checkout: ears_of(world, studio)[0],
+        studio.checkout: ears_of(studio, world)[0],
+    }
+    done: list[str] = []
+    read = words_taken.read
+
+    def deadline() -> float:
+        done.append("time")
+        return math.inf
+
+    def served(_: object, where: places.Workspace) -> words_ears.Ears:
+        done.append(f"bind {where.checkout.name}")
+        return bound[where.checkout]
+
+    def reading(
+        where: places.Workspace, ears: words_ears.Ears
+    ) -> tuple[words_taken.Fresh, ...]:
+        done.append(f"read {where.checkout.name}")
+        return read(where, ears)
+
+    monkeypatch.setattr(words.door, "status", lambda: OPEN)
+    monkeypatch.setattr(effects, "deadline", deadline)
+    monkeypatch.setattr(words_ears, "served", served)
+    monkeypatch.setattr(words_taken, "read", reading)
+    assert words.steps((where_of(world), where_of(studio)), NOW) == (None, None)
+    assert done == [
+        "time",
+        "bind shop",
+        "read shop",
+        "time",
+        "bind studio",
+        "read studio",
+    ]
 
 
 def test_go_alone_in_the_thread_of_a_landed_task_of_an_older_release_is_refused_as_ended(
@@ -445,72 +463,7 @@ def test_go_alone_in_the_thread_of_a_landed_task_of_an_older_release_is_refused_
     assert said == [ENDED.replace("14:00", "08:00")]
 
 
-# ---- criterion 2 of the plan of 2026-12-06: a word refused for good gets one message ----
-
-TWO_PM = datetime(2026, 12, 5, 14, 0, tzinfo=UTC)
-ON_ITS_WAY = (
-    'The owner\'s "go alone" of 14:00 UTC changed nothing, because the merge of '
-    f"{GIFT} is on its way to GitHub, and Lem does not take it back."
-)
-ENDED = (
-    'The owner\'s "go alone" of 14:00 UTC changed nothing, because '
-    f"{GIFT} ended, and Lem changes nothing of a task that ended."
-)
-
-
-def on_its_way(world: World) -> str:
-    """gift-note-in-export, whose merge is on its way to GitHub, with a message of Lem's in its
-    thread: the thread's id."""
-    asks.task(world.checkout, slug=GIFT, status="building", hold=None)
-    intent = MergeIntent(tip="1" * 40, by="merger", via="server", at=MORNING)
-    state = where_of(world).state
-    revision = world.read(GIFT).revision
-    tasks.update(
-        state,
-        GIFT,
-        lambda one: msgspec.structs.replace(one, landing=Landing(intent=intent)),
-        revision,
-    )
-    return world.inbox.send(Message(thread=GIFT, body="# The pull request")).thread_id
-
-
-def answers(world: World, reply: str) -> list[tuple[str, str]]:
-    """Each message of Lem's that answers the reply `reply`: its thread, and its text."""
-    return [
-        (thread, message.body)
-        for thread, message in world.inbox.posts
-        if message.reply_to == reply
-    ]
-
-
-def test_go_alone_on_a_task_whose_merge_is_on_its_way_gets_one_message_in_its_thread(
-    world: World,
-) -> None:
-    thread = on_its_way(world)
-    reply = world.inbox.owner_reply(thread, "go alone", at=TWO_PM)
-    ears, _ = ears_of(world)
-    found = inbox_heard.heard_in(world.read(GIFT), (world.inbox.thread(thread),))
-    assert taken(world, ears) == ()
-    assert answers(world, reply) == [(thread, ON_ITS_WAY)]
-    task = world.read(GIFT).task
-    assert (task.heard, task.mode) == ((reply,), "with-owner")
-    assert taken(world, ears) == ()
-    again = heard.taken(ears.reach, ears.machine, GIFT, found)
-    assert [one.took for one in again] == [True]
-    assert answers(world, reply) == [(thread, ON_ITS_WAY)]
-
-
-def test_go_alone_in_a_landed_tasks_thread_gets_one_message_that_it_ended(
-    world: World,
-) -> None:
-    thread = landed(world)
-    reply = world.inbox.owner_reply(thread, "go alone", at=TWO_PM)
-    ears, _ = ears_of(world)
-    assert taken(world, ears) == ()
-    assert answers(world, reply) == [(thread, ENDED)]
-    assert world.read(GIFT).task.heard == (reply,)
-    assert taken(world, ears) == ()
-    assert answers(world, reply) == [(thread, ENDED)]
+# ---- the plan of 2026-12-06: the message of a refusal for good that did not go ----
 
 
 def test_a_message_that_did_not_go_keeps_the_word_for_the_next_look(

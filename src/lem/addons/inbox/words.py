@@ -6,10 +6,12 @@ whose whole text is "go alone", "go alone, plan only", "with me", "busy" or "bac
 The step runs once at each look, over every workspace of the machine, before the look of any of
 them and also when nothing waits for the owner (`schedule.py`), so a word he sends from his phone
 with no question open still reaches the task. It reads the Inbox through the look's own call of
-it, one for each workspace, and takes the words as `words_all.py` says, in no session
-(`words_ears.py`). An Inbox that does not run holds no word to take.
+it, one for each workspace, made when that workspace's read starts, and takes the words as
+`words_all.py` says, in no session (`words_ears.py`). An Inbox that does not run holds no word to
+take.
 """
 
+from functools import partial
 from typing import TYPE_CHECKING
 
 import httpx
@@ -24,6 +26,15 @@ if TYPE_CHECKING:
 STEP = "the owner's words"
 
 
+def ears_of(where: Workspace, found: Door, http: httpx.Client) -> words_ears.Ears:
+    """What the take reads and reaches in the workspace `where`, through a call of the Inbox at
+    the door `found` whose time starts now."""
+    service = client.Inbox(
+        opened=found, cwd=where.checkout, http=http, until=effects.deadline()
+    )
+    return words_ears.served(service, where)
+
+
 def looked(
     wheres: tuple[Workspace, ...],
     found: Door,
@@ -36,19 +47,7 @@ def looked(
         transport=transport, timeout=door.SECONDS, trust_env=False
     ) as http:
         served = tuple(
-            (
-                where,
-                words_ears.served(
-                    client.Inbox(
-                        opened=found,
-                        cwd=where.checkout,
-                        http=http,
-                        until=effects.deadline(),
-                    ),
-                    where,
-                ),
-            )
-            for where in wheres
+            (where, partial(ears_of, where, found, http)) for where in wheres
         )
         return words_all.taken_all(served, now)
 

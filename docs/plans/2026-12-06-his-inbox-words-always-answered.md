@@ -12,14 +12,14 @@ Size: full, because three paths of his Inbox words change: which threads are rea
    3. 08:00. On his phone he replies "busy" in the thread of gift-note-in-export.
    4. At the next look of Lem's board server he is busy since 08:00, and export-notes-in-order takes "Yes", the recommended option.
    5. 12:00. He replies "back" in the same thread, and the next question of export-notes-in-order comes to him.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_words.py::test_the_thread_of_a_landed_task_with_a_fresh_busy_is_read tests/unit/addons/outside/test_inbox_words.py::test_busy_then_back_in_a_landed_tasks_thread_each_reach_the_machine_at_its_look` in `tests/unit/addons/outside/test_inbox_words.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_words_ended.py::test_the_thread_of_a_landed_task_with_a_fresh_busy_is_read tests/unit/addons/outside/test_inbox_words_ended.py::test_busy_then_back_in_a_landed_tasks_thread_each_reach_the_machine_at_its_look` in `tests/unit/addons/outside/test_inbox_words_ended.py`
 2. A word that the owner replies in a task's thread and that Lem refuses for good gets one message back in that thread, which says why the word changed nothing.
    1. 14:00. The merge of gift-note-in-export is on its way to GitHub.
    2. 14:00. On his phone he replies "go alone" in its thread.
    3. Lem refuses the word, because the merge is on its way.
    4. One message in the thread of gift-note-in-export says that "go alone" changed nothing, because the merge of the task is on its way.
    5. The next look sends no second message for the same reply.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_words.py::test_go_alone_on_a_task_whose_merge_is_on_its_way_gets_one_message_in_its_thread tests/unit/addons/outside/test_inbox_words.py::test_go_alone_in_a_landed_tasks_thread_gets_one_message_that_it_ended` in `tests/unit/addons/outside/test_inbox_words.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_words_ended.py::test_go_alone_on_a_task_whose_merge_is_on_its_way_gets_one_message_in_its_thread tests/unit/addons/outside/test_inbox_words_ended.py::test_go_alone_in_a_landed_tasks_thread_gets_one_message_that_it_ended` in `tests/unit/addons/outside/test_inbox_words_ended.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_inbox_words.py::test_a_sessions_take_of_go_alone_after_the_merge_tells_the_owner_once` in `tests/unit/owner/test_inbox_words.py`
 3. A word from the owner's Inbox whose wake of the task's session failed wakes that session at a later look.
    1. The session of export-notes waits for his answer to a question.
@@ -27,7 +27,7 @@ Size: full, because three paths of his Inbox words change: which threads are rea
    3. The message to the session fails, because agterm does not take it at that moment.
    4. At the next look, Lem sends `lem: export-notes owner` to the session again.
    5. The session takes the recommended option and goes on.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_wake_missed.py` in `tests/unit/addons/outside/test_inbox_wake_missed.py`, `tests/unit/addons/outside/test_inbox_words.py`, `tests/unit/sessions/deaf.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_wake_missed.py` in `tests/unit/addons/outside/test_inbox_wake_missed.py`, `tests/unit/addons/outside/test_inbox_words.py`, `tests/unit/addons/outside/test_inbox_words_ended.py`, `tests/unit/sessions/deaf.py`
 
 ## How it works
 
