@@ -16,7 +16,6 @@ from lem.app.criteria import (
     answer_no,
     answer_yes,
     approve,
-    approve_alone,
     change,
     persona,
 )
@@ -381,7 +380,7 @@ def test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion(
 
 
 def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due(
-    shop: World,
+    shop: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     asked(shop)
     answered(shop, None, DIRECTION)
@@ -389,9 +388,10 @@ def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_wit
     read_of(shop, EVERY_ROW)
     shop.inbox.inbox_runs = False
     with pytest.raises(Refusal) as caught:
-        approve_alone.approved(shop.checkout, SLUG, sheet_path(shop), shop.inbox)
+        approved_alone(shop, monkeypatch)
     assert caught.value.code == "ask-effect-due"
     assert "approval 1" in caught.value.why
+    assert "an effect the task's questions owe did not run" in caught.value.why
     task = shop.read().task
     assert [one.by for one in task.criteria.approvals] == ["alone"]
     assert states(shop) == ["withdrawn"]
