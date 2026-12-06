@@ -15,5 +15,6 @@ owner's "go alone" reply in a thread that no ask's receipt names (a thread with 
 message of the server's) is not read at that look.
 
 Decided against: his reply gives the task's thread the newest activity, so 100 threads of the other
-computer must get newer activity between his reply and the next look; a thread that an ask's
-receipt names is read whatever the list holds.
+computer must get newer activity between his reply and the next look; a session's `lem ask show`
+reads a thread that an ask's receipt names whatever the list holds, though the server's look reads
+only the threads the list holds.
