@@ -180,7 +180,9 @@ html, body { height: 100%; overflow: hidden; }
 @media (min-width: 701px) {
   .col.folded .col-amber { display: block; flex: none; width: 8px; height: 8px; border-radius: var(--r-pill); background: var(--you); outline: 1px solid var(--you); outline-offset: 2px; }
 }
-.ibtn { appearance: none; border: 0; background: none; cursor: pointer; width: 24px; height: 24px; border-radius: var(--r-sm); display: inline-grid; place-items: center; color: var(--dim); flex: none; }
+/* an icon button: its icon in the middle of its box, with no padding of the browser's to push an icon wider than
+   what is left to the right */
+.ibtn { appearance: none; border: 0; padding: 0; background: none; cursor: pointer; width: 24px; height: 24px; border-radius: var(--r-sm); display: inline-grid; place-items: center; color: var(--dim); flex: none; }
 .ibtn:hover { background: var(--card-hi); color: var(--fg); }
 .ibtn .ic { font-size: var(--text-body); }
 
