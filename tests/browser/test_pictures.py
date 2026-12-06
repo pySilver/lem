@@ -165,9 +165,9 @@ def test_the_arrows_go_through_the_pictures_of_the_card_in_their_order_and_one_a
 def test_escape_and_the_close_control_close_the_picture_and_leave_the_board_where_it_was(
     board: Board, window: OpenWindow
 ) -> None:
-    """Criterion 3: the panel scrolled to the pair, a picture opened and closed by Escape (also
-    pressed at once, while it opens), then by its close control: the same address, the same task,
-    the pair where it was; and no key of the board acts while it is open (J, K, Cmd-K)."""
+    """Criterion 3: the panel scrolled to the pair, a picture opened and closed by Escape, then by
+    its close control, then by Escape pressed at once, while it opens: the same address, the same
+    task, the pair where it was; and no key of the board acts while it is open (J, K, Cmd-K)."""
     lay(board)
     page = window(DESKTOP).pages[0]
     visit(page, board.task(RECEIPT), PAIR)
@@ -178,12 +178,6 @@ def test_escape_and_the_close_control_close_the_picture_and_leave_the_board_wher
     top = box.evaluate("box => box.scrollTop")
     assert top > 0
     where = page.locator(PAIR).bounding_box()
-    # at once: Escape while the picture opens, before PhotoSwipe reads a key
-    pair.last.click()
-    page.keyboard.press("Escape")
-    closed(page)
-    panel(page, RECEIPT)
-    assert page.url == address
     for close in ("Escape", "control"):
         pair.last.click()
         shows(page, "form-after.png")
@@ -201,6 +195,12 @@ def test_escape_and_the_close_control_close_the_picture_and_leave_the_board_wher
         expect(page.locator("#ptab-overview")).to_have_attribute("aria-current", "page")
         assert box.evaluate("box => box.scrollTop") == top
         assert page.locator(PAIR).bounding_box() == where
+    # at once: Escape while the picture opens, before PhotoSwipe reads a key
+    pair.last.click()
+    page.keyboard.press("Escape")
+    closed(page)
+    panel(page, RECEIPT)
+    assert page.url == address
 
 
 def test_an_open_picture_stays_open_while_the_board_redraws_the_panel_and_refreshes(

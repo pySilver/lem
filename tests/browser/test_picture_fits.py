@@ -14,6 +14,8 @@ from browser.chromium import DESKTOP, PHONE
 from browser.test_pictures import png
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from playwright.sync_api import Locator, Page
 
     from browser.conftest import OpenWindow
@@ -97,9 +99,9 @@ def measured(picture: Locator) -> Measure:
     return picture.evaluate(MEASURE)
 
 
-def places(page: Page, board: Board, width: str = "") -> list[tuple[str, Measure]]:
-    """The measures of the picture in each place, the panel at `width` when one is given."""
-    seen = []
+def places(page: Page, board: Board, width: str = "") -> Iterator[tuple[str, Measure]]:
+    """The measures of the picture in each place, the panel at `width` when one is given, each as
+    it is read, so that a case fails at the first place where the picture does not fit."""
     for tail, links, name in PLACES:
         visit(page, board.task(RECEIPT, tail), "#panel")
         if width:
@@ -110,8 +112,7 @@ def places(page: Page, board: Board, width: str = "") -> list[tuple[str, Measure
         expect(link).to_have_count(1)
         size = page.viewport_size or {"width": 0}
         where = f"{size['width']} px wide, panel {width or 'usual'}: {links}"
-        seen.append((where, measured(link.locator("img"))))
-    return seen
+        yield where, measured(link.locator("img"))
 
 
 def whole(where: str, found: Measure) -> None:
