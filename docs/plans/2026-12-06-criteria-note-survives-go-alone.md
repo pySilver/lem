@@ -47,3 +47,34 @@ flowchart TD
 ## What it will not verify
 
 - A live reply in the Plannotator Inbox: the tests use the Inbox port's fake, as the tests of "go alone" do.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: codex, GPT 6.2 Sol, effort high (its pane's status line), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. Another model family than the defender. It sat alone; no stand-in.
+- The defender: claude, Opus 5.5, effort high (its pane's status line).
+
+The talk had 6 turns for 6 questions (the bound is 26).
+
+The reviewer's list, and how each question ended:
+
+1. **What makes the session change the text before it approves the criteria alone, and which check proves it?** Settled. Repaired in 5604e7f4b: task 2 gives "Without him" in `stages/interview.md` the path from his note (step 6, parts 1 to 3, then the read and `--alone`), and task 1's test runs that path to the approval. The reviewer held it once: a session that stops after `--typed` takes "His No on record". The refutation closed it: `prompts/session.md`, "His No on record", runs the change with his note first, and `alone_approval.asked_of_him` refuses the new ask with the read and `--alone` as its fix (`alone_approval.READ`). Settled by the two, not checked by the review.
+2. **How does the session that said the word get his words?** Settled. Repaired in dde8ada70: the word's result has a `criteria` line that names each reply with his note, and `lem ask took SLUG --inbox REPLY` gives his words in `notes` (`criteria_read.answer_of`, `criteria_took.took`). Settled by the two, not checked by the review.
+3. **Which path takes a note on the fast track, where `--typed` is refused?** Settled. Repaired in e8769fd47: his words go into `criteria.md` as `stages/new.md`, "The fast track", step 1, says, then the read and `--alone`; the withdrawal of question 4 closes the old question. Settled by the two, not checked by the review.
+4. **Which step closes the old question after the session keeps a direction?** Settled. Repaired in 32dc42e6d: `lem criteria approve --alone` withdraws each criteria's ask that still waits. Settled by the two, not checked by the review.
+5. **Does the same "busy" heard again read the Inbox at each look while a note waits?** A design choice, open. Repaired in 098ce55c0 (`owed.taken_by_sweep` counts no criteria's ask). The reviewer held it: when the first sweep's Inbox read fails (`busy_task.one_swept` turns the refusal into a line, after `busy.busied` wrote the word), a criteria's ask with no note stays open, and the new predicate makes the owed sweep of `busy_take.taken` skip it, against criterion 2 of `docs/plans/2026-12-05-go-alone-review-fixes.md`. The defender had no refutation. The two positions: the plan as it stands, a skip of every criteria's ask in the owed sweep (cite: `criteria_put.asked_of_him`, no criteria's ask is put while the task goes alone); against the reversed repair, the owed sweep as today, which takes the criteria's ask again after a failed first sweep and reads the Inbox at each look while a note waits for the session (cite: `busy_take.taken`, criterion 2 of the plan of 2026-12-05). `stages/plan.md`, step 5, takes it up the ladder; its decision is below.
+6. **Does the no-note branch keep the exception of a request somebody else wrote?** Settled. Repaired in 722779364: the chart and task 1 say that the busy sweep keeps that ask for his yes, as today. Settled by the two, not checked by the review.
+
+Each mechanism a repair added:
+
+- The withdrawal of a criteria's ask that waits at `--alone` (question 4): a layer over decision 1, which the reviewer accepted with its cite, criterion 1, step 4.
+- The skip of every criteria's ask in the owed sweep of "busy" (question 5): a layer over decision 1, open as a design choice.
+
+Raised, not argued:
+
+- A direction with an explicit Yes counts as his approval (`skills/lem/harness/claude-code/ask-owner.md`, "The criteria"), but task 2's step sends a direction through the approval without him. Mechanism: the new "Without him" step; place: task 2.
+
+Refused as unpriced: none.
+
+What changed in the plan: task 1 keeps the note's ask open, puts a `criteria` line in the word's result (2), withdraws a waiting criteria's ask at `--alone` (4), counts no criteria's ask in the owed sweep (5), keeps the exception of `criteria_his` (6), and tests the whole path to the approval, the fast track, the direction and the owed sweep (1, 3, 4, 5). Task 2 adds the step of "Without him" in `stages/interview.md` (1), the fast track's way and a clause in `stages/new.md` (3), and the result's line in `stages/correct.md` (2). Decisions gained the price of the mechanism of question 4.
