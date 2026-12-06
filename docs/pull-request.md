@@ -90,9 +90,13 @@ Jev also reads one time each defect that an agent calls under the bar:
   reads it as over the bar, the item gets `worth: later` in that commit.
 - A line of the notes with `under:`: Jev reads it before the pull request. When Jev reads it as
   over the bar, the agent looks at it again and can change the line in the notes.
+- An item with `worth: no` that no step before asked Jev about: Jev reads it before the pull
+  request. An item that an agent commits after the second review is an example. When Jev reads it
+  as over the bar, the step stops one time. The item stays as it is.
 
 So a score of Jev makes no commit after the last review, and the review covers the change that
-the pull request shows. The line of each defect in the pull request shows the score of Jev.
+the pull request shows. The line of each item with `worth: no`, and of each line of the notes,
+shows the score of Jev.
 [`[jev]`](settings.md#jev) tells what Jev gets, and how to stop it.
 
 ## The time and the tokens
