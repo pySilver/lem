@@ -1,6 +1,6 @@
 """The board's address of a task's thread in the owner's Inbox, for the command that puts the
-task in a wait whose one place is the Inbox (`board/thread_address.py`): a breaker, a merge that
-calls him, a block, one more fact."""
+task in a wait whose one place is the Inbox (`board/thread_address.py`): a breaker, a plan to
+read, a merge that calls him, a block, one more fact."""
 
 import os
 from typing import TYPE_CHECKING
