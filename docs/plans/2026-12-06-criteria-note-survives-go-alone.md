@@ -13,11 +13,11 @@ Size: full, because the repair changes what two words of the owner's, "go alone"
    4. The criteria's question stays open, and the task's session gets his note to read.
    5. The session reads the note as his No, and the criteria change to "the export leaves out archived rows".
    6. The task goes on alone with the changed criteria.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`, `test_go_alone_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteria`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`, its cases test_go_alone_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteria
 2. His "busy" in place of "go alone" ends the same way: in the case of criterion 1, with "busy" at step 3, the task goes on alone with the criteria that leave out archived rows.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`, `test_busy_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteria`, `test_busy_heard_again_takes_the_criteria_after_a_first_sweep_his_inbox_did_not_answer` and `test_busy_heard_again_over_his_note_leaves_the_criteria_open_and_writes_nothing`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`, its cases test_busy_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteria, test_busy_heard_again_takes_the_criteria_after_a_first_sweep_his_inbox_did_not_answer and test_busy_heard_again_over_his_note_leaves_the_criteria_open_and_writes_nothing
 3. When the session records what his note means, no question about the old criteria waits for him in his Inbox: after step 5 of criterion 1, the old criteria's question in the thread of export-notes is closed.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`, `test_a_direction_with_no_pick_is_closed_by_the_approval_without_him`, `test_a_direction_with_his_yes_stays_his_own_yes_after_go_alone`, `test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion` and `test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`, its cases test_a_direction_with_no_pick_is_closed_by_the_approval_without_him, test_a_direction_with_his_yes_stays_his_own_yes_after_go_alone, test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion and test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_withdrawal_due
 
 ## How it works
 
