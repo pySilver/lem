@@ -12,12 +12,17 @@ from typing import TYPE_CHECKING
 import pytest
 
 from contract.suites.git import FILES, GitContract, commit_file, task_worktree
+from fakes.records import MOMENT
 from fakes.repo import RealRepo, git_env, run_git, write
 from lem.adapters import git_cli, git_cli_acts, git_cli_shell
 from lem.adapters.git_cli_names import shown
+from lem.app.landing import propose_onto
+from lem.model.landing.world import Rules, World
 from lem.ports.faults import Unanswered
 from lem.ports.git_facts import LEASE, Conflict, GitRefused
 from lem.ports.place import Place
+from lem.records.landing.propose import Proposed, Standing
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -559,3 +564,64 @@ def test_a_go_on_opens_no_editor_whatever_the_environment_names(
     assert (
         world.git.commits(where, "origin/main", tip)[-1].subject == "change README.md"
     )
+
+
+def onto_of(world: RealWorld, where: Path, approved: str) -> bool:
+    """The fact `propose` asks git for the worktree `where` as it is now, while the owner's
+    approval on record is of `approved`, the tip proposed before."""
+    tip = run_git(where, "rev-parse", "HEAD")
+    base = run_git(where, "rev-parse", "origin/main")
+    now = World(
+        rules=Rules(base="main"),
+        branch="fix-the-login",
+        base=base,
+        base_tree=world.git.tree(where, base),
+        now=MOMENT,
+        tip=tip,
+        tree=world.git.tree(where, tip),
+        base_in_tip=world.git.is_ancestor(where, base, tip),
+    )
+    proposed = Proposed(
+        tip=approved, base=base, green=False, who_acts="owner", at=MOMENT
+    )
+    his = Standing(tip=approved, reasons_digest="d", by_act="board", at=MOMENT)
+    landing = Landing(proposed=proposed, standing=his)
+    return propose_onto.approved(world.git, where, landing, now)
+
+
+def test_gits_merge_of_the_approved_tip_is_the_tree_of_each_clean_rebase_and_of_no_repair(
+    tmp_path: Path,
+) -> None:
+    world = real_world(tmp_path)
+    where = task_worktree(world)
+    approved = commit_file(world, where, "a.txt", b"a\n")
+    assert not onto_of(world, where, approved)  # the same tip: git is not asked
+    for line in (b"one\n", b"two\n"):
+        world.outside_commit("main", {"docs.md": line})
+        world.git.fetch(where)
+        assert not onto_of(world, where, approved)  # the tip does not hold the base yet
+        assert isinstance(world.git.rebase(where, "origin/main", reapply=False), str)
+        assert onto_of(world, where, approved)
+    # a builder's repair after the rebase changes the tree he approved
+    commit_file(world, where, "src/report.py", b"total = 0\n")
+    assert not onto_of(world, where, approved)
+    # a tip proposed before that git does not have is git's fault, never a quiet False
+    with pytest.raises(Unanswered):
+        onto_of(world, where, "0" * 40)
+
+
+def test_gits_merge_of_the_approved_tip_over_a_conflict_carries_nothing(
+    tmp_path: Path,
+) -> None:
+    world = real_world(tmp_path)
+    where = task_worktree(world)
+    approved = commit_file(world, where, "README.md", b"ours\n")
+    world.outside_commit("main", {"README.md": b"theirs\n"})
+    world.git.fetch(where)
+    stopped = world.git.rebase(where, "origin/main", reapply=False)
+    assert stopped == Conflict(files=("README.md",))
+    (where / "README.md").write_bytes(b"ours\n")
+    world.git.stage(where, ("README.md",))
+    assert isinstance(world.git.go_on(where), str)
+    assert isinstance(world.git.merge_tree(where, "origin/main", approved), Conflict)
+    assert not onto_of(world, where, approved)

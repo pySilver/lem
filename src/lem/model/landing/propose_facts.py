@@ -44,8 +44,10 @@ class Facts(Frozen, frozen=True, kw_only=True):
     head of each item another open task's branch adds, with that task (`heads_elsewhere`), the
     notes, a feature's parts, each a line, where the checks ran as the text is written
     (`propose_runs.Runs`), and the text of each pick by time's event document by the pick's
-    number, "" when its file is not there (`events`). The items under the bar carry their text
-    and any reason."""
+    number, "" when its file is not there (`events`); and whether git's merge of the tip the
+    owner approved, proposed before, onto origin's base as it is now is the tree of the tip
+    now, which holds that base (`approved_onto`, `carry.proposed_carries`), False where it was
+    not asked. The items under the bar carry their text and any reason."""
 
     changed: tuple[str, ...] = ()
     settings: Settings = Settings()
@@ -59,6 +61,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     parts: tuple[str, ...] = ()
     runs: Runs = Runs()
     events: tuple[tuple[int, str], ...] = ()
+    approved_onto: bool = False
 
 
 def small(record: Record) -> bool:

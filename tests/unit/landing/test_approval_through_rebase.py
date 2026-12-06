@@ -10,6 +10,12 @@ run goes. Three cases of 2026-11-30 broke it, each held here by the rule that br
   bar now, and the review's list, which the rebase carries, stands through the run;
 - the front read the ended judgment of the proposal before his newer word as the end of that
   word, so another task merged during the run (pull request 125 merged while 123 ran).
+
+Two more of 2026-12-03 and 2026-11-30 broke it, held by git's merge of the tip he approved onto
+the base now (`carry.proposed_carries`, `onto`): his approval of a tip that no review covers
+ended at one clean rebase (pull request 192), and his approval that one proposal carried ended
+after two more clean rebases before the next. A repair after a red run on the new base still
+ends it (the plan of 2026-12-06, criteria 1 to 3).
 """
 
 import dataclasses
@@ -26,11 +32,13 @@ from lem.app.landing import (
     checks_output,
     checks_ready,
     checks_verdict,
+    propose_made,
 )
 from lem.model.landing import (
     bar,
     carry,
     merge_front,
+    proposal_carry,
     review_cover,
 )
 from lem.records.landing.checks import ChangeSize, Checked, Lowered, Outcome
@@ -38,12 +46,12 @@ from lem.records.landing.merge import Refused
 from lem.records.landing.propose import OwnerMerge
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Named, Reviewed
-from unit.landing import filed_story
+from unit.landing import filed_story, uncovered_story
 from unit.landing.merges import opened
 from unit.landing.test_base_rebuild import Here
 from unit.landing.test_carry import CARRIED, NEW
 from unit.landing.test_merge_front import rechecking, task_c
-from unit.landing.worlds import CHECKED, MOMENT, REVIEWED, RULES, world
+from unit.landing.worlds import CHECKED, MOMENT, PULL, REVIEWED, RULES, world
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -318,3 +326,96 @@ def test_his_newer_word_holds_the_front_though_the_proposal_before_it_ended_the_
         landing=replace(landing, proposed=ended, standing=stands, refused=refused),
     )
     assert merge_front.front((task_c(), front)) == "task-a"
+
+
+def test_his_approval_of_a_tip_no_review_covers_stands_over_a_clean_rebase(
+    tmp_path: Path,
+) -> None:
+    # pull request 192: proposed not green at the commit no review read, his word, Lem's
+    # refusal for the moved base, a rebase with no conflict and a green run
+    found = uncovered_story.told(tmp_path)
+    landing = landing_of(found)
+    assert landing.based is not None
+    assert landing.based.carried is False  # no review's carry reaches the tip now
+    assert not carry.proposed_carries(landing, found.world)
+    assert found.proposed.owner_merge == STANDS
+    assert found.onto
+    assert not found.proposed.green
+    # the merge agent's read carries with its real verdict, so no fresh read runs
+    assert found.read is not None
+    assert (found.read.verdict, found.read.carried_from, found.read.tip) == (
+        "call",
+        landing.reads[0].tip,
+        found.world.tip,
+    )
+    assert found.proposed.merge_review == "carried"
+    approval = proposal_carry.approval(
+        found.record, found.world, found.proposed, onto=found.onto
+    )
+    assert approval is not None
+    assert approval.tip == found.world.tip
+
+
+def proposed_and_refused(found: filed_story.Proposal) -> Record:
+    """The record `propose` writes for the proposal `found`, then his merge of its tip
+    refused once more for a moved base, and the landing preparing again."""
+    approval = proposal_carry.approval(
+        found.record, found.world, found.proposed, onto=found.onto
+    )
+    record = propose_made.opened(
+        found.record, made=found.proposed, pull=PULL, read=found.read, approval=approval
+    )
+    tip = found.proposed.tip
+    refused = Refused(
+        tip=tip, source="lem", kind="base", line="moved", by="owner", at=LATER
+    )
+    landing = replace(
+        landing_of_record(record), refused=refused, phase="preparing", pushed=tip
+    )
+    return replace(record, landing=landing)
+
+
+def test_his_approval_a_proposal_carried_stands_over_two_more_clean_rebases(
+    tmp_path: Path,
+) -> None:
+    # pull request 140: his approval of a1 stands at a2 after one clean rebase; origin's base
+    # moves twice before the next proposal, and Lem rebases a2 to a3, then a3 to a4
+    story = filed_story.rebased(filed_story.approved(tmp_path))
+    first = filed_story.proposal(story)
+    assert first.proposed.owner_merge == STANDS
+    record = proposed_and_refused(first)
+    context = dataclasses.replace(story.context, record=record)
+    story = dataclasses.replace(story, context=context)
+    story = filed_story.rebased(filed_story.moved_again(story))
+    story = filed_story.rebased(filed_story.moved_again(story))
+    found = filed_story.proposal(story)
+    landing = landing_of(found)
+    a2, a4 = first.proposed.tip, found.proposed.tip
+    assert len({a2, *story.rebased}) == 3
+    assert landing.based is not None and landing.based.before not in {a2, a4}
+    # the review's carry alone does not reach a4 from a2: git's merge of a2 onto the base does
+    assert not carry.proposed_carries(landing, found.world)
+    assert found.proposed.owner_merge == STANDS
+    assert found.onto
+    assert found.read is not None and found.read.carried_from == a2
+
+
+def test_a_repair_no_review_read_after_a_red_run_on_the_new_base_ends_his_approval(
+    tmp_path: Path,
+) -> None:
+    # pull request 150: his approval of b1, a red run on the new base, and a builder's
+    # repair b3 that changes src/report.py, which no review reads
+    found = uncovered_story.repaired(tmp_path)
+    landing = landing_of(found)
+    assert landing.based is not None
+    assert found.proposed.tip not in {landing.based.tip, landing.based.before}
+    assert not found.onto
+    assert found.proposed.owner_merge == OwnerMerge(
+        state="ended", why="the tip changed after the rebase"
+    )
+    assert found.read is None
+    assert found.proposed.merge_review is None
+    approval = proposal_carry.approval(
+        found.record, found.world, found.proposed, onto=found.onto
+    )
+    assert approval is None

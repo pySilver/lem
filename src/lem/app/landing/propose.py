@@ -6,7 +6,9 @@ of each finding called under the bar, which may stop the step once; then the tex
 published at a path of its own, the push carries a lease on Lem's last push and is recorded
 before the forge's call, and the forge's pull request is the task's own, edited, or a new one.
 A run cut off anywhere finds what it did in git and on the forge. A feature's text lists its
-parts (`model/landing/feature_said.py`).
+parts (`model/landing/feature_said.py`). The proposal alone asks git whether the tip the owner
+approved merges onto origin's base as the tip now (`propose_onto.py`), which carries his
+approval over a clean rebase.
 """
 
 from dataclasses import replace as with_record
@@ -21,6 +23,7 @@ from lem.app.landing import (
     pr_text,
     propose_made,
     propose_marks,
+    propose_onto,
     propose_push,
     propose_seen,
     step,
@@ -45,6 +48,7 @@ def written(
         found,
         parts=feature_said.lines(context.world),
         events=pr_events.texts(context.folder, context.record),
+        approved_onto=propose_onto.seen(context),
     )
     proposal = propose.decide(context.record, context.world, facts, title)
     if isinstance(proposal, Refusal):

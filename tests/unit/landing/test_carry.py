@@ -1,17 +1,22 @@
 """Carry and coverage over a rebase (`model/landing/carry.py`, `rebased.py`, `resolution.py`,
 `merge_approval.py`; `landing.md` D), from the facts `base` gathered: git's merge of the reviewed
 tip onto the new base against the new tree, never a record of the rebase; each carry anchored on
-the tip proposed before, as `land.tip_carry` and `land.moved_carry` on `main` anchor it."""
+the tip proposed before, as `land.tip_carry` and `land.moved_carry` on `main` anchor it. The
+owner's approval of the tip proposed before carries by git's merge of that tip onto the base now
+too (`onto`), and the merge agent's read with it only while his approval still stands."""
 
 from datetime import timedelta
 
 import pytest
 from msgspec.structs import replace
 
+from lem.model.criteria import contract
 from lem.model.landing import (
     base,
     carry,
+    merge,
     merge_approval,
+    merge_approval_keys,
     merge_texts,
     proposal_carry,
     propose,
@@ -19,6 +24,7 @@ from lem.model.landing import (
     resolution,
 )
 from lem.model.landing.rebased import Clash
+from lem.records.criterion import Criterion
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import OwnerMerge, Standing
 from lem.records.landing.record import Landing
@@ -26,6 +32,7 @@ from lem.records.landing.review import Counts
 from lem.records.landing.start import Resolution
 from unit.landing.merges import opened
 from unit.landing.worlds import (
+    APPROVED,
     BASE,
     BASED,
     CHECKED,
@@ -546,3 +553,88 @@ def test_a_merge_read_carries_no_call_over_a_change_of_the_one_lab_setting() -> 
     proposed, read = proposal_carry.judged(replace(opened(), landing=before), NOW, new)
     assert read is None
     assert proposed.merge_review is None
+
+
+# Two clean rebases after the proposal of A2, a rebase of the reviewed tip TIP: origin moved
+# from AT_A2 to AT_A3, Lem rebased A2 to A3, then onto MOVED, A3 to NEW (a4). The review of TIP
+# carried over each rebase, but no proof of `proposed_carries` joins A2 to NEW.
+A2 = "5" * 40
+A3 = "6" * 40
+AT_A2 = "7" * 40
+TWICE = replace(CARRIED, before=A3, reviewed=TIP)
+GREEN_A2 = replace(PROPOSED, tip=A2, base=AT_A2, reason_keys=())
+MERGE_A2 = replace(READ, tip=A2, base=AT_A2)
+TWO_ON = Landing(reviews=(REVIEWED,), reads=(MERGE_A2,), based=TWICE, proposed=GREEN_A2)
+HIS_A2 = Standing(
+    tip=A2,
+    reasons_digest=merge_texts.digest_of(GREEN_A2.reasons, GREEN_A2.contract),
+    by_act="board",
+    at=MOMENT,
+    reason_keys=(),
+)
+AT_A4 = replace(GREEN_A2, tip=NEW, base=MOVED)
+
+
+def test_his_approval_of_the_tip_proposed_before_carries_by_gits_merge_of_it_alone() -> (
+    None
+):
+    his = replace(TWO_ON, standing=HIS_A2)
+    assert carry.approved_tip(his) == A2
+    assert not carry.proposed_carries(his, NOW)
+    assert carry.proposed_carries(his, NOW, onto=True)
+    # with no approval of his, or his approval of another tip, git's merge counts for nothing
+    for other in (TWO_ON, replace(TWO_ON, standing=replace(HIS_A2, tip=TIP))):
+        assert carry.approved_tip(other) is None
+        assert not carry.proposed_carries(other, NOW, onto=True)
+    assert carry.approved_tip(replace(his, proposed=None)) is None
+
+
+def test_a_merge_read_with_no_approval_of_his_carries_nothing_over_two_clean_rebases() -> (
+    None
+):
+    # a green proposal at A2, the merge agent's `merge`, no word of the owner's
+    record = replace(opened(), landing=TWO_ON)
+    for onto in (False, True):
+        assert carry.read_carries(TWO_ON, NOW, onto=onto) is None
+        proposed, read = proposal_carry.judged(record, NOW, AT_A4, onto=onto)
+        assert read is None
+        assert (proposed.merge_review, proposed.owner_merge) == (None, None)
+
+
+def test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_read() -> (
+    None
+):
+    record = replace(opened(), landing=replace(TWO_ON, standing=HIS_A2))
+    # with the same criteria his approval stands at a4, and the merge read carries with it
+    kept, read = proposal_carry.judged(record, NOW, AT_A4, onto=True)
+    assert kept.owner_merge == OwnerMerge(
+        state="stands", why="the change and its reasons stay"
+    )
+    assert read is not None and read.carried_from == A2
+    # the owner approves a change of the criteria before the proposal at a4
+    second = Criterion(number=2, text="The logout works.", no_test="it keeps behavior")
+    approval = replace(
+        APPROVED, number=2, replaces=1, criteria=(*APPROVED.criteria, second)
+    )
+    criteria = replace(record.task.criteria, criteria=(*APPROVED.criteria, second))
+    criteria = replace(criteria, approvals=(*criteria.approvals, approval))
+    changed = replace(record, task=replace(record.task, criteria=criteria))
+    mark = contract.mark(changed.task)
+    assert mark != GREEN_A2.contract
+    made = replace(AT_A4, contract=mark)
+    ended, read = proposal_carry.judged(changed, NOW, made, onto=True)
+    assert ended.owner_merge == OwnerMerge(
+        state="ended", why=merge_approval_keys.CRITERIA
+    )
+    assert read is None
+    assert ended.merge_review is None
+    approval_after = proposal_carry.approval(changed, NOW, ended, onto=True)
+    assert approval_after is None
+    landing = changed.landing
+    assert landing is not None
+    after = replace(
+        changed,
+        landing=replace(landing, proposed=ended, standing=approval_after, pushed=NEW),
+    )
+    # the merge is the merge agent's now, and no read of a4 lets it go
+    assert merge.authority(after, NOW) is not None

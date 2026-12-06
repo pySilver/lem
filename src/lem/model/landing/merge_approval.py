@@ -11,11 +11,12 @@ Three acts write it:
   (`merge_standing.kept`, `front_kept.kept`, `behind_kept.behind`);
 - the carry: a new proposal judges it, and the proposal keeps the view of the rule (`judged`):
   it stands while it was his merge of the tip proposed before, that tip carries onto the tip
-  now, the criteria are the same and each reason is one he approved; else why not
-  (`merge_approval_why.py`). It moves to the new tip while the change and the criteria carry,
-  a new reason too, which holds it only while it is there; it goes when the change or the
-  criteria are not his, or, for an approval with no keys or keys of the first form, when the
-  reasons' words changed (`moved`);
+  now (a review's carry, a resolution's, or git's merge of that tip onto origin's base as it is
+  now, which is the tip's tree: `carry.proposed_carries`), the criteria are the same and each
+  reason is one he approved; else why not (`merge_approval_why.py`). It moves to the new tip
+  while the change and the criteria carry, a new reason too, which holds it only while it is
+  there; it goes when the change or the criteria are not his, or, for an approval with no keys
+  or keys of the first form, when the reasons' words changed (`moved`);
 - the clear: a landing that starts over ends it, and its proposal says why (`cleared`).
 
 Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to

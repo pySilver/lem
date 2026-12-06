@@ -1,4 +1,13 @@
-"""What the new proposal keeps of the merge read and the owner's word."""
+"""What the new proposal keeps of the merge read and the owner's word.
+
+`onto` is the one fact of the proposal that only `propose` asks git
+(`app/landing/propose_onto.py`): whether git's merge of the tip the owner approved, proposed
+before, onto origin's base as it is now is the tree of the tip now (`carry.proposed_carries`).
+It carries his approval over a clean rebase that no review's carry reaches, and the merge
+agent's read with it only while his approval still stands after the new proposal: where the
+same proposal ends it (a change of the criteria, a new reason), the merge is the merge agent's,
+and its read carries by the review's proofs alone.
+"""
 
 from typing import TYPE_CHECKING
 
@@ -37,11 +46,12 @@ def repaired(record: Record, landing: Landing, world: World) -> bool:
 
 
 def carried_read(
-    landing: Landing, world: World, proposed: Proposed, *, conflict: bool
+    landing: Landing, world: World, proposed: Proposed, *, conflict: bool, onto: bool
 ) -> MergeRead | None:
-    """The usable read over the resolution (`resolution.carries`) or the clean rebase."""
+    """The usable read over the resolution (`resolution.carries`) or the clean rebase, `onto`
+    among its proofs (`carry.read_carries`)."""
     if not conflict:
-        return carry.read_carries(landing, world)
+        return carry.read_carries(landing, world, onto=onto)
     return resolution.carries(landing, world, careful=careful(landing, proposed))
 
 
@@ -55,41 +65,53 @@ def resolved(landing: Landing, world: World, proposed: Proposed) -> bool:
     return resolution.tip_carries(landing, world, careful=careful(landing, proposed))
 
 
-def carries(record: Record, world: World, proposed: Proposed) -> bool:
+def carries(
+    record: Record, world: World, proposed: Proposed, *, onto: bool = False
+) -> bool:
     """Whether the tip proposed before carries onto the new proposal: over a resolution a
-    review read, a clean rebase git showed (`carry.proposed_carries`), or a builder's repair
-    after red checks that a review read (`repaired`)."""
+    review read, a clean rebase git showed (`carry.proposed_carries`, with `onto` for his
+    approval of that tip), or a builder's repair after red checks that a review read
+    (`repaired`)."""
     landing = record.landing or Landing()
     return (
         resolved(landing, world, proposed)
-        or carry.proposed_carries(landing, world)
+        or carry.proposed_carries(landing, world, onto=onto)
         or repaired(record, landing, world)
     )
 
 
-def approval(record: Record, world: World, proposed: Proposed) -> Standing | None:
+def approval(
+    record: Record, world: World, proposed: Proposed, *, onto: bool = False
+) -> Standing | None:
     """The owner's approval after the new proposal `proposed` (`merge_approval.moved`)."""
     landing = record.landing or Landing()
     return merge_approval.moved(
-        landing, proposed, carried=carries(record, world, proposed)
+        landing, proposed, carried=carries(record, world, proposed, onto=onto)
     )
 
 
 def judged(
-    record: Record, world: World, proposed: Proposed
+    record: Record, world: World, proposed: Proposed, *, onto: bool = False
 ) -> tuple[Proposed, MergeRead | None]:
-    """Compute both judgments before the new proposal replaces the old one."""
+    """Compute both judgments before the new proposal replaces the old one: his approval
+    first, since the read carries by `onto` only while it still stands."""
     landing = record.landing or Landing()
     resolved_carry = resolved(landing, world, proposed)
-    read = carried_read(landing, world, proposed, conflict=resolved_carry)
-    if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
-        read = None  # branch.one_lab changed: a fresh read judges who merges
     judgment = merge_approval.judged(
         landing,
         proposed,
-        carried=carries(record, world, proposed),
+        carried=carries(record, world, proposed, onto=onto),
         heard=merge_approval_keys.heard(record),
     )
+    read = carried_read(
+        landing,
+        world,
+        proposed,
+        conflict=resolved_carry,
+        onto=onto and judgment is not None and judgment.state == "stands",
+    )
+    if green_owner.one_lab(landing.proposed) != green_owner.one_lab(proposed):
+        read = None  # branch.one_lab changed: a fresh read judges who merges
     why = (
         "The merge review carries after the read of the resolution."
         if resolved_carry
