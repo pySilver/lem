@@ -12,10 +12,15 @@ Size: full, because the close gets a new refusal, and the stage text of a change
    3. No session of the task opened after the build session, so the close refuses with the code `no-next-session`.
    4. Its fix says to do what the refusal of `lem session next go-alone-and-the-count-of-waits` says, and to run it again.
    5. The build session stays open, and no close of it is on record.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_use_cases.py::test_a_handoff_close_refuses_until_next_opened_the_tasks_next_session` in `tests/unit/sessions/test_use_cases.py`
 2. A close for a handoff after `lem session next` opened the next session closes the old session as before: the build session of gift-note closes once the owner left it, after the landing session of gift-note opened.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_use_cases.py::test_a_handoff_close_after_next_opened_closes_once_the_owner_left_the_session` in `tests/unit/sessions/test_use_cases.py`
 3. A task that waits in the queue closes its session for a handoff with no next session: gift-note-on-invoice is queued after gift-note-in-export, and the close of its session with `--why handoff` closes it as before.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_use_cases.py::test_a_queued_tasks_session_closes_for_a_handoff_with_no_next_session` in `tests/unit/sessions/test_use_cases.py`
 4. A close for another reason than a handoff needs no next session: the session of a landed task closes with `--why ended`, and the session of a task the owner dropped closes with `--why owner`, as before.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_use_cases.py::test_a_close_for_the_end_or_for_the_owner_needs_no_next_session` in `tests/unit/sessions/test_use_cases.py`
 5. The stage text of a change of phase says to start the close only after `lem session next` printed `ok`, and, on its refusal, to do its fix and run it again.
+   - no test: a sentence of the stage text `skills/lem/prompts/session.md`, "A change of phase"; a real task is its test
 
 ## How it works
 
