@@ -47,3 +47,27 @@ Size: full, because two parts change: three rules of the builder's text and a ne
 
 - That a builder follows the shorter rules as well as the longer ones. Only real tasks show that; the machine checks of each rule stay as they are.
 - The split of `skills/lem/stages/land.md` and the audit's other `move` verdicts: not in this task.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its status line showed GPT 6.2 Sol, high. Another family than the defender's.
+- the defender: Claude Code, Opus 5.5, high (its status line).
+
+Five turns, six questions, the bound 26.
+
+1. **Proof for the new guard (criteria 1 to 4).** The red run lays the test files over the base, where the guard's own cases pass too or fail only for `agents/lem-builder.md`. Repaired (e17e5eb72): the decision "How each criterion is proved". The reviewer: holds, a layer over "A limit is a ceiling, not a ratchet" (cited: the owner's words of 2026-12-06): the real-tree case cannot show criterion 4's equality; one word less in `skills/lem/stages/nap.md` with its limit at 416 passes. No refutation. A design choice, with question 2: the kept decision, a ceiling guard whose first table is written by count, against a check that the first table equals the counts. The ladder's decision: see "The ladder's picks" below.
+2. **The first limits on a moved base.** `fix/one-question-one-place` at `4104c5cf2` has 13,122 words in `land.md` and 2,081 in `status.md`, against 12,954 and 2,084 at `fe2f457f7`. Repaired (4b17e9d71): the decision "Until this task lands, its table follows its own base". The reviewer: holds, at the cause: a rebase that only lowers a count fails no check and leaves a limit above its count. No refutation. It names the same decision as question 1: one design choice with it.
+3. **Rule 10's report of a test that fails in the other builder's files.** Repaired (cc8dbfff0): task 1 keeps that duty. Closed: settled by the two, not checked by the review.
+4. **Rule 4's background run of a fenced test.** Repaired (5c604009b): task 1 keeps it, since the hook's deny (`src/lem/hooks/load_fence.py`, lines 126 and 127) never reaches a builder that fences from its first run. Closed: settled by the two, not checked by the review.
+5. **Where the owner-only rule for a raised limit lives.** Repaired (421263d81): task 2 writes it as a bullet of `docs/rulings/rulings.md`. Closed: settled by the two, not checked by the review.
+6. **The messages for a file with no limit and a limit with no file.** Repaired (86a2ea147): task 2 gives three messages. The reviewer: holds, a layer over "a new line raises the total", a choice of the repair with no cite: a split that moves 40 words from `nap.md` into `nap-notes.md` keeps the total and raises no limit, yet the message asks for the owner's word. No refutation. A design choice, for the ladder.
+
+Mechanisms the repairs added: none. The decision of question 2 sits on criterion 4 ("each limit is the file's count on the branch"), at the cause by the reviewer's word. The decision of question 1 is a layer over the ceiling decision, which cites the owner's words.
+
+Questions raised after the first turn: none. Additions refused as unpriced: none.
+
+What changed in the plan: task 1 (questions 3 and 4) keeps two duties of rules 10 and 4; task 2 (questions 2, 5 and 6) takes its counts on the newest base, writes the ruling bullet and gives three messages; the decisions gain "How each criterion is proved" (question 1) and "Until this task lands, its table follows its own base" (question 2).
+
+Agreement carries no authority: the review before the pull request reads each settled position as a claim.
