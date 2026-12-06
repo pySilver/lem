@@ -84,8 +84,8 @@ the Inbox, and `lem doctor` tells you what to do.
 
 ### Your yes to the criteria
 
-In a talk, the criteria come to you as one page over the session at the Mac, and nothing goes to
-the Inbox. When you are busy, the criteria of a request that another person wrote go to the Inbox
+In a talk, the criteria of the standard track come to you as one page over the session at the Mac.
+Nothing goes to the Inbox. When you are busy, the criteria of a request that another person wrote go to the Inbox
 instead, as one question. At the top, the text has these parts:
 
 - The result of the personas' read in one line, or why the personas did not read the criteria.
