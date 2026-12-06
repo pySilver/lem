@@ -1,5 +1,8 @@
-"""Jev's read at a proposal (`model/landing/propose_jev.py`): ask once about a finding
-called under the bar and keep the answer before refusing one Jev reads as over the bar."""
+"""Jev's read of a finding called under the bar (`model/landing/propose_jev.py`): ask once
+about each, keep each answer before the next call, and refuse one Jev reads as over the bar.
+`file` asks through `asked_once` before its commit (`app/landing/filing.py`), and the review's
+read through `before_review` before the review reads the tip (`app/landing/jev_items.py`),
+each under the same key, so `propose` finds that read and does not ask again."""
 
 from dataclasses import replace as with_record
 from typing import TYPE_CHECKING
@@ -7,7 +10,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import jev_reads, judge_same
-from lem.model.landing import propose_jev
+from lem.model.landing import jev_stops, propose_jev
 from lem.ports import judge as jev
 from lem.records.landing.review import JevRead
 
@@ -52,8 +55,10 @@ def gathered(
     return context, reads
 
 
-def stop(context: Context, over: dict[propose_jev.Asked, float]) -> None:
-    """Keep which findings stopped the proposal before giving the refusal."""
+def stop(
+    context: Context, over: dict[propose_jev.Asked, float], stops: jev_stops.Stops
+) -> None:
+    """Keep which findings stopped the step before giving the refusal."""
     keys = {one.key for one in over}
     reads = []
     for one in jev_reads.of(context.record):
@@ -62,25 +67,47 @@ def stop(context: Context, over: dict[propose_jev.Asked, float]) -> None:
         else:
             reads.append(one)
     jev_reads.kept_all(context, tuple(reads))
-    raise propose_jev.refused(
+    raise stops.refuses(
         context.record.task.slug,
         {finding.label: score for finding, score in over.items()},
     )
 
 
-def read(context: Context, findings: Findings) -> tuple[Words, Record]:
-    """Check the saved verdicts against the findings as they stand on this proposal."""
+def asked_once(context: Context, findings: Findings) -> tuple[Context, Words]:
+    """Jev's read of each finding, asked once, through the judge when the team sends a
+    finding's text to Jev (`judge_same.sends`), and kept in the record before the next call."""
     judge = (
         context.ports.judge
         if findings and judge_same.sends(context.workspace.checkout)
         else None
     )
-    context, reads = gathered(context, findings, judge)
+    return gathered(context, findings, judge)
+
+
+def checked(
+    context: Context, findings: Findings, stops: jev_stops.Stops
+) -> tuple[Context, Words]:
+    """Jev's read of each finding, asked once, or the refusal of `stops` for the findings it
+    stops."""
+    context, reads = asked_once(context, findings)
     over = {
         one: score
         for one in findings
-        if (score := propose_jev.blocked(one, reads[one.key])) is not None
+        if (score := stops.blocks(one, reads[one.key])) is not None
     }
     if over:
-        stop(context, over)
+        stop(context, over, stops)
+    return context, reads
+
+
+def read(context: Context, findings: Findings) -> tuple[Words, Record]:
+    """Check the saved verdicts against the findings as they stand on this proposal."""
+    context, reads = checked(context, findings, jev_stops.AT_PROPOSE)
     return {one.label: reads[one.key] for one in findings}, context.record
+
+
+def before_review(context: Context, findings: Findings) -> Context:
+    """Jev's read of each item, before the review reads the tip: refused once for an item
+    over the bar, and again while it gives no reason."""
+    context, _ = checked(context, findings, jev_stops.BEFORE_REVIEW)
+    return context

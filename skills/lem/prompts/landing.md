@@ -176,7 +176,8 @@ fails or the criterion it breaks.
    branch. Name each in your reply by its number, with the file, the commit and what was wrong, so
    that the pull request lists it under "Fixed on the way"; the message of each commit names it
    as rule 6 says. The rest you neither fix nor file: `lem land file` filed an item for each of them
-   after the review, by the review's call, and the pull request names under "Seen, not filed" each
+   after the review, by the review's call, or `worth: later` where Jev read one the review called
+   under the bar as over it, and the pull request names under "Seen, not filed" each
    one that an open item holds. An item of the backlog folder you leave as it is.
 4. Change nothing else. The next round reviews what you changed, and it is the last one.
 5. Hold your own lines to the list of "The polish pass" above, items 1 to 4: the polish pass ran

@@ -78,9 +78,26 @@ that can hold the same defect. The items that the branches of other open tasks a
 Lem gives each such item with its text and the task that adds it, so the agent reads it without
 the branch of that task. When such an item holds the defect, the agent files no second item, and
 the pull request names that item and its task. When Jev is off, the agent reads the same list
-itself. Jev also reads each defect that an agent calls under the bar. When Jev reads it as over
-the bar, the agent looks at it again. [`[jev]`](settings.md#jev) tells what Jev gets, and how to
-stop it.
+itself.
+
+Jev also reads one time each defect that an agent calls under the bar:
+
+- An item with `worth: no` that an agent files before the review: Jev reads it before the review
+  starts. When Jev reads it as over the bar, the agent looks at it again. The agent changes the
+  item to `worth: later`, or keeps `worth: no` and gives the reason in the item. The review then reads the item as it
+  is.
+- An item that `lem land file` writes after the review: Jev reads it before the commit. When Jev
+  reads it as over the bar, the item gets `worth: later` in that commit.
+- A line of the notes with `under:`: Jev reads it before the pull request. When Jev reads it as
+  over the bar, the agent looks at it again and can change the line in the notes.
+- An item with `worth: no` that no step before asked Jev about: Jev reads it before the pull
+  request. An item that an agent commits after the second review is an example. When Jev reads it
+  as over the bar, the step stops one time. The item stays as it is.
+
+So a score of Jev makes no commit after the last review, and the review covers the change that
+the pull request shows. The line of each item with `worth: no`, and of each line of the notes,
+shows the score of Jev.
+[`[jev]`](settings.md#jev) tells what Jev gets, and how to stop it.
 
 ## The time and the tokens
 

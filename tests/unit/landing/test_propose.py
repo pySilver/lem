@@ -1875,9 +1875,9 @@ def test_a_jev_refusal_names_every_score_and_the_existing_decision_options() -> 
             '"a.md" (Jev: 0.90); "b.md" (Jev: 0.70)'
         ),
         (
-            "look at the finding again: make its item `worth: later` (a commit, so lem land "
-            "checks fix-the-login runs first), or keep `worth: no` with its `Decided against:` line, "
-            "or keep the notes line `under:` with its reason; Jev is not asked again about it"
+            "look at the finding again: change the notes line `under:`, or keep it with its "
+            "reason; an item stays as it is, and its line in the pull request ends with Jev's "
+            "score; then lem land propose fix-the-login again; Jev is not asked again about it"
         ),
     )
 

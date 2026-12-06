@@ -647,6 +647,13 @@ def written_into_record(world: World, change: Callable[[Record], Record]) -> Non
     tasks.update(state, SLUG, change, found.revision)
 
 
+def read_refused(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
+    """`lem land read SLUG`, which Jev's read of an item refuses before the brief."""
+    envelope = lem(capsys, world.checkout, "land", "read", SLUG)
+    assert envelope["ok"] is False, envelope
+    return envelope["refusal"]
+
+
 @pytest.mark.parametrize(
     "changed_defect", [False, True], ids=["same-defect", "new-defect"]
 )
@@ -660,17 +667,16 @@ def test_jev_checks_the_contents_of_an_item_and_requires_its_reason_on_retry(
     world = made(tmp_path, monkeypatch)
     upto(capsys, world, "checks")
     item = HELD_TEXT.replace("worth: later", "worth: no")
-    changed(capsys, world, {HELD: item}, "docs: file the defect")
-    reviewed(capsys, world, outside=[])
     judge = judge_of(world)
     judge.over[OVER["title"]] = 0.85
-    assert proposal(capsys, world)["refusal"]["code"] == "jev-over"
+    changed(capsys, world, {HELD: item}, "docs: file the defect")
+    assert read_refused(capsys, world)["code"] == "jev-over"
     if changed_defect:
         item = item.replace(OVER["what"], "README.md links to a deleted license file")
         changed(capsys, world, {HELD: item}, "docs: describe the other defect")
-        reviewed(capsys, world, outside=[])
-    assert proposal(capsys, world)["refusal"]["code"] == "jev-over"
-    assert world.acts.counted()["push"] == 0
+    # An item that still gives no reason stops the read again, and Jev is not asked again.
+    assert read_refused(capsys, world)["code"] == "jev-over"
+    assert world.record()["landing"].get("reviews", []) == []
     expected = [OVER["what"]]
     if changed_defect:
         expected.append("README.md links to a deleted license file")
@@ -679,11 +685,42 @@ def test_jev_checks_the_contents_of_an_item_and_requires_its_reason_on_retry(
 
     item += "\nDecided against: the license is in the repository root.\n"
     changed(capsys, world, {HELD: item}, "docs: give the reason")
-    if not changed_defect:
-        reviewed(capsys, world, outside=[])
+    reviewed(capsys, world, outside=[])
     assert proposal(capsys, world)["ok"]
     assert [defect.what for defect in judge.asked] == expected
     assert "Jev: 0.85" in world.forge.bodies[1]
+
+
+def test_the_read_asks_jev_about_a_builder_s_item_before_the_review_reads_the_tip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "checks")
+    judge = judge_of(world)
+    judge.over[OVER["title"]] = 0.81
+    # The polish pass files an item with `worth: no` in a commit of its own.
+    item = HELD_TEXT.replace("worth: later", "worth: no") + (
+        "\nDecided against: one reader of the README asked for it.\n"
+    )
+    changed(capsys, world, {HELD: item}, "docs(backlog): the README names no licence")
+    refused = read_refused(capsys, world)
+    assert refused["code"] == "jev-over"
+    assert f'"{HELD}" (Jev: 0.81)' in refused["why"]
+    assert "a commit" in refused["fix"]
+    assert world.record()["landing"].get("reviews", []) == []
+    # A builder makes the item `worth: later` in a commit; the checks run on the new tip.
+    changed(
+        capsys, world, {HELD: HELD_TEXT}, "docs(backlog): the licence is worth later"
+    )
+    assert next_step(capsys, world)["result"]["step"] == "read"
+    reviewed(capsys, world, outside=[])
+    tip = run_git(world.worktree, "rev-parse", "HEAD")
+    assert world.record()["landing"]["reviews"][-1]["tip"] == tip
+    proposed = proposal(capsys, world)
+    assert proposed["ok"] is True, proposed
+    assert proposed["result"]["green"] is True
+    assert world.forge.bodies[1].startswith("**Green.**")
+    assert [defect.title for defect in judge.asked] == [OVER["title"]]
 
 
 QUIET = {
@@ -967,3 +1004,57 @@ def test_filing_keeps_dispositions_and_leaves_checks_due_after_a_code_commit(
     assert next_step(capsys, world)["result"]["step"] == "checks"
     assert command("land", "checks", "SLUG")(capsys, world)["ok"] is True
     assert next_step(capsys, world)["result"]["step"] == "read"
+
+
+STALE = {
+    "where": "NOTES.md:stale",
+    "title": "the notes keep a stale link",
+    "what": "NOTES.md links to a page the wiki moved",
+    "bar": "under",
+    "why": "nobody follows the link",
+}
+
+
+def test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto_review(capsys, world)
+    judge = judge_of(world)
+    judge.over[UNDER["title"]] = 0.77
+    judge.over[STALE["title"]] = 0.30
+    reviewed(capsys, world, outside=[UNDER, STALE])
+    filed = file_step()(capsys, world)
+    assert filed["ok"] is True, filed
+    # Criterion 2: `file` itself keeps Jev's 0.30 read of the item that stays `worth: no`.
+    reads = world.record()["landing"].get("jev", [])
+    assert [(read.get("path"), read.get("score")) for read in reads] == [
+        (None, 0.77),
+        (None, 0.30),
+    ]
+    assert [(one["finding"], one.get("worth")) for one in filed["result"]] == [
+        ("r1.1", "later"),
+        ("r1.2", "no"),
+    ]
+    assert commits_of(world) == [
+        f"docs(backlog): what review round 1 saw outside {SLUG}"
+    ]
+    raised = (world.worktree / "docs/backlog/the-notes-have-no-date.md").read_text()
+    assert raised.startswith("---\nworth: later\nwhere: NOTES.md\n")
+    assert "Decided against" not in raised
+    kept = (world.worktree / "docs/backlog/the-notes-keep-a-stale-link.md").read_text()
+    assert kept.rstrip().endswith("Decided against: nobody follows the link")
+    # The checks and the review cover the tip by the items `file` added.
+    assert next_step(capsys, world)["result"]["step"] == "propose"
+    proposed = proposal(capsys, world)
+    assert proposed["ok"] is True, proposed
+    assert proposed["result"]["green"] is True
+    body = world.forge.bodies[1]
+    assert body.startswith("**Green.**")
+    stale = next(
+        line
+        for line in body.splitlines()
+        if line.startswith("- `docs/backlog/the-notes-keep-a-stale-link.md`")
+    )
+    assert stale.endswith("Jev: 0.30")
+    assert [defect.title for defect in judge.asked] == [UNDER["title"], STALE["title"]]
