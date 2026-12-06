@@ -17,8 +17,8 @@ The cause: no code writes the owner's wait on a plan, `OwnerHold(on="plan")`. Th
 `model/criteria/waits.py` for `criteria`. The move to `planned` goes through `holds.moved`, whose
 `left` keeps no hold but a release stop on a drop, so the task stands in `planned` with no hold.
 `model/owner/held.py` (`hold_rows`) and `addons/inbox/source.py` (`facts`) read the hold, so
-neither has a row or a message for the plan. A task opened with "plan only" or `/lem plan` waits
-the same way, with or without a "go alone". Found in the plan talk of the task
+neither has a row or a message for the plan. A task opened with "plan only" waits the same way,
+with or without a "go alone". Found in the plan talk of the task
 later-go-alone-runs-to-a-pull-request (question 1), whose reviewer ran both records through
 `waiting.rows`.
 
