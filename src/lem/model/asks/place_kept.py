@@ -16,6 +16,7 @@ from lem.records.holds import OwnerHold
 if TYPE_CHECKING:
     from lem.records.asks import Ask
     from lem.records.busy import Busy
+    from lem.records.holds import HoldPlace
     from lem.records.task import Task
 
 # The waits whose question the owner's hold itself keeps the place of.
@@ -35,6 +36,14 @@ def in_session(task: Task, busy: Busy | None) -> bool:
     if ask is None:
         return place.talk_on(task, hold.on, busy)
     return ask.place == place.IN_SESSION
+
+
+def held_at(task: Task, busy: Busy | None) -> HoldPlace | None:
+    """Where the question of the owner's hold on `task` waits (`in_session`), as `lem task
+    show` prints it; None for any other hold."""
+    if not isinstance(task.hold, OwnerHold):
+        return None
+    return place.IN_SESSION if in_session(task, busy) else place.IN_INBOX
 
 
 def carrying(task: Task, hold: OwnerHold) -> Ask | None:

@@ -10,7 +10,9 @@ from fakes.command import lem
 from fakes.records import MOMENT, record
 from lem.app.tasks import listing, ticket
 from lem.kernel.errors import Refusal
+from lem.model.asks import waits
 from lem.model.task import claim, tickets
+from lem.records.asks import Ask, CriteriaWait, Question
 from lem.records.holds import BreakerHold, OwnerHold
 from lem.records.tickets import Ticket, TicketStep
 from unit.task.spaces import made, read, refusal, result, rows, workspace
@@ -18,6 +20,7 @@ from unit.task.spaces import made, read, refusal, result, rows, workspace
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.records.asks import Place
     from lem.records.task import Status
     from lem.records.tickets import TicketAct
 
@@ -203,3 +206,35 @@ def test_show_names_where_the_question_of_the_owners_hold_waits(tmp_path: Path) 
     assert result(lem("task", "show", "alone", cwd=tmp_path))["hold_place"] == "inbox"
     made(where, "breaker", status="building", hold=BreakerHold(number=1, since=MOMENT))
     assert "hold_place" not in result(lem("task", "show", "breaker", cwd=tmp_path))
+
+
+def criteria_asked(where: Path, slug: str, kept: Place) -> None:
+    """A task whose criteria wait for the owner, with a hold of the default place and an open
+    ask of the criteria that its write kept in `kept`."""
+    hold = OwnerHold(on="criteria", line="the criteria wait", since=MOMENT)
+    task = record(slug, status="shaping", hold=hold).task
+    bound = CriteriaWait(question=waits.wait_id(task, hold), shown="d")
+    ask = Ask(
+        id="q1-20261205T080000Z",
+        kind="page",
+        path="ask/q1-20261205T080000Z/question.md",
+        digest="d",
+        title="The criteria",
+        thread=slug,
+        idempotency_key=f"lem-{slug}-q1-20261205T080000Z",
+        asked=MOMENT,
+        questions=(Question(number=1, block="question", prompt="Approve them?"),),
+        criteria=bound,
+        place=kept,
+    )
+    made(workspace(where), slug, status="shaping", hold=hold, asks=(ask,))
+
+
+def test_show_names_where_the_criteria_wait_by_the_place_their_ask_kept(
+    tmp_path: Path,
+) -> None:
+    """The criteria's hold keeps no place of its own: `hold_place` says the place the ask that
+    carries them kept, as the board says it."""
+    for slug, kept in (("talk", "session"), ("alone", "inbox")):
+        criteria_asked(tmp_path, slug, kept)
+        assert result(lem("task", "show", slug, cwd=tmp_path))["hold_place"] == kept
