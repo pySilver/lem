@@ -64,9 +64,10 @@ def noted(record: Record, took: Took) -> tuple[frozenset[str], str | None]:
     said = took.criteria
     if said is None or said.reading != "note":
         return frozenset(), None
-    asks = (one for one in record.task.asks if one.criteria is not None)
     bound = (
-        ask for ask in asks if ask.criteria and ask.criteria.question == said.question
+        ask
+        for ask in record.task.asks
+        if ask.criteria is not None and ask.criteria.question == said.question
     )
     keys = frozenset(
         answering.key_of(ask, one)
