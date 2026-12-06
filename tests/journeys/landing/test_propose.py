@@ -365,20 +365,22 @@ def test_jev_reads_an_under_bar_item_and_a_notes_line_once_across_start_over(
 ) -> None:
     world = made(tmp_path, monkeypatch)
     upto(capsys, world, "read")
-    reviewed(capsys, world, outside=[UNDER])
-    assert file_step()(capsys, world)["ok"]
     judge = wiring.bound(
         Place(checkout=world.checkout, home=tmp_path, environ={})
     ).judge
     assert isinstance(judge, FakeJudge)
     item = "docs/backlog/the-notes-have-no-date.md"
     label = "The README has one long line"
-    judge.over.update({UNDER["title"]: 0.82, label: 0.85})
+    judge.over.update({UNDER["title"]: 0.30, label: 0.85})
+    reviewed(capsys, world, outside=[UNDER])
+    # `file` asks Jev about the item before its commit; `propose` asks about the notes line.
+    assert file_step()(capsys, world)["ok"]
     notes = f"- {label}; under: it fits on the page\n"
     refused = propose_with(capsys, world, notes)["refusal"]
     assert refused["code"] == "jev-over"
-    assert item in refused["why"] and "Jev: 0.82" in refused["why"]
+    assert item not in refused["why"]
     assert label in refused["why"] and "Jev: 0.85" in refused["why"]
+    assert "a commit" not in refused["fix"]
     assert [(one.where, one.title) for one in judge.asked] == [
         (UNDER["where"], UNDER["title"]),
         ("", label),
@@ -389,7 +391,7 @@ def test_jev_reads_an_under_bar_item_and_a_notes_line_once_across_start_over(
     accepted = propose_with(capsys, world, edited)
     assert accepted["ok"] and accepted["result"]["green"]
     lines = text_of(world).splitlines()
-    assert any(item in line and line.endswith("Jev: 0.82") for line in lines)
+    assert any(item in line and line.endswith("Jev: 0.30") for line in lines)
     assert f"{edited.strip()}; Jev: 0.85" in lines
     assert len(judge.asked) == 2
     before = world.record()["landing"]["jev"]

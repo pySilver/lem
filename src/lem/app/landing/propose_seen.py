@@ -12,8 +12,8 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import (
-    backlog,
     backlog_elsewhere,
+    jev_items,
     propose_items,
     runs_seen,
 )
@@ -94,16 +94,11 @@ def branch(context: Context, commits: tuple[str, str]) -> Facts:
     git, where = context.ports.git, context.worktree
     changed = git.diff_stat(where, *commits).paths
     added = propose_items.added(git, where, commits, changed)
-    under = (
-        backlog.read_at(git, where, commits[1], filing.path)
-        for filing in added
-        if filing.worth == "no"
-    )
     return Facts(
         changed=changed,
         settings=settings_of(git, where, commits),
         added=added,
-        under=tuple(filter(None, under)),
+        under=jev_items.under_of(git, where, commits[1], added),
     )
 
 

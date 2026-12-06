@@ -1,8 +1,9 @@
 """Jev's one read of each finding called under the bar, before the pull request is written
 (`main:land.jev_read`, `under_findings`, `jev_refused`, `jev_endings`): each item the branch
 adds with `worth: no`, and each `under:` line of the notes' parts that name a finding nobody
-filed. A finding Jev reads as over the bar stops `propose` once, and an item that still gives
-no reason stops it again. A finding's text gets one score, which its line in the proposal shows.
+filed. A finding Jev reads as over the bar stops `propose` once, with or without its reason;
+before that, the review's read stops an item until it gives one (`jev_stops.py`). A finding's
+text gets one score, which its line in the proposal shows.
 """
 
 import re
@@ -84,22 +85,24 @@ def asked(record: Record, notes: Notes, facts: Facts) -> tuple[Asked, ...]:
 
 
 def blocked(finding: Asked, read: JevRead) -> float | None:
-    """The score that stops the proposal, on its first refusal or while the reason is absent."""
-    if read.refused and finding.reason:
+    """The score that stops the proposal, on its first refusal only: after it, the finding's
+    line in the proposal ends with the score, whether its item gives a reason or not."""
+    if read.refused:
         return None
     score = read.score
     return score if score is not None and score >= OVER_AT else None
 
 
 def refused(slug: str, over: dict[str, float]) -> Refusal:
-    """The proposal's refusal, with the score of each finding that stops it."""
+    """The proposal's refusal, with the score of each finding that stops it; its fix names no
+    commit, since none may come after the last review."""
     said = [OVER.format(label, score) for label, score in over.items()]
     named = "; ".join(said)
     return Refusal(
         "jev-over",
         f"{len(over)} finding(s) called under the bar, which Jev reads as over it at "
         f"{OVER_AT} or more: {named}",
-        "look at the finding again: make its item `worth: later` (a commit, so lem land "
-        f"checks {slug} runs first), or keep `worth: no` with its `Decided against:` line, "
-        "or keep the notes line `under:` with its reason; Jev is not asked again about it",
+        "look at the finding again: change the notes line `under:`, or keep it with its "
+        "reason; an item stays as it is, and its line in the pull request ends with Jev's "
+        f"score; then lem land propose {slug} again; Jev is not asked again about it",
     )

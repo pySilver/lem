@@ -1,11 +1,13 @@
 """`lem land read`: the brief of the review that is due, or the record of the review an agent
 ran.
 
-With no file the step publishes the brief (`app/landing/review_brief.py`), starts the review's
-span, and names next the command that takes the agent's record. With `--record FILE` it reads
-the agent's JSON, in the form `prompts/review.md` gives (`model.landing.review_said.Said`), and
-records it for the attempt and the tip now, or refuses it with what is wrong. A feature's review
-follows `prompts/feature-review.md`, which its brief names.
+With no file the step asks Jev about each item the branch adds with `worth: no`, which may stop
+it (`app/landing/jev_items.py`), then publishes the brief (`app/landing/review_brief.py`),
+starts the review's span, and names next the command that takes the agent's record. With
+`--record FILE` it reads the agent's JSON, in the form `prompts/review.md` gives
+(`model.landing.review_said.Said`), and records it for the attempt and the tip now, or refuses
+it with what is wrong. A feature's review follows `prompts/feature-review.md`, which its brief
+names.
 """
 
 from functools import partial
@@ -14,6 +16,8 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.app.landing import (
+    jev_items,
+    propose_seen,
     review_answer,
     review_brief,
     review_changes,
@@ -56,7 +60,9 @@ def known(context: frame.Context) -> tuple[review_facts.Gathered, review_due.Fac
 
 
 def briefed(context: frame.Context) -> Briefed:
-    """Publish the brief of the review that is due, and start its span."""
+    """Publish the brief of the review that is due, and start its span, after Jev's read of
+    each item the branch adds with `worth: no` (`jev_items.py`)."""
+    context = jev_items.asked(context, propose_seen.span(context))
     found, facts = known(context)
     topics = team_of(context.workspace.checkout).flow.topics
     brief = review_brief.made(context, found, facts, topics)
