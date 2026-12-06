@@ -136,7 +136,7 @@ def test_his_turn_under_busy_holds_while_a_question_the_sweep_takes_is_open(
     assert not turns.his_turn(swept, BUSY)
 
 
-def test_criteria_1_and_2_a_busy_with_the_inbox_down_names_the_task_and_keeps_its_row(
+def test_criterion_1_a_busy_with_the_inbox_down_names_the_task_it_left(
     shop: World,
 ) -> None:
     shop.inbox.inbox_runs = False
@@ -145,14 +145,24 @@ def test_criteria_1_and_2_a_busy_with_the_inbox_down_names_the_task_and_keeps_it
     assert repository.left == (f"{EXPORT}: {STOPPED}",)
     assert [one.task for one in repository.went] == [GIFT]
     assert busy.line_of(BUSY, heard) == LEFT_LINE
+    shop.inbox.inbox_runs = True
+    again = busied(shop)
+    assert again.repositories[0].left == ()
+    assert busy.line_of(BUSY, again) == TODAY
+
+
+def test_criterion_2_a_task_the_busy_left_keeps_its_row_until_a_sweep_takes_it(
+    shop: World,
+) -> None:
+    shop.inbox.inbox_runs = False
+    (repository,) = busied(shop).repositories
+    assert repository.left == (f"{EXPORT}: {STOPPED}",)
     assert open_questions(shop)
     assert withdrawals(shop) == []
     assert waits_for_him(shop) == [EXPORT]
     assert waits_for_him(shop, GIFT) == []
     shop.inbox.inbox_runs = True
-    again = busied(shop)
-    assert again.repositories[0].left == ()
-    assert busy.line_of(BUSY, again) == TODAY
+    busied(shop)
     assert not open_questions(shop)
     assert withdrawals(shop) == ["No longer asked: you are busy"]
     assert waits_for_him(shop) == []
