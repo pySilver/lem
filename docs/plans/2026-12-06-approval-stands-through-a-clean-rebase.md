@@ -12,15 +12,23 @@ Size: full, because the change reaches the rule that decides when the board serv
    3. Lem rebases `033248df2` onto the new base with no conflict, to `47e66c7af`, and the checks pass.
    4. The new proposal says his approval stands, and no fresh read of the merge agent runs.
    5. The board server merges pull request 192 with no second word of his.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_approval_through_rebase.py::test_his_approval_of_a_tip_no_review_covers_stands_over_a_clean_rebase` in `tests/unit/landing/test_approval_through_rebase.py`, `tests/unit/landing/uncovered_story.py`, `tests/unit/landing/filed_story.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_merge_after_clean_rebase.py::test_the_server_merges_his_approval_of_a_tip_no_review_covers_after_a_clean_rebase` in `tests/unit/board/duties/test_merge_after_clean_rebase.py`, `tests/unit/landing/uncovered_story.py`, `tests/unit/landing/filed_story.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_carry.py::test_his_approval_of_the_tip_proposed_before_carries_by_gits_merge_of_it_alone` in `tests/unit/landing/test_carry.py`
 2. The owner's approval stands through two or more rebases with no conflict before the next proposal.
    1. The owner approves pull request 140 at `a1`, and its proposal keeps his approval after one clean rebase, at `a2`.
    2. Origin's base moves twice before the next proposal; Lem rebases `a2` to `a3`, then `a3` to `a4`, each with no conflict.
    3. The proposal at `a4` says his approval stands.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_approval_through_rebase.py::test_his_approval_a_proposal_carried_stands_over_two_more_clean_rebases` in `tests/unit/landing/test_approval_through_rebase.py`, `tests/unit/landing/uncovered_story.py`, `tests/unit/landing/filed_story.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_git.py::test_gits_merge_of_the_approved_tip_is_the_tree_of_each_clean_rebase_and_of_no_repair` in `tests/contract/test_git.py`
 3. When the rebased change is not his approved change on the new base, his approval ends as today, and the proposal says why.
    1. The owner approves pull request 150 at `b1`.
    2. The run on the new base is red, and a builder's repair commit `b3` changes `src/report.py`; no review reads it.
    3. The proposal at `b3` says his approval ended, with the reason, and the merge waits for him.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_approval_through_rebase.py::test_a_repair_no_review_read_after_a_red_run_on_the_new_base_ends_his_approval` in `tests/unit/landing/test_approval_through_rebase.py`, `tests/unit/landing/uncovered_story.py`, `tests/unit/landing/filed_story.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_git.py::test_gits_merge_of_the_approved_tip_over_a_conflict_carries_nothing` in `tests/contract/test_git.py`
 4. The backlog items `his-word-to-merge-a-tip-no-review-covers-ends-at-one-clean-rebase.md` and `a-proposal-of-a-rebased-tip-ends-his-approval-after-two-more-clean-rebases.md` leave `docs/backlog/` in this branch.
+   - no test: the criterion is two files that leave the branch; `git ls-files docs/backlog` lists neither.
 
 ## How it works
 
