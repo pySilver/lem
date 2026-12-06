@@ -132,6 +132,24 @@ def test_the_shadow_ci_runs_the_landings_command_on_each_pull_request_and_by_han
     ] == []
 
 
+def test_the_shadow_ci_installs_plannotator_from_a_file_and_pipes_no_curl() -> None:
+    # Plannotator's install script ends before bash reads the whole pipe: curl into bash then
+    # fails with 56 under the runner's pipefail although the install worked, as on each run of
+    # Shadow CI from 2026-12-04 to 2026-12-06 (47629856554 among them).
+    workflow = WORKFLOWS / "shadow-ci.yml"
+    (install,) = [run for run in runs(workflow) if "plannotator.ai/install.sh" in run]
+    lines = install.splitlines()
+    assert [line for line in lines if "curl" in line and "|" in line] == []
+    assert (
+        'curl -fsSL -o "$RUNNER_TEMP/plannotator-install.sh" https://plannotator.ai/install.sh'
+        in lines
+    )
+    assert (
+        'bash "$RUNNER_TEMP/plannotator-install.sh" --version v0.29.17 --minimal'
+        in lines
+    )
+
+
 def test_no_workflow_subscribes_to_the_push_event() -> None:
     # A push to an open pull request starts the shadow CI through `pull_request`.
     found = {workflow.name: list(starts(workflow)) for workflow in workflows()}

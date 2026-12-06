@@ -81,10 +81,14 @@ jobs:
       # script, so that the runner runs the contract cases the Mac runs: a case of the port's
       # adapter fails on every machine with no plannotator on its PATH
       # (docs/plans/2026-12-03-plannotator-port.md, decision 5). --minimal installs the program
-      # alone into ~/.local/bin, and no skill, hook or setting of an agent.
+      # alone into ~/.local/bin, and no skill, hook or setting of an agent. The script goes to a
+      # file first: piped into bash, it ends before bash reads the whole pipe, curl fails with 56
+      # ("Failure writing output to destination") and pipefail fails the step although the
+      # install worked, as on each run from 2026-12-04 (47629856554 among them).
       - name: Plannotator
         run: |
-          curl -fsSL https://plannotator.ai/install.sh | bash -s -- --version v0.29.17 --minimal
+          curl -fsSL -o "$RUNNER_TEMP/plannotator-install.sh" https://plannotator.ai/install.sh
+          bash "$RUNNER_TEMP/plannotator-install.sh" --version v0.29.17 --minimal
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/plannotator" --version
       # The base as the test entry reads it: branch.base of the main checkout that the worktree

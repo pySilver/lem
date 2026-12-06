@@ -226,8 +226,9 @@ sequenceDiagram
    - When `plannotator` is not on the `PATH`, a case of the adapter fails, on every machine, with a
      line that names the install (decision 5). `.github/workflows/shadow-ci.yml` gets a step
      before "The landing level" that installs Plannotator 0.29.17 with its own install script
-     (`curl -fsSL https://plannotator.ai/install.sh | bash -s -- --version v0.29.17 --minimal`,
-     the form its `scripts/install.sh` gives; `--minimal` installs the program alone, with no
+     (fetched to a file under `$RUNNER_TEMP` and run with `--version v0.29.17 --minimal`, since
+     piped into bash under the runner's pipefail it failed the step with curl's 56 after the
+     install; `--minimal` installs the program alone, with no
      skill, hook or setting of an agent) and puts its folder on the job's `PATH`, so that the runner
      runs the cases the Mac runs. `ci.yml` runs `gates` and `unit` only, which use the fake and
      stand-in programs, and needs no step.
