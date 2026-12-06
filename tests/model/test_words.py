@@ -49,7 +49,7 @@ def test_jev_stops_a_proposal_only_for_a_finding_it_reads_over_the_bar_and_names
         read = JevRead(key=finding.key, at=MOMENT, score=score, refused=refused)
         over = propose_jev.blocked(finding, read)
         assert (over is not None) == (
-            score is not None and score >= 0.7 and (not refused or not reason)
+            score is not None and score >= 0.7 and not refused
         )
         if over is not None:
             blocked[label] = over
