@@ -129,9 +129,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   follows his own pick.** The second question shows him the final words and what his pick costs;
   no pick of his stands in for that yes, but his "go alone" lets the changed criteria go without
   it. (2026-12-02, 2026-12-05)
+- **After his answer to a breaker changes a criterion, he approves it on one small page: that
+  criterion before and after, and one Yes or No.** (2026-12-06)
 - **The personas read first, and their confusion may change the design.** (2026-11-16)
 - **When the personas flag a criterion and give a rewrite that keeps its rule, the rewrite is
-  taken.** (2026-11-22)
+  taken.** His criteria page shows the rewrite marked as changed, with the original one line under
+  it. (2026-11-22, 2026-12-06)
 
 ## The plan, the build and the tests
 
@@ -270,10 +273,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   reopens this. (2026-11-21, 2026-12-05)
 - **The board sends no push to his phone: the Plannotator Inbox does.** "I see no point in having
   Web Push there. Plannotator Inbox sends pushes already." (2026-12-05)
-- **A page that asks for his decision is visual, structured and short, so that he reads it: a long
-  one gets an approval he did not read.** "Visual and beautifully structured pages with limited
-  number of text will be read by a human. The opposite will not and will lead to blind approvals
-  which I want to avoid a lot." (2026-12-05)
+- **A page that needs his read is a short, beautiful explainer with charts, so that he stays with
+  the task and accepts nothing blindly.** It holds for each decision, question and review page:
+  "Walls of text are boring and causes blind accepts. Beautiful explainers with shorter text and
+  charts are less probable to have this problem." (2026-12-05, 2026-12-06)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
 - **A newer install replaces Lem's server at once, with no note of its own:** the report of the
