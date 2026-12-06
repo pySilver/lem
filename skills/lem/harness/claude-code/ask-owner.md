@@ -69,7 +69,9 @@ a decision of Lem's (why "the task goes alone"), writes his merge mark when the 
 and gives the picks back in `picks` with its `say`, which you say in one line. Act on each pick
 as on his answer. A question with no `Recommended:` line refuses the whole ask before any write
 (`goes-alone-guess`): log your own guess as its fix says, take that question out of the file, and
-put the rest again. `lem ask put SLUG --criteria` is refused there (`goes-alone`): the criteria
+put the rest again. When his word comes after the command's first check and before its write,
+the ask goes on record already taken, and a question with no `Recommended:` line is one your own
+guess is owed for: log it as its `say` names it (`guesses_due`). `lem ask put SLUG --criteria` is refused there (`goes-alone`): the criteria
 take "Without him" of `stages/interview.md`. Under "busy" the criteria of a request somebody else
 wrote still wait for his yes (`criteria_his`), and their ask goes to him as below. When his word
 comes while a page of a talk is open, the page ends (`stopped`, below) and each of its questions
