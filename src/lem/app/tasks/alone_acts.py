@@ -11,13 +11,14 @@ gives `note`): the write leaves that ask open, and the word's result names each 
 carries the note, which `lem ask took SLUG --inbox REPLY` gives again while the ask waits
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1). After the write, the
 withdrawals it put due run, and a word said outside the task's live session wakes it with `lem:
-SLUG owner`.
+SLUG owner`; a wake the terminal does not take goes on record, and the board's server sends it
+again (`app/sessions/owner_wake.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.asks import due, took_inbox
-from lem.app.sessions import log, waking
+from lem.app.sessions import owner_wake
 from lem.app.tasks import release
 from lem.model.asks import answering, kept
 from lem.model.task import alone_word
@@ -115,10 +116,6 @@ def ran(reach: Reach, saved: Record) -> tuple[str, ...]:
 
 
 def woken(here: Here, slug: str, now: datetime) -> bool:
-    """Wake the task's live session with `lem: SLUG owner`, unless the word was said in it."""
-    newest = log.newest_open(log.read(here.folder(slug)))
-    if newest is None or log.same(newest.session, here.caller):
-        return False
-    if not waking.carried(here, slug, now):
-        return False
-    return waking.wake(here, slug, "owner", None, now).woke
+    """Wake the task's live session with `lem: SLUG owner`, unless the word was said in it; a
+    wake the terminal did not take is on record as missed, and is no wake."""
+    return owner_wake.woken(here, slug, now)

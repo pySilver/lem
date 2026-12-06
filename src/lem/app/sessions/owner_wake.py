@@ -1,0 +1,42 @@
+"""The wake of a task's live session for the owner's word, `lem: SLUG owner`, which "go alone",
+"with me" and the sweep of "busy" send (`app/tasks/alone_acts.py`, `woken`).
+
+A wake that the terminal does not take (agterm gives no answer, or no list of its sessions) stops
+no take of his words, which goes on to the next task and the next word: it goes on record as a
+`Missed` act of the task's sessions, with the terminal's words, and the board's server sends it
+again (`board/duties/missed.py`; `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task
+3).
+"""
+
+from typing import TYPE_CHECKING
+
+from lem.app.sessions import log, seen, waking
+from lem.app.sessions.acts import Missed
+from lem.ports.faults import Unanswered
+
+if TYPE_CHECKING:
+    from datetime import datetime
+
+    from lem.app.sessions.acts import WakeWhy
+    from lem.app.sessions.here import Here
+
+WHY: WakeWhy = "owner"
+
+
+def woken(here: Here, slug: str, now: datetime) -> bool:
+    """Wake the task's live session with `lem: SLUG owner`, unless the word was said in it; a
+    wake the terminal did not take goes on record as `Missed`, and is no wake."""
+    newest = log.newest_open(log.read(here.folder(slug)))
+    if newest is None or log.same(newest.session, here.caller):
+        return False
+    try:
+        return waking.carried(here, slug, now) and (
+            waking.wake(here, slug, WHY, None, now).woke
+        )
+    except (Unanswered, seen.Unlisted) as error:
+        said = str(error)
+        log.append(
+            here.folder(slug),
+            Missed(at=now, session=newest.session, why=WHY, said=said),
+        )
+        return False

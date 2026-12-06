@@ -2,7 +2,10 @@
 alone, plan only", "with me", "busy" or "back" runs the word with the moment the Inbox took it, in
 a thread found by the task's name too, and a session's `lem ask show` and `lem ask took` read it as
 his word, never as an answer, and run nothing twice (criteria 1, 5, 6, 7 and 8 of
-`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 3)."""
+`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 3); a word refused for good gets
+one message in its reply's thread, and a part of a feature that ended before the word's write is
+named in a sentence of its own (`docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task
+2)."""
 
 import os
 from datetime import timedelta
@@ -13,18 +16,21 @@ import pytest
 
 from lem.app.asks import inbox_heard, inbox_words, show, took_inbox
 from lem.app.owner import busy, busy_heard, heard, heard_inbox
-from lem.app.tasks import alone, listing
+from lem.app.tasks import alone, alone_one, listing
 from lem.board import workspaces
 from lem.kernel import paths
 from lem.model.decisions import marks
 from lem.model.owner import words
 from lem.ports.plannotator_inbox import Message
-from lem.ports.plannotator_list import Far, ThreadRow
+from lem.ports.plannotator_list import MOST_ROWS, Far, ThreadRow
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
+from lem.records.landing.record import Landing
 from lem.records.record import Record
 from lem.store import busy as busy_file
+from lem.store import places, tasks
 from unit.asks import world as asks
+from unit.landing.worlds import MERGED
 from unit.owner import alone_world
 from unit.owner.alone_world import LATER, MORNING, SLUG, World
 
@@ -32,6 +38,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.tasks.alone_reach import Reach
+    from lem.model.task.alone_word import Word
     from lem.ports.plannotator_threads import Thread
 
 GIFT = "gift-note-in-export"
@@ -177,10 +184,10 @@ def test_a_thread_is_found_by_the_tasks_name_and_by_its_asks_receipts(
     world.put()
     asked = thread_of(world)
     gone = world.inbox.send(Message(thread="another-task", body="# Other")).thread_id
-    rows = inbox_words.rows(world.inbox, world.checkout / ".lem" / "state")
+    rows = inbox_words.rows(world.inbox)
     assert {row.thread_id for row in rows} == {asked, gone}
     assert inbox_words.ids_of(world.read(), rows) == (asked,)
-    assert world.inbox.lists == [1 + inbox_words.MARGIN]
+    assert world.inbox.lists == [MOST_ROWS]
 
 
 class Linked:
@@ -204,7 +211,7 @@ class Linked:
 
 
 def test_a_thread_of_another_computer_is_no_thread_of_the_task(world: World) -> None:
-    rows = inbox_words.rows(Linked(), world.checkout / ".lem" / "state")
+    rows = inbox_words.rows(Linked())
     assert inbox_words.ids_of(world.read(), rows) == ("msg_7",)
 
 
@@ -326,3 +333,73 @@ def test_a_task_record_of_lem_0_4_24_reads_and_a_new_one_keeps_each_of_its_keys(
     before = msgspec.convert({**written, "task": old}, Record)
     assert before.task.heard == ()
     assert set(old) <= set(written["task"])
+
+
+# ---- question 7 of the plan of 2026-12-06: a part that ended before the word's write ----
+
+
+def test_go_alone_on_a_feature_whose_part_ends_before_its_write_names_it_and_tells_nothing(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asks.task(world.checkout, slug="feature", after=("part-one",))
+    asks.task(world.checkout, slug="part-one", part_of="feature")
+    thread = world.inbox.send(Message(thread="feature", body="# The feature")).thread_id
+    reply = world.inbox.owner_reply(thread, "go alone", at=MORNING)
+    state = world.checkout / places.STATE
+    gone = alone_one.gone
+
+    def ends_first(reach: Reach, slug: str, word: Word) -> alone_one.Went:
+        if slug == "part-one":
+            revision = world.read(slug).revision
+            tasks.update(state, slug, dropped, revision)
+        return gone(reach, slug, word)
+
+    monkeypatch.setattr(alone_one, "gone", ends_first)
+    found = inbox_heard.heard_in(world.read("feature"), (world.inbox.thread(thread),))
+    (one,) = heard.taken(world.reach, machine_of(world), "feature", found)
+    assert one.took
+    assert one.said == (
+        alone.ALONE.format(slug="feature")
+        + " part-one ended, and the word changes nothing there."
+    )
+    assert "The merge of" not in one.said
+    assert world.read("feature").task.mode == "alone"
+    assert world.read("part-one").task.status == "dropped"
+    assert [m for _, m in world.inbox.posts if m.reply_to == reply] == []
+
+
+def dropped(record: Record) -> Record:
+    """The record of a part that the owner dropped."""
+    return msgspec.structs.replace(
+        record, task=msgspec.structs.replace(record.task, status="dropped")
+    )
+
+
+# ---- criterion 2 of the plan of 2026-12-06: a session's take tells a refusal once ----
+
+
+def test_a_sessions_take_of_go_alone_after_the_merge_tells_the_owner_once(
+    world: World,
+) -> None:
+    thread = planned(world)
+    state = world.checkout / places.STATE
+    revision = world.read().revision
+    merged = Landing(merged=MERGED)
+    tasks.update(
+        state,
+        SLUG,
+        lambda one: msgspec.structs.replace(one, landing=merged),
+        revision,
+    )
+    reply = world.inbox.owner_reply(thread, "go alone", at=MORNING)
+    (one,) = taken(world)
+    assert (one.took, one.said) == (
+        True,
+        f"{SLUG}: GitHub merged it, so go alone changes nothing",
+    )
+    told = [m.body for _, m in world.inbox.posts if m.reply_to == reply]
+    assert told == [
+        f'The owner\'s "go alone" of 08:00 UTC changed nothing, because GitHub merged {SLUG}.'
+    ]
+    assert world.read().task.heard == (reply,)
+    assert taken(world) == ()

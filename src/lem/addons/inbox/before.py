@@ -1,23 +1,21 @@
 """The steps of a look of the Inbox that run before the look and whatever waits, each with a
-fault of its own: the weekly digest when it is due (`digest.py`), the owner's notes on the told
-files (`notes.py`), and his words in the tasks' threads (`words.py`), which run also when nothing
-waits (decision 8 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`)."""
+fault of its own: the weekly digest when it is due (`digest.py`) and the owner's notes on the told
+files (`notes.py`). His words in the tasks' threads (`words.py`) run before these, once for every
+workspace of the machine (`schedule.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import digest, notes, words
+from lem.addons.inbox import digest, notes
 
 if TYPE_CHECKING:
     import httpx
 
     from lem.addons.inbox.week import Local
-    from lem.records.base import Moment
     from lem.store.places import Workspace
 
 
 def steps(
     workspace: Workspace,
-    now: Moment,
     local: Local,
     transport: httpx.BaseTransport | None = None,
 ) -> tuple[str | None, ...]:
@@ -25,5 +23,4 @@ def steps(
     return (
         digest.step(workspace, local, transport),
         notes.step(workspace, local.at.date(), transport),
-        words.step(workspace, now, transport),
     )

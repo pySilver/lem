@@ -19,7 +19,7 @@ ACTS = "session-acts.jsonl"
 class Timed(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=False):
     """The kind and moment from a session act's frame."""
 
-    kind: Literal["open", "close", "wake", "stopped", "worked"]
+    kind: Literal["open", "close", "wake", "stopped", "worked", "missed"]
     at: Moment
 
 

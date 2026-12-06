@@ -4,7 +4,7 @@ terminal and the harness give them (`session.guard_look` on `main`)."""
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import agents, log, seen, signs
-from lem.app.sessions.acts import Close, Open, Stopped, Wake, Worked
+from lem.app.sessions.acts import Close, Missed, Open, Stopped, Wake, Worked
 from lem.app.sessions.guard_rule import Event, Facts, Timeline, watched
 from lem.records.base import Frozen
 from lem.records.journal.task import OwnerAct
@@ -75,8 +75,9 @@ def order(event: Event) -> tuple[datetime, bool]:
 
 
 def event_of(act: Act) -> Event | None:
-    """An act on the task's sessions as an event of the timeline; a close is none."""
-    if isinstance(act, Close):
+    """An act on the task's sessions as an event of the timeline; a close and a wake the
+    terminal did not take are none."""
+    if isinstance(act, Close | Missed):
         return None
     if isinstance(act, Open):
         return Event(kind="open", at=act.at, why=act.why)

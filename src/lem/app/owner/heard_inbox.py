@@ -21,5 +21,5 @@ def from_inbox(reach: Reach, machine: Machine, slug: str) -> heard.Taken:
         return ()
     state = reach.here.where.state
     record = release.checked(state, slug)
-    threads = inbox_words.threads_of(state, record, inbox).values()
+    threads = inbox_words.threads_of(record, inbox).values()
     return heard.taken(reach, machine, slug, inbox_heard.heard_in(record, threads))

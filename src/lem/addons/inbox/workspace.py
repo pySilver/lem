@@ -26,11 +26,12 @@ def tick(
     *,
     local: week.Local,
 ) -> Record:
-    """Send the weekly digest when it is due, take the owner's notes on the told files and his
-    words in the tasks' threads, before the look and whatever waits (`before.py`), then look
-    at the workspace; the fault of each step is the problem of the look's record beside the
-    look's own, and stops no merge question."""
-    problems = before.steps(workspace, now, local, transport)
+    """Send the weekly digest when it is due and take the owner's notes on the told files,
+    before the look and whatever waits (`before.py`), then look at the workspace; the fault of
+    each step is the problem of the look's record beside the look's own, and stops no merge
+    question. His words in the tasks' threads were taken before, for every workspace at once
+    (`schedule.py`, `words.py`)."""
+    problems = before.steps(workspace, local, transport)
     record = looked(workspace, now, link, transport)
     for problem in problems:
         record = joined(record, problem)
@@ -66,10 +67,15 @@ def looked(
         return reconcile.looked(called, seen, now, link, http)
 
 
+def joined_line(own: str | None, problem: str | None) -> str | None:
+    """The problem `own` of a look, with the `problem` of a step before it beside it."""
+    if problem is None:
+        return own
+    return problem if own is None else f"{own}; {problem}"
+
+
 def joined(record: Record, problem: str | None) -> Record:
     """The Inbox `record` of a look, with the `problem` of a step before it beside its own."""
     if problem is None:
         return record
-    own = record.problem
-    together = problem if own is None else f"{own}; {problem}"
-    return msgspec.structs.replace(record, problem=together)
+    return msgspec.structs.replace(record, problem=joined_line(record.problem, problem))

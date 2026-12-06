@@ -17,7 +17,7 @@ from msgspec.structs import replace
 from fakes.records import record
 from lem.app.owner import scope
 from lem.app.sessions import guard_look
-from lem.app.sessions.acts import Close, Open, Stopped, Wake, Worked
+from lem.app.sessions.acts import Close, Missed, Open, Stopped, Wake, Worked
 from lem.app.sessions.guard_due import due
 from lem.app.sessions.guard_rule import ANSWER_SECONDS, GUARDED, Facts
 from lem.board.inputs.ways import Go
@@ -96,7 +96,7 @@ def split(events: tuple[Act | Entry, ...]) -> tuple[tuple[Act, ...], tuple[Entry
     found: list[Act] = []
     entries: list[Entry] = []
     for one in events:
-        if isinstance(one, Open | Close | Stopped | Wake | Worked):
+        if isinstance(one, Open | Close | Stopped | Wake | Worked | Missed):
             found.append(one)
         else:
             entries.append(one)
