@@ -13,19 +13,25 @@ from msgspec.structs import replace
 
 from fakes.records import record
 from lem.app.decisions.writing import updated
-from lem.app.sessions import log, opening, seen
+from lem.app.sessions import acts, log, opening
 from lem.app.tasks import alone
 from lem.app.tasks.alone_reach import Reach
+from lem.board.duties import missed
 from lem.model.task import alone_word, build_word
+from lem.ports.faults import Unanswered
 from lem.records.record import Record
 from lem.records.work import Plan
 from lem.store import places
 from unit.asks import world as asks
+from unit.board.duties.world import duty_of
 from unit.owner import alone_world
 from unit.owner.alone_world import LATER, MORNING, World
+from unit.sessions.deaf import deafened
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lem.ports.terminal import Opening
 
 EXPORT = "export-notes"
 # Criterion 2's line, word for word.
@@ -35,6 +41,11 @@ CLEARED_LINE = (
     "runs to a pull request."
 )
 STAYS = 'It still stops after its plan for the owner\'s read: "build it" builds it.'
+# The line of the same "go alone" run again after a fault of its wake (review 2, finding 2).
+ROUSED_LINE = (
+    "export-notes has this word of the owner's or a newer one on record, and its plan waits with "
+    "no stop after it: Lem woke its session to build it."
+)
 TAKEN = "works as go alone"
 NOON = LATER + timedelta(hours=2)
 # A task record of Lem 0.4.25 after "go alone, plan only": its stop has no `plan_only_word`.
@@ -197,13 +208,20 @@ def ended_at_plan(world: World) -> None:
 
 def faulted(world: World) -> None:
     """His later "go alone" while agterm gives no list of its sessions: the write clears the
-    stop, and the wake after it fails."""
+    stop, and the wake after it fails and goes on record as missed."""
     world.terminal.unreadable = "agtermctl gave no answer in its time"
-    with pytest.raises(seen.Unlisted):
-        world.said("alone", LATER, EXPORT)
+    went = world.said("alone", LATER, EXPORT).tasks[0]
     world.terminal.unreadable = None
+    assert (went.stop_cleared, went.woke, went.opened) == (True, False, False)
     assert stop(world) == (False, False)
     assert world.read(EXPORT).task.status == "planned"
+    assert misses(world) == [("session-1", "owner")]
+
+
+def misses(world: World) -> list[tuple[str, str]]:
+    """The session and the why of each wake of export-notes that was missed."""
+    found = log.read(world.reach.here.folder(EXPORT))
+    return [(act.session, act.why) for act in found if isinstance(act, acts.Missed)]
 
 
 def newest_session(world: World) -> str | None:
@@ -223,7 +241,7 @@ def test_the_same_go_alone_after_a_fault_of_the_wake_opens_the_session(
     went = again.tasks[0]
     assert (went.changed, went.woke, went.opened) == (False, False, True)
     assert newest_session(world) == "session-2"
-    assert alone.line(EXPORT, again) == alone.ROUSED.format(slug=EXPORT)
+    assert alone.line(EXPORT, again) == ROUSED_LINE
 
 
 def test_a_newer_go_alone_after_a_fault_of_the_wake_opens_the_session(
@@ -247,6 +265,49 @@ def test_the_same_go_alone_after_a_fault_wakes_the_lead_that_waits_at_its_plan(
     assert (went.changed, went.woke, went.opened) == (False, True, False)
     assert ("session-1", f"lem: {EXPORT} owner") in world.terminal.told
     assert len(world.terminal.openings) == 1
+
+
+def test_a_wake_the_terminal_does_not_take_is_missed_and_the_board_sends_it_again(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The landing's review 2, finding 1: `msg send` to the lead that waits at its plan gets no
+    answer; the word ends with its write, the miss is on record, and the board's next tick
+    wakes the session."""
+    world.said("alone", MORNING, EXPORT, plan_only=True)
+    waits_at_plan(world)
+    opening.open_session(world.reach.here, EXPORT, "new", None, MORNING)
+    deaf = deafened(world.terminal, monkeypatch, "session-1")
+    later = world.said("alone", LATER, EXPORT)
+    went = later.tasks[0]
+    assert (went.stop_cleared, went.woke, went.opened) == (True, False, False)
+    assert alone.line(EXPORT, later) == CLEARED_LINE
+    assert misses(world) == [("session-1", "owner")]
+    assert world.terminal.told == []
+    deaf.clear()
+    missed.tick(duty_of(world.reach.here, NOON))
+    assert world.terminal.told == [("session-1", f"lem: {EXPORT} owner")]
+
+
+def test_an_open_the_terminal_does_not_take_is_missed_and_the_same_word_opens_it(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    ended_at_plan(world)
+    made = world.terminal.open
+
+    def unanswered(made_for: Opening) -> str:
+        raise Unanswered(
+            "agtermctl", f"the open of {made_for.name} printed no session id"
+        )
+
+    monkeypatch.setattr(world.terminal, "open", unanswered)
+    went = world.said("alone", LATER, EXPORT).tasks[0]
+    assert (went.stop_cleared, went.woke, went.opened) == (True, False, False)
+    assert misses(world) == [("session-1", "owner")]
+    monkeypatch.setattr(world.terminal, "open", made)
+    again = world.said("alone", LATER, EXPORT)
+    assert (again.tasks[0].changed, again.tasks[0].opened) == (False, True)
+    assert newest_session(world) == "session-2"
+    assert alone.line(EXPORT, again) == ROUSED_LINE
 
 
 def test_the_same_go_alone_after_with_me_opens_nothing(world: World) -> None:

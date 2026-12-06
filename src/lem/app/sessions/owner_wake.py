@@ -5,7 +5,8 @@ A wake that the terminal does not take (agterm gives no answer, or no list of it
 no take of his words, which goes on to the next task and the next word: it goes on record as a
 `Missed` act of the task's sessions, with the terminal's words, and the board's server sends it
 again (`board/duties/missed.py`; `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task
-3).
+3). The wake or the open of his "go alone" on a task that waits at its plan puts its miss on
+record the same way (`app/tasks/alone_wake.py`, `built`).
 """
 
 from typing import TYPE_CHECKING
@@ -34,9 +35,17 @@ def woken(here: Here, slug: str, now: datetime) -> bool:
             waking.wake(here, slug, WHY, None, now).woke
         )
     except (Unanswered, seen.Unlisted) as error:
-        said = str(error)
-        log.append(
-            here.folder(slug),
-            Missed(at=now, session=newest.session, why=WHY, said=said),
-        )
+        missed(here, slug, newest.session, error, now)
         return False
+
+
+def missed(
+    here: Here, slug: str, session: str, error: Exception, now: datetime
+) -> None:
+    """Put the wake of the session `session` for the owner's word that the terminal did not
+    take on record as `Missed`, with the terminal's words, for the board's server to send
+    again."""
+    log.append(
+        here.folder(slug),
+        Missed(at=now, session=session, why=WHY, said=str(error)),
+    )

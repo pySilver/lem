@@ -6,16 +6,22 @@ wakes its session, or opens one when none carries it, as the owner's build does
 (`stages/start.md`, "His word to build"): nothing else builds the task
 (`docs/plans/2026-12-06-later-go-alone-runs-to-a-pull-request.md`, review 1, finding 1). So does
 a "go alone" that wrote nothing, being not newer than the task's own word: a fault of the
-terminal after the write that cleared the stop (agterm gave no list of its sessions) leaves the
-task with no stop and no session, and the same word run again, or a newer one, then opens it
-(the landing's review 1, finding 1).
+terminal after the write that cleared the stop leaves the task with no stop and no session, and
+the same word run again, or a newer one, then opens it (the landing's review 1, finding 1).
+
+That fault (agterm gives no answer, or no list of its sessions) stops no take of his words, as in
+`app/sessions/owner_wake.py`: it goes on record as a `Missed` act of the task's newest session,
+which the board's server sends again while a live session carries the task, and the word is no
+wake (the landing's review 2, finding 1). A failed open has no live session to send it to, so
+there the same word again opens it, as above.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import log, waking
+from lem.app.sessions import log, owner_wake, seen, waking
 from lem.app.tasks import alone_acts
 from lem.model.task import alone_word
+from lem.ports.faults import Unanswered
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -49,11 +55,17 @@ def waits(task: Task, word: alone_word.Word) -> bool:
 
 def built(here: Here, slug: str, now: datetime) -> Roused:
     """The task's live session woken, or a session opened when none carries it, unless the word
-    was said in the task's own session."""
+    was said in the task's own session; a wake or an open the terminal did not take goes on
+    record as `Missed` for the task's newest session, and is none."""
     newest = log.newest_open(log.read(here.folder(slug)))
     if newest is not None and log.same(newest.session, here.caller):
         return Roused()
-    made = waking.wake(here, slug, "owner", None, now)
+    try:
+        made = waking.wake(here, slug, owner_wake.WHY, None, now)
+    except (Unanswered, seen.Unlisted) as error:
+        if newest is not None:
+            owner_wake.missed(here, slug, newest.session, error, now)
+        return Roused()
     return Roused(woke=made.woke, opened=made.opened)
 
 
