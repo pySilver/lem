@@ -437,7 +437,9 @@ queued task").
      night's path: after his "with me" its criterion waits for his yes as the first bullet says,
      and after his "go alone" it takes the next bullet.
    - *A task that goes alone*, whose criterion waits for no yes of his (`criteria_his` false):
-     the personas read its one criterion first, as `stages/interview.md` step 5 runs the read,
+     his note on the criterion, when one came before his word, goes into `criteria.md` first, as
+     step 1 of "Without him" in `stages/interview.md` says; then the personas read its one
+     criterion, as `stages/interview.md` step 5 runs the read,
      with its record, and never a skip; a criterion they flag is settled as "Without him" of that
      file says, and a pick that changes its text takes the read again. Then `lem criteria approve
      SLUG --file TASK_DIR/criteria.md --alone`, never `--small`, and its builder starts with no

@@ -321,6 +321,31 @@ the middle of the interview, where his word came:
    GUESS" --why WHY`; in a task that goes alone, `lem ask put` takes the recommended option of
    each question of an ask itself and sends him nothing (`ask-owner`). Then end the questions
    as step 3 says.
+
+   **His note on the criteria**, sent in his Inbox before his word, took no option: the word
+   left the criteria's question open, and named each reply that carries the note, in the
+   `criteria` line of its result or, for a session it woke, in `lem ask show SLUG`
+   (`stages/correct.md`). Take each with `lem ask took SLUG --inbox REPLY`, and read the `notes`
+   it gives by the rule of step 6, before step 2. The approval without him never comes before
+   you took his note.
+   - A note that names a criterion or the set's scope is his No: step 6's parts 1 to 3 (`--typed`
+     with the question it answers and `--source inbox`, the new text in `criteria-change.md`,
+     `lem criteria change --file`), and not its part 4, since `lem ask put` refuses the
+     criteria's ask in a task that goes alone. The read of step 3 then runs on the new text, and
+     step 5's `--alone` approves it.
+   - A note that only gives a direction goes into `directions.md` in his words, and then his pick
+     decides, as `ask-owner` says for the criteria. His Yes, or his Approve with no pick of No, is
+     his own yes: `lem criteria approve SLUG --shown MARK --question ID --source inbox`, with the
+     id and the mark that `lem ask show SLUG` gives under the ask's `criteria`, and the end of
+     step 7, with no read and no `--alone`. His No is his No with that note (the `--typed` of
+     step 6's part 1), then `lem criteria change SLUG --unchanged`, then steps 3 and 5. With no
+     pick and no Approve, steps 3 and 5.
+   - On the fast track `lem criteria change` refuses the change: his words go into `criteria.md`
+     as "The fast track" of `stages/new.md`, step 1, says, with no `--typed` and no new ask; then
+     the read of step 3 on the changed criterion, and step 5's `--alone`.
+
+   `--alone` withdraws each criteria's question that still waits, with the line "No longer asked:
+   the criteria were approved without you"; his No recorded with `--typed` closed it before.
 2. The criteria of step 4, and no grilling. A grilling that started before his word ends by its
    wait first, since `lem criteria approve` refuses while one of its agents is open.
 3. The personas' read of step 5, which such a task never skips, also when each criterion names

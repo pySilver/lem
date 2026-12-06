@@ -108,6 +108,15 @@ take "Without him" of `stages/interview.md`, and a lead that reads `plan_only` s
 committed plan (`stages/plan.md`, step 3). A breaker still stops the task, and a block and a plan
 he reads still wait for him.
 
+His note on the criteria, sent in his Inbox before the word, is the one answer the word neither
+takes nor withdraws: only you can tell whether it changes a criterion. The criteria's question
+stays open with it, and the result's `criteria` line names each reply that carries it: "the
+owner's note on the criteria waits for the session: lem ask took SLUG --inbox REPLY gives his
+words". Run each `lem ask took` it names: its `notes` hold his words, which "Without him" of
+`stages/interview.md`, step 1, reads before the criteria are approved. A session that `lem: SLUG
+owner` woke has no such result: it runs `lem ask show SLUG`, which lists each such reply while
+the question waits, takes each the same way, and only then goes on.
+
 "with me" ends his "go alone" on that task, also while he is busy: its next question goes to him
 again. What Lem took before stays, and so does his merge mark and a stop after the plan that his
 "go alone, plan only" set. A newer "busy" sends the task alone again.
@@ -135,6 +144,11 @@ task show SLUG`) until his own "go alone" on that task. Each joined machine take
 next look between the two, and a machine that sleeps takes the newer word when it answers again.
 The board says "You are busy since 08:00." on each machine that has the word, in its own local
 time.
+
+A criteria's question that carries his note, sent before the word, stays open under "busy" as
+under "go alone": each task's result in `lem owner busy` gives the same `criteria` line, and the
+task's session takes his note as the part on "go alone" says, by that line in the session that
+typed the word, or by `lem ask show SLUG` in one that `lem: SLUG owner` woke.
 
 "back" ends only what "busy" did: a task that went alone only by "busy" asks him from its next
 question, and a task with his own "go alone" stays alone until his "with me" on it. The options
