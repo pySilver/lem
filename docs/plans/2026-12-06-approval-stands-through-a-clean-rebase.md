@@ -1,0 +1,82 @@
+# The owner's merge approval stands through a clean rebase
+
+careful: yes, because it widens when the board server merges on the owner's standing approval with no second word of his ("The landing lets through a change that should not land: one a person should merge", "Lem changes a developer's repository without his word: a merge"), and his ruling "The approval stands through a moved base and a conflict" is the rule it must keep ("A change bends a ruling of the owner").
+
+## Acceptance criteria
+
+Size: full, because the change reaches the rule that decides when the board server merges with the owner's standing approval, and it closes two backlog items with one new fact of git.
+
+1. The owner's approval of a pull request that no review covers stands through a rebase with no conflict, and the task merges on his first word.
+   1. Pull request 192 is proposed not green at `033248df2`: no review covers its last commit.
+   2. The owner says merge; origin's base moved, so Lem refuses the merge and keeps his approval.
+   3. Lem rebases `033248df2` onto the new base with no conflict, to `47e66c7af`, and the checks pass.
+   4. The new proposal says his approval stands, and no fresh read of the merge agent runs.
+   5. The board server merges pull request 192 with no second word of his.
+2. The owner's approval stands through two or more rebases with no conflict before the next proposal.
+   1. The owner approves pull request 140 at `a1`, and its proposal keeps his approval after one clean rebase, at `a2`.
+   2. Origin's base moves twice before the next proposal; Lem rebases `a2` to `a3`, then `a3` to `a4`, each with no conflict.
+   3. The proposal at `a4` says his approval stands.
+3. When the rebased change is not his approved change on the new base, his approval ends as today, and the proposal says why.
+   1. The owner approves pull request 150 at `b1`.
+   2. The run on the new base is red, and a builder's repair commit `b3` changes `src/report.py`; no review reads it.
+   3. The proposal at `b3` says his approval ended, with the reason, and the merge waits for him.
+4. The backlog items `his-word-to-merge-a-tip-no-review-covers-ends-at-one-clean-rebase.md` and `a-proposal-of-a-rebased-tip-ends-his-approval-after-two-more-clean-rebases.md` leave `docs/backlog/` in this branch.
+
+## How it works
+
+The proposal after a rebase asks git one more question: is git's merge of the tip the owner approved onto origin's base, as it is now, the tree of the tip now?
+
+```mermaid
+flowchart TD
+  A["A new proposal after a rebase"] --> B{"Did the owner approve the tip proposed before?"}
+  B -->|"no"| X["Nothing of his to keep"]
+  B -->|"yes"| C{"Does a carry of today hold?"}
+  C -->|"yes"| S["His approval stands"]
+  C -->|"no"| D{"Is git's merge of his tip onto the base now, with no conflict, the tree of the tip now?"}
+  D -->|"yes"| S
+  D -->|"no"| E["His approval ends, and the proposal says why"]
+```
+
+## Tasks
+
+1. **The carry of his approval from the tip he approved.** A new fact of the world, gathered in
+   `src/lem/app/landing/world.py` beside `item_carry.proposed`: whether git's merge-tree of
+   `landing.proposed.tip` onto `world.base` is clean and is `world.tree`, with the tip holding
+   origin's base (`world.base_in_tip`). `carry.proposed_carries` (`src/lem/model/landing/carry.py`)
+   takes that fact as one more way the tip proposed before carries onto the tip now, so
+   `proposal_carry.carries` keeps his approval and `carry.read_carries` keeps the merge agent's
+   read over the same rebase. Unit cases of the rule in `tests/unit/landing/test_carry.py` and
+   `tests/unit/landing/test_approval_through_rebase.py` for criteria 1 to 3 (each new case fails on
+   the base commit for criteria 1 and 2), and one case with real git in a throwaway repository
+   (`tests/contract/` or `tests/journeys/`, as the existing cases of `merge_tree` are placed) that
+   shows the fact on a clean rebase, on a rebase after a repair commit, and on a conflict. The
+   module docstrings of `carry.py`, `proposal_carry.py`, `merge_approval.py` and `world.py` say the
+   new carry. Serves criteria 1, 2 and 3.
+2. **The two items leave, and the design text says the new carry.** `git rm` the two backlog
+   items; the rows "Standing merge" and "Merge read carry, clean rebase" of
+   `docs/plans/2026-11-25-lem-built-again/landing.md` say that a clean rebase of the tip he
+   approved carries his approval and the read, judged by git's merge of that tip onto the new
+   base. Serves criterion 4.
+
+## Decisions
+
+- **The carry is judged from the tip proposed before, not from a chain of `Based` records.** Only
+  the newest `Based` is on record, so a chain over two rebases (the second item) needs history Lem
+  does not keep. git's merge of the approved tip onto the base now against the tree now answers
+  one rebase and many alike, and it is the same test the review's carry already uses
+  (`rebased.carried`). Rests on: `carry.source`, `base.judged` and `base_after.after` as read on
+  2026-12-06 at `1535c5d9c`.
+- **The merge agent's read carries with his approval.** `read_carries` calls `proposed_carries`,
+  and his ruling "A merge that is the owner's stays his when origin's base moves: his row and his
+  Inbox question stay, and no fresh read of the merge agent runs for it" (2026-12-03, 2026-12-05)
+  wants no fresh read here. A read carries only with its real verdict, so a `call` stays a call.
+- **The review's own carry (`based.carried`, `review_cover`) does not change.** The tip that no
+  review covers stays not green for that reason; only his approval of it, which already accepted
+  that reason, carries. Logged as decision 1 of the task.
+- **No new record field.** The fact is gathered fresh in the world before each proposal, so no
+  record changes form and the two-release rule is not reached.
+
+## What it will not verify
+
+- A live rebase on GitHub with the board server's merge: the unit cases and the git case hold the
+  rule, and the next real approval through a rebase is its live test.
