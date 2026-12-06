@@ -3,8 +3,9 @@
 `review.md`, `merge.md`, `small.md`, `harness/claude-code/ask-merger.md` and `review-tool.md`)
 against the code they describe: each key a brief of Lem gives and each key a record an agent
 writes is named where the agent reads it, each job of a builder of the landing is one the brief
-block names, each part of the landing is named in `land.md`, which stays short, and the rules the
-rebuild's amendments A1 to A3 added are there.
+block names, each part of the landing is named in `land.md` at the step that chooses its path, each
+part a text names is a file, `land.md` stays short, and the rules the rebuild's amendments A1 to A3
+added are there.
 
 Whether each `lem` line parses is `tests/unit/cli/test_lines.py`'s; a real task is what tests
 how an agent follows a text.
@@ -43,6 +44,10 @@ MARK = "<!-- lem: old form -->"
 # the 13,506 words the stage had in one file (`docs/plans/2026-12-06-landing-text-split-by-path.md`,
 # criterion 1).
 LAND_WORDS = 9_000
+# The first line of a numbered step of `stages/land.md`, with its number.
+STEP = re.compile(r"^(\d)\. \*\*", re.MULTILINE)
+# A part of the landing a text names, as `stages/land-NAME.md`.
+PART = re.compile(r"stages/(land-[a-z]+\.md)")
 
 
 def text(name: str) -> str:
@@ -443,3 +448,67 @@ def test_the_landing_names_each_of_its_parts_and_stays_under_its_words() -> None
     assert parts
     assert [part for part in parts if f"`stages/{part}`" not in stage] == []
     assert len(stage.split()) < LAND_WORDS
+
+
+def steps() -> dict[str, str]:
+    """Each numbered step of `stages/land.md` by its number, from its first line to the next
+    step's, as one line with its bold marks gone; step 9 runs to the end of the file."""
+    stage = (SKILL / "stages/land.md").read_text(encoding="utf-8")
+    starts = list(STEP.finditer(stage))
+    ends = [found.start() for found in starts[1:]] + [len(stage)]
+    return {
+        found.group(1): " ".join(stage[found.start() : end].replace("**", "").split())
+        for found, end in zip(starts, ends, strict=True)
+    }
+
+
+def read_now(part: str) -> str:
+    """The line of a step that sends the session into a part of the landing."""
+    return f"read `stages/{part}` now and follow it."
+
+
+def test_the_step_that_chooses_each_path_names_its_part_in_one_line() -> None:
+    step = steps()
+    assert list(step) == [str(number) for number in range(1, 10)]
+    # a red run of the checks at step 4, in the paragraph that acts on the end of every run
+    ends = step["4"].partition("Act by how the run ended")[2]
+    assert (
+        f'any other end, and "stop the checks" in the owner\'s words: {read_now("land-repair.md")}'
+        in ends
+    )
+    # a merge that waits for the owner at step 7
+    assert (
+        f"It is a wait, with a why that the owner merges it: {read_now('land-owner.md')}"
+        in step["7"]
+    )
+    # a new round of an open task: at step 1, another round or a gap at step 7, and a merge
+    # refused for a moved base or a moved tip at step 8
+    assert f"An `open` task that lands again: {read_now('land-again.md')}" in step["1"]
+    assert (
+        f"It names `start` (`Base: another round.`) or `lem land gap SLUG`: "
+        f"{read_now('land-again.md')}" in step["7"]
+    )
+    assert (
+        "`behind`, a conflict GitHub names for the merge agent's merge, `base`, `tip` and "
+        f"`checks-changed`: {read_now('land-again.md')}" in step["8"]
+    )
+
+
+def test_each_part_of_the_landing_a_text_names_is_a_file() -> None:
+    texts = [
+        *(
+            path
+            for folder in ("skills", "agents")
+            for path in (ROOT / folder).rglob("*.md")
+        ),
+        *(ROOT / "src/lem").rglob("*.py"),
+    ]
+    named = {
+        part
+        for path in texts
+        for part in PART.findall(path.read_text(encoding="utf-8"))
+    }
+    assert named
+    assert (
+        sorted(part for part in named if not (SKILL / "stages" / part).is_file()) == []
+    )
