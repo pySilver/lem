@@ -54,14 +54,21 @@ flowchart TD
    shows the fact on a clean rebase, on a rebase after a repair commit, and on a conflict. One
    unit case in `tests/unit/landing/test_carry.py` gives a green proposal at `a2` a `merge` read
    and no approval of his, rebases it twice with no conflict, and finds no read carried at `a4`,
-   as on the base commit. The
+   as on the base commit. One case in
+   `tests/unit/board/duties/test_merge_after_clean_rebase.py` holds criterion 1, steps 4 and 5:
+   his approval of a tip that no review covers, whose merge agent's read is a `call`, a clean
+   rebase, and the board server's merge with no fresh read (question 3 of the talk). The
    module docstrings of `carry.py`, `proposal_carry.py`, `merge_approval.py` and `world.py` say the
    new carry. Serves criteria 1, 2 and 3.
 2. **The two items leave, and the design text says the new carry.** `git rm` the two backlog
    items; the rows "Standing merge" and "Merge read carry, clean rebase" of
    `docs/plans/2026-11-25-lem-built-again/landing.md` say that a clean rebase of the tip he
    approved carries his approval and the read, judged by git's merge of that tip onto the new
-   base. Serves criterion 4.
+   base. One new backlog item, in the recipe's format, names the case of question 3 of the
+   talk that this change leaves: his approval after two unusable answers of the merge agent
+   (`merge_said.unrecorded`), then a clean rebase; `carry.latest` carries no read without a
+   verdict, so a fresh read runs (`phases.opened`, `merging.proposed_wait`), against his ruling
+   that no fresh read runs for his merge. Serves criterion 4.
 
 ## Decisions
 
@@ -97,6 +104,14 @@ flowchart TD
   that reason, carries. Logged as decision 1 of the task.
 - **No new record field.** The fact is gathered fresh in the world before each proposal, so no
   record changes form and the two-release rule is not reached.
+
+## Out of the change
+
+- **His approval over a read with no verdict.** After two unusable answers the read has no
+  verdict, and the row "Merge read carry, clean rebase" of `landing.md` carries no such read. So
+  a fresh read runs after the rebase, and the board waits for it. Main does the same today over a
+  review's carry. Criterion 1's case has a real read, a `call`. Task 2 files the case as an item
+  (question 3 of the talk).
 
 ## What it will not verify
 
