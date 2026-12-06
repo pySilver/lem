@@ -10,16 +10,21 @@ Size: full, because two parts change: three rules of the builder's text and a ne
    1. `skills/lem/stages/land.md` has 12,954 words, and its limit is 12,954.
    2. A change adds the sentence "Run it twice." to it.
    3. The unit level fails, and its message names `skills/lem/stages/land.md`, 12,957 words and the limit 12,954, and says to remove words from the file.
+   - no test: the guard is new test code with no product code under it, so its case passes on the base too; `test_a_text_past_its_limit_names_the_file_its_count_and_its_limit` in `tests/unit/texts/test_word_counts.py` holds it on the branch
 2. A new text for agents with no limit fails the unit level, and the failure names the file.
    1. A change adds `skills/lem/stages/nap-notes.md` with 40 words.
    2. The table of limits has no line for it.
    3. The unit level fails, and its message names `skills/lem/stages/nap-notes.md` as a text with no limit.
+   - no test: the guard is new test code with no product code under it, so its case passes on the base too; `test_a_text_with_no_limit_is_named` in `tests/unit/texts/test_word_counts.py` holds it on the branch
 3. A limit whose file is gone fails the unit level, so that the table names only files that exist: a change removes `skills/lem/stages/nap.md` and keeps its limit of 416, and the unit level fails with a message that names that file.
+   - no test: the guard is new test code with no product code under it, so its case passes on the base too; `test_a_limit_whose_file_is_gone_is_named` in `tests/unit/texts/test_word_counts.py` holds it on the branch
 4. On the branch, each of the 57 texts for agents is at its limit, and each limit is the file's count on the branch: for the 56 files this task does not change, the count of the base commit (112,368 words in all at `fe2f457f7` minus `agents/lem-builder.md`'s 2,684).
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_word_counts.py` in `tests/unit/texts/test_word_counts.py`, `tests/unit/texts/word_limits.toml`
 5. Rules 3, 4 and 10 of `agents/lem-builder.md` are one paragraph each, of 80 words or fewer (today 148, 181 and 158), and each still asks what it asks today, which a check of the landing holds:
    1. Rule 3 says that a criterion is held by a test that fails on the base and passes with the change, or by a reason in the report when no test can hold it (a sentence of a document, or a change that keeps behavior, which the whole suite holds), with no test written for the sake of having one, and that the report names the test's command and test files, never a changed file of the product as if it were the test; the landing's check of the criteria refuses a test that passes on the base.
    2. Rule 4 says to run the tests of the files changed and of their direct callers, and the formatter, linter and type checker the project's `AGENTS.md` names, never the whole suite, which the landing's checks run before the pull request says green; each test runs as `lem fence -- COMMAND`, which Lem's hook asks for, and a test of `checks.serial` through the `lem serial` line of the brief.
    3. Rule 10 says that `git status --short` in the worktree is empty before the report, by a commit of what was meant and a removal of what the builder's own runs left, never of a file the builder did not make; when another builder runs, the check covers only the builder's own paths, and the builder never commits or removes a file of the other builder's task; the landing refuses a worktree with a file nobody committed.
+   - no test: the rules are sentences of a text an agent reads; the review reads them against this case, and the report of task 1 gives each rule's count (79, 78 and 80 words)
 
 ## Tasks
 
