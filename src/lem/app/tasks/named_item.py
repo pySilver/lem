@@ -24,9 +24,10 @@ NAMED = re.compile(r"[\w./-]+\.md\b")
 
 
 def named_in(checkout: Path, words: str) -> str | None:
-    """The one item of the backlog folder that git tracks whose path the owner's words name,
-    alone or among other words, as the board's "+" and a `/lem` line give them; None when they
-    name none, or more than one."""
+    """The one file of the backlog folder, the folder that git tracks, whose path the owner's
+    words name, alone or among other words, as the board's "+" and a `/lem` line give them;
+    None when they name none, or more than one. It checks that the file is there in the
+    checkout, not that git tracks the file itself."""
     found = {
         named
         for named in NAMED.findall(words)
