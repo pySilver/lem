@@ -106,9 +106,7 @@ def soft(found: dict[str, int], limits: dict[str, int]) -> Band:
     texts = {
         name: Over(count, limits[name])
         for name, count in found.items()
-        if name != TOTAL
-        and name in limits
-        and limits[name] < count <= TIMES * limits[name]
+        if name in limits and limits[name] < count <= TIMES * limits[name]
     }
     words = sum(found.values())
     total = Over(words, limits[TOTAL])
