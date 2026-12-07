@@ -41,15 +41,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 2. **The interview** is a meeting on six things: what the thing is, whether it is needed, why
    (and why now), for whom, what it affects, and the load it must hold. Each question carries
    your own guess, first among its options, so that he reacts and does not compose. Every
-   question goes through `ask-owner`. While the task runs with him it waits in this session
-   alone, and his Inbox gets nothing of it, also when he leaves the Mac; you write it in one of
-   two forms. A question he answers with a yes to your guess, or by typing
+   question goes through `ask-owner`, in one of two forms. A question he answers with a yes to your guess, or by typing
    a value (a name, a number, a word), is a line: the bare yes or no, or one question in words,
    which stays one line in the terminal; that is the owner's own exception to the page,
    "something fixed choice, trivial, without additional context". A question that sets two or
    more options side by side, each with what it changes for a person, or that needs a picture or a
    chart, is a page; put every question that is ready on that one page, never one page per
-   question. The questions come from the
+   question, after you make its explainer with `load-skill` of plannotator-visual-explainer, as
+   `ask-owner` says (`--kind interview`). The questions come from the
    `lem-interview-me` method (`load-skill`); its restate and its explicit yes are the criteria
    and his yes to them (steps 4 to 7), so nothing is restated before the criteria and he says yes
    once. What it affects comes from the scout's report: a fact of it that changes what he asked
@@ -218,7 +217,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      criteria approve` refuses while an agent of the grilling is open.
    - *Otherwise*, when the read is in or skipped and each agent of the grilling is closed
      (criteria a lead wrote have none), put the criteria to him through `ask-owner`, as the
-     criteria's ask, which Lem writes itself. While the task runs with him it is one page over
+     criteria's ask, which Lem writes itself; its page takes your explainer first (`--kind
+     criteria`). While the task runs with him it is one page over
      this session, and nothing goes to his Inbox. Under his "busy", the criteria of a request
      somebody else wrote go to the task's thread in his Inbox alone, with a copy of
      `criteria.md` attached, so that he can put a note on one of its lines. Lem writes it
