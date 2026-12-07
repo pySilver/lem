@@ -10,7 +10,8 @@ onto origin's base, which carries his approval over a clean rebase, is no fact o
 `propose` alone reads it, and asks git for it itself (`app/landing/propose_onto.py`).
 """
 
-from typing import Literal
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
@@ -18,6 +19,9 @@ from lem.model.decisions.experts import OneLab
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.queue_evidence import Event
 from lem.records.base import Frozen, Moment, Sha, Slug
+
+if TYPE_CHECKING:
+    from lem.records.record import Record
 
 type Verb = Literal[
     "start",
@@ -33,6 +37,7 @@ type Verb = Literal[
     "merge",
     "merged",
     "clean",
+    "stop",
 ]
 # No step is due: the task waits (for the owner, a builder, the forge), it ended, or it is not
 # ready to land.
@@ -151,3 +156,7 @@ class Due(Frozen, frozen=True, kw_only=True):
     by: Merger | None = None
     standing: bool = False
     actor: Actor | None = None
+
+
+# A row of a phase: what a stage says of the record and the world now (`phases.PREPARING`).
+type Rule = Callable[[Record, World], Held | Due]

@@ -4,14 +4,16 @@ it may not.
 The landing's own statuses (`landing`, `open`, `landed`) are entered by `lem land` alone. A
 task with its landing takes no lead's state (a lead that woke late), but for `ready` with a
 start over, which only the landing's refusal names, `shaping` (the owner's standard track) and
-the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, and a
-seat's block by the owner's go on (`lem seat again`) or a drop.
+the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, a
+seat's block by the owner's go on (`lem seat again`) or a drop, and the hold of the stop after
+review rounds that keep leaving a must-fix by the owner's answer or a drop.
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.landing import review_stop
 from lem.model.task import queue
 from lem.records.base import Frozen
 from lem.records.holds import Blocked, Parked
@@ -52,7 +54,8 @@ WAKE = "a reply or a message about it that comes now is a stale wake-up: nothing
 
 
 def held_refusal(task: Task, status: Status) -> Refusal | None:
-    """Why the task's hold refuses `status`: a park, or a seat that failed."""
+    """Why the task's hold refuses `status`: a park, a seat that failed, or the stop after
+    review rounds that keep leaving a must-fix, which waits for the owner's answer."""
     hold, slug = task.hold, task.slug
     if isinstance(hold, Parked) and status != DROPPED:
         return Refusal(
@@ -66,6 +69,14 @@ def held_refusal(task: Task, status: Status) -> Refusal | None:
             f"{slug} is blocked: the seat {hold.seat} failed, and only the owner's go on "
             "lifts that block",
             f"lem seat again {slug} on his word; a drop ends it",
+        )
+    stopped = review_stop.waiting(task)
+    if stopped is not None and status != DROPPED:
+        return Refusal(
+            "review-stop",
+            f"{slug} waits for the owner: {stopped.why}, and only his answer lifts that "
+            "stop",
+            f"{stopped.fix}; a drop ends it",
         )
     return None
 

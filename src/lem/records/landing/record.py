@@ -24,6 +24,8 @@ from lem.records.landing.review import Filed, JevRead, Reviewed
 from lem.records.landing.start import Based, Polished, Rebuilt, Resolution, Started
 
 type Phase = Literal["preparing", "open", "merged", "ended"]
+# The owner's three answers to the stop after review rounds that keep leaving a must-fix.
+type StopWord = Literal["repair", "merge", "drop"]
 
 
 class Pull(Frozen, frozen=True, kw_only=True):
@@ -32,6 +34,16 @@ class Pull(Frozen, frozen=True, kw_only=True):
     number: int
     url: str
     title: str
+
+
+class StopAnswer(Frozen, frozen=True, kw_only=True):
+    """The owner's answer to the stop after review rounds that keep leaving a must-fix
+    (`model/landing/review_run.py`): the round it names, numbered across the task's landings,
+    his answer, and its moment."""
+
+    round: int
+    answer: StopWord
+    at: Moment
 
 
 class Landing(Frozen, frozen=True, kw_only=True):
@@ -52,7 +64,10 @@ class Landing(Frozen, frozen=True, kw_only=True):
     of the base in (for a feature, also from before its sync or a part's merge moves its
     worktree) until a setup after it passes: while it is set, `base` is due and runs
     the setup (Lem 0.4.5 ran it only when the base changed a dependency file since); `unclean`
-    is the board server's cleanup that refused, the owner's or the session's to finish."""
+    is the board server's cleanup that refused, the owner's or the session's to finish;
+    `answers` keeps the owner's answers to the stop after review rounds that keep leaving a
+    must-fix, each against the round it names, which no new round and no start over clears (a
+    key Lem 0.4.26 reads past; none in a record of that release)."""
 
     round: int = 1
     relands: int = 0
@@ -84,3 +99,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     seen: Moment | None = None
     setup_due: Sha | None = None
     unclean: Unclean | None = None
+    answers: tuple[StopAnswer, ...] = ()

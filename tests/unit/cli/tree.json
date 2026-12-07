@@ -2050,6 +2050,23 @@
             }
           ]
         },
+        "stop": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "file": {
           "options": {
             "--help": {

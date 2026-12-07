@@ -1,7 +1,8 @@
 """The pure changes `read` writes through `store.tasks.update` (`land.cmd_read` on `main`): the
 review's span starts with its brief; its record ends the span, adds the attempt with its round
-in the journal, marks a resolution read, and notes once that a review called careful a request
-whose plan did not.
+in the journal, marks a resolution read, notes once that a review called careful a request
+whose plan did not, and puts the hold of the stop after review rounds that keep leaving a
+must-fix in the same write as the round that makes it (`model/landing/review_stop.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -9,7 +10,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import changes
-from lem.model.landing import review_due
+from lem.model.landing import review_due, review_stop
 from lem.records.journal.landing import CarefulMissed, ReviewRound
 from lem.records.journal.task import SpanMark
 from lem.records.landing.record import Landing
@@ -69,7 +70,8 @@ def missed(record: Record, review: Reviewed) -> Record:
 
 
 def recorded(record: Record, *, review: Reviewed) -> Record:
-    """The record with the review attempt and everything it says."""
+    """The record with the review attempt and everything it says, and the stop's hold when
+    the attempt makes the stop."""
     landing = record.landing or Landing()
     resolution = landing.resolution
     if review.of == "resolution" and resolution is not None and review.answered:
@@ -79,4 +81,4 @@ def recorded(record: Record, *, review: Reviewed) -> Record:
     )
     added = changes.noted(added, ReviewRound(at=review.at, review=review))
     added = ended(added, attempt=review.attempt, now=review.at)
-    return missed(added, review)
+    return review_stop.blocked(missed(added, review), review.at)

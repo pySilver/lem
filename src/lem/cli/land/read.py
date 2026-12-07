@@ -11,7 +11,8 @@ import click
 import msgspec
 
 from lem.app.landing import review
-from lem.cli import place
+from lem.cli import place, thread
+from lem.store import places
 
 if TYPE_CHECKING:
     from lem.kernel.envelope import Envelope
@@ -25,8 +26,13 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Say what review is due, or record the one the agent ran."""
-    return review.run(place.folder(), call.slug, call.record)
+    """Say what review is due, or record the one the agent ran, with the board's address of
+    the task's thread for the line of a stop that its record makes."""
+    folder = place.folder()
+    if call.record is None:
+        return review.run(folder, call.slug, None)
+    link = thread.link(places.workspace(folder), call.slug)
+    return review.run(folder, call.slug, call.record, link)
 
 
 COMMAND = click.Command(

@@ -6,6 +6,8 @@ its floor at the least; or once two rounds were used, or two attempts in a row w
 then the request goes on to the owner, not green. It covers the tip it read, and the commits
 `file` made after it, which only add the backlog items of its defects (`Checked.items_after`).
 The carry over a clean rebase is `model/landing/carry.py`'s, which the step `land-base` builds.
+The stop after review rounds that keep leaving a must-fix comes before this row and before the
+limit of two rounds (`review_stop.py`, `phases.preparing`).
 """
 
 from functools import partial

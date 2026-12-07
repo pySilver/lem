@@ -7,7 +7,9 @@ starts the review's span, and names next the command that takes the agent's reco
 `--record FILE` it reads the agent's JSON, in the form `prompts/review.md` gives
 (`model.landing.review_said.Said`), and records it for the attempt and the tip now, or refuses
 it with what is wrong. A feature's review follows `prompts/feature-review.md`, which its brief
-names.
+names. When that record makes the stop after review rounds that keep leaving a must-fix, its
+write holds the stop's hold too (`review_changes.recorded`), and the command's `say` is the
+stop's one line, with the board's address of the task's thread (`review_stop.line`).
 """
 
 from functools import partial
@@ -22,12 +24,14 @@ from lem.app.landing import (
     review_brief,
     review_changes,
     review_facts,
+    review_stop,
     step,
 )
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
 from lem.model.landing import review, review_due
 from lem.records.base import Frozen
+from lem.records.landing.review import Reviewed
 from lem.settings.load import team_of
 
 # The review's instruction, which a feature's brief names in its own place (`review_feature.py`).
@@ -37,7 +41,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.landing import frame
-    from lem.records.landing.review import Reviewed
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -115,8 +118,17 @@ def answering(slug: str, envelope: Envelope) -> Envelope:
     return msgspec.structs.replace(envelope, following=following)
 
 
-def run(folder: Path, slug: str, path: str | None) -> Envelope:
-    """`lem land read SLUG [--record FILE]`."""
+def stopped(folder: Path, slug: str, envelope: Envelope, link: str | None) -> Envelope:
+    """The envelope of a record, with the stop's one line when its write put the stop's hold."""
+    attempt = msgspec.json.decode(envelope.outcome or b"null", type=Reviewed)
+    said = review_stop.said(folder, slug, attempt.at, link)
+    return envelope if said is None else msgspec.structs.replace(envelope, say=said)
+
+
+def run(folder: Path, slug: str, path: str | None, link: str | None = None) -> Envelope:
+    """`lem land read SLUG [--record FILE]`, with the board's address `link` of the task's
+    thread for the line of a stop."""
     if path is None:
         return answering(slug, step.landed(folder, slug, "read", briefed))
-    return step.landed(folder, slug, "read", partial(taken, path=path))
+    envelope = step.landed(folder, slug, "read", partial(taken, path=path))
+    return stopped(folder, slug, envelope, link)
