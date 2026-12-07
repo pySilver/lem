@@ -3,8 +3,8 @@
 `/lem night` runs with nobody at the terminal, started by a scheduled job. It opens items of the
 backlog, each in its own session, which runs it without the owner to its pull request: "night
 execution is just a fun thing to build something while nobody's looking and its actually got to be
-a PR to merge, not a plan" (2026-11-18). Nothing asks him. It does no task's work. Where the
-project's own `AGENTS.md` says that its night proposes, read "A night that proposes" below first.
+a PR to merge, not a plan" (2026-11-18). Nothing asks him. It does no task's work. For a night that
+proposes, read its part below first.
 
 1. **The brake.** Count the pull requests of earlier nights that wait for the owner's merge: the
    `pull_requests` of `lem waiting` whose `night` is not null. With two or more, open
@@ -15,8 +15,7 @@ project's own `AGENTS.md` says that its night proposes, read "A night that propo
 2. **The candidates.** The items in the folder `lem path backlog` prints: one file each, with `worth`,
    `where` and `added` between two `---` lines, then a title and prose. Never a tracker's
    ticket: which ticket comes next is a person's call. Never an item of the state folder's
-   `backlog/` either: those are the reviewer's, and each waits for the owner's start or drop on
-   the board. Leave out an item that is decided against
+   `backlog/` either: those are the reviewer's, and each waits for the owner's start or drop. Leave out an item that is decided against
    (`worth: no`); one that a branch, a worktree, an open plan or a task already holds; one that
    asks for a choice and states no defect or job; and one in reach of a topic (`flow.topics` in
    `lem settings show`) or in doubt, read as step 1 of `stages/new.md` reads an ask: a careful
@@ -37,12 +36,12 @@ project's own `AGENTS.md` says that its night proposes, read "A night that propo
 4. **Wait until it stops, then the next.** `run-in-background` with `lem session wait SLUG --until
    open,held,blocked,landed,dropped,answered`; its end wakes this session. When it ends with
    `"gone": true`, open its session again once, `lem session open SLUG --why
-   dead`, and wait again; when it is gone a second time, name the task in the night report and go
-   on with the next item. The ladder decides each
+   dead`, and wait again; when it is gone a second time, name the task in the report and go on
+   with the next item. The ladder decides each
    choice, as by day; a breaker (`stages/breaker.md`) holds its task for the morning, and the
    report names its document. Before each next item, read `lem task list` again: with a task
    `building` with no `hold`, open nothing more and end with the report; the night's own task
-   whose session is gone a second time is not one of them, and the night goes on past it. The
+   gone twice does not stop it. The
    night ends when the last one is `open`, `held`, `blocked` or ended.
 5. **The night report**, `night/YYYY-MM-DD.md` in the folder `lem path state` prints,
    written when the night ends and again at each stop before it:

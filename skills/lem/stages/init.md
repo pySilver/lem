@@ -323,13 +323,13 @@ repository on this machine that uses Lem, other than a command that starts with 
 agent's message before it to the provider of the Jev model, OpenRouter or the one `JEV_API_URL`
 names, under the key of whoever typed it, and the ones that may hold a lesson are kept for the
 retro in a file of that repository that is never committed; without it, nothing he types goes to
-that provider, and the retro still reads his words on this machine, as each session already does.
+that provider, and the retro still reads his words on this machine.
 The line `collect = false` under `[corrections]` in
 `~/.config/lem/machine.toml` turns it off, and `lem settings set corrections.collect no --machine`
 writes that line. The
 check's "Jev key" row says whether this session has a key (`JEV_API_KEY`); without one the queue
 stays empty and its log fills, so say that too. Run `lem settings set corrections.collect yes --machine` or
-`lem settings set corrections.collect no --machine` with his answer, so that no
+`lem settings set corrections.collect no --machine` with his answer, so no
 later onboarding asks again. When `from` names a file for `corrections.collect`, ask nothing about the queue and write nothing: one line of
 the page says what the machine's switch says, its file, and the command that changes it. The hook
 comes with the plugin, so nothing is registered and he has nothing to run.
@@ -443,16 +443,15 @@ optional, and only a scheduled job needs it. Two jobs that belong to this reposi
 itself at its end (`lem session close-job`) once he is not looking at it:
 
 - a retro each morning (`/lem retro`), so a correction that came back is on the board's
-  "Backlog" before the next day's work, as an item the morning's reviewer passed, for him to start
-  or drop;
+  "Backlog" before the next day's work, passed by the morning's reviewer, for him to start or
+  drop;
 - a night run (`/lem night`), which takes the smallest backlog item without the owner and
   leaves its pull request for the morning.
 
 Offer a job only when its first run has something to read, and say what that is. A retro reads
-landed tasks and their transcripts, the correction queue when it is on, and the owner's words from
-each channel (`lem corrections said`) with the queue on or off: in a repository with no landed
-task and no words of his yet, say that it is worth adding after the first landing, and add nothing
-now. A night run reads the backlog: with no item in it, say the same of the first item.
+landed tasks, their transcripts, the queue when it is on, and the owner's words from each channel
+(`lem corrections said`) always: in a repository with no landed task and no words of his, say it
+is worth adding after the first landing, and add nothing. A night run reads the backlog: with no item in it, say the same of the first item.
 
 On his yes to a job, read the `cronn` row of step 1, or of a new `lem doctor` when he installed
 something since:
