@@ -36,7 +36,9 @@ build command when the icons stay the same and the Pro download is unavailable.
 A controller has one job. It is a file in `controllers/`, a Stimulus controller as its default
 export, and one line in `controllers/index.js` that names it as the pages' `data-controller` says it.
 What the browser alone knows (an open drawer, the backlog's cursor, a row the filter hides) it keeps in
-an attribute named `data-js-*`, which a morph leaves as it is (`app.js`); what the server should
+an attribute named `data-js-*`, which a morph leaves as it is (`app.js`). An element it adds to a part
+that the server redraws has an id the server never renders, and a way of its own through a morph
+(`loading.js`, `controllers/agterm.js`). What the server should
 render too goes into the cookie of `controllers/prefs.js`. Then `npm --prefix tools/board-kit run build`. The sources
 are in JavaScript Standard Style: `npx eslint . --fix` at the root of the checkout, after `npm ci` there.
 
@@ -62,3 +64,8 @@ bridge, so the `agterm` controller asks the server: a page the server drew for t
 none carries it. Through the tailnet door the same address only opens the session a task lacks, at the Mac.
 On a page a joined board relays, the click posts to `/PEER/WORKSPACE/agterm/SESSION`, and this Mac attaches
 that machine's session.
+
+The answer shows as a line after what was clicked, an element of the browser's own that the server never
+draws. A morph of the page or of a part keeps it while its panel or its row shows the same task, a tab of
+the same task's panel puts it after the same button in the frame's new content, and the page that Turbo
+keeps for Back holds none (`controllers/agterm.js`).
