@@ -127,15 +127,29 @@ and finds each old key with its value in what it wrote.
    their rows in `lem ask show` and `lem ask took` (`words`), their tests and their fixtures. A
    reply of his in the Inbox whose text is one of the five words is a reply like any other.
    Inventory item 1 lists every file, reader and test. Serves criteria 5 and 6.
-5. **Lem's picks for him and the alone approval of a task of the day go.** `model/asks/alone_picks.py`,
-   `alone_put.py`, `guesses.py`, `app/asks/put_alone.py`, `put_taken.py`, `model/criteria/alone_approval.py`,
-   `alone_decision.py`, `app/criteria/approve_alone.py`, `alone.takes_options` and every branch
-   that reads it (`model/asks/place.py`, `placed.py`, `place_kept.py`, `page_cause.py`, `held.py`,
-   `change_ask.py`, `change_follow.py`, `criteria_asks.py`, `model/criteria/approve.py`,
-   `approvers.py`, `skip.py`, `model/owner/turns.py`, `app/asks/put.py` and the files inventory
-   item 1 lists under "Also read by"). `lem criteria approve --alone` stays for a task on the
-   autonomous path and is refused for any other; `lem ask put` in an autonomous task sends nothing,
-   as on a night. Serves criteria 2 and 6.
+5. **Lem's picks for him go, and the approval without him takes one rule for each way to run
+   without him.** `model/asks/alone_picks.py`, `alone_put.py`, `guesses.py`, `app/asks/put_alone.py`,
+   `put_taken.py`, `model/criteria/alone_decision.py`, `alone.takes_options` and every branch that
+   reads it (`model/asks/place.py`, `placed.py`, `place_kept.py`, `page_cause.py`, `held.py`,
+   `change_ask.py`, `change_follow.py`, `model/criteria/approve.py`, `approvers.py`, `skip.py`,
+   `model/owner/turns.py`, `app/asks/put.py` and the files inventory item 1 lists under "Also read
+   by") go. The approval without him keeps today's two rules, each for the tasks it serves now
+   (questions 2 and 6 of the plan talk):
+   - a night's task keeps `approvers.by_night` as it is, its fast track's `--small` too: the night
+     is out of this change;
+   - a task the key opened, and a task of 0.4.26 that went alone by his word, take the rule of
+     `model/criteria/alone_approval.py`, which stays without its "busy" branch (`criteria_his`):
+     the personas read the criteria on either track and never skip, `--small` is refused
+     (`in_his_name`), and `--alone` approves only the criteria the newest read of the personas read
+     (`unread`). So `/lem new Change the button text to Save --auto` takes the fast track, the
+     personas read its one criterion, and `--alone` approves it;
+   - every `--alone` approval keeps `app/criteria/approve_alone.py` and
+     `model/asks/criteria_asks.py:approved_alone`, which withdraw a criteria's ask that still waits
+     in the same write, so that a task of 0.4.26 that went alone with his note on the criteria
+     open builds with no question left in his Inbox; the interview's "Without him", step 1 (his
+     note goes into the criteria first), stays for such a task.
+   `lem criteria approve --alone` is refused for a task that runs with him; `lem ask put` in an
+   autonomous task sends nothing, as on a night. Serves criteria 2 and 6.
 6. **The texts for agents and the rulings.** `skills/lem/SKILL.md`, the stage files, the prompts,
    `harness/README.md` and `harness/claude-code/*.md` name no "go alone", "go alone, plan only",
    "with me", "busy" or "back" and no `lem task alone`, `with-me`, `lem owner`; `stages/correct.md`
