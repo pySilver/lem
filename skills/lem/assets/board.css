@@ -333,7 +333,18 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 .phase.cur i { border-color: var(--actor); background: color-mix(in srgb, var(--actor) 35%, var(--tile)); animation: halo 2s ease-out infinite; }
 .phase small { display: block; font-weight: 400; color: var(--dim); font-size: var(--text-xs); }
 .stats { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 16px; padding-top: 12px; border-top: 1px solid var(--line); margin: 0; }
-@container (max-width: 520px) { .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prog { grid-template-columns: minmax(0, 1fr); } .ring-wrap { display: none; } }
+/* a narrow panel puts the ring at the top and each step on a line of its own: its dot at the
+   left, its name and its note beside it, the note on one line, and the line between two dots
+   running down from one dot to the next; the marks stay the row's */
+@container (max-width: 520px) {
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); } .prog { grid-template-columns: minmax(0, 1fr); }
+  .phases { flex-direction: column; }
+  .phase { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 0 0 8px 20px; }
+  .phase:last-child { padding-bottom: 0; }
+  .phase i { top: 2px; }
+  .phase::before { top: 14px; bottom: -2px; left: 5.5px; right: auto; width: 1px; height: auto; }
+  .phase small { white-space: nowrap; }
+}
 .stat { min-width: 0; }
 .stat dd { margin: 0; }
 .stat .sk { font: 500 var(--text-sm)/16px var(--sans); color: var(--dim); }
