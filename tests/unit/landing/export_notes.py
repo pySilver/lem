@@ -11,7 +11,7 @@ from lem.model.landing import merge_said
 from lem.model.owner.looks import MergeBasis
 from lem.records.landing.propose import MergeRead
 from unit.landing.merges import MOVED_TREE, opened
-from unit.landing.test_verdict_why import BASE_SAYS, BRIEFED, CALL, MOVED, OLD_CALL
+from unit.landing.verdict_reads import BASE_SAYS, BRIEFED, CALL, MOVED, OLD_CALL
 from unit.landing.worlds import OPENED
 
 if TYPE_CHECKING:

@@ -34,7 +34,7 @@ from unit.landing.export_notes import (
     export_notes,
     old_call,
 )
-from unit.landing.test_verdict_why import (
+from unit.landing.verdict_reads import (
     BASE_SAYS,
     BRIEFED,
     CALL_SAYS,

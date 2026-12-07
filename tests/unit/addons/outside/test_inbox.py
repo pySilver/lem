@@ -758,7 +758,7 @@ def test_a_question_lem_0_4_25_sent_for_a_read_on_a_moved_base_is_kept_after_the
     # Criterion 4, step 4 of the plan of merge-question-gives-the-verdict-reason: the read of
     # Lem 0.4.25 holds the base sentence in `why` and no `verdict_why`.
     from lem.kernel.files import digest
-    from unit.landing.test_verdict_why import OldMergeRead
+    from unit.landing.verdict_reads import OldMergeRead
 
     found = merge_case()
     landing = found.look.record.landing
