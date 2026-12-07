@@ -96,3 +96,54 @@ Tasks 1 and 2 touch no common file and run at one moment; task 3 reuses task 2's
 - A real scheduled night and a real retro: the text cases hold the words the agents read, and the next scheduled night and retro on a project are the test.
 - That the hook's `prompt_id` equals the transcript's `promptId`: the Claude Code 2.1.337 binary names `prompt_id` among the hook's common fields and every user record carries `promptId`, but no captured hook event shows both; task 2 falls back to the text when the key is absent.
 - The Plannotator notes of an `annotate-last` page on an agent's message, whose record may name no document of this repository: those notes come back to the session pasted into a typed message, which the typed reader holds.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its pane's status line showed "GPT 6.2 Sol high". It sat alone, with no stand-in. Another family than the defender's.
+- The defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed.
+
+Seven turns, within the bound of 42. The reviewer's first list had ten questions. Six were settled and four closed as design choices, which `stages/plan.md`, step 5, takes up the ladder.
+
+The list, as the reviewer gave it:
+
+1. **Task 2: a match by text can drop the owner's words.** With no `prompt_id`, a launch line the owner types again later, before the transcript shows it, matches the session's first prompt by its text and is dropped. The first answer was a refutation; it held. The repair (3056fbc28) counts a match by text only as the newest `user` record; it held again, as a layer over decision 3: in a session whose only `user` record is the launch line, that line is still the newest. **A design choice**, open:
+   - kept: the match by text as repaired (task 2), with the rest of the drop rule; cite: decision 3 and criterion 3, case 5;
+   - reversed: no drop when the turn was matched by text alone, only a judgment with the log line; cite: the reviewer, `adapters/claude_transcript.py:LAUNCH`.
+   The ladder's pick: below.
+2. **Decision 4: the consent of the retro's read.** Repaired (da34a3fa3: decision 4's reason; task 4 corrects the sentence of `stages/init.md` that promised "nowhere else"); it held for a plain terminal's `plannotator annotate`, whose notes reach no agent; refuted with `task.md`: Part 5, as the owner approved it on 2026-12-07, names "Plannotator notes" among the channels the retro reads. Settled, cite `task.md` lines 7 to 16 and `stages/init.md` lines 318 to 327; settled by the two, not checked by the review.
+3. **Task 4: replies after the retro's read, and an outage, are lost.** Repaired (da34a3fa3: `--since` from `newest.retro.at` less one hour, a guess; a channel's problem named in the run's `read`). It held, layer over `newest.retro.at`: an outage past one daily run still skips its window, and the claim that his Inbox message shows the problem is false (`addons/proposals/told_plan.py:held_of` sends nothing for a run with no proposal, `told_text.py:text_of` writes no `read`). No refutation. **A design choice**, open:
+   - kept: the hour's overlap, and the problem in the run's `read` only; cite: `cli/proposals/add.py:run` stamps `at` at the write;
+   - reversed: a missed window reaches the next retro or the owner (the outage window read again, or the problem told to him); cite: the reviewer, `told_plan.py:held_of`, `told_text.py:text_of`.
+   The ladder's pick: below.
+4. **Task 3: page answers that Lem's own pages record.** Repaired (da34a3fa3: `records/asks.py:Answer` with `source: "page"`). It held, at the cause: the criteria page's answer is `records/questions.py:Answer` with `came: "page"` (`app/asks/criteria_took.py:from_page`), which the reader does not read. No refutation. **A design choice**, open:
+   - kept: the page channel reads `records/asks.py:Answer` and the question tool's Bash results;
+   - reversed: it also reads the criteria wait's `records/questions.py:Answer` with `came: "page"` and its `note`.
+   The ladder's pick: below.
+5. **Task 3: the Inbox list stops at 100 threads.** Repaired (da34a3fa3: a `problems` line when the list is full and its oldest row is still in the window). It held, layer over the cap of `ports/plannotator_list.py:list_call`: the reply in the window is still not listed, while criterion 4 asks for each sentence. No refutation. **A design choice**, open:
+   - kept: the `problems` line;
+   - reversed: the reader reaches every thread with activity since TIME.
+   The ladder's pick: below.
+6. **Task 3: a nested clone counted as this repository.** Repaired (da34a3fa3: `store/places.py:checkout_of` of a record's `cwd` is the main checkout). Closed, at the cause; settled by the two, not checked by the review.
+7. **Task 1: a day task that starts while a night waits.** Repaired (da34a3fa3: step 3 reads `lem task list` again before each next item). Closed, layer over decision 1, whose cite is the owner's "one a time" and "no point to start a new task then"; settled by the two, not checked by the review.
+8. **Task 4: the time of a transcript hit.** Repaired (da34a3fa3: transcripts modified since FROM, a hit counted by its record's `timestamp`). Closed, at the cause; settled by the two, not checked by the review.
+9. **Task 3: a deletion note has no text.** Repaired (da34a3fa3: a note's entry carries `kind` and `quote` beside `text`). Closed, at the cause; settled by the two, not checked by the review.
+10. **Tasks 1 and 5: `skills/lem/SKILL.md` still says "four at most".** Repaired (da34a3fa3: task 1 changes the night row, under the file's word limit, with a text case). Closed; settled by the two, not checked by the review.
+
+Mechanisms the repairs added:
+
+- the night's second read of `lem task list` before each next item (question 7): a layer over decision 1, which cites the owner's words; it stays;
+- the hour's overlap of the retro's read (question 3): a layer over `newest.retro.at`, which cites `cli/proposals/add.py:run`; open, a design choice;
+- the `problems` line of a full Inbox list (question 5): a layer over the cap of `list_call`, existing code; open, a design choice;
+- the newest-record rule of the match by text (question 1): a layer over decision 3, which rests on the plan's own choice and criterion 3, case 5; open, a design choice.
+
+Raised after the first turn and not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task:
+
+- Task 1: the night reads the list again before each next item (question 7); the `night` row of `skills/lem/SKILL.md` takes the new default (question 10).
+- Task 2: a match by text counts only as the newest `user` record, with its unit case (question 1).
+- Task 3: a record's `cwd` by `checkout_of` (question 6); a note's `kind` and `quote` (question 9); the Inbox list's `problems` line (question 5); Lem's own page answers from the task's record (question 4); their unit cases.
+- Task 4: `--since` from `newest.retro.at` less one hour, and a channel's problem in `read` (question 3); a transcript hit by its record's time (question 8); the sentence of `stages/init.md` corrected, and `init.md` in its files (question 2).
+- Decision 4: why the retro's read needs no `collect` yes, and the case of a Codex session (question 2).
