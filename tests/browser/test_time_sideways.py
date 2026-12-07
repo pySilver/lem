@@ -1,8 +1,10 @@
-"""Read the card Where the time went of a task in a card too narrow for its lanes: the chart keeps
-the width at which its marks stand apart and scrolls sideways inside its card, from the task's
-start, with the names of the rows, the day, the card's title and its legend kept where they are and
-a fade at the edge it cuts, and the page around it never scrolls sideways. In a window of 1440 px
-the chart fills its card as it did, with nothing to scroll and no fade.
+"""Read the card Where the time went of a task in a card too narrow for its lanes: the lanes keep
+60 px for each hour of the axis, and at least 360 px, so that two marks 10 minutes or more apart
+stand apart; the chart scrolls sideways inside its card, from the task's start, with the names of
+the rows, the day, the card's title and its legend kept where they are and a fade at the edge it
+cuts, and the page around it never scrolls sideways. A long task's chart scrolls in a window of
+1440 px too; the chart of a task whose axis is 6 hours or less fills its card there, with nothing
+to scroll and no fade.
 
 The owner's phone squeezed a task of 9h 03m into lanes of about 236 px, and the marks of the
 checks and the review touched and overlapped."""
@@ -11,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from playwright.sync_api import expect
 
-from browser.board_ui import RECEIPT, visit
+from browser.board_ui import GIFT, RECEIPT, visit
 from browser.chromium import DESKTOP
 
 if TYPE_CHECKING:
@@ -21,14 +23,15 @@ if TYPE_CHECKING:
     from browser.server import Board
 
 SCROLL = "#tl-card .tt-scroll"
-# The width the lanes keep (`--tt-room` of board.css).
-ROOM = 360
-PHONES = ((375, 812), (390, 844), (430, 932))
-# A desktop window whose task panel gives the card less than the lanes and their names need. With
-# the sidebar at its 200 px, the panel stands beside the board from a window of 960 px, and its card
-# is 463 px wide at 960 px, 473 px at 970 px, 503 px at 1000 px and 527 px at 1440 px; the lanes
-# need a card of about 498 px (measured on this fixture, 2026-12-07).
-NARROW = (970, 900)
+# The least width the lanes keep (`--tt-room` of board.css).
+LEAST = 360
+# The receipt's task runs 10h 10m on an axis of 12 hours, so its lanes keep 60 px for each hour.
+LONG = 12 * 60
+# Its two review marks stand 12 minutes apart: 6 px apart on lanes of 360 px, under the 10 px of
+# a mark.
+APART_MS = 10 * 60 * 1000
+PHONE = (390, 844)
+PHONES = ((375, 812), PHONE, (430, 932))
 STATE = """(box) => {
   const card = box.closest('.card');
   const at = (part) => card.querySelector(part).getBoundingClientRect();
@@ -48,14 +51,32 @@ STATE = """(box) => {
   };
 }"""
 TO_END = "(box) => { box.scrollLeft = box.scrollWidth; }"
+# Each two marks of a lane at least `apart` ms apart, with how far their boxes overlap (above
+# zero when they do).
+PAIRS = """(box, apart) => {
+  const found = [];
+  for (const track of box.querySelectorAll('.tt-track')) {
+    const marks = [...track.querySelectorAll('.tt-mark')].map((mark) => ({
+      id: mark.id, at: Number(mark.dataset.from), box: mark.getBoundingClientRect(),
+    }));
+    for (const one of marks) {
+      for (const other of marks) {
+        if (one.at < other.at && other.at - one.at >= apart) {
+          found.push([one.id, other.id, one.box.right - other.box.left]);
+        }
+      }
+    }
+  }
+  return found;
+}"""
 
 
 def state(chart: Locator) -> dict[str, float]:
     return chart.evaluate(STATE)
 
 
-def opened(page: Page, board: Board) -> Locator:
-    visit(page, board.task(RECEIPT, "/timeline"), "#tl-card")
+def opened(page: Page, board: Board, slug: str = RECEIPT) -> Locator:
+    visit(page, board.task(slug, "/timeline"), "#tl-card")
     return page.locator(SCROLL)
 
 
@@ -68,7 +89,7 @@ def scrolls_sideways(chart: Locator, where: tuple[int, int]) -> None:
     assert first["page"] <= 0, (where, first)
     assert first["over"] > 0, (where, first)
     assert first["tall"] <= 0, (where, first)
-    assert first["lanes"] >= ROOM, (where, first)
+    assert first["lanes"] >= LONG, (where, first)
     assert first["scrolled"] == 0, (where, first)
     assert first["lastTick"] > first["boxEnd"], (where, first)
 
@@ -88,17 +109,31 @@ def test_the_time_card_scrolls_sideways_in_a_narrow_card_on_any_screen(
 ) -> None:
     for screen in PHONES:
         scrolls_sideways(opened(window(screen, phone=True).pages[0], board), screen)
-    scrolls_sideways(opened(window(NARROW).pages[0], board), NARROW)
 
 
-def test_the_time_card_fills_a_wide_card_with_nothing_to_scroll(
+def test_the_marks_of_a_long_task_stand_apart_on_a_phone(
     board: Board, window: OpenWindow
 ) -> None:
-    chart = opened(window(DESKTOP).pages[0], board)
+    chart = opened(window(PHONE, phone=True).pages[0], board)
+    pairs = chart.evaluate(PAIRS, APART_MS)
+    assert pairs, "the receipt's task has two marks of a lane 10 minutes or more apart"
+    assert all(overlap < 0.5 for _, _, overlap in pairs), pairs
+
+
+def test_a_long_tasks_time_card_scrolls_sideways_on_a_wide_desktop(
+    board: Board, window: OpenWindow
+) -> None:
+    scrolls_sideways(opened(window(DESKTOP).pages[0], board), DESKTOP)
+
+
+def test_a_short_tasks_time_card_fills_a_wide_card_with_nothing_to_scroll(
+    board: Board, window: OpenWindow
+) -> None:
+    chart = opened(window(DESKTOP).pages[0], board, GIFT)
     expect(chart).not_to_have_attribute("data-js-cut-end", "")
     expect(chart).not_to_have_attribute("data-js-cut-start", "")
     found = state(chart)
     assert found["over"] <= 0, found
     assert found["tall"] <= 0, found
-    assert found["lanes"] > ROOM, found
+    assert found["lanes"] > LEAST, found
     assert abs(found["plotEnd"] - found["headEnd"]) < 1, found

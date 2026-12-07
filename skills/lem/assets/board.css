@@ -858,10 +858,12 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app details.dec > .dec-body { display: flex; }
 
 /* where the time of one task went: one lane for each who held the work, the stages as bands behind */
-.app .tt { position: relative; --tt-label: 124px; --tt-room: 360px; }
+.app .tt { position: relative; --tt-label: 124px; --tt-room: max(360px, var(--tt-hours, 0) * 60px); }
 @container (max-width: 560px) { .app .tt { --tt-label: 104px; } }
-/* the lanes keep a width at which their marks stand apart, --tt-room after the names (a guess, under the
-   389 px the panel gives them in a window of 1440 px): in a narrower card the chart scrolls sideways
+/* the lanes keep a width at which their marks stand apart, --tt-room after the names: 60 px for each hour
+   of the axis (--tt-hours, which the page sets on .tt), so that two marks of 10 px stand apart from
+   10 minutes, and at least 360 px; a 1440 px window gives them 389 px, so an axis of 6 hours or less
+   fills its card there and a longer one scrolls. In a narrower card the chart scrolls sideways
    inside it, the names and the day stay at its left edge, and it fades at each edge it cuts (the edges
    controller), the start where the names' background ends once it is scrolled, so that no lane shows
    sharp between the two. The box reaches 8 px into

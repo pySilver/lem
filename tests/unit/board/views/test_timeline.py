@@ -49,6 +49,8 @@ def test_the_receipts_card_draws_who_held_its_work_over_its_stages(
         None,
         "today",
     )
+    # the axis that holds 10h 10m is 12 hours long, and the lanes keep a width for each hour
+    assert time.hours == 12
     assert [(band.short, band.head, band.sub) for band in time.bands] == [
         ("Criteria", "Acceptance criteria", None),
         ("Plan", "Plan", None),
