@@ -951,9 +951,10 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .inbox-link, .app .card-link, .app .rtext a, .app .now-body a, .app .tc-line a, .app .p-key a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
 /* a plain link of a panel card: its icon in a box as tall as the first line of its words, a gap after
    it that no line break splits, and a long file name that wraps inside the card; the icon of the
-   important decisions in the warning's color */
-.app .card-link { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; line-height: 20px; overflow-wrap: anywhere; }
-.app .card-link > .ic { align-self: flex-start; height: 20px; }
+   important decisions in the warning's color. Its line is the body's, 1.5 times the body's size, so
+   that the link is as tall to a tap as the line it stood on before it took this look */
+.app .card-link { --link-line: calc(var(--text-body) * 1.5); display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; line-height: var(--link-line); overflow-wrap: anywhere; }
+.app .card-link > .ic { align-self: flex-start; height: var(--link-line); }
 .app .card-link.warns > .ic { color: var(--you); }
 .app .rtext code, .app .now-body code, .app .reasons code, .app .wrow code, .app .facts code, .app .p-ask code, .app .tc-line code {
   font: var(--text-sm) var(--mono); padding: 0 4px; border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line); overflow-wrap: anywhere; }
