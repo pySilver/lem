@@ -18,7 +18,9 @@ or withdrawn before records nothing and its answer on record is said, with where
 which the session says in the thread; with `--reply`, the question keeps that reply as read, so
 no later read gives his words in it again, but only when the Inbox's record of the question
 holds his words from that reply: a reply named by mistake is kept by nothing. The criteria's
-question is answered by `lem criteria approve` or `change --typed` with `--question`.
+question is answered by `lem criteria approve` or `change --typed` with `--question`. The question
+of the ask of a change of his takes a bare Yes or No while it waits: other words are refused
+(`model/asks/bare_answer.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -28,7 +30,7 @@ from lem.app.asks.took_out import Took, Typed
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import page_end, picked, typed_reply
+from lem.model.asks import bare_answer, page_end, picked, typed_reply
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -120,6 +122,8 @@ def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Too
     ask = taking.found(release.checked(state, slug), typed.ask)
     if ask.criteria is not None:
         raise criteria_refused(ask, slug)
+    if ask.change is not None:
+        bare_answer.checked(slug, ask, typed.question, typed.words, typed.reply)
     step = step_of(ask, typed, slug, thread_of(ask, typed, plannotator))
     done = taking.wrote(state, slug, ask.id, step)
     said = Took(

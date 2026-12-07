@@ -585,3 +585,98 @@ def test_a_question_after_his_no_that_the_write_did_not_keep_goes_with_its_pictu
     moved = replace(record, task=replace(record.task, asks=record.task.asks[:1]))
     dropped(pictured / places.STATE, moved, follow)
     assert not copy.parent.parent.exists()
+
+
+def test_words_that_pick_neither_yes_nor_no_are_refused_and_the_change_still_waits(
+    checkout: Path,
+) -> None:
+    """Review 2, must-fix 1: words that are no option would close the question with no pick, and
+    the change would stand as if he had said Yes."""
+    fake = FakePlannotator(inbox_runs=False)
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    before = world.read(checkout)
+    typed = Typed(question=f"{ask.id}/1", words="No, keep the old text")
+    with pytest.raises(Refusal) as caught:
+        took_typed.took(checkout, world.SLUG, typed, fake)
+    assert caught.value.code == "change-answer"
+    assert f"--typed No --question {ask.id}/1" in caught.value.fix
+    assert world.read(checkout) == before
+    (reason,) = green.changed(before)
+    assert reason.text is not None
+    assert reason.text.endswith(green.WAITS)
+
+
+def test_his_words_on_the_question_after_his_no_are_his_answer(checkout: Path) -> None:
+    """Lem's question of what the criterion should say takes his words: it has the change's
+    number, and no Yes or No."""
+    fake = FakePlannotator(inbox_runs=False)
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    again = world.read(checkout).task.asks[1]
+    typed = Typed(question=f"{again.id}/1", words="An empty cell, and no dash.")
+    took_typed.took(checkout, world.SLUG, typed, fake)
+    (question,) = world.read(checkout).task.asks[1].questions
+    assert (question.state, question.answer is not None) == ("answered", True)
+
+
+def test_a_yes_with_his_words_in_the_inbox_is_held_for_the_session_and_records_nothing(
+    checkout: Path,
+) -> None:
+    """Review 2, must-fix 1, in the Inbox: only a bare Yes or No answers the change's ask."""
+    fake = FakePlannotator()
+    recorded(checkout, fake)
+    (ask,) = world.read(checkout).task.asks
+    assert ask.receipt is not None
+    key = f"{ask.receipt.message_id}/{ask.questions[0].key}"
+    answers = {key: ThreadAnswer(selected=("Yes",), note="no, keep the old text")}
+    reply = fake.owner_answers(ask.receipt.thread_id, answers, "Answered 1 question.")
+    took = took_inbox.took(checkout, world.SLUG, reply, fake)
+    record = world.read(checkout)
+    assert record.task.asks[0].questions[0].state == "open"
+    assert took.held == (f"{ask.id}/1",)
+    (unread,) = took.unread
+    assert f'--typed "LABEL" --question {ask.id}/1 --reply {reply}' in unread
+    (reason,) = green.changed(record)
+    assert reason.text is not None
+    assert reason.text.endswith(green.WAITS)
+
+
+def test_the_ask_of_a_change_with_a_picture_that_is_not_there_is_refused_and_writes_nothing(
+    checkout: Path,
+) -> None:
+    """Review 2, should 2: a refusal, not a fault, and no folder of the ask stays."""
+    fake = FakePlannotator(inbox_runs=False)
+    missing = replace(change(), now=f"{NOW}\n![The row](media/missing.png)")
+    before = world.read(checkout)
+    with pytest.raises(Refusal) as caught:
+        criterion.recorded(
+            checkout, world.SLUG, missing, (Asking(typed=True, claude=SESSION), fake)
+        )
+    assert caught.value.code == "ask-picture"
+    assert "media/missing.png is not there" in caught.value.why
+    folder = places.task_folder(checkout / places.STATE, world.SLUG)
+    assert not (folder / "ask").exists()
+    assert world.read(checkout) == before
+
+
+def test_his_no_on_a_change_whose_picture_is_gone_is_refused_and_writes_nothing(
+    pictured: Path,
+) -> None:
+    """Review 2, should 2: Lem's question after his No shows the criterion's picture, which is
+    gone: his No is refused with nothing written, and no folder of the question stays."""
+    fake = FakePlannotator(inbox_runs=False)
+    ask = pictured_change(pictured, fake)
+    folder = places.task_folder(pictured / places.STATE, world.SLUG)
+    (folder / "media" / "row.png").unlink()
+    before = world.read(pictured)
+    with pytest.raises(Refusal) as caught:
+        took_typed.took(
+            pictured, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+        )
+    assert caught.value.code == "ask-picture"
+    assert world.read(pictured) == before
+    assert [one.name for one in (folder / "ask").iterdir()] == [ask.id]
