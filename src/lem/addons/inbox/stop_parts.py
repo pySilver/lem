@@ -20,7 +20,6 @@ from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
-    from lem.model.landing.review_run import Stop
     from lem.records.holds import Blocked
     from lem.records.landing.review import Finding, Reviewed
 
@@ -37,7 +36,7 @@ def under(found: RowFacts) -> tuple[str, ...]:
     return (*said, opened(stop.round, record.landing or Landing()))
 
 
-def lines(slug: str, stop: Stop, hold: Blocked) -> tuple[str, ...]:
+def lines(slug: str, stop: review_run.Stop, hold: Blocked) -> tuple[str, ...]:
     """The line of why the task stopped, the hold's own line when it says more than the hold
     the stop puts (a refused answer's words), and the run's counts."""
     said = (
