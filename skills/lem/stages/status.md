@@ -92,7 +92,7 @@ and `agent` true. One with no live session gets "no session" on the board ("The 
 `/lem status SLUG` opens the task's session when something of it waits for him and none runs,
 `lem session open SLUG --why owner`, and says its `say`. A pull request he reads on GitHub.
 
-A dropped, landed or answered task has no choice that waits. For an ended task, `ticket.owed` in
+Only an answered task's choice can wait after it ends: in his Inbox. For an ended task, `ticket.owed` in
 the output of `lem task show SLUG` lists the tracker steps still due; a task that holds a ticket
 holds it alone until it ends. Say which step the tracker
 needs, by its kind (`settings.tracker.kind` in `lem settings show`). For
