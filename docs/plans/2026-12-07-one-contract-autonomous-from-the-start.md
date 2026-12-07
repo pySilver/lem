@@ -64,15 +64,24 @@ test reads a record of the 0.4.26 form with each kept value set, writes it throu
 and finds each old key with its value in what it wrote.
 
 1. **The key at the open and the one rule.** `lem task open SLUG --ask WORDS --auto` opens a
-   task on the autonomous path: `mode "alone"` with `mode_since` at its open, as a night's open
-   writes it, and the owner's merge mark in the same write (`model/task/merge_mark.marked`, why
+   task on the autonomous path: its record says `autonomous: true`, a new key of `Task` (false by
+   default), and beside it `mode "alone"` with `mode_since` at its open, so that 0.4.26 reads the
+   task as one that went alone. A night's open writes the same. The key is written at the open
+   only, and nothing changes it: a part copies it from its feature (`model/task/part_record.py:part_task`)
+   and a breaker's successor keeps it (`model/task/resumes.py:breaker_task`, a `replace` of the old
+   task). The owner's merge mark in the same write (`model/task/merge_mark.marked`, why
    `autonomous`), which `model/landing/merge.py` already reads to refuse a merge by the merger.
-   The rule of `model/owner/alone.py` becomes one fact: a task is autonomous when its mode is
-   `"alone"`, a night's or one opened with the key, and a record of 0.4.26 that went alone by his
-   word reads the same way (its mark is on record already). `night_path` and every caller of the
-   rule read that fact; `lem task show` and `lem task list` give `autonomous` (true or false) in
-   place of `alone`, `alone_by` and `criteria_his`, and keep `night`. Serves criteria 1, 4 and 6.
+   The rule of `model/owner/alone.py` becomes two facts. `autonomous(task)`: the task runs
+   without him now, when `autonomous` is true, or when a record of 0.4.26 has `mode "alone"` (a
+   night's task, or one that went alone by his word). `from_start(task)`: it ran without him from
+   its open, when `autonomous` is true, or when it is a night's task of 0.4.26 whose word is still
+   the night's (`nights_word`); a task of 0.4.26 that went alone in its middle runs without him
+   and did not from its start (question 4 of the plan talk). `night_path` and every caller of the
+   rule read `autonomous(task)`; `lem task show` and `lem task list` give `autonomous` (true or
+   false) in place of `alone`, `alone_by` and `criteria_his`, and keep `night`. Serves criteria 1,
+   4 and 6.
    Files: `src/lem/cli/task/open.py`, `src/lem/app/tasks/opening.py`, `src/lem/app/tasks/open.py`,
+   `src/lem/records/task.py`, `src/lem/model/task/part_record.py`, `src/lem/model/task/resumes.py`,
    `src/lem/model/owner/alone.py`, `src/lem/app/tasks/alone_read.py`, `src/lem/app/tasks/listing.py`,
    the callers of `alone.alone` and `alone.night_path` (`git grep -n "alone\.\(alone\|night_path\|takes_options\)" src`),
    `tests/unit/cli/tree.json`, and tests under `tests/unit/task/` and `tests/unit/owner/`.
@@ -81,9 +90,10 @@ and finds each old key with its value in what it wrote.
    label on the repository first when `gh label list` does not show it. `lem land propose` gives
    the label to a task on the autonomous path, a night's too, and the head of its text
    (`src/lem/app/landing/pr_head.py`) opens with the line "Autonomous: it ran without the owner
-   from its start; the merge is the owner's.", with green or not green directly below it. The line "It ran without
-   the owner from ..." stays only for a task of 0.4.26 that went alone in its middle and has no
-   autonomous open (its moments in `model/task/went_alone.py`). Serves criterion 3. Files:
+   from its start; the merge is the owner's.", with green or not green directly below it, for a
+   task whose `from_start` (task 1) is true. The line "It ran without the owner from ..." stays
+   only for a task that runs without him and whose `from_start` is false, a task of 0.4.26 that
+   went alone in its middle (its moments in `model/task/went_alone.py`); no date is compared. Serves criterion 3. Files:
    `src/lem/ports/forge.py` (or the port file that declares `open_pull`), `src/lem/adapters/forge_gh_pulls.py`,
    the forge fake under `tests/fakes/`, `src/lem/app/landing/pr_head.py`, the propose step that
    calls `open_pull`, `src/lem/model/task/went_alone.py`, and tests under `tests/unit/landing/`
@@ -150,11 +160,14 @@ and finds each old key with its value in what it wrote.
 
 ## Decisions of the plan
 
-- **The autonomous path is `Task.mode == "alone"`, with no new record key.** A night's open and the
-  key's open write the same mode, and no word changes it after the open, so one fact reads both; a
-  record of 0.4.26 that went alone by his word reads as autonomous and keeps its merge mark, and
-  0.4.26 reads a task the key opened as one that went alone by his word, so both releases read
-  each other. Rests on `model/owner/alone.py` and `app/tasks/opening.py:fresh`.
+- **The autonomous path is the new key `Task.autonomous`, written at the open, with `mode
+  "alone"` beside it.** The key says that the task ran without him from its open, which `mode`
+  cannot say: a task of 0.4.26 that went alone in its middle has `mode "alone"` too, and a part or
+  a breaker's successor carries a `mode_since` from the task before it (question 4 of the plan
+  talk). `mode "alone"` stays beside the key, so that 0.4.26 reads a task the key opened as one
+  that went alone by his word, and a record of 0.4.26 with `mode "alone"` still runs without him
+  here. Rests on criteria 3 and 6, `model/owner/alone.py`, `app/tasks/opening.py:fresh`,
+  `model/task/part_record.py:part_task` and `model/task/resumes.py:breaker_task`.
 - **The pull request's line says "the owner", not "you".** `AGENTS.md`: every string the app writes
   for a person says "the owner". The approved plan's line, "Autonomous: it ran without you from its
   start; the merge is yours", keeps its meaning.
