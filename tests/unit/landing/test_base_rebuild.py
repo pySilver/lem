@@ -24,7 +24,7 @@ from lem.model.landing.world import Rules
 from lem.ports.git_facts import GitRefused
 from lem.records.landing.record import Landing
 from lem.records.landing.start import Rebuilt, Resolution
-from unit.landing.shell_notice import without_notice
+from unit.landing.shell_notice import is_a_stop, without_notice
 from unit.landing.worlds import BRANCH, STARTED, task, world
 
 if TYPE_CHECKING:
@@ -372,7 +372,8 @@ def test_a_stop_of_the_landing_during_a_command_ends_its_group_and_then_the_land
     assert not running(pid)
     assert reaped(pid)
     log = (tmp_path / rebuild_run.LOG).read_text()
-    assert log == f"$ {command}\nstopped by signal {sign.value}\n"
+    # the shell may reap its `sleep` before the signal ends it, and then notes that job in the log
+    assert is_a_stop(log, command=command, child=pid, sign=sign), log
 
 
 # The stand-in on a busy machine: the command's shell runs while `lem land base` is not yet back
