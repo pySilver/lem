@@ -77,10 +77,17 @@ and finds each old key with its value in what it wrote.
    the night's (`nights_word`); a task of 0.4.26 that went alone in its middle runs without him
    and did not from its start (question 4 of the plan talk). `night_path` and every caller of the
    rule read `autonomous(task)`; `lem task show` and `lem task list` give `autonomous` (true or
-   false) in place of `alone`, `alone_by` and `criteria_his`, and keep `night`. Serves criteria 1,
-   4 and 6.
+   false) in place of `alone`, `alone_by` and `criteria_his`, and keep `night`. The way a task runs
+   is read from its record, never from the flag of a call (question 12 of the plan talk): a
+   retry of `lem task open` with the same slug and words whose `--auto` differs from the record's
+   `autonomous` is refused (`app/tasks/open_again.py:again`: the way is chosen once, at the open;
+   the fix names `/lem drop SLUG` and a new open with the key), and the first lines of a task
+   (`app/sessions/first_line.py:line_of`, `model/task/first_steps.py`) say from the stored record
+   that it runs without him to a pull request whose merge is his, or, with him, the interview and
+   his yes as now. Serves criteria 1, 4 and 6.
    Files: `src/lem/cli/task/open.py`, `src/lem/app/tasks/opening.py`, `src/lem/app/tasks/open.py`,
    `src/lem/records/task.py`, `src/lem/model/task/part_record.py`, `src/lem/model/task/resumes.py`,
+   `src/lem/app/tasks/open_again.py`, `src/lem/app/sessions/first_line.py`, `src/lem/model/task/first_steps.py`,
    `src/lem/model/owner/alone.py`, `src/lem/app/tasks/alone_read.py`, `src/lem/app/tasks/listing.py`,
    the callers of `alone.alone` and `alone.night_path` (`git grep -n "alone\.\(alone\|night_path\|takes_options\)" src`),
    `tests/unit/cli/tree.json`, and tests under `tests/unit/task/` and `tests/unit/owner/`.
@@ -160,7 +167,8 @@ and finds each old key with its value in what it wrote.
    words and nothing else. The key anywhere else in the line, as in ``/lem new Document the
    `--auto` option in the export guide``, is a word of the ask, and the task runs with him; a line
    whose last word is the key and that the session cannot read as an ask and the key is a task with
-   him too, the safe way (question 11 of the plan talk); `SKILL.md` says once that a task is
+   him too, the safe way (question 11 of the plan talk); the line it says when the task opens is
+   the first line the app prints from the record (task 1); `SKILL.md` says once that a task is
    autonomous only from its open and that no later word changes it; `stages/night.md` names no
    "with me". In a task that runs without him, a night's too, the order of the ask asks nothing
    and holds nothing (`stages/new.md`, "One question when the read is not clear"): when more than
