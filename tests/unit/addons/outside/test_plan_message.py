@@ -1,8 +1,10 @@
-"""The plan's message in the task's Inbox thread (criterion 5 of
-`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 5): in a task that went alone it
-opens with each option Lem took for the owner, then the approved criteria, then the other
-decisions, with the plan attached and its choices Build and Drop; a task that never went alone
-keeps the message it had.
+"""The plan's message in the task's Inbox thread, the decision first (criterion 8 of
+`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): its question opens it, with
+Build and Drop each with what happens next, then the lead's summary (`plan-summary.md`), or for a
+plan that waited before Lem asked for one the line in its place; in a task that went alone
+(criterion 5 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 5) each option Lem
+took for the owner follows, then the approved criteria and the other decisions in closed folds;
+the plan stays attached. No line of the summary opens a block of the Inbox.
 
 Only the cases of "busy" import its record, inside them: laid over the commit before the change,
 the cases of the word fail on the message itself."""
@@ -68,14 +70,22 @@ CRITERIA = Criteria(
         ),
     )
 )
-TODAY = (
+QUESTION = (
     ":::question\n"
     f"Build the plan of {SLUG}, or drop it?\n\n"
-    "Read the attached plan first.\n\n"
-    "- [ ] Build\n"
-    "- [ ] Drop\n"
+    "- [ ] Build — builders start on the task's branch\n"
+    "- [ ] Drop — the task ends, and nothing is built or merged\n"
     ":::\n\n"
-    f"[Open the task on the board]({LINK})"
+)
+BOARD = f"\n\n[Open the task on the board]({LINK})"
+NO_SUMMARY = "This plan waited before Lem asked for a summary: read the attached plan."
+SUMMARY = (
+    "The export sorts the notes by date in 2 tasks, and gets the full review.\n\n"
+    "```mermaid\nflowchart TD\n"
+    '  A["The notes"] --> B{"One date?"}\n'
+    "```\n"
+    ":::question\n"
+    "A block of the lead's text\n"
 )
 
 
@@ -96,11 +106,15 @@ def found(busy: Busy | None, /, **task: object) -> source.RowFacts:
     return source.RowFacts(row=row, look=look, claude="lead", now=SAID)
 
 
-def sent(facts: source.RowFacts) -> tuple[str, tuple[str, ...]]:
-    """The body and the attachments of the plan's message."""
+def sent(
+    facts: source.RowFacts, summary: str | None = None
+) -> tuple[str, tuple[str, ...]]:
+    """The body and the attachments of the plan's message, with the lead's summary
+    `summary`."""
     wait = source.wait_of(facts)
     assert wait is not None
-    drafted = payload.message(wait, facts, "/work", LINK, payload.Material(plan=PLAN))
+    written = payload.Material(plan=PLAN, summary=summary)
+    drafted = payload.message(wait, facts, "/work", LINK, written)
     assert drafted.payload is not None
     return drafted.payload.body, drafted.payload.attachments
 
@@ -122,24 +136,32 @@ ALONE = {
 
 
 @pytest.mark.parametrize("words", ALONE.values(), ids=ALONE.keys())
-def test_a_task_that_went_alone_opens_with_lems_options_then_criteria_and_decisions(
+def test_criterion_8_a_task_that_went_alone_puts_the_question_and_the_summary_first(
     words: dict[str, object],
 ) -> None:
-    shown, attached = sent(found(None, **words))
-    assert shown.startswith(
+    shown, attached = sent(found(None, **words), SUMMARY)
+    assert shown == (
+        f"{QUESTION}"
+        "The export sorts the notes by date in 2 tasks, and gets the full review.\n\n"
+        "```mermaid\nflowchart TD\n"
+        '  A["The notes"] --> B{"One date?"}\n'
+        "```\n"
+        "\\:::question\n"
+        "A block of the lead's text\n\n"
         "## The options Lem took for the owner\n\n"
         '- Keep an empty cell for a missing note?: "Yes", by Lem. '
         "the task goes alone: ask 3, question 2\n\n"
-        "## The approved criteria\n\n"
+        "<details>\n<summary>The approved criteria</summary>\n\n"
         "1. The export lists the notes of an order by their date.\n"
         "   1. Order 1042 has a note of 3 May and one of 1 May.\n"
         "   2. The export lists the note of 1 May first.\n\n"
-        "## The other decisions\n\n"
+        "</details>\n\n"
+        "<details>\n<summary>The other decisions</summary>\n\n"
         '- who merges the task: "the owner", by the owner. go alone\n'
         '- Where the export sorts the notes: "in the query", by the lead. one sort for each '
         "export\n\\:::question\nA block of an agent's text\n\n"
+        f"</details>{BOARD}"
     )
-    assert shown.endswith(TODAY)
     assert shown.splitlines().count(":::question") == 1
     assert attached == (PLAN,)
 
@@ -152,14 +174,17 @@ def test_a_task_that_went_alone_by_busy_and_took_no_option_says_so(word: str) ->
     now = replace(said, word=word, at=SAID)
     shown, attached = sent(found(now, decisions=(BUSY_MARK, LEAD)))
     assert shown.startswith(
+        f"{QUESTION}{NO_SUMMARY}\n\n"
         "## The options Lem took for the owner\n\nLem took no option for the owner.\n\n"
-        "## The approved criteria\n\n1. The export lists"
+        "<details>\n<summary>The approved criteria</summary>\n\n1. The export lists"
     )
-    assert shown.endswith(TODAY)
+    assert shown.endswith(BOARD)
     assert attached == (PLAN,)
 
 
-def test_a_task_that_never_went_alone_keeps_the_message_it_had() -> None:
+def test_criterion_8_a_task_that_never_went_alone_shows_the_question_and_the_summary() -> (
+    None
+):
     from lem.records.busy import Busy
 
     back = Busy(word="back", at=MOMENT, machine="studio")
@@ -168,6 +193,17 @@ def test_a_task_that_never_went_alone_keeps_the_message_it_had() -> None:
         found(back, plan_only=True, decisions=(LEAD,)),
         found(None, decisions=(LEAD, replace(MARK, why="the owner reviews it"))),
     ):
-        shown, attached = sent(facts)
-        assert shown == TODAY
+        shown, attached = sent(facts, "The plan in 2 tasks.\n")
+        assert shown == f"{QUESTION}The plan in 2 tasks.{BOARD}"
         assert attached == (PLAN,)
+
+
+@pytest.mark.parametrize(
+    "summary", (None, "", "\n  \n"), ids=("none", "empty", "blank")
+)
+def test_a_plan_that_waited_with_no_summary_says_so_in_its_place(
+    summary: str | None,
+) -> None:
+    shown, attached = sent(found(None, decisions=(LEAD,)), summary)
+    assert shown == f"{QUESTION}{NO_SUMMARY}{BOARD}"
+    assert attached == (PLAN,)

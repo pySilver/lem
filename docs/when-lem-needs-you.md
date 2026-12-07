@@ -171,8 +171,9 @@ Five words let tasks go on without you, and bring them back to you:
   The merge is yours, also when the pull request is green. The decisions of the pull request list
   each option that Lem took for you.
 - **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
-  thread of the task. The message opens with each option that Lem took for you. Then it gives the
-  criteria and the other decisions, and it attaches the plan. Answer "Build" or "Drop". When you
+  thread of the task. The message starts with "Build" and "Drop" and a short summary of the plan.
+  Then it gives each option that Lem took for you. The criteria and the other decisions are in
+  closed folds, and the message attaches the plan. Answer "Build" or "Drop". When you
   say "go alone" on the task later, Lem removes this stop, and the task goes on to a pull request.
   When you say "go alone, plan only" again, the stop stays. When you open a task with "plan only",
   a later "go alone" does not remove that stop. On the fast track, or after the plan is committed,

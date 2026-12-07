@@ -211,7 +211,8 @@ def test_the_board_and_the_phone_say_the_plannotator_inbox_sends_the_notificatio
 def test_go_alone_runs_to_a_pull_request_and_plan_only_stops_with_one_message() -> None:
     """The words as Lem takes them (go-alone-and-the-count-of-waits, 2c74b36df): the merge of a
     task that went alone is his, and its pull request lists the options Lem took; the plan's
-    message opens with those options (addons/inbox/alone_plan.py) and attaches the plan."""
+    message starts with Build and Drop and the lead's summary, then those options
+    (addons/inbox/alone_plan.py), and attaches the plan."""
     away = part("when-lem-needs-you.md", "## When you go away")
     alone = away.split('**"go alone"**', 1)[1].split('**"go alone, plan only"**', 1)[0]
     plan = away.split('**"go alone, plan only"**', 1)[1].split('**"with me"**', 1)[0]
@@ -225,8 +226,12 @@ def test_go_alone_runs_to_a_pull_request_and_plan_only_stops_with_one_message() 
         "the task stops after its plan, with one message in the thread of the task."
         in plan
     )
-    assert "The message opens with each option that Lem took for you." in plan
-    assert "it attaches the plan." in plan
+    assert (
+        'The message starts with "Build" and "Drop" and a short summary of the plan.'
+        in plan
+    )
+    assert "Then it gives each option that Lem took for you." in plan
+    assert "the message attaches the plan." in plan
     assert 'Answer "Build" or "Drop".' in plan
 
 

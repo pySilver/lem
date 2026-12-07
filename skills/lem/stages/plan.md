@@ -233,12 +233,13 @@ with each of its lines and that one. Your report says the same. A task he named 
    with no "build it". A `planned` with any other line (step 2's, the plan talk's end, a
    landing's `needs a session`) is no stop, and the rest of this step holds for it. When `plan_only` is true, take the plan's decisions through
    step 5 first, then read `plan_only` once more just before the stop: when his "go alone"
-   cleared it meanwhile, write no stop and go on at step 6. When it is still true,
-   then run `lem --repo WORKTREE task plan-waits SLUG`: the task stays `planned`, held for the
-   owner with the line `the owner reads the plan`. The plan to read has one place, the task's
-   thread in his Inbox, and no page opens at the Mac: the board's server sends the one message he
-   reads there, with each option Lem took for him first, then the criteria, the other decisions
-   and the plan, and his answers Build and Drop. The command's `say` is your one line: the plan
+   cleared it meanwhile, write no stop and go on at step 6. Still true: run `lem --repo WORKTREE
+   task plan-waits SLUG --summary FILE`, FILE your summary of the plan (what it builds, its
+   number of tasks, whether it gets the full review, a chart where it branches): the task stays
+   `planned`, held for the owner with the line `the owner reads the plan`. The plan to read has
+   one place, the task's thread in his Inbox: the server's message there puts Build and Drop
+   first, then your summary and the rest, the plan attached. The command's `say` is your one
+   line: the plan
    that waits, the thread's link, and that he may type his answer here; say it, and ask nothing
    more. Then wait in this session for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
