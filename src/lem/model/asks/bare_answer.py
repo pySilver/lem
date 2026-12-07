@@ -3,7 +3,7 @@ of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): a bare Yes
 wherever it comes, while the question waits.
 
 Other words would close the question with no pick, and the change would stand as if he had said
-Yes (`change_back.unconfirmed` counts an answered question as his answer). So his words typed in
+Yes (`change_answer.unconfirmed` counts an answered question as his answer). So his words typed in
 the session are refused unless they pick Yes or No (`app/asks/took_typed.py`), and on a page
 (`model/asks/page_read.py`) and in the Inbox (`app/asks/inbox_read.py`) his words beside his pick
 are a fault of words whose line holds `LABEL` and whose text names his pick: the session reads

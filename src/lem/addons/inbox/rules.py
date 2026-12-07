@@ -1,4 +1,4 @@
-"""What to send, keep, forget, retry or withdraw on one look.
+"""What to send, keep, forget, retry, recover or withdraw on one look.
 
 What waits for the owner goes to his Inbox once the Inbox runs, with a tailnet address or none:
 a question goes to the Inbox of this Mac whenever it runs, and `lem doctor` warns when the phone
