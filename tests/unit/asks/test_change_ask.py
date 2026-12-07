@@ -195,6 +195,23 @@ def test_a_change_no_help_of_his_led_to_asks_nothing(checkout: Path) -> None:
     assert world.read(checkout).task.asks == ()
 
 
+def test_typed_on_a_change_no_help_of_his_led_to_is_refused_and_writes_nothing(
+    checkout: Path,
+) -> None:
+    """Review 1, should 5: `--typed` says where his Yes or No on his help's change goes, so on
+    any other change it would do nothing, and it is refused."""
+    fake = FakePlannotator(inbox_runs=False)
+    by_lead = replace(change(), decision=None, by="lead")
+    before = world.read(checkout)
+    with pytest.raises(Refusal) as caught:
+        criterion.recorded(
+            checkout, world.SLUG, by_lead, (Asking(typed=True, claude=SESSION), fake)
+        )
+    assert caught.value.code == "typed-no-help"
+    assert "--decision" in caught.value.fix
+    assert world.read(checkout) == before
+
+
 def test_with_no_inbox_that_runs_nothing_is_written(checkout: Path) -> None:
     fake = FakePlannotator(inbox_runs=False)
     before = world.read(checkout)

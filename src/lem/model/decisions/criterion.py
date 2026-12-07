@@ -82,6 +82,18 @@ def formed(asked: Asked) -> None:
         )
 
 
+def typed_alone() -> Refusal:
+    """The refusal of `--typed` on a change that no help of the owner's on a breaker led to:
+    it says where his Yes or No on such a change goes, and no other change asks one."""
+    return Refusal(
+        "typed-no-help",
+        "--typed says that the owner typed his help on a breaker in the task's session, and "
+        "no such help led to this change",
+        "give --decision HELP, HELP the number of his help on the breaker; with no help of "
+        "his, leave --typed out",
+    )
+
+
 def known(task: Task, number: int) -> None:
     """Refuse a decision the record does not hold."""
     taken = [one.id for one in task.decisions if isinstance(one, Taken)]

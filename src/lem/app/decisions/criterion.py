@@ -4,7 +4,8 @@ on `main`).
 
 A change that the owner's help on a breaker led to is recorded with Lem's ask of his one Yes or
 No on it, in the same write (`app/asks/change_ask.py`): the command gives the ask's id and the
-line the session says of it."""
+line the session says of it. `--typed` goes with such a change only: on any other it is
+refused."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -56,6 +57,8 @@ def recorded(
     Inbox)."""
     state = where.acting_of(folder, slug).workspace.state
     if not change_ask.helped(state, slug, asked.decision):
+        if asking[0].typed:
+            raise criterion.typed_alone()
         return written(state, slug, partial(changing, asked))
     done = change_put.put(state, slug, asked, *asking)
     expected = changes.changes_of(done.record.task).expected or ()
