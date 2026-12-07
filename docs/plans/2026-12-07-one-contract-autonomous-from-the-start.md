@@ -84,7 +84,8 @@ and finds each old key with its value in what it wrote.
    the fix names `/lem drop SLUG` and a new open with the key), and the first lines of a task
    (`app/sessions/first_line.py:line_of`, `model/task/first_steps.py`) say from the stored record
    that it runs without him to a pull request whose merge is his, or, with him, the interview and
-   his yes as now. Serves criteria 1, 4 and 6.
+   his yes as now. `--auto` with `--plan-only` is refused (decision "`--auto` with
+   `--plan-only` is refused"). Serves criteria 1, 2, 4 and 6.
    Files: `src/lem/cli/task/open.py`, `src/lem/app/tasks/opening.py`, `src/lem/app/tasks/open.py`,
    `src/lem/records/task.py`, `src/lem/model/task/part_record.py`, `src/lem/model/task/resumes.py`,
    `src/lem/app/tasks/open_again.py`, `src/lem/app/sessions/first_line.py`, `src/lem/model/task/first_steps.py`,
@@ -232,8 +233,11 @@ and finds each old key with its value in what it wrote.
   was about the key he types; the label is what a reader of the pull request sees.
 - **`/api/busy` goes with no stand-in**: a 0.4.26 board reads a 404 as no word
   (`addons/peers/busy_word.py`).
-- **`--auto` with `--plan-only` is allowed**: the task runs without him up to its committed
-  plan and stops there for his read, the path "go alone, plan only" took and the plan stop keeps.
+- **`--auto` with `--plan-only` is refused**, by `lem task open` (a refusal whose fix names
+  either key alone). A stop for his read of the plan is a wait for him, and criterion 2 lets an
+  autonomous task wait for him only for a safety check or a fault of the machine (question 10 of
+  the plan talk). A task of 0.4.26 that went alone with "go alone, plan only" keeps its stop at the
+  plan: criterion 6 lets it go on as it began.
 
 ## What this plan does not verify
 
