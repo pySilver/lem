@@ -256,10 +256,10 @@ A task runs on from `new` to its pull request without the owner, unless a stage 
 A question that waits for him stops only the work that needs its answer: the session goes on with
 the rest, and waits when nothing else is left (`prompts/session.md`, "While the owner is needed").
 These waits keep their own stop: the interview and his yes to the criteria (nothing is built
-before his yes), a breaker (it stops its task), a plan he asked to read, and a block of the
-machine, which waits for his "go on". A task that goes alone (`alone` in `lem task show SLUG`)
-asks him nothing: its interview and its criteria take the night's path (`stages/interview.md`,
-"Without him"), and only a breaker, a plan he asked to read and a block still wait for him, and,
+before his yes), a breaker or the review's stop (each stops its task), a plan he asked to read,
+and a block of the machine, which waits for his "go on". A task that goes alone (`alone` in
+`lem task show SLUG`) asks him nothing: its interview and its criteria take the night's path
+(`stages/interview.md`, "Without him"), and only the other waits above still wait for him, and,
 under his "busy", the criteria of a request somebody else wrote.
 While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.

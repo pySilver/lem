@@ -34,8 +34,8 @@ flowchart TD
   merger -->|"every other change"| you["You merge"]
 ```
 
-A task usually needs you at three points: its interview and criteria, a circuit breaker, and a
-merge that the merge agent calls you for. The build asks you nothing.
+A task usually needs you at three points: its interview and criteria, a stop (a circuit breaker
+or the review's stop), and a merge that the merge agent calls you for. The build asks you nothing.
 [When Lem needs you](when-lem-needs-you.md) gives the other times.
 
 Two examples. They are illustrations, not the output of a run.
