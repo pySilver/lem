@@ -1,6 +1,6 @@
 # Writing a document of a task for a person
 
-Read this when you are about to write a document that the owner reads: the outcome of `task.md`,
+Read this before you write a document that the owner reads: the outcome of `task.md`,
 the criteria for his yes, a plan, a report, the story of an important decision, an investigation.
 Never for a state line, a log line, a commit message, a reply to Lem, or anything of the fast
 track: there one plain sentence is the whole form.
@@ -9,8 +9,7 @@ The owner is a senior developer with little time, who reads English as a second 
 `rubber duck user story guy`. I love simple step-by-step stories and explanation of the end result
 `this vs that`. I also love flowcharts to visually absorb some logic which is otherwise maybe
 misundestood in plain english", and "good flowchart is so much easier to understand than a text
-explanation alone" (2026-11-20). The forms below are how a document of Lem reaches him; the board
-draws each of them.
+explanation alone" (2026-11-20). The board draws each form below.
 
 ## The numbered story
 
@@ -23,16 +22,20 @@ One concrete run, with real names and values, one step to a line, ending in what
 ```
 
 A change is told as two runs of the same input, **Today** and **After**; a choice as one run for
-each option, or one run and a "this or that" of how it ends. A story is required for the outcome
-of a task on the standard track, for a criterion with more than one condition, for the cause of a
-bug, and for an important decision: one that went past the personas, makes the request not green,
-or cannot be reversed. It is noise for a rule that one sentence already says: "The button says
-Save" needs no steps.
+each option, or one run and a "this or that" of how it ends. A story is required for a task's
+outcome on the standard track, a criterion with more than one condition, a bug's cause, and an
+important decision: one that went past the personas, makes the request not green, or cannot be
+reversed. A rule that one sentence says needs none: "The button says Save".
+
+**One failure.** A change that can fail where a person sees it adds one failure run to its outcome
+story: what goes wrong, what he sees, what he does next. Never every error: the one that harms him
+most, or else the one he meets most often, and the others named in a few words. One criterion holds
+that run, with its example. A rename whose old name stops working has one: what the old name says,
+and the name to use. A text or an internal refactor has none.
 
 ## The flowchart
 
-A fenced `mermaid` block, under the sentence it shows, never in its place: the text version stands
-above it.
+A fenced `mermaid` block under the sentence it shows, never in its place.
 
 ````
 ```mermaid
@@ -43,25 +46,24 @@ flowchart TD
 ```
 ````
 
-- `flowchart TD` or `LR` for a rule with branches; `sequenceDiagram` for who tells whom, between
-  several actors; `stateDiagram-v2` for a state that moves.
-- Every node's text and every edge's text in double quotes, the owner's rule for every chart, and
+- Only for a rule with branches (`flowchart TD` or `LR`), who tells whom between several actors
+  (`sequenceDiagram`), or a state that moves (`stateDiagram-v2`).
+- Every node's and edge's text in double quotes, the owner's rule for every chart, and
   a state's name too (`state "Waits for the owner" as W`). A sequence diagram's names and messages
   take no quotes: there the quotes show on the page (mermaid 11.12, 2026-11-20). No `#` and no `;`
   in any text: `#` starts an entity and cuts the line ("pull request 4", not "#4").
 - A node is named by what the person sees ("The total shows 0"), never by a function's name.
 - About a dozen nodes at most (a guess, not a measurement), and one chart for one idea.
 
-A chart earns its place when the logic branches, when several actors take turns, or when a state
-moves. A list in disguise, or a straight line of three steps, is no chart: the numbered story says
+A list in disguise, or a straight line of three steps, is no chart: the numbered story says
 it better.
 
 ## In the acceptance criteria
 
-The criteria are read by `lem criteria`, so their two forms have a fixed place:
+`lem criteria` reads the criteria, so their two forms have a fixed place:
 
 - A criterion with more than one condition carries its numbered case as lines under its sentence,
-  three spaces in, before its test lines. The case is a part of the criterion's text, approved
+  three spaces in, before its test lines. The case is part of the criterion's text, approved
   with it word for word.
 - A criterion with branches gets its chart directly under it, at any indent: the script reads it
   as that criterion's chart, no part of its text, and the chart can change without a record.
@@ -73,12 +75,12 @@ The criteria are read by `lem criteria`, so their two forms have a fixed place:
 
 A table compares things across the same attributes: options against what each costs, before
 against after. Each cell is a few words; a cell that needs a sentence belongs in the text under
-the table. Never a table for prose.
+the table.
 
 ## A picture
 
 A picture is evidence you made in this task: a screenshot of a page you changed, a render of a
-command's output that a person reads, a chart of a measurement. Save it in the task directory's `media/`, named
+command's output, a chart of a measurement. Save it in the task directory's `media/`, named
 by what it shows (`media/invoice-after-refund.png`), and link it from the document with its path
 relative to that document and a caption that says what to look at:
 
@@ -93,15 +95,15 @@ no picture: the task directory never reaches git.
 ### A screenshot
 
 A change to what a person sees (a page, a screen, a dialog, the text a command prints for a person)
-is shown with a screenshot, which you take with `take-screenshot`, since a sentence about a layout is
+is shown with a screenshot, taken with `take-screenshot`, since a sentence about a layout is
 a guess until someone looks:
 
-- **A pair.** Take the same view before the change and after it, with the same window size and the
-  same data, and name them as a pair (`media/invoice-before.png`, `media/invoice-after.png`). A view
+- **A pair.** Take the same view before the change and after it, with the same window size and
+  data, and name them as a pair (`media/invoice-before.png`, `media/invoice-after.png`). A view
   that is new has only its "after". Put the two side by side in a table of one row, or one under
   the other, and say in the caption what differs.
 - **The real thing.** The product as it runs, in the state the acceptance criterion names, started
-  the way the project's own `AGENTS.md` says. Never a mock, a drawing or an edited picture.
+  the way the project's `AGENTS.md` says. Never a mock, a drawing or an edited picture.
 - **Only what matters.** Crop to the part that changed, or mark it in the caption; a whole screen
   for a change of one line hides it. A narrow screen and a dark theme get a picture of their own
   only when the change touches them. Three pictures for one change at most; more is a gallery
@@ -111,12 +113,11 @@ a guess until someone looks:
   owner's phone and may be shown to others.
 - **A failure too.** For a bug, the picture of what is wrong is the report's first evidence, and the
   picture after the fix is its last.
-- **Readable.** Two device pixels for each pixel where the tool can, in PNG; text in the picture
-  must be readable at the width of a phone.
+- **Readable.** Two device pixels for each pixel where the tool can, in PNG; its text readable at a
+  phone's width.
 
 When you could not take one (the product does not start here, the view needs a login you do not
-have), say so in one line with the reason. Do not describe the picture you did not take as if you
-saw it.
+have), say so in one line with the reason, and never describe it as if you saw it.
 
 ## Emphasis
 
@@ -128,8 +129,7 @@ saw it.
 
 ## Where a document goes
 
-The board shows a task's documents in the same sections, in the same order, in every project:
+The board shows a task's documents in the same sections and order in every project:
 Request, Criteria, Plan, Build, Checks, Review, Pull request, then Working files. A document keeps
-the name its stage gives it, and the board finds its section by that name. Pictures go in
-`media/`. A file you make that no stage names is a working file: give it a name that says what it
-holds.
+the name its stage gives it: the board finds its section by it. A file you make that no stage
+names is a working file: give it a name that says what it holds.
