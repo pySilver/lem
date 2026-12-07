@@ -198,7 +198,9 @@ and finds each old key with its value in what it wrote.
    one open task fits his words, the read queues it after each of them (`--after` once for each),
    and when none fits, the read takes no order; either way the session logs what it took with `lem
    decisions log SLUG --by lem` and his words. `--order` with no `--after`, which puts the hold
-   `owner: order`, is for a task that runs with him only (question 3 of the plan talk). `tests/unit/texts/word_limits.toml` and the texts' total stay within their limits.
+   `owner: order`, is for a task that runs with him only (question 3 of the plan talk; decision
+   24 kept it, unsettled: no level of the ladder settled it, so the pull request is not green for
+   it). `tests/unit/texts/word_limits.toml` and the texts' total stay within their limits.
    `docs/rulings/rulings.md`: the bullets of lines 18-20 and 21-24 lose their "busy" parts, 128-131
    loses "but his go alone lets the changed criteria go without it", 202-203 becomes "An autonomous
    task is never merged by an agent: he reviews its pull request", 223-228 becomes the one
@@ -243,7 +245,9 @@ The list, numbered as the reviewer gave it:
    refutation (no night task record on this Mac, this repository's night opens no task, the path is
    0.4.26's own) held too: criterion 4 reaches another installation. **A design choice**: the mark
    at the proposal, as repaired, against a merge rule that reads the autonomous fact itself
-   (`model/landing/merge.py:authority`). `stages/plan.md`, step 5, decides it.
+   (`model/landing/merge.py:authority`). Decision 20, the gate (checkable, by the ruling "A task he
+   sent alone is never merged by an agent" and criterion 4): both, the mark at the proposal and
+   `merge.authority` reading `autonomous(task)` itself; Task 2 and the decision say so.
 2. **The approval of a task the key opened.** Repaired (9601b6c36): a night keeps `by_night`; a task
    the key opened, and one of 0.4.26 that went alone by his word, take `alone_approval.py` without
    `criteria_his` (the personas' read on either track, `--small` refused, `unread`). Settled, at the
@@ -254,8 +258,10 @@ The list, numbered as the reviewer gave it:
    name fits no task stays unresolved, and ruling "A task order in his words stays" (rulings line
    94) keeps it; the defender's refutation (criterion 2 is newer and lets an autonomous task wait
    only for a safety check or a machine fault) held too. **A design choice**: no order with the log,
-   as repaired, against a hold for him (`owner: order`) on a name that fits no task.
-   `stages/plan.md`, step 5, decides it.
+   as repaired, against a hold for him (`owner: order`) on a name that fits no task. Decision 24,
+   unsettled: the gate held it; the personas split (C, a question at the open, 3; D, the line near
+   the top of the pull request, 1); the dialectic confirmed two breaks of C; the experts split
+   (Fable E, Astra none); the kept decision stands, and the pull request is not green for it.
 4. **Which fact says that a task ran without him from its start.** Repaired (dfd406191): the new
    key `Task.autonomous`, written at the open; `autonomous(task)` and `from_start(task)` in
    `model/owner/alone.py`. It held: a part made after the update from a feature of 0.4.26 that went
@@ -265,7 +271,8 @@ The list, numbered as the reviewer gave it:
    its feature's moment, which comes before the part opened (`part_record.py:part_task` copies
    `mode_since`; `went_alone.py:moments`). **A design choice**: the old line with the feature's
    moment, as repaired, against a `from_start` true or a moment no earlier than the part's open
-   for such a part. `stages/plan.md`, step 5, decides it.
+   for such a part. Decision 23, the gate (cheap: one sentence of the pull request's head, which
+   no task record of this repository reaches today): the kept old line.
 5. **A removed field drops a value 0.4.26 wrote.** Repaired (cab5c1837): every field 0.4.26 reads
    stays and is written back with its value; the test writes an old record through the new code and
    finds each old key with its value. Settled, at the cause (`AGENTS.md`, the two-release rule;
@@ -276,8 +283,8 @@ The list, numbered as the reviewer gave it:
    step 1, stays for such a task. It held: Task 4 deletes `app/asks/inbox_words.py`, whose
    `threads_of` `app/asks/inbox_thread.py:read` (line 94) calls for every `lem ask took --inbox`;
    the defender had no refutation. **A design choice**: Task 4 as written against Task 4 keeping
-   the task's thread finder (`inbox_words.ids_of`, `threads_of`) for the kept reply path.
-   `stages/plan.md`, step 5, decides it.
+   the task's thread finder (`inbox_words.ids_of`, `threads_of`) for the kept reply path. Decision
+   19, the gate (checkable, `app/asks/inbox_thread.py:94`): Task 4 keeps the thread finder.
 7. **An adopted pull request without the label.** Repaired (69fd1fdd4): the pull request carries its
    labels (`FIELDS`, `Pull`, `PullSeen`), and `propose_push.pulled` edits one without the label.
    Settled, a layer over Task 2's label requirement, which criterion 3 holds
@@ -287,7 +294,8 @@ The list, numbered as the reviewer gave it:
    create or edit that gives it, with no list read. It held: `--force` resets the color and
    description of a label `autonomous` the owner made himself, and no ruling lets Lem do that; the
    defender had no refutation. **A design choice**: `--force`, as repaired, against a read of that
-   one label by name before its create. `stages/plan.md`, step 5, decides it.
+   one label by name before its create. Decision 21, the gate (cheap: one `gh` call and its test,
+   and this repository has no such label): the kept `--force`.
 9. **An old "busy" reply in the reply search.** Repaired (78506ce66): the reply search skips a reply
    whose id is in `Task.heard`. It held for the wake path (`woken.fresh`, `old_listed.replies_to`);
    the defender's refutation closed it: `replies.owners_after` filters through the same
@@ -306,7 +314,8 @@ The list, numbered as the reviewer gave it:
     record with `autonomous` true; the defender's refutation (the call's way is `--auto` or
     `--night`, as `opening.py:fresh` makes it) held too, since Task 1 names the literal flag. **A
     design choice**: the compare of the flag `--auto`, as written, against the compare of the
-    call's way (`--auto` or `--night`). `stages/plan.md`, step 5, decides it.
+    call's way (`--auto` or `--night`). Decision 22, the gate (checkable, `app/tasks/open_again.py`
+   and `stages/night.md`, step 3): the call's way; Task 1 says so.
 
 The mechanisms the repairs added:
 
