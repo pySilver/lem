@@ -43,7 +43,6 @@ Size: full, because the criteria page, the breaker's and the plan's Inbox messag
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_criteria_parts.py` in `tests/unit/asks/test_criteria_parts.py`
 12. `docs/when-lem-needs-you.md` shows the new criteria page, the breaker's and the plan's messages in screenshots of real pages, explains in one plain line each word the pages use that a developer meets nowhere else, at least test reader (persona), code check, Lem's read, breaker, Help, Park, Drop, Build, go alone and busy, and says that the pull request of a task that went alone says so and names each decision Lem took without the owner. The landing page says: "When Lem needs your decision, it shows one short page with the decision first, so that you read what you approve."
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_home.py` in `tests/unit/guides/test_home.py`
-   - no test: the sentences of `docs/when-lem-needs-you.md` and its three pictures are prose a person reads; the guide tests hold their form
 
 ## How it works
 
