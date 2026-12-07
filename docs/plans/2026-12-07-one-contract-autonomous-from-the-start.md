@@ -71,11 +71,14 @@ and finds each old key with its value in what it wrote.
    and a breaker's successor keeps it (`model/task/resumes.py:breaker_task`, a `replace` of the old
    task).
    The rule of `model/owner/alone.py` becomes two facts. `autonomous(task)`: the task runs
-   without him now, when `autonomous` is true, or when a record of 0.4.26 has `mode "alone"` (a
-   night's task, or one that went alone by his word). `from_start(task)`: it ran without him from
+   without him now: `autonomous or mode == "alone"`, with no release field. In this code only the
+   two opens write `mode "alone"`, with `autonomous` true beside it, so `mode "alone"` with
+   `autonomous` false comes only from a going alone of 0.4.26: its own record, a night's of
+   0.4.26, or a part or a breaker's successor that copied the mode from one. `from_start(task)`: it ran without him from
    its open, when `autonomous` is true, or when it is a night's task of 0.4.26 whose word is still
    the night's (`nights_word`); a task of 0.4.26 that went alone in its middle runs without him
-   and did not from its start (question 4 of the plan talk). `night_path` and every caller of the
+   and did not from its start (question 4 of the plan talk); a part made after the update from
+   such a feature gets the old line with its feature's moment (decision 23, the gate). `night_path` and every caller of the
    rule read `autonomous(task)`; `lem task show` and `lem task list` give `autonomous` (true or
    false) in place of `alone`, `alone_by` and `criteria_his`, and keep `night`. The way a task runs
    is read from its record, never from the flag of a call (question 12 of the plan talk): a
