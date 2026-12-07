@@ -317,8 +317,8 @@ turns true, say its `say` once.
    why a test is not worth it now, or an item.
 
    The step writes the text of the pull request (its `result.text`, a file of the task directory):
-   the first line says green or not green, and each reason it is not green stands before
-   everything else; then the request in the owner's words, the criteria with their tests, each
+   the first line says green or not green, after the autonomous line of a task that ran without
+   him from its start, and each reason it is not green stands before everything else; then the request in the owner's words, the criteria with their tests, each
    check with what it returned, each decision of the record (`lem decisions list SLUG`) with who
    took it and why, and your notes. Green means seven things, the seven the step checks: the
    checks passed with the bar where it was, or lowered only where the review holds the reason;
@@ -335,9 +335,8 @@ turns true, say its `say` once.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
    `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
-   is there. Run it without a question: the settings the owner approved at onboarding are his
-   standing word for this push and this pull request, and asking here stops the task one step
-   before its end (`SKILL.md`, "The pull request is no step to ask about"). The text is what the
+   is there. Run it without a question (`SKILL.md`, "The pull request is no step to ask about").
+   The text is what the
    owner reads on GitHub. The task is `open`.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own

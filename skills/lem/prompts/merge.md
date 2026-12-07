@@ -134,7 +134,8 @@ nothing, as your verdict does.
 
 - **Call** when `owner_merges` is not null: a request that is not green for any reason, a
   project whose settings say the owner merges every task (`land` is `owner`), the owner's word
-  that he reviews this task or that it goes alone ("go alone", or "busy"), or no careful call from
+  that he reviews this task, an autonomous task (opened with `--auto`, or a night's), or no
+  careful call from
   the review. Then the merge is his whatever
   you find, and your review is what he reads first. Say in your first line what you found, also
   when it is "nothing wrong".

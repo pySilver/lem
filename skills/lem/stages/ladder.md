@@ -74,7 +74,7 @@ A question the plan talk left open, and a design choice of it, climb the same wa
 
 ## A flagged criterion without him
 
-In a task of the night, or one that goes alone (`stages/interview.md`, "Without him"), a
+In an autonomous task, a night's too (`stages/interview.md`, "Without him"), a
 criterion a persona called
 unexpected, confusing or wrong, or one on which the two families split, is a decision in doubt
 whose personas answered and split. It goes on from the dialectic, level 3, and to the experts,
@@ -84,5 +84,5 @@ YOU WROTE IT" --option "AS THE PERSONA EXPECTED IT" --chose OPTION --by dialecti
 "personas=WHAT THEY SAID" --why WHY`. When no level settles it, it stays as you wrote it, with
 `--by lead --unsettled`. Nothing waits for him: the pull request is not green in any case, since
 he did not approve the criteria. A pick that changed the text of a criterion needs the personas'
-read of the changed text before the approval, since `lem criteria approve --alone` in a task that
-goes alone approves only the criteria whose digest the newest read recorded.
+read of the changed text before the approval, since `lem criteria approve --alone` in a task the
+key opened approves only the criteria whose digest the newest read recorded.

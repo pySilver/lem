@@ -141,10 +141,9 @@ lines of red by design and the report file, and add what their step says.
 
 A surprise in the build asks the owner nothing: the ladder decides it, its pick is taken at once,
 and he reads it at the pull request. Only the circuit breaker stops the
-task (`stages/breaker.md`), also one he sent alone. His words on the task while it builds ("go
-alone", "with me", his "busy" and "back"; `stages/correct.md`) change nothing here but two
-things: his "go alone, plan only" before the plan's commit stops you at the plan (`stages/plan.md`,
-step 3), and the merge of a task he sent alone is his, which the landing reads from the record. A decision of the plan takes these steps too (`stages/plan.md`, step
+task (`stages/breaker.md`), an autonomous one too. No word of his while it builds changes the
+way the task runs (`stages/correct.md`, "A word to go alone"), and the merge of an autonomous task
+is his, which the landing reads from the record. A decision of the plan takes these steps too (`stages/plan.md`, step
 5): there is one path for every decision. Every decision goes into the task's record through one
 script, which also puts it on the board:
 

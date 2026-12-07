@@ -107,19 +107,19 @@ task.
    *Not a bug* and *answer* end alike. A choice the report leaves him goes through `ask-owner`
    first: one choice block, the recommended option first, each label the change in a few words,
    never a bare letter (the record keeps only the label), and each step with who takes it ("Lem
-   runs `lem serve door on` for you", "You run it at your Mac"). `picks` in the put's result say
-   Lem took the recommended option; that pick starts nothing, since a task from it could reach the
-   merge agent with no word of his. Then `lem task move SLUG answered --line "THE LINE"`: the
-   answer in one line, and Lem's pick with the report's reason and how he starts it (`/lem new`
+   runs `lem serve door on` for you", "You run it at your Mac"). In an autonomous task `lem ask
+   put` refuses it (`autonomous`): log the recommended option, `lem decisions log SLUG --by
+   lem`, as your pick; it starts nothing, since a task from it could reach the merge agent with
+   no word of his. Then `lem task move SLUG answered --line "THE LINE"`: the answer in one line,
+   and your pick, when you took one, with the report's reason and how he starts it (`/lem new`
    with the report's path, or the option's command). A ticket takes the tracker's "answer" now
    (`load-skill` the skill `tracker.kind` names), before a cleanup that may refuse; it changes no
    status: tell him the ticket's. Then `lem land clean SLUG`: the worktree goes, a branch with
    commits of its own stays with how to delete it, and one the base holds whole goes. When it gives
    a `say`, tell him it with the answer.
 
-   An ask with no picks, a night's task's too, waits in his Inbox, and the session stays open; his
-   "go alone" or "busy" takes no option of an ended task. Act on his pick as on his typed word: a
-   change of code opens a new task from the report with his pick as its ask (step 5), and this
+   A put ask, a night's too, waits in his Inbox, and the session stays open. Act on his pick as
+   on his typed word: a change of code opens a new task from the report with his pick as its ask (step 5), and this
    task changes no code; run the command of an option that says Lem runs it, and none that he
    runs; a pick of nothing more is its record. The session closes last, after his pick when one is
    due (`prompts/session.md`, "The end").

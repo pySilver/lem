@@ -4,8 +4,8 @@ The standard track with an interview, after "The request" wrote the task's brief
 `held` with `the interview waits for the owner` (`stages/new.md`), and criteria that wait for his
 yes. It runs in the task's own session, with him, and ends with criteria he approved, which the
 lead may not change without the record saying so, and with the hand-over to the build. In a task
-of the night, and in one that goes alone on his word (`alone` in `lem task show SLUG`), it goes on
-without him ("Without him", at the end). A session that ended before the
+of the night, and in one the key `--auto` opened (`autonomous` in `lem task show SLUG`), it goes
+on without him ("Without him", at the end). A session that ended before the
 end is opened again on his word (a click on the board's row, or `/lem status SLUG`), and the new
 one goes on from the files these steps write as they go, so each step writes as it comes and never
 after the last question.
@@ -95,7 +95,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the `## Outcome` is its story of what he will see, Today and After, with a chart when the
    change is a flow or a rule with branches. Once it is written, log the end of the questions,
    `lem task span SLUG interview end`, also when they ended with
-   your guesses in a task of the night or one that goes alone: from then on the board says that you write the criteria, and no
+   your guesses in an autonomous task: from then on the board says that you write the criteria, and no
    longer lists the task as his while the scout still reads and you write.
    A defect outside the request, that he names or that the scout's report shows, is no part of
    the task and is not lost: write it to `outside.md` in the task directory, one line each, with
@@ -120,14 +120,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 5. **Show them in the conversation, and start the personas' read in the same moment**, after
    the grilling's start: `lem criteria grill SLUG start` (the grilling, below) is the first
    command once `criteria.md` is written, before the read's start and before a skip, so that its
-   wait stands before his turn can begin; a task of the night, or one that goes alone, has no
+   wait stands before his turn can begin; an autonomous task, a night's too, has no
    grilling ("Without him"). The read runs unless each criterion names only the
    developer. Decide that first, in this order: (1) in doubt, the
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
    developer (a customer, a clerk, a reader of a file), the read starts as below, and a task on
-   the night's path (`alone_by` is `night` in `lem task show SLUG`), or one that goes alone, takes
+   the night's path, or any other autonomous task, takes
    no skip: its read always runs ("Without him"). When every
    criterion names only the developer, start no read and ask nothing (his ruling of 2026-12-02):
    write `lem criteria skip SLUG yes`, and put the criteria to him with step 6. Else write the
@@ -170,13 +170,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    **The skip.** The landing takes it only with an approval of his after it and before any
    lead of the task started, and the pull request then says "the personas did not read these
    criteria, because each names only the developer", with his approval, and stays green. `lem
-   criteria skip` refuses it once a lead started, in a task on the night's path (`alone_by` is
-   `night`, `skip-night`), and in a task that goes
-   alone whose criteria wait for no yes of his (`skip-alone`): on the standard
+   criteria skip` refuses it once a lead started, in a task on the night's path (`skip-night`), and
+   in any other autonomous task (`skip-alone`): on the standard
    track from a complete request the read is the only approval (`stages/plan.md`, step 1), and
    such a task always takes it ("Without him"). His "No, read them" and a change of the text
-   take it back (step 6), and so does his "go alone" or "busy" while the criteria wait for an
-   approval.
+   take it back (step 6).
 
    **The grilling.** One agent, or two each alone, reads the criteria against the code for
    obstacles: what would stop the work or come back to him after his yes. It writes no plan.
@@ -221,9 +219,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      (criteria a lead wrote have none), put the criteria to him through `ask-owner`, as the
      criteria's ask, which Lem writes itself; its page takes your explainer first (`--kind
      criteria`). While the task runs with him it is one page over
-     this session, and nothing goes to his Inbox. Under his "busy", the criteria of a request
-     somebody else wrote go to the task's thread in his Inbox alone, with a copy of
-     `criteria.md` attached, so that he can put a note on one of its lines. Lem writes it
+     this session, and nothing goes to his Inbox. Lem writes it
      decision first: the question, Yes or No; the read's line in plain words, or the skip's
      line; `criteria.md` whole, his changes marked in place; your cards; then closed folds of
      the directions, `criteria-read.md` and the grilling. Your part is the cards file, `--cards
@@ -350,33 +346,25 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the hand-over loses nothing: the session opened after it reads the record. The landing refuses a task on the standard track
    whose criteria nobody read and whose read was not skipped (step 5), one whose read found a
    doubt with no yes of his after it, and one that had an interview and whose criteria carry no
-   approval of his, nor one with `--alone` in a task of the night or one that went alone: a clear
+   approval of his, nor one with `--alone` in an autonomous task: a clear
    read is no yes.
 
-**Without him.** A task that goes alone (`alone` is true and `criteria_his` false in `lem task
-show SLUG`): a task of the night (`alone_by` is `night`), or a task of the day by his "go alone"
-on it or his "busy" (`stages/correct.md`), takes these steps with no question to him, also from
-the middle of the interview, where his word came:
+**Without him.** An autonomous task (`autonomous` is true in `lem task show SLUG`: the key
+`--auto` or the night opened it) takes these steps with no question to him, from its first:
 
-1. The questions that waited when his word came took their recommended options already, each a
-   decision of Lem's, and a page of them that was open over this session ended; for each one left
-   in `guesses_due`, which asked for his words, log your own
-   guess as `stages/correct.md` says. Each question left takes your guess, first among its
-   options, logged with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR
-   GUESS" --why WHY`; in a task that goes alone, `lem ask put` takes the recommended option of
-   each question of an ask itself and sends him nothing (`ask-owner`). Then end the questions
-   as step 3 says.
+1. Each question of the interview takes your guess, first among its options, logged with `lem
+   decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why WHY`; `lem ask
+   put` refuses an ask there (`autonomous`, `ask-owner`). Then end the questions as step 3 says.
 
-   **His note on the criteria**, sent in his Inbox before his word, took no option: the word
-   left the criteria's question open, and named each reply that carries the note, in the
-   `criteria` line of its result or, for a session it woke, in `lem ask show SLUG`
-   (`stages/correct.md`). Take each with `lem ask took SLUG --inbox REPLY`, and read the `notes`
+   **His note on the criteria**, when a reply of his in the criteria's open question carries one
+   (a task that went on without him in its middle, on the release before), is listed by `lem ask
+   show SLUG`. Take each with `lem ask took SLUG --inbox REPLY`, and read the `notes`
    it gives by the rule of step 6, before step 2. The approval without him never comes before
    you took his note.
    - A note that names a criterion or the set's scope is his No: step 6's parts 1 to 3 (`--typed`
      with the question it answers and `--source inbox`, the new text in `criteria-change.md`,
      `lem criteria change --file`), and not its part 4, since `lem ask put` refuses the
-     criteria's ask in a task that goes alone. The read of step 3 then runs on the new text, and
+     criteria's ask in an autonomous task. The read of step 3 then runs on the new text, and
      step 5's `--alone` approves it.
    - A note that only gives a direction goes into `directions.md` in his words, and then his pick
      decides, as `ask-owner` says for the criteria. His Yes, or his Approve with no pick of No, is
@@ -391,28 +379,24 @@ the middle of the interview, where his word came:
 
    `--alone` withdraws each criteria's question that still waits, with the line "No longer asked:
    the criteria were approved without you"; his No recorded with `--typed` closed it before.
-2. The criteria of step 4, and no grilling. A grilling that started before his word ends by its
-   wait first, since `lem criteria approve` refuses while one of its agents is open.
+2. The criteria of step 4, and no grilling. A grilling that started before ends by its wait
+   first, since `lem criteria approve` refuses while one of its agents is open.
 3. The personas' read of step 5, which such a task never skips, also when each criterion names
-   only the developer: his word took back a skip that stood.
+   only the developer (`skip-night`, `skip-alone`).
 4. Each criterion it flagged settled as "A flagged criterion without him" in `stages/ladder.md`
-   says. In a task that goes alone, when a pick changed the text of a criterion, the read of
+   says. When a pick changed the text of a criterion, the read of
    step 5 runs again on the changed text, with its record, before the approval: `--alone`
    approves only the criteria whose digest the newest read recorded. A criterion that this read
    flags and that the ladder has not settled yet takes the ladder too; one it settled keeps its
    pick.
 5. `lem criteria approve SLUG --file FILE --alone` with the criteria as the ladder left them, and
-   the end of step 7. When his word ended the criteria's page or withdrew their ask (the ask takes
-   no pick, since it has no recommended option), this approval also logs, in the same write, the
-   decision of Lem's "the criteria as written, approved without the owner". In a task that goes alone nothing refuses it because he wrote the request
-   himself, said No to the criteria or changed them before.
+   the end of step 7. Nothing refuses it because he wrote the request himself, said No to the
+   criteria or changed them before.
 
 The read's answers go into the pull request, which is not green for it: "approved while the task
-ran without the owner". A task that went alone is his to merge. Under "busy", a ticket or an item
-somebody else wrote (`criteria_his` true) takes the questions of step 1 the same way, but its
-criteria wait for his yes by steps 6 and 7 until his own "go alone" on that task.
+ran without the owner". An autonomous task is his to merge.
 
 When he leaves a task of the day with no word, nothing is written: the question waits in this
 session alone, nothing moves it to his Inbox, and the interview's owner hold stays in place: the
-interview and his yes to the criteria wait for him. His "with me" brings the next question back
-to him, and the interview goes on from its files with him.
+interview and his yes to the criteria wait for him. No word of his sends the task on without him
+(`stages/correct.md`, "A word to go alone").

@@ -26,9 +26,8 @@ proposes, read its part below first.
 3. **One at a time, each without the owner.** In that order, open the next task as "Open the task"
    of `stages/new.md` does, with no talk and no focus: `lem task
    open SLUG --ask PATH --item PATH --night YYYY-MM-DD` with the item's path and the night's date, and `lem session open SLUG
-   --why night`. The mark makes it the night's: it runs without the owner until it ends, or until
-   his "with me" on it (`stages/correct.md`), from which it asks him. A task of the
-   day that he sends alone ("go alone", or "busy") takes the same path to its criteria. Its
+   --why night`. The mark makes it the night's: it runs without the owner until it ends, and no
+   word of his changes that (`stages/correct.md`, "A word to go alone"). Its
    session takes the path "The request" chooses, as a task of the night does there; its brief carries `request by: someone
    else`, since nobody at the terminal read the item, so its criteria are approved with `--alone`
    on both tracks (the fast track's with `lem criteria approve SLUG --file TASK_DIR/criteria.md

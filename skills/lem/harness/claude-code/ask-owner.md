@@ -40,9 +40,8 @@ records it with its place, and puts it there. Its `result` gives `ask` (the ask'
 **Its one place.** A question of a task waits in one place, and the moment decides it: Lem reads
 it in the write that records the ask, and no later word moves it.
 
-- **A talk.** The task runs with him (no "go alone" on it, no "busy" on the machine, and it is no
-  task of the night) while his request, his order, its interview or its criteria wait for his
-  answer. The ask waits in this session alone: one line in the terminal or one page over the
+- **A talk.** The task runs with him (`autonomous` is false in `lem task show SLUG`) while his
+  request, his order, its interview or its criteria wait for his answer. The ask waits in this session alone: one line in the terminal or one page over the
   session (below). Nothing goes to his Inbox, now or later, and no Inbox has to run. When he leaves
   the Mac, the question waits here for him.
 - **Every other ask**: past his yes, a fact or a step of his, a task of the night. It goes to the
@@ -60,23 +59,13 @@ it in the write that records the ask, and no later word moves it.
 - **The one exception**: his words typed in this session answer an Inbox question of the task, as
   "His answer" below says, and the command withdraws the question in the Inbox.
 
-**In a task that goes alone** (`alone` in `lem task show SLUG`: his "go alone" on the task, which
-sends it on without him to a pull request whose merge is his, or his "busy", the same word on
-every task of the machine; `stages/correct.md`), write and put the ask as above all the same.
-`lem ask put` then sends nothing and records no ask: it logs each question's recommended option as
-a decision of Lem's (why "the task goes alone"), writes his merge mark when the task has none,
-and gives the picks back in `picks` with its `say`, which you say in one line. Act on each pick
-as on his answer. A question with no `Recommended:` line refuses the whole ask before any write
-(`goes-alone-guess`): log your own guess as its fix says, take that question out of the file, and
-put the rest again. When his word comes after the command's first check and before its write,
-the ask goes on record already taken, and a question with no `Recommended:` line is one your own
-guess is owed for: log it as its `say` names it (`guesses_due`). `lem ask put SLUG --criteria` is refused there (`goes-alone`): the criteria
-take "Without him" of `stages/interview.md`. Under "busy" the criteria of a request somebody else
-wrote still wait for his yes (`criteria_his`), and their ask goes to him as below. When his word
-comes while a page of a talk is open, the page ends (`stopped`, below). A task of the night
-(`alone_by` is `night`: the scheduled night opened it, and it runs without him until it ends or his
-"with me") asks nothing in its shape (`stages/interview.md`, "Without him"); any other question of
-it goes to his Inbox.
+**In an autonomous task** (`autonomous` is true in `lem task show SLUG`: the key `--auto` or the
+scheduled night opened it, and it runs without him to a pull request whose merge is his), ask him
+nothing. Off the night, `lem ask put` refuses every ask with `autonomous` and writes nothing:
+decide the question from the project's settings and notes, and log it as its fix says, `lem
+decisions log SLUG --by lem`. Its criteria take "Without him" of `stages/interview.md`. A task of
+the night asks nothing in its shape either (`stages/interview.md`, "Without him"); any other
+question of it goes to his Inbox.
 
 **A line or a page.** Lem tells the kind from the file, never from your word:
 
@@ -125,11 +114,6 @@ tailnet. A task shows one page at a time (`page-open`). Its `result.ended`:
 - `dismissed`: he closed the page with no answer. Say its `say` in one line and go on in the chat:
   the questions still wait in this session, and no page of that ask opens again by itself. Run
   `lem ask page SLUG ID --again` only on his word.
-- `stopped`: his "go alone" or "busy" ended the page, and Lem took the recommended option of each
-  question, logged as a decision of Lem's. Say its `say` in one line, log your own guess for each
-  question of `guesses_due` in `lem task show SLUG` (a question with no recommended option), and
-  go on as the task that goes alone. The criteria's page takes no pick: its criteria take "Without
-  him" of `stages/interview.md`.
 - `withdrawn`: Lem withdrew the questions and closed the page: `lem ask close` of a parked or
   dropped task, or the criteria asked again over the page.
 
@@ -203,8 +187,8 @@ again: each first answer a later answer met (say it as `before` above) and his o
 reply or page the take read (in doubt, ask him once).
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
-itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else
-(under "busy", the criteria of a request somebody else wrote) it goes to the task's thread in his
+itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else (a
+task of the night) it goes to the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
 The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
 is not his and its source, Lem's line on notes and his note after his No (page only), Yes and No;
@@ -284,14 +268,8 @@ anything else with an ask, take each reply it lists: `lem ask took SLUG --inbox 
 with `--typed`. An ask of a talk that still waits is asked in this session: say a line's question
 again, or run `lem ask page SLUG ID` for a page, which refuses one he closed with no answer.
 
-**His words in `words`.** Before it lists anything, `lem ask show`, and `lem ask took --inbox`
-too, runs each reply of his in the task's threads whose whole text is one of his words ("go
-alone", "go alone, plan only", "with me", "busy", "back"; any case, one full stop or none) that
-no take ran before, the board's server's included, and lists it under `words`: the reply's id,
-the word, its line (`said`), and `took`, false while it waits for a later take. Such a reply is
-his word on the task, never an answer: it is in no `replies`, and you take it for no question,
-run nothing for it again, and say its line once. Then read `lem task show SLUG`, since the task
-may go alone now (`stages/correct.md`). Then:
+Any text of his in a thread is a reply like any other, "go alone" or "with me" too
+(`stages/correct.md`, "A word to go alone"). Then:
 
 - `old` first: the server's note of the release before for the interview or the criteria, which he
   may have answered there. Read his words, and take them as his answer to the wait the note names:
@@ -351,5 +329,4 @@ N, the blocked task, his order), and only while that thing still waits:
 To write in a thread, use `send_message` of the same tool, with `reply_to` his reply's id and
 `project_path` the main checkout. A message from the Inbox that answers no question that waits (a
 tag, a reaction, a new thread of his) is his words in the conversation, never an answer: answer it
-in its thread. A reply that is one of his words ("go alone", "with me", "busy", "back") is no
-such message: Lem ran it already, and `lem ask show SLUG` gives its line under `words`.
+in its thread.
