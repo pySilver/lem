@@ -13,14 +13,16 @@ alone stays open for the session to read his words, while the page's other answe
 other fault (no part of answers, a heading or a prompt that does not match, a question not on the
 page, an option the question does not have) leaves the whole page unread: every question still
 waits, and the faults say what Lem could not read. A skip, a note with no pick, and the list
-"Unanswered" answer nothing.
+"Unanswered" answer nothing. On the ask of a change of his, which takes a bare Yes or No
+(`bare_answer.py`), his words beside his pick, or a note with no pick, are a fault of words too,
+read only when the answer has no other fault.
 """
 
 import re
 from functools import reduce
 from typing import TYPE_CHECKING
 
-from lem.model.asks import answer_lines, feedback, picked, unread
+from lem.model.asks import answer_lines, bare_answer, feedback, picked, unread
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -104,10 +106,13 @@ def heading_fault(heading: str, lines: Lines) -> PageRead:
     return PageRead(faults=tuple(f"a line of no answer: {one!r}" for one in unknown))
 
 
-def answer_to(question: Question, lines: Lines) -> PageRead:
-    """What the lines under `question`'s heading answer."""
+def answer_to(question: Question, lines: Lines, *, bare: bool = False) -> PageRead:
+    """What the lines under `question`'s heading answer; with `bare`, a question of the ask of
+    a change of his, which takes a bare Yes or No."""
     said = answer_lines.said_of(lines)
     fault = unread.unread_of(question, said)
+    if fault is None and bare:
+        fault = bare_answer.worded(question, said)
     if fault is not None:
         worded = () if fault.typed is None else (fault,)
         return PageRead(faults=(fault.told(),), worded=worded)
@@ -128,7 +133,7 @@ def one_answer(ask: Ask, keys: Lines, block: Headed) -> PageRead:
     question = question_at(ask, keys, named)
     if isinstance(question, str):
         return PageRead(faults=(question,))
-    return answer_to(question, lines)
+    return answer_to(question, lines, bare=ask.change is not None)
 
 
 def read_page(text: str, keys: Lines, ask: Ask) -> PageRead:

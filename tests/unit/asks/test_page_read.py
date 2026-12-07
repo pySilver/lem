@@ -7,6 +7,7 @@ of `docs/plans/2026-12-04-ask-answers-never-lost.md`)."""
 from typing import TYPE_CHECKING
 
 import pytest
+from msgspec.structs import replace
 
 from fakes.records import MOMENT
 from lem.model.asks import answer_lines, feedback, made, page_read, reading, unread
@@ -289,3 +290,67 @@ def test_his_own_words_outside_the_answers_are_the_rest_and_plannotators_lines_a
     assert feedback.parts_of(bare).rest == ""
     copy = f"{bare}\n# Feedback on the attached files\n\n## criteria.md\n> line 4\ncriterion 2 must also cover empty rows\n"
     assert "criterion 2 must also cover empty rows" in feedback.parts_of(copy).rest
+
+
+# The ask of a change of the owner's (`model/asks/change_ask.py`): one question, a bare Yes and No.
+CHANGED = "Before: A dash. After: An empty cell. Yes or No?"
+CHANGE_ASK = f"""# The change of criterion 2 of export-notes-in-order
+
+:::question
+{CHANGED}
+
+- [ ] Yes
+- [ ] No
+:::
+"""
+
+
+def change_ask() -> Ask:
+    """The ask of the change number 3 of a criterion, which takes a bare Yes or No."""
+    return replace(ask_of(CHANGE_ASK), change=3)
+
+
+@pytest.mark.parametrize(
+    "note",
+    [
+        pytest.param("No, keep the old text", id="against-the-pick"),
+        pytest.param("Yes, fine", id="the-same-as-the-pick"),
+    ],
+)
+def test_criterion_2_a_pick_with_his_words_on_a_change_ask_answers_nothing_and_names_his_pick(
+    note: str,
+) -> None:
+    """Criterion 2 of `docs/plans/2026-12-07-change-ask-five-gaps.md`, steps 1 to 3: the question
+    stays open, and the session reads his words beside the pick the fault names."""
+    text = world.feedback(world.answer(1, CHANGED, "Answer: Yes", f"Note: {note}"))
+    said = read(text, keys=("1",), ask=change_ask())
+    assert said.picks == ()
+    (worded,) = said.worded
+    assert (worded.number, worded.typed) == (1, unread.LABEL)
+    assert repr(note) in worded.why
+    assert "his pick 'Yes'" in worded.why
+    assert said.faults == (worded.told(),)
+    assert not said.unread_whole()
+
+
+def test_criterion_2_a_bare_pick_on_a_change_ask_is_taken() -> None:
+    said = read(
+        world.feedback(world.answer(1, CHANGED, "Answer: No")),
+        keys=("1",),
+        ask=change_ask(),
+    )
+    assert (said.faults, [pick.words for pick in said.picks]) == ((), ["No"])
+
+
+def test_criterion_2_two_picks_with_his_words_on_a_change_ask_leave_the_whole_page_unread() -> (
+    None
+):
+    """Decision 9 of the task's record: a fault of form comes before his words, so two picks
+    of a question that takes one never become words the session may take."""
+    text = world.feedback(
+        world.answer(1, CHANGED, "Answer:", "- Yes", "- No", "Note: Yes, fine")
+    )
+    said = read(text, keys=("1",), ask=change_ask())
+    (fault,) = said.faults
+    assert "2 picks of a question that takes one" in fault
+    assert (said.picks, said.worded, said.unread_whole()) == ((), (), True)

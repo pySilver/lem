@@ -4,11 +4,15 @@ wherever it comes, while the question waits.
 
 Other words would close the question with no pick, and the change would stand as if he had said
 Yes (`change_back.unconfirmed` counts an answered question as his answer). So his words typed in
-the session are refused unless they pick Yes or No (`app/asks/took_typed.py`), and in the Inbox
-his words beside his pick, or under `Other:`, are a fault of words whose line holds `LABEL`
-(`app/asks/inbox_read.py`): the session reads them and types Yes or No. Lem's question of what
-the criterion should say after his No takes his words, and a question that no longer waits takes
-any words, which record nothing.
+the session are refused unless they pick Yes or No (`app/asks/took_typed.py`), and on a page
+(`model/asks/page_read.py`) and in the Inbox (`app/asks/inbox_read.py`) his words beside his pick
+are a fault of words whose line holds `LABEL` and whose text names his pick: the session reads
+them and types Yes or No. A fault of form comes first on both paths (two picks of a question that
+takes one, an option it does not have): it leaves a page unread whole, and in the Inbox it is a
+fault with no line to type. His words under `Other:` are the fault of `unread.py`, whose line
+names them, and `checked` refuses that line. Lem's question of what the criterion should say
+after his No takes his words, and a question that no longer waits takes any words, which record
+nothing.
 """
 
 from typing import TYPE_CHECKING
@@ -51,13 +55,18 @@ def checked(slug: str, ask: Ask, key: str, words: str, reply: str | None) -> Non
 def worded(
     question: Question, said: Said, reply: str | None = None
 ) -> unread.Unread | None:
-    """His words in `said`, which the Inbox reply `reply` carried, beside his pick or under
-    `Other:` on `question` while it waits, as a fault of words whose line holds `LABEL`; None
-    for a bare pick, and for a question in words or one that no longer waits."""
+    """His words in `said`, which the Inbox reply `reply` carried, beside his pick on `question`
+    while it waits, as a fault of words whose line holds `LABEL` and whose text names his pick,
+    so the session tells words that say the same as his pick from words against it; None for a
+    bare pick, and for a question in words or one that no longer waits. A caller reads it only
+    when `unread.unread_of` finds no fault, so a fault of form never becomes words the session
+    may take."""
     words = said.other or said.note or said.text
     if words is None or not choice(question):
         return None
-    found = f"his words {words!r} beside his answer, where it takes a bare Yes or No"
+    picks = ", ".join(said.picks)
+    beside = f"beside his pick {picks!r}" if picks else "with no pick"
+    found = f"his words {words!r} {beside}, where it takes a bare Yes or No"
     return unread.Unread(
         number=question.number,
         why=unread.why_of(question, found),

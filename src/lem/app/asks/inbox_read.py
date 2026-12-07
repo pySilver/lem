@@ -12,8 +12,8 @@ report again words the session took (`docs/plans/2026-12-04-ask-answers-never-lo
 4); his words in another reply, after an answer from a page, the terminal or an earlier reply,
 are a fault until a take read that reply for that question (`Question.late`), so they are never
 dropped with no word, and said once (`docs/plans/2026-12-04-answered-reply-clears.md`, criteria
-1 and 3). On the ask of a change of his, a pick that carries his words is such a fault too
-(`model/asks/bare_answer.py`): only a bare Yes or No answers it.
+1 and 3). On the ask of a change of his, a pick that carries his words is such a fault too, once
+the answer has no fault of form (`model/asks/bare_answer.py`): only a bare Yes or No answers it.
 """
 
 from functools import reduce
@@ -88,8 +88,8 @@ def read_one(
     said = said_of(found.answer)
     reply = found.sent_reply_id
     fault = unread.unread_of(question, said, reply)
-    if bare:
-        fault = bare_answer.worded(question, said, reply) or fault
+    if fault is None and bare:
+        fault = bare_answer.worded(question, said, reply)
     if fault is not None:
         return InboxRead(faults=() if fault.taken(question) else (fault,))
     pick = picked.pick_of(question, said, reply)
