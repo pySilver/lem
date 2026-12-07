@@ -74,4 +74,4 @@ def carries(landing: Landing, world: World, *, careful: bool) -> MergeRead | Non
     read = carry.latest(landing)
     if read is None or not tip_carries(landing, world, careful=careful):
         return None
-    return carry.moved(read, world)
+    return carry.moved(read, world, landing.reads)

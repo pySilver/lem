@@ -20,7 +20,7 @@ stands after the new proposal (`proposal_carry.judged`).
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import moved_base
+from lem.model.landing import merge_why, moved_base
 from lem.records.landing.propose import MergeRead
 
 if TYPE_CHECKING:
@@ -109,18 +109,23 @@ def read_carries(
     if proposed is None or read is None or proposed.tip == world.tip:
         return None
     carries = proposed_carries(landing, world, onto=onto)
-    return moved(read, world) if carries else None
+    return moved(read, world, landing.reads) if carries else None
 
 
-def moved(read: MergeRead, world: World) -> MergeRead:
-    """The read `read` carried onto the tip and base now, with the gap it names and its
-    review file."""
+def moved(read: MergeRead, world: World, reads: tuple[MergeRead, ...]) -> MergeRead:
+    """The read `read`, one of the landing's `reads`, carried onto the tip and base now, with
+    the gap it names and its review file. The carry has no call on a moved base, so its `why`
+    is the reason for its verdict (`merge_why.verdict_why`), never the sentence of the call
+    of the read it came from, and `verdict_why` holds the same text, which tells it from a
+    carry of Lem 0.4.25."""
+    why = merge_why.verdict_why(read, reads)
     return MergeRead(
         tip=world.tip or read.tip,
         base=world.base,
         base_tree=world.base_tree,
         verdict=read.verdict,
-        why=read.why,
+        why=why,
+        verdict_why=why,
         by=read.by,
         brief=read.brief,
         dispatch=read.dispatch,

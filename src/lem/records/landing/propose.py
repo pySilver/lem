@@ -85,7 +85,14 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     review file (`review`, a key that Lem 0.4.3 reads past too), which the list of what merged
     shows for the read a merge followed. `owner_careful` says that the owner's careful word was
     on the task when the read was made, a key that Lem 0.4.16 reads past; a read with none reads
-    as made before the word (`mergeread.latest`)."""
+    as made before the word (`mergeread.latest`).
+
+    `why` of a read with a `base_call` is the sentence of that call on the moved base, which the
+    merge commit's line and the line of the covered base give; of any other read, the reason for
+    its verdict. `verdict_why` is the merge agent's reason for its verdict on a moved base, the
+    text after the verdict on its line, and on a carried read the same text as its `why`: a key
+    that Lem 0.4.25 reads past, and None in a read of Lem 0.4.25 or before. Read both through
+    `merge_why.verdict_why` and `merge_why.base_why`, which tell the two forms apart."""
 
     tip: Sha
     base: Sha
@@ -93,6 +100,7 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     verdict: Literal["merge", "call"] | None = None
     base_call: Literal["safe", "another round"] | None = None
     why: str | None = None
+    verdict_why: str | None = None
     carried_from: Sha | None = None
     attempts: int = 1
     no_answer: bool = False

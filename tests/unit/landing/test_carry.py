@@ -18,6 +18,7 @@ from lem.model.landing import (
     merge_approval,
     merge_approval_keys,
     merge_texts,
+    merge_why,
     proposal_carry,
     propose,
     rebased,
@@ -26,7 +27,7 @@ from lem.model.landing import (
 from lem.model.landing.rebased import Clash
 from lem.records.criterion import Criterion
 from lem.records.landing.merge import Refused
-from lem.records.landing.propose import OwnerMerge, Standing
+from lem.records.landing.propose import MergeRead, OwnerMerge, Standing
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts
 from lem.records.landing.start import Resolution
@@ -638,3 +639,69 @@ def test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_rea
     )
     # the merge is the merge agent's now, and no read of a4 lets it go
     assert merge.authority(after, NOW) is not None
+
+
+# The merge agent's call on a moved base: its sentence on the base, and its reason for the call.
+BASE_SAYS = "The one commit that moved touches only the wake duties."
+CALL_SAYS = "The request is not green, so the merge is yours."
+SAFE_CALL = replace(
+    READ, verdict="call", base_call="safe", why=BASE_SAYS, verdict_why=CALL_SAYS
+)
+# The same call as Lem 0.4.25 wrote it, and its carry over a clean rebase as Lem 0.4.25's
+# `carry.moved` wrote it: the base sentence in `why`, and no call.
+OLD_CALL = replace(SAFE_CALL, verdict_why=None)
+OLD_CARRY = MergeRead(
+    tip=NEW,
+    base=MOVED,
+    base_tree=OTHER,
+    verdict="call",
+    why=BASE_SAYS,
+    carried_from=TIP,
+    at=LATER,
+)
+
+
+def test_a_carried_call_on_a_moved_base_holds_the_verdicts_reason_and_not_the_base_sentence() -> (
+    None
+):
+    found = carry.read_carries(replace(MOVED_ON, reads=(SAFE_CALL,)), NOW)
+    assert found is not None
+    assert (found.base_call, found.why, found.verdict_why) == (
+        None,
+        CALL_SAYS,
+        CALL_SAYS,
+    )
+    assert merge_why.verdict_why(found, (SAFE_CALL, found)) == CALL_SAYS
+    assert merge_why.base_why(found) is None
+
+
+def test_a_new_carry_whose_reason_is_an_earlier_base_sentence_keeps_its_reason() -> (
+    None
+):
+    earlier = replace(READ, base=MOVED, base_call="safe", why=BASE_SAYS)
+    said = replace(READ, why=BASE_SAYS)
+    found = carry.read_carries(replace(MOVED_ON, reads=(earlier, said)), NOW)
+    assert found is not None
+    assert (found.why, found.verdict_why) == (BASE_SAYS, BASE_SAYS)
+    assert merge_why.verdict_why(found, (earlier, said, found)) == BASE_SAYS
+
+
+def test_a_carry_of_lem_0_4_25_of_a_safe_call_and_a_carry_of_it_give_no_reason() -> (
+    None
+):
+    again = replace(OLD_CARRY, tip="3" * 40, carried_from=NEW)
+    reads = (OLD_CALL, OLD_CARRY, again)
+    assert merge_why.verdict_why(OLD_CARRY, reads) is None
+    assert merge_why.verdict_why(again, reads) is None
+    found = carry.moved(OLD_CARRY, replace(NOW, tip="3" * 40, now=LATER), reads)
+    assert (found.why, found.verdict_why, found.carried_from) == (None, None, NEW)
+    assert merge_why.verdict_why(found, (*reads, found)) is None
+
+
+def test_a_carry_of_lem_0_4_25_of_a_read_on_a_base_that_did_not_move_gives_its_why() -> (
+    None
+):
+    plain = replace(READ, why="The checks cover the change.")
+    carried = replace(OLD_CARRY, verdict="merge", why=plain.why)
+    reads = (OLD_CALL, plain, carried)
+    assert merge_why.verdict_why(carried, reads) == "The checks cover the change."

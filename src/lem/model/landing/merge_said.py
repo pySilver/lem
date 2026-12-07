@@ -106,14 +106,22 @@ def unread_why(reply: str | None) -> str:
 
 def answered(read: MergeRead, reply: str, *, moved: bool) -> MergeRead:
     """`read` with the reply's verdict and its sentence of why: on a moved base the call on
-    the move and that call's sentence; else what follows the verdict on its line, or the
+    the move and that call's sentence in `why`, and what follows the verdict on its line in
+    `verdict_why`, or None (the lines after the base line name the commits that moved, so
+    none of them is the verdict's reason); else what follows the verdict on its line, or the
     next line. The verdict's own word is never the why."""
     verdict = verdict_of(reply)
-    call = base_call_of(reply) if moved else None
-    if call is not None:
-        return replace(read, verdict=verdict, base_call=call[0], why=call[1])
     lines = lines_of(reply)
     rest = VERDICT.sub("", lines[0], count=1).lstrip(TRIM)
+    call = base_call_of(reply) if moved else None
+    if call is not None:
+        return replace(
+            read,
+            verdict=verdict,
+            base_call=call[0],
+            why=call[1],
+            verdict_why=rest or None,
+        )
     why = rest or next(iter(lines[1:]), None)
     return replace(read, verdict=verdict, why=why)
 

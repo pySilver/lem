@@ -655,7 +655,7 @@ def test_a_gap_beside_another_round_goes_on_to_the_rebased_tip_and_is_due_there(
 ):
     before = "2" * 40
     read = replace(GAPPED, tip=before, base_call="another round", why="it renamed f.")
-    carried = carry.moved(read, world(now=LATER))
+    carried = carry.moved(read, world(now=LATER), (read,))
     assert (carried.verdict, carried.gap, carried.carried_from, carried.tip) == (
         "call",
         SENTENCE,
