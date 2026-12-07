@@ -88,8 +88,9 @@ its shape (`stages/interview.md`, "Without him"); any other question of it goes 
   options but a bare Yes and No, a picture or a chart. So a yes whose options say what each would
   cause is a page; for a line, write the bare form. In a talk it opens over this session (below).
 
-Past its title and a line's block, an ask holds 300 words at most, a chart's labels counted and
-none in a closed `<details>` fold (`ask-words`).
+Past its title and a line's block, an ask holds 300 words at most (an unmeasured estimate,
+2026-12-06), a chart's labels counted and none in a closed `<details>` fold; a fold that never
+closes refuses it (`ask-words`).
 
 An ask of the Inbox has a kind too, and its `say` is the one line above whatever its kind.
 
@@ -205,7 +206,8 @@ line: a `### Criterion N: DOUBT` card for each criterion the read names (`--flag
 `--split-on`) and a `### Obstacle K: PLACE` card, K from 1, for each obstacle of a grilling of this
 text, each with a `Lem's read:` line and its options coded (`3b`, `O1b`); Lem adds its own line
 under each. `put` refuses a missing card or a card's bad form (`criteria-cards`), a card over 80
-words or other text over 150 (`ask-words`), and a `:::` line or a missing picture
+words, other text over 150 (unmeasured estimates, 2026-12-06) or a fold that never closes
+(`ask-words`), and a `:::` line or a missing picture
 (`cards-markdown`). A line of the whole text that the Inbox would still read
 as a block refuses it with `ask-blocks`, before anything is on
 record: change that line where it stands and put the criteria's ask again. Its kind comes from the `Size:` line: a line for the fast

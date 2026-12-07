@@ -8,7 +8,9 @@ A word is what a whitespace split gives, the count of `wc -w`, with three except
 - a closed fold, a `<details>` with no `open`, counts nothing from its opening tag to its closing
   one, its `<summary>` too: the page and the Inbox draw it closed (the probe of task 1), and he
   opens it only when he wants its detail. A fold inside a closed one is closed with it. The tags
-  of a fold, `<details>` and `<summary>` with their ends, are no words;
+  of a fold, `<details>` and `<summary>` with their ends, are no words; a tag in inline code is
+  text the page shows, no fold. A text whose folds do not all close is refused (`balanced`):
+  each word after a fold left open would count nothing;
 - the lines of a code fence's marks (the line that opens it and the one that closes it) are no
   words, and its lines between count as text;
 - in a fence that draws (`kind.DRAWN`), a chart, only a token that holds a letter counts, and its
@@ -20,7 +22,9 @@ A word is what a whitespace split gives, the count of `wc -w`, with three except
 import re
 from typing import Literal
 
+from lem.kernel.errors import Refusal
 from lem.model.asks import kind
+from lem.model.asks.fold_words import plain, prose
 from lem.model.criteria import fences
 
 # The limits of the session's text, each in counted words. All three are unmeasured estimates,
@@ -35,12 +39,7 @@ CARDS_OTHER = 150
 # `lem ask put --file`, a plan's summary.
 WHOLE = 300
 
-TAG = re.compile(
-    r"<(?P<end>/?)(?P<name>details|summary)(?P<rest>(?:\s[^>]*)?)>", re.IGNORECASE
-)
-OPEN = re.compile(r"(?:^|\s)open(?:[\s=]|$)", re.IGNORECASE)
 LETTER = re.compile(r"[^\W\d_]")
-DETAILS = "details"
 
 # How a line counts: text outside a code fence, a line of code, a line of a chart, or a line
 # that draws as no text (a fence's mark, a chart's first line of words).
@@ -49,11 +48,6 @@ PROSE: Read = "prose"
 CODE: Read = "code"
 CHART: Read = "chart"
 NONE: Read = "none"
-
-
-def plain(line: str) -> int:
-    """The words of `line`, as `wc -w` counts them."""
-    return len(line.split())
 
 
 def lettered(line: str) -> int:
@@ -78,32 +72,6 @@ def fence_reads(lines: list[str]) -> dict[int, Read]:
     return reads
 
 
-def taken(piece: str, found: re.Match[str] | None, folds: list[bool]) -> int:
-    """The words of `piece`, the text of a line before the fold's tag `found` or after its last
-    one, unless a closed fold holds it; then the tag taken into `folds`, which says for each fold
-    open around the text whether it is closed: an opening tag adds its fold, closed when it has
-    no `open`, and an end takes the last one off; a `<summary>` changes nothing."""
-    words = 0 if any(folds) else plain(piece)
-    if found is None or found["name"].lower() != DETAILS:
-        return words
-    if not found["end"]:
-        folds.append(OPEN.search(found["rest"]) is None)
-    elif folds:
-        folds.pop()
-    return words
-
-
-def prose(line: str, folds: list[bool]) -> int:
-    """The words of a `line` outside a code fence that stand outside each closed fold, the
-    fold's tags left out; `folds` takes each tag of the line, in order."""
-    words = 0
-    start = 0
-    for found in TAG.finditer(line):
-        words += taken(line[start : found.start()], found, folds)
-        start = found.end()
-    return words + taken(line[start:], None, folds)
-
-
 def line_words(line: str, read: Read, folds: list[bool]) -> int:
     """The words of `line`, which counts as `read`, with `folds` the folds open around it."""
     if read == PROSE:
@@ -113,14 +81,35 @@ def line_words(line: str, read: Read, folds: list[bool]) -> int:
     return lettered(line) if read == CHART else plain(line)
 
 
+def walked(text: str) -> tuple[int, int]:
+    """The words a person reads of `text`, and the number of its folds that no end closes."""
+    lines = text.splitlines()
+    reads = fence_reads(lines)
+    folds: list[bool] = []
+    # The sum walks every line before `len` reads the folds left open.
+    return sum(
+        line_words(line, reads.get(index, PROSE), folds)
+        for index, line in enumerate(lines)
+    ), len(folds)
+
+
 def counted(text: str) -> int:
     """The words a person reads of `text`: a whitespace split outside each closed `<details>`
     fold, with a code fence's marks left out and a chart counted by the tokens of it that hold a
     letter, past its first line of words."""
-    lines = text.splitlines()
-    reads = fence_reads(lines)
-    folds: list[bool] = []
-    return sum(
-        line_words(line, reads.get(index, PROSE), folds)
-        for index, line in enumerate(lines)
+    return walked(text)[0]
+
+
+def balanced(text: str, what: str, code: str) -> None:
+    """Refuse `text`, which the refusal names as `what`, with the code `code`, when a
+    `<details>` of it has no `</details>` after it: its words to the end would count nothing,
+    and a page would fold them away."""
+    unclosed = walked(text)[1]
+    if not unclosed:
+        return
+    raise Refusal(
+        code,
+        f"{what} opens {unclosed} <details> fold(s) that no </details> closes",
+        "close each fold with a line </details> after its detail, and put it again: nothing "
+        "went out",
     )

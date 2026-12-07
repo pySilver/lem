@@ -2,7 +2,9 @@
 `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): each card has a `Lem's read:`
 line, the obstacle cards are numbered 1, 2, 3 in order, and Lem counts what the owner reads
 (`words_read.counted`): a card over `CARD` words, or the other text over `CARDS_OTHER`, is
-refused with its count. A closed fold of a card counts nothing.
+refused with its count. A closed fold of a card counts nothing, and a fold left open in a card or
+in the other text is refused (`words_read.balanced`): Lem places each card apart, with its own
+line under it.
 """
 
 import re
@@ -28,12 +30,15 @@ def over(path: str, what: str, count: int, limit: int) -> Refusal | None:
 
 
 def counted_fault(cards: Cards, path: str) -> Refusal | None:
-    """The first text of `cards` over its limit, named with its count, or None."""
+    """The first text of `cards` over its limit, named with its count, or None; refused for a
+    text with a fold left open."""
     for card in cards.cards:
+        words_read.balanced(card.text, f"{path}: {card.named()}", WORDS)
         count = words_read.counted(card.text)
         refusal = over(path, card.named(), count, words_read.CARD)
         if refusal is not None:
             return refusal
+    words_read.balanced(cards.other, f"{path}: the text outside the cards", WORDS)
     count = words_read.counted(cards.other)
     return over(path, "the text outside the cards", count, words_read.CARDS_OTHER)
 

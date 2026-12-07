@@ -59,6 +59,12 @@ def test_a_fold_on_one_line_and_a_fold_inside_a_closed_one_count_nothing() -> No
     assert words_read.counted(text) == 2
 
 
+def test_a_fold_tag_in_inline_code_is_text_and_opens_no_fold() -> None:
+    text = "Move the detail into a `<details>` fold, and the rest ``</details> <details>`` too."
+    assert words_read.counted(text) == len(text.split())
+    words_read.balanced(text, "cards.md", "ask-words")
+
+
 def test_a_chart_counts_the_words_of_its_labels_and_no_arrow() -> None:
     chart = (
         "```mermaid\n"

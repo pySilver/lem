@@ -216,7 +216,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
        `Lem's read:`;
      - before the cards, when `start` printed no agent, its line `said`, and the scout's facts
        where a criterion needs them.
-     A card has 80 words at most, the other text 150; move detail into a closed fold.
+     A card has 80 words at most, the other text 150 (unmeasured estimates, 2026-12-06);
+     move detail into a closed fold, and close each fold.
    He approves, or changes a criterion, the load, a direction or the set. One rule reads his
    answer, on the page, typed here or in his Inbox (`ask-owner`): his Approve or Yes with no note
    is his yes (step 7); a note that names a criterion or the set's scope is his No, also in doubt; a

@@ -3,9 +3,9 @@ FILE`; criterion 8 of `docs/plans/2026-12-06-decision-pages-put-the-decision-fir
 then copied as `plan-summary.md` of the task's folder, which the board's server shows under the
 plan's question in his Inbox (`addons/inbox/summary.py`).
 
-It holds 300 words at most outside its closed folds (`model/asks/words_read.py`, `WHOLE`), and no
-code fence left open, which would cover the rest of the message in the owner's Inbox
-(`model/criteria/inbox_fences.py`).
+It holds 300 words at most outside its closed folds (`model/asks/words_read.py`, `WHOLE`), no
+`<details>` fold left open (`words_read.balanced`), and no code fence left open, which would cover
+the rest of the message in the owner's Inbox (`model/criteria/inbox_fences.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -40,9 +40,10 @@ def text_of(path: Path) -> str:
 
 
 def checked(path: Path) -> str:
-    """The lead's summary in the file `path`, checked: it reads, it holds 300 words at most
-    outside its closed folds, and no code fence of it stays open."""
+    """The lead's summary in the file `path`, checked: it reads, each fold of it closes, it
+    holds 300 words at most outside its closed folds, and no code fence of it stays open."""
     text = text_of(path)
+    words_read.balanced(text, f"{path}: the summary", "summary-words")
     count = words_read.counted(text)
     if count > words_read.WHOLE:
         raise Refusal(

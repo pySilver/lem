@@ -3,10 +3,11 @@ of a page past the owner's yes, each picture it shows, and the old card question
 (`model/asks/checks.py`). Each fault is one part of the refusal, which names them all at once.
 
 Then its length: the words the owner reads of it (`model/asks/words_read.py`), past its first
-heading and, for a line, past its one question block, are 300 at most. A line that is only its
-heading and its block counts none, so a bare yes or no, or one question for his words, meets no
-limit; a file of prose around one bare yes or no, which the Inbox sends whole, counts as a page
-(criteria 6 and 11 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
+heading and, for a line, past its one question block, are 300 at most, and each `<details>` fold
+of it closes (`words_read.balanced`). A line that is only its heading and its block counts none,
+so a bare yes or no, or one question for his words, meets no limit; a file of prose around one
+bare yes or no, which the Inbox sends whole, counts as a page (criteria 6 and 11 of
+`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
 """
 
 from typing import TYPE_CHECKING
@@ -79,6 +80,7 @@ def checked(
     if found:
         listed = "; ".join(found)
         raise Refusal("ask-markdown", f"{path} lacks: {listed}", FIX)
+    words_read.balanced(text, f"{path}: the page", "ask-words")
     count = counted_of(text, parsed)
     if count > words_read.WHOLE:
         raise Refusal(
