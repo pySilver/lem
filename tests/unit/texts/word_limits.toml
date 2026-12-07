@@ -13,11 +13,11 @@
 total = 115260
 
 "agents/lem-builder.md" = 2434
-"skills/lem/SKILL.md" = 7194
+"skills/lem/SKILL.md" = 7192
 "skills/lem/harness/README.md" = 1640
 "skills/lem/harness/claude-code/ask-experts.md" = 658
 "skills/lem/harness/claude-code/ask-merger.md" = 712
-"skills/lem/harness/claude-code/ask-owner.md" = 4859
+"skills/lem/harness/claude-code/ask-owner.md" = 4857
 "skills/lem/harness/claude-code/correction-hook.md" = 482
 "skills/lem/harness/claude-code/onboarding.md" = 483
 "skills/lem/harness/claude-code/owner-steps.md" = 315
@@ -56,7 +56,7 @@ total = 115260
 "skills/lem/stages/ladder.md" = 1164
 "skills/lem/stages/land-again.md" = 1926
 "skills/lem/stages/land-owner.md" = 1919
-"skills/lem/stages/land-repair.md" = 2414
+"skills/lem/stages/land-repair.md" = 2412
 "skills/lem/stages/land.md" = 7236
 "skills/lem/stages/learn.md" = 3387
 "skills/lem/stages/nap.md" = 416

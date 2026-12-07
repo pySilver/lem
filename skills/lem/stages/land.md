@@ -13,9 +13,7 @@ session reads no diff and lands no other task.
 A task on the fast track lands by six steps and no more: `start`, `base`, `checks`, the review at
 its floor, which is one read, `propose`, and the merge agent's read. Its criterion's check runs
 once, in the checks, and its pull request is short: green or not green, the acceptance criterion,
-the checks, the read, and at its end what was seen outside the change: the items filed, the cheap
-defects fixed on the way, and the others seen and not filed: those an open item holds, and a
-review's cheap ones that nobody fixed. Its criterion is `criteria.md` in the task directory, which
+the checks, the read, and at its end what was seen outside the change. Its criterion is `criteria.md` in the task directory, which
 the steps read in the place of a plan; a step's word "the plan" means that file for it.
 
 A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`) land with what
@@ -194,8 +192,7 @@ turns true, say its `say` once.
      itself. The fast track's change is chosen for the same way, with no lean to one read: its
      criterion file may hold a `## Review hint`, which the agent reads as an input. It reads the
      diff and what each profile and lens of the review tool says it is for, and it writes one
-     reason for each one it runs and each one it leaves out; so a change of documentation gets no
-     security or architecture check, and nobody decides that by a list of paths. It runs the
+     reason for each one it runs and each one it leaves out. It runs the
      review, confirms each finding against the code, and writes `reviews/review-N.md` and the
      record at the brief's `record` (`reviews/review-N.json`), naming the brief's `tip`, and
      replies with their paths. It records nothing: when it replies, you run `lem land read SLUG
@@ -210,6 +207,11 @@ turns true, say its `say` once.
      task's record, for the retro.
 
    What the record says decides the next step, which `next` names:
+   - *the review's stop*, at the third round in a row with a must-fix across start-overs: say the
+     `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
+     puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
+     answer SLUG --round N repair|merge|drop`, the round the hold names: say its `say`, and after
+     a drop take the rest of "drop" in `stages/correct.md`.
    - *a must-fix*, *nobody answered*, or a refusal `jev-over` of the read: read
      `stages/land-repair.md` now and follow it.
    - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
@@ -238,10 +240,8 @@ turns true, say its `say` once.
      `worth: no` and its reason. With no key, no answer, or Jev off in the settings, the item keeps
      `worth: no`, and its line in the pull request says why Jev was not asked. `propose` does not
      ask Jev about these items again, so no commit of `worth` comes after the review. Those commits
-     ask for no `checks` again, since they hold no code and no test, and the review still covers the
-     change: new files of the backlog folder are no change the review did not see. An item written
-     by hand asks for the checks, as any other
-     commit does.
+     hold no code and no test, so they ask for no `checks` again and the review still covers the
+     change; an item written by hand asks for the checks.
      `propose` refuses while a defect over or under the bar has no item, and while an item is gone
      from the tip (`item-gone`): then `lem land file SLUG --again` puts it back. An item the owner
      does not want stays, with `worth: no` and his reason in it; it is never deleted.
@@ -318,8 +318,8 @@ turns true, say its `say` once.
    `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
-   standing word for this push and this pull request, and asking here stops the task one step
-   before its end (`SKILL.md`, "The pull request is no step to ask about"). The text is what the
+   standing word for this push and this pull request (`SKILL.md`, "The pull request is no step to
+   ask about"). The text is what the
    owner reads on GitHub. The task is `open`.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own
@@ -472,7 +472,7 @@ read it then, and at no other time.
 Every way out of this stage leaves the task in another status than `landing`, or holds it: `open`,
 `landed`, `dropped` for a pull request the owner closed, `planned` for a missed plan talk, `shaping`
 for a task on the fast track that a track change moved to the standard track, whose interview
-starts with it, or `blocked` by `start` for want of checks.
+starts with it, or `blocked`, by `start` for want of checks or by the review's stop.
 
 
 The brief for each builder of this stage is these lines and nothing more. Its standing text is

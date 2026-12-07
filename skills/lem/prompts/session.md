@@ -118,8 +118,8 @@ you to `SKILL_DIR/stages/feature.md` first.
 - **The fast track**: the phase `fast`, a task whose shape has the track `small`: "The fast
   track" of `SKILL_DIR/stages/new.md`. It stays one session up to the merge: its builder is a
   subagent, and the landing runs here, step by step as `lem land next SLUG` gives it.
-- **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat,
-  which is the landing's, below), or a breaker's hold: read `brief.md` in the task directory and
+- **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat or
+  the review's stop, both the landing's, below), or a breaker's hold: read `brief.md` in the task directory and
   follow it; it names `prompts/lead.md`, and you are the task's lead. A task whose `shape.then` is
   `investigation` takes `SKILL_DIR/stages/investigate.md`, from its step 3 when its
   report is there. A block with `the base is red`: step 4 of `SKILL_DIR/stages/land-repair.md`, its wait
@@ -147,7 +147,7 @@ line at the top that says who copied it and why. A builder that ended without it
 (no state line, no report) is started once more with the same brief; after a second such end,
 put the block on record with what its reply showed, and say it in one line: the board's row and
 its push tell the owner. A reply for a task that went on without it, or ended,
-is stale: do nothing for it.
+is stale: skip it.
 
 ## A change of phase
 

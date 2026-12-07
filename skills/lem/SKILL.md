@@ -267,8 +267,8 @@ background and a wake-up from the board's server.
 ## What holds in every stage
 
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
-  breaker, and the pull request when the merge agent calls him; a task on the fast track needs him
-  at its pull request only. He answers each question in its one place (`ask-owner`): in the
+  stop, and the pull request when the merge agent calls him; the fast track needs him only at its
+  pull request and the review's stop. He answers each question in its one place (`ask-owner`): in the
   task's own session while its shape waits for him in a task that runs with him, else in its
   thread in his inbox (`inbox-reply`), where his words typed in the session answer too. A question
   that comes back to him after his yes goes through `ask-owner`, to his inbox, with the whole
@@ -277,16 +277,16 @@ background and a wake-up from the board's server.
   dialectic, the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in
   one line in the task's session. A pick of the dialectic, or one that no level settled, makes
   the pull request not green; experts of two families keep it green, and experts of one lab, one
-  alone too, do where `branch.one_lab` says `agent`, the default. Only
-  the circuit breaker stops a task, and only that one: the next step cannot be reversed by a later
-  "no", or no option keeps the criteria he approved (`stages/breaker.md`). It leaves him a document;
-  he helps, parks the task or drops it. No question of his is answered for him while the task
-  runs with him: it waits for his own answer, and only the work that needs it waits with it. A
+  alone too, do where `branch.one_lab` says `agent`, the default. Two
+  stops hold a task, and only that one: the circuit breaker, when the next step cannot be reversed
+  by a later "no", or no option keeps the criteria he approved (`stages/breaker.md`), which leaves
+  him a document, and he helps, parks the task or drops it; and the review's, at its third round in
+  a row with a must-fix, which he answers repair, merge or drop (`stages/land.md`, step 5). No
+  question of his is answered for him while the task runs with him: it waits for his own answer. A
   night's task runs without him until it ends or his "with me", and a task of the day goes alone
   from his "go alone" on it, or his "busy" on the machine, until his "with me" or "back"
   (`stages/correct.md`): each of its questions then takes its recommended option, logged as a
-  decision of Lem's, and is never sent. A task he sent alone is his to merge, also when its pull request is green: the merge
-  agent writes its review and calls him.
+  decision of Lem's, and is never sent. A task he sent alone is his to merge, green or not.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.
@@ -404,7 +404,7 @@ Beside its status, a hold keeps a task where it is:
 | --- | --- | --- |
 | `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner: in the task's session while it runs with him and waits on its interview, its criteria, a request or an order; else in its thread in his Inbox, or typed in that session |
 | `breaker` | breaker N waits for his help, park or drop, with its document | the owner |
-| `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), or the base is red and it waits for the task that repairs it; a failure of the machinery and no choice, so its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it |
+| `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), the base is red and it waits for the task that repairs it, or the review's stop waits for his answer; no breaker's document: its one line names what to do | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it |
 | `parked` | the owner put it aside (`/lem park`): its worktree, branch and files stay | nobody, until his `/lem resume` |
 | `release` | it began two releases of Lem back: every command of Lem for it stops with the way on | his `/lem drop`, then `/lem resume` |
 
