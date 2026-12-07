@@ -93,8 +93,13 @@ and finds each old key with its value in what it wrote.
    the callers of `alone.alone` and `alone.night_path` (`git grep -n "alone\.\(alone\|night_path\|takes_options\)" src`),
    `tests/unit/cli/tree.json`, and tests under `tests/unit/task/` and `tests/unit/owner/`.
 2. **The mark on the pull request.** The forge port's `open_pull` and `update_pull` take labels;
-   the gh adapter passes `--label autonomous` on create and `--add-label` on edit, and makes the
-   label on the repository first when `gh label list` does not show it. `lem land propose`
+   the gh adapter passes `--label autonomous` on create and `--add-label` on edit. The pull request
+   as the forge reports it carries its labels: `labels` joins the gh fields
+   (`adapters/forge_gh_shell.py:FIELDS`), `ports/forge_facts.py:Pull` and
+   `model/landing/world.py:PullSeen` (a default of `()`), and `app/landing/propose_push.py:pulled`
+   adopts a found pull request with no edit only when its title, its body and, for a task on the
+   autonomous path, the label `autonomous` are all as the proposal wants them; a request whose
+   label the owner removed gets the edit with `--add-label` (question 7 of the plan talk). `lem land propose`
    writes the owner's merge mark (`model/task/merge_mark.marked`, why `autonomous`) for each task
    whose `autonomous(task)` is true and that has no mark, in its first record write (the push's,
    `app/landing/propose_push.py:recorded`), before the proposal's text and who merges are made
@@ -109,7 +114,8 @@ and finds each old key with its value in what it wrote.
    task whose `from_start` (task 1) is true. The line "It ran without the owner from ..." stays
    only for a task that runs without him and whose `from_start` is false, a task of 0.4.26 that
    went alone in its middle (its moments in `model/task/went_alone.py`); no date is compared. Serves criteria 3 and 4. Files:
-   `src/lem/ports/forge.py`, `src/lem/adapters/forge_gh_pulls.py`, the forge fake under
+   `src/lem/ports/forge.py`, `src/lem/ports/forge_facts.py`, `src/lem/model/landing/world.py`,
+   `src/lem/adapters/forge_gh_shell.py`, `src/lem/adapters/forge_gh_pulls.py`, the forge fake under
    `tests/fakes/`, `src/lem/app/landing/pr_head.py`, the propose step that calls `open_pull`
    and its push's record write (`src/lem/app/landing/propose_push.py`),
    `src/lem/model/task/merge_mark.py`, `src/lem/model/task/went_alone.py`, and tests under `tests/unit/landing/`
