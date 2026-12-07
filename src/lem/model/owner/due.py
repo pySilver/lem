@@ -50,7 +50,7 @@ QUEUED = Due(
 def due_of(look: Look) -> Due | None:
     """The task's due step from its record and the last look; None for a landing that
     prepares, whose step only the world names. The stop after review rounds that keep leaving
-    a must-fix comes before every step of an open request (`phases.opened`)."""
+    a must-fix comes before the due step of an open request (`opened`)."""
     record = look.record
     settled = phases.settled(record)
     if settled is not None or record.task.status != "open":

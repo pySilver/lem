@@ -79,7 +79,8 @@ def blocked(record: Record, now: Moment) -> Record:
 
 
 def stopped(record: Record) -> Due | None:
-    """The stop's step, before every other step of a landing: the wait for the owner while
+    """The stop's step, before the rows of a landing (after the repair limit, `ahead`, and on an
+    open request after the forge's own answer, `phases.pending`): the wait for the owner while
     the stop's hold is on the task, else `lem land stop`, which puts it back. While the rule
     does not stop the task, a new round when the owner answered "repair once more" after the
     proposal of an open request with no hold (`review_run.repaired`), so that the fix he asked
