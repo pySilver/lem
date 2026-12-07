@@ -124,9 +124,6 @@ bullet.
 - **A full change has one approval and no ceremony that nobody asked for.**
   `skills/lem/stages/interview.md` (step 2, the interview: its restate and its yes are the criteria
   and his yes to them). (decided 2026-11-17)
-- **A criterion a persona doubted stays as written until the owner sees it.**
-  `skills/lem/stages/interview.md` (step 6, "His yes": "Never reword it before he sees it").
-  (decided 2026-11-16)
 - **The plan talk is predictably short, over a closed list.** `skills/lem/stages/talk.md` (its
   rules: the list closes with the reviewer's first turn, a question that holds a second time stops).
   (2026-11-16)
