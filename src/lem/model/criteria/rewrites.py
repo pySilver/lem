@@ -5,7 +5,9 @@ text.
 
 A rewrite binds while the newest read that ended is of the text before any change of his, the
 scope of `model/asks/criteria_above.py` `doubted`: the rewrites taken since that read. After his
-own change of the criteria none binds, and his page shows his change. A text that differs from the
+own change of the criteria none binds, and his page shows his change; nor after a change of the
+build (a `CriterionChanged` of the task's decisions), so his approval of the criteria it changed
+meets no rewrite of the text before it. A text that differs from the
 one a read or the grilling marked only by rewrites taken since is the text they read: a rewrite
 keeps its criterion's rule, and the owner's ruling takes it as the personas' own.
 """
@@ -15,6 +17,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.model.criteria import digest
+from lem.records.decisions import CriterionChanged
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -31,12 +34,16 @@ def since(rewrites: tuple[Rewrite, ...], moment: datetime) -> tuple[Rewrite, ...
 
 def binding(task: Task) -> tuple[Rewrite, ...]:
     """The rewrites that bind the text of the task's criteria: those taken since the newest
-    read that ended, while no change of his came after that read; none otherwise."""
+    read that ended, while no change of his and no change of the build came after that read;
+    none otherwise."""
     ended = [read for read in task.criteria.reads if read.ended is not None]
     read = ended[-1] if ended else None
     if read is None or read.ended is None:
         return ()
     if len(task.criteria.changed) > read.changes:
+        return ()
+    built = (one for one in task.decisions if isinstance(one, CriterionChanged))
+    if any(one.at >= read.ended for one in built):
         return ()
     return since(task.criteria.rewrites, read.ended)
 

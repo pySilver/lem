@@ -13,12 +13,16 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
+from fakes.plannotator import FakePlannotator
+from lem.app.asks.change_put import Asking
 from lem.app.criteria import approve, change, rewrite, typed
+from lem.app.decisions import criterion
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest
 from lem.model.criteria.read import sheet_of
 from lem.model.criteria.rewrite import Asked
+from lem.model.decisions.criterion import Asked as CriterionAsked
 from lem.records.approvals import PersonaRead, Rewrite
 from lem.records.criteria import Criteria
 from lem.store import places
@@ -307,3 +311,31 @@ def test_a_record_of_the_old_form_reads_and_each_old_key_stays_in_the_one_the_ne
         }
     ]
     assert written == msgspec.json.decode(OLD_CRITERIA)
+
+
+def test_after_a_change_of_the_build_his_approval_of_the_criteria_it_changed_meets_no_rewrite(
+    checkout: Path,
+) -> None:
+    """Review 2, must-fix 2: a change of the build is a decision, not one of his notes, and the
+    rewrite before his first yes no longer binds the text he approves after it."""
+    rewrite.taken(checkout, world.SLUG, ASKED)
+    approve.approved(checkout, world.SLUG, approve.Asked(by="owner"))
+    later = "An order with no gift note has an empty cell, and no dash."
+    case = (
+        "\n1. The clerk exports the orders of May."
+        "\n2. Order 1043 has no note, and its cell is empty."
+    )
+    asked = CriterionAsked(
+        how="changed",
+        number=2,
+        was=f"{NOW}{case}",
+        now=f"{later}{case}",
+        why="the build",
+        by="lead",
+    )
+    fake = FakePlannotator(inbox_runs=False)
+    criterion.recorded(checkout, world.SLUG, asked, (Asking(), fake))
+    text = sheet_path(checkout).read_text(encoding="utf-8")
+    world.sheet(checkout, text.replace(NOW, later))
+    made = approve.approved(checkout, world.SLUG, approve.Asked(by="owner"))
+    assert made.criteria[1].text == later
