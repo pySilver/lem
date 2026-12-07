@@ -13,8 +13,6 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from fakes.plannotator import FakePlannotator
-from lem.app.asks.change_put import Asking
 from lem.app.criteria import approve, change, rewrite, typed
 from lem.app.decisions import criterion
 from lem.cli import lazy
@@ -27,6 +25,7 @@ from lem.records.approvals import PersonaRead, Rewrite
 from lem.records.criteria import Criteria
 from lem.store import places
 from unit.criteria import world
+from unit.criteria.asking import ASKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -216,6 +215,20 @@ def test_after_his_change_the_read_is_of_the_text_before_and_a_rewrite_is_refuse
     assert refused(rewrite.taken, checkout, world.SLUG, ASKED).code == "not-read"
 
 
+def test_after_his_change_back_a_run_again_of_the_rewrite_is_refused_and_writes_nothing(
+    checkout: Path,
+) -> None:
+    """Review 1, should 4: his change after a rewrite ends it, so the same command again is a
+    new rewrite, refused for want of a read, and his words stay in `criteria.md`."""
+    rewrite.taken(checkout, world.SLUG, ASKED)
+    typed.typed(checkout, world.SLUG, "criterion 2: as it was")
+    path = checkout / "criteria-change.md"
+    path.write_text(TEXT, encoding="utf-8")
+    change.changed(checkout, world.SLUG, path, "criterion 2: as it was")
+    assert refused(rewrite.taken, checkout, world.SLUG, ASKED).code == "not-read"
+    assert sheet_path(checkout).read_text(encoding="utf-8") == TEXT
+
+
 def test_criteria_that_wait_for_no_yes_take_no_rewrite(tmp_path: Path) -> None:
     checkout = world.workspace(tmp_path / "shop")
     world.task(checkout, criteria=Criteria(reads=(read_of(),)))
@@ -333,8 +346,7 @@ def test_after_a_change_of_the_build_his_approval_of_the_criteria_it_changed_mee
         why="the build",
         by="lead",
     )
-    fake = FakePlannotator(inbox_runs=False)
-    criterion.recorded(checkout, world.SLUG, asked, (Asking(), fake))
+    criterion.recorded(checkout, world.SLUG, asked, ASKING)
     text = sheet_path(checkout).read_text(encoding="utf-8")
     world.sheet(checkout, text.replace(NOW, later))
     made = approve.approved(checkout, world.SLUG, approve.Asked(by="owner"))

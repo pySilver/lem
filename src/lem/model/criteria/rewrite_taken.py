@@ -33,10 +33,11 @@ AFTER_READ = (
 
 
 def stopped(task: Task, asked: Asked) -> Rewrite | None:
-    """The newest rewrite of the criterion on record when it is the one `asked` names, its
-    sentence before and after: a run again of it, which ends one that stopped between its
-    record and its file."""
-    found = [one for one in task.criteria.rewrites if one.number == asked.number]
+    """The newest binding rewrite of the criterion (`rewrites.binding`) when it is the one
+    `asked` names, its sentence before and after: a run again of it, which ends one that
+    stopped between its record and its file. After his change or a change of the build none
+    binds, so the same command is a new rewrite, which the read must allow."""
+    found = [one for one in rewrites.binding(task) if one.number == asked.number]
     if not found:
         return None
     newest = found[-1]
