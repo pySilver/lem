@@ -11,14 +11,14 @@ Size: full, because how eight steps fit a narrow panel is a choice of layout, an
    2. The owner opens its panel on a phone 390 px wide.
    3. The card shows the ring with "1/3" and "plan tasks", and under it eight lines: "Investigation" with "The cause", "Criteria", "Plan", "Build" with "task 2 of 3", "Checks", "Review", "Proposed", "Landed".
    4. Each name reads in full, and "task 2 of 3" stays on one line.
-   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_a_narrow_panel_shows_the_ring_over_one_line_for_each_step` in `tests/browser/test_progress_column.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_a_narrow_panel_shows_the_ring_over_one_line_for_each_step` in `tests/browser/test_progress_column.py`, `tests/fixtures/board/eight_steps.py`
 2. On a narrow panel, the column shows which steps are done, which one is current and which are still to come, with the same marks as the row of a wide panel, and a line joins each dot to the next. Example: in the task of criterion 1, the dots of Investigation, Criteria and Plan are filled, the dot of Build has the current step's mark, and the dots of Checks to Landed are empty.
-   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_the_column_keeps_the_marks_of_the_row_and_a_line_from_dot_to_dot` in `tests/browser/test_progress_column.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_the_column_keeps_the_marks_of_the_row_and_a_line_from_dot_to_dot` in `tests/browser/test_progress_column.py`, `tests/fixtures/board/eight_steps.py`
 3. When a task's panel is wider than 520 px, the Progress card does not change: a ring at the left shows the progress, and the steps stand in one row beside it. Example: the same task at 1440 px wide shows the same card as before the change.
-   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_a_wide_panel_keeps_the_ring_at_the_left_and_the_steps_in_one_row` in `tests/browser/test_progress_column.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_a_wide_panel_keeps_the_ring_at_the_left_and_the_steps_in_one_row` in `tests/browser/test_progress_column.py`, `tests/fixtures/board/eight_steps.py`
    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_kept.py::test_each_mark_in_a_hue_keeps_its_contrast_of_today_in_light_and_dark` in `tests/browser/test_kept.py`
 4. A task with fewer steps takes the same column on a narrow panel. Example: a task on the fast track with no investigation, in Checks at 375 px wide, shows five lines ("Change" filled, "Checks" with the current step's mark, "Review", "Proposed" and "Landed" empty), and above them the same ring as its wide card: an empty ring with "–" over "plan tasks".
-   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_a_task_with_fewer_steps_takes_the_same_column` in `tests/browser/test_progress_column.py`
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_progress_column.py::test_a_task_with_fewer_steps_takes_the_same_column` in `tests/browser/test_progress_column.py`, `tests/fixtures/board/eight_steps.py`
 
 ## Tasks
 
