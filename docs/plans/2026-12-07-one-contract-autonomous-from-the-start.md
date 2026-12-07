@@ -70,7 +70,7 @@ and finds each old key with its value in what it wrote.
    only, and nothing changes it: a part copies it from its feature (`model/task/part_record.py:part_task`)
    and a breaker's successor keeps it (`model/task/resumes.py:breaker_task`, a `replace` of the old
    task).
-   The rule of `model/owner/alone.py` becomes two facts. `autonomous(task)`: the task runs
+   The rule becomes two facts, in `model/owner/way.py` (the module limit of wemake keeps them out of `model/owner/alone.py`, which reads them; decision 25). `autonomous(task)`: the task runs
    without him now: `autonomous or mode == "alone"`, with no release field. In this code only the
    two opens write `mode "alone"`, with `autonomous` true beside it, so `mode "alone"` with
    `autonomous` false comes only from a going alone of 0.4.26: its own record, a night's of
@@ -347,7 +347,7 @@ claim, not a fact.
   a breaker's successor carries a `mode_since` from the task before it (question 4 of the plan
   talk). `mode "alone"` stays beside the key, so that 0.4.26 reads a task the key opened as one
   that went alone by his word, and a record of 0.4.26 with `mode "alone"` still runs without him
-  here. Rests on criteria 3 and 6, `model/owner/alone.py`, `app/tasks/opening.py:fresh`,
+  here. Rests on criteria 3 and 6, `model/owner/way.py`, `app/tasks/opening.py:fresh`,
   `model/task/part_record.py:part_task` and `model/task/resumes.py:breaker_task`.
 - **The pull request's line says "the owner", not "you".** `AGENTS.md`: every string the app writes
   for a person says "the owner". The approved plan's line, "Autonomous: it ran without you from its
