@@ -211,10 +211,10 @@ no lesson by itself.
 
 ## The correction queue
 
-An optional part. A session that is corrected does not always record it, and a correction that
-is given again is what a retro is for. So a project may keep a queue: a hook asks a small
-decision model about each message the owner types, and queues the ones an agent should learn a
-lesson from. The machine's own file turns it on, for every repository on that machine (`collect`
+A session that is corrected does not always record it, and a correction that is given again is
+what a retro is for. So a project may keep a queue: a small decision model judges only the words
+the owner typed, never a scheduled prompt or Lem's first message, and queues the ones an agent
+should learn a lesson from. The machine's own file turns it on, for every repository on that machine (`collect`
 under `[corrections]` of `~/.config/lem/machine.toml`), and `stages/init.md` says how the owner
 agrees to it. `lem settings show` says whether it is on, as `corrections.collect`. When it is off, skip this
 section.
@@ -226,7 +226,7 @@ lem corrections lessons   # what earlier retros recorded
 ```
 
 1. **Failures first.** `list` gives `failures`: messages the hook could not judge (no key, a
-   failed request). Say the count and the newest error before anything else.
+   failed request). Say the count and the newest error.
 2. **A group** is every unreviewed entry with the same words of the owner, so one sentence sent
    to eight sessions is one item with its count. The small model is a loose filter on purpose:
    about three of four of its flags were not lessons in the sample its threshold comes from
