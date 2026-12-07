@@ -1,24 +1,37 @@
 """`lem decisions criterion`: log the change of one criterion in the build.
 
-    lem decisions criterion SLUG (--changed N|--added N|--removed N) --why WHY ...
+    lem decisions criterion SLUG (--changed N|--added N|--removed N) --why WHY ... [--typed]
 
 N is the criterion's number in the criteria as they stand after every earlier change (`lem
 decisions changes SLUG` gives them); `--was` and `--now` are its whole text, its sentence and the
 steps of its case, word for word. `--decision` names the decision of the record that led to the
 change; without one, `--by lead` is the lead's own change and `--by personas` the personas' clear
 pick, with `--said`.
+
+When `--decision` is the owner's help on a breaker, the same write records Lem's ask of his one
+Yes or No on the change: `Before: WAS. After: NOW. Yes or No?`. With `--typed`, his help was typed
+in the task's session, and the ask is one line there, which `say` gives; else it goes to the
+task's thread in his Inbox, which must run, also while the task goes alone or he is busy. His Yes
+keeps the change; his No records it back in the write of his answer.
 """
 
+import os
 from typing import Literal
 
 import click
 import msgspec
 
+from lem.app.asks import inbox
+from lem.app.asks.change_put import Asking
 from lem.app.decisions import criterion
 from lem.cli import place
 from lem.cli.checks import exactly_one
 from lem.cli.words import choice
+from lem.kernel.envelope import Envelope
 from lem.model.decisions.criterion import Asked
+
+# The variable Claude Code sets in each command its session runs: the session's id.
+SESSION = "CLAUDE_CODE_SESSION_ID"
 
 type By = Literal["lead", "personas"]
 
@@ -36,6 +49,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     decision: int | None = None
     by: By | None = None
     said: str | None = None
+    typed: bool = False
 
 
 def asked_of(call: Call) -> Asked:
@@ -58,9 +72,18 @@ def asked_of(call: Call) -> Asked:
     )
 
 
-def run(call: Call) -> criterion.Criteria:
-    """Write the change, and give the criteria as they stand after it."""
-    return criterion.recorded(place.folder(), call.slug, asked_of(call))
+def run(call: Call) -> criterion.Criteria | Envelope:
+    """Write the change, and give the criteria as they stand after it; with the line the
+    session says of the owner's Yes or No when his help on a breaker led to it."""
+    folder = place.folder()
+    asking = Asking(typed=call.typed, claude=os.environ.get(SESSION))
+    bound = inbox.bound(folder, os.environ)
+    made = criterion.recorded(folder, call.slug, asked_of(call), (asking, bound))
+    if made.say is None:
+        return made
+    return Envelope(
+        ok=True, outcome=msgspec.Raw(msgspec.json.encode(made)), say=made.say
+    )
 
 
 COMMAND = click.Command(
@@ -101,6 +124,14 @@ COMMAND = click.Command(
         ),
         click.Option(
             ["--said"], help="with --by personas: who answered and what each picked"
+        ),
+        click.Option(
+            ["--typed"],
+            is_flag=True,
+            help=(
+                "with --decision the owner's help on a breaker: he typed it in the task's "
+                "session, where his Yes or No on the change is one line"
+            ),
         ),
     ],
     callback=lambda **given: run(

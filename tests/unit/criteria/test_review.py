@@ -277,7 +277,7 @@ def test_a_clear_lead_read_freezes_the_plan_and_is_reported_without_a_wait(
     before = world.read(checkout)
     assert (
         "after every earlier change"
-        in refused(criterion.recorded, checkout, world.SLUG, edit).why
+        in refused(criterion.recorded, checkout, world.SLUG, edit, world.ASKING).why
     )
     record = world.read(checkout)
     assert record == before

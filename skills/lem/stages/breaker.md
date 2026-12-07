@@ -33,14 +33,11 @@ there.
    what was tried and failed, each with its file and line. A fresh agent goes on from it, maybe a
    week later, and knows nothing else of your context.
 3. **`breaker.md`** in the task directory, in the form of `SKILL_DIR/templates/breaker.md`, which
-   says each part. Read `SKILL_DIR/prompts/writing.md` first. It is the one thing of the build that
-   reaches the owner, far from the moment he thought about the task, often on his phone: it brings
-   the context back before it asks anything. Today and After as two runs of one input, the case
-   that broke with its chart, the root cause, the options as this or that in a table with what each
-   leads to, your recommendation, what each level of the ladder said, and the assumptions. A
-   picture of `media/` when the case shows on a screen. The board draws it as a page; write it as
-   one, never as a bare question with a paragraph. The record keeps it as `breaker-N.md`, N the
-   breaker's number, so each breaker of the task keeps its own document.
+   says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox shows the options
+   and recommendation first, the rest folded. A picture of `media/` when the case shows on a
+   screen. The board draws it as a page; write it as one, never as a bare question with a
+   paragraph. The record keeps it as `breaker-N.md`, N the breaker's number, so each breaker of the
+   task keeps its own document.
 4. **Record it**:
 
    ```bash
@@ -77,6 +74,10 @@ question in the Inbox at its next look.
   build what he decided, in this session, from `handoff.md`, the breaker's document (`breaker-N.md`)
   and that record. A
   criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, with
-  his decision's number: the change is his, and the pull request is not held back for it.
+  his decision's number, and `--typed` when he typed his help here: the change is his, and the
+  pull request is not held back for it. The same write asks his Yes or No on it, a line here or
+  his Inbox thread, and its `say` is your line. His No records the change back: ask him, in the
+  same place, what the criterion should say; only the work that needs it waits. `lem ask show
+  SLUG` finds such a question that waits.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
   session for his help, park or drop.

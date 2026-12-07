@@ -461,6 +461,11 @@
               ],
               "value": false,
               "required": false
+            },
+            "--summary": {
+              "aliases": [],
+              "value": true,
+              "required": true
             }
           },
           "positionals": [
@@ -1689,6 +1694,11 @@
             "--said": {
               "aliases": [],
               "value": true,
+              "required": false
+            },
+            "--typed": {
+              "aliases": [],
+              "value": false,
               "required": false
             }
           },

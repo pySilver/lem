@@ -1,0 +1,308 @@
+"""The owner's one Yes or No on a criterion that his help on a breaker changed (criterion 9 of
+`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, decision 25 and the third chart
+of its "How it works").
+
+`lem decisions criterion ... --decision HELP` records the change and Lem's ask of it in one write:
+one question whose first line holds the whole question, "Before: WAS. After: NOW. Yes or No?",
+and a bare Yes and No, with no recommended option. Its place: a line in the task's session when
+his help was typed there, else the task's thread in his Inbox, also under "go alone" and "busy",
+which leave it open. His Yes keeps the change; the write of his No records the change back. The
+pull request shows a change and its change back as no change, and a change whose ask waits as not
+confirmed. An ask of the release before has no key `change`, and each of its keys stays.
+"""
+
+import json
+import os
+from datetime import timedelta
+from typing import TYPE_CHECKING
+
+import msgspec
+import pytest
+from msgspec.structs import replace
+
+from fakes.plannotator import FakePlannotator
+from lem.app.asks import show, took_inbox, took_typed
+from lem.app.asks.change_put import Asking
+from lem.app.asks.took_out import Typed
+from lem.app.criteria import approve
+from lem.app.decisions import criterion
+from lem.app.decisions.writing import updated
+from lem.app.landing import pr_changes
+from lem.kernel import paths
+from lem.kernel.errors import Refusal
+from lem.model.asks import alone_picks, kept
+from lem.model.decisions import changes
+from lem.model.decisions.criterion import Asked
+from lem.ports.plannotator_threads import ThreadAnswer
+from lem.records.asks import Ask
+from lem.records.busy import Busy
+from lem.records.decisions import Breaker, CriterionChanged, Taken
+from lem.store import busy as busy_file
+from lem.store import places, tasks
+from unit.asks import world as asks_world
+from unit.criteria import world
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.records.record import Record
+
+WAS = 'An order with no gift note has an empty cell, not the word "None".'
+NOW = "An order with no gift note has an empty cell."
+PROMPT = (
+    'Before: An order with no gift note has an empty cell, not the word "None". '
+    "After: An order with no gift note has an empty cell. Yes or No?"
+)
+SESSION = "11111111-2222-4333-8444-555555555555"
+HELP = 2
+
+
+@pytest.fixture
+def checkout(tmp_path: Path) -> Path:
+    """A building task with approved criteria, stopped at breaker 1, which the owner's help,
+    decision 2, settled."""
+    found = world.workspace(tmp_path / "shop")
+    world.task(found, status="building")
+    sheet = world.sheet(found, world.FULL)
+    approve.approved(found, world.SLUG, approve.Asked(by="owner", path=sheet))
+    stopped = Breaker(
+        id=1,
+        at=world.EARLY,
+        cause="criteria",
+        what="The empty cell",
+        document="breaker-1.md",
+        handoff="handoff.md",
+    )
+    helped = Taken(
+        id=HELP,
+        at=world.EARLY,
+        what="The empty cell",
+        chose="drop the word None from the criterion",
+        why="his words",
+        by="owner",
+        breaker=1,
+    )
+    decided = (*world.read(found).task.decisions, stopped, helped)
+    updated(
+        found / places.STATE,
+        world.SLUG,
+        lambda record: replace(record, task=replace(record.task, decisions=decided)),
+    )
+    return found
+
+
+def change(decision: int = HELP) -> Asked:
+    """His help's change of criterion 2."""
+    return Asked(
+        how="changed",
+        number=2,
+        was=WAS,
+        now=NOW,
+        why="the owner's help on breaker 1",
+        decision=decision,
+    )
+
+
+def recorded(
+    checkout: Path, fake: FakePlannotator, *, typed: bool = False, decision: int = HELP
+) -> criterion.Criteria:
+    """`lem decisions criterion SLUG --changed 2 ... --decision DECISION [--typed]`."""
+    asking = Asking(typed=typed, claude=SESSION)
+    return criterion.recorded(checkout, world.SLUG, change(decision), (asking, fake))
+
+
+def changes_of(record: Record) -> list[CriterionChanged]:
+    """The criterion changes of the record, in their order."""
+    return [one for one in record.task.decisions if isinstance(one, CriterionChanged)]
+
+
+def test_criterion_9_one_write_records_his_change_and_its_one_yes_or_no_in_his_inbox(
+    checkout: Path,
+) -> None:
+    fake = FakePlannotator()
+    before = world.read(checkout).revision
+    made = recorded(checkout, fake)
+    record = world.read(checkout)
+    (ask,) = record.task.asks
+    (changed,) = changes_of(record)
+    # One write holds the change and its ask; the receipt of the send is the second.
+    assert record.revision == before + 2
+    assert (ask.change, ask.kind, ask.place) == (changed.id, "line", "inbox")
+    (question,) = ask.questions
+    assert (question.prompt, question.options, question.recommended) == (
+        PROMPT,
+        ("Yes", "No"),
+        None,
+    )
+    stored = (world.read(checkout).task.slug, ask.path)
+    text = (
+        places.task_folder(checkout / places.STATE, stored[0]) / stored[1]
+    ).read_text()
+    assert text == (
+        f"# The change of criterion 2 of {world.SLUG}\n\n:::question\n{PROMPT}\n\n"
+        "- [ ] Yes\n- [ ] No\n:::\n"
+    )
+    ((sent, message),) = fake.messages
+    assert message.body == text
+    assert ask.receipt is not None
+    assert ask.receipt.message_id == sent.message_id
+    assert made.ask == ask.id
+    assert made.criteria[1] == NOW
+    assert (
+        made.say
+        == f"{PROMPT} Answer in the Inbox ({ask.receipt.url}), or type your answer here."
+    )
+
+
+def test_criterion_9_help_typed_in_the_session_is_asked_there_as_one_line(
+    checkout: Path,
+) -> None:
+    fake = FakePlannotator(inbox_runs=False)
+    before = world.read(checkout).revision
+    made = recorded(checkout, fake, typed=True)
+    record = world.read(checkout)
+    (ask,) = record.task.asks
+    assert record.revision == before + 1
+    assert ask.change == changes_of(record)[0].id
+    assert (ask.place, ask.receipt, fake.messages) == ("session", None, [])
+    assert made.say == PROMPT
+
+
+def test_a_change_no_help_of_his_led_to_asks_nothing(checkout: Path) -> None:
+    fake = FakePlannotator(inbox_runs=False)
+    decided = world.read(checkout).task.decisions
+    taken = Taken(
+        id=len(decided) + 1, at=world.EARLY, what="w", chose="c", why="y", by="lead"
+    )
+    updated(
+        checkout / places.STATE,
+        world.SLUG,
+        lambda record: replace(
+            record, task=replace(record.task, decisions=(*decided, taken))
+        ),
+    )
+    made = recorded(checkout, fake, decision=taken.id)
+    assert (made.ask, made.say) == (None, None)
+    assert world.read(checkout).task.asks == ()
+
+
+def test_with_no_inbox_that_runs_nothing_is_written(checkout: Path) -> None:
+    fake = FakePlannotator(inbox_runs=False)
+    before = world.read(checkout)
+    with pytest.raises(Refusal) as caught:
+        recorded(checkout, fake)
+    assert caught.value.code == "plannotator-no-inbox"
+    assert world.read(checkout) == before
+
+
+def test_a_change_the_criteria_refuse_writes_no_ask_file(checkout: Path) -> None:
+    fake = FakePlannotator()
+    asking = (Asking(claude=SESSION), fake)
+    wrong = replace(change(), was="Not the criterion.")
+    with pytest.raises(Refusal):
+        criterion.recorded(checkout, world.SLUG, wrong, asking)
+    folder = places.task_folder(checkout / places.STATE, world.SLUG)
+    assert not (folder / "ask").exists()
+    assert fake.messages == []
+
+
+def test_criterion_9_his_yes_keeps_the_change(checkout: Path) -> None:
+    fake = FakePlannotator()
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    typed = Typed(question=f"{ask.id}/1", words="yes")
+    took_typed.took(checkout, world.SLUG, typed, fake)
+    record = world.read(checkout)
+    assert len(changes_of(record)) == 1
+    assert record.task.asks[0].questions[0].state == "answered"
+    lines = pr_changes.lines(record)
+    assert len(lines) == 1
+    assert pr_changes.UNCONFIRMED not in lines[0]
+
+
+def test_criterion_9_the_write_of_his_no_records_the_change_back(
+    checkout: Path,
+) -> None:
+    fake = FakePlannotator()
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    before = world.read(checkout).revision
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    record = world.read(checkout)
+    first, back = changes_of(record)
+    assert record.revision == before + 1
+    assert (back.how, back.criterion, back.was, back.now, back.decision) == (
+        "changed",
+        2,
+        NOW,
+        WAS,
+        HELP,
+    )
+    assert ask.id in back.why
+    expected = changes.changes_of(record.task).expected
+    assert expected is not None
+    assert expected[1] == WAS
+    assert first.now == NOW
+
+
+def test_criterion_10_his_no_in_the_inbox_reads_the_same(checkout: Path) -> None:
+    fake = FakePlannotator()
+    recorded(checkout, fake)
+    (ask,) = world.read(checkout).task.asks
+    assert ask.receipt is not None
+    key = ask.questions[0].key
+    reply = fake.owner_answers(
+        ask.receipt.thread_id,
+        {f"{ask.receipt.message_id}/{key}": ThreadAnswer(selected=("No",))},
+        "Answered 1 question.",
+    )
+    took_inbox.took(checkout, world.SLUG, reply, fake)
+    record = world.read(checkout)
+    assert [one.now for one in changes_of(record)] == [NOW, WAS]
+    (line,) = pr_changes.lines(record)
+    assert line.startswith("- criterion 2: no change.")
+
+
+def test_criterion_9_go_alone_and_busy_leave_his_change_ask_open(
+    checkout: Path,
+) -> None:
+    said = Busy(word="busy", at=world.EARLY, machine="macbook")
+    busy_file.said(paths.home(os.environ), said)
+    fake = FakePlannotator()
+    recorded(checkout, fake)
+    record = world.read(checkout)
+    (ask,) = record.task.asks
+    assert (ask.place, ask.receipt is not None) == ("inbox", True)
+    why = ("you said go alone", "alone")
+    after, picks = alone_picks.taken(
+        record, why, world.EARLY + timedelta(days=1), criteria_stays=False
+    )
+    assert picks == ()
+    assert after.task.asks == record.task.asks
+    shown = show.show(checkout, world.SLUG, fake, SESSION)
+    assert ask.id in json.dumps(msgspec.to_builtins(shown))
+
+
+def test_the_pull_request_marks_a_change_whose_yes_or_no_waits(checkout: Path) -> None:
+    recorded(checkout, FakePlannotator())
+    (line,) = pr_changes.lines(world.read(checkout))
+    assert line.startswith('- criterion 2: was "An order with no gift note')
+    assert line.endswith(pr_changes.UNCONFIRMED)
+
+
+def test_an_ask_of_the_release_before_has_no_change_and_keeps_each_old_key(
+    checkout: Path,
+) -> None:
+    old = msgspec.json.decode(msgspec.json.encode(asks_world.OLD_ASK), type=Ask)
+    assert old.change is None
+    updated(checkout / places.STATE, world.SLUG, lambda found: kept.kept(found, old))
+    raw = json.loads(
+        (
+            places.task_folder(checkout / places.STATE, world.SLUG) / tasks.RECORD
+        ).read_text()
+    )
+    (written,) = raw["task"]["asks"]
+    assert asks_world.keys_of(asks_world.OLD_ASK) <= asks_world.keys_of(written)
+    assert "change" not in written

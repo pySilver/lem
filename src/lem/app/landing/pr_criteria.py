@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 from lem.app.landing import pr_changes
 from lem.app.landing.pr_inputs import Block, Lines, block
 from lem.model.criteria import load_part
-from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -61,11 +60,7 @@ def listed(record: Record) -> Lines:
     record."""
     criteria = record.task.criteria.criteria
     lines = tuple(line for found in criteria for line in criterion_lines(record, found))
-    changes = tuple(
-        pr_changes.change_line(record, change)
-        for change in record.task.decisions
-        if isinstance(change, CriterionChanged)
-    )
+    changes = pr_changes.lines(record)
     return (*lines, *(("", CHANGED, "", *changes) if changes else ()))
 
 
