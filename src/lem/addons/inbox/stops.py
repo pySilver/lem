@@ -1,6 +1,5 @@
 """The facts behind questions that stop a task."""
 
-from operator import attrgetter
 from typing import TYPE_CHECKING, TypeIs
 
 from lem.model.landing import review_run, review_stop
@@ -11,7 +10,6 @@ from lem.records.landing.record import Landing
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
     from lem.records.holds import Blocked
-    from lem.records.landing.review import Reviewed
 
 
 def breaker(found: RowFacts) -> str:
@@ -82,11 +80,3 @@ def kind_of(found: RowFacts) -> str:
     """The kind of the row's question: `stop` for the block of the review's stop (`review`),
     else the row's kind."""
     return found.row.kind if review(found) is None else "stop"
-
-
-def rounds(landing: Landing) -> tuple[Reviewed, ...]:
-    """Every answered review of the change across the task's landings, in the order of their
-    time, so that round N is the N-th: the order and the filter of `review_run.numbered`."""
-    both = (*landing.archived, *landing.reviews)
-    every = sorted(both, key=attrgetter("at"))
-    return tuple(one for one in every if one.answered and one.of == "change")

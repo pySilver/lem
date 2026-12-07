@@ -14,7 +14,7 @@ agent's stands on one line, so no line of it opens a block of the Inbox.
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import stops
-from lem.model.landing import review_stop
+from lem.model.landing import review_run, review_stop
 from lem.model.owner.verbs import capital
 from lem.records.landing.record import Landing
 
@@ -55,7 +55,7 @@ def lines(slug: str, stop: Stop, hold: Blocked) -> tuple[str, ...]:
 def opened(number: int, landing: Landing) -> str:
     """Each open must-fix of round `number`, the newest, with its place, or for a round of the
     release before, which kept no list, its count and its review's file."""
-    newest = stops.rounds(landing)[number - 1]
+    newest = review_run.rounds(landing)[number - 1]
     if newest.must:
         listed = "\n".join(map(entry, newest.must))
         return f"The open must-fix of round {number}:\n\n{listed}"
