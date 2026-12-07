@@ -79,10 +79,10 @@ class Local(Table, frozen=True, kw_only=True):
 
 class AutoPick(Table, frozen=True, kw_only=True):
     """`[auto_pick]` of the home file: the rule of the pick by time of Lem 0.4.19, which took
-    the recommended option of a card that waited for the owner. The pick by time is parked (his
-    ruling of 2026-12-03) and its code is gone: a home file that holds the table still loads for
-    one release, nothing acts on it, and `lem doctor` says that it is parked when it sets
-    `on = true` (`cli/doctor/old_settings.py`)."""
+    the recommended option of a card that waited for the owner. Its code is gone: a home file
+    that holds the table still loads, Lem does not change it, nothing reads it, and `lem doctor`
+    names it as a note (`cli/doctor/old_settings.py`). Release 0.4.28 or later may drop the
+    class and the table."""
 
     on: Annotated[bool, msgspec.Meta(description="auto_pick.on: true or false")] = False
     minutes: Annotated[
@@ -100,6 +100,7 @@ class Home(Table, frozen=True, kw_only=True):
     """`settings.toml` of Lem's home folder whole."""
 
     seats: Seats = Seats()
+    # Read by nothing, so that a home file that holds them loads; 0.4.28 or later may drop them.
     ask: Ask = Ask()
     auto_pick: AutoPick = AutoPick()
     # Its description is the fix of a key `[branch]` does not hold here (`files.keyed`).
