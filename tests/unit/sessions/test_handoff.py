@@ -97,12 +97,54 @@ def test_the_changed_files_are_a_path_and_a_status_a_line_or_none(
     assert tuple((one.path, one.status) for one in form.changed) == found
 
 
-def test_a_changed_file_with_no_status_is_named_in_the_refusal() -> None:
+@pytest.mark.parametrize(
+    ("changed", "found"),
+    [
+        (
+            (
+                "- `src/lem/app/sessions/handoff_parts.py`, "
+                "`tests/unit/sessions/test_handoff.py`: not committed"
+            ),
+            (
+                ("src/lem/app/sessions/handoff_parts.py", "not committed"),
+                ("tests/unit/sessions/test_handoff.py", "not committed"),
+            ),
+        ),
+        (
+            (
+                "- `a.py` and `b.py` (in the worktree): added\n"
+                "- the committed work: 1a2b3c4 and 5d6e7f8"
+            ),
+            (("a.py", "added"), ("b.py", "added")),
+        ),
+        ("- the committed work: 1a2b3c4 and 5d6e7f8", ()),
+        ("none: every change is committed in 1a2b3c4", ()),
+        ("- none (every file of this phase is in the task directory)", ()),
+    ],
+)
+def test_the_changed_files_take_the_lines_sessions_write(
+    changed: str, found: tuple[tuple[str, str], ...]
+) -> None:
+    """Several paths with one status, the committed work by its commits, and `none` with a
+    reason (handoff-list-of-changed-files-one-rule)."""
+    text = WHOLE.replace("- `src/export.py`: committed in abc1234", changed)
+    form = handoff.form(text, "gift-note")
+    assert tuple((one.path, one.status) for one in form.changed) == found
+
+
+@pytest.mark.parametrize(
+    "wrong", ["- src/a.py", "- some files", "- some files: changed"]
+)
+def test_a_line_with_no_path_no_commit_and_no_none_is_named_in_the_refusal(
+    wrong: str,
+) -> None:
     text = WHOLE.replace(
-        "- `src/export.py`: committed in abc1234", "- src/a.py\n- b.py: new"
+        "- `src/export.py`: committed in abc1234", f"{wrong}\n- b.py: new"
     )
-    with pytest.raises(Refusal, match=r"these lines have none: '- src/a\.py'"):
+    with pytest.raises(Refusal) as refused:
         handoff.form(text, "gift-note")
+    assert refused.value.code == "handoff-form"
+    assert f"these lines name none of them: {wrong!r}" in refused.value.why
 
 
 def test_every_part_it_lacks_is_named_in_one_refusal() -> None:

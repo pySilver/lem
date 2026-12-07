@@ -49,8 +49,9 @@ def instructions(slug: str, phase: str | None) -> str:
     of = f"task {slug}, phase {phase}" if phase else f"task {slug}"
     return (
         f"This summary is the handoff of {of}, under five headings: Settled; Open; Next "
-        "step; Failed; Changed files, each path with its status. Link a plan, a record or a "
-        "commit by path or id; copy none of their text.\n"
+        "step; Failed; Changed files: each file not committed yet with its status, one line "
+        "that names the commits of the committed work, or none when the session changed no "
+        "file. Link a plan, a record or a commit by path or id; copy none of their text.\n"
     )
 
 

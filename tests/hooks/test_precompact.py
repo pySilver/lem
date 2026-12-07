@@ -27,6 +27,11 @@ def test_precompact_gives_the_handoffs_headings_with_the_phase(tmp_path: Path) -
         "This summary is the handoff of task fix-the-login, phase build, under five "
         "headings: Settled; Open; Next step; Failed; Changed files"
     )
+    # The rule of `## Changed files` in `templates/handoff.md`, said the same way.
+    assert (
+        "Changed files: each file not committed yet with its status, one line that names "
+        "the commits of the committed work, or none" in said
+    )
     assert hooked("precompact", event, LEM_TASK="").stdout == b""
     other = json.dumps({"cwd": str(tmp_path / "repo"), "hook_event_name": "Stop"})
     assert hooked("precompact", other.encode()).stdout == b""

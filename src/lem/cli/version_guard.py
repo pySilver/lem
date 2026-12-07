@@ -46,10 +46,11 @@ STEPS = (
     "under it (`none` where there is nothing). Under `## Open`, one line for each span that "
     "`lem task show {slug}` gives with no `end`: its name and job, that its builder ended, and "
     "the commit it left; the fresh session ends it. {next} Under `## Changed files`, one line "
-    "for each file this session changed: a hyphen, its path in backticks, a colon and its "
-    "status (committed in SHA, not committed). 4. Run `lem session next {slug} --update`; when "
-    "it refuses, do what its fix says, then run it again. 5. Run `{close}` in the background, "
-    "say the `say` of step 4 in one line, and stop."
+    "for each file not committed yet: a hyphen, its path in backticks, a colon and its "
+    "status; then the committed work on one line by its commits, `- the committed work: SHA, "
+    "SHA`; `none` when this session changed no file. 4. Run `lem session next {slug} "
+    "--update`; when it refuses, do what its fix says, then run it again. 5. Run `{close}` in "
+    "the background, say the `say` of step 4 in one line, and stop."
 )
 CLOSE_ENDED = "lem session close {slug} --session {pane} --why ended --when-unselected"
 DONE = (
