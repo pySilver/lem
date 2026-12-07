@@ -101,19 +101,40 @@ flowchart TD
    in a repository whose team file names that test (`repository` there), so that it reaches
    the imports of `offer_of` and its deny; each other selector runs on `started`. The case with
    40 ms more work times the same events. Remove `MEASURES`, `over_budget`, `busy`, `QUIET`, `SLOW` and both skips. The
-   failure message names the selector, the hook's p95, the bare start's p95 and the bound. Rename
-   the case for what it checks now; its docstring and the module's say the rule and no history.
+   failure message names the selector, the hook's p95, the bare start's p95 and the bound. On a
+   pass too, each case prints the selector's two p95 values and their difference, which the test
+   entry keeps in its diagnostics for a passing case with captured output (`tests/conftest.py`,
+   the `sections` of a report): every later run, the pull request's own Shadow CI run first, is
+   then a runner measure, and not only a run that fails. Rename the case for what it checks now;
+   its docstring and the module's say the rule and no history.
    A second case holds criterion 4: the same measure of a hook line with 40 ms more work, done
    in the hook's own process as a spin on the clock (no `time.sleep`, no change of a hook's
-   code), fails the bound, on any machine. The bound's number comes from measures, each written
-   beside `BOUND` with its source: this Mac now, with its load average at the time, at least two
-   runs of the level; and the Shadow CI logs of the 14 failed runs (`investigation.md`;
-   `gh run view RUN --log-failed`, read only), where a log prints both p95 values of one
-   measure, run 47790668433 among them. The number must leave every measure of an unchanged hook
-   under it and every measure of the hook with 40 ms more over it, on both machines. **When no
-   number does** (the window is empty or under 5 ms wide, an unmeasured estimate of the margin),
-   stop before any commit of the case and report the measures: the lead takes that to
-   `stages/ladder.md` and, if no option keeps the criteria, the breaker.
+   code), fails the bound, on any machine.
+   The bound's number comes from measures, each written beside `BOUND` with its source, and
+   each claim says which measure holds it:
+   - **This Mac, measured**: both cases on the new events, at least two runs of the level, each
+     with its load average at the time.
+   - **The runner, an unchanged hook, measured on `started` only**: the pairs of the Shadow CI
+     logs of the 14 failed runs (`investigation.md`; `gh run view RUN --attempt 1 --log-failed`,
+     read only). The old case printed both p95 values of one measure only where `busy` named a
+     slow bare start ("a bare interpreter took 28.7 ms at p95 against 18.0 ms at its best"); a
+     measure it called quiet, one it called busy by the load average, and every measure of a
+     pass print no bare p95, so they are no pair and no evidence. Run 47790668433 gives
+     `corrections` 63.6 and 28.7, 62.6 and 26.8, and `load-fence` 74.3 and 29.4, 77.7 and 32.1.
+     List each pair used, by its run.
+   - **The runner, the new events of `corrections` and `load-fence`, and every hook with 40 ms
+     more: an unmeasured estimate**, written so beside `BOUND`: the runner's gap of the pair
+     plus the Mac's measured difference between the two events of that selector, and that plus
+     40 ms. The pull request's Shadow CI run is its first measure, and it blocks nothing.
+   One run can hide work: the subtraction takes two p95 values of one run, and load that lands
+   in the tail of the bare starts and not in that of the hook lines lowers the difference by up
+   to the bare p95's rise over its best. So the number must leave every unchanged gap under it
+   and every gap with 40 ms more over it, on both machines, and the window between the largest
+   unchanged gap and the smallest gap with 40 ms more must be wider than the largest rise of a
+   bare p95 over its best among the measures used (13.6 ms in run 47790668433: 32.1 against
+   18.5; a reasoned threshold, not a measured one). **When no number does**, stop before any
+   commit of the case and report the measures: the lead takes that to `stages/ladder.md` and, if
+   no option keeps the criteria, the breaker.
    Files: `tests/hooks/test_cost.py`.
 3. **The ruling, and the documents the change makes false.** Serves criterion 6. Add the
    owner's ruling of 2026-12-07 as one bullet under "The plan, the build and the tests" of
@@ -154,7 +175,12 @@ flowchart TD
 
 - The new bound on a Shadow CI runner before the pull request: the pull request's own Shadow CI
   run is its first runner measure, and that run blocks nothing (the ruling "GitHub runs the
-  landing level ... as a measure"). The bound's runner side rests on the failed runs' logs.
+  landing level ... as a measure"). The bound's runner side rests on the pairs of the failed
+  runs' logs, which measured `started` only; for the new events of `corrections` and
+  `load-fence`, and for a hook with 40 ms more, it is an unmeasured estimate (task 2).
+- That load in the tail of the bare starts alone never hides a slower hook in one run: the
+  window's threshold in task 2 makes it unlikely on the measures used, and is reasoned, not
+  measured.
 - Machines other than this Mac and the `macos-latest` runner.
 - That no other case of Lem fails at random: this task fixes the two the 14 runs showed.
 
