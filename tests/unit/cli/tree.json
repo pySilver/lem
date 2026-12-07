@@ -475,6 +475,45 @@
             }
           ]
         },
+        "explainer": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--kind": {
+              "aliases": [],
+              "value": true,
+              "required": true,
+              "choices": [
+                "interview",
+                "criteria",
+                "question",
+                "breaker",
+                "plan"
+              ]
+            },
+            "--page": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--markdown": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "list": {
           "options": {
             "--help": {
@@ -2127,6 +2166,16 @@
               "required": false
             },
             "--missing": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--page": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--markdown": {
               "aliases": [],
               "value": true,
               "required": false

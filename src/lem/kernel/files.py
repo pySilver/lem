@@ -1,11 +1,12 @@
-"""A file written whole, and an artifact published once.
+"""A file written whole, a new file that takes a free name, and an artifact published once.
 
 A reader finds the old file or the new one, never a part: the text goes to a temporary file of a
 unique name in the same folder, is synced, and replaces the file in one rename, after which the
-folder is synced too, so that the rename outlives a cut of the power. An artifact that a record
-cites by its digest is published at a path of its own before the citation, by a link that only
-the first writer wins, and is never written again with other bytes: a cut-off between the two
-leaves an artifact that nothing cites, never a citation of a changed file.
+folder is synced too, so that the rename outlives a cut of the power. A new file takes its name
+by a link, which fails when the name is taken, so two writers never take one name. An artifact
+that a record cites by its digest is published at a path of its own before the citation, by a
+link that only the first writer wins, and is never written again with other bytes: a cut-off
+between the two leaves an artifact that nothing cites, never a citation of a changed file.
 
 Under the test entry each writer first passes the fence with the path it writes (`kernel.fence`).
 """
@@ -35,6 +36,24 @@ def write_whole(path: Path, body: bytes) -> None:
         os.fsync(stream.fileno())
         Path(stream.name).replace(path)
     sync_folder(path.parent)
+
+
+def write_new(path: Path, body: bytes) -> bool:
+    """Write `body` as `path` whole, only while no file has the name: the synced file takes it
+    by a link, which fails when the name is taken, so of two writers of one name one wins.
+    Whether this write took it; the folder must exist."""
+    fence.inside_test_root(path)
+    prefix = f".{path.name}."
+    with tempfile.NamedTemporaryFile(dir=path.parent, prefix=prefix) as stream:
+        stream.write(body)
+        stream.flush()
+        os.fsync(stream.fileno())
+        try:
+            os.link(stream.name, path)
+        except FileExistsError:
+            return False
+    sync_folder(path.parent)
+    return True
 
 
 def sync_folder(folder: Path) -> None:
