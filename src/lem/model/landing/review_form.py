@@ -2,7 +2,7 @@
 is not the one due, a tip that is not the branch's, no careful call, a careful change under the
 full set, a round with no profile named, a full set that leaves one out, findings nobody
 answered for (`land.cmd_read` on `main`), and an answer that gives no list of the lowered bars
-it found (`model/landing/bar.py`).
+it found (`model/landing/bar.py`). The list of the must-fix is `review_must.py`'s.
 
 A record that no source answered (`answered` empty, each source in `silent` with why, nothing
 found) is a silent attempt: it makes no careful call and counts as an attempt.
@@ -44,8 +44,8 @@ UNCOUNTED = (
     "reason that does not hold is a must-fix"
 )
 UNCOUNTED_FIX = (
-    "count each lowered bar whose reason does not hold in `must_fix`, and name it in "
-    "review-N.md as a must-fix with its file and line"
+    "count each lowered bar whose reason does not hold in `must_fix`, list it in `must`, and "
+    "name it in review-N.md as a must-fix with its file and line"
 )
 KIND_SAYS = (
     ("read", "one read"),

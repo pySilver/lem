@@ -2,8 +2,8 @@
 `read --record` keeps it as a finding to file (`model/landing/review.py`, `review_outside.py`),
 `file` gives it an item `worth: later` (`model/landing/filing.py`, `filing_place.py`), and the
 pull request names its item and never lists it as seen outside the change
-(`app/landing/pr_words.py`, `pr_outside.py`). A record of the release before, with no such
-key, reads and files as before."""
+(`app/landing/pr_words.py`, `pr_outside.py`). An answer of the release before still decodes.
+After the reviewer supplies its `must` list, it files without `should_items` as before."""
 
 from typing import TYPE_CHECKING
 
@@ -36,7 +36,7 @@ SHOULD = Outside(
     what="lem task note t --text with 50000 characters keeps the first 10000",
     against="over",
 )
-# The record as the release before writes it: one defect outside the change, no `should_items`.
+# The release before names the outside defect and writes neither `must` nor `should_items`.
 OLD = {
     "attempt": 1,
     "tip": TIP,
@@ -77,7 +77,7 @@ def decoded(body: dict) -> Said:
 
 def with_should() -> Said:
     """The record of `OLD` with one should over the bar beside its defect."""
-    return replace(decoded(OLD), should_items=(SHOULD,))
+    return replace(decoded({**OLD, "must": []}), should_items=(SHOULD,))
 
 
 def test_a_should_over_the_bar_is_a_finding_to_file_after_the_defects() -> None:
@@ -92,8 +92,11 @@ def test_a_should_over_the_bar_is_a_finding_to_file_after_the_defects() -> None:
 
 
 def test_a_record_of_the_old_form_reads_and_files_as_before() -> None:
-    old = reviewed(decoded(OLD))
-    assert old == reviewed(decoded({**OLD, "should_items": []}))
+    prior = decoded(OLD)
+    assert prior.must is None
+    assert prior.should_items == ()
+    old = reviewed(replace(prior, must=()))
+    assert old == reviewed(decoded({**OLD, "must": [], "should_items": []}))
     assert [one.id for one in old.findings] == ["r1.1"]
     assert old.to_file == ("r1.1",)
     written = msgspec.json.decode(msgspec.json.encode(reviewed(with_should())))

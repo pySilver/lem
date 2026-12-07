@@ -21,6 +21,8 @@ from lem.model.landing import (
     review_outside,
     review_said,
 )
+from lem.model.landing.review_must import findings as must_findings
+from lem.model.landing.review_must import refused as must_refused
 from lem.model.landing.world import Due, Held, World
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
@@ -106,6 +108,7 @@ def refused(
         ),
         partial(review_form.bar_refused, said, slug),
         partial(green_proof.refused, said, record),
+        partial(must_refused, said),
     )
     return next(filter(None, (check() for check in checks)), None)
 
@@ -135,6 +138,7 @@ def decide(
         left_out=review_said.kept(said.left_out),
         findings=outside,
         counts=review_said.counts(said),
+        must=must_findings(said),
         to_file=tuple(finding.id for finding in outside),
         lowered=review_said.kept(said.lowered),
         bar_listed=bool(said.answered) and said.lowered is not None,

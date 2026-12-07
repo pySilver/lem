@@ -55,6 +55,12 @@ OVER = {
     "what": "README.md ends after one sentence; a reader finds no licence",
     "bar": "over",
 }
+# A must-fix of the change, as the record lists it under `must`.
+MUST = {
+    "where": "README.md",
+    "title": "the README still says recieve",
+    "what": "README.md says recieve after the fix of its one word",
+}
 UNDER = {
     "where": "NOTES.md",
     "title": "the notes have no date",
@@ -795,7 +801,7 @@ def test_a_resolution_after_a_must_fix_is_reviewed_whole(
 ) -> None:
     world = made(tmp_path, monkeypatch)
     upto_review(capsys, world)
-    reviewed(capsys, world, must_fix=1)
+    reviewed(capsys, world, must_fix=1, must=[MUST])
     before = world.told["tip"]
     changed(
         capsys, world, {"NOTES.md": "resolved\n"}, "fix: the conflict and the must-fix"

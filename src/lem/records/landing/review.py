@@ -12,8 +12,9 @@ type BarPlace = Literal["over", "under", "cheap"]
 
 
 class Finding(Frozen, frozen=True, kw_only=True):
-    """One finding: its id (`r2.3`), level, place, title, the run that shows it, its place
-    against the bar and why, and the open backlog item that already holds it."""
+    """One finding: its id (`r2.3` for a defect outside the change, `m2.3` for a must-fix of
+    it), level, place, title, the run that shows it, its place against the bar and why, and the
+    open backlog item that already holds it."""
 
     id: str
     level: Literal["must-fix", "should", "nit"]
@@ -55,14 +56,16 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     """One review attempt, as `read --record` took it: the tip, what it read (the change or a
     conflict's resolution, its scope), the floor and kind, the careful call and why (None for a
     silent attempt, which made none, as `land.cmd_read` on `main` records it), who answered and
-    who was silent, the findings, the counts the agent wrote, which go to `file`, each lowered
-    bar the review found, with whether the builder's reason holds (`lowered`, which
-    `model/landing/bar.py` reads; empty when it found none), and whether it judged the bar
-    (`bar_listed`: true in an answered review of this release, a key Lem 0.4.17 reads past; none
-    in a review of that release, whose list held only the files its checks found, so that its
-    empty list says nothing); and its verdict on each test's failure on the base (`proof`, a key
-    the release before reads past; none in a review of that release, which leaves each test's
-    verdict unknown)."""
+    who was silent, the findings, the counts the agent wrote, which go to `file`, each must-fix
+    of the change with its place, its title and what the review found (`must`, one for each
+    must-fix it counts, a key Lem 0.4.26 reads past; none in a review of that release, which
+    has the count alone), each lowered bar the review found, with whether the builder's
+    reason holds (`lowered`, which `model/landing/bar.py` reads; empty when it found none), and
+    whether it judged the bar (`bar_listed`: true in an answered review of this release, a key
+    Lem 0.4.17 reads past; none in a review of that release, whose list held only the files its
+    checks found, so that its empty list says nothing); and its verdict on each test's failure
+    on the base (`proof`, a key the release before reads past; none in a review of that release,
+    which leaves each test's verdict unknown)."""
 
     attempt: int
     tip: Sha
@@ -78,6 +81,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     left_out: tuple[Named, ...] = ()
     findings: tuple[Finding, ...] = ()
     counts: Counts = Counts()
+    must: tuple[Finding, ...] = ()
     to_file: tuple[str, ...] = ()
     review: TaskPath | None = None
     lowered: tuple[Named, ...] = ()

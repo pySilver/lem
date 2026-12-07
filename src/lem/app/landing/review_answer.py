@@ -14,8 +14,8 @@ if TYPE_CHECKING:
 
 FORM = (
     "write the record as prompts/review.md, step 8, says: attempt, tip, kind, answered, bar "
-    "when some source answered, and of ran, left_out, silent, proof, must_fix, should, nit, "
-    "outside, should_items, careful and careful_why what applies"
+    "and must when some source answered, and of ran, left_out, silent, proof, must_fix, "
+    "should, nit, outside, should_items, careful and careful_why what applies"
 )
 ACCEPTED = "review-records"
 type Answer = tuple[Said, bytes]
