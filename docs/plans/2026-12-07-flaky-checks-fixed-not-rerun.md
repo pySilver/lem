@@ -54,18 +54,32 @@ flowchart TD
    of the panel's head (`src/lem/board/templates/task/head.html`, `p.go` of `parts.html`), a
    row's `a.wr-verb` for a viewer at the Mac, and a row's `.wr-acts` button for a viewer through
    the tailnet door (`src/lem/board/templates/waits.html`, `wait_row`).
-   The board has a precedent for this exact fault: `tools/board-kit/loading.js` makes its sign
-   a permanent element with an id the server never renders. Read Turbo's own morph code in
-   `tools/board-kit/node_modules/@hotwired/turbo` before choosing: a permanent element is never
-   removed by a morph, so check that a line of gift-note's panel does not stay when the frame
-   brings another task's panel (an end of criterion 1), and that two buttons of one page never
-   share an id. No wait, sleep or retry in the code or in a test. Rebuild
-   `skills/lem/assets/vendor/board-app.js` with `npm --prefix tools/board-kit run build -- --keep-icons`.
+   The line must also hold two redraws that are no morph. A tab of the panel (Criteria, Checks)
+   loads the task's frame again (`task/panel.html`, `data-turbo-frame="task"`), and Turbo's
+   `FrameRenderer` empties the frame and keeps a permanent element only when the new content
+   holds an element of its id (`getPermanentElementMapForSnapshot`), which the server never
+   renders: the line of gift-note's head stays through a tab change of gift-note, since its
+   button and its panel are still in the page. And Back shows the page from Turbo's snapshot,
+   which holds every element of the browser's own: the owner left the page, so the line is
+   taken out of the page on `turbo:before-cache`, where `controllers/stream.js`, `search.js` and
+   `pictures.js` clean their own state for that snapshot, and the copy mark's case of
+   `tests/browser/test_copy_mark.py` holds the same end. The board has a precedent for the
+   morph's fault: `tools/board-kit/loading.js` makes its sign a permanent element with an id the
+   server never renders, which holds a morph and not a tab change. Read Turbo's own morph and
+   frame code before choosing (`npm --prefix tools/board-kit ci` installs it under
+   `tools/board-kit/node_modules/@hotwired/turbo`; the bundle
+   `skills/lem/assets/vendor/board-app.js` holds the same code, built): check that a line of
+   gift-note's panel does not stay when the frame brings another task's panel (an end of
+   criterion 1), and that two buttons of one page never share an id. No wait, sleep or retry in
+   the code or in a test. Rebuild `skills/lem/assets/vendor/board-app.js` with
+   `npm --prefix tools/board-kit run build -- --keep-icons`.
    Tests, in `tests/browser/test_act_note.py`, beside the reproducing case of 2402d5db1: the line
    stays after a refresh and after a later push of the task's frame; a failed act's line, with
    its class `bad`, stays after a refresh; a row's line in Waits for you stays after a push that
    morphs that row; a failed act's line of a row's `.wr-acts` button, the board seen through the
-   tailnet door, stays after a push that morphs that row; the line is gone when another task's panel comes, and when its row leaves.
+   tailnet door, stays after a push that morphs that row; the line stays after a tab change of
+   the same task's panel; the line is gone when another task's panel comes, when its row leaves,
+   and after Backlog and then Back.
    Then the browser cases of `tests/browser/test_kept.py` (all widths and themes, the 430x932
    light one among them), `tests/browser/test_keys.py` and `tests/browser/test_act_note.py`.
    Files: `tools/board-kit/controllers/agterm.js`, `skills/lem/assets/vendor/board-app.js`,
@@ -104,9 +118,11 @@ flowchart TD
 
 - **The line's lifetime is that of its button in the page.** The plan takes "the next action at
   the same place" to be the next click on the same button, and "the owner leaves the page" to be
-  a load of another page or a reload, which already drop every element of the browser's own. It
-  rests on criterion 1's text and on decision 9 (the experts' end: a row or panel that leaves
-  takes its line).
+  a load of another page or a reload, which already drop every element of the browser's own,
+  and a visit to another view (Backlog, Done) that Back then undoes, whose snapshot must not
+  hold the line. A tab change of the same task's panel is a redraw of that part, not a leave:
+  the button and the panel stay. It rests on criterion 1's text and on decision 9 (the
+  experts' end: a row or panel that leaves takes its line).
 - **No check bounds the whole time of a hook line any more, the Python start included.** The
   personas' second read raised it (`criteria-read.md`). The start of the interpreter is not
   Lem's code and differs by machine (25.0 to 52.6 ms at p95 on the runners, `investigation.md`);
