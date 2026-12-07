@@ -133,6 +133,7 @@ The ladder's decisions on the seven design choices:
 - Question 6: a plan that waits keeps the first explainer it accepted, and refuses another (B, the reversed decision, now in task 3). The gate, checkable: the rule against a silent fallback. Decision 21.
 - Question 9: the link is chosen before the write (A). The gate, cheap: the bad case needs a "busy" inside one `lem ask put` call, and its harm is a Mac link in one message he can still answer. Decision 19.
 - Question 15: the builder's why and the block say that Chrome is missing (A). The gate, cheap: both options name the fix. Decision 20.
+- Question 7: a message whose page the Inbox refuses goes at once without it, with its `Missing:` line and its "Explainer:" line (A, the existing retry). The gate held it; the personas split (the developer A, the newcomer C, the page's Markdown in the body, then A; both against holding the message back); the dialectic confirmed that in this fault case no option keeps every criterion (A and C miss the attachment of criteria 2 and 3, holding it back misses the "at once" of criterion 4); both experts, of two families, picked A: the Inbox is the one push to his phone, and a retry does not repair a file it cannot read. Decision 22. This is no breaker: the case is a refusal by the Inbox of a file Lem checked and wrote whole, which nobody has seen, and in every case Lem controls each option of the plan keeps the criteria.
 
 ## Decisions the plan takes
 
