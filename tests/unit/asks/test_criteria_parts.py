@@ -490,6 +490,22 @@ def test_criterion_11_a_line_takes_no_cards(
     assert "takes no card" in found.why
 
 
+def test_criterion_11_a_line_whose_read_flagged_its_one_criterion_goes_out_with_no_card(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    small = (
+        "## Acceptance criteria\n\nSize: small, because it is one word of the README.\n\n"
+        "1. The README says receive, not recieve.\n"
+    )
+    world.inbox_criteria_task(
+        checkout, small, criteria=Criteria(reads=(read_of((1,)),))
+    )
+    criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
+    (ask,) = world.read(checkout).task.asks
+    assert ask.kind == "line"
+    assert "### Criterion" not in body_of(fake)
+
+
 def test_a_clear_read_says_its_result_in_one_line_and_needs_no_card(
     checkout: Path, fake: FakePlannotator
 ) -> None:

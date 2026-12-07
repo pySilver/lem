@@ -7,9 +7,10 @@ only pictures that are there; each picture is then named by its absolute path, s
 stored file copies it as it copies one of `criteria.md`. Its cards have their form and their
 limits (`model/asks/criteria_cards.py`), and the ask needs a card for each criterion the newest
 read of this text doubts and for each obstacle of a grilling of this text
-(`model/asks/criteria_needs.py`). Every fault refuses the ask before anything is written. The
-parts are checked for a fence left open as the criteria are, since a fence that never closes
-would cover what comes after it.
+(`model/asks/criteria_needs.py`), unless the criteria are the fast track's one criterion, a line,
+which takes no card (criterion 11 of the plan, `criteria_draft.page_of`). Every fault refuses the
+ask before anything is written. The parts are checked for a fence left open as the criteria are,
+since a fence that never closes would cover what comes after it.
 """
 
 from typing import TYPE_CHECKING
@@ -19,6 +20,7 @@ from lem.app.criteria import grilled, stopped, texts
 from lem.kernel.errors import Refusal
 from lem.model.asks import cards_checked, criteria_needs, criteria_text, pictures
 from lem.model.criteria import digest, inbox_fences
+from lem.model.criteria.read import sheet_of
 from lem.model.criteria.unblocked import unblocked
 
 if TYPE_CHECKING:
@@ -90,12 +92,15 @@ def places_of(here: Here, task: Task) -> tuple[str, ...]:
 
 def checked(here: Here, raw: bytes, path: Path | None) -> Cards | None:
     """Before the ask is written: the criteria `raw` wait for an ask and show each persona's
-    rewrite that binds them, and the cards of `path` are checked and hold each card the read
-    and the grilling of this text need."""
+    rewrite that binds them, and the cards of `path` are checked and, on a page, hold each card
+    the read and the grilling of this text need; a line needs none."""
     task = here.read().task
     criteria_text.wait_of(task, digest.shown(raw))
-    stopped.rewrites_shown(task, texts.text_of(raw, here.sheet), here.sheet.name)
+    text = texts.text_of(raw, here.sheet)
+    stopped.rewrites_shown(task, text, here.sheet.name)
     cards = cards_of(path)
+    if criteria_text.kind_of(sheet_of(text, here.sheet.name).size) == "line":
+        return cards
     refusal = criteria_needs.refused(task, cards, places_of(here, task))
     if refusal is not None:
         raise refusal
