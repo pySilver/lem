@@ -143,3 +143,22 @@ class ForgeContract:
         assert world.head("fix-the-login") == second
         assert world.forge.delete_ref("refs/heads/fix-the-login", second)
         assert world.head("fix-the-login") is None
+
+    def test_a_comment_goes_with_its_picture_is_listed_and_goes_by_its_id(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        world.push("fix-the-login", {"a.txt": b"a\n"})
+        opened = world.forge.open_pull("fix-the-login", "main", "Fix the login", "body")
+        picture = tmp_path / "explainer.png"
+        picture.write_bytes(b"\x89PNG\r\n\x1a\n")
+        body = "<!-- lem-explainer abc 1 -->\nThe explainer page."
+        world.forge.comment(opened.number, body, picture, "The explainer page")
+        world.forge.comment(opened.number, "second", picture, "The explainer page")
+        found = world.forge.comments(opened.number)
+        assert [one.body.splitlines()[0] for one in found] == [
+            body.splitlines()[0],
+            "second",
+        ]
+        world.forge.delete_comment(found[0].id)
+        assert [one.id for one in world.forge.comments(opened.number)] == [found[1].id]
