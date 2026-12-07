@@ -11,7 +11,7 @@ import msgspec
 import pytest
 from msgspec.structs import replace
 
-from lem.addons.inbox import body, merge_reasons, merges, source
+from lem.addons.inbox import body, merges, source
 from lem.kernel.files import digest
 from lem.model.landing import merge_said, merge_texts
 from lem.model.owner.looks import Look, MergeBasis, Row
@@ -53,6 +53,9 @@ NO_PAGE = replace(ON_MOVED, explainer=False)
 # The reason of a call on a base that did not move, which names no reason it is not green.
 WORTH = "Two new backlog items carry a worth that rule 6 does not allow."
 SKILL = "plannotator-visual-explainer"
+# `merge_reasons.NO_REASON`, written out so that this file starts on the base commit, which has
+# no `merge_reasons`, and the criteria's cases fail there at their own assertions.
+NO_REASON = "It gave no reason on its verdict line."
 
 
 def facts(record: Record, basis: MergeBasis = ON_MOVED) -> source.RowFacts:
@@ -82,9 +85,7 @@ def test_criterion_1_the_question_gives_the_agents_reason_and_the_moved_base_las
 def test_criterion_2_the_question_names_each_reason_it_is_not_green_with_no_world() -> (
     None
 ):
-    read = replace(
-        called(), base=BASE, base_tree=TREE, base_call=None, why=WORTH, verdict_why=None
-    )
+    read = replace(called(), base=BASE, base_tree=TREE, base_call=None, why=WORTH)
     found = facts(export_notes(read), replace(ON_MOVED, tree=TREE, base=BASE))
     said = body.merge_said(found)
     assert COVER not in merge_texts.reasons_now(found.look.record)
@@ -128,9 +129,7 @@ def test_criterion_4_a_read_of_lem_0_4_25_points_to_its_review_and_keeps_the_bas
 def test_a_read_with_no_reason_and_no_review_file_says_it_gave_none() -> None:
     bare = replace(old_call(), review=None)
     said = body.merge_said(facts(export_notes(bare)))
-    assert said.startswith(
-        f"The merge agent calls the owner. {merge_reasons.NO_REASON}\n\n"
-    )
+    assert said.startswith(f"The merge agent calls the owner. {NO_REASON}\n\n")
     assert said.endswith(BASE_LINE)
 
 
