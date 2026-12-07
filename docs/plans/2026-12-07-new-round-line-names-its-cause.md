@@ -11,10 +11,16 @@ Size: full, because a careful topic is in reach: the line is a state line of the
    2. The merge agent reads A, calls the owner and names a gap a builder can close.
    3. The builder closes the gap with commit B.
    4. The new round's state line says "the builder closed the gap the merge agent named with a new commit: the checks run again".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_start.py::test_the_close_of_a_gap_names_the_gap_also_on_a_moved_base` in `tests/unit/landing/test_start.py`
 2. A new round after any other new commit on the branch (a repair by the session, a teammate's push) says "the branch has a new commit since the checks last ran: the checks run again".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_start.py::test_any_other_new_commit_names_the_commit` in `tests/unit/landing/test_start.py`
 3. A new round on the same tip says "the tests of the criteria changed since the checks ran: the checks run again" when a criterion's test changed, and "the check definitions changed since the checks ran: the checks run again" when the commands, the serial commands, the setup, their source or the plan's path changed.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_start.py::test_a_changed_test_of_the_criteria_or_definition_of_the_checks_names_it` in `tests/unit/landing/test_start.py`
 4. When only the base moved, the tip is the same and GitHub calls no conflict, for example when the merge agent asks for the checks again on the new base, the line still says "the base moved: the checks run again".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_start.py::test_a_moved_base_alone_says_the_base_moved_and_a_conflict_keeps_its_line` in `tests/unit/landing/test_start.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base.py::test_a_conflict_wake_github_no_longer_backs_starts_the_round_the_new_commit_names` in `tests/journeys/landing/test_base.py`
 5. The owner's "be careful" and a merge conflict on GitHub keep their own lines: after his "be careful" on an open task, the line says "the owner called the request careful: the full review runs", and after a conflict it keeps the conflict line it has today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_start.py::test_the_owners_careful_word_and_a_conflict_come_before_a_gap` in `tests/unit/landing/test_start.py`
 
 ## How it works
 
