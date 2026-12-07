@@ -155,8 +155,12 @@ and finds each old key with its value in what it wrote.
    "with me", "busy" or "back" and no `lem task alone`, `with-me`, `lem owner`; `stages/correct.md`
    loses its sections "go-alone, with-me" and "busy, back"; the interview's "Without him" and every
    branch that reads `alone` read `autonomous`; `stages/new.md` ("Open the task") passes
-   `--auto` to `lem task open` only when his line carries that exact key, removes the key
-   from the ask's words, and says so in the first line; `SKILL.md` says once that a task is
+   `--auto` to `lem task open` only when the last word of his line, after `/lem new` and the ask,
+   is the bare key `--auto`, outside backticks and quotes; it removes that one word from the ask's
+   words and nothing else. The key anywhere else in the line, as in ``/lem new Document the
+   `--auto` option in the export guide``, is a word of the ask, and the task runs with him; a line
+   whose last word is the key and that the session cannot read as an ask and the key is a task with
+   him too, the safe way (question 11 of the plan talk); `SKILL.md` says once that a task is
    autonomous only from its open and that no later word changes it; `stages/night.md` names no
    "with me". In a task that runs without him, a night's too, the order of the ask asks nothing
    and holds nothing (`stages/new.md`, "One question when the read is not clear"): when more than
