@@ -9,92 +9,80 @@ A task usually needs you at three points:
 2. **A circuit breaker**: a task stops, and leaves a document for you.
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
 
-You answer the shape in the session of the task. You answer a circuit breaker in the thread of
-the task in [your Inbox](phone.md#answer-from-the-inbox), or you type the answer in the session.
 [How a task asks you](#how-a-task-asks-you) gives the place of each question, and the
-[board](board.md#where-you-answer) shows it.
-The build asks you nothing. When you go away, [five words](#when-you-go-away) let tasks go on
-without you. A task can also need you at other times:
+[board](board.md#where-you-answer) shows it. The build asks you nothing. When you go away,
+[five words](#when-you-go-away) let tasks go on without you. A task can also need you at other
+times:
 
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
 - A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`.
   [A plan to read](#a-plan-to-read) tells how you answer.
 - When the session of a task does no work for 55 minutes, the board server opens a fresh session
-  one time. When that session also stops, the task waits for you as "stopped". When the server
-  cannot read the work of the session, the task waits for you as "no work seen". Look at the
-  session in agterm first, because it can still work. A click on its row on the board starts a
-  fresh agent, and goes to it.
-- A step of an open pull request, or of the cleanup after a merge, can be due. The session of
-  the task can show no work on it. After 45 minutes, the task waits for you with the name of the step.
-  This needs a live session whose work Lem can read. The task gets this row only when it has no
-  other row.
-  Lem sends the session no wake for it. With the Inbox on, the row goes there as a note. Go to the
-  session from the row, and tell it to go on. The row goes when the step moves or the session
-  works again.
+  one time. When that session also stops, the task waits for you as "stopped", or as "no work
+  seen" when the server cannot read its work. Look at the session in agterm first, because it can
+  still work. A click on its row on the board starts a fresh agent.
+- A step of an open pull request, or of the cleanup after a merge, can be due with no work on
+  it in the session. After 45 minutes, the task waits for you with the name of the
+  step, when it has no other row. With the Inbox on, the row goes there as a note. Go to the
+  session from the row, and tell it to go on.
 - A task is blocked when a tool or the computer fails, or when it comes from an
   [older release](update.md#a-task-of-an-older-release).
 - A request waits for a task whose result it needs, or that you put before it. When that task is
   dropped, the request waits for you: type `start <task> now` or `/lem drop <task>`.
-- GitHub or Lem refuses a merge. When GitHub refuses a merge of the merge agent because of a
-  conflict, the task does not wait for you. It puts its branch on the base again.
+- GitHub or Lem refuses a merge. A conflict at a merge of the merge agent does not wait for you:
+  the task puts its branch on the base again.
 
 To change the acceptance criteria, tell the session of the task what to change, or answer No with
-a note where the criteria ask you. The session shows each changed criterion beside its old text, and Lem asks
-for your yes to the changed criteria. The pull request says that they changed after the personas'
-read. When your note changes no criterion, Lem follows the instruction or answers your question. Then
-it asks for your yes to the same criteria.
+a note where the criteria ask you. Lem then asks for your yes to the changed criteria, each beside
+its old text. When your note changes no criterion, Lem follows the instruction or answers your
+question. Then it asks for your yes to the same criteria.
 
 ## How a task asks you
 
-A task writes each question one time, and the question has one place. The moment when the task
-asks decides the place.
+Each question of a task has one place, and the moment when the task asks decides it.
 
-A task is in a **talk** with you when it runs with you and waits for your answer. It waits on its
-request, its order, its interview or its criteria. A task runs with you until you say "go alone" or "busy"
+In a **talk**, a task runs with you and waits for your answer on its request, its order, its
+interview or its criteria. A task runs with you until you say "go alone" or "busy"
 ([below](#when-you-go-away)), and a task of the [night](night.md) runs without you. In a talk, the
 question shows only at the Mac, in one of two forms:
 
-- **A line** in the terminal of the session. A line is a yes or no to the guess of the task, or a
-  value that you type. The one criterion of the fast track is a line too.
-- **A page** of Plannotator over the session of the task. A page is for options, a picture, a
-  chart, the acceptance criteria, or more than one question. The page does not take the focus.
-  While the page is open, the sidebar of agterm shows that the session waits for you.
+- **A line** in the terminal of the session: a yes or no to the guess of the task, or a value that
+  you type. The one criterion of the fast track is a line too.
+- **A page** of Plannotator over the session of the task: options, a picture, a chart, the
+  acceptance criteria, or more than one question. The page does not take the focus, and the
+  sidebar of agterm shows that the session waits for you.
 
-Nothing of a talk goes to your Inbox. When you go away from the Mac, the question waits in the
-session. When you close a page with no answer, the session continues in the terminal, and the
-question waits. The session opens the page again only when you tell it to. When you say "go
-alone" or "busy" while a page is open, the page closes, and Lem takes the recommended option of
-each question. The page of the acceptance criteria has no recommended option. After the read of
-the personas, Lem approves the criteria as they are written, and records this decision. Under
-"busy", the page of criteria that another person wrote stays open and waits for your yes.
+Nothing of a talk goes to your Inbox. When you go away from the Mac, or close a page with no
+answer, the question waits in the session. When you say "go alone" or "busy" while a page is open,
+the page closes, and Lem takes the recommended option of each question. The criteria have no
+recommended option: after the read of the personas, Lem approves them as they are written, and
+records this decision. Under "busy", the criteria of a request that another person wrote still wait
+for your yes.
 
 Each other question goes only to the thread of the task in
 [your Inbox](phone.md#answer-from-the-inbox):
 
 - a question after your yes;
-- a fact for an investigation;
-- a choice that the report of an investigation gives you, when the task found no bug or answered
-  a question;
+- a fact for an investigation, or a choice that the report of an investigation gives you;
 - a circuit breaker, a plan to read, a merge that is yours, or a blocked task.
 
-No page opens. The session shows one line: the question, the link to the thread, and "or type your
-answer here". There is one exception: you can type your answer in the session. Lem then records
-it and takes the question out of the Inbox. A second answer to the same question changes nothing.
+The session shows one line: the question, the link to the thread, and "or type your answer
+here". When you type your answer in the session, Lem records it and takes the question out
+of the Inbox. A second answer to the same question changes nothing.
 
-The session of the task sends its own question to the Inbox, so your reply comes back to that
-session. When no session runs the task, the board server sends the question, and your reply goes
-to the next session of the task. A task that ended gets no next session. When its session closes
-before your answer, no session reads your pick: type `/lem new` with the path of the report of the
-investigation. When the Inbox does not run, a task cannot ask you a question of
-the Inbox, and `lem doctor` tells you what to do.
+Your reply goes to the session that sent the question, or to the next session of the task. When the
+session of a task that ended closes before your answer, type `/lem new` with the path of the report
+of the investigation. When the Inbox does not run, a task cannot ask you a question of the Inbox,
+and `lem doctor` tells you what to do.
 
 ### Your yes to the criteria
 
 In a talk, the criteria of the standard track come to you as one page over the session at the Mac.
-Nothing goes to the Inbox. When you are busy, the criteria of a request that another person wrote go to the Inbox
-instead, as one message with the same text. The decision is first:
+When you are busy, the criteria of a request that another person wrote go to the Inbox instead, as
+one message with the same text. The decision is first:
 
 1. The question, with Yes and No, and how Lem reads a note. After your No, your note is there too.
+   When the request is not yours, a line tells why, also on the fast track.
 2. One line about the read of the [test readers](#the-words-of-the-pages).
 3. The full text of `criteria.md`. A changed criterion shows "(changed)" and its text before.
 4. One card for each flagged criterion and for each obstacle of the code check.
@@ -118,103 +106,70 @@ Lem reads your answer by one rule:
   answers. Either way, it asks again.
 - A note that takes a way round an obstacle ("O1b"): this is your No. The session keeps it as a
   direction, and asks again.
-- A note that only gives a direction: the session keeps it as a direction in `directions.md`.
-  This file is in the folder of the task, which never goes into git. Your pick tells if the note
-  is your yes.
+- A note that only gives a direction, such as "keep the export in UTF-8": the session keeps it
+  in `directions.md`. This file never goes into git. Your pick tells if the note is your yes. With
+  no pick, the criteria wait for your Yes.
 - A page that you close: this is no answer. The criteria wait in the session.
 
-An example of a note that only gives a direction:
-
-1. You press Approve and write "keep the export in UTF-8". This is your yes. The note goes into
-   `directions.md`.
-2. You pick No and write the same note. This is your No. The session keeps the note as a
-   direction, changes no criterion, and asks for your yes again on the same text.
-3. You write the same note and pick nothing. The session keeps the note as a direction, and the
-   criteria wait for your Yes.
-
-The session tells you in one line how it read each note. To put a note on one line of the
-criteria in the Inbox, use the copy of `criteria.md` that the question attaches.
+To put a note on one line of the criteria in the Inbox, use the copy of `criteria.md` that the
+question attaches.
 
 ## A question after your yes
 
-A question that a task asks you after your yes to its criteria goes to your Inbox. When it is
-more than a yes or no, it has these parts:
-
-1. What you agreed, in one line.
-2. What the task found, as one case in numbered steps, with real names and values.
-3. A chart where the logic branches.
-4. Each option, with what you see after it.
-5. The guess of the task, with the reason.
-6. What waits for your answer: a part of the work, or the whole task.
-
-Lem refuses a question that does not have these parts. It does not check the chart and the
-reason: the agents add them. The task continues with the work that
-does not wait for your answer. When your answer makes a part of the work wrong, the task repairs
-it, and its report says so.
+A question that a task asks you after your yes to its criteria goes to your Inbox. When it is more
+than a yes or no, it gives what you agreed and what the task found, as one case in numbered steps.
+Then come a chart, each option with what you see after it, the guess of the task, and what waits for
+your answer. Lem refuses a question without these parts. The task continues with the work that does
+not wait for your answer, and repairs a part that your answer makes wrong.
 
 ## When you do not answer
 
 While a task runs with you, Lem takes no option for you. A question waits in its one place until
-you answer it, and only the work that needs the answer waits with it. The scheduled night opens a
-[night task](night.md). It does not wait for you at the interview or the criteria: it approves
-its own criteria without you.
+you answer it, and only the work that needs the answer waits with it. A [night task](night.md)
+approves its own criteria without you.
 
 ## When you go away
 
 Five words let tasks go on without you, and bring them back to you:
 
 - **"go alone"**: one task goes on without you from now, at any stage. Each question of the task
-  that waits for you ends. Its page closes, or it goes out of your Inbox with a line about your
-  word. A note on the criteria that you wrote before the word keeps the question of the criteria
-  until the task reads your note. When your note changes a criterion, the task changes the
-  criteria before it approves them. The task takes the recommended option, and Lem records it as
-  a decision of Lem's. A question with no
-  recommended option takes the guess of the task. Lem sends no later question of the task, and
-  takes its option the same way. The personas read the criteria, the ladder settles each
-  criterion that they flag, and Lem approves the criteria. No criteria page comes to you. The task
-  goes on to a pull request. The merge is yours, also when the pull request is green. The pull
-  request says "It ran without the owner from" and the time. The decisions of the pull request
-  list each option that Lem took for you.
+  that waits for you ends: its page closes, or it goes out of your Inbox. A note on the criteria
+  that you wrote before the word is read first. The task takes the recommended option of each
+  question, or its guess, and Lem records it as a decision of Lem's. The personas read the criteria,
+  the ladder settles each criterion that they flag, and Lem approves the criteria. No criteria page
+  comes to you. The task goes on to a pull request. The merge is yours, also when the pull request
+  is green. The pull request says "It ran without the owner from" and the time. The decisions of the
+  pull request list each option that Lem took for you.
 - **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
   thread of the task. The message starts with "Build" and "Drop" and a short summary of the plan.
   Then it gives each option that Lem took for you. The criteria and the other decisions are in
-  closed folds, and the message attaches the plan. Answer "Build" or "Drop". When you
-  say "go alone" on the task later, Lem removes this stop, and the task goes on to a pull request.
-  When you say "go alone, plan only" again, the stop stays. When you open a task with "plan only",
-  a later "go alone" does not remove that stop. On the fast track, or after the plan is committed,
-  this word works as "go alone" if the task has no stop.
-- **"with me"**: the task asks you again. The options that Lem took stay, and the merge stays
-  yours.
+  closed folds, and the message attaches the plan. Answer "Build" or "Drop". A later "go alone"
+  removes this stop, but not the stop of a task that you opened with "plan only". On the fast track,
+  or after the plan is committed, this word works as "go alone" if the task has no stop.
+- **"with me"**: the task asks you again. The options that Lem took stay, and the merge stays yours.
 - **"busy"**: each task on this computer goes alone, in each repository of the board, and on each
-  computer [joined to the board](two-computers.md#two-computers-one-address). A task that you open while
-  you are busy starts alone. A ticket or an item that another person wrote waits for your yes to
-  its criteria until you say "go alone" on that task. The board shows "You are busy since 08:00."
-  If Lem cannot take the question of a task, Lem tells you the task and the reason. A reason can
-  be that your Inbox does not run. The task keeps its row in "Waits for you". While
-  you are busy, the board server tries the task again each time it looks at your Inbox. At the
-  first try that your Inbox answers, the task goes alone and its row goes away. After "back",
-  the question stays yours.
-- **"back"**: each task that went alone only because you were busy asks you again. A task with
-  its own "go alone" stays alone until your "with me" on it.
+  computer [joined to the board](two-computers.md#two-computers-one-address). A task that you open
+  while you are busy starts alone. A ticket or an item that another person wrote waits for your yes
+  to its criteria until you say "go alone" on that task. If your Inbox does not run, the task keeps
+  its row in "Waits for you", and the board server tries again.
+- **"back"**: each task that went alone only because you were busy asks you again. A task with its
+  own "go alone" stays alone until your "with me" on it.
 
 Type the word in the session of the task. Or reply with only the word in the thread of the task
-in your Inbox, also when no question waits there. In any session, type `/lem go-alone <task>`,
-`/lem with-me <task>`, `/lem busy` or `/lem back`. A reply of "busy" or "back" in the thread of
-any task acts on all tasks.
+in your Inbox. In any session, type `/lem go-alone <task>`, `/lem with-me <task>`, `/lem busy` or
+`/lem back`. A reply of "busy" or "back" in the thread of any task acts on all tasks.
 
-A circuit breaker, a plan to read and a merge that is yours still come to your Inbox. When the criteria
-were approved without you, the pull request is not green. After a merge of the task started,
-"go alone" changes nothing, and Lem tells you so. A task that ended can leave a choice in your
-Inbox. "go alone" and "busy" take no option of it, and the choice waits for your pick.
+A circuit breaker, a plan to read and a merge that is yours still come to your Inbox. When the
+criteria were approved without you, the pull request is not green. After a merge of the task
+started, "go alone" changes nothing. A task that ended can leave a choice in your Inbox.
+"go alone" and "busy" take no option of it, and the choice waits for your pick.
 
 An example:
 
 1. At 08:00 you type `/lem busy`. export-notes-in-order is in its interview.
 2. Its question "Keep an empty cell for a missing note?" waits in its session. Lem takes "Yes",
    the recommended option, and records it as a decision of Lem's.
-3. At 08:05 you reply "go alone" in the thread of gift-note-in-export.
-4. At 12:00 you type `/lem back`. The next question of export-notes-in-order comes to you.
-   gift-note-in-export goes on without you.
+3. At 12:00 you type `/lem back`. The next question of export-notes-in-order comes to you.
 
 ## A decision in doubt
 
@@ -224,12 +179,10 @@ The build takes each decision in doubt up a ladder, until one level settles it:
 2. **The personas** vote: agents answer as each person that the decision affects.
 3. **The dialectic**: two agents argue for and against the option with the most votes.
 4. **Two experts** answer: the latest Anthropic Fable, and the latest OpenAI Astra through Codex.
-   Without Codex, one expert answers alone.
 
 The task takes the pick at once. A pick of the gate or the personas keeps the pull request green.
-A pick of the two experts keeps it green when both experts chose the same option. A pick of
-experts of one lab also keeps it green, for example of the one expert without Codex. The pull
-request then says that one lab settled it. Set `branch.one_lab = "owner"` in
+So does a pick of two experts who agree, or of the one expert without Codex. The pull request
+then says that one lab settled it. Set `branch.one_lab = "owner"` in
 [the settings](settings.md#branch) to merge such a pull request yourself. A pick of the dialectic
 or of the lead makes the pull request not green.
 
@@ -266,17 +219,17 @@ request to start a new task.
 
 When your help changes a criterion, Lem asks you one question where you gave your help. For
 example: "Before: The row shows the owner. After: The row shows the owner's name. Yes or No?"
-With No, the criterion gets its text before again, and Lem asks you what it must say.
-"go alone" and "busy" do not close these questions. Until you answer, only the work that needs
-that criterion waits.
+Only a bare Yes or No answers it. With No, the criterion gets its text before again, and Lem asks
+you what it must say. "go alone" and "busy" do not close these questions. Until you answer, only
+the work that needs that criterion waits.
 
 ## A plan to read
 
 After `/lem <request>, plan only`, or ["go alone, plan only"](#when-you-go-away), the plan comes
 to the thread of the task in your Inbox as one message. It starts with **Build** and **Drop**.
 Then a short summary by the lead tells what the plan builds, its number of tasks, and if it gets
-the full review. A chart shows where it branches, and the message attaches the plan. Answer in the thread, or type "build it" in the
-session of the task.
+the full review. A chart shows where it branches, and the message attaches the plan. Answer in the
+thread, or type "build it" in the session of the task.
 
 <img src="assets/screens/plan-message.png" alt="A plan in the Inbox: Build and Drop first, the summary with its chart, and closed folds" width="430" height="1315">
 
@@ -286,36 +239,29 @@ data.*
 ## A merge that is yours
 
 The merge question comes to your Inbox with the merge agent's review, the explainer page of the
-change and the pictures of the task. [The board on your phone](phone.md#answer-from-the-inbox)
-tells what the message holds. To read the diff of the pull request and put notes on its lines,
-type `plannotator review PR_URL` in a terminal. `PR_URL` is the address of the pull request. A
-merge that the merge agent makes sends you no message. The weekly digest tells you about it.
+change and the pictures of the task. To read the diff and put notes on its lines, type
+`plannotator review PR_URL` in a terminal, with the address of the pull request. A merge that the
+merge agent makes sends you no message. The weekly digest tells you about it.
 
 ## What Lem tells you
 
 Two messages in your Inbox ask you nothing:
 
-- **The weekly digest.** On Monday at 08:00 local time, the board server of each computer sends
-    one message for each repository. When the server does not run at 08:00, it sends the message
-    when it starts. The message lists each task that merged on that computer since the last
-    digest. Each line gives the pull request, who merged it and how, and why from the read of the
-    merge agent. Its last line is about the tasks that waited on a question of yours after your
-    own yes to their criteria. It gives how many, the length of each wait, the task with the
-    longest, and how many waited past 30 minutes:
+- **The weekly digest.** On Monday at 08:00 local time, or when it next starts, the board server
+  of each computer sends one message for each repository. It lists each task that merged on that
+  computer since the last digest: the pull request, who merged it and how, and why. Its last line
+  is about the tasks that waited on a question of yours after your yes to their criteria:
 
     > 3 tasks waited on a question of yours after your yes: 12 min, 50 min, 6 h; the longest in
     > gift-note-in-export; 2 past 30 minutes.
 
-    A week with no such wait has the line "No task waited on a question of yours after your
-    yes". A week with a wait and no merge sends the digest with that line alone. A week with
-    neither sends nothing. The first time that the server looks at a repository, it sends
-    nothing. The next digest then lists the merges since the Monday 08:00 before that look.
+    A week with no merge and no such wait sends nothing.
 
 - **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one
     message for each night and retro whose proposals all have a verdict. The message attaches a
     file: each proposal, the verdict of the reviewer agent, and the Backlog item that the proposal
-    became. Put a note on a line of the file. The note goes to the item of that proposal on the
-    board, and the next retro reads it. A note starts no task and drops no item.
+    became. A note on a line of the file goes to the item of that proposal on the board, and the
+    next retro reads it. A note starts no task and drops no item.
 
 ## What waits for you
 
@@ -327,11 +273,8 @@ The most urgent thing comes first: breakers and stopped sessions, then questions
 then plans to read, then merges. In a group, the oldest wait comes first.
 
 A task is on the list only while it waits for you: not while its session works on your answer.
-A careful change that the merge agent merged is not on the list. It is in **Done**, and its
-Overview shows the review of the merge agent.
-
-What the [night and the retro](night.md) propose is not on the list. Each
-proposal that passes a reviewer agent waits in the board's
+A careful change that the merge agent merged is in **Done**, and its Overview shows the review of
+the merge agent. What the [night and the retro](night.md) propose waits in the board's
 [**Backlog**](board.md#the-reviewers-items), and [a message](#what-lem-tells-you) tells you about
 it.
 
