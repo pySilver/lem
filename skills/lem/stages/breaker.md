@@ -71,14 +71,13 @@ question in the Inbox at its next look.
 - **His decision** is one record: `lem decisions log SLUG --by owner --breaker N --what WHAT
   --chose "WHAT HE DECIDED" --why "HIS REASON, IN HIS WORDS"`, with `--words` for his own words
   when they are not the `--chose` text. When you cannot tell what he decided, ask him again. Then
-  build what he decided, in this session, from `handoff.md`, the breaker's document (`breaker-N.md`)
-  and that record. A
-  criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, with
-  his decision's number, and `--typed` when he typed his help here: the change is his, and the
-  pull request is not held back for it. The same write asks his Yes or No on it, a line here or
-  his Inbox thread, and its `say` is your line; until he answers, no other change of that
-  criterion is recorded (`criterion-asked`). His No records the change back; Lem asks him there
-  what it should say, also alone: never word it; only its work waits. `lem ask show SLUG` has
-  it.
+  build what he decided, in this session, from `handoff.md`, the breaker's document and that
+  record. A
+  criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, and
+  `--typed` when he typed his help here. The same write asks his Yes or No on it, a line here or
+  his Inbox thread, and its `say` is your line; until he answers, the pull request is not green
+  and no other change of that criterion is recorded (`criterion-asked`). His No records it back;
+  Lem asks him there what it should say, also alone: never word it; only its work waits. Record
+  his words the same way: Lem asks their Yes or No too. `lem ask show SLUG` has each.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
   session for his help, park or drop.
