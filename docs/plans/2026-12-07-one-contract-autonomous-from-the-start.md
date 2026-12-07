@@ -141,7 +141,12 @@ and finds each old key with its value in what it wrote.
    `model/task/alone_word.py`, `model/owner/words.py`, `app/owner/heard*.py`, `addons/inbox/words*.py`,
    `app/asks/inbox_words.py`, `app/sessions/owner_wake.py` and `board/duties/missed.py` go, with
    their rows in `lem ask show` and `lem ask took` (`words`), their tests and their fixtures. A
-   reply of his in the Inbox whose text is one of the five words is a reply like any other.
+   reply of his in the Inbox whose text is one of the five words is a reply like any other, but
+   for a reply that 0.4.26 took as his word: the reply search (`app/asks/replies.py:answering`,
+   `of_thread`, through `app/asks/inbox_heard.py:answering`) skips a reply whose id is in
+   `Task.heard`, in place of today's test of its text, so that a "busy" 0.4.26 took never comes
+   back as a note on an ask that still waits; `Task.heard` stays for this release (question 5),
+   and 0.4.28 may drop both (question 9 of the plan talk).
    Inventory item 1 lists every file, reader and test. Serves criteria 5 and 6.
 5. **Lem's picks for him go, and the approval without him takes one rule for each way to run
    without him.** `model/asks/alone_picks.py`, `alone_put.py`, `guesses.py`, `app/asks/put_alone.py`,
