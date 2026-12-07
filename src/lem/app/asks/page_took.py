@@ -7,17 +7,23 @@ his words, the page's end and its answers are written in one write, with what th
 question with his words stays open, and its fault comes back as `unread` with the line of
 `lem ask took --typed` that takes them. Any other fault leaves the whole page unread: its end is
 written as `unread`, and the command is refused with what Lem could not read.
+
+Each heading is read against the question as the page showed it: the ask's stored file, which
+names each local picture by the absolute path of its copy (`stored.py`), where the record keeps
+the path the ask's text wrote, which a line in the terminal shows. The prompts are read from that
+file as the ask was read, so an ask that waits from a release before reads the same, and no record
+changes (`model/asks/shown_prompts.py`).
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.asks import taking
+from lem.app.asks import stored, taking
 from lem.app.asks.took_out import Took, notes_of
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import page_end, page_read
+from lem.model.asks import page_end, page_read, shown_prompts
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -80,7 +86,10 @@ def questions(where: Where, asked: PageEnd, text: str) -> Took:
     could read; refused, with its end written as `unread`, when a fault other than his words
     leaves the whole page unread."""
     state, slug = where
-    ask = taking.found(release.checked(state, slug), asked.ask)
+    ask = shown_prompts.as_shown(
+        taking.found(release.checked(state, slug), asked.ask),
+        partial(stored.text_of, state, slug),
+    )
     read = page_read.read_page(text, page_end.keys_of(ask, asked.page), ask)
     if read.unread_whole():
         raise refused(where, asked, read)

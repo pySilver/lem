@@ -22,10 +22,10 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import show, took_inbox, took_typed
+from lem.app.asks import page_made, page_where, show, took_inbox, took_page, took_typed
 from lem.app.asks.change_follow import dropped
 from lem.app.asks.change_put import Asking
-from lem.app.asks.took_out import Typed
+from lem.app.asks.took_out import PageEnd, Typed
 from lem.app.criteria import approve
 from lem.app.decisions import criterion
 from lem.app.decisions.writing import updated
@@ -36,6 +36,7 @@ from lem.model.asks import alone_picks, alone_put, kept, reading
 from lem.model.decisions import changes
 from lem.model.decisions.criterion import Asked
 from lem.model.landing import green
+from lem.ports.plannotator_pages import Annotated
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.asks import Ask
 from lem.records.busy import Busy
@@ -697,3 +698,58 @@ def test_his_no_on_a_change_whose_picture_is_gone_is_refused_and_writes_nothing(
     assert caught.value.code == "ask-picture"
     assert world.read(pictured) == before
     assert [one.name for one in (folder / "ask").iterdir()] == [ask.id]
+
+
+def page_answer(checkout: Path, ask: Ask, *lines: str) -> None:
+    """His answer `lines` on the page that `ask` opens at the Mac, as `lem ask page` opens it:
+    the heading names the question as the page showed it, the stored file with the absolute
+    path of the picture's copy."""
+    fake = FakePlannotator(inbox_runs=False)
+    where = page_where.where_of(checkout, world.SLUG)
+    started = page_made.started(where, ask, fake, (False, False))
+    (_, text, _) = fake.pages[-1]
+    shown = text.splitlines()
+    opener = next(index for index, line in enumerate(shown) if line.startswith(":::q"))
+    prompt = shown[opener + 1]
+    assert f"/{ask.id}/media/1-row.png" in prompt
+    feedback = asks_world.feedback(asks_world.answer(1, prompt, *lines))
+    end = PageEnd(
+        ask=ask.id, page=started.page.number, end=Annotated(feedback=feedback)
+    )
+    took_page.took(checkout, world.SLUG, end, fake)
+
+
+def test_criterion_1_his_yes_on_the_page_of_a_change_with_a_picture_is_recorded(
+    pictured: Path,
+) -> None:
+    """The page shows the stored file, whose picture is the copy's absolute path, while the
+    prompt on record keeps `media/row.png`: the page's heading is read against the file it
+    showed, and his Yes is on record."""
+    ask = pictured_change(pictured, FakePlannotator(inbox_runs=False))
+    assert PICTURE in ask.questions[0].prompt
+    page_answer(pictured, ask, "Answer: Yes")
+    record = world.read(pictured)
+    (question,) = record.task.asks[0].questions
+    assert (question.state, question.prompt) == ("answered", ask.questions[0].prompt)
+    assert question.answer is not None
+    assert (question.answer.words, question.answer.source) == ("Yes", "page")
+    assert green.changed(record) == ()
+    (line,) = pr_changes.lines(record)
+    assert pr_changes.UNCONFIRMED not in line
+
+
+def test_criterion_1_his_words_on_the_page_of_the_question_after_his_no_are_recorded(
+    pictured: Path,
+) -> None:
+    """Lem's question after his No shows the criterion's picture too, and takes his words."""
+    fake = FakePlannotator(inbox_runs=False)
+    ask = pictured_change(pictured, fake)
+    took_typed.took(
+        pictured, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    follow = world.read(pictured).task.asks[1]
+    page_answer(pictured, follow, "Answer:", "> An empty cell, and no dash.")
+    (question,) = world.read(pictured).task.asks[1].questions
+    assert question.state == "answered"
+    assert question.answer is not None
+    assert question.answer.words == "An empty cell, and no dash."
