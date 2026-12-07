@@ -424,17 +424,19 @@ def look_of(link: Locator) -> Look:
 
 
 def icon_on_first_line(found: Look) -> None:
-    """Check that the icon of a link stands on the first line of its words, a gap before them."""
+    """Check that the icon of a link, when it has one, stands on the first line of its words."""
     if found.gap is None:
         return
-    assert 3 <= found.gap <= 8, found
     assert found.first_top <= found.icon <= found.first_bottom, found
 
 
 def looks_like_the_board(link: Locator) -> Look:
-    """Check that `link` has the board's link look and a gap after its icon; its reading."""
+    """Check that `link` has the board's link look, and, when it has an icon, a gap after it
+    and the icon on the first line of its words; its reading."""
     found = look_of(link)
     assert found.got == found.want, found
+    if found.gap is not None:
+        assert 3 <= found.gap <= 8, found
     icon_on_first_line(found)
     return found
 

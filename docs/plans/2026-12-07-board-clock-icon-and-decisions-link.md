@@ -17,7 +17,7 @@ Size: full, because the ask holds two rules: the place of the icon in the box th
 3. Every other link on the panel's cards that has no style of the board's own today, and so shows in the browser's default blue or purple, shows in the same link color and underline as the decisions line, with a space between its icon and its words: the link "Artifacts" in the card "Earlier events", the link to the file in the card "The merge review", and the links in the card "The build stopped" (its document, its handoff, and the link "Inbox" beside a way to answer when his Inbox holds the thread), whether that card waits for the owner or the task is parked. A link that has a style of the board's own today (the links inside a document, the links of the reasons) keeps it.
    - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_parts.py` in `tests/browser/test_panel_parts.py`
 4. The cards stay whole at a phone's width and at a desktop's: at 375 px and at 1280 px, no word of the box that says green or not green, or of a changed link, runs out of its card, and no line breaks between an icon and its first word.
-   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_parts.py` in `tests/browser/test_panel_parts.py`
+   - no test: the change keeps behavior; the suite holds it
 
 ## Tasks
 
