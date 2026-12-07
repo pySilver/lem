@@ -158,7 +158,12 @@ and finds each old key with its value in what it wrote.
    `--auto` to `lem task open` only when his line carries that exact key, removes the key
    from the ask's words, and says so in the first line; `SKILL.md` says once that a task is
    autonomous only from its open and that no later word changes it; `stages/night.md` names no
-   "with me". `tests/unit/texts/word_limits.toml` and the texts' total stay within their limits.
+   "with me". In a task that runs without him, a night's too, the order of the ask asks nothing
+   and holds nothing (`stages/new.md`, "One question when the read is not clear"): when more than
+   one open task fits his words, the read queues it after each of them (`--after` once for each),
+   and when none fits, the read takes no order; either way the session logs what it took with `lem
+   decisions log SLUG --by lem` and his words. `--order` with no `--after`, which puts the hold
+   `owner: order`, is for a task that runs with him only (question 3 of the plan talk). `tests/unit/texts/word_limits.toml` and the texts' total stay within their limits.
    `docs/rulings/rulings.md`: the bullets of lines 18-20 and 21-24 lose their "busy" parts, 128-131
    loses "but his go alone lets the changed criteria go without it", 202-203 becomes "An autonomous
    task is never merged by an agent: he reviews its pull request", 223-228 becomes the one
