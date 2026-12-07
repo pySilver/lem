@@ -145,6 +145,76 @@ flowchart TD
    current rule, and correct each; a finished plan of `docs/plans/` keeps its words.
    Files: `docs/rulings/rulings.md`, and each document the search finds.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT 6.2 Sol high"), the
+  seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. It sat alone; no stand-in.
+- Defender: Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high").
+
+Five turns: the request, the reviewer's list of four, the repairs of all four, the reviewer's
+answers, and the close. The turns are in the task directory's `talk-turns.md`.
+
+The list, as the reviewer numbered it:
+
+1. **What evidence can satisfy the stop rule of the hook bound** (task 2). Repaired in
+   8a50bb53c: each claim of the bound names the measure that holds it (this Mac measured; the
+   runner's unchanged hook only from the pairs the old logs print, of `started`; the new events
+   and the hook with 40 ms more on the runner an unmeasured estimate); each case prints both
+   p95 values on a pass; the stop rule's guessed 5 ms became the largest rise of a bare p95
+   over its best among the measures used. It then held, layer over the fixed p95-gap bound of
+   criterion 3: the rule checks the window's width and reserves no margin at the chosen bound
+   (unchanged at most 45 ms, slow at least 65 ms, an allowance of 12 ms: a bound of 60 ms lets a
+   slow hook that lost 12 ms to the bare tail pass at 53 ms). No refutation. **A design
+   choice**: the plan's rule (the window wider than the allowance, any bound in it) against a
+   rule that also places the bound with the allowance on each side; `stages/plan.md`, step 5,
+   takes it.
+2. **Which event task 2 times for each selector.** Repaired in 8372df90a: `corrections` on a
+   typed message with `collect = true`, a session of its own each run and the stand-in worker;
+   `load-fence` on a Bash test run of a repository that names the test; the rest on `started`.
+   It then held, at the cause: `precompact` still gets `started`, and
+   `src/lem/hooks/precompact.py:answer` returns before `phase_in` on any event but PreCompact
+   (`tests/hooks/test_precompact.py:test_precompact_gives_the_handoffs_headings_with_the_phase`
+   has the real event). No refutation. **A design choice**: the plan's events against the same
+   with `precompact` on a PreCompact event of a task with its session brief; step 5 takes it.
+3. **What keeps or ends the line at a tab change and at Back** (task 1). Repaired in
+   9e94ac0fb: a tab change of the same task keeps the line; Back does not bring it again, the
+   line taken out on `turbo:before-cache`. It then held, layer over the line's lifetime of
+   criterion 1: a tab is a frame visit with `data-turbo-action="advance"` (`parts.html:frame_attrs`),
+   whose `proposeVisitIfNavigatedWithAction` caches a clone of the page taken before the frame
+   renders, and `cacheSnapshot` sends `turbo:before-cache` (`viewWillCacheSnapshot` in the
+   bundle): a handler there clears the line the tab change kept, and the cached clone still
+   holds it for Back. No refutation. **A design choice**: the plan's `turbo:before-cache`
+   against an end of the line that tells a tab's frame visit from a visit to another view, and
+   keeps the line out of the clone a frame visit caches; step 5 takes it.
+4. **Does task 1 cover the act through the tailnet door.** Repaired in e2877ecdc: task 1 names
+   the three places that carry `agterm#go` (the head's `p.go` button, a row's `a.wr-verb`, a
+   row's `.wr-acts` button) and tests a failed line of the `.wr-acts` button through a row's
+   morph. Closed: settled, `src/lem/board/templates/waits.html:wait_row` and
+   `task/head.html`; settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- Each hook-cost case prints its two p95 values and their difference on a pass (question 1),
+  so that a passing Shadow CI run is a runner measure. It sits on criterion 3 ("beside the bound
+  are the measures it came from, at least one ... from a Shadow CI runner"). The reviewer's
+  word: a layer over the fixed p95-gap bound of criterion 3, which it holds.
+- The line taken out on `turbo:before-cache` (question 3). It sits on the line's lifetime of
+  criterion 1. The reviewer's word: a layer over that lifetime, and it holds (the design choice
+  above).
+
+Raised after the first turn, not argued: none. Refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the three places of the act (question 4); a tab change and Back, the Turbo source
+  path, and two tests (question 3).
+- Task 2: the event of each selector (question 2); the measure behind each claim, the print on
+  a pass and the stop rule (question 1).
+- Decisions of the plan: the lifetime's ends (question 3); a row's failure line (question 4).
+- What it will not verify: the runner's estimates and the load in the bare tail (question 1).
+
 ## Decisions of the plan
 
 - **The line's lifetime is that of its button in the page.** The plan takes "the next action at
