@@ -3,7 +3,10 @@ checked tip with a lease on Lem's last push, recorded before any call to the for
 pull request, adopted, edited or opened.
 
 A run cut off after the push finds it as its own; one cut off after the forge's call finds the
-pull request with its head at the pushed commit, and edits it only when its words differ.
+pull request with its head at the pushed commit, and edits it only when its words differ or it
+lacks a label the task wants (`model/landing/autonomous.py`). The push's write also writes the
+owner's merge mark of a task that runs without him and has none (`merge_mark.autonomous`), the
+first write of the step, which comes before every merge.
 """
 
 from functools import partial
@@ -11,9 +14,13 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import changes, push_said
 from lem.kernel.errors import Refusal
+from lem.model.landing import autonomous
+from lem.model.task import merge_mark
 from lem.records.landing.record import Pull
 
 if TYPE_CHECKING:
+    from datetime import datetime
+
     from lem.app.landing.frame import Context
     from lem.model.landing.propose import Proposal
     from lem.model.landing.world import World
@@ -49,7 +56,7 @@ def pushed(context: Context, *, push: bool) -> Record:
     forge; a commit that is not the checked tip is recorded, and refused."""
     record, world = context.record, context.world
     made = sent(context, lease(record, world)) if push else world.tip
-    record = context.write(record, partial(recorded, made=made))
+    record = context.write(record, partial(recorded, made=made, now=world.now))
     slug = record.task.slug
     if made != world.tip:
         raise Refusal(
@@ -60,9 +67,11 @@ def pushed(context: Context, *, push: bool) -> Record:
     return record
 
 
-def recorded(record: Record, *, made: str | None) -> Record:
+def recorded(record: Record, *, made: str | None, now: datetime) -> Record:
     """The record with the push of `made`, Lem's last push, among the heads no proposal the
-    forge confirmed holds yet."""
+    forge confirmed holds yet, and the owner's merge mark of a task that runs without him and
+    has none, written at `now`."""
+    record = merge_mark.autonomous(record, now)
     landing = record.landing
     before = landing.unconfirmed if landing else ()
     if made is not None and made not in before:
@@ -80,20 +89,25 @@ def lease(record: Record, world: World) -> str | None:
 
 
 def asked(context: Context, number: int | None, words: tuple[str, str]) -> Pull:
-    """A new pull request with `words` (its title and text), or the edit of `number`."""
+    """A new pull request with `words` (its title and text) and the labels the task wants, or
+    the edit of `number` that gives them."""
     forge, world = context.ports.forge, context.world
-    title, text = words
+    labels = autonomous.labels(context.record.task)
     if number is None:
-        made = forge.open_pull(world.branch, world.rules.base, title, text)
+        made = forge.open_pull(world.branch, world.rules.base, *words, labels=labels)
     else:
-        made = forge.update_pull(number, title, text)
+        made = forge.update_pull(number, *words, labels=labels)
     return Pull(number=made.number, url=made.url, title=made.title)
 
 
 def pulled(context: Context, proposal: Proposal, words: tuple[str, str]) -> Pull:
-    """The forge's pull request with `words`: the task's own, edited when its words
-    differ, else a new one."""
+    """The forge's pull request with `words`: the task's own, edited when its words differ or
+    it lacks a label the task wants, else a new one."""
     found = proposal.adopt
-    if found is not None and (found.title, found.body) == words:
+    if (
+        found is not None
+        and (found.title, found.body) == words
+        and autonomous.labelled(found, context.record.task)
+    ):
         return Pull(number=found.number, url=found.url, title=found.title)
     return asked(context, found.number if found else None, words)

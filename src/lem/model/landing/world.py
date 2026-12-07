@@ -72,7 +72,7 @@ class Rules(Frozen, frozen=True, kw_only=True):
 class PullSeen(Frozen, frozen=True, kw_only=True):
     """The task's pull request as the forge reports it now; `behind` when a rule of the base
     branch wants its head up to date with the base, and it is not (GitHub's `BEHIND`), which
-    the forge says again at each look."""
+    the forge says again at each look; `labels`, the names of its labels as they stand."""
 
     number: int
     url: str
@@ -90,6 +90,7 @@ class PullSeen(Frozen, frozen=True, kw_only=True):
     merged_head: Sha | None = None
     base_parent: Sha | None = None
     behind: bool = False
+    labels: tuple[str, ...] = ()
 
 
 class World(Frozen, frozen=True, kw_only=True):

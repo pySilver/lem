@@ -1,6 +1,8 @@
 """When a task first went alone, at any time of its life: the line of the pull request's head
 "It ran without the owner from ..." reads it (`app/landing/pr_head.py`;
-`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criteria 3, 6 and 8).
+`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criteria 3, 6 and 8), for a task that
+did not run without him from its start (`way.from_start`), which has the line "Autonomous: ..."
+in its place (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 2).
 
 A task goes alone by his "go alone", by his "busy", or as a night's task, and a "with me" or a
 "back" brings it back to him; each going alone leaves a fact on record that nothing clears: the

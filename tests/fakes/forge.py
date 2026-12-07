@@ -6,11 +6,12 @@ named), and a test sets what GitHub would do besides: a merge that waits in a qu
 (`queue`), a rule that refuses (`refuse`), a merge another hand made (`outside_merge`), a
 retarget (`retarget`), a closed pull request (`close`), a pull request GitHub calls conflicting
 (`conflicting`), a report that lags behind a merge (`lag`), an edit of the text that fails
-(`fail_edits`), a request the queue removes (`dequeue`), and a rule of the base branch that
-wants the head up to date with the base (`up_to_date`): an open request whose head lacks the
-base's head is then `behind`, and its merge is refused in gh's words. The queue merges only the
+(`fail_edits`), a label removed on GitHub (`unlabel`), a request the queue removes (`dequeue`),
+and a rule of the base branch that wants the head up to date with the base (`up_to_date`): an
+open request whose head lacks the base's head is then `behind`, and its merge is refused in gh's words. The queue merges only the
 head it accepted, of a request still open; else it removes the request and says why, as GitHub
-does. `merge_calls` counts every merge call, as trial R5 does. The comments of each pull
+does. `merge_calls` counts every merge call, as trial R5 does, `edits` names the pull request
+of each edit, and `labels` holds each label made on the repository. The comments of each pull
 request's conversation are `notes`, with the picture each one attached in `pictures`, and a post
 that fails is `fail_comments`; each comment it posts is by `login`, the account it runs as.
 """
@@ -41,6 +42,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from fakes.git import Landed
+    from lem.model.landing.autonomous import Label
     from lem.ports.forge_comment import Comment
 
 # What gh says first when GitHub shows the head behind its base and a rule of the base branch
@@ -85,6 +87,8 @@ class LocalForge:
     pictures: dict[int, tuple[str, str]] = field(default_factory=dict)
     comment_ids: int = 0
     fail_comments: bool = False
+    labels: dict[str, Label] = field(default_factory=dict)
+    edits: list[int] = field(default_factory=list)
 
     def url(self, number: int) -> str:
         """The address of the pull request `number`."""
@@ -112,7 +116,15 @@ class LocalForge:
             if pull.head_ref == head and base in {None, pull.base}
         )
 
-    def open_pull(self, head: str, base: str, title: str, body: str) -> Pull:
+    def open_pull(
+        self,
+        head: str,
+        base: str,
+        title: str,
+        body: str,
+        *,
+        labels: tuple[Label, ...] = (),
+    ) -> Pull:
         sha = self.remote.head_of(head)
         if sha is None:
             raise Unanswered("gh", f"no branch {head} on the remote")
@@ -130,16 +142,29 @@ class LocalForge:
             base=base,
             mergeable="mergeable",
             body=body,
+            labels=self.labelled(labels),
         )
         self.pulls[number] = pull
         self.bodies[number] = body
         return pull
 
-    def update_pull(self, number: int, title: str | None, body: str) -> Pull:
+    def update_pull(
+        self,
+        number: int,
+        title: str | None,
+        body: str,
+        *,
+        labels: tuple[Label, ...] = (),
+    ) -> Pull:
         if self.fail_edits:
             raise Unanswered("gh", "HTTP 502: the edit of the pull request failed")
-        named = self.pulls[number].title if title is None else title
-        self.pulls[number] = replace(self.pulls[number], title=named, body=body)
+        before = self.pulls[number]
+        named = before.title if title is None else title
+        added = tuple(n for n in self.labelled(labels) if n not in before.labels)
+        self.pulls[number] = replace(
+            before, title=named, body=body, labels=(*before.labels, *added)
+        )
+        self.edits.append(number)
         self.bodies[number] = body
         return self.pull(number)
 
@@ -233,6 +258,19 @@ class LocalForge:
         return self.remote.delete_remote(name.removeprefix("refs/heads/"), expect)
 
     # ---- what GitHub does besides ----
+
+    def labelled(self, labels: tuple[Label, ...]) -> tuple[str, ...]:
+        """Make each label on the repository, or set it again, as `gh label create --force`
+        does, and give their names."""
+        for label in labels:
+            self.labels[label.name] = label
+        return tuple(label.name for label in labels)
+
+    def unlabel(self, number: int, name: str) -> None:
+        """Someone removes the label `name` from the pull request on GitHub."""
+        pull = self.pulls[number]
+        kept = tuple(one for one in pull.labels if one != name)
+        self.pulls[number] = replace(pull, labels=kept)
 
     def merged(self, number: int, method: MergeMethod, text: MergeText) -> MergeOutcome:
         """Merge the pull request now."""

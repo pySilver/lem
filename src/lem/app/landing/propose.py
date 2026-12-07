@@ -33,6 +33,7 @@ from lem.app.landing import (
 from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
 from lem.kernel.errors import Refusal
 from lem.model.landing import feature_said, propose
+from lem.model.task import merge_mark
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -45,7 +46,9 @@ def written(
     context: Context, title: str, notes: str
 ) -> tuple[propose.Proposal, str, Context]:
     """The proposal and the pull request's text, or the refusal of the first gate the
-    request does not pass, before anything is written or pushed."""
+    request does not pass, before anything is written or pushed. Both read the record with the
+    owner's merge mark of a task that runs without him, which the push's write then writes
+    (`propose_push.recorded`), so that who merges and the text say his merge."""
     found = propose_seen.gathered(context, notes)
     facts = replace(
         found,
@@ -53,10 +56,12 @@ def written(
         events=pr_events.texts(context.folder, context.record),
         approved_onto=propose_onto.seen(context),
     )
-    proposal = propose.decide(context.record, context.world, facts, title)
+    record = merge_mark.autonomous(context.record, context.world.now)
+    proposal = propose.decide(record, context.world, facts, title)
     if isinstance(proposal, Refusal):
         raise proposal
     proposal, facts, record = propose_marks.marked(context, proposal, facts)
+    record = merge_mark.autonomous(record, context.world.now)
     return (
         proposal,
         pr_text.body(record, proposal, facts),

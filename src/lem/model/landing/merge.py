@@ -5,8 +5,9 @@ A merge is an intent written before the forge's call; under the merge lock an in
 is reconciled before any new call (`reconcile.py`), and the evidence is read again
 (`merge_evidence.py`). The merge agent merges a green request, which the newest review made the
 careful call on, where the settings let it, on its read's `merge` for the tip and base, careful
-or not, and never one the owner said he reviews before the merge (`Task.owner_review`), which
-the rule reads from the record under the merge lock, before an intent goes on record, nor a tip
+or not, and never one the owner said he reviews before the merge (`Task.owner_review`) nor one
+that runs without him (`way.autonomous`), which the rule reads from the record under the merge
+lock, before an intent goes on record, nor a tip
 that an earlier read called the owner on (`kept_read.called`).
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
@@ -45,6 +46,7 @@ STEP = "merge"
 NOT_GREEN = "the request is not green, so the owner merges it"
 NO_CALL = "no review that answered made the careful call for this change"
 REVIEWS = "the owner said he reviews this one before the merge"
+WITHOUT = "the task ran without the owner, so he reviews it before the merge"
 LAND_OWNER = 'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
 LAND_OWN = (
     'the owner\'s own settings make each merge his: branch.land is "owner" in his home or '
@@ -76,19 +78,20 @@ def authority(
     verdict: bool = True,
     known: merge_careful.Known = KNOWN_NONE,
 ) -> str | None:
-    """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`):
-    a feature, the owner's word that he reviews this one (`Task.owner_review`), the reasons it
-    is not green read again now, no careful call, the settings, an earlier read of the tip
-    that called him (`kept_read.called`), which no later read of any base undoes, and, with
-    `verdict`, the read that counts on origin's base now (`kept_read.counts`: the read that
-    covers it, else the read kept there), one read for the tip and that base, which an open gap
-    round on the tip holds (`merge_gap.held`). A careful request is no reason by itself. Without
-    `verdict` it is what the merge agent's brief says before it reads. With no world, the
-    owner list passes what it read of the settings (`known`): who lands, and whether a part
-    names the task. Who lands is `branch.land` as the team's, the local and the developer's
-    home file join, and its words say whose file it is (`merge_careful.own_land`). This is the
-    one place that decides whether the merge agent may merge: the server's merge, the merge
-    under its lock, the owner's wait and the merge agent's brief all ask it."""
+    """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`): a
+    feature, the owner's word that he reviews this one (`Task.owner_review`), a task that runs
+    without him (`way.autonomous`), mark or not, the reasons it is not green read again now, no
+    careful call, the settings, an earlier read of the tip that called him (`kept_read.called`),
+    which no later read of any base undoes, and, with `verdict`, the read that counts on origin's
+    base now (`kept_read.counts`: the read that covers it, else the read kept there), one read for
+    the tip and that base, which an open gap round on the tip holds (`merge_gap.held`). A careful
+    request is no reason by itself. Without `verdict` it is what the merge agent's brief says before
+    it reads. With no world, the owner list passes what it read of the settings (`known`): who
+    lands, and whether a part names the task. Who lands is `branch.land` as the team's, the local
+    and the developer's home file join, and its words say whose file it is
+    (`merge_careful.own_land`). This is the one place that decides whether the merge agent may
+    merge: the server's merge, the merge under its lock, the owner's wait and the merge agent's
+    brief all ask it."""
     landing = record.landing or Landing()
     last = newest(landing)
     # the read that counts with no reason of the owner's, since each such reason comes first
@@ -97,6 +100,7 @@ def authority(
     found = (
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
         (record.task.owner_review is not None, REVIEWS),
+        (merge_careful.runs_without(record), WITHOUT),
         (
             landing.proposed is None or bool(reasons_now(record, world)),
             NOT_GREEN,
