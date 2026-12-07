@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/adapters/claude_transcript.py:task_named
 added: 2026-12-07
 ---
@@ -13,4 +13,3 @@ the task `night-and-retro-from-his-questions`, `ClaudeHarness.transcripts` gives
 sessions of its `sessions.jsonl` and not the defender's transcript, and `lem corrections said`
 gives a message the owner typed in the defender's pane with `task: null`.
 
-Decided against: no reader shows the difference today; the guard's signs read only the transcripts of the task session's own pane (`app/sessions/signs.py:own_transcripts`), and no command calls `Harness.tokens`.
