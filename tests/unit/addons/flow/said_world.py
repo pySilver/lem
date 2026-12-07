@@ -75,6 +75,30 @@ def prompt(words: str, when: str, cwd: Path, form: str = "typed") -> dict[str, o
     }
 
 
+def queued(
+    words: object, when: str, cwd: Path, kind: str = "human"
+) -> dict[str, object]:
+    """An `attachment` record of a message sent while a turn ran, from `kind`, in the form of
+    Claude Code 2.1.335 (line 13029 of a transcript of the owner's, 2026-12-07)."""
+    message = {
+        "type": "queued_command",
+        "prompt": words,
+        "commandMode": "prompt",
+        "origin": {"kind": kind},
+        "timestamp": when,
+    }
+    if kind == "human":
+        message["humanTurn"] = True
+    return {
+        "type": "attachment",
+        "isSidechain": False,
+        "attachment": message,
+        "timestamp": when,
+        "cwd": str(cwd),
+        "sessionId": "s-main",
+    }
+
+
 def called(call: str, given: dict[str, object]) -> dict[str, object]:
     """An `assistant` record with one tool call."""
     use = {"type": "tool_use", "id": call, "name": "Bash", "input": given}

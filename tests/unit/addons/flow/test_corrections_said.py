@@ -83,7 +83,7 @@ def test_said_lists_each_word_of_the_owner_once_with_its_channel_moment_and_plac
         (
             "page",
             "2026-12-07T09:45:00Z",
-            "Are the criteria right?\nThe owner chose: Yes, the criteria hold\nsay 45 minutes",
+            "Are the criteria right?\nThe owner chose: Yes, the criteria hold",
             {"task": "gift-note"},
         ),
         ("typed", "2026-12-07T10:00:00Z", TYPED, {"session": "s-main"}),
@@ -143,6 +143,65 @@ def test_a_scheduled_prompt_lems_first_messages_and_other_repositories_words_are
         "words of a nested clone",
     ):
         assert other not in typed
+    assert heard.problems == ()
+
+
+def test_a_message_the_owner_sends_while_a_turn_runs_is_listed_once_as_typed(
+    tmp_path: Path,
+) -> None:
+    found = said_world.world(tmp_path)
+    checkout = found.checkout
+    picture = {"type": "image", "source": {"type": "base64", "data": "iVBO"}}
+    found.transcript(
+        checkout,
+        "s-main",
+        said_world.prompt(TYPED, said_world.at("13:30:00"), checkout),
+        said_world.queued(
+            "too much typing, lets to `--auto`", said_world.at("13:33:02"), checkout
+        ),
+        said_world.queued(
+            [{"type": "text", "text": "It looks weird [Image #1]"}, picture],
+            said_world.at("13:34:00"),
+            checkout,
+        ),
+        said_world.queued(
+            "<task-notification>b1 done</task-notification>",
+            said_world.at("13:35:00"),
+            checkout,
+            "task-notification",
+        ),
+        said_world.queued(
+            "[Subagent hand-back] the report",
+            said_world.at("13:36:00"),
+            checkout,
+            "peer",
+        ),
+        said_world.queued(
+            "words of another repository",
+            said_world.at("13:37:00"),
+            said_world.repository(found.root / "other"),
+        ),
+    )
+
+    heard = ClaudeSaid(checkout=found.checkout, environ=found.environ()).heard(
+        SINCE_MOMENT
+    )
+
+    assert [(one.channel, one.at, one.text, one.session) for one in heard.entries] == [
+        ("typed", datetime(2026, 12, 7, 13, 30, tzinfo=UTC), TYPED, "s-main"),
+        (
+            "typed",
+            datetime(2026, 12, 7, 13, 33, 2, tzinfo=UTC),
+            "too much typing, lets to `--auto`",
+            "s-main",
+        ),
+        (
+            "typed",
+            datetime(2026, 12, 7, 13, 34, tzinfo=UTC),
+            "It looks weird [Image #1]",
+            "s-main",
+        ),
+    ]
     assert heard.problems == ()
 
 
@@ -217,7 +276,7 @@ def test_lems_own_page_answers_come_from_the_task_records_once_and_the_inbox_and
 
     assert [entry.text for entry in heard] == [
         "Merge now?\nThe owner chose: Merge\nbefore noon",
-        "Are the criteria right?\nThe owner chose: Yes, the criteria hold\nsay 45 minutes",
+        "Are the criteria right?\nThe owner chose: Yes, the criteria hold",
     ]
     assert (
         pages_heard(tasks.every(found.where.state), datetime(2026, 12, 8, tzinfo=UTC))
@@ -264,6 +323,57 @@ def spoken(found: said_world.World, threads: Threads) -> said.Spoken:
         records=lambda: tasks.every(found.where.state),
     )
     return said.spoken(readers, SINCE_MOMENT)
+
+
+def test_a_note_on_the_owners_answer_on_the_criteria_page_is_listed_once_as_a_note(
+    tmp_path: Path,
+) -> None:
+    found = said_world.world(tmp_path)
+    said_world.pages(found)
+    found.plays(list={"threads": []})
+    folder = found.checkout / ".lem/state/tasks/gift-note/ask"
+
+    def answer(page: str, prompt: str, note: str | None) -> dict[str, object]:
+        given: dict[str, object] = {"key": "q-1", "prompt": prompt, "selected": ["Yes"]}
+        if note:
+            given["note"] = note
+        return {
+            "ts": "2026-12-07T09:44:00.000Z",
+            "target": {"filePath": str(folder / page / "page-1/page.md")},
+            "annotations": [
+                {
+                    "type": "COMMENT",
+                    "text": "Answer: Yes",
+                    "originalText": prompt,
+                    "questionAnswer": given,
+                }
+            ],
+        }
+
+    criteria = "Approve the criteria of gift-note?"
+    found.index(
+        "lem",
+        answer("q3", criteria, "say 45 minutes"),
+        answer("q4", criteria, None),
+        answer("q1", "Merge now?", "before noon"),
+    )
+
+    read = spoken(found, InboxCalls(checkout=found.checkout, environ=found.environ()))
+
+    assert [(one.channel, one.text, one.document) for one in read.entries] == [
+        (
+            "notes",
+            "say 45 minutes",
+            ".lem/state/tasks/gift-note/ask/q3/page-1/page.md",
+        ),
+        ("page", "Merge now?\nThe owner chose: Merge\nbefore noon", None),
+        (
+            "page",
+            "Are the criteria right?\nThe owner chose: Yes, the criteria hold",
+            None,
+        ),
+    ]
+    assert read.problems == ()
 
 
 def test_a_full_inbox_list_whose_oldest_thread_is_in_the_window_says_that_older_replies_may_be_missed(

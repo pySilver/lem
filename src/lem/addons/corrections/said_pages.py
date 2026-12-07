@@ -4,9 +4,11 @@ for `lem corrections said`.
 A page of an ask (`lem ask page SLUG ID`) records each answer in the task's record, an
 `records/asks.py:Answer` with `source` `page`, beside its question's prompt
 (`app/asks/page_took.py`); the answer on the criteria's page is the criteria wait's
-`records/questions.py:Answer` with `came` `page`, its option's label and his note
-(`app/asks/criteria_took.py:from_page`). An answer that came from the Inbox or the terminal is
-left out: the readers of those channels hold its words.
+`records/questions.py:Answer` with `came` `page` and its option's label
+(`app/asks/criteria_took.py:from_page`). His notes on the criteria's page are Plannotator's, and
+the notes reader lists each (`adapters/plannotator_notes.py`): the wait keeps none with his Yes,
+and a note it keeps with his No is one of those, so it is left out here. An answer that came
+from the Inbox or the terminal is left out: the readers of those channels hold its words.
 """
 
 from datetime import UTC, datetime
@@ -65,6 +67,6 @@ def of_ask(slug: str, question: Question, answer: Answer) -> Said:
 
 
 def of_wait(slug: str, asked: Waited, given: WaitAnswer) -> Said:
-    """The entry of his answer on the criteria's page: the option's label and his note."""
-    text = answer_text(asked.question, (given.label,), given.note)
+    """The entry of his answer on the criteria's page: the option's label."""
+    text = answer_text(asked.question, (given.label,))
     return Said(channel=PAGE, at=given.at, text=text, task=slug)

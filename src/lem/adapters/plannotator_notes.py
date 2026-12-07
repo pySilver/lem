@@ -12,17 +12,21 @@ is in the repository, so the name Plannotator gives a project does not matter.
 A note keeps its kind and the document's words as `quote`, and its `text` holds only his words:
 a `DELETION` has none, and its quote is the text he would remove. An answer on Lem's own question
 page (a note with a `questionAnswer` on a page in a task's folder) is the task's record's, which
-holds it, and is left out here. A note of a page on an agent's message names no document, and
-reaches the session pasted into a message the owner types.
+holds it, and is left out here, but for the note on his answer to the criteria's question
+(`criteria_text.question_of`): the criteria's wait keeps no note of its page
+(`said_pages.of_wait`), so that note is listed here, with only his note as its words. A note of
+a page on an agent's message names no document, and reaches the session pasted into a message
+the owner types.
 """
 
 from pathlib import Path
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 import msgspec
 
 from lem.adapters.plannotator_run import PROGRAM, PlannotatorRun, last_words
 from lem.adapters.said_reach import Window, Within
+from lem.model.asks.criteria_text import question_of
 from lem.ports.faults import Unanswered
 from lem.ports.said import Heard, Said
 from lem.store.places import STATE
@@ -37,6 +41,14 @@ TASKS = (STATE / "tasks").as_posix()
 ASKS = f"{TASKS}/"
 
 
+class Answered(msgspec.Struct, frozen=True, kw_only=True):
+    """The answer to a question that a note carries on a question page: the question's words,
+    and his note on his answer."""
+
+    prompt: str | None = None
+    note: str | None = None
+
+
 class Mark(msgspec.Struct, frozen=True, kw_only=True):
     """One note: its kind, his words, the words it marks, its document, and the answer to a
     question it carries on a question page."""
@@ -45,7 +57,17 @@ class Mark(msgspec.Struct, frozen=True, kw_only=True):
     text: str | None = None
     quote: str | None = msgspec.field(default=None, name="originalText")
     document: str | None = msgspec.field(default=None, name="documentPath")
-    answered: object | None = msgspec.field(default=None, name="questionAnswer")
+    answered: Answered | None = msgspec.field(default=None, name="questionAnswer")
+
+    def words_on(self, named: str) -> str | None:
+        """His words in the note on the document `named`, empty for a note with none; on Lem's
+        own page, None for an answer, but his note on his answer to the criteria's question."""
+        answered = self.answered
+        if answered is None or not named.startswith(ASKS):
+            return self.text or ""
+        slug = named.removeprefix(ASKS).split("/", 1)[0]
+        criteria = answered.prompt == question_of(slug)
+        return answered.note if criteria and answered.note else None
 
 
 class Document(msgspec.Struct, frozen=True, kw_only=True):
@@ -74,16 +96,25 @@ class Bundle(msgspec.Struct, frozen=True, kw_only=True):
     target: Target = msgspec.field(default_factory=Target)
     annotations: tuple[Mark, ...] = ()
 
+    @classmethod
+    def read(cls, line: bytes) -> Self | None:
+        """The page's end of one line of an index, or None for one that does not read."""
+        try:
+            return msgspec.json.decode(line, type=cls)
+        except msgspec.DecodeError:
+            return None
+
     def notes(self, window: Window, within: Within) -> Iterator[Said]:
         """Each of his notes on a document of the repository, in the window."""
         at = window.kept(self.ts)
         for mark in self.annotations if at else ():
             named = self.document_of(mark, within)
-            if named is not None and at is not None:
+            words = None if named is None else mark.words_on(named)
+            if words is not None and at is not None:
                 yield Said(
                     channel="notes",
                     at=at,
-                    text=mark.text or "",
+                    text=words,
                     document=named,
                     kind=mark.kind,
                     quote=mark.quote,
@@ -91,13 +122,11 @@ class Bundle(msgspec.Struct, frozen=True, kw_only=True):
 
     def document_of(self, mark: Mark, within: Within) -> str | None:
         """The document of the note `mark` by its path in the checkout; None for a note on no
-        document of the repository, or for an answer on Lem's own page."""
+        document of the repository."""
         document = mark.document or self.target.single()
         if document is None or not within.holds(document):
             return None
-        named = within.named(document)
-        asks = mark.answered is not None and named.startswith(ASKS)
-        return None if asks else named
+        return within.named(document)
 
 
 class PlannotatorNotes(PlannotatorRun):
@@ -131,18 +160,10 @@ def index_heard(index: Path, window: Window, within: Within) -> Heard:
         lines = index.read_bytes().splitlines()
     except OSError as error:
         return Heard(problems=(f"notes: {index} does not read: {error.strerror}",))
-    bundles = [bundle_of(line) for line in lines if line.strip()]
+    bundles = [Bundle.read(line) for line in lines if line.strip()]
     unread = bundles.count(None)
     notes = (
         note for one in filter(None, bundles) for note in one.notes(window, within)
     )
     problems = (f"notes: {unread} lines of {index} do not read",) if unread else ()
     return Heard(entries=tuple(notes), problems=problems)
-
-
-def bundle_of(line: bytes) -> Bundle | None:
-    """The page's end of one line of an index, or None for one that does not read."""
-    try:
-        return msgspec.json.decode(line, type=Bundle)
-    except msgspec.DecodeError:
-        return None

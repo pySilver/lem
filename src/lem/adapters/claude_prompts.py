@@ -9,6 +9,14 @@ opened their turn and come after it (read in the owner's transcripts, Claude Cod
 no `promptId` (a Claude Code before the key) is a prompt when it has words; a subagent's record
 (a sidechain) and a compaction's summary are none.
 
+A message a person sends while a turn runs opens no turn and is no `user` record: it is an
+`attachment` record whose `attachment` has the type `queued_command`, his words as `prompt` (a
+text, or blocks as a message's content) and `origin.kind` `human`; a task's notification, a
+peer's message and an automatic continuation come the same way with another `origin.kind` (83
+of his in the owner's transcripts of this repository, Claude Code 2.1.325 to 2.1.336, 2026-11-14
+to 2026-12-07, none of them also a `user` record). Only a reader of his words reads them
+(`queued`); the correction worker's hook runs for a prompt, and its test reads prompts only.
+
 The forms of a prompt's origin, from the owner's transcripts of Claude Code 2.1.332 to 2.1.337,
 the 7 days to 2026-12-07 (counted by the task night-and-retro-from-his-questions): typed,
 `turnOrigin` `human` and `origin.kind` `human` (591, of which 238 are Lem's first messages to a
@@ -26,7 +34,7 @@ words, never a drop of them.
 """
 
 import re
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Self
 
 import msgspec
 
@@ -43,12 +51,31 @@ BRIEFED = re.compile(
     r"follow it\."
 )
 TOOL_RESULT = "tool_result"
+QUEUED = "queued_command"
+
+# A message's content, as a `user` record and a queued message hold it: a text, or its blocks.
+type Blocks = str | tuple[claude_transcript.Part, ...] | None
 
 
 class Source(msgspec.Struct, frozen=True, kw_only=True):
     """Where a prompt came from, as its `origin` names it."""
 
     kind: str | None = None
+
+
+class Queued(msgspec.Struct, frozen=True, kw_only=True):
+    """What an `attachment` record holds, as far as a message sent while a turn ran needs it:
+    its type, the message's words and where it came from."""
+
+    kind: str = msgspec.field(default="", name="type")
+    words: Blocks = msgspec.field(default=None, name="prompt")
+    source: Source | None = msgspec.field(default=None, name="origin")
+
+    def said(self) -> str | None:
+        """The words of a message a person sent while a turn ran, as `text_of` reads them;
+        None for any other attachment."""
+        human = self.source is not None and self.source.kind == HUMAN
+        return text_of(self.words) if self.kind == QUEUED and human else None
 
 
 class Prompt(msgspec.Struct, frozen=True, kw_only=True):
@@ -66,21 +93,30 @@ class Prompt(msgspec.Struct, frozen=True, kw_only=True):
     turn_origin: str | None = msgspec.field(default=None, name="turnOrigin")
     source: Source | str | None = msgspec.field(default=None, name="origin")
     message: claude_transcript.Message | None = None
+    attachment: Queued | None = None
 
+    @classmethod
+    def read(cls, line: bytes) -> Self | None:
+        """The record of one line, or None for a line that is no record or does not read."""
+        try:
+            return msgspec.json.decode(line, type=cls)
+        except msgspec.DecodeError:
+            return None
 
-def prompt_of(line: bytes) -> Prompt | None:
-    """The record of one line, or None for a line that is no record or does not read."""
-    try:
-        return msgspec.json.decode(line, type=Prompt)
-    except msgspec.DecodeError:
+    def words(self, *, queued: bool) -> str | None:
+        """The words of a `user` record, as `text_of` reads its content, or with `queued` of a
+        message a person sent while a turn ran; None for any other record."""
+        if self.kind == "user":
+            return text_of(self.message.body if self.message else None)
+        if queued and self.kind == "attachment" and self.attachment:
+            return self.attachment.said()
         return None
 
 
-def words_of(prompt: Prompt) -> str | None:
-    """The words of a `user` record: its content when that is a text, else its text blocks
-    joined by line ends, past a picture; None for a record that holds a tool's result or no
+def text_of(body: Blocks) -> str | None:
+    """The words of a message's content: the content when that is a text, else its text blocks
+    joined by line ends, past a picture; None for content that holds a tool's result or no
     words."""
-    body = prompt.message.body if prompt.message else None
     if isinstance(body, str):
         return body or None
     parts = body or ()
@@ -90,11 +126,14 @@ def words_of(prompt: Prompt) -> str | None:
     return "\n".join(texts) if texts else None
 
 
-def opening(lines: Iterable[bytes]) -> Iterator[tuple[Prompt, str]]:
+def opening(
+    lines: Iterable[bytes], *, queued: bool = False
+) -> Iterator[tuple[Prompt, str]]:
     """Each prompt of the transcript's `lines` with its words, in order: the first record with
-    words of each `promptId`, and each record with words and no `promptId`."""
+    words of each `promptId`, and each record with words and no `promptId`; with `queued`, each
+    message a person sent while a turn ran too, which has no `promptId`."""
     ids: set[str] = set()
-    for prompt, words in worded(lines):
+    for prompt, words in worded(lines, queued=queued):
         if prompt.prompt_id in ids:
             continue
         if prompt.prompt_id:
@@ -102,19 +141,16 @@ def opening(lines: Iterable[bytes]) -> Iterator[tuple[Prompt, str]]:
         yield prompt, words
 
 
-def worded(lines: Iterable[bytes]) -> Iterator[tuple[Prompt, str]]:
-    """Each `user` record of the main thread with words, in order, but a compaction's
-    summary."""
+def worded(
+    lines: Iterable[bytes], *, queued: bool = False
+) -> Iterator[tuple[Prompt, str]]:
+    """Each `user` record of the main thread with words, in order, but a compaction's summary;
+    with `queued`, each message a person sent while a turn ran too."""
     for line in lines:
-        prompt = prompt_of(line)
-        if (
-            prompt is None
-            or prompt.kind != "user"
-            or prompt.sidechain
-            or prompt.compacted
-        ):
+        prompt = Prompt.read(line)
+        if prompt is None or prompt.sidechain or prompt.compacted:
             continue
-        words = words_of(prompt)
+        words = prompt.words(queued=queued)
         if words is not None:
             yield prompt, words
 
