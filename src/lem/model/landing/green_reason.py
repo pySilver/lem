@@ -20,7 +20,8 @@ The kinds, each the rule that gives it, and its subject:
   facts.
 - `unreviewed`: no answer covers the review now due (`green_review.review`); none.
 - `must-fix`: the review left a must-fix; the review that left it (`green_review.identity`):
-  the review keeps a count of them only, so a must-fix is told by its review.
+  the key names the review, not each must-fix it keeps (`Reviewed.must`), so a must-fix is told
+  by its review.
 - `uncovered`: the review does not cover the change as it is now; `stale` or `floor`. A read
   with no world gives none (`green_review.uncovered`).
 - `criterion-changed`: a criterion changed during the build (`green.changed`); the id of the

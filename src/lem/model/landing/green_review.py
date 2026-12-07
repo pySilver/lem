@@ -8,11 +8,11 @@ with no world cannot know gives no key there:
 - `unreviewed`: no answer covers the round now due: none answered, or the last two attempts
   were silent. The record alone shows it.
 - `must-fix`: the newest answered review left one; the review that left it (`identity`), since
-  the review keeps a count of them only: the same review is the same must-fix, and a later one
-  that leaves a must-fix leaves a new one. When the coverage's reason names it, its key goes
-  with no words of its own. When the owner chose to merge with them filed at the stop after
-  review rounds that keep leaving a must-fix, its words name his choice and each item
-  (`stop_merged.words`), and its key stays the same.
+  the key names the review, not each must-fix it keeps (`Reviewed.must`): the same review is the
+  same must-fix, and a later one that leaves a must-fix leaves a new one. When the coverage's
+  reason names it, its key goes with no words of its own. When the owner chose to merge with
+  them filed at the stop after review rounds that keep leaving a must-fix, its words name his
+  choice and each item (`stop_merged.words`), and its key stays the same.
 - `uncovered`: the newest answered review does not cover the change now, one key for each
   cause: `stale` (nobody reviewed what changed after it) and `floor` (it is less than the change
   gets at the least), the first with the reason's words. With no world the coverage is unknown,
