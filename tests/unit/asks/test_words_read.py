@@ -154,6 +154,25 @@ def test_a_line_counts_none_so_a_one_line_question_meets_no_limit(
     assert said.kind == "line"
 
 
+def test_the_lines_inside_a_line_s_block_past_its_prompt_and_options_count(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    """Review 1, should 1: only the marks, the prompt, the options and the guess of a line's
+    block are what the terminal says; prose between them is read in the Inbox, and counts."""
+    text = world.LINE_ASK.replace(
+        "Keep the empty cell for a missing note?\n",
+        f"Keep the empty cell for a missing note?\n{words(500)}\n",
+    )
+    assert counted_ask(text) == 500
+    with pytest.raises(Refusal) as refused:
+        world.put_ask(checkout, fake, world.ask_file(tmp_path / "session", text))
+    assert refused.value.code == "ask-words"
+    assert "the page has 500 words outside its closed folds, 300 at most" in (
+        refused.value.why
+    )
+    assert fake.messages == []
+
+
 def test_a_file_of_prose_around_one_bare_yes_or_no_counts_as_a_page(
     checkout: Path, fake: FakePlannotator, tmp_path: Path
 ) -> None:

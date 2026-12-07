@@ -88,9 +88,9 @@ its shape (`stages/interview.md`, "Without him"); any other question of it goes 
   options but a bare Yes and No, a picture or a chart. So a yes whose options say what each would
   cause is a page; for a line, write the bare form. In a talk it opens over this session (below).
 
-Past its title and a line's block, an ask holds 300 words at most (an unmeasured estimate,
-2026-12-06), a chart's labels counted and none in a closed `<details>` fold; a fold that never
-closes refuses it (`ask-words`).
+Past its title and a line's question and options, an ask holds 300 words at most (an unmeasured
+estimate, 2026-12-06), a chart's labels counted and none in a closed `<details>` fold; an unclosed
+fold refuses it (`ask-words`).
 
 An ask of the Inbox has a kind too, and its `say` is the one line above whatever its kind.
 

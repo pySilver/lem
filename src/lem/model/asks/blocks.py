@@ -3,7 +3,9 @@
 
 The first line of the block that is not a line of its own (`Replaces:`, `Stopped:`, `Holds up:`,
 `Stakes:`, `Shows:`, `Why:`, `Reversible:`, `Recommended:`) and not a choice is its question.
-Its choices are `model/asks/choices.py`'s.
+Its choices are `model/asks/choices.py`'s. Of a block that is a line, the terminal says its marks,
+its question, its options and its `Recommended:` line (`said_lines`), which the count of an ask's
+words leaves out (`app/asks/checked.py`).
 """
 
 import re
@@ -46,6 +48,30 @@ def words(line: str) -> bool:
     if indented or not line.strip() or OWN.match(line):
         return False
     return choices.choice_line(line) is None
+
+
+def guess_or_option(line: str) -> bool:
+    """Whether `line` of a block is its `Recommended:` line or one of its options."""
+    own = OWN.match(line)
+    if own is not None and own["name"].lower() == RECOMMENDED:
+        return True
+    return choices.choice_line(line) is not None
+
+
+def said_lines(lines: list[str], block: Read) -> set[int]:
+    """The places of the lines of the line's block `block` that the terminal says as its one
+    line: its opener and its `:::` line, its prompt, its options and its `Recommended:` line.
+    Every other line of the block is text the owner reads, and counts."""
+    # The lines past the opener, which stands at `block.first - 1`, to the block's end.
+    inside = range(block.first, block.last)
+    said = {spot for spot in inside if guess_or_option(lines[spot])}
+    said.add(block.first - 1)
+    worded = [spot for spot in inside if words(lines[spot])]
+    # Its prompt is its first line of words.
+    said.update(worded[:1])
+    if block.closed:
+        said.add(block.last - 1)
+    return said
 
 
 def read_block(
