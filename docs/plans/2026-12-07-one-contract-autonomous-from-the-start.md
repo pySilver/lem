@@ -211,6 +211,116 @@ and finds each old key with its value in what it wrote.
    each changed page is under its word aim. Serves no criterion: the change makes these documents
    false.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line), the seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; one reviewer sat, with no stand-in. Another
+  family than the defender's.
+- the defender: Claude Code, Opus 5.5 at `high` (its pane's status line).
+
+Six turns: the reviewer's list of 12 questions, the defender's 12 repairs, the reviewer's answers,
+the defender's one more answer on each question that held, the reviewer's last answers, and the
+close. No question was raised after the list, and no addition was refused.
+
+The list, numbered as the reviewer gave it:
+
+1. **A night task of 0.4.26 with no merge mark.** Repaired (61bee3d18): `lem land propose` writes
+   the owner's merge mark for every task that runs without him, in place of the open with the key
+   (Task 2, decision "`lem land propose` writes the owner's merge mark"). It held: a night task of
+   0.4.26 already proposed at the update, whose criteria the owner approves by his own word, goes to
+   the merge agent's merge with no new proposal (`model/landing/phases.py:opened`). The defender's
+   refutation (no night task record on this Mac, this repository's night opens no task, the path is
+   0.4.26's own) held too: criterion 4 reaches another installation. **A design choice**: the mark
+   at the proposal, as repaired, against a merge rule that reads the autonomous fact itself
+   (`model/landing/merge.py:authority`). `stages/plan.md`, step 5, decides it.
+2. **The approval of a task the key opened.** Repaired (9601b6c36): a night keeps `by_night`; a task
+   the key opened, and one of 0.4.26 that went alone by his word, take `alone_approval.py` without
+   `criteria_his` (the personas' read on either track, `--small` refused, `unread`). Settled, at the
+   cause (`model/criteria/alone_approval.py:in_his_name,unread`), settled by the two, not checked by
+   the review.
+3. **The order of an ask in a task that runs without him.** Repaired (0381f8607): more than one
+   fitting task queues it after each; none fitting takes no order, logged. It held: an order whose
+   name fits no task stays unresolved, and ruling "A task order in his words stays" (rulings line
+   94) keeps it; the defender's refutation (criterion 2 is newer and lets an autonomous task wait
+   only for a safety check or a machine fault) held too. **A design choice**: no order with the log,
+   as repaired, against a hold for him (`owner: order`) on a name that fits no task.
+   `stages/plan.md`, step 5, decides it.
+4. **Which fact says that a task ran without him from its start.** Repaired (dfd406191): the new
+   key `Task.autonomous`, written at the open; `autonomous(task)` and `from_start(task)` in
+   `model/owner/alone.py`. It held: a part made after the update from a feature of 0.4.26 that went
+   alone copies `autonomous` false; the defender's refutation (the check is `autonomous or mode ==
+   "alone"`, with no release field, since nothing else writes that mode) closed that part, and the
+   reviewer held on the line: such a part gets the old line "It ran without the owner from ..." with
+   its feature's moment, which comes before the part opened (`part_record.py:part_task` copies
+   `mode_since`; `went_alone.py:moments`). **A design choice**: the old line with the feature's
+   moment, as repaired, against a `from_start` true or a moment no earlier than the part's open
+   for such a part. `stages/plan.md`, step 5, decides it.
+5. **A removed field drops a value 0.4.26 wrote.** Repaired (cab5c1837): every field 0.4.26 reads
+   stays and is written back with its value; the test writes an old record through the new code and
+   finds each old key with its value. Settled, at the cause (`AGENTS.md`, the two-release rule;
+   `records/asks.py:Question`, `model/asks/page_cause.py:cause_of`), settled by the two, not checked
+   by the review.
+6. **His note on the criteria in a task of 0.4.26 that went alone.** Repaired (9601b6c36):
+   `approve_alone.py` and `criteria_asks.approved_alone` stay, and the interview's "Without him",
+   step 1, stays for such a task. It held: Task 4 deletes `app/asks/inbox_words.py`, whose
+   `threads_of` `app/asks/inbox_thread.py:read` (line 94) calls for every `lem ask took --inbox`;
+   the defender had no refutation. **A design choice**: Task 4 as written against Task 4 keeping
+   the task's thread finder (`inbox_words.ids_of`, `threads_of`) for the kept reply path.
+   `stages/plan.md`, step 5, decides it.
+7. **An adopted pull request without the label.** Repaired (69fd1fdd4): the pull request carries its
+   labels (`FIELDS`, `Pull`, `PullSeen`), and `propose_push.pulled` edits one without the label.
+   Settled, a layer over Task 2's label requirement, which criterion 3 holds
+   (`app/landing/propose_push.py:pulled`, `app/landing/pull_identity.py:seen`), settled by the two,
+   not checked by the review.
+8. **How the label is made.** Repaired (c9112e3d5): `gh label create autonomous --force` before each
+   create or edit that gives it, with no list read. It held: `--force` resets the color and
+   description of a label `autonomous` the owner made himself, and no ruling lets Lem do that; the
+   defender had no refutation. **A design choice**: `--force`, as repaired, against a read of that
+   one label by name before its create. `stages/plan.md`, step 5, decides it.
+9. **An old "busy" reply in the reply search.** Repaired (78506ce66): the reply search skips a reply
+   whose id is in `Task.heard`. It held for the wake path (`woken.fresh`, `old_listed.replies_to`);
+   the defender's refutation closed it: `replies.owners_after` filters through the same
+   `inbox_heard.answering` (`app/asks/replies.py:105`). Settled, a layer over Task 4's rule that the
+   five words are replies like any other, which criterion 5 holds, settled by the two, not checked
+   by the review.
+10. **`--auto` with `--plan-only`.** Repaired (8e80db2c4): the open refuses the two together.
+    Settled, at the cause (criterion 2; `model/task/plan_read.py:waiting`), settled by the two, not
+    checked by the review.
+11. **A literal mention of the key.** Repaired (0d028fc46): the key counts only as the bare last
+    word of his line, outside backticks and quotes. Settled (criterion 1; `stages/new.md`, "Open the
+    task"), settled by the two, not checked by the review.
+12. **A retry with another way.** Repaired (939f3fc11): the way is read from the record; a retry of
+    `lem task open` whose `--auto` differs from the record's `autonomous` is refused, and the first
+    lines come from the record. It held: a night's retry passes `--night` and no `--auto`, against a
+    record with `autonomous` true; the defender's refutation (the call's way is `--auto` or
+    `--night`, as `opening.py:fresh` makes it) held too, since Task 1 names the literal flag. **A
+    design choice**: the compare of the flag `--auto`, as written, against the compare of the
+    call's way (`--auto` or `--night`). `stages/plan.md`, step 5, decides it.
+
+The mechanisms the repairs added:
+
+- the merge mark written by the proposal (question 1), over the decision "`lem land propose`
+  writes the owner's merge mark", which rests on criterion 4 and `merge_mark.marked`: a changed
+  decision, open as a design choice;
+- the key `Task.autonomous` (question 4), over the decision that names it, which rests on criteria
+  3 and 6: a changed decision, open as a design choice;
+- the labels of a pull request and the edit of an adopted one (question 7): a layer over Task 2's
+  label requirement, which criterion 3 holds;
+- the heard test in the reply search (question 9): a layer over Task 4's rule, which criterion 5
+  holds;
+- the refusal of a retry with another way (question 12): a layer over the decision that the way is
+  chosen at the open, which criteria 1 and 5 hold, open as a design choice;
+- the refusal of `--auto` with `--plan-only` (question 10): a changed decision, at the cause.
+
+What changed in the plan, by task: the preamble of Tasks (question 5); Task 1 (questions 4, 10
+and 12); Task 2 (questions 1, 4, 7 and 8); Task 4 (question 9); Task 5 (questions 2 and 6); Task 6
+(questions 3, 11 and 12); the decisions of the plan (questions 1, 4, 8 and 10).
+
+Agreement carries no authority: the review before the pull request reads each settled position as a
+claim, not a fact.
+
 ## Decisions of the plan
 
 - **The autonomous path is the new key `Task.autonomous`, written at the open, with `mode
