@@ -64,7 +64,8 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
 - A merge that waits for you is one question with the link to the pull request and why the merge
   is yours. When the pull request is not green, the question lists each reason. When the base
   moved after the checks, the last line of the question tells this, with what the merge agent
-  says about the move. The message attaches the merge agent's review. It also attaches the explainer page,
+  says about the move. The message attaches the merge agent's review. When a reason tells you to
+  read the document of an event, the message attaches that document too. It also attaches the explainer page,
   which the session of the task makes. The page has a short summary, the reason, a tour of the
   files, a map of the risk and where to look.
   [`branch.explainer`](settings.md#configlemsettingstoml) stops the page. Each Before and After pair of the task's pictures shows side by side in the question, and

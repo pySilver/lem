@@ -1,6 +1,6 @@
 """A merge review in the owner's Inbox: the question it sends with the merge agent's review
-attached and no event of a pick by time, and the withdrawal after an answer at the Mac, also of a
-card's question that the release before put there."""
+attached, and the event document of each pick by time that its lines name, and the withdrawal
+after an answer at the Mac, also of a card's question that the release before put there."""
 
 import dataclasses
 import json
@@ -176,7 +176,7 @@ def test_a_merge_question_attaches_the_merge_agents_review_and_names_it_above_th
     )
 
 
-def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_no_event_of_it(
+def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_the_event_it_names(
     tmp_path: Path,
 ) -> None:
     from lem.records.decisions import Taken
@@ -230,16 +230,21 @@ def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_no_even
     drafted = prepare.prepare(here, "https://board.test.invalid", (found,), wait)
     assert drafted.payload is not None
     body = drafted.payload.body
+    # The pick is one of the reasons the request is not green, in the words of the pull
+    # request's text, which tell the owner to read the event's document: the message attaches
+    # it with its line, and its text does not stand in the question.
     assert body.startswith(
-        "Attached: the merge agent's review, `merge-review-1.md`.\n\n:::question\n"
+        "Attached: the merge agent's review, `merge-review-1.md`.\n\n"
+        "Attached: the event of decision 1, `event-1.md`.\n\n:::question\n"
     )
-    # The event's document does not go and its text does not stand in the question; the pick
-    # is one of the reasons the request is not green, in the words of the pull request's text,
-    # which name the document.
-    assert "What was asked" not in body and "Lem took" not in body
     assert "\n- decision 1 was taken without the owner" in body
+    assert "the owner reads event-1.md and rules" in body
+    assert "What was asked" not in body and "Lem took" not in body
     root = folder.resolve()
-    assert drafted.payload.attachments == (str(root / "merge-review-1.md"),)
+    assert drafted.payload.attachments == (
+        str(root / "merge-review-1.md"),
+        str(root / "event-1.md"),
+    )
 
 
 def test_a_reply_that_wakes_the_next_session_writes_nothing_in_lems_home_folder(
