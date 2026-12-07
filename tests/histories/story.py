@@ -133,7 +133,7 @@ class Story:
         facts = start.Facts()
         found = start.decide(self.record, self.world, facts, conflicting=conflicting)
         assert not isinstance(found, Refusal), found
-        self.record = begin.begun(self.record, found)
+        self.record = begin.begun(self.record, found, self.world)
 
     def rebase(self) -> None:
         """`base`'s effect: the tip rebased onto origin's base, which git's merge of the tip

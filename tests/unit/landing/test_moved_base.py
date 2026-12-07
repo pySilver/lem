@@ -81,7 +81,7 @@ def started(record: Record, seen: World) -> Record:
     """The record after `start` began the new round of an open task."""
     made = start.decide(record, seen, start.Facts(), conflicting=False)
     assert isinstance(made, Started), made
-    return begin.begun(record, made)
+    return begin.begun(record, made, seen)
 
 
 def put_on(record: Record, seen: World) -> Record:

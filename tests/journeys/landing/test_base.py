@@ -743,6 +743,22 @@ def test_a_conflict_needs_a_fresh_merge_read_after_a_nit_or_a_careful_call(
     reproposed_conflict(capsys, made(tmp_path, monkeypatch), case=case)
 
 
+def test_a_conflict_wake_github_no_longer_backs_starts_the_round_the_new_commit_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    assert world.record()["task"]["status"] == "open"
+    commit_in(world, "NOTES.md", "a note\n", "docs: add a note")
+    ok(CONFLICTING(capsys, world))
+    kept = landing(world)
+    assert kept["started"].get("conflicting", False) is False
+    states = [entry for entry in world.record()["journal"] if entry["kind"] == "state"]
+    assert states[-1]["line"] == (
+        "the branch has a new commit since the checks last ran: the checks run again"
+    )
+
+
 # Each new effect of `start` and `base` on its path, by the act's name and count: the stopped
 # rebase is undone before its record, and the record of the block or the conflict is last.
 def test_a_cut_after_the_block_of_no_checks_refuses_again_and_writes_nothing_twice(
