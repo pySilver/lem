@@ -85,5 +85,5 @@ JSON
 The input has the form of the retro's (`stages/learn.md`, "retro", step 4): `read`, and each
 proposal with exactly `area`, `move`, `body`, `source` and `where`. The command writes
 `night/YYYY-MM-DD.json` in the state folder, or adds after a run already there, and its result's
-`names` gives each proposal's name (`night of 2026-11-24 #1`). Where that file says the night opens no task, steps 1
+`names` gives each proposal's name (`night of 2026-11-24 #1`). Unless that file lets the night open a task, steps 1
 to 4 do not run, and the report holds the proposals' names alone.
