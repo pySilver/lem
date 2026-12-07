@@ -64,3 +64,10 @@ def placed(
         return found
     shown = explainer_address.addresses(bases, slug, path.name)
     return msgspec.structs.replace(found, board=shown.local, tailnet=shown.tailnet)
+
+
+def pages_of(folder: Path) -> list[Path]:
+    """The pages of the approvals and stops of the task whose folder is `folder`
+    (`explainer/KIND-N.html`), by their names; no page of a merge (`explainer/TIP/`)."""
+    found = (folder / FOLDER).glob(f"*{explainers.SUFFIX}")
+    return sorted(path for path in found if explainers.parsed(path.name) is not None)

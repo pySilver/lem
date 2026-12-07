@@ -39,7 +39,8 @@ def address(base: str, host: str, workspace: str, slug: str, name: str) -> str:
     """The board's address of the page `name`, its path inside the task's `explainer/` folder,
     on the board whose base address is `base`."""
     quoted = (quote(part, safe="") for part in (host, workspace))
-    return within("/".join((base.rstrip("/"), *quoted)), slug, name)
+    space = "/".join((base.rstrip("/"), *quoted))
+    return within(space, slug, name)
 
 
 def within(space: str, slug: str, name: str) -> str:

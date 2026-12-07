@@ -85,8 +85,9 @@ def taken(hold: Hold | None, name: str) -> Refusal | None:
         return None
     on_record = hold.explainer
     if on_record is None:
+        since = hold.since.strftime("%Y-%m-%d %H:%M")
         why = (
-            f"the plan waits since {hold.since:%Y-%m-%d %H:%M} UTC with no explainer page, as "
+            f"the plan waits since {since} UTC with no explainer page, as "
             f"the release before put it, and its message went without one; {name} goes with "
             "no message"
         )
@@ -119,10 +120,14 @@ def block(slug: str, kind: Stop, status: Status, now: Moment) -> Blocked:
 def held(record: Record, *, hold: Blocked) -> Record:
     """The record with the block `hold`, and the block in its journal."""
     task = record.task
-    entry = StateNoted(at=hold.since, status=task.status, hold="blocked", line=hold.why)
-    return replace(
-        record, task=replace(task, hold=hold), journal=(*record.journal, entry)
+    entry = StateNoted(
+        at=hold.since,
+        status=task.status,
+        hold="blocked",
+        line=hold.why,
     )
+    journal = (*record.journal, entry)
+    return replace(record, task=replace(task, hold=hold), journal=journal)
 
 
 def said(slug: str, hold: Blocked) -> str:

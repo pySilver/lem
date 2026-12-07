@@ -24,12 +24,10 @@ import msgspec
 from lem.app.decisions import breaker as breaking
 from lem.app.decisions.stopping import Asked
 from lem.app.landing.frame import bound
-from lem.cli import place, thread
+from lem.cli import place, stop_held, thread
 from lem.cli.words import choice
 from lem.kernel.envelope import Envelope
 from lem.model.owner import inbox_line
-from lem.model.task import stop_pages
-from lem.records.holds import Blocked
 from lem.store import places
 
 type Cause = Literal["irreversible", "criteria"]
@@ -46,14 +44,6 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     explainer: str | None = None
 
 
-class Held(msgspec.Struct, frozen=True, kw_only=True):
-    """A breaker whose page cannot be made: the task, and the block in its place."""
-
-    slug: str
-    blocked: bool
-    hold: Blocked
-
-
 def run(call: Call) -> Envelope:
     """Trip the breaker, hold the task, and say its line with the thread's address; or block
     the task, and say the block."""
@@ -66,13 +56,8 @@ def run(call: Call) -> Envelope:
         explainer=call.explainer,
     )
     made = breaking.tripped(bound(space), folder, call.slug, asked)
-    if isinstance(made, Blocked):
-        held = Held(slug=call.slug, blocked=True, hold=made)
-        return Envelope(
-            ok=True,
-            outcome=msgspec.Raw(msgspec.json.encode(held)),
-            say=stop_pages.said(call.slug, made),
-        )
+    if stop_held.blocked(made):
+        return stop_held.envelope(call.slug, made)
     link = thread.link(space, call.slug)
     return Envelope(
         ok=True,

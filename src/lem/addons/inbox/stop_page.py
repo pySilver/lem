@@ -20,6 +20,8 @@ from lem.model.landing.explainer import WHAT
 from lem.model.task import explainer_address, explainers
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.addons.inbox.payload import Material
     from lem.addons.inbox.records import Wait
     from lem.addons.inbox.source import RowFacts
@@ -36,9 +38,14 @@ def with_page(
     if name is None:
         return written
     folder = called.folder(found.row.task)
-    relative = explainers.relative(name)
-    page = shown.attached(folder, WHAT, relative)
-    address = None if link is None else explainer_address.within(link, wait.task, name)
-    line = explaining.line_of(name, str(folder / relative), address)
+    page = shown.attached(folder, WHAT, explainers.relative(name))
     missing = () if page.part.path else (framed.named(page),)
-    return replace(written, page=page, opening=(line, *missing))
+    opening = (line_of(folder, wait.task, name, link), *missing)
+    return replace(written, page=page, opening=opening)
+
+
+def line_of(folder: Path, slug: str, name: str, link: str | None) -> str:
+    """The "Explainer:" line of the page `name` in the task's folder `folder`, with its board
+    address under the workspace's address `link`, or its path alone with no link."""
+    address = None if link is None else explainer_address.within(link, slug, name)
+    return explaining.line_of(name, str(folder / explainers.relative(name)), address)

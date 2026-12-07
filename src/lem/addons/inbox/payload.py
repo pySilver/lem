@@ -99,8 +99,8 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     other) and the pictures in and under it, or the note where no session answers, with the
     same parts around it."""
     parts = asked(wait, found, written) if wait.session else noted(found, written)
-    under = framed.under(written.pictures)
-    return "\n\n".join(part for part in (*written.opening, *parts, *under) if part)
+    shown = (*written.opening, *parts, *framed.under(written.pictures))
+    return "\n\n".join(part for part in shown if part)
 
 
 def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:

@@ -23,7 +23,6 @@ if TYPE_CHECKING:
 
     from lem.records.base import Moment
     from lem.records.record import Record
-    from lem.store.places import Workspace
 
 
 class Waits(Frozen, frozen=True, kw_only=True):
@@ -44,7 +43,7 @@ def placed(record: Record, *, now: Moment, explainer: str) -> Record:
 
 
 def waits(
-    workspace: Workspace, slug: str, summary: Path, explainer: str | None
+    workspace: places.Workspace, slug: str, summary: Path, explainer: str | None
 ) -> Waits:
     """Hold the planned task `slug` for the owner's read of its plan, with the lead's summary
     of the file `summary` checked and copied into the task's folder first, and the hold
@@ -54,25 +53,36 @@ def waits(
     (`addons/inbox/rules.py`); the same text sends nothing. With no page and its skill not
     installed, the task is blocked instead."""
     record = release.checked(workspace.state, slug)
-    task = record.task
-    refused = plan_read.refusal(task)
-    if refused is not None:
-        raise refused
-    folder = places.task_folder(workspace.state, slug)
-    page = stop_page.decided(folder, workspace.checkout, task, "plan", explainer)
+    page = paged(workspace, record, explainer)
     if isinstance(page, Blocked):
         return blocked(workspace, record, page)
-    taken = stop_pages.taken(task.hold, page) if plan_read.waits(task) else None
-    if taken is not None:
-        raise taken
     plan_summary.kept(workspace.state, slug, summary)
-    if not plan_read.waits(task):
+    if not plan_read.waits(record.task):
         change = partial(placed, now=clock.now(), explainer=page)
         record = tasks.update(workspace.state, slug, change, record.revision)
     return waited(record)
 
 
-def blocked(workspace: Workspace, record: Record, hold: Blocked) -> Waits:
+def paged(
+    workspace: places.Workspace, record: Record, explainer: str | None
+) -> str | Blocked:
+    """The page `explainer` the plan of the task of `record` takes, or the block in its place
+    (`stop_page.decided`); refused for a task whose plan may not wait now, and for another page
+    than the one a plan that waits took."""
+    task = record.task
+    refused = plan_read.refusal(task)
+    if refused is not None:
+        raise refused
+    folder = places.task_folder(workspace.state, task.slug)
+    page = stop_page.decided(folder, workspace.checkout, task, "plan", explainer)
+    if isinstance(page, str) and plan_read.waits(task):
+        refused = stop_pages.taken(task.hold, page)
+    if refused is not None:
+        raise refused
+    return page
+
+
+def blocked(workspace: places.Workspace, record: Record, hold: Blocked) -> Waits:
     """Block the task of `record` with `hold`, in the place of its plan's wait."""
     change = partial(plan_read.blocked, hold=hold)
     slug = record.task.slug
