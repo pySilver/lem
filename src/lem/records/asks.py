@@ -116,8 +116,10 @@ class Ask(Frozen, frozen=True, kw_only=True):
     weekly digest counts its wait even after the prune cleared the criteria; and where it waits
     (`place`, `model/asks/place.py`): `session` for an ask of a talk, which nothing sends, and
     `inbox` for every other, which is each ask of the release before; and the number of the
-    criterion's change it asks the owner to confirm (`change`, `model/asks/change_ask.py`), none
-    for every other ask and for each ask of the release before."""
+    criterion's change it is about (`change`): the change it asks the owner to confirm
+    (`model/asks/change_ask.py`), or the change his No set back, whose new words Lem's question
+    after that No asks (`model/asks/change_follow.py`); none for every other ask and for each
+    ask of the release before."""
 
     id: str
     kind: Kind
