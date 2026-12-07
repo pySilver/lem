@@ -327,6 +327,9 @@ def test_in_a_tasks_session_a_landing_command_names_the_hand_over_which_answers(
         "3. Write `handoff.md` in the task directory",
         "`task: fix-the-login · from PHASE · written: YYYY-MM-DDTHH:MMZ`",
         "`## Settled`, `## Open`, `## Next step`, `## Failed` and `## Changed files`",
+        "Under `## Changed files`, one line for each file not committed yet",
+        "the committed work on one line by its commits",
+        "`none` when this session changed no file",
         "4. Run `lem session next fix-the-login --update`",
         (
             "5. Run `lem session close fix-the-login --session S-1 --why handoff "

@@ -164,8 +164,8 @@ comes), `ready` (the landing comes). Hand it on, in this order:
    task's record (a session that led its task from the shape through the build writes `from
    build` at `ready`; `lem session next` refuses another and names the one it wants), then what
    is settled, what is open, the next
-   step, what failed, and each file you changed by its path with its status. Link a plan, a record
-   or a commit by its path or its id, and copy no text of it.
+   step, what failed, and the changed files as the template's last part says. Link a plan, a
+   record or a commit by its path or its id, and copy no text of it.
 4. `lem session next SLUG`, and wait for its result. It opens the next session and prints its
    `say`, and `close` in its result, the line that closes this one. When it refuses, do its fix
    and run it again, and start no close before it printed `ok`: until then no session takes the

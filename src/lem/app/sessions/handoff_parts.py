@@ -1,17 +1,27 @@
 """The five parts of `handoff.md` under their headings, and the changed files its last part
-names: each `PATH`: STATUS on a line of its own, the path bare or in backquotes, or `none`
-(`templates/handoff.md`, `session.handoff_form` on `main`)."""
+names (`templates/handoff.md`, `session.handoff_form` on `main`).
+
+`## Changed files` takes the lines sessions write: one or more paths in backquotes (or one bare
+path), a colon and their one status; a line that names the commits of the committed work; or
+`none`, with or without a reason, alone in the part. In the transcripts of 2026-11-27 to
+2026-12-05, 30 of 133 checks refused a line of this part, and about 28 of its 29 distinct
+lines were of the first two kinds (an agent's scan, 2026-12-06)."""
 
 import itertools
 import re
 
 from lem.records.base import Frozen
 
-# A line of `## Changed files`: a path, bare or in backquotes, a colon, and its status.
-CHANGED = re.compile(
-    r"[-*]\s+(?:`(?P<quoted>[^`]+)`|(?P<bare>[^\s:`]+)):\s*(?P<status>\S.*)"
-)
-NONE = re.compile(r"(?:[-*]\s+)?none\.?", re.IGNORECASE)
+# A line of `## Changed files` that names files: what it names (paths in backquotes, words
+# beside them, or one bare path), a colon outside the backquotes, and the one status.
+CHANGED = re.compile(r"[-*]\s+(?P<what>(?:`[^`]*`|[^`:])+):\s*(?P<status>\S.*)")
+QUOTED = re.compile(r"`([^`]+)`")
+# One bare path, the whole of what a line names.
+BARE = re.compile(r"\A[^\s`]+\Z")
+# A line of the list that names a commit: an id of 7 to 40 hex digits, one of them a number.
+LISTED = re.compile(r"[-*]\s+\S.*")
+COMMIT = re.compile(r"\b(?=[0-9a-f]*[0-9])[0-9a-f]{7,40}\b")
+NONE = re.compile(r"(?:[-*]\s+)?none\b.*", re.IGNORECASE)
 # The five parts of the form, each by its heading in lower case and as written.
 PARTS = (
     ("settled", "Settled"),
@@ -35,15 +45,16 @@ class Changed(Frozen, frozen=True, kw_only=True):
 
 def lacking(parts: list[str]) -> Lacking:
     """The headings of the form with no words under them in `parts` (the titles and bodies of
-    the headings in turn), with the lines of `## Changed files` that name no path and status;
-    and the changed files."""
+    the headings in turn), with the lines of `## Changed files` that name no file, no commit
+    and no `none`; and the changed files."""
     bodies = bodies_of(parts)
     lacks = missing(bodies)
     wrong, changed = changed_of(bodies.get(CHANGED_FILES, ""))
     if wrong:
         lacks.append(
-            "a path and a status on each line of ## Changed files, as `PATH`: STATUS, and "
-            f"these lines have none: {wrong}"
+            "on each line of ## Changed files, files and their status (`PATH`, `PATH`: "
+            "STATUS), the commits of the committed work, or `none`, and these lines name "
+            f"none of them: {wrong}"
         )
     return lacks, changed
 
@@ -65,20 +76,27 @@ def key_of(title: str) -> str:
 
 
 def changed_of(body: str) -> tuple[str, tuple[Changed, ...]]:
-    """The lines of `## Changed files` that name no path and status, joined, and the changed
-    files; none for a part that says `none`."""
+    """The lines of `## Changed files` that name no file, no commit and no `none`, joined, and
+    the changed files; none for a part that says `none`."""
     lines = [line.strip() for line in body.splitlines() if line.strip()]
     if len(lines) == 1 and NONE.fullmatch(lines[0]):
         return "", ()
     read = tuple(map(changed_line, lines))
     wrong = "; ".join(one for one in read if isinstance(one, str))
-    return wrong, tuple(one for one in read if isinstance(one, Changed))
+    named = (one for one in read if not isinstance(one, str))
+    return wrong, tuple(itertools.chain.from_iterable(named))
 
 
-def changed_line(line: str) -> Changed | str:
-    """The changed file a line names, or the line as it is quoted for a refusal."""
+def changed_line(line: str) -> tuple[Changed, ...] | str:
+    """The changed files a line names, each path in backquotes (or its one bare path) with the
+    line's one status; none for a line that names the committed work by its commits; or the
+    line as it is quoted for a refusal."""
     found = CHANGED.fullmatch(line)
-    if found is None:
-        return repr(line)
-    path = found["quoted"] or found["bare"]
-    return Changed(path=path, status=found["status"].strip())
+    what = found["what"].strip() if found else ""
+    paths = QUOTED.findall(what) or BARE.findall(what)
+    if found and paths:
+        status = found["status"].strip()
+        return tuple(Changed(path=path, status=status) for path in paths)
+    if LISTED.fullmatch(line) and COMMIT.search(line):
+        return ()
+    return repr(line)
