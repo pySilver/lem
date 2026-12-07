@@ -1,5 +1,5 @@
 """The questions of a question page that a session opened, by the key its answer names each by,
-for the reader of the owner's answers (`claude_page_answers`).
+for the reader of the owner's answers (`claude_page_reads`).
 
 The owner's question tool, `huddle`, opens a page from a JSON spec in a file (`huddle PATH`,
 `huddle ask PATH`) or from one question on its line (`huddle q PROMPT OPTIONS`), and answers

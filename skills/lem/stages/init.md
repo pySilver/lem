@@ -445,8 +445,8 @@ itself at its end (`lem session close-job`) once he is not looking at it:
 - a retro each morning (`/lem retro`), so a correction that came back is on the board's
   "Backlog" before the next day's work, as an item the morning's reviewer passed, for him to start
   or drop;
-- a night run (`/lem night`), which takes the smallest backlog items without the owner and
-  leaves their pull requests for the morning.
+- a night run (`/lem night`), which takes the smallest backlog item without the owner and
+  leaves its pull request for the morning.
 
 Offer a job only when its first run has something to read, and say what that is. A retro reads
 landed tasks and the correction queue: in a repository with neither, say that it is worth adding

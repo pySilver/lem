@@ -3,8 +3,8 @@
     lem corrections worker PAYLOAD
 
 The correction hook starts it detached, with the file it wrote in `corrections-waiting/`; it
-removes the file, asks Jev on the machine's yes, and queues a lesson
-(`addons/corrections/worker.py`). Its output goes nowhere.
+removes the file, drops a prompt no person typed, asks Jev on the machine's yes, and queues a
+lesson (`addons/corrections/worker.py`). Its output goes nowhere.
 """
 
 import os

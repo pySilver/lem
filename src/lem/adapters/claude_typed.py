@@ -1,6 +1,6 @@
-"""What the owner typed in one Claude Code transcript of a repository: each prompt that task 2's
-test of a prompt's origin gives to a person (`claude_prompts.by_person`), whose `cwd` is in the
-repository and whose moment is in the window.
+"""What the owner typed in one Claude Code transcript of a repository: each prompt that the
+correction worker's test of a prompt's origin gives to a person (`claude_prompts.by_person`),
+whose `cwd` is in the repository and whose moment is in the window.
 
 A scheduled prompt, a peer's or a plugin's turn, a task's notification and Lem's launch line as
 a session's first prompt are none of his. A slash command is kept as he typed it, `/lem ARGS`
@@ -34,7 +34,7 @@ OUTPUTS = (
 def persons(lines: Iterable[bytes]) -> Iterator[tuple[claude_prompts.Prompt, str]]:
     """Each prompt of the transcript's `lines` that a person typed, with its words, in order:
     the session's first prompt that is not `isMeta` is the one where Lem's launch line is
-    Lem's, as task 2's test reads it (`claude_turn_origin.origin_in`)."""
+    Lem's, as the correction worker's test reads it (`claude_turn_origin.origin_in`)."""
     first: claude_prompts.Prompt | None = None
     for prompt, words in claude_prompts.opening(lines):
         if first is None and not prompt.meta:
