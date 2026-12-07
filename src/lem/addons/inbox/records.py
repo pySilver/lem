@@ -51,8 +51,8 @@ class Entry(Frozen, frozen=True, kw_only=True):
 
 
 class Taken(Frozen, frozen=True, kw_only=True):
-    """A task's thread and the owner's last message in it whose words the look took
-    (`words_taken.py`)."""
+    """A task's thread and the owner's last message in it whose words the look of Lem 0.4.26
+    took; this release writes none and keeps each it reads (0.4.28 or later may drop it)."""
 
     thread: str
     message: str
@@ -61,9 +61,9 @@ class Taken(Frozen, frozen=True, kw_only=True):
 class Record(Frozen, frozen=True, kw_only=True):
     """The board's last state of the Inbox, with the keys of the effects the last look had no
     time for, which the next look makes first (`unreached`), and, for each task's thread, the
-    owner's last message in it whose words the look took, so that the look reads a thread again
-    only after a new message of his (`taken`, a key beside the old ones: the two-release
-    rule)."""
+    owner's last message in it whose words the look of Lem 0.4.26 took (`taken`), which this
+    release reads by no code and writes back as it is, so that 0.4.26 reads them still: the
+    two-release rule; 0.4.28 or later may drop it."""
 
     door: Door = Door()
     entries: tuple[Entry, ...] = ()

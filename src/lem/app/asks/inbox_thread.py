@@ -5,9 +5,9 @@ them (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever
 The task's threads are those its asks' receipts name and those of the Inbox's list whose name is
 its slug (`inbox_words.ids_of`, one list call), so a reply under a message of the server's that
 no ask names is found too. Each thread is read once (`read_thread`, `format: "full"`). The reply
-the session names must be a message of the owner in one of them; the owner's "go alone" names
-none, and reads them all. A reply whose whole text is one of his five words is his word, which
-`app/owner/heard.py` takes, and no answer (`replies.py`).
+the session names must be a message of the owner in one of them; a read that names none reads
+them all. Any text of his is a reply like any other, but a reply that Lem 0.4.26 took as his
+word (`Task.heard`), which is no answer (`replies.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -28,6 +28,8 @@ if TYPE_CHECKING:
 type Replies = tuple[replies.Reply, ...]
 # The moment the Inbox took each message of the task's threads, by its id.
 type Dates = dict[str, Moment]
+# The task's threads, each by its id.
+type Threads = dict[str, Thread]
 
 
 class ThreadsRead(Frozen, frozen=True, kw_only=True):
@@ -68,16 +70,19 @@ def messages_of(
     return tuple((ask, message) for ask, message in found if message is not None)
 
 
-def unhandled_of(threads: dict[str, Thread], asks: tuple[Ask, ...]) -> Replies:
+def unhandled_of(
+    threads: Threads, asks: tuple[Ask, ...], heard: replies.Heard
+) -> Replies:
     """Each reply of the owner after the message of an ask that waits, that no `took` handled,
-    thread by thread in their order."""
+    but those in `heard`, which Lem 0.4.26 took as his word, thread by thread in their
+    order."""
     waiting = [ask for ask in asks if made.waiting(ask)]
     found: list[replies.Reply] = []
     for thread_id, thread in threads.items():
         mine = tuple(
             ask for ask in waiting if ask.receipt and ask.receipt.thread_id == thread_id
         )
-        found.extend(replies.of_thread(thread, mine))
+        found.extend(replies.of_thread(thread, mine, heard))
     return tuple(found)
 
 
@@ -87,15 +92,14 @@ def reply_notes(reply: replies.Reply) -> tuple[Note, ...]:
 
 
 def read(record: Record, reply_id: str | None, plannotator: Plannotator) -> ThreadsRead:
-    """The task's threads after the owner's reply `reply_id`, or with no reply named, as the
-    owner's "go alone" reads them before it takes his questions; refused with no Inbox that
-    runs, or for a reply that is not his in them."""
+    """The task's threads after the owner's reply `reply_id`, or every reply with none named;
+    refused with no Inbox that runs, or for a reply that is not his in them."""
     inboxes.running(plannotator)
     threads = inbox_words.threads_of(record, plannotator)
     if reply_id is not None:
         named(threads, reply_id, record.task.slug)
     sent = tuple(ask for ask in record.task.asks if ask.receipt)
-    unhandled = unhandled_of(threads, sent)
+    unhandled = unhandled_of(threads, sent, record.task.heard)
     notes = tuple(note for reply in unhandled for note in reply_notes(reply))
     return ThreadsRead(
         messages=messages_of(threads, sent),

@@ -1,7 +1,10 @@
-"""The owner's note on the criteria, sent in his Inbox before "go alone", stays for the task's
-session, and the task goes on alone with the criteria his note asks for; after the session's
-approval without him, no question of the old criteria waits in his Inbox (criteria 1 and 3 of
-`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
+"""The owner's note on the criteria, sent in his Inbox before his "go alone" of Lem 0.4.26, stays
+for the task's session, and the task goes on alone with the criteria his note asks for; after the
+session's approval without him, no question of the old criteria waits in his Inbox (criteria 1 and
+3 of `docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1; question 6 of the plan
+talk of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`). This release has no
+"go alone", so each case writes the record as that word of 0.4.26 left it, with the criteria's
+question still open, as 0.4.26 left it under his note (`alone_world.worded_before`).
 
 A talk's criteria wait in the session and never reach his Inbox (the owner's ruling of
 2026-12-05, `docs/plans/2026-12-05-one-question-one-place.md`). So each case builds a criteria
@@ -24,7 +27,6 @@ from lem.app.criteria import (
     change,
     persona,
 )
-from lem.app.tasks import alone_acts
 from lem.cli.criteria import approve as approve_command
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
@@ -121,13 +123,6 @@ def answered(found: World, pick: str | None, note: str) -> str:
     answer = ThreadAnswer(selected=(pick,), note=note)
     return found.inbox.owner_answers(
         "msg_1", {"msg_1/q-1": answer}, "Answered 1 question."
-    )
-
-
-def line(reply: str) -> str:
-    return (
-        "the owner's note on the criteria waits for the session: "
-        f"lem ask took {SLUG} --inbox {reply} gives his words"
     )
 
 
@@ -238,7 +233,7 @@ def ends_with_his_criteria(found: World, made: Approval) -> None:
     assert withdrew_the_old_question(found)
 
 
-# ---- criterion 1: "go alone" ----
+# ---- criterion 1: his note before his "go alone" of Lem 0.4.26 ----
 
 
 def test_go_alone_keeps_his_no_with_a_note_for_the_session_which_changes_the_criteria(
@@ -249,10 +244,7 @@ def test_go_alone_keeps_his_no_with_a_note_for_the_session_which_changes_the_cri
     talk's criteria wait in the session (the owner's ruling of 2026-12-05)."""
     ask = asked(shop)
     reply = answered(shop, "No", NOTE)
-    (went,) = shop.said("alone").tasks
-    assert went.changed
-    assert went.criteria == line(reply)
-    assert went.picks == ()
+    shop.worded("alone")
     assert states(shop) == ["open"]
     assert shop.inbox.states["msg_1/q-1"] == "sent"
     assert withdrawals(shop) == []
@@ -274,8 +266,7 @@ def test_a_direction_with_no_pick_is_closed_by_the_approval_without_him(
     criteria wait in the session (the owner's ruling of 2026-12-05)."""
     asked(shop)
     reply = answered(shop, None, DIRECTION)
-    (went,) = shop.said("alone").tasks
-    assert went.criteria == line(reply)
+    shop.worded("alone")
     assert his_words(shop, reply) == [DIRECTION]
     assert reply in listed(shop)
     read_of(shop, EVERY_ROW)
@@ -296,8 +287,8 @@ def test_a_direction_with_his_yes_stays_his_own_yes_after_go_alone(
     in the session (the owner's ruling of 2026-12-05)."""
     ask = asked(shop)
     reply = answered(shop, "Yes", DIRECTION)
-    (went,) = shop.said("alone").tasks
-    assert went.criteria == line(reply)
+    shop.worded("alone")
+    assert reply in listed(shop)
     assert ask.criteria is not None
     yes = approve.Asked(by="owner", shown=ask.criteria.shown)
     given = (ask.criteria.question, "inbox")
@@ -329,9 +320,9 @@ def test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion(
     criteria_put.put(shop.checkout, SLUG, asks.SESSION, shop.inbox)
     assert shop.read().task.asks[-1].kind == "line"
     reply = answered(shop, "No", NOTE)
-    (went,) = shop.said("alone").tasks
-    assert went.criteria == line(reply)
+    shop.worded("alone")
     assert states(shop) == ["open"]
+    assert reply in listed(shop)
     sheet_path(shop).write_text(SMALL_NO_ARCHIVED, encoding="utf-8")
     read_of(shop, SMALL_NO_ARCHIVED)
     made = approved_alone(shop, monkeypatch)
@@ -351,7 +342,7 @@ def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_wit
     Lem 0.4.26: a talk's criteria wait in the session (the owner's ruling of 2026-12-05)."""
     asked(shop)
     answered(shop, None, DIRECTION)
-    shop.said("alone")
+    shop.worded("alone")
     read_of(shop, EVERY_ROW)
     shop.inbox.inbox_runs = False
     with pytest.raises(Refusal) as caught:
@@ -363,23 +354,3 @@ def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_wit
     assert [one.by for one in task.criteria.approvals] == ["alone"]
     assert states(shop) == ["withdrawn"]
     assert [one.body for ask in task.asks for one in ask.due] == [ALONE_LINE]
-
-
-def test_the_line_of_his_note_names_lem_ask_show_when_no_reply_carries_it() -> None:
-    assert alone_acts.criteria_line(SLUG, ()) == (
-        "the owner's note on the criteria waits for the session: "
-        f"lem ask show {SLUG} lists his reply"
-    )
-
-
-def test_no_note_on_the_criteria_withdraws_their_question_as_before(
-    shop: World,
-) -> None:
-    """With no note, go alone withdraws the criteria question. Its criteria question is in his Inbox
-    as the criteria of a request somebody else wrote under his "busy" of Lem 0.4.26: a talk's
-    criteria wait in the session (the owner's ruling of 2026-12-05)."""
-    asked(shop)
-    (went,) = shop.said("alone").tasks
-    assert went.criteria is None
-    assert states(shop) == ["withdrawn"]
-    assert withdrawals(shop) == ["No longer asked: you said go alone"]

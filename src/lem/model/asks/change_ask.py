@@ -6,9 +6,9 @@ Lem writes the ask from the change, as it writes the criteria's ask, and in the 
 change, so no session can stop between the two: a heading, then one `:::question` whose first
 line holds the whole question, `Before: WAS. After: NOW. Yes or No?`, which a line says in the
 terminal as it is (`blocks.read_block` keeps the first line), and a bare Yes and No. It carries
-no `Recommended:` line: the change is his own, and Lem takes no pick for him, so "go alone"
-leaves it open (`alone_picks.taken`). The ask keeps the change's number in its key
-`change`. His Yes keeps the change; the write of his No records it back (`change_back.py`).
+no `Recommended:` line: the change is his own, and Lem takes no pick for him. The ask keeps the
+change's number in its key `change`. His Yes keeps the change; the write of his No records it
+back (`change_back.py`).
 
 A criterion whose text holds a picture, a table or a chart makes the ask a page (`kind.py`), which
 carries the explainer the session made for it, as every page that reaches the owner does

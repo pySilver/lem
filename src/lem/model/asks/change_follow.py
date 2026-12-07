@@ -5,11 +5,11 @@ say instead, in his words.
 The write of his No records the change back and this question in one write
 (`change_back.answered`), so no session can stop between the two, and the question has the place
 of the change's ask: the task's session when he typed his help there, else the task's thread in
-his Inbox. It is one `:::question-text`, whose first line holds the whole question, and
-it keeps the change's number in its key `change`, as the change's ask does: "go alone"
-leaves it open (`alone_picks.taken`), and a question in words has no option that Lem could take,
-so nobody words his criterion for him. An ask of the Inbox goes out with the next `lem ask show`,
-or with the look of Lem's board server while the task has no live session (`kept.unsent`).
+his Inbox. It is one `:::question-text`, whose first line holds the whole question, and it keeps
+the change's number in its key `change`, as the change's ask does, and a question in words has no
+option that Lem could take, so nobody words his criterion for him. An ask of the Inbox goes out
+with the next `lem ask show`, or with the look of Lem's board server while the task has no live
+session (`kept.unsent`).
 
 A criterion with a picture, a table or a chart makes the question a page, as it made the change's
 ask one, which came with its explainer (`explaining.py`). The question is written in the write of

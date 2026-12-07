@@ -29,8 +29,7 @@ def tick(
     """Send the weekly digest when it is due and take the owner's notes on the told files,
     before the look and whatever waits (`before.py`), then look at the workspace; the fault of
     each step is the problem of the look's record beside the look's own, and stops no merge
-    question. His words in the tasks' threads were taken before, for every workspace at once
-    (`schedule.py`, `words.py`)."""
+    question."""
     problems = before.steps(workspace, local, transport)
     record = looked(workspace, now, link, transport)
     for problem in problems:

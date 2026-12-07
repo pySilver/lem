@@ -1,64 +1,21 @@
-"""The owner's words in a task's threads: a reply of his whose whole text is one of his words
-(`model/owner/words.py`) and that no take of a word took yet (`Task.heard`) is heard, with the
-moment the Inbox took it (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 3).
-Such a reply is his word, and never a reply to an ask (`replies.py`)."""
+"""Which message of a task's thread is a reply of the owner's that may answer an ask
+(`replies.py`): every message of his, whatever its text, but one that Lem 0.4.26 took as his word
+("go alone", "with me", "busy", "back") and kept on the task's record (`Task.heard`), so that
+such a reply never comes back as a note on an ask that still waits
+(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 4 and question 9 of its
+plan talk). 0.4.28 or later may drop the test of `Task.heard` with the key."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.owner import words
-from lem.records.base import Frozen, Moment
-
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Collection
 
-    from lem.ports.plannotator_threads import Thread, ThreadMessage
-    from lem.records.record import Record
+    from lem.ports.plannotator_threads import ThreadMessage
 
 PERSON = "person"
 
 
-class Heard(Frozen, frozen=True, kw_only=True):
-    """One word of the owner's in a reply: the reply, its thread, the word, and the moment the
-    Inbox took it."""
-
-    reply: str
-    thread: str
-    word: words.Spoken
-    at: Moment
-
-
-class WordTaken(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """What a take of one word did: the reply, the word, the line for the owner (or why the
-    word waits for the next take), and whether the reply is taken for good."""
-
-    reply: str
-    word: words.Spoken
-    said: str
-    took: bool
-
-
-def answering(message: ThreadMessage) -> bool:
-    """Whether `message` is the owner's and no word of his: a reply that may answer an ask."""
-    return message.author.kind == PERSON and words.word_of(message.body) is None
-
-
-def heard_of(record: Record, thread: Thread) -> list[Heard]:
-    """Each word of the owner's in `thread` that no take took."""
-    found: list[Heard] = []
-    for message in thread.messages:
-        if message.author.kind != PERSON or message.id in record.task.heard:
-            continue
-        word = words.word_of(message.body)
-        if word is not None:
-            at = message.created_at
-            found.append(
-                Heard(reply=message.id, thread=thread.thread_id, word=word, at=at)
-            )
-    return found
-
-
-def heard_in(record: Record, threads: Iterable[Thread]) -> tuple[Heard, ...]:
-    """Each word of the owner's in the task's `threads` that no take took, by the moment the
-    Inbox took it."""
-    found = [one for thread in threads for one in heard_of(record, thread)]
-    return tuple(sorted(found, key=lambda one: one.at))
+def answering(message: ThreadMessage, heard: Collection[str]) -> bool:
+    """Whether `message` is the owner's and no reply that Lem 0.4.26 took as his word, whose
+    ids are `heard`: a reply that may answer an ask."""
+    return message.author.kind == PERSON and message.id not in heard

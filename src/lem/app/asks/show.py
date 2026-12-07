@@ -22,15 +22,7 @@ answer to the wait the note names, and asks nothing again that he answered there
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import (
-    due,
-    inbox_heard,
-    late_listed,
-    old_listed,
-    old_notes,
-    replies,
-    send,
-)
+from lem.app.asks import due, late_listed, old_listed, old_notes, replies, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
@@ -61,9 +53,8 @@ class Listed(Frozen, frozen=True, kw_only=True):
 
 class Shown(Frozen, frozen=True, kw_only=True):
     """The task's asks, those this command sent, the owner's replies no `took` handled, the
-    waits no ask carries, each effect an answer owes that did not run and stays due, the
-    notes of the release before that the server keeps, with his replies to each, and each word
-    of his from the Inbox that the command took first (`app/owner/heard.py`)."""
+    waits no ask carries, each effect an answer owes that did not run and stays due, and the
+    notes of the release before that the server keeps, with his replies to each."""
 
     asks: tuple[Listed, ...]
     sent: tuple[str, ...]
@@ -71,7 +62,6 @@ class Shown(Frozen, frozen=True, kw_only=True):
     waits: tuple[waits.Wait, ...]
     due: tuple[str, ...] = ()
     old: tuple[old_listed.Listed, ...] = ()
-    words: tuple[inbox_heard.WordTaken, ...] = ()
 
 
 def listed(ask: Ask) -> Listed:
@@ -118,10 +108,14 @@ def show(folder: Path, slug: str, inbox: Plannotator, claude: str | None) -> Sho
     return Shown(
         asks=tuple(map(listed, record.task.asks)),
         sent=sent,
-        replies=replies.unhandled(inbox, late_listed.scanned(record, inbox)),
+        replies=replies.unhandled(
+            inbox, late_listed.scanned(record, inbox), record.task.heard
+        ),
         waits=waits.unasked(record.task),
         due=failed,
-        old=old_listed.read(places.task_folder(state, slug), slug, inbox)
+        old=old_listed.read(
+            (places.task_folder(state, slug), slug), record.task.heard, inbox
+        )
         if notes
         else (),
     )

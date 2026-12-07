@@ -153,9 +153,9 @@ def test_his_go_alone_after_his_with_me_on_a_nights_task_takes_its_next_question
     opened = nights_task(world.checkout).task
     assert alone(opened) == Alone(alone=True, by="night")
     assert takes_options(opened) is False
-    world.said("with-me", WITH_ME, TIDY)
+    world.worded("with-me", WITH_ME, TIDY)
     assert alone(world.read(TIDY).task) == Alone(alone=False)
-    world.said("alone", GO_ALONE, TIDY)
+    world.worded("alone", GO_ALONE, TIDY)
     sent_alone = world.read(TIDY).task
     assert alone(sent_alone) == Alone(alone=True, by="word")
     assert takes_options(sent_alone) is True
@@ -227,7 +227,7 @@ def gone_on(world: alone_world.World) -> Record:
     release before this one, the owner's "go alone" at 09:00 on this release, and its breaker at
     11:00, after which this release's go-on writes tidy-export-names-2 on the release before."""
     nights_task(world.checkout)
-    world.said("alone", GO_ALONE, TIDY)
+    world.worded("alone", GO_ALONE, TIDY)
     began = replace(world.read(TIDY), release=BEFORE)
     went = resumes.breaker_task(began.task, GONE_ON, 1, BREAKER_AT)
     state = world.checkout / places.STATE

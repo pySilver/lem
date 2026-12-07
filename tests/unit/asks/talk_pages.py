@@ -1,46 +1,18 @@
-"""A talk's page and the owner's word over it, for the cases of a page's end (criteria 2, 6 and 7
-of `docs/plans/2026-12-05-one-question-one-place.md`, task 2): the ask of a talk or its criteria
-asked as one page over the session, his "go alone" said in another session, and the
-personas' read of the criteria."""
+"""A talk's page, for the cases of a page's end (criteria 2 and 7 of
+`docs/plans/2026-12-05-one-question-one-place.md`, task 2): the ask of a talk or its criteria
+asked as one page over the session."""
 
-from datetime import UTC, datetime
-from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.criteria import persona
-from lem.app.tasks import alone, alone_reach
-from lem.model.criteria import digest, reads
-from lem.model.criteria.read import sheet_of
-from lem.model.task.alone_word import Said, Word
-from lem.records.decisions import Taken
 from unit.asks import world
 from unit.criteria.world import FULL
-from unit.sessions.terminal import with_caller
-from unit.sessions.world import here_of
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from pathlib import Path
 
     from lem.records.asks import Ask
-    from lem.records.record import Record
     from lem.records.task import Shape
     from unit.asks.pages import Pages
-
-EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
-
-
-def reach_of(checkout: Path, fake: Pages) -> alone_reach.Reach:
-    """The reach of the owner's word, said in another session of his, with the page's fake as
-    the Inbox and the page's program."""
-    here = here_of(checkout, with_caller())
-    return alone_reach.Reach(here=here, inbox=fake)
-
-
-def worded(checkout: Path, fake: Pages, said: Said) -> Callable[[], object]:
-    """The owner's "go alone" on the task, said at eight in another session."""
-    reach = reach_of(checkout, fake)
-    return partial(alone.said, reach, world.SLUG, Word(said=said, at=EIGHT))
 
 
 def put(checkout: Path, fake: Pages, tmp_path: Path, text: str = world.TWO_ASK) -> Ask:
@@ -64,30 +36,3 @@ def criteria_asked(checkout: Path, fake: Pages, shape: Shape | None = None) -> P
         "page",
     )
     return path
-
-
-def read_by_the_personas(checkout: Path, path: Path) -> None:
-    """The personas' read of the criteria of `path`, ended with two answers."""
-    found = sheet_of(path.read_text(encoding="utf-8"), path.name)
-    persona.noted(
-        checkout,
-        world.SLUG,
-        ("done", "lem"),
-        reads.Found(
-            asked=2,
-            answered=2,
-            families=("opus",),
-            criteria=len(found.criteria),
-            flagged=0,
-            digest=digest.of_texts(found.size, found.criteria),
-        ),
-    )
-
-
-def lems(record: Record) -> list[Taken]:
-    """The decisions of Lem's on record."""
-    return [
-        one
-        for one in record.task.decisions
-        if isinstance(one, Taken) and one.by == "lem"
-    ]

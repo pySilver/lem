@@ -6,8 +6,8 @@ that withdrawal among them, refused with the approval on record when one fails, 
 the next `lem ask show`
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
 
-A note of his on the criteria keeps their ask open past "go alone" until the session
-reads it (`app/tasks/alone_acts.py`). His No closes the ask before this approval, through `lem
+A note of his on the criteria kept their ask open past his "go alone" of Lem 0.4.26 until the
+session reads it. His No closes the ask before this approval, through `lem
 criteria change --typed --question`; a note the session keeps as a direction with no Yes of his,
 and a note on the fast track, where `--typed` is refused, leave it open to this approval, which
 closes it.

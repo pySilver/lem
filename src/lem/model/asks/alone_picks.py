@@ -1,28 +1,22 @@
-"""The questions of a task that goes alone, taken in one write: each that waits for the owner is
-withdrawn in his Inbox with "No longer asked: WHY", and takes its recommended option as a decision
-of Lem's (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 1 and task 1).
+"""The questions of an ask of a task that goes alone, taken in the write that places it
+(`model/asks/placed.py`): each that waits for the owner is withdrawn with "No longer asked: WHY",
+and takes its recommended option as a decision of Lem's
+(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 1 and task 1).
 
 A decision names its ask and its question in its `why` ("the task goes alone: ask ID, question
 N"), so a session that stopped after the write reads each pick in `lem decisions`. A question with
 no recommended option (one that asks for his words) is withdrawn in the same write and waits for
-the session's own guess (`guesses.py`). A question he answered in his Inbox with his own words,
-which Lem could not read as an option (`model/asks/unread.py`), is his answer: it is neither
-withdrawn nor picked, and stays open for the session's take of his words (`held`, which the
-word's take of his replies gives). The criteria's ask is withdrawn and takes no decision:
-its path is `lem criteria approve --alone`, which withdraws a criteria's ask that still waits
-(`app/criteria/approve_alone.py`). The owner's Yes or No on a criterion his help on a breaker
-changed (`change_ask.py`), and Lem's question after his No of what it should say
-(`change_follow.py`), are never withdrawn and take no pick: the change is his own. A note of
-his on the criteria's ask, which the session reads,
-puts its question in `held` too, so the ask stays open with his note and takes no decision
-(`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
+the session's own guess (`guesses.py`). A question in `held` is neither withdrawn nor picked, and
+stays open. The criteria's ask is withdrawn and takes no decision: its path is `lem criteria
+approve --alone`, which withdraws a criteria's ask that still waits
+(`app/criteria/approve_alone.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import answering, kept, made, owed
+from lem.model.asks import answering, kept, owed
 from lem.model.decisions import log
 from lem.records.base import Frozen
 
@@ -130,22 +124,4 @@ def taken_from(
     for question in waiting:
         record, pick = picked(record, ask, question, now)
         picks.append(pick)
-    return record, tuple(picks)
-
-
-def taken(
-    record: Record,
-    why: tuple[str, str],
-    now: datetime,
-    held: frozenset[str] = NONE_HELD,
-) -> tuple[Record, tuple[Pick, ...]]:
-    """The record with each ask that waits withdrawn and its picks taken, but the ask of a
-    change of his, and each question in `held`, his words that wait for the session's take: the
-    questions Lem took, in their order."""
-    picks: list[Pick] = []
-    for ask in record.task.asks:
-        if ask.change is not None or not made.waiting(ask):
-            continue
-        record, more = taken_from(record, ask, why, now, held)
-        picks.extend(more)
     return record, tuple(picks)

@@ -213,6 +213,8 @@ def test_no_option_takes_the_field_another_option_names_by_its_flag(
         ("owner", "watch", "--every", "often"),
         ("owner", "busy"),
         ("owner", "back"),
+        ("task", "alone", "x"),
+        ("task", "with-me", "x"),
         ("land",),
         ("land", "checks", "x", "--status", "--stop"),
         ("session", "wait", "x"),

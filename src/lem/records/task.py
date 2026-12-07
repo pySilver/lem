@@ -54,13 +54,14 @@ class Task(Frozen, frozen=True, kw_only=True):
     branch removes; `after` and `order` queue it behind other tasks, all of them, and by his
     words; `part_of` is the feature whose branch a part starts from and lands on; `mode` is the
     owner's own word on the task, `alone` from his "go alone" of Lem 0.4.26 or the open of a
-    task that runs without him, `with-owner` from his "with me" or by default, with its moment
-    in `mode_since` (none by default); `autonomous` that the task runs without him from its open,
-    by the key `--auto` or a night's open, written at the open only and changed by nothing, with
-    `mode` `alone` beside it so that Lem 0.4.26 reads the task as one that went alone; and
-    `plan_only` that it stops after its plan, which "go alone, plan only" sets too, with
-    `plan_only_word` when that word set it, so that a later "go alone" clears it while a stop
-    of the open stays (a record with no `plan_only_word` holds a stop of the open);
+    task that runs without him, `with-owner` from his "with me" of 0.4.26 or by default, with
+    its moment in `mode_since` (none by default); `autonomous` that the task runs without him
+    from its open, by the key `--auto` or a night's open, written at the open only and changed
+    by nothing, with `mode` `alone` beside it so that Lem 0.4.26 reads the task as one that went
+    alone; and
+    `plan_only` that it stops after its plan, which "go alone, plan only" of 0.4.26 set too,
+    with `plan_only_word` when that word set it (a record with no `plan_only_word` holds a stop
+    of the open), which this release reads by no code and writes back as it is;
     `owner_careful` is when the owner
     said the task is careful until its merge (`/lem be-careful`); `owner_review` is when he last
     said that he reviews it before its merge (`/lem i-review`), which makes the merge his;
@@ -68,8 +69,8 @@ class Task(Frozen, frozen=True, kw_only=True):
     breaker), and the cards of the release before, which stay readable and are no longer
     written; `asks` are the questions Lem put to the owner as Markdown in the task's Inbox
     thread (`records/asks.py`); `heard` are the ids of the owner's replies in the task's Inbox
-    threads that Lem took as his word ("go alone", "with me", and the "busy" and "back" of Lem
-    0.4.26), so that no reply runs twice (`app/owner/heard.py`)."""
+    threads that Lem 0.4.26 took as his word ("go alone", "with me", "busy", "back"), which the
+    reply search skips (`app/asks/inbox_heard.py`) and this release adds none to."""
 
     slug: Slug
     ask: str
@@ -83,6 +84,7 @@ class Task(Frozen, frozen=True, kw_only=True):
     ticket: Ticket | None = None
     night: Day | None = None
     plan_only: bool = False
+    # Written by "go alone, plan only" of 0.4.26, read by no code now; 0.4.28 or later may drop it.
     plan_only_word: bool = False
     after: tuple[Slug, ...] = ()
     order: str | None = None
@@ -103,4 +105,5 @@ class Task(Frozen, frozen=True, kw_only=True):
     decisions: tuple[Decision, ...] = ()
     questions: tuple[Question, ...] = ()
     asks: tuple[Ask, ...] = ()
+    # Written by Lem 0.4.26 only, read by the reply search; 0.4.28 or later may drop it.
     heard: tuple[str, ...] = ()

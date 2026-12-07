@@ -120,8 +120,7 @@ def took(
     folder: Path, slug: str, reply_id: str | None, plannotator: Plannotator
 ) -> Took:
     """Take the owner's answers the Inbox holds for the task's asks, after his reply
-    `reply_id`, or every one with no reply named, as his "go alone" takes them before Lem
-    takes his questions (`app/tasks/alone_acts.py`)."""
+    `reply_id`, or every one with no reply named."""
     state = places.workspace(folder).state
     read = inbox_thread.read(release.checked(state, slug), reply_id, plannotator)
     where = criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator)

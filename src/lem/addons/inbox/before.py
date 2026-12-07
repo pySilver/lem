@@ -1,7 +1,6 @@
 """The steps of a look of the Inbox that run before the look and whatever waits, each with a
 fault of its own: the weekly digest when it is due (`digest.py`) and the owner's notes on the told
-files (`notes.py`). His words in the tasks' threads (`words.py`) run before these, once for every
-workspace of the machine (`schedule.py`)."""
+files (`notes.py`)."""
 
 from typing import TYPE_CHECKING
 

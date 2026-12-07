@@ -35,7 +35,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # The withdrawal's words of a question Lem took in the write, by the task's way, as the word
-# itself writes them (`model/task/alone_word.py`).
+# "go alone" of Lem 0.4.26 wrote them.
 BY_WORD = ("you said go alone", "alone")
 
 

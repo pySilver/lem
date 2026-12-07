@@ -1,6 +1,6 @@
 """What Lem did to a task's sessions: an open, a close, a wake, a stop the guard put on record, a
 turn it saw after a status message it sent while it could not read the session, and a wake for the
-owner's word that the terminal did not take.
+owner's word that the terminal did not take, which only Lem 0.4.26 wrote.
 
 A stand-in for entries of the task's journal (`main`'s `session.open`, `session.close`,
 `session.wake`, `session.stopped`, `session.worked`), which `records/` does not have yet:
@@ -82,10 +82,11 @@ class Worked(Tagged, tag="worked", frozen=True, kw_only=True):
 
 
 class Missed(Tagged, tag="missed", frozen=True, kw_only=True):
-    """A wake of the task's live session for the owner's word that the terminal did not take:
-    the session, why (`owner`), and the terminal's words. The board server wakes the session
-    again while no open or wake comes after this line (`board/duties/missed.py`); the reader of
-    Lem 0.4.24 skips a line of this kind."""
+    """A wake of the task's live session for the owner's word ("go alone", "with me") that the
+    terminal did not take: the session, why (`owner`), and the terminal's words. Lem 0.4.26 wrote
+    it and its board server woke the session again; this release writes none and wakes nothing
+    for it, and reads such a line so that a file of acts of 0.4.26 still reads (0.4.28 or later
+    may drop it). The reader of Lem 0.4.24 skips a line of this kind."""
 
     at: Moment
     session: str
