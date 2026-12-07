@@ -15,6 +15,7 @@ Size: full, because the rule of the word-count test, the last line of the landin
    4. `skills/lem/stages/park.md`, over its soft word limit too but not changed by the task, is not named.
 4. When a task changes a text for agents and all texts for agents together are over the table's `total`, at or under two times it, the same note names the sum, the total and the ceiling: texts of 115,300 words in all against a total of 115,260 show "all texts for agents 115,300 of 115,260, ceiling 230,520" as over the soft word limit.
 5. The rulings list holds the owner's word of 2026-12-07 in place of the bullet of 2026-12-06: under "The plan, the build and the tests", one bullet says that each line of `tests/unit/texts/word_limits.toml` is a soft limit and that the test fails only past two times a line or two times the total, with his words "those limits should be treated as soft limits, not hard. If hard is still recommended, lets put it x2 soft word limits." and the day 2026-12-07; the words "only on the owner's word; a repair that adds a sentence removes one" are gone from the list.
+   - no test: a sentence of a document; tests/unit/guides/test_rulings.py holds the bullet's form, and the review reads its words against criterion 5
 
 ## How it works
 
