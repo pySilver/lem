@@ -12,6 +12,7 @@ from fakes.records import MOMENT, record
 from lem.app.tasks import first_line as saying
 from lem.model.task import first_line, quotes
 from lem.model.task.outcome import outcome_of
+from lem.model.task.story import labeled
 from lem.records.approvals import Approval
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
@@ -821,3 +822,123 @@ def test_the_last_step_after_is_the_quote_only_when_no_sentence_comes_first() ->
         )
         is None
     )
+
+
+# The outcome of `criteria-note-survives-go-alone` on 2026-12-06: a remark follows its story.
+GO_ALONE = """## Outcome
+
+**Today**
+
+1. The criteria of `export-notes` say that the export takes every row.
+2. The owner answers the criteria's question in his Inbox: No, with the note "Exclude archived rows".
+3. Then he sends "go alone".
+4. Lem withdraws the criteria's question, and his note is in no list that the task's session reads.
+5. The task goes on alone with the old criteria, and the export still takes archived rows.
+
+**After**
+
+1. to 3. The same.
+4. The criteria's question and his note stay for the task's session.
+5. The session reads his note as his No with that note: the criteria change to exclude archived rows.
+6. The task goes on alone with the changed criteria.
+
+His "busy" instead of "go alone" at step 3 ends the same way.
+
+## Done when
+
+- The note stays.
+"""
+
+
+def test_a_remark_after_the_story_gives_way_to_the_last_step_after(
+    tmp_path: Path,
+) -> None:
+    assert outcome_of(GO_ALONE) == "The task goes on alone with the changed criteria"
+    for label in ("After", "After:", "**After:**", "**After**:"):
+        story = GO_ALONE.replace("\n**After**\n", f"\n{label}\n")
+        assert outcome_of(story) == (
+            "The task goes on alone with the changed criteria"
+        ), label
+    where = spaces.workspace(tmp_path / "repo")
+    made = spaces.made(
+        where,
+        "criteria-note-survives-go-alone",
+        status="shaping",
+        shape=shaped("fix", "lead"),
+    )
+    folder = where.state / "tasks" / "criteria-note-survives-go-alone"
+    (folder / "task.md").write_text("# A note\n\n" + GO_ALONE, encoding="utf-8")
+    assert present(saying.said(where, made, named=False)).startswith(
+        'fix: "the task goes on alone with the changed criteria". Standard track'
+    )
+
+
+def test_a_sentence_before_the_story_stays_the_quote() -> None:
+    opened = GO_ALONE.replace(
+        "## Outcome\n\n",
+        "## Outcome\n\nThe export keeps the gift note of each order.\n\n",
+    )
+    assert outcome_of(opened) == "The export keeps the gift note of each order"
+    bold = GO_ALONE.replace(
+        "## Outcome\n\n",
+        "## Outcome\n\n**The export keeps the gift note of each order.**\n\n",
+    )
+    assert outcome_of(bold) == "The export keeps the gift note of each order"
+
+
+def test_steps_with_no_after_run_leave_the_quote_to_the_prose_after_them() -> None:
+    picker = (
+        "## Outcome\n\n1. The owner opens the picker.\n2. He sees the tasks.\n\n"
+        "The picker keeps twenty tasks.\n"
+    )
+    assert outcome_of(picker) == "The picker keeps twenty tasks"
+    # an After run whose last step holds a few words leaves it to the prose too
+    short = (
+        "## Outcome\n\nAfter:\n\n1. The owner opens the picker.\n2. He sees it.\n\n"
+        "The picker keeps twenty tasks.\n"
+    )
+    assert outcome_of(short) == "The picker keeps twenty tasks"
+
+
+# The outcome of `approval-stands-through-a-clean-rebase` on 2026-12-06, cut short.
+CLEAN_REBASE = """## Outcome
+
+**Today** (pull request 192, 2026-12-03):
+
+1. The pull request is not green: no review covers its last commit `033248df2`.
+2. The owner says merge a second time at 09:48: two acts and 15 minutes.
+
+**After**, the same run:
+
+1. to 4. are the same.
+5. The new proposal keeps his approval, because git's merge of the tip he approved onto the new
+   base gives the same tree as the rebased tip.
+6. The task merges on his first word, with no second read and no second act.
+
+A rebase that changes the tree his approval saw still ends the approval, as today.
+
+His merge approval stands through a clean rebase, as his ruling says.
+"""
+MERGES = "The task merges on his first word, with no second read and no second act"
+
+
+def test_a_bold_after_with_words_that_end_in_a_colon_opens_the_after_run() -> None:
+    assert outcome_of(CLEAN_REBASE) == MERGES
+    alone = CLEAN_REBASE.split("\n\nA rebase", 1)[0] + "\n"
+    assert outcome_of(alone) == MERGES
+    for label in ("**After** (the same run):", "**after**, as the owner sees it:"):
+        assert outcome_of(alone.replace("**After**, the same run:", label)) == MERGES, (
+            label
+        )
+
+
+def test_only_a_bold_after_with_a_colon_at_its_end_is_a_label() -> None:
+    for line in ("After", "**After**", "**After:**", "**After**:", "**After**, then:"):
+        assert labeled(line), line
+    for line in (
+        "After the refund, the invoice shows 70 EUR:",
+        "**After** the refund | **Before** the refund",
+        "**After**, the same run",
+        "**Afterwards**, the same run:",
+    ):
+        assert not labeled(line), line

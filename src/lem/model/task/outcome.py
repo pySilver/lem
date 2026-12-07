@@ -4,8 +4,11 @@
 A numbered story, a list, a chart, a table or a bold label (a few words, or any that ends in a
 colon: "Today:") is no sentence to quote. A bold sentence, on one line or wrapped over more, is
 quoted whole and without its `**`, and so is a sentence that a few bold words open ("**Done**
-shows ..."); the `**` inside a code span stays. An outcome with no sentence of prose, such as a
-Today and After story alone, gives the last step of its After run (`story.last_step`).
+shows ..."); the `**` inside a code span stays. A sentence of prose before the first step of a
+story or a list is the quote. Else the last step of the After run is (`story.last_step`), what
+the person sees after the change: a sentence after the steps is often a remark on the story
+("His "busy" ends the same way."). Steps with no After run, or whose After run ends on a step of
+a few words, leave the quote to the first sentence after them.
 """
 
 import re
@@ -25,18 +28,21 @@ TABLE_RULE = re.compile(r"[\s|:-]*-[\s|:-]*")
 
 class Reading(Frozen, frozen=True, kw_only=True):
     """The read so far: the paragraph of prose, whether the last line was blank, the fence of
-    the code block it is in, the column of the step it is in, and whether it is done."""
+    the code block it is in, the column of the step it is in, whether a step came before the
+    paragraph, and whether it is done."""
 
     paragraph: tuple[str, ...] = ()
     blank: bool = False
     fenced: str = ""
     inside: int | None = None
+    stepped: bool = False
     done: bool = False
 
 
 def outcome_of(text: str) -> str | None:
-    """The first sentence of prose under `## Outcome` in `text`, else the last step of its
-    After run, or None."""
+    """The first sentence of prose before the first step under `## Outcome` in `text`, else
+    the last step of its After run, else the first sentence of prose after the steps, or
+    None."""
     found = SECTION.search(text)
     if found is None:
         return None
@@ -46,7 +52,10 @@ def outcome_of(text: str) -> str | None:
         reading = read_row(reading, row)
         if reading.done:
             break
-    return quotes.quoted(reading.paragraph) or story.last_step(rows)
+    said = quotes.quoted(reading.paragraph)
+    if reading.stepped:
+        return story.last_step(rows) or said
+    return said or story.last_step(rows)
 
 
 def read_row(reading: Reading, row: str) -> Reading:
@@ -96,8 +105,10 @@ def prose(reading: Reading, line: str, *, rule: bool) -> bool:
 def ended(reading: Reading, *, rule: bool) -> Reading:
     """The read after a line that is no prose: the paragraph is the outcome when it holds more
     than a few words (the row above a table's rule is its header, no sentence), else it
-    starts again."""
+    starts again, after a step when the line is in one. Each line of a step is no prose, so
+    it comes here."""
     paragraph = reading.paragraph[:-1] if rule else reading.paragraph
     if len(" ".join(paragraph).split()) > quotes.FEW_WORDS:
         return replace(reading, paragraph=paragraph, done=True)
-    return replace(reading, paragraph=())
+    stepped = reading.stepped or reading.inside is not None
+    return replace(reading, paragraph=(), stepped=stepped)
