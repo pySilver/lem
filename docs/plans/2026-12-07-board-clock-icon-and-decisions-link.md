@@ -31,6 +31,10 @@ Size: full, because the ask holds two rules: the place of the icon in the box th
 - A visited link keeps the board's color: an author rule on the class sets `color` on the link in every state, so the browser's visited purple never shows (the developer persona's note in `criteria-read.md`, third read). A browser case clicks a link once and checks its color after.
 - The published screens of `assets/screens/` are not drawn again in this task: the showcase test compares only their size in a normal run (scout, part 3), and drawing all eight again would bring in every other change since they were last drawn. The landing's polish pass judges whether a screen now shows a false look.
 
+## The bar
+
+- tests/browser/today/marks.json: the contrast guard's values of today for four light marks go down, `light|panel|building|icon|ic` from 8.93 to 5.95, `light|panel|building|text|1 important decision waits for a` from 8.93 to 5.94, and `light|panel|merge-review|icon|ic` and `light|panel|merge-review|text|merge-review.md` from 8.93 to 5.94. The old 8.93 measured the browser's default link blue, which criteria 2 and 3 replace by the board's link color (`--accent-ink`) and, on the decisions line's icon, by the board's warning ink (`--you` mixed 58% toward `--fg`); that blue is none of the six hues that criterion 8 of `docs/plans/2026-11-27-board-views-tight-like-linear.md` keeps ("no new color comes in"), so the guard held a color the palette does not have. The new values are what those colors give elsewhere in the same file (`light|panel|fact-pr|text|acme/shop#44`: 5.94), so the guard still holds each of the four marks at the board's own color. The dark values only go up (`dark|panel|building|icon|ic` from 6.66 to 7.85) or stay.
+
 ## What it will not verify
 
 - Any browser but the Chromium of the browser level.
