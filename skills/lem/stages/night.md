@@ -1,16 +1,17 @@
 # night
 
-`/lem night` runs with nobody at the terminal, started by a scheduled job. It takes items of the
-backlog, the smallest first, and opens them one after another, each in its own session, which runs
-it without the owner to its pull request: "night execution is just a fun thing to build something
-while nobody's looking and its actually got to be a PR to merge, not a plan" (2026-11-18).
-Nothing asks him, and its tasks run without him. It does no task's work.
-Where the project's own `AGENTS.md` says that its night proposes, the night also does what "A night
-that proposes" below says, and opens a task only where that file lets it.
+`/lem night` runs with nobody at the terminal, started by a scheduled job. It opens items of the
+backlog, each in its own session, which runs it without the owner to its pull request: "night
+execution is just a fun thing to build something while nobody's looking and its actually got to be
+a PR to merge, not a plan" (2026-11-18). Nothing asks him. It does no task's work. Where the
+project's own `AGENTS.md` says that its night proposes, read "A night that proposes" below first.
 
 1. **The brake.** Count the pull requests of earlier nights that wait for the owner's merge: the
    `pull_requests` of `lem waiting` whose `night` is not null. With two or more, open
    nothing, and write the night report with why: a request nobody reads ages as the base moves.
+   Then read `lem task list`: with a task there `building` with no `hold`, open nothing, and
+   write the night report with its name ("no point to start a new task then", the owner,
+   2026-12-07). Any other task, held or not `building`, does not stop it.
 2. **The candidates.** The items in the folder `lem path backlog` prints: one file each, with `worth`,
    `where` and `added` between two `---` lines, then a title and prose. Never a tracker's
    ticket: which ticket comes next is a person's call. Never an item of the state folder's
@@ -21,13 +22,11 @@ that proposes" below says, and opens a task only where that file lets it.
    `lem settings show`) or in doubt, read as step 1 of `stages/new.md` reads an ask: a careful
    change needs the owner and the plan talk. Give the rest a track as that step does for an ask, and order
    them: the fast track first, then the others by how much they change, and within one track
-   `worth: yes` first. Take the first four of them, or N when the job's line is `/lem night N`
-   (the scheduled job's line is the owner's). Four is how many pull requests the owner finds in
-   the morning: a guess, not a measurement ("one task at a time per project is fine default for
-   night runs", the owner, 2026-11-18).
+   `worth: yes` first. Take the first one, or N when the job's line is `/lem night N`
+   (the scheduled job's line is the owner's): "one a time" (the owner, 2026-12-07).
 3. **One at a time, each without the owner.** In that order, open the next task as "Open the task"
-   of `stages/new.md` does, with no talk and no focus: the item's path as the ask and as the item, `lem task
-   open SLUG --ask PATH --item PATH --night YYYY-MM-DD` with the night's date, and `lem session open SLUG
+   of `stages/new.md` does, with no talk and no focus: `lem task
+   open SLUG --ask PATH --item PATH --night YYYY-MM-DD` with the item's path and the night's date, and `lem session open SLUG
    --why night`. The mark makes it the night's: it runs without the owner until it ends, or until
    his "with me" on it (`stages/correct.md`), from which it asks him. A task of the
    day that he sends alone ("go alone", or "busy") takes the same path to its criteria. Its
@@ -37,11 +36,12 @@ that proposes" below says, and opens a task only where that file lets it.
    --alone`), and its pull request is not green for them: the merge agent calls the owner.
 4. **Wait until it stops, then the next.** `run-in-background` with `lem session wait SLUG --until
    open,held,blocked,landed,dropped,answered`; its end wakes this session. When it ends with
-   `"gone": true`, the task's session is gone: open it again once, `lem session open SLUG --why
+   `"gone": true`, open its session again once, `lem session open SLUG --why
    dead`, and wait again; when it is gone a second time, name the task in the night report and go
    on with the next item. The ladder decides each
    choice, as by day; a breaker (`stages/breaker.md`) holds its task for the morning, and the
-   report names its document. Then the next item. The night ends when the last one is `open`,
+   report names its document. Before each next item, read `lem task list` again: with a task
+   `building` with no `hold`, open nothing more and end with the report. The night ends when the last one is `open`,
    `held`, `blocked` or ended.
 5. **The night report**, `night/YYYY-MM-DD.md` in the folder `lem path state` prints,
    written when the night ends and again at each stop before it:
@@ -50,10 +50,10 @@ that proposes" below says, and opens a task only where that file lets it.
    - each task `held` or `blocked`, with the step it waits on, from its state;
    - each item left out, with why: decided against, held by another branch, a choice, a topic
      in reach (the topic in his words), or past the night's count;
-   - the brake, when it stopped the night;
+   - the brake, or the task `building` the night waited for, when one stopped it;
    - for a night that proposes, the names of its proposals, each with its move.
-6. **The end.** `run-in-background` with `lem session close-job`, as the last step, after the last
-   write of the report. It closes the session once the owner is not looking at it. A refusal says
+6. **The end.** `run-in-background` with `lem session close-job`, after the last write of the
+   report. It closes the session once the owner is not looking at it. A refusal says
    that the session is the owner's (no job started its agent for this run) or a task's: say its
    line, and the session stays open. Two answers say that there is nothing to close, and the run
    ends: exit 0 with `"closed": false`, "the session ID is no longer in agterm's tree", and the

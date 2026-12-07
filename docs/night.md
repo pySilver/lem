@@ -2,10 +2,12 @@
 
 ## The night
 
-`/lem night` takes up to four items of `docs/backlog/`, or N with `/lem night N`, the smallest
-first. It builds each item without you, one after another, to its pull request. Lem approves the
-criteria for you, so each of these pull requests is not green. A night opens nothing while two or
-more pull requests of earlier nights wait for your merge. It leaves out an item that can affect
+`/lem night` takes one item of `docs/backlog/`, the smallest. `/lem night N` takes N items, the
+smallest first. It builds each item without you, one after another, to its pull request. Lem
+approves the criteria for you, so each of these pull requests is not green. A night opens nothing
+while two or more pull requests of earlier nights wait for your merge. A night also opens nothing
+while another task builds, and its report names that task. A task that waits for you or for its
+merge does not stop a night. It leaves out an item that can affect
 what must never go wrong. A task of the day takes the same path after your "go alone" or "busy"
 ([When you go away](when-lem-needs-you.md#when-you-go-away)). Your "with me" on a night task makes
 it ask you again.
