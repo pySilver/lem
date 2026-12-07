@@ -26,8 +26,7 @@ task.
    lem task move SLUG building --line "an investigator reproduces the bug and finds its cause"
    ```
 
-   with `an investigator finds the answer` for a question. The board draws a task whose read
-   names an investigation as the investigation.
+   with `an investigator finds the answer` for a question.
 2. **Start the investigator**, a fresh builder (`spawn-builder`) with the brief
 
    ```
@@ -42,7 +41,7 @@ task.
    Mark its start as it starts, `lem task span SLUG investigation start --job fix|question` with
    the type of the request. The record of step 3
    is its end. Then wait: its reply wakes
-   you, and the first line of step 1 told him already. No investigation has been timed yet.
+   you.
 3. **Read its report.** Its reply is the path of `investigation.md` in the task directory. When
    its agent refused it the write, its reply is the whole report: write it into that file word
    for word, with one line at the top that says who copied it and why. The report is knowledge of
@@ -96,10 +95,12 @@ task.
    - *not reproduced*: the question for one more fact (the record, the input, the time, what he
      saw) has one place, the task's thread in his Inbox. The record of step 3 puts the hold
      `owner: fact` on the task, with the line `the investigation waits for one more fact: TEXT`,
-     which "Waits for you" shows and the board's server sends to his Inbox. Say its `say`, the
-     question with the thread's link, as it is, and ask nothing more; his answer comes from the
-     Inbox (`inbox-reply`) or typed here. Write his answer into `task.md`, add one line to the
-     brief, `tried before:` with the report's tries, and start a fresh investigator from step 1.
+     which "Waits for you" shows and the board's server sends to his Inbox. Say its `say` as it
+     is, and ask nothing more; his answer comes from the Inbox (`inbox-reply`) or typed here.
+     Write his answer into `task.md`, add one line to the brief, `tried before:` with the
+     report's tries, and start a fresh investigator from step 1. An autonomous task holds nothing
+     and asks nothing: it ends as *not a bug* does, its line naming the fact it lacks and
+     `/lem new` with the report's path and that fact.
    - *answer*, for a question: show him the answer as the report gives it, with where each
      part was read.
 
