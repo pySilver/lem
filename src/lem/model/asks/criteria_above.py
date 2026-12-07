@@ -1,7 +1,8 @@
 """The parts of the criteria's ask above the criteria, in their order (the owner's rulings of
-2026-11-17 and 2026-12-02 put them on his one criteria page, in his Inbox as at the Mac): his note
-when the criteria are asked again after his No; the one line of the personas' read, or of its
-skip; the session's own part; the change's pairs and loads; and his directions.
+2026-11-17 and 2026-12-02 put them on his one criteria page, in his Inbox as at the Mac): the
+one line that says why the request is not his own sentence, with its source, when it is not;
+his note when the criteria are asked again after his No; the one line of the personas' read, or
+of its skip; the session's own part; the change's pairs and loads; and his directions.
 
 Lem writes each part it reads from the record (`criteria_said.py`, `criteria_pairs.py`) and the
 directions of the task's `directions.md`. The session's part is its read of the personas'
@@ -65,12 +66,43 @@ def directions_of(text: str | None) -> str | None:
     return f"{DIRECTIONS}\n\n{body}"
 
 
+def source_of(task: Task) -> str | None:
+    """The request's source that the record of `task` holds: its backlog item by its path, its
+    ticket by its id with the repository of a GitHub issue, or both; None when it holds neither."""
+    sources = []
+    if task.backlog_item:
+        sources.append(f"the backlog item `{task.backlog_item}`")
+    ticket = task.ticket
+    if ticket is not None and ticket.tracker == "linear":
+        sources.append(f"the Linear ticket `{ticket.id}`")
+    elif ticket is not None:
+        repo = f" of `{ticket.repo}`" if ticket.repo else ""
+        sources.append(f"the GitHub issue `{ticket.id}`{repo}")
+    return " and ".join(sources) or None
+
+
+def why_of(task: Task, other: str | None) -> str | None:
+    """The line that says why the request of `task` is not the owner's own sentence: the
+    reason `other` (`app/criteria/mode.py`, `not_his`) and the request's source the record
+    holds; it names no writer, since the record holds none. None when the request is his."""
+    if other is None:
+        return None
+    source = source_of(task)
+    named = f"; its source is {source}" if source else ""
+    return f"This task is not the owner's own request: {other}{named}."
+
+
 def above_of(
-    task: Task, text: str, session: str | None, directions: str | None
+    task: Task,
+    text: str,
+    session: str | None,
+    directions: str | None,
+    other: str | None = None,
 ) -> str | None:
     """The parts above the criteria `text` of `task`, each a paragraph or more, in their
-    order; None when there is none."""
+    order, first the line of `why_of` for the reason `other`; None when there is none."""
     parts = (
+        why_of(task, other),
         criteria_said.note_of(task),
         criteria_said.read_line(task),
         session.strip("\n") if session else None,

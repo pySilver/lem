@@ -1,9 +1,10 @@
 """The Markdown of the criteria's ask (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The
 criteria answer"; criterion 2): a first heading of its own, the parts above the criteria
-(`criteria_above.py`: his note, the personas' read or its skip, the session's part, a change's
-pairs and loads, his directions), the criteria whole as the Inbox draws them
-(`model/criteria/unblocked.py`), their grilling, and one question under them with Yes and No,
-which the Inbox gives a box for his note: the question is always last. It carries no
+(`criteria_above.py`: why the request is not his own sentence, his note, the personas' read or
+its skip, the session's part, a change's pairs and loads, his directions), the criteria whole
+as the Inbox draws them (`model/criteria/unblocked.py`), their grilling, and one question under
+them with Yes and No, which the Inbox gives a box for his note: the question is always last. It
+carries no
 `Recommended:` line: the yes is his to give, and Lem guesses none for him.
 
 The ask is bound to the criteria's wait that stands, by the id of its question, with the mark of

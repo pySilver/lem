@@ -48,7 +48,10 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
 - Criteria that wait for your yes go to the Inbox only when you said
   ["busy"](when-lem-needs-you.md#when-you-go-away) and another person wrote the request. They go as one question with Yes and No, under the full text of
   `criteria.md`. The Inbox shows the text as Markdown, with its headings, lists and charts.
-  Above the criteria, the question shows the result of the personas' read. After a change, it
+  Above the criteria, the question first tells why the request is not yours: another person
+  wrote it, or the night started the task. That line also names the source of the request, the
+  backlog item or the ticket, when the task has one. Then it shows the result of the personas'
+  read. After a change, it
   also shows your note and each changed criterion before and after. The question also shows the result of the [check against the code](flow.md#the-standard-track):
   one line for each agent, then the agents' own words, also as Markdown. The message attaches
   `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.

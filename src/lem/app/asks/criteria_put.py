@@ -2,10 +2,11 @@
 that Lem writes (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer";
 criterion 2).
 
-Above the criteria stand his note when they are asked again after his No, the one line of the
-personas' read or of its skip, the session's part (`--above FILE`: the personas' result with the
-answers that flagged a criterion, which a read of this text that doubts one requires), a
-change's pairs and loads, and his directions (`criteria_parts.py`). Then the task's
+Above the criteria stand the line that says why the request is not his own sentence, with its
+source, when it is not (`mode.not_his`), his note when they are asked again after his No, the one
+line of the personas' read or of its skip, the session's part (`--above FILE`: the personas'
+result with the answers that flagged a criterion, which a read of this text that doubts one
+requires), a change's pairs and loads, and his directions (`criteria_parts.py`). Then the task's
 `criteria.md` whole, as the Inbox draws it: each line that would open a block of the Inbox
 changed and every other line as it is, with their grilling after them, then one question,
 "Approve the criteria of SLUG?", with Yes and No, always last. It has one place
