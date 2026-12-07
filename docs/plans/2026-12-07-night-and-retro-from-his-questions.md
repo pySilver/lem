@@ -13,26 +13,32 @@ Size: full, because the change is careful, has five tasks, and a plan never take
    2. The scheduled `/lem night` opens a task for `report-dates.md` only.
    3. Its night report lists `export-order.md` as left out, past the night's count.
    4. A night started as `/lem night 3` opens a task for each of the two items, one after another.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_night_texts.py` in `tests/unit/texts/test_night_texts.py`
 2. When any task is building, the night opens no task and its report names the task it waited for; a task that waits for the owner or for its merge does not stop the night.
    1. At 02:00 the task `export-notes-in-order` is `building`, with no hold.
    2. The scheduled `/lem night` starts, and opens no task.
    3. Its night report says that it waited because `export-notes-in-order` builds.
    4. A task that waits for the owner (a breaker, a block) or that waits for its merge does not stop a night.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_night_texts.py` in `tests/unit/texts/test_night_texts.py`
 3. Only sentences that the owner typed can become corrections; a scheduled prompt or the first message that Lem sends to a task's session never does, and when Lem cannot yet tell who wrote a sentence, it treats the sentence as the owner's and writes one line in its log that says so.
    1. A scheduled prompt fires in a session: "Read night-run.md whole, do its Watch steps".
    2. Lem opens a task's session with its first message "Read .../tasks/gift-note/session.md and follow it."
    3. The owner types "no, the night takes one item" in a session.
    4. Only the owner's sentence goes to the small model that judges corrections, and can become a correction; the scheduled prompt and Lem's first message go nowhere.
    5. When the session's record does not show the turn yet, the owner's sentence is judged as usual, and the log gets one line that says so.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_corrections_turn.py` in `tests/unit/addons/flow/test_corrections_turn.py`
 4. `lem corrections said --since TIME` lists each sentence you wrote in this repository since TIME, once, with where you wrote it (a session, a note on a document, an Inbox answer, a question page) and when; it reads only files and programs on this machine, sends nothing out, and lists nothing for a place you do not use.
    1. The owner wrote 33 notes on the docs in Plannotator on 2026-12-07, answered two questions in the Inbox, chose an option on a question page, and typed messages in sessions.
    2. `lem corrections said --since 2026-12-07T00:00:00Z` lists each of them once, each with its channel (typed, notes, inbox, page), its time, and its session or document.
    3. A scheduled prompt, Lem's first message of a task's session and a message of another repository are not in the list.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_corrections_said.py` in `tests/unit/addons/flow/test_corrections_said.py`, `tests/unit/addons/flow/said_world.py`
 5. The retro reads the owner's words from each channel and the transcripts of this repository's task sessions since the last retro, and proposes each issue that came back.
    1. Since the last retro, the owner corrected the same step in the tasks `gift-note` and `refund-total`: once by a typed message, once by a Plannotator note.
    2. The retro reads both through `lem corrections said`, and finds the step in the two transcripts by a search for its words.
    3. It writes one proposal for that step, which names both tasks and both places.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_retro_texts.py` in `tests/unit/texts/test_retro_texts.py`
 6. The docs say that a session that does no work for 45 minutes gets the message `lem: SLUG status`; that after 10 more minutes with no work Lem opens one fresh session that keeps the task's work when it can read the session's work, and else shows the task to the owner as one whose work it cannot see; and what the owner sees if the fresh one stops too.
+   - no test: a sentence of a document (`docs/when-lem-needs-you.md`); no guides test holds that bullet
 
 ## How it works
 
