@@ -131,7 +131,7 @@ cannot read gives no `result`: the command exits 1 with `ask-unread`, whose `why
 could not read. It recorded no answer, and every question of the page still waits. Say in one line
 what Lem could not read.
 
-`unseen`, when present, says that a close of the page's overlay may have gone unseen: say it in
+`unseen`, when present, says a close of the page's overlay may have gone unseen: say it in
 one line.
 
 **His answer** goes through `lem ask took SLUG`, from the place of its question or typed here. It
@@ -196,10 +196,9 @@ reply or page the take read (in doubt, ask him once).
 itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else
 (under "busy", the criteria of a request somebody else wrote) it goes to the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
-The decision comes first: one question, "Approve the criteria of SLUG?", with, inside it, why the
-request is not his, with its source (a page only), Lem's line on notes and, after his No, his note,
-and Yes and No;
-the read's line, or the skip's line; `criteria.md` whole as the Inbox draws it, each pair of `lem
+The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
+is not his, its source (page only), Lem's line on notes, his note after his No, and Yes and No;
+the read's or the skip's line; `criteria.md` whole as the Inbox draws it, each pair of `lem
 criteria change SLUG --pairs` marked in place; your cards; then closed folds of `directions.md`,
 the panel's `criteria-read.md` and the grilling. Your part is `--cards FILE`, Markdown with no `:::`
 line: a `### Criterion N: DOUBT` card for each criterion the read names (`--flagged-on`,
@@ -208,9 +207,9 @@ text, each with a `Lem's read:` line and its options coded (`3b`, `O1b`); Lem ad
 under each. `put` refuses a missing card or a card's bad form (`criteria-cards`), a card over 80
 words, other text over 150 (unmeasured estimates, 2026-12-06) or a fold that never closes
 (`ask-words`), and a `:::` line or a missing picture
-(`cards-markdown`). A line of the whole text that the Inbox would still read
+(`cards-markdown`). Any line the Inbox still reads
 as a block refuses it with `ask-blocks`, before anything is on
-record: change that line where it stands and put the criteria's ask again. Its kind comes from the `Size:` line: a line for the fast
+record: change that line in place and put the ask again. Its kind comes from the `Size:` line: a line for the fast
 track's one criterion, a page for the standard track's set, which `lem ask page` opens in a talk.
 Putting it again withdraws the older one and closes its page. Its answer is the wait's own
 question's: `lem ask show` gives that question's id and the mark of the text the ask shows under

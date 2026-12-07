@@ -36,8 +36,8 @@ there.
    says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox shows the options
    and recommendation first, the rest folded. A picture of `media/` when the case shows on a
    screen. The board draws it as a page; write it as one, never as a bare question with a
-   paragraph. The record keeps it as `breaker-N.md`, N the breaker's number, so each breaker of the
-   task keeps its own document.
+   paragraph. The record keeps it as `breaker-N.md`, N the breaker's number, one for each
+   breaker.
 4. **Record it**:
 
    ```bash
@@ -77,8 +77,8 @@ question in the Inbox at its next look.
   his decision's number, and `--typed` when he typed his help here: the change is his, and the
   pull request is not held back for it. The same write asks his Yes or No on it, a line here or
   his Inbox thread, and its `say` is your line; until he answers, no other change of that
-  criterion is recorded (`criterion-asked`). His No records the change back: ask him, in the
-  same place, what the criterion should say; only the work that needs it waits. `lem ask show
-  SLUG` finds such a question that waits.
+  criterion is recorded (`criterion-asked`). His No records the change back: ask him there what
+  the criterion should say; only the work that needs it waits. `lem ask show SLUG` finds that
+  question.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
   session for his help, park or drop.
