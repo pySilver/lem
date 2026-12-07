@@ -92,51 +92,32 @@ the Inbox, and `lem doctor` tells you what to do.
 
 In a talk, the criteria of the standard track come to you as one page over the session at the Mac.
 Nothing goes to the Inbox. When you are busy, the criteria of a request that another person wrote go to the Inbox
-instead, as one message with the same text. The decision is first. The page has these parts, in
-this order:
+instead, as one message with the same text. The decision is first:
 
-1. The question, with Yes and No. Under it, one line tells how Lem reads a note. When the session
-   asks again after your No, your note is in the question too.
-2. One line about the [test readers](#the-words-of-the-pages): how many read the criteria, and
-   how many criteria they flagged. When the two AI models do not agree, the line says so. When the test readers did not read the criteria, the line tells why.
-3. The full text of `criteria.md`.
-4. The cards, under "The flags and obstacles". Each criterion that a test reader flagged has one
-   card. Each obstacle that the [code check](flow.md#the-standard-track) found has one card too.
+1. The question, with Yes and No, and how Lem reads a note. After your No, your note is there too.
+2. One line about the read of the [test readers](#the-words-of-the-pages).
+3. The full text of `criteria.md`. A changed criterion shows "(changed)" and its text before.
+4. One card for each flagged criterion and for each obstacle of the code check.
 5. Closed folds: your directions, what the test readers said, and what the code check found.
 
-<img src="assets/screens/criteria-page.png" alt="The criteria page of board-row-shows-owner: the question with Yes and No, the line about the read, five criteria, the card of criterion 3, the card of obstacle 1, and three closed folds" width="430" height="1757">
+<img src="assets/screens/criteria-page.png" alt="The criteria page: the question, five criteria, two cards and three closed folds" width="430" height="1757">
 
-*The criteria page at the width of a phone. Look at the order: the question first, then the
-criteria, then the cards, then the closed folds. The picture shows demo data.*
+*The criteria page at the width of a phone. The picture shows demo data.*
 
-A card has these parts:
-
-- the case, and the doubt in one line;
-- two options, each with its cost in plain words;
-- "Lem's read", the option that the session of the task thinks is best;
-- how to take an option: answer No, and write the code of the option in your note.
-
-The code of an option is the number of the criterion and a letter, for example "3b". The code of
-a way round an obstacle starts with "O", for example "O1b". The page has no recommended option.
-Lem does not act on "Lem's read" without your answer. When you answer Yes, the criteria stay as
-they are, and the lead chooses the way round each obstacle.
-
-Before you see the page, the session can take a better sentence that a test reader gave for a
-criterion. The rule of the criterion must stay the same. That criterion shows "(changed)", and
-the line "Original:" with its first text under it.
-
-After your change, a changed criterion shows "(changed)" and its text before. A removed
-criterion shows "(removed)", and an added criterion shows "(added)".
+A card gives the case, the doubt, two options with their cost, and Lem's read. To take an option,
+answer No and write its code in your note. "3b" is option b of criterion 3, and "O1b" is option b
+of obstacle 1. When you answer Yes, the criteria stay as they are, and the lead chooses the way
+round each obstacle.
 
 Lem reads your answer by one rule:
 
 - Approve, or Yes, with no note: this is your yes.
 - No with no note: this is your No. The session asks you what to change.
-- A note that names a criterion or the scope: this is your No. When the note asks for a change,
-  for example "3b", the session changes that criterion. When it asks for none, for example "why
-  60?", the session answers and changes nothing. Either way, it asks again.
-- A note that takes a way round an obstacle, for example "O1b": this is your No. The session
-  keeps your choice as a direction, changes no criterion, and asks again.
+- A note that names a criterion or the scope: this is your No. When the note asks for a change
+  ("3b"), the session changes that criterion. When it asks for none ("why 60?"), the session
+  answers. Either way, it asks again.
+- A note that takes a way round an obstacle ("O1b"): this is your No. The session keeps it as a
+  direction, and asks again.
 - A note that only gives a direction: the session keeps it as a direction in `directions.md`.
   This file is in the folder of the task, which never goes into git. Your pick tells if the note
   is your yes.
@@ -191,10 +172,9 @@ Five words let tasks go on without you, and bring them back to you:
   recommended option takes the guess of the task. Lem sends no later question of the task, and
   takes its option the same way. The personas read the criteria, the ladder settles each
   criterion that they flag, and Lem approves the criteria. No criteria page comes to you. The task
-  goes on to a pull request. The merge is yours, also when the pull request is green. Near its
-  top, the pull request says "It ran without the owner from" and the time. The decisions of the
-  pull request list each option that Lem took for you. Each decision that the task took without
-  you shows who took it and why, for example "by Lem".
+  goes on to a pull request. The merge is yours, also when the pull request is green. The pull
+  request says "It ran without the owner from" and the time. The decisions of the pull request
+  list each option that Lem took for you.
 - **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
   thread of the task. The message starts with "Build" and "Drop" and a short summary of the plan.
   Then it gives each option that Lem took for you. The criteria and the other decisions are in
@@ -264,24 +244,19 @@ The breaker stops one task, and the other tasks go on. It has two causes:
 A task that takes longer than expected does not stop. The task writes a document: the case that
 broke, its root cause, the options, a recommendation and the assumptions. The board shows it first,
 and the board server sends it to the thread of the task in
-[your Inbox](phone.md#answer-from-the-inbox). The message puts the decision first:
+[your Inbox](phone.md#answer-from-the-inbox). The message starts with "Help, Park or Drop?", then
+the options and the recommendation. The other parts of the document are in closed folds.
 
-1. The question "Help, Park or Drop?". Each answer says what happens next.
-2. The options and the recommendation of the document.
-3. Closed folds: each other part of the document, for example "Today and after", "The case that
-   broke" and "The root cause".
+<img src="assets/screens/breaker-message.png" alt="A breaker in the Inbox: Help, Park or Drop first, the options, and closed folds" width="430" height="1399">
 
-<img src="assets/screens/breaker-message.png" alt="Breaker 1 of board-row-shows-owner in the Inbox: the question Help, Park or Drop, the table of the options, the recommendation, and five closed folds" width="430" height="1399">
-
-*A breaker in the Inbox at the width of a phone. Look at the three answers above all other text,
-and at the folds under the recommendation. The picture shows demo data.*
+*A breaker in the Inbox at the width of a phone. The picture shows demo data.*
 
 Answer in its thread in the Inbox, or type your answer in the session of the task:
 
 - **Help**: you talk it through with the session of the task, and the task goes on from what you
-  decide. Your words go to the agent of the task, and the talk starts from them.
-- **Park**, or `/lem park <task>`: the task stops and keeps its branch, and nothing is merged. The
-  worktree, the branch and the files stay.
+  decide.
+- **Park**, or `/lem park <task>`: the task stops, and nothing is merged. The worktree, the branch
+  and the files stay.
 - **Drop**, or `/lem drop <task>`: the task ends, and nothing is merged. The worktree goes, and the
   files and the commits of the branch stay.
 
@@ -289,39 +264,24 @@ Answer in its thread in the Inbox, or type your answer in the session of the tas
 [`state.keep_days`](settings.md#state), Lem cannot resume a dropped task: type `/lem` and its
 request to start a new task.
 
-When your help changes a criterion, Lem asks you one short question about that criterion only.
-For example: "Before: The row shows the owner. After: The row shows the owner's name. Yes or No?"
-
-- Yes: the new text stays.
-- No: the criterion gets its text before the change again. Then the session asks you what the
-  criterion must say.
-
-The question comes where you gave your help: as a line in the session, or in the thread of the
-task in your Inbox. "go alone" and "busy" do not close it. Until you answer, only the work that
-needs that criterion waits. While the question waits, the pull request says that you did not
-confirm the change.
+When your help changes a criterion, Lem asks you one question where you gave your help. For
+example: "Before: The row shows the owner. After: The row shows the owner's name. Yes or No?"
+With No, the criterion gets its text before again, and Lem asks you what it must say.
+"go alone" and "busy" do not close these questions. Until you answer, only the work that needs
+that criterion waits.
 
 ## A plan to read
 
-When you ask for the plan only, the task stops after its plan. You ask with
-`/lem <request>, plan only`, or with ["go alone, plan only"](#when-you-go-away). The plan comes to
-the thread of the task in your Inbox as one message. The decision is first:
-
-1. The question, with two answers. **Build**: builders start on the branch of the task.
-   **Drop**: the task ends, and nothing is built or merged.
-2. A short summary of the plan by the lead. It tells what the plan builds, and its number of
-   tasks. It tells if the plan gets the full review before the merge. A chart shows where the
-   plan branches.
-3. When the task went alone: each option that Lem took for you, and then the approved criteria
-   and the other decisions in closed folds.
-
-The message attaches the plan. Answer "Build" or "Drop" in the thread, or type "build it" in the
+After `/lem <request>, plan only`, or ["go alone, plan only"](#when-you-go-away), the plan comes
+to the thread of the task in your Inbox as one message. It starts with **Build** and **Drop**.
+Then a short summary by the lead tells what the plan builds, its number of tasks, and if it gets
+the full review. A chart shows where it branches, and the message attaches the plan. Answer in the thread, or type "build it" in the
 session of the task.
 
-<img src="assets/screens/plan-message.png" alt="The plan of export-notes-in-order in the Inbox: the question with Build and Drop, the summary with its chart, the options that Lem took, two closed folds and the attached plan" width="430" height="1315">
+<img src="assets/screens/plan-message.png" alt="A plan in the Inbox: Build and Drop first, the summary with its chart, and closed folds" width="430" height="1315">
 
-*The plan of a task that went alone, in the Inbox at the width of a phone. Look at Build and Drop
-above the summary. The picture shows demo data.*
+*The plan of a task that went alone, in the Inbox at the width of a phone. The picture shows demo
+data.*
 
 ## A merge that is yours
 
@@ -387,22 +347,11 @@ thing. Click a row to go to the session of its task.
 
 ## The words of the pages
 
-The pages and the messages of Lem use these words:
-
-- **Test reader (persona)**: an agent that reads the criteria as one person of the cast of your
-  project, and tells what is not clear.
-- **Flag**: a criterion that a test reader finds not clear.
-- **Code check**: agents read the criteria against the code before your yes, and look for obstacles.
-- **Obstacle**: a fact of the code that can stop a criterion as it is written.
-- **Card**: a short part of the page for one flag or one obstacle, with two options and their cost.
-- **Lem's read**: the option that the session of the task thinks is best. Lem does not act on it
-  without your answer.
-- **Fold**: a closed part of a page or a message. Click its title to open it.
+- **Test reader (persona)**: an agent that reads the criteria as one person of your project.
+- **Code check**: agents read the criteria against the code before your yes, to find obstacles.
+- **Lem's read**: the option that the session thinks is best. Lem acts on it only on your answer.
 - **Breaker**: the circuit breaker. It stops one task and asks you how to continue.
-- **Help**: you talk the breaker through with the session of the task, and the task goes on from
-  what you decide.
-- **Park**: the task stops and keeps its branch, and nothing is merged.
-- **Drop**: the task ends, and nothing is merged.
+- **Help**, **Park**, **Drop**: your three answers to [a breaker](#the-circuit-breaker).
 - **Build**: builders start on the branch of the task.
 - **go alone**: your word that lets one task go on without you, up to a pull request.
 - **busy**: your word that lets each task go on without you, until you say "back".
