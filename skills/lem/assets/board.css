@@ -946,7 +946,8 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 
 /* ==== how a task reads: its documents, stories, charts, pictures and reasons ==== */
 
-/* links to a pull request, wherever a line names one */
+/* the board's link look: a link to a pull request wherever a line names one, a link inside a document
+   or a line of words, and a plain link of a panel card */
 .app .inbox-link, .app .card-link, .app .rtext a, .app .now-body a, .app .tc-line a, .app .p-key a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
 /* a plain link of a panel card: its icon in a box as tall as the first line of its words, a gap after
    it that no line break splits, and a long file name that wraps inside the card; the icon of the
