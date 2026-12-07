@@ -1,5 +1,6 @@
 """The `Harness` port: the coding agent that runs a seat, and what its transcripts say (the
-design's part 4).
+design's part 4); and `Turns`, who wrote a prompt of a session, which the correction worker asks
+before anything is sent.
 
 A transcript counts for a task by the rule of part 3: read across every task's sessions file and
 summary, each path once, by its first prompt, and by the recorded task when the prompt names
@@ -74,3 +75,16 @@ class Harness(Protocol):
     def tokens(self, transcripts: tuple[Transcript, ...]) -> Tokens: ...
     def available(self, seat: Seat) -> Missing | None: ...
     def plugin_release(self, plugin_dir: Path) -> str: ...
+
+
+# Who wrote a prompt: a person, the agent's machinery (a scheduler, a peer, a plugin, a task's
+# notification, Lem's first message to a task's session), or not known yet, since the
+# transcript does not show the prompt.
+type Origin = Literal["person", "machine", "unseen"]
+
+
+class Turns(Protocol):
+    """Who wrote a prompt of a session, by the session's transcript: the prompt whose id is
+    `prompt_id`, or with no id the newest prompt when its words are `words`."""
+
+    def origin(self, transcript: Path, prompt_id: str | None, words: str) -> Origin: ...

@@ -19,6 +19,15 @@ class Correction(Frozen, frozen=True, kw_only=True):
     why: str | None = None
 
 
+class Waiting(Frozen, frozen=True, kw_only=True):
+    """What the hook writes beside the correction into its waiting file, and the queue never
+    holds: the session's transcript and the prompt's id, when the hook's event gave them. A
+    file of the release before has neither, and its turn is one the worker cannot see."""
+
+    transcript: str | None = None
+    prompt_id: str | None = None
+
+
 class CorrectionReview(Frozen, frozen=True, kw_only=True):
     """A review of a group of corrections: whether it is a lesson, the verdict, where the lesson
     goes, and its words."""
