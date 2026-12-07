@@ -93,7 +93,9 @@ and finds each old key with its value in what it wrote.
    the callers of `alone.alone` and `alone.night_path` (`git grep -n "alone\.\(alone\|night_path\|takes_options\)" src`),
    `tests/unit/cli/tree.json`, and tests under `tests/unit/task/` and `tests/unit/owner/`.
 2. **The mark on the pull request.** The forge port's `open_pull` and `update_pull` take labels;
-   the gh adapter passes `--label autonomous` on create and `--add-label` on edit. The pull request
+   the gh adapter passes `--label autonomous` on create and `--add-label` on edit, after `gh label
+   create autonomous --force` with the label's color and description, which makes the label or
+   updates the one that is there and reads no list (question 8 of the plan talk). The pull request
    as the forge reports it carries its labels: `labels` joins the gh fields
    (`adapters/forge_gh_shell.py:FIELDS`), `ports/forge_facts.py:Pull` and
    `model/landing/world.py:PullSeen` (a default of `()`), and `app/landing/propose_push.py:pulled`
@@ -219,9 +221,15 @@ and finds each old key with its value in what it wrote.
   start; the merge is yours", keeps its meaning.
 - **A night's pull request gets the label and the line too.** His words "for night task we expect
   user to do a PR review manually. We can mark those PR somehow" asked the mark for the night first.
-- **Lem makes the label `autonomous` on the repository when it is missing**, in the step `lem land
-  propose`, which his approval of the settings covers (`SKILL.md`, "The pull request is no step to
-  ask about"); `gh pr create --label` fails on a label the repository does not have.
+- **Lem makes the label `autonomous` on the repository with `gh label create autonomous --force`
+  before each create or edit that gives it**, in the step `lem land propose`, which his approval
+  of the settings covers (`SKILL.md`, "The pull request is no step to ask about"); `gh pr create
+  --label` fails on a label the repository does not have. `--force` updates a label that is there
+  in place of a failure (`gh label create --help`, read 2026-12-07), so no read of `gh label
+  list`, whose default limit is 30 labels, decides whether it is missing, and two tasks that
+  propose at once both pass (question 8 of the plan talk; the two at once are not run). It sets the
+  label's color and description again each time, so a color the owner chose for it goes back to
+  Lem's.
 - **`lem land propose` writes the owner's merge mark for every task that runs without him**, so
   that the merge agent's merge refuses it by the rule that refuses one he said he reviews
   (`model/landing/merge.py:99`), with no new check. The open does not write it: a night's open of
