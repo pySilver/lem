@@ -11,9 +11,13 @@ Size: full, because the ask holds two rules: the place of the icon in the box th
    2. The owner opens the panel of each at 1280 px wide and at 375 px wide.
    3. The clock of "not proposed yet:", the check of "green:" and the warning icon of "not green, for 2 reasons:" and of "not green: no reason is on record" each have their middle level with the middle of the first line of their words.
    4. On the task not green for 2 reasons, the list of the 2 reasons stays under the words, in the place it has now; the task with no reason on record shows no list, as now.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_parts.py` in `tests/browser/test_panel_parts.py`
 2. The line "N important decisions wait for a look" shows in the board's own link look, in light and dark mode: on a task with 5 important decisions, it reads "5 important decisions wait for a look" in the board's link color with the faded underline of the links in the panel's box of what happens now (not the full underline of the links inside a document), its warning icon in the board's warning color with a space before the "5", and a click on it still opens the tab "Criteria and decisions".
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_parts.py` in `tests/browser/test_panel_parts.py`
 3. Every other link on the panel's cards that has no style of the board's own today, and so shows in the browser's default blue or purple, shows in the same link color and underline as the decisions line, with a space between its icon and its words: the link "Artifacts" in the card "Earlier events", the link to the file in the card "The merge review", and the links in the card "The build stopped" (its document, its handoff, and the link "Inbox" beside a way to answer when his Inbox holds the thread), whether that card waits for the owner or the task is parked. A link that has a style of the board's own today (the links inside a document, the links of the reasons) keeps it.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_parts.py` in `tests/browser/test_panel_parts.py`
 4. The cards stay whole at a phone's width and at a desktop's: at 375 px and at 1280 px, no word of the box that says green or not green, or of a changed link, runs out of its card, and no line breaks between an icon and its first word.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_panel_parts.py` in `tests/browser/test_panel_parts.py`
 
 ## Tasks
 
