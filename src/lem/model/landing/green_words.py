@@ -65,7 +65,7 @@ def led(record: Record, change: CriterionChanged) -> Taken | None:
 
 def owners_change(record: Record, change: CriterionChanged) -> bool:
     """Whether a criterion's change came from the owner's own help on a breaker. Green takes
-    it as his, as a later approval of his, once his Yes or No on it does not wait
+    it as his, as a later approval of his, once his Yes or No on it is on record
     (`green.changed`)."""
     found = led(record, change)
     return found is not None and found.by == "owner" and found.breaker is not None

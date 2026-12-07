@@ -13,7 +13,8 @@ is recorded whatever happens; when the criteria were approved again after the ch
 is of criteria that no longer stand, and nothing is written back.
 
 The pull request shows a change and the change back as no change (`app/landing/pr_changes.py`),
-which `backs_of` finds by their texts and their decision.
+which `change_answer.backs_of` finds by the record this write makes: its reason (`back_why`) names
+his ask, and its moment is his No's.
 """
 
 from types import MappingProxyType
@@ -23,7 +24,7 @@ from msgspec.structs import replace
 
 from lem.model.asks import change_ask, kept
 from lem.model.decisions import book, criterion
-from lem.model.decisions.asked_change import change_of, number_at, standing
+from lem.model.decisions.asked_change import change_of, standing
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -31,7 +32,6 @@ if TYPE_CHECKING:
     from lem.records.asks import Answer, Ask
     from lem.records.decisions import CriterionChanged
     from lem.records.record import Record
-    from lem.records.task import Task
 
 # A change of his, its criterion's number as the criteria stand, and his No to it.
 type Backed = tuple[CriterionChanged, int, Answer]
@@ -41,17 +41,28 @@ BACK: Mapping[criterion.How, criterion.How] = MappingProxyType(
 )
 
 
-def said_no(before: Ask, after: Ask) -> Answer | None:
-    """The owner's first answer to the question of `before`, which `after` holds, when it is
-    No; None otherwise."""
-    if not before.questions or not after.questions:
+def refused(ask: Ask) -> Answer | None:
+    """The owner's first answer to the question of `ask` when it is No; None otherwise."""
+    if not ask.questions:
         return None
-    if before.questions[0].answer is not None:
-        return None
-    answer = after.questions[0].answer
+    answer = ask.questions[0].answer
     if answer is None or answer.picked != (change_ask.REFUSED,):
         return None
     return answer
+
+
+def said_no(before: Ask, after: Ask) -> Answer | None:
+    """The owner's first answer to the question of `before`, which `after` holds, when it is
+    No; None otherwise."""
+    if not before.questions or before.questions[0].answer is not None:
+        return None
+    return refused(after)
+
+
+def back_why(number: int, ask: Ask) -> str:
+    """The reason of the change back that the owner's No to the ask `ask` records, of the
+    criterion at `number`."""
+    return f"the owner answered No to the change of criterion {number} (ask {ask.id})"
 
 
 def back_of(change: CriterionChanged, ask: Ask, number: int) -> criterion.Asked:
@@ -62,7 +73,7 @@ def back_of(change: CriterionChanged, ask: Ask, number: int) -> criterion.Asked:
         number=number,
         was=change.now,
         now=change.was,
-        why=f"the owner answered No to the change of criterion {number} (ask {ask.id})",
+        why=back_why(number, ask),
         decision=change.decision,
     )
 
@@ -101,46 +112,3 @@ def answered(
     if follow is None:
         return record
     return kept.kept(record, replace(follow, place=before.place))
-
-
-def reverses(
-    change: CriterionChanged,
-    later: CriterionChanged,
-    changes: tuple[CriterionChanged, ...],
-) -> bool:
-    """Whether `later` records `change` back: after it, of the same approved criteria, the same
-    criterion as the changes of `changes` between the two moved it and the same decision, the
-    kind that undoes it, and its texts the other way round."""
-    if change.decision is None or later.id <= change.id:
-        return False
-    if later.approval != change.approval:
-        return False
-    number = number_at(change, changes, later.id)
-    kinds = (later.how, later.criterion, later.decision)
-    undone = (BACK[change.how], number, change.decision)
-    sides = (change_ask.flat(later.was), change_ask.flat(later.now))
-    return kinds == undone and sides == (
-        change_ask.flat(change.now),
-        change_ask.flat(change.was),
-    )
-
-
-def backs_of(changes: tuple[CriterionChanged, ...]) -> dict[int, CriterionChanged]:
-    """Each change that a later one records back, by its number, with that later one; each
-    change pairs once."""
-    found: dict[int, CriterionChanged] = {}
-    for change in changes:
-        taken = set(found) | {one.id for one in found.values()}
-        free = (one for one in changes if one.id not in taken)
-        later = next((one for one in free if reverses(change, one, changes)), None)
-        if later is not None and change.id not in taken:
-            found[change.id] = later
-    return found
-
-
-def unconfirmed(task: Task, change: CriterionChanged) -> bool:
-    """Whether the owner's Yes or No on `change` is asked and not on record."""
-    asks = (ask for ask in task.asks if ask.change == change.id)
-    return any(
-        all(question.state != "answered" for question in ask.questions) for ask in asks
-    )
