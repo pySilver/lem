@@ -42,8 +42,9 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
 
 - The session of a task sends there each question that is not of a talk, as
   [When Lem needs you](when-lem-needs-you.md#how-a-task-asks-you) tells. Each question has its
-  words and its options, and the guess of the task first. More questions of one moment are one
-  message. When no session runs the task, the board server sends the question. A question of a
+  words and its options, and the guess of the task first. A question that is more than a line
+  opens with the line of its [explainer page](when-lem-needs-you.md#the-explainer-page), and the
+  message attaches the page. More questions of one moment are one message. When no session runs the task, the board server sends the question. A question of a
   talk never goes to the Inbox.
 - Criteria that wait for your yes go to the Inbox only when you said
   ["busy"](when-lem-needs-you.md#when-you-go-away) and another person wrote the request. They go as one question with Yes and No, over the full text of
@@ -55,11 +56,12 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   flag. After a change, the question also shows your note, and each changed criterion shows its
   text before. The result of the [check against the code](flow.md#the-standard-track) is in a
   closed fold at the end. It has one line for each agent, then the agents' own words. The message attaches
-  `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
+  the explainer page and `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
   [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.
 - The board server sends the other things that wait for you. These are a breaker, a plan to read,
   a block, a fact for an investigation and a step of yours. It also sends your order when the task did not
-  run with you. It sends each 10 to 20 seconds after it starts to wait. An answer
+  run with you. The message of a breaker or a plan to read opens with the line of its explainer
+  page, and attaches the page. The server sends each 10 to 20 seconds after it starts to wait. An answer
   in the session before then sends nothing to your phone. The note of a task with no session can
   go at once. A merge goes at once, with the explainer page of its pull request.
 - A merge that waits for you is one question with the link to the pull request and why the merge

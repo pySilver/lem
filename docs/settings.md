@@ -244,7 +244,7 @@ Leave this table out with no tracker. [Start from a ticket](tickets.md) tells yo
 Git does not track this file. It holds your settings for this repository on this computer:
 `[seats]`, `[naps]` with only `on = false`, and `[state]` with only `keep_days`. Each has the form
 of its table above. It can also hold `[branch]` with only `land = "owner"` and
-`explainer = false`, as in `~/.config/lem/settings.toml`.
+`explainer = false`, which Lem ignores, as in `~/.config/lem/settings.toml`.
 `lem settings set branch.land owner --local` makes you merge every task of this repository on
 this computer.
 
@@ -258,7 +258,7 @@ Your settings for every repository on this computer.
 | `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | parked. Lem reads the table and does nothing with it. A question of a task has one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a talk, it is a line or a page at the Mac, and else your Inbox. Remove the table |
 | `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | parked. Lem reads the table and does nothing with it: no time makes Lem take an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)). Only your "go alone" or "busy" does ([When you go away](when-lem-needs-you.md#when-you-go-away)). While `auto_pick.on = true`, `lem doctor` says so and gives `lem settings set auto_pick.on false --home` |
 | `branch.land` | none | `"owner"`, the one value here: you merge every task of every repository on this computer. `lem settings set branch.land owner --home` writes it |
-| `branch.explainer` | none: the page comes | `false`, the one value here: a merge that is yours comes to your Inbox with no explainer page and no line about it. Without this key, the task's session makes the page, and the message waits for it 20 minutes at most. Only this file and `.lem/settings.local.toml` can hold it. `lem settings set branch.explainer false --home` writes it |
+| `branch.explainer` | none | ignored. Lem reads `false`, the one value here, and does nothing with it: each approval and each pull request gets its [explainer page](when-lem-needs-you.md#the-explainer-page). Only this file and `.lem/settings.local.toml` can hold it. While it is there, `lem doctor` says so and gives `lem settings set branch.explainer default --home`, or `--local` for `.lem/settings.local.toml`. Remove the line |
 
 ## `~/.config/lem/machine.toml`
 

@@ -39,7 +39,7 @@ when you type `install`.
   for the explainer page of each approval and of each pull request. Without it, a task stops
   before each page that needs it.
 - [Google Chrome](https://www.google.com/chrome/) in `/Applications`, for the picture of each pull
-  request's explainer.
+  request's explainer. Without it, a task stops before its pull request.
 
 The line below installs the skill into `~/.agents/skills` and links it into `~/.claude/skills`,
 where Claude Code reads it.

@@ -14,6 +14,13 @@ its story. In a task that went alone, it holds each option that Lem took for you
 pull request opened. The checks also list each obstacle that agents found in the criteria before
 your yes.
 
+Before the pull request opens, a builder makes its
+[explainer page](when-lem-needs-you.md#the-explainer-page) and one picture of that page. Lem does
+not open or update the pull request without both. One comment of the pull request shows the picture. Each
+time Lem proposes the pull request again, a comment with a new picture replaces the old comment.
+In a public
+repository, everybody can see the picture.
+
 If the base moved after the checks, the pull request names the base commit of the checks. After
 your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It
 names each failed run, with the commands that failed and the commits after it.
