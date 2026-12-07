@@ -57,8 +57,8 @@ def verdict_of(seen: MergeRead) -> tuple[Look, str]:
 
 
 def said_by(seen: MergeRead) -> str:
-    """The read's sentence of why (of a call, the merge agent's reason, never its sentence on a
-    moved base), or who read it."""
+    """The read's sentence of why (of a call that stands, the merge agent's reason, never its
+    sentence on a moved base; of another round, that sentence), or who read it."""
     # The journal's read is the merge agent's own (`app/landing/mergeread.py` alone writes a
     # `ReadNoted`), never a carry, so no other read of the landing tells its form.
     why = merge_why.shown(seen, ())
