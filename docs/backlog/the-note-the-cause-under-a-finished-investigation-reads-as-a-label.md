@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/board/views/panel/phase_lines.py:line_of
 added: 2026-12-07
 ---
@@ -11,5 +11,3 @@ the bug `export-misses-the-last-day` of `tests/fixtures/board/eight_steps.py`, w
 found its cause, the note is "The cause". The developer persona of the task
 progress-steps-fit-a-phone (its second personas' read, 2026-12-07) read "The cause" as the step's
 label, not as what the investigation found.
-
-Decided against: the note is true as written, and it reads short, not wrong.
