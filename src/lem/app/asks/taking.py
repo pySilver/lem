@@ -6,7 +6,8 @@ The first answer of each question is recorded with the effects it owes in the sa
 withdrawal of the questions it answered in the Inbox (not for an answer from the Inbox, where he
 already sent it), the stop of each other page of the ask that still runs, and the replies Lem
 handled. Then each effect runs; one that fails stays due, and the command is refused with the
-answers on record and each answer Lem could not read, so his words still reach the session. A
+answers on record, each answer Lem could not read and his own words the take gave as its notes,
+so his words still reach the session though the take kept his reply as handled. A
 second answer records nothing and says the first, with where it came from, once: its reply is
 kept as read in the same write, so a refusal says the first answer too
 (`docs/plans/2026-12-04-answered-reply-clears.md`, question 2 of the plan talk).
@@ -90,8 +91,8 @@ def unread_of(took: Took) -> str:
 
 def settled(state: Path, slug: str, plannotator: Plannotator, took: Took) -> Took:
     """Run what the task's asks owe; refused, with the answers on record, the answers on
-    record a late answer met, and the answers Lem could not read, when one fails: the take
-    kept the late answer's reply as read before the effects ran, so the refusal is the one
+    record a late answer met, the answers Lem could not read and the owner's notes, when one
+    fails: the take kept his replies as read before the effects ran, so the refusal is the one
     place that says them."""
     failed = due.ran(state, slug, plannotator)
     if not failed:
@@ -106,6 +107,6 @@ def settled(state: Path, slug: str, plannotator: Plannotator, took: Took) -> Too
     raise Refusal(
         "ask-effect-due",
         f"{on_record}, and an effect they owe did not run and stays due: {why}"
-        f"{answer_owes.met(took.before)}{unread_of(took)}",
+        f"{answer_owes.met(took.before)}{unread_of(took)}{took.noted()}",
         f"once the Inbox runs (lem doctor), lem ask show {slug} or lem ask took runs it again",
     )
