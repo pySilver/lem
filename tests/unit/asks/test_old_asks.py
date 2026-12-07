@@ -1,4 +1,4 @@
-"""An ask of Lem 0.4.23 (`BEFORE`) after the update (criterion 8 of
+"""An ask of Lem 0.4.23 after the update (criterion 8 of
 `docs/plans/2026-12-05-one-question-one-place.md`): its record, which has no `place`, reads as an
 ask of the Inbox, and the record the new code writes from it keeps each old key, its receipt,
 its due withdrawal and its answer from the Inbox; a question of a talk that 0.4.23 sent to the

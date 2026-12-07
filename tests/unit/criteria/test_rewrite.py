@@ -56,7 +56,7 @@ Size: full, because the export gets a new column and two readers of it.
 WAS = "An order with no gift note has an empty cell."
 NOW = 'An order with no gift note has an empty cell, never the word "None".'
 ASKED = Asked(number=2, was=WAS, now=NOW, by="Ania")
-# A record of the criteria as Lem 0.4.23 (`BEFORE`) wrote it: no key `rewrites`.
+# A record of the criteria as Lem 0.4.23 wrote it: no key `rewrites`.
 OLD_CRITERIA = (
     b'{"size":"full","why":"a new column","reads":[{"by":"lem",'
     b'"started":"2026-12-05T08:00:00Z","ended":"2026-12-05T08:03:00Z","asked":3,"answered":3,'
