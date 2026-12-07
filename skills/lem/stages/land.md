@@ -169,7 +169,7 @@ turns true, say its `say` once.
    on either track.
 
    Act by how the run ended, as `refused` of its result gives it:
-   - none, with `read`, `file` or `propose` due: that step, step 5, or, for a task brought onto
+   - none, with `read`, `file`, `explainer` or `propose` due: that step, step 5, or, for a task brought onto
      the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
      passed run counts when origin's base moved during it or after it with no conflict (step 2);
    - any other end, and "stop the checks" in the owner's words: read `stages/land-repair.md`
@@ -195,19 +195,17 @@ turns true, say its `say` once.
      criterion file may hold a `## Review hint`, which the agent reads as an input. It reads the
      diff and what each profile and lens of the review tool says it is for, and it writes one
      reason for each one it runs and each one it leaves out; so a change of documentation gets no
-     security or architecture check, and nobody decides that by a list of paths. It runs the
+     security or architecture check. It runs the
      review, confirms each finding against the code, and writes `reviews/review-N.md` and the
      record at the brief's `record` (`reviews/review-N.json`), naming the brief's `tip`, and
      replies with their paths. It records nothing: when it replies, you run `lem land read SLUG
-     --record reviews/review-N.json` (a relative path the working directory lacks is read in the
-     task directory), which writes the review down. The step refuses a record under the floor
+     --record reviews/review-N.json`, which writes the review down. The step refuses a record under the floor
      (`under-floor`), one with no careful call (`no-careful-call`), a careful call with less than
      the full set (`careful-not-full`), one whose `attempt` is not the number the brief gave
      (`attempt`; a record that is sent twice counts once), an answered one that does not give
      one verdict for each test of the proof (`proof`), and one whose `tip` is not the
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
-     due. A careful call the plan did not make is written down as a `careful-missed` entry of the
-     task's record, for the retro.
+     due.
 
    What the record says decides the next step, which `next` names:
    - *a must-fix*, *nobody answered*, or a refusal `jev-over` of the read: read
@@ -244,7 +242,11 @@ turns true, say its `say` once.
    - *a source did not answer* (a usage limit, a model at capacity): the review counts. The
      record says who answered and who did not, and the pull request shows both. Do not run it
      again for that.
-6. **`propose`**, with `--title` and `--notes`. The title is the report's commit subject. The
+6. **`explainer`, then `propose`.** When `lem land next SLUG` names `explainer`, run `lem land
+   explainer SLUG`, and `spawn-builder` as its `next` says, with the brief at the end of this file,
+   the job "the explainer page" and its `paths`. When the builder replies, run the `--made` command,
+   else `--missing "WHY"` with its reason. A second give-up blocks the task: say its line and wait.
+   Then `propose`, with `--title` and `--notes`. The title is the report's commit subject. The
    notes are a file you write in the task directory, `notes.md`. Pass its full path with
    `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's full path. Write it from
    `report.md` and the last review's file. The fast track's notes are the should findings the review left, one line each
@@ -252,8 +254,7 @@ turns true, say its `say` once.
    builder's reply when it gave those lists, `## Worth a look` with its line on where its change
    meets another open task's when it gave one, and `## Migration` when it is careful. That line
    goes under its own heading, never before the notes' first heading, where `propose` reads each
-   line as a should finding that needs a bar call; the pull request carries it as it carries
-   every other part of the fast track's notes. An ask that
+   line as a should finding that needs a bar call. An ask that
    names a backlog item the record does not hold (`lem task show SLUG` gives no `backlog_item`)
    left it in the backlog: one line of the notes, under `## Not done` on the standard track, says
    that the item stays, and why, as the journal's line of `lem task keep-item` gives it. Every other request's have these headings, each holding what is
@@ -307,8 +308,7 @@ turns true, say its `say` once.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
    standing word for this push and this pull request, and asking here stops the task one step
-   before its end (`SKILL.md`, "The pull request is no step to ask about"). The text is what the
-   owner reads on GitHub. The task is `open`.
+   before its end (`SKILL.md`, "The pull request is no step to ask about"). The task is `open`.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own
    words. Then `lem land next SLUG`, at once: `merge-review` is step 7.
