@@ -16,6 +16,7 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.decisions import book
+from lem.model.task import stop_pages
 from lem.records.holds import BreakerHold
 from lem.records.journal.task import StateNoted
 
@@ -23,6 +24,7 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.records.decisions import Breaker
+    from lem.records.holds import Blocked
     from lem.records.record import Record
     from lem.records.task import Task
 
@@ -99,3 +101,10 @@ def tripped(record: Record, *, breaker: Breaker, why: str, now: datetime) -> Rec
     held = replace(task, hold=BreakerHold(number=breaker.id, since=now))
     record = replace(record, task=held, journal=(*record.journal, noted))
     return book.added(record, breaker, now)
+
+
+def blocked(record: Record, *, hold: Blocked) -> Record:
+    """The record with the block `hold` in place of a breaker whose page cannot be made: the
+    breaker's own checks hold for it, so that no block stands where no breaker could."""
+    trippable(record.task)
+    return stop_pages.held(record, hold=hold)

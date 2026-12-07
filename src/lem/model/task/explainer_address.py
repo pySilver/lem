@@ -38,9 +38,17 @@ class Addresses(Frozen, frozen=True, kw_only=True):
 def address(base: str, host: str, workspace: str, slug: str, name: str) -> str:
     """The board's address of the page `name`, its path inside the task's `explainer/` folder,
     on the board whose base address is `base`."""
-    parts = (host, workspace, TASKS, slug, FOLDER, *name.split("/"))
+    quoted = (quote(part, safe="") for part in (host, workspace))
+    return within("/".join((base.rstrip("/"), *quoted)), slug, name)
+
+
+def within(space: str, slug: str, name: str) -> str:
+    """The board's address of the page `name` of the task `slug`, under the address `space` of
+    its workspace on the board (`BASE/HOST/WORKSPACE`, as the board server's Inbox look has
+    it)."""
+    parts = (TASKS, slug, FOLDER, *name.split("/"))
     quoted = (quote(part, safe="") for part in parts)
-    return "/".join((base.rstrip("/"), *quoted))
+    return "/".join((space.rstrip("/"), *quoted))
 
 
 def addresses(bases: Bases, slug: str, name: str) -> Addresses:

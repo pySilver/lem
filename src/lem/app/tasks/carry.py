@@ -1,6 +1,9 @@
 """What a resume carries from a dropped task's folder into the new task's (`project.RESUMED_FILES`
 and `resumed_reads` on `main`): the documents a fresh agent goes on from, each breaker's
-document, the breaker's pictures, and the brief with the new task's own lines.
+document, the breaker's pictures, the explainer pages of the task's approvals and stops
+(`explainer/KIND-N.html`), so that the breaker the new task copies names a page it has, and the
+brief with the new task's own lines. The merge pages under `explainer/TIP/` stay with the old
+landing.
 
 Every file is read whole before anything is written, so a file that does not read makes nothing.
 The records the landing reads (criteria, decisions, the plan talk, the investigation) are fields
@@ -10,6 +13,8 @@ of the task's record now, which the resume copies; the landing's own files stay 
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.kernel.errors import Refusal
+from lem.model.landing.explainer import FOLDER
+from lem.model.task import explainers
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -52,6 +57,7 @@ def read_whole(folder: Path) -> dict[str, bytes]:
     """The files a resume carries from `folder`, each by its path in it, read whole."""
     paths = [folder / name for name in NOTES if (folder / name).is_file()]
     paths += sorted(folder.glob(BREAKERS))
+    paths += pages_of(folder)
     media = folder / MEDIA
     if media.is_dir():
         paths += sorted(path for path in media.rglob("*") if path.is_file())
@@ -62,6 +68,12 @@ def read_whole(folder: Path) -> dict[str, bytes]:
         except OSError as error:
             raise unreadable(path, error) from error
     return carried
+
+
+def pages_of(folder: Path) -> list[Path]:
+    """The explainer pages of the task's own kinds in `folder`, by their names."""
+    found = (folder / FOLDER).glob(f"*{explainers.SUFFIX}")
+    return sorted(path for path in found if explainers.parsed(path.name) is not None)
 
 
 def brief_of(folder: Path) -> str | None:

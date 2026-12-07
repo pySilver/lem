@@ -3,7 +3,7 @@
 from typing import TYPE_CHECKING, TypeIs
 
 from lem.records.decisions import Breaker
-from lem.records.holds import BreakerHold
+from lem.records.holds import BreakerHold, OwnerHold
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
@@ -26,6 +26,19 @@ def current(found: RowFacts) -> Breaker | None:
         for decision in reversed(task.decisions):
             if matches(decision, hold):
                 return decision
+    return None
+
+
+def explainer_of(found: RowFacts, kind: str) -> str | None:
+    """The explainer page that the stop of `found` accepted: the breaker's that holds, or the
+    plan's that waits (`model/task/stop_pages.py`); None for another kind, and for a stop of
+    the release before, which names none."""
+    if kind == "breaker":
+        decision = current(found)
+        return None if decision is None else decision.explainer
+    hold = found.look.record.task.hold
+    if kind == "plan" and isinstance(hold, OwnerHold):
+        return hold.explainer
     return None
 
 

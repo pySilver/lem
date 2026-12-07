@@ -78,7 +78,10 @@ class CriterionChanged(Tagged, tag="criterion", frozen=True, kw_only=True):
 
 class Breaker(Tagged, tag="breaker", frozen=True, kw_only=True):
     """The circuit breaker: why it tripped, its document, and the hand-over. It waits for the
-    owner's help, park or drop; his help is a decision that names it."""
+    owner's help, park or drop; his help is a decision that names it. `explainer` is the name of
+    the page of its stop that the command accepted, in the task's `explainer/` folder
+    (`model/task/stop_pages.py`), a key beside the old ones: a breaker of the release before
+    names none (the two-release rule)."""
 
     id: int
     at: Moment
@@ -87,6 +90,7 @@ class Breaker(Tagged, tag="breaker", frozen=True, kw_only=True):
     document: TaskPath
     handoff: TaskPath
     irreversible: Literal["data", "system", "person", "money"] | None = None
+    explainer: str | None = None
 
 
 type Decision = Taken | CriterionChanged | Breaker

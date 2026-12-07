@@ -4,17 +4,18 @@ plan only or his "go alone, plan only" sets) stays `planned` with his hold on th
 place is the board's server's message in his Inbox, with the plan and the choices Build and Drop
 (`model/owner/held.py`, `kind_of`; `addons/inbox/body.py`). His build (`lem task build`) or his
 drop (`lem task move SLUG dropped`) moves the task, and the move clears the hold (`holds.left`).
+The hold names the explainer page of the plan it accepted (`stop_pages.py`).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.task import holds
+from lem.model.task import holds, stop_pages
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
-    from lem.records.holds import OwnerWait
+    from lem.records.holds import Blocked, OwnerWait
     from lem.records.record import Record
     from lem.records.task import Task
 
@@ -52,12 +53,29 @@ def refusal(task: Task) -> Refusal | None:
     )
 
 
-def waiting(record: Record, *, now: Moment) -> Record:
-    """The record with the owner's hold on its plan since `now`; a plan that waits for him
-    already keeps its hold, so no later run moves its moment."""
-    refused = refusal(record.task)
+def waiting(record: Record, *, now: Moment, explainer: str) -> Record:
+    """The record with the owner's hold on its plan since `now`, which names the page
+    `explainer` it accepted; a plan that waits for him already keeps its hold, so no later run
+    moves its moment, and keeps its page, so another page is refused (`stop_pages.taken`)."""
+    task = record.task
+    refused = refusal(task)
+    if refused is None and waits(task):
+        refused = stop_pages.taken(task.hold, explainer)
     if refused is not None:
         raise refused
-    if waits(record.task):
+    if waits(task):
         return record
-    return holds.waiting(record, on=PLAN, line=LINE, now=now)
+    return holds.waiting(record, on=PLAN, line=LINE, now=now, explainer=explainer)
+
+
+def blocked(record: Record, *, hold: Blocked) -> Record:
+    """The record with the block `hold` in place of a plan's wait whose page cannot be made:
+    the wait's own checks hold for it, and a plan that waits already keeps its wait, whose
+    message went."""
+    task = record.task
+    refused = refusal(task)
+    if refused is None and waits(task):
+        refused = stop_pages.unnamed(task.slug, "plan")
+    if refused is not None:
+        raise refused
+    return stop_pages.held(record, hold=hold)

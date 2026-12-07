@@ -1,6 +1,6 @@
 """`lem task plan-waits`: the committed plan waits for the owner's read.
 
-    lem task plan-waits SLUG --summary FILE
+    lem task plan-waits SLUG --summary FILE --explainer NAME
 
 The lead runs it when it stops after the plan (the task's record says `plan_only`, which the open
 of a plan only or the owner's "go alone, plan only" sets), after `lem task planned`: the task
@@ -11,9 +11,14 @@ of tasks, whether it gets the full review before the merge, and a chart where it
 `plan-summary.md` of the task's folder, and a summary that is not there, too long or open is
 refused before the hold. The board's server sends Build and Drop, the summary under them and the
 plan attached to the task's thread in his Inbox; his `lem task build` or his drop ends the
-wait. Its `say` is the one line the session shows: the plan that waits, the board's address of
-the task's thread, and that he may type his answer in the session. Refused for a task that is
-not planned with its plan on record, and for one that another hold keeps.
+wait. NAME is the explainer page of the plan, the name `lem task explainer` printed: the hold
+names it, the server's message opens with its line and attaches it, and a stop without a page of
+the kind `plan` in the task's folder is refused (`explainer-missing`); a plan that waits already
+keeps the first page it took, and refuses another (`explainer-taken`). With no page and the skill
+that makes it not installed, the task is blocked instead, and the command prints `blocked: true`.
+Its `say` is the one line the session shows: the plan that waits, the board's address of the
+task's thread, and that he may type his answer in the session; or the block and its fix. Refused
+for a task that is not planned with its plan on record, and for one that another hold keeps.
 """
 
 from pathlib import Path
@@ -25,6 +30,8 @@ from lem.app.tasks import plan_read
 from lem.cli import place, thread
 from lem.kernel.envelope import Envelope
 from lem.model.owner import inbox_line
+from lem.model.task import stop_pages
+from lem.records.holds import Blocked
 from lem.store import places
 
 
@@ -33,18 +40,23 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
     slug: str
     summary: str
+    explainer: str | None = None
 
 
 def run(call: Call) -> Envelope:
     """Hold the task for the owner's read of its plan, and say its line with the thread's
-    address."""
+    address; or block the task, and say the block."""
     space = places.workspace(place.folder())
-    waits = plan_read.waits(space, call.slug, Path(call.summary).resolve())
-    link = thread.link(space, call.slug)
+    summary = Path(call.summary).resolve()
+    waits = plan_read.waits(space, call.slug, summary, call.explainer)
+    if isinstance(waits.hold, Blocked):
+        said = stop_pages.said(call.slug, waits.hold)
+    else:
+        said = inbox_line.plan(call.slug, thread.link(space, call.slug))
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(waits)),
-        say=inbox_line.plan(call.slug, link),
+        say=said,
     )
 
 
@@ -58,6 +70,14 @@ COMMAND = click.Command(
             help=(
                 "the lead's summary of the plan: what it builds, its number of tasks, whether "
                 "it gets the full review, a chart where it branches; 300 words at most"
+            ),
+        ),
+        click.Option(
+            ["--explainer"],
+            help=(
+                "the explainer page of the plan, the name lem task explainer printed "
+                "(plan-N.html); refused without it, unless the skill that makes it is "
+                "missing, which blocks the task"
             ),
         ),
     ],

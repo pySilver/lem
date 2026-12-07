@@ -40,7 +40,10 @@ class Material(Frozen, frozen=True, kw_only=True):
     `media/` folder to show in the text. The summary and the breaker's parts stand under the
     question, each line that would open a block of the Inbox unblocked, so no text of a file adds
     a question or eats Lem's. The parts under the plan's question in a task that went alone are
-    Lem's own lines from the task's record, unblocked too (`alone_plan.py`)."""
+    Lem's own lines from the task's record, unblocked too (`alone_plan.py`). The explainer page
+    of a breaker's or a plan's stop is `page`, attached, and `opening` the lines that open the
+    message: its "Explainer:" line, and its `Missing:` line when the page does not go
+    (`stop_page.py`)."""
 
     plan: str | None = None
     summary: str | None = None
@@ -48,11 +51,14 @@ class Material(Frozen, frozen=True, kw_only=True):
     files: tuple[Attached, ...] = ()
     missing: tuple[str, ...] = ()
     pictures: Pictures = Pictures()
+    page: Attached | None = None
+    opening: tuple[str, ...] = ()
 
     def paths(self) -> tuple[str, ...]:
         """The files to attach: those that pass the Inbox's checks, as one refused file refuses
         the whole send."""
-        found = (one.part.path for one in self.files)
+        own = () if self.page is None else (self.page,)
+        found = (one.part.path for one in (*self.files, *own))
         return tuple(path for path in found if path)
 
     def named(self) -> tuple[str, ...]:
@@ -88,12 +94,13 @@ def message(
 
 
 def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
-    """The question with its text in the order of `asked` (under it for a breaker and a plan,
-    above it for any other) and the pictures in and under it, or the note where no session
-    answers, with the same parts around it."""
+    """The lines that open it (the explainer page of a breaker or a plan), then the question
+    with its text in the order of `asked` (under it for a breaker and a plan, above it for any
+    other) and the pictures in and under it, or the note where no session answers, with the
+    same parts around it."""
     parts = asked(wait, found, written) if wait.session else noted(found, written)
     under = framed.under(written.pictures)
-    return "\n\n".join(part for part in (*parts, *under) if part)
+    return "\n\n".join(part for part in (*written.opening, *parts, *under) if part)
 
 
 def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:

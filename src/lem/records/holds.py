@@ -28,12 +28,16 @@ class OwnerHold(Tagged, tag="owner", frozen=True, kw_only=True):
     is the hold's place as the task stood when the hold was put (`model/asks/place.py`), where
     the question of a request or an order waits; that of the interview or the criteria waits
     where the ask that carries it was kept (`model/asks/place_kept.py`). A hold of the release
-    before, with no key, keeps its message in the Inbox."""
+    before, with no key, keeps its message in the Inbox. `explainer` is the name of the page of a
+    plan to read that `lem task plan-waits` accepted, in the task's `explainer/` folder
+    (`model/task/stop_pages.py`), a key beside the old ones: a hold of the release before names
+    none, and its message goes as that release sent it."""
 
     on: OwnerWait
     line: str
     since: Moment
     place: HoldPlace = "inbox"
+    explainer: str | None = None
 
 
 class BreakerHold(Tagged, tag="breaker", frozen=True, kw_only=True):

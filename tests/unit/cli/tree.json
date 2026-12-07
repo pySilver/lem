@@ -466,6 +466,11 @@
               "aliases": [],
               "value": true,
               "required": true
+            },
+            "--explainer": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
@@ -1800,6 +1805,11 @@
               ]
             },
             "--document": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--explainer": {
               "aliases": [],
               "value": true,
               "required": false
