@@ -73,10 +73,10 @@ the ask goes on record already taken, and a question with no `Recommended:` line
 guess is owed for: log it as its `say` names it (`guesses_due`). `lem ask put SLUG --criteria` is refused there (`goes-alone`): the criteria
 take "Without him" of `stages/interview.md`. Under "busy" the criteria of a request somebody else
 wrote still wait for his yes (`criteria_his`), and their ask goes to him as below. When his word
-comes while a page of a talk is open, the page ends (`stopped`, below) and each of its questions
-takes its recommended option the same way. A task of the night (`alone_by` is `night`: the
-scheduled night opened it, and it runs without him until it ends or his "with me") asks nothing in
-its shape (`stages/interview.md`, "Without him"); any other question of it goes to his Inbox.
+comes while a page of a talk is open, the page ends (`stopped`, below). A task of the night
+(`alone_by` is `night`: the scheduled night opened it, and it runs without him until it ends or his
+"with me") asks nothing in its shape (`stages/interview.md`, "Without him"); any other question of
+it goes to his Inbox.
 
 **A line or a page.** Lem tells the kind from the file, never from your word:
 
@@ -124,12 +124,11 @@ tailnet. A task shows one page at a time (`page-open`). Its `result.ended`:
 - `withdrawn`: Lem withdrew the questions and closed the page: `lem ask close` of a parked or
   dropped task, or the criteria asked again over the page.
 
-A page where Lem could not read only his words (with no pick on a choice question, or under
-"Other") ends `answered`: its picks are recorded, each question with his words still waits, and
-`took.unread` holds each one with the line that takes it (below). A page with any other answer Lem
-cannot read gives no `result`: the command exits 1 with `ask-unread`, whose `why` says what Lem
-could not read. It recorded no answer, and every question of the page still waits. Say in one line
-what Lem could not read.
+A page where Lem could not read only his words ends `answered`: its picks are recorded, each
+question with his words still waits, and `took.unread` holds each one with the line that takes it
+(below). A page with any other answer Lem cannot read gives no `result`: the command exits 1 with
+`ask-unread`. It recorded no answer, and every question of the page still waits. Say in one line
+what Lem could not read, its `why`.
 
 `unseen`, when present, says a close of the page's overlay may have gone unseen: say it in
 one line.
@@ -143,24 +142,26 @@ question of an Inbox ask it answered, and closes a page of the ask that still ru
   SLUG --typed "HIS WORDS" --question ASK/N`, with the key `ASK/N` that `lem ask show` lists for
   each question that waits (for an Inbox ask of more than one question, the number he names);
 - in the Inbox, for an Inbox ask: `lem ask took SLUG --inbox REPLY_ID`. Lem reads each pick from
-  the Inbox's own record of the question, and takes no pick from his words by itself.
+  the Inbox's own record of the question.
 
 **His words that Lem could not read.** His words for a `:::question` or a `:::question-multi`,
-with no pick or under "Other", record nothing: `took` names each in `unread`, his words and the
-line that takes them, `lem ask took SLUG --typed "HIS WORDS" --question ASK/N --reply REPLY_ID`
-(with no `--reply` from a page). The line holds his words, ready for the shell; for his words with
-no pick on a question that waits, it holds `LABEL` in their place.
+with no pick, under "Other" or beside his pick on a changed criterion's Yes or No, record
+nothing: `took` names each in `unread`, his words and the line that takes them, `lem ask took SLUG
+--typed "HIS WORDS" --question ASK/N --reply REPLY_ID` (with no `--reply` from a page). The line
+holds his words, ready for the shell; for his words outside "Other" on a question that waits, it
+holds `LABEL` in their place.
 
 A question that no longer waits says so in its `why`: "answered before", with the answer on record
 and where it came from, or "withdrawn", no longer asked, with no answer. Run its line as it is:
-read no option from his words, put no new ask, and ask him nothing. The line records no answer,
-and the question keeps that reply as read, so no later take gives his words again. For "answered
-before", say once where he answered, in one line, the answer of `before` and where it came from.
-For "withdrawn", say once where he answered that the question is no longer asked, and report no
-answer.
+read no option from his words, put no new ask, and ask him nothing. For "answered before", say
+once where he answered, in one line, the answer of `before` and where it came from. For
+"withdrawn", say once where he answered that the question is no longer asked, and report no answer.
 
 For a question that waits, read his words:
 
+- Beside his pick on a changed criterion's Yes or No, which its `why` names: words that agree
+  ("Yes, fine") take that pick; words against it ("No, keep the old text" beside Yes) get one
+  question, as below, which answer he means, never the option they name.
 - They name one option plainly ("the second one" of A, B and C is B): run the line with that
   option's label in place of his words or `LABEL`, and say where he answered, in one line, that
   you took B from his words. Under "Other", his words that name no option are his answer: run the

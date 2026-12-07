@@ -15,7 +15,11 @@ type Stored = Kind | Literal["card"]
 
 class Wait(Frozen, frozen=True, kw_only=True):
     """The identity of what waits and the facts that make it a new message; `takes` is a card's
-    line of the owner's rule of a pick by time, which only a record of the release before holds."""
+    line of the owner's rule of a pick by time, which only a record of the release before holds.
+    `summary_digest` names the lead's summary of a plan that waits (`summary.identity`), so that
+    another summary is a new message, as another review is for a merge; a key with a default
+    beside the old ones, which a record of the release before reads as None (the two-release
+    rule of AGENTS.md)."""
 
     key: str
     task: str
@@ -25,6 +29,7 @@ class Wait(Frozen, frozen=True, kw_only=True):
     session: str | None = None
     tip: str | None = None
     review_digest: str | None = None
+    summary_digest: str | None = None
     takes: str | None = None
 
 
@@ -90,12 +95,16 @@ class Act(StrEnum):
     forget = "forget"
     withdraw = "withdraw"
     retry = "retry"
+    recover = "recover"
 
 
 class Actions(Frozen, frozen=True, kw_only=True):
-    """The rules choose effects. Effects keep their own receipts."""
+    """The rules choose effects. Effects keep their own receipts. `recover` holds each pending
+    plan message whose wait changed, sent again to find its receipt and then withdrawn
+    (`rules.pending`)."""
 
     forget: tuple[Entry, ...] = ()
     withdraw: tuple[Entry, ...] = ()
     retry: tuple[Entry, ...] = ()
+    recover: tuple[Entry, ...] = ()
     send: tuple[Wait, ...] = ()

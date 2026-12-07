@@ -1,4 +1,4 @@
-"""What to send, keep, forget, retry or withdraw on one look.
+"""What to send, keep, forget, retry, recover or withdraw on one look.
 
 What waits for the owner goes to his Inbox once the Inbox runs, with a tailnet address or none:
 a question goes to the Inbox of this Mac whenever it runs, and `lem doctor` warns when the phone
@@ -19,6 +19,13 @@ question is replaced (`replies.py`).
 A note of the release before for the interview's or the criteria's hold, which this release no
 longer sends, is kept until a session of its task read it (`old.act`): only then is it
 withdrawn, so his answer there is never withdrawn unread ("A wait from the release before").
+
+A plan's wait whose summary changed is a new message (`Wait.summary_digest`): the old one is
+withdrawn and the new one sent. A pending plan message whose wait changed is not forgotten, as
+the Inbox may hold it with its receipt lost: it is sent again with its first payload and key,
+which gives the first message when the Inbox took it, that message is withdrawn and the new wait
+sent (`Act.recover`; criterion 5 of `docs/plans/2026-12-07-change-ask-five-gaps.md`, decision 11
+of its task). A pending message of any other kind whose wait changed is forgotten.
 """
 
 from datetime import timedelta
@@ -44,6 +51,7 @@ def decide(look: Look, saved: tuple[Entry, ...]) -> Actions:
         forget=tuple(entry for entry, act in edits if act == Act.forget),
         withdraw=tuple(entry for entry, act in edits if act == Act.withdraw),
         retry=tuple(entry for entry, act in edits if act == Act.retry),
+        recover=tuple(entry for entry, act in edits if act == Act.recover),
         send=sendable(look, edits),
     )
 
@@ -98,16 +106,28 @@ def same(look: Look, entry: Entry, wait: Wait | None) -> bool:
         return saved.key in look.behind
     if can_send(look) and wait.session is not None:
         return False
-    return (saved.asks, saved.tip, saved.since, saved.review_digest) == (
+    return (
+        saved.asks,
+        saved.tip,
+        saved.since,
+        saved.review_digest,
+        saved.summary_digest,
+    ) == (
         wait.asks,
         wait.tip,
         wait.since,
         wait.review_digest,
+        wait.summary_digest,
     )
 
 
 def pending(look: Look, entry: Entry, wait: Wait | None) -> Act:
-    """A lost reply is retried with its original payload and key."""
-    if entry.wait != wait or entry.payload is None:
+    """A lost reply is retried with its original payload and key; of a plan whose wait changed,
+    it is recovered and withdrawn while the Inbox runs."""
+    if entry.payload is None or wait is None:
         return Act.forget
-    return Act.retry if can_send(look) else Act.keep
+    if entry.wait == wait:
+        return Act.retry if can_send(look) else Act.keep
+    if entry.wait.kind != "plan":
+        return Act.forget
+    return Act.recover if can_send(look) else Act.keep

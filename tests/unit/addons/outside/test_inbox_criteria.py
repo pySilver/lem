@@ -202,7 +202,8 @@ def test_criterion_2_the_criteria_reach_the_inbox_as_the_ask_and_not_as_the_serv
     )
     rows = waiting.rows(seen.looks, now=world.EARLY)
     assert [row.kind for row in rows] == ["criteria"]
-    facts = source.facts(seen, {world.SLUG: world.SESSION}, world.EARLY)
+    folder = partial(places.task_folder, checkout / places.STATE)
+    facts = source.facts(seen, {world.SLUG: world.SESSION}, world.EARLY, folder)
     assert [source.wait_of(found) for found in facts] == [None]
     record = server_look(checkout, LIVE, monkeypatch)
     assert record.entries == ()

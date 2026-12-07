@@ -891,7 +891,7 @@ def test_a_move_that_makes_the_request_conflicting_takes_the_conflicts_path(
         assert refused_wakes(here, slug) == []
     assert merge_rows(here, "pr-192") == ["review", "merge"]
 
-    found = source.facts(looking.current(here, HOUR), {}, HOUR)
+    found = source.facts(looking.current(here, HOUR), {}, HOUR, here.folder)
     (merge_row,) = [one for one in found if one.row.kind == "merge"]
     assert (merge_row.row.task, merge_row.row.conflict) == ("pr-192", True)
     assert inbox_merges.review_of(merge_row) is None

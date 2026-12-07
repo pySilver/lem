@@ -5,7 +5,7 @@ first (`main:land.not_green`).
 The seven: the checks passed with the bar where it was, or lowered only where the review holds
 the reason, and the review said of each test of the criteria that its failure on the base shows
 the change's absence; a review with at least one source left no must-fix; no criterion changed
-during the build, but by the owner's help on a breaker whose Yes or No does not wait, and by a
+during the build, but by the owner's help on a breaker whose Yes or No is on record, and by a
 change and the change back of his No; nothing of the owner's was decided without him by the
 dialectic, by experts that did not settle it by `branch.one_lab` or by no level, and no criteria
 were approved without him; the checks were the main checkout's own; no read of the criteria
@@ -15,7 +15,7 @@ went unanswered twice; a task on the fast track is not careful.
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.model.asks import change_back
+from lem.model.asks import change_answer
 from lem.model.landing import (
     bar,
     green_checks,
@@ -55,6 +55,9 @@ FAST = (
 CHANGED = "criterion {0} {1} during the build: {2}"
 # The end of a change's reason while the owner's Yes or No on it waits (`change_ask.py`).
 WAITS = "; the owner has not confirmed it: his Yes or No on it waits"
+# The end of a change's reason when every ask of his Yes or No on it was withdrawn, with no
+# answer of his (`lem ask close`).
+WITHDRAWN = "; the owner did not confirm it: its ask was withdrawn"
 # What a change of the build did to its criterion, as a reason says it.
 CHANGE_HOW = MappingProxyType(
     {"changed": "changed", "added": "was added", "removed": "was removed"}
@@ -93,22 +96,26 @@ def unread_words(sources: tuple[tuple[str, str], ...]) -> str:
 
 def changed_words(record: Record, change: CriterionChanged) -> str:
     """The words of a change's reason: what it did and why, and that his Yes or No on it
-    waits when it does."""
+    waits when it does, or that its ask was withdrawn when it was."""
     text = CHANGED.format(
         change.criterion, CHANGE_HOW[change.how], green_words.change_why(record, change)
     )
-    return f"{text}{WAITS}" if change_back.unconfirmed(record.task, change) else text
+    if change_answer.waits(record.task, change):
+        return f"{text}{WAITS}"
+    if change_answer.unconfirmed(record.task, change):
+        return f"{text}{WITHDRAWN}"
+    return text
 
 
 def changed(record: Record) -> tuple[green_reason.Reason, ...]:
     """The reasons of the criteria: each change of the build that no later approval of the
-    owner's took over, that his help on a breaker did not make or did make with his Yes or No
-    on it waiting (`change_back.unconfirmed`), and that his No did not record back (a change
-    and its change back are no change), what it did and why."""
+    owner's took over, that his help on a breaker did not make or did make with no Yes or No
+    of his on record (`change_answer.unconfirmed`), and that his No did not record back (a
+    change and its change back are no change), what it did and why."""
     changes = tuple(
         one for one in record.task.decisions if isinstance(one, CriterionChanged)
     )
-    backs = change_back.backs_of(changes)
+    backs = change_answer.backs_of(record.task)
     undone = set(backs) | {back.id for back in backs.values()}
     left = (
         change
@@ -116,7 +123,7 @@ def changed(record: Record) -> tuple[green_reason.Reason, ...]:
         if change.id not in undone
         and green_words.taken_over(record, change) is None
         and (
-            change_back.unconfirmed(record.task, change)
+            change_answer.unconfirmed(record.task, change)
             or not green_words.owners_change(record, change)
         )
     )

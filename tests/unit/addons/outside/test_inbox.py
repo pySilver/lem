@@ -34,6 +34,7 @@ from lem.store import guard
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.addons.inbox.snapshot import Snapshot
     from lem.app.owner import looking
     from lem.model.owner.looks import Kind
     from lem.records.base import Moment
@@ -1162,7 +1163,9 @@ def test_an_idle_inbox_reads_no_merge_settings_so_a_damaged_local_file_stops_not
     assert inbox_workspace.tick(where, NOW, link, local=LOCAL) == Record()
 
 
-def test_criterion_1_the_interview_makes_no_message_and_an_old_one_is_kept() -> None:
+def test_criterion_1_the_interview_makes_no_message_and_an_old_one_is_kept(
+    tmp_path: Path,
+) -> None:
     """The release before sent one message for the interview of report-dates, which began at
     10:00. Its fourth question ended the session's turn at 10:34: at 10:20 and at 10:36 the
     interview's row makes no wait of the server's, and the look keeps the old message, marks it
@@ -1184,7 +1187,7 @@ def test_criterion_1_the_interview_makes_no_message_and_an_old_one_is_kept() -> 
         looked = looking.Looked(
             looks=(TaskLook(record=record, session=session),), forge=forge.Look()
         )
-        facts = source.facts(looked, live, now)
+        facts = source.facts(looked, live, now, tmp_path.joinpath)
         (found,) = facts
         assert source.wait_of(found) is None
         with pytest.MonkeyPatch.context() as patched:
@@ -1233,3 +1236,223 @@ def test_a_kept_old_note_goes_only_once_a_session_read_it_or_its_task_ended() ->
         entry, wait=msgspec.structs.replace(old, session=None, asks=False)
     )
     assert rules.decide(seen(read=read, opened=STOPPED), (note,)).forget == (note,)
+
+
+# Criterion 5 of `docs/plans/2026-12-07-change-ask-five-gaps.md`: the lead's planned task `site`,
+# its plan held for the owner's read, and its lead's live session.
+SITE = "site"
+LEAD = {SITE: "lead"}
+SITE_LINK = "https://board.test.invalid"
+
+
+class Planned:
+    """The workspace of `site`, its board look, and the owner's Inbox, which answers each send
+    with the next message id; a send whose key `took` names gets that first message again, as
+    the Inbox answers a send it took once, and a send while `lost` is set loses its reply."""
+
+    def __init__(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        from fakes.forge import LocalForge
+        from fakes.git import ModelGit
+        from fakes.ports import fake_ports
+        from lem.addons.inbox import snapshot
+        from lem.app.owner import forge, looking
+        from lem.app.sessions.here import Here
+        from lem.store.places import Workspace
+
+        state = tmp_path / ".lem" / "state"
+        git = ModelGit(checkout=tmp_path)
+        self.called = Here(
+            where=Workspace(checkout=tmp_path, lem=state.parent, state=state),
+            ports=fake_ports(git, LocalForge(remote=git)),
+        )
+        guard.writable(state)
+        self.called.folder(SITE).mkdir(parents=True)
+        record = records.record(
+            SITE,
+            status="planned",
+            hold=OwnerHold(on="plan", line="the owner reads the plan", since=NOW),
+        )
+        session = Session(live=True, since=NOW)
+        self.looked = looking.Looked(
+            looks=(TaskLook(record=record, session=session),), forge=forge.Look()
+        )
+        monkeypatch.setattr(snapshot, "live_of", lambda here, seen: LEAD)
+        monkeypatch.setattr(snapshot.door, "status", lambda: OPEN)
+        self.calls: list[dict[str, object]] = []
+        self.took: dict[str, str] = {}
+        self.lost = False
+
+    def answer(self, request: httpx.Request) -> httpx.Response:
+        arguments = json.loads(request.content)["params"]["arguments"]
+        self.calls.append(arguments)
+        if self.lost:
+            raise httpx.ReadTimeout("test")
+        key = str(arguments["idempotency_key"])
+        message = self.took.setdefault(key, f"msg_{len(self.calls)}")
+        return receipt({"structuredContent": {"message_id": message, "url": "/t/1"}})
+
+    def view(self, summary: str) -> Snapshot:
+        """The board's look at `site` after the lead's summary became `summary`."""
+        from lem.addons.inbox import snapshot
+
+        folder = self.called.folder(SITE)
+        (folder / "plan-summary.md").write_text(summary, encoding="utf-8")
+        return snapshot.gather(self.called, self.looked, LATER)
+
+    def run(self, summary: str, saved: Record | None = None) -> Record:
+        """One look of the board's server at `site` with the summary `summary`."""
+        from lem.addons.inbox.prepare import prepare as prepared
+
+        found = self.view(summary)
+        state = self.called.where.state
+        handler = inbox.answering(self.answer)
+        with httpx.Client(transport=httpx.MockTransport(handler)) as http:
+            delivery = Delivery(
+                state=state,
+                now=LATER,
+                service=client.Inbox(opened=OPEN, cwd=state, http=http, until=math.inf),
+                wake=lambda task: True,
+                prepare=lambda wait: prepared(
+                    self.called, SITE_LINK, found.facts, wait
+                ),
+                saved=store.read(state) if saved is None else saved,
+            )
+            return delivery.run(found.look, LEAD)
+
+    def sends(self) -> list[dict[str, object]]:
+        """The messages sent, each withdrawal apart."""
+        return [call for call in self.calls if not call.get("supersedes")]
+
+
+def test_criterion_5_a_second_summary_of_a_plan_that_waits_replaces_the_message_he_reads(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    planned = Planned(tmp_path, monkeypatch)
+    first = planned.run("Summary A: the export in 2 tasks.\n")
+    assert len(planned.calls) == 1
+    assert "Summary A" in str(planned.calls[0]["body"])
+    assert first.entries[0].sent is not None
+    replaced = planned.run("Summary B: the export in 3 tasks.\n")
+    assert len(planned.calls) == 3
+    withdrawal, message = planned.calls[1:]
+    assert withdrawal["supersedes"] == ["msg_1"]
+    assert "Summary B" in str(message["body"])
+    assert "Summary A" not in str(message["body"])
+    (entry,) = replaced.entries
+    assert entry.sent is not None and entry.sent.message_id == "msg_3"
+    # The same summary again sends nothing.
+    assert planned.run("Summary B: the export in 3 tasks.\n") == replaced
+    assert len(planned.calls) == 3
+
+
+def test_criterion_5_a_plan_message_of_the_release_before_is_replaced_once(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """An entry the release before saved has no digest of the summary: the first look after the
+    update replaces its message once, with the same summary, and the next look keeps the new
+    one; the entry the new code writes holds each key of the old form."""
+    planned = Planned(tmp_path, monkeypatch)
+    wait = {
+        "key": f"plan:{SITE}",
+        "task": SITE,
+        "kind": "plan",
+        "since": msgspec.to_builtins(NOW),
+        "asks": True,
+        "session": "lead",
+    }
+    entry = {
+        "wait": wait,
+        "key": f"lem-plan:{SITE}-0a1b2c3d4e5f",
+        "sent": {"message_id": "msg_old", "thread_id": "t1", "url": "/t/1"},
+    }
+    raw = msgspec.json.encode({"entries": [entry]})
+    old = msgspec.json.decode(raw, type=Record)
+    summary = "Summary A: the export in 2 tasks.\n"
+    replaced = planned.run(summary, saved=old)
+    assert [call.get("supersedes") for call in planned.calls] == [["msg_old"], None]
+    assert "Summary A" in str(planned.calls[1]["body"])
+    assert planned.run(summary) == replaced
+    assert len(planned.calls) == 2
+    written = json.loads((planned.called.where.state / store.RECORD).read_bytes())
+    (kept,) = written["entries"]
+    assert set(entry) <= set(kept)
+    assert set(wait) <= set(kept["wait"])
+
+
+def test_criterion_5_the_saved_digest_is_of_the_summary_the_message_carried(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The look read summary A, and the file became B before the message read it: the entry
+    names B, which its message carried, so the next look, which reads A, replaces it."""
+    from lem.addons.inbox.prepare import prepare as prepared
+
+    planned = Planned(tmp_path, monkeypatch)
+    looked_at = planned.view("Summary A: the export in 2 tasks.\n")
+    (wait,) = looked_at.look.waits
+    folder = planned.called.folder(SITE)
+    (folder / "plan-summary.md").write_text(
+        "Summary B: in 3 tasks.\n", encoding="utf-8"
+    )
+    entry = prepared(planned.called, SITE_LINK, looked_at.facts, wait)
+    assert entry.payload is not None and "Summary B" in entry.payload.body
+    later = planned.view("Summary B: in 3 tasks.\n")
+    assert entry.wait == later.look.waits[0] != wait
+    sent = msgspec.structs.replace(
+        entry, payload=None, sent=Sent(message_id="msg_1", url="/t/1")
+    )
+    actions = rules.decide(seen(wait), (sent,))
+    assert actions.withdraw == (sent,) and actions.send == (wait,)
+
+
+def test_criterion_5_a_plan_message_whose_receipt_was_lost_is_withdrawn_before_the_new_one(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The Inbox took the message with summary A, its reply was lost, and the summary became B:
+    the look sends A again with its key, which gives the first message, withdraws that message
+    and sends B. A send again that fails keeps the entry for the next look."""
+    planned = Planned(tmp_path, monkeypatch)
+    planned.lost = True
+    pending = planned.run("Summary A: the export in 2 tasks.\n")
+    (entry,) = pending.entries
+    assert entry.sent is None and entry.payload is not None
+    first = entry.payload.idempotency_key
+    planned.took[first] = "msg_first"
+    retried = planned.run("Summary B: the export in 3 tasks.\n")
+    assert retried.entries == (entry,) and retried.problem
+    assert len(planned.calls) == 2
+    assert planned.calls[1]["idempotency_key"] == first
+    planned.lost = False
+    replaced = planned.run("Summary B: the export in 3 tasks.\n")
+    again, withdrawal, message = planned.calls[2:]
+    assert again["idempotency_key"] == first
+    assert "Summary A" in str(again["body"])
+    assert withdrawal["supersedes"] == ["msg_first"]
+    assert "Summary B" in str(message["body"])
+    (kept,) = replaced.entries
+    assert kept.sent is not None and kept.sent.message_id == "msg_5"
+    assert replaced.problem is None
+
+
+def test_a_pending_plan_entry_waits_for_the_door_and_a_pending_merge_entry_is_forgotten(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    planned = Planned(tmp_path, monkeypatch)
+    (before,) = planned.view("Summary A: the export in 2 tasks.\n").look.waits
+    (after,) = planned.view("Summary B: the export in 3 tasks.\n").look.waits
+    entry = prepare(before)
+    recovered = rules.decide(seen(after), (entry,))
+    assert recovered.recover == (entry,) and recovered.send == (after,)
+    assert not recovered.forget and not recovered.retry
+    assert rules.decide(seen(after, opened=STOPPED), (entry,)) == rules.Actions()
+    found = merge_case()
+    original, _ = merge_poll(found)
+    landing = found.look.record.landing
+    assert landing
+    review = msgspec.structs.replace(landing.reads[0], why="Check the tax change.")
+    changed = with_landing(found, msgspec.structs.replace(landing, reads=(review,)))
+    updated = source.wait_of(changed)
+    assert updated is not None and updated != original
+    merge_entry = prepare(original)
+    actions = rules.decide(seen(updated), (merge_entry,))
+    assert actions.forget == (merge_entry,) and actions.send == (updated,)
+    assert not actions.recover
