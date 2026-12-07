@@ -47,7 +47,11 @@ REMOVED = re.compile(
 )
 WORDS = re.compile(r'"(?:go alone|go alone, plan only|with me|busy|back)"')
 # The texts that may name one of his old words, each to say that it moves no task.
-NAMES_A_WORD = {"stages/correct.md", "stages/new.md", "harness/claude-code/ask-owner.md"}
+NAMES_A_WORD = {
+    "stages/correct.md",
+    "stages/new.md",
+    "harness/claude-code/ask-owner.md",
+}
 
 
 def agents_texts() -> list[Path]:
@@ -55,7 +59,9 @@ def agents_texts() -> list[Path]:
     return [*SKILL.parent.rglob("*.md"), *(SKILL.parents[1] / "agents").rglob("*.md")]
 
 
-def test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer() -> None:
+def test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer() -> (
+    None
+):
     """Criterion 5 of the one contract: no text for agents names a removed command or field,
     or one of his old words but to say that it moves no task; `stages/correct.md` gives the
     one answer to his "go alone", and his words on a task are subcommands."""
@@ -77,8 +83,12 @@ def test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer(
     assert not [line for line in rows("SKILL.md") if "`go-alone`" in line]
     assert not [line for line in rows("SKILL.md") if line.startswith("| `busy`")]
     correct = text("stages/correct.md")
-    word = correct[correct.index("## A word to go alone") : correct.index("## standard-track")]
-    assert "a task is autonomous only from its open, with /lem new WORDS --auto." in word
+    word = correct[
+        correct.index("## A word to go alone") : correct.index("## standard-track")
+    ]
+    assert (
+        "a task is autonomous only from its open, with /lem new WORDS --auto." in word
+    )
     assert "the task and its question stay as they are" in word
     assert "a reply like any other" in word
 
@@ -99,7 +109,14 @@ def test_the_rulings_state_the_one_contract_and_drop_the_five_words() -> None:
         encoding="utf-8"
     )
     flat_rulings = " ".join(rulings.split())
-    for gone in ("go alone", "with me", '"busy"', '"back"', "sent alone", "pick by time"):
+    for gone in (
+        "go alone",
+        "with me",
+        '"busy"',
+        '"back"',
+        "sent alone",
+        "pick by time",
+    ):
         assert gone not in flat_rulings, gone
     one = bullet(rulings, "A task runs with him, or autonomously from its open")
     assert "`--auto`" in one
