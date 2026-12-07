@@ -1,6 +1,7 @@
 """The parts of the criteria's ask above the criteria (`model/asks/criteria_above.py`): the
 session's own part, the file of `lem ask put SLUG --criteria --above FILE`, read and checked as
-an ask's file is, and the task's `directions.md`, with the parts Lem reads from the record.
+an ask's file is, and the task's `directions.md`, with the parts Lem reads from the record, the
+reason of `mode.not_his` among them.
 
 The session's part opens no block of the Inbox (a `:::` line), leaves no code fence open, and
 names only pictures that are there; each picture is then named by its absolute path, so that the
@@ -12,6 +13,7 @@ since a fence that never closes would cover the criteria and the question under 
 from typing import TYPE_CHECKING
 
 from lem.app.asks import stored
+from lem.app.criteria import mode
 from lem.kernel.errors import Refusal
 from lem.model.asks import criteria_above, criteria_text, pictures
 from lem.model.criteria import digest, inbox_fences
@@ -21,7 +23,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.criteria.where import Here
-    from lem.records.task import Task
+    from lem.records.record import Record
 
 DIRECTIONS = "directions.md"
 ABOVE = "the parts above the criteria"
@@ -84,10 +86,17 @@ def directions_of(folder: Path) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
 
-def above_of(here: Here, task: Task, text: str, session: str | None) -> str | None:
-    """The parts above the criteria `text` of `task`, checked for a fence left open; None
-    when there is none."""
-    above = criteria_above.above_of(task, text, session, directions_of(here.folder))
+def above_of(here: Here, record: Record, text: str, session: str | None) -> str | None:
+    """The parts above the criteria `text` of the task of `record`, with the line that says why
+    its request is not the owner's own sentence (`mode.not_his`), checked for a fence left
+    open; None when there is none."""
+    above = criteria_above.above_of(
+        record.task,
+        text,
+        session,
+        directions_of(here.folder),
+        mode.not_his(record),
+    )
     if above is not None:
         inbox_fences.checked(above, ABOVE)
     return above

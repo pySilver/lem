@@ -46,7 +46,7 @@ def drafted(
     text = texts.text_of(raw, here.sheet)
     inbox_fences.checked(text, str(here.sheet))
     grilled = grilled_of(here.folder, record.task)
-    above = criteria_parts.above_of(here, record.task, text, session)
+    above = criteria_parts.above_of(here, record, text, session)
     markdown = criteria_text.text_of(here.slug, text, grilled, above)
     checked(here, markdown)
     return Drafted(

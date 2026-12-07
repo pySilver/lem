@@ -190,12 +190,12 @@ again: each first answer a later answer met (say it as `before` above) and his o
 reply or page the take read (in doubt, ask him once).
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
-itself, in its one place. In a talk it waits in this session alone, with nothing in his Inbox and
-no copy attached. Else (under "busy", the criteria of a request somebody else wrote) it goes to
-the task's thread in his Inbox alone, with a copy of `criteria.md` attached, so that a note on a
-line of the copy comes back with that line. Above the criteria it puts what it reads in the
-task's record and folder: his note when they are asked again after his No; the one line of the
-personas' read, or the skip's line; after a change, each pair of `lem criteria change SLUG --pairs`
+itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else
+(under "busy", the criteria of a request somebody else wrote) it goes to the task's thread in his
+Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
+Above the criteria it puts what it reads in the record and folder: why the request is not his,
+with its source; his note when they are asked again after his No; the one line of the personas'
+read, or the skip's line; after a change, each pair of `lem criteria change SLUG --pairs`
 and `load_before` beside `load_after`; and `directions.md`. Then `criteria.md` whole as the Inbox
 draws it, its grilling, and one question, "Approve the criteria of SLUG?", with Yes and No, always
 last. Your part is `--above FILE`, Markdown with no `:::` line: the personas' result in one line, a
