@@ -36,7 +36,7 @@ DONE = (
     "--digest",
     DIGEST,
 )
-# A read as Lem 0.4.23 (`BEFORE`) wrote it: the counts, and no numbers.
+# A read as Lem 0.4.23 wrote it: the counts, and no numbers.
 OLD_READ = (
     b'{"by":"lem","started":"2026-12-05T08:00:00Z","ended":"2026-12-05T08:03:00Z","asked":3,'
     b'"answered":3,"families":["opus","sol"],"criteria":5,"flagged":1,"split":true,'

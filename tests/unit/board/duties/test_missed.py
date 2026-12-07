@@ -166,7 +166,7 @@ def test_a_sweep_of_busy_that_misses_one_wake_wakes_the_next_task(
     assert [(act.session, act.why) for act in gone] == [(SESSION, "owner")]
 
 
-# The session acts as Lem 0.4.24 (`BEFORE`) reads them: `app/sessions/acts.py` at v0.4.24 has the
+# The session acts as Lem 0.4.24 reads them: `app/sessions/acts.py` at v0.4.24 has the
 # same five acts as today, with no `Missed`.
 type ActOf0424 = acts.Open | acts.Close | acts.Wake | acts.Stopped | acts.Worked
 

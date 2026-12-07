@@ -25,7 +25,7 @@ from lem.model.criteria.read import sheet_of
 from lem.model.decisions import marks
 from lem.model.landing import green_owner
 from lem.model.owner import alone, turns
-from lem.model.task import alone_word, merge_mark, resumes
+from lem.model.task import alone_word, merge_mark, release, resumes
 from lem.records.approvals import Approval
 from lem.records.busy import Busy
 from lem.records.decisions import Taken
@@ -50,13 +50,15 @@ WITH_ME = NIGHT_OPEN + timedelta(hours=6)
 SAID_NO = WITH_ME + timedelta(minutes=30)
 GO_ALONE = NIGHT_OPEN + timedelta(hours=7)
 # Criterion 1 of `docs/plans/2026-12-05-go-alone-second-review-fixes.md`: its breaker trips at
-# 11:00, and it goes on in tidy-export-names-2 on the release 0.4.24 it began on; after its
-# breaker, its criteria wait for him again at 11:30, and he says No at 11:45.
+# 11:00, and it goes on in tidy-export-names-2 on the release before this one, which it began
+# on; after its breaker, its criteria wait for him again at 11:30, and he says No at 11:45.
 BREAKER_AT = NIGHT_OPEN + timedelta(hours=9)
 WAIT_AGAIN = BREAKER_AT + timedelta(minutes=30)
 NO_AGAIN = WAIT_AGAIN + timedelta(minutes=15)
 GONE_ON = "tidy-export-names-2"
-BEFORE = "0.4.24"
+# The release before this one, from the place a release moves it, so that a release leaves
+# this case green.
+BEFORE = release.BEFORE
 WORD = {"mode": "alone", "mode_since": world.EARLY}
 OTHERS = Shape(type="feat", why="a ticket", track="full", someone_else=True)
 HIS = Shape(type="feat", why="his words", track="full")
@@ -328,7 +330,7 @@ def test_go_alone_after_with_me_and_his_no_on_a_nights_task_approves_without_him
     assert [one.option for one in answers if one] == ["no"]
 
 
-def test_go_alone_on_a_task_of_lem_0_4_24_approves_its_go_on_after_its_breaker_without_him(
+def test_go_alone_on_a_task_of_the_release_before_approves_its_go_on_after_its_breaker_without_him(
     checkout: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     began = replace(nights_task(checkout, sent_alone=True), release=BEFORE)

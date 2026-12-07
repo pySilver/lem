@@ -240,7 +240,7 @@ def inbox_criteria_task(
     return path
 
 
-# An ask as Lem 0.4.23 (`BEFORE`) wrote it: a page that ended `stopped`, a first question answered
+# An ask as Lem 0.4.23 wrote it: a page that ended `stopped`, a first question answered
 # from the Inbox, a second that still waits, its receipt, and a withdrawal still due.
 OLD_ASK = {
     "id": "q1-20261205T080000Z",
