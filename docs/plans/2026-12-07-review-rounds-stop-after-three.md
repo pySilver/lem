@@ -84,6 +84,15 @@ The list, as the reviewer numbered it:
 8. **An update during the third round.** For a round the release before recorded: settled by the repair of question 1 (fd9a87dfb). For a record with no list: design choice. Repaired: a record with no list is taken as one of the release before. It held: a review of this release can omit the list too and so take away the merge answer for its round, where `review_form.bar_refused` refuses a record without its `bar`. Decision: see below.
 9. **The refusal of a merge answer on the phone.** Settled (fbfe050dc): a refused merge answer writes the stop's hold again with the refusal and a new `since`, so the Inbox sends a new message. Settled by the two, not checked by the review.
 
+The ladder's picks of the design choices (`stages/plan.md`, step 5), each in the task's decisions:
+
+- design choice 1, decision 19, by the gate (checkable: criterion 1 says no builder runs before his answer): B, the stop's hold refuses every move but a drop, as a seat's block does;
+- design choice 2, decision 20, by the gate (checkable: `skills/lem/stages/land-owner.md` ends his approval when the criteria changed): B, the answer keeps the contract's mark, and the grant needs the same mark;
+- design choice 3, decision 21, by the gate (checkable: `carry.proposed_carries` carries an approval over the items Lem filed, as Git proved): B, the grant takes that proof after the pushed tip;
+- design choice 4, decision 22, by the gate (cheap): A, as the plan held it; only the paths the answer writes go into `items_after`;
+- design choice 7, decision 23, by the gate (cheap): A, as the plan held it; a reviewer silent twice works as in every landing;
+- design choice 8, decision 24, by the dialectic (the gate held it; both personas wanted B; the one break the antithesis named, the two-release rule, did not hold against `green_proof.refused` since v0.4.17): B, a record with no must-fix list is refused, as one with no `bar`, and the review agent writes the list from its report. A pick of the dialectic makes the pull request not green.
+
 Mechanisms a repair added, with what each sits on and the reviewer's word:
 
 - the derived stop and `lem land stop` (question 1): the cause, decision 1 changed; it held on the move to `planned`;
@@ -97,7 +106,7 @@ Raised, not argued: an update can find the third round with a must-fix already p
 
 No addition was refused as unpriced.
 
-What changed in the plan: task 1 (an id for each must-fix; a record with no list read as one of the release before), task 2 (the derived stop, rounds numbered across the task, `lem land stop`), task 3 (the message names the round), task 4 (`lem land answer SLUG --round N`, `stale`), task 5 (no approval before the proposal and the grant at `propose`; the items through `lem land file`'s writers and in `items_after`; the review's `Held` on the answer; the adoption gate and lease; the renewed hold on a refusal), and decision 1.
+What changed in the plan: task 1 (an id for each must-fix; a record with no list read as one of the release before), task 2 (the derived stop, rounds numbered across the task, `lem land stop`), task 3 (the message names the round), task 4 (`lem land answer SLUG --round N`, `stale`), task 5 (no approval before the proposal and the grant at `propose`; the items through `lem land file`'s writers and in `items_after`; the review's `Held` on the answer; the adoption gate and lease; the renewed hold on a refusal), and decision 1. After the talk, the ladder's picks changed task 2 (the hold refuses every move but a drop), task 5 (the answer's contract mark; Git's proof of items after the pushed tip) and task 1 (a record with no list is refused, so the talk's repair of question 8 for such a record no longer holds).
 
 ## Decisions
 
