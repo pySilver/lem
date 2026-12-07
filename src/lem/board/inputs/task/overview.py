@@ -1,6 +1,7 @@
 """The tab Overview of a task, `/HOST/WORKSPACE/tasks/SLUG`: its cards in their order; and what
 a task whose events became one summary (`lem prune`) says in their place."""
 
+from lem.board.inputs.explainer import Explainer
 from lem.board.inputs.parts import Input, Link
 from lem.board.inputs.task.cards import Breaker, Building, Picture, Review, Verdict
 from lem.board.inputs.task.now import Now, Phases
@@ -46,7 +47,8 @@ class Went(Input, frozen=True, kw_only=True):
 class Overview(Input, frozen=True, kw_only=True):
     """The tab: the images of the task's media that no pair holds, the summary of a pruned task,
     the answer on record, the merge review, the park, the breaker, what we are building, green
-    or not green, the large card, and the progress (none for a pruned task)."""
+    or not green, the task's explainer pages newest first, the large card, and the progress
+    (none for a pruned task)."""
 
     images: tuple[Picture, ...] = ()
     pruned: Pruned | None = None
@@ -56,5 +58,6 @@ class Overview(Input, frozen=True, kw_only=True):
     breaker: Breaker | None = None
     building: Building | None = None
     verdict: Verdict | None = None
+    explainers: tuple[Explainer, ...] = ()
     now: Now
     phases: Phases | None = None

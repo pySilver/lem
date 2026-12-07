@@ -32,5 +32,8 @@
 {% if card.text %} {{ card.text | inline | safe }}{% endif %}
 {% if card.reasons %}{{ p.reasons(card.reasons, native) }}{% endif %}
 </section>{% endif %}
+{% if tab.explainers %}<section class="card building" id="explainers" aria-label="The task’s explainer pages"><header class="card-head"><h2>Explainers <em>{{ tab.explainers | length }}</em></h2></header>
+<ul class="ex-list">{% for page in tab.explainers %}<li class="ex-row"><a class="ex-open" href="{{ page.href | address }}" data-turbo="false" title="Open the page over the board">{{ p.icon('globe') }}<span>{{ page.title }}</span></a><span class="ex-for"><span class="tag">{{ page.kind }}</span>{{ p.when(page.at) }}</span></li>{% endfor %}</ul>
+</section>{% endif %}
 {% set now = tab.now %}{% include 'task/now.html' %}
 {% if tab.phases %}{% set phases = tab.phases %}{% include 'task/progress.html' %}{% endif %}

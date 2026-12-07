@@ -1,0 +1,13 @@
+{% import 'parts.html' as p %}
+{% from 'assets.html' import head %}
+<!doctype html>
+<html lang="en"><head>{{ head(board.title ~ ' · ' ~ board.task ~ ' · Lem', board.assets) }}</head>
+<body class="app explainer-view" data-controller="hotkeys" data-action="keydown@window->hotkeys#key">
+<header class="ex-bar">
+<a class="btn ex-back" href="{{ board.back | address }}" data-turbo="false" data-hotkey="Escape" title="Back to the task · key Escape">{{ p.icon('arrow-left') }}<span>{{ board.task }}</span></a>
+<div class="ex-title"><span class="tag">{{ board.kind }}</span><h1>{{ board.title }}</h1></div>
+<div class="ex-acts">{{ p.copy(board.path, 'Copy path', true) }}<a class="btn" href="{{ board.frame | address }}" target="_blank" rel="noopener">Open on its own</a></div>
+</header>
+<iframe class="ex-frame" src="{{ board.frame | address }}" title="{{ board.title }}" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+{{ p.sprite(symbols) }}
+</body></html>
