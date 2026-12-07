@@ -26,3 +26,18 @@ Size: full, because the change is careful, and a plan never takes the fast track
 ## What it will not verify
 
 - A real review that meets a broken criterion whose defect the base holds too: the text case holds the words the reviewer reads, and the next task with such a finding is the real test.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender.
+- Defender: Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high").
+
+The list, as the reviewer gave it:
+
+1. **Does a backlog item that the branch adds cancel a must-fix?** The polish pass files a defect that a builder judged outside the task (`prompts/landing.md`, step 5), and the `filed` rule of `prompts/review.md` step 5 said that a defect an item of the branch names "is no finding". So a criterion that the base breaks too could still pass with `must_fix` at zero. Settled by a repair (commit f25f04f40): the new rule says a finding that breaks an approved criterion is a must-fix "whatever the base commit holds and whatever item names it", the `filed` rule holds only for a defect that breaks no approved criterion, and the text case asserts both. Settled by the two, not checked by the review.
+
+No repair added a mechanism: the repair narrows the scope of an existing rule. No question was raised after the first turn. No addition was refused.
+
+What changed in the plan, by question and by task: question 1 changed task 1. It now limits the `filed` rule of step 5 the same way as "Outside this change", and its text case asserts the limited `filed` sentence too.
