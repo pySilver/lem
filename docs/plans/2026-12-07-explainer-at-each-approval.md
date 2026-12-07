@@ -74,6 +74,66 @@ flowchart TD
 
 Order: 1, then 2 and 6 at once (no common file), then 3, 4, 5, 7.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: codex, model GPT 6.2 Sol, effort high (its pane's status line: "GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. It sat alone, with no stand-in.
+- Defender: claude, model Opus 5.5, effort high (its pane's status line: "Opus 5.5 high").
+
+The talk had 7 turns: the request, the reviewer's list of 17 questions, the repairs, the reviewer's answers, the refutations, the reviewer's answers, and "nothing further". The record is in the task's `talk-turns.md`.
+
+The list, as the reviewer numbered it:
+
+1. **The safety stop before the page** (task 3). Settled: with the skill missing, the breaker and the plan wait write the `Blocked` hold instead of a bare refusal; the owner's "go on" is `lem task move SLUG STATUS --line "go on"`, which clears any block but a seat's (`model/task/holds.py::left`, `model/task/table.py::held_refusal`). Settled by the two, not checked by the review.
+2. **One picture comment after a retry** (task 4). A design choice. The plan: post the picture after the pull request's update and before the proposal's record, found by its marker; Lem's merges need the phase `open`, which only that record sets (`model/landing/phases.py::due`). The reviewer: in that window the owner can merge the new head himself on GitHub, and it never had its picture (`phases.py::preparing`). The ladder's decision is below.
+3. **The first builder's inputs** (task 4). A design choice. The plan: a landing row `explainer` with inputs that need no pull request; a second give-up holds the task `Blocked`, and the guard (`board/duties/guard.py:44`) and the session stop under a block, as for a seat's block. The reviewer: `lem land next` still names the builder under that block, since `model/landing/repair_limit.py::due` reads only the check-repair block and a red base. The ladder's decision is below.
+4. **A new proposal of the same tip** (task 4). A design choice. The plan: a page is of one round (`round` in `explainer.json`), written over the same path; the old merge question is replaced at the next Inbox look, since its wait carries tip and review digest (`addons/inbox/source.py::wait_of`). The reviewer: until that look, the old question's attachment and its link show two different pages (`board/taskfiles.py::raw`). The ladder's decision is below.
+5. **A breaker after a drop and resume** (task 3). Settled: the resume carries `explainer/*.html` of the task's own kinds with `breaker-*.md`; a resume cut before the copy loses the breaker's document the same way on `main` today (`app/tasks/resume.py::completed`). Settled by the two, not checked by the review.
+6. **The page accepted for a specific wait** (task 3). A design choice. The plan: each kind takes the next free number, the record names the accepted file, and a plan that waits takes a newer name as it takes the summary again (`app/tasks/plan_read.py::waits`). The reviewer: a retry with another page leaves the record and the sent message on two pages, since the wait's identity does not change (`addons/inbox/rules.py::same`, `pending`). The ladder's decision is below.
+7. **A refused attachment** (tasks 3 and 4). A design choice. The plan: pages are written whole, and a page the Inbox still refuses goes by the existing retry, without it, with the `Missing:` line and the path (`addons/inbox/refused.py::without`, "so the question still reaches the owner"). The reviewer: with the board's door closed, the phone then gets no page it can open. The ladder's decision is below.
+8. **An open wait across the update** (tasks 2 to 4). Settled: a 0.4.26 hold that names no page gets its 0.4.26 message; `model/landing/explainer.py::said` reads the saved page first; a 0.4.26 pull request with no page gets its merge question with a `Missing:` line. Settled by the two, not checked by the review.
+9. **Who gets a page, and when Lem checks it** (task 2). A design choice. The plan: the check sits inside the write that places the ask (`model/asks/placed.py`), `page_start.checked` checks the file, and the link's form hangs on talk against Inbox (`model/asks/place.py::talk_on`). The reviewer: for a request somebody else wrote, a "busy" between the stored file and its placement sends the criteria to the Inbox with the Mac's link (`model/criteria/alone_approval.py::asked_of_him`, `placed.criteria_kept`). The ladder's decision is below.
+10. **The board address in the question** (tasks 1, 2, 3, 6). Settled: one pure function in `lem.model`, the local address for a page at the Mac, the tailnet one for the Inbox, the path alone with the door closed (`board/thread_address.py`, `addons/inbox/prepare.py::prepare`, `[tool.importlinter]`). Settled by the two, not checked by the review.
+11. **Decisions in the fold after the proposal** (task 5). Settled: the proposal writes every decision by `pr_decisions.line_of`; after it, `merge_picks.placed` adds Lem's own picks before the outer fold's closing tag. Settled by the two, not checked by the review.
+12. **The fast merge review** (task 5). Settled: the parsed lines stay where `model/landing/merge_said.py` and `merge_gap.py` read them; the fast path adds one path line outside its 60 words. Settled by the two, not checked by the review.
+13. **How long the pages stay** (tasks 1, 6). Settled at the cause: `store/retention/rules.py::kept` keeps the pages and `explainer.json`. Settled by the two, not checked by the review.
+14. **Paths on public pull requests** (tasks 4, 5). Settled: the body names paths from the repository's root (`store/places.py::STATE`). Settled by the two, not checked by the review.
+15. **A new prerequisite for every proposal** (task 4). A design choice. The plan: a required `lem doctor` row for Chrome; a builder's give-up and the block say why, and the proposal's refusal names `lem doctor`. The reviewer: the row `explainer` stops before the proposal, so its refusal is not where the step stops (`app/landing/step.py::allowed`). The ladder's decision is below.
+16. **The one install command** (task 1). Settled: `npx skills add backnotprop/plannotator/apps/skills/extra --global --agent claude-code --skill plannotator-visual-explainer --yes`; the reviewer read `claude-code` as an agent id in the skills tool's docs, 1.10.1. Settled by the two, not checked by the review.
+17. **The Markdown round trip** (task 1). Settled: bytes with no newline change, one `\n` after `<textarea>` that the reader drops, and unit cases for each. Settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- the `Blocked` hold of a stop with no skill (question 1): on decision 14 (a missing skill stops a task at its page) and criteria 3 and 8; closed after the refutation, a layer over decision 14.
+- the marker of the picture comment (question 2): on decision 12 (one picture comment, which a newer tip replaces), which rests on criterion 4; a layer over decision 12, left to the ladder.
+- the landing row `explainer` and the block after a second give-up (question 3): at the cause, by the reviewer's word; the block's reach is left to the ladder.
+- the key `round` of `explainer.json` (question 4): on decision 6, cited by the two-release rule and criterion 10; a layer over decision 6, left to the ladder.
+- the record of the accepted name (question 6): it changed the decision that a breaker's page takes the breaker's number; at the cause, by the reviewer's word.
+- the whole write of each page (question 7): at the cause of a page read while it changes.
+- the retention of the pages (question 13): at the cause.
+- the `lem doctor` row of Chrome (question 15): on decisions 10 and 11 (every pull request gets its page and its picture); a layer over them, left to the ladder.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the next free number for every kind, a breaker's page too (6); whole writes of every page (7); the Markdown word for word, with its cases (17); `--page` and `--markdown` on `lem land explainer`, and the key `round` (4); the address function in `lem.model` (10); the one install line (16); the doctor row of Chrome (15); retention keeps the pages (13).
+- Task 2: the check inside the write that places the ask, and in `page_start.checked` (9); the link by where he reads it (10).
+- Task 3: the accepted name on the record, and no rule of the newest file (6); 0.4.26 holds keep their message (8); the `Blocked` hold with no skill (1); the resume carries the pages (5).
+- Task 4: the row `explainer`, its inputs and its block (3); the page of each round (4); the picture comment found by its marker, posted before the proposal's record (2); `said` reads the saved page first, and a 0.4.26 pull request's `Missing:` line (8); the existing retry of a refused attachment (7); the refusal names `lem doctor` (15).
+- Task 5: paths from the repository's root (14); the fold and late decisions (11); the parsed lines of the merge review and the fast path (12).
+- Decisions the plan takes: decision 6 names the next free number, the recorded name and the key `round` (4, 6).
+
+The ladder's decisions on the seven design choices:
+
+- Question 2: the picture after the pull request's update stays (A). The gate, cheap: no ruling covers the window, Lem never merges a proposal without its picture, and a draft state on every proposal costs more. Decision 16.
+- Question 3: the row `explainer` reads no block (A); the guard and the session stop under it, as under a seat's block. The gate, cheap. Decision 17.
+- Question 4: a new round writes its page over the old one (A). The gate, cheap: the next Inbox look withdraws the old question, and the link shows the page that stands. Decision 18.
+- Question 6: a plan that waits keeps the first explainer it accepted, and refuses another (B, the reversed decision, now in task 3). The gate, checkable: the rule against a silent fallback. Decision 21.
+- Question 9: the link is chosen before the write (A). The gate, cheap: the bad case needs a "busy" inside one `lem ask put` call, and its harm is a Mac link in one message he can still answer. Decision 19.
+- Question 15: the builder's why and the block say that Chrome is missing (A). The gate, cheap: both options name the fix. Decision 20.
+
 ## Decisions the plan takes
 
 - Which questions get an explainer: every page ask that reaches him, a breaker, a plan, and each pull request; a line gets none (decision 5; his note "unless it's really simple questions").
