@@ -60,10 +60,17 @@ flowchart TD
    holds an element of its id (`getPermanentElementMapForSnapshot`), which the server never
    renders: the line of gift-note's head stays through a tab change of gift-note, since its
    button and its panel are still in the page. And Back shows the page from Turbo's snapshot,
-   which holds every element of the browser's own: the owner left the page, so the line is
-   taken out of the page on `turbo:before-cache`, where `controllers/stream.js`, `search.js` and
-   `pictures.js` clean their own state for that snapshot, and the copy mark's case of
-   `tests/browser/test_copy_mark.py` holds the same end. The board has a precedent for the
+   which holds every element of the browser's own: after a visit to another view the owner left
+   the page, and the line must not come back with it. A handler on `turbo:before-cache` alone
+   does not tell the two apart: a tab is a frame visit with `data-turbo-action="advance"`, whose
+   `proposeVisitIfNavigatedWithAction` caches a clone of the page taken before the frame renders,
+   and that cache sends `turbo:before-cache` too (`viewWillCacheSnapshot`). So the line's end
+   tells the two visits apart (the ladder's decision 11): it stays in the live page through a
+   frame visit of the same task, it is taken out of the clone that any visit caches (the
+   snapshot itself, not only the live page), and it leaves the live page only at a visit that
+   leaves the task's panel. `controllers/stream.js`, `search.js` and `pictures.js` clean their
+   own state for the snapshot on `turbo:before-cache`, and the copy mark's case of
+   `tests/browser/test_copy_mark.py` holds the same end at Back. The board has a precedent for the
    morph's fault: `tools/board-kit/loading.js` makes its sign a permanent element with an id the
    server never renders, which holds a morph and not a tab change. Read Turbo's own morph and
    frame code before choosing (`npm --prefix tools/board-kit ci` installs it under
@@ -99,7 +106,11 @@ flowchart TD
    worker of `tests/hooks/claude_code.py:stand_in`, so that no run starts Lem's own `lem`;
    `load-fence` runs on a Bash PreToolUse of a test run (`tests/hooks/test_load_fence.py:bash`)
    in a repository whose team file names that test (`repository` there), so that it reaches
-   the imports of `offer_of` and its deny; each other selector runs on `started`. The case with
+   the imports of `offer_of` and its deny; `precompact` runs on a PreCompact event of a task
+   whose session brief exists, as
+   `tests/hooks/test_precompact.py:test_precompact_gives_the_handoffs_headings_with_the_phase`
+   builds it, since `src/lem/hooks/precompact.py:answer` returns before `phase_in` on any other
+   event (the ladder's decision 12); each other selector runs on `started`. The case with
    40 ms more work times the same events. Remove `MEASURES`, `over_budget`, `busy`, `QUIET`, `SLOW` and both skips. The
    failure message names the selector, the hook's p95, the bare start's p95 and the bound. On a
    pass too, each case prints the selector's two p95 values and their difference, which the test
@@ -128,11 +139,13 @@ flowchart TD
      40 ms. The pull request's Shadow CI run is its first measure, and it blocks nothing.
    One run can hide work: the subtraction takes two p95 values of one run, and load that lands
    in the tail of the bare starts and not in that of the hook lines lowers the difference by up
-   to the bare p95's rise over its best. So the number must leave every unchanged gap under it
-   and every gap with 40 ms more over it, on both machines, and the window between the largest
-   unchanged gap and the smallest gap with 40 ms more must be wider than the largest rise of a
-   bare p95 over its best among the measures used (13.6 ms in run 47790668433: 32.1 against
-   18.5; a reasoned threshold, not a measured one). **When no number does**, stop before any
+   to the bare p95's rise over its best, and load in the tail of the hook lines alone raises it
+   as much. Call the largest rise of a bare p95 over its best among the measures used the
+   allowance (13.6 ms in run 47790668433: 32.1 against 18.5; a reasoned threshold, not a
+   measured one). The number must sit at least one allowance above every unchanged gap and at
+   least one allowance below every gap with 40 ms more, on both machines, so the window between
+   the largest unchanged gap and the smallest gap with 40 ms more must be wider than two
+   allowances (the ladder's decision 13). **When no number does**, stop before any
    commit of the case and report the measures: the lead takes that to `stages/ladder.md` and, if
    no option keeps the criteria, the breaker.
    Files: `tests/hooks/test_cost.py`.
@@ -168,8 +181,9 @@ The list, as the reviewer numbered it:
    (unchanged at most 45 ms, slow at least 65 ms, an allowance of 12 ms: a bound of 60 ms lets a
    slow hook that lost 12 ms to the bare tail pass at 53 ms). No refutation. **A design
    choice**: the plan's rule (the window wider than the allowance, any bound in it) against a
-   rule that also places the bound with the allowance on each side; `stages/plan.md`, step 5,
-   takes it.
+   rule that also places the bound with the allowance on each side. The ladder's decision 13,
+   by the gate (checkable on criteria 4 and 5): the bound sits one allowance from each edge,
+   and the window must be wider than two allowances. Written into task 2.
 2. **Which event task 2 times for each selector.** Repaired in 8372df90a: `corrections` on a
    typed message with `collect = true`, a session of its own each run and the stand-in worker;
    `load-fence` on a Bash test run of a repository that names the test; the rest on `started`.
@@ -177,7 +191,9 @@ The list, as the reviewer numbered it:
    `src/lem/hooks/precompact.py:answer` returns before `phase_in` on any event but PreCompact
    (`tests/hooks/test_precompact.py:test_precompact_gives_the_handoffs_headings_with_the_phase`
    has the real event). No refutation. **A design choice**: the plan's events against the same
-   with `precompact` on a PreCompact event of a task with its session brief; step 5 takes it.
+   with `precompact` on a PreCompact event of a task with its session brief. The ladder's
+   decision 12, by the gate (checkable on criterion 4): `precompact` runs on a PreCompact
+   event. Written into task 2.
 3. **What keeps or ends the line at a tab change and at Back** (task 1). Repaired in
    9e94ac0fb: a tab change of the same task keeps the line; Back does not bring it again, the
    line taken out on `turbo:before-cache`. It then held, layer over the line's lifetime of
@@ -187,7 +203,9 @@ The list, as the reviewer numbered it:
    bundle): a handler there clears the line the tab change kept, and the cached clone still
    holds it for Back. No refutation. **A design choice**: the plan's `turbo:before-cache`
    against an end of the line that tells a tab's frame visit from a visit to another view, and
-   keeps the line out of the clone a frame visit caches; step 5 takes it.
+   keeps the line out of the clone a frame visit caches. The ladder's decision 11, by the gate
+   (checkable on criterion 1 and task 1's tests): the line's end tells the two visits apart.
+   Written into task 1.
 4. **Does task 1 cover the act through the tailnet door.** Repaired in e2877ecdc: task 1 names
    the three places that carry `agterm#go` (the head's `p.go` button, a row's `a.wr-verb`, a
    row's `.wr-acts` button) and tests a failed line of the `.wr-acts` button through a row's
@@ -201,8 +219,9 @@ Mechanisms a repair added:
   are the measures it came from, at least one ... from a Shadow CI runner"). The reviewer's
   word: a layer over the fixed p95-gap bound of criterion 3, which it holds.
 - The line taken out on `turbo:before-cache` (question 3). It sits on the line's lifetime of
-  criterion 1. The reviewer's word: a layer over that lifetime, and it holds (the design choice
-  above).
+  criterion 1. The reviewer's word: a layer over that lifetime, and it holds. The ladder's
+  decision 11 replaced it: the line's end tells a frame visit of the same task from a visit
+  that leaves the panel, and keeps the line out of every cached clone.
 
 Raised after the first turn, not argued: none. Refused as unpriced: none.
 
