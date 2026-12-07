@@ -13,8 +13,9 @@ from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+import msgspec
+
 from fakes.command import lem
-from lem.adapters import claude_turn_origin
 from lem.adapters.claude_said import ClaudeSaid
 from lem.adapters.plannotator_inbox import InboxCalls
 from lem.adapters.plannotator_notes import PlannotatorNotes
@@ -22,6 +23,7 @@ from lem.addons.corrections import said
 from lem.addons.corrections.said_pages import pages_heard
 from lem.kernel.errors import Fault
 from lem.ports.plannotator_list import MOST_ROWS, ThreadRow
+from lem.ports.said import Heard, Said
 from lem.store import tasks
 from unit.addons.flow import said_world
 from unit.addons.flow.said_world import (
@@ -40,7 +42,6 @@ if TYPE_CHECKING:
 
     from lem.ports.plannotator_messages import Threads
     from lem.ports.plannotator_threads import Thread
-    from lem.ports.said import Heard
     from lem.records.base import Moment
 
 SINCE_MOMENT = datetime(2026, 12, 7, tzinfo=UTC)
@@ -145,15 +146,6 @@ def test_a_scheduled_prompt_lems_first_messages_and_other_repositories_words_are
     assert heard.problems == ()
 
 
-def test_the_plan_talks_first_prompt_is_lems_for_the_correction_worker_too() -> None:
-    line = (
-        b'{"type": "user", "turnOrigin": "human", "origin": {"kind": "human"}, '
-        b'"message": {"content": "' + TALK.encode() + b'"}}'
-    )
-
-    assert claude_turn_origin.origin_in([line], None, TALK) == "machine"
-
-
 def test_a_deletion_note_keeps_its_kind_and_the_quoted_words_and_holds_no_words_of_the_document(
     tmp_path: Path,
 ) -> None:
@@ -176,6 +168,43 @@ def test_a_deletion_note_keeps_its_kind_and_the_quoted_words_and_holds_no_words_
         "Shorter, please",
         "Too many commands",
     ]
+
+
+def test_the_notes_of_one_bundle_are_each_listed_though_they_share_its_moment() -> None:
+    at = datetime(2026, 12, 7, 12, 48, tzinfo=UTC)
+
+    def note(kind: str, text: str, quote: str) -> Said:
+        return Said(
+            channel="notes",
+            at=at,
+            text=text,
+            document="docs/install.md",
+            kind=kind,
+            quote=quote,
+        )
+
+    bundle = (
+        note("DELETION", "", "first passage"),
+        note("DELETION", "", "second passage"),
+        note("COMMENT", "why?", "a"),
+        note("COMMENT", "why?", "b"),
+    )
+
+    assert said.once((Heard(entries=bundle),)) == list(bundle)
+
+
+def test_a_page_answer_first_held_before_the_window_is_not_listed_at_a_later_read(
+    tmp_path: Path,
+) -> None:
+    found = said_world.world(tmp_path)
+    said_world.sessions(found)
+
+    heard = ClaudeSaid(checkout=found.checkout, environ=found.environ()).heard(
+        datetime(2026, 12, 7, 11, 3, tzinfo=UTC)
+    )
+
+    pages = [entry.text for entry in heard.entries if entry.channel == "page"]
+    assert pages == ["Which word starts a task?\nThe owner chose: --auto"]
 
 
 def test_lems_own_page_answers_come_from_the_task_records_once_and_the_inbox_and_typed_ones_do_not(
@@ -316,6 +345,11 @@ def test_a_reader_whose_source_faults_is_one_problem() -> None:
     assert said.guarded("typed and page", lambda: Broken().heard(None)).problems == (
         "typed and page: the transcripts folder moved",
     )
+
+
+def test_the_command_prints_the_keys_the_retro_reads() -> None:
+    printed = tuple(field.encode_name for field in msgspec.structs.fields(said.Spoken))
+    assert printed == ("since", "entries", "problems")
 
 
 def test_a_since_that_names_no_moment_with_its_zone_is_refused(tmp_path: Path) -> None:

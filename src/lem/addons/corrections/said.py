@@ -9,7 +9,8 @@ needs no yes of the machine's (decision 4 of the plan of 2026-12-07). A reader t
 its source (no Plannotator, no Inbox that runs, a folder that does not read) gives no entries and
 one line of `problems` that names it, and the others still answer; a channel the owner does not
 use gives no entries and no line. Each entry is listed once, oldest first: the same words at the
-same moment in two transcripts (a session resumed into a new file) are one entry.
+same moment in two transcripts (a session resumed into a new file) are one entry, and two notes
+of one bundle that differ in their kind or in the text they mark are two.
 """
 
 from dataclasses import dataclass
@@ -64,11 +65,21 @@ def spoken(readers: Readers, since: Moment | None) -> Spoken:
 
 
 def once(heard: tuple[Heard, ...]) -> list[Said]:
-    """Each entry of `heard` once, by its channel, moment, words and place but its session."""
+    """Each entry of `heard` once, by its channel, moment, words and place but its session, and
+    for a note its kind and the text it marks: the notes of one bundle share its moment, and a
+    deletion holds no words."""
     kept: dict[tuple[object, ...], Said] = {}
     for one in heard:
         for said in one.entries:
-            key = (said.channel, said.at, said.text, said.document, said.thread)
+            key = (
+                said.channel,
+                said.at,
+                said.text,
+                said.document,
+                said.thread,
+                said.kind,
+                said.quote,
+            )
             kept.setdefault(key, said)
     return list(kept.values())
 

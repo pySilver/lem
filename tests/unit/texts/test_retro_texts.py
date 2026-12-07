@@ -3,7 +3,8 @@ the retro's page of the docs against the owner's words of 2026-12-07: the retro 
 from each channel through `lem corrections said` and the transcripts of this repository's task
 sessions with narrow searches, and proposes each issue that came back ("It should"; "My initil
 retro was about seeing a big picture ... extract repeatable issues"). The keys the stage reads
-are those the command and the session's record give.
+are those the session's record and a proposal give; the keys of the command are held with the
+command, in `tests/unit/addons/flow/test_corrections_said.py`.
 
 A real retro is what tests how an agent follows the text.
 """
@@ -12,7 +13,6 @@ from pathlib import Path
 
 import msgspec
 
-from lem.addons.corrections.said import Spoken
 from lem.addons.proposals.given import Given
 from lem.records.sessions import SessionLine
 
@@ -126,9 +126,7 @@ def test_the_queues_question_no_longer_says_a_correction_is_learned_nowhere_else
     )
 
 
-def test_the_command_and_the_records_give_what_the_retro_reads() -> None:
-    printed = tuple(field.encode_name for field in msgspec.structs.fields(Spoken))
-    assert printed == ("since", "entries", "problems")
+def test_the_records_give_what_the_retro_reads() -> None:
     assert "transcript" in SessionLine.__struct_fields__
     proposal = Given(area="retro", move="m", body="b", source="s", where="w")
     assert msgspec.json.decode(msgspec.json.encode(proposal), type=Given) == proposal

@@ -7,7 +7,8 @@ and the answer comes back in that call's result, or later: in the result of `hud
 whose page an earlier result of the call named, or in a read of the file that the call wrote in
 the background, whose path its first result names ("Output is being written to: PATH", Claude
 Code 2.1.337, read in the owner's transcripts on 2026-12-07). Each answer is listed once, at the
-moment of the record that first holds it; a `cat` of the same file again lists nothing more.
+moment of the record that first holds it; a `cat` of the same file again lists nothing more, and
+an answer whose first record is before the window is not listed at a later read.
 """
 
 import re
@@ -135,8 +136,8 @@ class Links:
 @dataclass(kw_only=True, slots=True)
 class Pages:
     """The reader of one transcript's answers: its window, its repository, the task of its
-    session, and the answers already listed by page and key, which the transcripts of one read
-    share."""
+    session, and the answers a record already held by page and key, which the transcripts of
+    one read share."""
 
     window: Window
     within: Within
@@ -155,24 +156,38 @@ class Pages:
 
     def answered(self, line: Line, outcome: Block) -> Iterator[Said]:
         """Each answer of his that the tool result `outcome` of the record `line` holds and
-        no record before listed."""
+        no record before held. A record before the window still counts as the first that holds
+        its answer, so that a later read of the same answer lists nothing."""
         answer = claude_page_answers.answer_in(outcome.said())
         prompts = self.links.asked(outcome, answer.page if answer else "")
+        if answer is None:
+            return
+        first = self.held_first(answer, prompts)
         at = self.window.kept(line.timestamp)
-        if answer is None or at is None:
+        if at is None or not self.within.holds(line.cwd):
             return
-        if not self.within.holds(line.cwd):
-            return
-        for key, text in claude_page_answers.texts_of(answer, prompts).items():
-            if (answer.page, key) not in self.listed:
-                self.listed.add((answer.page, key))
-                yield Said(
-                    channel="page",
-                    at=at,
-                    text=text,
-                    session=line.session,
-                    task=self.task,
-                )
+        for text in first:
+            yield Said(
+                channel="page",
+                at=at,
+                text=text,
+                session=line.session,
+                task=self.task,
+            )
+
+    def held_first(
+        self, answer: claude_page_answers.PageAnswer, prompts: Prompts | None
+    ) -> tuple[str, ...]:
+        """The texts of the questions of `answer` that no record before held, each kept as
+        held from now on."""
+        texts = claude_page_answers.texts_of(answer, prompts)
+        first = {
+            key: text
+            for key, text in texts.items()
+            if (answer.page, key) not in self.listed
+        }
+        self.listed.update((answer.page, key) for key in first)
+        return tuple(first.values())
 
 
 def decoded(raw: bytes) -> Line | None:

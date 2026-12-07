@@ -27,6 +27,7 @@ if TYPE_CHECKING:
 TYPED = "no, the night takes one item"
 SCHEDULED = "Read night-run.md whole, do its Watch steps"
 LAUNCH = "Read /repo/.lem/state/tasks/gift-note/session.md and follow it."
+TALK = "Read /repo/.lem/state/tasks/gift-note/talk-brief.md and follow it."
 # The record forms of each origin, as the owner's transcripts write them.
 FORMS: dict[str, dict[str, object]] = {
     "typed": {
@@ -151,6 +152,15 @@ def test_lems_first_message_to_a_tasks_session_goes_nowhere(tmp_path: Path) -> N
         assert (done.queued, done.why) == (False, turn.MACHINE)
         assert jev.sent == []
     assert not (state / queue.LOG).exists()
+
+
+def test_the_plan_talks_first_prompt_is_lems_for_the_correction_worker_too() -> None:
+    line = (
+        b'{"type": "user", "turnOrigin": "human", "origin": {"kind": "human"}, '
+        b'"message": {"content": "' + TALK.encode() + b'"}}'
+    )
+
+    assert claude_turn_origin.origin_in([line], None, TALK) == "machine"
 
 
 def test_the_owners_words_are_judged_and_only_they(tmp_path: Path) -> None:
