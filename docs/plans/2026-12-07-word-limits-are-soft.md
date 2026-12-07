@@ -1,0 +1,65 @@
+# The word limits of the texts for agents are soft
+
+careful: yes, because it reaches two topics of the owner: "A change bends a ruling of the owner" (task 3 replaces the bullet of 2026-12-06 in `docs/rulings/rulings.md`, on his word of 2026-12-07 relayed from another session) and "the bar went lower" (task 1 makes the word-count test pass for a text past its line).
+
+## Acceptance criteria
+
+Size: full, because the rule of the word-count test, the last line of the landing level and a ruling of the owner change together.
+
+1. A text for agents passes the word-count test up to two times its line in `tests/unit/texts/word_limits.toml`, and fails past that ceiling: with a line of 416 words for `skills/lem/stages/nap.md`, the file passes at 832 words, and at 833 words the test fails with a message that names `skills/lem/stages/nap.md`, its 833 words and its ceiling of 832.
+2. The texts for agents together pass the word-count test up to two times the table's `total`, and fail past that ceiling: with a total of 416, texts of 832 words in all pass, and texts of 833 words in all fail with a message that names the 833 words and the ceiling of 832.
+3. A text that a task changes and that is over its soft word limit, at or under its ceiling of two times that limit, is named in a note on the last line of the landing level's output, the line that the pull request shows for that check; the note asks for no act, and the check stays green:
+   1. `skills/lem/stages/nap.md` has a soft word limit of 416 words, so its ceiling is 832.
+   2. A task adds 20 words to it, so it has 436 words.
+   3. The landing level passes, and the last line of its output names "skills/lem/stages/nap.md 436 of 416, ceiling 832" as over its soft word limit.
+   4. `skills/lem/stages/park.md`, over its soft word limit too but not changed by the task, is not named.
+4. When a task changes a text for agents and all texts for agents together are over the table's `total`, at or under two times it, the same note names the sum, the total and the ceiling: texts of 115,300 words in all against a total of 115,260 show "all texts for agents 115,300 of 115,260, ceiling 230,520" as over the soft word limit.
+5. The rulings list holds the owner's word of 2026-12-07 in place of the bullet of 2026-12-06: under "The plan, the build and the tests", one bullet says that each line of `tests/unit/texts/word_limits.toml` is a soft limit and that the test fails only past two times a line or two times the total, with his words "those limits should be treated as soft limits, not hard. If hard is still recommended, lets put it x2 soft word limits." and the day 2026-12-07; the words "only on the owner's word; a repair that adds a sentence removes one" are gone from the list.
+
+## How it works
+
+The test and the landing level read one table, and each text falls in one of three bands.
+
+```mermaid
+flowchart TD
+  A["A text for agents has N words, its line is L"] --> B{"N at or under L?"}
+  B -->|"yes"| C["The test passes, nothing is named"]
+  B -->|"no"| D{"N at or under 2 times L?"}
+  D -->|"yes"| E["The test passes"]
+  E --> F{"Did the task change the text?"}
+  F -->|"yes"| G["The landing level's last line names it with its ceiling, a note that asks for no act, and the pull request shows that line"]
+  F -->|"no"| C
+  D -->|"no"| H["The test fails and names the text, N and the ceiling"]
+```
+
+## Tasks
+
+1. **The test's rule is soft lines and a ceiling of two times** (criteria 1 and 2). Move the pure parts of `tests/unit/texts/test_word_counts.py` (the count of the texts, the read of the table, the findings) into a module `tests/words.py` beside `tests/levels.py`, where the test entry can import it too (`tests/__main__.py` puts `tests/` first on `sys.path`, and `tests/unit/core/test_landing_level.py` already imports `levels` that way). The findings fail a text only past two times its line, and the sum only past two times `total`; each message names the file or the sum, the count, its line (or `total`) and the ceiling, and says to remove words. Add a function that gives each text over its line and at or under its ceiling, with its count and its line, and the sum when it is over `total` and at or under two times it; task 2 reads it. A text with no line and a line with no file stay failures, with their messages as today (decision 3). Change the cases of the file to the new rule: a text at its ceiling passes, a text one word past it fails with its message, the same two for the total, and a case for the function of the soft band. Rewrite the docstring of the test and the comment at the top of `tests/unit/texts/word_limits.toml`: each line is a soft limit, the ceiling is two times it, a line or the total goes up only on the owner's word (decision 2), a new text's line at its count and a removed text's line need no word of his. No number of the table changes. Files: `tests/words.py` (new), `tests/unit/texts/test_word_counts.py`, `tests/unit/texts/word_limits.toml`. Run `.venv/bin/python -I -B tests --level unit tests/unit/texts` and `.venv/bin/python -I -B tests --level gates`.
+2. **The landing level's last line names a changed text over its soft limit** (criteria 3 and 4). In `tests/__main__.py`, `run_landing` reads the counts and the table through `tests/words.py` and passes what is over a line to `levels.landing_line`, which adds one part, after the parts it has, in the form `over the soft word limit: skills/lem/stages/nap.md 436 of 416, ceiling 832; all texts for agents 115,300 of 115,260, ceiling 230,520` (the texts and the sum may be joined by commas or semicolons, as fits the line's other parts; numbers with thousands separators, as the test's messages write them). Only a text whose path is in the task's diff (`Diff.paths`) is named, and the sum only when the diff holds a text for agents. When the diff could not be read (`Diff.paths` is None), name every text over its line, and the sum when it is over `total` (decision 4). With nothing to name, the line is as today. A failure to read the table or the texts never fails the landing level: the unit level's test already fails for it, so the part says nothing then (decision 5). Add cases to `tests/unit/core/test_landing_level.py` for criteria 3 and 4 and for the unchanged line, each a call of `landing_line` with a given `Choice` and the soft band of task 1. Update the docstring of `tests/__main__.py` ("Its last line says which levels ran ...") and of `landing_line`. Files: `tests/__main__.py`, `tests/levels.py`, `tests/unit/core/test_landing_level.py`. Run `.venv/bin/python -I -B tests --level unit tests/unit/core tests/unit/texts` and `.venv/bin/python -I -B tests --level gates`.
+3. **The rulings list holds the new ruling** (criterion 5). In `docs/rulings/rulings.md`, under "The plan, the build and the tests", replace the bullet that begins "A text for agents grows past its limit" with this bullet, word for word, wrapped as the list's test asks (100 characters to a line at most, and three lines at most after the bold sentence):
+
+   ```
+   - **Each line of `tests/unit/texts/word_limits.toml` is a soft limit of a text for agents, and the
+     test fails only past two times a text's line or two times the table's total.** "those limits
+     should be treated as soft limits, not hard. If hard is still recommended, lets put it x2 soft
+     word limits." The landing level's last line names a changed text past its line, a note that asks
+     for no act, and a line goes up only on his word (the form is the session's). (2026-12-07)
+   ```
+
+   Run `.venv/bin/python -I -B tests --level unit tests/unit/guides`, which holds the form of each bullet (`tests/unit/guides/test_rulings.py`). No other document names the rule: `git grep` finds the old words only in the plans of earlier tasks, which keep their history. File: `docs/rulings/rulings.md`.
+
+## Decisions of the plan
+
+1. **The line for a person goes on the landing level's last line.** Lem's app puts the last line of each check's output into the pull request (`src/lem/app/landing/checks_run.py`, `outcome_of`, `last=lines[-1]`; `src/lem/app/landing/pr_checks.py`, `command_line`), and the check of this repository is `.venv/bin/python -I -B tests --level landing` (`.lem/settings.toml`). So the line reaches the pull request of the task that grew the text with no change to Lem's app, which knows no project. A note in a builder's report would rest on each builder's memory.
+2. **A line of the table and its total go up only on the owner's word.** His word of 2026-12-07 makes each line soft and gives the ceiling; it says nothing about who raises a line. The ceiling is two times the line, so a builder who could raise a line could lift the ceiling too, and the ceiling stops a runaway text only while the lines stay. With twice the room, no landing needs a raise to pass. The form is the session's, and the bullet says so.
+3. **A text with no line and a line with no file stay failures.** They keep the table true to the tree, and they cost a builder one line of the table; the owner's word is about how long a text may grow.
+4. **When the diff cannot be read, every text over its line is named, and the sum when it is over the total.** The line then says more, never less; the landing line already says that it could not read the base in that case.
+5. **The landing line's part never fails the level.** The unit level's word-count test is the check; the part is a note.
+
+## What it will not verify
+
+The line in a real pull request: this task changes no text for agents, so its own landing names nothing. The cases of task 2 hold the line's text, and `pr_checks.command_line` already prints a check's last line as it is.
+
+## The bar
+
+- `tests/unit/texts/test_word_counts.py`: the owner's word of 2026-12-07 makes each line of the table a soft limit; the test now fails only past two times a line or two times the total, where it failed past the line.
