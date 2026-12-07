@@ -55,9 +55,13 @@ Each task leaves the unit level of the files it touches and of their direct call
 keeps the two-release rule of `AGENTS.md`: every Literal value and every member of a tagged union
 that a record or a journal of Lem 0.4.26 may hold stays in its type (`Task.mode "alone"`,
 `ApprovedBy "alone"`, `OwnerWait "plan"`, and each journal entry or decision kind that a removed
-word wrote), a removed struct field has a default in 0.4.26 so that 0.4.26 reads what this code
-writes, and each such kept value carries a comment that release 0.4.28 or later may drop it. A
-test reads a record of the 0.4.26 form for each kept value.
+word wrote), and every struct field that 0.4.26 reads stays in its struct in this release, read
+by no new code and written back with the value it holds (`Question.went_alone`, `Task.heard`,
+`Task.plan_only_word`, and each other field the inventory lists): a field taken out would drop a
+value 0.4.26 wrote at the next write, and 0.4.26 would then read its default (question 5 of the
+plan talk). Each such kept value carries a comment that release 0.4.28 or later may drop it. A
+test reads a record of the 0.4.26 form with each kept value set, writes it through the new code,
+and finds each old key with its value in what it wrote.
 
 1. **The key at the open and the one rule.** `lem task open SLUG --ask WORDS --auto` opens a
    task on the autonomous path: `mode "alone"` with `mode_since` at its open, as a night's open
