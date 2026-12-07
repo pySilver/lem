@@ -15,14 +15,18 @@ workspace of agterm to open it in), stops no take of his words, as in
 `app/sessions/owner_wake.py`: it goes on record as a `Missed` act of the task's newest session,
 which the board's server sends again while a live session carries the task, and the word is no
 wake (the landing's review 2, finding 1, and review 3, finding 1). A failed open has no live
-session to send it to, so there the same word again opens it, as above, and the word's result
-keeps why no session took it (`Roused.stranded`), for the owner's line to say so (review 3,
-finding 2).
+session to send it to, so the word's result keeps why no session took it (`Roused.stranded`),
+for the owner's line to say so (review 3, finding 2), and, for a refusal, its fix
+(`Roused.stranded_fix`): a refusal comes again on the same facts, so the line gives its step
+that works. A fault of the terminal (`Unanswered`) and no list of agterm's sessions
+(`app/sessions/seen.py`, `Unlisted`, whose own fix names a command he did not run) may pass, so
+after them the line says that the same word again opens one, as above
+(`docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, decision 2).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import log, owner_wake, waking
+from lem.app.sessions import log, owner_wake, seen, waking
 from lem.app.tasks import alone_unanswered
 from lem.kernel.errors import Refusal
 from lem.model.task import alone_word
@@ -46,12 +50,14 @@ class Roused(Frozen, frozen=True, kw_only=True):
     """The wake after the word: whether the task's live session got `lem: SLUG owner`, why
     its wake gave no answer, when it gave none (`unwoken`), whether a session was opened for it,
     and, when Lem could not wake or open one and saw no live session to send the missed wake to
-    again, the words of the terminal or of the refusal (`stranded`)."""
+    again, the words of the terminal or of the refusal (`stranded`), with the refusal's fix
+    (`stranded_fix`, none for a fault of the terminal or for no list of its sessions)."""
 
     woke: bool = False
     unwoken: str | None = None
     opened: bool = False
     stranded: str | None = None
+    stranded_fix: str | None = None
 
     @classmethod
     def rung(cls, wake: alone_unanswered.Wake) -> Roused:
@@ -102,13 +108,20 @@ def stranded(
     """A wake or an open that did not happen, for the task and its newest session (`task`): on
     record as `Missed` for that session, which the board's server sends again while a live
     session carries the task; with no live session seen first (`live`), no duty opens one, and
-    the terminal's or the refusal's words go into the result as `stranded`; they go in as
-    `unwoken` in both cases."""
+    the terminal's or the refusal's words go into the result as `stranded`, with a refusal's fix,
+    but `Unlisted`'s, as `stranded_fix`; they go in as `unwoken` in both cases."""
     slug, session = task
     if session is not None:
         owner_wake.missed(here, slug, session, error, now)
     said = str(error)
-    return Roused(unwoken=said, stranded=None if live else said)
+    if live:
+        return Roused(unwoken=said)
+    fix = (
+        error.fix
+        if isinstance(error, Refusal) and not isinstance(error, seen.Unlisted)
+        else None
+    )
+    return Roused(unwoken=said, stranded=said, stranded_fix=fix)
 
 
 def roused(here: Here, saved: Record, word: alone_word.Word, now: datetime) -> Roused:

@@ -51,6 +51,12 @@ if TYPE_CHECKING:
 
 LATER = MOMENT + timedelta(minutes=5)
 HOUR = MOMENT + timedelta(hours=1)
+# The fix of each `no-workspace` refusal: the one step that works with no caller
+# (`docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, criteria 1 and 2).
+OPEN_IN_AGTERM = (
+    "the owner runs lem session open {slug} in a session of agterm whose folder is in this "
+    "repository, and the task's session then opens in the workspace of that session"
+)
 
 
 def never(_seconds: float) -> None:
@@ -300,6 +306,45 @@ def test_a_new_session_goes_to_the_callers_workspace_before_the_after_tasks(
             dataclasses.replace(lonely, caller=None), "fourth", "new", None, MOMENT
         )
     assert refused.value.code == "no-workspace"
+    assert refused.value.why == (
+        "no workspace of agterm is known for fourth: no session of it or of this repository "
+        "is on record, and this runs in no session of agterm"
+    )
+    assert refused.value.fix == OPEN_IN_AGTERM.format(slug="fourth")
+
+
+def test_a_new_session_whose_workspace_agterm_closed_is_refused_with_that_reason(
+    tmp_path: Path,
+) -> None:
+    """Criterion 1: sessions of the task are on record, but agterm lists no session in the
+    workspace they ran in, and no session of agterm runs the command."""
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, status="building", lead="builder")
+    gone = acts.Open(
+        at=MOMENT, session="S-OLD", name=SLUG, phase="build", why="new", workspace="W-9"
+    )
+    log.append(here.folder(SLUG), gone)
+    away = dataclasses.replace(here, caller=None)
+    with pytest.raises(Refusal) as refused:
+        opening.open_session(away, SLUG, "owner", None, LATER)
+    assert refused.value.code == "no-workspace"
+    assert refused.value.why == (
+        f"no workspace of agterm is known for {SLUG}: no session is open in the agterm "
+        f"workspace where the sessions of {SLUG} ran, or that workspace is closed, and this did "
+        "not run in a session of agterm"
+    )
+    assert "on record" not in refused.value.why
+    assert refused.value.fix == OPEN_IN_AGTERM.format(slug=SLUG)
+    made(here, "fresh", lead="builder")
+    with pytest.raises(Refusal) as fresh:
+        opening.open_session(away, "fresh", "owner", None, LATER)
+    assert fresh.value.why == (
+        "no workspace of agterm is known for fresh: no session is open in the agterm workspace "
+        "where the newest session of this repository ran, or that workspace is closed, and this "
+        "did not run in a session of agterm"
+    )
+    assert opening.open_session(here, SLUG, "owner", None, LATER).workspace == "W-1"
 
 
 def test_the_guard_sends_its_status_message_only_when_it_is_due(tmp_path: Path) -> None:
