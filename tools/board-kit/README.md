@@ -67,5 +67,6 @@ that machine's session.
 
 The answer shows as a line after what was clicked, an element of the browser's own that the server never
 draws. A morph of the page or of a part keeps it while its panel or its row shows the same task, a tab of
-the same task's panel puts it after the same button in the frame's new content, and the page that Turbo
-keeps for Back holds none (`controllers/agterm.js`).
+the same task's panel puts it after the same button in the frame's new content, or in the element that
+held the button when the server no longer draws it, and the page that Turbo keeps for Back holds none
+(`controllers/agterm.js`).

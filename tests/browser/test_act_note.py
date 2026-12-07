@@ -11,14 +11,16 @@ line away. These cases render the server's own messages after the click, so the 
 is fixed: a refresh as the stream sends it, and a push of a part as the server draws it now.
 
 A line stays at a refresh, at a push of its panel or its row, and at a tab of the same task's
-panel; it goes when another task's panel comes, when its row leaves, and it does not come back with
-the page that Back shows after a visit to another view.
+panel, also when its button left the head; it goes when another task's panel comes, when its row
+leaves, and it does not come back with the page that Back shows after a visit to another view or
+to another task's panel.
 """
 
 import json
 import re
 from typing import TYPE_CHECKING
 
+import pytest
 from playwright.sync_api import expect
 
 from browser.board_ui import CART, GIFT, RECEIPT, STREAM_WAIT, WAIT, visit
@@ -30,7 +32,6 @@ from lem.board.acts.going import SWITCHED
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
-    import pytest
     from playwright.sync_api import Locator, Page, Route
 
     from browser.conftest import OpenWindow
@@ -72,6 +73,10 @@ AT_BACK = """() => {
     window.lineAtBack = Boolean(document.querySelector('[data-js-note]'))
   }, { once: true })
 }"""
+
+# Whether Turbo keeps the page of `address` for Back: the page Back then shows is that copy. The
+# case clears what Turbo kept before the visit, so that the copy is the one that visit kept.
+KEPT = "address => window.Turbo.session.view.snapshotCache.has(new URL(address))"
 
 FAILED = re.compile(r"^It did not go: \S")
 BAD = re.compile(r"\bbad\b")
@@ -257,6 +262,34 @@ def test_the_line_stays_through_a_tab_of_the_same_task_s_panel(
     expect(page.locator("[data-js-note]")).to_have_count(1)
 
 
+@pytest.mark.parametrize("push", (False, True), ids=("tab-at-once", "tab-after-a-push"))
+def test_the_head_s_line_through_the_door_stays_through_a_tab_when_its_button_leaves(
+    board: Board, window: OpenWindow, monkeypatch: pytest.MonkeyPatch, *, push: bool
+) -> None:
+    """Through the tailnet door, "Open a session at the Mac" on the panel of cart-total-after-
+    coupon opens the session, and the server draws no button in the head from then on: the
+    line stays in the panel's head through a tab of the same panel, at once or after a push of
+    the panel took the button away."""
+    monkeypatch.setattr(listener, "at_door", lambda _request: True)
+    page = window(DESKTOP).pages[0]
+    page.set_default_timeout(WAIT)
+    visit(page, board.task(CART), "#panel")
+    button = page.locator("#p-head .p-acts").get_by_role(
+        "button", name="Open a session at the Mac", exact=True
+    )
+    gone_to(page, button, board.task(CART, "/session"), touch=False)
+    line = head_line(page)
+    expect(line).to_have_text(re.compile(r"\S"))
+    said = line.text_content()
+    if push:
+        pushed(page, "task")
+    page.locator("#ptab-criteria").click()
+    expect(page.locator("#tb-criteria")).to_be_visible()
+    expect(page.locator("#p-head button[data-action~='agterm#go']")).to_have_count(0)
+    expect(head_line(page)).to_have_text(said or "")
+    expect(page.locator("[data-js-note]")).to_have_count(1)
+
+
 def test_the_line_goes_when_another_task_s_panel_comes(
     board: Board, window: OpenWindow
 ) -> None:
@@ -266,6 +299,26 @@ def test_the_line_goes_when_another_task_s_panel_comes(
     page.locator(f"#card-{RECEIPT} .tc-link").click()
     expect(page.locator("#panel")).to_have_attribute("data-task", RECEIPT)
     expect(page.locator("[data-js-note]")).to_have_count(0)
+
+
+def test_the_line_does_not_come_back_with_back_after_another_task_s_panel(
+    board: Board, window: OpenWindow
+) -> None:
+    """A card of another task loads its panel in the task's frame, a visit that Turbo keeps
+    the page before it for: Back to gift-note's panel shows no line."""
+    page = window(DESKTOP).pages[0]
+    page.set_default_timeout(WAIT)
+    switched_from_the_head(board, page)
+    page.evaluate("() => window.Turbo.session.clearCache()")
+    page.locator(f"#card-{RECEIPT} .tc-link").click()
+    expect(page.locator("#panel")).to_have_attribute("data-task", RECEIPT)
+    expect(page).to_have_url(board.task(RECEIPT))
+    page.wait_for_function(KEPT, arg=board.task(GIFT))
+    page.evaluate(AT_BACK)
+    page.go_back()
+    expect(page.locator("#panel")).to_have_attribute("data-task", GIFT)
+    page.wait_for_function("window.lineAtBack !== null")
+    assert page.evaluate("window.lineAtBack") is False
 
 
 def test_the_line_goes_when_its_row_leaves(board: Board, window: OpenWindow) -> None:

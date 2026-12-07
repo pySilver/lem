@@ -16,9 +16,11 @@
 //   the element that holds the control when the server no longer draws the control (through the
 //   tailnet door, the task has the session it lacked), with the line alone in it;
 // - a tab of the same task's panel (a frame visit, which empties the frame) puts it after the same
-//   control in the frame's new content, and a panel of another task, with no such control, drops it;
-// - a page that Turbo keeps for Back (a visit to another view, or a tab's frame visit) keeps no line:
-//   the line was said for the page as it was then, and Back does not say it again.
+//   control in the frame's new content or, when the server no longer draws the control, in the
+//   element that held it, and a panel of another task drops it;
+// - a page that Turbo keeps for Back (a visit to another view, or a frame's visit, whose copy of the
+//   frame Turbo takes after `turbo:before-frame-render`) keeps no line: the line was said for the
+//   page as it was then, and Back does not say it again.
 // Each line has an id of its own, which no other element of the page has, so that a morph never takes
 // it for an element the server draws.
 import { Controller } from '@hotwired/stimulus'
@@ -45,15 +47,51 @@ document.addEventListener('turbo:before-morph-element', ev => {
   if (!kept.includes(gone)) gone.replaceChildren(...kept)
 })
 
-// a tab of the panel renders the task's frame anew: each line goes after the same control there
+// the element of the frame's new content that stands where `element` stands in the frame now: the
+// one of its id, or the child of its parent's counterpart with its tag and its classes
+function counterpart (frame, coming, element) {
+  if (element === frame) return coming
+  if (element.id) return coming.querySelector(`#${CSS.escape(element.id)}`)
+  const home = counterpart(frame, coming, element.parentElement)
+  const look = [element.localName, ...element.classList].map(word => CSS.escape(word)).join('.')
+  return home ? [...home.children].find(child => child.matches(look)) ?? null : null
+}
+
+// where a line goes in the frame's new content: after the same control; with none, into the element
+// that held it, or into a copy of that element, at its place, with the line alone in it
+function placeOf (frame, coming, line) {
+  const at = line.previousElementSibling
+  const to = at?.matches(ACT) ? at.getAttribute('data-agterm-to-param') : null
+  const twin = to === null ? null : [...coming.querySelectorAll(ACT)].find(each => each.getAttribute('data-agterm-to-param') === to)
+  if (twin) return { into: twin.parentElement, before: twin.nextSibling }
+  const holder = line.parentElement
+  const there = counterpart(frame, coming, holder)
+  if (there) return { into: there, before: null }
+  const into = counterpart(frame, coming, holder.parentElement)
+  if (!into) return null
+  let next = holder.nextElementSibling
+  let before = null
+  while (next && !before) {
+    const match = counterpart(frame, coming, next)
+    if (match?.parentElement === into) before = match
+    next = next.nextElementSibling
+  }
+  return { into, before, copy: holder.cloneNode(false) }
+}
+
+// a frame's visit renders it anew: a line of the same task goes to its place in the new content, and
+// every other line leaves before Turbo keeps a copy of the frame for the page that Back shows
 document.addEventListener('turbo:before-frame-render', ev => {
   const coming = ev.detail.newFrame
   for (const line of ev.target.querySelectorAll(LINE)) {
-    const at = line.previousElementSibling
-    if (!at?.matches(ACT)) continue
-    const to = at.getAttribute('data-agterm-to-param')
-    const twin = [...coming.querySelectorAll(ACT)].find(each => each.getAttribute('data-agterm-to-param') === to)
-    if (twin && taskOf(twin) === line.dataset.jsNote) twin.after(line)
+    const place = placeOf(ev.target, coming, line)
+    if (!place || taskOf(place.into) !== line.dataset.jsNote) {
+      line.remove()
+      continue
+    }
+    const { into, before, copy } = place
+    if (copy) copy.append(line)
+    into.insertBefore(copy ?? line, before)
   }
 })
 
