@@ -12,9 +12,13 @@ Size: full, because two separate causes are fixed (the board's act line and the 
    3. A few milliseconds later the board's stream redraws the panel.
    4. The line is still there.
    5. A later push redraws the panel again, and the line is still there.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_act_note.py` in `tests/browser/test_act_note.py`
 2. When an action on the board fails, its line "It did not go:" with the reason, marked as a failure, stays in the panel's head after the stream redraws the panel, so the owner can read why it failed.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_act_note.py` in `tests/browser/test_act_note.py`
 3. The hook-cost timing case is deleted from `tests/hooks/test_cost.py`, and a comment at its place says why: on a busy machine no fixed limit tells a hook that is 40 ms slower from an unchanged one; the case that each hook imports only its allowed modules stays, and no case of the change gains a retry, a rerun mark, a sleep or a skip.
+   - no test: the change deletes a case; a test laid over the base commit would only find the base's case there, and the deletion with its comment is in the diff
 4. `docs/rulings/rulings.md` holds, under "The plan, the build and the tests", the owner's ruling of 2026-12-07 that a check of Lem's repository that fails is never run again in order to pass: its cause is found and fixed, or the case is deleted with the reason written where it was; a run that only reproduces the failure, or follows a repair of the machine that the failure names, is no such rerun.
+   - no test: the criterion is a sentence of `docs/rulings/rulings.md`
 
 ## How it works
 
