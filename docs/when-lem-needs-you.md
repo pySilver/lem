@@ -73,6 +73,8 @@ Each other question goes only to the thread of the task in
 
 - a question after your yes;
 - a fact for an investigation;
+- a choice that the report of an investigation gives you, when the task found no bug or answered
+  a question;
 - a circuit breaker, a plan to read, a merge that is yours, or a blocked task.
 
 No page opens. The session shows one line: the question, the link to the thread, and "or type your
@@ -81,7 +83,9 @@ it and takes the question out of the Inbox. A second answer to the same question
 
 The session of the task sends its own question to the Inbox, so your reply comes back to that
 session. When no session runs the task, the board server sends the question, and your reply goes
-to the next session of the task. When the Inbox does not run, a task cannot ask you a question of
+to the next session of the task. A task that ended gets no next session. When its session closes
+before your answer, no session reads your pick: type `/lem new` with the path of the report of the
+investigation. When the Inbox does not run, a task cannot ask you a question of
 the Inbox, and `lem doctor` tells you what to do.
 
 ### Your yes to the criteria
@@ -188,7 +192,8 @@ any task acts on all tasks.
 
 A circuit breaker, a plan to read and a merge that is yours still come to your Inbox. When the criteria
 were approved without you, the pull request is not green. After a merge of the task started,
-"go alone" changes nothing, and Lem tells you so.
+"go alone" changes nothing, and Lem tells you so. A task that ended can leave a choice in your
+Inbox. "go alone" and "busy" take no option of it, and the choice waits for your pick.
 
 An example:
 

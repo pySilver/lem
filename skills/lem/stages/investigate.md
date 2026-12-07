@@ -66,8 +66,7 @@ task.
    in one line.
 4. **The path**, from the call:
    - *small*: the fast track, with its one criterion the rule that removes the cause, in his
-     words made exact, and with nothing careful; a task whose record says `plan_only` takes
-     *full* in its place, logged and said as step 3 says. Read the cause, its place and how far
+     words made exact, and with nothing careful. Read the cause, its place and how far
      the report says it reaches against each topic, as step 1 of "The request" reads an ask. The
      reproducing test is the criterion's test: the fast track's builder names it under the
      criterion. Move the task back to its shape and read it for the fast track:
@@ -93,39 +92,42 @@ task.
      Then write the lead's `brief.md` as step 6 of "The request" says, and take
      `stages/interview.md` here: it reads `investigation.md` as the scout's report.
    - *not a bug*: tell him what the code does in his case and why, as one run (`SKILL.md`, "What
-     the owner has to understand is told as one run"), with where each step was read. Move the
-     task to `answered` with that in one line (`lem task move SLUG answered --line "THE LINE"`),
-     the ticket's "answer" (below), and `lem land clean SLUG`: the worktree goes, and a
-     branch with commits of its own stays, the reproducing test among them, with how to delete it;
-     a branch with none, which the base holds whole, goes.
+     the owner has to understand is told as one run"), with where each step was read.
    - *not reproduced*: the question for one more fact (the record, the input, the time, what he
-     saw) has one place, the task's thread in his Inbox. The record of step 3 with `--call
-     not-reproduced --question "TEXT"` puts the hold `owner: fact` on the task, with the line `the
-     investigation waits for one more fact: TEXT`, which "Waits for you" shows and the board's
-     server sends to his Inbox. Its `say` is the one line: the question, the thread's link, and
-     that he may type his answer here. Say it as it is, and ask nothing more in the terminal. His
-     answer comes from the Inbox (`inbox-reply`) or typed here. Write his answer into `task.md`, add one line to the brief,
-     `tried before:` with the report's tries, and start a fresh investigator from step 1.
+     saw) has one place, the task's thread in his Inbox. The record of step 3 puts the hold
+     `owner: fact` on the task, with the line `the investigation waits for one more fact: TEXT`,
+     which "Waits for you" shows and the board's server sends to his Inbox. Say its `say`, the
+     question with the thread's link, as it is, and ask nothing more; his answer comes from the
+     Inbox (`inbox-reply`) or typed here. Write his answer into `task.md`, add one line to the
+     brief, `tried before:` with the report's tries, and start a fresh investigator from step 1.
    - *answer*, for a question: show him the answer as the report gives it, with where each
-     part was read. Move the task to `answered` with the answer in one line, the ticket's
-     "answer" (below), and `lem land clean SLUG`.
-   `lem task move SLUG answered --line "THE ANSWER"` refuses a task with no `investigation.md` or
-   no record whose call is `not-a-bug` or `answer`. When `lem land clean` gives a `say` (the
-   backlog items the branch adds that never landed, or why it could not name them), tell it to
-   the owner with the answer. For an answered task that came from a ticket, the tracker
-   comments the answer on the ticket right after that state, before `lem land clean`, so that a
-   worktree the cleanup refuses does not stop the comment (`load-skill` the skill `tracker.kind`
-   names, its "answer"). It removes an assignee it added at the start and changes no status: tell
-   the owner which status the ticket has now (an issue stays open). A task that goes on keeps the report in its directory, and
-   its pull request names the cause in one line, from the record. A task that ended here closes
-   its session last, as `prompts/session.md` says under "The end".
-5. **A task from the report.** He can start one with `/lem new` and the report's path, as he can
-   with a backlog item: the new task's ask is his words, and the report its written context. The
-   report stays in the answered task's directory until nothing of the task happened for
-   `state.keep_days` days; then `lem prune` removes it with every file but the task's small
-   record. A task from the report starts within that time; after it, it starts from the answer's
-   line on the board (`investigation` of `lem task show SLUG`) and his words, with no
-   report. Copy the report into the new task's directory as `investigation.md`, name it in its
-   `task.md`, and take its path in step 4 of "The request": when the report and his words settle
-   what is wanted, that is the standard track from a complete request, and when they ask for one
-   plain change, the fast track. The answered task's branch may hold a test the new task can take.
+     part was read.
+
+   A task that goes on keeps the report, and its pull request names the cause from the record.
+   *Not a bug* and *answer* end alike. A choice the report leaves him goes through `ask-owner`
+   first: one choice block, the recommended option first, each label the change in a few words,
+   never a bare letter (the record keeps only the label), and each step with who takes it ("Lem
+   runs `lem serve door on` for you", "You run it at your Mac"). `picks` in the put's result say
+   Lem took the recommended option; that pick starts nothing, since a task from it could reach the
+   merge agent with no word of his. Then `lem task move SLUG answered --line "THE LINE"`: the
+   answer in one line, and Lem's pick with the report's reason and how he starts it (`/lem new`
+   with the report's path, or the option's command). A ticket takes the tracker's "answer" now
+   (`load-skill` the skill `tracker.kind` names), before a cleanup that may refuse; it changes no
+   status: tell him the ticket's. Then `lem land clean SLUG`: the worktree goes, a branch with
+   commits of its own stays with how to delete it, and one the base holds whole goes. When it gives
+   a `say`, tell him it with the answer.
+
+   An ask with no picks, a night's task's too, waits in his Inbox, and the session stays open; his
+   "go alone" or "busy" takes no option of an ended task. Act on his pick as on his typed word: a
+   change of code opens a new task from the report with his pick as its ask (step 5), and this
+   task changes no code; run the command of an option that says Lem runs it, and none that he
+   runs; a pick of nothing more is its record. The session closes last, after his pick when one is
+   due (`prompts/session.md`, "The end").
+5. **A task from the report.** He can start one with `/lem new` and the report's path: the new
+   task's ask is his words, and the report its written context. `lem prune` removes the report
+   once nothing of the task happened for `state.keep_days` days; after that a task starts from the
+   answer's line on the board (`investigation` of `lem task show SLUG`) and his words. Copy the
+   report into the new task's directory as `investigation.md`, name it in its `task.md`, and take
+   its path in step 4 of "The request": when the report and his words settle what is wanted, that
+   is the standard track from a complete request, and when they ask for one plain change, the fast
+   track. The answered task's branch may hold a test the new task can take.
