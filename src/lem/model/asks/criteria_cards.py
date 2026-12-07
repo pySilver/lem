@@ -75,8 +75,11 @@ def heads_of(rows: list[str]) -> list[int]:
 
 
 def spans_of(rows: list[str]) -> list[tuple[int, int]]:
-    """The first line of each card and the line after its last."""
+    """The first line of each card and the line after its last; none in a file with no card
+    heading, whose text is all the session's other text."""
     heads = heads_of(rows)
+    if not heads:
+        return []
     stops = [*heads[1:], len(rows)]
     return list(zip(heads, stops, strict=True))
 

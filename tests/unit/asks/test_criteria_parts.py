@@ -9,6 +9,7 @@ message."""
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
 from fakes.plannotator import FakePlannotator
@@ -83,22 +84,27 @@ DIRECTIONS = "# Directions\n\n- Use the board's own row, no new page.\n"
 def read_of(
     flagged: tuple[int, ...] = (), *, split: tuple[int, ...] = (), answered: int = 3
 ) -> PersonaRead:
-    """A read of five criteria by three personas that flagged `flagged` and split on `split`."""
+    """A read of five criteria by three personas that flagged `flagged` and split on `split`.
+
+    It is read from its keys as a record is, so that a release whose read has no `flagged_on`
+    or `split_on` reads past them (`records/base.py`), and each case fails there at its own
+    assertion, not at its setup."""
     families = ("opus", "sol") if split else ("opus",)
-    return PersonaRead(
-        by="lem",
-        started=world.EARLY,
-        ended=world.EARLY + timedelta(minutes=3),
-        asked=3,
-        answered=answered,
-        families=families,
-        criteria=5,
-        flagged=len(flagged),
-        flagged_on=flagged,
-        split=bool(split),
-        split_on=split,
-        digest=DIGEST,
-    )
+    keys = {
+        "by": "lem",
+        "started": world.EARLY,
+        "ended": world.EARLY + timedelta(minutes=3),
+        "asked": 3,
+        "answered": answered,
+        "families": families,
+        "criteria": 5,
+        "flagged": len(flagged),
+        "flagged_on": flagged,
+        "split": bool(split),
+        "split_on": split,
+        "digest": DIGEST,
+    }
+    return msgspec.convert(keys, PersonaRead)
 
 
 def grilling_of(text: str, place: str = PLACE) -> Grilling:
@@ -212,6 +218,19 @@ def test_criterion_1_two_models_that_differ_are_named_on_the_read_line(
     )
 
 
+def test_a_split_of_the_families_refuses_the_ask_without_the_sessions_part(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    """A criterion the two families answered differently needs the session's card, also when
+    no persona flagged it: the card of criterion 3, which they flagged, is not enough."""
+    waiting(checkout, Criteria(reads=(read_of((3,), split=(5,)),)))
+    found = refused(checkout, fake, cards_file(tmp_path, CARD_3))
+    assert found.code == "criteria-cards"
+    assert "criterion 5" in found.why
+    assert "### Criterion 5: DOUBT" in found.fix
+    assert refused(checkout, fake, None).code == "criteria-cards"
+
+
 def test_a_read_of_the_old_form_says_the_models_differ_and_asks_no_card_for_its_split(
     checkout: Path, fake: FakePlannotator
 ) -> None:
@@ -264,6 +283,50 @@ def test_criterion_2_a_flagged_criterion_with_no_card_refuses_the_ask(
     assert "--cards FILE" in found.fix
     other = CARD_3.replace("Criterion 3", "Criterion 2")
     assert refused(checkout, fake, cards_file(tmp_path, other)).code == "criteria-cards"
+
+
+def test_a_cards_file_with_no_card_heading_is_the_sessions_other_text(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    """A cards file with no `### ` heading holds no card: its text goes out as the session's
+    other text, and the command does not fail."""
+    waiting(checkout, Criteria(reads=(read_of(),)))
+    said = "The code check started no agent."
+    criteria_put.put(
+        checkout, world.SLUG, world.SESSION, fake, cards_file(tmp_path, f"{said}\n")
+    )
+    assert f"## The flags and obstacles\n\n{said}" in body_of(fake)
+
+
+# A line that opens a block of the Inbox after display math: under the question, the block would
+# run over the cards and the folds after it.
+BLOCK_AFTER_MATH = "$$x$$ :::note"
+
+
+def test_a_block_after_math_in_the_criteria_refuses_the_ask(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    """The check of the criteria's fences and blocks (`model/criteria/inbox_fences.py`) refuses
+    it before anything is written."""
+    owner = "3. The row shows the owner."
+    waiting(
+        checkout,
+        Criteria(reads=(read_of(),)),
+        BOARD.replace(owner, f"{owner}\n   {BLOCK_AFTER_MATH}"),
+    )
+    found = refused(checkout, fake, None)
+    assert found.code == "open-block"
+    assert BLOCK_AFTER_MATH in found.why
+
+
+def test_a_block_after_math_in_the_cards_refuses_the_ask(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    waiting(checkout, Criteria(reads=(read_of((3,)),)))
+    cards = cards_file(tmp_path, f"{BLOCK_AFTER_MATH}\n\n{CARD_3}")
+    found = refused(checkout, fake, cards)
+    assert found.code == "open-block"
+    assert BLOCK_AFTER_MATH in found.why
 
 
 def test_criterion_2_a_card_with_no_lems_read_line_is_refused(
