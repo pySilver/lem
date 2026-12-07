@@ -1,9 +1,11 @@
 """The parts of the criteria page beside the criteria and the cards (criterion 1 of
 `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): what Lem writes inside the
 question, the read's line, and the closed folds of the task's `directions.md`, the panel's
-`criteria-read.md` and the grilling. Each is checked for a fence left open, since a fence that
-never closes would cover what comes after it, and each line that would open a block of the Inbox
-is unblocked.
+`criteria-read.md` and the grilling. Each line that would open a block of the Inbox is unblocked.
+What Lem writes inside the question and the folds of `directions.md` and `criteria-read.md` are
+checked for a fence left open, since a fence that never closes would cover what comes after it;
+the grilling's fold is the last part of the page, so it covers nothing, and the whole ask's check
+of its blocks (`criteria_draft.checked`) reads it.
 """
 
 from typing import TYPE_CHECKING

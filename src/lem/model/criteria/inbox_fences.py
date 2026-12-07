@@ -1,8 +1,8 @@
 """The check that the criteria stand in the owner's Inbox with no code fence left open: the
 criteria's Markdown stands in the message under Lem's own question and above the cards and the
 closed folds, and a fence that never closes runs to the end of the message, so all of it after
-the fence reads as code. The same check holds each other text the criteria's ask or a plan's
-message shows: the cards, the file of a fold, a plan's summary.
+the fence reads as code. The same check holds other texts the criteria's ask or a plan's
+message shows: the cards, the folds of `directions.md` and `criteria-read.md`, a plan's summary.
 
 It walks the lines as Plannotator 0.29.17 reads a message (`walkTopLevelLines` of
 `packages/core/question-block.ts`, read in the strings of its binary on 2026-12-03), which is not
