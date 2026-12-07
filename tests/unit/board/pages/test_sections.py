@@ -85,6 +85,7 @@ TIMELINE = Timeline(
         look="lead",
         whole="8h in all",
         day="today",
+        hours=8,
         now=75.0,
         tracks=(
             Track(

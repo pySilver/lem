@@ -858,9 +858,26 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app details.dec > .dec-body { display: flex; }
 
 /* where the time of one task went: one lane for each who held the work, the stages as bands behind */
-.app .tt { position: relative; --tt-label: 124px; }
+.app .tt { position: relative; --tt-label: 124px; --tt-room: max(360px, var(--tt-hours, 0) * 60px); }
 @container (max-width: 560px) { .app .tt { --tt-label: 104px; } }
-.app .tt-plot { display: grid; grid-template-columns: var(--tt-label) minmax(0, 1fr); align-items: center; }
+/* the lanes keep a width at which their marks stand apart, --tt-room after the names: 60 px for each hour
+   of the axis (--tt-hours, which the page sets on .tt), so that two marks of 10 px stand apart from
+   10 minutes, and at least 360 px; a 1440 px window gives them 389 px, so an axis of 6 hours or less
+   fills its card there and a longer one scrolls. In a narrower card the chart scrolls sideways
+   inside it, the names and the day stay at its left edge, and it fades at each edge it cuts (the edges
+   controller), the start where the names' background ends once it is scrolled, so that no lane shows
+   sharp between the two. The box reaches 8 px into
+   the card's padding at its end, so that a mark at the end, half of it past the lanes, and the last
+   grid line make no scroll of their own, and 4 px at its start, where a name's background begins, 4 px
+   before its words (a name sticks to the box's edge, past its padding); that background leaves the
+   name's room clear, where a mark at the start shows whole */
+.app .tt-scroll { --cut-start: #000; --cut-end: #000; --cut-at: var(--tt-label);
+  margin: 0 -8px 0 -4px; padding: 0 8px 0 4px; overflow-x: auto; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch;
+  -webkit-mask-image: linear-gradient(to right, #000 var(--cut-at), var(--cut-start) var(--cut-at), #000 calc(var(--cut-at) + 32px), #000 calc(100% - 32px), var(--cut-end));
+  mask-image: linear-gradient(to right, #000 var(--cut-at), var(--cut-start) var(--cut-at), #000 calc(var(--cut-at) + 32px), #000 calc(100% - 32px), var(--cut-end)); }
+.app .tt-scroll[data-js-cut-start] { --cut-start: transparent; --cut-at: calc(var(--tt-label) - 4px); }
+.app .tt-scroll[data-js-cut-end] { --cut-end: transparent; }
+.app .tt-plot { display: grid; grid-template-columns: var(--tt-label) minmax(0, 1fr); align-items: center; min-width: calc(var(--tt-label) + var(--tt-room)); }
 .app .tt-back { grid-column: 2; position: relative; align-self: stretch; }
 .app .tt-band { position: absolute; top: 0; bottom: 0; border-radius: var(--r-sm); overflow: hidden; }
 .app .tt-band.odd { background: color-mix(in srgb, var(--fg) 3.5%, transparent); }
@@ -868,8 +885,9 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .tt-band em { position: absolute; top: 4px; left: 8px; font: 600 var(--text-xs)/16px var(--sans); font-style: normal; color: var(--dim); white-space: nowrap; pointer-events: none; }
 .app .tt-grid { position: absolute; top: 18px; bottom: 0; border-left: 1px dashed var(--line); pointer-events: none; }
 .app .tt-now { position: absolute; top: 0; bottom: 0; border-left: 1px solid var(--line-strong); pointer-events: none; }
-.app .tt-label { grid-column: 1; position: relative; z-index: 1; display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 8px;
+.app .tt-label { grid-column: 1; position: sticky; z-index: 2; align-self: stretch; display: flex; align-items: center; gap: 8px; min-width: 0; padding-right: 8px;
   font: 500 var(--text-sm) var(--sans); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app :is(.tt-label, .tt-day) { left: -4px; margin-left: -4px; padding-left: 4px; background: linear-gradient(to right, var(--tile) calc(100% - 8px), transparent 0); }
 .app .tt-label i { width: 8px; height: 8px; border-radius: var(--r-pill); flex: none; }
 .app .tt-track { grid-column: 2; position: relative; z-index: 1; height: 16px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--fg) 4%, transparent); }
 .app .tt-seg { position: absolute; top: 0; bottom: 0; border-radius: var(--r-sm); }
@@ -877,7 +895,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .tt-mark { position: absolute; top: 50%; width: 10px; height: 10px; translate: -50% -50%; border-radius: var(--r-pill); box-shadow: 0 0 0 1px var(--tile); }
 .app :is(.tt-seg, .tt-mark, .tt-band):hover { filter: brightness(1.08); }
 .app .tt-axis { grid-column: 2; position: relative; align-self: stretch; }
-.app .tt-day { grid-column: 1; align-self: start; padding-top: 4px; font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--dim); }
+.app .tt-day { grid-column: 1; position: sticky; z-index: 2; align-self: stretch; padding-top: 4px; font-size: var(--text-xs); font-variant-numeric: tabular-nums; color: var(--dim); }
 .app .tl-tick small { display: block; font-size: var(--text-xs); color: var(--faint); text-align: inherit; }
 .app .tl-tick.first { text-align: left; }
 .app .tl-tick.last { text-align: right; }

@@ -71,7 +71,8 @@ class Track(Input, frozen=True, kw_only=True):
 class Time(Input, frozen=True, kw_only=True):
     """The card Where the time went: its look, the task's whole time (`2h 42m in all`), what
     the shares add up to when two lanes held the same minutes, the bands, the lanes, the axis's
-    day and ticks, and where the line of now is (none once the task ended)."""
+    day, ticks and length in hours (the lanes keep a width for each hour), and where the line of
+    now is (none once the task ended)."""
 
     look: Look
     whole: Plain
@@ -80,6 +81,7 @@ class Time(Input, frozen=True, kw_only=True):
     tracks: tuple[Track, ...] = ()
     day: Plain
     ticks: tuple[Tick, ...] = ()
+    hours: float
     now: float | None = None
 
 

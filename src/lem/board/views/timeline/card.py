@@ -15,6 +15,7 @@ if TYPE_CHECKING:
     from lem.board.views.world import Clock
     from lem.records.record import Record
 
+HOUR = 60 * axis.MINUTE
 OVER = "the shares add up to {over}%, as two rows can hold the same minutes"
 
 
@@ -32,6 +33,7 @@ def time_card(record: Record, look: Look, frame: Frame, clock: Clock) -> Time:
         tracks=tracks.tracks(found, scale, frame),
         day=ticks.day(frame.start, clock.now, clock.zone),
         ticks=shown,
+        hours=scale.whole / HOUR,
         now=None if frame.ended else scale.place(frame.end),
     )
 
