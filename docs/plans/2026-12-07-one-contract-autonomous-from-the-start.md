@@ -139,7 +139,9 @@ and finds each old key with its value in what it wrote.
    alone`, `lem task with-me`, `app/tasks/alone.py`, `alone_parts.py`, `alone_acts.py`,
    `alone_one.py`, `alone_reach.py`, `alone_unanswered.py`, `alone_wake.py`, `alone_way.py`,
    `model/task/alone_word.py`, `model/owner/words.py`, `app/owner/heard*.py`, `addons/inbox/words*.py`,
-   `app/asks/inbox_words.py`, `app/sessions/owner_wake.py` and `board/duties/missed.py` go, with
+   the parts of `app/asks/inbox_words.py` that take one of the five words (its thread finder,
+   `ids_of` and `threads_of`, stays: `app/asks/inbox_thread.py:read`, the path of every `lem ask
+   took --inbox`, reads it; decision 19, the gate, question 6 of the plan talk), `app/sessions/owner_wake.py` and `board/duties/missed.py` go, with
    their rows in `lem ask show` and `lem ask took` (`words`), their tests and their fixtures. A
    reply of his in the Inbox whose text is one of the five words is a reply like any other, but
    for a reply that 0.4.26 took as his word: the reply search (`app/asks/replies.py:answering`,
