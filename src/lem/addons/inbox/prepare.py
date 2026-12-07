@@ -3,7 +3,9 @@ pick by time that its question names (`merges.documents`) and the explainer page
 (`explaining.py`), each named in one line above the question, and show the pictures of the task's
 `media/` folder in a merge's text, its Before and After pairs inside the question; show the
 breaker's document that waits for the owner under its question, and the lead's summary under the
-plan's (`plan-summary.md`, which `lem task plan-waits` checked and copied); and add the task's
+plan's (`plan-summary.md`, which `lem task plan-waits` checked and copied), whose digest the saved
+entry's wait names as the message carried it, so that a file that changed after the look read it
+makes the next look replace the message (`summary.identity`); and add the task's
 board link, with no link while the board's door is closed. A merge with no live session gets the
 same parts around its note, as the board server sends it either way. A part that does not go has
 its `Missing:` line with why (`shown.py`). The criteria that wait for his yes are the session's
@@ -11,8 +13,18 @@ ask (`lem ask put --criteria`), not a message of the server's (`source.shaped`).
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import explaining, merges, payload, shown, stops
-from lem.app.tasks import lineage, plan_summary, plans
+import msgspec
+
+from lem.addons.inbox import (
+    documents,
+    explaining,
+    merges,
+    payload,
+    shown,
+    stops,
+    summary,
+)
+from lem.app.tasks import lineage, plans
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,8 +45,12 @@ def prepare(
     tailnet address, None while the door is closed."""
     found = next(fact for fact in facts if fact.row.key == wait.key)
     written = material(called, found, wait)
+    carried = wait
+    if wait.kind == "plan":
+        named = summary.identity(written.summary)
+        carried = msgspec.structs.replace(wait, summary_digest=named)
     target = link and f"{link.rstrip('/')}/tasks/{wait.task}"
-    return payload.message(wait, found, str(called.where.checkout), target, written)
+    return payload.message(carried, found, str(called.where.checkout), target, written)
 
 
 def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
@@ -47,7 +63,7 @@ def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
     folder = called.folder(found.row.task)
     return payload.Material(
         plan=plan(called, found) if planned else None,
-        summary=read_document(folder, plan_summary.SUMMARY) if planned else None,
+        summary=documents.summary_of(folder) if planned else None,
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,
@@ -81,7 +97,7 @@ def document(called: Here, found: RowFacts) -> str | None:
     breaker = stops.current(found)
     if breaker is None:
         return None
-    text = read_document(called.folder(found.row.task), breaker.document)
+    text = documents.read(called.folder(found.row.task), breaker.document)
     return (text or "").strip() or None
 
 
@@ -91,16 +107,3 @@ def files_of(folder: Path, found: RowFacts) -> tuple[Attached, ...]:
     return tuple(
         shown.attached(folder, what, name) for what, name in merges.documents(found)
     )
-
-
-def read_document(folder: Path, name: str) -> str | None:
-    """A document in the task's folder as it is, or None when it is outside it or does not
-    read."""
-    root = folder.resolve()
-    path = (root / name).resolve()
-    if not path.is_relative_to(root):
-        return None
-    try:
-        return path.read_text(encoding="utf-8")
-    except OSError, UnicodeError:
-        return None

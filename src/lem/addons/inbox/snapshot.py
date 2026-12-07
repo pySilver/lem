@@ -27,7 +27,7 @@ def gather(called: Here, seen: Looked, now: Moment) -> Snapshot:
     old notes each task's sessions read (`old.read_of`) and the merge rows held while their
     explainer page is owed (`explaining.held`)."""
     sessions = live_of(called, seen)
-    facts = source.facts(seen, sessions, now)
+    facts = source.facts(seen, sessions, now, called.folder)
     skill = explaining.skill_of(called)
     paged = explaining.held(called.folder, facts, skill)
     look = look_of(facts, seen, now, old.read_of(called, seen), paged=paged)

@@ -7,11 +7,15 @@ them. A hold of a request or an order put in a talk makes none either, now or la
 waits in the task's session, as the hold's `place` keeps it from the moment it was put, whatever
 word comes after (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 1). Each other row
 keeps its message.
+
+A plan's wait carries the digest of the lead's summary in the task's folder (`plan-summary.md`),
+so that a summary that `lem task plan-waits` changed while the plan waits replaces the message
+the owner reads, as a new review does for a merge.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merges
+from lem.addons.inbox import documents, merges
 from lem.model.asks import place, place_kept
 from lem.model.criteria.waits import WAITING
 from lem.model.owner import need, waiting
@@ -36,27 +40,44 @@ type Facts = tuple[RowFacts, ...]
 
 
 class RowFacts(Frozen, frozen=True, kw_only=True):
-    """One owner's wait and the board facts needed to describe it."""
+    """One owner's wait and the board facts needed to describe it: of a plan's row, the digest
+    of the lead's summary in its task's folder (`documents.summary_digest`)."""
 
     row: Row
     look: Look
     claude: str | None
     now: Moment
+    summary_digest: str | None = None
 
     @classmethod
-    def of(cls, row: Row, seen: dict[str, Look], live: Live, now: Moment) -> RowFacts:
-        """Read a row beside its task and the task's current Claude Code id."""
+    def of(
+        cls,
+        row: Row,
+        seen: dict[str, Look],
+        live: Live,
+        now: Moment,
+        folder: documents.Folder,
+    ) -> RowFacts:
+        """Read a row beside its task, the task's current Claude Code id and, of a plan's
+        row, the lead's summary in the task's folder `folder(slug)`."""
         slug = row.task
-        claude = live.get(slug)
-        return cls(row=row, look=seen[slug], claude=claude, now=now)
+        planned = row.kind == "plan"
+        named = documents.summary_digest(folder(slug)) if planned else None
+        return cls(
+            row=row,
+            look=seen[slug],
+            claude=live.get(slug),
+            now=now,
+            summary_digest=named,
+        )
 
 
-def facts(looked: Looked, live: Live, now: Moment) -> Facts:
-    """The rows the Inbox can carry, each beside its task."""
+def facts(looked: Looked, live: Live, now: Moment, folder: documents.Folder) -> Facts:
+    """The rows the Inbox can carry, each beside its task, whose folder is `folder(slug)`."""
     present = waiting.rows(looked.looks, now=now)
     by_task = {look.record.task.slug: look for look in looked.looks}
     eligible = eligible_rows(present)
-    return tuple(RowFacts.of(row, by_task, live, now) for row in eligible)
+    return tuple(RowFacts.of(row, by_task, live, now, folder) for row in eligible)
 
 
 def eligible_rows(present: tuple[Row, ...]) -> tuple[Row, ...]:
@@ -113,6 +134,7 @@ def wait_of(found: RowFacts) -> Wait | None:
         session=found.claude if asks else None,
         tip=merges.tip_of(found),
         review_digest=merges.identity(review),
+        summary_digest=found.summary_digest,
     )
 
 

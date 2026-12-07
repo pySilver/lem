@@ -157,7 +157,9 @@ def test_criterion_1_three_ready_questions_wait_in_the_session_and_the_server_se
     seen = seen_of(checkout, LIVE)
     rows = waiting.rows(seen.looks, now=NOW)
     assert [row.kind for row in rows] == ["held"]
-    facts = source.facts(seen, live, NOW)
+    facts = source.facts(
+        seen, live, NOW, partial(places.task_folder, checkout / places.STATE)
+    )
     assert [source.wait_of(found) for found in facts] == [None]
     monkeypatch.setattr(snapshot.door, "status", lambda: OPEN)
     look = snapshot.look_of(facts, seen, NOW, frozenset(), paged=frozenset())

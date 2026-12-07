@@ -56,12 +56,17 @@ def applied(delivery: Delivery, steps: Actions, look: Look) -> None:
 
 
 def ordered(delivery: Delivery, steps: Actions, look: Look) -> list[Call]:
-    """Retry, withdraw and send: the ones the last look did not reach first."""
+    """Retry, recover, withdraw and send: the ones the last look did not reach first."""
     retry = delivery.send
+    recover = partial(recovered, delivery, look)
     calls: list[Call] = [
         *(
             (one.wait.key, partial(attempt, delivery.problem, retry, one))
             for one in steps.retry
+        ),
+        *(
+            (one.wait.key, partial(attempt, delivery.problem, recover, one))
+            for one in steps.recover
         ),
         *(
             (one.wait.key, partial(delivery.withdraw, one, look))
@@ -72,6 +77,18 @@ def ordered(delivery: Delivery, steps: Actions, look: Look) -> list[Call]:
     before = frozenset(delivery.saved.unreached)
     calls.sort(key=lambda call: call[0] not in before)
     return calls
+
+
+def recovered(delivery: Delivery, look: Look, entry: Entry) -> None:
+    """Send the pending plan message `entry` again with its first payload and key, which
+    gives the first message when the Inbox took it, then withdraw the message of that receipt;
+    a send that fails keeps the entry for the next look (`rules.pending`)."""
+    delivery.send(entry)
+    sent = next(
+        (one for one in delivery.saved.entries if one.wait.key == entry.wait.key), None
+    )
+    if sent is not None and sent.sent is not None:
+        delivery.withdraw(sent, look)
 
 
 def attempt(report: InboxProblem, act: InboxAct, entry: Entry) -> None:

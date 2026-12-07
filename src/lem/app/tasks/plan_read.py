@@ -39,8 +39,10 @@ def placed(record: Record, *, now: Moment) -> Record:
 
 def waits(workspace: Workspace, slug: str, summary: Path) -> Waits:
     """Hold the planned task `slug` for the owner's read of its plan, with the lead's summary
-    of the file `summary` checked and copied into the task's folder first; a plan that waits
-    for him already is left as it is, and takes the summary again."""
+    of the file `summary` checked and copied into the task's folder first. A plan that waits
+    for him already keeps its hold and its moment, and takes the new summary: when its text
+    differs, the board's server withdraws the message he reads and sends one with the new
+    summary (`addons/inbox/rules.py`); the same text sends nothing."""
     record = release.checked(workspace.state, slug)
     refused = plan_read.refusal(record.task)
     if refused is not None:
