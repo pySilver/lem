@@ -30,7 +30,7 @@ from lem.app.decisions.writing import updated
 from lem.app.landing import pr_changes
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
-from lem.model.asks import alone_picks, kept
+from lem.model.asks import alone_picks, alone_put, kept, reading
 from lem.model.decisions import changes
 from lem.model.decisions.criterion import Asked
 from lem.ports.plannotator_threads import ThreadAnswer
@@ -245,6 +245,103 @@ def test_criterion_9_the_write_of_his_no_records_the_change_back(
     assert expected is not None
     assert expected[1] == WAS
     assert first.now == NOW
+
+
+AGAIN = (
+    'Criterion 2 says again: An order with no gift note has an empty cell, not the word "None". '
+    "What should it say instead?"
+)
+
+
+def test_criterion_9_the_write_of_his_no_asks_him_what_the_criterion_should_say_there(
+    checkout: Path,
+) -> None:
+    """Lem asks it, in the place of the change's ask and in the write of his No, so no session
+    words his criterion: a question in words, as one line in the session."""
+    fake = FakePlannotator(inbox_runs=False)
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    before = world.read(checkout).revision
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    record = world.read(checkout)
+    assert record.revision == before + 1
+    _, again = record.task.asks
+    (question,) = again.questions
+    assert (again.change, again.kind, again.place) == (ask.change, "line", "session")
+    assert (question.block, question.prompt, question.recommended) == (
+        "question-text",
+        AGAIN,
+        None,
+    )
+    folder = places.task_folder(checkout / places.STATE, world.SLUG)
+    assert (folder / again.path).read_text() == (
+        f"# What criterion 2 of {world.SLUG} should say\n\n:::question-text\n{AGAIN}\n:::\n"
+    )
+    assert [one.by for one in record.task.decisions if isinstance(one, Taken)] == [
+        "owner"
+    ]
+
+
+def test_criterion_9_under_busy_his_no_in_the_inbox_is_asked_there_and_lem_guesses_nothing(
+    checkout: Path,
+) -> None:
+    said = Busy(word="busy", at=world.EARLY, machine="macbook")
+    busy_file.said(paths.home(os.environ), said)
+    fake = FakePlannotator()
+    recorded(checkout, fake)
+    (ask,) = world.read(checkout).task.asks
+    assert ask.receipt is not None
+    reply = fake.owner_answers(
+        ask.receipt.thread_id,
+        {
+            f"{ask.receipt.message_id}/{ask.questions[0].key}": ThreadAnswer(
+                selected=("No",)
+            )
+        },
+        "Answered 1 question.",
+    )
+    took_inbox.took(checkout, world.SLUG, reply, fake)
+    record = world.read(checkout)
+    _, again = record.task.asks
+    assert (again.place, again.questions[0].prompt) == ("inbox", AGAIN)
+    after, picks = alone_picks.taken(
+        record,
+        ("you said go alone", "alone"),
+        world.EARLY + timedelta(days=1),
+        criteria_stays=False,
+    )
+    assert (picks, after.task.asks) == ((), record.task.asks)
+    show.show(checkout, world.SLUG, fake, SESSION)
+    sent = world.read(checkout).task.asks[1]
+    assert sent.receipt is not None
+    assert fake.messages[-1][1].body.endswith(f":::question-text\n{AGAIN}\n:::\n")
+    guess = reading.read(
+        "# The rule\n\n:::question-text\nWhat should criterion 2 say?\n:::\n", "x"
+    )
+    refusal = alone_put.unguessed(world.read(checkout), guess)
+    assert refusal is not None
+    assert (
+        f"log no guess of what a criterion of his should say: Lem's ask {again.id} asks him"
+        in refusal.fix
+    )
+
+
+def test_no_question_follows_his_no_once_the_criteria_were_approved_again(
+    checkout: Path,
+) -> None:
+    fake = FakePlannotator(inbox_runs=False)
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    sheet = world.sheet(checkout, world.FULL)
+    approve.approved(checkout, world.SLUG, approve.Asked(by="owner", path=sheet))
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    assert len(world.read(checkout).task.asks) == 1
+    folder = places.task_folder(checkout / places.STATE, world.SLUG)
+    assert [one.name for one in (folder / "ask").iterdir()] == [ask.id]
 
 
 ADDED = "The export names each column in its first row."

@@ -77,8 +77,8 @@ question in the Inbox at its next look.
   his decision's number, and `--typed` when he typed his help here: the change is his, and the
   pull request is not held back for it. The same write asks his Yes or No on it, a line here or
   his Inbox thread, and its `say` is your line; until he answers, no other change of that
-  criterion is recorded (`criterion-asked`). His No records the change back: ask him there what
-  the criterion should say; only the work that needs it waits. `lem ask show SLUG` finds that
-  question.
+  criterion is recorded (`criterion-asked`). His No records the change back; Lem asks him there
+  what it should say, also alone: never word it; only its work waits. `lem ask show SLUG` has
+  it.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
   session for his help, park or drop.

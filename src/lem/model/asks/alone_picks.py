@@ -12,7 +12,8 @@ word's take of his replies gives). The criteria's ask is withdrawn and takes no 
 its path is `lem criteria approve --alone`, which withdraws a criteria's ask that still waits
 (`app/criteria/approve_alone.py`); under "busy" it stays, while the criteria of a request
 somebody else wrote wait for his yes. The owner's Yes or No on a criterion his help on a breaker
-changed (`change_ask.py`) is never withdrawn and takes no pick: the change is his own. A note of
+changed (`change_ask.py`), and Lem's question after his No of what it should say
+(`change_follow.py`), are never withdrawn and take no pick: the change is his own. A note of
 his on the criteria's ask, which the session reads,
 puts its question in `held` too, so the ask stays open with his note and takes no decision
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
