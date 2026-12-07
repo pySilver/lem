@@ -1,6 +1,8 @@
-"""The merge agent's brief: the standing text it follows, by its place in the plugin, and the
-facts of the task as JSON (`merge_facts.py`), published once for each dispatch at a path named
-by the tip and the base it reads, the round and the dispatch's number (`main:land.brief_file`).
+"""The merge agent's brief: the standing text it follows, by its place in the plugin, the
+facts of the task as JSON (`merge_facts.py`), and the path from the repository's root of the
+proposed tip's explainer page where it is made (`pr_explainers.py`), which the review names after
+its results; published once for each dispatch at a path named by the tip and the base it reads,
+the round and the dispatch's number (`main:land.brief_file`).
 
 The brief of a later base never takes the place of the one an agent was started with, and a
 fresh agent asked again on the same seat reads the same brief. A stand-in, or a seat the
@@ -12,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import merge_dispatch, merge_facts
+from lem.app.landing import merge_dispatch, merge_facts, pr_explainers
 from lem.app.sessions.seating import Shown
 from lem.kernel import files
 from lem.kernel.errors import Refusal
@@ -34,12 +36,14 @@ FOLLOW = (
     "and nothing else: its first line `Verdict: merge.` or `Verdict: call.` with one sentence "
     "of why, on a moved base its second line `Base: safe.` or `Base: another round.` with one "
     "sentence of why, and for a gap a builder can close `Verdict: call.` alone on the first "
-    "line and `Gap:` with one sentence on the line after the verdict, or after the base line."
+    "line and `Gap:` with one sentence on the line after the verdict, or after the base line; "
+    "then the results in five lines at most, and the explainer page's path."
 )
 BODY = (
     "{0}\n\nThe facts of this task, as `lem land merge-review` gave them:\n\n"
-    "```json\n{1}\n```\n"
+    "```json\n{1}\n```\n{2}"
 )
+EXPLAINER = "\nThe explainer page of this tip, from the repository's root: `{0}`\n"
 
 
 class Brief(Frozen, frozen=True, kw_only=True):
@@ -66,12 +70,23 @@ def proposal_of(record: Record) -> tuple[Pull, Proposed]:
     return landing.pull, landing.proposed
 
 
+def explainer_line(context: Context, tip: Sha) -> str:
+    """The line that names the explainer page of `tip` by its path from the repository's
+    root, or nothing while its file is not there."""
+    slug = context.record.task.slug
+    found = pr_explainers.made(context.folder, tip)
+    paths = (pr_explainers.path_of(slug, one) for one in found)
+    return "".join(map(EXPLAINER.format, paths))
+
+
 def text_of(context: Context, read: tuple[Pull, Proposed]) -> bytes:
-    """The brief's text: the line that names the standing text, then the facts."""
+    """The brief's text: the line that names the standing text, the facts, then the line of
+    the explainer page."""
     landing = context.record.landing or Landing()
     facts = msgspec.json.encode(merge_facts.facts_of(context, landing, read))
     shown = msgspec.json.format(facts, indent=2).decode()
-    return BODY.format(FOLLOW, shown).encode()
+    page = explainer_line(context, read[1].tip)
+    return BODY.format(FOLLOW, shown, page).encode()
 
 
 def published(context: Context) -> Brief:

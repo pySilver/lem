@@ -5,7 +5,7 @@ decision of the record with who took it and why."""
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_stories, pr_votes
+from lem.app.landing import pr_votes
 from lem.model.decisions import answered, experts
 from lem.model.landing.green_words import taken_by
 from lem.model.owner import picked
@@ -100,10 +100,3 @@ def lines(record: Record, one_lab: experts.OneLab) -> Lines:
         line_of(found, one_lab) for found in task.decisions if isinstance(found, Taken)
     )
     return stops + taken
-
-
-def part(record: Record, one_lab: experts.OneLab) -> Lines:
-    """The standard track's part of the decisions: each one, or `none`, and the story of
-    each important one folded under them."""
-    told = pr_stories.stories(record, one_lab)
-    return (*(lines(record, one_lab) or ("none",)), *told)

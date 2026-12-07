@@ -4,9 +4,11 @@
 
 A fresh merge agent reads the [pull request](pull-request.md), task files, reviews and diff.
 It writes `merge-review.md` and changes nothing.
-The review gives the work, purpose, results, decisions Lem took without you, time and tokens.
+The review starts with the verdict. Then it gives the results in five lines or fewer and the
+path of the explainer page. Then it gives the work, purpose, decisions that no person made, time
+and tokens.
 
-A small change gets three sentences. A visual change gets before and after
+A small change gets three sentences and the path. A visual change gets before and after
 pictures, or a line that says why not. On a call, the last line says how to try it.
 
 ```mermaid

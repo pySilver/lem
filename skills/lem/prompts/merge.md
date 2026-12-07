@@ -42,9 +42,10 @@ is that file.
 
 ## Read
 
-1. The pull request's text first (`files.pull_request_text`): it opens with green or not green
-   and each reason, then the criteria with their tests, the checks, the review and every
-   decision. Then the owner's words and the criteria: what he asked for and what he approved.
+1. The pull request's text first (`files.pull_request_text`): it opens with green or not green,
+   each reason and what the owner does, then the results and the explainer pages, then closed
+   folds: the request, the criteria with their tests, the checks, every decision. Then the
+   owner's words and the criteria: what he asked for and what he approved.
 2. The diff of `range` in the worktree, against the criteria and `load`, when it gives
    numbers. If a recorded review answered, open its files in `reviews` and say only
    what that review covered. If `not_green` says the review started twice with no answer, tell
@@ -202,6 +203,12 @@ touches this change ("- 4f2a9c1e0 docs: the board's colors: touches no file this
 Name every commit, also when the call is another round: the owner reads from this list what the
 merge brings in beside the change, which no check ran on.
 
+Then the results, in five lines at most: the checks, the criteria's tests and the review; the
+load's numbers, when there are some, and whether the change holds them; each criterion whose test
+asserts less than it requires, and each observation the evidence cannot settle, with who can make
+it. Then `Explainer: PATH`, the path of this tip's explainer page as the brief gives it, when it
+does.
+
 Then, in this order, each part only when it holds something:
 
 1. **What was built, and why.** The owner's ask in his words, then what the change does as a
@@ -220,29 +227,23 @@ Then, in this order, each part only when it holds something:
    REASON`, with the reason the builder gave, or that it gave none. A change that shows nothing on
    a screen gets no picture and no line about pictures. A picture, or its lack, is no reason to
    call and no reason to merge: "Decide" above says which.
-3. **The results.** The checks, the criteria's tests and the review, in one or two lines; the
-   numbers of the load, when there are some, whether the change holds them and where, in one
-   line; each criterion whose test asserts less than it requires, and each observation the
-   evidence cannot settle, with who can make it.
-4. **Decided without you.** Each decision taken without him that matters, one line each: what was
-   chosen and why, and your word on it. A decision the pull request is not green for always gets
-   its line.
-5. **The time and the tokens**, when the brief gives them. The task's time against what was
+3. **Decided without a person.** Each decision taken without him that matters, one line each:
+   what was chosen and why, and your word on it. A decision the pull request is not green for
+   always gets its line.
+4. **The time and the tokens**, when the brief gives them. The task's time against what was
    expected, with where the expectation comes from, and its tokens with what `tokens.covers`
    says they are, in one line.
-6. **What you found.** Each thing that makes you call, with its file and symbol, and the input
+5. **What you found.** Each thing that makes you call, with its file and symbol, and the input
    that shows it.
 
 The review is always shorter than what you read, and it grows only with what he must read. For a
 safe change on the fast track (green, not careful, one criterion that the change holds) it is the
-verdict line and at most three sentences after it, 60 words in all (a bound by guess): what changed, that its test
-proves it, and the time. On a moved base the base line comes second, and it is not counted in
-the 60 words: it is one sentence, and it stands alone in the pull request and the commit. No
+verdict line and at most three sentences after it, 60 words in all (a bound by guess), which are its
+results: what changed, that its test proves it, and the time. Then its `Explainer:` line. No
 heading, no list, no story and no chart then; the parts above are for every other review. The
-pictures or the no-picture line of a change to what a person sees still go in: they come after
-those words, and the 60 do not count them. On a moved base the list of the commits that moved
-comes after the base line, the one list such a review has, and the 60 words do not count it
-either. Count the words before you reply: the review of such a change in a scratch
+pictures or the no-picture line of a change to what a person sees still go in, after those words.
+The 60 words count none of these: the base line, the list of the commits that moved after it
+(the one list such a review has), the `Explainer:` line and the pictures. Count the words before you reply: the review of such a change in a scratch
 repository ran to 140 words (pySilver/lem-scratch#13, 2026-11-21). Plain words, short sentences, no emoji; the owner reads English as a second language and
 has little time.
 

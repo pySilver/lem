@@ -3,19 +3,24 @@
 
 Each decision of Lem's (`--by lem`: a pick of a task that goes alone, a guess of its session, or
 one Lem took before the task had a lead) is a line the text must hold, in the form of the
-decisions' part (`pr_decisions.py`), under the heading of that part: in place of its `none`,
-after its last line, or under a heading of its own at the end when the text has none (the fast
-track lists its decisions only when it has some). A decision written before the proposal is in
-its text already, so the edit adds only the lines that are missing (`merge_notes.body_of`).
+decisions' part (`pr_decisions.py`). In a text with the fold "Decided without a person" it goes
+into that fold with its story (`merge_fold.py`). In a text that Lem 0.4.26 wrote, with no such
+fold, it goes under the heading of the decisions' part: in place of its `none`, after its last
+line, or under a heading of its own at the end when the text has none (the fast track listed its
+decisions only when it had some). A decision written before the proposal is in its text
+already, so the edit adds only the lines that are missing (`merge_notes.body_of`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_decisions
+from lem.app.landing import merge_fold, pr_decisions
 from lem.model.landing import green_owner
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
+    from lem.app.landing.pr_inputs import Lines
     from lem.model.decisions.experts import OneLab
     from lem.records.record import Record
 
@@ -72,12 +77,20 @@ def joined(rows: list[str], added: tuple[str, ...], end: int) -> str:
     return "\n".join((*before, *added, *after, ""))
 
 
-def placed(body: str, wanted: tuple[str, ...]) -> str:
-    """The text with each line of `wanted` it lacks under the decisions' heading."""
+# Each decision's line, with the lines of its story after it.
+type Told = Mapping[str, Lines]
+
+
+def placed(body: str, wanted: tuple[str, ...], told: Told) -> str:
+    """The text with each line of `wanted` it lacks: in the fold of the decisions taken
+    without a person, each with its story of `told` after it, else under the decisions'
+    heading."""
     added = missing(body, wanted)
     if not added:
         return body
     rows = body.rstrip("\n").splitlines()
+    if merge_fold.OPENING in rows:
+        return merge_fold.placed(rows, merge_fold.written(added, told))
     heading = next((one for one in HEADINGS if one in rows), None)
     if heading is None:
         rows.extend(("", HEADINGS[1], ""))

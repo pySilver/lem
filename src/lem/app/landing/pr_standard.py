@@ -1,7 +1,7 @@
 """The standard track's part of the pull request's text after the request
-(`main:land.pr_text`): the criteria and their changes, the checks from each command to the
-careful call, the decisions of the build with each important story folded, and the notes with
-what was seen outside the change."""
+(`main:land.pr_text`), each in a closed fold (`pr_folds.py`): the criteria and their changes,
+the checks from each command to the careful call, the decisions taken without a person and the
+owner's, each with its story, and the notes with what was seen outside the change."""
 
 from typing import TYPE_CHECKING
 
@@ -9,15 +9,15 @@ from lem.app.landing import (
     pr_checks,
     pr_closing,
     pr_criteria,
-    pr_decisions,
+    pr_folds,
     pr_notes,
     pr_reviews,
     pr_tests,
 )
-from lem.app.landing.pr_inputs import Block, Lines, block
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.app.landing.pr_inputs import Block, Lines
     from lem.model.decisions.experts import OneLab
     from lem.model.landing.propose import Proposal
     from lem.model.landing.propose_facts import Facts
@@ -40,12 +40,12 @@ def checks(record: Record, proposal: Proposal, facts: Facts) -> Lines:
 def blocks(
     record: Record, proposal: Proposal, facts: Facts, one_lab: OneLab
 ) -> tuple[Block, ...]:
-    """The blocks of the standard track after the request."""
-    decided = pr_decisions.part(record, one_lab)
-    notes = pr_notes.standard(record, proposal.notes, facts)
+    """The folds of the standard track after the request."""
+    noted, rest = pr_folds.parted(proposal.notes)
+    notes = pr_notes.standard(record, rest, facts)
     return (
-        *pr_criteria.full(record),
-        Block(heading="## Checks", lines=checks(record, proposal, facts)),
-        Block(heading="## Decisions of the build", lines=decided),
-        *block(None, notes),
+        pr_criteria.full(record),
+        pr_folds.fold(pr_folds.CHECKS, checks(record, proposal, facts)),
+        *pr_folds.blocks(record, one_lab, noted),
+        *((pr_folds.fold(pr_folds.NOTES, notes),) if notes else ()),
     )
