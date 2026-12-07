@@ -13,6 +13,7 @@ from lem.addons.inbox import (
     body,
     client,
     door,
+    merges,
     note,
     payload,
     rules,
@@ -749,6 +750,39 @@ def test_new_review_on_same_tip_withdraws_and_replaces_the_question(
     assert len(calls) == 2
     assert calls[0]["supersedes"] == ["old"]
     assert "Check the tax change." in str(calls[1]["body"])
+
+
+def test_a_question_lem_0_4_25_sent_for_a_read_on_a_moved_base_is_kept_after_the_update() -> (
+    None
+):
+    # Criterion 4, step 4 of the plan of merge-question-gives-the-verdict-reason: the read of
+    # Lem 0.4.25 holds the base sentence in `why` and no `verdict_why`.
+    from lem.kernel.files import digest
+    from unit.landing.test_verdict_why import OldMergeRead
+
+    found = merge_case()
+    landing = found.look.record.landing
+    assert landing
+    moved = msgspec.structs.replace(
+        landing.reads[0],
+        base="c" * 40,
+        base_tree="d" * 40,
+        base_call="safe",
+        why="The one commit that moved touches only the wake duties.",
+    )
+    kept = with_landing(found, msgspec.structs.replace(landing, reads=(moved,)))
+    review = merges.review_of(kept)
+    assert review is not None
+    # The digest Lem 0.4.25 made of the same read, by its own struct.
+    before = msgspec.json.decode(msgspec.json.encode(review), type=OldMergeRead)
+    wait = source.wait_of(kept)
+    assert wait is not None
+    sent = msgspec.structs.replace(
+        wait, review_digest=digest(msgspec.json.encode(before))
+    )
+    assert sent == wait
+    actions = rules.decide(seen(wait), (sent_wait(sent),))
+    assert (actions.withdraw, actions.send) == ((), ())
 
 
 def test_new_proposal_clears_the_previous_merge_refusal() -> None:

@@ -233,8 +233,10 @@ def test_a_merge_question_of_a_task_that_took_an_option_by_time_attaches_no_even
     assert body.startswith(
         "Attached: the merge agent's review, `merge-review-1.md`.\n\n:::question\n"
     )
-    assert "event-1.md" not in body and "decision 1" not in body
-    assert "Lem took" not in body
+    # The event's document neither goes nor stands in the text; the pick is one of the reasons
+    # the request is not green, in the words of the pull request's text.
+    assert "What was asked" not in body and "Lem took" not in body
+    assert "\n- decision 1 was taken without the owner" in body
     root = folder.resolve()
     assert drafted.payload.attachments == (str(root / "merge-review-1.md"),)
 

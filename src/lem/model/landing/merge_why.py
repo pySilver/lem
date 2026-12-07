@@ -36,3 +36,11 @@ def verdict_why(read: MergeRead, reads: tuple[MergeRead, ...]) -> str | None:
 def base_why(read: MergeRead) -> str | None:
     """The sentence of the call of `read` on a moved base, or None for a read with no call."""
     return None if read.base_call is None else read.why
+
+
+def shown(read: MergeRead, reads: tuple[MergeRead, ...]) -> str | None:
+    """The reason a reader shows for `read`, one of the landing's `reads`: of a read that calls
+    the owner, the merge agent's reason for that call (`verdict_why`), never the sentence of its
+    call on a moved base; of any other read, its `why` as recorded, which for a read that says
+    merge on a moved base is still that sentence."""
+    return verdict_why(read, reads) if read.verdict == "call" else read.why

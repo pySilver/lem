@@ -9,7 +9,7 @@ from lem.board.inputs import clock
 from lem.board.inputs.task.cards import Review
 from lem.board.views.artifacts import addresses, documents
 from lem.board.views.panel.common import stamp
-from lem.model.landing import mergeread
+from lem.model.landing import merge_why, mergeread
 from lem.model.owner import merge_calls, merging
 
 if TYPE_CHECKING:
@@ -36,7 +36,7 @@ def review(world: World, seen: Seen) -> Review | None:
     return Review(
         calls=asks[0],
         head=asks[1],
-        why=read.why,
+        why=merge_why.shown(read, record.landing.reads),
         at=written(world, read),
         text=reviewed(world, seen, text),
         artifact=artifact(world, record.task.slug, NAME),

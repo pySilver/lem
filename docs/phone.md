@@ -62,7 +62,9 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   in the session before then sends nothing to your phone. The note of a task with no session can
   go at once. A merge can go at once, or it waits for its explainer page, 20 minutes at most.
 - A merge that waits for you is one question with the link to the pull request and why the merge
-  is yours. The message attaches the merge agent's review. It also attaches the explainer page,
+  is yours. When the pull request is not green, the question lists each reason. When the base
+  moved after the checks, the last line of the question tells this, with what the merge agent
+  says about the move. The message attaches the merge agent's review. It also attaches the explainer page,
   which the session of the task makes. The page has a short summary, the reason, a tour of the
   files, a map of the risk and where to look.
   [`branch.explainer`](settings.md#configlemsettingstoml) stops the page. Each Before and After pair of the task's pictures shows side by side in the question, and

@@ -3,10 +3,11 @@ through what, and the merge agent's read of the merged head in its own words.
 
 The line states only what the task's record holds, which the prune keeps (`task.json`,
 `store/retention/rules.cleared_landing`): who merged and through what from `Merged`, then the
-verdict and the why of the newest read of the merged head with a verdict, `merge` or `call`, as
-the read said them, never as an act. So a merge the owner made after "I review this one", on a
-read that said merge, reads as his (`merged_read.followed` takes only a read that said merge, so
-the line does not use it).
+verdict and the reason of the newest read of the merged head with a verdict, `merge` or `call`,
+as the read said them, never as an act: of a call, the merge agent's reason for it, never its
+sentence on a moved base (`merge_why.shown`). So a merge the owner made after "I review this
+one", on a read that said merge, reads as his (`merged_read.followed` takes only a read that said
+merge, so the line does not use it).
 """
 
 from operator import itemgetter
@@ -14,6 +15,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import week
+from lem.model.landing import merge_why
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -78,17 +80,19 @@ def did_of(landing: Landing, merged: Merged) -> str:
     """Who merged and through what, then what the read of the merged head said."""
     who = WHO[merged.by]
     through = THROUGH[merged.via]
-    said = said_of(read_of(landing, merged)).removesuffix(".")
+    said = said_of(read_of(landing, merged), landing.reads).removesuffix(".")
     return f"merged by {who} {through}; {said}"
 
 
-def said_of(read: MergeRead | None) -> str:
-    """What the read of the merged head said, in its own words, on one line."""
+def said_of(read: MergeRead | None, reads: tuple[MergeRead, ...]) -> str:
+    """What the read of the merged head said, in its own words, on one line: of a call, the
+    merge agent's reason, never its sentence on a moved base (`merge_why.shown`, `reads` the
+    landing's)."""
     if read is None:
         return NO_READ
     verdict = read.verdict
     said = f"the merge agent's read said {verdict}"
-    why = " ".join((read.why or "").split())
+    why = " ".join((merge_why.shown(read, reads) or "").split())
     return f"{said}: {why}" if why else said
 
 

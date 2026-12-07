@@ -3,7 +3,7 @@
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merges
+from lem.addons.inbox import merge_reasons, merges
 from lem.addons.inbox.stops import block, breaker
 from lem.model.landing.merge import REVIEWS
 from lem.records.holds import Blocked, OwnerHold
@@ -78,19 +78,23 @@ def merge(found: RowFacts) -> tuple[str, str]:
 
 
 def merge_said(found: RowFacts) -> str:
-    """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its reason
-    folded into Lem's one line (its review is attached), or, for a review that would merge, the
-    rule of Lem's that gives the merge to him (`model/owner/merge_calls.calling`), and his word that
-    he reviews the task beside a call. No text of a file stands in the block."""
+    """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its own
+    reason folded into Lem's one line (`merge_reasons.reason`), or, for a review that would
+    merge, the rule of Lem's that gives the merge to him (`model/owner/merge_calls.calling`), and
+    his word that he reviews the task beside a call; then each reason the pull request is not
+    green, and last, under a safe read on a moved base, the move of the base in a line of its
+    own (`merge_reasons.after`). No text of a file stands in the block."""
     read = merges.review_of(found)
-    why = " ".join((read.why or "").split()) if read else ""
-    said = f"The merge agent calls the owner. {why}"
-    task = found.look.record.task
+    record = found.look.record
+    reads = record.landing.reads if record.landing else ()
     if read is not None and read.verdict == "merge":
-        return f"The merge is the owner's: {why}"
-    if task.owner_review is not None:
-        return f"{said}\n\nThe merge is the owner's: {REVIEWS}."
-    return said
+        said = f"The merge is the owner's: {merge_reasons.flat(read.why or '')}"
+    else:
+        why = "" if read is None else f" {merge_reasons.reason(read, reads)}"
+        said = f"The merge agent calls the owner.{why}"
+        if record.task.owner_review is not None:
+            said = f"{said}\n\nThe merge is the owner's: {REVIEWS}."
+    return "\n\n".join((said, *merge_reasons.after(found.look)))
 
 
 def merge_context(landing: Landing | None, said: str) -> str:
