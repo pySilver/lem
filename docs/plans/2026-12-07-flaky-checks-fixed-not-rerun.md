@@ -1,0 +1,132 @@
+# A red check of Lem is a defect again: the act's line and the hook-cost bound
+
+careful: yes, because "A pull request says green when it should not: ... the bar went lower" is reached by task 2, which replaces the absolute bound of the hook-cost case with a bound on the hook's own part, and "The correction hook ... slows every message he types" is the thing that case guards.
+
+## Acceptance criteria
+
+Size: full, because two separate causes are fixed (the board's act line and the hook-cost bound) and a ruling is added.
+
+1. Each line that an action writes on the board, what came of it or the failure line, stays through every later redraw of that part of the page, in the task panel's head and in the rows of "Waits for you", until the next action at the same place replaces it, the row or the panel it stands in leaves the page, or the owner leaves the page.
+   1. The owner clicks "Open the session" on the panel of task gift-note, at 430x932 in the light theme.
+   2. The board writes "Switched to the task's session." in the panel's head.
+   3. A few milliseconds later the board's stream redraws the panel.
+   4. The line is still there.
+   5. A later push redraws the panel again, and the line is still there.
+2. When an action on the board fails, its line "It did not go:" with the reason, marked as a failure, stays in the panel's head after the stream redraws the panel, so the owner can read why it failed.
+3. The hook-cost case takes the p95 of a bare start of the same Python that runs the hook from the p95 of each hook line, both measured in the same run on the same machine, and fails when the difference is over one fixed bound in milliseconds; beside the bound are the measures it came from, at least one from the owner's Mac and one from a Shadow CI runner (for example, Shadow CI run 47790668433: the `corrections` hook 63.6 ms, a bare start 28.7 ms, a difference of 34.9 ms).
+4. A hook that really got slower still fails the case, on the owner's Mac and on a Shadow CI runner alike: a hook line with 40 ms more work fails, and the case's message names the hook, its p95, the bare start's p95 and the bound.
+5. The hook-cost case measures once, a fixed number of starts with no second try, and on a busy machine too it fails only when a hook's difference is over the bound, with no skip and no sleep; no other case of the change gains a retry, a rerun mark, a sleep or a skip.
+6. `docs/rulings/rulings.md` holds, under "The plan, the build and the tests", the owner's ruling of 2026-12-07 that a check of Lem's repository that fails is never run again in order to pass: its cause is found and fixed, or the case is deleted with the reason written where it was; a run that only reproduces the failure, or follows a repair of the machine that the failure names, is no such rerun.
+
+## How it works
+
+The line of an act lives from its click to one of three ends. A redraw is none of them.
+
+```mermaid
+stateDiagram-v2
+  state "No line" as N
+  state "The line shows after the button" as L
+  N --> L: "the owner clicks, the server answers or fails"
+  L --> L: "the stream redraws the panel or the row"
+  L --> L: "the next click at the same button writes its own line"
+  L --> N: "the row or the panel leaves the page"
+  L --> N: "the owner leaves or reloads the page"
+```
+
+The hook-cost case judges the hook's own part, so a slow machine that slows the bare start too
+does not fail it:
+
+```mermaid
+flowchart TD
+  A["30 hook lines and 30 bare starts, one after the other"] --> B["p95 of the hook lines less p95 of the bare starts"]
+  B --> C{"Over the bound?"}
+  C -->|"no"| D["The case passes"]
+  C -->|"yes"| E["The case fails and names the hook, both p95 values and the bound"]
+```
+
+## Tasks
+
+1. **The act's line survives every redraw of its part.** Serves criteria 1 and 2.
+   `tools/board-kit/controllers/agterm.js:note` puts the line in as an element of the browser's
+   own, which every morph of the panel's head or of a row of Waits for you takes away
+   (`investigation.md`). Keep it through a refresh's morph of the page and a push's morph of a
+   part, in the panel's head and in a row's `a.wr-verb` (`src/lem/board/templates/waits.html`).
+   The board has a precedent for this exact fault: `tools/board-kit/loading.js` makes its sign
+   a permanent element with an id the server never renders. Read Turbo's own morph code in
+   `tools/board-kit/node_modules/@hotwired/turbo` before choosing: a permanent element is never
+   removed by a morph, so check that a line of gift-note's panel does not stay when the frame
+   brings another task's panel (an end of criterion 1), and that two buttons of one page never
+   share an id. No wait, sleep or retry in the code or in a test. Rebuild
+   `skills/lem/assets/vendor/board-app.js` with `npm --prefix tools/board-kit run build -- --keep-icons`.
+   Tests, in `tests/browser/test_act_note.py`, beside the reproducing case of 2402d5db1: the line
+   stays after a refresh and after a later push of the task's frame; a failed act's line, with
+   its class `bad`, stays after a refresh; a row's line in Waits for you stays after a push that
+   morphs that row; the line is gone when another task's panel comes, and when its row leaves.
+   Then the browser cases of `tests/browser/test_kept.py` (all widths and themes, the 430x932
+   light one among them), `tests/browser/test_keys.py` and `tests/browser/test_act_note.py`.
+   Files: `tools/board-kit/controllers/agterm.js`, `skills/lem/assets/vendor/board-app.js`,
+   `tests/browser/test_act_note.py`, and the comment of `tools/board-kit/README.md` that says what
+   a morph keeps when it is made false.
+2. **The hook-cost case bounds the hook's own part, once, with no skip.** Serves criteria 3, 4
+   and 5. In `tests/hooks/test_cost.py`: the case measures each selector's manifest line and a
+   bare start of the same Python the line runs (today `bare()` starts `sys.executable`; check
+   that it is the interpreter of `lem-hook`'s shebang, `tests/hooks/claude_code.py:HOOK`), in
+   one measure of a fixed number of runs, and fails when p95(hook) less p95(bare) is over
+   `BOUND`. Remove `MEASURES`, `over_budget`, `busy`, `QUIET`, `SLOW` and both skips. The
+   failure message names the selector, the hook's p95, the bare start's p95 and the bound. Rename
+   the case for what it checks now; its docstring and the module's say the rule and no history.
+   A second case holds criterion 4: the same measure of a hook line with 40 ms more work, done
+   in the hook's own process as a spin on the clock (no `time.sleep`, no change of a hook's
+   code), fails the bound, on any machine. The bound's number comes from measures, each written
+   beside `BOUND` with its source: this Mac now, with its load average at the time, at least two
+   runs of the level; and the Shadow CI logs of the 14 failed runs (`investigation.md`;
+   `gh run view RUN --log-failed`, read only), where a log prints both p95 values of one
+   measure, run 47790668433 among them. The number must leave every measure of an unchanged hook
+   under it and every measure of the hook with 40 ms more over it, on both machines. **When no
+   number does** (the window is empty or under 5 ms wide, an unmeasured estimate of the margin),
+   stop before any commit of the case and report the measures: the lead takes that to
+   `stages/ladder.md` and, if no option keeps the criteria, the breaker.
+   Files: `tests/hooks/test_cost.py`.
+3. **The ruling, and the documents the change makes false.** Serves criterion 6. Add the
+   owner's ruling of 2026-12-07 as one bullet under "The plan, the build and the tests" of
+   `docs/rulings/rulings.md`, in the form AGENTS.md gives a ruling (a bold sentence, at most three
+   lines more, his day at the end), with the two runs that are no rerun. `tests/unit/guides/test_rulings.py`
+   must stay green. Then search the docs, the stage files and AGENTS.md for a text that tells an
+   agent to run a failed check again, or that names the 55 ms bound or the busy skip as the
+   current rule, and correct each; a finished plan of `docs/plans/` keeps its words.
+   Files: `docs/rulings/rulings.md`, and each document the search finds.
+
+## Decisions of the plan
+
+- **The line's lifetime is that of its button in the page.** The plan takes "the next action at
+  the same place" to be the next click on the same button, and "the owner leaves the page" to be
+  a load of another page or a reload, which already drop every element of the browser's own. It
+  rests on criterion 1's text and on decision 9 (the experts' end: a row or panel that leaves
+  takes its line).
+- **No check bounds the whole time of a hook line any more, the Python start included.** The
+  personas' second read raised it (`criteria-read.md`). The start of the interpreter is not
+  Lem's code and differs by machine (25.0 to 52.6 ms at p95 on the runners, `investigation.md`);
+  what Lem adds is bounded by task 2, and `test_a_selector_imports_only_its_allowed_list` still
+  fails a new import on any machine at any load. Approved criterion 3 asks for this bound and no
+  other.
+- **A failure line in a row of Waits for you is held by criterion 1** ("the failure line" in
+  "the rows of Waits for you"); task 1 tests a row's line, and the failure's class is the same
+  code path as the panel's, which criterion 2's test holds.
+- **Where the reason of a deleted case goes**: in the file the case was deleted from, as a
+  comment at its place, with the commit that deletes it naming it too. Criterion 6 says "written
+  where it was"; the ruling's bullet says this in its words. This task deletes no case: both
+  causes were found.
+- **The watch of the maintaining session is not edited here.** Decision 4: it is a session-only
+  prompt, in no file of this branch. The pull request says so.
+
+## What it will not verify
+
+- The new bound on a Shadow CI runner before the pull request: the pull request's own Shadow CI
+  run is its first runner measure, and that run blocks nothing (the ruling "GitHub runs the
+  landing level ... as a measure"). The bound's runner side rests on the failed runs' logs.
+- Machines other than this Mac and the `macos-latest` runner.
+- That no other case of Lem fails at random: this task fixes the two the 14 runs showed.
+
+## The bar
+
+- `tests/hooks/test_cost.py`: the absolute bound of 55 ms on a whole hook line, the interpreter's start included, becomes a bound on the hook's own part over a bare start of the same Python, so a machine with a slow start no longer fails it; the retry and the two skips, which let a measure pass by a second try or not run at all, go.
