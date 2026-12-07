@@ -53,3 +53,31 @@ flowchart TD
 
 - The journals of tasks that ended keep their old lines: no test reads them, and the change writes no old record.
 - No journey runs a real gap round: the line is a rule of facts, held by unit cases of `begin.begun`.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol at high, as its pane's status line showed it; the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender.
+- The defender: Claude Code, Opus 5.5 at high, as its pane's status line showed it.
+
+The talk had 7 turns (bound 18), 4 questions on the reviewer's list, and 1 question raised later.
+
+The list, as the reviewer numbered it:
+
+1. **What proves that the gap builder made the commit?** The plan took the open span of the gap's builder and a moved tip as that proof; the reviewer named a teammate's commit B in that window, which criterion 2 gives the branch line. The defender repaired the Decisions line (f9aca4670): `world.tip` is the worktree's HEAD (`app/landing/world.py:in_worktree`), so a push to origin does not move it, and while the span is open the worktree is the gap builder's. The reviewer held: a fast-forward of a teammate's commit into the worktree (`tests/journeys/landing/test_propose.py:new_round`) and a stop before the fix. The defender refuted: that fast-forward is the base step's teammate path (`app/landing/base_facts.py:teammates`), and the gap builder's job (`prompts/landing.md`, "The close of a gap") takes nothing from origin. It held a second time: **a design choice**, open, taken up the ladder after the talk (`stages/plan.md`, step 5). Positions: the plan, the open span is enough proof, with the limit written in Decisions; the reviewer, a commit made outside the gap builder's brief gets the gap line against criterion 2.
+2. **Which line does a stale conflict wake get?** `app/landing/start.py:woken` passes `conflicting=True` also when `called` is false and the gap's commit made `start` due, so the line says the forge calls a conflict that GitHub no longer shows. The defender refuted twice: criterion 5 keeps the conflict line for a conflict round, `Started.conflicting` drives the round (`model/landing/moved_base.py:strict`), and this task changes the line, not which round `woken` starts. It held a second time: **a design choice**, open, taken up the ladder after the talk. Positions: the plan, the round's own flag controls the line; the reviewer, once GitHub cleared the conflict, the gap's commit should control it under criterion 1.
+3. **How do the remaining callers get the required `World`?** `tests/model/test_start.py` and `tests/histories/story.py` call `begin.begun` too. Repaired (382305534): Task 1 names both. Settled, closed by the reviewer; settled by the two, not checked by the review.
+4. **Which line comes first when a criterion's test and the check definitions both change on one tip?** `checks.holds` names the definitions first, the approved chart the criteria first. Repaired (871f3d14b): `line_of` reads the two facts itself in the chart's order, with a unit case for both. The reviewer held on the repair's text (no `checked` on record); the defender refuted: `Landing.checked` is `Checked | None` (`records/landing/record.py`), so pyrefly refuses an unguarded access, and the plan's last branch gives "no run of the checks covers this tip on its base: the checks run again". Settled; settled by the two, not checked by the review.
+
+Raised, not argued:
+
+- Task 1 reads `landing.proposed.tip` directly, and an open landing may have no proposal (`tests/model/landings.py:landings`), which `model/landing/phases.py:opened` handles as a start. Place: Task 1, `begin.line_of`.
+
+Mechanisms that a repair added: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Question 1, Decisions: the line on the gap's open span says why the span proves the commit (the worktree's HEAD, the session's wait) and names a commit by hand in the worktree as the record's limit; it no longer says a teammate's push gets the gap line.
+- Question 3, Task 1: `tests/model/test_start.py` and `tests/histories/story.py` pass a world, in the text and in Files.
+- Question 4, Task 1: the criteria's line comes before the definitions' line, each read from `landing.checked` by `line_of`, and a unit case changes both.
