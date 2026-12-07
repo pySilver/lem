@@ -4,8 +4,9 @@ and the note that its tests are not recorded."""
 
 from typing import TYPE_CHECKING
 
-from lem.board.inputs.task.criteria import Case, Criterion
+from lem.board.inputs.task.criteria import Criterion
 from lem.board.views.criteria.checked import charted
+from lem.board.views.criteria.runs import cases_of
 from lem.model.criteria import digest
 
 if TYPE_CHECKING:
@@ -22,7 +23,7 @@ def approved_row(record: Record, number: int, text: str, note: str) -> Criterion
         look="quiet",
         icon="file-lines",
         text=first,
-        cases=(Case(steps=tuple(steps)),) if steps else (),
+        cases=cases_of(steps),
         chart=charted(record, number, chart_of(record, text)),
         note=note,
     )

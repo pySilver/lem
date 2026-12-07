@@ -4,9 +4,10 @@ tests when each does."""
 
 from typing import TYPE_CHECKING
 
-from lem.board.inputs.task.criteria import Case, Criterion
+from lem.board.inputs.task.criteria import Criterion
 from lem.board.inputs.text import Look
 from lem.board.views.artifacts.documents import chart
+from lem.board.views.criteria.runs import cases_of
 from lem.board.views.criteria.tested import ENDED, said_of
 from lem.records.base import Frozen
 
@@ -34,7 +35,7 @@ def criterion_of(record: Record, stated: Stated) -> Criterion:
         look=state.look,
         icon=state.icon,
         text=stated.text,
-        cases=(Case(steps=stated.case),) if stated.case else (),
+        cases=cases_of(stated.case),
         chart=charted(record, stated.number, stated.chart),
         tests=tuple(
             zip(commands_of(stated), [said for said, _ in checks], strict=True)

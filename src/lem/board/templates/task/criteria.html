@@ -1,7 +1,7 @@
 {% from 'task/shared.html' import went %}
 {% from 'task/decision.html' import decision_row %}
 {% macro cases(parts) %}
-{% for case in parts %}{% if case.label %}<h4>{{ case.label }}</h4>{% endif %}<ol class="case">{% for step in case.steps %}<li>{{ step | inline | safe }}</li>{% endfor %}</ol>{% endfor %}
+{% for case in parts %}{% if case.label %}<h4 class="case-label">{{ case.label }}</h4>{% endif %}{% if case.steps %}<div class="case">{% for step in case.steps %}<p>{% if step.number %}<b>{{ step.number }}</b> {% endif %}<span>{{ step.text | inline | safe }}</span></p>{% endfor %}</div>{% endif %}{% endfor %}
 {% endmacro %}
 {% if tab.approve %}{% set approve = tab.approve %}{% include 'task/approve.html' %}{% endif %}
 {% if tab.went %}{{ went(tab.went, native) }}

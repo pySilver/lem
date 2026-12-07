@@ -12,7 +12,7 @@ from fixtures.board.waiting import reasons
 from lem.board.inputs.parts import Chip, Link, Row
 from lem.board.inputs.task.cards import Building, Picture, Review, Shot, Verdict
 from lem.board.inputs.task.checks import Checks, Command, Proposal
-from lem.board.inputs.task.criteria import Case, Criterion
+from lem.board.inputs.task.criteria import Case, Criterion, Step
 from lem.board.inputs.task.decisions import Criteria, Decision, Option, Part, Story
 from lem.board.inputs.task.head import Fact, HeadActs, KeyLine, Pill, Tab, TaskHead
 from lem.board.inputs.task.now import Foot, Now, Phase, Phases, Ring, Stat
@@ -283,9 +283,18 @@ CRITERIA = Criteria(
             cases=(
                 Case(
                     steps=(
-                        "Order 1042 is 100.00 EUR, and a refund of 30.00 EUR comes in.",
-                        "The receipt shows `Refund -30.00` under the items.",
-                        "The total under it is 70.00.",
+                        Step(
+                            number="1.",
+                            text=(
+                                "Order 1042 is 100.00 EUR, and a refund of 30.00 EUR "
+                                "comes in."
+                            ),
+                        ),
+                        Step(
+                            number="2.",
+                            text="The receipt shows `Refund -30.00` under the items.",
+                        ),
+                        Step(number="3.", text="The total under it is 70.00."),
                     )
                 ),
             ),
@@ -316,12 +325,24 @@ CRITERIA = Criteria(
                 cases=(
                     Case(
                         steps=(
-                            "Order 1042 has three items, 100.00 EUR.",
-                            "A refund of 30.00 EUR comes in.",
-                            "The receipt prints its lines in the order of the choice.",
-                            (
-                                "A customer reads the last line above the total as the "
-                                "price of an item."
+                            Step(
+                                number="1.",
+                                text="Order 1042 has three items, 100.00 EUR.",
+                            ),
+                            Step(number="2.", text="A refund of 30.00 EUR comes in."),
+                            Step(
+                                number="3.",
+                                text=(
+                                    "The receipt prints its lines in the order of the "
+                                    "choice."
+                                ),
+                            ),
+                            Step(
+                                number="4.",
+                                text=(
+                                    "A customer reads the last line above the total as "
+                                    "the price of an item."
+                                ),
                             ),
                         )
                     ),

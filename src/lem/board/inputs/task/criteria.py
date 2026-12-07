@@ -7,11 +7,19 @@ from lem.board.inputs.parts import Document, Input
 from lem.board.inputs.text import Icon, Inline, Look, Plain
 
 
+class Step(Input, frozen=True, kw_only=True):
+    """One step of a case: its number as the file writes it (`1.`, `2)`), none for a step
+    written with no number, and its words."""
+
+    number: Plain | None = None
+    text: Inline
+
+
 class Case(Input, frozen=True, kw_only=True):
-    """One run of a case: its label, when it has one (`Today`, `After`), and its steps."""
+    """One run of a case: its label, when it has one (`After:`), and its steps."""
 
     label: Plain | None = None
-    steps: tuple[Inline, ...]
+    steps: tuple[Step, ...] = ()
 
 
 class Criterion(Input, frozen=True, kw_only=True):

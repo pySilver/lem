@@ -1062,10 +1062,13 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .row .reasons, .app .wrow .reasons { margin-top: 4px; }
 
 /* a decision's story: the case, why, this or that, who took it, the chart */
-.app ol.case { margin: 4px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 4px; max-width: 80ch; }
-.app ol.case > li { padding-left: 0; overflow-wrap: anywhere; }
-.app ol.case > li::marker { color: var(--dim); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; }
-.app .rtext ol.case { margin: 4px 0 0; font-size: var(--text-body); color: var(--fg); }
+/* each step shows the one number its file gives it, in a column of its own; a label between two runs has none */
+.app .case { margin: 4px 0 0; display: flex; flex-direction: column; gap: 4px; max-width: 80ch; }
+.app .case > p { margin: 0; display: grid; grid-template-columns: 3ch minmax(0, 1fr); column-gap: 4px; align-items: baseline; overflow-wrap: anywhere; }
+.app .case > p > b { color: var(--dim); font-size: var(--text-sm); font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+.app .case > p > span { grid-column: 2; min-width: 0; }
+.app .case-label { margin: 8px 0 0; color: var(--dim); font-size: var(--text-sm); font-weight: 600; }
+.app .rtext .case { margin: 4px 0 0; font-size: var(--text-body); color: var(--fg); }
 /* a decision's story: its parts one under the other, and each option a tile, the one taken in green */
 .app .story { display: flex; flex-direction: column; gap: 8px; }
 .app .option { padding: 8px 12px; border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--tile); }
