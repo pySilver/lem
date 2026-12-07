@@ -11,6 +11,7 @@ Size: full, because the change is careful, and a plan never takes the fast track
    2. The branch leaves one element twice on the board, and the base commit shows it twice too.
    3. The review labels the finding must-fix, quotes the words of criterion 10, and says that the base commit has the same defect.
    4. The review does not list the finding under "Outside this change", and the pull request is not green.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_landing_texts.py` in `tests/unit/texts/test_landing_texts.py`
 
 ## Tasks
 
