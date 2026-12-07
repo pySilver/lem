@@ -39,11 +39,11 @@ flowchart TD
 3. **The rulings list holds the new ruling** (criterion 5). In `docs/rulings/rulings.md`, under "The plan, the build and the tests", replace the bullet that begins "A text for agents grows past its limit" with this bullet, word for word, wrapped as the list's test asks (100 characters to a line at most, and three lines at most after the bold sentence):
 
    ```
-   - **Each line of `tests/unit/texts/word_limits.toml` is a soft limit of a text for agents, and the
-     test fails only past two times a text's line or two times the table's total.** "those limits
-     should be treated as soft limits, not hard. If hard is still recommended, lets put it x2 soft
-     word limits." The landing level's last line names a changed text past its line, a note that asks
-     for no act, and a line goes up only on his word (the form is the session's). (2026-12-07)
+   - **Each line of `tests/unit/texts/word_limits.toml` is a soft limit: the test fails a text for its
+     length only past two times its line, and the texts together only past two times `total`.**
+     "those limits should be treated as soft limits, not hard. If hard is still recommended, lets put
+     it x2 soft word limits." The landing level's last line names a changed text past its line, and a
+     line goes up only on his word (the form is the session's). (2026-12-07)
    ```
 
    Run `.venv/bin/python -I -B tests --level unit tests/unit/guides`, which holds the form of each bullet (`tests/unit/guides/test_rulings.py`). No other document names the rule: `git grep` finds the old words only in the plans of earlier tasks, which keep their history. File: `docs/rulings/rulings.md`. Under criterion 5 the builder writes `- no test: a sentence of a document; tests/unit/guides/test_rulings.py holds the bullet's form, and the review reads its words against criterion 5` (decision 6).
