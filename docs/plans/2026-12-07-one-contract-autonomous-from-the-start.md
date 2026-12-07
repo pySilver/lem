@@ -69,8 +69,7 @@ and finds each old key with its value in what it wrote.
    task as one that went alone. A night's open writes the same. The key is written at the open
    only, and nothing changes it: a part copies it from its feature (`model/task/part_record.py:part_task`)
    and a breaker's successor keeps it (`model/task/resumes.py:breaker_task`, a `replace` of the old
-   task). The owner's merge mark in the same write (`model/task/merge_mark.marked`, why
-   `autonomous`), which `model/landing/merge.py` already reads to refuse a merge by the merger.
+   task).
    The rule of `model/owner/alone.py` becomes two facts. `autonomous(task)`: the task runs
    without him now, when `autonomous` is true, or when a record of 0.4.26 has `mode "alone"` (a
    night's task, or one that went alone by his word). `from_start(task)`: it ran without him from
@@ -87,16 +86,25 @@ and finds each old key with its value in what it wrote.
    `tests/unit/cli/tree.json`, and tests under `tests/unit/task/` and `tests/unit/owner/`.
 2. **The mark on the pull request.** The forge port's `open_pull` and `update_pull` take labels;
    the gh adapter passes `--label autonomous` on create and `--add-label` on edit, and makes the
-   label on the repository first when `gh label list` does not show it. `lem land propose` gives
-   the label to a task on the autonomous path, a night's too, and the head of its text
+   label on the repository first when `gh label list` does not show it. `lem land propose`
+   writes the owner's merge mark (`model/task/merge_mark.marked`, why `autonomous`) for each task
+   whose `autonomous(task)` is true and that has no mark, in its first record write (the push's,
+   `app/landing/propose_push.py:recorded`), before the proposal's text and who merges are made
+   from the record (`model/landing/propose.py:153`):
+   a task the key opened, a night's task, new or of 0.4.26, whose open wrote no mark, and a task
+   of 0.4.26 that went alone and has its mark already (question 1 of the plan talk). The mark
+   is what `model/landing/merge.py:authority` reads to refuse the merger's merge, and what the
+   board, the pull request's head and the merge notes read as his merge. It gives the label to a
+   task on the autonomous path, a night's too, and the head of its text
    (`src/lem/app/landing/pr_head.py`) opens with the line "Autonomous: it ran without the owner
    from its start; the merge is the owner's.", with green or not green directly below it, for a
    task whose `from_start` (task 1) is true. The line "It ran without the owner from ..." stays
    only for a task that runs without him and whose `from_start` is false, a task of 0.4.26 that
-   went alone in its middle (its moments in `model/task/went_alone.py`); no date is compared. Serves criterion 3. Files:
-   `src/lem/ports/forge.py` (or the port file that declares `open_pull`), `src/lem/adapters/forge_gh_pulls.py`,
-   the forge fake under `tests/fakes/`, `src/lem/app/landing/pr_head.py`, the propose step that
-   calls `open_pull`, `src/lem/model/task/went_alone.py`, and tests under `tests/unit/landing/`
+   went alone in its middle (its moments in `model/task/went_alone.py`); no date is compared. Serves criteria 3 and 4. Files:
+   `src/lem/ports/forge.py`, `src/lem/adapters/forge_gh_pulls.py`, the forge fake under
+   `tests/fakes/`, `src/lem/app/landing/pr_head.py`, the propose step that calls `open_pull`
+   and its push's record write (`src/lem/app/landing/propose_push.py`),
+   `src/lem/model/task/merge_mark.py`, `src/lem/model/task/went_alone.py`, and tests under `tests/unit/landing/`
    and `tests/contract/`.
 3. **"busy" and "back" go, and the two parked settings tables do nothing.** The noun `owner`
    (`src/lem/cli/owner/`), the busy modules of `src/lem/app/owner/`, `app/tasks/alone_due.py`,
@@ -176,9 +184,13 @@ and finds each old key with its value in what it wrote.
 - **Lem makes the label `autonomous` on the repository when it is missing**, in the step `lem land
   propose`, which his approval of the settings covers (`SKILL.md`, "The pull request is no step to
   ask about"); `gh pr create --label` fails on a label the repository does not have.
-- **The open with the key writes the owner's merge mark**, so that the merge agent's merge refuses
-  it by the rule that refuses one he said he reviews (`model/landing/merge.py:99`), with no new
-  check.
+- **`lem land propose` writes the owner's merge mark for every task that runs without him**, so
+  that the merge agent's merge refuses it by the rule that refuses one he said he reviews
+  (`model/landing/merge.py:99`), with no new check. The open does not write it: a night's open of
+  0.4.26 wrote none, and when the owner later approves such a task's criteria, the reason
+  "approved alone" goes and nothing else keeps the merge his (question 1 of the plan talk). The
+  proposal is the one write that comes before every merge, and `marked` writes nothing over a
+  mark that is there. Rests on criterion 4 and `model/task/merge_mark.py:marked`.
 - **An old word gets no text and no code.** Ruling "No word of a Lem before is kept" (lines 51-53):
   the session reads "go alone" as words of the talk, and `SKILL.md` says that a task is autonomous
   only from its open, which is what the session answers him (criterion 5).
