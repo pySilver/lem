@@ -14,6 +14,7 @@ confirmed. An ask of the release before has no key `change`, and each of its key
 import json
 import os
 from datetime import timedelta
+from pathlib import PurePosixPath
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -22,6 +23,7 @@ from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
 from lem.app.asks import show, took_inbox, took_typed
+from lem.app.asks.change_follow import dropped
 from lem.app.asks.change_put import Asking
 from lem.app.asks.took_out import Typed
 from lem.app.criteria import approve
@@ -33,6 +35,7 @@ from lem.kernel.errors import Refusal
 from lem.model.asks import alone_picks, alone_put, kept, reading
 from lem.model.decisions import changes
 from lem.model.decisions.criterion import Asked
+from lem.model.landing import green
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.asks import Ask
 from lem.records.busy import Busy
@@ -61,9 +64,15 @@ HELP = 2
 def checkout(tmp_path: Path) -> Path:
     """A building task with approved criteria, stopped at breaker 1, which the owner's help,
     decision 2, settled."""
+    return helped(tmp_path, world.FULL)
+
+
+def helped(tmp_path: Path, criteria: str) -> Path:
+    """A building task with the approved criteria `criteria`, stopped at breaker 1, which the
+    owner's help, decision 2, settled."""
     found = world.workspace(tmp_path / "shop")
     world.task(found, status="building")
-    sheet = world.sheet(found, world.FULL)
+    sheet = world.sheet(found, criteria)
     approve.approved(found, world.SLUG, approve.Asked(by="owner", path=sheet))
     stopped = Breaker(
         id=1,
@@ -459,3 +468,120 @@ def test_an_ask_of_the_release_before_has_no_change_and_keeps_each_old_key(
     (written,) = raw["task"]["asks"]
     assert asks_world.keys_of(asks_world.OLD_ASK) <= asks_world.keys_of(written)
     assert "change" not in written
+
+
+def test_a_change_whose_yes_or_no_waits_keeps_the_request_from_green(
+    checkout: Path,
+) -> None:
+    """Review 1, must-fix 1: his help makes the change his only once his Yes is on record."""
+    recorded(checkout, FakePlannotator())
+    record = world.read(checkout)
+    (reason,) = green.changed(record)
+    (change,) = changes_of(record)
+    assert (reason.key.kind, reason.key.subject) == (
+        "criterion-changed",
+        str(change.id),
+    )
+    assert reason.text is not None
+    assert reason.text.endswith(green.WAITS)
+
+
+def test_his_yes_on_the_change_lets_the_request_be_green(checkout: Path) -> None:
+    fake = FakePlannotator()
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="yes"), fake
+    )
+    assert green.changed(world.read(checkout)) == ()
+
+
+def test_after_his_no_the_change_and_its_change_back_are_no_change_to_green(
+    checkout: Path,
+) -> None:
+    """His question of what the criterion should say waits, and the criterion stands as he
+    approved it."""
+    fake = FakePlannotator(inbox_runs=False)
+    recorded(checkout, fake, typed=True)
+    (ask,) = world.read(checkout).task.asks
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    record = world.read(checkout)
+    assert record.task.asks[1].questions[0].state != "answered"
+    assert green.changed(record) == ()
+
+
+PICTURE = "![The row](media/row.png)"
+PICTURED_WAS = f"{WAS}\n{PICTURE}"
+PICTURED_NOW = f"{NOW}\n{PICTURE}"
+
+
+@pytest.fixture
+def pictured(tmp_path: Path) -> Path:
+    """The task of `checkout`, whose criterion 2 shows a picture of the task's `media/`."""
+    found = helped(tmp_path, world.FULL.replace(f"{WAS}\n", f"{WAS}\n   {PICTURE}\n"))
+    picture = places.task_folder(found / places.STATE, world.SLUG) / "media" / "row.png"
+    picture.parent.mkdir()
+    picture.write_bytes(b"\x89PNG row")
+    return found
+
+
+def pictured_change(checkout: Path, fake: FakePlannotator) -> Ask:
+    """His help's change of criterion 2 with its picture, typed in the session; its ask."""
+    asked = replace(change(), was=PICTURED_WAS, now=PICTURED_NOW)
+    criterion.recorded(
+        checkout, world.SLUG, asked, (Asking(typed=True, claude=SESSION), fake)
+    )
+    return world.read(checkout).task.asks[-1]
+
+
+def copy_in(checkout: Path, ask: Ask) -> Path:
+    """The copy of the criterion's picture in the folder of the ask `ask`, with the picture's
+    bytes."""
+    folder = places.task_folder(checkout / places.STATE, world.SLUG)
+    copy = folder / PurePosixPath(ask.path).parent / "media" / "1-row.png"
+    assert copy.read_bytes() == b"\x89PNG row"
+    assert f"![The row]({copy})" in (folder / ask.path).read_text()
+    return copy
+
+
+def test_criterion_9_the_ask_of_a_change_takes_the_picture_of_its_criterion(
+    pictured: Path,
+) -> None:
+    """Review 1, must-fix 2: the picture is the one of the task's `media/`, as the criteria's
+    ask finds it."""
+    ask = pictured_change(pictured, FakePlannotator(inbox_runs=False))
+    assert ask.change == changes_of(world.read(pictured))[0].id
+    copy_in(pictured, ask)
+
+
+def test_criterion_9_his_no_on_a_change_with_a_picture_asks_him_again_with_it(
+    pictured: Path,
+) -> None:
+    fake = FakePlannotator(inbox_runs=False)
+    ask = pictured_change(pictured, fake)
+    took_typed.took(
+        pictured, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    record = world.read(pictured)
+    assert [one.now for one in changes_of(record)] == [PICTURED_NOW, PICTURED_WAS]
+    copy_in(pictured, record.task.asks[1])
+
+
+def test_a_question_after_his_no_that_the_write_did_not_keep_goes_with_its_pictures(
+    pictured: Path,
+) -> None:
+    """The write that found the record moved keeps no question: its folder goes, the copy of
+    the criterion's picture too, so the next ask of its number finds the folder free."""
+    fake = FakePlannotator(inbox_runs=False)
+    ask = pictured_change(pictured, fake)
+    took_typed.took(
+        pictured, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    record = world.read(pictured)
+    follow = record.task.asks[1]
+    copy = copy_in(pictured, follow)
+    moved = replace(record, task=replace(record.task, asks=record.task.asks[:1]))
+    dropped(pictured / places.STATE, moved, follow)
+    assert not copy.parent.parent.exists()

@@ -38,7 +38,7 @@ def stored_ask(state: Path, record: Record, asked: Asked) -> Ask:
     """The task's next ask, of the change `asked`, with its file stored and its digest."""
     ask, text = change_ask.drafted(record, asked, clock.now())
     folder = places.task_folder(state, record.task.slug)
-    digest = stored.stored(text, folder, folder, ask)
+    digest = stored.stored_in(text, folder, ask)
     return made.bound(ask, digest, replaces=None, criteria=None)
 
 

@@ -6,10 +6,10 @@ the one write of his answer (`taking.py`), which keeps the question with the cha
 The answer's step runs on the ask as the record stands, under the task's lock of asks, so the
 question takes the task's next number: when the step records his No to a change of his that the
 write records back, the question's file is stored. When the write found the record moved and
-kept no question (the task ended, or the criteria were approved again meanwhile), its file and
-its folder go again (the question names no picture, so its folder holds no other file), so the
-next ask of that number finds its folder free. An answer to any other ask is written as it is,
-with no lock of asks.
+kept no question (the task ended, or the criteria were approved again meanwhile), its folder
+goes again, with its file and the copies of the criterion's pictures, so the next ask of that
+number finds its folder free. An answer to any other ask is written as it is, with no lock of
+asks.
 """
 
 from functools import partial
@@ -58,19 +58,17 @@ def stored_follow(
         return None
     ask, text = change_follow.drafted(record, found, clock.now())
     folder = places.task_folder(state, record.task.slug)
-    digest = stored.stored(text, folder, folder, ask)
+    digest = stored.stored_in(text, folder, ask)
     return made.bound(ask, digest, replaces=None, criteria=None)
 
 
 def dropped(state: Path, record: Record, follow: Ask | None) -> None:
-    """Remove the stored file of the question `follow` when the saved `record` does not keep
-    it."""
+    """Remove the stored folder of the question `follow`, its file and its pictures, when the
+    saved `record` does not keep it."""
     kept_ids = {ask.id for ask in record.task.asks}
     if follow is None or follow.id in kept_ids:
         return
-    question = places.task_folder(state, record.task.slug) / follow.path
-    question.unlink()
-    question.parent.rmdir()
+    stored.removed(places.task_folder(state, record.task.slug), follow)
 
 
 def followed(state: Path, where: tuple[str, str], step: Step, makes: Makes) -> Applied:
