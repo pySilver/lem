@@ -61,8 +61,9 @@ def review(record: Record, world: World | None) -> tuple[green_reason.Reason, ..
 def fixes(
     landing: Landing, last: Reviewed, *, worded: bool
 ) -> tuple[green_reason.Reason, ...]:
-    """The must-fix the newest review left, the last of two rounds after the gap round
-    (`review_due.counted`) or not; with no words when the coverage's reason names it."""
+    """The must-fix the newest review left, the last of two rounds after the gap round and the
+    owner's newest repair at the stop (`review_due.counted`) or not; with no words when the
+    coverage's reason names it."""
     count = must_fix(last)
     if not count:
         return ()

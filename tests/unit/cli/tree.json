@@ -2067,6 +2067,38 @@
             }
           ]
         },
+        "answer": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--round": {
+              "aliases": [],
+              "value": true,
+              "required": true,
+              "type": "int"
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            },
+            {
+              "name": "answer",
+              "count": "1",
+              "choices": [
+                "repair",
+                "merge",
+                "drop"
+              ]
+            }
+          ]
+        },
         "file": {
           "options": {
             "--help": {

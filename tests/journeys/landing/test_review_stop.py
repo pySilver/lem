@@ -1,10 +1,12 @@
 """The stop after review rounds that keep leaving a must-fix, on a real repository and
-`LocalForge` (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 2; criteria 1 and
-4): the path of PR 242, where round 1 leaves 11 must-fix, round 2 leaves 9, the landing starts
+`LocalForge` (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, tasks 2 and 4; criteria 1, 4 and
+6): the path of PR 242, where round 1 leaves 11 must-fix, round 2 leaves 9, the landing starts
 over, and round 1 of the new landing leaves 2. The record of that round stops the task: no fix,
 round or other step of its landing is due, a move but a drop is refused, and the board's list of
-what waits shows the stop. The rule's other inputs are unit cases
-(`tests/unit/landing/test_review_stop.py`)."""
+what waits shows the stop. The owner's "repair once more" gives one fix and one more round,
+whose must-fix stops the task again at round 4. The rule's other inputs, and the other answers,
+are unit cases (`tests/unit/landing/test_review_stop.py`,
+`tests/unit/landing/test_stop_answer.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -25,6 +27,10 @@ type Capsys = pytest.CaptureFixture[str]
 WHY = (
     "the review stopped the task at round 3, after 3 rounds in a row with a must-fix: "
     "11, 9, 2"
+)
+ROUND_4 = (
+    "the review stopped the task at round 4, after 4 rounds in a row with a must-fix: "
+    "11, 9, 2, 1"
 )
 
 
@@ -109,3 +115,19 @@ def test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over(
     waits = board.client.get(f"{board.base}/waits")
     assert waits.status_code == 200
     assert WHY in waits.text
+
+    # criterion 6: his repair once more gives one fix and one more round, whose must-fix
+    # stops the task again with the run one round longer
+    answer = ("land", "answer", SLUG, "--round", "3", "repair")
+    repaired = ok(capsys, world, *answer)
+    assert repaired["say"].startswith("The owner answered repair once more at round 3")
+    assert "hold" not in world.record()["task"]
+    assert due(capsys, world)["step"] == "read"
+    fixed(capsys, world, "the third fix")
+    reviewed(capsys, world, 1)
+    again = world.record()["task"]["hold"]
+    assert (again["kind"], again["why"]) == ("blocked", ROUND_4)
+    assert due(capsys, world)["step"] == "wait"
+    # a late answer to round 3 answers nothing
+    assert refused(capsys, world, *answer)["code"] == "stale"
+    assert world.record()["task"]["hold"] == again

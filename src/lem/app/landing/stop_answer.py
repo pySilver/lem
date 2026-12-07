@@ -1,0 +1,113 @@
+"""`lem land answer SLUG --round N repair|merge|drop`: the owner's answer to the stop after
+review rounds that keep leaving a must-fix
+(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 4).
+
+Every answer first passes `model/landing/stop_answer.refused`: a task that ended, a stop that
+waits on another round (`stale`), no stop, or another hold first is refused, and nothing is
+written. Then:
+
+- "repair" keeps the answer against its round and lifts the stop's hold, in one write under the
+  task's step lock; `lem land next` then names the fix of the open must-fix and one more round.
+- "drop" drops the task through the owner's drop of `lem task move SLUG dropped`
+  (`app/tasks/drop_feature.py`), which takes its own step lock: the task ends dropped, and its
+  pull request stays open for the owner to close. The stop's hold lets a drop through
+  (`table.held_refusal`). It keeps no answer: the drop's line in the journal names the round.
+- "merge" (merge with the findings filed) is task 5's: until it is built, it is refused
+  (`merge-unbuilt`), and nothing is written.
+
+Its `say` is the one line the session shows.
+"""
+
+from typing import TYPE_CHECKING
+
+import msgspec
+
+from lem.app.landing import say
+from lem.app.tasks import drop_feature, release
+from lem.kernel import clock
+from lem.kernel.envelope import Envelope
+from lem.model.landing import phases, stop_answer
+from lem.store import places, steps, tasks
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.app.wiring import Ports
+    from lem.records.landing.record import StopWord
+    from lem.records.record import Record
+
+# The step's name on the task's step lock: the command, in the words of the stop's `fix`.
+STEP = "land answer SLUG --round N repair|merge|drop"
+REPAIRED = (
+    "The owner answered repair once more at round {round}: lem land next {slug} names the fix "
+    "of the open must-fix and one more review round."
+)
+DROPPED = "{slug} is dropped on the owner's answer at round {round}: "
+OPEN_PULL = "its pull request {0} stays open for the owner to close."
+NO_PULL = "it has no pull request, and its branch keeps its commits."
+DROP_LINE = "the owner dropped it at the stop after review round {0}"
+
+
+def checked(record: Record, number: int, answer: StopWord) -> None:
+    """Refuse the `answer` for the round `number` when the landing names another step from
+    the record alone, or the stop takes no such answer for that round now."""
+    early = phases.settled(record)
+    if early is not None:
+        raise say.not_due(record.task.slug, "answer", early)
+    refusal = stop_answer.refused(record, number, answer)
+    if refusal is not None:
+        raise refusal
+
+
+def enveloped(outcome: object, line: str) -> Envelope:
+    """The answer's envelope, with its one line `line` for the session."""
+    return Envelope(
+        ok=True, outcome=msgspec.Raw(msgspec.json.encode(outcome)), say=line
+    )
+
+
+def repaired(state: Path, slug: str, number: int) -> Envelope:
+    """Keep the owner's "repair once more" to the stop of round `number`, and lift its
+    hold, under the task's step lock."""
+    now = clock.now()
+    with steps.step(state, slug, STEP, now):
+        record = release.checked(state, slug)
+        checked(record, number, "repair")
+        updated = tasks.update(
+            state,
+            slug,
+            lambda _: stop_answer.repaired(record, number, now),
+            record.revision,
+        )
+    return enveloped(updated.task, REPAIRED.format(slug=slug, round=number))
+
+
+def dropped(
+    where: places.Workspace, slug: str, number: int, given: Ports | None
+) -> Envelope:
+    """Drop the task on the owner's answer to the stop of round `number`, as his drop does;
+    `given` are the ports a test holds."""
+    record = release.checked(where.state, slug, ends=True)
+    checked(record, number, "drop")
+    moved = drop_feature.feature_dropped(where, slug, DROP_LINE.format(number), given)
+    if isinstance(moved, Envelope):
+        return moved
+    pull = record.landing.pull if record.landing else None
+    rest = NO_PULL if pull is None else OPEN_PULL.format(pull.url)
+    return enveloped(moved, DROPPED.format(slug=slug, round=number) + rest)
+
+
+def run(
+    folder: Path, slug: str, number: int, answer: StopWord, given: Ports | None = None
+) -> Envelope:
+    """Take the owner's `answer` to the stop of round `number` of the task `slug`; `given`
+    are the ports a test holds for a drop."""
+    where = places.workspace(folder)
+    tasks.read(where.state, slug)
+    if answer == "drop":
+        return dropped(where, slug, number, given)
+    if answer == "repair":
+        return repaired(where.state, slug, number)
+    record = release.checked(where.state, slug)
+    checked(record, number, answer)
+    raise stop_answer.merge_refused(slug, number)

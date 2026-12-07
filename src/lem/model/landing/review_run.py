@@ -13,12 +13,17 @@ newest round is its third or later and no answer of his on the landing (`Landing
 that round, the task waits for him. A hold alone could not stop the task, since every move of
 the task clears it (`model/task/holds.py`); the hold is the stop's display
 (`model/landing/review_stop.py`).
+
+After the owner's "repair once more" on an open request that the release before proposed with
+the stop's round on record, a new round is due (`repaired`), so that the fix he asked for gets
+its round.
 """
 
 from itertools import takewhile
 from operator import attrgetter
 from typing import TYPE_CHECKING
 
+from lem.model.landing.world import Due
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -29,6 +34,11 @@ if TYPE_CHECKING:
 # ("If a check is still failing after three rounds, Claude stops and brings in a human"). His
 # word, not a measurement.
 STOP_AT = 3
+# The new round of an open request whose fix the owner asked for (`repaired`).
+AGAIN = (
+    "the owner answered repair once more at round {0}: a new round for the fix of its "
+    "must-fix"
+)
 
 
 class Round(Frozen, frozen=True, kw_only=True):
@@ -76,3 +86,18 @@ def stop(landing: Landing) -> Stop | None:
     if any(answer.round == newest for answer in landing.answers):
         return None
     return Stop(round=newest, counts=tuple(one.must_fix for one in found))
+
+
+def repaired(landing: Landing) -> Due | None:
+    """A new round when the owner's newest "repair once more" came after the proposal of an
+    open request: the release before proposed the request with the stop's round on record, so
+    the fix he asked for needs a new round (`model/landing/stop_answer.py`); None otherwise,
+    and always while the landing prepares, where the review's row names the fix."""
+    proposed = landing.proposed
+    repairs = [answer for answer in landing.answers if answer.answer == "repair"]
+    if landing.phase != "open" or proposed is None or not repairs:
+        return None
+    newest = repairs[-1]
+    if newest.at <= proposed.at:
+        return None
+    return Due(step="start", why=AGAIN.format(newest.round))

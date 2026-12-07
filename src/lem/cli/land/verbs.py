@@ -11,6 +11,7 @@ VERBS = (
     ("checks", "lem.cli.land.checks"),
     ("read", "lem.cli.land.read"),
     ("stop", "lem.cli.land.stop"),
+    ("answer", "lem.cli.land.answer"),
     ("file", "lem.cli.land.file"),
     ("propose", "lem.cli.land.propose"),
     ("merge-review", "lem.cli.land.merge_review"),

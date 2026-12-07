@@ -80,12 +80,15 @@ def blocked(record: Record, now: Moment) -> Record:
 
 def stopped(record: Record) -> Due | None:
     """The stop's step, before every other step of a landing: the wait for the owner while
-    the stop's hold is on the task, else `lem land stop`, which puts it back; None while the
-    rule does not stop the task."""
-    found = review_run.stop(record.landing or Landing())
-    if found is None:
-        return None
+    the stop's hold is on the task, else `lem land stop`, which puts it back. While the rule
+    does not stop the task, a new round when the owner answered "repair once more" after the
+    proposal of an open request with no hold (`review_run.repaired`), so that the fix he asked
+    for gets its round; else None."""
+    landing = record.landing or Landing()
+    found = review_run.stop(landing)
     task = record.task
+    if found is None:
+        return None if task.hold else review_run.repaired(landing)
     hold = current(task, found)
     if hold is not None:
         return Due(step="wait", why=f"{hold.why}; {hold.fix}")
