@@ -30,12 +30,11 @@ there.
 1. **Commit what the task has**, in the worktree: a dropped task's worktree goes, and only its
    branch stays.
 2. **`handoff.md`** in the task directory, whole: what is settled, what is open, the next step, and
-   what was tried and failed, each with its file and line. A fresh agent goes on from it, and
-   knows nothing else of your context.
+   what was tried and failed, each with its file and line. A fresh agent goes on from it alone.
 3. **`breaker.md`** in the task directory, in the form of `SKILL_DIR/templates/breaker.md`, which
-   says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox shows the options
-   and recommendation first, the rest folded. A picture of `media/` when the case shows on a
-   screen. The record keeps it as `breaker-N.md`, N the breaker's number.
+   says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox asks its options
+   by their `A: LABEL` heads and recommends the bold one. A picture of `media/` when the case
+   shows on a screen. The record keeps it as `breaker-N.md`, N the breaker's number.
 4. **Make its page, then record it.** Make the page from `breaker.md` with `load-skill` of
    plannotator-visual-explainer: the decision first, the reasoning folded, then its Markdown. Keep
    it with `lem --repo WORKTREE task explainer SLUG --kind breaker --page HTML --markdown MD`,
@@ -57,12 +56,12 @@ there.
 
 ## After it
 
-The board puts the document first on the task, and its "Waits for you" tells him. He answers
-one of three ways: he helps, in a talk about the document in the task's session; he parks the
-task (`/lem park SLUG`); or he drops it (`/lem drop SLUG`). `/lem resume SLUG` goes back to the
-talk after either. The breaker's question waits in the task's thread in his Inbox, with the same
-three answers (`inbox-reply`); his words typed in this session answer it too, and the server
-withdraws it there at its next look.
+The board puts the document first on the task, and its "Waits for you" tells him. He helps
+in a talk in the task's session; he parks the task (`/lem park SLUG`); or he
+drops it (`/lem drop SLUG`). `/lem resume SLUG` goes back to the talk after either. The question
+in his Inbox thread (`inbox-reply`) asks the document's options and Drop: his pick of an option
+is his help and his decision, which you record and build (below); his own words there are a
+talk. His words typed here answer it too, and the server withdraws it at its next look.
 
 - **The talk.** You stand in for the lead that tripped it, or you are that lead: answer from the
   document, `handoff.md` and the code. "What do the experts say?" is the document's line of the
@@ -71,7 +70,7 @@ withdraws it there at its next look.
 - **His decision** is one record: `lem decisions log SLUG --by owner --breaker N --what WHAT
   --chose "WHAT HE DECIDED" --why "HIS REASON, IN HIS WORDS"`, with `--words` for his own words
   when they are not the `--chose` text. When you cannot tell what he decided, ask him again. Then
-  build what he decided, in this session, from `handoff.md`, the breaker's document and that
+  build what he decided from `handoff.md`, the breaker's document and that
   record. A
   criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, and
   `--typed` when he typed his help here. The same write asks his Yes or No on it, a line here or
@@ -79,5 +78,5 @@ withdraws it there at its next look.
   and no other change of that criterion is recorded (`criterion-asked`). His No records it back;
   Lem asks him there what it should say, also alone: never word it; only its work waits. Record
   his words the same way: Lem asks their Yes or No too. `lem ask show SLUG` has each.
-- **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
-  session for his help, park or drop.
+- **He leaves the talk with no decision**: leave the breaker on the record and wait for his
+  help, park or drop.

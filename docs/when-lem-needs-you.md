@@ -166,8 +166,9 @@ Five words let tasks go on without you, and bring them back to you:
   is green. The pull request says "It ran without the owner from" and the time. The decisions of the
   pull request list each option that Lem took for you.
 - **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
-  thread of the task. The message starts with "Build" and "Drop" and a short summary of the plan.
-  Then it gives each option that Lem took for you. The criteria and the other decisions are in
+  thread of the task. The message starts with the first paragraph of the summary of the plan,
+  then "Build" and "Drop", then the rest of the summary. Then it gives each option that Lem took
+  for you. The criteria and the other decisions are in
   closed folds, and the message attaches the plan. Answer "Build" or "Drop". A later "go alone"
   removes this stop, but not the stop of a task that you opened with "plan only". On the fast track,
   or after the plan is committed, this word works as "go alone" if the task has no stop.
@@ -223,8 +224,11 @@ A task that takes longer than expected does not stop. The task writes a document
 broke, its root cause, the options, a recommendation and the assumptions. The board shows it first,
 and the board server sends it to the thread of the task in
 [your Inbox](phone.md#answer-from-the-inbox). The message starts with the line of its
-[explainer page](#the-explainer-page), and attaches the page. Then come "Help, Park or Drop?", the
-options and the recommendation. The other parts of the document are in closed folds.
+[explainer page](#the-explainer-page), and attaches the page. Then come two or three lines of the
+document about what stopped and why. Then the question gives each option of the document by its
+letter, and Drop, with the option that the document recommends and why. Then come the options and
+the recommendation, and the chart of the case. The other parts of the document are in closed
+folds. A document with no options asks "Help or Drop?".
 
 <img src="assets/screens/breaker-message.png" alt="A breaker in the Inbox: Help, Park or Drop first, the options, and closed folds" width="430" height="1399">
 
@@ -232,9 +236,10 @@ options and the recommendation. The other parts of the document are in closed fo
 
 Answer in its thread in the Inbox, or type your answer in the session of the task:
 
-- **Help**: you talk it through with the session of the task, and the task goes on from what you
-  decide.
-- **Park**, or `/lem park <task>`: the task stops, and nothing is merged. The worktree, the branch
+- **An option**, such as "A": your decision. The session records it and builds it.
+- **Help**, or your own words in the Inbox: you talk it through with the session of the task, and
+  the task goes on from what you decide.
+- **Park**, `/lem park <task>`: the task stops, and nothing is merged. The worktree, the branch
   and the files stay.
 - **Drop**, or `/lem drop <task>`: the task ends, and nothing is merged. The worktree goes, and the
   files and the commits of the branch stay.
@@ -253,9 +258,10 @@ the work that needs that criterion waits.
 
 After `/lem <request>, plan only`, or ["go alone, plan only"](#when-you-go-away), the plan comes
 to the thread of the task in your Inbox as one message. It starts with the line of its
-[explainer page](#the-explainer-page), then **Build** and **Drop**. Then a short summary by the
-lead tells what the plan builds, its number of tasks, and if it gets the full review. A chart shows
-where it branches, and the message attaches the plan and the explainer page. Answer in the
+[explainer page](#the-explainer-page). Then the first paragraph of a short summary by the lead
+tells what the plan builds. Then come **Build** and **Drop**, and the rest of the summary: its
+number of tasks, if it gets the full review, and a chart where it branches. The message attaches
+the plan and the explainer page. Answer in the
 thread, or type "build it" in the session of the task.
 
 <img src="assets/screens/plan-message.png" alt="A plan in the Inbox: Build and Drop first, the summary with its chart, and closed folds" width="430" height="1315">
@@ -327,7 +333,8 @@ thing. Click a row to go to the session of its task.
 - **Code check**: agents read the criteria against the code before your yes, to find obstacles.
 - **Lem's read**: the option that the session thinks is best. Lem acts on it only on your answer.
 - **Breaker**: the circuit breaker. It stops one task and asks you how to continue.
-- **Help**, **Park**, **Drop**: your three answers to [a breaker](#the-circuit-breaker).
+- **Help**, **Park**, **Drop**: your answers to [a breaker](#the-circuit-breaker), with each
+  option of its document.
 - **Build**: builders start on the branch of the task.
 - **go alone**: your word that lets one task go on without you, up to a pull request.
 - **busy**: your word that lets each task go on without you, until you say "back".

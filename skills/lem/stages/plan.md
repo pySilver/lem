@@ -210,8 +210,8 @@ with each of its lines and that one. Your report says the same. A task he named 
 
    `N` is the count under `## Tasks`. Give `--careful` with the plan's reason when it says yes,
    and `--large` when the count is more than three. This writes `plan` and moves the task to
-   `planned`. When you resume and `lem task show SLUG` already has `plan`, keep that record:
-   the count and careful call are the ones the plan took to its talk or build. When the commit
+   `planned`. When you resume and `lem task show SLUG` already has `plan`, keep that record.
+   When the commit
    exists but `plan` is absent, record the committed plan's count and call before going on.
 3. **A careful or large plan is talked through before a builder leads its build.** A plan is
    large when its record has more than three tasks. When the `plan` record says careful or large,
@@ -234,14 +234,15 @@ with each of its lines and that one. Your report says the same. A task he named 
    landing's `needs a session`) is no stop, and the rest of this step holds for it. When `plan_only` is true, take the plan's decisions through
    step 5 first, then read `plan_only` once more just before the stop: when his "go alone"
    cleared it meanwhile, write no stop and go on at step 6. Still true: make its page with
-   `load-skill` of plannotator-visual-explainer, keep it with `lem --repo WORKTREE task explainer
-   SLUG --kind plan --page HTML --markdown MD`, and run `lem --repo WORKTREE task plan-waits SLUG
-   --summary FILE --explainer NAME`, NAME the name it printed, FILE your summary of the plan: the
-   task stays `planned`, held with the line `the owner reads the plan`. Its one place is the
-   task's Inbox thread: the server's message opens with the page, then Build, Drop, your summary
-   and the plan. Say its `say`, your one line, and ask nothing more. With the skill missing, run it without `--explainer`: it blocks the task, and
+   `load-skill` of plannotator-visual-explainer, the parts he is likeliest to change first (the
+   data model, an interface, what a user sees) and the mechanical tasks last; keep it with
+   `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`, and run
+   `lem --repo WORKTREE task plan-waits SLUG --summary FILE --explainer NAME`, NAME the name it
+   printed, FILE your summary of the plan: the task stays `planned`, held with the line `the owner
+   reads the plan`. Its one place is the task's Inbox thread, opened by the page and your summary's first
+   paragraph. Say its `say`, your one line, and ask nothing more. With the skill missing, run it without `--explainer`: it blocks the task, and
    its `say` names `lem doctor`.
-   Then wait in this session for his build or his "drop", replied in the thread
+   Then wait for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
    "go") takes "His word to build" of `stages/start.md`, his drop `/lem drop SLUG`; each ends the
    wait.
