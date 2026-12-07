@@ -247,6 +247,62 @@ def test_criterion_9_the_write_of_his_no_records_the_change_back(
     assert first.now == NOW
 
 
+ADDED = "The export names each column in its first row."
+
+
+def lead_added(checkout: Path, fake: FakePlannotator) -> None:
+    """The lead adds a criterion 1 while his Yes or No waits: criterion 2 becomes 3."""
+    added = Asked(how="added", number=1, now=ADDED, why="the column names", by="lead")
+    criterion.recorded(checkout, world.SLUG, added, (Asking(claude=SESSION), fake))
+
+
+def test_criterion_9_his_no_after_a_criterion_was_added_before_it_records_the_change_back(
+    checkout: Path,
+) -> None:
+    fake = FakePlannotator()
+    recorded(checkout, fake, typed=True)
+    lead_added(checkout, fake)
+    (ask,) = world.read(checkout).task.asks
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="No"), fake
+    )
+    record = world.read(checkout)
+    assert record.task.asks[0].questions[0].state == "answered"
+    back = changes_of(record)[-1]
+    assert (back.how, back.criterion, back.was, back.now) == ("changed", 3, NOW, WAS)
+    expected = changes.changes_of(record.task).expected
+    assert expected is not None
+    assert (expected[0], expected[2]) == (ADDED, WAS)
+    undone, added_line = pr_changes.lines(record)
+    assert added_line.startswith("- criterion 1: added")
+    assert undone.startswith("- criterion 2: no change.")
+
+
+def test_criterion_9_no_other_change_of_the_criterion_is_recorded_while_his_answer_waits(
+    checkout: Path,
+) -> None:
+    fake = FakePlannotator()
+    recorded(checkout, fake, typed=True)
+    lead_added(checkout, fake)
+    before = world.read(checkout)
+    again = Asked(
+        how="changed", number=3, was=NOW, now="Another text.", why="w", by="lead"
+    )
+    asking = (Asking(claude=SESSION), fake)
+    for asked in (again, replace(again, by=None, decision=HELP)):
+        with pytest.raises(Refusal) as caught:
+            criterion.recorded(checkout, world.SLUG, asked, asking)
+        assert caught.value.code == "criterion-asked"
+        assert "criterion 3 waits for the owner's Yes or No" in caught.value.why
+        assert world.read(checkout) == before
+    (ask,) = before.task.asks
+    took_typed.took(
+        checkout, world.SLUG, Typed(question=f"{ask.id}/1", words="yes"), fake
+    )
+    criterion.recorded(checkout, world.SLUG, again, asking)
+    assert changes_of(world.read(checkout))[-1].now == "Another text."
+
+
 def test_criterion_10_his_no_in_the_inbox_reads_the_same(checkout: Path) -> None:
     fake = FakePlannotator()
     recorded(checkout, fake)
