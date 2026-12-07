@@ -18,6 +18,14 @@ def breaker(found: RowFacts) -> str:
     return found.row.why or found.look.record.task.ask
 
 
+def what(found: RowFacts) -> str:
+    """What stopped the task: the summary of the breaker that holds it, or the row's line."""
+    decision = current(found)
+    if decision is not None:
+        return decision.what
+    return found.row.why or found.look.record.task.ask
+
+
 def current(found: RowFacts) -> Breaker | None:
     """Find the document and summary of the breaker that still holds."""
     task = found.look.record.task

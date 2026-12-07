@@ -39,6 +39,8 @@ PAGE = (
     "<!DOCTYPE html>\n<html><head><title>The stop</title></head><body></body></html>\n"
 )
 DOCUMENT = "# The table cannot take the note\n\n## The options\n\nA or B.\n"
+# The line that opens the message of a plan that waits with no summary in the task's folder.
+NO_SUMMARY = "This plan waited before Lem asked for a summary: read the attached plan."
 
 
 def here_of(tmp_path: Path) -> Here:
@@ -122,7 +124,9 @@ def test_criterion_3_the_message_of_safety_stop_1_opens_with_its_page_and_carrie
     message = sent(called, breaker_facts(called, "breaker-1.html"))
     first, rest = message.body.split("\n\n", 1)
     assert first == line_of(called, "breaker-1.html")
-    assert rest.startswith(":::question\nHelp, Park or Drop?")
+    assert rest.startswith(
+        "The table cannot take the note\n\n:::question\nHelp or Drop?"
+    )
     assert message.attachments == (str(page.resolve()),)
 
 
@@ -134,7 +138,7 @@ def test_criterion_3_the_message_of_a_plan_to_read_opens_with_its_page_and_carri
     message = sent(called, plan_facts("plan-1.html"))
     first, rest = message.body.split("\n\n", 1)
     assert first == line_of(called, "plan-1.html")
-    assert rest.startswith(":::question\nBuild the plan of")
+    assert rest.startswith(f"{NO_SUMMARY}\n\n:::question\nBuild the plan of")
     assert str(page.resolve()) in message.attachments
 
 
@@ -158,7 +162,7 @@ def test_a_page_that_is_gone_is_its_missing_line_and_the_question_still_goes(
     assert message.body.startswith(
         f"{line_of(called, 'breaker-1.html')}\n\n"
         "Missing: the explainer page, `explainer/breaker-1.html`, because it is not in "
-        "the task's folder.\n\n:::question\nHelp, Park or Drop?"
+        "the task's folder.\n\nThe table cannot take the note\n\n:::question\nHelp or Drop?"
     )
     assert message.attachments == ()
 
@@ -170,10 +174,12 @@ def test_criterion_10_a_stop_of_0_4_26_gets_its_message_with_no_page(
     kept(called, "breaker-1.html")
     kept(called, "plan-1.html")
     breaker = sent(called, breaker_facts(called, None))
-    assert breaker.body.startswith(":::question\nHelp, Park or Drop?")
+    assert breaker.body.startswith(
+        "The table cannot take the note\n\n:::question\nHelp or Drop?"
+    )
     assert "Explainer:" not in breaker.body
     assert breaker.attachments == ()
     plan = sent(called, plan_facts(None))
-    assert plan.body.startswith(":::question\nBuild the plan of")
+    assert plan.body.startswith(f"{NO_SUMMARY}\n\n:::question\nBuild the plan of")
     assert "Explainer:" not in plan.body
     assert not any("explainer" in path for path in plan.attachments)
