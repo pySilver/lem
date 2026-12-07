@@ -316,19 +316,20 @@ else, or that git tracks already, is the developer's: leave it out of the commit
 page with the keys it holds beside the plugin's. He commits it himself, and nothing waits for it.
 
 **The correction queue, one time for this machine.** Its switch is the machine's, for every
-repository on it, so only the first onboarding on a machine asks about it. When `lem settings show`
+repository on it. When `lem settings show`
 gives `corrections.collect` in `from` as "Lem's default", ask the owner before the page (`ask-owner`), yes
 recommended, in these words or closer ones: with the queue on, each message he types, in every
 repository on this machine that uses Lem, other than a command that starts with `/`, goes with the
 agent's message before it to the provider of the Jev model, OpenRouter or the one `JEV_API_URL`
 names, under the key of whoever typed it, and the ones that may hold a lesson are kept for the
-retro in a file of that repository that is never committed; without it, a correction is learned in
-the session it was given in and nowhere else. The line `collect = false` under `[corrections]` in
+retro in a file of that repository that is never committed; without it, nothing he types goes to
+that provider, and the retro still reads his words on this machine, as each session already does.
+The line `collect = false` under `[corrections]` in
 `~/.config/lem/machine.toml` turns it off, and `lem settings set corrections.collect no --machine`
 writes that line. The
 check's "Jev key" row says whether this session has a key (`JEV_API_KEY`); without one the queue
 stays empty and its log fills, so say that too. Run `lem settings set corrections.collect yes --machine` or
-`lem settings set corrections.collect no --machine` with his answer, whichever it is, so that no
+`lem settings set corrections.collect no --machine` with his answer, so that no
 later onboarding asks again. When `from` names a file for `corrections.collect`, ask nothing about the queue and write nothing: one line of
 the page says what the machine's switch says, its file, and the command that changes it. The hook
 comes with the plugin, so nothing is registered and he has nothing to run.

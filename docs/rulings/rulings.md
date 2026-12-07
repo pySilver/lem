@@ -362,6 +362,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   `~/.config/lem/machine.toml`, and the hook works only on its yes.** It holds in every repository
   on that machine, and a repository's file may not hold it: "Looks like this settings `corrections`
   belongs on a machine level only". (2026-11-23)
+- **The retro reads this repository's task transcripts since the last retro, and the owner's words
+  from each channel: typed words, Plannotator notes, Inbox replies and question pages.** "It
+  should". The read across repositories stays outside Lem, since Lem knows one repository.
+  (2026-12-07)
 
 ## Choices of the maintaining session
 

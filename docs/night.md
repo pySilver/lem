@@ -14,9 +14,13 @@ it ask you again.
 
 ## The retro
 
-`/lem retro` reads the tasks since the last retro, and your corrections. It changes no file. It
-writes each thing that it finds as a **proposal**: a change that it suggests, such as a lesson, a
-ruling or a topic. When your `AGENTS.md` asks for it, a night also writes proposals.
+`/lem retro` reads the tasks since the last retro and the transcripts of their sessions. It also
+reads your words from each channel: your messages, your notes in Plannotator, your replies in the
+Inbox and your answers on question pages. In the transcripts, it only searches for some words, such
+as the words of a correction. It changes no file. It writes each thing that it finds as a
+**proposal**: a change that it suggests, such as a lesson, a ruling or a topic. A thing that came
+back in two tasks or in two channels is one proposal. When the retro cannot read a channel, that
+channel is a proposal too, so its message to your Inbox tells you. When your `AGENTS.md` asks for it, a night also writes proposals.
 
 After each retro, a reviewer agent reads the new proposals. It writes one item for each area of the
 proposals that pass. Each refuted proposal becomes an item with `worth: no` and its reason.
