@@ -17,7 +17,10 @@ other, each as that level runs alone; it prints a line after each level and ends
 the levels levels.py chooses from the task's diff the same way, without the machine's lock, and
 of the browser level only the part the diff reaches: the site's cases, the board's, or the whole
 level. Its last line says which levels ran, with the part of the browser level when only one
-ran, which slow levels and which part the diff did not reach, and why each slow level ran. Both
+ran, which slow levels and which part the diff did not reach, and why each slow level ran, and
+it ends with a note that names each text for agents the diff changes that is over its soft word
+limit, and the sum of the texts when it is over the total, each with its ceiling (read through
+words.py; a table or a text that does not read leaves the note out and fails nothing). Both
 run the browser level under the lock file of `lem serial` in the main checkout
 (`lem.app.landing.checks_serial`), so that two runs of it never go at the same time on one
 machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait for
@@ -42,6 +45,7 @@ if TYPE_CHECKING:
     from types import FrameType
 
     import levels as levels_module
+    import words as words_module
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
@@ -294,7 +298,9 @@ def run_landing(snapshots: list[str]) -> int:
     has no result and fails the run: the diff reached it."""
     import levels
 
-    choice = levels.chosen(levels.diff_of(ROOT), levels.site_of(ROOT))
+    diff = levels.diff_of(ROOT)
+    choice = levels.chosen(diff, levels.site_of(ROOT))
+    over = soft_band(diff)
     selections = dict(levels.full_levels(HERE))
     selections["browser"] = levels.browser_part(HERE, choice.part)
     with Stop().handling() as stop:
@@ -308,8 +314,24 @@ def run_landing(snapshots: list[str]) -> int:
                 continue
             if not run.level(name, chosen or []):
                 return stop.status()
-    print(levels.landing_line(run.ended, choice, run.waited), flush=True)
+    print(levels.landing_line(run.ended, choice, run.waited, over), flush=True)
     return int(any(one.failed for one in run.ended))
+
+
+def soft_band(diff: levels_module.Diff) -> words_module.Band | None:
+    """What the landing's last line names over the soft word limit (`levels.soft_named`), from
+    the counts and the table that words.py reads. None when words.py, the table or a text does
+    not read (a scratch entry has no words.py): the unit level's word-count test fails for that,
+    and the note is no check, so it never fails the landing."""
+    import levels
+
+    try:
+        import words
+
+        band = words.soft(words.counts(ROOT), words.table(ROOT))
+    except ImportError, OSError, ValueError, KeyError, TypeError:
+        return None
+    return levels.soft_named(band, diff)
 
 
 def untaken(root: Path) -> bool:

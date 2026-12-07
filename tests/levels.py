@@ -8,6 +8,12 @@ level's ground (`JOURNEYS`, and the browser level's three lists: of a diff that 
 site or only the board, only that part's cases run). The entry gives pytest only what this module
 chose, and adds up the levels of a full run or a landing with what this module reads of each
 child's end.
+
+A landing's last line also names, as a note that fails nothing, each text for agents that the
+task changes and that is over its soft word limit in `tests/unit/texts/word_limits.toml`, and
+the sum of the texts when it is over the table's `total` (`soft_named`, `soft_note`). The entry
+reads the counts through tests/words.py and passes them here as data, so this module never
+imports that file.
 """
 
 import fcntl
@@ -17,7 +23,7 @@ import subprocess
 import sys
 import tomllib
 from contextlib import AbstractContextManager, contextmanager, nullcontext
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -26,6 +32,8 @@ from lem.adapters.git_cli_shell import own
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Mapping, Sequence
+
+    from words import Band
 
 # The levels with a folder of their own, in the order a full run takes them.
 FOLDERS = ("unit", "model", "histories", "contract", "journeys", "hooks", "browser")
@@ -104,6 +112,11 @@ BOTH = "both"
 OTHER = {SITE: BOARD, BOARD: SITE}
 # How many of the files that brought in a slow level its last line names before "and N more".
 NAMED = 3
+# The folders of the texts for agents, as `FOLDERS` of tests/words.py names them: a `.md` file
+# below one of them is a text whose words the soft word limit counts. The entry imports words.py
+# only for the note of the soft word limit, so this module names them again, and a unit case of
+# tests/unit/core/test_landing_level.py fails when the two differ.
+AGENT_TEXTS = ("skills/lem", "agents")
 # A landing's wait for the browser lock shorter than this is no wait to name.
 WAIT_SECONDS = 1
 # Use four pytest-xdist workers for unit and journeys. On the owner's Mac (2026-11-25),
@@ -499,11 +512,55 @@ def files_text(paths: Sequence[str]) -> str:
     return f"{shown} and {more} more" if more > 0 else shown
 
 
-def landing_line(ended: Sequence[Ended], choice: Choice, waited: float) -> str:
+def soft_named(band: Band, diff: Diff) -> Band:
+    """What a landing's last line names of the soft band `band` (tests/words.py, `soft`): each
+    text of it whose path is in the diff, and the sum when the diff holds a text for agents.
+    When the landing could not read the diff, every text of the band and its sum: the line then
+    says more, never less."""
+    if diff.paths is None:
+        return band
+    changed = set(diff.paths)
+    texts = {path: over for path, over in band.texts.items() if path in changed}
+    touched = any(agent_text(path) for path in diff.paths)
+    return replace(band, texts=texts, total=band.total if touched else None)
+
+
+def agent_text(path: str) -> bool:
+    """Whether `path` is a text for agents: a `.md` file below one of `AGENT_TEXTS`."""
+    return path.endswith(".md") and any(
+        path.startswith(f"{folder}/") for folder in AGENT_TEXTS
+    )
+
+
+def soft_note(over: Band | None) -> str:
+    """The part of a landing's last line that names each text of `over` with its words, its
+    soft limit and its ceiling, then the sum of all texts for agents with the total and its
+    ceiling; empty when `over` names nothing or is None. It asks for no act: the unit level's
+    word-count test fails a text only past its ceiling."""
+    if over is None:
+        return ""
+    named = [
+        f"{path} {one.words:,} of {one.limit:,}, ceiling {one.ceiling:,}"
+        for path, one in over.texts.items()
+    ]
+    if over.total is not None:
+        total = over.total
+        named.append(
+            f"all texts for agents {total.words:,} of {total.limit:,}, "
+            f"ceiling {total.ceiling:,}"
+        )
+    return f"over the soft word limit: {'; '.join(named)}" if named else ""
+
+
+def landing_line(
+    ended: Sequence[Ended], choice: Choice, waited: float, over: Band | None = None
+) -> str:
     """A landing's last line: the total of the levels that ran, the levels that ran with the
     files that brought in each slow one, and the part of the browser level when only one ran,
     the slow levels and the part it did not reach, why every level ran when it did, the ref of
-    the diff, and the wait for the browser lock when there was one."""
+    the diff, the wait for the browser lock when there was one, and last the texts for agents
+    of `over` (`soft_named`) over their soft word limit, with the sum over the total, when it
+    names one."""
     ran = [
         *FAST,
         *(
@@ -522,6 +579,9 @@ def landing_line(ended: Sequence[Ended], choice: Choice, waited: float) -> str:
         parts.append(f"against {choice.base}")
     if waited >= WAIT_SECONDS:
         parts.append(f"waited {round(waited)} s for the browser lock")
+    note = soft_note(over)
+    if note:
+        parts.append(note)
     return "; ".join(parts)
 
 
