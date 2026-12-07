@@ -35,7 +35,7 @@ hold for this review too, with the differences below. The brief has one key more
    `range`: the parts' lines are no lines of this review. `in_parts` and `lines` of the brief
    count the whole feature, so read them as its size, not as yours.
 4. Steps 4 to 8 of `review.md` hold as they are. A defect that you see in a part's code is a
-   finding of this review like any other, since the feature merges it; a defect the base already
-   has stays outside the change, as step 5 says.
+   finding of this review like any other, since the feature merges it; step 5 says which defects
+   of the base stay outside the change.
 
 Your reply is the one `review.md` gives.
