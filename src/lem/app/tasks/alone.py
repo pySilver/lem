@@ -16,11 +16,11 @@ nothing, on a task that waits at its plan with no stop, says that Lem woke its s
 it (`alone_wake.unwritten`). When Lem could neither wake nor open a session of such a task, the
 line says so, with the terminal's or the refusal's words (`alone_wake.Roused.stranded`), and ends
 with the refusal's fix (`stranded_fix`): for no workspace of agterm, `lem session open SLUG` in a
-session of agterm whose folder is in the repository; for no list of agterm's sessions
-(`app/sessions/seen.py`, `Unlisted`), "the owner runs this again". Only after a fault of the
-terminal (`Unanswered`) does it say that his same word again wakes or opens one. On a feature, a
-refusal of the feature itself refuses the word; a part whose merge went its way is named in the
-line and keeps its record.
+session of agterm whose folder is in the repository. After a fault of the terminal
+(`Unanswered`) or no list of agterm's sessions (`app/sessions/seen.py`, `Unlisted`), which may
+pass, it says that his same word again wakes or opens one. On a feature, a refusal of the feature
+itself refuses the word; a part whose merge went its way is named in the line and keeps its
+record.
 """
 
 from pathlib import PurePosixPath
@@ -57,7 +57,7 @@ WAITS = (
 ROUSED = f"{WAITS}: Lem woke its session to build it."
 # Lem could neither wake nor open a session of a task that waits at its plan, and saw no live
 # session for the board's server to wake again (`alone_wake.Roused.stranded`): the refusal's fix,
-# or, after a fault of the terminal, which may pass, `AGAIN`.
+# or, after a fault of the terminal or no list of its sessions, which may pass, `AGAIN`.
 STRANDED = " Lem could not wake or open a session of {slug} ({said}): {way_on}."
 AGAIN = "the owner's same word again wakes or opens one"
 PLAN_TAKEN = (

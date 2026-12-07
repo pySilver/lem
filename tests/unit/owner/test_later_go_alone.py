@@ -53,25 +53,21 @@ WAITS_LINE = (
     "no stop after it."
 )
 # The sentence a word adds when agterm did not take the open of the task that waits at its plan,
-# around the terminal's words (the landing's review 3, finding 2;
-# `docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, criterion 4).
+# or gave no list of its sessions, around the terminal's words (the landing's review 3, finding
+# 2; `docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, criterion 4).
 STRANDED = (
     " Lem could not wake or open a session of export-notes ({said}): the owner's same word "
     "again wakes or opens one."
 )
-# The sentence when the agterm workspace of its sessions is closed: the true reason and the step
-# that works (`docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, criteria 1 and 3).
+# The sentence when agterm lists no session in the workspace of its sessions: what Lem saw, and
+# the step that works (`docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, criteria
+# 1 and 3).
 CLOSED = (
     " Lem could not wake or open a session of export-notes (no workspace of agterm is known for "
-    "export-notes: the agterm workspace where the sessions of export-notes ran is closed, and "
-    "this did not run in a session of agterm): the owner runs lem session open export-notes in "
-    "a session of agterm whose folder is in this repository, and the task's session then opens "
-    "in the workspace of that session."
-)
-# The sentence when agterm gave no list of its sessions, which ends with that refusal's own fix.
-UNLISTED = (
-    " Lem could not wake or open a session of export-notes (agterm gave no list of its "
-    "sessions: agtermctl gave no answer in its time): the owner runs this again."
+    "export-notes: no session is open in the agterm workspace where the sessions of export-notes "
+    "ran, or that workspace is closed, and this did not run in a session of agterm): the owner "
+    "runs lem session open export-notes in a session of agterm whose folder is in this "
+    "repository, and the task's session then opens in the workspace of that session."
 )
 TAKEN = "works as go alone"
 NOON = LATER + timedelta(hours=2)
@@ -406,14 +402,18 @@ def test_after_a_closed_workspace_the_open_in_another_workspace_builds_the_task(
     assert newest_session(world) == made.session
 
 
-def test_the_line_of_a_go_alone_with_no_list_of_agterms_sessions_says_run_it_again(
+def test_the_line_of_a_go_alone_with_no_list_of_agterms_sessions_says_the_same_word_again(
     world: World,
 ) -> None:
-    """A refusal `Unlisted` ends the line with its own fix, not with the same word again."""
+    """agterm gave no list of its sessions in its time (`Unlisted`), which may pass: the line
+    ends with his same word again, as after a fault of the terminal, and names no command."""
     ended_at_plan(world)
     world.terminal.unreadable = "agtermctl gave no answer in its time"
     later = world.said("alone", LATER, EXPORT)
-    assert alone.line(EXPORT, later) == CLEARED_LINE + UNLISTED
+    assert alone.line(EXPORT, later) == CLEARED_LINE + STRANDED.format(
+        said="agterm gave no list of its sessions: agtermctl gave no answer in its time"
+    )
+    assert "runs this again" not in alone.line(EXPORT, later)
 
 
 def test_a_wake_of_a_live_session_the_terminal_does_not_take_strands_nothing(

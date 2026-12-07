@@ -316,7 +316,7 @@ def test_a_new_session_goes_to_the_callers_workspace_before_the_after_tasks(
 def test_a_new_session_whose_workspace_agterm_closed_is_refused_with_that_reason(
     tmp_path: Path,
 ) -> None:
-    """Criterion 1: sessions of the task are on record, but agterm no longer lists the
+    """Criterion 1: sessions of the task are on record, but agterm lists no session in the
     workspace they ran in, and no session of agterm runs the command."""
     terminal = with_caller()
     here = here_of(tmp_path, terminal)
@@ -330,8 +330,9 @@ def test_a_new_session_whose_workspace_agterm_closed_is_refused_with_that_reason
         opening.open_session(away, SLUG, "owner", None, LATER)
     assert refused.value.code == "no-workspace"
     assert refused.value.why == (
-        f"no workspace of agterm is known for {SLUG}: the agterm workspace where the sessions "
-        f"of {SLUG} ran is closed, and this did not run in a session of agterm"
+        f"no workspace of agterm is known for {SLUG}: no session is open in the agterm "
+        f"workspace where the sessions of {SLUG} ran, or that workspace is closed, and this did "
+        "not run in a session of agterm"
     )
     assert "on record" not in refused.value.why
     assert refused.value.fix == OPEN_IN_AGTERM.format(slug=SLUG)
@@ -339,8 +340,9 @@ def test_a_new_session_whose_workspace_agterm_closed_is_refused_with_that_reason
     with pytest.raises(Refusal) as fresh:
         opening.open_session(away, "fresh", "owner", None, LATER)
     assert fresh.value.why == (
-        "no workspace of agterm is known for fresh: the agterm workspace where the newest "
-        "session of this repository ran is closed, and this did not run in a session of agterm"
+        "no workspace of agterm is known for fresh: no session is open in the agterm workspace "
+        "where the newest session of this repository ran, or that workspace is closed, and this "
+        "did not run in a session of agterm"
     )
     assert opening.open_session(here, SLUG, "owner", None, LATER).workspace == "W-1"
 
