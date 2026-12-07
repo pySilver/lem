@@ -11,7 +11,7 @@ lines. It names only the programs that are absent.
 
 ```bash
 brew install git gh
-brew install --cask umputun/apps/revmux umputun/apps/agterm codex claude-code
+brew install --cask umputun/apps/revmux umputun/apps/agterm google-chrome codex claude-code
 ```
 
 The skills and hooks come from recipes. `/lem init` installs the required recipes that are absent
@@ -35,6 +35,18 @@ when you type `install`.
 - [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](phone.md#answer-from-the-inbox).
 - [plannotator@plannotator plugin](https://plannotator.ai/inbox/) of Claude Code, to bring your
   reply in the Inbox back into the session of a task.
+- [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
+  for the explainer page of each approval and of each pull request. Without it, a task stops
+  before each page that needs it.
+- [Google Chrome](https://www.google.com/chrome/) in `/Applications`, for the picture of each pull
+  request's explainer.
+
+The line below installs the skill into `~/.agents/skills` and links it into `~/.claude/skills`,
+where Claude Code reads it.
+
+```bash
+npx skills add backnotprop/plannotator/apps/skills/extra --global --agent claude-code --skill plannotator-visual-explainer --yes
+```
 
 Install Plannotator, then open the Inbox one time to turn it on. `plannotator update` installs a
 newer release.
@@ -66,15 +78,6 @@ at the Mac, needs no Inbox ([How a task asks you](when-lem-needs-you.md#how-a-ta
   phone cannot open it, unless you set up Cloudflare Access for it.
   [The board on your phone](phone.md#answer-from-the-inbox) tells more.
 - [plannotator-tui](https://github.com/umputun/agterm/tree/master/cookbook/annotate-in-plannotator-tui) to mark up pane text.
-- [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
-  for the page of a merge that comes to you. Claude Code reads it only from its `skills` folder,
-  so link it there from `~/.agents/skills`. `rm ~/.claude/skills/plannotator-visual-explainer`
-  removes the link.
-
-```bash
-npx skills add backnotprop/plannotator/apps/skills/extra --global
-ln -s ~/.agents/skills/plannotator-visual-explainer ~/.claude/skills/plannotator-visual-explainer
-```
 
 ### Optional
 

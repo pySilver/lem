@@ -10,8 +10,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.command import lem
+from lem.cli.doctor.chrome import PROGRAM as CHROME
 from lem.cli.doctor.rows import gathered
-from unit.settings.doctor.stage import Stage
+from unit.settings.doctor.stage import Stage, script
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -29,7 +30,14 @@ TOOLS = (
     "mailbox-chat.py",
     "cronn",
 )
-SKILLS = ("revmux", "agterm", "agdoc", "backlog", "mailbox-chat")
+SKILLS = (
+    "revmux",
+    "agterm",
+    "agdoc",
+    "backlog",
+    "mailbox-chat",
+    "plannotator-visual-explainer",
+)
 # What a call must not take from the environment of the test's own shell.
 OWN = ("CRONN_", "JEV_", "AGTERM_", "CLAUDE_", "LEM_PLUGIN_ROOT", "LEM_HOOK_BIN")
 
@@ -42,6 +50,7 @@ def furnished(stage: Stage) -> Stage:
     stage.plannotator()
     for name in SKILLS:
         stage.write(f"home/.claude/skills/{name}/SKILL.md", "x")
+    script(stage.apps / CHROME, "Google Chrome 157.0.8103.51")
     stage.mailbox_settings()
     stage.plugins(
         {
@@ -69,6 +78,7 @@ def environment(stage: Stage, **given: str) -> Mapping[str, str]:
         "XDG_CONFIG_HOME": str(stage.config),
         "PATH": f"{stage.bin}:{venv}",
         "LEM_HOOK_BIN": str(venv / "lem-hook"),
+        "LEM_APPS": str(stage.apps),
         **given,
     }
 

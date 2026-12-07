@@ -1,5 +1,5 @@
 """What the rows of `lem doctor` look at: the environment, the user's home, the folder of the
-call, this app's Python, and the programs on the environment's PATH.
+call, this app's Python, the programs on the environment's PATH, and the Mac's folder of apps.
 
 Every row takes one `Look`, so a test gives it a home of its own, a PATH of stand-in scripts and
 Homebrew's prefixes in a temporary folder, and never reaches the owner's own files or tools. A
@@ -28,6 +28,10 @@ RUN_WAIT = 10
 STATUS_WAIT = 2
 # Homebrew's prefixes, on Apple silicon and on Intel.
 BREWS = (Path("/opt/homebrew"), Path("/usr/local"))
+# The Mac's folder of apps, where an app such as Google Chrome is installed; `LEM_APPS`, an
+# absolute path, names another, as a test's machine of its own does.
+APPS = Path("/Applications")
+APPS_NAMED = "LEM_APPS"
 LOOPBACK = "127.0.0.1"
 STATUS = "/api/v1/status"
 OK = 200
@@ -54,8 +58,9 @@ def asked(connection: HTTPConnection) -> int:
 @dataclass(frozen=True, kw_only=True)
 class Look:
     """The environment, the user's home, the folder of the call, the app's Python and its
-    environment's prefix, Homebrew's prefixes, the question to cronn's status, and the question
-    to a joined machine's board whether its agterm runs Live sessions."""
+    environment's prefix, Homebrew's prefixes, the Mac's folder of apps, the question to cronn's
+    status, and the question to a joined machine's board whether its agterm runs Live
+    sessions."""
 
     environ: Mapping[str, str]
     home: Path
@@ -63,6 +68,7 @@ class Look:
     executable: Path = Path(sys.executable)
     prefix: Path = Path(sys.prefix)
     brews: tuple[Path, ...] = BREWS
+    apps: Path = APPS
     status: Callable[[int], bool] = field(default=answers)
     peer_live: Callable[[str, int], tuple[bool | None, str]] = field(default=board_live)
 
@@ -103,4 +109,6 @@ class Look:
 def looked(environ: Mapping[str, str], folder: Path) -> Look:
     """The look of a call of `lem doctor` from `folder`."""
     home = environ.get("HOME") or str(Path.home())
-    return Look(environ=environ, home=Path(home), folder=folder)
+    named = Path(environ.get(APPS_NAMED, ""))
+    apps = named if named.is_absolute() else APPS
+    return Look(environ=environ, home=Path(home), folder=folder, apps=apps)

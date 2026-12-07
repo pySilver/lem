@@ -3,13 +3,14 @@ and the skill `plannotator-visual-explainer`.
 
 Plannotator and its Inbox are required (the owner's ruling of 2026-12-03); the tailnet address is
 recommended, since a question goes to the Inbox with none and only the owner's phone needs it
-(criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`); the skill is recommended,
-since only the page of a merge that comes to the owner uses it. The fixes of the program, the
-Inbox and the skill name the same commands as `docs/install.md`: the install line of
-Plannotator's own install script, `plannotator update`, a bare `plannotator inbox`, which opens
-the Inbox's window and turns it on (`plannotator inbox --help`, 0.29.17), and the install of the
-skill with the link that Claude Code reads. The fix of the tailnet address names the Inbox's own
-switch, `plannotator inbox --tailscale`.
+(criterion 10 of `docs/plans/2026-12-04-questions-on-plannotator.md`); the skill is required,
+since the explainer page of each approval and of each pull request is made with it (the owner,
+2026-12-07: "thats hard requirement for now, not optional"). The fixes of the program, the Inbox
+and the skill name the same commands as `docs/install.md`: the install line of Plannotator's own
+install script, `plannotator update`, a bare `plannotator inbox`, which opens the Inbox's window
+and turns it on (`plannotator inbox --help`, 0.29.17), and the one line that installs the skill
+for Claude Code. The fix of the tailnet address names the Inbox's own switch,
+`plannotator inbox --tailscale`.
 """
 
 from lem.adapters.claude_skill import EXPLAINER
@@ -23,10 +24,14 @@ TESTED_TEXT = "0.29.17"
 UPDATE = "plannotator update"
 START = "plannotator inbox"
 SKILL_NAME = EXPLAINER
-# The install of the skill that Plannotator's install script names. The skills tool (1.9.1, its
-# docs/commands.md) keeps a skill installed with `--global` in ~/.agents/skills, and links it
-# into ~/.claude/skills only when the owner picks Claude Code among its agents.
-ADD_SKILL = "npx skills add backnotprop/plannotator/apps/skills/extra --global"
+# The install of the skill from the folder Plannotator's install script names, for Claude Code
+# alone, with nothing asked: the skills tool (1.10.1, its docs/commands.md and docs/agents.md,
+# read 2026-12-07) keeps a skill installed with `--global` in ~/.agents/skills, and `--agent
+# claude-code` links it into ~/.claude/skills, where Claude Code reads it.
+ADD_SKILL = (
+    "npx skills add backnotprop/plannotator/apps/skills/extra --global --agent claude-code "
+    f"--skill {SKILL_NAME} --yes"
+)
 
 PROGRAM = Row(
     name="plannotator",
@@ -83,10 +88,10 @@ TAILNET = Row(
 )
 EXPLAINER = Row(
     name=f"{SKILL_NAME} skill",
-    need=RECOMMENDED,
+    need=REQUIRED,
     found=False,
     detail=None,
-    used_for="the page of a merge that comes to the owner, which shows the change in pictures",
+    used_for="the explainer page of each approval and of each pull request",
     without_it=None,
     guide=(
         "https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/"
@@ -98,7 +103,7 @@ LINK_IT = (
     "folder, and the second line removes that link"
 )
 ADD_IT = (
-    "Claude Code does not load the skill: the first line installs it into ~/.agents/skills, and "
-    "links it for Claude Code only when the owner picks Claude Code; when this row still fails "
-    "after it, the second line links it into Claude Code's skills folder"
+    "Claude Code does not load the skill, and a task stops before each page that needs it: the "
+    "line installs it into ~/.agents/skills and links it into ~/.claude/skills, where Claude "
+    "Code reads it"
 )

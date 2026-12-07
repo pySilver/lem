@@ -1,5 +1,6 @@
 """A machine for `lem doctor` in a test's own folder: a home, a PATH of stand-in programs,
-Homebrew's prefixes, an app's Python and repositories made of the files git keeps.
+Homebrew's prefixes, a folder of apps, an app's Python and repositories made of the files git
+keeps.
 
 No row of a test looks at the owner's home, his tools or his agterm: the look names this folder
 for each. The connections a row may make are stand-ins: cronn's status records the port it was
@@ -69,6 +70,11 @@ class Stage:
         return self.root / "brew"
 
     @property
+    def apps(self) -> Path:
+        """The Mac's folder of apps."""
+        return self.root / "Applications"
+
+    @property
     def work(self) -> Path:
         """The folder of the call, in no repository."""
         return self.root / "work"
@@ -118,6 +124,7 @@ class Stage:
             executable=self.app / "bin" / "python",
             prefix=self.app,
             brews=(self.brew,),
+            apps=self.apps,
             status=self.status,
             peer_live=self.peer_live,
         )

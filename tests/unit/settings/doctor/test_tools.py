@@ -7,11 +7,12 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.cli.doctor import agents, skill_words, tool_words
+from lem.cli.doctor.chrome import PROGRAM as CHROME
 from lem.cli.doctor.row import reported
 from lem.cli.doctor.rows import gathered
 from lem.cli.doctor.skills import skill_row
 from lem.cli.doctor.tools import cronn_row, gh_row, python_row, tool_row
-from unit.settings.doctor.stage import Stage, named, names
+from unit.settings.doctor.stage import Stage, named, names, script
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -27,7 +28,14 @@ TOOLS = (
     "mailbox-chat.py",
     "cronn",
 )
-SKILLS = ("revmux", "agterm", "agdoc", "backlog", "mailbox-chat")
+SKILLS = (
+    "revmux",
+    "agterm",
+    "agdoc",
+    "backlog",
+    "mailbox-chat",
+    "plannotator-visual-explainer",
+)
 
 
 @pytest.fixture
@@ -44,6 +52,7 @@ def furnished(stage: Stage) -> Stage:
     stage.plannotator()
     for name in SKILLS:
         stage.write(f"home/.claude/skills/{name}/SKILL.md", "x")
+    script(stage.apps / CHROME, "Google Chrome 157.0.8103.51")
     stage.mailbox_settings()
     stage.plugins(
         {
@@ -204,7 +213,10 @@ def test_on_a_bare_machine_one_line_installs_the_formulas_and_one_the_casks(
     report = reported(gathered(stage.look()))
     assert report.brew == (
         "brew install git gh",
-        "brew install --cask umputun/apps/revmux umputun/apps/agterm codex claude-code",
+        (
+            "brew install --cask umputun/apps/revmux umputun/apps/agterm google-chrome codex "
+            "claude-code"
+        ),
     )
 
 
