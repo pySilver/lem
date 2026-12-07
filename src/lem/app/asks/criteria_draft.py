@@ -16,6 +16,7 @@ from lem.app.asks import criteria_folds
 from lem.app.criteria import mode, texts
 from lem.kernel.errors import Refusal
 from lem.model.asks import (
+    criteria_cards,
     criteria_marks,
     criteria_page,
     criteria_pairs,
@@ -30,7 +31,6 @@ from lem.records.base import Frozen
 
 if TYPE_CHECKING:
     from lem.app.criteria.where import Here
-    from lem.model.asks.criteria_cards import Cards
     from lem.records.record import Record
 
 COPY = "criteria.md"
@@ -47,7 +47,7 @@ class Drafted(Frozen, frozen=True, kw_only=True):
 
 
 def drafted(
-    here: Here, record: Record, raw: bytes, cards: Cards | None = None
+    here: Here, record: Record, raw: bytes, cards: criteria_cards.Cards | None = None
 ) -> Drafted:
     """The draft of the ask of the criteria `raw`, the bytes of the task's `criteria.md`, with
     the session's cards `cards` after them."""
@@ -69,7 +69,7 @@ def drafted(
 
 
 def page_of(
-    here: Here, record: Record, kind: Kind, cards: Cards | None
+    here: Here, record: Record, kind: Kind, cards: criteria_cards.Cards | None
 ) -> criteria_page.Page | None:
     """The parts beside the criteria of a page; None for a line, which takes no card (criterion
     11 of the plan): refused when the session gave cards for one."""
@@ -77,7 +77,7 @@ def page_of(
         return criteria_folds.page_of(here, record.task, cards, mode.not_his(record))
     if cards is not None:
         raise Refusal(
-            "criteria-cards",
+            criteria_cards.CODE,
             f"the criteria of {here.slug} are the fast track's one criterion, a line, which "
             "takes no card",
             f"run lem ask put {here.slug} --criteria with no --cards",

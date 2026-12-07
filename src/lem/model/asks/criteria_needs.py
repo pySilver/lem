@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.asks.criteria_above import doubted
+from lem.model.asks.criteria_cards import CODE
 from lem.model.asks.read_words import numbers_of
 
 if TYPE_CHECKING:
@@ -20,7 +21,6 @@ if TYPE_CHECKING:
     from lem.records.grilling import Grilling
     from lem.records.task import Task
 
-CODE = "criteria-cards"
 # The places in the code of the obstacles of a grilling.
 type Places = tuple[str, ...]
 # A code mark of Markdown, which a card's title may put round a place.

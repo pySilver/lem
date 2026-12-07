@@ -66,11 +66,11 @@ def put(
     here = where.acting_of(folder, slug)
     asked_of_him(here)
     raw = texts.bytes_of(here.sheet, "the criteria that wait for the owner's yes")
-    shown = criteria_parts.checked(here, raw, cards)
+    checked_cards = criteria_parts.checked(here, raw, cards)
     if not place.talk(here.read().task, alone_read.word()):
         inboxes.running(plannotator)
     with locks.held(here.folder / recorded.LOCK):
-        done = criteria_ask.written(here, here.read(), raw, shown)
+        done = criteria_ask.written(here, here.read(), raw, checked_cards)
     if done.place == place.IN_INBOX:
         done = send.sent(
             plannotator,
