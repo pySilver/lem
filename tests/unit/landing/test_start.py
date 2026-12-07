@@ -1,7 +1,8 @@
 """`start` (`model/landing/start.py`, `start_said.py`, `begin.py`): a round of the landing
 begins from a ready task, goes on with a round a stop or a red base cut, and starts an open
-task's new round; what it refuses, by its code; the block of a project with no command of the
-checks, and its end (`landing.md` E, "Recovery", "No checks", "Relands")."""
+task's new round, whose line names what started it; what it refuses, by its code; the block of
+a project with no command of the checks, and its end (`landing.md` E, "Recovery", "No checks",
+"Relands"; `docs/plans/2026-12-07-new-round-line-names-its-cause.md`, criteria 1 to 5)."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING, Literal
@@ -11,18 +12,25 @@ from inline_snapshot import snapshot
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import begin, start, start_said
+from lem.model.landing import begin, merge_gap, start, start_said
 from lem.model.landing.world import Due, Held, Rules
+from lem.model.task import spans
+from lem.model.task.span_forms import Given
 from lem.records.holds import Blocked, Parked
 from lem.records.journal.merge import LandAgain
 from lem.records.journal.task import StateNoted
 from lem.records.landing.merge import Refused
+from lem.records.landing.propose import GapRound
 from lem.records.landing.start import Resolution, Started
 from unit.landing.worlds import (
     BRANCH,
+    CHECKED,
     MOMENT,
     OPENED,
+    OTHER,
     PREPARED,
+    READ,
+    RULES,
     STARTED,
     TIP,
     task,
@@ -34,6 +42,31 @@ if TYPE_CHECKING:
 
 FACTS = start.Facts()
 BARE = Rules(base="main")
+# The commit B that a builder or a teammate made on the proposed tip A (`TIP`).
+FIXED = "2" * 40
+# origin's base after it moved past the base the checks ran on, and its tree.
+MOVED = "4" * 40
+MOVED_TREE = "5" * 40
+# The gap the merge agent named on the proposed tip.
+GAP = GapRound(tip=TIP, gap="the export names no date", at=MOMENT)
+GAP_LINE = (
+    "the builder closed the gap the merge agent named with a new commit: the checks run "
+    "again"
+)
+COMMIT_LINE = (
+    "the branch has a new commit since the checks last ran: the checks run again"
+)
+CRITERIA_LINE = (
+    "the tests of the criteria changed since the checks ran: the checks run again"
+)
+DEFINITIONS_LINE = (
+    "the check definitions changed since the checks ran: the checks run again"
+)
+MOVED_LINE = "the base moved: the checks run again"
+CAREFUL_LINE = "the owner called the request careful: the full review runs"
+CONFLICT_LINE = (
+    "the forge calls the pull request conflicting: the branch goes onto the base"
+)
 
 
 def code_of(found: object) -> str:
@@ -61,7 +94,7 @@ def test_a_ready_task_starts_round_one_on_its_branch_and_base() -> None:
     )
     later = MOMENT + timedelta(minutes=1)
     started = replace(started, at=later)
-    after = begin.begun(task("ready"), started)
+    after = begin.begun(task("ready"), started, world())
     assert (after.task.status, after.task.since) == ("landing", later)
     assert after.landing is not None
     assert after.landing.started == started
@@ -151,7 +184,7 @@ def test_with_no_command_of_the_checks_start_blocks_the_task_and_then_takes_it_b
     assert blocked.task.status == "ready"
     assert begin.blocked(blocked, refused, MOMENT) == blocked
     taken = started_of(blocked)
-    assert begin.begun(blocked, taken).task.hold is None
+    assert begin.begun(blocked, taken, world()).task.hold is None
 
 
 def test_a_branch_that_brings_the_first_checks_can_start() -> None:
@@ -190,7 +223,7 @@ def test_an_open_task_starts_a_new_round_counted_and_noted() -> None:
     record = task("open", **OPENED, resolution=resolution, relands=1)
     started = started_of(record, conflicting=True)
     assert (started.round, started.conflicting) == (2, True)
-    after = begin.begun(record, started)
+    after = begin.begun(record, started, world())
     assert after.landing is not None
     assert (after.landing.round, after.landing.relands, after.landing.phase) == (
         2,
@@ -209,7 +242,7 @@ def test_an_open_task_starts_a_new_round_counted_and_noted() -> None:
     assert line.line == (
         "the forge calls the pull request conflicting: the branch goes onto the base"
     )
-    moved = begin.begun(record, started_of(record))
+    moved = begin.begun(record, started_of(record), world())
     last = moved.journal[-1]
     assert isinstance(last, StateNoted)
     assert last.line == "the base moved: the checks run again"
@@ -224,7 +257,7 @@ def test_a_round_cut_by_a_stop_or_a_red_base_goes_on_with_its_record_whole() -> 
         True,
         "a new plan",
     )
-    after = begin.begun(record, started)
+    after = begin.begun(record, started, world())
     assert after.landing is not None
     assert record.landing is not None
     assert replace(after.landing, started=None) == replace(record.landing, started=None)
@@ -277,7 +310,7 @@ def test_a_new_round_only_clears_lems_refusal_of_the_old_tip(
         at=MOMENT,
     )
     record = task("open", **OPENED, refused=refused)
-    after = begin.begun(record, started_of(record, conflicting=True))
+    after = begin.begun(record, started_of(record, conflicting=True), world())
     assert after.landing is not None
     assert after.landing.refused == (refused if keep else None)
 
@@ -293,3 +326,97 @@ def test_a_new_round_has_no_conflict_or_start_over_reason_from_the_old_round() -
         False,
         None,
     )
+
+
+def line_of_round(
+    record: Record, *, conflicting: bool = False, **fields: object
+) -> str:
+    """The state line of the new round that `start` begins for the open task `record` in the
+    world of `fields`."""
+    seen = world(**fields)
+    made = start.decide(record, seen, FACTS, conflicting=conflicting)
+    assert isinstance(made, Started), made
+    last = begin.begun(record, made, seen).journal[-1]
+    assert isinstance(last, StateNoted)
+    assert last.line is not None
+    return last.line
+
+
+def gap_closing(**landing: object) -> Record:
+    """The open task whose merge agent named a gap on the proposed tip, its gap round on
+    record and the span of the gap's builder open, as `lem land gap` writes them."""
+    record = task("open", **{**OPENED, **landing})
+    return merge_gap.begun(record, gap_round=GAP)
+
+
+def gap_ended(record: Record) -> Record:
+    """`record` after the session ended the span of the gap's builder."""
+    given = Given(name="builder", edge="end", job=merge_gap.BUILDER)
+    return spans.marked(record, given=given, now=MOMENT)
+
+
+def criteria_changed(record: Record) -> Record:
+    """`record` whose criteria, their tests among them, changed after the run of the
+    checks."""
+    criteria = replace(record.task.criteria, digest="after")
+    return replace(record, task=replace(record.task, criteria=criteria))
+
+
+def test_the_close_of_a_gap_names_the_gap_also_on_a_moved_base() -> None:
+    record = gap_closing()
+    assert line_of_round(record, tip=FIXED, local=FIXED) == GAP_LINE
+    moved = {"base": MOVED, "base_tree": MOVED_TREE, "base_in_tip": False}
+    assert line_of_round(record, tip=FIXED, local=FIXED, **moved) == GAP_LINE
+
+
+def test_any_other_new_commit_names_the_commit() -> None:
+    plain = task("open", **OPENED)
+    assert line_of_round(plain, tip=FIXED, local=FIXED) == COMMIT_LINE
+    older = merge_gap.begun(task("open", **OPENED), gap_round=replace(GAP, tip=OTHER))
+    assert line_of_round(older, tip=FIXED, local=FIXED) == COMMIT_LINE
+    ended = gap_ended(gap_closing())
+    assert line_of_round(ended, tip=FIXED, local=FIXED) == COMMIT_LINE
+
+
+def test_a_changed_test_of_the_criteria_or_definition_of_the_checks_names_it() -> None:
+    checked = replace(CHECKED, criteria_digest="before")
+    record = task("open", **{**OPENED, "checked": checked})
+    assert line_of_round(criteria_changed(record)) == CRITERIA_LINE
+    setup = replace(RULES, setup=("make setup",))
+    unchanged = criteria_changed(
+        task("open", **{**OPENED, "checked": replace(checked, criteria_digest="after")})
+    )
+    assert line_of_round(unchanged, rules=setup) == DEFINITIONS_LINE
+    assert line_of_round(criteria_changed(record), rules=setup) == CRITERIA_LINE
+
+
+def test_any_other_run_that_holds_no_more_on_the_tip_names_its_why() -> None:
+    red = task("open", **{**OPENED, "checked": replace(CHECKED, outcome="red")})
+    assert line_of_round(red) == "the checks of this tip are red: the checks run again"
+    none = task("open", **{**OPENED, "checked": None})
+    assert line_of_round(none) == (
+        "no run of the checks covers this tip on its base: the checks run again"
+    )
+
+
+def test_a_moved_base_alone_says_the_base_moved_and_a_conflict_keeps_its_line() -> None:
+    asked = replace(READ, base=MOVED, base_tree=MOVED_TREE, base_call="another round")
+    record = task("open", **{**OPENED, "reads": (asked,)})
+    moved = {"base": MOVED, "base_tree": MOVED_TREE, "base_in_tip": False}
+    assert line_of_round(record, **moved) == MOVED_LINE
+    assert line_of_round(record, conflicting=True, **moved) == CONFLICT_LINE
+
+
+def test_the_owners_careful_word_and_a_conflict_come_before_a_gap() -> None:
+    gap = gap_closing()
+    careful = replace(gap, task=replace(gap.task, owner_careful=MOMENT))
+    assert line_of_round(careful, tip=FIXED, local=FIXED) == CAREFUL_LINE
+    assert line_of_round(careful) == CAREFUL_LINE
+    assert line_of_round(gap, conflicting=True, tip=FIXED, local=FIXED) == (
+        CONFLICT_LINE
+    )
+
+
+def test_an_open_landing_with_no_proposal_says_so() -> None:
+    record = task("open", **{**OPENED, "proposed": None})
+    assert line_of_round(record) == "no proposal is on record: the checks run again"

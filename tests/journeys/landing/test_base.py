@@ -18,7 +18,8 @@ from msgspec.structs import replace
 
 from fakes.repo import run_git, write
 from journeys.agent import small_built, small_landed
-from journeys.landing.test_merge import owner
+from journeys.landing.test_merge import ROUND, moved, owner
+from journeys.landing.test_merge import read as merge_read
 from journeys.landing.test_propose import propose_with
 from journeys.landing.test_review import UNDER, file_step, recorded, reviewed
 from journeys.landing.test_review import brief as review_brief
@@ -741,6 +742,50 @@ def test_a_conflict_needs_a_fresh_merge_read_after_a_nit_or_a_careful_call(
     case: str,
 ) -> None:
     reproposed_conflict(capsys, made(tmp_path, monkeypatch), case=case)
+
+
+def test_a_conflict_wake_github_no_longer_backs_starts_the_round_the_new_commit_names(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    assert world.record()["task"]["status"] == "open"
+    commit_in(world, "NOTES.md", "a note\n", "docs: add a note")
+    ok(CONFLICTING(capsys, world))
+    kept = landing(world)
+    assert kept["started"].get("conflicting", False) is False
+    states = [entry for entry in world.record()["journal"] if entry["kind"] == "state"]
+    assert states[-1]["line"] == (
+        "the branch has a new commit since the checks last ran: the checks run again"
+    )
+
+
+def test_a_conflict_wake_on_a_base_that_moved_alone_says_the_base_moved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    tip = landing(world)["proposed"]["tip"]
+    moved(world)
+    asked = merge_read(capsys, world, ROUND)
+    assert asked["result"]["base_call"] == "another round"
+    ok(CONFLICTING(capsys, world))
+    kept = landing(world)
+    assert head(world) == tip
+    assert kept["started"].get("conflicting", False) is False
+    states = [entry for entry in world.record()["journal"] if entry["kind"] == "state"]
+    assert states[-1]["line"] == "the base moved: the checks run again"
+
+
+def test_a_conflict_wake_on_a_task_that_is_not_open_is_refused(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "start")
+    said = refused(CONFLICTING(capsys, world), "status")
+    assert "--conflicting is for an open task" in said["why"]
+    assert world.record()["task"]["status"] == "ready"
+    assert (world.record().get("landing") or {}).get("started") is None
 
 
 # Each new effect of `start` and `base` on its path, by the act's name and count: the stopped

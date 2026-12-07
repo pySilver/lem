@@ -1,7 +1,11 @@
 """`lem land start`: a round of the landing begins, and the task is `landing`. It has no effect
 outside the record: a task whose project names no command of the checks is blocked, and an
 open task whose pull request the forge calls conflicting starts its new round with
-`--conflicting` whatever step was due."""
+`--conflicting` whatever step was due. A wake with `--conflicting` after the forge stopped
+calling the pull request conflicting starts the round the due step names, which is a conflict
+round only when GitHub's refusal of a merge for a conflict is kept (`conflict_kept.asks_round`);
+the round's line follows its flag (`begin.line_of`). `--conflicting` on a task that is not open
+is refused."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -40,7 +44,7 @@ def act(
             )
         raise start_said.waits(started, record.task.slug, link)
     review_archive.before_start(record, context.folder)
-    context.write(record, partial(begin.begun, started=started))
+    context.write(record, partial(begin.begun, started=started, world=world))
     return started
 
 
@@ -57,19 +61,28 @@ def called(context: frame.Context) -> bool:
     return pull.mergeable == "conflicting" and pull.head == landing.proposed.tip
 
 
+def conflict_round(context: frame.Context, link: str | None) -> Started:
+    """The round of a wake for a conflict: a conflict round while the forge calls the pull
+    request conflicting (`called`); else the start is due as any step is, and its round is a
+    conflict round only as `start.decide` makes it one, so that its flag and its line follow
+    GitHub. A task that is not open keeps the flag, so that `start.decide` refuses it
+    (`start_said.not_open`)."""
+    if called(context):
+        return act(context, conflicting=True, link=link)
+    allowed = step.allowed(context, "start")
+    opened = allowed.record.task.status == "open"
+    return act(allowed, conflicting=not opened, link=link)
+
+
 def woken(folder: Path, slug: str, link: str | None) -> Envelope:
-    """`lem land start SLUG --conflicting`: the start is due when the forge calls the pull
-    request conflicting, else as any step is."""
+    """`lem land start SLUG --conflicting`: the round of a wake for a conflict
+    (`conflict_round`)."""
     workspace = places.workspace(folder)
     tasks.read(workspace.state, slug)
     now = clock.now()
     with steps.step(workspace.state, slug, "start", now):
         context = step.opened(workspace, slug, now)
-        if not called(context):
-            context = step.allowed(context, "start")
-        outcome = msgspec.Raw(
-            msgspec.json.encode(act(context, conflicting=True, link=link))
-        )
+        outcome = msgspec.Raw(msgspec.json.encode(conflict_round(context, link)))
         following = say.following(slug, step.looked(context))
     return Envelope(ok=True, outcome=outcome, following=following)
 

@@ -51,7 +51,7 @@ def test_a_start_begins_the_next_round_of_an_open_task_and_goes_on_with_any_othe
     assert found.round == landing.round + (1 if opened else 0)
     assert (found.branch, found.base_ref) == (world.branch, world.rules.base)
     assert not conflicting or record.task.status == "open"
-    begun = begin.begun(record, found)
+    begun = begin.begun(record, found, world)
     after = begun.landing
     assert after is not None
     assert (begun.task.status, begun.task.hold, after.phase) == (

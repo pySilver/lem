@@ -93,7 +93,7 @@ def test_githubs_conflict_kept_for_the_tip_takes_a_new_round_onto_the_base() -> 
     started = start.decide(record, seen, start.Facts(), conflicting=False)
     assert isinstance(started, Started)
     assert started.conflicting
-    journal = begin.begun(record, started).journal
+    journal = begin.begun(record, started, seen).journal
     assert journal[-2:] == (
         LandAgain(at=MOMENT, round=2, relands=1, conflicting=True),
         StateNoted(
@@ -111,7 +111,7 @@ def test_the_conflict_round_goes_onto_the_newest_base_whatever_run_covers_the_ti
     record = opened(refused=CONFLICT)
     started = start.decide(record, facing(), start.Facts(), conflicting=False)
     assert isinstance(started, Started)
-    preparing = begin.begun(record, started)
+    preparing = begin.begun(record, started, facing())
     lagging = moved(pull=replace(SEEN, behind=False), base_in_tip=False)
     assert not lagging.base_conflict
     assert isinstance(checks.holds(task(**PREPARED), lagging), Held)
