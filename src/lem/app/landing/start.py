@@ -4,7 +4,8 @@ open task whose pull request the forge calls conflicting starts its new round wi
 `--conflicting` whatever step was due. A wake with `--conflicting` after the forge stopped
 calling the pull request conflicting starts the round the due step names, which is a conflict
 round only when GitHub's refusal of a merge for a conflict is kept (`conflict_kept.asks_round`);
-the round's line follows its flag (`begin.line_of`)."""
+the round's line follows its flag (`begin.line_of`). `--conflicting` on a task that is not open
+is refused."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -64,10 +65,13 @@ def conflict_round(context: frame.Context, link: str | None) -> Started:
     """The round of a wake for a conflict: a conflict round while the forge calls the pull
     request conflicting (`called`); else the start is due as any step is, and its round is a
     conflict round only as `start.decide` makes it one, so that its flag and its line follow
-    GitHub."""
+    GitHub. A task that is not open keeps the flag, so that `start.decide` refuses it
+    (`start_said.not_open`)."""
     if called(context):
         return act(context, conflicting=True, link=link)
-    return act(step.allowed(context, "start"), conflicting=False, link=link)
+    allowed = step.allowed(context, "start")
+    opened = allowed.record.task.status == "open"
+    return act(allowed, conflicting=not opened, link=link)
 
 
 def woken(folder: Path, slug: str, link: str | None) -> Envelope:
