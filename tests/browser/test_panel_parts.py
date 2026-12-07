@@ -1,26 +1,44 @@
 """Read the parts of a task's panel that change with the screen: the header a phone folds, which
 follows the task when GitHub closes its pull request, and a change of the criteria and a
 before-and-after pair of wide pictures, each side by side on a computer and one under the other on
-a phone, each picture opened large over the same page by a click."""
+a phone, each picture opened large over the same page by a click; the icon of green or not green
+level with the first line of its words, and the plain links of the panel's cards in the board's
+own link look, each whole in its card on a phone and on a computer."""
 
 import struct
 import zlib
+from io import BytesIO
 from typing import TYPE_CHECKING
 
+import msgspec
+from PIL import Image
 from playwright.sync_api import expect
 
 from browser.board_ui import RECEIPT, STOCK, STREAM_WAIT, box, visit
 from browser.chromium import DESKTOP, PHONE
 from fakes.repo import git_env, run_git
+from fixtures.board import columns, frame, panel
 from fixtures.board.moments import NOW
+from fixtures.board.receipt import SLUG
+from fixtures.board.shown import document, since, task
+from fixtures.board.waiting import reasons
 from lem.adapters.git_cli import GitCli
 from lem.board.duties import context, forge
 from lem.board.duties.memory import MEMORY
+from lem.board.inputs.page import Page as Drawn
+from lem.board.inputs.parts import Link
+from lem.board.inputs.task.cards import Breaker, Verdict
+from lem.board.inputs.task.overview import Overview, Pruned, Put
+from lem.board.inputs.ways import Way
+from lem.board.pages.render import section
+from lem.board.views.panel.verdict import ALERT, GREEN, not_green
 from lem.ports.forge_facts import Pull
 from lem.store import places
 
 if TYPE_CHECKING:
     import pytest
+    from playwright.sync_api import Locator
+    from playwright.sync_api import Page as PlaywrightPage
 
     from browser.conftest import OpenWindow
     from browser.server import Board
@@ -31,6 +49,7 @@ APPROVAL = "#approve-criteria"
 PAIR = "#shots-form"
 # A picture opened large over the board (PhotoSwipe, controllers/pictures.js).
 LARGE = "#pictures-large .pswp"
+NOT_YET = "green or not green comes with the proposal, after the checks and the review"
 
 
 def test_the_phone_folds_the_header_and_a_closed_pull_request_drops_the_task(
@@ -172,3 +191,382 @@ def test_a_pair_of_wide_pictures_sits_side_by_side_in_its_card_and_fits_a_phone(
             assert len(context.pages) == 1
             page.keyboard.press("Escape")
             expect(page.locator(LARGE)).to_have_count(0)
+
+
+# The four states of the box that says green or not green, each a verdict as `verdict.py`
+# words it.
+VERDICTS = (
+    Verdict(look="quiet", icon="clock", word="not proposed yet:", text=NOT_YET),
+    Verdict(look="done", icon="check", word="green:", text=GREEN),
+    Verdict(
+        look="you",
+        icon=ALERT,
+        word=not_green(2),
+        reasons=msgspec.structs.replace(
+            reasons("v", None), rows=reasons("v", None).rows[:2]
+        ),
+    ),
+    Verdict(look="you", icon=ALERT, word=not_green(0)),
+)
+WIDTHS = ((1280, 900), (375, 812))
+# A file name that no space breaks, as a file of the task's own may have.
+LONG = "breaker-1-the-build-stopped-on-the-refund-line-of-the-receipt-and-its-total.md"
+FIVE = "5 important decisions wait for a look"
+INBOX = Link(
+    href="https://inbox.example/threads/refund-line-on-receipt",
+    label="Inbox",
+    title="Open the task’s thread in the Inbox",
+    out=True,
+)
+
+
+def stopped(*, waits: bool, artifact: Link) -> Breaker:
+    """The card "The build stopped" with its document, its handoff and a way through the
+    Inbox, waiting for the owner or not."""
+    return Breaker(
+        waits=waits,
+        head="The build stopped · breaker 1",
+        why="The plan's task 2 failed twice",
+        at=since(30, "30m"),
+        document=document("breaker-1", "The build stopped: see [the plan](plan.md)."),
+        artifact=artifact,
+        handoff=Link(
+            href=task(SLUG, "artifacts/handoff.md"),
+            label="the handoff",
+            title="Open the handoff on Artifacts",
+            icon="file-lines",
+            frame=True,
+        ),
+        ways=(
+            Way(
+                said="Answer in the Inbox, or type your answer in the task’s session on the Mac.",
+                link=INBOX,
+                kind="inbox",
+            ),
+        ),
+    )
+
+
+def cards(*, waits: bool = True, label: str = "breaker-1.md") -> Overview:
+    """The Overview with every card that holds a plain link: earlier events, the merge
+    review, the build stopped (parked when it does not wait), and what we are building with 5
+    important decisions."""
+    overview = panel.OVERVIEW
+    assert overview.review is not None and overview.building is not None
+    assert overview.building.important is not None
+    artifact = Link(
+        href=task(SLUG, f"artifacts/{label}"),
+        label=label,
+        title=f"Open {label} on Artifacts",
+        icon="file-lines",
+        frame=True,
+    )
+    return msgspec.structs.replace(
+        overview,
+        pruned=Pruned(
+            events="412 events became one summary",
+            kept="It keeps the task’s record and its documents",
+            went="The rest went with them",
+            files="Its folder holds 11 files",
+            artifacts=Link(
+                href=task(SLUG, "artifacts"),
+                label="Artifacts",
+                title="Open the tab Artifacts · key 5",
+                icon="folder",
+                frame=True,
+            ),
+        ),
+        review=msgspec.structs.replace(overview.review, artifact=artifact),
+        parked=None
+        if waits
+        else Put(since="Parked 2h ago", why="He waits for the shop’s answer"),
+        breaker=stopped(waits=waits, artifact=artifact),
+        building=msgspec.structs.replace(
+            overview.building,
+            important=msgspec.structs.replace(
+                overview.building.important,
+                label=label if label != "breaker-1.md" else FIVE,
+            ),
+        ),
+    )
+
+
+def drawn(board: Board, page: PlaywrightPage, overview: Overview) -> None:
+    """Draw the panel with `overview` on the board's own address, with its own styles."""
+    url = f"{board.url}/"
+    source = section(
+        "page.html",
+        Drawn(
+            frame=frame.FRAME,
+            tasks=columns.TASKS,
+            panel=msgspec.structs.replace(panel.OPEN, overview=overview),
+        ),
+    )
+    page.route(
+        url,
+        lambda route, *, body=source: route.fulfill(
+            content_type="text/html", body=body
+        ),
+    )
+    page.route("**/stream?**", lambda route: route.abort())
+    visit(page, url, "#panel")
+
+
+def verdict_at(page: PlaywrightPage) -> dict[str, float]:
+    """The middle of the verdict's icon and of the first line box of its words, the bottom of
+    its words, and where its list of reasons stands, if it has one."""
+    return page.locator("#verdict").evaluate(
+        """card => {
+          const mark = card.querySelector(':scope > svg.ic').getBoundingClientRect();
+          const words = [...card.querySelector(':scope > b').getClientRects()];
+          const listed = card.querySelector(':scope > .reasons');
+          const inside = card.getBoundingClientRect();
+          const said = {
+            icon: mark.top + mark.height / 2,
+            line: words[0].top + words[0].height / 2,
+            first_top: words[0].top,
+            first_bottom: words[0].bottom,
+            last_bottom: words.at(-1).bottom,
+            content_left: inside.left + parseFloat(getComputedStyle(card).paddingLeft),
+            overflow: card.scrollWidth - card.clientWidth,
+          };
+          if (listed) {
+            const at = listed.getBoundingClientRect();
+            said.list_top = at.top;
+            said.list_left = at.left;
+          }
+          return said;
+        }"""
+    )
+
+
+def test_the_verdict_icon_sits_level_with_the_first_line_of_its_words(
+    board: Board,
+    window: OpenWindow,
+    subtests: pytest.Subtests,
+) -> None:
+    for screen in WIDTHS:
+        page = window(screen, phone=screen[0] < 700).pages[0]
+        for shown in VERDICTS:
+            with subtests.test(screen=screen, word=shown.word):
+                drawn(
+                    board, page, msgspec.structs.replace(panel.OVERVIEW, verdict=shown)
+                )
+                found = verdict_at(page)
+                assert abs(found["icon"] - found["line"]) <= 1, found
+                assert found["first_top"] <= found["icon"] <= found["first_bottom"], (
+                    found
+                )
+                assert found["overflow"] <= 1, found
+                if shown.reasons is None:
+                    assert "list_top" not in found, found
+                    continue
+                expect(page.locator("#verdict .reasons > li")).to_have_count(2)
+                assert found["list_top"] >= found["last_bottom"], found
+                assert abs(found["list_left"] - found["content_left"]) <= 1, found
+
+
+# The look of a link of the board's own (`board.css`, `.app .inbox-link, .app .rtext a, ...`),
+# read from a link of that rule beside the link it is compared with, and the warning color.
+LOOK = """link => {
+  const probe = document.createElement('a');
+  probe.className = 'inbox-link';
+  probe.href = '#look';
+  probe.textContent = 'look';
+  link.parentElement.append(probe);
+  const warn = document.createElement('span');
+  warn.style.color = 'var(--you)';
+  link.parentElement.append(warn);
+  const keys = ['color', 'text-decoration-line', 'text-decoration-color', 'text-underline-offset'];
+  const got = getComputedStyle(link), want = getComputedStyle(probe);
+  const said = {
+    got: keys.map(key => got.getPropertyValue(key)),
+    want: keys.map(key => want.getPropertyValue(key)),
+    warn: getComputedStyle(warn).color,
+  };
+  probe.remove();
+  warn.remove();
+  const icon = link.querySelector('svg.ic');
+  if (icon) {
+    const range = document.createRange();
+    range.selectNodeContents(link);
+    range.setStartAfter(icon);
+    const words = range.getClientRects()[0];
+    const mark = icon.getBoundingClientRect();
+    said.icon_color = getComputedStyle(icon).color;
+    said.gap = words.left - mark.right;
+    said.icon = mark.top + mark.height / 2;
+    said.first_top = words.top;
+    said.first_bottom = words.bottom;
+  }
+  return said;
+}"""
+
+
+class Look(msgspec.Struct, frozen=True, kw_only=True):
+    """What `LOOK` reads of a link: its color, underline, underline's color and offset, those of
+    a link of the board's own, the warning color, and, when it has an icon, the icon's color,
+    the gap after it, its middle, and the top and bottom of the first line of its words."""
+
+    got: list[str]
+    want: list[str]
+    warn: str
+    icon_color: str | None = None
+    gap: float | None = None
+    icon: float = 0
+    first_top: float = 0
+    first_bottom: float = 0
+
+
+def look_of(link: Locator) -> Look:
+    """What `LOOK` reads of `link`."""
+    return msgspec.convert(link.evaluate(LOOK), Look)
+
+
+def icon_on_first_line(found: Look) -> None:
+    """Check that the icon of a link stands on the first line of its words, a gap before them."""
+    if found.gap is None:
+        return
+    assert 3 <= found.gap <= 8, found
+    assert found.first_top <= found.icon <= found.first_bottom, found
+
+
+def looks_like_the_board(link: Locator) -> Look:
+    """Check that `link` has the board's link look and a gap after its icon; its reading."""
+    found = look_of(link)
+    assert found.got == found.want, found
+    icon_on_first_line(found)
+    return found
+
+
+def test_the_decisions_line_takes_the_board_link_look_in_light_and_dark(
+    board: Board,
+    window: OpenWindow,
+) -> None:
+    for dark in (False, True):
+        page = window(DESKTOP, dark=dark).pages[0]
+        drawn(board, page, cards())
+        line = page.locator("#building > a", has_text=FIVE)
+        expect(line).to_have_text(FIVE)
+        found = looks_like_the_board(line)
+        assert found.icon_color == found.warn, found
+        assert found.warn != found.want[0], found
+
+
+# Chromium's own colors of a link: blue before a visit, purple after one.
+BROWSER_LINKS = ((0, 0, 238), (85, 26, 139))
+
+
+def browser_colored(picture: bytes) -> int:
+    """The pixels of `picture` near a color the browser gives a link of no style."""
+    with Image.open(BytesIO(picture)) as image:
+        data = image.convert("RGB").tobytes()
+        return sum(
+            1
+            for pixel in zip(data[0::3], data[1::3], data[2::3], strict=True)
+            if any(
+                sum(abs(got - want) for got, want in zip(pixel, color, strict=True))
+                < 60
+                for color in BROWSER_LINKS
+            )
+        )
+
+
+def test_the_decisions_line_opens_its_tab_and_keeps_its_color_once_clicked(
+    board: Board,
+    window: OpenWindow,
+) -> None:
+    page = window(DESKTOP).pages[0]
+    visit(page, board.task(RECEIPT), "#building")
+    page.locator("#building > a", has_text="important decision").click()
+    expect(page.locator("#ptab-criteria")).to_have_attribute("aria-current", "page")
+    expect(page.locator("#decisions")).to_be_visible()
+    visit(page, board.task(RECEIPT), "#building")
+    line = page.locator("#building > a", has_text="important decision")
+    assert browser_colored(line.screenshot()) == 0
+    looks_like_the_board(line)
+
+
+def test_every_plain_link_of_a_panel_card_takes_the_board_link_look(
+    board: Board,
+    window: OpenWindow,
+    subtests: pytest.Subtests,
+) -> None:
+    plain = (
+        "#pruned > a",
+        "#merge-review > a",
+        "#breaker > a >> nth=0",
+        "#breaker > a >> nth=1",
+        "#breaker .answer-way a",
+    )
+    for dark in (False, True):
+        page = window(DESKTOP, dark=dark).pages[0]
+        for waits in (True, False):
+            drawn(board, page, cards(waits=waits))
+            expect(page.locator("#parked-card")).to_have_count(0 if waits else 1)
+            for where in plain:
+                with subtests.test(dark=dark, waits=waits, link=where):
+                    link = page.locator(where)
+                    expect(link).to_have_count(1)
+                    looks_like_the_board(link)
+            with subtests.test(dark=dark, waits=waits, link="their own"):
+                inside = page.locator("#breaker .md a").first
+                expect(inside).to_have_text("the plan")
+                found = look_of(inside)
+                assert found.got[1] == "underline", found
+                assert found.got[2] == found.got[0], found
+                ref = page.locator("#verdict .rs-to").first
+                assert (
+                    ref.evaluate("link => getComputedStyle(link).textDecorationLine")
+                    == "none"
+                )
+
+
+def test_the_changed_links_and_the_verdict_stay_whole_on_a_phone_and_a_desktop(
+    board: Board,
+    window: OpenWindow,
+    subtests: pytest.Subtests,
+) -> None:
+    links = (
+        "#building > a",
+        "#pruned > a",
+        "#merge-review > a",
+        "#breaker > a >> nth=0",
+        "#breaker > a >> nth=1",
+        "#breaker .answer-way a",
+    )
+    for screen in WIDTHS:
+        page = window(screen, phone=screen[0] < 700).pages[0]
+        for label in ("breaker-1.md", LONG):
+            drawn(board, page, cards(label=label))
+            for where in links:
+                with subtests.test(screen=screen, label=label, link=where):
+                    link = page.locator(where)
+                    card = link.locator(
+                        "xpath=ancestor::section[contains(@class, 'card')][1]"
+                    )
+                    icon_on_first_line(look_of(link))
+                    within(link, card)
+            with subtests.test(screen=screen, label=label, link="verdict"):
+                within(page.locator("#verdict > b"), page.locator("#verdict"))
+
+
+# The left and right ends of every line box of a part's words.
+ENDS = """part => {
+  const range = document.createRange();
+  range.selectNodeContents(part);
+  const lines = [...range.getClientRects()];
+  return [Math.min(...lines.map(line => line.left)), Math.max(...lines.map(line => line.right))];
+}"""
+
+
+def within(part: Locator, card: Locator) -> None:
+    """Check that `part` and each line of its words stand inside `card`, and that `card`
+    does not scroll sideways."""
+    x, _, w, _ = box(part)
+    left, right = part.evaluate(ENDS)
+    card_x, _, card_w, _ = box(card)
+    edge = card_x + card_w + 1
+    assert card_x - 1 <= min(x, left), (box(part), left, box(card))
+    assert max(x + w, right) <= edge, (box(part), right, box(card))
+    assert card.evaluate("card => card.scrollWidth <= card.clientWidth + 1")

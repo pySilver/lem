@@ -292,6 +292,10 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
 /* green or not green */
 .verdict { --actor: var(--quiet); --ink: color-mix(in srgb, var(--actor) 58%, var(--fg)); box-shadow: inset 3px 0 0 var(--actor); }
 .verdict.a-done { --actor: var(--ok); } .verdict.a-you { --actor: var(--you); }
+/* its icon in a box as tall as a line of its words, at the top of the line: the icon's middle is the
+   middle of the first line, at any size of the words */
+.app .verdict { line-height: 20px; }
+.app .verdict > .ic { height: 20px; vertical-align: top; }
 
 /* what runs now */
 .now { position: relative; overflow: hidden; border-color: color-mix(in srgb, var(--actor) 35%, var(--line)); }
@@ -943,7 +947,13 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 /* ==== how a task reads: its documents, stories, charts, pictures and reasons ==== */
 
 /* links to a pull request, wherever a line names one */
-.app .inbox-link, .app .rtext a, .app .now-body a, .app .tc-line a, .app .p-key a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
+.app .inbox-link, .app .card-link, .app .rtext a, .app .now-body a, .app .tc-line a, .app .p-key a { color: var(--accent-ink); text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 45%, transparent); text-underline-offset: 3px; }
+/* a plain link of a panel card: its icon in a box as tall as the first line of its words, a gap after
+   it that no line break splits, and a long file name that wraps inside the card; the icon of the
+   important decisions in the warning's color */
+.app .card-link { display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; line-height: 20px; overflow-wrap: anywhere; }
+.app .card-link > .ic { align-self: flex-start; height: 20px; }
+.app .card-link.warns > .ic { color: var(--you); }
 .app .rtext code, .app .now-body code, .app .reasons code, .app .wrow code, .app .facts code, .app .p-ask code, .app .tc-line code {
   font: var(--text-sm) var(--mono); padding: 0 4px; border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line); overflow-wrap: anywhere; }
 
@@ -1058,7 +1068,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .rs-to .ic { font-size: var(--text-xs); }
 .app .rs-to:hover { text-decoration: underline; }
 .app .rs-detail { margin: 0 0 8px 20px; padding-left: 12px; border-left: 1px solid var(--line-strong); display: flex; flex-direction: column; gap: 4px; list-style: none; font-size: var(--text-body); line-height: 1.5; color: var(--dim); overflow-wrap: anywhere; }
-.app .verdict .reasons { margin-top: 8px; }
+.app .verdict .reasons { margin-top: 8px; line-height: 1.5; }
 .app .row .reasons, .app .wrow .reasons { margin-top: 4px; }
 
 /* a decision's story: the case, why, this or that, who took it, the chart */
