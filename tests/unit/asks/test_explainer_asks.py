@@ -7,7 +7,6 @@ page; criterion 8, the stop at the put names the skill and `lem doctor`."""
 
 import json
 import re
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -165,7 +164,7 @@ def test_criterion_1_a_line_needs_no_explainer(
     assert LINE.search(stored_text(checkout, ask)) is None
 
 
-def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
+def test_criterion_1_a_task_without_the_owner_is_refused_before_its_explainer() -> None:
     task_record = record(world.SLUG, status="shaping", hold=world.INTERVIEW)
     question = Question(
         number=1,
@@ -192,11 +191,11 @@ def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
         autonomous=True,
         mode="alone",
     )
-    now = datetime(2026, 12, 7, 9, tzinfo=UTC)
-    _, done = placed.placed(alone_record, ask, now, found=False)
-    assert done.taken
+    with pytest.raises(Refusal) as unasked:
+        placed.placed(alone_record, ask, found=False)
+    assert unasked.value.code == "autonomous"
     with pytest.raises(Refusal) as refused:
-        placed.placed(task_record, ask, now, found=False)
+        placed.placed(task_record, ask, found=False)
     assert refused.value.code == "explainer-missing"
 
 

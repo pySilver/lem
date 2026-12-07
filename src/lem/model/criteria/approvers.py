@@ -3,8 +3,9 @@
 The owner's own yes is always allowed and always makes a new number, but not while his No to
 the wait that stands is on record. Lem's approval in his name (the fast track) and the lead's
 after a clear read (the standard track from a complete request) are only a task's first
-contract. An approval without him (`alone`) is for a night's task, or for a task of the day that
-goes alone now (`alone_approval.py`); it is never his yes.
+contract. An approval without him (`alone`) is for a night's task by its own rule (`by_night`), or
+for any other task that runs without him by the rule of `alone_approval.py`: one the key `--auto`
+opened, or one that went alone by his word on Lem 0.4.26; it is never his yes.
 """
 
 from typing import TYPE_CHECKING
@@ -24,8 +25,8 @@ CHANGES = "a criterion changes through its record: lem decisions criterion SLUG 
 
 def no_on_record(task: Task, by: str) -> Refusal | None:
     """His No to the wait that stands refuses his yes (`by` `owner`), and an approval without
-    him on the night's path: the first answer counts, and the No changes the criteria first. A
-    task of the day that goes alone is approved over it (criterion 2 of
+    him on the night's path: the first answer counts, and the No changes the criteria first. Any
+    other task that runs without him is approved over it (criterion 2 of
     `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`)."""
     owner = by == "owner"
     night = by == "alone" and alone.night_path(task)
@@ -61,7 +62,7 @@ def first_contract(task: Task, by: str) -> Refusal | None:
 
 def by_lem(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
     """Lem approves the fast track's one criterion in his name only when the request is his
-    own sentence, in a night's task too, and never in a task of the day that goes alone: its
+    own sentence, in a night's task too, and never in any other task that runs without him: its
     criterion takes the personas' read and an approval without him."""
     if sheet.size != "small":
         return Refusal(
@@ -89,14 +90,14 @@ def by_lem(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
 
 def grew(kept: Approval, sheet: Sheet) -> bool:
     """Whether a fast-track task approved without him grew into a full change, which needs that
-    track's approval: in a night's task, or in a task of the day that goes alone."""
+    track's approval: in a night's task, or in any other task that runs without him."""
     return kept.by == "alone" and kept.size == "small" and sheet.size == "full"
 
 
 def by_alone(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
-    """An approval without him: a night's task on its own path, or a task of the day that goes
-    alone now by its way (`alone_approval.py`). A night's task after his first word on it, "with
-    me" or "go alone", is one of the day."""
+    """An approval without him: a night's task on its own path, or a task off it that runs
+    without him (`alone_approval.py`). A night's task of Lem 0.4.26 after his first word on it,
+    "with me" or "go alone", is off the night's path."""
     if not alone.night_path(task):
         rule = alone.alone(task)
         approvals = task.criteria.approvals

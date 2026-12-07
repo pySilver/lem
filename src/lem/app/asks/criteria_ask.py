@@ -4,14 +4,13 @@
 kept in the record, where each older criteria's ask that still waits is withdrawn in the same
 write.
 
-Its place is read in that write, from the record it changes and the owner's word on the machine
-read inside it (`model/asks/placed.py`, `criteria_kept`): in a talk it waits in the session and
-attaches nothing, and otherwise it goes to the Inbox with the copy attached. The check of a task
-that goes alone runs again there (`criteria_put.asked_of_him`): a "go alone" said since the
-session's first check refuses the ask in the write, and nothing of it goes on record but its
-stored file. The standard track's page carries the explainer the session names, whose line its
-stored file holds under its title, and which an ask of the Inbox attaches (`explained.py`); a
-write that refuses it for its explainer leaves no stored file."""
+Its place is read in that write, from the record it changes (`model/asks/placed.py`,
+`criteria_kept`): in a talk it waits in the session and attaches nothing, and otherwise it goes to
+the Inbox with the copy attached. The check of a task that runs without the owner off the night's
+path runs again there (`criteria_put.asked_of_him`): it refuses the ask in the write, and nothing
+of it goes on record but its stored file. The standard track's page carries the explainer the
+session names, whose line its stored file holds under its title, and which an ask of the Inbox
+attaches (`explained.py`); a write that refuses it for its explainer leaves no stored file."""
 
 from dataclasses import dataclass
 from functools import partial

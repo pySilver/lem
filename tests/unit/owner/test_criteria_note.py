@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from lem.app.asks import criteria_put, send, took_inbox
+from lem.app.asks import criteria_put, put, recorded, send, took_inbox
 from lem.app.asks import inbox as inboxes
 from lem.app.criteria import (
     answer_no,
@@ -35,6 +35,7 @@ from lem.model.criteria.read import sheet_of
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.approvals import Approval
 from lem.records.asks import Sender
+from lem.records.decisions import Taken
 from lem.records.task import Shape
 from lem.store import places, tasks
 from unit.asks import world as asks
@@ -354,3 +355,56 @@ def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_wit
     assert [one.by for one in task.criteria.approvals] == ["alone"]
     assert states(shop) == ["withdrawn"]
     assert [one.body for ask in task.asks for one in ask.due] == [ALONE_LINE]
+
+
+# ---- criterion 6 of the one contract: such a task goes on autonomous ----
+
+
+QUESTION = """# The order of the rows
+
+:::question
+Do archived rows come last?
+
+- [ ] Yes
+- [ ] No
+
+Recommended: Yes
+:::
+"""
+
+
+def test_a_task_that_went_alone_on_0_4_26_with_his_note_open_asks_nothing_and_takes_no_pick(
+    shop: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Criterion 6 of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`: a task
+    he sent alone on Lem 0.4.26 with his note on the criteria open at the update goes on
+    autonomous. A question of its session is refused with nothing sent or written, and no option
+    is taken for him; his note goes into the criteria first; and the approval without him
+    withdraws the criteria's ask in its own write. Its criteria question is in his Inbox as the
+    criteria of a request somebody else wrote under his "busy" of Lem 0.4.26."""
+    asked(shop)
+    reply = answered(shop, None, DIRECTION)
+    shop.worded("alone")
+    before = shop.read()
+    sent = len(shop.inbox.messages)
+    path = asks.ask_file(shop.checkout.parent / "session", QUESTION)
+    with pytest.raises(Refusal) as caught:
+        put.put(
+            shop.checkout,
+            SLUG,
+            recorded.Asked(path=path, claude=asks.SESSION),
+            shop.inbox,
+        )
+    assert caught.value.code == "autonomous"
+    after = shop.read()
+    assert (after.revision, after.task.asks) == (before.revision, before.task.asks)
+    assert len(shop.inbox.messages) == sent
+    assert his_words(shop, reply) == [DIRECTION]
+    read_of(shop, EVERY_ROW)
+    made = approved_alone(shop, monkeypatch)
+    assert isinstance(made, Approval)
+    assert made.by == "alone"
+    assert states(shop) == ["withdrawn"]
+    assert withdrawals(shop) == [ALONE_LINE]
+    taken = [one for one in shop.read().task.decisions if isinstance(one, Taken)]
+    assert [one.by for one in taken] == ["owner"]

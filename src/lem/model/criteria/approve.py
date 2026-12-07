@@ -7,9 +7,11 @@ the approval it replaces. The owner's yes, and an approval without him, end the 
 criteria for his yes; after an interview, they need the criteria's load part (`load_part.py`).
 Only his own yes is written as his answer to the wait: an approval without him ends the wait by
 its number, and an answer of his on the wait's question (a No) stays as he gave it. Who may
-approve without him reads whether the task goes alone now, by its way
-(`model/owner/alone.py`). An approval without him over criteria whose ask his "go alone"
-withdrew logs a decision of Lem's in the same write (`alone_decision.py`).
+approve without him reads the way the task runs (`model/owner/alone.py`): a night's task keeps
+its own rule, and any other task that runs without him takes the rule of `alone_approval.py`
+(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 5). The approval writes
+no decision of Lem's and no merge mark: `lem land propose` writes the owner's merge mark of a
+task that runs without him.
 """
 
 from typing import TYPE_CHECKING
@@ -18,7 +20,6 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import (
-    alone_decision,
     approvers,
     digest,
     grilling,
@@ -128,8 +129,7 @@ def recorded(task: Task, sheet: Sheet, approval: approvals.Approval) -> Criteria
 def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
     """The approval, and his yes when it is his, in one record, after the rules of who
     approves; refused while an agent of the
-    grilling is still open, so that no yes comes before what it found. An approval without him
-    in a task that goes alone writes his merge mark in the same write when it has none."""
+    grilling is still open, so that no yes comes before what it found."""
     task = record.task
     if grilling.holds(task):
         raise Refusal(
@@ -147,9 +147,6 @@ def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
         raise refusal
     if asked.by == OWNER:
         task = yes.answered_yes(task, asked.shown, now)
-    elif asked.by == ALONE:
-        record = alone_decision.decided(record, now)
-        task = record.task
     approval = approval_of(task, asked, now)
     noted = CriteriaNoted(
         at=now,
@@ -163,7 +160,4 @@ def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
         criteria=recorded(task, asked.sheet, approval),
         hold=waits.hold_after(task, ends=asked.by in ENDS_WAIT),
     )
-    record = replace(record, task=task, journal=(*record.journal, noted))
-    if asked.by != ALONE:
-        return record
-    return alone_decision.marked(record, now)
+    return replace(record, task=task, journal=(*record.journal, noted))

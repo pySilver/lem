@@ -13,18 +13,18 @@ the owner may type his answer there. The sender is the session that runs the com
 Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compares with the live
 session's.
 
-The place is read again in the write that records the ask (`recorded.py`). In a task that goes
-alone now by its way, the checked ask is not sent and not recorded:
-each question takes its recommended option as a decision of Lem's (`put_alone.py`), and the Inbox
-need not run; when the task went alone after that first check, the write records the ask already
-taken.
+The place is read again in the write that records the ask (`recorded.py`). A task that runs
+without the owner off the night's path (`model/owner/alone.py`, `unasked`) asks him nothing until
+its pull request: the place refuses the ask before its check, with nothing sent or written and no
+Inbox that must run, and refuses it again in the write
+(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 5).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import checked, put_alone, put_taken, recorded, send
+from lem.app.asks import checked, recorded, send
 from lem.app.asks import inbox as inboxes
-from lem.app.tasks import alone_read, release
+from lem.app.tasks import release
 from lem.kernel import clock
 from lem.model.asks import made, place
 from lem.records.asks import Kind
@@ -77,19 +77,16 @@ def said(slug: str, ask: Ask) -> str:
     return f"{asked} Answer in the Inbox ({link}), or type your answer here."
 
 
-def put(
-    folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox
-) -> Put | put_alone.Took:
+def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     """Check the ask, write it in its place, and send it as the session when its place is the
-    Inbox, which must run then, before anything is written. In a task that goes alone, take its
-    questions for the owner instead."""
+    Inbox, which must run then, before anything is written; refused in a task that runs without
+    the owner off the night's path, which asks him nothing."""
     workspace = places.workspace(folder)
     text = checked.text_of(asked.path)
     record = release.checked(workspace.state, slug)
-    parsed = checked.checked(record, asked.path, text, asked.replaces)
-    if alone_read.takes_options(record.task):
-        return put_alone.took(workspace, slug, parsed)
-    if place.placed(record.task) == "inbox":
+    where = place.placed(record.task)
+    checked.checked(record, asked.path, text, asked.replaces)
+    if where == "inbox":
         inboxes.running(inbox)
     return put_in_place(workspace, slug, asked, text, inbox)
 
@@ -100,13 +97,11 @@ def put_in_place(
     asked: recorded.Asked,
     text: str,
     inbox: Inbox,
-) -> Put | put_alone.Took:
+) -> Put:
     """Write the checked ask `text` in its place, which its write reads, and send it to the
     Inbox `inbox` as the session when that is its place; what the command says of it."""
     where = (workspace.state, slug)
     done = recorded.written(*where, asked, text)
-    if done.taken:
-        return put_taken.took(workspace, slug, done)
     if done.ask.place == place.IN_SESSION:
         return put_of(where, done.ask)
     sender = made.sender_of(asked.claude)

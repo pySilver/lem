@@ -7,8 +7,8 @@ without `--shown`. `--small` is Lem's approval of a fast-track task's one criter
 from the task's `criteria.md`; every approval is refused while the text does not show a persona's
 rewrite on record that binds it (`stopped.rewrites_shown`), so neither he nor Lem approves a text
 the record does not match; `--read` the lead's freeze of the plan's criteria after a clear read;
-`--alone` an approval without him, of a night's task or of one that goes alone now by its way
-(`model/criteria/alone_approval.py`). His yes typed in the terminal answers, in the same write, each
+`--alone` an approval without him, of a task that runs without him (`model/criteria/approvers.py`,
+`alone_approval.py`). His yes typed in the terminal answers, in the same write, each
 criteria's ask of the wait it ends, as `--question` does (`answer_asks.with_wait`), so the page of
 those criteria that runs closes; `typed_yes.py` then runs what those asks owe
 (`docs/plans/2026-12-05-one-question-one-place.md`, task 2).

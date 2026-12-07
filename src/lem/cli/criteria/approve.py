@@ -15,11 +15,12 @@ without `--shown`. `--small`: Lem approves the one criterion of a
 fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
 unless FILE names another. `--read`: the lead freezes the plan's own criteria after a read that
 nobody was confused by, as the first contract of a standard-track task from a complete request.
-`--alone`: the session of a night's task, or of a task that goes alone now by its way,
-approves FILE without the owner; in a task that goes alone, only after the
-personas' read of those very criteria; in the same write it withdraws each criteria's ask that
-still waits in his Inbox, and that withdrawal runs after it. Neither `--read` nor `--alone` is ever
-his yes, and `--small` is refused in a task of the day that goes alone.
+`--alone`: the session of a task that runs without the owner (a night's task, one the key
+`--auto` opened, or one that went alone by his word on Lem 0.4.26) approves FILE without him; off
+the night's path, only after the personas' read of those very criteria; in the same write it
+withdraws each criteria's ask that still waits in his Inbox, and that withdrawal runs after it.
+It is refused in a task that runs with him. Neither `--read` nor `--alone` is ever his yes, and
+`--small` is refused in a task off the night's path that runs without him.
 
 `--question`: his yes to the criteria's wait that question ID asks (the criteria's ask names it),
 from where it came, recorded on that question in one write with the approval of the task's
@@ -149,7 +150,7 @@ COMMAND = click.Command(
         click.Option(
             ["--alone"],
             is_flag=True,
-            help="the criteria of a night's task or one that goes alone, without the owner",
+            help="the criteria of a task that runs without the owner, approved without him",
         ),
         click.Option(
             ["--shown"],

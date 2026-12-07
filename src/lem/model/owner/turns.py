@@ -7,7 +7,7 @@ what is missing once the read is in or skipped and each agent of the grilling is
 Under the criteria's hold only a read or a grilling that runs is not his. A night's task runs
 without him: its interview and its criteria go on without him
 (`stages/night.md`); an order that names no task, one more fact, a step of his and a plan stay
-his. So does a task of the day that goes alone now by its way (`model/owner/alone.py`).
+his. So does any other task that runs without him (`model/owner/alone.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 # The owner's waits of the shape: the interview's questions, and the criteria's yes.
 INTERVIEW = "interview"
 SHAPE = frozenset((INTERVIEW, "criteria"))
-# The waits that go on without him in a night's task, or one that goes alone: the shape's.
+# The waits that go on without him in a task that runs without him: the shape's.
 GOES_ON = SHAPE
 
 
@@ -55,7 +55,7 @@ def his_turn(task: Task) -> bool:
 
 def goes_on(task: Task, hold: OwnerHold) -> bool:
     """Whether the wait `hold` goes on without him: a wait of the shape in a night's task, or
-    in one that goes alone now."""
+    in any other task that runs without him."""
     if hold.on not in GOES_ON:
         return False
     return alone.night_path(task) or alone.alone(task).alone

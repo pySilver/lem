@@ -1,14 +1,17 @@
 """Whether a task goes alone now: one rule, read from the way the task runs (`way.py`: the key
 `--auto` or a night opened it, or it went alone by the owner's word on Lem 0.4.26)
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, tasks 1 and 3).
+(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, tasks 1, 3 and 5).
 
 A night's task takes the night's path while it runs without him from its open (`night_path`).
-The machine's word "busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a task it sent alone
-goes on with him (task 3).
+Any other task that runs without him asks him nothing until its pull request (`unasked`): Lem
+takes no option for him, and the session decides each question from the project's settings and
+notes and logs it. The machine's word "busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a
+task it sent alone goes on with him (task 3).
 """
 
 from typing import TYPE_CHECKING, Literal
 
+from lem.kernel.errors import Refusal
 from lem.model.owner import way
 from lem.records.base import Frozen
 
@@ -47,8 +50,16 @@ def alone(task: Task) -> Alone:
     return Alone(alone=False, plan_only=task.plan_only)
 
 
-def takes_options(task: Task) -> bool:
-    """Whether Lem takes the options of the task for the owner now: it goes alone by its way;
-    a night's task keeps its own path."""
-    rule = alone(task)
-    return rule.alone and rule.by != "night"
+def unasked(task: Task) -> Refusal | None:
+    """The refusal of a question to the owner in a task that runs without him off the night's
+    path, or None: such a task asks him nothing until its pull request, and Lem takes no option
+    for him; a night's task keeps its own path."""
+    if alone(task).by != "word":
+        return None
+    slug = task.slug
+    return Refusal(
+        "autonomous",
+        f"{slug} runs without the owner, and Lem asks him nothing until its pull request",
+        "decide it from the project's settings and notes, and log it: lem decisions log "
+        f'{slug} --by lem --what QUESTION --chose CHOICE --why "WHY"',
+    )

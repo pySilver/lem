@@ -2,11 +2,11 @@
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1, decision 4 of the task).
 
 An ask is on record before its send and gets its receipt after it (`app/asks/send.py`), so a
-withdrawal written between the two (the owner's "go alone" from his phone in that second, a
-`lem ask close`) has no key in the Inbox's message to name. It keeps its words on the ask
-(`owed.settled`), and the receipt's write puts it due with the keys the receipt gives, in that
-same write; the command that wrote the receipt runs it at once, so the question leaves his Inbox
-and he never answers a question whose pick Lem took.
+withdrawal written between the two (a `lem ask close` in that second) has no key in the Inbox's
+message to name. It keeps its words on the ask (`owed.settled`), and the receipt's write puts it
+due with the keys the receipt gives, in that same write; the command that wrote the receipt runs
+it at once, so the question leaves his Inbox and he never answers a question that was
+withdrawn.
 """
 
 from typing import TYPE_CHECKING

@@ -22,8 +22,8 @@ It is written before its send (`criteria_ask.py`), which reads its place in that
 when its place is the Inbox, as the session that runs the command; and each effect an older
 criteria's ask owes runs after it.
 
-In a task that goes alone now, the ask is refused before anything is read or written: the
-criteria take the personas' read and `lem criteria approve --alone`
+In a task that runs without the owner off the night's path, the ask is refused before anything
+is read or written: the criteria take the personas' read and `lem criteria approve --alone`
 (`model/criteria/alone_approval.py`).
 """
 
@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
 
 def asked_of_him(here: where.Here) -> None:
-    """Refuse the criteria's ask in a task that goes alone now."""
+    """Refuse the criteria's ask in a task that runs without the owner off the night's path."""
     task = here.read().task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:

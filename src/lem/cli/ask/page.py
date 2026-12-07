@@ -8,8 +8,8 @@ annotate` with its sharing off, in the session's overlay with no focus taken, an
 is marked as waiting for the owner while the page runs. A session another Mac presents gets the
 page on that Mac, over the tailnet (`--tailscale`). The command ends with the page: his answer
 read as `lem ask took --page N` reads it (`answered`), his close with no answer (`dismissed`), or
-Lem's close, reported by its cause: his answer typed in the terminal (`answered`), "go alone"
-(`stopped`), or a withdrawal (`withdrawn`). After his close no page of the ask opens again
+Lem's close, reported by its cause: his answer typed in the terminal (`answered`), or a
+withdrawal (`withdrawn`). After his close no page of the ask opens again
 until the owner asks for it: `--again`, which the session passes only on his word. A line opens
 no page.
 """

@@ -3,7 +3,7 @@ on `main`), with what its ticket still owes and who holds it.
 
 A task runs with the owner or without him (`autonomous`), as its record says
 (`model/owner/way.py`): the key `--auto` or a night opened it, or it went alone on Lem 0.4.26
-by his word; each guess its going alone still owes is `alone_read.py`'s.
+by his word (`alone_read.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -50,9 +50,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     """One task, as `lem task list` and `lem task show` print it: `hold_place` where the
     question of the owner's hold waits (`session` or `inbox`), by the place its write kept on
     the hold for a request or an order and on the ask that carries the interview or the
-    criteria (`model/asks/place_kept.py`, `held_at`), as the board says it; `autonomous`
-    whether it runs without the owner (`model/owner/way.py`), and `guesses_due` each question its
-    going alone withdrew that still waits for the session's own guess."""
+    criteria (`model/asks/place_kept.py`, `held_at`), as the board says it; and `autonomous`
+    whether it runs without the owner (`model/owner/way.py`)."""
 
     slug: str
     ask: str
@@ -73,7 +72,6 @@ class Row(Frozen, frozen=True, kw_only=True):
     mode: str
     # Printed false too: the session reads it as the way the task runs.
     autonomous: bool
-    guesses_due: tuple[str, ...] = ()
     ticket: TicketRow | None = None
     backlog_item: str | None = None
     resumed_from: str | None = None
@@ -124,7 +122,7 @@ def ticket_row(record: Record, read: task_reads.Shown) -> TicketRow | None:
 def row(
     record: Record, read: task_reads.Shown, rule: alone_read.Read, held: str | None
 ) -> Row:
-    """One task's row, with its way and each guess its going alone still owes (`rule`), and
+    """One task's row, with its way (`rule`), and
     where the question of the owner's hold waits (`held`, `place_kept.held_at`)."""
     task, shape = record.task, record.task.shape
     hold = task.hold
@@ -147,7 +145,6 @@ def row(
         night=task.night,
         mode=task.mode,
         autonomous=rule.autonomous,
-        guesses_due=rule.guesses_due,
         ticket=ticket_row(record, read),
         backlog_item=task.backlog_item,
         resumed_from=task.resumed_from,

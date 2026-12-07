@@ -14,11 +14,12 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import record
-from lem.app.asks import put, put_alone, recorded
+from lem.app.asks import put, recorded
 from lem.app.tasks import goes_on, opening
+from lem.kernel.errors import Refusal
 from lem.model.decisions import marks
 from lem.model.landing import merge
-from lem.model.owner.alone import Alone, alone, takes_options
+from lem.model.owner.alone import Alone, alone, unasked
 from lem.model.task import merge_mark, release, resumes
 from lem.records.asks import Ask, Question
 from lem.records.base import Frozen
@@ -146,33 +147,39 @@ def nights_task(checkout: Path) -> Record:
     return tasks.create(checkout / places.STATE, opened)
 
 
-def test_his_go_alone_after_his_with_me_on_a_nights_task_takes_its_next_question(
+def put_refused(world: alone_world.World, slug: str) -> None:
+    """The session's `lem ask put` of `NEXT_QUESTION` in the task `slug` is refused, and
+    nothing is sent or written: no ask, and no option taken for the owner."""
+    sent = len(world.inbox.messages)
+    path = asks.ask_file(world.checkout.parent / "session", NEXT_QUESTION)
+    asked = recorded.Asked(path=path, claude=asks.SESSION)
+    with pytest.raises(Refusal) as caught:
+        put.put(world.checkout, slug, asked, world.inbox)
+    assert caught.value.code == "autonomous"
+    assert len(world.inbox.messages) == sent
+    after = world.read(slug).task
+    assert after.asks == ()
+    picks = [
+        one
+        for one in after.decisions
+        if isinstance(one, Taken) and one.what != marks.REVIEW
+    ]
+    assert picks == []
+
+
+def test_his_go_alone_after_his_with_me_on_a_nights_task_asks_him_nothing_more(
     tmp_path: Path,
 ) -> None:
     world = alone_world.world_of(tmp_path / "shop")
     opened = nights_task(world.checkout).task
     assert alone(opened) == Alone(alone=True, by="night")
-    assert takes_options(opened) is False
+    assert unasked(opened) is None
     world.worded("with-me", WITH_ME, TIDY)
     assert alone(world.read(TIDY).task) == Alone(alone=False)
     world.worded("alone", GO_ALONE, TIDY)
     sent_alone = world.read(TIDY).task
     assert alone(sent_alone) == Alone(alone=True, by="word")
-    assert takes_options(sent_alone) is True
-    sent = len(world.inbox.messages)
-    path = asks.ask_file(world.checkout.parent / "session", NEXT_QUESTION)
-    asked = recorded.Asked(path=path, claude=asks.SESSION)
-    took = put.put(world.checkout, TIDY, asked, world.inbox)
-    assert isinstance(took, put_alone.Took)
-    assert len(world.inbox.messages) == sent
-    after = world.read(TIDY).task
-    assert after.asks == ()
-    picks = [
-        (one.what, one.chose, one.by)
-        for one in after.decisions
-        if isinstance(one, Taken) and one.what != marks.REVIEW
-    ]
-    assert picks == [(CELL, "Yes", "lem")]
+    put_refused(world, TIDY)
 
 
 def test_a_nights_task_with_no_word_of_his_keeps_the_nights_path(
@@ -215,7 +222,7 @@ def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
     tasks.create(state, replace(old, release="0.4.24"))
     read = tasks.read(state, "tidy-export-names-2").task
     assert alone(read) == Alone(alone=True, by="night")
-    assert takes_options(read) is False
+    assert unasked(read) is None
     said = replace(old.task, slug="tidy-export-names-3", mode_since=WITH_ME)
     tasks.create(state, replace(old, release="0.4.25", task=said))
     newer = tasks.read(state, "tidy-export-names-3").task
@@ -242,19 +249,7 @@ def test_his_go_alone_holds_in_a_go_on_of_this_release_of_a_task_the_release_bef
     read = gone_on(world)
     assert (read.release, read.task.mode_since) == (BEFORE, GO_ALONE)
     assert alone(read.task) == Alone(alone=True, by="word")
-    assert takes_options(read.task) is True
-    sent = len(world.inbox.messages)
-    path = asks.ask_file(world.checkout.parent / "session", NEXT_QUESTION)
-    asked = recorded.Asked(path=path, claude=asks.SESSION)
-    took = put.put(world.checkout, GONE_ON, asked, world.inbox)
-    assert isinstance(took, put_alone.Took)
-    assert len(world.inbox.messages) == sent
-    picks = [
-        (one.what, one.chose, one.by)
-        for one in world.read(GONE_ON).task.decisions
-        if isinstance(one, Taken) and one.what != marks.REVIEW
-    ]
-    assert picks == [(CELL, "Yes", "lem")]
+    put_refused(world, GONE_ON)
 
 
 class RecordOfBefore(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -342,5 +337,5 @@ def test_a_task_that_ran_only_under_busy_of_lem_0_4_26_goes_on_with_him_and_his_
     marked = merge_mark.marked(record("export-notes-in-order"), why, EIGHT)
     assert marked.task.owner_review == EIGHT
     assert alone(marked.task) == Alone(alone=False)
-    assert takes_options(marked.task) is False
+    assert unasked(marked.task) is None
     assert merge.authority(marked, verdict=False) == merge.REVIEWS

@@ -4,10 +4,9 @@ time for the task, so two asks never take one id
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
 
 The place is read in that write, from the record it changes (`model/asks/placed.py`): an ask of a
-talk waits in the session, and any other in the Inbox; one that a "go alone" said since the
-session's first check reaches goes on record already taken for the owner. A page placed in the
-session or the Inbox carries the explainer it names, whose line its stored file holds under its
-title (`explained.py`)."""
+talk waits in the session, and any other in the Inbox. A page placed in the session or the Inbox
+carries the explainer it names, whose line its stored file holds under its title
+(`explained.py`)."""
 
 from dataclasses import dataclass
 from functools import partial
@@ -53,8 +52,7 @@ def ask_of(record: Record, asked: Asked, text: str) -> Ask:
 
 def written(state: Path, slug: str, asked: Asked, text: str) -> placing.Placed:
     """The ask on record with its stored file, its digest, its idempotency key and its place,
-    before any send; taken for the owner when the task goes alone in that write. A write that
-    refuses it for its explainer leaves no stored file."""
+    before any send. A write that refuses it for its explainer leaves no stored file."""
     folder = places.task_folder(state, slug)
     with locks.held(folder / LOCK):
         record = release.checked(state, slug)

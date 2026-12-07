@@ -4,8 +4,8 @@ question").
 
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
 criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
-lead of the task started, in a task of the night until his first word on it, and in a task of
-the day that goes alone now (`model/owner/alone.py`).
+lead of the task started, in a task of the night until his first word on it, and in any other
+task that runs without him (`model/owner/alone.py`).
 His "No, read them", or a change of the criteria's text, takes the skip back, and the read runs.
 A skip with an approval of his after it stays as it was when a task of Lem 0.4.26 went alone
 later: the landing counts it (`model/landing/propose_criteria.py`).
@@ -71,15 +71,15 @@ def refused(task: Task) -> Refusal | None:
 
 
 def alone_refused(task: Task, rule: alone.Alone) -> Refusal | None:
-    """Why the read of a task off the night's path that goes alone now (the rule `rule`) may
-    not be skipped: its criteria take the night's path, read by the personas."""
+    """Why the read of a task off the night's path that runs without the owner (the rule
+    `rule`) may not be skipped: its criteria take the night's path, read by the personas."""
     if alone.night_path(task) or not rule.alone:
         return None
     slug = task.slug
     return Refusal(
         "skip-alone",
-        f"{slug} goes alone: the personas' read of its criteria always runs, as in a task of "
-        "the night",
+        f"{slug} runs without the owner: the personas' read of its criteria always runs, as in "
+        "a task of the night",
         f"run the read and record it with lem criteria read {slug} done ({WITHOUT_HIM})",
     )
 

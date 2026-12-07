@@ -1,7 +1,7 @@
-"""The owner's merge mark where a task goes alone: the decision of `/lem i-review` ("who merges the
-task": "the owner", by the owner, `model/decisions/marks.py`), written in the same record write as
-the act that takes the task alone (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`,
-decision 4): his "go alone" of Lem 0.4.26, and his "busy" of that release, whose marks stay. And
+"""The owner's merge mark where a task runs without him: the decision of `/lem i-review` ("who
+merges the task": "the owner", by the owner, `model/decisions/marks.py`). His "go alone" and his
+"busy" of Lem 0.4.26 wrote it in the same record write as the word
+(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, decision 4), and those marks stay.
 `lem land propose` writes it, why `autonomous`, for each task that runs without him and has none,
 in the write of its push (`autonomous`): a task the key `--auto` opened and a night's task, whose
 open writes none (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 2).
@@ -14,7 +14,7 @@ so a task that went alone at any time stays his to merge (criterion 3).
 from typing import TYPE_CHECKING
 
 from lem.model.decisions import log, marks
-from lem.model.owner import alone, way
+from lem.model.owner import way
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -22,8 +22,9 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 STAMP = "%Y-%m-%d %H:%M UTC"
-# The why of the mark that his "go alone" writes, and the start of the one that his "busy" of
-# Lem 0.4.26 wrote, which a record of that release may hold; 0.4.28 or later may drop it.
+# The why of the mark that his "go alone" of Lem 0.4.26 wrote, and the start of the one that his
+# "busy" of that release wrote, which a record of that release may hold; 0.4.28 or later may drop
+# them.
 GO_ALONE = "go alone"
 BUSY_SINCE = "busy since "
 # The why of the mark that `lem land propose` writes for a task that runs without him.
@@ -55,11 +56,3 @@ def autonomous(record: Record, now: datetime) -> Record:
     if not way.autonomous(record.task):
         return record
     return marked(record, AUTONOMOUS, now)
-
-
-def acted(record: Record, now: datetime) -> Record:
-    """The record with the owner's merge mark when the task goes alone now by its way, and has
-    none; as it is otherwise, a night's task too."""
-    if alone.alone(record.task).by == "word":
-        return marked(record, GO_ALONE, now)
-    return record
