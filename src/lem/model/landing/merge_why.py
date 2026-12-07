@@ -5,8 +5,9 @@ for its verdict, and the sentence of its call on a moved base (`MergeRead`).
 Lem 0.4.25 reads it (the merge commit's line, `merge_call.moved_line`, and the line of the
 covered base, `reconcile_coverage.on_other_tree`), and the text after the verdict on its line in
 `verdict_why`, which Lem 0.4.25 reads past. A read of Lem 0.4.25 on a moved base has the call's
-sentence in `why` and no reason for its verdict. These two readers are the one place that tells
-the forms apart, so a reader of the verdict's reason never gives the base sentence as one.
+sentence in `why` and no reason for its verdict. `verdict_why` and `base_why` are the one place
+that tells the forms apart, and `shown` gives a reader the one to show on top of them, so a
+reader of the verdict's reason never gives the base sentence as one.
 """
 
 from typing import TYPE_CHECKING
