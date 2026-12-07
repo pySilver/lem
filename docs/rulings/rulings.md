@@ -153,6 +153,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A text for agents grows past its limit in `tests/unit/texts/word_limits.toml`, and the texts
   past the table's total, only on the owner's word; a repair that adds a sentence removes one.**
   (2026-12-06)
+- **A check of Lem's repository that fails is never run again in order to pass: its cause is found
+  and fixed, or the case is deleted with the reason written where it was.** The reason is a comment
+  at the case's place, and the commit that deletes the case names it too. A run that only
+  reproduces the failure, or follows a repair of the machine the failure names, is no such rerun.
+  (2026-12-07)
 
 ## A decision without him: the ladder, the experts and the breaker
 
