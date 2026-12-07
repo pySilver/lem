@@ -223,6 +223,19 @@ def test_his_yes_refuses_a_rewrite_on_record_that_the_text_does_not_show(
     assert world.read(checkout).task.criteria.approvals == ()
 
 
+def test_an_approval_without_him_refuses_a_rewrite_on_record_that_the_text_does_not_show(
+    checkout: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """`--alone` and Lem's approval of a fast-track criterion too: no approval leaves a rewrite
+    on record that the criteria it approves do not show, which no later rewrite could end."""
+    stopped(checkout, monkeypatch)
+    for by in ("alone", "lem"):
+        with pytest.raises(Refusal) as caught:
+            approve.approved(checkout, world.SLUG, approve.Asked(by=by))
+        assert caught.value.code == "rewrite-stopped"
+    assert world.read(checkout).task.criteria.approvals == ()
+
+
 def test_after_his_change_of_the_criterion_the_rewrite_binds_nothing_and_his_change_shows(
     checkout: Path, fake: FakePlannotator, tmp_path: Path
 ) -> None:

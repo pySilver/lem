@@ -4,9 +4,9 @@ and a number of their own (`criteria.cmd_approve` on `main`).
 The owner's yes approves FILE as it is, or, with `--shown`, the bytes his page showed and nothing
 else; after a change of the criteria, his yes approves only the bytes the change put to him,
 with or without `--shown`. `--small` is Lem's approval of a fast-track task's one criterion in
-his name, from the task's `criteria.md`; his yes is refused while the text does not show a
-persona's rewrite on record that binds it (`stopped.rewrites_shown`), so he never approves a
-text the record does not match; `--read` the lead's freeze of the plan's criteria after
+his name, from the task's `criteria.md`; every approval is refused while the text does not show
+a persona's rewrite on record that binds it (`stopped.rewrites_shown`), so neither he nor Lem
+approves a text the record does not match; `--read` the lead's freeze of the plan's criteria after
 a clear read; `--alone` an approval without him, of a night's task or of one that goes alone now
 by the owner's word on it or his "busy" (`model/criteria/alone_approval.py`), which reads his word
 on the machine from Lem's home folder. His yes typed in the terminal answers, in the same write,
@@ -49,8 +49,7 @@ def make(
 ) -> tuple[Change, Approval]:
     """The approval of the file `path` for the record as it is, and what it approves."""
     raw = texts.bytes_of(path, THE_CRITERIA)
-    if asked.by == "owner":
-        stopped.rewrites_shown(record.task, texts.text_of(raw, path), path.name)
+    stopped.rewrites_shown(record.task, texts.text_of(raw, path), path.name)
     stopped.unmoved(here, record, raw, path)
     mark = stopped.page_mark(record, asked.by)
     stopped.unchanged_since(path, raw, asked.shown, mark)
