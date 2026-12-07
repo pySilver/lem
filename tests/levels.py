@@ -11,9 +11,10 @@ child's end.
 
 A landing's last line also names, as a note that fails nothing, each text for agents that the
 task changes and that is over its soft word limit in `tests/unit/texts/word_limits.toml`, and
-the sum of the texts when it is over the table's `total` (`soft_named`, `soft_note`). The entry
-reads the counts through tests/words.py and passes them here as data, so this module never
-imports that file.
+the sum of the texts when it is over the table's `total` and the task changes a text for
+agents; of a diff the landing cannot read, every text over its soft word limit and the sum over
+`total` (`soft_named`, `soft_note`). The entry reads the counts through tests/words.py and
+passes them here as data, so this module never imports that file.
 """
 
 import fcntl

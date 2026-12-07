@@ -44,12 +44,13 @@ protected = []
 # level, and the last line says why. The last line names the levels that ran, the part of browser
 # when only one ran, the slow levels and the part it did not reach, and the files that brought in
 # each slow level that ran, and it ends with a note, which fails nothing, of each text for agents
-# the diff changes that is over its soft word limit, and of the sum over the total. The entry runs
-# the browser level one landing at a time, under the lock file of `lem serial`, so it is no serial
-# command here. What a landing does not reach, the full level runs on main before each release
-# ("A release" in AGENTS.md). Lem reads this table from the main checkout, so a change of it
-# counts for the landings that start after its merge; the machine's load gate keeps a run from
-# starting on a loaded machine.
+# the diff changes that is over its soft word limit, and of the sum over the total when the diff
+# changes a text for agents; of a diff the entry cannot read, the note names every text over its
+# soft word limit and the sum over the total. The entry runs the browser level one landing at a
+# time, under the lock file of `lem serial`, so it is no serial command here. What a landing does
+# not reach, the full level runs on main before each release ("A release" in AGENTS.md). Lem reads
+# this table from the main checkout, so a change of it counts for the landings that start after
+# its merge; the machine's load gate keeps a run from starting on a loaded machine.
 commands = [".venv/bin/python -I -B tests --level landing"]
 # What a new worktree needs before its tests can run ("uv sync", "npm ci"). Lem runs these one
 # time in each worktree it makes for a task, in this order, and again after each act of Lem that

@@ -19,13 +19,14 @@ of the browser level only the part the diff reaches: the site's cases, the board
 level. Its last line says which levels ran, with the part of the browser level when only one
 ran, which slow levels and which part the diff did not reach, and why each slow level ran, and
 it ends with a note that names each text for agents the diff changes that is over its soft word
-limit, and the sum of the texts when it is over the total, each with its ceiling (read through
-words.py; a table or a text that does not read leaves the note out and fails nothing). Both
-run the browser level under the lock file of `lem serial` in the main checkout
-(`lem.app.landing.checks_serial`), so that two runs of it never go at the same time on one
-machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait for
-itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
-level, and the last line says where the run stopped.
+limit, and the sum of the texts when it is over the total and the diff changes a text for
+agents, each with its ceiling; of a diff it cannot read, it names every text over its soft word
+limit and the sum over the total (`levels.soft_named`, read through words.py; a table or a text
+that does not read leaves the note out and fails nothing). Both run the browser level under the
+lock file of `lem serial` in the main checkout (`lem.app.landing.checks_serial`), so that two
+runs of it never go at the same time on one machine; `--level browser` alone takes no lock, so
+that `lem serial` running it does not wait for itself. A SIGTERM or SIGINT ends the level that
+runs or the wait for a lock, starts no later level, and the last line says where the run stopped.
 """
 
 import argparse
