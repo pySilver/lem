@@ -19,6 +19,7 @@ from lem.app.tasks.alone_reach import Reach
 from lem.board.duties import missed
 from lem.model.task import alone_word, build_word
 from lem.ports.faults import Unanswered
+from lem.ports.terminal import Pane
 from lem.records.record import Record
 from lem.records.work import Plan
 from lem.store import places
@@ -51,12 +52,26 @@ WAITS_LINE = (
     "export-notes has this word of the owner's or a newer one on record, and its plan waits with "
     "no stop after it."
 )
-# The sentence a word adds when Lem could not wake or open a session of the task that waits at
-# its plan, around the words of the terminal or of the refusal (the landing's review 3, findings
-# 1 and 2).
+# The sentence a word adds when agterm did not take the open of the task that waits at its plan,
+# around the terminal's words (the landing's review 3, finding 2;
+# `docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, criterion 4).
 STRANDED = (
     " Lem could not wake or open a session of export-notes ({said}): the owner's same word "
     "again wakes or opens one."
+)
+# The sentence when the agterm workspace of its sessions is closed: the true reason and the step
+# that works (`docs/plans/2026-12-07-no-workspace-refusal-says-the-truth.md`, criteria 1 and 3).
+CLOSED = (
+    " Lem could not wake or open a session of export-notes (no workspace of agterm is known for "
+    "export-notes: the agterm workspace where the sessions of export-notes ran is closed, and "
+    "this did not run in a session of agterm): the owner runs lem session open export-notes in "
+    "a session of agterm whose folder is in this repository, and the task's session then opens "
+    "in the workspace of that session."
+)
+# The sentence when agterm gave no list of its sessions, which ends with that refusal's own fix.
+UNLISTED = (
+    " Lem could not wake or open a session of export-notes (agterm gave no list of its "
+    "sessions: agtermctl gave no answer in its time): the owner runs this again."
 )
 TAKEN = "works as go alone"
 NOON = LATER + timedelta(hours=2)
@@ -360,9 +375,8 @@ def test_a_go_alone_with_no_workspace_to_open_in_ends_with_its_line_and_the_same
     assert (went.stop_cleared, went.woke, went.opened) == (True, False, False)
     assert went.stranded is not None
     assert "no workspace of agterm" in went.stranded
-    assert alone.line(EXPORT, later) == CLEARED_LINE + STRANDED.format(
-        said=went.stranded
-    )
+    assert alone.line(EXPORT, later) == CLEARED_LINE + CLOSED
+    assert "same word" not in alone.line(EXPORT, later)
     assert stop(world) == (False, False)
     assert misses(world) == [("session-1", "owner")]
     world.terminal.panes.update(panes)
@@ -371,6 +385,35 @@ def test_a_go_alone_with_no_workspace_to_open_in_ends_with_its_line_and_the_same
     assert again.tasks[0].stranded is None
     assert newest_session(world) == "session-2"
     assert alone.line(EXPORT, again) == ROUSED_LINE
+
+
+def test_after_a_closed_workspace_the_open_in_another_workspace_builds_the_task(
+    world: World,
+) -> None:
+    """Criterion 3: the owner's "go alone" ends with the step that works, the same word again
+    fails the same way, and `lem session open` in a session of another workspace of agterm
+    opens the task's session there, for its build."""
+    ended_at_plan(world)
+    world.terminal.panes.clear()
+    world.said("alone", LATER, EXPORT)
+    again = world.said("alone", LATER, EXPORT)
+    assert alone.line(EXPORT, again) == WAITS_LINE + CLOSED
+    his = Pane(id="S-HIS", name="notes", workspace="W-2")
+    world.terminal.panes[his.id] = his
+    there = dataclasses.replace(world.reach.here, caller=his.id)
+    made = opening.open_session(there, EXPORT, "owner", None, NOON)
+    assert (made.workspace, made.phase, made.already) == ("W-2", "build", False)
+    assert newest_session(world) == made.session
+
+
+def test_the_line_of_a_go_alone_with_no_list_of_agterms_sessions_says_run_it_again(
+    world: World,
+) -> None:
+    """A refusal `Unlisted` ends the line with its own fix, not with the same word again."""
+    ended_at_plan(world)
+    world.terminal.unreadable = "agtermctl gave no answer in its time"
+    later = world.said("alone", LATER, EXPORT)
+    assert alone.line(EXPORT, later) == CLEARED_LINE + UNLISTED
 
 
 def test_a_wake_of_a_live_session_the_terminal_does_not_take_strands_nothing(

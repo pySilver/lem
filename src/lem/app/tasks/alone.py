@@ -14,9 +14,13 @@ pull request, and keeps a stop he asked for at the open
 says which, from what the one write did to the task (`alone_one.Went`); a word that wrote
 nothing, on a task that waits at its plan with no stop, says that Lem woke its session to build
 it (`alone_wake.unwritten`). When Lem could neither wake nor open a session of such a task, the
-line says so, with the terminal's words, and that his same word again wakes or opens one
-(`alone_wake.Roused.stranded`). On a feature, a refusal of the feature itself refuses the word; a
-part whose merge went its way is named in the line and keeps its record.
+line says so, with the terminal's or the refusal's words (`alone_wake.Roused.stranded`), and ends
+with the refusal's fix (`stranded_fix`): for no workspace of agterm, `lem session open SLUG` in a
+session of agterm whose folder is in the repository; for no list of agterm's sessions
+(`app/sessions/seen.py`, `Unlisted`), "the owner runs this again". Only after a fault of the
+terminal (`Unanswered`) does it say that his same word again wakes or opens one. On a feature, a
+refusal of the feature itself refuses the word; a part whose merge went its way is named in the
+line and keeps its record.
 """
 
 from pathlib import PurePosixPath
@@ -52,11 +56,10 @@ WAITS = (
 )
 ROUSED = f"{WAITS}: Lem woke its session to build it."
 # Lem could neither wake nor open a session of a task that waits at its plan, and saw no live
-# session for the board's server to wake again (`alone_wake.Roused.stranded`).
-STRANDED = (
-    " Lem could not wake or open a session of {slug} ({said}): the owner's same word again "
-    "wakes or opens one."
-)
+# session for the board's server to wake again (`alone_wake.Roused.stranded`): the refusal's fix,
+# or, after a fault of the terminal, which may pass, `AGAIN`.
+STRANDED = " Lem could not wake or open a session of {slug} ({said}): {way_on}."
+AGAIN = "the owner's same word again wakes or opens one"
 PLAN_TAKEN = (
     " Its plan is committed, or it is on the fast track, so go alone, plan only works as go "
     "alone."
@@ -99,7 +102,9 @@ class Said(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     def stranded_line(self) -> str:
         """A sentence for each task whose session Lem could neither wake nor open, or none."""
         return "".join(
-            STRANDED.format(slug=one.task, said=one.stranded)
+            STRANDED.format(
+                slug=one.task, said=one.stranded, way_on=one.stranded_fix or AGAIN
+            )
             for one in self.tasks
             if one.stranded is not None
         )
