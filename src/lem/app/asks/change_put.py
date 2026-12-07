@@ -3,9 +3,8 @@ change and Lem's ask of his one Yes or No on it, written in one write (`change_a
 sent to the task's thread in his Inbox as the session that runs the command, when that is the
 ask's place; the line the session says of it (`app/asks/put.py`, `said`): in the session, the
 question itself; in the Inbox, the question, the thread's link and that he may type his answer
-here. The
-Inbox must run for an ask of the Inbox, before anything is written; an ask whose send did not
-happen goes with the next `lem ask show`, as every ask of the Inbox does.
+here. The Inbox must run for an ask of the Inbox, before anything is written; an ask whose send
+did not happen goes with the next `lem ask show`, as every ask of the Inbox does.
 """
 
 from dataclasses import dataclass

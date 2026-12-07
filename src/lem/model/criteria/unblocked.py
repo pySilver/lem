@@ -1,12 +1,14 @@
 """The criteria's own Markdown as the Inbox and a page draw it, with no line of it read as a block
 of the Inbox: only a line whose text after any spaces starts with `:::` changes, by a backslash
 before its first colon, since the Inbox opens a block on such a line at any indent, for any name,
-and the block would run to Lem's own closing `:::` and swallow Lem's question; every other line
-stays as it is, a `- [ ]` line too, which is a choice only inside a block.
+and the block would swallow Lem's question when it stands above it, or add a question of its own
+when it stands under it; every other line stays as it is, a `- [ ]` line too, which is a choice
+only inside a block.
 
 Lem's check of open fences (`model/criteria/inbox_fences.py`) keeps a fence of the criteria from
-covering the question. The criteria's ask (`lem ask put --criteria`) takes the criteria through
-this change, as the copy of the criteria that a message of the release before attached did.
+covering what follows them. The criteria's ask (`lem ask put --criteria`) takes the criteria
+through this change, as the copy of the criteria that a message of the release before attached
+did.
 """
 
 import re

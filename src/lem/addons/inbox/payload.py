@@ -88,8 +88,9 @@ def message(
 
 
 def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
-    """The question with the text above it and the pictures in and under it, or the note where
-    no session answers, with the same parts around it."""
+    """The question with its text in the order of `asked` (under it for a breaker and a plan,
+    above it for any other) and the pictures in and under it, or the note where no session
+    answers, with the same parts around it."""
     parts = asked(wait, found, written) if wait.session else noted(found, written)
     under = framed.under(written.pictures)
     return "\n\n".join(part for part in (*parts, *under) if part)

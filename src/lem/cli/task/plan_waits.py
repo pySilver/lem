@@ -11,10 +11,9 @@ of tasks, whether it gets the full review before the merge, and a chart where it
 `plan-summary.md` of the task's folder, and a summary that is not there, too long or open is
 refused before the hold. The board's server sends Build and Drop, the summary under them and the
 plan attached to the task's thread in his Inbox; his `lem task build` or his drop ends the
-wait. Its `say` is the one line the
-session shows: the plan that waits, the board's address of the task's thread, and that he may
-type his answer in the session. Refused for a task that is not planned with its plan on record,
-and for one that another hold keeps.
+wait. Its `say` is the one line the session shows: the plan that waits, the board's address of
+the task's thread, and that he may type his answer in the session. Refused for a task that is
+not planned with its plan on record, and for one that another hold keeps.
 """
 
 from pathlib import Path

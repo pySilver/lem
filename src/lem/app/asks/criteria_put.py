@@ -9,8 +9,9 @@ that a note naming a criterion is a No and, when they are asked again after his 
 Yes and No; the one line of the personas' read or of its skip; the task's `criteria.md` whole, as
 the Inbox draws it, each line that would open a block of the Inbox changed and each change of his
 marked in place; the session's cards (`--cards FILE`: one for each criterion a read of this text
-doubts and each obstacle of its grilling, which the ask requires); and last his directions, the
-personas' own words and the grilling in closed folds (`criteria_parts.py`). It has one place
+doubts and each obstacle of its grilling, which the ask requires, `criteria_parts.py`); and last
+his directions, the personas' own words and the grilling in closed folds (`criteria_folds.py`).
+It has one place
 (`model/asks/place.py`): in a talk the session alone, as one page over it for the standard track's
 set and one line for the fast track's one criterion, with nothing sent, no copy attached and no
 Inbox that must run; otherwise the task's thread in his Inbox, which gives every question a box
