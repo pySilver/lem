@@ -18,7 +18,7 @@ from lem.app.asks import put, put_alone, recorded
 from lem.app.tasks import goes_on, opening
 from lem.model.decisions import marks
 from lem.model.owner.alone import Alone, alone, takes_options
-from lem.model.task import resumes
+from lem.model.task import release, resumes
 from lem.records.asks import Ask, Question
 from lem.records.base import Frozen
 from lem.records.busy import Busy
@@ -50,10 +50,12 @@ NIGHT_OPEN = datetime(2026, 12, 4, 2, 0, tzinfo=UTC)
 WITH_ME = NIGHT_OPEN + timedelta(hours=6)
 GO_ALONE = NIGHT_OPEN + timedelta(hours=7)
 # Criterion 1 of the second fixes: its breaker trips at 11:00, and it goes on in
-# tidy-export-names-2, which still names the release 0.4.24 it began on.
+# tidy-export-names-2, which still names the release before this one, which it began on.
 BREAKER_AT = NIGHT_OPEN + timedelta(hours=9)
 GONE_ON = "tidy-export-names-2"
-BEFORE = "0.4.24"
+# The release before this one, from the place a release moves it, so that a release leaves
+# these cases green.
+BEFORE = release.BEFORE
 CELL = "Keep an empty cell for a missing name?"
 NEXT_QUESTION = f"""# The names of the export
 
@@ -240,9 +242,9 @@ def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
 
 
 def gone_on(world: alone_world.World) -> Record:
-    """Criterion 1 of the second fixes, steps 1 to 4: the night opens tidy-export-names on Lem
-    0.4.24, the owner's "go alone" at 09:00 on this release, and its breaker at 11:00, after
-    which this release's go-on writes tidy-export-names-2 on the release 0.4.24."""
+    """Criterion 1 of the second fixes, steps 1 to 4: the night opens tidy-export-names on the
+    release before this one, the owner's "go alone" at 09:00 on this release, and its breaker at
+    11:00, after which this release's go-on writes tidy-export-names-2 on the release before."""
     nights_task(world.checkout)
     world.said("alone", GO_ALONE, TIDY)
     began = replace(world.read(TIDY), release=BEFORE)
@@ -252,7 +254,7 @@ def gone_on(world: alone_world.World) -> Record:
     return tasks.read(state, GONE_ON)
 
 
-def test_his_go_alone_holds_in_a_go_on_of_this_release_of_a_task_lem_0_4_24_began(
+def test_his_go_alone_holds_in_a_go_on_of_this_release_of_a_task_the_release_before_began(
     tmp_path: Path,
 ) -> None:
     world = alone_world.world_of(tmp_path / "shop")
