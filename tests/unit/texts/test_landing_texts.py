@@ -206,6 +206,26 @@ def test_a_defect_at_the_place_of_an_item_the_branch_adds_is_one_of_its_own_when
     assert "one of another place or another run is a defect of its own" in said
 
 
+def test_a_finding_that_breaks_an_approved_criterion_is_a_must_fix_whatever_the_base_holds() -> (
+    None
+):
+    said = text("prompts/review.md")
+    assert (
+        "A finding that breaks an approved criterion is a must-fix, whatever the base commit holds"
+        " and whatever item names it: it quotes the criterion's words, and says when the base"
+        " commit has the same defect."
+    ) in said
+    assert (
+        "A defect of the base commit that breaks no approved criterion is no finding of this"
+        ' change: run the input on the base to tell. List it apart, under "Outside this change"'
+    ) in said
+    assert (
+        "A defect that breaks no approved criterion and that an item this branch adds to the"
+        " backlog already names (`filed` in your inputs"
+    ) in said
+    assert "is no finding of this change, whatever a source calls it" not in said
+
+
 def test_the_builder_brief_names_each_job_a_builder_of_the_landing_marks() -> None:
     said = text("stages/land.md")
     block = re.search(r"job: ([^`]+?) task: SLUG", said)
