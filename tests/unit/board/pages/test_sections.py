@@ -699,7 +699,7 @@ def test_decision_disclosures_keep_the_story_votes_and_breaker_link() -> None:
     board = task(shows="criteria", criteria=criteria)
     assert "open" in board.one(id_="dec-1").attrs
     assert "open" not in board.one(id_="dec-2").attrs
-    assert board.one(id_="dec-1").one(cls="story").all(tag="li")
+    assert board.one(id_="dec-1").one(cls="story").one(cls="case").all(tag="p")
     decision = board.one(id_="dec-1")
     assert "a line of its own" in decision.one(cls="taken").words()
     assert "the developer picked B" in decision.words()
@@ -956,7 +956,7 @@ def test_criterion_discloses_its_steps_tests_and_chart() -> None:
         row.one(id_=criterion.chart.id).one(tag="template").raw()
         == criterion.chart.text
     )
-    assert row.one(tag="ol").all(tag="li")
+    assert row.one(cls="case").all(tag="p")
     assert any(criterion.tests[0][0] in name.words() for name in row.all(tag="code"))
 
 

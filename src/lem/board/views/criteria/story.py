@@ -7,9 +7,9 @@ import re
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.board.inputs.task.criteria import Case
 from lem.board.inputs.task.decisions import Option, Story
 from lem.board.views.criteria import picked
+from lem.board.views.criteria.runs import cases_of
 from lem.board.views.criteria.says import chosen_at
 from lem.board.views.criteria.terms import CASE_WAS
 from lem.board.views.words import capital
@@ -88,7 +88,7 @@ def story_of(taken: Taken, how: str) -> Story | None:
     none_taken = taken.chose if options and chosen_at(taken) < 0 else None
     return Story(
         case_was=CASE_WAS[story.case_was] if story else None,
-        cases=(Case(steps=story.case),) if story and story.case else (),
+        cases=cases_of(story.case) if story else (),
         cause=story.cause if story else None,
         options=options,
         none_taken=none_taken,

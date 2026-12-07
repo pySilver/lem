@@ -45,9 +45,9 @@ CRITERIA = (
         1,
         "A refund shows on the receipt as a line of its own, and the total stands "
         "under it:",
-        "Order 1042 is 100.00 EUR, and a refund of 30.00 EUR comes in.",
-        "The receipt shows `Refund -30.00` under the items.",
-        "The total under it is 70.00.",
+        "1. Order 1042 is 100.00 EUR, and a refund of 30.00 EUR comes in.",
+        "2. The receipt shows `Refund -30.00` under the items.",
+        "3. The total under it is 70.00.",
         chart=CHART,
         test="tests/refund.sh",
     ),
@@ -100,10 +100,10 @@ DECIDED = Taken(
     chart=DECISION_CHART,
     story=Story(
         case=(
-            "Order 1042 has three items, 100.00 EUR.",
-            "A refund of 30.00 EUR comes in.",
-            "The receipt prints its lines in the order of the choice.",
-            "A customer reads the last line above the total as the price of an item.",
+            "1. Order 1042 has three items, 100.00 EUR.",
+            "2. A refund of 30.00 EUR comes in.",
+            "3. The receipt prints its lines in the order of the choice.",
+            "4. A customer reads the last line above the total as the price of an item.",
         ),
         case_was="derived",
         cause=(
