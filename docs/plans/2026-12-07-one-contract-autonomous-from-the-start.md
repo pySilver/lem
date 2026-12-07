@@ -1,0 +1,183 @@
+# One contract: a task runs with the owner, or autonomous from its start
+
+careful: yes, because it reaches five topics of `flow.topics`: a decision that is the owner's taken
+without him (Lem's picks for him go, and the autonomous path comes), a task's record lost or wrong
+(records of 0.4.26 hold `mode "alone"`, `ApprovedBy "alone"` and `went_alone`), the landing letting
+through a change a person should merge (an autonomous task's merge stays his), Lem reading a
+project's settings wrong (`[ask]` and `[auto_pick]` go from the code but must still load), and a
+change that bends a ruling (it replaces six bullets of `docs/rulings/rulings.md`, from his words).
+
+Part 1 of `.claude/reviews/2026-12-07/plan-one-contract.md`, which the owner approved on 2026-12-07
+about 14:25 CET; the inventory of what goes is `.claude/reviews/2026-12-07/contract-inventory.md`
+(main at 62120d6f5). His words: "the contract should stay the same - we always conduct some
+minimal required interactions. The `night` run is exceptional as there is nobody to answer.
+Eventually we can have a task mode that works for `night` runs and any run we specifically want to
+run autonomously from the start. Not "in the middle of execution" not at any point." "for night
+task we expect user to do a PR review manually. We can mark those PR somehow".
+
+## Acceptance criteria
+
+Size: full, because it removes five words of the owner with their commands, their Inbox handling and Lem's picks (about 3,965 lines by the inventory), adds a key at the open, and changes the pull request's text and the rulings.
+
+1. Only the exact key `--auto` on `/lem new` opens an autonomous task, and a task opened from other words, such as "go alone on this", runs with the owner and says so when it opens.
+2. An autonomous task asks the owner nothing until its pull request, because Lem makes each choice from the project's own settings and notes; it stops and waits for him only when a safety check stops the work or the computer cannot go on (for example, a tool is missing).
+3. The pull request of a task that ran without the owner from its start, autonomous or a night's, explains itself where he sees it.
+   1. The task `export-notes-in-order` opened with `--auto` reaches its pull request.
+   2. The pull request carries the GitHub label `autonomous`.
+   3. Its body opens with the line "Autonomous: it ran without the owner from its start; the merge is the owner's."
+4. No agent merges an autonomous task: its pull request says that the owner reviews it before the merge, the merge agent's review goes to the owner and the board shows the merge as his, and Lem refuses the merge agent's merge of it.
+5. No word moves a task away from the owner or back once it runs.
+   1. The task `export-notes-in-order` runs with the owner and waits on its interview.
+   2. He types "go alone" in its session, from habit.
+   3. The task stays with him and the question still waits; the session answers that a task is autonomous only from its open, with `/lem new WORDS --auto`.
+   4. `lem task alone`, `lem task with-me`, `lem owner busy` and `lem owner back` are no commands any more, and "go alone", "with me", "busy" or "back" replied in a task's Inbox thread is an answer like any other text.
+6. A task that began on Lem 0.4.26 goes on after the update: one the owner sent alone goes on autonomous with his merge, one he took back goes on with him, and an old "busy" state changes nothing.
+7. A settings file that still holds `[ask]` or `[auto_pick]` loads with no error and Lem does not change it, and `lem doctor` names each such table and its file, as a note and not a failure, as one that has no effect now and that the owner can remove.
+8. The rulings list states that a task runs with the owner or runs autonomously from its open: it replaces the bullets about 'go alone', 'with me', 'busy', 'back' and the pick Lem made for him when his answer waited too long, lets the line of an autonomous task come before green or not green in its pull request, and changes no other bullet, each with the date of the owner's ruling.
+
+## How it works
+
+A task's way is chosen once, at its open.
+
+```mermaid
+flowchart TD
+  A["The owner opens a task"] --> B{"Does the open carry the exact key --auto, or is it a night?"}
+  B -->|"no"| C["It runs with him: the interview, his yes to the criteria, his merge when the merge agent calls him"]
+  B -->|"yes"| D["It runs without him: the personas and the ladder decide, nothing asks him"]
+  C --> E["A later word such as go alone changes nothing"]
+  D --> F["The pull request carries the label autonomous and its first line says the merge is his"]
+  F --> G["The merge agent writes its review and calls him; no agent merges it"]
+```
+
+## Tasks
+
+Each task leaves the unit level of the files it touches and of their direct callers green, and
+keeps the two-release rule of `AGENTS.md`: every Literal value and every member of a tagged union
+that a record or a journal of Lem 0.4.26 may hold stays in its type (`Task.mode "alone"`,
+`ApprovedBy "alone"`, `OwnerWait "plan"`, and each journal entry or decision kind that a removed
+word wrote), a removed struct field has a default in 0.4.26 so that 0.4.26 reads what this code
+writes, and each such kept value carries a comment that release 0.4.28 or later may drop it. A
+test reads a record of the 0.4.26 form for each kept value.
+
+1. **The key at the open and the one rule.** `lem task open SLUG --ask WORDS --auto` opens a
+   task on the autonomous path: `mode "alone"` with `mode_since` at its open, as a night's open
+   writes it, and the owner's merge mark in the same write (`model/task/merge_mark.marked`, why
+   `autonomous`), which `model/landing/merge.py` already reads to refuse a merge by the merger.
+   The rule of `model/owner/alone.py` becomes one fact: a task is autonomous when its mode is
+   `"alone"`, a night's or one opened with the key, and a record of 0.4.26 that went alone by his
+   word reads the same way (its mark is on record already). `night_path` and every caller of the
+   rule read that fact; `lem task show` and `lem task list` give `autonomous` (true or false) in
+   place of `alone`, `alone_by` and `criteria_his`, and keep `night`. Serves criteria 1, 4 and 6.
+   Files: `src/lem/cli/task/open.py`, `src/lem/app/tasks/opening.py`, `src/lem/app/tasks/open.py`,
+   `src/lem/model/owner/alone.py`, `src/lem/app/tasks/alone_read.py`, `src/lem/app/tasks/listing.py`,
+   the callers of `alone.alone` and `alone.night_path` (`git grep -n "alone\.\(alone\|night_path\|takes_options\)" src`),
+   `tests/unit/cli/tree.json`, and tests under `tests/unit/task/` and `tests/unit/owner/`.
+2. **The mark on the pull request.** The forge port's `open_pull` and `update_pull` take labels;
+   the gh adapter passes `--label autonomous` on create and `--add-label` on edit, and makes the
+   label on the repository first when `gh label list` does not show it. `lem land propose` gives
+   the label to a task on the autonomous path, a night's too, and the head of its text
+   (`src/lem/app/landing/pr_head.py`) opens with the line "Autonomous: it ran without the owner
+   from its start; the merge is the owner's.", with green or not green directly below it. The line "It ran without
+   the owner from ..." stays only for a task of 0.4.26 that went alone in its middle and has no
+   autonomous open (its moments in `model/task/went_alone.py`). Serves criterion 3. Files:
+   `src/lem/ports/forge.py` (or the port file that declares `open_pull`), `src/lem/adapters/forge_gh_pulls.py`,
+   the forge fake under `tests/fakes/`, `src/lem/app/landing/pr_head.py`, the propose step that
+   calls `open_pull`, `src/lem/model/task/went_alone.py`, and tests under `tests/unit/landing/`
+   and `tests/contract/`.
+3. **"busy" and "back" go, and the two parked settings tables do nothing.** The noun `owner`
+   (`src/lem/cli/owner/`), the busy modules of `src/lem/app/owner/`, `app/tasks/alone_due.py`,
+   `model/owner/owed.py`, `addons/inbox/busy_retry.py` and its call in `addons/inbox/schedule.py`,
+   the route `/api/busy` (`addons/peers/busy_route.py`, `busy_take.py`, `busy_word.py` and their
+   rows in `registry.py` and `routes.py`: a 0.4.26 board reads a 404 as no word, by the docstring
+   of `busy_word.py`), `store/busy.py`, and the board's busy notice and its CSS go; a `busy.json`
+   in Lem's folder is left and read by nothing. `[ask]` and `[auto_pick]` keep their classes in
+   the settings so that a file that holds them loads, each read by nothing, with a comment that
+   0.4.28 may drop it; `lem doctor` names each such table present in a file, with the file, as
+   one that does nothing now and can be removed (`cli/doctor/old_settings.py` names `auto_pick.on
+   = true` only today); the note says that no other setting takes its place. Inventory items 2 and
+   3 list every file, reader and test. Serves criteria
+   5, 6 and 7.
+4. **The words "go alone" and "with me" go, with their Inbox handling and their wakes.** `lem task
+   alone`, `lem task with-me`, `app/tasks/alone.py`, `alone_parts.py`, `alone_acts.py`,
+   `alone_one.py`, `alone_reach.py`, `alone_unanswered.py`, `alone_wake.py`, `alone_way.py`,
+   `model/task/alone_word.py`, `model/owner/words.py`, `app/owner/heard*.py`, `addons/inbox/words*.py`,
+   `app/asks/inbox_words.py`, `app/sessions/owner_wake.py` and `board/duties/missed.py` go, with
+   their rows in `lem ask show` and `lem ask took` (`words`), their tests and their fixtures. A
+   reply of his in the Inbox whose text is one of the five words is a reply like any other.
+   Inventory item 1 lists every file, reader and test. Serves criteria 5 and 6.
+5. **Lem's picks for him and the alone approval of a task of the day go.** `model/asks/alone_picks.py`,
+   `alone_put.py`, `guesses.py`, `app/asks/put_alone.py`, `put_taken.py`, `model/criteria/alone_approval.py`,
+   `alone_decision.py`, `app/criteria/approve_alone.py`, `alone.takes_options` and every branch
+   that reads it (`model/asks/place.py`, `placed.py`, `place_kept.py`, `page_cause.py`, `held.py`,
+   `change_ask.py`, `change_follow.py`, `criteria_asks.py`, `model/criteria/approve.py`,
+   `approvers.py`, `skip.py`, `model/owner/turns.py`, `app/asks/put.py` and the files inventory
+   item 1 lists under "Also read by"). `lem criteria approve --alone` stays for a task on the
+   autonomous path and is refused for any other; `lem ask put` in an autonomous task sends nothing,
+   as on a night. Serves criteria 2 and 6.
+6. **The texts for agents and the rulings.** `skills/lem/SKILL.md`, the stage files, the prompts,
+   `harness/README.md` and `harness/claude-code/*.md` name no "go alone", "go alone, plan only",
+   "with me", "busy" or "back" and no `lem task alone`, `with-me`, `lem owner`; `stages/correct.md`
+   loses its sections "go-alone, with-me" and "busy, back"; the interview's "Without him" and every
+   branch that reads `alone` read `autonomous`; `stages/new.md` ("Open the task") passes
+   `--auto` to `lem task open` only when his line carries that exact key, removes the key
+   from the ask's words, and says so in the first line; `SKILL.md` says once that a task is
+   autonomous only from its open and that no later word changes it; `stages/night.md` names no
+   "with me". `tests/unit/texts/word_limits.toml` and the texts' total stay within their limits.
+   `docs/rulings/rulings.md`: the bullets of lines 18-20 and 21-24 lose their "busy" parts, 128-131
+   loses "but his go alone lets the changed criteria go without it", 202-203 becomes "An autonomous
+   task is never merged by an agent: he reviews its pull request", 223-228 becomes the one
+   contract from his words (with him, or autonomous from its open by the exact key; no word in the
+   middle; a night is autonomous), 229-231 goes with its tables, and 254-259 loses "Only his go
+   alone moves a task away from him", and 117-118 ("the pull request says green or not green
+   first") adds "after the line that says a task ran without him from its start", each with his
+   day 2026-12-07. The bullets of lines 104-107 ("a task that goes alone get the read") and 236-238
+   ("also in a task he sent alone") name the old words too, so they say "an autonomous task" in their
+   place; every other bullet stays as it is (the experts' note on criterion 8). Serves criteria 5 and 8.
+7. **The documentation.** The pages of `docs/` describe the one contract: `docs/when-lem-needs-you.md`
+   (its section "When you go away" becomes the autonomous open, and lines 18, 45, 56-59, 81, 223,
+   228 and 299-300 of the inventory), `docs/phone.md`, `docs/night.md` (the pull request's label and
+   first line), `docs/index.md`, `docs/two-computers.md` and `docs/settings.md` (`busy.json`, `[ask]`,
+   `[auto_pick]`); the backlog items that inventory items 1 and 2 name, which the change answers or
+   makes moot, are removed with `git rm`. The page that says what an autonomous task does names the
+   safety check of criterion 2 as the circuit breaker, in words a newcomer reads (the experts' note on
+   criterion 2). `.venv/bin/zensical build --clean` builds the docs, and
+   each changed page is under its word aim. Serves no criterion: the change makes these documents
+   false.
+
+## Decisions of the plan
+
+- **The autonomous path is `Task.mode == "alone"`, with no new record key.** A night's open and the
+  key's open write the same mode, and no word changes it after the open, so one fact reads both; a
+  record of 0.4.26 that went alone by his word reads as autonomous and keeps its merge mark, and
+  0.4.26 reads a task the key opened as one that went alone by his word, so both releases read
+  each other. Rests on `model/owner/alone.py` and `app/tasks/opening.py:fresh`.
+- **The pull request's line says "the owner", not "you".** `AGENTS.md`: every string the app writes
+  for a person says "the owner". The approved plan's line, "Autonomous: it ran without you from its
+  start; the merge is yours", keeps its meaning.
+- **A night's pull request gets the label and the line too.** His words "for night task we expect
+  user to do a PR review manually. We can mark those PR somehow" asked the mark for the night first.
+- **Lem makes the label `autonomous` on the repository when it is missing**, in the step `lem land
+  propose`, which his approval of the settings covers (`SKILL.md`, "The pull request is no step to
+  ask about"); `gh pr create --label` fails on a label the repository does not have.
+- **The open with the key writes the owner's merge mark**, so that the merge agent's merge refuses
+  it by the rule that refuses one he said he reviews (`model/landing/merge.py:99`), with no new
+  check.
+- **An old word gets no text and no code.** Ruling "No word of a Lem before is kept" (lines 51-53):
+  the session reads "go alone" as words of the talk, and `SKILL.md` says that a task is autonomous
+  only from its open, which is what the session answers him (criterion 5).
+- **The autonomous line comes above green or not green.** He approved Part 1 with "the first line
+  of its body" on 2026-12-07, after the ruling "the pull request says green or not green first"
+  (2026-11-16, rulings lines 117-118); task 6 changes that bullet's words by his newer word.
+- **The label keeps the name `autonomous` while the key is `--auto`.** His word "too much typing"
+  was about the key he types; the label is what a reader of the pull request sees.
+- **`/api/busy` goes with no stand-in**: a 0.4.26 board reads a 404 as no word
+  (`addons/peers/busy_word.py`).
+- **`--auto` with `--plan-only` is allowed**: the task runs without him up to its committed
+  plan and stops there for his read, the path "go alone, plan only" took and the plan stop keeps.
+
+## What this plan does not verify
+
+- A label made on a real GitHub repository by `gh label create`: the tests run against the forge
+  fake and a fake `gh`; the first autonomous task's pull request is its first real run.
+- A session's answer to "go alone" typed from habit (criterion 5, step 3): a session's words are a
+  model's, and no test holds them; the text of `SKILL.md` is what the review reads.
