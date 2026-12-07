@@ -33,9 +33,11 @@ from lem.addons.inbox import workspace as inbox_workspace
 from lem.addons.inbox.messages import Door
 from lem.addons.inbox.records import Record as InboxRecord
 from lem.addons.inbox.week import Local
+from lem.model.landing import merge_said
 from lem.records.landing.record import Landing, Pull
 from lem.store import tasks
 from lem.store.retention import run
+from unit.landing.verdict_reads import BASE_SAYS, BRIEFED, CALL, CALL_SAYS
 from unit.landing.worlds import MERGED, READ, TIP
 from unit.task.spaces import workspace
 
@@ -384,6 +386,24 @@ def test_the_line_says_who_merged_and_through_what_then_the_reads_own_words() ->
     )
     assert landing.merged is not None
     assert landing.merged.merged_head == TIP
+
+
+def test_the_line_of_a_call_on_a_moved_base_gives_its_reason_not_the_base_sentence() -> (
+    None
+):
+    """The owner's merge of a call on `main` moved to 924d6c075: the line gives the merge
+    agent's reason for the call, never the sentence of its call on the base."""
+    after = merged(
+        "after-a-moved-call", MONDAY - timedelta(days=1), by="owner", via="board"
+    )
+    landing = after.landing
+    assert landing is not None
+    read = merge_said.answered(BRIEFED, CALL, moved=True)
+    line = merged_lines.line_of(replace(after, landing=replace(landing, reads=(read,))))
+    assert line.endswith(
+        f"merged by the owner through the board; the merge agent's read said call: {CALL_SAYS}"
+    )
+    assert BASE_SAYS not in line
 
 
 def test_a_digest_fault_is_the_looks_problem_and_the_merge_questions_go_on(
