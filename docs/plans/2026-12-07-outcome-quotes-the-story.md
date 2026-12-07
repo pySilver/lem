@@ -11,9 +11,13 @@ Size: full, because a plan never takes the fast track, and the read of a story's
    2. Step 6 of After says "The task goes on alone with the changed criteria."
    3. After a blank line, one sentence follows: "His "busy" instead of "go alone" at step 3 ends the same way."
    4. The task's first line quotes "The task goes on alone with the changed criteria".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_first_line.py` in `tests/unit/task/test_first_line.py`
 2. A sentence of prose before the story stays the quote: an outcome that opens with "The export keeps the gift note of each order." and then holds a Today and After story quotes "The export keeps the gift note of each order", as today.
+   - no test: the change keeps behavior; the suite holds it
 3. An outcome whose numbered steps have no After run quotes the first sentence of prose after them, as today: the steps "1. The owner opens the picker." and "2. He sees the tasks." followed by "The picker keeps twenty tasks." quote "The picker keeps twenty tasks".
+   - no test: the change keeps behavior; the suite holds it
 4. A bold "After" label with words after it opens the After run: in task approval-stands-through-a-clean-rebase, whose label is "**After**, the same run:" and whose last step is "The task merges on his first word, with no second read and no second act.", the first line quotes that step, not the sentence "A rebase that changes the tree his approval saw still ends the approval, as today." that follows the story.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_first_line.py` in `tests/unit/task/test_first_line.py`
 
 ## How it works
 
