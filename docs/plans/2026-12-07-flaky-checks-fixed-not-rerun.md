@@ -90,7 +90,17 @@ flowchart TD
    bare start of the same Python the line runs (today `bare()` starts `sys.executable`; check
    that it is the interpreter of `lem-hook`'s shebang, `tests/hooks/claude_code.py:HOOK`), in
    one measure of a fixed number of runs, and fails when p95(hook) less p95(bare) is over
-   `BOUND`. Remove `MEASURES`, `over_budget`, `busy`, `QUIET`, `SLOW` and both skips. The
+   `BOUND`. Each selector runs on the event that takes its whole common path, not on `started`
+   for all as today: on `started`, `corrections` returns at `typed(prompt)` and `load-fence` at
+   `command_of`, so work added past those returns would not show. So `corrections` runs on a
+   UserPromptSubmit of a typed message (`tests/hooks/test_corrections.py:typed`) with the
+   machine's `collect = true` and a repository that uses Lem, as that file's cases set them up,
+   a `session_id` of its own in each run so that `claimed` takes each run's message, and the
+   worker of `tests/hooks/claude_code.py:stand_in`, so that no run starts Lem's own `lem`;
+   `load-fence` runs on a Bash PreToolUse of a test run (`tests/hooks/test_load_fence.py:bash`)
+   in a repository whose team file names that test (`repository` there), so that it reaches
+   the imports of `offer_of` and its deny; each other selector runs on `started`. The case with
+   40 ms more work times the same events. Remove `MEASURES`, `over_budget`, `busy`, `QUIET`, `SLOW` and both skips. The
    failure message names the selector, the hook's p95, the bare start's p95 and the bound. Rename
    the case for what it checks now; its docstring and the module's say the rule and no history.
    A second case holds criterion 4: the same measure of a hook line with 40 ms more work, done
