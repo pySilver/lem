@@ -9,10 +9,10 @@ another's (the owner, 2026-11-21).
 Both files may say that the developer merges, `branch.land = "owner"`: the owner's words of
 2026-12-01, "My colleagues might want to avoid bad merges more than me - and so they might want to
 merge themselves by default". The value joins the team's by its own rule (`land.owner_said`).
-Both may also say `branch.explainer = false`: no explainer page comes with a merge that is his
-(`model/landing/explainer.py`). Nothing else of `[branch]` stands in them. The team's file does
-not take `explainer`: it is committed, and the release before refuses a key it does not know on
-every machine that reads it (decision 17 of the task `merge-messages-in-inbox-no-web-push`).
+Both may still say `branch.explainer = false`: every approval and every pull request gets its
+explainer page, so the line loads for one release, nothing reads it, and `lem doctor` says that
+it is ignored and can be removed (`cli/doctor/old_settings.py`). Nothing else of `[branch]`
+stands in them. The team's file does not take `explainer`.
 """
 
 from typing import Annotated, Literal
@@ -32,14 +32,14 @@ OWN_LAND = (
     f"{TEAM.as_posix()} holds the rest of [branch]"
 )
 OWN_EXPLAINER = (
-    "branch.explainer: only false here, which sends no explainer page with a merge that is the "
-    "owner's"
+    "branch.explainer: only false here, and Lem ignores it: every approval and every pull "
+    "request gets its explainer page, and the owner can remove the line"
 )
 
 
 class OwnBranch(Table, frozen=True, kw_only=True):
     """`[branch]` of the developer's local or home file: only `land = "owner"` and
-    `explainer = false`."""
+    `explainer = false`, which loads for one release and does nothing."""
 
     land: Annotated[Literal["owner"] | None, msgspec.Meta(description=OWN_LAND)] = None
     explainer: Annotated[

@@ -45,7 +45,6 @@ def facts_of(folder: Path, found: RowFacts, skill: Skill) -> explainer.Facts | N
         return None
     session = found.look.session
     return explainer.Facts(
-        on=found.look.basis.explainer,
         skill=skill(),
         live=session is not None and session.live,
         page=explainer_files.page_of(folder, review.tip, found.now),
@@ -72,7 +71,7 @@ def part(
     folder: Path, found: RowFacts, skill: Skill
 ) -> tuple[Attached | None, str | None]:
     """The page attached, as the Inbox checks an attachment, or the `Missing:` line that says
-    why it is not; neither with the setting off, or for a row that is no merge question."""
+    why it is not; neither for a row that is no merge question."""
     facts = facts_of(folder, found, skill)
     said = explainer.OFF if facts is None else explainer.said(facts)
     review = merges.review_of(found)

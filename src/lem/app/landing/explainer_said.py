@@ -13,8 +13,6 @@ from lem.model.task import span_forms
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from lem.records.landing.explainer import Page
     from lem.records.landing.propose import MergeRead
 
@@ -24,13 +22,16 @@ JOB = 'prompts/landing.md, "The explainer page"'
 
 class Owed(Frozen, frozen=True, kw_only=True):
     """The task, the tip of the newest read that calls the owner, whether its page is owed and
-    why not, the page's path, the merge agent's review of that read, and the pull request."""
+    why not, the page's path, the builder's two drafts (the page and its Markdown version), the
+    merge agent's review of that read, and the pull request."""
 
     task: str
     tip: str | None = None
     owed: bool = False
     why: str | None = None
     page: str | None = None
+    draft: str | None = None
+    markdown: str | None = None
     review: str | None = None
     pull: str | None = None
 
@@ -38,19 +39,24 @@ class Owed(Frozen, frozen=True, kw_only=True):
 def builder(said: Owed) -> Next:
     """The builder that makes the page, with the commands that write its end."""
     slug, tip = said.task, said.tip
-    made = f"lem land explainer {slug} --tip {tip} --made"
+    made = (
+        f"lem land explainer {slug} --tip {tip} --made --page {said.draft} "
+        f"--markdown {said.markdown}"
+    )
     missing = f'lem land explainer {slug} --tip {tip} --missing "WHY"'
+    paths = (said.draft, said.markdown, said.review)
     return Next(
         act="spawn",
         job=span_forms.EXPLAINER_JOB,
         command=made,
-        paths=tuple(path for path in (said.page, said.review) if path),
+        paths=tuple(path for path in paths if path),
         why=(
             f"a builder makes the explainer page of the pull request {said.pull} at {tip}, "
-            f"as {JOB} says, and writes it to {said.page} only. When it replies that the "
-            f"page is there, run {made}; when it gives up or ends with no page, run "
-            f"{missing} with its reason. The owner's merge question waits for the page "
-            f"{explainer.LIMIT_MINUTES} minutes at most from the read, and his merge is "
+            f"as {JOB} says, and writes it to {said.draft} and its Markdown version to "
+            f"{said.markdown} only. When it replies that the page is there, run {made}, "
+            f"which keeps the page whole at {said.page}; when it gives up or ends with no "
+            f"page, run {missing} with its reason. The owner's merge question waits for the "
+            f"page {explainer.LIMIT_MINUTES} minutes at most from the read, and his merge is "
             "taken meanwhile"
         ),
     )
@@ -79,15 +85,6 @@ def ended_envelope(slug: str, page: Page) -> Envelope:
                 "at its next look"
             ),
         ),
-    )
-
-
-def no_page(slug: str, tip: str, page: Path) -> Refusal:
-    """The refusal of a page said made that is not there."""
-    return Refusal(
-        "no-page",
-        f"no explainer page is at {page}",
-        f"lem land explainer {slug} --tip {tip} --missing WHY, when the builder gave it up",
     )
 
 

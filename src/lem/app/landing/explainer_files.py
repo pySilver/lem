@@ -3,8 +3,9 @@ whether its skill is where Claude Code reads it: what `lem land explainer` and t
 read alike (`model/landing/explainer.py`).
 
 Each tip's page and its builder's end are in `explainer/TIP/`, so a builder of an earlier tip
-writes where no message of a later tip reads. An end that does not read is a page given up with
-that reason: the owner's question goes with its `Missing:` line, never without its message.
+writes where no message of a later tip reads; the builder's drafts are `explainer_made.py`'s. An
+end that does not read is a page given up with that reason: the owner's question goes with its
+`Missing:` line, never without its message.
 """
 
 import os

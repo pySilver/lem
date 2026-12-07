@@ -16,15 +16,15 @@ of `stages/land.md`.
   with the whole tip, its `why`, the thread's link and that he may type his answer here, and ask
   nothing more. Then run `lem land explainer SLUG`, for the explainer page of every merge that is
   his, whatever the reason. When its `next` starts a builder, `spawn-builder` with the brief at the
-  end of `stages/land.md`, the job "the explainer page", and as its paths the page's path and the
-  review, which `paths` gives, and the pull request, which `why` names. When the builder replies,
-  run the command its `next` names: `--made` when the page is there, else `--missing "WHY"` with the
-  builder's reason. When its `next` is `done`, its `why` says why no page is owed (the developer's
-  `branch.explainer = false`, the skill not where the agent reads it, the page of that tip made or
-  given up, or its time passed), and you start no builder. The page is no step of the landing: his
-  merge is taken while it is made, and the board's server holds his Inbox question for it 20 minutes
-  at most from the read (an unmeasured estimate), then sends it with the page or with a line that
-  says why it is missing. A later read that calls him on a new tip owes a page of its own: run the
+  end of `stages/land.md`, the job "the explainer page", and as its paths the page's two drafts
+  and the review, which `paths` gives, and the pull request, which `why` names. When the builder
+  replies, run the command its `next` names: `--made` when the page is there, else `--missing
+  "WHY"` with the builder's reason. When its `next` is `done`, its `why` says why no page is owed
+  (the skill not where the agent reads it, the page of that tip made or given up, or its time
+  passed), and you start no builder. The page is no step of the landing: his merge is taken while
+  it is made, and the board's server holds his Inbox question for it 20 minutes at most from the
+  read (an unmeasured estimate), then sends it with the page or with a line that says why it is
+  missing. A later read that calls him on a new tip owes a page of its own: run the
   command again then. Wait: his merge wakes this session (step 8 below). A fresh session for the
   wait would cost a fresh start and buy nothing. When origin's base moves with no conflict, the wait
   stays his: the newest read of the tip stays in force on the new base when its verdict is not

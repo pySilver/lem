@@ -2,21 +2,23 @@
 (`model/landing/explainer.py`).
 
     lem land explainer SLUG
-    lem land explainer SLUG --tip TIP --made
+    lem land explainer SLUG --tip TIP --made --page HTML --markdown MD
     lem land explainer SLUG --tip TIP --missing WHY
 
 With the task's slug alone, it names the builder that makes the page of the tip of the newest
-read that calls the owner, or says why no page is owed: no read calls him, `branch.explainer =
-false`, the skill is not where Claude Code reads it, the page of that tip is made or given up, or
-its time passed. With `--tip`, it writes the builder's end beside the page, and refuses a tip
-that is not the tip of the newest read that calls him, so a builder of an earlier tip never
-writes for a later one. It is no step of the landing: it takes no step lock, changes no record,
-and `lem land next` names what it named before.
+read that calls the owner, or says why no page is owed: no read calls him, the skill is not where
+Claude Code reads it, the page of that tip is made or given up, or its time passed. With `--tip`,
+it writes the builder's end beside the page, with the landing's round, and refuses a tip that is
+not the tip of the newest read that calls him, so a builder of an earlier tip never writes for a
+later one. `--made` folds the Markdown version into the page and writes the page whole
+(`explainer_made.py`) before the end that says it is made. It is no step of the
+landing: it takes no step lock, changes no record, and `lem land next` names what it named
+before.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import explainer_files, explainer_said, mergeread
+from lem.app.landing import explainer_files, explainer_made, explainer_said, mergeread
 from lem.app.landing.explainer_seen import Seen, seen_of
 from lem.model.landing import explainer
 from lem.model.owner import merges
@@ -33,16 +35,22 @@ if TYPE_CHECKING:
 
 
 class Ended(Frozen, frozen=True, kw_only=True):
-    """The builder's end as the session writes it down: the tip, and the page made, or why
-    not."""
+    """The builder's end as the session writes it down: the tip, and the drafts of the page it
+    made, or why it made none."""
 
     tip: str
-    made: bool
+    drafts: explainer_made.Drafts | None = None
     why: str | None = None
 
-    def page(self, at: Moment) -> Page:
-        """The end on record, written `at`."""
-        return Page(tip=self.tip, made=self.made, why=self.why, at=at)
+    def record(self, at: Moment, landing_round: int | None) -> Page:
+        """The end on record, written `at` in the landing's round `landing_round`."""
+        return Page(
+            tip=self.tip,
+            made=self.drafts is not None,
+            why=self.why,
+            at=at,
+            round=landing_round,
+        )
 
 
 def told(seen: Seen) -> explainer_said.Owed:
@@ -53,33 +61,30 @@ def told(seen: Seen) -> explainer_said.Owed:
         why = f"no read of the merge agent calls the owner on {slug}"
         return explainer_said.Owed(task=slug, why=why)
     why = unowed(seen, read.tip, read.at)
+    drafts = explainer_made.drafts_of(seen.folder, read.tip)
     return explainer_said.Owed(
         task=slug,
         tip=read.tip,
         owed=why is None,
         why=why,
         page=str(explainer_files.page_path(seen.folder, read.tip)),
+        draft=str(drafts.page),
+        markdown=str(drafts.markdown),
         review=str(seen.folder / (read.review or mergeread.REVIEW)),
         pull=pull_of(seen.look),
     )
 
 
 def unowed(seen: Seen, tip: str, read_at: Moment) -> str | None:
-    """Why no page of `tip`, of a read made at `read_at`, is owed now; the file that turns it
-    off named."""
-    setting = seen.setting
+    """Why no page of `tip`, of a read made at `read_at`, is owed now."""
     facts = explainer.Facts(
-        on=setting.on,
-        skill=setting.skill,
+        skill=seen.skill,
         live=True,
         page=explainer_files.page_of(seen.folder, tip, seen.now),
         read_at=read_at,
         now=seen.now,
     )
-    why = explainer.unowed(facts, tip)
-    if why is None or setting.on:
-        return why
-    return f"{why} in {setting.source}"
+    return explainer.unowed(facts, tip)
 
 
 def pull_of(look: Look) -> str | None:
@@ -90,16 +95,17 @@ def pull_of(look: Look) -> str | None:
 
 
 def ended(seen: Seen, given: Ended) -> Page:
-    """Write the builder's end of the page of `given.tip`; refused for a tip that is not the
-    tip of the newest read that calls the owner, and for a page said made that is not there."""
+    """Write the builder's end of the page of `given.tip`, and before it the page made, whole;
+    refused for a tip that is not the tip of the newest read that calls the owner, and for
+    drafts that cannot be taken, before any write."""
     slug = seen.look.record.task.slug
     read = merges.owner_called(seen.look)
     if read is None or read.tip != given.tip:
         raise explainer_said.not_newest(slug, given.tip, read)
-    page = explainer_files.page_path(seen.folder, given.tip)
-    if given.made and not page.is_file():
-        raise explainer_said.no_page(slug, given.tip, page)
-    made = given.page(seen.now)
+    if given.drafts is not None:
+        explainer_made.made(seen.folder, given.tip, given.drafts)
+    landing = seen.look.record.landing
+    made = given.record(seen.now, landing.round if landing else None)
     explainer_files.written(seen.folder, made)
     return made
 
