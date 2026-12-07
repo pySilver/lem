@@ -100,6 +100,8 @@ def test_another_round_runs_the_round_again_and_edits_the_request_on_record() ->
     assert (based.tip, based.base, based.carried) == (REBASED, MOVED, True)
     assert story.due().step == "checks"
     story.checks()
+    assert story.due().step == "explainer"
+    story.explainer()
     assert story.due().step == "propose"
     carried = carry.read_carries(story.landing, story.world)
     assert carried is not None

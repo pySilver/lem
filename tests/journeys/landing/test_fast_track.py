@@ -15,6 +15,7 @@ from journeys.landing.test_review import recorded
 from journeys.test_skeleton import (
     SETTINGS,
     SLUG,
+    explained,
     lem,
     made,
     reply,
@@ -231,6 +232,7 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
         ("review", "end"),
     ]
 
+    assert explained(capsys, world)["ok"] is True
     notes = world.written("notes.md", "none\n")
     proposed = call(
         capsys, world, "land", "propose", "--title", TITLE, "--notes", notes
@@ -243,9 +245,12 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
         heading = body.index("## Filed in the backlog")
         assert body[heading + 2] == f"- `{ITEM}`: {ITEM_TITLE}"
     else:
-        assert (
-            len(body) <= 20
-        )  # The clean task's limit in main:tests/lem-land-small.sh.
+        # The clean task's limit in main:tests/lem-land-small.sh, now of the part before the
+        # first fold, which the owner reads first (criterion 5 of the plan of 2026-12-07).
+        first_fold = next(
+            at for at, line in enumerate(body) if line.startswith("<details>")
+        )
+        assert first_fold <= 20, body[:first_fold]
     assert f"1. {CRITERION}" in body
     assert f"   - `sh {TEST}`: passes on the branch, fails on the base commit" in body
     assert not any("polish" in line for line in body)

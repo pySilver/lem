@@ -44,6 +44,7 @@ ORDER = (
     "checks",
     "read",
     "file",
+    "explainer",
     "propose",
     "merge-review",
     "merge",
@@ -104,6 +105,9 @@ EFFECTS: dict[str, Callable[[World], World]] = {
     "polish": unchanged,
     "checks": unchanged,
     "read": unchanged,
+    # The page, its picture and its end are files in the task's folder; the end, written last,
+    # is the world's `explained`, so a cut-off before it leaves the step due again.
+    "explainer": unchanged,
     "propose": pushed,
     "merge-review": unchanged,
     "merge": merged_on_forge,

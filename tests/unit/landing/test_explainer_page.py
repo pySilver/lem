@@ -1,5 +1,6 @@
-"""`lem land explainer` (`app/landing/explainer_page.py`): the builder of the page of the newest
-read that calls the owner, or why no page is owed; the builder's end under its tip, with the page
+"""`lem land explainer` on a pull request that is open (`app/landing/explainer_page.py`, the form
+of a pull request that Lem 0.4.26 opened): the builder of the page of the newest read that calls
+the owner, or why no page is owed; the builder's end under its tip, with the page
 made from its two drafts and written whole with its Markdown inside, and the landing's round; and
 the refusal of a tip that is not the newest read's, so a builder of an earlier tip never writes for
 a later one (criteria 2 and 4 of `docs/plans/2026-12-05-merge-messages-in-inbox-no-web-push.md`;
@@ -98,29 +99,21 @@ def test_the_newest_read_that_calls_him_names_its_builder(tmp_path: Path) -> Non
     assert explainer_said.JOB in (following.why or "")
 
 
-@pytest.mark.parametrize(
-    ("skill", "after", "why"),
-    [
-        (False, timedelta(minutes=1), explainer.NOT_INSTALLED),
-        (
-            True,
-            explainer.LIMIT,
-            (
-                f"the 20 minutes for the page of {TIP} passed, so the owner's question goes "
-                "without it"
-            ),
-        ),
-    ],
-    ids=["the skill not found", "the time passed"],
-)
-def test_no_page_is_owed_and_it_says_why(
-    tmp_path: Path, *, skill: bool, after: timedelta, why: str
+def test_with_the_skill_not_found_no_page_is_owed_and_it_says_why(
+    tmp_path: Path,
 ) -> None:
-    said = explainer_page.told(seen_of(tmp_path, skill=skill, after=after))
-    assert (said.owed, said.why) == (False, why)
+    said = explainer_page.told(seen_of(tmp_path, skill=False))
+    assert (said.owed, said.why) == (False, explainer.NOT_INSTALLED)
     following = explainer_said.owed_envelope(said).following
     assert following is not None
-    assert (following.act, following.why) == ("done", why)
+    assert (following.act, following.why) == ("done", explainer.NOT_INSTALLED)
+
+
+def test_a_page_on_record_owes_no_builder_long_after_the_read(tmp_path: Path) -> None:
+    given = explainer_page.Ended(tip=TIP, drafts=drafted(tmp_path))
+    explainer_page.ended(seen_of(tmp_path), given)
+    said = explainer_page.told(seen_of(tmp_path, skill=False, after=timedelta(hours=2)))
+    assert (said.owed, said.why) == (False, f"the page of {TIP} is made")
 
 
 def test_no_read_that_calls_him_owes_no_page(tmp_path: Path) -> None:

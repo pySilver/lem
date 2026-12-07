@@ -2,10 +2,11 @@
 `main:land.cmd_propose`).
 
 It holds while the proposal names the tip, Lem's last push is the tip, and the forge's head is
-the tip. The push is recorded before the forge's call, so a run cut off after it finds the push
-as its own; an open pull request on the branch is the task's only when its head is a commit Lem
-pushed, and the one on record is edited in a new round. Before any of it, the request passes the
-gates of the build and of its notes, each a refusal that names the way on.
+the tip; before the proposal, the step `explainer` makes the pull request's explainer page and
+its picture (`explainer_row.py`). The push is recorded before the forge's call, so a run cut off
+after it finds the push as its own; an open pull request on the branch is the task's only when its
+head is a commit Lem pushed, and the one on record is edited in a new round. Before any of it, the
+request passes the gates of the build and of its notes, each a refusal that names the way on.
 """
 
 from typing import TYPE_CHECKING
@@ -22,6 +23,7 @@ from lem.model.landing import (
     propose_lines,
     propose_notes,
 )
+from lem.model.landing.explainer_row import holds as page_holds
 from lem.model.landing.propose_facts import small
 from lem.model.landing.world import Due, Held, PullSeen, World
 from lem.records.base import Frozen
@@ -55,10 +57,15 @@ class Proposal(Frozen, frozen=True, kw_only=True):
 
 
 def holds(record: Record, world: World) -> Held | Due:
-    """Whether the forge proposes this tip, as Lem pushed it."""
+    """Whether the forge proposes this tip, as Lem pushed it; while no pull request proposes
+    it, the step `explainer` comes first, until the page and the picture of this tip are made in
+    the landing's round (`explainer_row.py`)."""
     landing = record.landing or Landing()
     proposed = landing.proposed
     if landing.phase == "preparing" or proposed is None or proposed.tip != world.tip:
+        page = page_holds(record, world)
+        if isinstance(page, Due):
+            return page
         return Due(step=STEP, why="no pull request proposes this tip")
     pull = world.pull
     if landing.pushed != world.tip or pull is None:

@@ -1,19 +1,22 @@
-"""`lem land explainer`: the explainer page of a merge that is the owner's
-(`model/landing/explainer.py`).
+"""`lem land explainer`: the explainer page of a pull request (`model/landing/explainer.py`).
 
     lem land explainer SLUG
+    lem land explainer SLUG --tip TIP --round N --made --page HTML --markdown MD --picture PNG
+    lem land explainer SLUG --tip TIP --round N --missing WHY
     lem land explainer SLUG --tip TIP --made --page HTML --markdown MD
     lem land explainer SLUG --tip TIP --missing WHY
 
-With the task's slug alone, it names the builder that makes the page of the tip of the newest
-read that calls the owner, or says why no page is owed: no read calls him, the skill is not where
-Claude Code reads it, the page of that tip is made or given up, or its time passed. With `--tip`,
-it writes the builder's end beside the page, with the landing's round, and refuses a tip that is
-not the tip of the newest read that calls him, so a builder of an earlier tip never writes for a
-later one. `--made` folds the Markdown version into the page and writes the page whole
-(`explainer_made.py`) before the end that says it is made. It is no step of the
-landing: it takes no step lock, changes no record, and `lem land next` names what it named
-before.
+While the landing prepares, it is the step `explainer` of the proposal of the worktree's tip
+(`explainer_round.py`, `explainer_end.py`, chosen by `explainer_run.py`). On a pull request that
+is open, the old form: with the task's slug alone,
+it names the builder that makes the page of the tip of the newest read that calls the owner, or
+says why no page is owed: no read calls him, the skill is not where Claude Code reads it, or the
+page of that tip is made or given up; this is the page of a pull request that Lem 0.4.26 opened,
+before a page came with each proposal. With `--tip`, it writes the builder's end beside the page,
+with the landing's round, and refuses a tip that is not the tip of the newest read that calls him,
+so a builder of an earlier tip never writes for a later one. `--made` folds the Markdown version
+into the page and writes the page whole (`explainer_made.py`) before the end that says it is made.
+The old form takes no step lock and changes no record of the task.
 """
 
 from typing import TYPE_CHECKING
@@ -60,7 +63,7 @@ def told(seen: Seen) -> explainer_said.Owed:
     if read is None:
         why = f"no read of the merge agent calls the owner on {slug}"
         return explainer_said.Owed(task=slug, why=why)
-    why = unowed(seen, read.tip, read.at)
+    why = unowed(seen, read.tip)
     drafts = explainer_made.drafts_of(seen.folder, read.tip)
     return explainer_said.Owed(
         task=slug,
@@ -75,14 +78,11 @@ def told(seen: Seen) -> explainer_said.Owed:
     )
 
 
-def unowed(seen: Seen, tip: str, read_at: Moment) -> str | None:
-    """Why no page of `tip`, of a read made at `read_at`, is owed now."""
+def unowed(seen: Seen, tip: str) -> str | None:
+    """Why no page of `tip` is owed now."""
     facts = explainer.Facts(
         skill=seen.skill,
-        live=True,
         page=explainer_files.page_of(seen.folder, tip, seen.now),
-        read_at=read_at,
-        now=seen.now,
     )
     return explainer.unowed(facts, tip)
 
@@ -111,7 +111,8 @@ def ended(seen: Seen, given: Ended) -> Page:
 
 
 def run(folder: Path, slug: str, given: Ended | None) -> Envelope:
-    """`lem land explainer SLUG`, and with `--tip` the builder's end."""
+    """`lem land explainer SLUG` on a pull request that is open, and with `--tip` the builder's
+    end."""
     seen = seen_of(folder, slug)
     if given is None:
         return explainer_said.owed_envelope(told(seen))

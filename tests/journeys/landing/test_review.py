@@ -21,6 +21,7 @@ from journeys.test_skeleton import (
     Killed,
     World,
     command,
+    explained,
     lem,
     made,
     next_step,
@@ -144,7 +145,7 @@ def landed_from_propose(capsys: pytest.CaptureFixture[str], world: World) -> Non
     rest = [
         step
         for verb, step in JOURNEY
-        if verb in {"propose", "merge-review", "merge", "merged", "clean"}
+        if verb in {"explainer", "propose", "merge-review", "merge", "merged", "clean"}
     ]
     for step in rest:
         envelope = step(capsys, world)
@@ -221,12 +222,12 @@ def test_with_no_defect_outside_the_change_file_is_not_due_and_next_names_propos
     world = made(tmp_path, monkeypatch)
     upto_review(capsys, world)
     envelope = reviewed(capsys, world)
-    assert envelope["next"]["command"].startswith(f"lem land propose {SLUG} ")
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert envelope["next"]["command"] == f"lem land explainer {SLUG}"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
     refused = file_step()(capsys, world)["refusal"]
     assert (refused["code"], refused["fix"]) == (
         "not-due",
-        f"lem land propose {SLUG} is the step that is due",
+        f"lem land explainer {SLUG} is the step that is due",
     )
     assert world.record()["task"]["spans"][0]["end"] is not None
 
@@ -262,7 +263,7 @@ def test_defects_over_and_under_the_bar_are_items_in_one_commit_and_the_request_
         HELD,
         "docs/backlog/the-notes-have-no-date.md",
     ]
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
     assert file_step()(capsys, world)["refusal"]["code"] == "not-due"
     landed_from_propose(capsys, world)
     assert run_git(world.repo.origin, "show", f"main:{HELD}").startswith(
@@ -303,6 +304,7 @@ def test_the_review_is_told_of_each_file_the_change_deleted_or_moved(
 
     reviewed(capsys, world, outside=[OVER])
     assert file_step()(capsys, world)["ok"]
+    assert explained(capsys, world)["ok"]
     assert proposal(capsys, world)["ok"]
     assert "- the bar: the review found no lowered bar" in world.forge.bodies[1]
 
@@ -326,7 +328,7 @@ def test_a_cut_after_the_items_commit_finds_them_again_and_commits_nothing_twice
     assert again["ok"] is True, again
     assert {one["path"] for one in again["result"]} == {HELD}
     assert world.acts.counted()["commit"] == 1
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
 
 
 def test_jev_names_an_item_and_file_writes_nothing_until_same_or_new(
@@ -462,6 +464,7 @@ def test_a_review_that_calls_the_fast_track_careful_gets_the_full_set_and_a_pers
     # a careful request's notes say whether it holds a migration
     notes = world.written("notes.md", "none\n\n## Migration\n\nnone\n")
     words = ("--title", SUBJECT, "--notes", notes)
+    assert explained(capsys, world)["ok"] is True
     proposed = command("land", "propose", "SLUG", *words)(capsys, world)
     assert proposed["result"]["green"] is False
     careful_on_fast = f"careful on the fast track (the review says so: {why})"
@@ -488,7 +491,7 @@ def test_a_review_nobody_answered_is_started_once_more_then_the_request_goes_on(
         assert next_step(capsys, world)["result"]["step"] == "read"
         envelope = reviewed(capsys, world, **quiet)
         assert envelope["result"]["attempt"] == attempt
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
 
 
 def test_an_edit_of_lem_s_own_settings_gets_the_full_set_whatever_the_shape_says(
@@ -516,7 +519,7 @@ def test_an_edit_of_lem_s_own_settings_gets_the_full_set_whatever_the_shape_says
     full = {"kind": "full", "left_out": [], "careful": False}
     assert recorded(capsys, world, **full)["ok"] is True
     assert world.record()["landing"]["reviews"][-1]["floor"] == "full"
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
 
 
 @pytest.mark.parametrize("redirect", ["", " >&2"], ids=["stdout", "stderr"])
@@ -554,7 +557,7 @@ def test_a_commit_hook_that_refuses_the_items_is_named_and_the_next_run_finds_th
     placed = {(one["disposition"], one["path"]) for one in again["result"]}
     assert placed == {("item", HELD)}
     assert commits_of(world) == []
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
 
 
 def test_a_worktree_with_a_change_nobody_committed_takes_no_filing(
@@ -743,7 +746,8 @@ def test_a_tip_that_two_silent_reads_left_unread_is_not_green_and_no_agent_merge
     )
     reviewed(capsys, world, **QUIET)
     reviewed(capsys, world, **QUIET)
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
+    assert explained(capsys, world)["ok"] is True
     proposed = proposal(capsys, world)["result"]
     assert proposed["green"] is False
     assert any(one.startswith("not reviewed") for one in proposed["reasons"])
@@ -833,7 +837,7 @@ def test_the_owner_s_careful_word_during_the_landing_asks_for_the_full_set(
     world = made(tmp_path, monkeypatch)
     upto_review(capsys, world)
     reviewed(capsys, world)
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
     correction = command(
         "decisions",
         "log",
@@ -971,7 +975,8 @@ def test_again_runs_when_propose_names_it_for_an_open_item_the_owner_set_to_wort
     refuted = HELD_TEXT.replace("worth: later", "worth: no")
     changed(capsys, world, {HELD: refuted}, "docs(backlog): the owner says no")
     reviewed(capsys, world)
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
+    assert explained(capsys, world)["ok"] is True
     refused = proposal(capsys, world)["refusal"]
     assert refused["code"] == "item-refuted"
     again = file_step("--again")(capsys, world)
@@ -1045,7 +1050,8 @@ def test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip
     kept = (world.worktree / "docs/backlog/the-notes-keep-a-stale-link.md").read_text()
     assert kept.rstrip().endswith("Decided against: nobody follows the link")
     # The checks and the review cover the tip by the items `file` added.
-    assert next_step(capsys, world)["result"]["step"] == "propose"
+    assert next_step(capsys, world)["result"]["step"] == "explainer"
+    assert explained(capsys, world)["ok"] is True
     proposed = proposal(capsys, world)
     assert proposed["ok"] is True, proposed
     assert proposed["result"]["green"] is True

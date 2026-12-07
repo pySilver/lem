@@ -1,6 +1,6 @@
-"""What `lem land explainer` says (`explainer_page.py`): the page owed and the builder that makes
-it, why none is owed, the builder's end on record, and the refusal of a tip that is not the
-newest read's."""
+"""What `lem land explainer` says (`explainer_page.py`; for a proposal `explainer_told.py` too):
+the page owed and the builder that makes it, why none is owed, the builder's end on record, and the
+refusal of a tip that is not the newest read's."""
 
 from typing import TYPE_CHECKING
 
@@ -8,7 +8,6 @@ import msgspec
 
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
-from lem.model.landing import explainer
 from lem.model.task import span_forms
 from lem.records.base import Frozen
 
@@ -21,9 +20,11 @@ JOB = 'prompts/landing.md, "The explainer page"'
 
 
 class Owed(Frozen, frozen=True, kw_only=True):
-    """The task, the tip of the newest read that calls the owner, whether its page is owed and
-    why not, the page's path, the builder's two drafts (the page and its Markdown version), the
-    merge agent's review of that read, and the pull request."""
+    """The task, the tip the page is of, whether its page is owed and why not, the page's
+    path, the builder's drafts (the page, its Markdown version and, for a proposal, its
+    picture), and its inputs: the merge agent's review of a read that calls the owner, or for a
+    proposal the landing's round, the base its checks ran on, the round's review or the line that
+    says it gave no usable answer, the criteria and the report; and the pull request."""
 
     task: str
     tip: str | None = None
@@ -32,12 +33,19 @@ class Owed(Frozen, frozen=True, kw_only=True):
     page: str | None = None
     draft: str | None = None
     markdown: str | None = None
+    picture: str | None = None
     review: str | None = None
     pull: str | None = None
+    round: int | None = None
+    base: str | None = None
+    review_line: str | None = None
+    criteria: str | None = None
+    report: str | None = None
 
 
 def builder(said: Owed) -> Next:
-    """The builder that makes the page, with the commands that write its end."""
+    """The builder that makes the page of a read that calls the owner on a pull request that is
+    open, with the commands that write its end."""
     slug, tip = said.task, said.tip
     made = (
         f"lem land explainer {slug} --tip {tip} --made --page {said.draft} "
@@ -55,25 +63,24 @@ def builder(said: Owed) -> Next:
             f"as {JOB} says, and writes it to {said.draft} and its Markdown version to "
             f"{said.markdown} only. When it replies that the page is there, run {made}, "
             f"which keeps the page whole at {said.page}; when it gives up or ends with no "
-            f"page, run {missing} with its reason. The owner's merge question waits for the "
-            f"page {explainer.LIMIT_MINUTES} minutes at most from the read, and his merge is "
-            "taken meanwhile"
+            f"page, run {missing} with its reason. The owner's merge question went without "
+            "the page: it stays in the task's folder, and the board lists it"
         ),
     )
 
 
-def owed_envelope(said: Owed) -> Envelope:
+def owed_envelope(said: Owed, following: Next | None = None) -> Envelope:
     """The page owed and its builder, or why none is owed."""
-    following = builder(said)
+    found = following or builder(said)
     if not said.owed:
-        following = Next(act="done", why=said.why)
+        found = Next(act="done", why=said.why)
     return Envelope(
-        ok=True, outcome=msgspec.Raw(msgspec.json.encode(said)), following=following
+        ok=True, outcome=msgspec.Raw(msgspec.json.encode(said)), following=found
     )
 
 
 def ended_envelope(slug: str, page: Page) -> Envelope:
-    """The builder's end on record."""
+    """The builder's end on record, for a pull request that is open."""
     said = "the page" if page.made else f"the line that says why: {page.why}"
     return Envelope(
         ok=True,
@@ -81,8 +88,8 @@ def ended_envelope(slug: str, page: Page) -> Envelope:
         following=Next(
             act="done",
             why=(
-                f"the board server sends the owner's merge question of {slug} with {said}, "
-                "at its next look"
+                f"the page of {slug} is kept with {said}; the owner's merge question that went "
+                "stays as it is"
             ),
         ),
     )
