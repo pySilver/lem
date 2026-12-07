@@ -1,19 +1,13 @@
-"""What a hook costs a session's start: each selector imports only its allowed list of modules, and
-takes at most 55 ms at p95 from the installed manifest line (the design's part 5, part 11 item 5),
-measured on a quiet machine only: under the load average of `QUIET` when the measure begins, and
-with a bare interpreter that starts about as fast as at its best while the measure runs. A
-measure over the budget is taken again, up to `MEASURES` in all: the case passes on the first
-within it, fails when one over it was quiet, and is skipped, with each measure's reason, when
-the machine was busy during every one."""
+"""What a hook costs a session's start: each selector imports only its allowed list of modules
+(the design's part 5, part 11 item 5), read with `-X importtime`, which gives the same answer on
+any machine at any load. No case here bounds the time of a hook: the comment where that case
+stood says why."""
 
 import json
-import math
 import os
 import subprocess
 import sys
 import tempfile
-import time
-from functools import partial
 from typing import TYPE_CHECKING
 
 import pytest
@@ -24,36 +18,12 @@ from hooks.claude_code import (
     ROOT,
     SELECTORS,
     SLUG,
-    hooked,
     started,
     workspace,
 )
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
     from pathlib import Path
-
-# The budget of one selector at p95, in milliseconds, and the runs it is read over.
-BUDGET = 55.0
-RUNS = 30
-# The one-minute load average above which a time is no measure of the hook (the orchestrator's
-# decision of 2026-11-25: several builders ran on this Mac, and the same code gave 44 ms at a
-# load of 8 and 57 ms at a load of 10). The packaging trial's check P4 measures every selector
-# on a quiet machine before the cutover, and is the binding number.
-QUIET = 4.0
-# How much slower than its fastest start a bare interpreter may be at p95 while the machine still
-# counts as quiet during the measure. A guess (2026-12-02): the load average is one minute's, so
-# work that begins while the 30 runs go does not move it; on that day a landing's hooks level
-# measured `stop` at 82 ms under a load average below 4, while a journeys run of another
-# worktree began. The same code measures 44 ms on a quiet machine (the note above).
-SLOW = 1.5
-# How many measures a selector gets when each is over the budget. Load only adds time to a run, so
-# the lowest of a few measures is the one that shows the hook ("the lowest value gives a lower
-# bound for how fast your machine can run", Python's `timeit.Timer.repeat`). A hook that is slow
-# on a quiet machine is over the budget in each, and fails. On 2026-12-03 a landing's hooks level
-# measured `stop` at 56.0 ms under a load average below 4, with a bare interpreter at p95 under
-# `SLOW` times its best, and the hooks level alone gave 91 of 91 a minute later.
-MEASURES = 3
 
 
 def imported(code: str, stdin: bytes, **environ: str) -> set[str]:
@@ -147,78 +117,15 @@ def test_a_selector_imports_only_its_allowed_list(
     assert "lem.hooks.main" in lem
 
 
-def bare() -> None:
-    """Start a bare interpreter and wait for its end: the control of the measure, which costs
-    what the machine costs now and nothing of a hook."""
-    subprocess.run(
-        [sys.executable, "-I", "-S", "-c", "pass"],
-        cwd=tempfile.gettempdir(),
-        capture_output=True,
-        timeout=30,
-        check=False,
-    )
-
-
-def clocked(act: Callable[[], object]) -> float:
-    """The milliseconds that `act` takes."""
-    began = time.perf_counter()
-    act()
-    return (time.perf_counter() - began) * 1000
-
-
-def p95(taken: list[float]) -> float:
-    """The 95th percentile of the times `taken`."""
-    return sorted(taken)[math.ceil(0.95 * len(taken)) - 1]
-
-
-def measured(selector: str, stdin: bytes) -> tuple[float, list[float]]:
-    """The 95th percentile, in milliseconds, of `RUNS` runs of the manifest's line, and the
-    time of a bare interpreter's start after each run, in the same seconds."""
-    hooks, bares = [], []
-    for _ in range(RUNS):
-        hooks.append(clocked(partial(hooked, selector, stdin)))
-        bares.append(clocked(bare))
-    return p95(hooks), bares
-
-
-def busy(bares: list[float]) -> str | None:
-    """Why the machine was busy during a measure whose bare starts took `bares`: a bare start
-    much slower at p95 than at its best, or a load average over `QUIET` at its end; None when
-    it was quiet."""
-    best, slow = min(bares), p95(bares)
-    if slow > SLOW * best:
-        return f"a bare interpreter took {slow:.1f} ms at p95 against {best:.1f} ms at its best"
-    load = os.getloadavg()[0]
-    if load > QUIET:
-        return f"the load average rose to {load:.1f}"
-    return None
-
-
-def over_budget(selector: str, stdin: bytes) -> list[tuple[float, str | None]]:
-    """Each measure's p95 and why the machine was busy during it, while each is over the
-    budget: up to `MEASURES` of them, and none as soon as one measure is within it."""
-    found: list[tuple[float, str | None]] = []
-    while len(found) < MEASURES:
-        took, bares = measured(selector, stdin)
-        if took <= BUDGET:
-            return []
-        found.append((took, busy(bares)))
-    return found
-
-
-@pytest.mark.parametrize("selector", SELECTORS)
-def test_a_selector_takes_at_most_55_ms_at_p95(selector: str, tmp_path: Path) -> None:
-    load = os.getloadavg()[0]
-    if load > QUIET:
-        pytest.skip(f"load average {load:.1f} over {QUIET}: not measured")
-    workspace(tmp_path / "repo")
-    found = over_budget(selector, started(tmp_path / "repo"))
-    said = "; ".join(f"p95 {took:.1f} ms ({why or 'quiet'})" for took, why in found)
-    if found and all(why is not None for _, why in found):
-        pytest.skip(f"the machine was busy during each measure: {said}: not measured")
-    assert not found, (
-        f"{selector}: over {BUDGET} ms in {len(found)} measures of {RUNS} runs: {said}"
-    )
+# A case here bounded each selector at 55 ms at p95 from the manifest line, and was deleted (task
+# flaky-checks-fixed-not-rerun, 2026-12-07, the owner's choice on its breaker): on a busy machine
+# no fixed limit tells a hook that is 40 ms slower from an unchanged one. On this Mac, at a load
+# of 7.7 to 27.5 on 10 cores, an unchanged `corrections` took 79.6 ms at p95 over a bare Python
+# start, while a `stop` with 40 ms more work took 62.1 ms over it; with 100 runs a measure, the
+# two sides were only 6.1 ms apart. The gap of a hook grows with the load faster than a bare
+# start's, so a limit set at one load is crossed at another. The case above still fails a new
+# import, the usual way a hook gets slower, on any machine at any load; a hook that gets slower
+# with no new import is caught by nothing.
 
 
 def test_a_session_that_is_no_tasks_reads_no_event_and_imports_no_json(
