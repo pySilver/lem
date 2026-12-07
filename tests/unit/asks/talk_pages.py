@@ -1,24 +1,17 @@
 """A talk's page and the owner's word over it, for the cases of a page's end (criteria 2, 6 and 7
 of `docs/plans/2026-12-05-one-question-one-place.md`, task 2): the ask of a talk or its criteria
-asked as one page over the session, his "go alone" or "busy" said in another session, and the
+asked as one page over the session, his "go alone" said in another session, and the
 personas' read of the criteria."""
 
-import os
 from datetime import UTC, datetime
 from functools import partial
 from typing import TYPE_CHECKING
 
-import msgspec
-
 from lem.app.criteria import persona
-from lem.app.owner import busy
 from lem.app.tasks import alone, alone_reach
-from lem.board import workspaces
-from lem.kernel import paths
 from lem.model.criteria import digest, reads
 from lem.model.criteria.read import sheet_of
 from lem.model.task.alone_word import Said, Word
-from lem.records.busy import Busy
 from lem.records.decisions import Taken
 from unit.asks import world
 from unit.criteria.world import FULL
@@ -45,16 +38,8 @@ def reach_of(checkout: Path, fake: Pages) -> alone_reach.Reach:
 
 
 def worded(checkout: Path, fake: Pages, said: Said) -> Callable[[], object]:
-    """The owner's "go alone" on the task, or his "busy" on the machine, said at eight in
-    another session."""
+    """The owner's "go alone" on the task, said at eight in another session."""
     reach = reach_of(checkout, fake)
-    if said == "busy":
-        home = paths.home(os.environ)
-        workspaces.changed(home, str(checkout), add=True)
-        word = msgspec.convert(
-            {"word": "busy", "at": EIGHT, "machine": "macbook"}, Busy
-        )
-        return partial(busy.busied, home, (checkout,), word, lambda _: reach)
     return partial(alone.said, reach, world.SLUG, Word(said=said, at=EIGHT))
 
 

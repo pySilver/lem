@@ -9,7 +9,7 @@ options with what each costs, the line of how to take one, and the session's own
 `Lem's read:` line. The file's other text, before its first card, is the session's too, such as
 the grilling's line `said` when no agent started. Lem puts the cards after the criteria and its
 own line under each: Lem acts on its read only on the owner's answer, and Yes keeps the criteria
-as they are. So no card carries a recommended option, and "go alone" and "busy" take no pick
+as they are. So no card carries a recommended option, and "go alone" takes no pick
 from it.
 
 `cards_checked.py` checks the cards' form and counts what the owner reads of them.

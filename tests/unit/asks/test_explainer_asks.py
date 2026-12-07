@@ -27,7 +27,6 @@ from lem.model.asks import placed
 from lem.model.decisions.criterion import Asked
 from lem.model.task.explainer_address import Bases
 from lem.records.asks import Ask, Question
-from lem.records.busy import Busy
 from lem.records.decisions import Breaker, Taken
 from lem.store import places
 from unit.asks import world
@@ -186,12 +185,18 @@ def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
         asked=world.EARLY,
         questions=(question,),
     )
-    busy = Busy(word="busy", at=world.EARLY, machine="macbook")
+    alone_record = record(
+        world.SLUG,
+        status="shaping",
+        hold=world.INTERVIEW,
+        autonomous=True,
+        mode="alone",
+    )
     now = datetime(2026, 12, 7, 9, tzinfo=UTC)
-    _, done = placed.placed(task_record, ask, busy, now, found=False)
+    _, done = placed.placed(alone_record, ask, now, found=False)
     assert done.taken
     with pytest.raises(Refusal) as refused:
-        placed.placed(task_record, ask, None, now, found=False)
+        placed.placed(task_record, ask, now, found=False)
     assert refused.value.code == "explainer-missing"
 
 

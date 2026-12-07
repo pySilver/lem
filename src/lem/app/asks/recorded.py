@@ -3,12 +3,11 @@ pictures, and the ask on record with its digest, its idempotency key and its pla
 time for the task, so two asks never take one id
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
 
-The place is read in that write, from the record it changes and the owner's word on the machine
-read inside it (`model/asks/placed.py`): an ask of a talk waits in the session, and any other in
-the Inbox; one that a "go alone" or a sweep of "busy" said since the session's first check
-reaches goes on record already taken for the owner. A page placed in the session or the Inbox
-carries the explainer it names, whose line its stored file holds under its title
-(`explained.py`)."""
+The place is read in that write, from the record it changes (`model/asks/placed.py`): an ask of a
+talk waits in the session, and any other in the Inbox; one that a "go alone" said since the
+session's first check reaches goes on record already taken for the owner. A page placed in the
+session or the Inbox carries the explainer it names, whose line its stored file holds under its
+title (`explained.py`)."""
 
 from dataclasses import dataclass
 from functools import partial

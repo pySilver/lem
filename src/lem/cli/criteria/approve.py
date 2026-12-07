@@ -15,8 +15,8 @@ without `--shown`. `--small`: Lem approves the one criterion of a
 fast-track task in his name, as its first contract only, from `criteria.md` of the task's folder
 unless FILE names another. `--read`: the lead freezes the plan's own criteria after a read that
 nobody was confused by, as the first contract of a standard-track task from a complete request.
-`--alone`: the session of a night's task, or of a task that goes alone now by the owner's word
-on it or his "busy", approves FILE without the owner; in a task that goes alone, only after the
+`--alone`: the session of a night's task, or of a task that goes alone now by its way,
+approves FILE without the owner; in a task that goes alone, only after the
 personas' read of those very criteria; in the same write it withdraws each criteria's ask that
 still waits in his Inbox, and that withdrawal runs after it. Neither `--read` nor `--alone` is ever
 his yes, and `--small` is refused in a task of the day that goes alone.

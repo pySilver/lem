@@ -1,5 +1,5 @@
-"""`lem ask put SLUG --file FILE` in a task that goes alone now, by the owner's word on it or his
-"busy" (`model/asks/alone_put.py`): nothing is sent and no ask is recorded; each question takes
+"""`lem ask put SLUG --file FILE` in a task that goes alone now by its way
+(`model/asks/alone_put.py`): nothing is sent and no ask is recorded; each question takes
 its recommended option as a decision of Lem's, with the owner's merge mark, in one write; the pull
 request's text takes the picks at once when one is on record (`app/landing/text_now.py`); and the
 picks go back to the session.
@@ -20,7 +20,6 @@ from lem.records.base import Frozen
 if TYPE_CHECKING:
     from lem.app.decisions.writing import Change
     from lem.model.asks.reading import Parsed
-    from lem.records.busy import Busy
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -39,10 +38,10 @@ class Took(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 
 
 def making(
-    record: Record, *, parsed: Parsed, busy: Busy | None
+    record: Record, *, parsed: Parsed
 ) -> tuple[Change, tuple[alone_put.Taken, ...]]:
     """The write of the picks on the record as it is, as `app/decisions/writing.py` takes it."""
-    after, picks = alone_put.taken(record, parsed, busy, clock.now())
+    after, picks = alone_put.taken(record, parsed, clock.now())
     return (lambda _same: after), picks
 
 
@@ -54,9 +53,9 @@ def said(slug: str, picks: tuple[alone_put.Taken, ...]) -> str:
     return f"{SAY.format(slug)}: {listed}."
 
 
-def took(workspace: Workspace, slug: str, parsed: Parsed, busy: Busy | None) -> Took:
+def took(workspace: Workspace, slug: str, parsed: Parsed) -> Took:
     """Take each question of the ask `parsed` for the owner in the task `slug`."""
-    make = partial(making, parsed=parsed, busy=busy)
+    make = partial(making, parsed=parsed)
     picks = committed(workspace.state, slug, make)[1]
     return Took(
         picks=picks,

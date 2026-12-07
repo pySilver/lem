@@ -1,5 +1,5 @@
 """The owner's words in his Inbox at each look of Lem's board server: a reply in a task's thread
-whose whole text is "go alone", "go alone, plan only", "with me", "busy" or "back"
+whose whole text is "go alone", "go alone, plan only" or "with me"
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 3 and decision 8 of the task;
 `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task 1).
 

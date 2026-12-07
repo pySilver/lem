@@ -1,7 +1,7 @@
 """The acts around the one write of the owner's word on a task
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1; `alone_one.py`).
 
-Before the write, "go alone" and the sweep of "busy" take his replies in the task's threads, as
+Before the write, "go alone" takes his replies in the task's threads, as
 `lem ask took --inbox` does (`app/asks/took_inbox.py`): an answer he sent before Lem acts is his
 answer, also one sent after the word (decision 12 of the task). His own words for a choice
 question, which Lem cannot read as an option, are his answer too: the write leaves that question
@@ -14,10 +14,8 @@ withdrawals it put due run, and a word said outside the task's live session wake
 SLUG owner`; a wake the terminal does not take goes on record, and the board's server sends it
 again (`app/sessions/owner_wake.py`).
 
-The sweep of "busy" takes his replies through `alone_unanswered.py`, where a read that gives no
-answer leaves that task with why, and every word wakes the session through it, where a wake that
-gives no answer is said on the word's result
-(`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task 1).
+Every word wakes the session through `alone_unanswered.py`, where a wake that gives no answer is
+said on the word's result (`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, task 1).
 """
 
 from typing import TYPE_CHECKING

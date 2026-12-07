@@ -1,8 +1,7 @@
 """A workspace for the cases of a task's asks: a checkout with Lem set up, a task in it, the
 session's ask files, and the fake Plannotator as its Inbox, all in the case's own folder."""
 
-import os
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from functools import partial
 from typing import TYPE_CHECKING
 
@@ -12,15 +11,12 @@ from fakes.records import record
 from lem.app.asks import criteria_ask, criteria_put, explained, put, recorded, show
 from lem.app.decisions.writing import updated
 from lem.app.tasks import explainers as task_explainers
-from lem.kernel import paths
 from lem.model.asks import criteria_text, explaining, kept, kind, reading
 from lem.model.criteria.read import sheet_of
 from lem.model.task import explainers
 from lem.records.ask_steps import Page
-from lem.records.busy import Busy
 from lem.records.holds import OwnerHold
 from lem.records.task import Shape
-from lem.store import busy as busy_file
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
@@ -43,9 +39,11 @@ CRITERIA = OwnerHold(on="criteria", line="the criteria wait for the owner", sinc
 FACT = OwnerHold(
     on="fact", line="the investigation waits for one more fact", since=EARLY
 )
-# A request somebody else wrote: under the owner's "busy" its criteria wait for his yes in his
-# Inbox (`model/owner/alone.py`, `criteria_his`).
+# A request somebody else wrote.
 SOMEONE = Shape(type="feat", why="a ticket", track="full", someone_else=True)
+# A night's task on the night's path, whose criteria's ask goes to the owner's Inbox, the one
+# task whose criteria wait for his yes there (`model/asks/place.py`).
+NIGHTS = {"night": date(2026, 12, 5), "mode": "alone", "autonomous": True}
 
 # The interview of criterion 1: three ready questions, each with its options and the session's
 # guess, one with a chart.
@@ -305,12 +303,9 @@ def inbox_criteria_task(
     checkout: Path, text: str, hold: OwnerHold = CRITERIA, **fields: object
 ) -> Path:
     """The task with its criteria waiting for the owner's yes in his Inbox, and its
-    `criteria.md`: somebody else wrote its request, and the owner said "busy", so the task is no
-    talk and its criteria still wait for his own yes; the file's path."""
-    path = criteria_task(checkout, text, hold, shape=SOMEONE, **fields)
-    said = Busy(word="busy", at=EARLY, machine="macbook")
-    busy_file.said(paths.home(os.environ), said)
-    return path
+    `criteria.md`: a night's task whose request somebody else wrote, which is no talk, and whose
+    criteria still take his own yes; the file's path."""
+    return criteria_task(checkout, text, hold, **{"shape": SOMEONE, **NIGHTS, **fields})
 
 
 # An ask as Lem 0.4.23 wrote it: a page that ended `stopped`, a first question answered

@@ -5,7 +5,7 @@ Mac"; decision 5 of the plan's ladder):
 - Plannotator's own end: the owner answered, approved, sent his notes or closed the page inside
   it, and its program printed its decision line.
 - Lem's stop: his answer typed in the terminal (or, for an ask of Lem 0.4.23, sent from the
-  Inbox), a withdrawal, or "go alone" or "busy" wrote the page's end as `stopped` before it
+  Inbox), a withdrawal, or "go alone" wrote the page's end as `stopped` before it
   stopped the program, which then ends with no decision; the page is read as stopped, with no
   read of a decision and no fault, and `lem ask page` reports the cause (`page.py`).
 - His close of agterm's overlay, which leaves the program running: while the page runs, the

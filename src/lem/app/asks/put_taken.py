@@ -1,5 +1,5 @@
 """`lem ask put SLUG --file FILE` when the write that recorded the ask took it for the owner: the
-task went alone, by his word on it or his "busy", after the command's first check and before
+task went alone by its way after the command's first check and before
 that write (`model/asks/placed.py`). The ask is on record already taken, and the command says
 what it says in a task that goes alone (`put_alone.py`), with each question that had no
 recommended option as one the session's own guess owes, which `lem task show` lists too

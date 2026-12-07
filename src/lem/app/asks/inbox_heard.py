@@ -1,4 +1,4 @@
-"""The owner's words in a task's threads: a reply of his whose whole text is one of his five words
+"""The owner's words in a task's threads: a reply of his whose whole text is one of his words
 (`model/owner/words.py`) and that no take of a word took yet (`Task.heard`) is heard, with the
 moment the Inbox took it (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 3).
 Such a reply is his word, and never a reply to an ask (`replies.py`)."""

@@ -7,7 +7,7 @@ it, while a question of the ask still waits; for an ask none of whose questions 
 it is his late answer to it (`late_listed.py`): a plain note or a skip after such an ask is not
 listed. Each is listed once, with those asks. The session takes each with `lem ask took SLUG
 --inbox REPLY_ID` before it does anything else with those asks. A reply whose whole text is one
-of the owner's five words ("go alone", "with me", "busy", ...) is his word, which
+of the owner's words ("go alone", "with me", ...) is his word, which
 `app/owner/heard.py` takes, and never a reply to an ask (`inbox_heard.py`).
 """
 

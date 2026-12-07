@@ -2,7 +2,7 @@
 
     lem task with-me SLUG
 
-It ends his "go alone" on the task, also while he is busy: its questions come to him again. The
+It ends his "go alone" on the task: its questions come to him again. The
 options Lem took before stay, and the merge stays his (`app/tasks/alone.py`).
 """
 

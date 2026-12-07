@@ -44,8 +44,8 @@ def sidebar(
 
 
 def flags(found: tuple[Notice, ...]) -> tuple[Flag, ...]:
-    """The marks of the folded rail: demo data, the owner busy, the tasks stopped."""
-    marks = [flag_of(notice) for notice in found if notice.kind in {"demo", "busy"}]
+    """The marks of the folded rail: demo data, the tasks stopped."""
+    marks = [flag_of(notice) for notice in found if notice.kind == "demo"]
     bad = sum(1 for notice in found if notice.kind == "blocked")
     if bad:
         title = f"{plural(bad, 'task')} stopped: unfold the sidebar"
@@ -54,13 +54,10 @@ def flags(found: tuple[Notice, ...]) -> tuple[Flag, ...]:
 
 
 def flag_of(notice: Notice) -> Flag:
-    """The rail's mark of demo data or of the owner's busy."""
+    """The rail's mark of demo data."""
     said = notice.said
-    if notice.kind == "demo":
-        lowered = said[:1].lower() + said[1:]
-        return Flag(kind="demo", title=f"Demo data: {lowered}")
-    title = f"{notice.head} {said}"
-    return Flag(kind="busy", look="you", icon="moon", title=title)
+    lowered = said[:1].lower() + said[1:]
+    return Flag(kind="demo", title=f"Demo data: {lowered}")
 
 
 def says(counts: counted.Counted) -> str:

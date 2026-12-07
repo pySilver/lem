@@ -1,6 +1,5 @@
 """`lem criteria skip`: the skip of the personas' read of the criteria, or the skip taken back
-(`model/criteria/skip.py`); a skip in a task that goes alone reads the owner's word on the
-machine from Lem's home folder (`app/tasks/alone_read.py`)."""
+(`model/criteria/skip.py`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
@@ -9,7 +8,6 @@ from msgspec.structs import replace
 
 from lem.app.criteria import where
 from lem.app.decisions.writing import Change, written
-from lem.app.tasks import alone_read
 from lem.kernel import clock
 from lem.model.criteria import skip
 from lem.records.journal.task import CriteriaNoted
@@ -25,7 +23,7 @@ def skipping(word: skip.Word, record: Record) -> tuple[Change, Criteria]:
     """The word on the skip, on the record as it is; a new skip is a line of the journal, a
     repeat of one that stands is none."""
     now = clock.now()
-    task = skip.skipped(record.task, word, now, alone_read.word())
+    task = skip.skipped(record.task, word, now)
     journal = record.journal
     if word == "yes" and record.task.criteria.skip != "yes":
         journal = (*journal, CriteriaNoted(at=now, event="skip-yes"))

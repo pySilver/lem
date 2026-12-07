@@ -1,5 +1,5 @@
-"""The wake of a task's live session for the owner's word, `lem: SLUG owner`, which "go alone",
-"with me" and the sweep of "busy" send (`app/tasks/alone_acts.py`, `woken`).
+"""The wake of a task's live session for the owner's word, `lem: SLUG owner`, which "go alone"
+and "with me" send (`app/tasks/alone_acts.py`, `woken`).
 
 A wake that the terminal does not take (agterm gives no answer, or no list of its sessions) stops
 no take of his words, which goes on to the next task and the next word: it goes on record as a

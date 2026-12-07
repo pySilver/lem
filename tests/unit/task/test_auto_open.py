@@ -190,7 +190,7 @@ def test_another_session_says_that_the_task_runs_without_the_owner(
 def test_a_task_the_key_opened_holds_no_talk_with_the_owner(tmp_path: Path) -> None:
     where = workspace(tmp_path)
     keyed = opened(where, auto=True)
-    assert alone.alone(keyed, None).alone
-    assert not place.talk_on(keyed, "interview", None)
+    assert alone.alone(keyed).alone
+    assert not place.talk_on(keyed, "interview")
     with_him = replace(keyed, autonomous=False, mode="with-owner", mode_since=None)
-    assert place.talk_on(with_him, "interview", None)
+    assert place.talk_on(with_him, "interview")

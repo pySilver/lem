@@ -2,17 +2,14 @@
 `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 3 and decision 8 of the task;
 `docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task 1).
 
-One list call of the project's threads (`app/asks/inbox_words.py`), and for each task the
-workspace still holds, ended ones too, a thread of the task is read only when the owner's last
-message in it is not the one the take kept last (`Record.taken`). The read comes first, in every
-workspace of the machine, before any word runs (`words_all.py`). Then each word in a thread that
-no take ran runs as `app/owner/heard.py` says: a word on a task wakes its live session with
-`lem: SLUG owner`, and "busy" and "back" reach every repository of the machine's board, but a
-"busy" or "back" that a newer one of the same look outranks (`Older`) is kept and runs nothing.
-The thread's last message is kept once every word in it was taken, so a word that waits (a
-refusal that may pass) is read again at the next look. The ids the take keeps only save reads:
-the task's record (`Task.heard`) keeps a word from running twice, also when a session took it
-first.
+One list call of the project's threads (`app/asks/inbox_words.py`), and for each task the workspace
+still holds, ended ones too, a thread of the task is read only when the owner's last message in it
+is not the one the take kept last (`Record.taken`). The read comes first, in every workspace of the
+machine, before any word runs (`words_all.py`). Then each word in a thread that no take ran runs as
+`app/owner/heard.py` says: a word on a task wakes its live session with `lem: SLUG owner`. The
+thread's last message is kept once every word in it was taken, so a word that waits (a refusal that
+may pass) is read again at the next look. The ids the take keeps only save reads: the task's record
+(`Task.heard`) keeps a word from running twice, also when a session took it first.
 """
 
 import logging
@@ -21,7 +18,7 @@ from typing import TYPE_CHECKING
 
 from lem.addons.inbox import store
 from lem.app.asks import inbox_heard, inbox_words
-from lem.app.owner import heard, heard_kept
+from lem.app.owner import heard
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -33,8 +30,6 @@ if TYPE_CHECKING:
 
 LOGGER = logging.getLogger(__name__)
 type Lines = tuple[str, ...]
-# Each "busy" or "back" of the look that a newer one outranks, by its reply: that newer one.
-type Older = dict[str, inbox_heard.Heard]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -80,26 +75,18 @@ def read(where: Workspace, ears: Ears) -> tuple[Fresh, ...]:
     return tuple(fresh_one(where, ears, *one) for one in found)
 
 
-def words_in(where: Workspace, ears: Ears, fresh: Fresh, older: Older) -> heard.Taken:
-    """Run each word of the owner's in the thread `fresh` that no take ran, and keep each that
-    a newer one outranks, without running it."""
+def words_in(where: Workspace, ears: Ears, fresh: Fresh) -> heard.Taken:
+    """Run each word of the owner's in the thread `fresh` that no take ran."""
     record = tasks.read(where.state, fresh.slug)
     found = inbox_heard.heard_in(record, (fresh.thread,))
-    run = tuple(said for said in found if said.reply not in older)
-    done = heard.taken(ears.reach, ears.machine, fresh.slug, run)
-    passed = tuple(
-        heard_kept.passed(where.state, fresh.slug, said, older[said.reply])
-        for said in found
-        if said.reply in older
-    )
-    return (*done, *passed)
+    return heard.taken(ears.reach, fresh.slug, found)
 
 
-def in_thread(where: Workspace, ears: Ears, fresh: Fresh, older: Older) -> Lines:
+def in_thread(where: Workspace, ears: Ears, fresh: Fresh) -> Lines:
     """Take the words of the thread `fresh`; why each that waits does."""
     slug = fresh.slug
     waits: list[str] = []
-    for word in words_in(where, ears, fresh, older):
+    for word in words_in(where, ears, fresh):
         LOGGER.warning(
             "lem serve: %s: the owner said %r in the Inbox: %s",
             where.checkout.name,
@@ -111,15 +98,13 @@ def in_thread(where: Workspace, ears: Ears, fresh: Fresh, older: Older) -> Lines
     return tuple(waits)
 
 
-def took(
-    where: Workspace, ears: Ears, fresh: tuple[Fresh, ...], older: Older, now: Moment
-) -> Lines:
+def took(where: Workspace, ears: Ears, fresh: tuple[Fresh, ...], now: Moment) -> Lines:
     """Take the words of the threads `fresh` the look read, and keep the owner's last message
     of each thread whose words were all taken; why each word that waits does."""
     waits: list[str] = []
     kept: dict[str, str] = {}
     for one in fresh:
-        left = in_thread(where, ears, one, older)
+        left = in_thread(where, ears, one)
         waits.extend(left)
         if not left:
             kept[one.thread.thread_id] = one.last

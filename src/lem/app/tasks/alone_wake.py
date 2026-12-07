@@ -134,16 +134,9 @@ def roused(here: Here, saved: Record, word: alone_word.Word, now: datetime) -> R
     return Roused.rung(alone_unanswered.woke(here, slug, now))
 
 
-def unwritten(
-    here: Here, read: Record, word: alone_word.Word, now: datetime, *, wakes: bool
-) -> Roused:
-    """After a word that wrote nothing, on the record as it was read (`read`): with `wakes` (a
-    newer sweep of "busy" that wakes, `alone_one.gone`), the task's live session woken unless
-    the word was said in it; the session of a task that waits at its plan with no stop woken or
-    opened (`built`); nothing otherwise."""
-    slug = read.task.slug
-    if wakes:
-        return Roused.rung(alone_unanswered.woke(here, slug, now))
+def unwritten(here: Here, read: Record, word: alone_word.Word, now: datetime) -> Roused:
+    """After a word that wrote nothing, on the record as it was read (`read`): the session of a
+    task that waits at its plan with no stop woken or opened (`built`); nothing otherwise."""
     if waits(read.task, word):
-        return built(here, slug, now)
+        return built(here, read.task.slug, now)
     return Roused()

@@ -14,7 +14,7 @@ Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compare
 session's.
 
 The place is read again in the write that records the ask (`recorded.py`). In a task that goes
-alone now, by the owner's word on it or his "busy", the checked ask is not sent and not recorded:
+alone now by its way, the checked ask is not sent and not recorded:
 each question takes its recommended option as a decision of Lem's (`put_alone.py`), and the Inbox
 need not run; when the task went alone after that first check, the write records the ask already
 taken.
@@ -87,10 +87,9 @@ def put(
     text = checked.text_of(asked.path)
     record = release.checked(workspace.state, slug)
     parsed = checked.checked(record, asked.path, text, asked.replaces)
-    busy = alone_read.word()
-    if alone_read.takes_options(record.task, busy):
-        return put_alone.took(workspace, slug, parsed, busy)
-    if place.placed(record.task, busy) == "inbox":
+    if alone_read.takes_options(record.task):
+        return put_alone.took(workspace, slug, parsed)
+    if place.placed(record.task) == "inbox":
         inboxes.running(inbox)
     return put_in_place(workspace, slug, asked, text, inbox)
 

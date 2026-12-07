@@ -10,7 +10,7 @@ disk when he closed the overlay after it, is read as `lem ask took --page N` rea
 (`took_page.py`); his close with no answer marks the ask `dismissed`, and no page of it opens
 again until he asks for it (`--again`). Lem's stop reads nothing, and the command reports its
 cause (`model/asks/page_cause.py`): `answered` after his answer typed in the terminal (or, for an
-ask of Lem 0.4.23, sent from the Inbox), `stopped` after "go alone" or "busy", `withdrawn` after
+ask of Lem 0.4.23, sent from the Inbox), `stopped` after "go alone", `withdrawn` after
 any other close (`docs/plans/2026-12-05-one-question-one-place.md`, task 2). Whatever ended it,
 the page's file goes, its overlay closes, and its program stops.
 """
@@ -57,7 +57,7 @@ BY_LEM = (
     ),
     ("withdrawn", "Lem withdrew the questions, and closed the page."),
 )
-# What the session says when "go alone" or "busy" ended the criteria's page, which takes no pick.
+# What the session says when "go alone" ended the criteria's page, which takes no pick.
 CRITERIA_ALONE = (
     "The task goes alone, and the criteria go to the approval without the owner, "
     "which lem decisions list {slug} shows once it is made."

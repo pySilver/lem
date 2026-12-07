@@ -16,7 +16,6 @@ from lem.model.owner import alone
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
     from lem.records.approvals import Approval
-    from lem.records.busy import Busy
     from lem.records.task import Task
 
 APPROVED = "approved"
@@ -60,9 +59,7 @@ def first_contract(task: Task, by: str) -> Refusal | None:
     )
 
 
-def by_lem(
-    task: Task, sheet: Sheet, other: str | None, busy: Busy | None
-) -> Refusal | None:
+def by_lem(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
     """Lem approves the fast track's one criterion in his name only when the request is his
     own sentence, in a night's task too, and never in a task of the day that goes alone: its
     criterion takes the personas' read and an approval without him."""
@@ -73,9 +70,9 @@ def by_lem(
             f"say Size: {sheet.size}",
             "the standard track waits for the owner's own yes",
         )
-    rule = alone.alone(task, busy)
+    rule = alone.alone(task)
     night = alone.night_path(task)
-    if not night and rule.alone and not rule.criteria_his:
+    if not night and rule.alone:
         return alone_approval.in_his_name(task)
     if other is None:
         return first_contract(task, "lem")
@@ -96,14 +93,12 @@ def grew(kept: Approval, sheet: Sheet) -> bool:
     return kept.by == "alone" and kept.size == "small" and sheet.size == "full"
 
 
-def by_alone(
-    task: Task, sheet: Sheet, other: str | None, busy: Busy | None
-) -> Refusal | None:
+def by_alone(task: Task, sheet: Sheet, other: str | None) -> Refusal | None:
     """An approval without him: a night's task on its own path, or a task of the day that goes
-    alone now, by its word or the owner's word `busy` on the machine (`alone_approval.py`). A
-    night's task after his first word on it, "with me" or "go alone", is one of the day."""
+    alone now by its way (`alone_approval.py`). A night's task after his first word on it, "with
+    me" or "go alone", is one of the day."""
     if not alone.night_path(task):
-        rule = alone.alone(task, busy)
+        rule = alone.alone(task)
         approvals = task.criteria.approvals
         grown = bool(approvals) and grew(approvals[-1], sheet)
         return alone_approval.of_the_day(task, sheet, other, rule, grown=grown)

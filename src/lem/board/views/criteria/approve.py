@@ -59,7 +59,7 @@ def card(world: World, seen: Seen, took: str | None = None) -> Approve:
         change=None if text is None else change_of(task),
         criteria=written(world, seen, text),
         took=took,
-        words=words_of(text, took=took, talk=place_kept.in_session(task, seen.busy)),
+        words=words_of(text, took=took, talk=place_kept.in_session(task)),
     )
 
 

@@ -1,6 +1,6 @@
-"""A workspace for the cases of the owner's words "go alone", "with me", "busy" and "back": a
-checkout with Lem set up on fakes, whose command runs in the owner's own session of agterm, and
-the fake Plannotator as its Inbox (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`)."""
+"""A workspace for the cases of the owner's words "go alone" and "with me": a checkout with Lem set
+up on fakes, whose command runs in the owner's own session of agterm, and the fake Plannotator as
+its Inbox (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`)."""
 
 from dataclasses import dataclass
 from datetime import UTC, datetime

@@ -1,7 +1,7 @@
 """A duty of the board server: the wake for the owner's word that the terminal did not take, sent
 again (`docs/plans/2026-12-06-his-inbox-words-always-answered.md`, task 3).
 
-A word of his ("go alone", "with me", the sweep of "busy") wakes the task's live session with
+A word of his ("go alone", "with me") wakes the task's live session with
 `lem: SLUG owner`. When agterm does not take that line, the take of his words goes on and puts a
 `Missed` line in the task's file of session acts (`app/sessions/owner_wake.py`, `woken`). At each
 tick this duty wakes each task that did not end whose newest `Missed` line has no `Open` or `Wake`
@@ -10,10 +10,10 @@ a wake that fails again waits `memory.RETRY` and goes to the server's log, as ev
 server does. A wake on record after the miss, of any why, reached the session after it, and a
 session opened after it reads the task's files at its start, so either ends the miss.
 
-The duty reads the order of the lines and never their moments: `clock.now` keeps whole seconds,
-so a wake in the second of the miss would hide it. The proof that a wake is due is the miss on
-record, not the task's `mode_since`, which a wake of another word may follow and "busy" never
-writes. With no task whose miss waits, the duty asks agterm nothing.
+The duty reads the order of the lines and never their moments: `clock.now` keeps whole seconds, so a
+wake in the second of the miss would hide it. The proof that a wake is due is the miss on record,
+not the task's `mode_since`, which a wake of another word may follow. With no task whose miss waits,
+the duty asks agterm nothing.
 """
 
 from typing import TYPE_CHECKING

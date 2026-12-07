@@ -15,7 +15,6 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.tasks import alone_read
 from lem.model.asks import explaining, place
 from lem.model.task import explainer_address, explainers
 
@@ -55,7 +54,7 @@ def found(folder: Path, name: str | None) -> bool:
 def shown(text: str, record: Record, folder: Path, named: Named) -> str:
     """The ask `text` of the task `record` holds, with the line of its explainer under its title
     and the link of the place the task stands in now; as it is when it names none."""
-    inbox = not place.talk(record.task, alone_read.word())
+    inbox = not place.talk(record.task)
     return shown_in(text, (record.task.slug, folder), named, inbox=inbox)
 
 

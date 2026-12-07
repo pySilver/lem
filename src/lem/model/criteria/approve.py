@@ -7,9 +7,9 @@ the approval it replaces. The owner's yes, and an approval without him, end the 
 criteria for his yes; after an interview, they need the criteria's load part (`load_part.py`).
 Only his own yes is written as his answer to the wait: an approval without him ends the wait by
 its number, and an answer of his on the wait's question (a No) stays as he gave it. Who may
-approve without him reads whether the task goes alone now, by its word or his "busy"
-(`model/owner/alone.py`). An approval without him over criteria whose ask his "go alone" or
-"busy" withdrew logs a decision of Lem's in the same write (`alone_decision.py`).
+approve without him reads whether the task goes alone now, by its way
+(`model/owner/alone.py`). An approval without him over criteria whose ask his "go alone"
+withdrew logs a decision of Lem's in the same write (`alone_decision.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -32,7 +32,6 @@ from lem.records import approvals, base
 from lem.records.journal.task import CriteriaNoted
 
 if TYPE_CHECKING:
-    from lem.records.busy import Busy
     from lem.records.criteria import Criteria
     from lem.records.criterion import Criterion
     from lem.records.record import Record
@@ -69,17 +68,16 @@ def untested(asked: Asked) -> Refusal | None:
     )
 
 
-def refusal_of(task: Task, asked: Asked, busy: Busy | None) -> Refusal | None:
-    """Why the approval `asked` may not be made now, with the owner's word `busy` on the
-    machine ("busy" or "back", None with none), or None."""
+def refusal_of(task: Task, asked: Asked) -> Refusal | None:
+    """Why the approval `asked` may not be made now, or None."""
     by, sheet = asked.by, asked.sheet
     said = approvers.no_on_record(task, by) or untested(asked)
     if said or by == OWNER:
         return said
     if by == "lem":
-        return approvers.by_lem(task, sheet, asked.other, busy)
+        return approvers.by_lem(task, sheet, asked.other)
     if by == ALONE:
-        return approvers.by_alone(task, sheet, asked.other, busy)
+        return approvers.by_alone(task, sheet, asked.other)
     return approvers.by_read(task, sheet)
 
 
@@ -127,11 +125,9 @@ def recorded(task: Task, sheet: Sheet, approval: approvals.Approval) -> Criteria
     )
 
 
-def approved(
-    record: Record, *, asked: Asked, now: base.Moment, busy: Busy | None
-) -> Record:
+def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
     """The approval, and his yes when it is his, in one record, after the rules of who
-    approves, with the owner's word `busy` on the machine; refused while an agent of the
+    approves; refused while an agent of the
     grilling is still open, so that no yes comes before what it found. An approval without him
     in a task that goes alone writes his merge mark in the same write when it has none."""
     task = record.task
@@ -144,7 +140,7 @@ def approved(
             'answer file (--file ANSWER) or why it gave none (--why "WHY"); lem criteria '
             f"grilled {task.slug} names the open ones (stages/interview.md, step 5)",
         )
-    refusal = refusal_of(task, asked, busy)
+    refusal = refusal_of(task, asked)
     if refusal is None and asked.by in ENDS_WAIT:
         refusal = load_part.missing(record, asked.sheet)
     if refusal is not None:
@@ -170,4 +166,4 @@ def approved(
     record = replace(record, task=task, journal=(*record.journal, noted))
     if asked.by != ALONE:
         return record
-    return alone_decision.marked(record, busy, now)
+    return alone_decision.marked(record, now)

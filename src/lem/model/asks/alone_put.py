@@ -1,5 +1,5 @@
-"""An ask that a session puts in a task that goes alone now, by the owner's word on it or his
-"busy" (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 1 and task 2).
+"""An ask that a session puts in a task that goes alone now by its way
+(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 1 and task 2).
 
 Nothing is sent and no ask is recorded: a question never sent has no wait (decision 5 of the
 plan). Each question takes its recommended option as a decision of Lem's (what: the question;
@@ -8,7 +8,7 @@ owner's merge mark when the task has none (decision 4), and the picks go back to
 A question with no recommended option (one that asks for his words) refuses the whole ask before
 any write: the session logs its own guess with `lem decisions log SLUG --by lem`, but never of
 what a criterion should say after his No on his change of it, which Lem asks him itself and
-"go alone" and "busy" leave open (`change_follow.py`). A night's task
+"go alone" leaves open (`change_follow.py`). A night's task
 keeps its own path, and the criteria's ask is no such question (`lem criteria approve
 --alone`).
 """
@@ -27,7 +27,6 @@ if TYPE_CHECKING:
 
     from lem.model.asks.reading import Parsed
     from lem.records.asks import Question
-    from lem.records.busy import Busy
     from lem.records.record import Record
 
 
@@ -97,11 +96,11 @@ def pick_of(record: Record, question: Question, now: datetime) -> tuple[Record, 
     return record, pick
 
 
-def checked(record: Record, parsed: Parsed, busy: Busy | None) -> None:
+def checked(record: Record, parsed: Parsed) -> None:
     """Refuse the picks when the task does not go alone now (his "with me" came first) or a
     question has no recommended option."""
     slug = record.task.slug
-    if not alone.takes_options(record.task, busy):
+    if not alone.takes_options(record.task):
         raise Refusal(
             "not-alone",
             f"{slug} does not go alone now: its questions go to the owner",
@@ -113,14 +112,14 @@ def checked(record: Record, parsed: Parsed, busy: Busy | None) -> None:
 
 
 def taken(
-    record: Record, parsed: Parsed, busy: Busy | None, now: datetime
+    record: Record, parsed: Parsed, now: datetime
 ) -> tuple[Record, tuple[Taken, ...]]:
     """The record with each question's recommended option as a decision of Lem's and the
     owner's merge mark when it has none, and the picks; refused when the task does not go
     alone now (his "with me" came first) or a question has no recommended option."""
-    checked(record, parsed, busy)
+    checked(record, parsed)
     picks: list[Taken] = []
     for question in questions_of(parsed):
         record, pick = pick_of(record, question, now)
         picks.append(pick)
-    return merge_mark.acted(record, busy, now), tuple(picks)
+    return merge_mark.acted(record, now), tuple(picks)

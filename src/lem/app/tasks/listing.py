@@ -161,13 +161,12 @@ def listed(folder: Path, *, ended: bool) -> tuple[Row, ...]:
     """Every task of the workspace, the ended ones only with `ended`."""
     state = places.workspace(folder).state
     read = task_reads.surveyed(state)
-    said = alone_read.word()
     return tuple(
         row(
             record,
             read,
-            alone_read.read_of(record.task, said),
-            place_kept.held_at(record.task, said),
+            alone_read.read_of(record.task),
+            place_kept.held_at(record.task),
         )
         for record in read.records
         if ended or record.task.status not in claim.ENDED
@@ -179,13 +178,12 @@ def shown(folder: Path, slug: str) -> Row:
     where = places.workspace(folder)
     record = tasks.read(where.state, slug)
     line = first_line.said(where, record, named=True)
-    said = alone_read.word()
     return replace(
         row(
             record,
             task_reads.surveyed(where.state),
-            alone_read.read_of(record.task, said),
-            place_kept.held_at(record.task, said),
+            alone_read.read_of(record.task),
+            place_kept.held_at(record.task),
         ),
         first_line=line,
         shape=record.task.shape,

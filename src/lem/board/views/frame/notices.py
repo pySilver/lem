@@ -1,12 +1,8 @@
-"""The notices at the top of the sidebar (`board_pages.notices` on `main`): demo data, the owner's
-"busy" on the machine (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 7:
-"You are busy since 08:00", at the clock time the board shows), and each blocked task with its
-line. The review's stop is no notice: it is a question that waits for the owner, whose row is
-in what waits for him (`waits/kinds.py`), as a question's row is."""
+"""The notices at the top of the sidebar: demo data, and each blocked task with its line.
+The review's stop appears among the questions that wait for the owner (`waits/kinds.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.board.inputs import clock
 from lem.board.inputs.names import task_href, title_of
 from lem.board.inputs.sidebar import Notice
 from lem.board.views import telling, words
@@ -22,32 +18,14 @@ DEMO = "These tasks are examples and not real work. Nothing on this page waits f
 DEMO_NOTICE = Notice(
     id="notice-demo", kind="demo", icon=ALERT, head="Demo data.", said=DEMO
 )
-MOON = "moon"
-BACK = "Each question takes its recommended option until you type /lem back."
 
 
 def notices(world: World, counts: Counted) -> tuple[Notice, ...]:
     """Every notice of the page, in its order."""
     demo = DEMO_NOTICE if world.demo else None
     held = filter(stopped, (pair[0] for pair in counts.placed))
-    first = tuple(filter(None, (demo, busy(world))))
+    first = () if demo is None else (demo,)
     return first + tuple(blocked(world, seen) for seen in held)
-
-
-def busy(world: World) -> Notice | None:
-    """The notice of the owner's "busy" on the machine, while it is his word."""
-    said = world.busy
-    if said is None or said.word != "busy":
-        return None
-    stamp = clock.stamp(said.at, world.clock.now, world.clock.zone)
-    return Notice(
-        id="notice-busy",
-        kind="busy",
-        look="you",
-        icon=MOON,
-        head=f"You are busy since {stamp}.",
-        said=BACK,
-    )
 
 
 def stopped(seen: Seen) -> bool:

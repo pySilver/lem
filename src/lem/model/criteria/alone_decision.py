@@ -1,7 +1,7 @@
 """What an approval of the criteria without the owner writes beside the approval: the owner's
 merge mark in a task that goes alone (decision 4 of
 `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`), and the decision of Lem's over
-criteria whose ask his "go alone" or "busy" withdrew
+criteria whose ask his "go alone" withdrew
 (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 6 and task 2; question 7 of its
 plan talk).
 
@@ -25,7 +25,6 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.records.asks import Ask
-    from lem.records.busy import Busy
     from lem.records.record import Record
     from lem.records.task import Task
 
@@ -71,7 +70,7 @@ def decided(record: Record, now: datetime) -> Record:
     return record
 
 
-def marked(record: Record, busy: Busy | None, now: datetime) -> Record:
+def marked(record: Record, now: datetime) -> Record:
     """The record after an approval without the owner, with his merge mark when the task goes
-    alone now by his word on it or his "busy" `busy` and has none."""
-    return merge_mark.acted(record, busy, now)
+    alone now by its way and has none."""
+    return merge_mark.acted(record, now)

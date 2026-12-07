@@ -1,6 +1,6 @@
-"""The one rule of whether a task goes alone now, read from the task's own word and the owner's
-"busy" on the machine (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, "How it works",
-its second chart; criteria 6, 7 and 8), the night's path that his first word on a night's task
+"""The one rule of whether a task goes alone now, read from the task's own word
+(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, "How it works", its second chart;
+criteria 6 and 8; `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 3), the night's path that his first word on a night's task
 ends (`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1) and that a go-on of this
 release keeps (`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, criterion 1), and the
 record forms its words keep: a record of Lem 0.4.23 or 0.4.24 reads, and what the new code writes
@@ -17,11 +17,11 @@ from fakes.records import record
 from lem.app.asks import put, put_alone, recorded
 from lem.app.tasks import goes_on, opening
 from lem.model.decisions import marks
+from lem.model.landing import merge
 from lem.model.owner.alone import Alone, alone, takes_options
-from lem.model.task import release, resumes
+from lem.model.task import merge_mark, release, resumes
 from lem.records.asks import Ask, Question
 from lem.records.base import Frozen
-from lem.records.busy import Busy
 from lem.records.decisions import Taken
 from lem.records.holds import OwnerHold
 from lem.records.journal.entry import Entry
@@ -37,8 +37,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
-BUSY = Busy(word="busy", at=EIGHT, machine="macbook")
-BACK = Busy(word="back", at=EIGHT + timedelta(hours=4), machine="macbook")
 MINE = Shape(type="feat", why="his words", track="full")
 THEIRS = replace(MINE, someone_else=True)
 NIGHT = date(2026, 12, 5)
@@ -75,29 +73,21 @@ def task(**fields: object) -> Task:
 
 
 @pytest.mark.parametrize(
-    ("fields", "word", "expected"),
+    ("fields", "expected"),
     [
-        ({}, None, Alone(alone=False)),
-        ({}, BACK, Alone(alone=False)),
-        ({"shape": MINE}, BUSY, Alone(alone=True, by="busy")),
-        ({"shape": THEIRS}, BUSY, Alone(alone=True, by="busy", criteria_his=True)),
-        (
-            {"ticket": Ticket(tracker="github", id="44")},
-            BUSY,
-            Alone(alone=True, by="busy", criteria_his=True),
-        ),
+        ({}, Alone(alone=False)),
+        ({"shape": THEIRS}, Alone(alone=False)),
+        ({"ticket": Ticket(tracker="github", id="44")}, Alone(alone=False)),
         (
             {"mode": "alone", "mode_since": EIGHT, "shape": THEIRS, "plan_only": True},
-            None,
             Alone(alone=True, by="word", plan_only=True),
         ),
-        ({"mode": "alone", "mode_since": EIGHT}, BACK, Alone(alone=True, by="word")),
+        ({"mode": "alone", "mode_since": EIGHT}, Alone(alone=True, by="word")),
         (
             {"mode": "alone", "mode_since": EIGHT, "opened": EIGHT, "night": NIGHT},
-            None,
             Alone(alone=True, by="night"),
         ),
-        ({"mode": "alone", "night": NIGHT}, None, Alone(alone=True, by="night")),
+        ({"mode": "alone", "night": NIGHT}, Alone(alone=True, by="night")),
         (
             {
                 "mode": "alone",
@@ -105,7 +95,6 @@ def task(**fields: object) -> Task:
                 "opened": EIGHT,
                 "night": NIGHT,
             },
-            None,
             Alone(alone=True, by="word"),
         ),
         (
@@ -115,40 +104,30 @@ def task(**fields: object) -> Task:
                 "opened": EIGHT,
                 "night": NIGHT,
             },
-            None,
-            Alone(alone=False),
-        ),
-        (
-            {"mode": "with-owner", "mode_since": EIGHT + timedelta(hours=2)},
-            BUSY,
             Alone(alone=False),
         ),
         (
             {"mode": "with-owner", "mode_since": EIGHT - timedelta(days=1)},
-            BUSY,
-            Alone(alone=True, by="busy"),
+            Alone(alone=False),
         ),
     ],
     ids=[
-        "no word and no busy asks him",
-        "back asks him",
-        "busy sends his own request alone",
-        "busy keeps the criteria of a request somebody else wrote his",
-        "busy keeps the criteria of a ticket with no shape yet his",
-        "his go alone stands with its stop at the plan and no criteria of his",
-        "his go alone stays alone after back",
+        "no word asks him",
+        "a request somebody else wrote asks him",
+        "a ticket with no shape yet asks him",
+        "his go alone stands with its stop at the plan",
+        "his go alone of lem 0.4.26 stays alone",
         "a night's task with no word since its open takes the night's path",
         "a night's task of a record with no moment takes the night's path",
         "his go alone on a night's task sends it alone by his word",
         "his with me on a night's task asks him",
-        "his with me wins over an older busy",
-        "a newer busy wins over his with me of yesterday",
+        "his with me of yesterday asks him",
     ],
 )
 def test_whether_a_task_goes_alone_now(
-    fields: dict[str, object], word: Busy | None, expected: Alone
+    fields: dict[str, object], expected: Alone
 ) -> None:
-    assert alone(task(**fields), word) == expected
+    assert alone(task(**fields)) == expected
 
 
 def nights_task(checkout: Path) -> Record:
@@ -172,14 +151,14 @@ def test_his_go_alone_after_his_with_me_on_a_nights_task_takes_its_next_question
 ) -> None:
     world = alone_world.world_of(tmp_path / "shop")
     opened = nights_task(world.checkout).task
-    assert alone(opened, None) == Alone(alone=True, by="night")
-    assert takes_options(opened, None) is False
+    assert alone(opened) == Alone(alone=True, by="night")
+    assert takes_options(opened) is False
     world.said("with-me", WITH_ME, TIDY)
-    assert alone(world.read(TIDY).task, None) == Alone(alone=False)
+    assert alone(world.read(TIDY).task) == Alone(alone=False)
     world.said("alone", GO_ALONE, TIDY)
     sent_alone = world.read(TIDY).task
-    assert alone(sent_alone, None) == Alone(alone=True, by="word")
-    assert takes_options(sent_alone, None) is True
+    assert alone(sent_alone) == Alone(alone=True, by="word")
+    assert takes_options(sent_alone) is True
     sent = len(world.inbox.messages)
     path = asks.ask_file(world.checkout.parent / "session", NEXT_QUESTION)
     asked = recorded.Asked(path=path, claude=asks.SESSION)
@@ -207,17 +186,17 @@ def test_a_nights_task_with_no_word_of_his_keeps_the_nights_path(
     done = put.put(world.checkout, TIDY, asked, world.inbox)
     assert isinstance(done, put.Put)
     assert len(world.inbox.messages) == sent + 1
-    assert alone(world.read(TIDY).task, None) == Alone(alone=True, by="night")
+    assert alone(world.read(TIDY).task) == Alone(alone=True, by="night")
 
 
 def test_a_nights_task_that_goes_on_after_its_breaker_keeps_whose_word_it_is() -> None:
     opened = task(night=NIGHT, opened=EIGHT, mode="alone", mode_since=EIGHT)
     later = EIGHT + timedelta(hours=3)
     went_on = resumes.breaker_task(opened, "export-notes-in-order-2", 1, later)
-    assert alone(went_on, None) == Alone(alone=True, by="night")
+    assert alone(went_on) == Alone(alone=True, by="night")
     said = replace(opened, mode_since=EIGHT + timedelta(hours=1))
     went_on = resumes.breaker_task(said, "export-notes-in-order-2", 1, later)
-    assert alone(went_on, None) == Alone(alone=True, by="word")
+    assert alone(went_on) == Alone(alone=True, by="word")
 
 
 def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
@@ -235,12 +214,12 @@ def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
     state = tmp_path / places.STATE
     tasks.create(state, replace(old, release="0.4.24"))
     read = tasks.read(state, "tidy-export-names-2").task
-    assert alone(read, None) == Alone(alone=True, by="night")
-    assert takes_options(read, None) is False
+    assert alone(read) == Alone(alone=True, by="night")
+    assert takes_options(read) is False
     said = replace(old.task, slug="tidy-export-names-3", mode_since=WITH_ME)
     tasks.create(state, replace(old, release="0.4.25", task=said))
     newer = tasks.read(state, "tidy-export-names-3").task
-    assert alone(newer, None) == Alone(alone=True, by="word")
+    assert alone(newer) == Alone(alone=True, by="word")
 
 
 def gone_on(world: alone_world.World) -> Record:
@@ -262,8 +241,8 @@ def test_his_go_alone_holds_in_a_go_on_of_this_release_of_a_task_the_release_bef
     world = alone_world.world_of(tmp_path / "shop")
     read = gone_on(world)
     assert (read.release, read.task.mode_since) == (BEFORE, GO_ALONE)
-    assert alone(read.task, None) == Alone(alone=True, by="word")
-    assert takes_options(read.task, None) is True
+    assert alone(read.task) == Alone(alone=True, by="word")
+    assert takes_options(read.task) is True
     sent = len(world.inbox.messages)
     path = asks.ask_file(world.checkout.parent / "session", NEXT_QUESTION)
     asked = recorded.Asked(path=path, claude=asks.SESSION)
@@ -351,3 +330,17 @@ def test_the_word_of_a_task_is_kept_in_the_keys_lem_0_4_23_reads() -> None:
         "2026-12-05T08:00:00Z",
         True,
     )
+
+
+def test_a_task_that_ran_only_under_busy_of_lem_0_4_26_goes_on_with_him_and_his_merge() -> (
+    None
+):
+    """Criterion 6 of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`: the
+    "busy" of Lem 0.4.26 wrote no word on the task, only the owner's merge mark; read now, the
+    task runs with him, takes no option for him, and its merge stays his."""
+    why = f"{merge_mark.BUSY_SINCE}{EIGHT:%Y-%m-%d %H:%M} UTC"
+    marked = merge_mark.marked(record("export-notes-in-order"), why, EIGHT)
+    assert marked.task.owner_review == EIGHT
+    assert alone(marked.task) == Alone(alone=False)
+    assert takes_options(marked.task) is False
+    assert merge.authority(marked, verdict=False) == merge.REVIEWS

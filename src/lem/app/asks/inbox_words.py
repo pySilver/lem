@@ -32,8 +32,7 @@ if TYPE_CHECKING:
 
 def held(state: Path) -> tuple[Record, ...]:
     """The record of each task the workspace `state` still holds, ended ones too, each that
-    reads: the owner's "busy" or "back" in the thread of a task that ended is his word all the
-    same."""
+    reads."""
     return survey.records(state).readable
 
 

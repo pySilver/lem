@@ -1,18 +1,16 @@
 """An approval of a task's criteria without the owner in a task of the day that goes alone
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 2 and task 2).
 
-Such a task takes the night's path to its criteria: the personas read them, the ladder settles
-each criterion they flag, and `--alone` approves them, on either track. Nothing refuses it because
-he wrote the request himself or because he said No to the criteria or changed them before. What
-still refuses: a task that does not go alone now; the criteria of a request somebody else wrote
-while they wait for his yes under "busy" (criterion 7: only his own "go alone" on that task lets
-them go); an approval on record with no wait after it, since nothing waits then, unless the fast
-track approved without him grew into a full change (`grown`, `approvers.grew`; `stages/new.md`,
-"The fast track", step 3), which takes that track's approval as in a night's task; and criteria
-that the newest ended read of the personas did not read, by the read's digest
-(`PersonaRead.digest`, as `clear.clear` checks it for `--read`; decision 3 of the task). The fast
-track's approval in his name (`--small`) is refused in such a task, so the word reaches the one
-route that approves in his name.
+Such a task takes the night's path to its criteria: the personas read them, the ladder settles each
+criterion they flag, and `--alone` approves them, on either track. Nothing refuses it because he
+wrote the request himself or because he said No to the criteria or changed them before. What still
+refuses: a task that does not go alone now; an approval on record with no wait after it, since
+nothing waits then, unless the fast track approved without him grew into a full change (`grown`,
+`approvers.grew`; `stages/new.md`, "The fast track", step 3), which takes that track's approval as
+in a night's task; and criteria that the newest ended read of the personas did not read, by the
+read's digest (`PersonaRead.digest`, as `clear.clear` checks it for `--read`; decision 3 of the
+task). The fast track's approval in his name (`--small`) is refused in such a task, so the word
+reaches the one route that approves in his name.
 """
 
 from typing import TYPE_CHECKING
@@ -96,14 +94,6 @@ def of_the_day(
     on without him grew into a full change, whose approval waits for nothing."""
     if not rule.alone:
         return not_alone(task, other)
-    if rule.criteria_his:
-        return Refusal(
-            "not-his",
-            f"the owner is busy, and somebody else wrote the request of {task.slug}: its "
-            "criteria wait for his yes until his own go alone on this task",
-            f"show them to him; on his yes, lem criteria approve {task.slug} --file FILE "
-            "keeps them as his",
-        )
     approvals = task.criteria.approvals
     if approvals and not grown and waits.hold_of(task) is None:
         kept = approvals[-1]
@@ -117,9 +107,9 @@ def of_the_day(
 
 
 def asked_of_him(task: Task, rule: alone.Alone) -> Refusal | None:
-    """The refusal of the criteria's ask to the owner in a task of the day that goes alone now
-    and whose criteria wait for no yes of his, or None."""
-    if alone.night_path(task) or not rule.alone or rule.criteria_his:
+    """The refusal of the criteria's ask to the owner in a task of the day that goes alone now,
+    or None."""
+    if alone.night_path(task) or not rule.alone:
         return None
     return Refusal(
         "goes-alone",

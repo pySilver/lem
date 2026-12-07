@@ -2866,45 +2866,6 @@
       },
       "subcommand_required": true
     },
-    "owner": {
-      "options": {
-        "--help": {
-          "aliases": [
-            "-h"
-          ],
-          "value": false,
-          "required": false
-        }
-      },
-      "positionals": [],
-      "subcommands": {
-        "busy": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
-        "back": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
-        }
-      },
-      "subcommand_required": true
-    },
     "waiting": {
       "options": {
         "--help": {

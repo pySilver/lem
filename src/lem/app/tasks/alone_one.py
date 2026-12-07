@@ -11,23 +11,12 @@ request when one is on record (`app/landing/text_now.py`), and the task's live s
 when the word was said outside it; "go alone" on a task that waits at its plan with no stop
 after it wakes its session, or opens one when none carries it (`alone_wake.py`).
 
-A sweep of "busy" gives the check that its word still holds (`alone_way.Way`, `holds`), which
-the write reads on the record it makes: when the word in force changed while his replies were
-read, the write changes nothing and takes no pick (`app/owner/busy_task.py`). A word that no
-longer holds, or that is not newer than the task's own, writes nothing and wakes no session, but
-a "go alone" on a task that waits at its plan with no stop after it, which a fault after an
-earlier write of the word can leave with no session: that one wakes or opens it
-(`alone_wake.unwritten`). A newer word that leaves the record as it was writes nothing either
-(`model/task/alone_word.py`), and wakes the session only when the sweep says so (`wakes`): the
-sweep of a typed or newer "busy" does, on a task with no question that waits too; the same "busy"
-heard again, over a question his own words answer, does not
-(`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, task 2).
-
-The sweep of "busy" reads his replies itself and gives them (`replies`), so that a read that gives
-no answer leaves that task and the sweep goes on with the next (`alone_unanswered.taken`). A wake
-that gives no answer after the write leaves the word as said: `Went` keeps why (`unwoken`), and
-the task is not left (`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, decision 2 of the
-plan talk).
+A word that is not newer than the task's own writes nothing and wakes no session, but a "go
+alone" on a task that waits at its plan with no stop after it, which a fault after an earlier
+write of the word can leave with no session: that one wakes or opens it (`alone_wake.unwritten`).
+A newer word that leaves the record as it was writes nothing either (`model/task/alone_word.py`).
+A wake that gives no answer after the write leaves the word as said: `Went` keeps why
+(`unwoken`).
 
 What the word did to the stop after the plan is read from the record that the write's try read
 and the one it wrote, so a word that another write came before is judged on the record it
@@ -112,34 +101,22 @@ class Went(Frozen, frozen=True, kw_only=True, omit_defaults=False):
         )
 
 
-def gone(
-    reach: Reach,
-    slug: str,
-    word: alone_word.Word,
-    way: alone_way.Way = alone_way.PLAIN,
-) -> Went:
-    """Say the word on the task `slug`: take his answers, unless `way` gives them, write, run
-    the withdrawals, wake. With the `way`'s `holds`, the write changes nothing when the word no
-    longer holds; with its `wakes`, a newer word that leaves the record as it was wakes the
-    task's live session too."""
-    replies = way.replies
-    if replies is None:
-        replies = alone_acts.before(reach, slug, word)
+def gone(reach: Reach, slug: str, word: alone_word.Word) -> Went:
+    """Say the word on the task `slug`: take his answers, write, run the withdrawals, wake."""
+    replies = alone_acts.before(reach, slug, word)
     now = clock.now()
     saved, (picks, stop) = committed(
         reach.here.where.state,
         slug,
-        way.writing(
-            partial(alone_word.making, word=word, now=now, held=replies.held), word
+        partial(
+            alone_way.wrote,
+            making=partial(alone_word.making, word=word, now=now, held=replies.held),
+            word=word,
         ),
     )
     if picks is None or stop is None:
         return Went.unchanged(
-            slug,
-            replies,
-            alone_wake.unwritten(
-                reach.here, saved, word, now, wakes=way.wakes and picks is not None
-            ),
+            slug, replies, alone_wake.unwritten(reach.here, saved, word, now)
         )
     return written(
         reach,

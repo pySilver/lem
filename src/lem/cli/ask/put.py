@@ -44,12 +44,11 @@ text that flagged or split a criterion refuses the ask without its card, and so 
 of a grilling of this text. His answer is recorded by `lem criteria approve` or `change --typed`
 with `--question`.
 
-In a task that goes alone now, by the owner's word on it or his "busy", the ask is not sent and
-not recorded: each question takes its recommended option as a decision of Lem's, and the result
-gives the picks back; a question with no recommended option refuses the ask, for the session's
-own guess with `lem decisions log SLUG --by lem`. The criteria's ask is refused there, unless
-the criteria wait for the owner's yes under "busy": they take the personas' read and
-`lem criteria approve SLUG --file FILE --alone`.
+In a task that goes alone now by its way, the ask is not sent and not recorded: each question
+takes its recommended option as a decision of Lem's, and the result gives the picks back; a
+question with no recommended option refuses the ask, for the session's own guess with `lem
+decisions log SLUG --by lem`. The criteria's ask is refused there: they take the personas' read
+and `lem criteria approve SLUG --file FILE --alone`.
 """
 
 import os

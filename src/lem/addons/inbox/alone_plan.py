@@ -6,9 +6,9 @@ The question over them is the plan's own, with the plan attached and its choices
 A task that never went alone gets none of these parts.
 
 A task went alone at any time by the one rule the pull request's head reads too
-(`model/task/went_alone.py`): his "go alone" or "busy" left its merge mark, Lem took an option
-for him, or its word or a night sends it alone; the mark and the picks stay after his "with me"
-or "back", so the message still names them.
+(`model/task/went_alone.py`): his "go alone" or his "busy" of Lem 0.4.26 left its merge mark,
+Lem took an option for him, or its word or a night sends it alone; the mark and the picks stay
+after his "with me" or his "back" of that release, so the message still names them.
 
 Each line is Lem's own, read from the task's record: a decision in the form of the pull request's
 part of the decisions (`app/landing/pr_decisions.py`, `merge_picks.py`), and each criterion with

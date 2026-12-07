@@ -8,15 +8,13 @@ own record is published (`feature.py`). The same words again under the same slug
 pass; other words, or another way to run, are another request under the same name
 (`open_again.py`). `--auto` opens the task without the owner from its start, as a night's open
 does, and is refused with `--plan-only` before anything is written (`opening.autonomous_of`). A
-task opened while the owner is busy goes alone by the rule of `model/owner/alone.py`, and its
-first record holds the owner's merge mark, as every task's that his "busy" reached
-(`alone_read.py`).
+`busy.json` that Lem 0.4.26 left in Lem's home folder changes nothing: a task opens with the owner
+unless its key says otherwise.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.tasks import (
-    alone_read,
     feature,
     open_again,
     pictures,
@@ -103,7 +101,7 @@ def created(
     if retry is not None:
         feature.joined(found, retry, asked, seen[1])
         return made_by(found.state, retry, made=False)
-    opening = alone_read.opened(fresh(found, asked, kind, clock.now()))
+    opening = fresh(found, asked, kind, clock.now())
     record = claim.claimed(opening, every, kind)
     pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
     feature.joined(found, record.task, asked, seen[1])

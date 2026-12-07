@@ -9,8 +9,8 @@ threads that no `lem ask took` handled (each by its id), the waits no ask carrie
 question of the release before, and the interview or the criteria that wait for the owner with no
 ask open for them), and each note of the release before that Lem's server keeps in the task's
 thread, with the owner's replies to it, which it marks read. Before all that, it takes each reply
-of the owner's in the task's threads whose whole text is one of his five words ("go alone", "go
-alone, plan only", "with me", "busy", "back") as his word, which no other take ran before, and
+of the owner's in the task's threads whose whole text is one of his words ("go alone", "go
+alone, plan only", "with me") as his word, which no other take ran before, and
 lists each in `words`: such a reply is no answer.
 """
 
@@ -21,8 +21,8 @@ import msgspec
 
 from lem.app.asks import inbox, show
 from lem.cli import place
+from lem.cli.ask import heard
 from lem.cli.ask.put import SESSION
-from lem.cli.owner import machine
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -36,7 +36,7 @@ def run(call: Call) -> show.Shown:
     session."""
     folder = place.folder()
     bound = inbox.bound(folder, os.environ)
-    words = machine.words_of(folder, call.slug, bound)
+    words = heard.words_of(folder, call.slug, bound)
     shown = show.show(folder, call.slug, bound, os.environ.get(SESSION))
     return msgspec.structs.replace(shown, words=words)
 

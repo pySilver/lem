@@ -4,13 +4,13 @@
 did not run without him from its start (`way.from_start`), which has the line "Autonomous: ..."
 in its place (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 2).
 
-A task goes alone by his "go alone", by his "busy", or as a night's task, and a "with me" or a
-"back" brings it back to him; each going alone leaves a fact on record that nothing clears: the
-owner's merge mark it wrote (by the owner, "who merges the task", why "go alone" or "busy since
-...", `merge_mark.py`), each option Lem took for him because the task went alone (by Lem, why
-"the task goes alone", `model/asks/alone_picks.py`), and the task's own word while it still
-stands (`mode_since`, or the open of a night's task). The earliest of them is the moment the task
-first went alone; a task with none of them never did.
+A task goes alone by its key, by his "go alone" or "busy" of Lem 0.4.26, or as a night's task,
+and a "with me" or a "back" of that release brought it back to him; each going alone leaves a
+fact on record that nothing clears: the owner's merge mark it wrote (by the owner, "who merges
+the task", why "go alone" or "busy since ...", `merge_mark.py`), each option Lem took for him
+because the task went alone (by Lem, why "the task goes alone", `model/asks/alone_picks.py`), and
+the task's own word while it still stands (`mode_since`, or the open of a night's task). The
+earliest of them is the moment the task first went alone; a task with none of them never did.
 """
 
 from typing import TYPE_CHECKING
