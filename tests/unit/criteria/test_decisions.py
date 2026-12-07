@@ -28,7 +28,7 @@ from lem.records.holds import BreakerHold, Parked
 from lem.records.journal.task import DecisionNoted
 from lem.store import places, tasks
 from unit.criteria import world
-from unit.criteria.world import ASKING
+from unit.criteria.asking import ASKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable

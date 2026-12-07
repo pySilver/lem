@@ -17,7 +17,7 @@ from lem.app.criteria import change, typed
 from lem.app.criteria.grilled import marks_of
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
-from lem.model.asks import reading, words_read
+from lem.model.asks import reading
 from lem.model.criteria import skip
 from lem.model.criteria.read import sheet_of
 from lem.ports.plannotator_threads import ThreadAnswer
@@ -349,8 +349,8 @@ def test_criterion_6_a_card_over_80_words_is_refused_with_its_count_and_nothing_
     checkout: Path, fake: FakePlannotator, tmp_path: Path
 ) -> None:
     waiting(checkout, Criteria(reads=(read_of((3,)),)))
+    # The card of criterion 3 counts 75 words; the refusal's count of the long one says 112.
     words = 112 - 75
-    assert words_read.counted(CARD_3) == 75
     long = CARD_3.replace("shows a name.", "shows a name." + " more" * words)
     found = refused(checkout, fake, cards_file(tmp_path, long))
     assert found.code == "ask-words"

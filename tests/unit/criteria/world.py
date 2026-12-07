@@ -4,9 +4,7 @@ task in it, its `criteria.md`, its worktree and its plan, all in the case's own 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
-from fakes.plannotator import FakePlannotator
 from fakes.records import record
-from lem.app.asks.change_put import Asking
 from lem.records.holds import OwnerHold
 from lem.store import places, tasks
 
@@ -16,9 +14,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 SLUG = "gift-note"
-# Where a change of a criterion puts the owner's Yes or No when his help on a breaker led to it:
-# the Inbox of a fake Plannotator, which a change no help led to never reaches.
-ASKING = (Asking(), FakePlannotator())
 # A moment before any the clock gives a case, so that what a case writes now comes after it.
 EARLY = datetime(2026, 1, 1, 9, 0, tzinfo=UTC)
 WAITS = OwnerHold(on="criteria", line="the criteria wait for the owner", since=EARLY)

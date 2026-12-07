@@ -1,30 +1,27 @@
-"""The breaker's and the plan's messages in the task's Inbox thread as the board's server prepares
-them from the task's folder, the decision first
-(`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criteria 7 and 8).
+"""The breaker's message in the task's Inbox thread as the board's server prepares it from the
+task's folder, the decision first (`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`,
+criteria 7 and 10).
 
 A breaker's message opens with "Help, Park or Drop?" and its three choices, each with what happens
 next; then the parts "The options" and "The recommendation" of `breaker-N.md`; then each other
 part, a heading the template does not name too, in a closed fold titled with its heading, so no
-line of the document is lost and no line of it opens a block of the Inbox. A plan's message takes
-the lead's summary from `plan-summary.md` under its question, or the line in its place when the
-plan waited with none.
+line of the document is lost and no line of it opens a block of the Inbox. The plan's message,
+and its summary from the task's folder, are the cases of `test_plan_message.py`.
 """
 
 from typing import TYPE_CHECKING
-
-import pytest
 
 from fakes import records
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.addons.inbox import body, source, summary
+from lem.addons.inbox import body, source
 from lem.addons.inbox.prepare import prepare as draft
 from lem.app.sessions.here import Here
 from lem.kernel import clock
 from lem.model.owner.looks import Look, Row, Session
 from lem.records.decisions import Breaker
-from lem.records.holds import BreakerHold, OwnerHold
+from lem.records.holds import BreakerHold
 from lem.store.places import Workspace
 
 if TYPE_CHECKING:
@@ -206,25 +203,3 @@ def test_criterion_10_the_choices_keep_their_bare_labels_for_his_reply() -> None
         asked = body.question(facts_of(kind))
         picked = [line[len("- [ ] ") :].split(" — ")[0] for line in asked.splitlines()]
         assert tuple(one for one in picked if one in labels) == labels
-
-
-@pytest.mark.parametrize(
-    "text",
-    ("The plan in 2 tasks.\n:::question\nA block\n", None),
-    ids=("summary", "none"),
-)
-def test_criterion_8_the_server_shows_the_leads_summary_from_the_tasks_folder(
-    tmp_path: Path, text: str | None
-) -> None:
-    called = here_of(tmp_path)
-    if text is not None:
-        (called.folder(SLUG) / "plan-summary.md").write_text(text, encoding="utf-8")
-    hold = OwnerHold(on="plan", line="the owner reads the plan", since=NOW)
-    found = facts_of("plan", status="planned", hold=hold)
-    said = drafted(called, found)
-    shown = (
-        "The plan in 2 tasks.\n\\:::question\nA block" if text else summary.NO_SUMMARY
-    )
-    question = body.question(found)
-    assert said.startswith(f"{question}\n\n{shown}\n\n")
-    assert said.splitlines().count(":::question") == 1

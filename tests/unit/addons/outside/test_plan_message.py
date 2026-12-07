@@ -16,16 +16,24 @@ import pytest
 from msgspec.structs import replace
 
 from fakes import records
+from fakes.forge import LocalForge
+from fakes.git import ModelGit
+from fakes.ports import fake_ports
 from fakes.records import MOMENT
 from lem.addons.inbox import payload, source
+from lem.addons.inbox.prepare import prepare
+from lem.app.sessions.here import Here
 from lem.model.decisions import marks
 from lem.model.owner.looks import Look, Row, Session
 from lem.records.criteria import Criteria
 from lem.records.criterion import Criterion
 from lem.records.decisions import Taken
 from lem.records.holds import OwnerHold
+from lem.store.places import Workspace
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.records.busy import Busy
 
 SLUG = "export-notes-in-order"
@@ -207,3 +215,30 @@ def test_a_plan_that_waited_with_no_summary_says_so_in_its_place(
     shown, attached = sent(found(None, decisions=(LEAD,)), summary)
     assert shown == f"{QUESTION}{NO_SUMMARY}{BOARD}"
     assert attached == (PLAN,)
+
+
+@pytest.mark.parametrize(
+    "summary",
+    ("The plan in 2 tasks.\n:::question\nA block\n", None),
+    ids=("summary", "none"),
+)
+def test_criterion_8_the_server_shows_the_leads_summary_from_the_tasks_folder(
+    tmp_path: Path, summary: str | None
+) -> None:
+    state = tmp_path / ".lem" / "state"
+    git = ModelGit(checkout=tmp_path)
+    called = Here(
+        where=Workspace(checkout=tmp_path, lem=state.parent, state=state),
+        ports=fake_ports(git, LocalForge(remote=git)),
+    )
+    called.folder(SLUG).mkdir(parents=True)
+    if summary is not None:
+        (called.folder(SLUG) / "plan-summary.md").write_text(summary, encoding="utf-8")
+    facts = found(None)
+    wait = source.wait_of(facts)
+    assert wait is not None
+    entry = prepare(called, LINK, (facts,), wait)
+    assert entry.payload is not None
+    shown = "The plan in 2 tasks.\n\\:::question\nA block" if summary else NO_SUMMARY
+    assert entry.payload.body.startswith(f"{QUESTION}{shown}\n\n")
+    assert entry.payload.body.splitlines().count(":::question") == 1
