@@ -124,13 +124,14 @@ class GapRound(Frozen, frozen=True, kw_only=True):
 
 
 class Standing(Frozen, frozen=True, kw_only=True):
-    """The owner's merge, refused for the base, that the server carries out when the read is safe:
-    the tip, the digest of the reasons it was not green, his act, and the keys of the reasons he saw
-    (`reason_keys`; None where the proposal he saw had none). The rule of his approval compares the
-    keys (`merge_approval.stands`); the digest judges an approval whose keys are none or of the
-    first form (`merge_texts.holds`). `review_seen` is his word that he reviews the task
-    (`Task.owner_review`) as the approval saw it when he gave it: None where he had said none, or
-    where a Lem before 0.4.15 wrote it."""
+    """The owner's merge, refused for the base, that the server carries out once the task is
+    rebased and its checks pass on the new base (`merge_wakes.stands`; a safe read never covers
+    it, `merge_recheck.refusal`): the tip, the digest of the reasons it was not green, his act,
+    and the keys of the reasons he saw (`reason_keys`; None where the proposal he saw had none).
+    The rule of his approval compares the keys (`merge_approval.stands`); the digest judges an
+    approval whose keys are none or of the first form (`merge_texts.holds`). `review_seen` is
+    his word that he reviews the task (`Task.owner_review`) as the approval saw it when he gave
+    it: None where he had said none, or where a Lem before 0.4.15 wrote it."""
 
     tip: Sha
     reasons_digest: str
