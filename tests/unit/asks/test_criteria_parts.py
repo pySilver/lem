@@ -534,7 +534,9 @@ def test_criterion_11_the_fast_tracks_one_criterion_stays_a_line_with_no_card_an
     assert LEMS_LINE not in body
     (ask,) = world.read(checkout).task.asks
     assert ask.kind == "line"
-    question = f":::question\n{PROMPT}\n\n- [ ] Yes\n- [ ] No\n:::"
+    # Somebody else wrote the request: the one line inside the question says so (decision 32).
+    why = "This task is not the owner's own request: someone else wrote its request."
+    question = f":::question\n{PROMPT}\n\n{why}\n\n- [ ] Yes\n- [ ] No\n:::"
     assert body.startswith(
         f"# The criteria of {world.SLUG}\n\n{question}\n\n## Acceptance"
     )

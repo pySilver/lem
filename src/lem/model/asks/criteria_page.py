@@ -9,8 +9,9 @@ the read's one line in plain words; the criteria as written, each change of his 
 folds, his directions, what the test readers said and what the code check found. The question
 carries no `Recommended:` line: the yes is his to give, and Lem guesses none for him.
 
-A line, the fast track's one criterion, stays a line: the criteria and the bare question, with
-no card and no fold (criterion 11).
+A line, the fast track's one criterion, stays a line: the criteria and the question, with no
+card and no fold (criterion 11); inside the question it holds only the line that says why the
+request is not his own sentence, when it is not.
 """
 
 from lem.model.asks.criteria_text import question_of
@@ -54,8 +55,8 @@ def fold(title: str, body: str | None) -> str | None:
 
 def text_of(slug: str, criteria: str, page: Page | None = None) -> str:
     """The ask's Markdown: its heading, the question, the read's line, the criteria `criteria`
-    as the page shows them, the cards and the folds of `page`; a line with no `page` holds its
-    heading, its criteria and the bare question."""
+    as the page shows them, the cards and the folds of `page`; a line holds its heading, its
+    criteria and the question, with only the line of why inside it, when `page` gives one."""
     shown = page or Page()
     parts = (
         f"# The criteria of {slug}",

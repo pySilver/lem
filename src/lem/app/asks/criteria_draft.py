@@ -4,11 +4,12 @@
 decision first, with the parts beside the criteria (`criteria_parts.py`, `criteria_folds.py`)
 and each change of his marked in place (`model/asks/criteria_pairs.py`), the copy of the
 criteria it attaches, its kind from their `Size:` line, and the mark of the bytes it shows. A
-line, the fast track's one criterion, takes no card and no fold. It is refused when the Inbox
-would read a fence of the criteria as open, or the question block of the whole Markdown on other
-lines than Lem (`model/asks/inbox_blocks.py`), such as a `:::` line inside the question, where
-the Inbox ends it. The refusal comes before the ask is stored or recorded, so a second put after
-the fix meets no ask of the same criteria that waits."""
+line, the fast track's one criterion, takes no card and no fold: inside its question it holds
+only the line that says why the request is not his own sentence, when it is not. It is refused
+when the Inbox would read a fence of the criteria as open, or the question block of the whole
+Markdown on other lines than Lem (`model/asks/inbox_blocks.py`), such as a `:::` line inside the
+question, where the Inbox ends it. The refusal comes before the ask is stored or recorded, so a
+second put after the fix meets no ask of the same criteria that waits."""
 
 from typing import TYPE_CHECKING
 
@@ -16,6 +17,7 @@ from lem.app.asks import criteria_folds
 from lem.app.criteria import mode, texts
 from lem.kernel.errors import Refusal
 from lem.model.asks import (
+    criteria_above,
     criteria_cards,
     criteria_marks,
     criteria_page,
@@ -26,6 +28,7 @@ from lem.model.asks import (
 )
 from lem.model.criteria import digest, inbox_fences
 from lem.model.criteria.read import sheet_of
+from lem.model.criteria.unblocked import unblocked
 from lem.records.asks import Kind
 from lem.records.base import Frozen
 
@@ -71,8 +74,9 @@ def drafted(
 def page_of(
     here: Here, record: Record, kind: Kind, cards: criteria_cards.Cards | None
 ) -> criteria_page.Page | None:
-    """The parts beside the criteria of a page; None for a line, which takes no card (criterion
-    11 of the plan): refused when the session gave cards for one."""
+    """The parts beside the criteria of a page; for a line, which takes no card and no fold
+    (criterion 11 of the plan), only the line of `criteria_above.why_of` inside its question,
+    or None for a request of his own: refused when the session gave cards for one."""
     if kind == "page":
         return criteria_folds.page_of(here, record.task, cards, mode.not_his(record))
     if cards is not None:
@@ -82,7 +86,8 @@ def page_of(
             "takes no card",
             f"run lem ask put {here.slug} --criteria with no --cards",
         )
-    return None
+    why = criteria_above.why_of(record.task, mode.not_his(record))
+    return criteria_page.Page(inside=unblocked(why)) if why else None
 
 
 def checked(here: Here, markdown: str) -> None:

@@ -1,7 +1,8 @@
 """The line above the criteria that says why a task's request is not the owner's own sentence
 (task `criteria-page-says-why-not-his`): the reason of `mode.not_his` with the request's source
 the record holds, the backlog item by its path or the ticket by its id, and no line for a
-request that is his own."""
+request that is his own. The fast track's one criterion, a line, holds it inside its question too
+(decision 32 of the task decision-pages-put-the-decision-first)."""
 
 from datetime import date
 from typing import TYPE_CHECKING
@@ -13,7 +14,7 @@ from lem.app.asks import criteria_put
 from lem.records.criteria import Criteria
 from lem.records.tickets import Ticket
 from unit.asks import world
-from unit.criteria.world import FULL
+from unit.criteria.world import FULL, SMALL
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -39,13 +40,14 @@ def line_of(
     item: str | None = None,
     ticket: Ticket | None = None,
     night: date | None = None,
+    text: str = FULL,
 ) -> str:
     """The line that says why, of the criteria's ask of a request somebody else wrote, with the
     backlog item `item`, the ticket `ticket` and the night `night` on record, put in his Inbox;
     it stands above the criteria."""
     world.inbox_criteria_task(
         checkout,
-        FULL,
+        text,
         criteria=Criteria(),
         backlog_item=item,
         ticket=ticket,
@@ -97,6 +99,22 @@ def test_a_record_with_no_item_and_no_ticket_gives_the_reason_alone(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     assert line_of(checkout, fake) == f"{NOT_HIS} {SOMEONE}."
+
+
+def test_the_fast_tracks_one_criterion_says_why_inside_its_question(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    ticket = Ticket(tracker="github", id="#42", repo="owner/repo")
+    line = line_of(checkout, fake, ticket=ticket, text=SMALL)
+    assert SOMEONE in line
+    assert "`#42`" in line
+    ask = world.ask_of(checkout)
+    assert ask.kind == "line"
+    ((_, message),) = fake.messages
+    prompt = f"Approve the criteria of {world.SLUG}?"
+    assert (
+        f":::question\n{prompt}\n\n{line}\n\n- [ ] Yes\n- [ ] No\n:::" in message.body
+    )
 
 
 def test_a_request_of_his_own_has_no_such_line(tmp_path: Path) -> None:

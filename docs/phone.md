@@ -48,8 +48,8 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
 - Criteria that wait for your yes go to the Inbox only when you said
   ["busy"](when-lem-needs-you.md#when-you-go-away) and another person wrote the request. They go as one question with Yes and No, over the full text of
   `criteria.md`. The Inbox shows the text as Markdown, with its headings, lists and charts.
-  For the criteria of the standard track, the first line inside the question tells why the
-  request is not yours. Another person wrote it, or the night started the task. That line also
+  The first line inside the question tells why the request is not yours, on the standard
+  track and on the fast track. Another person wrote it, or the night started the task. That line also
   names the source of the request, the backlog item or the ticket, when the task has one.
   Under the question are the result of the personas' read, the criteria and one card for each
   flag. After a change, the question also shows your note, and each changed criterion shows its

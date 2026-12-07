@@ -197,7 +197,7 @@ itself, in its one place. In a talk it waits in this session alone, with no copy
 (under "busy", the criteria of a request somebody else wrote) it goes to the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
 The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
-is not his, its source (page only), Lem's line on notes, his note after his No, and Yes and No;
+is not his and its source, Lem's line on notes and his note after his No (page only), Yes and No;
 the read's or the skip's line; `criteria.md` whole as the Inbox draws it, each pair of `lem
 criteria change SLUG --pairs` marked in place; your cards; then closed folds of `directions.md`,
 the panel's `criteria-read.md` and the grilling. Your part is `--cards FILE`, Markdown with no `:::`
