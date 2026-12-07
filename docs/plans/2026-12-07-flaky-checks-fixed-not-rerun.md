@@ -50,7 +50,10 @@ flowchart TD
    `tools/board-kit/controllers/agterm.js:note` puts the line in as an element of the browser's
    own, which every morph of the panel's head or of a row of Waits for you takes away
    (`investigation.md`). Keep it through a refresh's morph of the page and a push's morph of a
-   part, in the panel's head and in a row's `a.wr-verb` (`src/lem/board/templates/waits.html`).
+   part, at each of the three places that carry the act (`data-action="agterm#go"`): the button
+   of the panel's head (`src/lem/board/templates/task/head.html`, `p.go` of `parts.html`), a
+   row's `a.wr-verb` for a viewer at the Mac, and a row's `.wr-acts` button for a viewer through
+   the tailnet door (`src/lem/board/templates/waits.html`, `wait_row`).
    The board has a precedent for this exact fault: `tools/board-kit/loading.js` makes its sign
    a permanent element with an id the server never renders. Read Turbo's own morph code in
    `tools/board-kit/node_modules/@hotwired/turbo` before choosing: a permanent element is never
@@ -61,7 +64,8 @@ flowchart TD
    Tests, in `tests/browser/test_act_note.py`, beside the reproducing case of 2402d5db1: the line
    stays after a refresh and after a later push of the task's frame; a failed act's line, with
    its class `bad`, stays after a refresh; a row's line in Waits for you stays after a push that
-   morphs that row; the line is gone when another task's panel comes, and when its row leaves.
+   morphs that row; a failed act's line of a row's `.wr-acts` button, the board seen through the
+   tailnet door, stays after a push that morphs that row; the line is gone when another task's panel comes, and when its row leaves.
    Then the browser cases of `tests/browser/test_kept.py` (all widths and themes, the 430x932
    light one among them), `tests/browser/test_keys.py` and `tests/browser/test_act_note.py`.
    Files: `tools/board-kit/controllers/agterm.js`, `skills/lem/assets/vendor/board-app.js`,
@@ -110,8 +114,9 @@ flowchart TD
   fails a new import on any machine at any load. Approved criterion 3 asks for this bound and no
   other.
 - **A failure line in a row of Waits for you is held by criterion 1** ("the failure line" in
-  "the rows of Waits for you"); task 1 tests a row's line, and the failure's class is the same
-  code path as the panel's, which criterion 2's test holds.
+  "the rows of Waits for you"); task 1 tests a row's line at the Mac and a row's failed line
+  through the tailnet door, and the failure's class is the same code path as the panel's, which
+  criterion 2's test holds.
 - **Where the reason of a deleted case goes**: in the file the case was deleted from, as a
   comment at its place, with the commit that deletes it naming it too. Criterion 6 says "written
   where it was"; the ruling's bullet says this in its words. This task deletes no case: both
