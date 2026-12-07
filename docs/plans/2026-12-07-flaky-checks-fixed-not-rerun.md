@@ -13,10 +13,8 @@ Size: full, because two separate causes are fixed (the board's act line and the 
    4. The line is still there.
    5. A later push redraws the panel again, and the line is still there.
 2. When an action on the board fails, its line "It did not go:" with the reason, marked as a failure, stays in the panel's head after the stream redraws the panel, so the owner can read why it failed.
-3. The hook-cost case takes the p95 of a bare start of the same Python that runs the hook from the p95 of each hook line, both measured in the same run on the same machine, and fails when the difference is over one fixed bound in milliseconds; beside the bound are the measures it came from, at least one from the owner's Mac and one from a Shadow CI runner (for example, Shadow CI run 47790668433: the `corrections` hook 63.6 ms, a bare start 28.7 ms, a difference of 34.9 ms).
-4. A hook that really got slower still fails the case, on the owner's Mac and on a Shadow CI runner alike: a hook line with 40 ms more work fails, and the case's message names the hook, its p95, the bare start's p95 and the bound.
-5. The hook-cost case measures once, a fixed number of starts with no second try, and on a busy machine too it fails only when a hook's difference is over the bound, with no skip and no sleep; no other case of the change gains a retry, a rerun mark, a sleep or a skip.
-6. `docs/rulings/rulings.md` holds, under "The plan, the build and the tests", the owner's ruling of 2026-12-07 that a check of Lem's repository that fails is never run again in order to pass: its cause is found and fixed, or the case is deleted with the reason written where it was; a run that only reproduces the failure, or follows a repair of the machine that the failure names, is no such rerun.
+3. The hook-cost timing case is deleted from `tests/hooks/test_cost.py`, and a comment at its place says why: on a busy machine no fixed limit tells a hook that is 40 ms slower from an unchanged one; the case that each hook imports only its allowed modules stays, and no case of the change gains a retry, a rerun mark, a sleep or a skip.
+4. `docs/rulings/rulings.md` holds, under "The plan, the build and the tests", the owner's ruling of 2026-12-07 that a check of Lem's repository that fails is never run again in order to pass: its cause is found and fixed, or the case is deleted with the reason written where it was; a run that only reproduces the failure, or follows a repair of the machine that the failure names, is no such rerun.
 
 ## How it works
 
@@ -31,17 +29,6 @@ stateDiagram-v2
   L --> L: "the next click at the same button writes its own line"
   L --> N: "the row or the panel leaves the page"
   L --> N: "the owner leaves or reloads the page"
-```
-
-The hook-cost case judges the hook's own part, so a slow machine that slows the bare start too
-does not fail it:
-
-```mermaid
-flowchart TD
-  A["30 hook lines and 30 bare starts, one after the other"] --> B["p95 of the hook lines less p95 of the bare starts"]
-  B --> C{"Over the bound?"}
-  C -->|"no"| D["The case passes"]
-  C -->|"yes"| E["The case fails and names the hook, both p95 values and the bound"]
 ```
 
 ## Tasks
@@ -92,64 +79,17 @@ flowchart TD
    Files: `tools/board-kit/controllers/agterm.js`, `skills/lem/assets/vendor/board-app.js`,
    `tests/browser/test_act_note.py`, and the comment of `tools/board-kit/README.md` that says what
    a morph keeps when it is made false.
-2. **The hook-cost case bounds the hook's own part, once, with no skip.** Serves criteria 3, 4
-   and 5. In `tests/hooks/test_cost.py`: the case measures each selector's manifest line and a
-   bare start of the same Python the line runs (today `bare()` starts `sys.executable`; check
-   that it is the interpreter of `lem-hook`'s shebang, `tests/hooks/claude_code.py:HOOK`), in
-   one measure of a fixed number of runs, and fails when p95(hook) less p95(bare) is over
-   `BOUND`. Each selector runs on the event that takes its whole common path, not on `started`
-   for all as today: on `started`, `corrections` returns at `typed(prompt)` and `load-fence` at
-   `command_of`, so work added past those returns would not show. So `corrections` runs on a
-   UserPromptSubmit of a typed message (`tests/hooks/test_corrections.py:typed`) with the
-   machine's `collect = true` and a repository that uses Lem, as that file's cases set them up,
-   a `session_id` of its own in each run so that `claimed` takes each run's message, and the
-   worker of `tests/hooks/claude_code.py:stand_in`, so that no run starts Lem's own `lem`;
-   `load-fence` runs on a Bash PreToolUse of a test run (`tests/hooks/test_load_fence.py:bash`)
-   in a repository whose team file names that test (`repository` there), so that it reaches
-   the imports of `offer_of` and its deny; `precompact` runs on a PreCompact event of a task
-   whose session brief exists, as
-   `tests/hooks/test_precompact.py:test_precompact_gives_the_handoffs_headings_with_the_phase`
-   builds it, since `src/lem/hooks/precompact.py:answer` returns before `phase_in` on any other
-   event (the ladder's decision 12); each other selector runs on `started`. The case with
-   40 ms more work times the same events. Remove `MEASURES`, `over_budget`, `busy`, `QUIET`, `SLOW` and both skips. The
-   failure message names the selector, the hook's p95, the bare start's p95 and the bound. On a
-   pass too, each case prints the selector's two p95 values and their difference, which the test
-   entry keeps in its diagnostics for a passing case with captured output (`tests/conftest.py`,
-   the `sections` of a report): every later run, the pull request's own Shadow CI run first, is
-   then a runner measure, and not only a run that fails. Rename the case for what it checks now;
-   its docstring and the module's say the rule and no history.
-   A second case holds criterion 4: the same measure of a hook line with 40 ms more work, done
-   in the hook's own process as a spin on the clock (no `time.sleep`, no change of a hook's
-   code), fails the bound, on any machine.
-   The bound's number comes from measures, each written beside `BOUND` with its source, and
-   each claim says which measure holds it:
-   - **This Mac, measured**: both cases on the new events, at least two runs of the level, each
-     with its load average at the time.
-   - **The runner, an unchanged hook, measured on `started` only**: the pairs of the Shadow CI
-     logs of the 14 failed runs (`investigation.md`; `gh run view RUN --attempt 1 --log-failed`,
-     read only). The old case printed both p95 values of one measure only where `busy` named a
-     slow bare start ("a bare interpreter took 28.7 ms at p95 against 18.0 ms at its best"); a
-     measure it called quiet, one it called busy by the load average, and every measure of a
-     pass print no bare p95, so they are no pair and no evidence. Run 47790668433 gives
-     `corrections` 63.6 and 28.7, 62.6 and 26.8, and `load-fence` 74.3 and 29.4, 77.7 and 32.1.
-     List each pair used, by its run.
-   - **The runner, the new events of `corrections` and `load-fence`, and every hook with 40 ms
-     more: an unmeasured estimate**, written so beside `BOUND`: the runner's gap of the pair
-     plus the Mac's measured difference between the two events of that selector, and that plus
-     40 ms. The pull request's Shadow CI run is its first measure, and it blocks nothing.
-   One run can hide work: the subtraction takes two p95 values of one run, and load that lands
-   in the tail of the bare starts and not in that of the hook lines lowers the difference by up
-   to the bare p95's rise over its best, and load in the tail of the hook lines alone raises it
-   as much. Call the largest rise of a bare p95 over its best among the measures used the
-   allowance (13.6 ms in run 47790668433: 32.1 against 18.5; a reasoned threshold, not a
-   measured one). The number must sit at least one allowance above every unchanged gap and at
-   least one allowance below every gap with 40 ms more, on both machines, so the window between
-   the largest unchanged gap and the smallest gap with 40 ms more must be wider than two
-   allowances (the ladder's decision 13). **When no number does**, stop before any
-   commit of the case and report the measures: the lead takes that to `stages/ladder.md` and, if
-   no option keeps the criteria, the breaker.
-   Files: `tests/hooks/test_cost.py`.
-3. **The ruling, and the documents the change makes false.** Serves criterion 6. Add the
+2. **The hook-cost timing case is deleted, with its reason.** Serves criterion 3. The owner's
+   choice A on breaker 20 (decision 21): on this Mac at a load of 7.7 to 27.5 on 10 cores, an
+   unchanged hook's gap over a bare start (79.6 ms, `corrections`) was over the gap of a hook with
+   40 ms more work (62.1 ms, `stop`), so no fixed limit tells them apart (the task directory's
+   `reports/02-hook-cost.md`). In `tests/hooks/test_cost.py`, delete
+   `test_a_selector_takes_at_most_55_ms_at_p95` and what only it uses (`BUDGET`, `RUNS`, `QUIET`,
+   `SLOW`, `MEASURES`, `bare`, `clocked`, `p95`, `measured`, `busy`, `over_budget`, and imports
+   left unused), and write a comment at its place that says why it was deleted, with those
+   measures and their source. The module's docstring says what the file holds now. The cases of
+   the imports stay as they are. Files: `tests/hooks/test_cost.py`.
+3. **The ruling, and the documents the change makes false.** Serves criterion 4. Add the
    owner's ruling of 2026-12-07 as one bullet under "The plan, the build and the tests" of
    `docs/rulings/rulings.md`, in the form AGENTS.md gives a ruling (a bold sentence, at most three
    lines more, his day at the end), with the two runs that are no rerun. `tests/unit/guides/test_rulings.py`
@@ -243,36 +183,24 @@ What changed in the plan, by question and by task:
   hold the line. A tab change of the same task's panel is a redraw of that part, not a leave:
   the button and the panel stay. It rests on criterion 1's text and on decision 9 (the
   experts' end: a row or panel that leaves takes its line).
-- **No check bounds the whole time of a hook line any more, the Python start included.** The
-  personas' second read raised it (`criteria-read.md`). The start of the interpreter is not
-  Lem's code and differs by machine (25.0 to 52.6 ms at p95 on the runners, `investigation.md`);
-  what Lem adds is bounded by task 2, and `test_a_selector_imports_only_its_allowed_list` still
-  fails a new import on any machine at any load. Approved criterion 3 asks for this bound and no
-  other.
+- **No check bounds the time of a hook any more.** The owner's choice A on breaker 20
+  (decision 21). `test_a_selector_imports_only_its_allowed_list` still fails a new import on
+  any machine at any load, the usual way a hook gets slower; a hook that gets slower with no new
+  import is not caught.
 - **A failure line in a row of Waits for you is held by criterion 1** ("the failure line" in
   "the rows of Waits for you"); task 1 tests a row's line at the Mac and a row's failed line
   through the tailnet door, and the failure's class is the same code path as the panel's, which
   criterion 2's test holds.
 - **Where the reason of a deleted case goes**: in the file the case was deleted from, as a
-  comment at its place, with the commit that deletes it naming it too. Criterion 6 says "written
-  where it was"; the ruling's bullet says this in its words. This task deletes no case: both
-  causes were found.
+  comment at its place, with the commit that deletes it naming it too. Criterion 4 says "written
+  where it was"; the ruling's bullet says this in its words. Task 2 deletes the timing case so.
 - **The watch of the maintaining session is not edited here.** Decision 4: it is a session-only
   prompt, in no file of this branch. The pull request says so.
 
 ## What it will not verify
 
-- The new bound on a Shadow CI runner before the pull request: the pull request's own Shadow CI
-  run is its first runner measure, and that run blocks nothing (the ruling "GitHub runs the
-  landing level ... as a measure"). The bound's runner side rests on the pairs of the failed
-  runs' logs, which measured `started` only; for the new events of `corrections` and
-  `load-fence`, and for a hook with 40 ms more, it is an unmeasured estimate (task 2).
-- That load in the tail of the bare starts alone never hides a slower hook in one run: the
-  window's threshold in task 2 makes it unlikely on the measures used, and is reasoned, not
-  measured.
-- Machines other than this Mac and the `macos-latest` runner.
 - That no other case of Lem fails at random: this task fixes the two the 14 runs showed.
 
 ## The bar
 
-- `tests/hooks/test_cost.py`: the absolute bound of 55 ms on a whole hook line, the interpreter's start included, becomes a bound on the hook's own part over a bare start of the same Python, so a machine with a slow start no longer fails it; the retry and the two skips, which let a measure pass by a second try or not run at all, go.
+- `tests/hooks/test_cost.py`: the timing case of the hooks is deleted, so no check bounds a hook's time; on a busy machine no fixed limit told a hook 40 ms slower from an unchanged one (decision 21, the owner's choice on breaker 20).
