@@ -228,3 +228,16 @@ def test_go_alone_runs_to_a_pull_request_and_plan_only_stops_with_one_message() 
     assert "The message opens with each option that Lem took for you." in plan
     assert "it attaches the plan." in plan
     assert 'Answer "Build" or "Drop".' in plan
+
+
+def test_go_alone_and_busy_take_no_option_of_a_choice_that_an_ended_task_left() -> None:
+    """A word on a task that ended is refused as `ended` (`app/owner/heard.py`, `on_task`,
+    through `model/decisions/book.py`, `writable`), and the sweep of "busy" passes over an ended
+    task (`app/owner/busy_marks.py`, `going`): the page that says "go alone" works at any stage
+    names the choice an answered task leaves in the Inbox as an exception."""
+    away = part("when-lem-needs-you.md", "## When you go away")
+    assert "A task that ended can leave a choice in your Inbox." in away
+    assert (
+        '"go alone" and "busy" take no option of it, and the choice waits for your pick.'
+        in away
+    )
