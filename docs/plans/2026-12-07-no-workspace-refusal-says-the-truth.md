@@ -12,14 +12,19 @@ Size: full, because the change has three rules (the true reason, the step that w
    3. From his Inbox, where no agterm session runs the command, Lem tries to open a session of fix-login.
    4. The refusal says that the agterm workspace where the sessions of fix-login ran is closed, and that this did not run in a session of agterm.
    5. Its fix says that the owner runs `lem session open fix-login` in a session of agterm whose folder is in this repository, and that the task's session then opens in the workspace of that session.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_acts.py` in `tests/unit/sessions/test_acts.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_later_go_alone.py` in `tests/unit/owner/test_later_go_alone.py`
 2. When no session of the task or of the repository is on record, the refusal keeps its reason of today and gives the same step as criterion 1: a repository with no session of Lem on record, asked from no agterm session, gets "no session of it or of this repository is on record, and this runs in no session of agterm", and a fix that says the owner runs `lem session open SLUG` in a session of agterm whose folder is in this repository.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_acts.py` in `tests/unit/sessions/test_acts.py`
 3. When Lem refuses to open a session after the owner's "go alone", his line gives the refusal's step that works, and does not say that his same word again opens one.
    1. Task fix-login waits at its plan with no stop and no live session, and its agterm workspace is closed.
    2. From his Inbox the owner says "go alone" for fix-login.
    3. His line says that Lem could not open a session of fix-login, with the closed workspace as the reason.
    4. The same line says that the owner runs `lem session open fix-login` in a session of agterm whose folder is in this repository, and that the task's session opens in the workspace of that session; he makes no workspace again.
    5. He does so in a session of another workspace whose folder is the repository, and the task's session opens there and builds the task.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_later_go_alone.py` in `tests/unit/owner/test_later_go_alone.py`
 4. When agterm does not take the wake or the open (a fault of agterm's command, not a refusal of Lem) and Lem saw no live session of the task, his line still says that his same word again wakes or opens one: after "the open of fix-login printed no session id" the line keeps that sentence.
+   - no test: the change keeps behavior; the suite holds it
 
 ## How it works
 
