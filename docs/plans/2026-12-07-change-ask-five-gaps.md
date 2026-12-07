@@ -11,31 +11,31 @@ Size: full, because the change is careful and has four parts in four places, and
    2. The owner's help on breaker 1 changes criterion 2, and Lem asks him Yes or No on it.
    3. The ask opens as a page that shows criterion 2 before and after, its picture too, and he picks Yes.
    4. Lem records his Yes, and the pull request no longer says that his Yes or No waits.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_change_ask.py` in `tests/unit/asks/test_change_ask.py` (`test_criterion_1_his_yes_on_the_page_of_a_change_with_a_picture_is_recorded`, `test_criterion_1_his_words_on_the_page_of_the_question_after_his_no_are_recorded`)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_change_ask.py` in `tests/unit/asks/test_change_ask.py` (test_criterion_1_his_yes_on_the_page_of_a_change_with_a_picture_is_recorded, test_criterion_1_his_words_on_the_page_of_the_question_after_his_no_are_recorded)
 2. On a page, a pick of Yes or No with his words beside it does not answer the Yes-or-No ask on a changed criterion, the same as in his Inbox.
    1. Lem asks the owner Yes or No on the change of criterion 2, on a page.
    2. He picks Yes and adds the note "No, keep the old text".
    3. Lem records no answer from the page: the question stays open, and the session gets his words.
    4. The session reads his words: a note that says the same as his pick ("Yes, fine") is taken as that pick with no second question, and a note against his pick, as here, gets one question from the session, which answer he means.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_page_read.py tests/unit/asks/test_bare_change_answer.py` in `tests/unit/asks/test_page_read.py` and `tests/unit/asks/test_bare_change_answer.py` (steps 1 to 3, on the page and in the Inbox; step 4 is the rule of `skills/lem/harness/claude-code/ask-owner.md`, which no unit case runs)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_page_read.py tests/unit/asks/test_bare_change_answer.py` in `tests/unit/asks/test_page_read.py` and `tests/unit/asks/test_bare_change_answer.py` (steps 1 to 3, on the page and in the Inbox; step 4 is the rule of the harness file ask-owner.md, which no unit case runs)
 3. The pull request says that a criterion was changed back on the owner's No only when his No is on record.
    1. The owner's help D changes criterion 2 from "A" to "B", and he answers Yes to it.
    2. Later the session changes criterion 2 from "B" back to "A", under the same decision D, and Lem asks him Yes or No on that change.
    3. The pull request lists both changes of criterion 2, says of the second that his Yes or No on it waits, and is not green.
    4. It does not say "changed back on the owner's No".
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_change_back.py` in `tests/unit/asks/test_change_back.py` and `tests/unit/asks/test_change_ask.py` (`test_criterion_3_the_exact_reverse_after_his_yes_keeps_two_lines_and_waits`, `test_a_session_add_of_the_old_text_keeps_its_line_and_his_no_pairs_its_change_back`)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_change_back.py` in `tests/unit/asks/test_change_back.py` and `tests/unit/asks/test_change_ask.py` (test_criterion_3_the_exact_reverse_after_his_yes_keeps_two_lines_and_waits, test_a_session_add_of_the_old_text_keeps_its_line_and_his_no_pairs_its_change_back)
 4. When the session withdraws the Yes-or-No ask on a changed criterion, the pull request says that the ask was withdrawn, and not that his Yes or No waits.
    1. The owner's help on breaker 1 changes criterion 3, and Lem asks him Yes or No on it.
    2. The session withdraws that ask with `lem ask close`.
    3. The pull request says that he did not confirm the change of criterion 3 and that its ask was withdrawn. It stays not green, so the merge agent calls the owner, and he reads that change before he merges.
    4. Lem now records a new change of criterion 3, since no ask of it waits.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_change_back.py` in `tests/unit/asks/test_change_back.py` and `tests/unit/asks/test_change_ask.py` (`test_criterion_4_a_withdrawn_change_ask_says_so_and_keeps_the_request_from_green`)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_change_back.py` in `tests/unit/asks/test_change_back.py` and `tests/unit/asks/test_change_ask.py` (test_criterion_4_a_withdrawn_change_ask_says_so_and_keeps_the_request_from_green)
 5. A second, different summary of a plan that waits for the owner's read replaces the one he reads, so the summary beside Build and Drop stays the plan's.
    1. The lead runs `lem task plan-waits SLUG --summary A.md`, and the owner gets the plan's message with summary A.
    2. The lead runs it again with `--summary B.md`, whose text differs from A.
    3. The owner's message on the plan now shows summary B, and the message with summary A is withdrawn.
    4. The same command with B again exits 0 and sends nothing.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox.py` in `tests/unit/addons/outside/test_inbox.py` (`test_criterion_5_a_second_summary_of_a_plan_that_waits_replaces_the_message_he_reads`, `test_criterion_5_a_plan_message_of_the_release_before_is_replaced_once`, `test_criterion_5_the_saved_digest_is_of_the_summary_the_message_carried`, `test_criterion_5_a_plan_message_whose_receipt_was_lost_is_withdrawn_before_the_new_one`)
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox.py` in `tests/unit/addons/outside/test_inbox.py` (test_criterion_5_a_second_summary_of_a_plan_that_waits_replaces_the_message_he_reads, test_criterion_5_a_plan_message_of_the_release_before_is_replaced_once, test_criterion_5_the_saved_digest_is_of_the_summary_the_message_carried, test_criterion_5_a_plan_message_whose_receipt_was_lost_is_withdrawn_before_the_new_one)
 
 ## Tasks
 
