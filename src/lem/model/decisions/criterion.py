@@ -5,14 +5,15 @@ N is the criterion's number in the criteria as they stand after every earlier ch
 names the decision of the record that led to it (a pick of the ladder, or the owner's help on a
 breaker, which makes the change his); without one, it is the lead's own change or the personas'
 clear pick. The change is checked against the criteria as they stand, so a wrong record never
-enters.
+enters, and a change of a criterion whose Yes or No the owner was asked waits for his answer
+(`asked_change.py`).
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 
 from lem.kernel.errors import Refusal
-from lem.model.decisions import applied, book
+from lem.model.decisions import applied, asked_change, book
 from lem.model.decisions.words import spaced, text_of
 from lem.records.base import Frozen
 from lem.records.decisions import CriterionChanged, Taken
@@ -81,6 +82,18 @@ def formed(asked: Asked) -> None:
         )
 
 
+def typed_alone() -> Refusal:
+    """The refusal of `--typed` on a change that no help of the owner's on a breaker led to:
+    it says where his Yes or No on such a change goes, and no other change asks one."""
+    return Refusal(
+        "typed-no-help",
+        "--typed says that the owner typed his help on a breaker in the task's session, and "
+        "no such help led to this change",
+        "give --decision HELP, HELP the number of his help on the breaker; with no help of "
+        "his, leave --typed out",
+    )
+
+
 def known(task: Task, number: int) -> None:
     """Refuse a decision the record does not hold."""
     taken = [one.id for one in task.decisions if isinstance(one, Taken)]
@@ -120,10 +133,12 @@ def change_of(task: Task, asked: Asked, now: datetime) -> CriterionChanged:
 
 
 def recorded(record: Record, *, asked: Asked, now: datetime) -> Record:
-    """The record with the change `asked`, checked against the criteria as they stand."""
+    """The record with the change `asked`, checked against the criteria as they stand; refused
+    for a criterion whose change by the owner's help waits for his Yes or No."""
     task = record.task
     book.writable(task)
     formed(asked)
+    asked_change.changeable(task, asked)
     if asked.decision is not None:
         known(task, asked.decision)
     change = change_of(task, asked, now)

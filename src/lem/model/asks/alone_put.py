@@ -6,7 +6,9 @@ plan). Each question takes its recommended option as a decision of Lem's (what: 
 chose: the option; why: "the task goes alone"), in one write of the task's record with the
 owner's merge mark when the task has none (decision 4), and the picks go back to the session.
 A question with no recommended option (one that asks for his words) refuses the whole ask before
-any write: the session logs its own guess with `lem decisions log SLUG --by lem`. A night's task
+any write: the session logs its own guess with `lem decisions log SLUG --by lem`, but never of
+what a criterion should say after his No on his change of it, which Lem asks him itself and
+"go alone" and "busy" leave open (`change_follow.py`). A night's task
 keeps its own path, and the criteria's ask is no such question (`lem criteria approve
 --alone`).
 """
@@ -44,11 +46,26 @@ def questions_of(parsed: Parsed) -> tuple[Question, ...]:
     return tuple(made.question_of(block) for block in parsed.blocks)
 
 
-def unguessed(slug: str, parsed: Parsed) -> Refusal | None:
+def his_criterion(record: Record) -> str:
+    """The part of the fix that keeps a criterion of his from a guess: each ask of a change of
+    his that waits asks him itself; empty when none waits."""
+    changes = [ask for ask in record.task.asks if ask.change is not None]
+    waiting = [ask.id for ask in changes if made.waiting(ask)]
+    if not waiting:
+        return ""
+    listed = ", ".join(waiting)
+    return (
+        f"; but log no guess of what a criterion of his should say: Lem's ask {listed} asks "
+        "him, and it waits for his answer"
+    )
+
+
+def unguessed(record: Record, parsed: Parsed) -> Refusal | None:
     """The refusal of an ask with a question that has no recommended option, or None."""
     lacking = [one.prompt for one in questions_of(parsed) if one.recommended is None]
     if not lacking:
         return None
+    slug = record.task.slug
     listed = "; ".join(repr(prompt) for prompt in lacking)
     return Refusal(
         "goes-alone-guess",
@@ -56,7 +73,7 @@ def unguessed(slug: str, parsed: Parsed) -> Refusal | None:
         f"no option is recommended for {listed}",
         f"log your own guess with lem decisions log {slug} --by lem --what QUESTION --chose "
         f'GUESS --why "{alone_picks.WHY}", take that question out of the file, and put the '
-        "rest again",
+        f"rest again{his_criterion(record)}",
     )
 
 
@@ -90,7 +107,7 @@ def checked(record: Record, parsed: Parsed, busy: Busy | None) -> None:
             f"{slug} does not go alone now: its questions go to the owner",
             f"lem ask put {slug} --file FILE again sends the ask",
         )
-    refusal = unguessed(slug, parsed)
+    refusal = unguessed(record, parsed)
     if refusal is not None:
         raise refusal
 

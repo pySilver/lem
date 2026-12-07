@@ -4,7 +4,15 @@ attachments, without it (`refused.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import alone_plan, body, framed, note, refused
+from lem.addons.inbox import (
+    alone_plan,
+    body,
+    breaker_parts,
+    framed,
+    note,
+    refused,
+    summary,
+)
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
@@ -25,15 +33,17 @@ DOOR_CLOSED = (
 
 
 class Material(Frozen, frozen=True, kw_only=True):
-    """The plan path to attach, the breaker text to show above the question, and of a merge the
-    files to attach, each with what it is (the merge agent's review, an event document, the
+    """The plan path to attach and the lead's summary of the plan (`plan-summary.md` of the
+    task's folder, which `lem task plan-waits` checked), the breaker's document, and of a merge
+    the files to attach, each with what it is (the merge agent's review, an event document, the
     explainer page), the `Missing:` line of a part with no file, and the pictures of the task's
-    `media/` folder to show in the text. No document's own Markdown stands in the message but
-    the breaker's, where an open fence or a block of its own could eat or add a question. The
-    parts above the plan's question in a task that went alone are Lem's own lines from the
-    task's record, each line that would open a block unblocked (`alone_plan.py`)."""
+    `media/` folder to show in the text. The summary and the breaker's parts stand under the
+    question, each line that would open a block of the Inbox unblocked, so no text of a file adds
+    a question or eats Lem's. The parts under the plan's question in a task that went alone are
+    Lem's own lines from the task's record, unblocked too (`alone_plan.py`)."""
 
     plan: str | None = None
+    summary: str | None = None
     breaker: str | None = None
     files: tuple[Attached, ...] = ()
     missing: tuple[str, ...] = ()
@@ -78,22 +88,28 @@ def message(
 
 
 def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
-    """The question with the text above it and the pictures in and under it, or the note where
-    no session answers, with the same parts around it."""
+    """The question with its text in the order of `asked` (under it for a breaker and a plan,
+    above it for any other) and the pictures in and under it, or the note where no session
+    answers, with the same parts around it."""
     parts = asked(wait, found, written) if wait.session else noted(found, written)
     under = framed.under(written.pictures)
     return "\n\n".join(part for part in (*parts, *under) if part)
 
 
 def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:
-    """The breaker's document, of a plan in a task that went alone the options Lem took for
-    the owner, the criteria and the other decisions (`alone_plan.py`), the line of each file,
-    and the question with its pairs."""
-    planned = wait.kind == "plan"
-    plan = written.plan if planned else None
-    said = body.question(found, plan, framed.places(written.pictures))
-    alone = alone_plan.parts(found) if planned else ()
-    return (written.breaker, *alone, *written.named(), said)
+    """The question with its pairs first for a breaker and a plan, the decision first
+    (criteria 7 and 8 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`):
+    under a breaker's, its options and its recommendation, then its other parts folded
+    (`breaker_parts.py`); under a plan's, the lead's summary, then in a task that went alone
+    the options Lem took for the owner, and the criteria and the other decisions folded
+    (`alone_plan.py`). Any other question follows the line of each file."""
+    said = body.question(found, framed.places(written.pictures))
+    if wait.kind == "breaker":
+        return (said, *breaker_parts.under(found, written.breaker))
+    if wait.kind == "plan":
+        shown = summary.shown(written.summary)
+        return (said, shown, *alone_plan.parts(found))
+    return (*written.named(), said)
 
 
 def noted(found: RowFacts, written: Material) -> tuple[str, ...]:

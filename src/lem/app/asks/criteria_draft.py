@@ -1,23 +1,34 @@
 """The draft of the criteria's ask from the task's `criteria.md`
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer"): its Markdown with the
-parts above the criteria (`criteria_parts.py`) and the criteria's grilling, the copy of the
-criteria it attaches, its kind from their `Size:` line, and the mark of the bytes it shows;
-refused when the Inbox would read a fence of the criteria as open, or a question block of the
-whole Markdown on other lines than Lem (`model/asks/inbox_blocks.py`): a line of the grilling or
-of a part above the criteria can still open a block of the Inbox after display math
-(`$$x$$ :::note`), which would run over Lem's question. The refusal comes before the ask is
-stored or recorded, so a second put after the fix meets no ask of the same criteria that
-waits."""
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer";
+`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 1): its Markdown, the
+decision first, with the parts beside the criteria (`criteria_parts.py`, `criteria_folds.py`)
+and each change of his marked in place (`model/asks/criteria_pairs.py`), the copy of the
+criteria it attaches, its kind from their `Size:` line, and the mark of the bytes it shows. A
+line, the fast track's one criterion, takes no card and no fold: inside its question it holds
+only the line that says why the request is not his own sentence, when it is not. It is refused
+when the Inbox would read a fence of the criteria as open, or the question block of the whole
+Markdown on other lines than Lem (`model/asks/inbox_blocks.py`), such as a `:::` line inside the
+question, where the Inbox ends it. The refusal comes before the ask is stored or recorded, so a
+second put after the fix meets no ask of the same criteria that waits."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import criteria_parts
-from lem.app.criteria import texts
-from lem.app.criteria.grilled_words import grilled_of
+from lem.app.asks import criteria_folds
+from lem.app.criteria import mode, texts
 from lem.kernel.errors import Refusal
-from lem.model.asks import criteria_text, inbox_blocks, reading
+from lem.model.asks import (
+    criteria_above,
+    criteria_cards,
+    criteria_marks,
+    criteria_page,
+    criteria_pairs,
+    criteria_text,
+    inbox_blocks,
+    reading,
+)
 from lem.model.criteria import digest, inbox_fences
 from lem.model.criteria.read import sheet_of
+from lem.model.criteria.unblocked import unblocked
 from lem.records.asks import Kind
 from lem.records.base import Frozen
 
@@ -39,22 +50,44 @@ class Drafted(Frozen, frozen=True, kw_only=True):
 
 
 def drafted(
-    here: Here, record: Record, raw: bytes, session: str | None = None
+    here: Here, record: Record, raw: bytes, cards: criteria_cards.Cards | None = None
 ) -> Drafted:
     """The draft of the ask of the criteria `raw`, the bytes of the task's `criteria.md`, with
-    the session's part `session` above them."""
+    the session's cards `cards` after them."""
     text = texts.text_of(raw, here.sheet)
     inbox_fences.checked(text, str(here.sheet))
-    grilled = grilled_of(here.folder, record.task)
-    above = criteria_parts.above_of(here, record, text, session)
-    markdown = criteria_text.text_of(here.slug, text, grilled, above)
+    kind = criteria_text.kind_of(sheet_of(text, COPY).size)
+    marks = criteria_pairs.marks_of(record.task, text)
+    shown = criteria_marks.marked(text, marks)
+    markdown = criteria_page.text_of(
+        here.slug, shown, page_of(here, record, kind, cards)
+    )
     checked(here, markdown)
     return Drafted(
         markdown=markdown,
         copy=criteria_text.copy_of(text),
-        kind=criteria_text.kind_of(sheet_of(text, COPY).size),
+        kind=kind,
         shown=digest.shown(raw),
     )
+
+
+def page_of(
+    here: Here, record: Record, kind: Kind, cards: criteria_cards.Cards | None
+) -> criteria_page.Page | None:
+    """The parts beside the criteria of a page; for a line, which takes no card and no fold
+    (criterion 11 of the plan), only the line of `criteria_above.why_of` inside its question,
+    or None for a request of his own: refused when the session gave cards for one."""
+    if kind == "page":
+        return criteria_folds.page_of(here, record.task, cards, mode.not_his(record))
+    if cards is not None:
+        raise Refusal(
+            criteria_cards.CODE,
+            f"the criteria of {here.slug} are the fast track's one criterion, a line, which "
+            "takes no card",
+            f"run lem ask put {here.slug} --criteria with no --cards",
+        )
+    why = criteria_above.why_of(record.task, mode.not_his(record))
+    return criteria_page.Page(inside=unblocked(why)) if why else None
 
 
 def checked(here: Here, markdown: str) -> None:
@@ -67,9 +100,9 @@ def checked(here: Here, markdown: str) -> None:
     raise Refusal(
         "ask-blocks",
         f"the criteria's ask of {here.slug} lacks {fault}. Its lines are those of the message: "
-        "its heading, the parts above the criteria, the criteria, their grilling and the "
-        "question; nothing of it is on record",
+        "its heading, the question, the read's line, the criteria, the cards and the folds; "
+        "nothing of it is on record",
         "change the line the refusal names in the part that holds it (the criteria in "
-        "criteria.md, their grilling, or the session's part of --above) so that it opens no "
-        "block of the Inbox, then put the criteria's ask again",
+        "criteria.md, the cards of --cards, directions.md, criteria-read.md, or the grilling) "
+        "so that it opens no block of the Inbox, then put the criteria's ask again",
     )

@@ -18,7 +18,7 @@ route that approves in his name.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import digest, waits
+from lem.model.criteria import digest, rewrites, waits
 from lem.model.owner import alone
 
 if TYPE_CHECKING:
@@ -53,10 +53,11 @@ def newest_read(task: Task) -> PersonaRead | None:
 
 
 def unread(task: Task, sheet: Sheet) -> Refusal | None:
-    """The refusal of criteria that the newest ended read did not read, or None."""
+    """The refusal of criteria that the newest ended read did not read, or None; a persona's
+    rewrite taken since the read is read (`rewrites.py`)."""
     marked = digest.of_texts(sheet.size, sheet.criteria)
     read = newest_read(task)
-    if read is not None and read.digest == marked:
+    if read is not None and rewrites.read_of(read, task, sheet.size, sheet.criteria):
         return None
     of = "there is none" if read is None else f"it read {read.digest}"
     return Refusal(

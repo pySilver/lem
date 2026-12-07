@@ -40,9 +40,16 @@ NEEDS = (
 HUES = ("--lead", "--lem", "--you", "--bad", "--gate", "--ok")
 SITE_CSS = ROOT / "docs/assets/lem-site.css"
 LANDING_CSS = ROOT / "landing/style.css"
+# What the owner sees when Lem needs his decision, beside the pitch (criterion 12 of
+# docs/plans/2026-12-06-decision-pages-put-the-decision-first.md).
+DECISION = (
+    "When Lem needs your decision, it shows one short page with the decision first, so that you "
+    "read what you approve."
+)
 # The landing page holds the pitch, the install and the names of the guides: 190 words on
-# 2026-11-27. One paragraph of a guide on it would take it over this bound.
-LANDING_WORDS = 220
+# 2026-11-27, 231 on 2026-12-07 with the line of DECISION. One paragraph of a guide on it would
+# take it over this bound.
+LANDING_WORDS = 240
 CONFIG = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))
 NAV = [next(iter(entry.values())) for entry in CONFIG["project"]["nav"]]
 
@@ -104,6 +111,14 @@ def test_the_opening_has_the_lead_who_lem_is_for_the_install_lines_and_agterm(
     assert NEEDS in words
     for line in INSTALL:
         assert line in words, line
+
+
+def test_the_landing_page_says_beside_the_pitch_that_a_decision_comes_first(
+    landing: Path,
+) -> None:
+    words = visible(home(landing))
+    assert words.count(DECISION) == 1
+    assert words.index(LEAD) < words.index(DECISION) < words.index(INSTALL[0])
 
 
 def test_the_landing_pages_install_lines_are_those_of_the_install_guide(

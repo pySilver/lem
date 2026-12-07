@@ -76,7 +76,7 @@ def test_criterion_1_the_question_gives_the_agents_reason_and_the_moved_base_las
         f"{BASE_LINE}"
     )
     assert said.count(BASE_SAYS) == 1
-    asked = body.question(found, None)
+    asked = body.question(found)
     assert f"The merge agent calls the owner. {CALL_SAYS}" in asked.splitlines()
     lines = asked.split("\n\n- [ ]")[0].splitlines()
     assert lines[-1] == BASE_LINE

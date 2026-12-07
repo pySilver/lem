@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.criteria import digest
+from lem.model.criteria import digest, rewrites
 from lem.model.landing import propose_criteria
 from lem.model.task import parts
 from lem.records.criteria import Criteria
@@ -33,16 +33,16 @@ def numbered(criteria: tuple[Criterion, ...]) -> tuple[Criterion, ...]:
     )
 
 
-def read_of(
-    read: PersonaRead | None, approval: Approval, mark: str
-) -> tuple[PersonaRead, ...]:
+def read_of(feature: Task, approval: Approval, mark: str) -> tuple[PersonaRead, ...]:
     """The feature's newest read as the part keeps it: with the part's mark when it read the
-    approved texts, else with its own. Its counts stay those of the feature's criteria, which
-    nobody split by part, and the part's pull request says whose they are
-    (`app/landing/pr_read.py`)."""
+    approved texts, a persona's rewrite taken since as read (`model/criteria/rewrites.py`),
+    else with its own. Its counts stay those of the feature's criteria, which nobody split by
+    part, and the part's pull request says whose they are (`app/landing/pr_read.py`)."""
+    read = propose_criteria.newest(feature)
     if read is None:
         return ()
-    digest_kept = mark if read.digest == approval.digest else read.digest
+    same = rewrites.approval_read(read, feature, approval)
+    digest_kept = mark if same else read.digest
     return (replace(read, digest=digest_kept, changes=0),)
 
 
@@ -73,7 +73,7 @@ def carried(
         criteria=own,
         digest=digest.of_tests(approval.size, own),
         approvals=(copy,),
-        reads=read_of(propose_criteria.newest(feature), approval, mark),
+        reads=read_of(feature, approval, mark),
     )
     return skipped(feature, made)
 

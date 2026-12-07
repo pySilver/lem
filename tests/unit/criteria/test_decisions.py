@@ -28,6 +28,7 @@ from lem.records.holds import BreakerHold, Parked
 from lem.records.journal.task import DecisionNoted
 from lem.store import places, tasks
 from unit.criteria import world
+from unit.criteria.asking import ASKING
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -467,12 +468,12 @@ def test_a_criterion_change_is_checked_against_the_criteria_as_they_stand(
         how="changed", number=2, was="An order", now="x", why="w", by="lead"
     )
     assert (
-        refused(criterion.recorded, checkout, world.SLUG, changed).code
+        refused(criterion.recorded, checkout, world.SLUG, changed, ASKING).code
         == "not-approved"
     )
     path = world.sheet(checkout, world.FULL)
     approve.approved(checkout, world.SLUG, approve.Asked(by="owner", path=path))
-    assert refused(criterion.recorded, checkout, world.SLUG, changed).code == (
+    assert refused(criterion.recorded, checkout, world.SLUG, changed, ASKING).code == (
         "criterion-change"
     )
     was = 'An order with no gift note has an empty cell, not the word "None".'
@@ -480,14 +481,16 @@ def test_a_criterion_change_is_checked_against_the_criteria_as_they_stand(
         checkout,
         world.SLUG,
         replace(changed, was=was, now="An order with no note is empty."),
+        ASKING,
     )
     assert made.criteria[1] == "An order with no note is empty."
     added = Asked(how="added", number=3, now="A third, 7.", why="w", decision=9)
     assert (
-        refused(criterion.recorded, checkout, world.SLUG, added).code == "no-decision"
+        refused(criterion.recorded, checkout, world.SLUG, added, ASKING).code
+        == "no-decision"
     )
     taken = logs(ports, checkout, lead())
-    criterion.recorded(checkout, world.SLUG, replace(added, decision=taken.id))
+    criterion.recorded(checkout, world.SLUG, replace(added, decision=taken.id), ASKING)
     found = listing.changes_of(checkout, world.SLUG)
     assert found.expected is not None
     assert len(found.expected) == 3
@@ -509,7 +512,7 @@ def test_a_new_approval_resets_changes_and_keeps_literal_spaces_and_the_size(
         why="export",
         by="lead",
     )
-    criterion.recorded(checkout, world.SLUG, change)
+    criterion.recorded(checkout, world.SLUG, change, ASKING)
 
     was = "The note file holds the code `A  B` for order 1042."
     now = "The note file holds the code `A  B` for orders 1042 and 1044."
@@ -521,7 +524,7 @@ def test_a_new_approval_resets_changes_and_keeps_literal_spaces_and_the_size(
     assert reset.expected and reset.expected[-1] == was
     assert [one.change.approval for one in reset.history] == [first.number]
     recorded = criterion.recorded(
-        checkout, world.SLUG, replace(change, was=was, now=now)
+        checkout, world.SLUG, replace(change, was=was, now=now), ASKING
     )
     assert recorded.criteria[-1] == now
     later = listing.changes_of(checkout, world.SLUG)
@@ -547,7 +550,9 @@ def test_a_criterion_change_names_its_texts_and_who(checkout: Path) -> None:
         Asked(how="removed", number=1, was="x", why=" ", by="lead"),
         Asked(how="added", number=9, now="x", why="w", by="lead"),
     ):
-        assert refused(criterion.recorded, checkout, world.SLUG, asked).code in {
+        assert refused(
+            criterion.recorded, checkout, world.SLUG, asked, ASKING
+        ).code in {
             "criterion-form",
             "criterion-change",
         }, asked

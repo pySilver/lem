@@ -6,6 +6,7 @@ VERBS = (
     ("approve", "lem.cli.criteria.approve"),
     ("approved", "lem.cli.criteria.approved"),
     ("change", "lem.cli.criteria.change"),
+    ("rewrite", "lem.cli.criteria.rewrite"),
     ("digest", "lem.cli.criteria.digest"),
     ("show", "lem.cli.criteria.show"),
     ("record", "lem.cli.criteria.record"),

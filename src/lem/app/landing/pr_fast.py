@@ -5,17 +5,16 @@ each change of it during the build."""
 from typing import TYPE_CHECKING
 
 from lem.app.landing import (
+    pr_changes,
     pr_checks,
     pr_closing,
     pr_decisions,
     pr_notes,
     pr_reviews,
 )
-from lem.app.landing.pr_changes import change_line
 from lem.app.landing.pr_criteria import NO_REASON, criterion_lines
 from lem.app.landing.pr_inputs import Block, Lines, block
 from lem.model.landing.green_words import reason
-from lem.records.decisions import CriterionChanged
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -60,11 +59,7 @@ def criterion(record: Record) -> tuple[Block, ...]:
     found = tuple(
         line for one in task.criteria.criteria for line in criterion_lines(record, one)
     )
-    changes = tuple(
-        change_line(record, change)
-        for change in task.decisions
-        if isinstance(change, CriterionChanged)
-    )
+    changes = pr_changes.lines(record)
     track = f"The fast track, because {why}.{approved_by(record)}"
     return (
         Block(

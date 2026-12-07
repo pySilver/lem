@@ -47,9 +47,8 @@ it in the write that records the ask, and no later word moves it.
   the Mac, the question waits here for him.
 - **Every other ask**: past his yes, a fact or a step of his, a task of the night. It goes to the
   task's thread in his Inbox alone, as this session, and no page opens at the Mac (`lem ask page`
-  refuses it, `ask-in-inbox`). Its `say` is one line: the question (each question by its number
-  and its prompt, `Q1. ... Q2. ...`, for an ask of more than one), the thread's link, and "or type
-  your answer here". Say it as it is, and ask nothing more. With no Inbox that runs it refuses
+  refuses it, `ask-in-inbox`). Its `say` is one line: the questions, the thread's link, and "or type your answer
+  here". Say it as it is, and ask nothing more. With no Inbox that runs it refuses
   (`plannotator-no-inbox`) and writes nothing: say its `why` and its fix, `lem doctor`, in one
   line, mark the session as waiting, and put the ask again once he says the Inbox runs. When the
   Inbox reads another number of questions in the message than the ask holds, `put` refuses with
@@ -88,6 +87,10 @@ its shape (`stages/interview.md`, "Without him"); any other question of it goes 
 - **A page** is every other file: more than one block, an option with what it would cause, any
   options but a bare Yes and No, a picture or a chart. So a yes whose options say what each would
   cause is a page; for a line, write the bare form. In a talk it opens over this session (below).
+
+Past its title and a line's question and options, an ask holds 300 words at most (an unmeasured
+estimate, 2026-12-06), a chart's labels counted and none in a closed `<details>` fold; an unclosed
+fold refuses it (`ask-words`).
 
 An ask of the Inbox has a kind too, and its `say` is the one line above whatever its kind.
 
@@ -128,8 +131,8 @@ cannot read gives no `result`: the command exits 1 with `ask-unread`, whose `why
 could not read. It recorded no answer, and every question of the page still waits. Say in one line
 what Lem could not read.
 
-`unseen`, when present, says that agterm's tree could not be read while the page ran, so a close
-of its overlay was not seen: say it in one line.
+`unseen`, when present, says a close of the page's overlay may have gone unseen: say it in
+one line.
 
 **His answer** goes through `lem ask took SLUG`, from the place of its question or typed here. It
 records the first answer of each question with where it came from, withdraws in the Inbox each
@@ -193,19 +196,20 @@ reply or page the take read (in doubt, ask him once).
 itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else
 (under "busy", the criteria of a request somebody else wrote) it goes to the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
-Above the criteria it puts what it reads in the record and folder: why the request is not his,
-with its source; his note when they are asked again after his No; the one line of the personas'
-read, or the skip's line; after a change, each pair of `lem criteria change SLUG --pairs`
-and `load_before` beside `load_after`; and `directions.md`. Then `criteria.md` whole as the Inbox
-draws it, its grilling, and one question, "Approve the criteria of SLUG?", with Yes and No, always
-last. Your part is `--above FILE`, Markdown with no `:::` line: the personas' result in one line, a
-split between the families first, then each criterion a persona flagged as you wrote it, with the
-answers that flagged it quoted beside it, and the grilling's line `said` when no agent of it
-started. While the newest read of this text flagged a criterion or
-split, `put` refuses the ask without it (`personas-part`); a `:::` line or a picture that is not
-there refuses it too (`above-markdown`). A line of the whole text that the Inbox would still read
-as a block (`$$x$$ :::note` after display math) refuses it with `ask-blocks`, before anything is on
-record: change that line where it stands and put the criteria's ask again. Its kind comes from the `Size:` line: a line for the fast
+The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
+is not his and its source, Lem's line on notes and his note after his No (page only), Yes and No;
+the read's or the skip's line; `criteria.md` whole as the Inbox draws it, each pair of `lem
+criteria change SLUG --pairs` marked in place; your cards; then closed folds of `directions.md`,
+the panel's `criteria-read.md` and the grilling. Your part is `--cards FILE`, Markdown with no `:::`
+line: a `### Criterion N: DOUBT` card for each criterion the read names (`--flagged-on`,
+`--split-on`) and a `### Obstacle K: PLACE` card, K from 1, for each obstacle of a grilling of this
+text, each with a `Lem's read:` line and its options coded (`3b`, `O1b`); Lem adds its own line
+under each. `put` refuses a missing card or a card's bad form (`criteria-cards`), a card over 80
+words, other text over 150 (unmeasured estimates, 2026-12-06) or a fold that never closes
+(`ask-words`), and a `:::` line or a missing picture
+(`cards-markdown`). Any line the Inbox still reads
+as a block refuses it with `ask-blocks`, before anything is on
+record: change that line in place and put the ask again. Its kind comes from the `Size:` line: a line for the fast
 track's one criterion, a page for the standard track's set, which `lem ask page` opens in a talk.
 Putting it again withdraws the older one and closes its page. Its answer is the wait's own
 question's: `lem ask show` gives that question's id and the mark of the text the ask shows under

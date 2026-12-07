@@ -25,6 +25,7 @@ from lem.records.task import Shape
 from lem.records.work import Span
 from lem.store import places, tasks
 from unit.criteria import world
+from unit.criteria.asking import ASKING
 from unit.landing import proposals
 
 if TYPE_CHECKING:
@@ -277,7 +278,7 @@ def test_a_clear_lead_read_freezes_the_plan_and_is_reported_without_a_wait(
     before = world.read(checkout)
     assert (
         "after every earlier change"
-        in refused(criterion.recorded, checkout, world.SLUG, edit).why
+        in refused(criterion.recorded, checkout, world.SLUG, edit, ASKING).why
     )
     record = world.read(checkout)
     assert record == before

@@ -461,6 +461,11 @@
               ],
               "value": false,
               "required": false
+            },
+            "--summary": {
+              "aliases": [],
+              "value": true,
+              "required": true
             }
           },
           "positionals": [
@@ -1013,6 +1018,44 @@
             }
           ]
         },
+        "rewrite": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--number": {
+              "aliases": [],
+              "value": true,
+              "required": true,
+              "type": "int"
+            },
+            "--was": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--now": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--by": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
         "digest": {
           "options": {
             "--help": {
@@ -1157,10 +1200,24 @@
               "required": false,
               "type": "int"
             },
+            "--flagged-on": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true,
+              "type": "int"
+            },
             "--split": {
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--split-on": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "repeat": true,
+              "type": "int"
             },
             "--digest": {
               "aliases": [],
@@ -1307,7 +1364,7 @@
               "value": false,
               "required": false
             },
-            "--above": {
+            "--cards": {
               "aliases": [],
               "value": true,
               "required": false
@@ -1637,6 +1694,11 @@
             "--said": {
               "aliases": [],
               "value": true,
+              "required": false
+            },
+            "--typed": {
+              "aliases": [],
+              "value": false,
               "required": false
             }
           },

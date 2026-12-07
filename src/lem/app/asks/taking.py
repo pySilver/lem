@@ -11,20 +11,25 @@ so his words still reach the session though the take kept his reply as handled. 
 second answer records nothing and says the first, with where it came from, once: its reply is
 kept as read in the same write, so a refusal says the first answer too
 (`docs/plans/2026-12-04-answered-reply-clears.md`, question 2 of the plan talk).
+
+The owner's No on a criterion his help on a breaker changed records the change back in the same
+write as his answer, whatever its source (`model/asks/change_back.py`), with Lem's question of
+what the criterion should say instead, whose file is stored first under the task's lock of asks
+(`change_follow.py`).
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.asks import due
-from lem.app.decisions.writing import Change, written
+from lem.app.asks import change_follow, due
 from lem.kernel.errors import Refusal
-from lem.model.asks import answer_owes, answering, kept
+from lem.model.asks import answer_owes, answering, change_back
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.asks.took_out import Took
+    from lem.app.decisions.writing import Change
     from lem.model.asks.picked import Pick
     from lem.ports.plannotator import Plannotator
     from lem.records.asks import Ask
@@ -63,21 +68,25 @@ def found(record: Record, ask_id: str) -> Ask:
 
 
 def made(
-    record: Record, ask_id: str, step: Step
+    record: Record, ask_id: str, step: Step, follow: Ask | None = None
 ) -> tuple[Change | None, answering.Applied]:
-    """The write of `step` on the ask `ask_id` of the record as it is; no write when the step
+    """The write of `step` on the ask `ask_id` of the record as it is, with the change back of
+    his No on a change of his and Lem's question `follow` after it; no write when the step
     leaves the ask as it was, as a read of a reply whose words wait for the session does at
     each look of the same "busy" (`app/owner/busy_task.py`)."""
     ask = found(record, ask_id)
     done = step(ask)
     if done.ask == ask:
         return None, done
-    return partial(kept.kept, ask=done.ask), done
+    write = partial(change_back.answered, before=ask, after=done.ask, follow=follow)
+    return write, done
 
 
 def wrote(state: Path, slug: str, ask_id: str, step: Step) -> answering.Applied:
-    """Write `step` on the ask `ask_id` of the task."""
-    return written(state, slug, partial(made, ask_id=ask_id, step=step))
+    """Write `step` on the ask `ask_id` of the task; for the ask of a change of his, under the
+    task's lock of asks, with Lem's question after his No (`change_follow.py`)."""
+    makes = partial(made, ask_id=ask_id, step=step)
+    return change_follow.wrote(state, (slug, ask_id), step, makes)
 
 
 def unread_of(took: Took) -> str:

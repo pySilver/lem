@@ -12,13 +12,14 @@ report again words the session took (`docs/plans/2026-12-04-ask-answers-never-lo
 4); his words in another reply, after an answer from a page, the terminal or an earlier reply,
 are a fault until a take read that reply for that question (`Question.late`), so they are never
 dropped with no word, and said once (`docs/plans/2026-12-04-answered-reply-clears.md`, criteria
-1 and 3).
+1 and 3). On the ask of a change of his, a pick that carries his words is such a fault too
+(`model/asks/bare_answer.py`): only a bare Yes or No answers it.
 """
 
 from functools import reduce
 from typing import TYPE_CHECKING
 
-from lem.model.asks import answer_lines, feedback, picked, unread
+from lem.model.asks import answer_lines, bare_answer, feedback, picked, unread
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -76,22 +77,29 @@ def sent(message: ThreadMessage, question: Question) -> ThreadQuestion | None:
     return found
 
 
-def read_one(question: Question, message: ThreadMessage) -> InboxRead:
-    """The answer the Inbox holds for `question` of the ask whose message is `message`."""
+def read_one(
+    question: Question, message: ThreadMessage, *, bare: bool = False
+) -> InboxRead:
+    """The answer the Inbox holds for `question` of the ask whose message is `message`; with
+    `bare`, a question of the ask of a change of his, which takes a bare Yes or No."""
     found = sent(message, question)
     if found is None or found.answer is None:
         return InboxRead()
     said = said_of(found.answer)
-    fault = unread.unread_of(question, said, found.sent_reply_id)
+    reply = found.sent_reply_id
+    fault = unread.unread_of(question, said, reply)
+    if bare:
+        fault = bare_answer.worded(question, said, reply) or fault
     if fault is not None:
         return InboxRead(faults=() if fault.taken(question) else (fault,))
-    pick = picked.pick_of(question, said, found.sent_reply_id)
+    pick = picked.pick_of(question, said, reply)
     return InboxRead(picks=(pick,) if pick else ())
 
 
 def read_ask(ask: Ask, message: ThreadMessage) -> InboxRead:
     """The answers the Inbox holds for the questions of `ask`, whose message is `message`."""
-    read = (read_one(question, message) for question in ask.questions)
+    bare = ask.change is not None
+    read = (read_one(question, message, bare=bare) for question in ask.questions)
     return reduce(InboxRead.plus, read, InboxRead())
 
 

@@ -10,7 +10,9 @@ import shutil
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.app.criteria.where import NAME
 from lem.kernel import fence, files
+from lem.kernel.errors import Refusal
 from lem.model.asks import pictures
 from lem.store import places
 
@@ -58,6 +60,29 @@ def stored(text: str, source: Path, folder: Path, ask: Ask) -> str:
     target.parent.mkdir(parents=True)
     copies = copied(sources(text, source), target.parent / MEDIA)
     return files.publish(target, pictures.moved(text, copies).encode())
+
+
+def stored_in(text: str, folder: Path, ask: Ask) -> str:
+    """`stored`, for an ask whose text Lem made of the task's criteria: each of its pictures is
+    where the task's `criteria.md` names it, in the task's `folder`; refused, with nothing
+    written, when one is not there."""
+    source = folder / NAME
+    found = missing(text, source)
+    if found:
+        listed = "; ".join(found)
+        raise Refusal(
+            "ask-picture",
+            f"the ask {ask.id} shows a criterion of {source}, and {listed}",
+            f"put each picture back where {source} names it, or change the criterion so that "
+            "it names none that is not there, then run the command again",
+        )
+    return stored(text, source, folder, ask)
+
+
+def removed(folder: Path, ask: Ask) -> None:
+    """Remove the stored folder of `ask` from the task's `folder`: its file and the copies of
+    its pictures."""
+    shutil.rmtree((folder / ask.path).parent)
 
 
 def text_of(state: Path, slug: str, ask: Ask) -> str:

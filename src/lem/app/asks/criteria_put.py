@@ -2,14 +2,16 @@
 that Lem writes (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The criteria answer";
 criterion 2).
 
-Above the criteria stand the line that says why the request is not his own sentence, with its
-source, when it is not (`mode.not_his`), his note when they are asked again after his No, the one
-line of the personas' read or of its skip, the session's part (`--above FILE`: the personas'
-result with the answers that flagged a criterion, which a read of this text that doubts one
-requires), a change's pairs and loads, and his directions (`criteria_parts.py`). Then the task's
-`criteria.md` whole, as the Inbox draws it: each line that would open a block of the Inbox
-changed and every other line as it is, with their grilling after them, then one question,
-"Approve the criteria of SLUG?", with Yes and No, always last. It has one place
+The decision comes first (`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`,
+criterion 1): one question, "Approve the criteria of SLUG?", with, inside it, the line that says why
+the request is not his own sentence, with its source, when it is not (`mode.not_his`), Lem's line
+that a note naming a criterion is a No and, when they are asked again after his No, his note, and
+Yes and No; the one line of the personas' read or of its skip; the task's `criteria.md` whole, as
+the Inbox draws it, each line that would open a block of the Inbox changed and each change of his
+marked in place; the session's cards (`--cards FILE`: one for each criterion a read of this text
+doubts and each obstacle of its grilling, which the ask requires, `criteria_parts.py`); and last
+his directions, the personas' own words and the grilling in closed folds (`criteria_folds.py`).
+It has one place
 (`model/asks/place.py`): in a talk the session alone, as one page over it for the standard track's
 set and one line for the fast track's one criterion, with nothing sent, no copy attached and no
 Inbox that must run; otherwise the task's thread in his Inbox, which gives every question a box
@@ -56,19 +58,19 @@ def put(
     slug: str,
     claude: str | None,
     plannotator: Plannotator,
-    above: Path | None = None,
+    cards: Path | None = None,
 ) -> Put:
-    """Ask the owner's yes to the criteria that wait for it, with the session's part of the
-    file `above` over them, in its one place: sent as the session when that is the Inbox, which
-    must run then."""
+    """Ask the owner's yes to the criteria that wait for it, with the session's cards of the
+    file `cards` after them, in its one place: sent as the session when that is the Inbox,
+    which must run then."""
     here = where.acting_of(folder, slug)
     asked_of_him(here)
     raw = texts.bytes_of(here.sheet, "the criteria that wait for the owner's yes")
-    session = criteria_parts.checked(here, raw, above)
+    checked_cards = criteria_parts.checked(here, raw, cards)
     if not place.talk(here.read().task, alone_read.word()):
         inboxes.running(plannotator)
     with locks.held(here.folder / recorded.LOCK):
-        done = criteria_ask.written(here, here.read(), raw, session)
+        done = criteria_ask.written(here, here.read(), raw, checked_cards)
     if done.place == place.IN_INBOX:
         done = send.sent(
             plannotator,

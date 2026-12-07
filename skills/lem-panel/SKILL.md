@@ -279,8 +279,12 @@ whether it reads right to them before the user approves it.
    it, quoted, then one line naming the criteria nobody flagged, then the layer and source the
    cast came from.
 
-The caller puts the flagged criteria in front of the user first, with those answers beside them.
-The panel never rewrites a criterion; the user and the agent who drafted it do.
+The caller keeps the decision first: the question and the criteria as written come before any
+answer. It writes one short card for each flagged criterion after the criteria, in its own words
+(the doubt, two rewrites with what each costs, its own read), and shows `criteria-read.md` whole
+in a closed fold at the end, never above the criteria. The panel changes no criterion: a persona's
+"Rewrite:" line stays in its answer, and the caller takes one that keeps the rule (`lem criteria
+rewrite`), which the user's page shows marked as changed with the original under it.
 
 ## Reviewing
 

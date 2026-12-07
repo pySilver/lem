@@ -7,7 +7,7 @@ what was parsed from it, the approvals, the reads and the change that waits.
 
 from typing import Literal
 
-from lem.records.approvals import Approval, PersonaRead, Size
+from lem.records.approvals import Approval, PersonaRead, Rewrite, Size
 from lem.records.base import Frozen, Moment
 from lem.records.criterion import Criterion
 from lem.records.grilling import Grilling
@@ -51,7 +51,8 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     waits and the moment of each change from his notes, the newest run that the tests pass on
     the branch and fail on the base, and the newest grilling of the criteria against the code
     before his yes (none when no agent grilled them: the fast track, a task of the night,
-    criteria a lead wrote, or no seat that starts on the machine)."""
+    criteria a lead wrote, or no seat that starts on the machine); and each persona's rewrite
+    taken before his first yes, in their order, none in a record of the release before."""
 
     size: Size | None = None
     why: str | None = None
@@ -68,3 +69,4 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     changed: tuple[Moment, ...] = ()
     red: Red | None = None
     grilling: Grilling | None = None
+    rewrites: tuple[Rewrite, ...] = ()

@@ -127,20 +127,20 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    fine - just log and proceed"); the second try is the amendment's design. The landing refuses a
    request whose newest read had no answer and was the first. When the answers are in, copy the
    panel's `criteria-read.md` into the task directory as `criteria-read.md`, with each answer below
-   it, its persona and its family named, in its words: a session after you writes the result from
-   that file into the criteria's ask of step 6 and asks for no second read. Then write the one event the landing reads:
+   it, its persona and its family named, in its words: a session after you writes the cards of
+   step 6 from that file and asks for no second read. Then write the one event the landing reads:
 
    ```bash
-   lem criteria read SLUG done --by lem --asked N --answered N --family FAMILY --silent "PERSONA, FAMILY: WHAT STOPPED IT" --criteria N --flagged N [--split] --digest DIGEST
+   lem criteria read SLUG done --by lem --asked N --answered N --family FAMILY --silent "PERSONA, FAMILY: WHAT STOPPED IT" --criteria N --flagged N [--flagged-on N]... [--split] [--split-on N]... --digest DIGEST
    ```
 
    `--asked` is the personas the panel asked and `--answered` those of whom at least one family
    answered; `--family` is given once for each family that answered; `--silent` names each source
    that gave no answer, once for each, and none when every one did. The form counts the personas
    who answered and has no field for their names. Check the panel's replies for those names.
-   `--flagged` counts the criteria an answer called unexpected, confusing or wrong;
-   `--split` says that the two families
-   answered a criterion differently, which counts as a doubt too. `DIGEST` is the
+   `--flagged` counts the criteria an answer called unexpected, confusing or wrong, and
+   `--flagged-on` names each by its number; `--split` says that the two families
+   answered a criterion differently, a doubt too, and `--split-on` names it. `DIGEST` is the
    `digest` field of what `lem criteria digest SLUG --file FILE` prints
    for the criteria file the personas read, so that the record knows when he changes them after
    the read.
@@ -176,9 +176,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    ANSWER`; then stop each agent still open and close it with no stand-in, `lem criteria grill
    SLUG done --seat N --why "did not end within 8 minutes"`. You close every agent, and an agent
    that is closed takes no other answer: what his page shows is what the record holds. Step 6 puts it on his page. When `start` prints
-   no agent, it wrote nothing and prints the line `said`, which your part of the criteria's ask
-   (step 6) carries in place of the grilling. The grilling asks him nothing: an obstacle goes on his page, and he changes a
-   criterion or says yes. It runs once for a task's criteria, and not again after a change of
+   no agent, it wrote nothing and prints the line `said`, which your cards file (step 6)
+   carries in place of the grilling. The grilling asks him nothing: an obstacle goes on his page as a card, and he
+   says yes, changes a criterion or takes a way round. It runs once for a task's criteria, and not again after a change of
    his (step 6). Criteria a lead wrote and the fast track have no grilling: there a lead or a
    builder reads the code.
 6. **His yes.**
@@ -200,25 +200,24 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      criteria's ask, which Lem writes itself. While the task runs with him it is one page over
      this session, and nothing goes to his Inbox. Under his "busy", the criteria of a request
      somebody else wrote go to the task's thread in his Inbox alone, with a copy of
-     `criteria.md` attached, so that he can put a note on one of its lines. On top, Lem puts what the record holds: the one line of the
-     personas' read (who answered, in which families, how many criteria they flagged, and a
-     split), or after a skip the line "The personas did not read these criteria, because each
-     names only the developer. To have them read first, answer "No, read them"."; then your
-     part; then the directions. Your part is what only your read of the answers gives, and the
-     ask is refused without it while the read flagged a criterion or the families split:
-     - the personas' result, for each persona and each model family, with a split between the
-       families said first, in one line ("the Opus answers doubt criterion 1, the Sol answers do
-       not");
-     - each criterion a persona flagged, as you wrote it, with the answers that flagged it
-       quoted beside it. Never reword it before he sees it: what changes it is his;
-     - when `lem criteria grill SLUG start` printed no agent, its line `said`, which the record
-       does not keep;
-     - the scout's facts that shaped a criterion, where one needs them.
-     Under them come the whole text of `criteria.md`, with each case, each chart and the load,
-     then the grilling, when one ran, as `lem criteria grilled SLUG` prints it (Lem's lines, then
-     each agent's obstacles and its guess of how the work can be built, which is no plan), then
-     one question, Yes or No, with a box for his note, last. An obstacle is no question, and the
-     ask asks one yes.
+     `criteria.md` attached, so that he can put a note on one of its lines. Lem writes it
+     decision first: the question, Yes or No; the read's line in plain words, or the skip's
+     line; `criteria.md` whole, his changes marked in place; your cards; then closed folds of
+     the directions, `criteria-read.md` and the grilling. Your part is the cards file, `--cards
+     FILE`, which the ask needs for each criterion the read flagged or split and each obstacle
+     of a grilling of this text:
+     - `### Criterion N: DOUBT`: the case, the doubt in one line, two rewrites with what each
+       costs, coded `3a` and `3b`, how to take one (No, with its code in his note), and
+       `Lem's read:` with your pick. Take a persona's rewrite that keeps the rule first, `lem
+       criteria rewrite SLUG --number N --was TEXT --now TEXT --by PERSONA`; reword nothing
+       else: what changes it is his;
+     - `### Obstacle K: PLACE`, K from 1: "the code check, before your yes", where and why it
+       can stop the work, two ways round with their cost, coded `O1a` and `O1b`, and
+       `Lem's read:`;
+     - before the cards, when `start` printed no agent, its line `said`, and the scout's facts
+       where a criterion needs them.
+     A card has 80 words at most, the other text 150 (unmeasured estimates, 2026-12-06);
+     move detail into a closed fold, and close each fold.
    He approves, or changes a criterion, the load, a direction or the set. One rule reads his
    answer, on the page, typed here or in his Inbox (`ask-owner`): his Approve or Yes with no note
    is his yes (step 7); a note that names a criterion or the set's scope is his No, also in doubt; a
@@ -226,7 +225,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    criterion, and it is his yes only with his own Approve or Yes; a page he closes is neither, and
    the criteria still wait in this session. Say in one line how you read each note. A change of a
    criterion or of the set is never his yes, wherever he gives it; it changes the criteria and
-   asks again.
+   asks again. A note that takes a way round (`O1b`) is his No and a direction (first and third
+   parts): write it
+   into `directions.md` with the obstacle's place ("Obstacle 1, board/rows.py: way b"), then
+   `--unchanged`; the lead reads it there. `3b` changes criterion 3 (second and third parts).
    **His note on the attached file.** A note he puts on a line of the copy of `criteria.md` that
    the Inbox's question of the criteria attaches is his note on the criteria, read by the same rule; its words,
    with the line of `criteria.md` it names, are HIS NOTE below. His "also cover empty rows" on
@@ -270,19 +272,18 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       new `criteria.md`, in its one place as above, and which withdraws the older one and closes
       its page. Its grilling's lines
       stay, with their line that they are of the criteria before the change: nobody grills the
-      new text. Lem puts on top what the record holds: his note, quoted; each pair the change
-      printed (the same as `lem criteria change SLUG --pairs`), a changed criterion's old text
-      beside its new text with its number before and after, a removed one with its old text, an
-      added one with its new text; when the load changed, the load before beside the load after;
+      new text. Lem puts his note, quoted, inside the question, and each pair of `lem criteria
+      change SLUG --pairs` in place: a changed criterion with its text before under it, a
+      removed one with its text before, an added one marked, a moved load with the load before;
       and one line on the read. For criteria the personas read before the change, that line says
       that they read the text before the change and not this one: they do not read it again, and
       the pull request says that the criteria changed after their read. For criteria whose read
       was skipped before the change, the third part judged this text: the line is the personas'
-      result of the read it ran on this text, with your part as the bullets above say, or the
+      result of the read it ran on this text, with your cards as the bullets above say, or the
       skip's line when it wrote the skip again. After `--unchanged` there is no pair: his note
-      on top, the criteria as they were, with what his note gave (a direction in the directions,
+      in the question, the criteria as they were, with what his note gave (a direction in the directions,
       the answer to his question in the thread), and after his "No, read them" the personas'
-      result of that read, with your part. His answer to this ask is this step again: his yes,
+      result of that read, with your cards. His answer to this ask is this step again: his yes,
       or another change.
 
    Only his yes approves the criteria: his yes on the page or typed here, or replied in his

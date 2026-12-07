@@ -16,11 +16,12 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import carried, criteria_draft, criteria_put
+from lem.app.asks import carried, criteria_folds, criteria_put
 from lem.app.asks import inbox as inboxes
 from lem.cli import lazy
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
+from lem.model.asks import criteria_above, reading
 from lem.store import places
 from unit.asks import world
 from unit.criteria.world import FULL
@@ -158,8 +159,11 @@ def test_the_boards_server_does_not_send_it_either(
     assert ask.receipt is None
 
 
-# A grilling whose agent wrote a line that opens a block of the Inbox after its math.
-GRILLED = "Lem read the criteria against the code.\n\nfable 1, claude/fable:high\n\n- Guess: one"
+# What stands inside the criteria's question, with a `:::` line in a fence, where the Inbox ends
+# the question. Lem unblocks every line it puts there (`criteria_above.inside_of`), so only a
+# defect of Lem's could bring one: the check before the record still holds the question whole.
+INSIDE = "A note that names a criterion is a No."
+BROKEN = f"{INSIDE}\n\n```\n:::\n```"
 
 
 def test_the_criterias_ask_is_refused_before_it_is_recorded_and_goes_out_once_fixed(
@@ -168,19 +172,37 @@ def test_the_criterias_ask_is_refused_before_it_is_recorded_and_goes_out_once_fi
     checkout = world.workspace(tmp_path / "shop")
     world.inbox_criteria_task(checkout, FULL)
     fake = FakePlannotator(session=world.SESSION)
-    broken = f"{GRILLED}\n$$x$$ :::note"
-    monkeypatch.setattr(criteria_draft, "grilled_of", lambda folder, task: broken)
+    monkeypatch.setattr(criteria_above, "inside_of", lambda task, other: BROKEN)
     with pytest.raises(Refusal) as refused:
         criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
     assert refused.value.code == "ask-blocks"
-    assert "(:::note)" in refused.value.why
+    assert "the Inbox ends block 1" in refused.value.why
     assert "nothing of it is on record" in refused.value.why
     assert world.read(checkout).task.asks == ()
     assert not (world.folder_of(checkout) / "ask").exists()
     assert fake.messages == []
-    monkeypatch.setattr(criteria_draft, "grilled_of", lambda folder, task: GRILLED)
+    monkeypatch.setattr(criteria_above, "inside_of", lambda task, other: INSIDE)
     criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
     ((_, message),) = fake.messages
-    assert GRILLED in message.body
+    assert INSIDE in message.body
     (ask,) = world.read(checkout).task.asks
     assert ask.receipt is not None
+
+
+def test_a_grilling_line_that_opens_a_block_comes_after_the_question_and_leaves_it_whole(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The grilling stands in its fold after the criteria (criterion 1 of
+    `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`): a line of an agent's that
+    opens a block after display math runs over no question."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_criteria_task(checkout, FULL)
+    fake = FakePlannotator(session=world.SESSION)
+    grilled = "Fable (1), claude/fable:high\n\n- Guess: one\n$$x$$ :::note"
+    monkeypatch.setattr(criteria_folds, "grilled_of", lambda folder, task: grilled)
+    criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
+    ((_, message),) = fake.messages
+    body = message.body
+    assert body.index(":::question") < body.index("$$x$$ :::note")
+    (block,) = reading.read(body, "message").blocks
+    assert [one.label for one in block.choices] == ["Yes", "No"]

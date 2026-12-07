@@ -4,7 +4,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merge_reasons, merges
-from lem.addons.inbox.stops import block, breaker
+from lem.addons.inbox.stops import block
 from lem.model.landing.merge import REVIEWS
 from lem.records.holds import Blocked, OwnerHold
 
@@ -12,41 +12,64 @@ if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
     from lem.records.landing.record import Landing
 
+# The breaker's question, which comes first in its message, and what Help does.
+BREAKER = "Help, Park or Drop?"
+HELP = (
+    "Help — you talk it through with the task's session, and the task goes on from what you "
+    "decide"
+)
+# The choices of each question with a choice, each with what happens next, which the owner reads
+# before any other text of a breaker's or a plan's message (criteria 7 and 8 of
+# `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox
+# gives back the bare label of a choice written `- [ ] LABEL — WHAT HAPPENS` (the probe of that
+# task, `probe/result.md`, `b-reply-bare-label`), so his reply reads as before.
 CHOICES = MappingProxyType(
     {
-        "breaker": ("Help", "Park", "Drop"),
+        "breaker": (
+            HELP,
+            "Park — the task stops and keeps its branch, and nothing is merged",
+            "Drop — the task ends, and nothing is merged",
+        ),
         "merge": ("Merge", "Not now"),
-        "plan": ("Build", "Drop"),
+        "plan": (
+            "Build — builders start on the task's branch",
+            "Drop — the task ends, and nothing is built or merged",
+        ),
     }
 )
 
 
-def question(found: RowFacts, plan: str | None, places: str = "") -> str:
+def question(found: RowFacts, places: str = "") -> str:
     """The prompt and choices the owner can answer in their thread: a merge with why the
     merge agent calls him (its whole review is attached when its file is there; else one line
     says that it is missing, `payload.Material`), and `places`, the lines of its Before and
     After pairs (`framed.places`), at the question's indent before its choices, where the
-    Inbox draws them."""
+    Inbox draws them. A breaker's and a plan's question hold their prompt and their choices
+    alone: what the owner reads to choose follows the block (`payload.asked`)."""
     choices = CHOICES.get(found.row.kind, ())
     fence = "question" if choices else "question-text"
-    if found.row.kind == "merge":
-        label, context = merge(found)
-    else:
-        label, context = words(found, plan)
-    if places:
-        context = f"{context}\n\n{places}"
-    lines = "\n".join(f"- [ ] {choice}" for choice in choices)
-    return f":::{fence}\n{label}\n\n{context}\n\n{lines}\n:::"
+    label, context = words(found)
+    return f":::{fence}\n{label}\n\n{inside_of((context, places), choices)}\n:::"
 
 
-def words(found: RowFacts, plan: str | None) -> tuple[str, str]:
+def inside_of(parts: tuple[str, ...], choices: tuple[str, ...]) -> str:
+    """The lines under a question's prompt: each part of its context that it has, then its
+    choices."""
+    said = "".join(f"{part}\n\n" for part in parts if part)
+    return said + "\n".join(f"- [ ] {choice}" for choice in choices)
+
+
+def words(found: RowFacts) -> tuple[str, str]:
     """The question's subject and the state it asks about."""
     kind = found.row.kind
+    if kind == "merge":
+        return merge(found)
     task = found.look.record.task
     hold = task.hold
     if kind == "plan":
-        instruction = "Read the attached plan first." if plan else task.ask
-        return f"Build the plan of {task.slug}, or drop it?", instruction
+        return f"Build the plan of {task.slug}, or drop it?", ""
+    if kind == "breaker":
+        return BREAKER, ""
     if isinstance(hold, OwnerHold) and hold.on == "order":
         return f"Which task should {task.slug} wait for?", hold.line
     return common(found)
@@ -57,8 +80,6 @@ def common(found: RowFacts) -> tuple[str, str]:
     task = found.look.record.task
     row = found.row
     hold = task.hold
-    if row.kind == "breaker":
-        return f"{task.slug} needs help, a park, or a drop.", breaker(found)
     if row.kind == "blocked":
         fallback = row.why or task.ask
         detail = block(task.slug, hold) if isinstance(hold, Blocked) else fallback

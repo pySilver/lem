@@ -10,7 +10,11 @@ takes no options for him, and its questions go to his Inbox; after his "with me"
 night's path, and the same task is a talk. When the task goes alone by his word on it or his
 "busy", Lem takes each question's recommended option for him (`alone`). Every other question goes
 to the task's thread in his Inbox only: past his yes, a wait of his on a fact, a step or a plan, a
-night's task. The place is kept on the ask (`Ask.place`) and on an owner's hold of a request or an
+night's task. The owner's Yes or No on a criterion his help on a breaker changed has a rule of its
+own (`model/asks/change_ask.py`): a line in the task's session when he typed that help there, else
+the task's thread in his Inbox, also while the task goes alone or he is busy, since the change is
+his own and Lem takes no pick for him; it is `hold_place_of` with his typed help as the talk. The
+place is kept on the ask (`Ask.place`) and on an owner's hold of a request or an
 order (`OwnerHold.place`) in the write that records them, and no later word moves it.
 """
 

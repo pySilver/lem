@@ -11,7 +11,10 @@ withdrawn nor picked, and stays open for the session's take of his words (`held`
 word's take of his replies gives). The criteria's ask is withdrawn and takes no decision:
 its path is `lem criteria approve --alone`, which withdraws a criteria's ask that still waits
 (`app/criteria/approve_alone.py`); under "busy" it stays, while the criteria of a request
-somebody else wrote wait for his yes. A note of his on the criteria's ask, which the session reads,
+somebody else wrote wait for his yes. The owner's Yes or No on a criterion his help on a breaker
+changed (`change_ask.py`), and Lem's question after his No of what it should say
+(`change_follow.py`), are never withdrawn and take no pick: the change is his own. A note of
+his on the criteria's ask, which the session reads,
 puts its question in `held` too, so the ask stays open with his note and takes no decision
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
 """
@@ -140,11 +143,13 @@ def taken(
     held: frozenset[str] = NONE_HELD,
 ) -> tuple[Record, tuple[Pick, ...]]:
     """The record with each ask that waits withdrawn and its picks taken, but the criteria's
-    ask when it stays (`criteria_stays`) and each question in `held`, his words that wait for
-    the session's take: the questions Lem took, in their order."""
+    ask when it stays (`criteria_stays`), the ask of a change of his, and each question in
+    `held`, his words that wait for the session's take: the questions Lem took, in their
+    order."""
     picks: list[Pick] = []
     for ask in record.task.asks:
-        if not made.waiting(ask) or (criteria_stays and ask.criteria is not None):
+        stays = ask.change is not None or (criteria_stays and ask.criteria is not None)
+        if stays or not made.waiting(ask):
             continue
         record, more = taken_from(record, ask, why, now, held)
         picks.extend(more)

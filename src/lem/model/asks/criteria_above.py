@@ -1,69 +1,45 @@
-"""The parts of the criteria's ask above the criteria, in their order (the owner's rulings of
-2026-11-17 and 2026-12-02 put them on his one criteria page, in his Inbox as at the Mac): the
-one line that says why the request is not his own sentence, with its source, when it is not;
-his note when the criteria are asked again after his No; the one line of the personas' read, or
-of its skip; the session's own part; the change's pairs and loads; and his directions.
+"""What Lem writes inside the criteria's question, the read whose doubts need cards, and his
+directions (criteria 1, 2 and 10 of
+`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
 
-Lem writes each part it reads from the record (`criteria_said.py`, `criteria_pairs.py`) and the
-directions of the task's `directions.md`. The session's part is its read of the personas'
-answers: their result in one line with a split between the model families said first, and each
-criterion a persona flagged with the answers that flagged it quoted beside it. While the newest
-read of this text flagged a criterion or split, the ask is refused without that part: the counts
-alone do not say which criterion, nor why.
+Inside the question's block, under its first line, stand the line that says why the request is
+not his own sentence, with its source, when it is not; Lem's line that a note naming a criterion
+is a No; and, when the criteria are asked again after his No, his note quoted: they are part of
+the question, as the merge's question carries its context (`addons/inbox/body.py` `question`).
+
+`doubted` gives the newest read of this text while it flagged a criterion or the families split:
+the read whose doubts the session's cards take up (`criteria_needs.py`). His directions stand in
+a closed fold.
 """
 
 import re
 from typing import TYPE_CHECKING
 
-from lem.kernel.errors import Refusal
-from lem.model.asks import criteria_pairs, criteria_said
+from lem.model.asks import criteria_said
 from lem.model.criteria import skip
+from lem.model.criteria.unblocked import unblocked
 
 if TYPE_CHECKING:
     from lem.records.approvals import PersonaRead
     from lem.records.task import Task
 
-DIRECTIONS = "## The owner's directions"
-FIRST_HEADING = re.compile(r"# \S")
+FIRST_HEADING = re.compile(r"\A# \S[^\n]*\n*")
+LEMS = (
+    "A note that names a criterion is a No: Lem changes that criterion when the note asks for a "
+    'change ("3b"), keeps the criteria as they are when it asks for none ("why 60?"), and asks '
+    "again either way."
+)
 
 
 def doubted(task: Task) -> PersonaRead | None:
     """The newest read of this text when it flagged a criterion or the families split, or
-    None: the read whose doubt the session's part says."""
+    None: the read whose doubts the session's cards take up."""
     read = criteria_said.newest(task)
     if task.criteria.skip == skip.SKIPPED or read is None:
         return None
     if len(task.criteria.changed) > read.changes:
         return None
     return read if read.flagged or read.split else None
-
-
-def refused(task: Task, session: str | None) -> Refusal | None:
-    """Why the criteria's ask of `task` may not go with the session's part `session`: the
-    newest read of this text flagged a criterion or split, and the part is absent or blank."""
-    read = doubted(task)
-    if read is None or (session and session.strip()):
-        return None
-    split = ", and the model families split" if read.split else ""
-    return Refusal(
-        "personas-part",
-        f"the personas flagged {read.flagged} of {read.criteria} criteria of {task.slug}"
-        f"{split}: the owner's criteria ask needs the session's part with their result",
-        "write the personas' result in one line, a split between the families first, then "
-        "each flagged criterion as written with the answers that flagged it quoted beside it, "
-        f"as Markdown with no ::: line, and run lem ask put {task.slug} --criteria --above FILE",
-    )
-
-
-def directions_of(text: str | None) -> str | None:
-    """His directions under a heading: a first heading of the file becomes a second one, and
-    a file with none gets Lem's; None when the file is absent or blank."""
-    if text is None or not text.strip():
-        return None
-    body = text.strip("\n")
-    if FIRST_HEADING.match(body):
-        return f"#{body}"
-    return f"{DIRECTIONS}\n\n{body}"
 
 
 def source_of(task: Task) -> str | None:
@@ -92,21 +68,18 @@ def why_of(task: Task, other: str | None) -> str | None:
     return f"This task is not the owner's own request: {other}{named}."
 
 
-def above_of(
-    task: Task,
-    text: str,
-    session: str | None,
-    directions: str | None,
-    other: str | None = None,
-) -> str | None:
-    """The parts above the criteria `text` of `task`, each a paragraph or more, in their
-    order, first the line of `why_of` for the reason `other`; None when there is none."""
-    parts = (
-        why_of(task, other),
-        criteria_said.note_of(task),
-        criteria_said.read_line(task),
-        session.strip("\n") if session else None,
-        criteria_pairs.change_of(task, text),
-        directions_of(directions),
-    )
-    return "\n\n".join(part for part in parts if part) or None
+def inside_of(task: Task, other: str | None = None) -> str:
+    """What stands inside the question's block under its first line: the line of `why_of` for
+    the reason `other`, Lem's line, then his note quoted when the criteria are asked again, each
+    line that would open a block unblocked."""
+    parts = (why_of(task, other), LEMS, criteria_said.note_of(task))
+    return unblocked("\n\n".join(part for part in parts if part))
+
+
+def directions_of(text: str | None) -> str | None:
+    """His directions as the fold shows them, the file's first heading left out; None when
+    the file is absent or blank."""
+    if text is None or not text.strip():
+        return None
+    body = FIRST_HEADING.sub("", text.strip("\n"), count=1)
+    return body.strip("\n") or None

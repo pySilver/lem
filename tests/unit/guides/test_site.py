@@ -728,6 +728,10 @@ def test_the_scripts_and_the_pictures_the_build_copies_are_the_files_of_the_chec
             for name in ("board", "phone", "task")
             for theme in ("light", "dark")
         },
+        **{
+            f"assets/screens/{name}.png": f"assets/screens/{name}.png"
+            for name in ("criteria-page", "breaker-message", "plan-message")
+        },
     }
     for built_path, source in pairs.items():
         assert (site / built_path).read_bytes() == (built.ROOT / source).read_bytes(), (

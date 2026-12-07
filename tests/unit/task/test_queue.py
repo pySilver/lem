@@ -640,7 +640,7 @@ def test_the_one_question_of_a_read_is_a_row_of_his_with_no_first_line_until_he_
     look = Look(record=read(where, SLUG), session=Session(live=True, since=MOMENT))
     (row,) = held.hold_rows(look)
     found = source.RowFacts(row=row, look=look, claude="first", now=MOMENT)
-    assert QUESTION in body.question(found, None)
+    assert QUESTION in body.question(found)
     answered = lem("task", "read", SLUG, *guess, "--then", "fast", cwd=tmp_path)
     assert read(where, SLUG).task.hold is None
     assert said(answered).startswith('fix: "fix the login".')

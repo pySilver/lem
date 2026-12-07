@@ -25,7 +25,8 @@ A pull request is not green when one of these is true:
 - the review did not say that the test of a criterion failed on the old code because the change
   is absent. For example, the test stopped before it ran, because a helper file was not there;
 - a criterion changed during the build. You can clear this reason if you approve the revised
-  criteria. Lem also omits this reason for a change you make through a breaker;
+  criteria. Lem also omits this reason for a change you make through a breaker, after you answer
+  Yes or No to that change;
 - the [dialectic](when-lem-needs-you.md#a-decision-in-doubt) made a decision. The dialectic is two
   agents that argue for and against;
 - the experts made a decision that they did not settle. With `branch.one_lab = "agent"` in

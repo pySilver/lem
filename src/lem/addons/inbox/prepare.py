@@ -2,16 +2,17 @@
 pick by time that its question names (`merges.documents`) and the explainer page
 (`explaining.py`), each named in one line above the question, and show the pictures of the task's
 `media/` folder in a merge's text, its Before and After pairs inside the question; show the
-breaker's document that waits for the owner above its question; and add the task's board link, with
-no link while the board's door is closed. A merge with no live session gets the same parts around
-its note, as the board server sends it either way. A part that does not go has its `Missing:` line
-with why (`shown.py`). The criteria that wait for his yes are the session's ask (`lem ask put
---criteria`), not a message of the server's (`source.shaped`)."""
+breaker's document that waits for the owner under its question, and the lead's summary under the
+plan's (`plan-summary.md`, which `lem task plan-waits` checked and copied); and add the task's
+board link, with no link while the board's door is closed. A merge with no live session gets the
+same parts around its note, as the board server sends it either way. A part that does not go has
+its `Missing:` line with why (`shown.py`). The criteria that wait for his yes are the session's
+ask (`lem ask put --criteria`), not a message of the server's (`source.shaped`)."""
 
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import explaining, merges, payload, shown, stops
-from lem.app.tasks import lineage, plans
+from lem.app.tasks import lineage, plan_summary, plans
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -38,11 +39,15 @@ def prepare(
 
 def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
     """What the message of `wait` shows and attaches: of a merge, its files, pictures and
-    explainer page; of a plan, the plan; of the breaker, its document."""
+    explainer page; of a plan, the plan and the lead's summary of it; of the breaker, its
+    document."""
     if wait.kind == "merge":
         return merged(called, found)
+    planned = wait.kind == "plan"
+    folder = called.folder(found.row.task)
     return payload.Material(
-        plan=plan(called, found) if wait.kind == "plan" else None,
+        plan=plan(called, found) if planned else None,
+        summary=read_document(folder, plan_summary.SUMMARY) if planned else None,
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,

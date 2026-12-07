@@ -82,14 +82,13 @@ with each of its lines and that one. Your report says the same. A task he named 
      would guess it and each other reading beside it as a proposal. The first line of that section
      is `Size: full`, with the reason after `because`, also for a plan of one criterion: a plan
      never puts a task on the fast track. One plain change with nothing careful takes the fast track, which
-     has one builder and no plan (`stages/new.md`, "The fast track"), and Lem chose this path for
-     the task before you started. When the code shows you that it is one, still write the plan,
+     has one builder and no plan (`stages/new.md`, "The fast track"). When the code shows you that it is one, still write the plan,
      and say in the report that the fast track would have fit, for Lem's next call of a track;
    - then the personas read the criteria you wrote. Here
      the read always runs, as the only approval of this path: its skip, when each criterion
      names only the developer, belongs to an interview (`stages/interview.md`, step 5), and the
      landing refuses one that comes after a lead started. The read is the persona panel's "Reading
-     acceptance criteria" mode (`load-skill`), run by you while you write the rest of the plan. One
+     acceptance criteria" mode (`load-skill`), run while you write the rest of the plan. One
      family answers, on the Claude seats only: the build waits for this read on every
      standard-track task, and a second family would add a wait that nobody has measured against
      what it finds. They are the panel's own persona agents, started the way the `lem-panel` skill
@@ -117,13 +116,15 @@ with each of its lines and that one. Your report says the same. A task he named 
      first line of code waits. Write `report.md` with the criteria and the answers that flagged
      them on top, quoted, and the line `the criteria wait for the owner`; write the criteria into
      `criteria.md` in the task directory too, the plan's section with no test line, so that the
-     board can show them with Yes and No. Move to `shaping`, then repeat the task's read with
-     `--track full --then lead --wait criteria` to record the hold. Put them to him
-     here, by steps 6 and 7 of `stages/interview.md`. A change of his there is no yes: it writes
-     the changed criteria and waits for his yes again, and you stay the task's lead meanwhile.
+     board can show them with Yes and No, and the panel's `criteria-read.md` beside it. Move to
+     `shaping`, then repeat the task's read with
+     `--track full --then lead --wait criteria` to record the hold. Write the cards file and put
+     them to him here, by steps 6 and 7 of `stages/interview.md`. A change of his there is no yes,
+     and you stay the task's lead meanwhile.
      After his yes, move back to `building`. The plan's section takes the approved criteria word for word, as the first
      bullet says of criteria approved at an interview, before `lem criteria record`, and you build
-     on. Leave a flagged criterion as you wrote it: what you would change goes
+     on. Leave a flagged criterion as you wrote it, but for a persona's rewrite that keeps its rule
+     (step 6 there): what you would change goes
      beside it, as a proposal, and he decides. A task that runs without him (`alone` is true and
      `criteria_his` false in `lem --repo WORKTREE task show SLUG`: a task of the night, or his "go
      alone" on it or his "busy", also one said while you wait here) waits for nothing of this, a
@@ -232,12 +233,13 @@ with each of its lines and that one. Your report says the same. A task he named 
    with no "build it". A `planned` with any other line (step 2's, the plan talk's end, a
    landing's `needs a session`) is no stop, and the rest of this step holds for it. When `plan_only` is true, take the plan's decisions through
    step 5 first, then read `plan_only` once more just before the stop: when his "go alone"
-   cleared it meanwhile, write no stop and go on at step 6. When it is still true,
-   then run `lem --repo WORKTREE task plan-waits SLUG`: the task stays `planned`, held for the
-   owner with the line `the owner reads the plan`. The plan to read has one place, the task's
-   thread in his Inbox, and no page opens at the Mac: the board's server sends the one message he
-   reads there, with each option Lem took for him first, then the criteria, the other decisions
-   and the plan, and his answers Build and Drop. The command's `say` is your one line: the plan
+   cleared it meanwhile, write no stop and go on at step 6. Still true: run `lem --repo WORKTREE
+   task plan-waits SLUG --summary FILE`, FILE your summary of the plan (what it builds, its
+   number of tasks, whether it gets the full review, a chart where it branches): the task stays
+   `planned`, held for the owner with the line `the owner reads the plan`. The plan to read has
+   one place, the task's thread in his Inbox: the server's message there puts Build and Drop
+   first, then your summary and the rest, the plan attached. The command's `say` is your one
+   line: the plan
    that waits, the thread's link, and that he may type his answer here; say it, and ask nothing
    more. Then wait in this session for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or

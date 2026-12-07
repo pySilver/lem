@@ -429,7 +429,7 @@ def test_question_and_note_words_and_the_link() -> None:
             order.look, record=msgspec.structs.replace(order.look.record, task=task)
         ),
     )
-    assert "Which task should shop wait for?" in body.question(ordering, None)
+    assert "Which task should shop wait for?" in body.question(ordering)
 
 
 def test_reviewed_merge_binds_the_question_to_the_full_commit() -> None:
@@ -437,7 +437,7 @@ def test_reviewed_merge_binds_the_question_to_the_full_commit() -> None:
     tip = "b" * 40
     ready = source.wait_of(eligible)
     assert ready and ready.tip == tip and ready.session == "first"
-    shown = body.question(eligible, None)
+    shown = body.question(eligible)
     for expected in (
         tip,
         "Check the labels.",

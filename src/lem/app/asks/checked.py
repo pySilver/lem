@@ -1,13 +1,22 @@
 """The check of an ask's file before anything of it is written: its Markdown, the whole picture
 of a page past the owner's yes, each picture it shows, and the old card question it asks again
 (`model/asks/checks.py`). Each fault is one part of the refusal, which names them all at once.
+
+Then its length: the words the owner reads of it (`model/asks/words_read.py`), past its first
+heading and, for a line, past what the terminal says of its one question block (its marks, its
+prompt, its options and its `Recommended:` line), are 300 at most, and each `<details>` fold of it
+closes (`words_read.balanced`). Every other line of that block counts. A line that is only its
+heading and those lines of its block counts none, so a bare yes or no, or one question for his
+words, meets no limit; a file of prose around one bare yes or no, which the Inbox sends whole,
+counts as a page (criteria 6 and 11 of
+`docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.asks import stored
 from lem.kernel.errors import Refusal
-from lem.model.asks import checks, kind, reading, waits
+from lem.model.asks import blocks, checks, kind, reading, waits, words_read
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -22,6 +31,11 @@ FIX = (
     "`Recommended: LABEL`. Past the owner's yes a page also holds `Agreed: ...`, a numbered "
     "case, what he would see with each option (`- [ ] LABEL — WHAT HE SEES`), and `Holds up:` "
     "or `Stopped:` in each block. Then run this again"
+)
+WORDS_FIX = (
+    "cut that text, or move its detail into a closed fold (a line `<details><summary>TITLE"
+    "</summary>`, a blank line, the detail, a line `</details>`), and put the ask again: nothing "
+    "went out"
 )
 
 
@@ -68,4 +82,34 @@ def checked(
     if found:
         listed = "; ".join(found)
         raise Refusal("ask-markdown", f"{path} lacks: {listed}", FIX)
+    words_read.balanced(text, f"{path}: the page", "ask-words")
+    count = counted_of(text, parsed)
+    if count > words_read.WHOLE:
+        raise Refusal(
+            "ask-words",
+            f"{path}: the page has {count} words outside its closed folds, "
+            f"{words_read.WHOLE} at most",
+            WORDS_FIX,
+        )
     return parsed
+
+
+def unread_lines(lines: list[str], parsed: reading.Parsed) -> set[int]:
+    """The places of the lines of an ask that its count leaves out: its first heading, and, of
+    the one question block of a line, the lines the terminal says as one line."""
+    unread: set[int] = set()
+    if parsed.heading is not None:
+        said = [index for index, line in enumerate(lines) if line.strip()]
+        unread.add(said[0])
+    if kind.kind_of(parsed) == "line":
+        unread.update(blocks.said_lines(lines, parsed.blocks[0]))
+    return unread
+
+
+def counted_of(text: str, parsed: reading.Parsed) -> int:
+    """The words the owner reads of the ask `text`, past its first heading and, when it is a
+    line, past the lines of its one question block that the terminal says."""
+    lines = text.split("\n")
+    for index in unread_lines(lines, parsed):
+        lines[index] = ""
+    return words_read.counted("\n".join(lines))

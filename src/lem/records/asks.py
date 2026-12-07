@@ -115,7 +115,11 @@ class Ask(Frozen, frozen=True, kw_only=True):
     no criteria's ask (`after_yes`, written by its receipt, `model/asks/kept.py`), so that the
     weekly digest counts its wait even after the prune cleared the criteria; and where it waits
     (`place`, `model/asks/place.py`): `session` for an ask of a talk, which nothing sends, and
-    `inbox` for every other, which is each ask of the release before."""
+    `inbox` for every other, which is each ask of the release before; and the number of the
+    criterion's change it is about (`change`): the change it asks the owner to confirm
+    (`model/asks/change_ask.py`), or the change his No set back, whose new words Lem's question
+    after that No asks (`model/asks/change_follow.py`); none for every other ask and for each
+    ask of the release before."""
 
     id: str
     kind: Kind
@@ -138,3 +142,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     held_withdrawal: HeldWithdrawal | None = None
     after_yes: bool = False
     place: Place = "inbox"
+    change: int | None = None
