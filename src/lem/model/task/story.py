@@ -1,12 +1,15 @@
 """The words of a Today and After story that a task's first line quotes when the `## Outcome` of
-its `task.md` holds no sentence of prose: the last step of the After run, what the person sees
-after the change (`prompts/writing.md`, "The numbered story").
+its `task.md` holds no sentence of prose before its first step: the last step of the After run,
+what the person sees after the change (`prompts/writing.md`, "The numbered story").
 
-The run is the steps under the label "After", plain or bold, with or without its colon. A step
-holds the lines that wrap it and the paragraphs indented as far as its text, as Markdown reads a
-list; a step inside it, a code block and a heading's lines are no words of it. A line outside
-the list after a blank one ends the run, and a heading ends the section.
+The run is the steps under the label "After", plain or bold, with or without its colon, or a
+bold "After" whose line goes on with words that end in a colon ("**After**, the same run:").
+A step holds the lines that wrap it and the paragraphs indented as far as its text, as Markdown
+reads a list; a step inside it, a code block and a heading's lines are no words of it. A line
+outside the list after a blank one ends the run, and a heading ends the section.
 """
+
+import re
 
 from msgspec.structs import replace
 
@@ -14,6 +17,8 @@ from lem.model.task import markdown, quotes
 from lem.records.base import Frozen
 
 LABEL = "after"
+# A bold "After" and the rest of its line.
+BOLD_LABEL = re.compile(r"\*\*after\*\*(.*)", re.IGNORECASE)
 
 
 class Run(Frozen, frozen=True, kw_only=True):
@@ -42,9 +47,14 @@ def last_step(rows: list[str]) -> str | None:
 
 def labeled(line: str) -> bool:
     """Whether a line is the label of the After run: "After", bold or not, with or without a
-    colon inside the bold or after it."""
+    colon inside the bold or after it, or a bold "After" whose line goes on with words that end
+    in a colon ("**After**, the same run:"). "After the refund, ..." is prose, and "**After**
+    the refund | ..." the header of a table."""
     words = line.replace("*", "").rstrip(":")
-    return words.strip().lower() == LABEL
+    if words.strip().lower() == LABEL:
+        return True
+    bold = BOLD_LABEL.fullmatch(line)
+    return bold is not None and bold[1].rstrip().endswith(":")
 
 
 def run_row(run: Run, row: str) -> Run:
