@@ -91,6 +91,10 @@ def test_the_read_keeps_the_numbers_of_the_criteria_flagged_and_split(
         ),
         (("--flagged", "0", "--split-on", "3"), "--split-on goes with --split"),
         (
+            ("--family", "sol", "--flagged", "2", "--split", "--split-on", "3"),
+            "--flagged counts the criteria --flagged-on names",
+        ),
+        (
             ("--family", "sol", "--flagged", "0", "--split"),
             "--split names each criterion the families answered differently with --split-on",
         ),
