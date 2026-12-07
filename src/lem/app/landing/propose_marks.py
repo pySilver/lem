@@ -2,6 +2,7 @@
 each notes line and each item's title called under the bar ends with Jev's score, or why Jev
 was not asked."""
 
+import re
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
@@ -19,12 +20,22 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 
+# The end `ended` and `titled` give a line: `; ` and the `ending` of Jev's word.
+ENDED = re.compile(r"; Jev: (?:\d+\.\d{2}|not asked \(.*\))$")
+
+
 def ending(said: JevRead) -> str:
     """The end of a finding's line: Jev's score, or why it was not asked."""
     if said.score is None:
         why = said.not_asked or "no answer"
         return f"Jev: not asked ({why})"
     return f"Jev: {said.score:.2f}"
+
+
+def end_of(line: str) -> str:
+    """The end Jev's word gave a line, `; ` with it, or nothing when Jev did not read it."""
+    found = ENDED.search(line)
+    return found[0] if found else ""
 
 
 def ended(line: str, words: propose_jev.Words) -> str:
