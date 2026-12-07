@@ -13,8 +13,9 @@ count it. The question waits only in his Inbox.
 
 `rows_of` gives a task in `ENDED` only its session's rows and the row of a cleanup that refused
 (`unclean_rows`); the row of a wait of his comes from `going_rows`, which an ended task never
-reaches. An answered task waits for nobody (`ENDED` in `model/owner/need.py`, and the row of
-`answered` in the table of statuses of `skills/lem/SKILL.md`, whose "Who acts" is "nobody").
+reaches. For the app an answered task waits for nobody (`ENDED` in `model/owner/need.py`), while
+the row of `answered` in the table of statuses of `skills/lem/SKILL.md` names the owner while its
+choice waits.
 
 Seen by the experts of task `answered-task-asks-its-choice` (2026-12-07), outside that task, which
-changed only the stage text.
+changed only the texts.

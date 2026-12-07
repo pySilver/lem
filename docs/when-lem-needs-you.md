@@ -73,6 +73,8 @@ Each other question goes only to the thread of the task in
 
 - a question after your yes;
 - a fact for an investigation;
+- a choice that the report of an investigation gives you, when the task found no bug or answered
+  a question;
 - a circuit breaker, a plan to read, a merge that is yours, or a blocked task.
 
 No page opens. The session shows one line: the question, the link to the thread, and "or type your

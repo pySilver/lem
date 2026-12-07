@@ -23,4 +23,4 @@ The fix: his word on an answered task whose ask waits takes that ask's recommend
 does for an open page of a talk.
 
 Seen in the plan talk of task `answered-task-asks-its-choice` (2026-12-07, question 1, decision 1
-of its plan), outside that task, which changed only the stage text.
+of its plan), outside that task, which changed only the texts.

@@ -40,8 +40,7 @@ track and `full` for the standard track (the `Size:` line of the criteria, `size
 `call` of an investigation), and the state line `small change: one builder` for the fast track's
 builder. Keep those tokens where a command needs them, and say the track's name to a person. A bug whose cause the request does not show is investigated
 before any criterion: a fresh builder reproduces it as a failing test and finds its cause, and its
-report sets the track. A question is the same work, and ends `answered`, with
-a report and nothing to merge. Between the touches a task builds without him. A plan whose change makes a document
+report sets the track. A question is the same work, and ends `answered`. Between the touches a task builds without him. A plan whose change makes a document
 false ends with a documentation task. After the last task a fresh builder makes the polish pass, a
 short fixed list of what a build leaves behind (a comment made false, a leftover, code that reads
 badly, a document made false, the defects outside the task, each by the bar of rule 6 of the
@@ -391,7 +390,7 @@ acts next and the phase of the task's session:
 | `landing` | the checks and the review run on it, or a builder repairs what they showed | the landing's session |
 | `open` | it is proposed: its pull request is open on GitHub | the merge agent reads it and merges it; the owner, when it calls him |
 | `landed` | it is on the base branch | the board's server, for the cleanup's fixed part; its session, for its own part |
-| `answered` | it ended with a report and nothing to merge: a question answered, or a bug that is none | nobody |
+| `answered` | it ended with a report and nothing to merge: a question answered, or a bug that is none | nobody; the owner, while its choice waits |
 | `dropped` | nobody will build it | nobody |
 
 Beside its status, a hold keeps a task where it is:
