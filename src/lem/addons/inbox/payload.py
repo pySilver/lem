@@ -11,6 +11,7 @@ from lem.addons.inbox import (
     framed,
     note,
     refused,
+    stop_parts,
     summary,
 )
 from lem.addons.inbox.messages import Payload
@@ -115,12 +116,16 @@ def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, .
     recommendation, then its other parts folded (`breaker_parts.py`), the question asking its
     options (`breaker_ask.py`); above a plan's, the first paragraph of the lead's summary, and
     under it the rest, then in a task that went alone the options Lem took for the owner, and
-    the criteria and the other decisions folded (`alone_plan.py`). Any other question follows
-    the line of each file."""
+    the criteria and the other decisions folded (`alone_plan.py`). The review's stop's
+    question comes first, and under it why it stopped, the run's counts and the open must-fix
+    (`stop_parts.py`). Any other question follows the line of each file."""
     places = framed.places(written.pictures)
     if wait.kind == "breaker":
         return breaker_ask.asked(found, written.breaker, places)
     said = body.question(found, places)
+    stopped = stop_parts.under(found)
+    if stopped:
+        return (said, *stopped)
     if wait.kind == "plan":
         first, rest = summary.shown(written.summary)
         return (first, said, rest, *alone_plan.parts(found))

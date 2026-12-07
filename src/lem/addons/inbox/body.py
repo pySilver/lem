@@ -3,8 +3,7 @@
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merge_reasons, merges, recommend
-from lem.addons.inbox.stops import block
+from lem.addons.inbox import merge_reasons, merges, recommend, stops
 from lem.model.landing.merge import REVIEWS
 from lem.records.holds import Blocked, OwnerHold
 
@@ -23,6 +22,15 @@ HELP = (
     "decide"
 )
 DROP = "Drop — the task ends, and nothing is merged"
+# The question of the review's stop, which comes first in its message
+# (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, criterion 5). The bare label of each
+# of its choices, in small letters, is the answer word of `lem land answer`.
+STOP = "Repair, Merge or Drop?"
+REPAIR = "Repair — once more: one builder fixes the open must-fix, and one more review round runs"
+FILED = (
+    "Merge — with the findings filed: each open must-fix is written as an item in "
+    "docs/backlog/, and the change merges on the owner's word, not green"
+)
 # The choices of each question with a choice, each with what happens next (criteria 7 and 8 of
 # `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox
 # gives back the bare label of a choice written `- [ ] LABEL — WHAT HAPPENS` (the probe of that
@@ -34,6 +42,11 @@ CHOICES = MappingProxyType(
         "plan": (
             "Build — builders start on the task's branch",
             "Drop — the task ends, and nothing is built or merged",
+        ),
+        "stop": (
+            REPAIR,
+            FILED,
+            "Drop — the task ends, and its pull request stays open for the owner to close",
         ),
     }
 )
@@ -47,10 +60,12 @@ def question(found: RowFacts, places: str = "") -> str:
     Inbox draws them, and its `Recommended:` line when its merge agent would merge. A
     breaker's and a plan's question hold their prompt and their choices alone: the lines of the
     case stand above the block, and what the owner reads to choose under it
-    (`payload.asked`)."""
-    choices = CHOICES.get(found.row.kind, ())
+    (`payload.asked`). The review's stop's holds them alone too, and what the owner reads to
+    choose follows the block."""
+    kind = stops.kind_of(found)
+    choices = CHOICES.get(kind, ())
     fence = "question" if choices else "question-text"
-    label, context = words(found)
+    label, context = (STOP, "") if kind == "stop" else words(found)
     inside = inside_of((context, places), choices, recommend.merge(found))
     return f":::{fence}\n{label}\n\n{inside}\n:::"
 
@@ -86,7 +101,7 @@ def common(found: RowFacts) -> tuple[str, str]:
     hold = task.hold
     if row.kind == "blocked":
         fallback = row.why or task.ask
-        detail = block(task.slug, hold) if isinstance(hold, Blocked) else fallback
+        detail = stops.block(task.slug, hold) if isinstance(hold, Blocked) else fallback
         return f"What should the session of {task.slug} do?", detail
     if isinstance(hold, OwnerHold):
         return f"{task.slug} waits for the owner.", hold.line

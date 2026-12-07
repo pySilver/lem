@@ -15,6 +15,7 @@ from typing import TYPE_CHECKING, Literal
 from lem.board.inputs.text import Look
 from lem.board.views import rule, stopped
 from lem.model.criteria import grilling
+from lem.model.landing import review_stop
 from lem.model.owner import merging, turns
 from lem.records.base import Frozen, Moment
 from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
@@ -119,7 +120,7 @@ def status_said(seen: Seen) -> rule.Said:
     investigation, or the status's own."""
     task = seen.record.task
     if isinstance(task.hold, Blocked) and task.status not in rule.ENDED:
-        return rule.BLOCKED
+        return rule.HELD if review_stop.waiting(task) else rule.BLOCKED
     end = stopped.ended(seen.record)
     if end is not None:
         return stopped.ENDS[end.outcome]

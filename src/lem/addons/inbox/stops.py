@@ -1,13 +1,17 @@
 """The facts behind questions that stop a task."""
 
+from operator import attrgetter
 from typing import TYPE_CHECKING, TypeIs
 
+from lem.model.landing import review_run, review_stop
 from lem.records.decisions import Breaker
 from lem.records.holds import BreakerHold, OwnerHold
+from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
     from lem.records.holds import Blocked
+    from lem.records.landing.review import Reviewed
 
 
 def breaker(found: RowFacts) -> str:
@@ -58,3 +62,31 @@ def matches(decision: object, hold: BreakerHold) -> TypeIs[Breaker]:
 def block(slug: str, hold: Blocked) -> str:
     """The block and its next step, including the owner's drop command."""
     return f"{hold.why} {hold.fix} The owner can also run /lem drop {slug}."
+
+
+def review(found: RowFacts) -> tuple[review_run.Stop, Blocked] | None:
+    """The review's stop that holds the task (`model/landing/review_stop.py`): the rule's stop
+    and its hold, while the hold on the task is of the round the stop waits on; None for any
+    other row, so the row keeps the words of a block."""
+    if found.row.kind != "blocked":
+        return None
+    record = found.look.record
+    stop = review_run.stop(record.landing or Landing())
+    if stop is None:
+        return None
+    hold = review_stop.current(record.task, stop)
+    return None if hold is None else (stop, hold)
+
+
+def kind_of(found: RowFacts) -> str:
+    """The kind of the row's question: `stop` for the block of the review's stop (`review`),
+    else the row's kind."""
+    return found.row.kind if review(found) is None else "stop"
+
+
+def rounds(landing: Landing) -> tuple[Reviewed, ...]:
+    """Every answered review of the change across the task's landings, in the order of their
+    time, so that round N is the N-th: the order and the filter of `review_run.numbered`."""
+    both = (*landing.archived, *landing.reviews)
+    every = sorted(both, key=attrgetter("at"))
+    return tuple(one for one in every if one.answered and one.of == "change")

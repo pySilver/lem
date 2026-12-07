@@ -1,0 +1,234 @@
+"""The review's stop in the task's Inbox thread, as the board's server writes it
+(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 3; criteria 4 and 5).
+
+The message opens with "Repair, Merge or Drop?" and its three choices, each with what happens
+next; then one line of why the task stopped, which names the round, the run's counts and each open
+must-fix of the newest round with its place in the code. No choice is recommended, and a task that
+goes alone, under the owner's "busy" too, gets the same question and no pick. The case is the task
+of PR 242: rounds with 11 and 9 must-fix, a start-over, and round 3 with 2, whose two must-fix are
+those of its review (`reviews/landing-2/review-1.md` of decision-pages-put-the-decision-first).
+"""
+
+from datetime import timedelta
+from typing import TYPE_CHECKING, get_args
+
+from msgspec.structs import replace
+
+from fakes import records
+from lem.addons.inbox import body, payload, source, stops
+from lem.model.landing import review_stop
+from lem.model.owner import owed, waiting
+from lem.model.owner.looks import Look, Row, Session
+from lem.records.busy import Busy
+from lem.records.holds import Blocked
+from lem.records.landing.record import Landing, StopWord
+from lem.records.landing.review import Counts, Finding, Reviewed
+
+if TYPE_CHECKING:
+    from lem.records.base import Moment
+    from lem.records.record import Record
+
+SLUG = "decision-pages-put-the-decision-first"
+MOMENT = records.MOMENT
+LINK = f"https://board.test.invalid/tasks/{SLUG}"
+GREEN = Finding(
+    id="m1.1",
+    level="must-fix",
+    where="src/lem/model/landing/green.py:changed",
+    title="an open change ask does not stop a green pull request",
+    what="changed leaves out every change for which owners_change is true",
+    against="over",
+)
+FOLDER = Finding(
+    id="m1.2",
+    level="must-fix",
+    where="src/lem/app/asks/change_ask.py:stored_ask",
+    title=(
+        "the change ask and the question after his No resolve pictures from the wrong "
+        "folder"
+    ),
+    what="stored.sources resolves each picture against the folder above the task's",
+    against="over",
+)
+CHOICES = (
+    "- [ ] Repair — once more: one builder fixes the open must-fix, and one more review "
+    "round runs\n"
+    "- [ ] Merge — with the findings filed: each open must-fix is written as an item in "
+    "docs/backlog/, and the change merges on the owner's word, not green\n"
+    "- [ ] Drop — the task ends, and its pull request stays open for the owner to close"
+)
+QUESTION = f":::question\nRepair, Merge or Drop?\n\n{CHOICES}\n:::"
+WHY = (
+    "The review stopped the task at round 3: its rounds keep leaving a must-fix, and no "
+    "builder or review round runs before the owner answers."
+)
+COUNTS = "3 rounds in a row: 11, 9, 2"
+OPEN = (
+    "The open must-fix of round 3:\n\n"
+    "- `src/lem/model/landing/green.py:changed` — an open change ask does not stop a green "
+    "pull request\n"
+    "- `src/lem/app/asks/change_ask.py:stored_ask` — the change ask and the question after "
+    "his No resolve pictures from the wrong folder"
+)
+BOARD = f"[Open the task on the board]({LINK})"
+
+
+def at(minute: int) -> Moment:
+    """The moment `minute` minutes after the fixtures' moment."""
+    return MOMENT + timedelta(minutes=minute)
+
+
+def attempt(
+    number: int, must_fix: int, minute: int, must: tuple[Finding, ...] = ()
+) -> Reviewed:
+    """Review attempt `number` of its landing, recorded at `minute`, that left `must_fix`
+    with the list `must` (none in a review of the release before)."""
+    return Reviewed(
+        attempt=number,
+        tip="1" * 40,
+        of="change",
+        scope="whole",
+        floor="round",
+        kind="round",
+        careful=False,
+        answered=("claude",),
+        counts=Counts(must_fix=must_fix),
+        must=must,
+        bar_listed=True,
+        at=at(minute),
+    )
+
+
+THIRD = attempt(1, 2, 3, (GREEN, FOLDER))
+
+
+def stopped(
+    archived: tuple[Reviewed, ...] = (attempt(1, 11, 1), attempt(2, 9, 2)),
+    reviews: tuple[Reviewed, ...] = (THIRD,),
+    **task: object,
+) -> Record:
+    """The task of PR 242 in its landing with the reviews `archived` and `reviews`, and the
+    stop's hold that the record of its newest round put."""
+    made = records.record(SLUG, status="landing", **task)
+    landing = Landing(archived=archived, reviews=reviews)
+    record = replace(made, landing=landing)
+    newest = max((*archived, *reviews), key=lambda one: one.at)
+    return review_stop.blocked(record, newest.at)
+
+
+def held(record: Record) -> Blocked:
+    """The stop's hold on the task."""
+    hold = record.task.hold
+    assert isinstance(hold, Blocked)
+    return hold
+
+
+def facts_of(record: Record, busy: Busy | None = None) -> source.RowFacts:
+    """The row of the task's stop, as the list of waits gives it, beside its live session."""
+    look = Look(record=record, session=Session(live=True, since=MOMENT), busy=busy)
+    rows = waiting.rows((look,), now=at(4))
+    row = next(one for one in rows if one.kind == "blocked")
+    return source.RowFacts(row=row, look=look, claude="first", now=at(4))
+
+
+def sent(found: source.RowFacts) -> str:
+    """The body of the message the server sends for the stop's row, to its live session."""
+    wait = source.wait_of(found)
+    assert wait is not None
+    assert wait.asks
+    assert wait.session == "first"
+    entry = payload.message(wait, found, "/repo", LINK, payload.Material())
+    assert entry.payload is not None
+    assert entry.payload.thread == SLUG
+    return entry.payload.body
+
+
+def test_criterion_5_pr_242_puts_the_decision_first_then_why_the_counts_and_each_must_fix() -> (
+    None
+):
+    said = sent(facts_of(stopped()))
+    assert said == f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n{OPEN}\n\n{BOARD}"
+
+
+def test_criterion_5_each_choice_gives_back_the_answer_word_of_lem_land_answer() -> (
+    None
+):
+    asked = body.question(facts_of(stopped()))
+    choices = [line for line in asked.splitlines() if line.startswith("- [ ] ")]
+    labels = [line.removeprefix("- [ ] ").split(" — ")[0] for line in choices]
+    assert [label.lower() for label in labels] == list(get_args(StopWord.__value__))
+
+
+def test_criterion_5_a_round_of_the_release_before_names_its_count_and_its_file() -> (
+    None
+):
+    old = attempt(1, 2, 3)
+    said = sent(facts_of(stopped(reviews=(old,))))
+    assert "The open must-fix" not in said
+    assert said.endswith(
+        "Round 3 left 2 must-fix, which the release of Lem before this one recorded with "
+        "no place in the code: they are in reviews/review-1.md of the task's folder, and "
+        f"the answer Merge cannot file them.\n\n{BOARD}"
+    )
+    assert said.startswith(f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n")
+
+
+def test_criterion_5_a_round_of_an_earlier_landing_names_the_file_in_its_archive() -> (
+    None
+):
+    # PR 242 as it was: landing 1 with rounds of 11 and 9, landing 2 whose round 1 left 2,
+    # then a start-over of the release before with no round since.
+    archived = (attempt(1, 11, 1), attempt(2, 9, 2), attempt(1, 2, 3))
+    said = sent(facts_of(stopped(archived=archived, reviews=())))
+    assert "they are in reviews/landing-2/review-1.md of the task's folder" in said
+
+
+def test_criterion_5_a_hold_written_again_with_a_refusal_shows_its_words_under_why() -> (
+    None
+):
+    record = stopped()
+    hold = held(record)
+    refused = (
+        f"{hold.why}; the push of the items was refused: ! [rejected] (stale info)"
+    )
+    task = replace(record.task, hold=replace(hold, why=refused, since=at(5)))
+    said = sent(facts_of(replace(record, task=task)))
+    assert said.startswith(
+        f"{QUESTION}\n\n{WHY}\n\nThe review stopped the task at round 3,"
+    )
+    assert "the push of the items was refused: ! [rejected] (stale info)\n\n" in said
+    assert said.endswith(f"{COUNTS}\n\n{OPEN}\n\n{BOARD}")
+
+
+def test_criterion_4_no_choice_is_recommended_and_nothing_picks_one_alone_or_busy() -> (
+    None
+):
+    said = sent(facts_of(stopped()))
+    assert "recommend" not in said.lower()
+    busy = Busy(word="busy", at=at(0), machine="studio")
+    record = stopped(mode="alone", mode_since=at(0))
+    alone = facts_of(record, busy)
+    assert sent(alone) == said
+    # the sweep of "busy" takes only the asks of a task, and the stop puts none
+    assert not owed.owes(record, busy)
+    assert record.task.asks == ()
+
+
+def test_criterion_4_the_stop_of_another_kind_of_block_keeps_the_words_of_a_block() -> (
+    None
+):
+    record = stopped()
+    task = replace(record.task, hold=replace(held(record), why="The export is blocked"))
+    found = facts_of(replace(record, task=task))
+    said = sent(found)
+    assert said.startswith(":::question-text\nWhat should the session of")
+    assert "Repair" not in said
+    assert stops.kind_of(found) == "blocked"
+
+
+def test_a_row_that_is_not_blocked_is_never_the_stop() -> None:
+    found = facts_of(stopped())
+    held = replace(
+        found, row=Row(kind="held", key=f"held:{SLUG}", task=SLUG, since=at(3))
+    )
+    assert stops.kind_of(held) == "held"
