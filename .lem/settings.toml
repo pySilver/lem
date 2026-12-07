@@ -43,8 +43,9 @@ protected = []
 # tests/conftest.py, tests/fakes/, tests/fixtures/), or a diff the entry cannot read, runs every
 # level, and the last line says why. The last line names the levels that ran, the part of browser
 # when only one ran, the slow levels and the part it did not reach, and the files that brought in
-# each slow level that ran. The entry runs the
-# browser level one landing at a time, under the lock file of `lem serial`, so it is no serial
+# each slow level that ran, and it ends with a note, which fails nothing, of each text for agents
+# the diff changes that is over its soft word limit, and of the sum over the total. The entry runs
+# the browser level one landing at a time, under the lock file of `lem serial`, so it is no serial
 # command here. What a landing does not reach, the full level runs on main before each release
 # ("A release" in AGENTS.md). Lem reads this table from the main checkout, so a change of it
 # counts for the landings that start after its merge; the machine's load gate keeps a run from
