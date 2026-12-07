@@ -28,30 +28,31 @@ there.
 ## How it trips
 
 1. **Commit what the task has**, in the worktree: a dropped task's worktree goes, and only its
-   branch stays. The command refuses a worktree with work that no commit holds.
+   branch stays.
 2. **`handoff.md`** in the task directory, whole: what is settled, what is open, the next step, and
-   what was tried and failed, each with its file and line. A fresh agent goes on from it, maybe a
-   week later, and knows nothing else of your context.
+   what was tried and failed, each with its file and line. A fresh agent goes on from it, and
+   knows nothing else of your context.
 3. **`breaker.md`** in the task directory, in the form of `SKILL_DIR/templates/breaker.md`, which
    says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox shows the options
    and recommendation first, the rest folded. A picture of `media/` when the case shows on a
-   screen. The board draws it as a page; write it as one, never as a bare question with a
-   paragraph. The record keeps it as `breaker-N.md`, N the breaker's number, one for each
-   breaker.
-4. **Record it**:
+   screen. The record keeps it as `breaker-N.md`, N the breaker's number.
+4. **Make its page, then record it.** Make the page from `breaker.md` with `load-skill` of
+   plannotator-visual-explainer: the decision first, the reasoning folded, then its Markdown. Keep
+   it with `lem --repo WORKTREE task explainer SLUG --kind breaker --page HTML --markdown MD`,
+   which prints its NAME. No builder works meanwhile.
 
    ```bash
-   lem --repo WORKTREE decisions breaker SLUG --cause irreversible|criteria [--irreversible data|system|person|money]
+   lem --repo WORKTREE decisions breaker SLUG --cause irreversible|criteria [--irreversible data|system|person|money] --explainer NAME
    ```
 
-   It refuses a document without one of its parts, a missing `handoff.md` and a second breaker while
-   one waits; it records the stop with its number N and holds the task with the line
-   `breaker N waits for the owner`, which is what the board and Lem read. Its `say` is the
-   breaker's one line: the breaker in plain words, the link to the task's thread in his Inbox,
-   and that he may type his answer here.
-5. **Then**, as a lead: `report.md` with the breaker under "held", as `stages/build.md` ends, and
-   wait in this session for the owner (`prompts/session.md`, "While the owner is needed"), with
-   the `say` of step 4 as your one line, and ask nothing more. As a defender: stop; the lead's wait for the talk ends on the
+   It refuses a document that lacks a part, a missing `handoff.md` or page, and a second breaker
+   while one waits; it records the stop with its number N and its page, and holds the task with
+   the line `breaker N waits for the owner`. Its `say` is the breaker in plain words, the link to
+   the task's Inbox thread, and that he may type his answer here. With the skill missing, run it
+   without `--explainer`: it blocks the task, and its `say` names `lem doctor`; say it, and wait.
+5. **Then**, as a lead: `report.md` with the breaker under "held", and wait in this session for the
+   owner (`prompts/session.md`, "While the owner is needed"), with the `say` of step 4 as your one
+   line, and ask nothing more. As a defender: stop; the lead's wait for the talk ends on the
    state, and the lead takes the breaker up in its session.
 
 ## After it
@@ -59,10 +60,9 @@ there.
 The board puts the document first on the task, and its "Waits for you" tells him. He answers
 one of three ways: he helps, in a talk about the document in the task's session; he parks the
 task (`/lem park SLUG`); or he drops it (`/lem drop SLUG`). `/lem resume SLUG` goes back to the
-talk after either. The breaker's question has one place, the task's thread in his Inbox, which the
-board's server sends with the same three answers (`inbox-reply`). His words typed in this session
-are the one exception: they answer it as his reply there would, and the server withdraws the
-question in the Inbox at its next look.
+talk after either. The breaker's question waits in the task's thread in his Inbox, with the same
+three answers (`inbox-reply`); his words typed in this session answer it too, and the server
+withdraws it there at its next look.
 
 - **The talk.** You stand in for the lead that tripped it, or you are that lead: answer from the
   document, `handoff.md` and the code. "What do the experts say?" is the document's line of the
