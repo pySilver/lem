@@ -67,3 +67,32 @@ The line in a real pull request: this task changes no text for agents, so its ow
 ## The bar
 
 - `tests/unit/texts/test_word_counts.py`: the owner's word of 2026-12-07 makes each line of the table a soft limit; the test now fails only past two times a line or two times the total, where it failed past the line.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.2 Sol at high (its pane's status line), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; it sat alone, with no stand-in. The defender and the reviewer are of two families.
+- the defender: Claude Code, Opus 5.5 at high (its pane's status line).
+
+The talk had 7 turns, inside the bound of 4 × 5 + 2 = 22. Its turns are in `talk-turns.md` of the task's directory.
+
+The list, as the reviewer gave it:
+
+1. **The note of a feature's part names a text that an earlier part grew** (task 2, decision 1; `tests/levels.py::diff_of` diffs against `origin/BASE` of the main checkout's settings, while a part lands on its feature's branch, `src/lem/app/tasks/bases.py::chosen`). A design choice. The defender's position, after its refutation and its one repair (decision 7, a102ce7a3): the note reads the diff that the landing level already reads; the check command gets no base from the landing (`src/lem/app/landing/checks_output.py::ended`), none of the 138 task records of this repository is a part, and the note asks for no act. The reviewer's position: Lem supports parts today (`tests/journeys/test_feature_parts.py::test_two_parts_land_into_the_features_branch_and_the_second_is_checked_again`), so the note can name `park.md` in the case that criterion 3 excludes; the note should use the pull request's base. `stages/plan.md`, step 5, takes it.
+2. **No test of the plan can pass the check of the criteria** (tasks 1 and 3; `src/lem/app/landing/checks_red_run.py`, `skills/lem/stages/build.md`, "The report"). Repaired in 286816659 (decision 6: a `- no test:` line under each criterion, as the plan of 2026-12-06 did). A design choice for criteria 3 and 4. The defender's position: a scratch case of `tests/unit/core/test_runner.py` needs `tests/words.py` in `ENTRY_FILES` (line 37), and on the base its copy (lines 154 and 155) fails before the landing runs, which is no failure for the missing note. The reviewer's position: `landing_scratch` passes its `files` to `full_scratch`, which writes them beside the entry, so a case can give the revision's `tests/words.py` when it exists; on the base the landing command runs, and its last line lacks the note, the change's absence. `stages/plan.md`, step 5, takes it.
+3. **The cases of task 2 do not hold which paths the landing names** (`tests/levels.py::chosen` drops the paths from `Choice`; `tests/__main__.py::run_landing`). Settled: the choice of what the note names is one pure function in `tests/levels.py` that takes the soft band and the `Diff`, with cases for a diff of `nap.md`, a diff with no text for agents and a diff that could not be read (f3b90ba3c); the reviewer said "closed, at the cause". Settled by the two, not checked by the review.
+4. **The message of a text with no line raises a line after a split** (task 1, decision 2; `tests/unit/texts/test_word_counts.py::findings`). Settled: the message says to lower the line of each source text to its count only where the count is under the line, and a case holds it (886c200f0). This changed decision 3's "with their messages as today". Settled by the two, not checked by the review.
+5. **The new ruling's bold sentence says the test fails "only" past two times, but a text with no line and a line with no file still fail** (task 3, decision 3). Settled: the sentence now says the test fails a text "for its length" only past two times its line (a01becb1f); the reviewer ran `description_lines` of `tests/unit/guides/test_rulings.py` on it: three lines after the bold sentence, 99 characters at most. Settled by the two, not checked by the review.
+
+Mechanisms a repair added: none. Questions 3 and 4 changed where the plan does a thing or what it says, and add no guard, job, flag or retry. Decision 7 is a line of scope.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- question 1: decision 7 and a line in "What it will not verify" (no task changes);
+- question 2: decision 6, and a `- no test:` line for each criterion in tasks 1, 2 and 3;
+- question 3: task 2, a pure function in `tests/levels.py` and its cases, and `run_landing` keeps its `Diff`;
+- question 4: task 1, the message of a text with no line, and its case;
+- question 5: task 3, the bullet's bold sentence.
