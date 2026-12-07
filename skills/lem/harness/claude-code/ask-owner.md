@@ -185,12 +185,9 @@ wait (`waiting`) stay in the ask's place: in this session for a talk, where `lem
 page of those alone, or in the Inbox. When the withdrawal fails (the Inbox stopped), the answer
 stays on record and the
 command exits 1 with `ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again.
-Its `why` also names each answer Lem could not read, with its line: read it as `unread` above. It
-also names each answer on record that a later answer met, with where it came from: say it as
-`before` above, since no later take gives it again. Last, it names his own words of each reply
-or page the take read, with the reply's id or the page's number: they are his words of that reply,
-as `notes` gives them after a take that does not fail, and the take kept that reply as handled, so
-no later take gives them again. Read them as `notes`, and in doubt ask him once, as for any words of his.
+Its `why` names each answer Lem could not read (`unread` above), and what no later take gives
+again: each first answer a later answer met (say it as `before` above) and his own words of each
+reply or page the take read (in doubt, ask him once).
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
 itself, in its one place. In a talk it waits in this session alone, with nothing in his Inbox and
