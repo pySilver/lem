@@ -40,6 +40,12 @@ When the request does not fit, the builder stops, and the standard track starts.
    they grow. A change with no load gets "No load" and the reason. Lem keeps the load with the
    acceptance criteria.
    If you name a library or an approach, the plan uses it.
+   When your code already does a similar thing, the first guess about what the change affects
+   points to that code and to what changed there before, for example a revert. Your yes makes the
+   plan build the change the same way. When Lem does not ask that question, or you answered it
+   already, Lem asks nothing more. The agent that writes the plan then reads that code in the
+   report of the scout, the agent that reads your code during the interview. A guess that Lem
+   takes for you when the task goes alone does not make the plan build the change that way.
 2. **Acceptance criteria.** Each is a rule in plain words with one real example, and gets a test.
 3. **The personas read them**, as each person that the change affects. When each criterion
    names only you, the personas do not read them, and Lem asks you nothing about it. Before your page
