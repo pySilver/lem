@@ -12,16 +12,24 @@ Size: full, because the merge read gets a new key, and two kinds of readers (the
    3. The question says "The merge agent calls the owner. The request is not green, so the merge is yours."
    4. Its last line says "main moved after the checks to 924d6c075; the merge agent reads the move as safe: The one commit that moved touches only the wake duties."
    5. The base sentence is in no other place of the question.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_verdict_reason.py` in `tests/unit/addons/outside/test_inbox_verdict_reason.py`, `tests/unit/landing/export_notes.py`, `tests/unit/landing/test_verdict_why.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`
 2. A merge question of a pull request that is not green names each reason why it is not green: the question of export-notes, proposed with the reason "the review does not cover this change", has that reason in its text, also when the merge agent's reason does not name it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_verdict_reason.py` in `tests/unit/addons/outside/test_inbox_verdict_reason.py`, `tests/unit/landing/export_notes.py`, `tests/unit/landing/test_verdict_why.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`
 3. The sentence about the moved base stays where it is read today: after a merge of export-notes on 924d6c075, the line of the merge commit about the moved base, and the line that says which read covered that base, give "The one commit that moved touches only the wake duties."
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_verdict_why.py` in `tests/unit/landing/test_verdict_why.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`
 4. A read that Lem 0.4.25 wrote still reads right after the update.
    1. Lem 0.4.25 recorded the read of export-notes on the moved base 924d6c075, with the base sentence in the place of the reason.
    2. The owner updates Lem, and the merge still waits for him.
    3. The merge commit's line about the moved base gives the base sentence.
    4. A merge question that Lem 0.4.25 sent before the update stays as it was, and no second question goes out.
    5. A question first sent after the update does not show the base sentence as the merge agent's reason: it says that the agent's reason is in the attached review, gives the reasons why the pull request is not green, and gives the base sentence in its own last line, as in criterion 1.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_verdict_why.py` in `tests/unit/landing/test_verdict_why.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox.py` in `tests/unit/addons/outside/test_inbox.py`, `tests/unit/landing/test_verdict_why.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_verdict_reason.py` in `tests/unit/addons/outside/test_inbox_verdict_reason.py`, `tests/unit/landing/export_notes.py`, `tests/unit/landing/test_verdict_why.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`, `tests/unit/addons/outside/test_inbox_explainer.py`
 5. A read that this release writes on a moved base keeps the sentence about the base in the place where Lem 0.4.25 reads it, and the merge agent's own reason in a new place beside it: if the owner goes back to Lem 0.4.25 while the merge of export-notes waits, its merge commit's line still gives "The one commit that moved touches only the wake duties."
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_verdict_why.py` in `tests/unit/landing/test_verdict_why.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`
 6. The board shows the merge agent's own reason for a call on a moved base: the review card of export-notes, its row in "Waits for you" and the line of its activity give "The request is not green, so the merge is yours.", and not the sentence about the base.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_verdict_reason.py` in `tests/unit/board/views/test_verdict_reason.py`, `tests/unit/landing/export_notes.py`, `tests/unit/board/views/small.py`, `tests/unit/landing/test_verdict_why.py`, `tests/unit/landing/merges.py`, `tests/unit/landing/worlds.py`
 
 ## How it works
 
