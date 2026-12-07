@@ -79,8 +79,9 @@ and finds each old key with its value in what it wrote.
    rule read `autonomous(task)`; `lem task show` and `lem task list` give `autonomous` (true or
    false) in place of `alone`, `alone_by` and `criteria_his`, and keep `night`. The way a task runs
    is read from its record, never from the flag of a call (question 12 of the plan talk): a
-   retry of `lem task open` with the same slug and words whose `--auto` differs from the record's
-   `autonomous` is refused (`app/tasks/open_again.py:again`: the way is chosen once, at the open;
+   retry of `lem task open` with the same slug and words whose way (autonomous for `--auto` or
+   `--night`, as `app/tasks/opening.py:fresh` makes it) differs from the record's `autonomous` is
+   refused (decision 22, the gate, question 12 of the plan talk), so a night's identical retry passes (`app/tasks/open_again.py:again`: the way is chosen once, at the open;
    the fix names `/lem drop SLUG` and a new open with the key), and the first lines of a task
    (`app/sessions/first_line.py:line_of`, `model/task/first_steps.py`) say from the stored record
    that it runs without him to a pull request whose merge is his, or, with him, the interview and
@@ -108,8 +109,11 @@ and finds each old key with its value in what it wrote.
    from the record (`model/landing/propose.py:153`):
    a task the key opened, a night's task, new or of 0.4.26, whose open wrote no mark, and a task
    of 0.4.26 that went alone and has its mark already (question 1 of the plan talk). The mark
-   is what `model/landing/merge.py:authority` reads to refuse the merger's merge, and what the
-   board, the pull request's head and the merge notes read as his merge. It gives the label to a
+   is what the board, the pull request's head and the merge notes read as his merge. And
+   `model/landing/merge.py:authority` refuses the merger's merge of a task whose `autonomous(task)`
+   is true, mark or not, beside its reason for the mark (`REVIEWS`): a night task of 0.4.26 already
+   proposed at the update, whose criteria the owner then approves by his own word, has no mark until
+   its next proposal (decision 20, the gate, question 1 of the plan talk). It gives the label to a
    task on the autonomous path, a night's too, and the head of its text
    (`src/lem/app/landing/pr_head.py`) opens with the line "Autonomous: it ran without the owner
    from its start; the merge is the owner's.", with green or not green directly below it, for a
@@ -349,7 +353,8 @@ claim, not a fact.
   Lem's.
 - **`lem land propose` writes the owner's merge mark for every task that runs without him**, so
   that the merge agent's merge refuses it by the rule that refuses one he said he reviews
-  (`model/landing/merge.py:99`), with no new check. The open does not write it: a night's open of
+  (`model/landing/merge.py:99`), and `merge.authority` also refuses it by
+  `autonomous(task)` itself, mark or not (decision 20). The open does not write it: a night's open of
   0.4.26 wrote none, and when the owner later approves such a task's criteria, the reason
   "approved alone" goes and nothing else keeps the merge his (question 1 of the plan talk). The
   proposal is the one write that comes before every merge, and `marked` writes nothing over a
