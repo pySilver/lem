@@ -92,7 +92,10 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     its verdict. `verdict_why` is the merge agent's reason for its verdict on a moved base, the
     text after the verdict on its line, and on a carried read the same text as its `why`: a key
     that Lem 0.4.25 reads past, and None in a read of Lem 0.4.25 or before. Read both through
-    `merge_why.verdict_why` and `merge_why.base_why`, which tell the two forms apart."""
+    `merge_why.verdict_why` and `merge_why.base_why`, which tell the two forms apart; only the
+    two readers of the base sentence, `merge_call.moved_line` and
+    `reconcile_coverage.on_other_tree`, read `why` themselves, after their own check of a safe
+    `base_call`, as Lem 0.4.25 does."""
 
     tip: Sha
     base: Sha
