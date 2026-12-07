@@ -1,5 +1,5 @@
-"""The outcome a task's first line quotes: the first sentence of prose under `## Outcome` in a
-`task.md` (`outcome_of` on `main`).
+"""The outcome a task's first line quotes: a sentence of prose under `## Outcome` in a `task.md`,
+or the last step of its After run (`outcome_of` on `main`).
 
 A numbered story, a list, a chart, a table or a bold label (a few words, or any that ends in a
 colon: "Today:") is no sentence to quote. A bold sentence, on one line or wrapped over more, is
