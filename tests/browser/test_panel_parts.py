@@ -375,7 +375,7 @@ LOOK = """link => {
   probe.textContent = 'look';
   link.parentElement.append(probe);
   const warn = document.createElement('span');
-  warn.style.color = 'var(--you)';
+  warn.style.color = 'color-mix(in srgb, var(--you) 58%, var(--fg))';
   link.parentElement.append(warn);
   const keys = ['color', 'text-decoration-line', 'text-decoration-color', 'text-underline-offset'];
   const got = getComputedStyle(link), want = getComputedStyle(probe);

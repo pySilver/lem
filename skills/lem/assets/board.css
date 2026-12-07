@@ -955,7 +955,7 @@ html:has(.app.plain) { overflow: auto; height: auto; }
    that the link is as tall to a tap as the line it stood on before it took this look */
 .app .card-link { --link-line: calc(var(--text-body) * 1.5); display: inline-flex; align-items: baseline; gap: 4px; max-width: 100%; line-height: var(--link-line); overflow-wrap: anywhere; }
 .app .card-link > .ic { align-self: flex-start; height: var(--link-line); }
-.app .card-link.warns > .ic { color: var(--you); }
+.app .card-link.warns > .ic { color: color-mix(in srgb, var(--you) 58%, var(--fg)); }
 .app .rtext code, .app .now-body code, .app .reasons code, .app .wrow code, .app .facts code, .app .p-ask code, .app .tc-line code {
   font: var(--text-sm) var(--mono); padding: 0 4px; border-radius: var(--r-sm); background: var(--card-hi); border: 1px solid var(--line); overflow-wrap: anywhere; }
 
