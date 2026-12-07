@@ -5,7 +5,7 @@ calls the request conflicting."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import merge_approval, taker
+from lem.model.landing import merge_approval, merge_why, taker
 from lem.model.owner import due, merge_calls, merging
 from lem.model.owner.looks import Row
 from lem.records.landing.record import Landing
@@ -24,7 +24,8 @@ def merge_rows(look: Look) -> Rows:
     read = merge_calls.calling(look)
     if read is None:
         return (merge,)
-    return (review_row(record.task.slug, read), merge)
+    reads = (record.landing or Landing()).reads
+    return (review_row(record.task.slug, read, reads), merge)
 
 
 def owner_called(look: Look) -> MergeRead | None:
@@ -58,14 +59,16 @@ def merge_row(look: Look) -> Row:
     )
 
 
-def review_row(slug: str, read: MergeRead) -> Row:
-    """The merge review that calls him, with the read's why and tip."""
+def review_row(slug: str, read: MergeRead, reads: tuple[MergeRead, ...]) -> Row:
+    """The merge review that calls him, with the read's why (of a call, the merge agent's
+    reason, never its sentence on a moved base: `merge_why.shown`, `reads` the landing's) and
+    tip."""
     key = f"review:{slug}"
     return Row(
         kind="review",
         key=key,
         task=slug,
         since=read.at,
-        why=read.why,
+        why=merge_why.shown(read, reads),
         tip=read.tip,
     )

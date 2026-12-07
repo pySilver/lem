@@ -85,7 +85,17 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     review file (`review`, a key that Lem 0.4.3 reads past too), which the list of what merged
     shows for the read a merge followed. `owner_careful` says that the owner's careful word was
     on the task when the read was made, a key that Lem 0.4.16 reads past; a read with none reads
-    as made before the word (`mergeread.latest`)."""
+    as made before the word (`mergeread.latest`).
+
+    `why` of a read with a `base_call` is the sentence of that call on the moved base, which the
+    merge commit's line and the line of the covered base give; of any other read, the reason for
+    its verdict. `verdict_why` is the merge agent's reason for its verdict on a moved base, the
+    text after the verdict on its line, and on a carried read the same text as its `why`: a key
+    that Lem 0.4.25 reads past, and None in a read of Lem 0.4.25 or before. Read both through
+    `merge_why.verdict_why` and `merge_why.base_why`, which tell the two forms apart; only the
+    two readers of the base sentence, `merge_call.moved_line` and
+    `reconcile_coverage.on_other_tree`, read `why` themselves, after their own check of a safe
+    `base_call`, as Lem 0.4.25 does."""
 
     tip: Sha
     base: Sha
@@ -93,6 +103,7 @@ class MergeRead(Frozen, frozen=True, kw_only=True):
     verdict: Literal["merge", "call"] | None = None
     base_call: Literal["safe", "another round"] | None = None
     why: str | None = None
+    verdict_why: str | None = None
     carried_from: Sha | None = None
     attempts: int = 1
     no_answer: bool = False
@@ -116,13 +127,14 @@ class GapRound(Frozen, frozen=True, kw_only=True):
 
 
 class Standing(Frozen, frozen=True, kw_only=True):
-    """The owner's merge, refused for the base, that the server carries out when the read is safe:
-    the tip, the digest of the reasons it was not green, his act, and the keys of the reasons he saw
-    (`reason_keys`; None where the proposal he saw had none). The rule of his approval compares the
-    keys (`merge_approval.stands`); the digest judges an approval whose keys are none or of the
-    first form (`merge_texts.holds`). `review_seen` is his word that he reviews the task
-    (`Task.owner_review`) as the approval saw it when he gave it: None where he had said none, or
-    where a Lem before 0.4.15 wrote it."""
+    """The owner's merge, refused for the base, that the server carries out once the task is
+    rebased and its checks pass on the new base (`merge_wakes.stands`; a safe read never covers
+    it, `merge_recheck.refusal`): the tip, the digest of the reasons it was not green, his act,
+    and the keys of the reasons he saw (`reason_keys`; None where the proposal he saw had none).
+    The rule of his approval compares the keys (`merge_approval.stands`); the digest judges an
+    approval whose keys are none or of the first form (`merge_texts.holds`). `review_seen` is
+    his word that he reviews the task (`Task.owner_review`) as the approval saw it when he gave
+    it: None where he had said none, or where a Lem before 0.4.15 wrote it."""
 
     tip: Sha
     reasons_digest: str

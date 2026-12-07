@@ -1,5 +1,6 @@
-"""Attach the task's plan, or to a merge the merge agent's review and the explainer page
-(`explaining.py`), named in one line above the question, and show the pictures of the task's
+"""Attach the task's plan, or to a merge the merge agent's review, the event document of each
+pick by time that its question names (`merges.documents`) and the explainer page
+(`explaining.py`), each named in one line above the question, and show the pictures of the task's
 `media/` folder in a merge's text, its Before and After pairs inside the question; show the
 breaker's document that waits for the owner above its question; and add the task's board link, with
 no link while the board's door is closed. A merge with no live session gets the same parts around

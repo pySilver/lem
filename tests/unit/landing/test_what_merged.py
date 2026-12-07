@@ -118,7 +118,8 @@ def test_with_no_base_named_the_newest_merge_of_the_merged_head_is_followed() ->
 
 
 def test_a_read_carried_over_a_clean_rebase_keeps_its_review_file() -> None:
-    carried = carry.moved(replace(MERGE_READ, tip="5" * 40), world())
+    read = replace(MERGE_READ, tip="5" * 40)
+    carried = carry.moved(read, world(), (read,))
     assert (carried.tip, carried.review) == (TIP, MERGE_READ.review)
 
 

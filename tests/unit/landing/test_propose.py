@@ -828,7 +828,7 @@ def test_a_carried_merge_read_keeps_its_verdict_and_drops_its_old_base_call() ->
         at=MOMENT,
     )
     current = world(tip="b" * 40, base="c" * 40)
-    kept = carry.moved(old, current)
+    kept = carry.moved(old, current, (old,))
     assert (kept.verdict, kept.base_call, kept.carried_from) == ("merge", None, TIP)
     assert (kept.tip, kept.base, kept.base_tree) == (
         current.tip,

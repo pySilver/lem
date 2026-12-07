@@ -5,7 +5,7 @@ merge and the new round had a state of their own there)."""
 from typing import TYPE_CHECKING
 
 from lem.board.views.activity.told import ALERT, BAD, DONE, GATE, PAGE, YOU, Told
-from lem.model.landing import mergeread
+from lem.model.landing import merge_why, mergeread
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import Look
@@ -57,9 +57,13 @@ def verdict_of(seen: MergeRead) -> tuple[Look, str]:
 
 
 def said_by(seen: MergeRead) -> str:
-    """The read's sentence of why, or who read it."""
-    if seen.why:
-        return seen.why
+    """The read's sentence of why (of a call that stands, the merge agent's reason, never its
+    sentence on a moved base; of another round, that sentence), or who read it."""
+    # The journal's read is the merge agent's own (`app/landing/mergeread.py` alone writes a
+    # `ReadNoted`), never a carry, so no other read of the landing tells its form.
+    why = merge_why.shown(seen, ())
+    if why:
+        return why
     return f"by {seen.by}" if seen.by else ""
 
 

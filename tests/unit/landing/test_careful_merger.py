@@ -306,7 +306,8 @@ def test_a_read_carried_onto_a_new_tip_keeps_whether_his_careful_word_was_there(
     None
 ):
     later = facing(tip="9" * 40)
-    said = carry.moved(replace(READ, owner_careful=True), later)
-    plain = carry.moved(READ, later)
+    careful = replace(READ, owner_careful=True)
+    said = carry.moved(careful, later, (careful,))
+    plain = carry.moved(READ, later, (READ,))
     assert (said.tip, said.carried_from, said.owner_careful) == ("9" * 40, TIP, True)
     assert plain.owner_careful is False

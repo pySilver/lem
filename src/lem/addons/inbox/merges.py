@@ -1,16 +1,23 @@
-"""The proposal, refusal, review and documents an Inbox merge message is about."""
+"""The proposal, refusal, review and documents an Inbox merge message is about: the merge
+agent's review, and each event document of a pick by time that a line of the question names."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
+from lem.addons.inbox import merge_reasons
 from lem.kernel.files import digest
-from lem.model.owner import merge_calls
+from lem.model.owner import merge_calls, picked
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
+    from lem.records.decisions import Taken
     from lem.records.landing.merge import Refused
     from lem.records.landing.propose import MergeRead
+
+REVIEW = "the merge agent's review"
+# What an attached event document is, as the pull request's text names it (`pr_events`).
+EVENT = "the event of decision {0}"
 
 
 def tip_of(found: RowFacts) -> str | None:
@@ -42,6 +49,23 @@ def identity(review: MergeRead | None) -> str | None:
 
 def documents(found: RowFacts) -> list[tuple[str, str]]:
     """What the merge message attaches, each with its name in the task's folder: the merge
-    agent's review."""
+    agent's review, then the event document of each pick by time that the question's lines of
+    "Not green:" name (`events`)."""
     read = review_of(found)
-    return [("the merge agent's review", read.review)] if read and read.review else []
+    review = [(REVIEW, read.review)] if read and read.review else []
+    return [*review, *events(found)]
+
+
+def events(found: RowFacts) -> list[tuple[str, str]]:
+    """The event document of each pick by time of the task whose name a reason of "Not green:"
+    holds (`merge_reasons.not_green`, whose reason for such a pick tells the owner to read it),
+    so that the question never points him to a file it does not carry."""
+    record = found.look.record
+    said = merge_reasons.not_green(record) or ""
+    found_events = map(of, picked.picks(record.task))
+    return [(what, name) for what, name in found_events if name in said]
+
+
+def of(pick: Taken) -> tuple[str, str]:
+    """What the event document of `pick` is, with its name in the task's folder."""
+    return EVENT.format(pick.id), picked.document(pick)
