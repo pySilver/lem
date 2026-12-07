@@ -24,6 +24,9 @@ def without_notice(log: str, *, child: int, sign: signal.Signals) -> str:
 
 def is_a_stop(log: str, *, command: str, child: int, sign: signal.Signals) -> bool:
     """Whether `log` is that of `command` stopped by `sign`: its command line, then the stop's
-    line, with the shell's job notice of the `sleep` numbered `child` between them or not."""
+    line, with the shell's job notice of the `sleep` numbered `child` between them or not. The
+    stop's line names `sign`, the landing's signal; the notice names a term whatever `sign` is,
+    since the landing ends the command's group with a term (`procs.stop_group`), and the group,
+    a session of its own, gets no signal sent to the landing."""
     stopped = f"$ {command}\nstopped by signal {sign.value}\n"
-    return without_notice(log, child=child, sign=sign) == stopped
+    return without_notice(log, child=child, sign=signal.SIGTERM) == stopped

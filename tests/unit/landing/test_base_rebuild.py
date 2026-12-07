@@ -372,7 +372,8 @@ def test_a_stop_of_the_landing_during_a_command_ends_its_group_and_then_the_land
     assert not running(pid)
     assert reaped(pid)
     log = (tmp_path / rebuild_run.LOG).read_text()
-    # the shell may reap its `sleep` before the signal ends it, and then notes that job in the log
+    # the shell may reap its `sleep` before the group's term ends it, and then notes that job in
+    # the log; the term goes to the group whatever signal the landing got
     assert is_a_stop(log, command=command, child=pid, sign=sign), log
 
 
