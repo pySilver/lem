@@ -20,3 +20,13 @@ def without_notice(log: str, *, child: int, sign: signal.Signals) -> str:
     ended = re.escape(str(signal.strsignal(sign)))
     notice = rf"{shell}: line \d+: {child} {ended} +sleep \d+\n"
     return re.sub(rf"\A([^\n]*\n){notice}", r"\g<1>", log, count=1)
+
+
+def is_a_stop(log: str, *, command: str, child: int, sign: signal.Signals) -> bool:
+    """Whether `log` is that of `command` stopped by `sign`: its command line, then the stop's
+    line, with the shell's job notice of the `sleep` numbered `child` between them or not. The
+    stop's line names `sign`, the landing's signal; the notice names a term whatever `sign` is,
+    since the landing ends the command's group with a term (`procs.stop_group`), and the group,
+    a session of its own, gets no signal sent to the landing."""
+    stopped = f"$ {command}\nstopped by signal {sign.value}\n"
+    return without_notice(log, child=child, sign=signal.SIGTERM) == stopped
