@@ -1,6 +1,6 @@
 # A red check of Lem is a defect again: the act's line and the hook-cost bound
 
-careful: yes, because "A pull request says green when it should not: ... the bar went lower" is reached by task 2, which replaces the absolute bound of the hook-cost case with a bound on the hook's own part, and "The correction hook ... slows every message he types" is the thing that case guards.
+careful: yes, because "A pull request says green when it should not: ... the bar went lower" is reached by task 2, which deletes the hook-cost timing case, and "The correction hook ... slows every message he types" is the thing that case guarded.
 
 ## Acceptance criteria
 
@@ -76,8 +76,9 @@ stateDiagram-v2
    its class `bad`, stays after a refresh; a row's line in Waits for you stays after a push that
    morphs that row; a failed act's line of a row's `.wr-acts` button, the board seen through the
    tailnet door, stays after a push that morphs that row; the line stays after a tab change of
-   the same task's panel; the line is gone when another task's panel comes, when its row leaves,
-   and after Backlog and then Back.
+   the same task's panel, also through the tailnet door when the server no longer draws its
+   button; the line is gone when another task's panel comes, when its row leaves, after Backlog
+   and then Back, and after another task's panel and then Back.
    Then the browser cases of `tests/browser/test_kept.py` (all widths and themes, the 430x932
    light one among them), `tests/browser/test_keys.py` and `tests/browser/test_act_note.py`.
    Files: `tools/board-kit/controllers/agterm.js`, `skills/lem/assets/vendor/board-app.js`,
@@ -126,8 +127,9 @@ The list, as the reviewer numbered it:
    slow hook that lost 12 ms to the bare tail pass at 53 ms). No refutation. **A design
    choice**: the plan's rule (the window wider than the allowance, any bound in it) against a
    rule that also places the bound with the allowance on each side. The ladder's decision 13,
-   by the gate (checkable on criteria 4 and 5): the bound sits one allowance from each edge,
-   and the window must be wider than two allowances. Written into task 2.
+   by the gate (checkable on the criteria of the bound then): the bound sits one allowance from
+   each edge, and the window must be wider than two allowances. Written into task 2, then
+   replaced there by decision 21, which deletes the timing case.
 2. **Which event task 2 times for each selector.** Repaired in 8372df90a: `corrections` on a
    typed message with `collect = true`, a session of its own each run and the stand-in worker;
    `load-fence` on a Bash test run of a repository that names the test; the rest on `started`.
@@ -136,8 +138,9 @@ The list, as the reviewer numbered it:
    (`tests/hooks/test_precompact.py:test_precompact_gives_the_handoffs_headings_with_the_phase`
    has the real event). No refutation. **A design choice**: the plan's events against the same
    with `precompact` on a PreCompact event of a task with its session brief. The ladder's
-   decision 12, by the gate (checkable on criterion 4): `precompact` runs on a PreCompact
-   event. Written into task 2.
+   decision 12, by the gate (checkable on the criteria of the bound then): `precompact` runs on
+   a PreCompact event. Written into task 2, then replaced there by decision 21, which deletes
+   the timing case.
 3. **What keeps or ends the line at a tab change and at Back** (task 1). Repaired in
    9e94ac0fb: a tab change of the same task keeps the line; Back does not bring it again, the
    line taken out on `turbo:before-cache`. It then held, layer over the line's lifetime of
@@ -159,9 +162,10 @@ The list, as the reviewer numbered it:
 Mechanisms a repair added:
 
 - Each hook-cost case prints its two p95 values and their difference on a pass (question 1),
-  so that a passing Shadow CI run is a runner measure. It sits on criterion 3 ("beside the bound
-  are the measures it came from, at least one ... from a Shadow CI runner"). The reviewer's
-  word: a layer over the fixed p95-gap bound of criterion 3, which it holds.
+  so that a passing Shadow CI run is a runner measure. It sat on the criterion of the bound then
+  ("beside the bound are the measures it came from, at least one ... from a Shadow CI runner").
+  The reviewer's word: a layer over the fixed p95-gap bound, which it holds. Decision 21
+  deleted the timing case, and this print with it.
 - The line taken out on `turbo:before-cache` (question 3). It sits on the line's lifetime of
   criterion 1. The reviewer's word: a layer over that lifetime, and it holds. The ladder's
   decision 11 replaced it: the line's end tells a frame visit of the same task from a visit
@@ -174,7 +178,8 @@ What changed in the plan, by question and by task:
 - Task 1: the three places of the act (question 4); a tab change and Back, the Turbo source
   path, and two tests (question 3).
 - Task 2: the event of each selector (question 2); the measure behind each claim, the print on
-  a pass and the stop rule (question 1).
+  a pass and the stop rule (question 1). Decision 21 then replaced the whole bound with the
+  deletion of the timing case.
 - Decisions of the plan: the lifetime's ends (question 3); a row's failure line (question 4).
 - What it will not verify: the runner's estimates and the load in the bare tail (question 1).
 
