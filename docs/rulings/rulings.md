@@ -184,10 +184,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   with its story and is not green unless experts of two model families chose it, or of one lab, one
   alone too, where `branch.one_lab` allows it: "It should be configurable". (2026-11-16, 2026-11-20,
   2026-12-01, 2026-12-02)
-- **Only a circuit breaker stops a task, with a document.** Its two causes: a next step a later "no"
-  cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
+- **A circuit breaker stops a task, with a document, and the review's stop after three rounds in a
+  row with a must-fix is the one other stop of a task.** A breaker's two causes: a next step a later
+  "no" cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
   nothing". A breaker writes `held`; a machine failure is `blocked` (`docs/rulings/history.md`).
-  (2026-11-20)
+  (2026-11-20, 2026-12-07)
 
 ## The review, the pull request and the merge
 
@@ -199,6 +200,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   Its reason line is optional. Cheap is only text that does not run and a check's finding its
   rerun shows fixed, which an agent at work on the branch fixes in a commit that names it; a
   refactor or a removal of unused code outside the task is an item. (2026-11-22, 2026-11-23)
+- **The third review round in a row that leaves a must-fix, across the landing's start-overs, stops
+  the task until the owner answers: repair once more, merge with the findings filed, or drop.**
+  Nothing answers for him, also in a task he sent alone. A merge files each open must-fix as a
+  backlog item and is not green; a drop leaves the pull request open for him to close. (2026-12-07)
 - **The review is routed by an agent that knows what each profile is for.** It picks the profiles
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
   list of words routes, and `land.py` holds only the floor. (2026-11-16)

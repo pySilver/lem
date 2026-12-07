@@ -104,7 +104,8 @@ absent. The reviewer also finds each place where your tests got less
 strict, in any language, and says if the builder's reason holds. The review is as large as the change: one read on the fast track,
 more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes each must-fix, in two rounds at most. Then Lem opens
-[the pull request](pull-request.md).
+[the pull request](pull-request.md). When three rounds in a row find a must-fix, also across a new
+start of the landing, the task [stops for your answer](when-lem-needs-you.md#the-reviews-stop).
 
 The pull request says green or not green. Green means that nothing blocks the merge. It does not
 mean that the review found nothing.

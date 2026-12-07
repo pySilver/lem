@@ -32,6 +32,8 @@ A pull request is not green when one of these is true:
   review agrees with the reason, the pull request lists the file with the reason and the review's
   word, and it stays green;
 - the review left a must-fix after two rounds, or no reviewer answered;
+- you answered Merge at [the review's stop](when-lem-needs-you.md#the-reviews-stop), and each open
+  must-fix is an item of the backlog;
 - the review did not say that a criterion's test ran on the branch and failed on the old code
   because the change is absent. For example, the test stopped before it ran, because a
   helper file was not there. Or the test was skipped on the branch;
