@@ -449,9 +449,10 @@ itself at its end (`lem session close-job`) once he is not looking at it:
   leaves its pull request for the morning.
 
 Offer a job only when its first run has something to read, and say what that is. A retro reads
-landed tasks and the correction queue: in a repository with neither, say that it is worth adding
-after the first landing or once the queue is on, and add nothing now. A night run reads the
-backlog: with no item in it, say the same of the first item.
+landed tasks and their transcripts, the correction queue when it is on, and the owner's words from
+each channel (`lem corrections said`) with the queue on or off: in a repository with no landed
+task and no words of his yet, say that it is worth adding after the first landing, and add nothing
+now. A night run reads the backlog: with no item in it, say the same of the first item.
 
 On his yes to a job, read the `cronn` row of step 1, or of a new `lem doctor` when he installed
 something since:

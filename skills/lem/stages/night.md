@@ -41,8 +41,9 @@ project's own `AGENTS.md` says that its night proposes, read "A night that propo
    on with the next item. The ladder decides each
    choice, as by day; a breaker (`stages/breaker.md`) holds its task for the morning, and the
    report names its document. Before each next item, read `lem task list` again: with a task
-   `building` with no `hold`, open nothing more and end with the report. The night ends when the last one is `open`,
-   `held`, `blocked` or ended.
+   `building` with no `hold`, open nothing more and end with the report; the night's own task
+   whose session is gone a second time is not one of them, and the night goes on past it. The
+   night ends when the last one is `open`, `held`, `blocked` or ended.
 5. **The night report**, `night/YYYY-MM-DD.md` in the folder `lem path state` prints,
    written when the night ends and again at each stop before it:
    - each item that became a task: its path, the task, and its pull request with green or each
