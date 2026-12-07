@@ -5,9 +5,12 @@ he gave them and his pictures (`--image`) in its `media/` folder (`pictures.py`)
 backlog item and the dropped task it goes on from are claimed under the lock with the scan of
 every record (`model/task/claim.py`); a part joins its feature's `after` there too, before its
 own record is published (`feature.py`). The same words again under the same slug are a retry and
-pass; other words are another request under the same name (`open_again.py`). A task opened while
-the owner is busy goes alone by the rule of `model/owner/alone.py`, and its first record holds
-the owner's merge mark, as every task's that his "busy" reached (`alone_read.py`).
+pass; other words, or another way to run, are another request under the same name
+(`open_again.py`). `--auto` opens the task without the owner from its start, as a night's open
+does, and is refused with `--plan-only` before anything is written (`opening.autonomous_of`). A
+task opened while the owner is busy goes alone by the rule of `model/owner/alone.py`, and its
+first record holds the owner's merge mark, as every task's that his "busy" reached
+(`alone_read.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -20,7 +23,7 @@ from lem.app.tasks import (
     pictures_saved,
     taken,
 )
-from lem.app.tasks.opening import Asked, fresh
+from lem.app.tasks.opening import Asked, autonomous_of, fresh
 from lem.kernel import clock, locks
 from lem.model.task import claim, part_of
 from lem.records.base import Frozen
@@ -71,6 +74,7 @@ def recorded(folder: Path, asked: Asked) -> Opened:
     kind = tracker.kind if tracker else None
     if asked.part_of is not None and asked.ticket is not None:
         raise part_of.ticketed(asked.slug)
+    autonomous_of(asked)
     with locks.held(places.locks_folder(state) / workspace.LOCK):
         retry = open_again.done(tasks.every(state), asked, kind)
         if retry is not None:

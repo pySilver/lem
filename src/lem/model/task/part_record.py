@@ -57,7 +57,8 @@ def criteria_lines(criteria: Criteria, origin: str, now: Moment) -> tuple[Entry,
 
 def part_task(feature: Task, part: Part, criteria: Criteria, now: Moment) -> Task:
     """A part's task: queued after the part before it, else shaping, its shape the feature's
-    with the lead next, its criteria the ones copied for it."""
+    with the lead next, its criteria the ones copied for it, and its way the feature's: a part
+    of a feature that runs without the owner from its open does too (`autonomous`)."""
     status: Status = QUEUED if part.after else "shaping"
     shape = feature.shape
     if shape is not None:
@@ -72,6 +73,7 @@ def part_task(feature: Task, part: Part, criteria: Criteria, now: Moment) -> Tas
         part_of=feature.slug,
         mode=feature.mode,
         mode_since=feature.mode_since,
+        autonomous=feature.autonomous,
         shape=shape,
         owner_careful=feature.owner_careful,
         owner_review=feature.owner_review,

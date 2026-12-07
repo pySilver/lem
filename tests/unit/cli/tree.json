@@ -72,6 +72,11 @@
               "value": false,
               "required": false
             },
+            "--auto": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            },
             "--item": {
               "aliases": [],
               "value": true,

@@ -1,6 +1,7 @@
-"""Whether a task goes alone now, as `lem task show` and `lem task list` give it, and the merge mark
-of a task opened while the owner is busy
-(`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 1).
+"""Whether a task goes alone now, with each guess its going alone still owes, which `lem task show`
+and `lem task list` give (`guesses_due`, beside the task's `autonomous`), and the merge mark of a
+task opened while the owner is busy (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`,
+task 1).
 
 The rule is `model/owner/alone.py`'s, with the owner's word on the machine read from `busy.json`
 of Lem's home folder; the guesses its going alone still owes are `model/asks/guesses.py`'s. The
@@ -13,7 +14,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel import paths
 from lem.model.asks import guesses, place
-from lem.model.owner import alone
+from lem.model.owner import alone, way
 from lem.model.task import merge_mark
 from lem.records.base import Frozen
 from lem.store import busy
@@ -25,11 +26,13 @@ if TYPE_CHECKING:
 
 
 class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):
-    """The rule's answer for one task, and each guess its going alone still owes."""
+    """The rule's answer for one task, whether it runs without the owner by its way
+    (`model/owner/way.py`), and each guess its going alone still owes."""
 
     alone: bool
     by: str | None
     criteria_his: bool
+    autonomous: bool = False
     guesses_due: tuple[str, ...]
 
 
@@ -45,6 +48,7 @@ def read_of(task: Task, said: Busy | None) -> Read:
         alone=rule.alone,
         by=rule.by,
         criteria_his=rule.criteria_his,
+        autonomous=way.autonomous(task),
         guesses_due=guesses.due(task),
     )
 

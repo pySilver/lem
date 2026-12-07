@@ -53,8 +53,11 @@ class Task(Frozen, frozen=True, kw_only=True):
     task" or the night opened it; `backlog_item` is the item whose work the task does, which its
     branch removes; `after` and `order` queue it behind other tasks, all of them, and by his
     words; `part_of` is the feature whose branch a part starts from and lands on; `mode` is the
-    owner's own word on the task, `alone` from his "go alone" or a night's open, `with-owner`
-    from his "with me" or by default, with its moment in `mode_since` (none by default), and
+    owner's own word on the task, `alone` from his "go alone" of Lem 0.4.26 or the open of a
+    task that runs without him, `with-owner` from his "with me" or by default, with its moment
+    in `mode_since` (none by default); `autonomous` that the task runs without him from its open,
+    by the key `--auto` or a night's open, written at the open only and changed by nothing, with
+    `mode` `alone` beside it so that Lem 0.4.26 reads the task as one that went alone; and
     `plan_only` that it stops after its plan, which "go alone, plan only" sets too, with
     `plan_only_word` when that word set it, so that a later "go alone" clears it while a stop
     of the open stays (a record with no `plan_only_word` holds a stop of the open); whether it
@@ -86,6 +89,7 @@ class Task(Frozen, frozen=True, kw_only=True):
     part_of: Slug | None = None
     mode: Literal["with-owner", "alone"] = "with-owner"
     mode_since: Moment | None = None
+    autonomous: bool = False
     shape: Shape | None = None
     owner_careful: Moment | None = None
     owner_review: Moment | None = None

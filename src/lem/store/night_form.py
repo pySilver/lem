@@ -4,7 +4,7 @@ word of his since its open keeps the night's path).
 
 A night's open writes its word, `mode` `alone`, with the moment the task opened
 (`app/tasks/opening.py`), and the night's path holds while that word is the task's
-(`model/owner/alone.py`, `nights_word`). Lem 0.4.24 and every release before it had no "go alone"
+(`model/owner/way.py`, `nights_word`). Lem 0.4.24 and every release before it had no "go alone"
 of the owner's, and its go-on after a breaker (`model/task/resumes.py`, `breaker_task`) kept the
 first open's moment as the word's while it set `opened` to the go-on. So a night's go-on that
 such a release wrote holds the night's word with a moment before its own open: it is read with

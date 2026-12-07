@@ -3,14 +3,18 @@ the request says, once the task's own session put its read on record (`session.c
 on `main`).
 
 It ends with the line when the record has the read (`Shape`): the task named first, its type
-with the owner's words, and its track. It ends with no line, and why, when the task is a night's
-(the night's report names it), when it is parked or ended before its read, when its order or the
-one question of its read waits for the owner, when its session is gone, and after the bound.
+with the owner's words, its track, and, for a task that runs without him as its record says
+(`model/owner/way.py`, `autonomous`), that it runs to a pull request whose merge is his. It
+ends with no line, and why, when the task is a night's (the night's report names it), when it
+is parked or ended before its read, when its order or the one question of its read waits for
+the owner, when its session is gone, and after the bound.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import waiting
+from lem.model.owner import way
+from lem.model.task import first_without
 from lem.records.base import Frozen
 from lem.records.holds import OwnerHold, Parked
 from lem.store import tasks
@@ -70,8 +74,16 @@ def ended_why(task: Task) -> str | None:
 
 
 def line_of(task: Task) -> str:
-    """The first line as another session says it: the task first, its type and the owner's
-    words, its track."""
+    """The first line as another session says it, with the way of a task that runs without
+    the owner after its track."""
+    said = track_line(task)
+    if task.shape is None or not way.autonomous(task):
+        return said
+    return f"{said.rstrip('.')}. {first_without.AUTONOMOUS}"
+
+
+def track_line(task: Task) -> str:
+    """The task first, its type and the owner's words, its track."""
     shape = task.shape
     if shape is None:
         return task.slug

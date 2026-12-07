@@ -13,7 +13,8 @@ item's title, else his ask, without the `/lem` that carried it.
 
 import re
 
-from lem.model.task import first_steps, first_words, quotes
+from lem.model.owner import way
+from lem.model.task import first_steps, first_without, first_words, quotes
 from lem.model.task.outcome import outcome_of
 from lem.records.base import Frozen
 from lem.records.holds import OwnerHold
@@ -86,10 +87,12 @@ def line_of(task: Task, read: Read) -> Line | None:
 
 def composed(line: Line, named: str | None) -> str:
     """The first line itself. With `named`, the line as another session says it: the task
-    named first, and its name in each command."""
+    named first, and its name in each command. A task that runs without the owner names its
+    steps without him (`first_without.py`)."""
+    paths = first_without if way.autonomous(line.task) else first_steps
     words = (
         *first_words.head(line, named),
         *first_words.waits(line, named),
-        *first_steps.steps(line, named),
+        *paths.steps(line, named),
     )
     return " ".join(word for word in words if word)
