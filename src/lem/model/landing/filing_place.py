@@ -97,15 +97,24 @@ class Write(Frozen, frozen=True, kw_only=True):
 
 class Seen(Frozen, frozen=True, kw_only=True):
     """Where a defect was seen: the review's round, the task, the day of the review, and the
-    day of the filing."""
+    day of the filing; `must` for a must-fix of the change that the owner chose to merge open
+    at the stop after review rounds that keep leaving one (`app/landing/stop_merge.py`), which
+    the base commit does not have."""
 
     round: int
     slug: str
     day: str
     today: str
+    must: bool = False
 
     def line(self) -> str:
         """The item's line of where the defect was seen."""
+        if self.must:
+            return (
+                f"A must-fix of the change of task {self.slug}, which review round "
+                f"{self.round} found ({self.day}); the owner chose to merge the change with "
+                "it open, filed as this item."
+            )
         return (
             f"Seen outside the change by review round {self.round} of task {self.slug} "
             f"({self.day}); the base commit has it."

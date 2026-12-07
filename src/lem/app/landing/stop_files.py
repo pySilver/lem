@@ -1,0 +1,114 @@
+"""The items of the owner's answer "merge with the findings filed" to the stop after review rounds
+that keep leaving a must-fix (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task
+5), before its push (`app/landing/stop_merge.py`): its gates, each a refusal before anything is
+written, the items of the round's must-fix written and committed by the writers of `lem land
+file`, and the session's lines.
+
+The gates: a round the release before recorded with no list of its must-fix
+(`stop_answer.unlisted`), a pull request on the branch that is not the task's own, which the push
+would get around (`propose.adopted`), and a worktree with a change nobody committed. Then one
+item of the backlog folder for each must-fix that no item holds yet (`stop_merged.placed`),
+committed in one commit (`filing_commits.committed`), and each place with the paths written on
+the record (`filing.filed`), so that `Checked.items_after` holds them and the checks and the
+review cover the commit by Git's proof. A run after a refused push finds each item by its defect
+and writes none twice.
+"""
+
+from dataclasses import replace as with_context
+from functools import partial
+from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
+
+from lem.app.landing import backlog, filing, filing_commits
+from lem.kernel.errors import Refusal
+from lem.model.landing import propose, review_run, stop_answer, stop_merged
+from lem.records.landing.record import Landing
+
+if TYPE_CHECKING:
+    from lem.app.landing.frame import Context
+    from lem.model.landing.filing import Placed
+    from lem.records.landing.review import Reviewed
+    from lem.records.record import Record
+
+ANSWER = "lem land answer {0} --round {1} {2}"
+DIRTY = (
+    "the worktree of {0} has a change nobody committed, where the items of the must-fix "
+    "would be written"
+)
+MERGED = (
+    "The owner answered merge with the findings filed at round {round}: its {count} must-fix "
+    "are backlog items on {branch}, pushed at {tip}. lem land next {slug} names the proposal, "
+    "not green, whose merge his answer approves while it is the change he answered."
+)
+KEPT = (
+    " The items filed for its must-fix stay on the branch ({0}): the fix builder removes the "
+    "item of each must-fix it fixes."
+)
+
+
+def gated(context: Context, number: int) -> Reviewed:
+    """The review of round `number`, or the first refusal before anything is written: its
+    must-fix have no list, a pull request on the branch is somebody else's, or the worktree
+    has a change nobody committed."""
+    record = context.record
+    review = review_run.rounds(record.landing or Landing())[number - 1]
+    adopted = propose.adopted(record, context.world)
+    found = stop_answer.unlisted(record, review, number)
+    if found is None and isinstance(adopted, Refusal):
+        found = adopted
+    if found is None and not context.world.clean:
+        slug = record.task.slug
+        found = Refusal(
+            "dirty",
+            DIRTY.format(slug),
+            "a builder commits it in the project's form or removes it; then the owner "
+            f"answers again: {ANSWER.format(slug, number, 'merge')}",
+        )
+    if found is not None:
+        raise found
+    return review
+
+
+def written(context: Context, review: Reviewed) -> tuple[Placed, tuple[str, ...]]:
+    """The places of the must-fix of `review`, and the paths of the items written and
+    committed for those that no item holds yet."""
+    world = context.world
+    shelf = backlog.shelf(context.ports.git, context.worktree, world.tip or "")
+    today = world.now.date().isoformat()
+    placed = stop_merged.placed(context.record, review, shelf, today)
+    return placed, filing_commits.committed(context, placed.writes, filing_commits.MUST)
+
+
+def committed(context: Context, number: int) -> Context:
+    """Pass the gates, write and commit an item for each must-fix of round `number` that no
+    item holds yet, record each place and the paths written, and give the context at the
+    branch's new tip."""
+    placed, done = written(context, gated(context, number))
+    record = context.write(
+        context.record, partial(filing.filed, places=placed.filed, written=done)
+    )
+    world = context.world
+    tip = context.ports.git.tip(context.worktree, f"refs/heads/{world.branch}")
+    return with_context(context, record=record, world=replace(world, tip=tip))
+
+
+def said(record: Record, number: int) -> str:
+    """The session's line after the owner's merge answer to round `number` was kept."""
+    landing = record.landing or Landing()
+    review = review_run.rounds(landing)[number - 1]
+    return MERGED.format(
+        round=number,
+        count=len(stop_merged.filed(landing, review)),
+        branch=record.task.branch,
+        tip=(landing.answers[-1].tip or "")[:9],
+        slug=record.task.slug,
+    )
+
+
+def kept(record: Record, number: int) -> str:
+    """The words, after the line of the owner's repair of round `number`, of the items a
+    refused merge answer filed for its must-fix, which stay on the branch; empty with none."""
+    landing = record.landing or Landing()
+    paths = stop_merged.filed(landing, review_run.rounds(landing)[number - 1])
+    return KEPT.format(", ".join(paths)) if paths else ""

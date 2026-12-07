@@ -10,7 +10,9 @@ with no world cannot know gives no key there:
 - `must-fix`: the newest answered review left one; the review that left it (`identity`), since
   the review keeps a count of them only: the same review is the same must-fix, and a later one
   that leaves a must-fix leaves a new one. When the coverage's reason names it, its key goes
-  with no words of its own.
+  with no words of its own. When the owner chose to merge with them filed at the stop after
+  review rounds that keep leaving a must-fix, its words name his choice and each item
+  (`stop_merged.words`), and its key stays the same.
 - `uncovered`: the newest answered review does not cover the change now, one key for each
   cause: `stale` (nobody reviewed what changed after it) and `floor` (it is less than the change
   gets at the least), the first with the reason's words. With no world the coverage is unknown,
@@ -20,7 +22,7 @@ with no world cannot know gives no key there:
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_reason, review_due
+from lem.model.landing import green_reason, review_due, stop_merged
 from lem.model.landing.review import STALE, must_fix, newest, unmet
 from lem.records.landing.record import Landing
 
@@ -71,6 +73,7 @@ def fixes(
     text = f"the review left {count} must-fix"
     if rounds:
         text = f"two rounds reviewed it: the last one left {count} must-fix"
+    text = stop_merged.words(landing, last) or text
     words = None if worded else text
     facts = (count, rounds)
     return (green_reason.made("must-fix", words, identity(last), facts=facts),)

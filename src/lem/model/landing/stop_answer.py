@@ -1,6 +1,7 @@
 """The owner's answer to the stop after review rounds that keep leaving a must-fix
-(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 4): which answer the stop takes
-now, and the record with his "repair once more".
+(`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, tasks 4 and 5): which answer the
+stop takes now, and the record with his "repair once more" or his "merge with the findings
+filed".
 
 An answer names the round the stop waits on, task 2's number across the task
 (`review_run.numbered`), which the hold's `why`, the Inbox message and the session's line name.
@@ -17,8 +18,15 @@ that round makes the run one round longer, and the stop comes again. An open req
 release before proposed with the stop's round on record gets a new round first
 (`review_run.repaired`).
 
-The answer "merge with the findings filed" is task 5's; until it is built, `merge_refused` refuses
-it.
+"Merge with the findings filed" (`app/landing/stop_merge.py`) is refused for a round the release
+before recorded with a count and no list of its must-fix (`unlisted`): such a round has nothing
+to file. Once each item is written, committed and pushed, the answer keeps the tip it pushed and
+the criteria's contract mark of that moment, which ends the stop and lifts its hold (`merged`);
+when a step fails, no answer is kept, the stop still holds, and its hold is written again with
+the refusal in its `why` and a new `since` (`held_again`), so that the owner's Inbox gets a new
+message. "Repair once more" after such a refusal keeps the items' commit on the branch, and the
+places of the round's must-fix leave the record: the fix builder removes the item of each
+must-fix it fixes, and `propose` misses none of them.
 """
 
 from typing import TYPE_CHECKING
@@ -26,17 +34,27 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
+from lem.model.criteria import contract
 from lem.model.landing import review_run, review_stop
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
 
 if TYPE_CHECKING:
-    from lem.records.base import Moment
+    from lem.records.base import Moment, Sha
     from lem.records.landing.record import StopWord
+    from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
 REPAIRED = (
     "the owner answered repair once more at round {0}: one fix and one more round"
+)
+MERGED = (
+    "the owner answered merge with the findings filed at round {0}: its must-fix are "
+    "backlog items, pushed at {1}"
+)
+# The refusal of a merge answer, as the stop's hold says it after its first `why`.
+REFUSED = (
+    "{0}; the answer merge with the findings filed was refused, and nothing merged: {1}"
 )
 
 
@@ -69,28 +87,86 @@ def refused(record: Record, number: int, answer: StopWord) -> Refusal | None:
     return None
 
 
-def merge_refused(slug: str, number: int) -> Refusal:
-    """The refusal of the answer "merge with the findings filed", which task 5 of the plan
-    builds; until then the owner answers repair or drop."""
+def unlisted(record: Record, review: Reviewed, number: int) -> Refusal | None:
+    """Why the must-fix of round `number` cannot be filed: the release before recorded the
+    round with their count and no list of them, so no item can be written for any."""
+    count, slug = review.counts.must_fix, record.task.slug
+    if review.must or not count:
+        return None
+    named = review.review or "its review's file in the task's folder"
     return Refusal(
-        "merge-unbuilt",
-        f"the answer merge with the findings filed is not built yet for {slug}",
+        "unlisted",
+        f"round {number} left {count} must-fix, which the release of Lem before this one "
+        f"recorded with no place in the code ({named}): none of them can be filed as a "
+        "backlog item",
         f"the owner answers repair or drop: lem land answer {slug} --round {number} "
         "repair|drop",
     )
 
 
-def repaired(record: Record, number: int, now: Moment) -> Record:
-    """The record with the owner's "repair once more" to the stop of round `number` at `now`,
-    and with the stop's hold lifted; its caller took `refused` first."""
+def answered(record: Record, answer: StopAnswer, line: str) -> Record:
+    """The record with the owner's `answer` to the stop, its line in the journal, and the
+    stop's hold lifted; its caller took `refused` first."""
     task = record.task
     landing = record.landing or Landing()
-    answer = StopAnswer(round=number, answer="repair", at=now)
     lifted = None if review_stop.waiting(task) else task.hold
-    entry = StateNoted(at=now, status=task.status, line=REPAIRED.format(number))
+    entry = StateNoted(at=answer.at, status=task.status, line=line)
     return replace(
         record,
         task=replace(task, hold=lifted),
         landing=replace(landing, answers=(*landing.answers, answer)),
         journal=(*record.journal, entry),
+    )
+
+
+def repaired(record: Record, number: int, now: Moment) -> Record:
+    """The record with the owner's "repair once more" to the stop of round `number` at `now`,
+    the stop's hold lifted, and no place of a must-fix of that round, which a merge answer
+    that the push refused filed as an item: the fix builder removes the item of each must-fix
+    it fixes."""
+    landing = record.landing or Landing()
+    ids = must_ids(landing, number)
+    kept = tuple(one for one in landing.filed if one.finding not in ids)
+    answer = StopAnswer(round=number, answer="repair", at=now)
+    filed = replace(record, landing=replace(landing, filed=kept))
+    return answered(filed, answer, REPAIRED.format(number))
+
+
+def must_ids(landing: Landing, number: int) -> frozenset[str]:
+    """The id of each must-fix that the review of round `number` listed."""
+    review = review_run.rounds(landing)[number - 1]
+    return frozenset(one.id for one in review.must)
+
+
+def merged(record: Record, number: int, now: Moment, tip: Sha) -> Record:
+    """The record with the owner's "merge with the findings filed" to the stop of round
+    `number` at `now`, with the tip it pushed and the criteria's contract mark of now, and the
+    stop's hold lifted; its caller filed, committed and pushed each item first."""
+    answer = StopAnswer(
+        round=number,
+        answer="merge",
+        at=now,
+        tip=tip,
+        contract=contract.mark(record.task),
+    )
+    return answered(record, answer, MERGED.format(number, tip[:9]))
+
+
+def held_again(record: Record, why: str, now: Moment) -> Record:
+    """The record with the stop's hold written again since `now`, with the refusal `why` of a
+    merge answer after the stop's own `why`, while the rule stops the task and no other hold
+    comes first; else the record as it is."""
+    found = review_run.stop(record.landing or Landing())
+    if found is None or review_stop.refused(record) is not None:
+        return record
+    task = record.task
+    first = review_stop.hold_of(task.slug, found, now)
+    hold = replace(first, why=REFUSED.format(first.why, why))
+    return replace(
+        record,
+        task=replace(task, hold=hold),
+        journal=(
+            *record.journal,
+            StateNoted(at=now, status=task.status, hold="blocked", line=hold.why),
+        ),
     )

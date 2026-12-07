@@ -28,6 +28,7 @@ from lem.records.base import Frozen
 
 if TYPE_CHECKING:
     from lem.records.landing.record import Landing
+    from lem.records.landing.review import Reviewed
 
 # The run of rounds with a must-fix that stops the task: the owner's yes of 2026-12-07 to "after
 # three review rounds with must-fix items, the task stops and asks you", from an article he named
@@ -56,14 +57,18 @@ class Stop(Frozen, frozen=True, kw_only=True):
     counts: tuple[int, ...]
 
 
+def rounds(landing: Landing) -> tuple[Reviewed, ...]:
+    """Every answered review of the change across the task's landings, in the order of their
+    time: round N is the one at place N - 1."""
+    both = (*landing.archived, *landing.reviews)
+    answered = (one for one in sorted(both, key=attrgetter("at")) if one.answered)
+    return tuple(one for one in answered if one.of == "change")
+
+
 def numbered(landing: Landing) -> tuple[Round, ...]:
     """Every answered review of the change across the task's landings, in the order of their
     time, numbered from 1."""
-    every = (*landing.archived, *landing.reviews)
-    reviews = sorted(every, key=attrgetter("at"))
-    counts = (
-        one.counts.must_fix for one in reviews if one.answered and one.of == "change"
-    )
+    counts = (one.counts.must_fix for one in rounds(landing))
     return tuple(
         Round(number=place, must_fix=count)
         for place, count in enumerate(counts, start=1)

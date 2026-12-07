@@ -1,12 +1,15 @@
 """The stop after review rounds that keep leaving a must-fix, on a real repository and
-`LocalForge` (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, tasks 2 and 4; criteria 1, 4 and
-6): the path of PR 242, where round 1 leaves 11 must-fix, round 2 leaves 9, the landing starts
+`LocalForge` (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, tasks 2, 4 and 5; criteria 1, 4,
+6 and 7): the path of PR 242, where round 1 leaves 11 must-fix, round 2 leaves 9, the landing starts
 over, and round 1 of the new landing leaves 2. The record of that round stops the task: no fix,
 round or other step of its landing is due, a move but a drop is refused, and the board's list of
 what waits shows the stop. The owner's "repair once more" gives one fix and one more round,
-whose must-fix stops the task again at round 4. The rule's other inputs, and the other answers,
-are unit cases (`tests/unit/landing/test_review_stop.py`,
-`tests/unit/landing/test_stop_answer.py`)."""
+whose must-fix stops the task again at round 4. On the same path, his "merge with the findings
+filed" (task 5, criterion 7) files the 2 open must-fix as backlog items, pushes them, and the
+proposal says not green and names each item; his answer is his approval, the merge is his, and
+both items are on `main` after it. The rule's other inputs, and the other answers, are unit
+cases (`tests/unit/landing/test_review_stop.py`, `tests/unit/landing/test_stop_answer.py`,
+`tests/unit/landing/test_stop_merge.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -15,7 +18,7 @@ import pytest
 from fakes.repo import run_git
 from journeys.agent import ok, refused
 from journeys.test_hard_paths import Board
-from journeys.test_skeleton import REVIEW, SLUG, made, upto
+from journeys.test_skeleton import BRANCH, REVIEW, SLUG, SUBJECT, made, upto
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -131,3 +134,85 @@ def test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over(
     # a late answer to round 3 answers nothing
     assert refused(capsys, world, *answer)["code"] == "stale"
     assert world.record()["task"]["hold"] == again
+
+
+ITEMS = (
+    "docs/backlog/the-readme-misses-part-1.md",
+    "docs/backlog/the-readme-misses-part-2.md",
+)
+
+
+def stopped_at_round_3(capsys: Capsys, world: World) -> None:
+    """The path of PR 242 up to the stop: 11 and 9 must-fix, a start over, then 2."""
+    upto(capsys, world, "read")
+    reviewed(capsys, world, 11)
+    fixed(capsys, world, "the first fix")
+    reviewed(capsys, world, 9)
+    why = "the owner starts the landing over"
+    ok(capsys, world, "task", "move", SLUG, "ready", "--start-over", why)
+    while (verb := due(capsys, world)["step"]) != "read":
+        ok(capsys, world, "land", verb, SLUG)
+    reviewed(capsys, world, 2)
+    assert world.record()["task"]["hold"]["why"] == WHY
+
+
+def test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    stopped_at_round_3(capsys, world)
+    answered = ok(capsys, world, "land", "answer", SLUG, "--round", "3", "merge")
+    assert answered["say"].startswith(
+        "The owner answered merge with the findings filed at round 3: its 2 must-fix are "
+        "backlog items on "
+    )
+    assert "hold" not in world.record()["task"]
+    pushed = world.record()["landing"]["pushed"]
+    assert world.repo.head_of(BRANCH) == pushed
+    assert run_git(world.worktree, "rev-parse", "HEAD") == pushed
+    # the checks and the review cover the commit of the items: the proposal is due
+    assert due(capsys, world)["step"] == "propose"
+    notes = world.written("notes.md", "none\n")
+    proposal = ok(
+        capsys, world, "land", "propose", SLUG, "--title", SUBJECT, "--notes", notes
+    )["result"]
+    chose = (
+        "the owner chose to merge with the 2 must-fix of review round 3 open, each filed "
+        f"as a backlog item: `{ITEMS[0]}`, `{ITEMS[1]}`"
+    )
+    assert (proposal["green"], proposal["reasons"]) == (False, [chose])
+    body = world.forge.bodies[1]
+    assert body.startswith(f"**Not green.**\n\n- {chose}\n")
+    assert all(
+        f"`{path}`" in body.split("## Filed in the backlog")[1] for path in ITEMS
+    )
+    standing = world.record()["landing"]["standing"]
+    assert (standing["tip"], standing["by_act"]) == (pushed, "stop-answer")
+    # the merge agent reads it, and the merge is the owner's by his answer
+    told = ok(capsys, world, "land", "merge-review", SLUG)["result"]
+    reply = world.written("reply.md", "Verdict: call\n\nTwo must-fix are open.\n")
+    pinned = ("--tip", told["tip"], "--base", told["base"])
+    words = ("--file", reply, *pinned, "--dispatch", str(told["dispatch"]))
+    ok(capsys, world, "land", "merge-review", SLUG, *words)
+    merge = due(capsys, world)
+    assert merge["step"] == "merge"
+    assert f"lem land merge {SLUG} --by owner --via server --standing" in merge["why"]
+    ok(
+        capsys,
+        world,
+        "land",
+        "merge",
+        SLUG,
+        "--by",
+        "owner",
+        "--via",
+        "server",
+        "--standing",
+        "--message",
+        SUBJECT,
+    )
+    ok(capsys, world, "land", "merged", SLUG)
+    assert world.record()["task"]["status"] == "landed"
+    for path in ITEMS:
+        text = run_git(world.repo.origin, "show", f"main:{path}")
+        assert text.startswith("---\nworth: later\nwhere: README.md\n")

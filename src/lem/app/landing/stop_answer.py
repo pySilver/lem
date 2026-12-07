@@ -12,8 +12,10 @@ written. Then:
   (`app/tasks/drop_feature.py`), which takes its own step lock: the task ends dropped, and its
   pull request stays open for the owner to close. The stop's hold lets a drop through
   (`table.held_refusal`). It keeps no answer: the drop's line in the journal names the round.
-- "merge" (merge with the findings filed) is task 5's: until it is built, it is refused
-  (`merge-unbuilt`), and nothing is written.
+- "merge" (merge with the findings filed) files each must-fix of the round as a backlog item,
+  commits and pushes them, and only then keeps the answer, under the task's step lock
+  (`app/landing/stop_merge.py`); a step that fails keeps no answer, writes the stop's hold
+  again with its refusal, and is refused.
 
 Its `say` is the one line the session shows.
 """
@@ -22,7 +24,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import say
+from lem.app.landing import say, stop_files, stop_merge
 from lem.app.tasks import drop_feature, release
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
@@ -79,7 +81,21 @@ def repaired(state: Path, slug: str, number: int) -> Envelope:
             lambda _: stop_answer.repaired(record, number, now),
             record.revision,
         )
-    return enveloped(updated.task, REPAIRED.format(slug=slug, round=number))
+    line = REPAIRED.format(slug=slug, round=number)
+    return enveloped(updated.task, line + stop_files.kept(record, number))
+
+
+def merged(
+    where: places.Workspace, slug: str, number: int, given: Ports | None
+) -> Envelope:
+    """Take the owner's "merge with the findings filed" to the stop of round `number`, under
+    the task's step lock; `given` are the ports a test holds."""
+    now = clock.now()
+    with steps.step(where.state, slug, STEP, now):
+        record = release.checked(where.state, slug)
+        checked(record, number, "merge")
+        updated = stop_merge.answered(where, record, number, given, now)
+    return enveloped(updated.task, stop_files.said(updated, number))
 
 
 def dropped(
@@ -101,13 +117,11 @@ def run(
     folder: Path, slug: str, number: int, answer: StopWord, given: Ports | None = None
 ) -> Envelope:
     """Take the owner's `answer` to the stop of round `number` of the task `slug`; `given`
-    are the ports a test holds for a drop."""
+    are the ports a test holds for a drop or a merge."""
     where = places.workspace(folder)
     tasks.read(where.state, slug)
     if answer == "drop":
         return dropped(where, slug, number, given)
     if answer == "repair":
         return repaired(where.state, slug, number)
-    record = release.checked(where.state, slug)
-    checked(record, number, answer)
-    raise stop_answer.merge_refused(slug, number)
+    return merged(where, slug, number, given)

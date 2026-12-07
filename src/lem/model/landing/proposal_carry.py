@@ -23,6 +23,7 @@ from lem.model.landing import (
     resolution,
     review,
 )
+from lem.model.landing.stop_grant import granted
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -83,9 +84,12 @@ def carries(
 def approval(
     record: Record, world: World, proposed: Proposed, *, onto: bool = False
 ) -> Standing | None:
-    """The owner's approval after the new proposal `proposed` (`merge_approval.moved`)."""
+    """The owner's approval after the new proposal `proposed`: the one his answer "merge with
+    the findings filed" at the stop after review rounds that keep leaving a must-fix grants
+    for the change he answered (`stop_grant.granted`), which replaces any earlier one; else
+    his approval on record, moved or gone (`merge_approval.moved`)."""
     landing = record.landing or Landing()
-    return merge_approval.moved(
+    return granted(record, world, proposed) or merge_approval.moved(
         landing, proposed, carried=carries(record, world, proposed, onto=onto)
     )
 
@@ -94,7 +98,8 @@ def judged(
     record: Record, world: World, proposed: Proposed, *, onto: bool = False
 ) -> tuple[Proposed, MergeRead | None]:
     """Compute both judgments before the new proposal replaces the old one: his approval
-    first, since the read carries by `onto` only while it still stands."""
+    first, since the read carries by `onto` only while it still stands. A proposal whose
+    approval his answer at the stop grants keeps no judgment of an earlier one."""
     landing = record.landing or Landing()
     resolved_carry = resolved(landing, world, proposed)
     judgment = merge_approval.judged(
@@ -122,7 +127,7 @@ def judged(
             proposed,
             merge_review="carried" if read else None,
             merge_review_why=why if read else None,
-            owner_merge=judgment,
+            owner_merge=None if granted(record, world, proposed) else judgment,
         ),
         read,
     )

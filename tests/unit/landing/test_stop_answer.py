@@ -4,7 +4,7 @@ and 9): `lem land answer SLUG --round N repair|merge|drop` keeps a repair agains
 lifts the hold, and the landing names the fix and one more round past the limit of two rounds in
 a landing; a drop drops the task as `lem task move SLUG dropped` does, with its pull request left
 open; an answer for another round, with no stop, or behind another hold is refused, and writes
-nothing."""
+nothing. The answer "merge" is `tests/unit/landing/test_stop_merge.py`'s."""
 
 from typing import TYPE_CHECKING
 
@@ -26,9 +26,7 @@ from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
 from lem.store import tasks
 from unit.landing.test_review_stop import (
-    FIX,
     SLUG,
-    WHY,
     at,
     attempt,
     held,
@@ -308,17 +306,6 @@ def test_an_answer_to_a_task_that_ended_is_not_due(tmp_path: Path) -> None:
     with pytest.raises(Refusal) as error:
         stop_answer.run(where.checkout, SLUG, 3, "drop")
     assert error.value.code == "not-due"
-
-
-def test_the_answer_merge_waits_for_task_5_and_writes_nothing(tmp_path: Path) -> None:
-    stopped = held(pr_242())
-    where = stored(tmp_path, stopped)
-    with pytest.raises(Refusal) as error:
-        stop_answer.run(where.checkout, SLUG, 3, "merge")
-    assert error.value.code == "merge-unbuilt"
-    after = tasks.read(where.state, SLUG)
-    assert after.task.hold == Blocked(why=WHY, fix=FIX, since=at(3))
-    assert (after.landing or Landing()).answers == ()
 
 
 def test_a_repair_with_the_hold_cleared_by_a_move_still_answers_the_rule(

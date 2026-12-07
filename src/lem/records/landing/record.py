@@ -39,11 +39,17 @@ class Pull(Frozen, frozen=True, kw_only=True):
 class StopAnswer(Frozen, frozen=True, kw_only=True):
     """The owner's answer to the stop after review rounds that keep leaving a must-fix
     (`model/landing/review_run.py`): the round it names, numbered across the task's landings,
-    his answer, and its moment."""
+    his answer, and its moment; for "merge with the findings filed", the tip it pushed with the
+    items of the round's must-fix (`tip`) and the criteria's contract mark of that moment
+    (`contract`), which the grant of his approval at the proposal compares
+    (`model/landing/stop_grant.py`). Both are keys Lem 0.4.26 reads past, and none in another
+    answer."""
 
     round: int
     answer: StopWord
     at: Moment
+    tip: Sha | None = None
+    contract: str | None = None
 
 
 class Landing(Frozen, frozen=True, kw_only=True):

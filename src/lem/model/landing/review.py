@@ -7,7 +7,9 @@ then the request goes on to the owner, not green. It covers the tip it read, and
 `file` made after it, which only add the backlog items of its defects (`Checked.items_after`).
 The carry over a clean rebase is `model/landing/carry.py`'s, which the step `land-base` builds.
 The stop after review rounds that keep leaving a must-fix comes before this row and before the
-limit of two rounds (`review_stop.py`, `phases.preparing`).
+limit of two rounds (`review_stop.py`, `phases.preparing`); after the owner's answer "merge with
+the findings filed", the round it names holds the row, not green, while it covers the tip
+(`stop_merged.chosen`).
 """
 
 from functools import partial
@@ -25,6 +27,7 @@ from lem.model.landing import (
 )
 from lem.model.landing.review_must import findings as must_findings
 from lem.model.landing.review_must import refused as must_refused
+from lem.model.landing.stop_merged import chosen
 from lem.model.landing.world import Due, Held, World
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
@@ -78,6 +81,9 @@ def holds(record: Record, world: World) -> Held | Due:
     left = unmet(record, newest(landing), world)
     if not left:
         return Held(why="the newest review covers this change, with no must-fix")
+    merged = chosen(record, world)
+    if merged is not None:
+        return merged
     floor = "full" if careful_words.after_proposal(record) else None
     gone = review_cover.gone_on(landing, left, floor=floor)
     return gone or Due(step=STEP, why=left[0])

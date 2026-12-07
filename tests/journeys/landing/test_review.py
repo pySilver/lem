@@ -1001,11 +1001,16 @@ def test_filing_keeps_dispositions_and_leaves_checks_due_after_a_code_commit(
     checked = world.record()["landing"]["checked"]["tip"]
     commit = filing_commits.commit_round
 
-    def intervened(context: Context, writes: tuple[Write, ...], number: int) -> None:
+    def intervened(
+        context: Context,
+        writes: tuple[Write, ...],
+        number: int,
+        words: filing_commits.Words,
+    ) -> None:
         (world.worktree / "login.py").write_text("enabled = False\n", encoding="utf-8")
         run_git(world.worktree, "add", "--", "login.py")
         run_git(world.worktree, "commit", "--quiet", "--message", "change login")
-        commit(context, writes, number)
+        commit(context, writes, number, words)
 
     monkeypatch.setattr(filing_commits, "commit_round", intervened)
     assert file_step()(capsys, world)["ok"] is True
