@@ -3547,6 +3547,23 @@
           },
           "positionals": []
         },
+        "said": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--since": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            }
+          },
+          "positionals": []
+        },
         "worker": {
           "options": {
             "--help": {

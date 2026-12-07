@@ -16,11 +16,16 @@ task's session); scheduled, `turnOrigin` `scheduled` and `isMeta` (263); a peer'
 `peer` and `isMeta` (1425); a plugin's, `turnOrigin` `system` and `origin.kind` `plugin` (162); a
 task's notification, `turnOrigin` `task_notification` (1979). A person typed a prompt that is not
 `isMeta`, whose `turnOrigin` and `origin.kind` are `human` or absent (a Claude Code before the
-keys), and that is not Lem's launch line as the session's first prompt. A key Lem cannot read
-makes the record no prompt: a wrong guess this way is a judgment of the owner's words, never a
-drop of them.
+keys), and that is not Lem's first prompt of a session it opened as the session's first prompt:
+`Read .../.lem/state/tasks/SLUG/FILE.md and follow it.`, the task's session with `session.md`
+(`claude_transcript.LAUNCH`) and the plan talk's pair with `talk-brief.md`
+(`skills/lem/harness/claude-code/plan-talk.md`; 9 such first prompts of the owner's sessions of
+this repository on 2026-12-07 read as typed before this form, `lem corrections said`). A key
+Lem cannot read makes the record no prompt: a wrong guess this way is a judgment of the owner's
+words, never a drop of them.
 """
 
+import re
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -31,6 +36,12 @@ if TYPE_CHECKING:
     from collections.abc import Iterable, Iterator
 
 HUMAN = "human"
+# Lem's first prompt of a session it opens for a task, whatever brief of the task's folder it
+# names; `claude_transcript.LAUNCH` is the one of the task's own session, which names its task.
+BRIEFED = re.compile(
+    r"Read [^\n]*/\.lem/state/tasks/[a-z0-9]+(?:-[a-z0-9]+)*/[A-Za-z0-9._-]+\.md and "
+    r"follow it\."
+)
 TOOL_RESULT = "tool_result"
 
 
@@ -41,10 +52,13 @@ class Source(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class Prompt(msgspec.Struct, frozen=True, kw_only=True):
-    """One record of a transcript, as far as a prompt's origin needs it."""
+    """One record of a transcript, as far as a prompt's origin needs it, with the folder its
+    session ran in and the session's id, which a reader of the owner's words names."""
 
     kind: str = msgspec.field(default="", name="type")
     timestamp: str | None = None
+    cwd: str | None = None
+    session: str | None = msgspec.field(default=None, name="sessionId")
     meta: bool = msgspec.field(default=False, name="isMeta")
     sidechain: bool = msgspec.field(default=False, name="isSidechain")
     compacted: bool = msgspec.field(default=False, name="isCompactSummary")
@@ -116,4 +130,4 @@ def by_person(prompt: Prompt, words: str, *, first: bool) -> bool:
         or kind not in {None, HUMAN}
     ):
         return False
-    return not (first and claude_transcript.LAUNCH.fullmatch(words.strip()))
+    return not (first and BRIEFED.fullmatch(words.strip()))

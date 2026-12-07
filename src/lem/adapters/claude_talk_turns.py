@@ -55,7 +55,7 @@ class Reader:
         human = record.origin is not None and record.origin.kind == "human"
         if record.meta or record.compacted or not human:
             return
-        text, args = typed(record)
+        text, args = typed(record.prompt())
         if text:
             self.turns.append(
                 Turn(who="owner", at=record.timestamp, text=text, args=args)
