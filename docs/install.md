@@ -138,7 +138,10 @@ base into the worktree. Each command must be safe to run again.
 
 With this optional queue, a retro finds a correction that you gave more than one time. A hook sends
 each message that you type, with the agent's message before it, to the Jev decision model. Commands
-that start with `/` stay local.
+that start with `/` stay local. A message that you did not type also stays local, such as a
+scheduled prompt or the first message of Lem to a task. When Lem cannot tell who wrote a message,
+it sends it, and writes one line in its log. Without the queue, the retro still reads your words on
+this computer.
 
 The queue is on or off for your computer, in every repository on it. `/lem init` asks you one time
 for each computer. When the queue is on, it needs `JEV_API_KEY` in the environment. The default
