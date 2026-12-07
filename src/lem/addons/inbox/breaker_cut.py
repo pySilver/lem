@@ -8,7 +8,7 @@ is (`model/decisions/parts.py`), none for a heading the template does not name.
 
 from itertools import pairwise
 
-from lem.model.criteria import fences
+from lem.model.criteria import fences, layout
 from lem.model.decisions import document
 from lem.records.base import Frozen
 
@@ -25,15 +25,6 @@ class Part(Frozen, frozen=True, kw_only=True):
     named: str | None = None
     heading: str | None = None
     body: tuple[str, ...] = ()
-
-
-def code_lines(rows: list[str]) -> frozenset[int]:
-    """The numbers of the lines inside a code fence, its marks too; a fence that never closes
-    runs to the end of the document, as Lem reads it everywhere else."""
-    code: set[int] = set()
-    for fence in fences.fences(rows):
-        code.update(range(fence.first, fence.last + 1))
-    return frozenset(code)
 
 
 def headed(piece: list[str]) -> Part:
@@ -74,7 +65,7 @@ def parts_of(text: str) -> tuple[Part, ...]:
     """The parts of the document `text`, in its order: the text before the first `## `
     heading, when it holds any, then each part a `## ` heading opens."""
     rows = text.splitlines()
-    code = code_lines(rows)
+    code = layout.code_of(fences.fences(rows))
     pieces = pieces_of(rows, code)
     lead = titled(pieces[0], document.title_line(rows, code))
     rest = tuple(map(headed, pieces[1:]))
