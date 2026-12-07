@@ -9,13 +9,23 @@ read inside it (`model/asks/placed.py`, `criteria_kept`): in a talk it waits in 
 attaches nothing, and otherwise it goes to the Inbox with the copy attached. The check of a task
 that goes alone runs again there (`criteria_put.asked_of_him`): a "go alone" said since the
 session's first check refuses the ask in the write, and nothing of it goes on record but its
-stored file."""
+stored file. The standard track's page carries the explainer the session names, whose line its
+stored file holds under its title, and which an ask of the Inbox attaches (`explained.py`); a
+write that refuses it for its explainer leaves no stored file."""
 
+from dataclasses import dataclass
 from functools import partial
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 from typing import TYPE_CHECKING
 
-from lem.app.asks import criteria_draft, placing, stored, taking
+from lem.app.asks import (
+    criteria_draft,
+    explained,
+    explainer_checks,
+    placing,
+    stored,
+    taking,
+)
 from lem.app.decisions.writing import updated
 from lem.kernel import clock, files
 from lem.model.asks import criteria_text, made, reading
@@ -27,34 +37,65 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Given:
+    """What the session gives beside the criteria: the file of its cards, and the explainer
+    page of the standard track's set."""
+
+    cards: Path | None = None
+    explainer: explained.Named = explained.NONE
+
+
+# A call that gives no cards and names no explainer.
+NOTHING = Given()
+
+
 def copy_of(ask: Ask) -> str:
     """The path of the copy of the criteria in the ask's folder."""
     return str(PurePosixPath(ask.path).with_name(criteria_draft.COPY))
 
 
 def stored_ask(
-    here: Here, record: Record, draft: criteria_draft.Drafted
+    here: Here, record: Record, draft: criteria_draft.Drafted, named: explained.Named
 ) -> tuple[Ask, str]:
-    """The task's next ask of the draft, its file and the copy stored once; and its digest."""
+    """The task's next ask of the draft, with the explainer `named` names, its file with the
+    explainer's line under its title and the copy stored once; and its digest."""
     number = len(record.task.asks) + 1
     parsed = reading.read(draft.markdown, str(here.sheet))
-    ask = made.made(here.slug, number, parsed, draft.kind, clock.now())
-    digested = stored.stored(draft.markdown, here.sheet, here.folder, ask)
+    ask = explained.on(
+        made.made(here.slug, number, parsed, draft.kind, clock.now()), named
+    )
+    shown = explained.shown(draft.markdown, record, here.folder, named)
+    digested = stored.stored(shown, here.sheet, here.folder, ask)
     files.write_whole(here.folder / copy_of(ask), draft.copy.encode())
     return ask, digested
 
 
-def written(here: Here, record: Record, raw: bytes, cards: Cards | None = None) -> Ask:
+def written(
+    here: Here,
+    record: Record,
+    raw: bytes,
+    cards: Cards | None = None,
+    named: explained.Named = explained.NONE,
+) -> Ask:
     """The criteria's ask on record with its stored file and its copy, in its place, before
-    any send; the session's cards `cards` after the criteria."""
+    any send; the session's cards `cards` after the criteria, and the explainer `named`
+    names."""
     draft = criteria_draft.drafted(here, record, raw, cards)
     wait = criteria_text.wait_of(record.task, draft.shown)
-    ask, digested = stored_ask(here, record, draft)
+    ask, digested = stored_ask(here, record, draft, named)
     bound = made.bound(ask, digested, replaces=None, criteria=wait)
     return kept_in_place(here, bound)
 
 
 def kept_in_place(here: Here, ask: Ask) -> Ask:
     """The criteria's ask `ask` as its write kept it in its place."""
-    change = partial(placing.criteria_placing, ask=ask, copy=copy_of(ask))
-    return taking.found(updated(here.workspace.state, here.slug, change), ask.id)
+    change = partial(
+        placing.criteria_placing,
+        ask=ask,
+        copy=copy_of(ask),
+        found=explained.found(here.folder, ask.explainer),
+    )
+    with explainer_checks.kept_or_removed(here.folder, ask):
+        saved = updated(here.workspace.state, here.slug, change)
+    return taking.found(saved, ask.id)

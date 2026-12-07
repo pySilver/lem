@@ -1,0 +1,327 @@
+"""The asks carry their explainer (task 2 of `docs/plans/2026-12-07-explainer-at-each-approval.md`):
+criterion 1, a page that reaches the owner has its explainer page before it reaches him, and one
+with none is stopped while a line needs none; criterion 2, the stored question holds one line
+"Explainer:" with the link and the path under its title, and the Inbox's message attaches the
+page; criterion 8, the stop at the put names the skill and `lem doctor`."""
+
+import json
+import re
+from datetime import UTC, datetime
+from typing import TYPE_CHECKING
+
+import msgspec
+import pytest
+
+from fakes.plannotator import FakePlannotator
+from fakes.records import record
+from lem.app.asks import criteria_ask, criteria_put, explained, page_start
+from lem.app.asks.page_where import Where
+from lem.cli import lazy
+from lem.kernel.errors import Refusal
+from lem.model.asks import placed
+from lem.model.task.explainer_address import Bases
+from lem.records.asks import Ask, Question
+from lem.records.busy import Busy
+from lem.store import places
+from unit.asks import world
+from unit.criteria.world import FULL
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.ports.plannotator_inbox import Message
+
+BASES = Bases(
+    local="http://127.0.0.1:4537",
+    tailnet="http://macbook.tail1234.ts.net:4537",
+    host="macbook",
+    workspace="shop",
+)
+CLOSED = msgspec.structs.replace(BASES, tailnet=None)
+TASK_PAGES = f"macbook/shop/tasks/{world.SLUG}/explainer"
+LINE = re.compile(r"^Explainer: .*$", re.MULTILINE)
+
+
+@pytest.fixture
+def checkout(tmp_path: Path) -> Path:
+    """The task in its interview, a talk: its asks wait in the session."""
+    found = world.workspace(tmp_path / "shop")
+    world.task(found)
+    return found
+
+
+@pytest.fixture
+def fake() -> FakePlannotator:
+    return FakePlannotator(session=world.SESSION)
+
+
+def page_path(checkout: Path, name: str) -> Path:
+    """The absolute path of the explainer page `name` in the task's folder."""
+    return world.folder_of(checkout) / "explainer" / name
+
+
+def stored_text(checkout: Path, ask: Ask) -> str:
+    """The ask's stored question."""
+    return (world.folder_of(checkout) / ask.path).read_text(encoding="utf-8")
+
+
+def where_of(checkout: Path) -> Where:
+    """The task as `lem ask page` finds it."""
+    folder = world.folder_of(checkout)
+    return Where(state=checkout / places.STATE, slug=world.SLUG, folder=folder)
+
+
+def put_refused(
+    checkout: Path, fake: FakePlannotator, text: str, named: explained.Named
+) -> Refusal:
+    """The refusal of the put of `text` with the explainer `named` names."""
+    path = world.ask_file(checkout.parent / "session", text)
+    with pytest.raises(Refusal) as refused:
+        world.put_ask(checkout, fake, path, named=named)
+    return refused.value
+
+
+def criteria_body(checkout: Path, fake: FakePlannotator, bases: Bases) -> Message:
+    """The Inbox's message of the criteria's ask of FULL, with its explainer `criteria-1.html`
+    and the board's base addresses `bases`."""
+    world.inbox_criteria_task(checkout, FULL)
+    name = world.explainer(checkout, kind="criteria").name
+    given = criteria_ask.Given(explainer=explained.Named(name=name, bases=bases))
+    criteria_put.put(checkout, world.SLUG, world.SESSION, fake, given)
+    ((_, message),) = fake.messages
+    return message
+
+
+# ---- criterion 1: the interview's page has its explainer before it reaches him ----
+
+
+def test_criterion_1_the_interviews_page_carries_its_explainer_and_opens(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    name = world.explainer(checkout, kind="interview").name
+    assert name == "interview-1.html"
+    path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
+    named = explained.Named(name=name, bases=BASES)
+    said = world.put_ask(checkout, fake, path, named=named)
+    ask = world.ask_of(checkout)
+    assert (ask.kind, ask.place, ask.explainer, ask.attachments) == (
+        "page",
+        "session",
+        "interview-1.html",
+        (),
+    )
+    assert said.say == f"A page over the session: lem ask page {world.SLUG} {ask.id}"
+    assert fake.messages == []
+    opened = page_start.checked(where_of(checkout), ask.id, fake, again=False)
+    assert opened.id == ask.id
+
+
+def test_criterion_1_a_page_with_no_explainer_is_stopped_and_nothing_stays(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    refusal = put_refused(checkout, fake, world.INTERVIEW_ASK, explained.NONE)
+    assert refusal.code == "explainer-missing"
+    assert "names no explainer page" in refusal.why
+    assert world.read(checkout).task.asks == ()
+    assert not any((world.folder_of(checkout) / "ask").glob("*"))
+    assert fake.messages == []
+
+
+def test_criterion_1_an_explainer_whose_file_is_not_there_is_stopped(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    for name in ("interview-7.html", "../criteria.md"):
+        named = explained.Named(name=name)
+        refusal = put_refused(checkout, fake, world.INTERVIEW_ASK, named)
+        assert refusal.code == "explainer-missing"
+        assert "which is not in the task's folder" in refusal.why
+    assert world.read(checkout).task.asks == ()
+
+
+def test_criterion_1_a_page_in_the_inbox_with_no_explainer_is_stopped_before_its_send(
+    tmp_path: Path, fake: FakePlannotator
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_task(checkout)
+    refusal = put_refused(checkout, fake, world.INTERVIEW_ASK, explained.NONE)
+    assert refusal.code == "explainer-missing"
+    assert fake.messages == []
+
+
+def test_criterion_1_a_line_needs_no_explainer(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    path = world.ask_file(checkout.parent / "session", world.LINE_ASK)
+    said = world.put_ask(checkout, fake, path, named=explained.NONE)
+    ask = world.ask_of(checkout)
+    assert (said.kind, ask.explainer) == ("line", None)
+    assert LINE.search(stored_text(checkout, ask)) is None
+
+
+def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
+    task_record = record(world.SLUG, status="shaping", hold=world.INTERVIEW)
+    question = Question(
+        number=1,
+        block="question",
+        prompt="Which export form?",
+        options=("A", "B"),
+        recommended="A",
+    )
+    ask = Ask(
+        id="q1-20261207T090000Z",
+        kind="page",
+        path="ask/q1-20261207T090000Z/question.md",
+        digest="d",
+        title="The export form",
+        thread=world.SLUG,
+        idempotency_key="lem-k",
+        asked=world.EARLY,
+        questions=(question,),
+    )
+    busy = Busy(word="busy", at=world.EARLY, machine="macbook")
+    now = datetime(2026, 12, 7, 9, tzinfo=UTC)
+    _, done = placed.placed(task_record, ask, busy, now, found=False)
+    assert done.taken
+    with pytest.raises(Refusal) as refused:
+        placed.placed(task_record, ask, None, now, found=False)
+    assert refused.value.code == "explainer-missing"
+
+
+def test_criterion_1_a_page_whose_explainer_is_gone_does_not_open(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
+    world.put_ask(checkout, fake, path)
+    ask = world.ask_of(checkout)
+    assert ask.explainer is not None
+    page_path(checkout, ask.explainer).unlink()
+    with pytest.raises(Refusal) as refused:
+        page_start.checked(where_of(checkout), ask.id, fake, again=False)
+    assert refused.value.code == "explainer-missing"
+    assert f"lem ask close {world.SLUG} {ask.id}" in refused.value.fix
+
+
+def test_criterion_1_the_put_takes_its_explainer_on_the_command_line(
+    checkout: Path,
+    fake: FakePlannotator,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    monkeypatch.setattr("lem.app.asks.inbox.bound", lambda folder, environ: fake)
+    name = world.explainer(checkout, kind="interview").name
+    assert name is not None
+    path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
+    argv = ["--repo", str(checkout), "ask", "put", world.SLUG, "--file", str(path)]
+    assert lazy.main([*argv, "--explainer", "interview-9.html"]) == 1
+    refused = json.loads(capsys.readouterr().out)
+    assert refused["refusal"]["code"] == "explainer-missing"
+    assert lazy.main([*argv, "--explainer", name]) == 0
+    capsys.readouterr()
+    assert world.ask_of(checkout).explainer == name
+
+
+# ---- criterion 2: one line under the title, and the page attached in the Inbox ----
+
+
+def test_criterion_2_the_criteria_in_the_inbox_open_with_the_line_and_attach_the_page(
+    tmp_path: Path, fake: FakePlannotator
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    message = criteria_body(checkout, fake, BASES)
+    path = page_path(checkout, "criteria-1.html")
+    link = f"{BASES.tailnet}/{TASK_PAGES}/criteria-1.html"
+    head = message.body.split("\n")[:4]
+    assert head == [
+        f"# The criteria of {world.SLUG}",
+        "",
+        f"Explainer: [criteria-1.html]({link}) `{path}`",
+        "",
+    ]
+    assert message.body.index(":::question") > message.body.index("Explainer:")
+    assert message.attachments[-1] == str(path)
+    assert len(message.attachments) == 2
+    ask = world.ask_of(checkout)
+    assert (ask.place, ask.explainer) == ("inbox", "criteria-1.html")
+
+
+def test_criterion_2_with_the_door_closed_the_inbox_line_holds_the_path_alone(
+    tmp_path: Path, fake: FakePlannotator
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    message = criteria_body(checkout, fake, CLOSED)
+    path = page_path(checkout, "criteria-1.html")
+    assert LINE.findall(message.body) == [f"Explainer: `{path}`"]
+    assert message.attachments[-1] == str(path)
+
+
+def test_criterion_2_a_page_at_the_mac_links_the_boards_local_address(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    name = world.explainer(checkout, kind="interview").name
+    assert name is not None
+    path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
+    named = explained.Named(name=name, bases=BASES)
+    world.put_ask(checkout, fake, path, named=named)
+    text = stored_text(checkout, world.ask_of(checkout))
+    link = f"{BASES.local}/{TASK_PAGES}/{name}"
+    lines = text.split("\n")
+    assert lines[:3] == [
+        "# The export of notes in order",
+        "",
+        f"Explainer: [{name}]({link}) `{page_path(checkout, name)}`",
+    ]
+    assert lines[4] == "Three questions before the criteria."
+
+
+def test_criterion_2_a_page_in_the_inbox_attaches_its_explainer(
+    tmp_path: Path, fake: FakePlannotator
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_task(checkout)
+    path = world.ask_file(tmp_path / "session", world.INTERVIEW_ASK)
+    world.put_ask(checkout, fake, path)
+    ((_, message),) = fake.messages
+    ask = world.ask_of(checkout)
+    assert ask.explainer is not None
+    assert message.attachments == (str(page_path(checkout, ask.explainer)),)
+    assert LINE.findall(message.body) == [
+        f"Explainer: `{page_path(checkout, ask.explainer)}`"
+    ]
+
+
+# ---- criterion 8: the stop at the put names the skill and lem doctor ----
+
+
+def test_criterion_8_the_stop_at_the_put_names_the_skill_and_lem_doctor(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    refusal = put_refused(checkout, fake, world.INTERVIEW_ASK, explained.NONE)
+    assert "plannotator-visual-explainer" in refusal.fix
+    assert f"lem task explainer {world.SLUG} --kind" in refusal.fix
+    assert "run lem doctor" in refusal.fix
+
+
+def test_criterion_8_the_criteria_page_with_no_explainer_is_stopped(
+    tmp_path: Path, fake: FakePlannotator
+) -> None:
+    checkout = world.workspace(tmp_path / "shop")
+    world.criteria_task(checkout, FULL)
+    with pytest.raises(Refusal) as refused:
+        criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
+    assert refused.value.code == "explainer-missing"
+    assert "run lem doctor" in refused.value.fix
+    assert world.read(checkout).task.asks == ()
+    assert not any((world.folder_of(checkout) / "ask").glob("*"))
+
+
+# ---- the two-release rule: an ask of the release before names no explainer ----
+
+
+def test_an_ask_of_the_release_before_reads_with_no_explainer_and_keeps_its_keys() -> (
+    None
+):
+    old = msgspec.json.decode(msgspec.json.encode(world.OLD_ASK), type=Ask)
+    assert old.explainer is None
+    written = json.loads(msgspec.json.encode(old))
+    assert "explainer" not in written
+    assert world.keys_of(world.OLD_ASK) <= world.keys_of(written)

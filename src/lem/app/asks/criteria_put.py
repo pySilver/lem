@@ -16,8 +16,10 @@ It has one place
 set and one line for the fast track's one criterion, with nothing sent, no copy attached and no
 Inbox that must run; otherwise the task's thread in his Inbox, which gives every question a box
 for his note, with a copy of the same criteria attached, so a note on a line comes back with that
-line. It is written before its send (`criteria_ask.py`), which reads its place in that write;
-sent, when its place is the Inbox, as the session that runs the command; and each effect an older
+line. The page carries the explainer the session made for it (`explained.py`): its line under the
+title, and in the Inbox the page attached beside the copy; the write refuses a page without it.
+It is written before its send (`criteria_ask.py`), which reads its place in that write; sent,
+when its place is the Inbox, as the session that runs the command; and each effect an older
 criteria's ask owes runs after it.
 
 In a task that goes alone now and whose criteria wait for no yes of his, the ask is refused before
@@ -58,19 +60,21 @@ def put(
     slug: str,
     claude: str | None,
     plannotator: Plannotator,
-    cards: Path | None = None,
+    given: criteria_ask.Given = criteria_ask.NOTHING,
 ) -> Put:
-    """Ask the owner's yes to the criteria that wait for it, with the session's cards of the
-    file `cards` after them, in its one place: sent as the session when that is the Inbox,
-    which must run then."""
+    """Ask the owner's yes to the criteria that wait for it, with the session's cards of
+    `given` after them and its explainer, in its one place: sent as the session when that is
+    the Inbox, which must run then."""
     here = where.acting_of(folder, slug)
     asked_of_him(here)
     raw = texts.bytes_of(here.sheet, "the criteria that wait for the owner's yes")
-    checked_cards = criteria_parts.checked(here, raw, cards)
+    checked_cards = criteria_parts.checked(here, raw, given.cards)
     if not place.talk(here.read().task, alone_read.word()):
         inboxes.running(plannotator)
     with locks.held(here.folder / recorded.LOCK):
-        done = criteria_ask.written(here, here.read(), raw, checked_cards)
+        done = criteria_ask.written(
+            here, here.read(), raw, checked_cards, given.explainer
+        )
     if done.place == place.IN_INBOX:
         done = send.sent(
             plannotator,

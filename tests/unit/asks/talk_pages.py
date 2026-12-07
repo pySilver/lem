@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.asks import criteria_put
 from lem.app.criteria import persona
 from lem.app.owner import busy
 from lem.app.tasks import alone, alone_reach
@@ -74,7 +73,7 @@ def criteria_asked(checkout: Path, fake: Pages, shape: Shape | None = None) -> P
     world.task(checkout, world.SLUG, hold=world.CRITERIA, **fields)
     path = world.folder_of(checkout) / "criteria.md"
     path.write_text(FULL, encoding="utf-8")
-    criteria_put.put(checkout, world.SLUG, world.SESSION, fake)
+    world.put_criteria(checkout, world.SLUG, world.SESSION, fake)
     assert (world.ask_of(checkout).place, world.ask_of(checkout).kind) == (
         "session",
         "page",
