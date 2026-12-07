@@ -65,6 +65,19 @@ class Note(Frozen, frozen=True, kw_only=True):
     page: int | None = None
     words: str
 
+    def came_from(self) -> str:
+        """Where the words came from: the Inbox reply, the page, or the session where they
+        were typed."""
+        if self.reply is not None:
+            return f"the reply {self.reply}"
+        if self.page is not None:
+            return f"page {self.page}"
+        return "the words typed here"
+
+    def said(self) -> str:
+        """The words and where they came from, as a refusal names them."""
+        return f"{self.words!r} from {self.came_from()}"
+
 
 class CriteriaTook(Frozen, frozen=True, kw_only=True):
     """The owner's answer to the criteria as Lem read it: the wait's question, the reading, the
@@ -100,3 +113,12 @@ class Took(Frozen, frozen=True, kw_only=True):
     held: tuple[str, ...] = ()
     criteria: CriteriaTook | None = None
     words: tuple[WordTaken, ...] = ()
+
+    def noted(self) -> str:
+        """The owner's notes, each with where it came from, as the refusal of an effect that
+        failed after the take adds them: the take kept his replies as handled, so the refusal
+        is the one place that says them. Empty when he wrote none."""
+        if not self.notes:
+            return ""
+        listed = "; ".join(one.said() for one in self.notes)
+        return f"; the owner's own words, which the take gives as its notes: {listed}"
