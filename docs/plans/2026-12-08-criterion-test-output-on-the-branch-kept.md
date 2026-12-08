@@ -19,7 +19,7 @@ Size: full, because the change adds a key to the red record, a field to the revi
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_proof.py::test_each_entry_of_the_brief_names_its_branch_file_beside_its_base_file` in `tests/unit/landing/test_review_proof.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_green_proof.py::test_a_test_skipped_on_the_branch_is_no_proof_in_the_review_s_words` in `tests/unit/landing/test_green_proof.py`
 3. When the review takes no proof from a test, the pull request's reason gives the criterion, the review's sentence and the test's command (for example "criterion 2: no proof, the test was skipped on the branch (`sh tests/check.sh`)"), and it does not say that the test failed.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_green_proof.py::test_a_test_skipped_on_the_branch_is_no_proof_in_the_review_s_words` in `tests/unit/landing/test_green_proof.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_green_proof.py::test_a_no_is_a_reason_against_green_in_the_review_s_words` in `tests/unit/landing/test_green_proof.py`
 4. A run on record from the release before, which keeps no branch output, is not reused by the landing's checks: they run the criteria's tests again, so that the review always reads a branch output.
    1. Task gift-note ran its criteria's tests under Lem 0.4.26 at tip `abc123`; its record has no branch file.
    2. Lem is updated, and the landing's checks start on the same tip, with the same criteria and inputs.
