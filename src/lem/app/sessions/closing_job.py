@@ -94,7 +94,8 @@ def owned(here: Here, session: str) -> None:
 
 def job_of(terminal: Terminal, session: str) -> str | None:
     """The job's line of the session; refused for one no job started, None for one agterm
-    has no more."""
+    has no more, and refused when agterm cannot give its tree (`seen.Unlisted`)."""
+    # Read for its refusal only: the programs of the panes say nothing of an unreadable tree.
     seen.panes_of(terminal)
     found = seen.grounds_of(terminal)
     if session.upper() not in found:
