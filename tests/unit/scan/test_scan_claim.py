@@ -84,6 +84,22 @@ def test_a_second_scan_while_one_runs_says_since_when_and_where_and_writes_nothi
     assert snapshot(mac.folder) == before
 
 
+def test_a_scan_that_runs_in_another_window_is_not_taken_over(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path)
+    mac.checkout("lem")
+    mac.begin(SCAN)
+    del mac.terminal.panes[JOB]
+    mac.terminal.elsewhere[JOB] = mac.terminal.grounds.pop(JOB)
+    before = snapshot(mac.folder)
+    with pytest.raises(Refusal) as second:
+        mac.begin(SECOND, session="S-OTHER")
+    assert second.value.code == "running"
+    assert JOB in second.value.why
+    assert snapshot(mac.folder) == before
+
+
 def test_a_transcript_logged_twice_is_read_once(tmp_path: Path) -> None:
     mac = Mac(tmp_path)
     lem = mac.checkout("lem")
