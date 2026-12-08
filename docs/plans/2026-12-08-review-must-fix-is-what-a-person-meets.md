@@ -104,4 +104,11 @@ Mechanisms a repair added:
 
 No question was raised after the first turn, and no addition was refused as unpriced.
 
-What changed in the plan, by task: Task 1 took each repair (1 to 8) and now also changes `skills/lem/stages/land.md`, step 5 (question 6); the decisions on a secret (question 2) and on "where it blocks" (question 8) changed. Task 2 did not change in the talk.
+The ladder's decisions on the four design choices (`stages/plan.md`, step 5), each in the task's decisions log:
+
+- question 3, by the gate (checkable, criterion 2): B, "Left open" comes from the newest answered review of the change, never a silent attempt; a sentence of `stages/land.md`, step 6, in Task 1;
+- question 4, by the gate (cheap): A, the kept rule of Task 1, with a third option the judge named and nobody argued (limit the round after a gap fix to the lines since the clean round);
+- question 5, by the gate (cheap): A, the kept rule, the lines of the patches;
+- question 6, by the dialectic: B, `lem land file` files a should over the bar, in Task 3. The personas voted B 4 of 4 in two families against the kept A, and the antithesis found no break. A pick of the dialectic keeps the pull request not green: the owner reads it at the merge.
+
+What changed in the plan, by task: Task 1 took each repair (1 to 8) and the gate's pick on question 3, and now also changes `skills/lem/stages/land.md`, steps 5 and 6; the decisions on a secret (question 2) and on "where it blocks" (question 8) changed. Task 3, the app's filing of a should over the bar with its tests, is new from the dialectic's pick on question 6, and it replaces the session's item by hand of repair e35384695. Task 2 did not change.
