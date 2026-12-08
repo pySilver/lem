@@ -10,17 +10,25 @@ Size: full, because the change adds a key to the red record, a field to the revi
    1. Criterion 2's test prints `1 skipped` on the branch, with exit 0.
    2. The same test prints `1 failed` on the base, with exit 1.
    3. The run's record names `red/criterion-2.1-branch.log` (criterion 2, its first test), which holds `1 skipped`, and `red/criterion-2.1-base.log`, which holds `1 failed`, both in the task's folder, which git ignores.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_checks_red.py::test_a_skipped_test_keeps_its_words_on_the_branch_and_a_run_refused_on_the_way_keeps_none` in `tests/journeys/landing/test_checks_red.py`
 2. The review reads each test's branch output beside its base output, and it takes no proof from a test whose branch output shows it was skipped or ran no case.
    1. The brief's `proof` entry of criterion 2 names the base file and the branch file.
    2. The review reads `1 skipped` in the branch file.
    3. Its verdict on that entry says no, with "the test was skipped on the branch" as its why.
    4. The pull request is not green, and its reason for criterion 2 gives the review's why.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_proof.py::test_each_entry_of_the_brief_names_its_branch_file_beside_its_base_file` in `tests/unit/landing/test_review_proof.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_green_proof.py::test_a_test_skipped_on_the_branch_is_no_proof_in_the_review_s_words` in `tests/unit/landing/test_green_proof.py`
 3. When the review takes no proof from a test, the pull request's reason gives the criterion, the review's sentence and the test's command (for example "criterion 2: no proof, the test was skipped on the branch (`sh tests/check.sh`)"), and it does not say that the test failed.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_green_proof.py::test_a_test_skipped_on_the_branch_is_no_proof_in_the_review_s_words` in `tests/unit/landing/test_green_proof.py`
 4. A run on record from the release before, which keeps no branch output, is not reused by the landing's checks: they run the criteria's tests again, so that the review always reads a branch output.
    1. Task gift-note ran its criteria's tests under Lem 0.4.26 at tip `abc123`; its record has no branch file.
    2. Lem is updated, and the landing's checks start on the same tip, with the same criteria and inputs.
    3. The checks run the criteria's tests again, and the new record names a branch file for each test.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_red_branch_output.py::test_the_checks_do_not_take_a_passed_run_that_kept_no_branch_output` in `tests/unit/landing/test_red_branch_output.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_red_branch_output.py::test_passed_checks_beside_a_run_that_kept_no_branch_output_are_due_again` in `tests/unit/landing/test_red_branch_output.py`
 5. After Lem is updated while a task is open, the task's earlier test runs still read with no error, and the older Lem can still read what the new Lem writes.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_red_branch_output.py::test_a_run_of_the_release_before_is_read_and_the_new_keeps_each_old_key` in `tests/unit/landing/test_red_branch_output.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_red_branch_output.py::test_the_release_before_reads_a_run_the_new_code_writes` in `tests/unit/landing/test_red_branch_output.py`
 
 ## How it works
 
