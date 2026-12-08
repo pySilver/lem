@@ -7,8 +7,12 @@ each filed under the checkout's project.
 starts nothing (`statusCommand`). So each call of `inbox call` reads the status first, and with
 no Inbox that runs it is a refusal that names the Inbox, never an empty receipt, and no call of
 Lem starts an Inbox the owner stopped. `inbox status --json` exits 0, 1 or 2 with its report, and
-each is a status, not a failure.
+each is a status, not a failure. The list of the project's threads is a call that names no
+caller, so that it holds this project's threads and no other's (`CALLER`).
 """
+
+from dataclasses import replace
+from typing import TYPE_CHECKING
 
 import msgspec
 
@@ -19,7 +23,30 @@ from lem.ports.plannotator_inbox import InboxStatus, Message, Sent
 from lem.ports.plannotator_list import ThreadList, ThreadRow, list_call
 from lem.ports.plannotator_threads import Thread, ThreadRead
 
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+
 STATUS = ("inbox", "status", "--json")
+# The variables by which `plannotator inbox call` names its caller's session, and the folder of
+# that session's project (Plannotator 0.29.23, `SESSION_VARIABLES`, `INBOX_DSH_ROOT_SESSION_ENV`
+# and `INBOX_SESSION_PROJECT_ENV`, read in its program on 2026-12-07). With none of them, the
+# call is "nobody in particular" (`plannotator inbox --help`), and read_thread with no id lists
+# the project's threads alone: with a caller, it adds every thread of any project the owner
+# tagged that session in, or sent to it, and marks only the tagged ones (`tagged_you`), a thread
+# of this project too.
+CALLER = frozenset(
+    (
+        "PLANNOTATOR_SESSION_TAG",
+        "PLANNOTATOR_SESSION_PROJECT",
+        "PLANNOTATOR_VIBE_SESSION",
+        "T3CODE_THREAD_ID",
+        "PI_SESSION_ID",
+        "CODEX_THREAD_ID",
+        "QWEN_CODE_SESSION_ID",
+        "DSH_SESSION_ID",
+        "DSH_PLANNOTATOR_SESSION_ID",
+    )
+)
 # The exit statuses of `inbox status --json` that carry its report.
 REPORTS = frozenset((0, 1, 2))
 OPEN_INBOX = "plannotator inbox --open"
@@ -62,8 +89,10 @@ class InboxCalls(PlannotatorRun):
 
     def listed(self, limit: int) -> tuple[ThreadRow, ...]:
         """The checkout project's threads of any session, archived ones too, newest activity
-        first, up to `limit`."""
-        said = self.called("read_thread", list_call(limit, str(self.checkout)))
+        first, up to `limit`; a call that names no caller (`callerless`), so that no thread of
+        another project comes with them."""
+        alone = replace(self, environ=callerless(self.environ))
+        said = alone.called("read_thread", list_call(limit, str(self.checkout)))
         return decoded(said, ThreadList, f"{CALL} read_thread").threads
 
     def called(self, action: str, given: dict[str, object]) -> str:
@@ -80,3 +109,8 @@ class InboxCalls(PlannotatorRun):
         if ran.returncode:
             raise refused(ran, " ".join((PROGRAM, *args)))
         return ran.stdout
+
+
+def callerless(environ: Mapping[str, str]) -> dict[str, str]:
+    """`environ` with no variable that names a caller of `plannotator inbox call` (`CALLER`)."""
+    return {name: word for name, word in environ.items() if name not in CALLER}

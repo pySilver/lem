@@ -3,7 +3,7 @@ one short row each, newest activity first, up to its limit (Plannotator's
 `packages/server/inbox-mcp.ts`, read_thread and `InboxAgentThreadRow`, at its commit `8c71100` of
 2026-12-04)."""
 
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 
 # The Inbox's most rows in one list (`limit` of read_thread, `max(100)` in
 # `packages/server/inbox-mcp.ts` at `8c71100`).
@@ -21,13 +21,20 @@ class ThreadRow(Frozen, frozen=True, kw_only=True):
     owner's last message in it (None when he wrote none; the Inbox's own notes never count),
     whether he wrote in it something no agent read yet, and the computer it is on, for a row of
     another computer the Inbox is linked to (`machine`), which this computer's Inbox cannot
-    read by its id."""
+    read by its id; the moment of its newest message and of the owner's last one (`last_at`,
+    `last_person_at`), and whether the owner tagged the caller in it (`tagged_you`), a thread
+    of this project or of another one, which a list that names no caller never marks, as
+    `agentThreadRow` and the description of read_thread in Plannotator's
+    `packages/server/inbox-mcp.ts` name them (read in its program on 2026-12-07)."""
 
     thread_id: str
     thread_name: str | None
     last_person_message_id: str | None
     unread: bool = False
     machine: Far | None = None
+    last_at: Moment | None = None
+    last_person_at: Moment | None = None
+    tagged_you: bool = False
 
 
 class ThreadList(Frozen, frozen=True, kw_only=True):

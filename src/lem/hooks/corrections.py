@@ -5,7 +5,9 @@ It reads the message (`prompt`) only where `collect = true` under `[corrections]
 (`.lem/settings.toml`) whose state folder is this Lem's or empty: with no such line, a file that
 does not read, or a folder of Lem 0.3, it sends nothing, since a message leaves the machine only on
 his yes. An empty message, a slash command and the text an agent's machinery puts into a user turn
-are no message of his.
+are no message of his. The event names no origin of a prompt, so the hook tests its text alone and
+waits for nothing: the worker drops a prompt no person typed by the session's transcript, which
+the hook names to it (`addons/corrections/turn.py`).
 
 A message is claimed for one judgment (`claims.py`), written as one correction and handed to the
 worker that asks Jev (`handoff.py`). With no session id nothing tells this message from the same
@@ -103,7 +105,13 @@ def handed(
     cwd = os.path.realpath(
         raw.text(found, "cwd") or environ.get("CLAUDE_PROJECT_DIR") or "."
     )
-    body = handoff.correction(session, cwd, prompt, raw.text(found, "transcript_path"))
+    body = handoff.correction(
+        session,
+        cwd,
+        prompt,
+        raw.text(found, "transcript_path"),
+        raw.text(found, "prompt_id"),
+    )
     claim = claimed(state, session, prompt)
     if claim is None:
         return

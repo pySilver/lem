@@ -2,10 +2,13 @@
 
 The hook writes the message as one correction, the JSON object of `records.corrections.Correction`
 with the keys msgspec writes for it (`at`, `session`, `cwd`, `owner`, `previous`; Jev's
-probability is the worker's), into a file of its own in `corrections-waiting/` of the state
-folder, readable by the owner alone. Then it starts `lem corrections worker PATH`, the `lem` beside
-this hook's Python, as a process of its own in a new session, and returns: the session never waits
-for Jev. A failure goes to `corrections.log` beside the queue, never to the conversation.
+probability is the worker's), and beside them the keys of `records.corrections.Waiting`, which
+the queue never holds: `transcript`, the session's transcript, and `prompt_id`, the prompt's id,
+each when the hook's event gave it, for the worker's test of who typed the message. It goes into
+a file of its own in `corrections-waiting/` of the state folder, readable by the owner alone. Then
+it starts `lem corrections worker PATH`, the `lem` beside this hook's Python, as a process of its
+own in a new session, and returns: the session never waits for Jev. A failure goes to
+`corrections.log` beside the queue, never to the conversation.
 """
 
 import io
@@ -29,9 +32,12 @@ def moment() -> str:
     return time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
 
 
-def correction(session: str, cwd: str, prompt: str, talk: str) -> bytes:
+def correction(
+    session: str, cwd: str, prompt: str, talk: str, prompt_id: str = ""
+) -> bytes:
     """The correction of the message `prompt`, typed in `cwd` in the Claude Code session
-    `session`, after the agent's last text in the transcript `talk`."""
+    `session`, after the agent's last text in the transcript `talk`, with that transcript and
+    the prompt's id `prompt_id` when the event gave them."""
     body = {
         "at": moment(),
         "session": session,
@@ -39,6 +45,10 @@ def correction(session: str, cwd: str, prompt: str, talk: str) -> bytes:
         "owner": prompt,
         "previous": transcript.last_text(talk) or NO_PREVIOUS,
     }
+    if talk:
+        body["transcript"] = talk
+    if prompt_id:
+        body["prompt_id"] = prompt_id
     return json.dumps(body).encode()
 
 

@@ -94,10 +94,11 @@ def own_transcript(environ: Mapping[str, str]) -> Path:
     return found[0]
 
 
-def typed(record: Record) -> tuple[str, str | None]:
-    """The words the owner typed, and a slash command's arguments: a `/lem` line is kept as
-    he typed it, `/lem ARGS` (Claude Code names a plugin's skill `/lem:lem`)."""
-    text = record.prompt().strip()
+def typed(prompt: str) -> tuple[str, str | None]:
+    """The words the owner typed in the prompt text `prompt` (`Record.prompt`), and a slash
+    command's arguments: a `/lem` line is kept as he typed it, `/lem ARGS` (Claude Code names a
+    plugin's skill `/lem:lem`)."""
+    text = prompt.strip()
     name = COMMAND.search(text)
     if name is None or not text.startswith(("<command-message>", "<command-name>")):
         return text, None

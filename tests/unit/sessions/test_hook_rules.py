@@ -272,7 +272,12 @@ def test_a_correction_has_the_keys_msgspec_writes_for_its_struct() -> None:
     body = handoff.correction("c1", "/repo", "fix the login", "/none.jsonl")
     decoded = msgspec.json.decode(body, type=Correction)
     assert decoded.previous == handoff.NO_PREVIOUS
-    assert json.loads(msgspec.json.encode(decoded)) == json.loads(body)
+    # beside the correction's keys, the transcript (and the prompt's id when the event gives
+    # one), which the queue never holds and the worker reads to tell who typed the message
+    written = json.loads(body)
+    assert written.pop("transcript") == "/none.jsonl"
+    assert "prompt_id" not in written
+    assert json.loads(msgspec.json.encode(decoded)) == written
 
 
 def test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_it_is_off(

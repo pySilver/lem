@@ -299,9 +299,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   a far service: "I want to read the ticket and move it". A task starts from an item in a session
   he types in, and Lem makes no ticket and no card from an item unless he asks. (2026-11-17,
   2026-12-03, 2026-12-05)
-- **No setting counts the tasks that run. A night works its items one after another.** No key limits
-  the tasks that run, and nothing stops a start; a night takes four items at most, or the N of `/lem
-  night N`. (2026-11-18)
+- **No setting counts the tasks that run; a night works one item, or the N of `/lem night N` one
+  after another, and opens nothing while another task builds.** No key limits the tasks that run,
+  and nothing stops a task he starts. A night: "one a time"; while another task builds, "no point to
+  start a new task then". (2026-11-18, 2026-12-07)
 - **The Done column shows the newest ended tasks, and one setting says how long an ended task's
   files stay.** "keep `last N` done items"; one machine may set its own number in its
   `.lem/settings.local.toml`, not in `machine.toml`. (2026-11-21, 2026-12-05)
@@ -361,6 +362,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   `~/.config/lem/machine.toml`, and the hook works only on its yes.** It holds in every repository
   on that machine, and a repository's file may not hold it: "Looks like this settings `corrections`
   belongs on a machine level only". (2026-11-23)
+- **The retro reads this repository's task transcripts since the last retro, and the owner's words
+  from each channel: typed words, Plannotator notes, Inbox replies and question pages.** "It
+  should". The read across repositories stays outside Lem, since Lem knows one repository.
+  (2026-12-07)
 
 ## Choices of the maintaining session
 

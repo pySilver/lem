@@ -17,10 +17,14 @@ times:
 - On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
 - A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`.
   [A plan to read](#a-plan-to-read) tells how you answer.
-- When the session of a task does no work for 55 minutes, the board server opens a fresh session
-  one time. When that session also stops, the task waits for you as "stopped", or as "no work
-  seen" when the server cannot read its work. Look at the session in agterm first, because it can
-  still work. A click on its row on the board starts a fresh agent.
+- When the session of a task does no work for 45 minutes, the board server sends it the message
+  `lem: <task> status`. When the session still does no work 10 minutes later, the server opens
+  one fresh session beside it. The fresh session reads the state of the task and continues the
+  work. The server does this only when it can read the work of the session. When it cannot, it
+  opens no session, and the task waits for you as "no work seen". Look at the session in agterm
+  first, because it can still work. When the fresh session also does no work for 55 minutes, the
+  task waits for you as "session stopped". The server opens no second fresh session. A click on
+  the row on the board opens a fresh session.
 - A step of an open pull request, or of the cleanup after a merge, can be due with no work on
   it in the session. After 45 minutes, the task waits for you with the name of the
   step, when it has no other row. With the Inbox on, the row goes there as a note. Go to the

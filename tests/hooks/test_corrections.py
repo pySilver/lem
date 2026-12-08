@@ -1,9 +1,10 @@
 """The `corrections` hook: on the machine's yes, in a repository that uses Lem, the owner's message
 is claimed for one judgment, written as one correction (`records.corrections.Correction`, the keys
-msgspec writes) into the queue's folder of the state, and handed to `lem corrections worker PATH`,
-started detached. A hook registered twice judges each message once. With no yes, in a folder of
-Lem 0.3, or from an app that cannot start its worker, it writes no file at all: also no stamp of
-his last message (`heard`), which went with the pick by time.
+msgspec writes, and beside them the transcript and the prompt's id of
+`records.corrections.Waiting`) into the queue's folder of the state, and handed to
+`lem corrections worker PATH`, started detached. A hook registered twice judges each message once.
+With no yes, in a folder of Lem 0.3, or from an app that cannot start its worker, it writes no file
+at all: also no stamp of his last message (`heard`), which went with the pick by time.
 
 The worker here is the stand-in `lem` of `claude_code.stand_in`: it writes down its call and the
 correction it was given.
@@ -77,9 +78,14 @@ def transcript(folder: Path) -> Path:
 
 
 def typed(
-    cwd: Path, session: str = "c1", prompt: str = PROMPT, talk: str = ""
+    cwd: Path,
+    session: str = "c1",
+    prompt: str = PROMPT,
+    talk: str = "",
+    prompt_id: str | None = None,
 ) -> bytes:
-    """A UserPromptSubmit event of the owner's message `prompt`."""
+    """A UserPromptSubmit event of the owner's message `prompt`, with the prompt's id when
+    `prompt_id` names one."""
     event = {
         "hook_event_name": "UserPromptSubmit",
         "prompt": prompt,
@@ -87,6 +93,8 @@ def typed(
         "session_id": session,
         "transcript_path": talk,
     }
+    if prompt_id is not None:
+        event["prompt_id"] = prompt_id
     return json.dumps(event).encode()
 
 
@@ -102,7 +110,7 @@ def test_a_message_is_handed_to_the_worker_as_one_correction(tmp_path: Path) -> 
     talk = transcript(tmp_path)
     ran = hooked(
         "corrections",
-        typed(tmp_path / "repo", talk=str(talk)),
+        typed(tmp_path / "repo", talk=str(talk), prompt_id="p1"),
         LEM_HOOK_BIN=str(hook),
         XDG_CONFIG_HOME=yes_home(tmp_path / "config"),
     )
@@ -121,7 +129,12 @@ def test_a_message_is_handed_to_the_worker_as_one_correction(tmp_path: Path) -> 
         NEWEST,
     )
     assert correction.cwd == str((tmp_path / "repo").resolve())
-    assert json.loads(msgspec.json.encode(correction)) == json.loads(body)
+    # beside the correction's keys, the transcript and the prompt's id, which the queue never
+    # holds and the worker reads to tell who typed the message
+    written = json.loads(body)
+    turn = {key: written.pop(key) for key in ("transcript", "prompt_id")}
+    assert turn == {"transcript": str(talk), "prompt_id": "p1"}
+    assert json.loads(msgspec.json.encode(correction)) == written
 
 
 def test_the_hook_requires_a_team_file_in_the_worktree_where_the_owner_typed(
