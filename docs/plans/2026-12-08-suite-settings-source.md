@@ -88,12 +88,19 @@ the files it runs, so the report can say what this part adds.
    - C121: in each of five states (HEAD on the base; HEAD on another branch with `origin/HEAD`;
      the same with no `origin/HEAD`; a base that names another base; no commit of the file yet),
      `lem.hooks.team_file.team_text` and `lem.settings.base.team_text` give the same bytes.
-   - C125: the run of "How it works". The landing's read is
-     `lem.app.landing.world.rules` for checks and `land`, and the topics the review's brief takes
-     (`lem.app.landing.review`, `team_of(context.workspace.checkout).flow.topics`), each reached
-     through the workspace of the worktree (`lem.store.places.workspace`). The test proves it can
-     fail: it reads the worktree's own file once with the same reader, and asserts that this read
-     gives the branch's two topics.
+   - C125: the run of "How it works". Each read goes through the code the landing runs, from
+     the workspace of the worktree (`lem.store.places.workspace(worktree)`), and the test never
+     writes the reader's expression again: checks and `land` through
+     `lem.app.landing.world.rules(workspace)`; the topics through `lem.app.landing.review.briefed`
+     itself, on a `frame.Context` with that workspace, where `jev_items.asked`, `propose_seen.span`
+     and `review.known` are replaced with `monkeypatch`, and `review_brief.made` with a recorder
+     that keeps the `topics` it gets and stops the call before anything is written. The test
+     asserts the topics the recorder got. It proves it can fail in two ways: the branch's
+     committed file, read with `git show feature/lift:.lem/settings.toml` and `tomllib`, holds the
+     two topics; and with `lem.settings.base.team_text` replaced by a reader that returns the
+     worktree's own bytes, the same `briefed` call gives the two topics. `team_of(worktree)` is no
+     such proof: a linked worktree's `.git` is a file, so `base.team_text` finds no branch in it
+     and reads the base's commit (question 1 of the plan talk).
 
 ## Decisions
 
