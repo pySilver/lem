@@ -163,7 +163,7 @@ def test_the_shadow_ci_installs_claude_code_at_the_journeys_pin_before_the_landi
     workflow = WORKFLOWS / "shadow-ci.yml"
     steps = runs(workflow)
     (install,) = [run for run in steps if "claude.ai/install.sh" in run]
-    (landing,) = [run for run in steps if "tests --level landing" in run]
+    (landing,) = [run for run in steps if "tests --level gates" in run]
     lines = install.splitlines()
     assert [line for line in lines if "curl" in line and "|" in line] == []
     assert f'bash "$RUNNER_TEMP/claude-install.sh" {pin}' in lines

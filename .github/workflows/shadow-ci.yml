@@ -118,7 +118,8 @@ jobs:
             echo "BASE_SHA=$(git rev-parse "origin/$base")"
             echo "FORK_SHA=$(git merge-base "origin/$base" HEAD)"
           } >> "$GITHUB_ENV"
-      # The one command of a landing, checks.commands of .lem/settings.toml. CI and
+      # The one command of a landing, checks.commands of .lem/settings.toml: the six fast levels,
+      # which stop at the first that fails. CI and
       # GITHUB_ACTIONS go, since the Mac has neither: inline-snapshot reads either as a CI run and
       # prints a note after pytest's last line, which failed 18 cases of
       # tests/unit/core/test_runner.py on both runners of CI's run 46324858500 (2026-11-29);
@@ -131,7 +132,7 @@ jobs:
           log="$RUNNER_TEMP/landing.log"
           started=$(date +%s)
           set +e
-          env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests --level landing 2>&1 | tee "$log"
+          env -u CI -u GITHUB_ACTIONS sh -c '.venv/bin/python -I -B tests --level gates && .venv/bin/python -I -B tests --level unit && .venv/bin/python -I -B tests --level model && .venv/bin/python -I -B tests --level histories && .venv/bin/python -I -B tests --level contract && .venv/bin/python -I -B tests --level hooks' 2>&1 | tee "$log"
           statuses=("${PIPESTATUS[@]}")
           set -e
           {

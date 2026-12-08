@@ -32,26 +32,16 @@ protected = []
 [checks]
 # During the build, each builder runs only the tests of its own change. Before the pull request,
 # Lem runs these commands one time, at the root of the task's worktree.
-# One command: the test entry's landing level. It always runs the six fast levels (gates, unit,
-# model, histories, contract and hooks), and adds a slow level only when the task's diff against
-# origin/BASE (BASE is branch.base of the main checkout) reaches that level's ground: journeys for
-# tests/journeys/; browser for what the browser cases open, in two parts: a diff that reaches only
-# the site runs the site's cases (tests/browser/test_site_*.py), one that reaches only the board
-# runs the board's, and one that reaches both, or a file both read (uv.lock, pyproject.toml,
-# the files of tests/browser/ but its case files and site_server.py), runs the whole
-# level. tests/levels.py lists the ground of each. A diff of the test entry itself (tests/__main__.py, tests/levels.py,
-# tests/conftest.py, tests/fakes/, tests/fixtures/), or a diff the entry cannot read, runs every
-# level, and the last line says why. The last line names the levels that ran, the part of browser
-# when only one ran, the slow levels and the part it did not reach, and the files that brought in
-# each slow level that ran, and it ends with a note, which fails nothing, of each text for agents
-# the diff changes that is over its soft word limit, and of the sum over the total when the diff
-# changes a text for agents; of a diff the entry cannot read, the note names every text over its
-# soft word limit and the sum over the total. The entry runs the browser level one landing at a
-# time, under the lock file of `lem serial`, so it is no serial command here. What a landing does
-# not reach, the full level runs on main before each release ("A release" in AGENTS.md). Lem reads
-# this table from the main checkout, so a change of it counts for the landings that start after
-# its merge; the machine's load gate keeps a run from starting on a loaded machine.
-commands = [".venv/bin/python -I -B tests --level landing"]
+# One command: the six fast levels of the test entry (gates, unit, model, histories, contract and
+# hooks), one after another, and it stops at the first level that fails. No slow level runs in a
+# landing: the journeys and the browser level run in the full level, each night on main and before
+# each release ("A release" in AGENTS.md), on the owner's word of 2026-12-08 ("Fast levels and
+# the task's own tests"); each criterion's own test lines run in `lem criteria red`, whatever their
+# level. The task landing-stops-at-its-first-red-level puts the same rule into the test entry's
+# landing level, and this line goes back to `--level landing` with it. Lem reads this table from
+# the main checkout, so a change of it counts for the landings that start after its merge; the
+# machine's load gate keeps a run from starting on a loaded machine.
+commands = [".venv/bin/python -I -B tests --level gates && .venv/bin/python -I -B tests --level unit && .venv/bin/python -I -B tests --level model && .venv/bin/python -I -B tests --level histories && .venv/bin/python -I -B tests --level contract && .venv/bin/python -I -B tests --level hooks"]
 # What a new worktree needs before its tests can run ("uv sync", "npm ci"). Lem runs these one
 # time in each worktree it makes for a task, in this order, and again after each act of Lem that
 # brings commits of the base into the worktree (the landing's rebase or merge of the base, and a
