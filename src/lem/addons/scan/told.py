@@ -80,8 +80,8 @@ def text_of(run: Run) -> str:
     head = (
         f"# The scan's proposals of {clock.minute(run.at)}\n\n"
         "Each proposal the scan filed, in the repository that owns its cause, with the "
-        "reviewer's verdict and the Backlog item it became. A finding the scan did not file is "
-        "in its report only."
+        "reviewer's verdict and the Backlog item it became, or why its repository does not "
+        "read. A finding the scan did not file is in its report only."
     )
     unread = {
         (one.checkout, one.proposal): one.text
@@ -116,8 +116,8 @@ def message_of(run: Run, path: Path) -> Message:
         thread=f"proposals-scan-{moment}",
         body=(
             f"{title}, {proposals}, each with the reviewer's verdict and the Backlog item it "
-            f"became, are in the attached file {path.name}. Each is in the repository that "
-            "owns its cause."
+            "became, or why its repository does not read, are in the attached file "
+            f"{path.name}. Each is in the repository that owns its cause."
         ),
         subject=f"{title}: {proposals} with the reviewer's verdicts",
         attachments=(str(path),),

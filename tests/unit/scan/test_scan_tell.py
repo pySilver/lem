@@ -198,3 +198,5 @@ def test_a_repository_whose_record_does_not_read_goes_with_why(tmp_path: Path) -
     text = (mac.folder / "told" / "20261208T030000Z.md").read_text(encoding="utf-8")
     assert f"Repository: `{mybaze}`; not read: " in text
     assert "its runs do not add up to its proposals" in text
+    assert "or why its repository does not read." in text
+    assert "or why its repository does not read," in mac.inbox.messages[0][1].body
