@@ -12,12 +12,18 @@ The program is Claude Code itself at `~/.local/bin/claude` of the user's home as
 the native installer's place, and only then `claude` on the `PATH`: a `claude` on the `PATH` may
 be a wrapper that reads `$HOME`, which can not start under the test's home (one exited with 126 on
 2026-12-08). A machine with neither is a fault of the machine, as a missing Chromium is for the
-browser level (`tests/browser/conftest.py`).
+browser level (`tests/browser/conftest.py`), and so is a program that can not start under the
+test's home: the case runs `claude --version` before the check and names that fault with its fix,
+never as a plugin that Claude Code refused.
+
+A refusal is read by its exit and by the field Claude Code names, never by its whole sentence: a
+new wording of Claude Code is no defect of Lem and must not stop a release.
 """
 
 import json
 import os
 import pwd
+import re
 import shutil
 import subprocess
 from pathlib import Path
@@ -28,11 +34,13 @@ from levels import secret_name
 
 CHECKOUT = Path(__file__).resolve().parents[2]
 CLOSED_PORT = "http://127.0.0.1:9"
-MISSING = (
-    "Claude Code is missing. Run curl -fsSL https://claude.ai/install.sh | bash, "
-    "then run the full level again."
-)
-BROKEN_NAME = "name: Invalid input: expected string, received number"
+INSTALL = "curl -fsSL https://claude.ai/install.sh | bash"
+MISSING = f"Claude Code is missing. Run {INSTALL}, then run the full level again."
+# A line of Claude Code's output that starts with the field `name` after its mark and spaces:
+# Claude Code 2.1.339 wrote "name: Invalid input: expected string, received number" there
+# (2026-12-08). The words after the field are Claude Code's to change, so the case reads the field
+# alone. A warning that names `skills/<name>/SKILL.md` inside its line does not count.
+NAMES_THE_FIELD = re.compile(r"^\W*name\b", re.MULTILINE)
 # What `claude plugin validate` reads of the checkout: the manifests, and what the plugin ships.
 PLUGIN_PARTS = (".claude-plugin", "skills", "agents", "hooks", "README.md", "CLAUDE.md")
 # validate took about 1.1 s on 2026-12-08 (Claude Code 2.1.339); this is a guess with room.
@@ -94,19 +102,48 @@ def run_claude(
     )
 
 
+def started_version(claude: str, env: dict[str, str]) -> str:
+    """What `claude --version` prints under `env`; fail as a fault of the machine, with the
+    install line, when the program can not start there."""
+    try:
+        done = run_claude(claude, ["--version"], env)
+    except OSError as error:
+        why, output = str(error), ""
+    else:
+        output = (done.stdout + done.stderr).strip()
+        if done.returncode == 0:
+            return output
+        why = f"`claude --version` exited with {done.returncode}"
+    pytest.fail(
+        f"Claude Code at {claude} can not start under the test's home folder: {why}.\n"
+        f"Run {INSTALL}, which puts Claude Code itself at ~/.local/bin/claude, then run the "
+        f"full level again.\n{output}"
+    )
+
+
 def validate(claude: str, plugin: Path, env: dict[str, str]) -> str:
     """Run Claude Code's check on `plugin` and give its output; fail with the program, its
-    version and the whole output when the check exits with anything but 0."""
+    version and the whole output when the check exits with anything but 0. A program that can not
+    start fails before the check, as a fault of the machine (`started_version`)."""
+    version = started_version(claude, env)
     done = run_claude(claude, ["plugin", "validate", str(plugin)], env)
     output = done.stdout + done.stderr
     if done.returncode != 0:
-        version = run_claude(claude, ["--version"], env)
         pytest.fail(
             f"Claude Code refused the plugin at {plugin}: exit {done.returncode}.\n"
-            f"Program: {claude}, version {(version.stdout + version.stderr).strip()}\n"
+            f"Program: {claude}, version {version}\n"
             f"{output}"
         )
     return output
+
+
+def fake_program(folder: Path, script: str, mode: int = 0o755) -> str:
+    """A program `claude` in `folder` that runs `script` with `/bin/sh`, with the file's `mode`."""
+    program = folder / "fake-bin" / "claude"
+    program.parent.mkdir()
+    program.write_text(f"#!/bin/sh\n{script}", encoding="utf-8")
+    program.chmod(mode)
+    return str(program)
 
 
 @pytest.fixture
@@ -150,10 +187,56 @@ def test_a_broken_manifest_fails_with_claude_codes_own_words(
     with pytest.raises(pytest.fail.Exception) as failure:
         validate(claude, copy, closed_environment(case_home))
 
+    header, program, output = str(failure.value).split("\n", 2)
+    assert header == f"Claude Code refused the plugin at {copy}: exit 1."
+    assert program.startswith(f"Program: {claude}, version ")
+    assert NAMES_THE_FIELD.search(output)
+
+
+def test_the_field_is_read_whatever_the_words_after_it(
+    case_home: Path, tmp_path: Path
+) -> None:
+    mark = "\N{HEAVY RIGHT-POINTING ANGLE QUOTATION MARK ORNAMENT}"
+    warning = f"  {mark} root: use skills/<name>/SKILL.md"
+    error = f"  {mark} name: Expected a string, got 5"
+    claude = fake_program(
+        tmp_path,
+        'if [ "$1" = --version ]; then echo "9.9.9 (Claude Code)"; exit 0; fi\n'
+        f"echo '{warning}'\necho '{error}'\nexit 1\n",
+    )
+
+    with pytest.raises(pytest.fail.Exception) as failure:
+        validate(claude, CHECKOUT, closed_environment(case_home))
+
+    header, _, output = str(failure.value).split("\n", 2)
+    assert header == f"Claude Code refused the plugin at {CHECKOUT}: exit 1."
+    assert NAMES_THE_FIELD.search(output)
+    assert not NAMES_THE_FIELD.search(warning)
+
+
+@pytest.mark.parametrize(
+    ("script", "mode"),
+    [
+        pytest.param(
+            "echo 'gateway: no such file' >&2\nexit 126\n", 0o755, id="exits-126"
+        ),
+        pytest.param("exit 0\n", 0o644, id="not-executable"),
+    ],
+)
+def test_a_claude_code_that_can_not_start_is_a_fault_of_the_machine(
+    case_home: Path, tmp_path: Path, script: str, mode: int
+) -> None:
+    claude = fake_program(tmp_path, script, mode)
+
+    with pytest.raises(pytest.fail.Exception) as failure:
+        validate(claude, CHECKOUT, closed_environment(case_home))
+
     message = str(failure.value)
-    assert "exit 1." in message
-    assert BROKEN_NAME in message
-    assert f"Program: {claude}, version " in message
+    assert message.startswith(
+        f"Claude Code at {claude} can not start under the test's home folder: "
+    )
+    assert INSTALL in message
+    assert "refused the plugin" not in message
 
 
 def test_the_check_runs_with_no_login_and_no_way_out(
