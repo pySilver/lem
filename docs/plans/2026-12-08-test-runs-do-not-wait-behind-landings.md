@@ -219,6 +219,12 @@ flowchart TD
    (its form is the session's; the bold rule stays word for word), `skills/lem/stages/land.md`,
    `skills/lem/stages/init.md` and `skills/lem/harness/claude-code/task-session.md` where they
    name the count, and the module docstrings tasks 1 to 3 did not reach. Runs last.
+6. **The places case under load.** `tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends`
+   reads `time.monotonic` and failed on a loaded Mac (criterion-test-output-on-the-branch-kept,
+   `r3-1-5febd59bce77.log`, during the trial of 2 places). It holds its rule with no wall-clock
+   bound: a fake clock, or the events of the runs. A member of the class of criterion 6, added
+   after the plan talk by the lead (decision 25), from the maintaining session's note. Files:
+   `tests/unit/landing/test_places.py`. Runs after task 3, beside task 5.
 
 ## Decisions of the plan
 
