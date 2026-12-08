@@ -16,6 +16,11 @@ browser level (`tests/browser/conftest.py`), and so is a program that can not st
 test's home: the case runs `claude --version` before the check and names that fault with its fix,
 never as a plugin that Claude Code refused.
 
+Shadow CI installs Claude Code 2.1.339 with its native installer before the landing level
+(`.github/workflows/shadow-ci.yml`), the version these notes name, so that its runner runs these
+cases as the Mac does. That pin moves in the same change that moves the version these notes name,
+and `tests/unit/core/test_repository.py` holds the two equal.
+
 A refusal is read by its exit and by the field Claude Code names, never by its whole sentence: a
 new wording of Claude Code is no defect of Lem and must not stop a release.
 """

@@ -91,6 +91,22 @@ jobs:
           bash "$RUNNER_TEMP/plannotator-install.sh" --version v0.29.17 --minimal
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/plannotator" --version
+      # Claude Code at the version that the notes of tests/journeys/test_plugin_validate.py name,
+      # from its native installer, so that the runner runs the journeys' cases of
+      # `claude plugin validate` the Mac runs: with no Claude Code at ~/.local/bin/claude or on the
+      # PATH, those cases fail as a fault of the machine, as on run 48024851916 of PR 260
+      # (2026-12-08). The check needs no login and no secret, and this step gives it neither. The
+      # pin moves in the same change that moves the version those notes name
+      # (tests/unit/core/test_repository.py holds the two equal). The script goes to a file
+      # first, as Plannotator's does. A failed install stops the job here with the installer's own
+      # error, and the summary then says that the landing level did not start; the last line
+      # fails the step when the installer put another version in place.
+      - name: Claude Code
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/claude-install.sh" https://claude.ai/install.sh
+          bash "$RUNNER_TEMP/claude-install.sh" 2.1.339
+          "$HOME/.local/bin/claude" --version | tee "$RUNNER_TEMP/claude-version"
+          grep -qx '2.1.339 (Claude Code)' "$RUNNER_TEMP/claude-version"
       # The base as the test entry reads it: branch.base of the main checkout that the worktree
       # belongs to (tests/levels.py, main_checkout and base_of).
       - name: The base of the diff

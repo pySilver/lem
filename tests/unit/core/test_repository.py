@@ -1,11 +1,13 @@
 """The repository's own rules that core holds: the package's version is the plugin's, the
 marketplace clones the release's tag over HTTPS, one
 hatchling builds and checks it, a new worktree's setup installs the suite and ESLint, CI starts by
-hand only, the shadow CI runs the landing's command on each pull request, no workflow subscribes
-to the push event, and no command leaves bytecode in the checkout."""
+hand only, the shadow CI runs the landing's command on each pull request and installs Claude Code
+at the journeys' pin before it, no workflow subscribes to the push event, and no command leaves
+bytecode in the checkout."""
 
 import importlib.metadata
 import json
+import re
 import subprocess
 import sys
 import tomllib
@@ -148,6 +150,33 @@ def test_the_shadow_ci_installs_plannotator_from_a_file_and_pipes_no_curl() -> N
         'bash "$RUNNER_TEMP/plannotator-install.sh" --version v0.29.17 --minimal'
         in lines
     )
+
+
+def test_the_shadow_ci_installs_claude_code_at_the_journeys_pin_before_the_landing() -> (
+    None
+):
+    # The journeys' cases of `claude plugin validate` fail as a fault of the machine on a runner
+    # with no Claude Code, as on run 48024851916 of PR 260 (2026-12-08). The pin is the version
+    # the notes of those cases name, and the two move in one change.
+    notes = (ROOT / "tests" / "journeys" / "test_plugin_validate.py").read_text()
+    (pin,) = re.findall(r"Shadow CI installs Claude Code (\d+\.\d+\.\d+) ", notes)
+    workflow = WORKFLOWS / "shadow-ci.yml"
+    steps = runs(workflow)
+    (install,) = [run for run in steps if "claude.ai/install.sh" in run]
+    (landing,) = [run for run in steps if "tests --level landing" in run]
+    lines = install.splitlines()
+    assert [line for line in lines if "curl" in line and "|" in line] == []
+    assert f'bash "$RUNNER_TEMP/claude-install.sh" {pin}' in lines
+    assert f"grep -qx '{pin} (Claude Code)' \"$RUNNER_TEMP/claude-version\"" in lines
+    assert steps.index(install) < steps.index(landing)
+    jobs = loaded(workflow)["jobs"]
+    assert isinstance(jobs, dict), workflow
+    assert [
+        step
+        for job in jobs.values()
+        for step in job["steps"]
+        if step.get("run") == install and step.get("continue-on-error")
+    ] == []
 
 
 def test_no_workflow_subscribes_to_the_push_event() -> None:
