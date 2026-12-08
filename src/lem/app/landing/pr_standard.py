@@ -47,5 +47,5 @@ def blocks(
         pr_criteria.full(record),
         pr_folds.fold(pr_folds.CHECKS, checks(record, proposal, facts)),
         *pr_folds.blocks(record, one_lab, noted),
-        *pr_folds.folded(pr_folds.NOTES, notes),
+        *((pr_folds.fold(pr_folds.NOTES, notes),) if notes else ()),
     )
