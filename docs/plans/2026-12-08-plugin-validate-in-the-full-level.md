@@ -11,18 +11,22 @@ Size: full, because the check has three rules (it passes on a valid plugin, fail
    2. The case runs `claude plugin validate` on the checkout, which reads `.claude-plugin/marketplace.json` and `.claude-plugin/plugin.json`.
    3. Claude Code prints "Validation passed with warnings" and exits with 0.
    4. The case passes.
+   - no test: the change is this check itself, and it can not fail on the base commit: there the plugin is valid and the full level has no such case, so laid over the base the case passes too; `test_claude_code_passes_the_plugin_of_the_checkout` in `tests/journeys/test_plugin_validate.py` (`.venv/bin/python -I -B tests --level journeys tests/journeys/test_plugin_validate.py`) holds it on the branch
 2. The check fails when the plugin is broken, and its failure shows Claude Code's own words.
    1. A copy of the checkout has `"name": 5` in `.claude-plugin/plugin.json`.
    2. `claude plugin validate` on that copy prints "name: Invalid input: expected string, received number" and exits with 1.
    3. The check reports a failure with that line in it.
+   - no test: the change is this check itself, and it can not fail on the base commit: there the plugin is valid and the full level has no such case, so laid over the base the case passes too; `test_a_broken_manifest_fails_with_claude_codes_own_words` in `tests/journeys/test_plugin_validate.py` holds it on the branch, by the same check that fails on a copy with a broken `plugin.json`
 3. The check needs no login and makes no call to a model: it runs in a home folder of its own, with no Claude key or token and with Claude Code's network pointed at a closed port, and it does not change the real home folder or the real environment.
    1. The full level gives the case a home folder of its own with no `.claude` in it, and no Claude key or token reaches the case; the real home folder and the real shell stay as they are.
    2. The case runs `claude plugin validate` there, with `CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC=1` and with Claude Code's model address and proxies at `http://127.0.0.1:9`, a closed port.
    3. The check passes as in criterion 1.
+   - no test: the change is this check itself, and it can not fail on the base commit: there the plugin is valid and the full level has no such case, so laid over the base the case passes too; `test_the_check_runs_with_no_login_and_no_way_out` in `tests/journeys/test_plugin_validate.py` holds it on the branch
 4. When the machine that runs the full test has no Claude Code, the case fails with the message "Claude Code is missing. Run curl -fsSL https://claude.ai/install.sh | bash, then run the full level again.", and the session that makes the release installs it and runs the full test again, which is not counted as a bug in Lem.
    1. The full level runs on a machine with no `claude` in `~/.local/bin` and none on the `PATH`.
    2. The case fails with "Claude Code is missing. Run `curl -fsSL https://claude.ai/install.sh | bash`, then run the full level again."
    3. The session that makes a release installs Claude Code and runs the full level again, as `AGENTS.md` says for a fault of the machine.
+   - no test: the change is this check itself, and it can not fail on the base commit: there the plugin is valid and the full level has no such case, so laid over the base the case passes too; `test_a_machine_with_no_claude_code_is_a_fault_of_the_machine` in `tests/journeys/test_plugin_validate.py` holds the message on the branch, and the release step is a sentence of `AGENTS.md`
 
 ## Tasks
 
