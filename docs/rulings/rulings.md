@@ -163,6 +163,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   at the case's place, and the commit that deletes the case names it too. A run that only
   reproduces the failure, or follows a repair of the machine the failure names, is no such rerun.
   (2026-12-07)
+- **wemake stays: "The limit of 7 members and of 12 imports for a module goes. All other rules
+  stay."** `.flake8` holds the bound that replaces them, the session's pick, within his limit:
+  "Typically in python projects its not expected to have thousands of small files as well as its
+  not expected to have long large files that are hard to digest by human or by AI Agent."
+  (2026-12-08)
 
 ## A decision without him: the ladder, the experts and the breaker
 

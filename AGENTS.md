@@ -40,8 +40,8 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   silent default for a choice that is the owner's (`lem init` with no base it can tell asks for
   `--base`). Every string the app prints or writes for a person, its `--help` too, says "the
   owner"; comments, docstrings and the stage files keep their voice. The gates hold the style with
-  no `noqa`: ruff, pyrefly, wemake-python-styleguide and import-linter (the layers of
-  `docs/plans/2026-11-25-lem-built-again.md`, part 2).
+  no `noqa`: ruff, pyrefly, wemake-python-styleguide (up to 15 members and 20 imports a module) and
+  import-linter (the layers of `docs/plans/2026-11-25-lem-built-again.md`, part 2).
 - **A change is measured by what it costs a developer on a small task** (the touches it asks of
   him, the waits, the agents it starts) as well as by what it guards.
 - **Lem's own tasks take the same landing steps as any other project's tasks.** The landing
