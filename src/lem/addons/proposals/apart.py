@@ -2,7 +2,7 @@
 that passes a scan's proposal with one of the night or the retro (the plan of 2026-12-08,
 question 11).
 
-Lem 0.4.26, the release before, reads no name `scan of DATE #N`: its head reader gives no
+Lem 0.4.27, the release before, reads no name `scan of DATE #N`: its head reader gives no
 proposal for an item that names one, so its drop would refuse the retro's part of a mixed item
 too. An item of a scan's proposals alone it shows and refuses to drop whole, and the owner
 removes it by hand.
