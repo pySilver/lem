@@ -58,7 +58,10 @@ the files it runs, so the report can say what this part adds.
    `tests/hooks/test_machine_yes.py` for C122.
    - C112: a table test over the three files that may say `branch.land`: "owner" in any one of
      them gives "owner" with that file as its `from`; "agent" in the team's file and nothing else
-     gives "agent".
+     gives "agent". Each row also asserts what the landing takes,
+     `settings.landing.landing_of(checkout).land`, and its `own_land`, true only where the local
+     or the home file alone says "owner": `landing_of` joins the files by its own call of
+     `land.owner_said`, apart from `load.settings_of` (question 4 of the plan talk).
    - C113: rows for the local and the home file that say `land = "agent"`, `base`, or
      `protected`: each refused with the fix of `personal.OWN_LAND`.
    - C116: `--base` wins over `origin/HEAD`; with no `--base`, `origin/HEAD` names the base; with
