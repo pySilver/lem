@@ -452,7 +452,8 @@ queued task").
    - *A task on the night's path* (the night opened it): `lem criteria approve SLUG --file
      TASK_DIR/criteria.md --alone`, and its builder starts with no wait. Its pull request is then
      not green, since he did not approve the criterion, and the merge agent calls him.
-   - *A task the key opened*: his note on the criterion, when his Inbox holds one, goes into
+   - *Any other autonomous task* (the key opened it, or it went alone on the release before): his
+     note on the criterion, which only a task of the release before can hold in his Inbox, goes into
      `criteria.md` first, as step 1 of "Without him" in `stages/interview.md` says; then the
      personas read its one
      criterion, as `stages/interview.md` step 5 runs the read,
