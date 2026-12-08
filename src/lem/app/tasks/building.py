@@ -16,7 +16,6 @@ from lem.store import tasks
 
 if TYPE_CHECKING:
     from lem.records.record import Record
-    from lem.records.task import Task
     from lem.store.places import Workspace
 
 PLANNED = "planned"
@@ -69,12 +68,15 @@ def slug_of(target: str, every: tuple[Record, ...], pattern: str) -> str | None:
     return named["slug"] if named else None
 
 
-def refusal(task: Task, workspace: Workspace) -> errors.Refusal | None:
+def refusal(record: Record, workspace: Workspace) -> errors.Refusal | None:
     """Why a task does not build now, with the way on: his "start SLUG now" for a queued
     task, the plans that wait for one that is not planned (a view of the readable records),
-    or its hold."""
+    its hold, or the review's stop with no hold on it after an update."""
+    task = record.task
     if task.status == PLANNED:
-        return table.refusal(task, "building", None)
+        return table.refusal(task, "building", None) or table.unheld_stop(
+            record, "building"
+        )
     shown = task_reads.visible(workspace.state)
     listed = ", ".join(row.slug for row in waiting(shown)) or "none"
     fix = f"build one whose plan waits (lem task build SLUG): {listed}"
@@ -92,7 +94,7 @@ def started(workspace: Workspace, slug: str) -> Built:
     """Move the planned task `slug` to `building`, and clear its stop after the plan in the
     same write."""
     record = release.checked(workspace.state, slug)
-    refused = refusal(record.task, workspace)
+    refused = refusal(record, workspace)
     if refused is not None:
         raise refused
     now = clock.now()

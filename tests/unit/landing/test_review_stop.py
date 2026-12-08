@@ -13,7 +13,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import following, review_changes, review_stop
-from lem.app.tasks import move, planned
+from lem.app.tasks import building, move, planned
 from lem.kernel.errors import Refusal
 from lem.model.landing import phases, review_run
 from lem.model.landing import review_stop as stop_hold
@@ -337,6 +337,24 @@ def test_the_stop_with_no_hold_after_an_update_refuses_every_move_but_a_drop(
     assert planning.value.code == "review-stop"
     assert tasks.read(where.state, SLUG).task.status == "landing"
     assert table.gate(pr_242(), "dropped", ()) is None
+
+
+def test_the_stop_with_no_hold_on_a_planned_task_refuses_its_build(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo")
+    record = pr_242()
+    tasks.create(
+        where.state, replace(record, task=replace(record.task, status="planned"))
+    )
+    with pytest.raises(Refusal) as error:
+        building.started(where, SLUG)
+    assert (error.value.code, error.value.why, error.value.fix) == (
+        "review-stop",
+        f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
+        f"{FIX}; a drop ends it",
+    )
+    assert tasks.read(where.state, SLUG).task.status == "planned"
 
 
 def test_another_hold_with_the_stop_keeps_its_own_way_on() -> None:
