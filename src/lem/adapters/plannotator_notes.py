@@ -11,12 +11,15 @@ is in the repository, so the name Plannotator gives a project does not matter.
 
 A note keeps its kind and the document's words as `quote`, and its `text` holds only his words:
 a `DELETION` has none, and its quote is the text he would remove. An answer on Lem's own question
-page (a note with a `questionAnswer` on a page in a task's folder) is the task's record's, which
-holds it, and is left out here, but for the note on his answer to the criteria's question
-(`criteria_text.question_of`): the criteria's wait keeps no note of its page
-(`said_pages.of_wait`), so that note is listed here, with only his note as its words. A note of
-a page on an agent's message names no document, and reaches the session pasted into a message
-the owner types.
+page (a note with a `questionAnswer` on a page in a task's folder) that the page takes, a pick or
+his words for a question in words, is the task's record's, which holds it, and is left out here,
+but for the note on his answer to the criteria's question (`criteria_text.question_of`): the
+criteria's wait keeps no note of its page (`said_pages.of_wait`), so that note is listed here,
+with only his note as its words. A note with no pick, and his words with no pick on a choice
+question, the page takes into no record (`model/asks/page_read.py`), so each is listed here with
+his words and his note: one of the owner's notes on 2026-12-07 has `"selected": []` and a note.
+A note of a page on an agent's message names no document, and reaches the session pasted into a
+message the owner types.
 """
 
 from pathlib import Path
@@ -39,14 +42,32 @@ if TYPE_CHECKING:
 # Where Lem's own question pages are, in the main checkout.
 TASKS = (STATE / "tasks").as_posix()
 ASKS = f"{TASKS}/"
+# The kind of a question in words, as a note's answer names it.
+TEXT = "text"
 
 
 class Answered(msgspec.Struct, frozen=True, kw_only=True):
     """The answer to a question that a note carries on a question page: the question's words,
+    its kind (`single`, `multi`, `text`), the labels he picked, his words in the answer's box,
     and his note on his answer."""
 
     prompt: str | None = None
+    kind: str | None = None
+    selected: tuple[str, ...] = ()
+    words: str | None = msgspec.field(default=None, name="text")
     note: str | None = None
+
+    def taken(self) -> bool:
+        """Whether Lem's page takes an answer from it into the task's record: a pick, or his
+        words for a question in words (`model/asks/page_read.py`); a note with no pick, or his
+        words with no pick on a choice question, it takes into none."""
+        worded = self.kind == TEXT and bool(self.words)
+        return bool(self.selected) or worded
+
+    def untaken(self) -> str | None:
+        """His words and his note on an answer that Lem's page takes into no record, each on
+        its line; None when he wrote neither."""
+        return "\n".join(filter(None, (self.words, self.note))) or None
 
 
 class Mark(msgspec.Struct, frozen=True, kw_only=True):
@@ -61,10 +82,13 @@ class Mark(msgspec.Struct, frozen=True, kw_only=True):
 
     def words_on(self, named: str) -> str | None:
         """His words in the note on the document `named`, empty for a note with none; on Lem's
-        own page, None for an answer, but his note on his answer to the criteria's question."""
+        own page, None for an answer the task's record holds, but his note on his answer to the
+        criteria's question, and his words on an answer the page takes into no record."""
         answered = self.answered
         if answered is None or not named.startswith(ASKS):
             return self.text or ""
+        if not answered.taken():
+            return answered.untaken()
         slug = named.removeprefix(ASKS).split("/", 1)[0]
         criteria = answered.prompt == question_of(slug)
         return answered.note if criteria and answered.note else None

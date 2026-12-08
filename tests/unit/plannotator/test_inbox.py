@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from lem.adapters.plannotator_inbox import CALLER, callerless
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 from lem.ports.plannotator_inbox import Message
@@ -173,6 +174,46 @@ def test_the_threads_of_any_session_are_listed_archived_ones_too_up_to_the_limit
     assert given["include_resolved"] is True
     # The Inbox takes at most 100 rows (`max(100)`, `inbox-mcp.ts` at `8c71100`).
     assert given["limit"] == 100
+
+
+def test_the_list_names_no_caller_so_no_thread_of_another_project_comes_with_it(
+    stand_in: StandIn,
+) -> None:
+    inbox(stand_in, "running", 0, **{"inbox call": LISTED})
+    tag = "claude-code:11111111-2222-4333-8444-555555555555"
+    data = "/tmp/plannotator-data"
+    port = stand_in.adapter(
+        PLANNOTATOR_SESSION_TAG=tag,
+        PLANNOTATOR_SESSION_PROJECT=f"claude-code:s1:{port_folder(stand_in)}",
+        PLANNOTATOR_DATA_DIR=data,
+    )
+    port.listed(100)
+    # With a caller, read_thread with no id adds each thread of any project the owner tagged
+    # the caller in, and marks it `tagged_you`, a thread of this project too (Plannotator
+    # 0.29.23, read in its program on 2026-12-07).
+    environ = stand_in.calls()[1]["environ"]
+    assert environ == {"PLANNOTATOR_DATA_DIR": data}
+
+
+def test_a_call_with_no_caller_keeps_every_variable_but_those_that_name_one() -> None:
+    environ = {
+        "PATH": "/usr/bin",
+        "CLAUDECODE": "1",
+        "PLANNOTATOR_DATA_DIR": "/d",
+        "PLANNOTATOR_PAIRING": "p",
+        **dict.fromkeys(CALLER, "x"),
+    }
+    assert callerless(environ) == {
+        "PATH": "/usr/bin",
+        "CLAUDECODE": "1",
+        "PLANNOTATOR_DATA_DIR": "/d",
+        "PLANNOTATOR_PAIRING": "p",
+    }
+
+
+def port_folder(stand_in: StandIn) -> str:
+    """The checkout the stand-in's adapter runs in."""
+    return str(stand_in.root / "checkout")
 
 
 @pytest.mark.parametrize(

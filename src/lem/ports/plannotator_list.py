@@ -22,10 +22,10 @@ class ThreadRow(Frozen, frozen=True, kw_only=True):
     whether he wrote in it something no agent read yet, and the computer it is on, for a row of
     another computer the Inbox is linked to (`machine`), which this computer's Inbox cannot
     read by its id; the moment of its newest message and of the owner's last one (`last_at`,
-    `last_person_at`), and whether it is listed because the owner tagged the caller in it from
-    any project (`tagged_you`), as `agentThreadRow` and the description of read_thread in
-    Plannotator's `packages/server/inbox-mcp.ts` name them (read in its program on
-    2026-12-07)."""
+    `last_person_at`), and whether the owner tagged the caller in it (`tagged_you`), a thread
+    of this project or of another one, which a list that names no caller never marks, as
+    `agentThreadRow` and the description of read_thread in Plannotator's
+    `packages/server/inbox-mcp.ts` name them (read in its program on 2026-12-07)."""
 
     thread_id: str
     thread_name: str | None

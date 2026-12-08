@@ -8,9 +8,11 @@ message is in the window is read whole, and each message of his in the window is
 its body, which holds his answers to the question blocks it sent. When the list is full and its
 oldest thread still has activity in the window, older threads may hold replies the list did not
 reach, and one line of `problems` says so, so that the miss is never silent. A thread on
-another computer the Inbox is linked to cannot be read from here, which a line says too; a
-thread listed only because the owner tagged the caller in it from another project is not this
-repository's.
+another computer the Inbox is linked to cannot be read from here, which a line says too. The
+list names no caller (`adapters/plannotator_inbox.py:callerless`), so it holds the project's
+threads alone; a row marked `tagged_you` all the same came from a call that named a caller, and
+may be a thread of another project that the owner tagged that caller in, so it is not read and
+a line says so.
 """
 
 from typing import TYPE_CHECKING
@@ -39,7 +41,24 @@ def inbox_heard(threads: Threads, since: Moment | None) -> Heard:
         for said in replies(threads.thread(row.thread_id), row, since)
     )
     far = sum(1 for row in spoken if row.machine and not row.tagged_you)
-    return Heard(entries=tuple(entries), problems=problems_of(rows, far, since))
+    return Heard(
+        entries=tuple(entries),
+        problems=(*problems_of(rows, far, since), *tagged_lines(spoken)),
+    )
+
+
+def tagged_lines(spoken: list[ThreadRow]) -> tuple[str, ...]:
+    """A line for the threads of `spoken`, those with his words in the window, that the list
+    marked as the caller's tag, though it names no caller."""
+    tagged = sum(1 for row in spoken if row.tagged_you)
+    if not tagged:
+        return ()
+    line = (
+        f"inbox: {tagged} threads with words of the owner in the window came marked as a tag "
+        "of the caller, though the list names none, so their project is not known and they "
+        "were not read: Plannotator names the caller by a variable Lem does not clear"
+    )
+    return (line,)
 
 
 def in_window(moment: Moment | None, since: Moment | None) -> bool:

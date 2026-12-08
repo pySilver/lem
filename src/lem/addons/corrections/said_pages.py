@@ -7,8 +7,10 @@ A page of an ask (`lem ask page SLUG ID`) records each answer in the task's reco
 `records/questions.py:Answer` with `came` `page` and its option's label
 (`app/asks/criteria_took.py:from_page`). His notes on the criteria's page are Plannotator's, and
 the notes reader lists each (`adapters/plannotator_notes.py`): the wait keeps none with his Yes,
-and a note it keeps with his No is one of those, so it is left out here. An answer that came
-from the Inbox or the terminal is left out: the readers of those channels hold its words.
+and a note it keeps with his No is one of those, so it is left out here. A note with no pick on
+an ask's page answers nothing, so no record holds it, and the notes reader lists it too. An
+answer that came from the Inbox or the terminal is left out: the readers of those channels hold
+its words.
 """
 
 from datetime import UTC, datetime

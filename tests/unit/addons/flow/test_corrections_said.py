@@ -376,6 +376,60 @@ def test_a_note_on_the_owners_answer_on_the_criteria_page_is_listed_once_as_a_no
     assert read.problems == ()
 
 
+def test_a_note_with_no_pick_on_lems_own_page_which_no_record_holds_is_listed_as_a_note(
+    tmp_path: Path,
+) -> None:
+    found = said_world.world(tmp_path)
+    found.plays()
+    page = found.checkout / ".lem/state/tasks/gift-note/ask/q1/page-1/page.md"
+
+    def answer(prompt: str, given: dict[str, object]) -> dict[str, object]:
+        # The form of the owner's index of 2026-12-07: a note with no pick has
+        # `"selected": []`, and the annotation's own text starts "Note:" or "Answer:".
+        return {
+            "type": "COMMENT",
+            "text": "Note: written by Plannotator",
+            "originalText": prompt,
+            "questionAnswer": {"key": "q-1", "prompt": prompt, **given},
+        }
+
+    found.index(
+        "lem",
+        {
+            "ts": "2026-12-07T14:00:00.000Z",
+            "target": {"filePath": str(page)},
+            "annotations": [
+                answer(
+                    "Which file?",
+                    {"kind": "single", "selected": [], "note": "only for the CSV"},
+                ),
+                answer(
+                    "Which order?",
+                    {"kind": "single", "selected": [], "text": "by date, not by name"},
+                ),
+                answer("Why?", {"kind": "text", "selected": [], "text": "it is late"}),
+                answer(
+                    "Merge now?",
+                    {"kind": "single", "selected": ["Merge"], "note": "before noon"},
+                ),
+            ],
+        },
+    )
+
+    heard = PlannotatorNotes(checkout=found.checkout, environ=found.environ()).notes(
+        SINCE_MOMENT
+    )
+
+    # The page takes no answer from a note with no pick, nor from his words with no pick on
+    # a choice question (`model/asks/page_read.py`): no record holds them. A pick and his
+    # words for a question in words are the record's, which `pages_heard` lists.
+    assert [(one.text, one.quote) for one in heard.entries] == [
+        ("only for the CSV", "Which file?"),
+        ("by date, not by name", "Which order?"),
+    ]
+    assert heard.problems == ()
+
+
 def test_a_full_inbox_list_whose_oldest_thread_is_in_the_window_says_that_older_replies_may_be_missed(
     tmp_path: Path,
 ) -> None:
@@ -396,6 +450,33 @@ def test_a_full_inbox_list_whose_oldest_thread_is_in_the_window_says_that_older_
     before = datetime(2026, 12, 6, 23, tzinfo=UTC)
     assert spoken(found, Listed(rows(MOST_ROWS, before))).problems == ()
     assert spoken(found, Listed(rows(MOST_ROWS - 1, in_window))).problems == ()
+
+
+def test_a_row_marked_as_the_callers_tag_is_one_problem_since_the_list_names_no_caller(
+    tmp_path: Path,
+) -> None:
+    found = said_world.world(tmp_path)
+    found.plays()
+    words = datetime(2026, 12, 7, 10, tzinfo=UTC)
+    row = ThreadRow(
+        thread_id="t0",
+        thread_name="Lem: release 0.4.26",
+        last_person_message_id="m1",
+        last_at=words,
+        last_person_at=words,
+        tagged_you=True,
+    )
+
+    read = spoken(found, Listed((row,)))
+
+    assert read.entries == ()
+    assert read.problems == (
+        (
+            "inbox: 1 threads with words of the owner in the window came marked as a tag of "
+            "the caller, though the list names none, so their project is not known and they "
+            "were not read: Plannotator names the caller by a variable Lem does not clear"
+        ),
+    )
 
 
 def test_a_reader_that_cannot_read_its_source_is_one_problem_and_the_others_still_answer(
