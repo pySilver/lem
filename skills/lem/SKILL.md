@@ -1,6 +1,6 @@
 ---
 name: lem
-description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review and, by default, a person's merge. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"ask Lem\" or \"tell Lem\"."
+description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro`, `scan` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review and, by default, a person's merge. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"lem scan\", \"ask Lem\" or \"tell Lem\"."
 ---
 
 # Lem
@@ -130,6 +130,10 @@ session, and change nothing.
 and the mailbox are agterm's. When `AGTERM_SESSION_ID` is not set, say that the session must be
 started in agterm, and stop.
 
+`scan` takes no project's settings: it runs in any folder, a folder outside git too, since a
+scheduled job may start it there, and its first command is `lem scan begin` (`stages/scan.md`).
+The rest of this section is not for it.
+
 ```bash
 lem settings show
 ```
@@ -168,6 +172,7 @@ named means that session's task, as "When his words could mean two things" below
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
 | `init` | onboarding: checks the machine, examines the project, interviews the owner, writes the settings and the draft profiles | `stages/init.md` |
 | `night` | unattended: opens the smallest backlog item, or N one after another (`/lem night N`), each in its own session that runs it without the owner to its pull request, and opens nothing while another task builds; never an item of the reviewer's that the owner did not start. Where the project's `AGENTS.md` says its night proposes, it writes proposals for the morning's reviewer. Its session closes itself at its end | `stages/night.md` |
+| `scan` | Lem's one read across repositories, unattended or by hand, in any folder: one scan at a time on this Mac reads the task sessions of every repository Lem knows here since its last scan, and files what came back as one proposal for its cause in the repository that owns it; a fresh reviewer refutes the weak ones and files the rest as items, the owner gets one message, and the rest stays in the scan's report in Lem's home folder. Its session closes itself at its end | `stages/scan.md` |
 | bare `/lem`, `status` | the one list of what waits for the owner, the board's own entries of "Waits for you" in the board's order, one for each task with its things under it, as the board's stacks: each breaker of a task, each task with no session, each task whose session the guard logged as stopped, each task whose criteria wait for his yes, each step of his, each task queued after a dropped task with "start SLUG now" and `/lem drop SLUG`, each blocked task, each plan to read, each merge review that calls him, each pull request with green or not, those of the night with the night's report, and where he answers each, with one line when the sessions are not known; and the board of all tasks. In a task's session, that task's line first | `stages/status.md` |
 | `status <task>` | the board of one task, and its session when something of it waits for him and none runs | `stages/status.md` |
 | a reviewer's item, his word to drop it | `lem proposals drop PATH` drops it from the backlog for good; `/lem new PATH` starts a task from it instead | `stages/status.md`, "A reviewer's item" |

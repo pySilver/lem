@@ -32,7 +32,7 @@ Your brief gives you one of seven jobs:
   that file and do the job it gives under that name. It allows what rules 5 and 6 forbid
   otherwise, and the explainer page's one write outside the worktree, and it says what your reply
   holds.
-- **It names `prompts/proposals.md`: you review the proposals of the night and the retro** before
+- **It names `prompts/proposals.md`: you review the proposals of the night, the retro and the scan** before
   the owner sees any of them. Read that file and follow it. You have no worktree and commit
   nothing, your only writes are the `lem proposals` commands that file names, and your reply is the
   report itself. Rules 1, 3 to 6, 9 and 10 below are not yours here, but for the bar of rule 6,
