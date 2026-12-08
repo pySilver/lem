@@ -94,9 +94,10 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
 
 1. **Since when.** `lem proposals list` gives, as `newest.retro.at`, the time of the
    newest run of the retro: this one reads what came after it, and with null (the first retro)
-   all that the state folder keeps. The night's proposals since then (`undecided`, of the kind
-   `night`) and every one already `refuted`, `passed` or `dropped` are what it does not propose
-   again. When the read refuses, it names the file and the fix: say that line and stop there,
+   all that the state folder keeps. The night's and the scan's proposals with no verdict yet
+   (`undecided`, of the kind `night` or `scan`) and every one already `refuted`, `passed` or
+   `dropped` are what it does not propose again: a cause the scan across repositories filed gets
+   no second proposal here. When the read refuses, it names the file and the fix: say that line and stop there,
    with no close, so that the session waits for the owner with it. The list first takes the
    owner's notes on the told files back from his Inbox into their items: each `passed` and
    `refuted` proposal gives his notes on it as `notes`, which this run reads as his word on that
@@ -189,7 +190,7 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    checkout: the main checkout's absolute path
    ```
 
-   It judges each proposal with no verdict, the night's too, against the bar of rule 6 of the
+   It judges each proposal with no verdict, the night's and a scan's too, against the bar of rule 6 of the
    builder's standing rules, refutes the weak ones with their reasons, each kept as a `worth: no`
    item of the state folder's `backlog/`, and writes the rest as items there, one for each area,
    all through `lem proposals verdict`. Wait for its reply, which is its report. With no `undecided` proposal, no reviewer
@@ -200,7 +201,8 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    that holds each proposal not told before, the reviewer's verdict and the item it became; a
    file whose send did not go goes again as it is. Its result's `sent` gives each file and its
    thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
-   yet, or no proposal). A refusal names each file the Inbox did not take, which the next retro
+   yet, or no proposal). A scan's records are not among them: `lem scan tell` sends them in the
+   scan's own message (`stages/scan.md`). A refusal names each file the Inbox did not take, which the next retro
    sends again: say its line in the closing report, and go on.
 8. **The closing report**: what the run read, each proposal's name and move, from the
    reviewer's report each refuted one with its reason and each item with its path and title, and

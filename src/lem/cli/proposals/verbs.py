@@ -12,6 +12,7 @@ VERBS = (
 
 COMMAND = LazyGroup(
     "proposals",
-    "The night's and the retro's proposals, the reviewer's verdicts, his drop.",
+    "The night's, the retro's and the scan's proposals, the reviewer's verdicts, "
+    "the owner's drop.",
     VERBS,
 )

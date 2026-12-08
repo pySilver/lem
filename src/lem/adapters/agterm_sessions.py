@@ -1,5 +1,7 @@
 """The sessions of agterm for the `Terminal` port on agterm (`terminal_agterm`): the list, a close,
-a line, a mark, a name, and what the tree says of each session's main pane and mailbox.
+a line, a mark, a name, and what the tree says of each session's main pane and mailbox. Each reads
+the window of the command, but `everywhere`, which reads every open window of this Mac's own
+sessions (agterm's `window list --json` and `tree --json --window ID`).
 
 A list agterm does not give is `Unreadable`, never an empty list; any other call it refuses is
 `Unanswered`. A session is found by its id in no regard to case, as agterm prints ids in capitals
@@ -9,6 +11,8 @@ and a pane's environment may hold them in either.
 from typing import TYPE_CHECKING
 
 from lem.adapters.agterm_ctl import TOOL, said
+from lem.adapters.agterm_group_forms import Windows
+from lem.adapters.agterm_reply import decoded
 from lem.adapters.agterm_tree import Node, nodes_of
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Foreground, Mark, Pane, Unreadable
@@ -18,7 +22,9 @@ if TYPE_CHECKING:
 
 SESSION = "session"
 TARGET = "--target"
-TREE = ("tree", "--json")
+JSON = "--json"
+WINDOW = "--window"
+TREE = ("tree", JSON)
 # agterm's status glyph for each mark of the port (`session status`).
 GLYPHS = (
     ("working", "active"),
@@ -85,6 +91,30 @@ class AgtermLooks(AgtermSessions):
         """Each session's foreground: the words of the program in its main pane, empty for
         a shell that holds it, None while agterm has not drawn the pane."""
         return {node.id: node.ground() for node in self.nodes()}
+
+    def windowed(self) -> tuple[Node, ...]:
+        """Every session of every open window of this Mac's own sessions, a window that
+        mirrors another Mac left out. `tree` reads one window only: the one of the command,
+        or the one `--window` names."""
+        printed = said(self.environ, "window", "list", JSON, window=False)
+        listed = decoded(printed, Windows, "window list").found.windows
+        return tuple(
+            node
+            for one in listed
+            if one.open and one.remote is None
+            for node in nodes_of(
+                said(self.environ, *TREE, WINDOW, one.id, window=False)
+            )
+        )
+
+    def everywhere(self) -> dict[str, Foreground] | Unreadable:
+        """The foreground of each session of every open window of this Mac's own sessions;
+        why, when the list of windows or the tree of one of them does not read."""
+        try:
+            nodes = self.windowed()
+        except Unanswered as unanswered:
+            return Unreadable(why=unanswered.said)
+        return {node.id: node.ground() for node in nodes}
 
     def waiting(self, session: str, line: str) -> bool:
         """Whether `line` still waits in the mailbox of the session's left pane: `msg read`,

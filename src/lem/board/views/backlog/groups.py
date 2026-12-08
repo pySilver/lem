@@ -55,7 +55,7 @@ def worth_of(entry: Entry) -> Worth:
 
 def refuted(entry: Entry) -> bool:
     """A reviewer's item that says `worth: no`: a proposal it decided against, kept so that no
-    later night or retro raises it again. It waits for nobody."""
+    later night, retro or scan raises it again. It waits for nobody."""
     return entry.reviewer and worth_of(entry) == "no"
 
 

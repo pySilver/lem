@@ -15,9 +15,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   simple things complicated". (2026-11-16)
 - **What he names in the interview is a direction the plan follows**, a technology or options to
   review. (2026-11-16)
-- **One Lem for one repository.** No ability across repositories, and no global Lem; his "busy" is
-  his word on the machine, and holds in every repository its board shows. (2026-11-14, 2026-11-19,
-  2026-12-05)
+- **One Lem for one repository, and one scan across the repositories of the Mac.**
+  "lem should work per project and I want it also run a global cross-project (singleton) scan
+  too": `/lem scan` is Lem's one read across repositories, and no other ability crosses them; his
+  "busy" is his word on the machine, and holds in every repository its board shows.
+  (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07)
 - **Lem knows no machines: a task runs on the machine of the session that opened it, and he opens
   another machine as a remote window of agterm.** "work happens where it start; and we start it
   from agterm window". No coordinator, no queue and no move of a task that runs; each machine has
@@ -349,8 +351,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   night's file, and the scheduled retro takes no free hour: "Those proposals should go through
   reviewer Agent and eventually my “yes” first". (2026-11-23)
 - **A project that uses Lem gets Lem's improvements only through the agreed paths.** A proposal of
-  the night or the retro, the reviewer's read, a backlog item he starts as a task, and its pull
-  request. (2026-11-23)
+  the night, the retro or the scan across repositories, the reviewer's read, a backlog item he
+  starts as a task, and its pull request. (2026-11-23, 2026-12-07)
 - **Lem naps, and the naps are Lem's look back over its own memory.** An optional part, after his
   own nap brief, and the retro reads its waking note. (2026-11-17, 2026-11-21)
 - **The lessons, the retro and Jev stay; a night that builds a backlog item ends as a pull request;
@@ -364,7 +366,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   belongs on a machine level only". (2026-11-23)
 - **The retro reads this repository's task transcripts since the last retro, and the owner's words
   from each channel: typed words, Plannotator notes, Inbox replies and question pages.** "It
-  should". The read across repositories stays outside Lem, since Lem knows one repository.
+  should". The retro stays in its repository; the read across repositories is the scan's alone.
+  (2026-12-07)
+- **The scan across repositories files a finding only when it comes back, as one proposal for its
+  cause, and keeps the rest in its report.** Comes back: in two tasks or more, or in two
+  repositories or more (the form is the session's). The proposal goes to the repository that owns
+  the cause, and what the scan does not file stays in Lem's home folder, with no backlog file.
   (2026-12-07)
 
 ## Choices of the maintaining session

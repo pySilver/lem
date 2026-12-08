@@ -4,7 +4,7 @@
 
 First it takes the owner's notes on the told files back from his Inbox into their items
 (`addons/proposals/notes_listed.py`), so the retro reads every note he sent before it; then it
-reads every record of the night and the retro (`addons/proposals/listing.py`).
+reads every record of the night, the retro and the scan (`addons/proposals/listing.py`).
 """
 
 import os

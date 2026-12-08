@@ -47,3 +47,6 @@ notes", and the next retro reads it. A note starts no task and drops no item.
 
 Both run when you type them. [cronn](https://cronn.umputun.dev) can also start them on a schedule:
 the night at night, and the retro each morning. `/lem init` adds such a job only on your yes.
+
+A retro reads one repository. [The scan](scan.md) reads the task sessions of all the
+repositories on this computer, and runs only when you start it.

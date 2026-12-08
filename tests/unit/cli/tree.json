@@ -3419,7 +3419,8 @@
               "required": true,
               "choices": [
                 "night",
-                "retro"
+                "retro",
+                "scan"
               ]
             },
             "--date": {
@@ -3468,6 +3469,62 @@
               "count": "1"
             }
           ]
+        },
+        "tell": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": []
+        }
+      },
+      "subcommand_required": true
+    },
+    "scan": {
+      "options": {
+        "--help": {
+          "aliases": [
+            "-h"
+          ],
+          "value": false,
+          "required": false
+        }
+      },
+      "positionals": [],
+      "subcommands": {
+        "begin": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": []
+        },
+        "end": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--file": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            }
+          },
+          "positionals": []
         },
         "tell": {
           "options": {

@@ -3,9 +3,10 @@ passed or dropped on any day, and the newest run of each kind (`project.cmd_prop
 `main`).
 
 A morning whose reviewer did not finish is read on the next one: a proposal with no verdict is
-listed whatever its day. The newest run of each kind is the moment the next retro reads from. A
-refuted or a passed proposal carries the owner's notes on it that its item keeps
-(`note_items.py`), which the retro reads.
+listed whatever its day. The newest run of the retro is the moment the next retro reads from; a
+scan's run is in a record of its own kind, so it does not move it. A refuted or a passed
+proposal carries the owner's notes on it that its item keeps (`note_items.py`), which the retro
+reads.
 """
 
 from itertools import chain
@@ -98,7 +99,7 @@ def judged(
 
 def newest_runs(records: tuple[days.Found, ...]) -> dict[Kind, Newest | None]:
     """The newest run of each kind, None for a kind with none."""
-    newest: dict[Kind, Newest | None] = {"night": None, "retro": None}
+    newest: dict[Kind, Newest | None] = {"night": None, "retro": None, "scan": None}
     for kind, _, record in records:
         for run in record.runs:
             newest[kind] = newer(newest[kind], record, run)

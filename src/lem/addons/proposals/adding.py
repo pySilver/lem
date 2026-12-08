@@ -1,5 +1,6 @@
 """`lem proposals add`: one run of the night or the retro added to the record of its day, which
-this makes when it is not there (`project.cmd_proposals_add` on `main`).
+this makes when it is not there (`project.cmd_proposals_add` on `main`). `lem scan end` adds a
+scan's run through it too, in each repository it files in (`addons/scan/filing.py`).
 
 What the run read, and its proposals with the numbers after those already there. Nothing of the
 record is rewritten: a second run of the day keeps the numbers, the verdicts and the drops of the

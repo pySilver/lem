@@ -10,9 +10,10 @@ command's own work, so a list that cannot be written is a refusal before any eff
 worktree puts its main checkout there, never itself; a checkout on the list already is no
 change. A main checkout inside another repository's `.lem` folder, such as a task's probe clone
 under `.lem/state/tasks/SLUG/`, stays off the list (`workspaces.noted`): the command runs, and
-the owner's board never shows it. `help`, `version`, `doctor` and `uninstall` take no part:
-they do no work in a repository, and `doctor` names the move of a home folder of Lem 0.3, which
-this write refuses.
+the owner's board never shows it. `help`, `version`, `doctor`, `uninstall` and the verbs of
+`scan` take no part: they do no work in the repository of their folder (the scan reads the
+repositories of the list, from any folder), and `doctor` names the move of a home folder of Lem
+0.3, which this write refuses.
 """
 
 import copy
@@ -32,14 +33,14 @@ if TYPE_CHECKING:
     import click
 
 # The commands that list nothing.
-UNLISTED = frozenset(("help", "version", "doctor", "uninstall"))
+UNLISTED = frozenset(("help", "version", "doctor", "uninstall", "scan"))
 SETTINGS = ".lem/settings.toml"
 
 
-def first(name: str, command: click.Command) -> click.Command:
+def first(name: str, command: click.Command, noun: str | None = None) -> click.Command:
     """`command`, which puts its repository on the list before its own work; the command
-    itself for one of `UNLISTED` and for one with no callback."""
-    if name in UNLISTED or command.callback is None:
+    itself for one of `UNLISTED`, a verb of a noun of `UNLISTED`, and one with no callback."""
+    if name in UNLISTED or noun in UNLISTED or command.callback is None:
         return command
     made = copy.copy(command)
     made.callback = partial(listed_then, command.callback)

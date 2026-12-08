@@ -19,7 +19,7 @@ if TYPE_CHECKING:
 NOWHERE = "no place in the code named"
 # A proposal's name (`retro of 2026-11-23 #7`), which an item's text shows as code, so that
 # its number does not read as a pull request.
-PROPOSAL = re.compile(r"(retro|night) of (\d{4}-\d{2}-\d{2}) #([1-9]\d*)")
+PROPOSAL = re.compile(r"(retro|night|scan) of (\d{4}-\d{2}-\d{2}) #([1-9]\d*)")
 # How many hex digits of the text's digest a document's id keeps.
 DIGITS = 12
 

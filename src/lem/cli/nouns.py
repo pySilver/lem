@@ -24,6 +24,7 @@ NOUNS = (
     ("fence", "lem.cli.fence.command"),
     ("prune", "lem.cli.prune.command"),
     ("proposals", "lem.cli.proposals.verbs"),
+    ("scan", "lem.cli.scan.verbs"),
     ("nap", "lem.cli.nap.verbs"),
     ("corrections", "lem.cli.corrections.verbs"),
     ("experts", "lem.cli.experts.verbs"),

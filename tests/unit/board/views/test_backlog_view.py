@@ -20,7 +20,7 @@ from lem.board.views import pages
 from lem.board.views.backlog import groups, holds, search, view
 from lem.board.views.backlog.read import REVIEWER, read
 from lem.board.views.backlog.wanted import Wanted, wanted
-from lem.board.views.backlog_read import Entry
+from lem.board.views.backlog_read import Entry, Shelved
 from unit.board.views.afternoon import world
 
 if TYPE_CHECKING:
@@ -177,7 +177,8 @@ def test_only_a_reviewer_s_item_says_who_added_it(tmp_path: Path) -> None:
     receipt = entries["-read-the-receipt-s-total-by-its-label"].added
     assert receipt is not None
     assert receipt.said == (
-        "added by the reviewer of the night's and the retro's proposals on 2026-11-25"
+        "added by the reviewer of the proposals of the night, the retro and the scan on "
+        "2026-11-25"
     )
 
 
@@ -205,6 +206,15 @@ def test_with_no_read_the_view_says_so_and_the_key_counts_nothing(
     assert shown.shelves == ()
     assert groups.undecided(None, records_of(seen)) is None
     assert search.search_rows(None, records_of(seen), BASE) == ()
+
+
+def test_an_empty_backlog_names_the_scan_beside_the_night_and_the_retro() -> None:
+    shelved = Shelved(folder="docs/backlog", reviewer=REVIEWER, read=NOW)
+    assert view.empty_of(shelved) == (
+        f"No item in docs/backlog or {REVIEWER}. The polish pass of a landing files items, "
+        "/backlog adds one, and the reviewer of the proposals of the night, the retro and the "
+        "scan writes its own."
+    )
 
 
 def entry_at(path: str, *, reviewer: bool = False, worth: str = "later") -> Entry:

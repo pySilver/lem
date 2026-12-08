@@ -1,5 +1,7 @@
 """A run of the night or the retro as `lem proposals add --file` gives it, read from the file
-or from standard input and checked before anything is written."""
+or from standard input and checked before anything is written. `lem scan end` reads its own form
+with `read_given` (`addons/scan/given.py`), and makes a run of this form for each repository it
+files in (`addons/scan/filing.py`)."""
 
 import sys
 from pathlib import Path

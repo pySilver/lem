@@ -28,13 +28,14 @@ KEYS = Keys(
     ),
 )
 REVIEWER = (
-    "What the night and the retro proposed and the reviewer passed, in {folder}: start a "
-    "task or drop it"
+    "What the night, the retro and the scan proposed and the reviewer passed, in {folder}: "
+    "start a task or drop it"
 )
 NOT_READ = "The backlog was not read: {why}."
 NONE = (
     "No item in {folder} or {reviewer}. The polish pass of a landing files items, /backlog "
-    "adds one, and the reviewer of the night's and the retro's proposals writes its own."
+    "adds one, and the reviewer of the proposals of the night, the retro and the scan writes "
+    "its own."
 )
 
 

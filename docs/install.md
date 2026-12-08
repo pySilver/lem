@@ -79,7 +79,8 @@ ln -s ~/.agents/skills/plannotator-visual-explainer ~/.claude/skills/plannotator
 ### Optional
 
 - [cronn](https://cronn.umputun.dev) to start the night and the retro on a schedule. `/lem init`
-  asks if you want them. Only then does it check cronn.
+  asks if you want them. Only then does it check cronn. [The scan](scan.md#when-it-runs) gives
+  the lines of its own job.
 - [`JEV_API_KEY`](settings.md#jev) for Jev. The [correction queue](#the-correction-queue) needs this key when it is on.
 - [task picker](board.md#open-it) to open a task board from a key in agterm. `lem doctor` gives the keymap line.
 
