@@ -58,14 +58,13 @@ FAST = ("gates", "unit", "model", "histories", "contract", "hooks")
 SLOW = ("journeys", "browser")
 # A case file of a slow level, as `python_files` of pyproject.toml gives pytest it: a file of the
 # level's folder, or below a folder of it, whose name matches. A unit case of
-# tests/unit/core/test_landing_level.py fails when the two differ.
+# tests/unit/core/test_landing_own_cases.py fails when the two differ.
 CASE_FILES = "test*.py"
 # What a landing's last line always says of the slow levels.
 AT_NIGHT = "journeys and browser run each night and before a release"
 # The folders of the texts for agents, as `FOLDERS` of tests/words.py names them: a `.md` file
 # below one of them is a text whose words the soft word limit counts. The entry imports words.py
-# only for the note of the soft word limit, so this module names them again, and a unit case of
-# tests/unit/core/test_landing_level.py fails when the two differ.
+# only for the note of the soft word limit, so this module names them again.
 AGENT_TEXTS = ("skills/lem", "agents")
 # A landing's wait for the browser lock shorter than this is no wait to name.
 WAIT_SECONDS = 1
