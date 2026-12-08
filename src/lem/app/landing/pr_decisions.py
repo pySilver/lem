@@ -1,6 +1,7 @@
 """The decisions of the build in the pull request's text (`main:land.breaker_lines`,
 `decided`, `after`): each stop of the circuit breaker with its cause and how it ended, and each
-decision of the record with who took it and why."""
+decision of the record with who took it and why, each one line that the folds of the text place
+(`pr_folds.py`)."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -12,8 +13,6 @@ from lem.model.owner import picked
 from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
-    from lem.app.landing.pr_inputs import Lines
-    from lem.records.record import Record
     from lem.records.task import Task
 
 BREAKER_SAYS = MappingProxyType(
@@ -86,17 +85,3 @@ def after(decision: Taken, one_lab: experts.OneLab) -> str:
 def line_of(decision: Taken, one_lab: experts.OneLab) -> str:
     """One decision's line: what it decided, the option it took, and what follows it."""
     return f'- {decision.what}: "{decision.chose}"{after(decision, one_lab)}'
-
-
-def lines(record: Record, one_lab: experts.OneLab) -> Lines:
-    """Each stop of the breaker, then each decision of the record."""
-    task = record.task
-    stops = tuple(
-        breaker_line(task, found)
-        for found in task.decisions
-        if isinstance(found, Breaker)
-    )
-    taken = tuple(
-        line_of(found, one_lab) for found in task.decisions if isinstance(found, Taken)
-    )
-    return stops + taken
