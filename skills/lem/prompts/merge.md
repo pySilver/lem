@@ -44,12 +44,13 @@ is that file.
 ## Read
 
 1. The pull request's text first (`files.pull_request_text`): it opens with green or not green,
-   each reason and what the owner does, then the results and the explainer pages, then closed
-   folds: the request, the criteria with their tests, the checks, every decision. Read each
-   explainer page it names by its Markdown version: `lem task explainer SLUG --read NAME`, NAME
-   the page's path after `explainer/` (`criteria-1.html`, `TIP/explainer.html`), prints it word
-   for word; a page it refuses for having none, read as it is. Then the owner's words and the
-   criteria: what he asked for and what he approved.
+   each reason and what the owner does, after the line of a task that ran without the owner from
+   its start, then the results and the explainer pages, then closed folds: the request, the
+   criteria with their tests, the checks, every decision. Read each explainer page it names by
+   its Markdown version: `lem task explainer SLUG --read NAME`, NAME the page's path after
+   `explainer/` (`criteria-1.html`, `TIP/explainer.html`), prints it word for word; a page it
+   refuses for having none, read as it is. Then the owner's words and the criteria: what he asked
+   for and what he approved.
 2. The diff of `range` in the worktree, against the criteria and `load`, when it gives
    numbers. If a recorded review answered, open its files in `reviews` and say only
    what that review covered. If `not_green` says the review started twice with no answer, tell
