@@ -220,10 +220,11 @@ one line of your report. Nobody answers for him: a question waits for his own an
 place, and his words typed here also answer a question of his Inbox, the one exception, which
 withdraws it there (`ask-owner`). That holds while the task runs with him. An autonomous task
 (`autonomous` in `lem task show SLUG`: the key `--auto` or the scheduled night opened it, and it
-runs without him to a pull request whose merge is his) sends him no question: decide each from
+runs without him to a pull request whose merge is his) sends him no question, but for a night's
+task outside its interview and criteria (`ask-owner`): decide each from
 the project's settings and notes, and log it with `lem decisions log SLUG --by lem` (`ask-owner`).
-Its shape goes on as "Without him" of `SKILL_DIR/stages/interview.md`; a breaker and a block still
-wait for him, in his Inbox. A page he closes with no answer sends you back to the conversation: say so
+Its shape goes on as "Without him" of `SKILL_DIR/stages/interview.md`; a breaker, a plan he asked
+to read (only a task of the release before holds one) and a block still wait for him, in his Inbox. A page he closes with no answer sends you back to the conversation: say so
 in one line, go on there, and open that page again only on his word. Nothing needs a watch of
 yours. The board's server sends his Inbox its own things that wait (a breaker, a plan, a merge, a
 block, a fact), and each command that puts the task in such a wait prints its one line as its

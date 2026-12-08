@@ -187,8 +187,9 @@ again: each first answer a later answer met (say it as `before` above) and his o
 reply or page the take read (in doubt, ask him once).
 
 **The criteria.** While the criteria wait for his yes, `lem ask put SLUG --criteria` writes the ask
-itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else (a
-task of the night) it goes to the task's thread in his
+itself, in its one place. In a talk it waits in this session alone, with no copy attached. A task
+that runs without him puts none (`stages/interview.md`, "Without him"); one that a task put on the
+release before outside a talk waits in the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
 The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
 is not his and its source, Lem's line on notes and his note after his No (page only), Yes and No;

@@ -46,18 +46,9 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   opens with the line of its [explainer page](when-lem-needs-you.md#the-explainer-page), and the
   message attaches the page. More questions of one moment are one message. When no session runs the task, the board server sends the question. A question of a
   talk never goes to the Inbox.
-- Criteria that wait for your yes go to the Inbox only from a task of the [night](night.md).
-  They go as one question with Yes and No, over the full text of
-  `criteria.md`. The Inbox shows the text as Markdown, with its headings, lists and charts.
-  The first line inside the question tells why the request is not yours, on the standard
-  track and on the fast track. Another person wrote it, or the night started the task. That line also
-  names the source of the request, the backlog item or the ticket, when the task has one.
-  Under the question are the result of the personas' read, the criteria and one card for each
-  flag. After a change, the question also shows your note, and each changed criterion shows its
-  text before. The result of the [check against the code](flow.md#the-standard-track) is in a
-  closed fold at the end. It has one line for each agent, then the agents' own words. The message attaches
-  the explainer page and `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
-  [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.
+- Criteria never go to the Inbox. You give your yes to the criteria in a talk, and an
+  autonomous task or a task of the [night](night.md) does not ask for it
+  ([Your yes to the criteria](when-lem-needs-you.md#your-yes-to-the-criteria)).
 - The board server sends the other things that wait for you. These are a breaker, the review's
   stop, a plan to read, a block, a fact for an investigation and a step of yours. The message of
   a breaker or a plan to read opens with the line of its explainer page, and attaches the page.

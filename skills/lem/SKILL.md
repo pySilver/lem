@@ -260,8 +260,8 @@ These waits keep their own stop: the interview and his yes to the criteria (noth
 before his yes), a breaker or the review's stop (each stops its task), a plan he asked to read,
 and a block of the machine, which waits for his "go on". An autonomous task (`autonomous` in
 `lem task show SLUG`) takes the night's path for its interview and criteria
-(`stages/interview.md`, "Without him"). A breaker, the review's stop, a plan he asked to read,
-and a block still wait for him.
+(`stages/interview.md`, "Without him"). A breaker, the review's stop, a plan he asked to read
+(only a task of the release before holds one), and a block still wait for him.
 While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.
 
@@ -288,8 +288,9 @@ background and a wake-up from the board's server.
   key `--auto` at the end of `/lem new` (`stages/new.md`, "Open the task"), or a night, opens an
   autonomous task, and no later word changes the way a task runs (`stages/correct.md`, "A word to
   go alone"). An autonomous task decides its questions from the project's settings and notes,
-  and logs them with `lem decisions log SLUG --by lem`. It is his to merge, also when its pull
-  request is green: the merge agent writes its review and calls him.
+  and logs them with `lem decisions log SLUG --by lem`. A night's task can still put a question
+  outside its interview and criteria to his Inbox (`ask-owner`). It is his to merge, also when
+  its pull request is green: the merge agent writes its review and calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.

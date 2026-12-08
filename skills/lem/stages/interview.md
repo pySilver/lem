@@ -351,8 +351,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 `--auto` or the night opened it) takes these steps with no question to him, from its first:
 
 1. Each question of the interview takes your guess, first among its options, logged with `lem
-   decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why WHY`; `lem ask
-   put` refuses an ask there (`autonomous`, `ask-owner`). Then end the questions as step 3 says.
+   decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why WHY`, and put no
+   ask: off the night's path `lem ask put` refuses one (`autonomous`, `ask-owner`). Then end the
+   questions as step 3 says.
 
    **His note on the criteria**, when a reply of his in the criteria's open question carries one
    (a task that went on without him in its middle, on the release before), is listed by `lem ask

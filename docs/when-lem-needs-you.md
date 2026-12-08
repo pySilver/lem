@@ -111,9 +111,9 @@ pull request then blocks the task. After the install, type "go on" in the sessio
 
 ### Your yes to the criteria
 
-In a talk, the criteria of the standard track come to you as one page over the session at the Mac.
-From a task of the night, the criteria go to the Inbox instead, as one message with the same
-text. After the line of the [explainer page](#the-explainer-page), the decision is first:
+An autonomous task and a task of the night do not ask for your yes. In a talk, the criteria of the
+standard track come to you as one page over the session at the Mac. After the line of the
+[explainer page](#the-explainer-page), the decision is first:
 
 1. The question, with Yes and No, and how Lem reads a note. After your No, your note is there too.
    When the request is not yours, a line tells why, also on the fast track.
@@ -144,9 +144,6 @@ Lem reads your answer by one rule:
   in `directions.md`. This file never goes into git. Your pick tells if the note is your yes. With
   no pick, the criteria wait for your Yes.
 - A page that you close: this is no answer. The criteria wait in the session.
-
-To put a note on one line of the criteria in the Inbox, use the copy of `criteria.md` that the
-question attaches.
 
 ## A question after your yes
 
