@@ -169,6 +169,63 @@ broke, the node id it ran, and pytest's `FAILED` and `E` lines for that node, in
 its tests green. It runs the
 unit, model, histories, contract or journeys level of its own files only.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, model GPT 6.2 Sol, effort high (its pane's status line;
+the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, no stand-in; another family than the
+defender's); the defender, Claude Code, model Opus 5.5, effort high (its pane's status line). Five
+turns: the opening, the reviewer's list of 11, eleven repairs, the reviewer's answers, and the
+close. Within the bound of 4 × 11 + 2 = 46 turns.
+
+The list, numbered as the reviewer gave it (`talk-turns.md` in the task folder holds it word for
+word):
+
+1. **C028: the story cannot reach the forge.** With `history = "squash"` and no subject,
+   `merge_asked.message_refusal` refuses first, and the default `export_notes()` is not green; no
+   case read the team's file end to end. Settled: the story makes export-notes green, passes
+   `--message`, and adds the team's-file case, with a mutation run for each path of
+   `settings.landing.landing_of` (11062de78). Settled by the two, not checked by the review.
+2. **C029: which read the late home line comes after.** Settled: the line is written from inside
+   the fake git's `tree` read of `merge_world.checks_tree`, after `context.again` and before
+   `world.land_now`; the mutation drops `land_now` from `merge_now.decided` (f00a61809). Settled by
+   the two, not checked by the review.
+3. **C031: no test sees another number at the same URL.** The model draws never change the number.
+   Settled: a row for it, with a mutation of `destination.same_pull` (c8b199f87). Settled by the
+   two, not checked by the review.
+4. **C044: the duty with a reason of his and no standing approval.** `merger_of` names none there.
+   Settled: task 3 says so, and the owner only for a standing approval (c0ff718fd). Settled by the
+   two, not checked by the review.
+5. **C042: which command gives `queued`, and what ends the receipt.** Settled: a second merge is
+   `not-due`, `lem land merged` gives `queued`, and the forge's report makes `clean` due
+   (546f996cf). Settled by the two, not checked by the review.
+6. **The mutation evidence: a whole-file run can go red in another case.** Settled: each run takes
+   one node id, and the report gives pytest's `FAILED` and `E` lines for it (53ec435a3). Settled
+   by the two, not checked by the review.
+7. **C034: the owner's input reached `start` before `merge.kept`.** Settled: the case starts before
+   his approval (`moved_owner.stays_his`), and the mutation makes `merge.kept` return None
+   (40d4a122d). Settled by the two, not checked by the review.
+8. **C046: who asks the second merge.** Settled: the owner's own word, refused with `front` by
+   `merge_word.behind` (7cc0fee56). Settled by the two, not checked by the review.
+9. **C037: which entry point takes the second attempt.** The repair (2f4843e6a) moved the test to
+   `merge.act`, called twice, and named the context of `tests/unit/landing/test_base_rebuild.py`.
+   The reviewer held: that context has `workspace=None`, and `merge.act` takes its lock under
+   `workspace.state`, which `frame.Context.again` reads too. The defender had no refutation. Open:
+   the plan's text as it stands, against a context over a real workspace
+   (`tests/unit/task/spaces.py: workspace`, with `wiring.bound` set to `fake_ports`, as
+   `tests/unit/board/acts/conftest.py: board_of` does). `stages/plan.md`, step 5, takes it.
+10. **C040: no row for the merged result.** Settled: rows for `MergeDone` and `MergeTaken`
+    (1910d2a71). Settled by the two, not checked by the review.
+11. **C035: kept tests hold the clean carry and the changed criterion.** Settled: the table names
+    them, and task 2 writes only the rest (5686fbc43). Settled by the two, not checked by the
+    review.
+
+No repair added a mechanism, and none changed a decision of "Decisions": each corrected the text of
+a row or of the mutation run. No addition was refused. No question was raised after the list.
+
+What changed, by task: "How it works" (questions 1 and 6); task 1 (1, 2); task 2 (3, 7, 11); task
+3 (4); task 4 (5, 9, 10); task 5 (8); the table of kept tests (3, 5, 9, 11); the builders'
+paragraph (6).
+
 ## How it holds the load
 
 The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
