@@ -4,12 +4,14 @@ asks a bar call of, and the pull request's text the owner reads, in the words of
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import pytest
 from inline_snapshot import snapshot
 from msgspec.structs import replace
 
 from lem.app.landing import (
+    frame,
     pr_checks,
     pr_decisions,
     pr_head,
@@ -17,8 +19,8 @@ from lem.app.landing import (
     pr_read,
     pr_talk,
     pr_text,
+    propose_push,
     pull_identity,
-    push_said,
 )
 from lem.kernel.errors import Refusal
 from lem.model.criteria import approve, digest, skip
@@ -38,7 +40,7 @@ from lem.model.landing import (
 from lem.model.landing.propose_facts import Facts, Filing
 from lem.model.landing.world import Due, Held, Rules
 from lem.model.task import span_forms, spans
-from lem.ports.git_facts import LEASE
+from lem.ports.git_facts import LEASE, GitRefused
 from lem.records.criteria import Waited
 from lem.records.decisions import Answered
 from lem.records.holds import OwnerHold
@@ -80,6 +82,7 @@ from unit.landing.worlds import (
     task,
     world,
 )
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -157,15 +160,31 @@ def test_propose_pushes_a_tip_origin_lacks_and_adopts_only_a_request_lem_pushed(
     assert owner.proposed.who_acts == "owner"
 
 
-def test_a_push_a_hook_refuses_tells_the_owner_its_words_and_the_lease_names_origin() -> (
-    None
-):
+def push_refused(folder: Path, said: str) -> tuple[str, str, str]:
+    """The refusal `propose_push.sent` gives when git refuses the push of task fix-login's
+    branch `fix/fix-login` with `said`."""
+    made = task(**PREPARED)
+    record = replace(made, task=replace(made.task, slug="fix-login"))
+    ports = Mock()
+    ports.git.tip.return_value = TIP
+    ports.git.push.return_value = GitRefused(said=said)
+    context = frame.Context(
+        ports=ports,
+        workspace=workspace(folder / "checkout"),
+        record=record,
+        world=world(branch="fix/fix-login"),
+    )
+    with pytest.raises(Refusal) as refused:
+        propose_push.sent(context, None)
+    return refusal_words(refused.value)
+
+
+def test_a_push_a_hook_refuses_tells_the_owner_its_words_and_the_lease_names_origin(
+    tmp_path: Path,
+) -> None:
     git_line = "error: failed to push some refs to 'origin'"
     hook_lines = ("1 finding", "secret found in config.py at commit 1a2b3c4")
-    said = " / ".join((*hook_lines, git_line))
-    code, why, fix = refusal_words(
-        push_said.refused("fix/fix-login", "fix-login", said)
-    )
+    code, why, fix = push_refused(tmp_path, " / ".join((*hook_lines, git_line)))
     assert code == "git-refused"
     assert "fix/fix-login" in why
     assert all(line in why for line in (*hook_lines, git_line))
@@ -173,8 +192,8 @@ def test_a_push_a_hook_refuses_tells_the_owner_its_words_and_the_lease_names_ori
     assert "never skips" in fix
     assert "each commit of fix/fix-login that holds it, not only the last one" in fix
     assert fix.endswith("lem land next fix-login names the step again")
-    lease = push_said.refused("fix/fix-login", "fix-login", f"{LEASE}: moved")
-    assert refusal_words(lease)[::2] == (
+    lease = push_refused(tmp_path / "lease", f"{LEASE}: moved")
+    assert lease[::2] == (
         "git-refused",
         "lem land next fix-login names what origin holds now",
     )
