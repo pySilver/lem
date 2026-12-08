@@ -31,8 +31,9 @@ class Named(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 
 class Outside(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """A defect the base commit has too: where, its title, the run that shows it, the
-    review's call by the bar, why, and the item of the base that holds it."""
+    """A defect the base commit has too, or a should of the change over the bar: where, its
+    title, the run that shows it, the review's call by the bar, why, and the open item that
+    holds it."""
 
     where: Line
     title: Line
@@ -74,6 +75,10 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     outside: tuple[Outside, ...] | Literal[0] = ()
     careful: bool | None = None
     careful_why: Line | None = None
+    # The shoulds of the change that pass the bar, each in the form of a defect of `outside`
+    # and numbered on after them (`review_outside.entries`), so that `file` gives each its
+    # item as it does those defects. A record of the release before has no such key: none.
+    should_items: tuple[Outside, ...] = ()
 
 
 def kept(

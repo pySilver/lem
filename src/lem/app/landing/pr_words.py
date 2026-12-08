@@ -1,7 +1,9 @@
 """What one review saw outside the change, in its line of the pull request's checks
 (`main:land.outside_words`): how many defects, the items they were filed as, how many a builder
 fixed on the way (a cheap defect the notes' `## Fixed on the way` names by its number), and how
-many are seen and not filed."""
+many are seen and not filed; then how many shoulds of the change it called over the bar, and the
+items they were filed as. A should of the change is never counted outside it, nor as seen and
+not filed."""
 
 import re
 from functools import partial
@@ -22,9 +24,14 @@ def named_by(number: str, text: str) -> bool:
     return re.search(rf"(?<![\w.]){re.escape(number)}(?![\w]|\.\d)", text) is not None
 
 
-def outside(review: Reviewed) -> tuple[Finding, ...]:
-    """The defects a review saw outside the change."""
-    return tuple(found for found in review.findings if found.id in review.to_file)
+def outside(review: Reviewed, *, should: bool = False) -> tuple[Finding, ...]:
+    """The defects a review saw outside the change; with `should`, the shoulds of the change
+    it called over the bar instead. `file` places both."""
+    return tuple(
+        found
+        for found in review.findings
+        if found.id in review.to_file and (found.level == "should") == should
+    )
 
 
 def mended(fixed: str, places: Places, found: Finding) -> bool:
@@ -44,21 +51,35 @@ def path_of(places: Places, found: Finding) -> str | None:
 
 class Tally(Frozen, frozen=True, kw_only=True):
     """What one review saw outside the change: the defects, the items they were filed as,
-    and how many were fixed on the way."""
+    and how many were fixed on the way; and its shoulds over the bar with their items."""
 
     count: int
     paths: tuple[str, ...]
     fixes: int
+    over: int = 0
+    over_paths: tuple[str, ...] = ()
 
     def said(self) -> str:
         """The words of the review's line; nothing for a review that saw none."""
+        return self.seen() + self.shoulds()
+
+    def shoulds(self) -> str:
+        """The words of the shoulds over the bar; nothing for none."""
+        if not self.over:
+            return ""
+        noun = "should" if self.over == 1 else "shoulds"
+        filed = filed_as(self.over_paths)
+        return f"; {self.over} {noun} of the change over the bar{filed}"
+
+    def seen(self) -> str:
+        """The words of the defects outside the change; nothing for none."""
         if not self.count:
             return ""
-        seen = self.count - len(self.paths) - self.fixes
+        left = self.count - len(self.paths) - self.fixes
         noun = "defect" if self.count == 1 else "defects"
         filed = filed_as(self.paths)
         fixed = f"; {self.fixes} fixed on the way" if self.fixes else ""
-        unfiled = f"; {seen} seen, not filed" if seen else ""
+        unfiled = f"; {left} seen, not filed" if left else ""
         return f"; it saw {self.count} {noun} outside the change{filed}{fixed}{unfiled}"
 
 
@@ -69,9 +90,15 @@ def filed_as(paths: tuple[str, ...]) -> str:
 
 
 def words(review: Reviewed, landing: Landing, fixed: str) -> str:
-    """What one review saw outside the change, in the words of its line."""
-    defects = outside(review)
+    """What one review saw outside the change, and its shoulds over the bar, in the words of
+    its line."""
+    defects, shoulds = outside(review), outside(review, should=True)
     places = {found.finding: found for found in landing.filed}
-    paths = tuple(filter(None, map(partial(path_of, places), defects)))
-    fixes = sum(map(partial(mended, fixed, places), defects))
-    return Tally(count=len(defects), paths=paths, fixes=fixes).said()
+    filed = partial(path_of, places)
+    return Tally(
+        count=len(defects),
+        paths=tuple(filter(None, map(filed, defects))),
+        fixes=sum(map(partial(mended, fixed, places), defects)),
+        over=len(shoulds),
+        over_paths=tuple(filter(None, map(filed, shoulds))),
+    ).said()

@@ -1,7 +1,9 @@
-"""`file`: every defect a review saw outside the change gets its place (`landing.md` C, row 6;
-D, filing; `land.cmd_file` on `main`).
+"""`file`: every defect a review saw outside the change, and every should of the change it
+called over the bar, gets its place (`landing.md` C, row 6; D, filing; `land.cmd_file` on
+`main`).
 
-It holds while each defect of the reviews that answered has its place. `decide` gives each
+It holds while each such finding of the reviews that answered has its place; a should of the
+change is filed by the same steps, `worth: later`. `decide` gives each
 waiting defect its place (`model/landing/filing_place.py`) and the items to write, one commit
 for each review round; `--same` and `--new` judge an item Jev named, and `--again` writes once
 more an item `file` filed that the tip no longer holds.
@@ -59,14 +61,18 @@ def waiting(landing: Landing, again: tuple[str, ...] = ()) -> filing_plan.Waitin
 
 
 def holds(record: Record, world: World) -> Held | Due:
-    """Whether every defect of the reviews that answered has its place."""
+    """Whether every defect outside the change and every should over the bar of the
+    reviews that answered has its place."""
     left = waiting(record.landing or Landing())
     if left:
         return Due(
             step=STEP,
-            why=f"{len(left)} defects outside the change wait for their place",
+            why=f"{len(left)} findings to file wait for their place: defects outside the "
+            "change, or shoulds of the change over the bar",
         )
-    return Held(why="every defect outside the change has its place")
+    return Held(
+        why="every defect outside the change and every should over the bar has its place"
+    )
 
 
 def refused(

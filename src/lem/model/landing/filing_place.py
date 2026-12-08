@@ -1,5 +1,6 @@
-"""The place of one defect a review saw outside the change, by the review's call on it
-(`land.cmd_file` on `main`; rule 6 of the builder's standing rules).
+"""The place of one defect a review saw outside the change, or of one should of the change it
+called over the bar, by the review's call on it (`land.cmd_file` on `main`; rule 6 of the
+builder's standing rules).
 
 Over the bar it is an item with `worth: later`, under it one with `worth: no` that ends with the
 review's reason, cheap a line of the pull request. One that an open item holds, of the tip or
@@ -110,6 +111,17 @@ class Seen(Frozen, frozen=True, kw_only=True):
             f"({self.day}); the base commit has it."
         )
 
+    def line_of(self, finding: Finding) -> str:
+        """The item's line of where its finding was seen: outside the change for a defect the
+        base commit has, or in the change for a should over the bar, which the base never
+        has."""
+        if finding.level != "should":
+            return self.line()
+        return (
+            f"Seen in the change by review round {self.round} of task {self.slug} "
+            f"({self.day}), as a should over the bar."
+        )
+
 
 def defect_of(finding: Finding) -> items.Defect:
     """The defect of a finding, as an item is written for it."""
@@ -161,7 +173,11 @@ def itemized(
         finding=finding.id, disposition="item", path=path, worth=worth, cites=old
     )
     written = Written(
-        worth=worth, added=seen.today, seen=seen.line(), why=finding.why, cites=old
+        worth=worth,
+        added=seen.today,
+        seen=seen.line_of(finding),
+        why=finding.why,
+        cites=old,
     )
     return filed, Write(
         path=path, defect=defect_of(finding), written=written, round=seen.round

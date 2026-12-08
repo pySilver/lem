@@ -1,5 +1,6 @@
 """An item of the backlog as rule 6 of the builder's standing rules gives its format, read from
-its text, and the item `file` writes for a defect a review saw outside the change.
+its text, and the item `file` writes for a defect a review saw outside the change or for a
+should of the change it called over the bar.
 
 An item is a file of the backlog folder: between two `---` lines its `worth`, `where` and
 `added`, then `# TITLE`, then the run in prose, and for a `worth: no` item the line `Decided
