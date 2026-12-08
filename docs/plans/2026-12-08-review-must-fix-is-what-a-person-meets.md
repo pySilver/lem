@@ -69,3 +69,30 @@ flowchart TD
 
 - That a real review takes the new bar: a stage text has no test (AGENTS.md). The first tasks that land after this one show it, and the retro reads their reviews.
 - `skills/lem/prompts/review.md` is past its soft word line before this change (3,340 words by `wc -w` against 3,239 in `tests/unit/texts/word_limits.toml`). The test fails only past two times the line; the landing names it, and the line goes up only on the owner's word.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: codex, GPT 6.2 Sol at high (its pane's status line), seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; another family than the defender's;
+- the defender: claude, Opus 5.5 at high (its pane's status line).
+
+Seven turns (`talk-turns.md` in the task directory), against a bound of 34. The list, numbered as the reviewer gave it:
+
+1. **The later round has no text of an earlier must-fix**: a read's `review` names its JSON record, which holds counts and the defects outside the change. Settled: the later round reads `reviews/review-M.md`, M being that read's `attempt` (`review_answer.published`, `review.decide`; repair 13892c1d6). Settled by the two, not checked by the review.
+2. **A secret first found in a later round outside the repaired lines**: criterion 4 gives no normal-use case there. Settled: the decision "A secret written into a file is a must-fix in the first round and in the lines a repair changed" says that a later round labels it a should unless it breaks a criterion or reaches a topic, and names the project's pre-push scan as the only guard Lem has (`docs/settings.md`, "Lem has no secret scan"; repair 6102848a9). Settled by the two, not checked by the review.
+3. **A should of round 1 that later rounds do not list again leaves "Left open"**. Design choice. The defender: each later review of the change carries each should and nit of the newest answered review that the tip still holds, and two silent attempts send the request on not green, with round 1's count in the pull request (`review_cover.gone_on`, `pr_reviews.lines`; repair 0a8b1f16c). The reviewer: criterion 2 asks for the line itself, also when the request is not green, and `stages/land.md`, step 6, writes the notes from the last file, which can be silent. The ladder's decision is below.
+4. **Which earlier review sets the limit of a later round**. Design choice. The defender: Task 1 takes the newest answered review of the change, and only when it left a must-fix; after a clean round the next one reads the whole change (repair 300fa6b76); the chart is the approved criteria record's `how`, which the defender does not change. The reviewer: box B of that chart asks whether any earlier review left a must-fix, so after a clean round and a gap's fix the chart and Task 1 disagree. The ladder's decision is below.
+5. **The repaired lines of a merge of the base, and of a line changed and then restored**. Design choice. The defender: `git log -p --first-parent --remerge-diff OLD_TIP..TIP` keeps the base's commits out and a conflict's resolution in (`base_merge.merged_in`, `review_due.resolution_due`; repair b3ff61fdb); a line changed and then restored inside one fix is rare (unmeasured estimate), and the error goes only toward today's bar. The reviewer: the patches still name a restored line, so an unrelated defect there can cost a repair round. The ladder's decision is below.
+6. **A should over the bar needs an item, and an item by hand moves the tip**. Design choice. The defender: the session writes the item before `propose`, since `propose` takes only an item's path, `under:` or `cheap:` (`propose_lines.CALLED`, `NAMED`) and `lem land file` writes only the defects outside the change (repair e35384695). The reviewer: the hand commit leaves the tip outside the review's cover (`review_cover.covers`), so a review round is due again, and after two rounds the request goes on not green (`review_cover.gone_on`); the defender agreed with the mechanism. The ladder's decision is below.
+7. **A changed test with no criterion in a project with no topic**. Settled: the text names no topic by its number; a changed test, snapshot or configuration is a must-fix when it makes the test weaker (a lowered bar of step 7), and a stricter expectation is a should (repair f20886bf4). Settled by the two, not checked by the review.
+8. **A finding outside the repaired lines that stops the repair**. Settled: "it keeps the repair from working" means that an input fails which the repair must make pass and which meets a case of criterion 1 (the earlier must-fix's input, or another input of the normal use); a fix defeated only by a rare input is a should, as box D and the owner's ruling give (repair 6aebdbffc, after a refutation that held). Settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- the carry of the shoulds and nits into a later review's file (question 3) sits on the decision "The note of a later round is a `should`" and on `stages/land.md`, step 6, which writes the notes from the last review's file: the reviewer's word, a layer over that decision;
+- the session's item for a should over the bar, before `propose` (question 6), sits on the owner's ruling as the ask quotes it ("a rare input that fails becomes a line in the pull request and a backlog item") and on `propose_lines`: the reviewer's word, a layer over that ruling.
+
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan, by task: Task 1 took each repair (1 to 8) and now also changes `skills/lem/stages/land.md`, step 5 (question 6); the decisions on a secret (question 2) and on "where it blocks" (question 8) changed. Task 2 did not change in the talk.
