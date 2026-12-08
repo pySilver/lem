@@ -24,7 +24,7 @@ row of a table test.
 | C116 | `lem init` takes `--base`, then `origin/HEAD`, else refuses and writes nothing | kept for the refusal: `tests/unit/settings/test_init.py::test_init_refuses_a_checkout_whose_base_it_cannot_tell`; new for the order and "writes nothing", task 1 |
 | C117 | a branch cannot set its own topics, checks, `land` or base | new, task 1 (unit, with the git port faked) |
 | C118 | his edit in the main checkout counts while it is on the base | kept: `::test_the_main_checkout_on_another_branch_reads_the_bases_commit` (its second half) |
-| C119 | a failed or missing read of the base's file is refused, with no fallback | kept for "missing": `::test_a_base_named_with_no_file_of_its_own_is_refused`; new for "failed", task 1 |
+| C119 | a failed or missing read of the base's file is refused, with no fallback | kept for "missing": `::test_a_base_named_with_no_file_of_its_own_is_refused`; new for "failed", task 2 (real git) |
 | C121 | the hook's reader of the team file and the app's give the same bytes in real git | new, task 2 |
 | C122 | the hook's machine tables and its read of `collect` agree with the app's | new, task 1 |
 | C123 | a set of `flow.topics`, `checks.commands` or `built.*` is refused with every flag | new rows of `tests/unit/settings/test_set.py::test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may`, task 1 |
@@ -51,13 +51,11 @@ the files it runs, so the report can say what this part adds.
 
 ## Tasks
 
-1. **The unit rows of area 7.** Serves criterion 1, rows C112, C113, C116, C117, C119, C122,
+1. **The unit rows of area 7.** Serves criterion 1, rows C112, C113, C116, C117, C122,
    C123, C124 and X027. Files: `tests/unit/settings/test_load.py`, `tests/unit/settings/test_set.py`,
    `tests/unit/settings/test_init.py`, `tests/unit/settings/given.py`, a new
-   `tests/unit/settings/test_team_file.py` for C117 and C119 with a faked git port, a new
-   `tests/hooks/test_machine_yes.py` for C122, and for C119 only, `src/lem/settings/base.py` and the
-   git port's `show` (`src/lem/adapters/git_cli_facts.py`, `src/lem/ports/git*.py`) when its test is
-   red today (decision 3).
+   `tests/unit/settings/test_team_file.py` for C117 with a faked git port, and a new
+   `tests/hooks/test_machine_yes.py` for C122.
    - C112: a table test over the three files that may say `branch.land`: "owner" in any one of
      them gives "owner" with that file as its `from`; "agent" in the team's file and nothing else
      gives "agent".
@@ -68,8 +66,9 @@ the files it runs, so the report can say what this part adds.
    - C117: `settings.landing.landing_of` and `settings.load.team_of` on a checkout whose HEAD is a
      task's branch, with a faked git port that holds the base's file: topics, checks, `land` and
      base are the base's.
-   - C119: a git whose read of the base's file fails (not "the file is not there") is refused, and
-     the working file never stands in.
+   - C119: the failed read is a fact only real git shows, so its test is in task 2 (question 2
+     of the plan talk). A faked `show` that raises `Unanswered` already stops
+     `base.committed` today and proves nothing.
    - C122: `hooks/machine_yes.MACHINE_TABLES` equals the tables `settings/places.TABLES` gives to
      the machine's file alone, and `said_yes` agrees with `load.machine_of` on a set of machine
      files (yes, no, an unknown table, an unknown key of `[corrections]`).
@@ -82,9 +81,20 @@ the files it runs, so the report can say what this part adds.
      tag `v0.4.26`) writes and documents load with no refusal. Take each text from that tag (the
      init template, `docs/settings.md`, this repository's `.lem/settings.toml`), and name the tag
      in the test's docstring.
-2. **The two contract rows in real git.** Serves criterion 1, rows C121 and C125. One new file,
+2. **The contract rows in real git.** Serves criterion 1, rows C119, C121 and C125. One new file,
    `tests/contract/test_settings_source.py`, with a throwaway repository and a linked worktree
-   made with `git worktree add`, as `tests/unit/settings/test_load.py::test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team` makes them.
+   made with `git worktree add`, as `tests/unit/settings/test_load.py::test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team` makes them;
+   for C119 only, a row of `tests/contract/suites/git.py`, and the fix of decision 3 in the git
+   port's `show` (`src/lem/adapters/git_cli_facts.py::Places.show`, the docstring of
+   `src/lem/ports/git.py`'s `show`) and `src/lem/settings/base.py` when its test is red today.
+   - C119: the failed read in real git. The main checkout is on another branch, so the base's
+     commit counts, and the blob of `refs/heads/main:.lem/settings.toml` is removed from
+     `.git/objects`; the working file holds a topic of its own. Today `git cat-file -e` exits 1
+     there, as for a file that is not there (a probe in a throwaway repository, 2026-12-09), so
+     `Places.show` gives None and the working file stands in. The test asserts that `team_of` of
+     that checkout fails with `Unanswered` and gives no team with the working file's topic. The row
+     of `tests/contract/suites/git.py` asserts that `show` of that blob raises `Unanswered`, while
+     `refs/heads/gone` and a path that is not there still give None.
    - C121: in each of five states (HEAD on the base; HEAD on another branch with `origin/HEAD`;
      the same with no `origin/HEAD`; a base that names another base; no commit of the file yet),
      `lem.hooks.team_file.team_text` and `lem.settings.base.team_text` give the same bytes.
@@ -113,8 +123,14 @@ the files it runs, so the report can say what this part adds.
    code): `git_cli_facts.show` takes any failure of `git cat-file -e` for "no file", so the
    working file stands in. A skip or an expected failure would lower the bar of topic 1, and the
    criterion needs a test that holds the rule. The builder confirms the red on the base first.
-   When the fix reaches past the settings reader and the git port's `show`, the builder stops and
-   reports, and the lead takes it up the ladder.
+   The fix tells "not there" from a failed read: `git rev-parse --verify --quiet REV:PATH` that
+   exits 1 is "not there" (None); any other exit, and a `git cat-file blob` that fails after it,
+   raise `Unanswered` (the probe of 2026-12-09: `rev-parse` exits 0 and `cat-file blob` exits 128
+   on the removed blob, and `rev-parse` exits 1 on a missing ref and on a missing path). It
+   reaches each caller of `show` (20 lines in 9 files of `src/lem/app/landing/`, `grep -rn "\.show(" src/lem/app/landing`):
+   each then fails loudly on an object git cannot read, where it took "no file" before, as the
+   shared rule "fail loudly" asks. When the fix reaches past the settings reader and the git
+   port's `show`, the builder stops and reports, and the lead takes it up the ladder.
 4. **No guard of `docs/rulings/history.md` moves.** Each guard this area touches stays by its
    name (the merged list, part 5: rows 4, 21, 28, 30, 31 and 32). `history.md` does not change.
 5. **The tests of X027 hold copies of the 0.4.26 texts.** A copy does not move by itself when
