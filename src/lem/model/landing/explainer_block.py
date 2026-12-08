@@ -1,10 +1,13 @@
 """The block of a landing whose explainer page no builder makes: a second give-up for the same tip
-and round, or a skill that is not installed (`app/landing/explainer_end.py`).
+and round since the last block, or a skill that is not installed
+(`app/landing/explainer_end.py`).
 
 The task goes back to `ready` with the `Blocked` hold, as after the stage's two repair builders
 (`repair_limit.py`): the owner's go on, `lem task move SLUG ready --line "go on"`, clears it, and
-the landing goes on with its round, where the page is due again. Until then the landing stops as
-under any block: `start` refuses a task that a hold keeps, the board's guard and the session stop.
+the landing goes on with its round, where the page is due again: a give-up written before a block
+is spent by it (`spent`), so the builder has its one more try after the go on. Until then the
+landing stops as under any block: `start` refuses a task that a hold keeps, the board's guard and
+the session stop.
 """
 
 from typing import TYPE_CHECKING
@@ -16,9 +19,20 @@ from lem.records.journal.task import StateNoted
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
+    from lem.records.landing.explainer import Page
     from lem.records.record import Record
 
 READY = "ready"
+BLOCKED = "blocked"
+
+
+def spent(record: Record, page: Page) -> bool:
+    """Whether a block of the task was noted at or after the give-up `page`, so that the
+    owner's go on lifted it and the give-up counts no more."""
+    return any(
+        isinstance(entry, StateNoted) and entry.hold == BLOCKED and entry.at >= page.at
+        for entry in record.journal
+    )
 
 
 def block_of(slug: str, tip: str, why: str, now: Moment) -> Blocked:
@@ -42,7 +56,7 @@ def blocked(record: Record, *, tip: str, why: str, now: Moment) -> Record:
     if task.hold is not None:
         return record
     hold = block_of(task.slug, tip, why, now)
-    entry = StateNoted(at=now, status=READY, hold="blocked", line=hold.why)
+    entry = StateNoted(at=now, status=READY, hold=BLOCKED, line=hold.why)
     return replace(
         record,
         task=replace(task, status=READY, hold=hold, since=now),

@@ -9,6 +9,7 @@ marker (`app/landing/propose_picture.py`).
 Each moment comes from the kernel's clock."""
 
 import io
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -64,6 +65,7 @@ from unit.task.spaces import workspace
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.records.base import Moment
     from lem.records.record import Record
 
 NOW = clock.now()
@@ -92,7 +94,7 @@ def landed(tmp_path: Path) -> tuple[places.Workspace, Record]:
 
 
 def seen_of(
-    space: places.Workspace, *, skill: bool = True, tip: str = TIP
+    space: places.Workspace, *, skill: bool = True, tip: str = TIP, now: Moment = NOW
 ) -> explainer_round.Seen:
     """What `lem land explainer` reads while the landing prepares."""
     record = tasks.read(space.state, "fix-the-login")
@@ -103,7 +105,7 @@ def seen_of(
         worktree=space.checkout / ".lem" / "worktrees" / record.task.slug,
         tip=tip,
         skill=skill,
-        now=NOW,
+        now=now,
     )
 
 
@@ -315,6 +317,31 @@ def test_with_no_skill_no_builder_starts_and_the_give_up_blocks_at_once(
     assert explainer.NOT_INSTALLED in hold.why
 
 
+def test_after_the_go_on_the_builder_has_one_more_try_before_the_next_block(
+    tmp_path: Path,
+) -> None:
+    space, record = landed(tmp_path)
+    missing = explainer_page.Ended(tip=TIP, why=explainer.NOT_INSTALLED)
+    explainer_end.ended(seen_of(space, skill=False), missing, 1)
+    blocked = tasks.read(space.state, record.task.slug)
+    assert isinstance(blocked.task.hold, Blocked)
+    # The owner installs the skill and says go on; the landing goes on with its round.
+    tasks.update(
+        space.state,
+        record.task.slug,
+        lambda one: replace(one, task=replace(one.task, status="landing", hold=None)),
+        blocked.revision,
+    )
+    later = NOW + timedelta(minutes=5)
+    failed = explainer_page.Ended(tip=TIP, why="the picture did not load")
+    explainer_end.ended(seen_of(space, now=later), failed, 1)
+    assert tasks.read(space.state, record.task.slug).task.hold is None
+    explainer_end.ended(seen_of(space, now=later), failed, 1)
+    hold = tasks.read(space.state, record.task.slug).task.hold
+    assert isinstance(hold, Blocked)
+    assert "the picture did not load" in hold.why
+
+
 # ---- the picture on the pull request ----
 
 
@@ -386,7 +413,7 @@ def test_criterion_4_one_comment_holds_the_picture_and_a_newer_proposal_replaces
     forge = LocalForge(remote=ModelGit(checkout=tmp_path / "remote"))
     context = context_of(space, record, forge)
     number = opened(forge)
-    forge.notes[number] = [Comment(id=90, body="A teammate's word.")]
+    forge.notes[number] = [Comment(id=90, body="A teammate's word.", author="octo-cat")]
     made_in(space)
     picture = propose_picture.picture_ready(context)
     assert (
@@ -409,6 +436,31 @@ def test_criterion_4_one_comment_holds_the_picture_and_a_newer_proposal_replaces
     (kept,) = (one for one in found if propose_picture.lems(one))
     assert kept.body.startswith(f"<!-- lem-explainer {OTHER} 2 -->")
     assert ours[0].id not in forge.pictures
+
+
+def test_a_comment_of_another_account_that_holds_the_marker_stays_and_stops_no_post(
+    tmp_path: Path,
+) -> None:
+    space, record = landed(tmp_path)
+    forge = LocalForge(remote=ModelGit(checkout=tmp_path / "remote"))
+    context = context_of(space, record, forge)
+    number = opened(forge)
+    made_in(space)
+    picture = propose_picture.picture_ready(context)
+    # Another account copies the marker of this tip and round, and of an older proposal.
+    copied = Comment(id=91, body=f"{picture.marker()}\nA copy.", author="octo-cat")
+    older = Comment(
+        id=92,
+        body=f"<!-- lem-explainer {OTHER} 1 -->\nAn older one.",
+        author="octo-cat",
+    )
+    forge.notes[number] = [copied, older]
+    propose_picture.picture_posted(context, number, picture)
+    found = forge.comments(number)
+    assert [one.id for one in found][:2] == [91, 92]
+    (posted,) = (one for one in found if one.author == forge.login)
+    assert posted.body.startswith(picture.marker())
+    assert forge.pictures[posted.id] == (str(picture.path), propose_picture.ALT)
 
 
 def test_a_failed_post_fails_the_step(tmp_path: Path) -> None:

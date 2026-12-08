@@ -7,9 +7,9 @@
 Both take the tip of the worktree and the landing's round only. `--made` writes the page whole,
 then its picture, then the end that says made, so the row holds only once all three are there.
 The first `--missing` leaves the row due, and the session starts the builder once more; a second
-`--missing` for the same tip and round, or one while the skill is not where Claude Code reads it,
-holds the task blocked with the builder's why (`model/landing/explainer_block.py`), as a builder
-that ends twice with no report does.
+`--missing` for the same tip and round since the last block, or one while the skill is not where
+Claude Code reads it, holds the task blocked with the builder's why
+(`model/landing/explainer_block.py`), as a builder that ends twice with no report does.
 """
 
 from functools import partial
@@ -60,9 +60,10 @@ def pinned(
     return None
 
 
-def again(before: Page | None, made: Page) -> bool:
-    """Whether `made` gives up the page a second time for the same tip and round."""
-    if before is None or before.made:
+def again(record: Record, before: Page | None, made: Page) -> bool:
+    """Whether `made` gives up the page a second time for the same tip and round, after a
+    give-up that no block of `record` spent."""
+    if before is None or before.made or explainer_block.spent(record, before):
         return False
     return (before.tip, before.round) == (made.tip, made.round)
 
@@ -82,7 +83,8 @@ def blocked(seen: explainer_round.Seen, made: Page) -> None:
 def ended(seen: explainer_round.Seen, given: Ended, given_round: int | None) -> Page:
     """Write the builder's end of the page of `given.tip` in the landing's round: the page and
     its picture whole before the end that says made; for a give-up, the end, then the block when
-    it is the second for that tip and round, or when no builder can make the page."""
+    it is the second for that tip and round since the last block, or when no builder can make
+    the page."""
     refused = pinned(seen, given, given_round)
     if refused is not None:
         raise refused
@@ -91,7 +93,8 @@ def ended(seen: explainer_round.Seen, given: Ended, given_round: int | None) -> 
         explainer_made.made(seen.folder, given.tip, given.drafts)
     made = given.record(seen.now, explainer_round.landing_round(seen))
     explainer_files.written(seen.folder, made)
-    if not made.made and (again(before, made) or not seen.skill):
+    twice = again(seen.record, before, made)
+    if not made.made and (twice or not seen.skill):
         blocked(seen, made)
     return made
 

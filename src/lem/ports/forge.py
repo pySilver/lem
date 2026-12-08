@@ -7,8 +7,8 @@ the pull request as the forge holds it after the edit. `at_call` runs once, afte
 merge needs and right before the request that merges, so that what it records (the count of the
 merge line) stands for a request that went. A ref is deleted by its full name, only
 at the commit named. A comment of a pull request's conversation goes with one picture attached,
-and is listed and deleted by its id: the picture of the pull request's explainer page
-(`app/landing/propose_picture.py`).
+and is listed with its author and deleted by its id, beside the login of the account the forge
+runs as: the picture of the pull request's explainer page (`app/landing/propose_picture.py`).
 """
 
 from typing import TYPE_CHECKING, Protocol
@@ -51,14 +51,16 @@ class ForgeRefs(Protocol):
     """The forge beside a pull request's own fields: the delete of a task branch's copy, with a
     lease; every open pull request whose base is a branch, each one or a fault, never a page of
     them; and the comments of a pull request's conversation: each one, in the order the forge
-    gives them, a new one with its text and one picture whose alternative text is `alt`, and the
-    delete of one by its id."""
+    gives them, a new one with its text and one picture whose alternative text is `alt`, the
+    delete of one by its id, and the login of the account the forge runs as (`signed_in`), the
+    author of each comment Lem posts."""
 
     def delete_ref(self, name: str, expect: Sha) -> bool: ...
     def pulls_into(self, branch: str) -> tuple[Pull, ...]: ...
     def comments(self, number: int) -> tuple[Comment, ...]: ...
     def comment(self, number: int, body: str, picture: Path, alt: str) -> None: ...
     def delete_comment(self, comment_id: int) -> None: ...
+    def signed_in(self) -> str: ...
 
 
 class Forge(ForgePulls, ForgeRefs, Protocol):

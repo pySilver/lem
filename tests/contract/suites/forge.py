@@ -144,7 +144,7 @@ class ForgeContract:
         assert world.forge.delete_ref("refs/heads/fix-the-login", second)
         assert world.head("fix-the-login") is None
 
-    def test_a_comment_goes_with_its_picture_is_listed_and_goes_by_its_id(
+    def test_a_comment_goes_with_its_picture_is_listed_with_its_author_and_goes_by_its_id(
         self, tmp_path: Path
     ) -> None:
         world = self.world(tmp_path)
@@ -160,5 +160,6 @@ class ForgeContract:
             body.splitlines()[0],
             "second",
         ]
+        assert {one.author for one in found} == {world.forge.signed_in()}
         world.forge.delete_comment(found[0].id)
         assert [one.id for one in world.forge.comments(opened.number)] == [found[1].id]

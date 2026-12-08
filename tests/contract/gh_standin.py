@@ -126,7 +126,12 @@ def commented(forge: LocalForge, words: list[str]) -> object:
         forge.delete_comment(int(path.rsplit("/", 1)[-1]))
         return ""
     number = int(path.split("/issues/", 1)[1].split("/", 1)[0])
-    return [[{"id": one.id, "body": one.body} for one in forge.comments(number)]]
+    return [
+        [
+            {"id": one.id, "body": one.body, "user": {"login": one.author}}
+            for one in forge.comments(number)
+        ]
+    ]
 
 
 def posted(forge: LocalForge, number: int, words: list[str]) -> object:
@@ -290,6 +295,8 @@ def answered(forge: LocalForge, state: State, words: list[str]) -> object:
     """What gh prints for `words`."""
     if state.cut:
         raise Unanswered("gh", "error connecting to api.github.com")
+    if words[:2] == ["api", "user"]:
+        return forge.signed_in()
     aimed(state, words)
     if words[0] == "api" and "/issues/" in api_path(words):
         return commented(forge, words)

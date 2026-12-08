@@ -5,10 +5,12 @@
 before anything is written or pushed: the row `explainer` holds the step before it, and this
 refusal holds the proposal whatever ran between them. After the pull request's update and before
 the proposal's record, the picture goes as one comment whose text opens with a marker,
-`<!-- lem-explainer TIP ROUND -->` (`picture_posted`). Lem finds its comments by that marker,
-never by a stored id: one with this tip's and round's marker is the picture already made, and
-nothing is posted again; each with another marker is an older proposal's picture, deleted by its
-id, never by `--delete-last`, which takes the last comment of the account. A run cut off after the
+`<!-- lem-explainer TIP ROUND -->` (`picture_posted`). Lem finds its comments by that marker and
+by their author, the account the forge runs as, never by a stored id: one with this tip's and
+round's marker is the picture already made, and nothing is posted again; each with another marker
+is an older proposal's picture, deleted by its id, never by `--delete-last`, which takes the last
+comment of the account. A comment of another account that holds the marker is not Lem's: it
+stays, and it stops no post. A run cut off after the
 post finds the comment by its marker, and posts no second one. A failed post fails the step
 before its record, so the merge review is never due over a proposal with no picture. A pull
 request that Lem 0.4.26 opened has no picture until its next proposal, which posts one.
@@ -91,10 +93,16 @@ def body_of(picture: Picture) -> str:
 
 def picture_posted(context: Context, number: int, picture: Picture) -> None:
     """Make the picture of `picture` the one picture comment of the pull request `number`:
-    post it unless its marker is there, then delete each comment of another marker."""
+    post it unless its marker is there in a comment of the account the forge runs as, then
+    delete each such comment of another marker."""
     forge = context.ports.forge
+    login = forge.signed_in()
+    ours = tuple(
+        found
+        for found in forge.comments(number)
+        if found.author == login and lems(found)
+    )
     marker = picture.marker()
-    ours = tuple(filter(lems, forge.comments(number)))
     if not any(found.body.startswith(marker) for found in ours):
         forge.comment(number, body_of(picture), picture.path, ALT)
     for found in ours:
@@ -103,5 +111,6 @@ def picture_posted(context: Context, number: int, picture: Picture) -> None:
 
 
 def lems(found: Comment) -> bool:
-    """Whether the comment `found` is a picture comment of Lem's, by its marker."""
+    """Whether the text of the comment `found` opens with the marker of a picture comment;
+    whose account wrote it, `picture_posted` reads."""
     return MARKED.match(found.body) is not None

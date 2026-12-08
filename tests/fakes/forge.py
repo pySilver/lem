@@ -12,7 +12,7 @@ base's head is then `behind`, and its merge is refused in gh's words. The queue 
 head it accepted, of a request still open; else it removes the request and says why, as GitHub
 does. `merge_calls` counts every merge call, as trial R5 does. The comments of each pull
 request's conversation are `notes`, with the picture each one attached in `pictures`, and a post
-that fails is `fail_comments`.
+that fails is `fail_comments`; each comment it posts is by `login`, the account it runs as.
 """
 
 from dataclasses import dataclass, field
@@ -211,7 +211,7 @@ class LocalForge:
 
         self.comment_ids += 1
         self.notes.setdefault(number, []).append(
-            Comment(id=self.comment_ids, body=body)
+            Comment(id=self.comment_ids, body=body, author=self.login)
         )
         self.pictures[self.comment_ids] = (str(picture), alt)
 
@@ -223,6 +223,9 @@ class LocalForge:
                     self.pictures.pop(comment_id, None)
                     return
         raise Unanswered("gh", f"HTTP 404: no comment {comment_id}")
+
+    def signed_in(self) -> str:
+        return self.login
 
     def delete_ref(self, name: str, expect: str) -> bool:
         if not name.startswith("refs/heads/"):
