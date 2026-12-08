@@ -36,6 +36,8 @@ if TYPE_CHECKING:
 TITLE = "fix(report): the date column never wraps"
 CRITERION = "The date column of the report never wraps: 2026-11-17 stays on one line."
 TEST = "tests/date-nowrap.sh"
+# What the test prints on the branch, where report.css holds the rule.
+NOWRAP = "td { white-space: nowrap; }\n"
 ITEM_TITLE = "a range over two months repeats the year"
 ITEM = "docs/backlog/a-range-over-two-months-repeats-the-year.md"
 ITEM_BODY = (
@@ -114,12 +116,12 @@ def built(
     call(capsys, world, "task", "move", "building", "--line", "one builder")
     script = (
         f"if test -f {shlex.quote(ITEM)}; then echo 'ran with item'; else echo ran; fi"
-        f" >> {shlex.quote(str(runs))}\ngrep -q nowrap report.css\n"
+        f" >> {shlex.quote(str(runs))}\ngrep nowrap report.css\n"
     )
     commit(
         world,
         TITLE,
-        {"report.css": b"td { white-space: nowrap; }\n", TEST: script.encode()},
+        {"report.css": NOWRAP.encode(), TEST: script.encode()},
     )
     criteria.write_text(f"{text}   - test: `sh {TEST}` in `{TEST}`\n")
     call(capsys, world, "criteria", "record")
@@ -149,12 +151,15 @@ def assert_landed_tree(origin: Path, *, with_item: bool) -> None:
 
 
 def assert_told_the_proof(world: World, inputs: dict) -> None:
-    """The review is told of the criterion's test as it ran on the base: its command, its
-    files, which of them the branch changed, its exit, the file of what it printed there, and
-    the digest of that evidence, which its verdict gives back."""
+    """The review is told of the criterion's test as it ran: its command, its files, which of
+    them the branch changed, its exit on the base, the files of what it printed on the base and
+    on the branch, and the digest of that evidence, which its verdict gives back."""
     red = msgspec.convert(world.record()["task"]["criteria"]["red"], Red)
     [ran] = red.tests
     assert ran.base_output is not None
+    assert ran.branch_output is not None
+    branch_file = world.task_folder / ran.branch_output
+    assert branch_file.read_text() == NOWRAP
     assert inputs["proof"] == [
         {
             "criterion": 1,
@@ -162,6 +167,7 @@ def assert_told_the_proof(world: World, inputs: dict) -> None:
             "files": [TEST],
             "on_base": 2,
             "printed": str(world.task_folder / ran.base_output),
+            "branch_printed": str(branch_file),
             "evidence": green_proof.evidence(ran),
         }
     ]

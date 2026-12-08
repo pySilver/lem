@@ -256,6 +256,8 @@ INVOICE = record(
                         files=("tests/order-date.sh",),
                         on_branch=0,
                         on_base=2,
+                        base_output="red/criterion-1.1-base.log",
+                        branch_output="red/criterion-1.1-branch.log",
                     ),
                 ),
             ),

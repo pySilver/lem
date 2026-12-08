@@ -6,8 +6,9 @@ from lem.records.base import Frozen, Moment, Sha, TaskPath
 
 class RedTest(Frozen, frozen=True, kw_only=True):
     """One test of one criterion, run on both sides: the exit codes, what went wrong, and the
-    file of the task's folder that keeps the end of what it printed on the base (`base_output`,
-    a key the release before reads past; None in a run of that release)."""
+    files of the task's folder that keep the end of what it printed on the base
+    (`base_output`) and on the branch (`branch_output`, a key the release before reads past;
+    None in a run of that release, which kept no branch output)."""
 
     criterion: int
     command: str
@@ -16,12 +17,14 @@ class RedTest(Frozen, frozen=True, kw_only=True):
     on_base: int | None = None
     problem: str | None = None
     base_output: TaskPath | None = None
+    branch_output: TaskPath | None = None
 
 
 class Proved(Frozen, frozen=True, kw_only=True):
-    """The review's verdict on one test of a criterion, by the digest of that test's command,
-    files and exit on the base (`evidence`, `green_proof.evidence`): whether the failure
-    there shows that the behavior the change adds is absent (`shows`), and why."""
+    """The review's verdict on one test of a criterion, by the digest of that test's
+    criterion, command, files, exit on the base and whether its branch output was kept
+    (`evidence`, `green_proof.evidence`): whether the failure there shows that the behavior the
+    change adds is absent and the test ran on the branch (`shows`), and why."""
 
     evidence: str
     shows: bool
@@ -57,7 +60,8 @@ class Inputs(Frozen, frozen=True, kw_only=True):
 
 class Red(Frozen, frozen=True, kw_only=True):
     """One run of the check: whether it holds, its tests, the criteria without a test, the
-    changed files not laid over the base, every setup run, and the inputs."""
+    changed files not laid over the base, every setup run, and the inputs. A run of the release
+    before has a test with no `branch_output` (`checks.unheard`)."""
 
     ok: bool
     at: Moment

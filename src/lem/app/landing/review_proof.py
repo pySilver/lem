@@ -1,7 +1,8 @@
 """What the review is told of the proof of the criteria on record, so that it judges whether each
 test's failure on the base shows that the behavior the change adds is absent
-(`prompts/review.md`, step 7): each test with its evidence, and the files laid over the base
-that the branch changed, from git's diff of the run's own base and tip and the files of every
+(`prompts/review.md`, step 7), and whether it ran on the branch at all: each test with its
+evidence and the ends of what it printed on both sides, and the files laid over the base that
+the branch changed, from git's diff of the run's own base and tip and the files of every
 test line, the overlay the run made (`checks_red_places.laid`); no pattern of paths."""
 
 from typing import TYPE_CHECKING
@@ -17,14 +18,16 @@ if TYPE_CHECKING:
 class Proven(Frozen, frozen=True, kw_only=True):
     """One test of a criterion as the review is told of it: the criterion, its command, the
     files of its line, its exit on the base, the file that keeps the end of what it printed
-    there (`printed`, None for a run of the release before), and the digest of its command,
-    files and exit, which the review's verdict gives back (`green_proof.evidence`)."""
+    there (`printed`) and the one that keeps the end of what it printed on the branch
+    (`branch_printed`, None for a run of the release before, which kept none), and the digest
+    of its evidence, which the review's verdict gives back (`green_proof.evidence`)."""
 
     criterion: int
     command: str
     files: tuple[str, ...] = ()
     on_base: int | None = None
     printed: str | None = None
+    branch_printed: str | None = None
     evidence: str
 
 
@@ -37,16 +40,21 @@ class Proof(Frozen, frozen=True, kw_only=True):
 
 
 def told(context: Context, test: RedTest) -> Proven:
-    """One test as the review is told of it, its kept words by their path."""
-    kept = test.base_output
+    """One test as the review is told of it, its kept words of each side by their path."""
     return Proven(
         criterion=test.criterion,
         command=test.command,
         files=test.files,
         on_base=test.on_base,
-        printed=str(context.folder / kept) if kept else None,
+        printed=path_of(context, test.base_output),
+        branch_printed=path_of(context, test.branch_output),
         evidence=green_proof.evidence(test),
     )
+
+
+def path_of(context: Context, kept: str | None) -> str | None:
+    """The absolute path of a file of the task's folder that a run kept; None for none."""
+    return str(context.folder / kept) if kept else None
 
 
 def overlaid(context: Context, red: Red) -> tuple[str, ...]:

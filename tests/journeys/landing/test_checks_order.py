@@ -461,7 +461,10 @@ def test_a_passed_run_keeps_the_evidence_it_kept_before_the_repair(
     assert normal(end, names) == BEFORE_END
     red = normal(record_of(world)["task"]["criteria"]["red"], names)
     assert isinstance(red, dict)
-    # one key beside the old ones: the file of what the test printed on the base
+    # two keys beside the old ones: the files of what the test printed on the base and on
+    # the branch
     words = red["tests"][0].pop("base_output")
     assert words == "red/criterion-1.1-base.log"
+    branch = red["tests"][0].pop("branch_output")
+    assert branch == "red/criterion-1.1-branch.log"
     assert red == BEFORE_RED

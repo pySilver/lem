@@ -1,7 +1,7 @@
 """The reviewer's verdict on the proof of the criteria as a reason of green
 (`model/landing/green_proof.py`): a "yes" is green, a "no" and a test with no verdict are not,
-the verdict is bound to the evidence the reviewer read, and the records of the release before
-are read."""
+the verdict is bound to the evidence the reviewer read, a "no" gives the review's sentence and
+the test's command, and the records of the release before are read."""
 
 import msgspec
 from msgspec.structs import replace
@@ -37,6 +37,7 @@ YES = Proved(
 )
 HELPER = "the run stopped before the test: tests/helpers.sh is not on the base"
 NO = replace(YES, shows=False, why=HELPER)
+FOR_HELPER = f"criterion 1: no proof, {HELPER} (`sh tests/check.sh`)"
 UNJUDGED = (
     "criterion 1: no review said whether its test `sh tests/check.sh` failed on the base "
     "because the change is absent"
@@ -64,8 +65,7 @@ def test_a_test_the_review_says_failed_for_the_change_s_absence_is_green() -> No
 
 
 def test_a_no_is_a_reason_against_green_in_the_review_s_words() -> None:
-    told = "criterion 1: its test `sh tests/check.sh` failed on the base for another reason"
-    assert proved(RED, said(NO)) == (f"{told}: {HELPER}",)
+    assert proved(RED, said(NO)) == (FOR_HELPER,)
     made = full()
     criteria = replace(made.task.criteria, red=RED)
     record = with_landing(
@@ -119,8 +119,7 @@ def test_the_same_line_two_times_under_one_criterion_takes_one_verdict() -> None
         RED, tests=(RAN, replace(RAN, base_output="red/criterion-1.2-base.log"))
     )
     assert proved(twice, said(YES)) == ()
-    told = "criterion 1: its test `sh tests/check.sh` failed on the base for another reason"
-    assert proved(twice, said(NO)) == (f"{told}: {HELPER}",)
+    assert proved(twice, said(NO)) == (FOR_HELPER,)
     assert proved(twice, said()) == (UNJUDGED,)
     made = full()
     criteria = replace(made.task.criteria, red=twice)
@@ -156,9 +155,7 @@ def test_a_run_with_the_same_evidence_keeps_the_verdict_of_the_newest_answered_r
     silent = replace(REVIEWED, attempt=2, answered=(), proof=())
     reasons = proved(RED, said(YES), silent)
     assert UNJUDGED not in reasons
-    assert proved(RED, said(YES), replace(said(NO), attempt=2))[0].startswith(
-        "criterion 1: its test `sh tests/check.sh` failed on the base for another reason"
-    )
+    assert proved(RED, said(YES), replace(said(NO), attempt=2)) == (FOR_HELPER,)
 
 
 def test_the_records_of_the_release_before_are_read_and_the_new_keep_each_old_key() -> (
@@ -185,3 +182,42 @@ def test_the_records_of_the_release_before_are_read_and_the_new_keep_each_old_ke
     assert new_review["proof"] == [
         {"evidence": YES.evidence, "shows": True, "why": YES.why}
     ]
+
+
+def test_a_test_skipped_on_the_branch_is_no_proof_in_the_review_s_words() -> None:
+    # criterion 2's test printed `1 failed` on the base and `1 skipped` on the branch; the
+    # review read both files and said no
+    skipped = replace(
+        RAN,
+        criterion=2,
+        base_output="red/criterion-2.1-base.log",
+        branch_output="red/criterion-2.1-branch.log",
+    )
+    run = replace(RED, tests=(skipped,), without_a_test=())
+    why = "the test was skipped on the branch."
+    no = Proved(evidence=green_proof.evidence(skipped), shows=False, why=why)
+    [text] = proved(run, said(no))
+    assert text == (
+        "criterion 2: no proof, the test was skipped on the branch (`sh tests/check.sh`)"
+    )
+    assert "failed" not in text
+    made = full()
+    criteria = replace(made.task.criteria, red=run)
+    record = with_landing(
+        replace(made, task=replace(made.task, criteria=criteria)), reviews=(said(no),)
+    )
+    proposal = propose.made(record, world(), ())
+    assert not proposal.green
+    assert text in proposal.reasons
+
+
+def test_a_verdict_on_a_run_that_kept_no_branch_output_binds_no_run_that_keeps_one() -> (
+    None
+):
+    # a review of the release before said yes on RAN, whose run kept no branch output; the run
+    # after the update keeps one, with the same criterion, command, files and exit
+    heard = replace(RAN, branch_output="red/criterion-1.1-branch.log")
+    assert green_proof.evidence(heard) != green_proof.evidence(RAN)
+    assert proved(replace(RED, tests=(heard,)), said(YES)) == (UNJUDGED,)
+    again = replace(YES, evidence=green_proof.evidence(heard))
+    assert proved(replace(RED, tests=(heard,)), said(again)) == ()

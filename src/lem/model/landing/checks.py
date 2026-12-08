@@ -22,11 +22,17 @@ from lem.records.landing.record import Landing
 if TYPE_CHECKING:
     from lem.records.criteria import Criteria
     from lem.records.record import Record
+    from lem.records.red import Red
 
 STEP = "checks"
 POLISH = "polish"
 # The characters of a commit that a line for the owner names.
 SHORT = 9
+MOVED = "the tests of the criteria changed since the checks ran"
+UNHEARD = (
+    "the run of the criteria's tests on record keeps no branch output: a run of the release "
+    "before"
+)
 
 
 def inputs(rules: Rules, plan: str | None = None) -> str:
@@ -70,7 +76,9 @@ def polished(record: Record, world: World) -> Held | Due:
 def holds(record: Record, world: World) -> Held | Due:
     """Whether a passed run covers the tip with the commands as they are now: on the base it
     ran on, except in a round of `preparing` that counts a run only on origin's base as it is
-    now (`moved_base.strict`)."""
+    now (`moved_base.strict`). A run of the criteria's tests on record that kept no branch
+    output, a run of the release before, makes the checks due again, so that they run those
+    tests again before any review reads that run (`unheard`)."""
     landing = record.landing or Landing()
     checked = landing.checked
     if (
@@ -93,11 +101,20 @@ def holds(record: Record, world: World) -> Held | Due:
         )
     if checked.outcome != "passed":
         return Due(step=STEP, why=f"the checks of this tip are {checked.outcome}")
-    if checked.criteria_digest != record.task.criteria.digest:
-        return Due(
-            step=STEP, why="the tests of the criteria changed since the checks ran"
-        )
+    moved = checked.criteria_digest != record.task.criteria.digest
+    if moved or unheard(record.task.criteria.red):
+        return Due(step=STEP, why=MOVED if moved else UNHEARD)
     return Held(why="the checks passed on this tip")
+
+
+def unheard(red: Red | None) -> bool:
+    """Whether the run of the criteria's tests on record kept no branch output for a test: a
+    run of the release before. The landing does not take it (`checks_judge.taken`), and its
+    checks run the tests again (`holds`), so that the review always reads what each test
+    printed on the branch."""
+    if red is None:
+        return False
+    return any(test.branch_output is None for test in red.tests)
 
 
 def decide(record: Record, world: World) -> Refusal | None:

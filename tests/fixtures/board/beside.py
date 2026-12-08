@@ -127,6 +127,12 @@ FILES = (
     ),
     ("refund-line-on-receipt", output_of(2), "All checks passed!\n"),
     ("order-date-on-invoice", "task.md", INVOICE_TASK),
+    (
+        "order-date-on-invoice",
+        "red/criterion-1.1-base.log",
+        "the invoice has no order date\n",
+    ),
+    ("order-date-on-invoice", "red/criterion-1.1-branch.log", ""),
     ("why-export-is-slow", "investigation.md", INVESTIGATION),
     ("stock-on-product-page", "criteria.md", STOCK_CRITERIA),
     ("refund-line-on-receipt", "pr.md", prose.RECEIPT_PR),

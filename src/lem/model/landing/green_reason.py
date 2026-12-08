@@ -14,8 +14,9 @@ The kinds, each the rule that gives it, and its subject:
 - `lowered`: a lowered bar whose reason the newest answered review does not hold
   (`bar.reasons`); the file's path, with what the review says it is among its facts.
 - `untested`: a criterion's test nobody saw fail on the base and pass on the tip; its number.
-- `base-failure`: a test of the proof whose failure on the base the review did not say shows the
-  change's absence (`green_proof.reasons`); its criterion's number, with its command among its
+- `base-failure`: a test of the proof the review took no proof from (its failure on the base
+  does not show the change's absence, or its branch output shows that it did not run), or gave
+  no verdict on (`green_proof.reasons`); its criterion's number, with its command among its
   facts.
 - `unreviewed`: no answer covers the review now due (`green_review.review`); none.
 - `must-fix`: the review left a must-fix; the review that left it (`green_review.identity`):

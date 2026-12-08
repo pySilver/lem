@@ -5,11 +5,13 @@ Each command, and each git that may run a hook of the repository (`worktree add`
 starts in a process group of its own, which is stopped when it ends and when the run is cut off,
 with its output in a file or nowhere: a process a command left behind would hold a pipe open. A
 test of a suite in `checks.serial` runs under the repository's serial lock, through `lem serial`.
-What a test printed is kept in a file of the task's folder (`checks_red_words.py`): on the branch
-when it fails there, and the refusal names that file, since with only its exit nobody could read
-why it failed; on the base its end, always, which the review reads to judge whether the failure
-there shows that the change is absent. What a command of `checks.setup` printed is kept there
-too when it fails, and its refusal names that file.
+What a test printed is kept in files of the task's folder (`checks_red_words.py`): its end on
+each side, always, which the review reads to judge whether it ran on the branch and whether its
+failure on the base shows that the change is absent; the run gives those ends with its outcomes,
+and they are written once it ended (`checks_criteria.red`). On the branch, the whole of it is
+kept at once when it fails there, and the refusal names that file, since with only its exit
+nobody could read why it failed. What a command of `checks.setup` printed is kept there too when
+it fails, and its refusal names that file.
 """
 
 import os
@@ -42,6 +44,7 @@ CODE = "criteria"
 # The tests and the setup runs of a run.
 type Tests = tuple[RedTest, ...]
 type Setups = tuple[SetupRun, ...]
+type Ends = tuple[checks_red_words.End, ...]
 
 
 def exit_of(
@@ -87,22 +90,52 @@ def outcome(
 
 
 class Side(msgspec.Struct, frozen=True, kw_only=True):
-    """One side's run of the tests: for each its exit and the file of the task's folder that
-    keeps what it printed there, which only the base names."""
+    """One side's run of the tests, `branch` or `base` (`name`): for each its exit and the end
+    of what it printed there, with the name of the file of the task's folder that will keep
+    it."""
 
-    ran: tuple[tuple[int, str | None], ...]
+    name: str
+    ran: tuple[tuple[int, checks_red_words.End], ...]
 
     @property
     def codes(self) -> tuple[int, ...]:
         """The tests' exits, in their order."""
         return tuple(code for code, _ in self.ran)
 
+    @property
+    def ends(self) -> Ends:
+        """The end of what each test printed on this side, in their order."""
+        return tuple(end for _, end in self.ran)
+
     def heard(self, tests: Tests) -> Tests:
-        """Each test with the file that keeps what it printed on this side, or none."""
+        """Each test with the file that keeps the end of what it printed on this side."""
         return tuple(
-            msgspec.structs.replace(test, base_output=ran[1])
-            for test, ran in zip(tests, self.ran, strict=True)
+            self.named(test, end.name)
+            for test, (_, end) in zip(tests, self.ran, strict=True)
         )
+
+    def named(self, test: RedTest, name: str) -> RedTest:
+        """The test with `name` as the file of this side's key."""
+        if self.name == BRANCH:
+            return msgspec.structs.replace(test, branch_output=name)
+        return msgspec.structs.replace(test, base_output=name)
+
+
+class Heard(msgspec.Struct, frozen=True, kw_only=True):
+    """What a run of both sides gives: each test's outcome, with the files that will keep the
+    end of what it printed on each side, each setup command's exit, and those ends, in memory
+    until the run ended."""
+
+    tests: Tests
+    setups: Setups
+    ends: Ends
+
+    def write(self, folder: Path) -> None:
+        """Write each end into its file of the task's `folder`, in the place of an earlier
+        run's: once the run ended and its worktrees were removed, just before its record
+        (`checks_criteria.red`)."""
+        for end in self.ends:
+            end.write(folder)
 
 
 class Run(msgspec.Struct, frozen=True, kw_only=True):
@@ -158,18 +191,22 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
         ]
         return exit_of(argv, where, output, os.environ, SERIAL_GRACE)
 
-    def tried(self, side: str, place: Path, index: int) -> tuple[int, str | None]:
-        """Run the test at `index` on one side, and give its exit. What it printed on the
-        branch is kept whole in its file when it fails, and nowhere when it passes; on the base
-        its end is kept, and the file's path in the task's folder is given too."""
+    def tried(
+        self, side: str, place: Path, index: int
+    ) -> tuple[int, checks_red_words.End]:
+        """Run the test at `index` on one side, and give its exit and the end of what it
+        printed, in memory, with the name of its file by the test's place among its
+        criterion's tests (`checks_red_words.place_of`). What it printed on the branch is kept
+        whole in its file at once when it fails there, since its refusal names that file."""
         test = self.tests[index]
+        name = checks_red_words.tail(
+            test, checks_red_words.place_of(self.tests, index), side
+        )
         with checks_red_words.printed() as output:
             code = self.test(test.command, place, output)
-            if side == BASE:
-                return code, checks_red_words.tail(self.folder, test, index + 1, output)
-            if code:
+            if side == BRANCH and code:
                 checks_red_words.whole(self.kept[index], output)
-        return code, None
+            return code, checks_red_words.End.of(name, output)
 
     def setup(self, side: str, place: Path, setups: list[SetupRun]) -> None:
         """Run each command of `checks.setup` in a fresh worktree; one that fails is refused, as
@@ -193,7 +230,7 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
 
     def side(self, side: str, place: Path, setups: list[SetupRun]) -> Side:
         """Make one side's worktree, set it up, and run each test there: their exits, and
-        the file that keeps what each printed on the base."""
+        the end of what each printed there."""
         rev = self.found.tip if side == BRANCH else self.found.base
         self.git(self.checkout, "worktree", "add", "-q", "--detach", str(place), rev)
         if side == BASE and self.laid:
@@ -201,27 +238,28 @@ class Run(msgspec.Struct, frozen=True, kw_only=True):
         self.setup(side, place, setups)
         count = len(self.tests)
         ran = [self.tried(side, place, at) for at in range(count)]
-        return Side(ran=tuple(ran))
+        return Side(name=side, ran=tuple(ran))
 
-    def outcomes(self, places: tuple[Path, Path]) -> tuple[Tests, Setups]:
-        """Run both sides, the branch first: each test's outcome, with the file that keeps
-        what it printed on the base, and each setup command's exit. A test that passes on the
-        base too is told the files of the overlay that the branch changed
-        (`checks_red.overlaid`, which the review is told too)."""
+    def outcomes(self, places: tuple[Path, Path]) -> Heard:
+        """Run both sides, the branch first: what they gave (`Heard`), whose ends the caller
+        writes once the run ended. A test that passes on the base too is told the files of the
+        overlay that the branch changed (`checks_red.overlaid`, which the review is told
+        too)."""
         setups: list[SetupRun] = []
         green = self.side(BRANCH, places[0], setups)
         red = self.side(BASE, places[1], setups)
         carried = checks_red.overlaid(self.laid, self.changed)
         ran = zip(
-            red.heard(self.tests),
+            red.heard(green.heard(self.tests)),
             green.codes,
             red.codes,
             self.kept,
             strict=True,
         )
-        return (
-            tuple(outcome(*each, carried) for each in ran),
-            tuple(setups),
+        return Heard(
+            tests=tuple(outcome(*each, carried) for each in ran),
+            setups=tuple(setups),
+            ends=green.ends + red.ends,
         )
 
     def red(self, now: Moment, tests: Tests, setups: Setups) -> Red:

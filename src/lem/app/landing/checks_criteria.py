@@ -144,18 +144,22 @@ def with_red(record: Record, *, made: Red, ran: Record) -> Record:
 
 def red(workspace: places.Workspace, record: Record, now: Moment) -> Red:
     """Run the check, write it on the task's record, and give it. A run with no test holds with
-    no worktree; one with tests runs under the task's check lock."""
+    no worktree; one with tests runs under the task's check lock. The end of what each test
+    printed on each side is written once the run ended and its worktrees were removed, just
+    before the record: a run that was stopped or refused on the way writes none, so the files
+    beside a record are those of its own run (`checks_red_words.py`)."""
     slug = record.task.slug
     run = prepared(workspace, record)
     made = run.red(now, (), ())
     if run.tests:
         with checks_red_places.ready(workspace, slug) as both:
-            made = run.red(now, *run.outcomes(both))
-    revision = tasks.read(workspace.state, slug).revision
+            heard = run.outcomes(both)
+        heard.write(run.folder)
+        made = run.red(now, heard.tests, heard.setups)
     tasks.update(
         workspace.state,
         slug,
         lambda before: with_red(before, made=made, ran=record),
-        revision,
+        tasks.read(workspace.state, slug).revision,
     )
     return made
