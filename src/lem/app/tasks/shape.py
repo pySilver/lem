@@ -2,8 +2,7 @@
 queue and what waits for the owner (`model/task/read.py`), and the first line its session says.
 
 The place of the question of a hold the read puts (the session in a talk, the Inbox otherwise) is
-read in the same write, with the owner's word on the machine (`model/asks/place.py`,
-`hold_placed`).
+read in the same write (`model/asks/place.py`, `hold_placed`).
 """
 
 from functools import partial

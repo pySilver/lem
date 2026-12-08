@@ -9,8 +9,8 @@ and a "with me" or a "back" of that release brought it back to him; each going a
 fact on record that nothing clears: the owner's merge mark it wrote (by the owner, "who merges
 the task", why "go alone" or "busy since ...", `merge_mark.py`), each option Lem 0.4.26 took for
 him because the task went alone (by Lem, why "the task goes alone", `PICKED`), and the task's own
-word while it still stands (`mode_since`, or the open of a night's task). The
-earliest of them is the moment the task first went alone; a task with none of them never did.
+word while it still stands (`mode_since`, or the open of a night's task). The earliest of them
+is the moment the task first went alone; a task with none of them never did.
 """
 
 from typing import TYPE_CHECKING

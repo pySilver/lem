@@ -1,14 +1,15 @@
-"""The options Lem took for the owner in the pull request's text, also one taken after it opened
+"""Lem's decisions in the pull request's text, also one taken after it opened
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 3 and task 2).
 
-Each decision of Lem's (`--by lem`: a pick Lem 0.4.26 took for a task that went alone, a guess of
-its session, or one Lem took before the task had a lead) is a line the text must hold, in the
-form of the decisions' part (`pr_decisions.py`). In a text with the fold "Decided without a
-person" it goes into that fold with its story (`merge_fold.py`). In a text that Lem 0.4.26 wrote,
-with no such fold, it goes under the heading of the decisions' part: in place of its `none`, after
-its last line, or under a heading of its own at the end when the text has none (the fast track
-listed its decisions only when it had some). A decision written before the proposal is in its
-text already, so the edit adds only the lines that are missing (`merge_notes.body_of`).
+Each decision of Lem's (`--by lem`: one the session of a task that runs without the owner took
+from the project's settings and notes, a pick or a guess Lem 0.4.26 took for a task that went
+alone, or one Lem took before the task had a lead) is a line the text must hold, in the form of
+the decisions' part (`pr_decisions.py`). In a text with the fold "Decided without a person" it
+goes into that fold with its story (`merge_fold.py`). In a text that Lem 0.4.26 wrote, with no
+such fold, it goes under the heading of the decisions' part: in place of its `none`, after its
+last line, or under a heading of its own at the end when the text has none (the fast track listed
+its decisions only when it had some). A decision written before the proposal is in its text
+already, so the edit adds only the lines that are missing (`merge_notes.body_of`).
 """
 
 from typing import TYPE_CHECKING

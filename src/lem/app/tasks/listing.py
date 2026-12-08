@@ -2,8 +2,8 @@
 on `main`), with what its ticket still owes and who holds it.
 
 A task runs with the owner or without him (`autonomous`), as its record says
-(`model/owner/way.py`): the key `--auto` or a night opened it, or it went alone on Lem 0.4.26
-by his word (`alone_read.py`).
+(`model/owner/way.py`): the key `--auto` or a night opened it, or it went alone by his word
+on Lem 0.4.26.
 """
 
 from typing import TYPE_CHECKING
@@ -122,8 +122,8 @@ def ticket_row(record: Record, read: task_reads.Shown) -> TicketRow | None:
 def row(
     record: Record, read: task_reads.Shown, rule: alone_read.Read, held: str | None
 ) -> Row:
-    """One task's row, with its way (`rule`), and
-    where the question of the owner's hold waits (`held`, `place_kept.held_at`)."""
+    """One task's row, with its way (`rule`) and where the question of the owner's hold waits
+    (`held`, `place_kept.held_at`)."""
     task, shape = record.task, record.task.shape
     hold = task.hold
     return Row(

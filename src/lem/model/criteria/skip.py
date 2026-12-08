@@ -4,7 +4,7 @@ question").
 
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
 criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
-lead of the task started, in a task of the night until his first word on it, and in any other
+lead of the task started, in a task on the night's path (`alone.night_path`), and in any other
 task that runs without him (`model/owner/alone.py`).
 His "No, read them", or a change of the criteria's text, takes the skip back, and the read runs.
 A skip with an approval of his after it stays as it was when a task of Lem 0.4.26 went alone
@@ -50,8 +50,8 @@ def told(criteria: Criteria) -> str | None:
 
 def refused(task: Task) -> Refusal | None:
     """Why the read of `task` may not be skipped: a lead of it started, or it takes the night's
-    path (a task of the night with no word of his on it since its open); the landing refuses
-    such a skip for the same reason."""
+    path (`alone.night_path`: a task of the night that runs without him from its open); the
+    landing refuses such a skip for the same reason."""
     slug = task.slug
     if any(span.name == "lead" for span in task.spans):
         return Refusal(

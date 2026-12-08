@@ -128,8 +128,8 @@ def recorded(task: Task, sheet: Sheet, approval: approvals.Approval) -> Criteria
 
 def approved(record: Record, *, asked: Asked, now: base.Moment) -> Record:
     """The approval, and his yes when it is his, in one record, after the rules of who
-    approves; refused while an agent of the
-    grilling is still open, so that no yes comes before what it found."""
+    approves; refused while an agent of the grilling is still open, so that no yes comes
+    before what it found."""
     task = record.task
     if grilling.holds(task):
         raise Refusal(

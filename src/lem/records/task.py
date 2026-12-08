@@ -58,11 +58,10 @@ class Task(Frozen, frozen=True, kw_only=True):
     its moment in `mode_since` (none by default); `autonomous` that the task runs without him
     from its open, by the key `--auto` or a night's open, written at the open only and changed
     by nothing, with `mode` `alone` beside it so that Lem 0.4.26 reads the task as one that went
-    alone; and
-    `plan_only` that it stops after its plan, which "go alone, plan only" of 0.4.26 set too,
-    with `plan_only_word` when that word set it (a record with no `plan_only_word` holds a stop
-    of the open), which this release reads by no code and writes back as it is;
-    `owner_careful` is when the owner
+    alone; and `plan_only` that it stops after its plan, which "go alone, plan only" of 0.4.26
+    set too, with `plan_only_word` when that word set it (a record with no `plan_only_word`
+    holds a stop of the open), which this release reads by no code and clears with `plan_only`
+    at the owner's build (`model/task/build_word.py`); `owner_careful` is when the owner
     said the task is careful until its merge (`/lem be-careful`); `owner_review` is when he last
     said that he reviews it before its merge (`/lem i-review`), which makes the merge his;
     `questions` hold the owner's answer to a hold of his (the criteria's wait, a plan, a

@@ -52,8 +52,9 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Write what the investigation found; for a bug that was not reproduced, say the line of
-    its question with the thread's address."""
+    """Write what the investigation found; for a bug that was not reproduced in a task that
+    waits for one more fact from the owner, say the line of its question with the thread's
+    address."""
     space = places.workspace(place.folder())
     given = Findings(
         kind=call.kind,

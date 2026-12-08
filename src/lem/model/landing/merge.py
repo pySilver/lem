@@ -7,8 +7,8 @@ is reconciled before any new call (`reconcile.py`), and the evidence is read aga
 careful call on, where the settings let it, on its read's `merge` for the tip and base, careful
 or not, and never one the owner said he reviews before the merge (`Task.owner_review`) nor one
 that runs without him (`way.autonomous`), which the rule reads from the record under the merge
-lock, before an intent goes on record, nor a tip
-that an earlier read called the owner on (`kept_read.called`).
+lock, before an intent goes on record, nor a tip that an earlier read called the owner on
+(`kept_read.called`).
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
 of this one goes (`merge_front.py`), whoever asks; the owner's own word refused for it stands,

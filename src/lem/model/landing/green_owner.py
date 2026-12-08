@@ -27,8 +27,8 @@ ONE_FAMILY = ", which no two model families settled"
 
 def approval(task: Task) -> tuple[green_reason.Reason, ...]:
     """The reason of the approval: none, or the newest made without him, which only a task
-    that ran without him makes: a night's, or one that went alone by its way or by his "busy" of
-    Lem 0.4.26, whatever its mode now."""
+    that ran without him makes: a night's, one the key `--auto` opened, or one that went alone
+    by his "go alone" or "busy" of Lem 0.4.26, whatever its mode now."""
     approvals = task.criteria.approvals
     if not approvals:
         return (green_reason.made("unapproved", "nobody approved the criteria"),)

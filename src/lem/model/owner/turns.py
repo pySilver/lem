@@ -4,10 +4,10 @@
 Under the interview's hold he answers its questions until the interview ends; then Lem writes
 the criteria, the personas read them and agents grill them against the code, and his yes is
 what is missing once the read is in or skipped and each agent of the grilling is closed.
-Under the criteria's hold only a read or a grilling that runs is not his. A night's task runs
-without him: its interview and its criteria go on without him
-(`stages/night.md`); an order that names no task, one more fact, a step of his and a plan stay
-his. So does any other task that runs without him (`model/owner/alone.py`).
+Under the criteria's hold only a read or a grilling that runs is not his. A task that runs
+without him, a night's or any other (`model/owner/alone.py`), goes on without him through its
+interview and its criteria (`stages/night.md`); an order that names no task, one more fact, a
+step of his and a plan stay his.
 """
 
 from typing import TYPE_CHECKING

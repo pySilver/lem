@@ -1,9 +1,8 @@
 """The two facts of the way a task runs, read from its record (`model/owner/way.py`;
 `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1): `autonomous`, that it
 runs without the owner now, which the merge rule of task 2 reads, and `from_start`, that it did
-from its open. The module is new on this branch, so these cases name no criterion: the cases of
-the criteria reach the same facts through names the base commit has too
-(`tests/unit/owner/test_autonomous.py`, `tests/unit/task/test_auto_open.py`)."""
+from its open. These cases name no criterion: the cases of the criteria reach the same facts
+through older names (`tests/unit/owner/test_autonomous.py`, `tests/unit/task/test_auto_open.py`)."""
 
 from datetime import UTC, date, datetime, timedelta
 from typing import TYPE_CHECKING
