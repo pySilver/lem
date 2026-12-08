@@ -34,6 +34,31 @@ Size: full, because the change has three rules (a larger module passes, a module
    - Leave the plans in `docs/plans/` as they are: each is the record of its own day.
    - Run: `.venv/bin/python -I -B tests --level gates`, then `.venv/bin/python -I -B tests --level unit tests/unit/guides/`, then each criterion's test line as it is written above.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, GPT 6.2 Sol, high (its pane's status line), on the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender. It sat alone; no stand-in.
+- Defender: Claude Code, Opus 5.5, high (its pane's status line).
+
+The talk had 7 turns and 4 questions, all settled; the bound of the rules is 18 turns.
+
+The list, numbered as the reviewer gave it:
+
+1. **The member bound held as a line bound.** "No line bound of our own" rested on "the members bound holds a module near 240 lines"; wemake counts a class as one member whatever its length, and a merge of `checks_red_run.py` with `checks_red_words.py` passes at 355 lines, 13 members, 13 imports. Settled: one repair (e5c92d428) that makes 240 an estimate, records the 355-line merge, rests the decision on criteria 1 to 3 and adds the case to "What it will not verify"; the reviewer held once more ("the other rules keep each member short" is not shown: `checks_red_run.py::Run` is one member of 140 lines that passes), and closed on the refutation that the decision rests on criteria 1 to 3, not on that sentence. Both agree that "short" in the Decisions overstates what the kept rules give: they bound a member (7 methods a class, 5 locals and cognitive complexity 12 a function, ruff's C901 and PLR0911 to PLR0917), and do not keep it short. Settled by the two, not checked by the review.
+2. **The test lines could not run.** The test entry refuses `-k`, and `--level gates` takes no path (`tests/levels.py`, `selection`; `tests/__main__.py`, its parser). Settled: one repair (e5e1490ff) moves the two cases to `tests/unit/guides/test_wemake_limits.py`, whose test lines name `FILE::CASE` at `--level unit`; the reviewer closed it "at the cause" and read that `checks_red_run.py::Run.side` lays the new file over the base, which reads its own `.flake8`. Settled by the two, not checked by the review.
+3. **The 21-import failure has an exception.** wemake skips the import count of an `__init__.py` that only re-exports (`ImportMembersVisitor._check_imports_count`, `_is_reexport_module`). Settled: one repair (296a8df82), a Decisions bullet that keeps the exception under criterion 3, and the test's modules are named `crowded.py`. Settled by the two, not checked by the review.
+4. **The count of 28 imported names cited the wrong measurement.** `measure/sizes.py` read WPS235, the names of one `from` import. Settled: one repair (d73be8e1f) that cites the WPS203 run (28, `src/lem/adapters/forge_gh_pulls.py`). Settled by the two, not checked by the review.
+
+Mechanisms a repair added: none. Questions raised after the first turn: none. Additions refused as unpriced: none.
+
+What changed in the plan, by question and by task (task 1, the only task):
+
+- Question 1: the Decisions on the bound and on no line bound, and a new line under "What it will not verify".
+- Question 2: criteria 1 and 2's test lines, task 1's files (`tests/unit/guides/test_wemake_limits.py`, new, in place of `tests/gates.py`), its test bullet and its run line.
+- Question 3: a Decisions bullet on the `__init__.py` exception, and the test's module name.
+- Question 4: the cite of the count of imported names in the Decisions.
+
 ## Decisions
 
 - **The bound is wemake's own two options, at 15 members and 20 imports a module.** ruff has no rule on a module's length (`ruff rule PLC0302` is an invalid value, 2026-12-08), and its C901 and PLR09xx rules bound one function; wemake has no rule on a module's lines. So only `max-module-members` and `max-imports` bound a module. Measured on `src/lem` with `flake8` at the lowest limits on 2026-12-08: 1,725 modules, 129,002 lines; 381 modules at exactly 7 members and 168 at exactly 12 imports, none above either; a module of 7 members has a median of 15.9 lines a member, so 15 members of today's kind is about 240 lines, under today's largest module (280 lines, `src/lem/app/landing/checks_red_run.py`). That is an estimate from today's median, not a bound on lines: wemake counts a class as one member whatever its length (`ModuleMembersVisitor._check_members_count`), and a merge of `checks_red_run.py` with its helper `checks_red_words.py` (386 lines in the two files) passes ruff and wemake at 355 lines, 13 members and 13 imports (the reviewer's probe in the plan talk, question 1). What holds a member short is the rest of wemake and ruff, which criterion 3 keeps: 7 methods a class (`max-methods`), 5 locals and cognitive complexity 12 a function, and ruff's C901 and PLR0911 to PLR0917. Larger modules themselves need no evidence here: the owner ruled that the two limits go; the plan only picks how far the bound moves. 20 imports is a guess that keeps pace with the members. `max-imported-names` stays at wemake's 50; the largest count today is 28, in `src/lem/adapters/forge_gh_pulls.py` (WPS203, `.venv/bin/python -I -B -m flake8 --jobs 1 --select WPS203 --max-imported-names 1 src/lem`, 2026-12-09; the task's `measure/sizes.py` read WPS235, which counts the names of one `from` import, so its maximum of 1 for names says nothing about a module: plan talk, question 4). Decision 3 of the task's log.
