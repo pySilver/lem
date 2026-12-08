@@ -14,6 +14,12 @@
 // behind it. The box's state is data-js-open and each row's data-js-out and data-js-cur, which a morph
 // keeps (app.js); the field is data-turbo-permanent, so what the owner typed stays too; and a morph draws
 // the rows anew in the server's order, so they are filtered and ordered again after it.
+//
+// A page Turbo kept for the back button shows no open box: the box closes in the body Turbo is about to
+// render (turbo:before-render), never on the page the owner sees. Turbo says turbo:before-cache also for a
+// tab of the panel (a frame's visit that moves the address), one frame of the screen after the tab came
+// and while the page stays, so a box closed there would close the Cmd-K pressed in that time, which a
+// busy computer makes seconds long.
 import { Controller } from '@hotwired/stimulus'
 
 // The match rule: null when the title does not hold the letters typed in their order (case folded, the
@@ -58,13 +64,13 @@ export default class extends Controller {
       if (this.isOpen) this.filter(true)
     }
     this.onFocus = ev => { if (this.isOpen && ev.target instanceof Node && !this.element.contains(ev.target)) this.queryTarget.focus() }
-    // a page Turbo keeps for the back button keeps no open box
-    this.onCache = () => this.element.removeAttribute('data-js-open')
+    // a page Turbo kept for the back button renders with the box closed; the server never draws it open
+    this.onRender = ev => ev.detail.newBody?.querySelector('#search')?.removeAttribute('data-js-open')
     window.addEventListener('keydown', this.onKey, true)
     document.addEventListener('click', this.onOpen)
     document.addEventListener('turbo:morph', this.onMorph)
     document.addEventListener('focusin', this.onFocus)
-    document.addEventListener('turbo:before-cache', this.onCache)
+    document.addEventListener('turbo:before-render', this.onRender)
     if (this.isOpen) this.filter(true)
   }
 
@@ -73,7 +79,7 @@ export default class extends Controller {
     document.removeEventListener('click', this.onOpen)
     document.removeEventListener('turbo:morph', this.onMorph)
     document.removeEventListener('focusin', this.onFocus)
-    document.removeEventListener('turbo:before-cache', this.onCache)
+    document.removeEventListener('turbo:before-render', this.onRender)
   }
 
   get isOpen () {
