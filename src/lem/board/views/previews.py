@@ -1,6 +1,6 @@
 """Read what a page reads of a task's folder: every file of the task the page opens, with its
 size and time, and the plan in its worktree; of any other task, none. Then the bodies the page
-shows; the other files stay metadata.
+shows, and the title of each explainer page the Overview lists; the other files stay metadata.
 
 So the walks of task folders that a page makes grow with the files of the task it opens, never
 with every task that ever ended: a panel's request listed every task's folder, 82 of its 113 ms
@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.board.views import folder
+from lem.board.views import explainer_titles, folder
 from lem.board.views.artifacts import listing, pictures, spots
 from lem.board.views.artifacts.tab import first_of
 from lem.board.views.panel import merged, review, stopped
@@ -38,7 +38,12 @@ def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
         entry = picked(seen, viewer.path)
         if entry is not None and entry.first:
             plan = replace(plan, text=folder.text_of(worktree, plan.stat.path))
-    return replace(seen, prose=folder.prose_of(where, names), plan_file=plan)
+    return replace(
+        seen,
+        prose=folder.prose_of(where, names),
+        plan_file=plan,
+        titles=explainer_titles.titles_of(seen, viewer, where),
+    )
 
 
 def listed(seen: Seen, where: Path, worktree: Path) -> Seen:

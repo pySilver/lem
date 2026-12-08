@@ -1,6 +1,7 @@
-"""The fast track's criterion in the pull request's text (`main:land.small_text`): the track
-and why, who approved it when it was not the owner, the criterion with what its tests gave, and
-each change of it during the build."""
+"""The fast track's part of the pull request's text after the request (`main:land.small_text`),
+each in a closed fold (`pr_folds.py`): the track and why, who approved it when it was not the
+owner, the criterion with what its tests gave, and each change of it during the build; the
+checks; the decisions; and the notes."""
 
 from typing import TYPE_CHECKING
 
@@ -8,22 +9,23 @@ from lem.app.landing import (
     pr_changes,
     pr_checks,
     pr_closing,
-    pr_decisions,
+    pr_folds,
     pr_notes,
     pr_reviews,
 )
 from lem.app.landing.pr_criteria import NO_REASON, criterion_lines
-from lem.app.landing.pr_inputs import Block, Lines, block
 from lem.model.landing.green_words import reason
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.app.landing.pr_inputs import Block, Lines
     from lem.model.decisions.experts import OneLab
     from lem.model.landing.propose import Proposal
     from lem.model.landing.propose_facts import Facts
     from lem.records.record import Record
 
 UNREAD = "the personas did not read it."
+CRITERION = "The acceptance criterion"
 
 
 def why_alone(record: Record) -> str:
@@ -52,8 +54,8 @@ def approved_by(record: Record) -> str:
     return f" Lem approved it on {day} without the owner ({why_alone(record)}){unread}"
 
 
-def criterion(record: Record) -> tuple[Block, ...]:
-    """The fast track's criterion block."""
+def criterion(record: Record) -> Block:
+    """The fold of the fast track's criterion."""
     task = record.task
     why = reason(task.criteria.why or NO_REASON)
     found = tuple(
@@ -61,11 +63,7 @@ def criterion(record: Record) -> tuple[Block, ...]:
     )
     changes = pr_changes.lines(record)
     track = f"The fast track, because {why}.{approved_by(record)}"
-    return (
-        Block(
-            heading="## The acceptance criterion", lines=(track, "", *found, *changes)
-        ),
-    )
+    return pr_folds.fold(CRITERION, (track, "", *found, *changes))
 
 
 def checks(record: Record, proposal: Proposal, facts: Facts) -> Lines:
@@ -86,11 +84,13 @@ def checks(record: Record, proposal: Proposal, facts: Facts) -> Lines:
 def blocks(
     record: Record, proposal: Proposal, facts: Facts, one_lab: OneLab
 ) -> tuple[Block, ...]:
-    """The blocks of the fast track after the request: its criterion, its checks, its
-    decisions when it has any, and the notes."""
+    """The folds of the fast track after the request: its criterion, its checks, its
+    decisions, and the notes when they hold a line."""
+    noted, rest = pr_folds.parted(proposal.notes)
+    notes = pr_folds.flat(pr_notes.tail(record, rest, facts))
     return (
-        *criterion(record),
-        Block(heading="## Checks", lines=checks(record, proposal, facts)),
-        *block("## Decisions", pr_decisions.lines(record, one_lab)),
-        *pr_notes.tail(record, proposal.notes, facts),
+        criterion(record),
+        pr_folds.fold(pr_folds.CHECKS, checks(record, proposal, facts)),
+        *pr_folds.blocks(record, one_lab, noted),
+        *((pr_folds.fold(pr_folds.NOTES, notes),) if notes else ()),
     )

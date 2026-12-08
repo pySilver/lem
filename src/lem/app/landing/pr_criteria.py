@@ -5,12 +5,12 @@ criterion during the build."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_changes
-from lem.app.landing.pr_inputs import Block, Lines, block
+from lem.app.landing import pr_changes, pr_folds
 from lem.model.criteria import load_part
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from lem.app.landing.pr_inputs import Block, Lines
     from lem.records.criterion import Criterion
     from lem.records.record import Record
 
@@ -18,18 +18,20 @@ PROVED = "passes on the branch, fails on the base commit"
 UNKEPT = "(the owner's words were not kept for this task)"
 NO_REASON = "no reason is on record"
 CHANGED = "Criteria that changed during the build, in the order of the record:"
+REQUEST = "The request"
+CRITERIA = "Acceptance criteria"
 
 
-def request(record: Record) -> tuple[Block, ...]:
-    """The request in the owner's words, and the line `Issue: #42` under it for a task from
-    an issue of GitHub, which links the two both ways; no word that closes it."""
+def request(record: Record) -> Block:
+    """The fold of the request in the owner's words, and the line `Issue: #42` under it for
+    a task from an issue of GitHub, which links the two both ways; no word that closes it."""
     words = record.task.ask.strip() or UNKEPT
     quoted = tuple(f"> {line}" for line in words.splitlines())
     ticket = record.task.ticket
     shown: Lines = ()
     if ticket is not None and ticket.tracker == "github" and ticket.id.startswith("#"):
-        shown = (f"Issue: {ticket.id}",)
-    return (Block(heading="## The request", lines=quoted), *block(None, shown))
+        shown = ("", f"Issue: {ticket.id}")
+    return pr_folds.fold(REQUEST, (*quoted, *shown))
 
 
 def proved(record: Record, number: int) -> bool:
@@ -64,11 +66,11 @@ def listed(record: Record) -> Lines:
     return (*lines, *(("", CHANGED, "", *changes) if changes else ()))
 
 
-def full(record: Record) -> tuple[Block, ...]:
-    """The standard track's criteria, the changes of the build under them, and the load the
-    owner approved."""
+def full(record: Record) -> Block:
+    """The fold of the standard track's criteria, the changes of the build under them, and
+    the load the owner approved."""
     why = record.task.criteria.why or NO_REASON
     load = load_part.approved(record.task)
     loaded = ("", f"The load you approved: {load}") if load else ()
     lines = (f"The standard track, because {why}", "", *listed(record), *loaded)
-    return (Block(heading="## Acceptance criteria", lines=lines),)
+    return pr_folds.fold(CRITERIA, lines)

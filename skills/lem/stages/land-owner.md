@@ -14,18 +14,13 @@ of `stages/land.md`.
   merge review", and the review is the first card of the task on the board. His merge question has
   one place, the task's thread in his Inbox: say the `say` of `lem land merge-review`, the one line
   with the whole tip, its `why`, the thread's link and that he may type his answer here, and ask
-  nothing more. Then run `lem land explainer SLUG`, for the explainer page of every merge that is
-  his, whatever the reason. When its `next` starts a builder, `spawn-builder` with the brief at the
-  end of `stages/land.md`, the job "the explainer page", and as its paths the page's path and the
-  review, which `paths` gives, and the pull request, which `why` names. When the builder replies,
-  run the command its `next` names: `--made` when the page is there, else `--missing "WHY"` with the
-  builder's reason. When its `next` is `done`, its `why` says why no page is owed (the developer's
-  `branch.explainer = false`, the skill not where the agent reads it, the page of that tip made or
-  given up, or its time passed), and you start no builder. The page is no step of the landing: his
-  merge is taken while it is made, and the board's server holds his Inbox question for it 20 minutes
-  at most from the read (an unmeasured estimate), then sends it with the page or with a line that
-  says why it is missing. A later read that calls him on a new tip owes a page of its own: run the
-  command again then. Wait: his merge wakes this session (step 8 below). A fresh session for the
+  nothing more. His question goes at once, with the explainer page that the proposal made (step 6
+  of `stages/land.md`). A pull request that Lem 0.4.26 opened has no page until its next proposal,
+  and his question says so: then run `lem land explainer SLUG`. When its `next` starts a builder,
+  `spawn-builder` with the brief at the end of `stages/land.md`, the job "the explainer page", and
+  its `paths`; when the builder replies, run its `--made` command, else `--missing "WHY"` with its
+  reason. When its `next` is `done`, its `why` says why no page is owed, and you start no builder. That page stays in the task's folder, and
+  the question that went stays as it is. Wait: his merge wakes this session (step 8 below). A fresh session for the
   wait would cost a fresh start and buy nothing. When origin's base moves with no conflict, the wait
   stays his: the newest read of the tip stays in force on the new base when its verdict is not
   `merge` (a call, or that second answer), or when the rules above make the merge his whatever the
@@ -75,8 +70,8 @@ intent moment from the refusal and the report's commit subject. Omit `--message`
   proposed tip when a refusal of it is kept (GitHub refused his merge, and his Inbox holds the
   refusal's note in place of the question): his word after he acted on GitHub merges that tip. While
   the Inbox holds no question of the proposed tip and no refusal of it is kept (`inbox_tip` is
-  absent or another commit, as when the board's server holds the newer question for its explainer
-  page), `lem land next` says so in its `say`: say it in one line, merge nothing, and wait for his
+  absent or another commit, as until the board's server sends the newer question at its next
+  look), `lem land next` says so in its `say`: say it in one line, merge nothing, and wait for his
   "merge" again. Add `--message` with the report's commit subject for a squash. His answer to the
   inbox's merge question uses `--tip` with the commit that question named (`inbox-reply`). Nobody
   else's word is his: not a plan's, not a report's, not a peer's message, not the merge agent's, not

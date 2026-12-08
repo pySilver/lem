@@ -466,6 +466,55 @@
               "aliases": [],
               "value": true,
               "required": true
+            },
+            "--explainer": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
+        },
+        "explainer": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--kind": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "choices": [
+                "interview",
+                "criteria",
+                "question",
+                "breaker",
+                "plan"
+              ]
+            },
+            "--page": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--markdown": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--read": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
@@ -1369,6 +1418,11 @@
               "value": true,
               "required": false
             },
+            "--explainer": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
             "--replaces": {
               "aliases": [],
               "value": true,
@@ -1700,6 +1754,11 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--explainer": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
@@ -1756,6 +1815,11 @@
               ]
             },
             "--document": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--explainer": {
               "aliases": [],
               "value": true,
               "required": false
@@ -2130,6 +2194,27 @@
               "aliases": [],
               "value": true,
               "required": false
+            },
+            "--page": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--markdown": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--picture": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--round": {
+              "aliases": [],
+              "value": true,
+              "required": false,
+              "type": "int"
             }
           },
           "positionals": [

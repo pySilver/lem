@@ -52,7 +52,8 @@ NIT = Finding(
 
 
 def world(**fields: object) -> World:
-    """The world of a clean worktree whose tip holds origin's base, with `fields` over it."""
+    """The world of a clean worktree whose tip holds origin's base, and whose explainer page and
+    picture are made in round 1, with `fields` over it."""
     made = World(
         rules=RULES,
         branch=BRANCH,
@@ -64,6 +65,7 @@ def world(**fields: object) -> World:
         clean=True,
         base_in_tip=True,
         local=TIP,
+        explained=1,
     )
     return replace(made, **fields)
 

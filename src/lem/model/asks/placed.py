@@ -12,6 +12,9 @@ decision of Lem's, or left for the session's own guess when it has none
 (`alone_picks.taken_from`), and the owner's merge mark when the task has none. Such an ask is
 kept as the session's, since nothing may send it.
 
+A page placed in the session or the Inbox carries its explainer, and the write refuses one that
+lacks it (`explaining.py`); an ask taken for the owner is not checked.
+
 The criteria's ask is no question Lem takes: in a task that goes alone and whose criteria wait
 for no yes of his it is refused in its write (`model/criteria/alone_approval.py`), and under
 "busy" the criteria of a request somebody else wrote go to his Inbox.
@@ -21,7 +24,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import alone_picks, criteria_text, kept, place
+from lem.model.asks import alone_picks, criteria_text, explaining, kept, place
 from lem.model.criteria import alone_approval
 from lem.model.owner import alone
 from lem.model.task import merge_mark
@@ -73,29 +76,37 @@ def taken(
 
 
 def placed(
-    record: Record, ask: Ask, busy: Busy | None, now: datetime
+    record: Record, ask: Ask, busy: Busy | None, now: datetime, *, found: bool
 ) -> tuple[Record, Placed]:
     """The record with `ask` kept in its place as the task stands in this write, with the
-    owner's word `busy` on the machine: the session in a talk, the Inbox otherwise; taken for
-    the owner when the task goes alone by his word on it or his "busy"."""
+    owner's word `busy` on the machine: the session in a talk, the Inbox otherwise, with its
+    explainer attached there; taken for the owner when the task goes alone by his word on it or
+    his "busy". Refused in the session or the Inbox when it lacks its explainer, or names one
+    whose file is not there (`found` False; `explaining.py`)."""
     where = place.placed(record.task, busy)
     if where == "alone":
         return taken(record, ask, busy, now)
-    ask = replace(ask, place=where)
+    ask = explaining.placed_in(ask, record.task.slug, where, found=found)
     return kept.kept(record, ask), Placed(ask=ask)
 
 
-def criteria_kept(record: Record, ask: Ask, busy: Busy | None, copy: str) -> Record:
+def criteria_kept(
+    record: Record, ask: Ask, busy: Busy | None, copy: str, *, found: bool
+) -> Record:
     """The record with the criteria's ask `ask` kept in its place as the task stands in this
     write, with the owner's word `busy` on the machine: the session in a talk, with nothing
-    attached, and the Inbox otherwise, with the copy of the criteria `copy` attached; refused
-    when the task goes alone now and its criteria wait for no yes of the owner's."""
+    attached, and the Inbox otherwise, with the copy of the criteria `copy` and the explainer
+    attached; refused when the task goes alone now and its criteria wait for no yes of the
+    owner's, and when the standard track's page lacks its explainer or names one whose file is
+    not there (`found` False)."""
     task = record.task
     refusal = alone_approval.asked_of_him(task, alone.alone(task, busy))
     if refusal is not None:
         raise refusal
+    explaining.checked(ask, task.slug, found=found)
     if place.talk(task, busy):
         ask = replace(ask, place=place.IN_SESSION, attachments=())
     else:
-        ask = replace(ask, place=place.IN_INBOX, attachments=(copy,))
+        attached = (copy, *explaining.attached(ask))
+        ask = replace(ask, place=place.IN_INBOX, attachments=attached)
     return criteria_text.kept_with(record, ask)

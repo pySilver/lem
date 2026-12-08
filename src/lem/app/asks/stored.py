@@ -1,5 +1,9 @@
 """The ask's file in the task's folder: `ask/ID/question.md`, with each local picture copied
-into `ask/ID/media/` and named there by its absolute path (`model/asks/pictures.py`).
+into `ask/ID/media/` and named there by its absolute path (`model/asks/pictures.py`), and each
+chart of a `<details>` fold moved to the top level, before the folds, where the owner's Inbox
+draws it (`model/asks/fold_charts.py`, criterion 11 of
+`docs/plans/2026-12-07-explainer-at-each-approval.md`). The text is stored once in that form, so
+every send of the ask, by the session or by Lem's server, sends the same body under its key.
 
 The task's folder is in the project, so the Inbox shows a picture there (`plannotator inbox
 --help`: a hidden folder inside the project shows), and the copy outlives the session's own
@@ -14,6 +18,7 @@ from lem.app.criteria.where import NAME
 from lem.kernel import fence, files
 from lem.kernel.errors import Refusal
 from lem.model.asks import pictures
+from lem.model.asks.fold_charts import lifted
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -53,13 +58,13 @@ def copied(found: dict[str, Path], media: Path) -> dict[str, str]:
 
 
 def stored(text: str, source: Path, folder: Path, ask: Ask) -> str:
-    """Write the ask's file once into the task's `folder`, with its pictures copied beside it;
-    the digest of the text as stored."""
+    """Write the ask's file once into the task's `folder`, with its pictures copied beside it
+    and each chart of a fold before the folds; the digest of the text as stored."""
     target = folder / ask.path
     fence.inside_test_root(target)
     target.parent.mkdir(parents=True)
     copies = copied(sources(text, source), target.parent / MEDIA)
-    return files.publish(target, pictures.moved(text, copies).encode())
+    return files.publish(target, pictures.moved(lifted(text), copies).encode())
 
 
 def stored_in(text: str, folder: Path, ask: Ask) -> str:

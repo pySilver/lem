@@ -1,0 +1,60 @@
+"""The inputs of the builder of a proposal's explainer page, none of which needs a pull request
+(`explainer_round.py`): the landing's round, the base its checks ran on, the round's review or the
+line that the review gave no usable answer (`model/landing/review.py`), the criteria (the plan in
+the worktree, or `criteria.md` of the fast track) and the report, each where its file is."""
+
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from msgspec.structs import replace
+
+from lem.records.base import Frozen
+from lem.records.landing.record import Landing
+from lem.records.record import Record
+
+if TYPE_CHECKING:
+    from lem.app.landing.explainer_said import Owed
+
+NO_REVIEW = (
+    "no review gave a usable answer in this round: the proposal goes on without one"
+)
+CRITERIA = "criteria.md"
+REPORT = "report.md"
+
+
+class Given(Frozen, frozen=True, kw_only=True):
+    """The task's record, its folder and its worktree."""
+
+    record: Record
+    folder: Path
+    worktree: Path
+
+
+def present(path: Path) -> str | None:
+    """The path, when a file is there."""
+    return str(path) if path.is_file() else None
+
+
+def criteria_of(given: Given) -> str | None:
+    """The criteria the builder reads: the plan in the worktree, or the fast track's file."""
+    plan = given.record.task.plan
+    if plan is not None:
+        return present(given.worktree / plan.path)
+    return present(given.folder / CRITERIA)
+
+
+def owed(given: Given, said: Owed) -> Owed:
+    """`said` with the builder's inputs of the landing of `given`."""
+    landing = given.record.landing or Landing()
+    newest = landing.reviews[-1] if landing.reviews else None
+    answered = newest is not None and bool(newest.answered)
+    review = newest.review if newest is not None and answered else None
+    return replace(
+        said,
+        round=landing.round,
+        base=landing.checked.base if landing.checked else None,
+        review=str(given.folder / review) if review else None,
+        review_line=None if answered else NO_REVIEW,
+        criteria=criteria_of(given),
+        report=present(given.folder / REPORT),
+    )

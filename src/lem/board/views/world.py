@@ -26,17 +26,19 @@ if TYPE_CHECKING:
 class Seen(base.Frozen, frozen=True, kw_only=True):
     """A task's record and what lies beside it: Lem's acts on its sessions, the files of its
     folder for the task the page opens (`previews.py`), the size and time of each, their text
-    and its worktree plan, the newest commit of its branch, the backlog items its branch adds
-    (None when git cannot tell), whether its worktree is there, its live session as the
-    terminal shows it, the guard's stop that stands over it, and the owner's word on the
-    machine ("busy" or "back", None with none), which decides with the task's own word whether
-    a wait of its shape goes on without him (`model/owner/turns.goes_on`)."""
+    and its worktree plan, the title of each of its explainer pages by its path, the newest
+    commit of its branch, the backlog items its branch adds (None when git cannot tell),
+    whether its worktree is there, its live session as the terminal shows it, the guard's stop
+    that stands over it, and the owner's word on the machine ("busy" or "back", None with
+    none), which decides with the task's own word whether a wait of its shape goes on without
+    him (`model/owner/turns.goes_on`)."""
 
     record: record.Record
     acts: tuple[Act, ...] = ()
     files: tuple[str, ...] = ()
     prose: tuple[tuple[str, str], ...] = ()
     plan_file: facts.PlanFile | None = None
+    titles: tuple[tuple[str, str], ...] = ()
     stats: tuple[facts.Stat, ...] = ()
     head: facts.Commit | None = None
     filed: tuple[facts.Filed, ...] | None = None

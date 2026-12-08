@@ -14,7 +14,7 @@ line reads from the board's server's record, or the proposed tip when a refusal 
 since the server then sends the refusal as a note and asks no merge question of that tip
 (`model/landing/typed_tip.py`). `model/landing/merge_asked.tip_why` refuses every other tip. While
 the Inbox holds no question of the proposed tip and no refusal of it is kept (none yet, or the
-older tip's while the server holds the newer one for its explainer), the command's `say` tells
+older tip's until the server's next look sends the newer one), the command's `say` tells
 him that the question of the proposed tip reaches the Inbox soon and that he may type "merge"
 again then (`docs/plans/2026-12-05-one-question-one-place.md`, task 3).
 """

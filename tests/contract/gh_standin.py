@@ -17,7 +17,14 @@ import msgspec
 from fakes.forge import LocalForge
 from fakes.repo import RealRepo, git_env, run_git
 from lem.ports.faults import Unanswered
-from lem.ports.forge_facts import MergeBehind, MergeDenied, MergeMethod, MergeText, Pull
+from lem.ports.forge_comment import Comment
+from lem.ports.forge_facts import (
+    MergeBehind,
+    MergeDenied,
+    MergeMethod,
+    MergeText,
+    Pull,
+)
 
 # What gh prints after its first line when GitHub shows the head behind its base (gh 2.101.0,
 # `pkg/cmd/pr/merge/merge.go`, `canMerge`, read 2026-11-30).
@@ -50,6 +57,9 @@ class State(msgspec.Struct, kw_only=True):
     # every call after it loses its connection (`cut`).
     forgets: bool = False
     cut: bool = False
+    # The comments of each pull request's conversation, and the last id given.
+    notes: dict[int, list[Comment]] = {}
+    comment_ids: int = 0
 
 
 def option(words: list[str], name: str) -> str | None:
@@ -100,6 +110,39 @@ def graphql(forge: LocalForge, state: State, words: list[str]) -> object:
         else None,
         "timelineItems": {"nodes": state.queue_events[-2:]},
     }
+
+
+def api_path(words: list[str]) -> str:
+    """The path of a call of `gh api`, the first word after its options that names a
+    repository; none for a call of GraphQL."""
+    return next((word for word in words[1:] if word.startswith("repos/")), "")
+
+
+def commented(forge: LocalForge, words: list[str]) -> object:
+    """What gh prints for the comments of a pull request's conversation: the list, page by
+    page as `--slurp` gives it, or nothing for a delete."""
+    path = api_path(words)
+    if "--method" in words and option(words, "--method") == "DELETE":
+        forge.delete_comment(int(path.rsplit("/", 1)[-1]))
+        return ""
+    number = int(path.split("/issues/", 1)[1].split("/", 1)[0])
+    return [
+        [
+            {"id": one.id, "body": one.body, "user": {"login": one.author}}
+            for one in forge.comments(number)
+        ]
+    ]
+
+
+def posted(forge: LocalForge, number: int, words: list[str]) -> object:
+    """What gh prints for `pr comment`: the comment's text, with the picture `--attach` names
+    appended at its end, as gh does with an attachment the text does not name."""
+    attached = option(words, "--attach") or ""
+    picture, _, alt = attached.partition("#")
+    shown = f"![{alt}](https://github.com/user-attachments/assets/{Path(picture).name})"
+    body = f"{body_of(words)}\n\n{shown}"
+    forge.comment(number, body, Path(picture), alt)
+    return forge.url(number)
 
 
 def outside(forge: LocalForge, state: State, words: list[str]) -> object:
@@ -238,7 +281,7 @@ def aimed(state: State, words: list[str]) -> None:
         fields = dict(word.split("=", 1) for word in words[2:] if "=" in word)
         named = f"{fields.get('owner')}/{fields.get('repo')}"
     elif words[0] == "api":
-        named = "/".join(words[1].removeprefix("repos/").split("/")[:2])
+        named = "/".join(api_path(words).removeprefix("repos/").split("/")[:2])
     if named != state.name:
         raise Unanswered("gh", unresolved(named))
 
@@ -252,12 +295,20 @@ def answered(forge: LocalForge, state: State, words: list[str]) -> object:
     """What gh prints for `words`."""
     if state.cut:
         raise Unanswered("gh", "error connecting to api.github.com")
+    if words[:2] == ["api", "user"]:
+        return forge.signed_in()
     aimed(state, words)
+    if words[0] == "api" and "/issues/" in api_path(words):
+        return commented(forge, words)
     if words[0] in {"repo", "api"}:
         return outside(forge, state, words)
     if words[1] in {"list", "create"}:
         return listed(forge, words)
-    number = int(words[2])
+    return one_pull(forge, state, int(words[2]), words)
+
+
+def one_pull(forge: LocalForge, state: State, number: int, words: list[str]) -> object:
+    """What gh prints for a call of `gh pr` on the pull request `number`."""
     if words[1] == "view" and option(words, "--json") == "commits":
         return counted(state, forge.pull(number))
     if words[1] == "view":
@@ -266,6 +317,8 @@ def answered(forge: LocalForge, state: State, words: list[str]) -> object:
         return forge.update_pull(number, option(words, "--title"), body_of(words)).url
     if words[1] == "merge":
         return merged(forge, state, number, words)
+    if words[1] == "comment":
+        return posted(forge, number, words)
     raise Unanswered("gh", f"unknown command {' '.join(words)}")
 
 
@@ -289,6 +342,8 @@ def main(words: list[str]) -> int:
         name=state.name,
         pulls=dict(state.pulls),
         up_to_date=state.up_to_date,
+        notes={number: list(kept) for number, kept in state.notes.items()},
+        comment_ids=state.comment_ids,
     )
     try:
         printed(answered(forge, state, words))
@@ -297,6 +352,8 @@ def main(words: list[str]) -> int:
         sys.stderr.write(f"{error.said}\n")
         code = 1
     state.pulls = forge.pulls
+    state.notes = forge.notes
+    state.comment_ids = forge.comment_ids
     path.write_bytes(msgspec.json.encode(state))
     return code
 

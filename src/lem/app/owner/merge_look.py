@@ -24,9 +24,8 @@ def bases_of(here: Here, records: tuple[Record, ...]) -> merge_bases.Bases:
     if not any(record.task.status == "open" for record in records):
         return merge_bases.Bases()
     found = loaded_of(here)
-    branch = found.settings.branch
     return merge_bases.gathered(
-        here, branch, records, own_land=found.own_land, explainer=branch.explainer
+        here, found.settings.branch, records, own_land=found.own_land
     )
 
 

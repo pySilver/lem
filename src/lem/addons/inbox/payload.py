@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 from lem.addons.inbox import (
     alone_plan,
     body,
-    breaker_parts,
+    breaker_ask,
     framed,
     note,
     refused,
@@ -16,6 +16,7 @@ from lem.addons.inbox import (
 from lem.addons.inbox.messages import Payload
 from lem.addons.inbox.parts import Attached, Pictures
 from lem.addons.inbox.records import Entry
+from lem.model.asks.fold_charts import lifted
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -37,10 +38,14 @@ class Material(Frozen, frozen=True, kw_only=True):
     task's folder, which `lem task plan-waits` checked), the breaker's document, and of a merge
     the files to attach, each with what it is (the merge agent's review, an event document, the
     explainer page), the `Missing:` line of a part with no file, and the pictures of the task's
-    `media/` folder to show in the text. The summary and the breaker's parts stand under the
-    question, each line that would open a block of the Inbox unblocked, so no text of a file adds
-    a question or eats Lem's. The parts under the plan's question in a task that went alone are
-    Lem's own lines from the task's record, unblocked too (`alone_plan.py`)."""
+    `media/` folder to show in the text. The summary and the breaker's parts stand around the
+    question (the breaker's case and the summary's first paragraph above it, the rest under it),
+    each line that would open a block of the Inbox unblocked, so no text of a file adds a
+    question or eats Lem's. The parts under the plan's question in a task that went alone are
+    Lem's own lines from the task's record, unblocked too (`alone_plan.py`). The explainer page
+    of a breaker's or a plan's stop is `page`, attached, and `opening` the lines that open the
+    message: its "Explainer:" line, and its `Missing:` line when the page does not go
+    (`stop_page.py`)."""
 
     plan: str | None = None
     summary: str | None = None
@@ -48,11 +53,14 @@ class Material(Frozen, frozen=True, kw_only=True):
     files: tuple[Attached, ...] = ()
     missing: tuple[str, ...] = ()
     pictures: Pictures = Pictures()
+    page: Attached | None = None
+    opening: tuple[str, ...] = ()
 
     def paths(self) -> tuple[str, ...]:
         """The files to attach: those that pass the Inbox's checks, as one refused file refuses
         the whole send."""
-        found = (one.part.path for one in self.files)
+        own = () if self.page is None else (self.page,)
+        found = (one.part.path for one in (*self.files, *own))
         return tuple(path for path in found if path)
 
     def named(self) -> tuple[str, ...]:
@@ -88,27 +96,34 @@ def message(
 
 
 def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
-    """The question with its text in the order of `asked` (under it for a breaker and a plan,
-    above it for any other) and the pictures in and under it, or the note where no session
-    answers, with the same parts around it."""
+    """The lines that open it (the explainer page of a breaker or a plan), then the question
+    with its text in the order of `asked` (around it for a breaker and a plan, above it for any
+    other) and the pictures in and under it, or the note where no session answers, with the
+    same parts around it; each chart of a fold at the top level, before the folds, where the
+    Inbox draws it (`model/asks/fold_charts.py`)."""
     parts = asked(wait, found, written) if wait.session else noted(found, written)
-    under = framed.under(written.pictures)
-    return "\n\n".join(part for part in (*parts, *under) if part)
+    shown = (*written.opening, *parts, *framed.under(written.pictures))
+    return lifted("\n\n".join(part for part in shown if part))
 
 
 def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, ...]:
-    """The question with its pairs first for a breaker and a plan, the decision first
-    (criteria 7 and 8 of `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`):
-    under a breaker's, its options and its recommendation, then its other parts folded
-    (`breaker_parts.py`); under a plan's, the lead's summary, then in a task that went alone
-    the options Lem took for the owner, and the criteria and the other decisions folded
-    (`alone_plan.py`). Any other question follows the line of each file."""
-    said = body.question(found, framed.places(written.pictures))
+    """The case, then the question with its pairs, for a breaker and a plan, then what the
+    owner reads to choose (criteria 7 and 8 of
+    `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, criterion 12 of
+    `docs/plans/2026-12-07-explainer-at-each-approval.md`): above a breaker's question, its
+    document's text before the first heading, and under it its options and its
+    recommendation, then its other parts folded (`breaker_parts.py`), the question asking its
+    options (`breaker_ask.py`); above a plan's, the first paragraph of the lead's summary, and
+    under it the rest, then in a task that went alone the options Lem took for the owner, and
+    the criteria and the other decisions folded (`alone_plan.py`). Any other question follows
+    the line of each file."""
+    places = framed.places(written.pictures)
     if wait.kind == "breaker":
-        return (said, *breaker_parts.under(found, written.breaker))
+        return breaker_ask.asked(found, written.breaker, places)
+    said = body.question(found, places)
     if wait.kind == "plan":
-        shown = summary.shown(written.summary)
-        return (said, shown, *alone_plan.parts(found))
+        first, rest = summary.shown(written.summary)
+        return (first, said, rest, *alone_plan.parts(found))
     return (*written.named(), said)
 
 

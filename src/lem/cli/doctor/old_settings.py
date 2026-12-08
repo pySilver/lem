@@ -1,7 +1,10 @@
 """The rows of settings an older Lem left: the repository's file that only onboarding imports,
-and the pick by time, which the owner parked on 2026-12-03. While his home file still sets
-`on = true` under `[auto_pick]`, a row says that the pick by time is parked and that a question
-waits for his answer; with the table off, or not there, no row.
+the pick by time, which the owner parked on 2026-12-03, and `branch.explainer = false`. While his
+home file still sets `on = true` under `[auto_pick]`, a row says that the pick by time is parked
+and that a question waits for his answer; with the table off, or not there, no row. While his
+local or home file still says `branch.explainer = false`, a row says that Lem ignores it, since
+every approval and every pull request gets its explainer page, and names the line that removes
+it; with no such line, no row.
 """
 
 from typing import TYPE_CHECKING
@@ -18,6 +21,7 @@ if TYPE_CHECKING:
 NAME = "settings of Lem 0.3"
 PARKED = "pick by time"
 PARKED_LINE = "lem settings set auto_pick.on false --home"
+IGNORED = "branch.explainer"
 
 
 def settings_rows(look: Look) -> tuple[Row, ...]:
@@ -65,5 +69,35 @@ def parked_rows(look: Look) -> tuple[Row, ...]:
             ),
             without_it=None,
             line=PARKED_LINE,
+        ),
+    )
+
+
+def explainer_rows(look: Look) -> tuple[Row, ...]:
+    """The row of a local or home file that still says `branch.explainer = false`; none
+    without it."""
+    checkout = main_checkout(look.folder)
+    if checkout is not None and not (checkout / places.TEAM).is_file():
+        checkout = None
+    loaded = settings_of(checkout, look.environ)
+    if loaded.settings.branch.explainer:
+        return ()
+    source = loaded.sources.get(IGNORED, places.DEFAULT)
+    scope = "--local" if source == places.LOCAL.as_posix() else "--home"
+    return (
+        Row(
+            name=IGNORED,
+            need=OPTIONAL,
+            found=False,
+            detail=(
+                f"branch.explainer = false in {source}, and Lem ignores it: every approval "
+                "and every pull request gets its explainer page"
+            ),
+            used_for=(
+                "nothing: the key loads for one more release only, and the owner can "
+                "remove the line"
+            ),
+            without_it=None,
+            line=f"lem settings set {IGNORED} default {scope}",
         ),
     )

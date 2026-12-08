@@ -5,6 +5,10 @@ line and its places there (`app/landing/checks_gate.py`), so one journey could w
 another on the same worker. Each journey starts with a home of its own whose `machine.toml` sets
 `[load] start = 0`; its places are its own. A journey that tests the gate sets its own number
 there (`tests/journeys/landing/test_checks.py`, `machine`).
+
+Each journey's Claude Code loads the skill plannotator-visual-explainer from its own folder
+(`CLAUDE_CONFIG_DIR`), as on a machine that `lem doctor` finds whole, so that the step
+`explainer` names its builder (`app/landing/explainer_round.py`).
 """
 
 import os
@@ -21,6 +25,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
 NO_GATE = "[load]\nstart = 0\n"
+SKILL = Path("skills") / "plannotator-visual-explainer" / "SKILL.md"
 
 
 @pytest.fixture(autouse=True)
@@ -30,6 +35,17 @@ def own_home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     home = folders.home_for_writing({"XDG_CONFIG_HOME": str(tmp_path / "own-config")})
     (home / "machine.toml").write_text(NO_GATE)
     return home
+
+
+@pytest.fixture(autouse=True)
+def explainer_skill(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """The folder of Claude Code of this journey, which holds the skill of the explainer
+    page."""
+    claude = tmp_path / "claude"
+    (claude / SKILL).parent.mkdir(parents=True, exist_ok=True)
+    (claude / SKILL).write_text("# plannotator-visual-explainer\n", encoding="utf-8")
+    monkeypatch.setenv("CLAUDE_CONFIG_DIR", str(claude))
+    return claude
 
 
 @pytest.fixture

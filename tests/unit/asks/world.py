@@ -9,10 +9,13 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from fakes.records import record
-from lem.app.asks import put, recorded, show
+from lem.app.asks import criteria_ask, criteria_put, explained, put, recorded, show
 from lem.app.decisions.writing import updated
+from lem.app.tasks import explainers as task_explainers
 from lem.kernel import paths
-from lem.model.asks import kept
+from lem.model.asks import criteria_text, explaining, kept, kind, reading
+from lem.model.criteria.read import sheet_of
+from lem.model.task import explainers
 from lem.records.ask_steps import Page
 from lem.records.busy import Busy
 from lem.records.holds import OwnerHold
@@ -24,6 +27,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from fakes.plannotator import FakePlannotator
+    from lem.ports.plannotator import Plannotator
     from lem.records.asks import Ask
     from lem.records.record import Record
 
@@ -134,17 +138,86 @@ def ask_file(where: Path, text: str, name: str = "ask.md") -> Path:
     return path
 
 
+# The explainer page the session makes for an ask (`lem task explainer`), and its Markdown.
+EXPLAINER_PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head><title>The questions of export-notes-in-order</title></head>
+<body><main><h1>The questions</h1></main></body>
+</html>
+"""
+EXPLAINER_MARKDOWN = "# The questions of export-notes-in-order\n"
+
+
+def explainer(
+    checkout: Path, slug: str = SLUG, kind: explainers.Kind = "question"
+) -> explained.Named:
+    """The explainer page of `kind` the session made for an ask of the task `slug`, kept in the
+    task's folder as `lem task explainer` keeps it, and named as `--explainer` names it."""
+    drafts = checkout.parent / "explainer-drafts"
+    drafts.mkdir(parents=True, exist_ok=True)
+    page, markdown = drafts / "page.html", drafts / "page.md"
+    page.write_text(EXPLAINER_PAGE, encoding="utf-8")
+    markdown.write_text(EXPLAINER_MARKDOWN, encoding="utf-8")
+    draft = task_explainers.Draft(kind=kind, page=page, markdown=markdown)
+    done = task_explainers.placed(checkout / places.STATE, slug, draft, None)
+    return explained.Named(name=done.name)
+
+
+def with_explainer(checkout: Path, text: str, name: str = "question-1.html") -> str:
+    """`text` as Lem stores it with the line of the explainer `name` under its title, at no
+    board address."""
+    path = folder_of(checkout) / explainers.relative(name)
+    return explaining.under_title(text, explaining.line_of(name, str(path), None))
+
+
+def is_page(path: Path) -> bool:
+    """Whether the ask's file `path` is a page, which needs its explainer."""
+    parsed = reading.read(path.read_text(encoding="utf-8"), str(path))
+    return kind.kind_of(parsed) == "page"
+
+
 def put_ask(
     checkout: Path,
     inbox: FakePlannotator,
     path: Path,
     replaces: str | None = None,
+    named: explained.Named | None = None,
 ) -> put.Put:
-    """`lem ask put SLUG --file PATH` of the session `SESSION`."""
-    asked = recorded.Asked(path=path, replaces=replaces, claude=SESSION)
+    """`lem ask put SLUG --file PATH` of the session `SESSION`, with the explainer `named` names;
+    by default a page names one the session made for it, and a line none."""
+    if named is None:
+        named = explainer(checkout) if is_page(path) else explained.NONE
+    asked = recorded.Asked(
+        path=path, replaces=replaces, claude=SESSION, explainer=named
+    )
     done = put.put(checkout, SLUG, asked, inbox)
     assert isinstance(done, put.Put)
     return done
+
+
+def criteria_named(checkout: Path, slug: str = SLUG) -> explained.Named:
+    """The explainer the session names for the criteria's ask of the task `slug`: one it made
+    for the standard track's page, none for the fast track's line or with no criteria."""
+    sheet = folder_of(checkout, slug) / "criteria.md"
+    if not sheet.is_file():
+        return explained.NONE
+    size = sheet_of(sheet.read_text(encoding="utf-8"), sheet.name).size
+    if criteria_text.kind_of(size) == "line":
+        return explained.NONE
+    return explainer(checkout, slug, "criteria")
+
+
+def put_criteria(
+    checkout: Path,
+    slug: str,
+    claude: str | None,
+    inbox: Plannotator,
+    cards: Path | None = None,
+) -> put.Put:
+    """`lem ask put SLUG --criteria [--cards FILE]` of the session `claude`, with the explainer
+    of `criteria_named`."""
+    given = criteria_ask.Given(cards=cards, explainer=criteria_named(checkout, slug))
+    return criteria_put.put(checkout, slug, claude, inbox, given)
 
 
 def show_asks(

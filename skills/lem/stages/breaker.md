@@ -33,22 +33,27 @@ there.
    what was tried and failed, each with its file and line. A fresh agent goes on from it, maybe a
    week later, and knows nothing else of your context.
 3. **`breaker.md`** in the task directory, in the form of `SKILL_DIR/templates/breaker.md`, which
-   says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox shows the options
-   and recommendation first, the rest folded. A picture of `media/` when the case shows on a
-   screen. The board draws it as a page; write it as one, never as a bare question with a
+   says each part and why. Read `SKILL_DIR/prompts/writing.md` first. His Inbox opens with its
+   case, asks its options by their `A: LABEL` heads and recommends the bold one, then shows the
+   options and the recommendation, the rest folded. A picture of `media/` when the case shows on
+   a screen. The board draws it as a page; write it as one, never as a bare question with a
    paragraph. The record keeps it as `breaker-N.md`, N the breaker's number, one for each
    breaker.
-4. **Record it**:
+4. **Make its page, then record it.** Make the page from `breaker.md` with `load-skill` of
+   plannotator-visual-explainer: the decision first, the reasoning folded, then its Markdown. Keep
+   it with `lem --repo WORKTREE task explainer SLUG --kind breaker --page HTML --markdown MD`,
+   which prints its NAME. No builder works meanwhile.
 
    ```bash
-   lem --repo WORKTREE decisions breaker SLUG --cause irreversible|criteria [--irreversible data|system|person|money]
+   lem --repo WORKTREE decisions breaker SLUG --cause irreversible|criteria [--irreversible data|system|person|money] --explainer NAME
    ```
 
-   It refuses a document without one of its parts, a missing `handoff.md` and a second breaker while
-   one waits; it records the stop with its number N and holds the task with the line
-   `breaker N waits for the owner`, which is what the board and Lem read. Its `say` is the
-   breaker's one line: the breaker in plain words, the link to the task's thread in his Inbox,
-   and that he may type his answer here.
+   It refuses a document that lacks a part, a missing `handoff.md` or page, and a second breaker
+   while one waits; it records the stop with its number N and its page, and holds the task with
+   the line `breaker N waits for the owner`, which is what the board and Lem read. Its `say` is
+   the breaker's one line: the breaker in plain words, the link to the task's thread in his Inbox,
+   and that he may type his answer here. With the skill missing, run it without `--explainer`: it
+   blocks the task, and its `say` names `lem doctor`; say it, and wait.
 5. **Then**, as a lead: `report.md` with the breaker under "held", as `stages/build.md` ends, and
    wait in this session for the owner (`prompts/session.md`, "While the owner is needed"), with
    the `say` of step 4 as your one line, and ask nothing more. As a defender: stop; the lead's wait for the talk ends on the
@@ -60,9 +65,10 @@ The board puts the document first on the task, and its "Waits for you" tells him
 one of three ways: he helps, in a talk about the document in the task's session; he parks the
 task (`/lem park SLUG`); or he drops it (`/lem drop SLUG`). `/lem resume SLUG` goes back to the
 talk after either. The breaker's question has one place, the task's thread in his Inbox, which the
-board's server sends with the same three answers (`inbox-reply`). His words typed in this session
-are the one exception: they answer it as his reply there would, and the server withdraws the
-question in the Inbox at its next look.
+board's server sends (`inbox-reply`): it asks the document's options and Drop, his pick of an
+option is his help and his decision, which you record and build (below), and his own words there
+are a talk. His words typed in this session are the one exception: they answer it as his reply
+there would, and the server withdraws the question in the Inbox at its next look.
 
 - **The talk.** You stand in for the lead that tripped it, or you are that lead: answer from the
   document, `handoff.md` and the code. "What do the experts say?" is the document's line of the
@@ -74,9 +80,11 @@ question in the Inbox at its next look.
   build what he decided, in this session, from `handoff.md`, the breaker's document and that
   record. A
   criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, and
-  `--typed` when he typed his help here. The same write asks his Yes or No on it, a line here or
-  his Inbox thread, and its `say` is your line; until he answers, the pull request is not green
-  and no other change of that criterion is recorded (`criterion-asked`). His No records it back;
+  `--typed` when he typed his help here. The same write asks his Yes or No on it, here or in his
+  Inbox thread: a line, or a page when the criterion holds a picture, a table or a chart, which
+  takes `--explainer NAME` of a `--kind question` page made as above. Its `say` is your line;
+  until he answers, the pull request is not green and no other change of that criterion is
+  recorded (`criterion-asked`). His No records it back;
   Lem asks him there what it should say, also alone: never word it; only its work waits. Record
   his words the same way: Lem asks their Yes or No too. `lem ask show SLUG` has each.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's

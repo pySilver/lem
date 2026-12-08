@@ -49,7 +49,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    "something fixed choice, trivial, without additional context". A question that sets two or
    more options side by side, each with what it changes for a person, or that needs a picture or a
    chart, is a page; put every question that is ready on that one page, never one page per
-   question. The questions come from the
+   question, after you make its explainer with `load-skill` of plannotator-visual-explainer, as
+   `ask-owner` says (`--kind interview`). The questions come from the
    `lem-interview-me` method (`load-skill`); its restate and its explicit yes are the criteria
    and his yes to them (steps 4 to 7), so nothing is restated before the criteria and he says yes
    once. What it affects comes from the scout's report: a fact of it that changes what he asked
@@ -218,7 +219,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      criteria approve` refuses while an agent of the grilling is open.
    - *Otherwise*, when the read is in or skipped and each agent of the grilling is closed
      (criteria a lead wrote have none), put the criteria to him through `ask-owner`, as the
-     criteria's ask, which Lem writes itself. While the task runs with him it is one page over
+     criteria's ask, which Lem writes itself; its page takes your explainer first (`--kind
+     criteria`). While the task runs with him it is one page over
      this session, and nothing goes to his Inbox. Under his "busy", the criteria of a request
      somebody else wrote go to the task's thread in his Inbox alone, with a copy of
      `criteria.md` attached, so that he can put a note on one of its lines. Lem writes it

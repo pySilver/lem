@@ -24,6 +24,7 @@ LINES = MappingProxyType(
     {
         "read": f"the review runs, {NOTHING}",
         "file": f"{{why}}, so they are filed next, {NOTHING}",
+        "explainer": f"a builder makes the pull request's explainer page next, {NOTHING}",
         "propose": f"no review is due, so it is proposed, {NOTHING}",
         "checks": f"they run again, as {{why}}, {NOTHING}",
         "start": f"a new round starts, as {{why}}, {NOTHING}",

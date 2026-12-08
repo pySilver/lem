@@ -2,14 +2,16 @@
 pick by time that its question names (`merges.documents`) and the explainer page
 (`explaining.py`), each named in one line above the question, and show the pictures of the task's
 `media/` folder in a merge's text, its Before and After pairs inside the question; show the
-breaker's document that waits for the owner under its question, and the lead's summary under the
+breaker's document that waits for the owner around its question, and the lead's summary around the
 plan's (`plan-summary.md`, which `lem task plan-waits` checked and copied), whose digest the saved
 entry's wait names as the message carried it, so that a file that changed after the look read it
-makes the next look replace the message (`summary.identity`); and add the task's
-board link, with no link while the board's door is closed. A merge with no live session gets the
-same parts around its note, as the board server sends it either way. A part that does not go has
-its `Missing:` line with why (`shown.py`). The criteria that wait for his yes are the session's
-ask (`lem ask put --criteria`), not a message of the server's (`source.shaped`)."""
+makes the next look replace the message (`summary.identity`); open the message of a breaker or a
+plan with the "Explainer:" line of the page its stop accepted, and attach that page
+(`stop_page.py`); and add the task's board link, with no link while the board's door is closed. A
+merge with no live session gets the same parts around its note, as the board server sends it
+either way. A part that does not go has its `Missing:` line with why (`shown.py`). The criteria
+that wait for his yes are the session's ask (`lem ask put --criteria`), not a message of the
+server's (`source.shaped`)."""
 
 from typing import TYPE_CHECKING
 
@@ -21,6 +23,7 @@ from lem.addons.inbox import (
     merges,
     payload,
     shown,
+    stop_page,
     stops,
     summary,
 )
@@ -44,7 +47,9 @@ def prepare(
     """Find the task's row and any plan it attaches; `link` is the workspace on the board's
     tailnet address, None while the door is closed."""
     found = next(fact for fact in facts if fact.row.key == wait.key)
-    written = material(called, found, wait)
+    written = stop_page.with_page(
+        called, found, wait, link, material(called, found, wait)
+    )
     carried = wait
     if wait.kind == "plan":
         named = summary.identity(written.summary)

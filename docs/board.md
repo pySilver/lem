@@ -74,6 +74,13 @@ The keys `1` to `5` open its tabs: **Overview**, **Criteria and decisions**, **C
 review**, **Timeline** and **Artifacts**. The **Overview** gives the next step, and green or not
 green with each reason. `Escape` closes the panel.
 
+The card **Explainers** of the Overview lists the
+[explainer pages](when-lem-needs-you.md#the-explainer-page) of the task, the newest first. Each row
+shows the title of the page, what it is for (interview, criteria, question, safety stop, plan or
+merge) and when Lem wrote it. Click a row to show the page over
+the whole board. Its bar has the way back to the task, **Copy path**, which copies the full path of
+the file, and **Open on its own**.
+
 ## Where you answer
 
 The board only shows your tasks. It has no form and no button that answers, starts or merges.

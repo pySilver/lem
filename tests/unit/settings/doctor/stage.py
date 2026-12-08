@@ -1,5 +1,6 @@
 """A machine for `lem doctor` in a test's own folder: a home, a PATH of stand-in programs,
-Homebrew's prefixes, an app's Python and repositories made of the files git keeps.
+Homebrew's prefixes, a folder of apps, an app's Python and repositories made of the files git
+keeps.
 
 No row of a test looks at the owner's home, his tools or his agterm: the look names this folder
 for each. The connections a row may make are stand-ins: cronn's status records the port it was
@@ -7,10 +8,11 @@ asked for, and a joined machine's board answers from `boards`.
 """
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.look import Look
+from lem.cli.doctor.look import Look, looked
 from unit.plannotator.stand_in import StandIn, status_of
 
 if TYPE_CHECKING:
@@ -21,6 +23,11 @@ if TYPE_CHECKING:
 
 EXECUTABLE = 0o755
 MAILBOX_EVENTS = ("SessionStart", "Stop", "UserPromptSubmit")
+# What the gh of Lem's tests prints first for `gh --version` (2026-12-07).
+GH_SAID = "gh version 2.101.0 (2026-09-15)"
+# What a stand-in prints when a case gives it nothing: its name and a release, as `gh` does for
+# gh, whose row reads the release.
+DEFAULTS = MappingProxyType({"gh": GH_SAID})
 
 
 @dataclass
@@ -69,13 +76,32 @@ class Stage:
         return self.root / "brew"
 
     @property
+    def apps(self) -> Path:
+        """The Mac's folder of apps."""
+        return self.root / "Applications"
+
+    @property
     def work(self) -> Path:
         """The folder of the call, in no repository."""
         return self.root / "work"
 
     def tool(self, name: str, said: str | None = None, code: int = 0) -> Path:
         """A stand-in program on the PATH that prints `said` and exits `code`."""
-        return script(self.bin / name, said or f"{name} 1.0", code)
+        return script(self.bin / name, said or DEFAULTS.get(name, f"{name} 1.0"), code)
+
+    def signed_out_gh(self) -> Path:
+        """A gh on the PATH that prints its release, as gh does signed in or not, and is
+        signed in to no host: `gh auth status` exits 1."""
+        path = self.bin / "gh"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            '#!/bin/sh\nif [ "$1" = auth ]; then\n'
+            "  echo 'You are not logged into any GitHub hosts.' >&2\n  exit 1\nfi\n"
+            f"echo '{GH_SAID}'\n",
+            encoding="utf-8",
+        )
+        path.chmod(EXECUTABLE)
+        return path
 
     def status(self, port: int) -> bool:
         """The stand-in of cronn's status: records the port, answers as told."""
@@ -103,18 +129,19 @@ class Stage:
         return stand_in
 
     def look(self, folder: Path | None = None, **environ: str) -> Look:
-        """The look of a call from `folder` (the work folder when None)."""
+        """The look of a call from `folder` (the work folder when None). The folder of apps
+        comes through `LEM_APPS`, as `looked` reads it for a call of `lem doctor`."""
         given = {
             "HOME": str(self.home),
             "PATH": str(self.bin),
             "XDG_CONFIG_HOME": str(self.config),
+            "LEM_APPS": str(self.apps),
             **self.extra,
             **environ,
         }
-        return Look(
-            environ=given,
+        return replace(
+            looked(given, folder or self.work),
             home=self.home,
-            folder=folder or self.work,
             executable=self.app / "bin" / "python",
             prefix=self.app,
             brews=(self.brew,),

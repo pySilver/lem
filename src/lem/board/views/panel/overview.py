@@ -1,7 +1,8 @@
 """The tab Overview of a task (`board_task.overview_tab` on `main`): its cards in their order. A
 task whose journal became one summary opens with that summary and draws no progress, whose
 checks, review and decisions went with its events and would read as none. The images of its
-`media/` folder that no pair holds stand first, under the request."""
+`media/` folder that no pair holds stand first, under the request; the task's explainer pages
+stand above the large card, for a pruned task too, whose folder keeps them."""
 
 from typing import TYPE_CHECKING
 
@@ -9,6 +10,7 @@ from lem.board.inputs.task.overview import Overview
 from lem.board.views.artifacts import addresses
 from lem.board.views.panel import (
     building,
+    explainers,
     images,
     merged,
     progress,
@@ -41,6 +43,7 @@ def overview(
     shared = {
         "building": building.building(world, seen),
         "verdict": verdict.verdict(world, seen),
+        "explainers": explainers.explainers_of(world, seen),
         "now": now(world, seen, rows, standing),
         "images": images.images(
             seen.files, addresses.media_href(world, seen.record.task.slug)

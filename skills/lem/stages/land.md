@@ -169,7 +169,7 @@ turns true, say its `say` once.
    on either track.
 
    Act by how the run ended, as `refused` of its result gives it:
-   - none, with `read`, `file` or `propose` due: that step, step 5, or, for a task brought onto
+   - none, with `read`, `file`, `explainer` or `propose` due: that step, step 5, or, for a task brought onto
      the base after a conflict (`stages/conflict.md`), that path's read and its `propose`. A
      passed run counts when origin's base moved during it or after it with no conflict (step 2);
    - any other end, and "stop the checks" in the owner's words: read `stages/land-repair.md`
@@ -244,7 +244,11 @@ turns true, say its `say` once.
    - *a source did not answer* (a usage limit, a model at capacity): the review counts. The
      record says who answered and who did not, and the pull request shows both. Do not run it
      again for that.
-6. **`propose`**, with `--title` and `--notes`. The title is the report's commit subject. The
+6. **`explainer`, then `propose`.** When `lem land next SLUG` names `explainer`, run `lem land
+   explainer SLUG`, and `spawn-builder` as its `next` says, with the brief at the end of this file,
+   the job "the explainer page" and its `paths`. When the builder replies, run the `--made` command,
+   else `--missing "WHY"` with its reason. A second give-up blocks the task: say its line and wait.
+   Then `propose`, with `--title` and `--notes`. The title is the report's commit subject. The
    notes are a file you write in the task directory, `notes.md`. Pass its full path with
    `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's full path. Write it from
    `report.md` and the last review's file. The fast track's notes are the should findings the review left, one line each

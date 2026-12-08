@@ -3,7 +3,8 @@
 the base, Lem's settings as it changes them, the items it adds to the backlog, which of the
 paths `propose` asks about the tip holds (`in_tip`), the items other open tasks' branches add,
 each keyed `SLUG:PATH` (`elsewhere`, read now, at the proposal), which a notes line and a finding
-held by such an item rely on, and where the checks ran (`runs_seen.py`)."""
+held by such an item rely on, where the checks ran (`runs_seen.py`), and the explainer pages of
+the task's folder that the text names (`pr_explainers.py`)."""
 
 from operator import attrgetter
 from pathlib import Path
@@ -14,6 +15,7 @@ from msgspec.structs import replace
 from lem.app.landing import (
     backlog_elsewhere,
     jev_items,
+    pr_explainers,
     propose_items,
     runs_seen,
 )
@@ -85,6 +87,7 @@ def gathered(context: Context, notes: str) -> Facts:
         elsewhere=frozenset(one.key for one in found),
         heads_elsewhere=tuple(one.head() for one in found),
         runs=runs_seen.gathered(context),
+        explainers=pr_explainers.names(context.folder, commits[1]),
     )
 
 

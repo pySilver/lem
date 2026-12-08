@@ -108,11 +108,19 @@ def moved(record: Record, *, status: Status, line: str, now: Moment) -> Record:
     return replace(record, task=changed, journal=(*record.journal, entry))
 
 
-def waiting(record: Record, *, on: OwnerWait, line: str, now: Moment) -> Record:
-    """The record with the owner's wait `on`, whose line the stage says; a wait of the
-    criteria is their newest wait for his yes too, which an approval ends."""
+def waiting(
+    record: Record,
+    *,
+    on: OwnerWait,
+    line: str,
+    now: Moment,
+    explainer: str | None = None,
+) -> Record:
+    """The record with the owner's wait `on`, whose line the stage says, and the explainer page
+    it accepted (a plan's); a wait of the criteria is their newest wait for his yes too, which
+    an approval ends."""
     task = record.task
-    hold = OwnerHold(on=on, line=line, since=now)
+    hold = OwnerHold(on=on, line=line, since=now, explainer=explainer)
     if on == "criteria":
         criteria = replace(task.criteria, waited=Waited(since=now))
         task = replace(task, criteria=criteria)

@@ -8,7 +8,9 @@ before the forge's call, and the forge's pull request is the task's own, edited,
 A run cut off anywhere finds what it did in git and on the forge. A feature's text lists its
 parts (`model/landing/feature_said.py`). The proposal alone asks git whether the tip the owner
 approved merges onto origin's base as the tip now (`propose_onto.py`), which carries his
-approval over a clean rebase.
+approval over a clean rebase. A tip with no explainer page or no picture of the landing's round
+is refused first, and the picture goes on the pull request after its update and before the
+proposal's record (`propose_picture.py`).
 """
 
 from dataclasses import replace as with_record
@@ -28,6 +30,7 @@ from lem.app.landing import (
     propose_seen,
     step,
 )
+from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
 from lem.kernel.errors import Refusal
 from lem.model.landing import feature_said, propose
 
@@ -68,19 +71,25 @@ def published(context: Context, text: str) -> str:
 
 
 def act(context: Context, *, title: str, notes: str) -> propose_made.Made:
-    """Gate, publish the text, push, open, adopt or edit the pull request, and record the
-    proposal."""
+    """Gate, publish the text, push, open, adopt or edit the pull request, put the picture of
+    its explainer page on it, and record the proposal."""
+    picture = picture_ready(context)
     proposal, text, context = written(context, title, notes)
-    return opened(context, proposal, (title, text))
+    return opened(context, proposal, (title, text), picture)
 
 
 def opened(
-    context: Context, proposal: propose.Proposal, words: tuple[str, str]
+    context: Context,
+    proposal: propose.Proposal,
+    words: tuple[str, str],
+    picture: Picture,
 ) -> propose_made.Made:
-    """Publish the proposal, then keep the pull request the forge confirms."""
+    """Publish the proposal, then keep the pull request the forge confirms, with the picture
+    of its explainer page."""
     made = replace(proposal.proposed, text=published(context, words[1]))
     record = propose_push.pushed(context, push=proposal.push)
     pull = propose_push.pulled(context, proposal, words)
+    picture_posted(context, pull.number, picture)
     record = context.write(
         record,
         partial(
