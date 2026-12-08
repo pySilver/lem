@@ -9,10 +9,11 @@ stays `planned`, held for the owner with the line `the owner reads the plan`
 of tasks, whether it gets the full review before the merge, and a chart where it branches, in
 300 words at most outside its closed folds and with no code fence left open; it is copied as
 `plan-summary.md` of the task's folder, and a summary that is not there, too long or open is
-refused before the hold. The board's server sends Build and Drop, the summary under them and the
-plan attached to the task's thread in his Inbox; his `lem task build` or his drop ends the
-wait. NAME is the explainer page of the plan, the name `lem task explainer` printed: the hold
-names it, the server's message opens with its line and attaches it, and a stop without a page of
+refused before the hold. The board's server sends the task's thread in his Inbox one message:
+the line of the explainer page and the summary's first paragraph, then Build and Drop, then the
+rest of the summary, with the plan attached (`addons/inbox/summary.py`); his `lem task build` or
+his drop ends the wait. NAME is the explainer page of the plan, the name `lem task explainer`
+printed: the hold names it, the server's message attaches it, and a stop without a page of
 the kind `plan` in the task's folder is refused (`explainer-missing`); a plan that waits already
 keeps the first page it took, and refuses another (`explainer-taken`). With no page and the skill
 that makes it not installed, the task is blocked instead, and the command prints `blocked: true`.

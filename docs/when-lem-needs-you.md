@@ -166,8 +166,9 @@ Five words let tasks go on without you, and bring them back to you:
   is green. The pull request says "It ran without the owner from" and the time. The decisions of the
   pull request list each option that Lem took for you.
 - **"go alone, plan only"**: the same, but the task stops after its plan, with one message in the
-  thread of the task. The message starts with the first paragraph of the summary of the plan,
-  then "Build" and "Drop", then the rest of the summary. Then it gives each option that Lem took
+  thread of the task. The message starts with the line of the explainer page of the plan. Then
+  comes the first paragraph of the summary of the plan, then "Build" and "Drop", then the rest of
+  the summary. Then it gives each option that Lem took
   for you. The criteria and the other decisions are in
   closed folds, and the message attaches the plan. Answer "Build" or "Drop". A later "go alone"
   removes this stop, but not the stop of a task that you opened with "plan only". On the fast track,
