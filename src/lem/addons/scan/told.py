@@ -43,16 +43,18 @@ def filed_of(run: Run) -> dict[str, list[str]]:
     return found
 
 
-def section_of(checkout: str, name: str) -> str:
+def section_of(checkout: str, name: str, unread: str | None = None) -> str:
     """The part of one proposal: its heading, its repository, its texts quoted, and the
-    reviewer's verdict with its item."""
+    reviewer's verdict with its item; why its checkout does not read, when `unread` says."""
+    if unread is not None:
+        return f"## {name}\n\nRepository: `{checkout}`; not read: {unread}."
     state = Path(checkout) / places.STATE
     named = names.parsed(name)
     if named is None:
         return f"## {name}\n\nRepository: `{checkout}`"
     record = days.read(days.path_of(state, "scan", named.day), "scan")
     proposal = (
-        next(one for one in record.proposals if one.number == named.number)
+        next((one for one in record.proposals if one.number == named.number), None)
         if record
         else None
     )
@@ -73,15 +75,21 @@ def section_of(checkout: str, name: str) -> str:
 
 
 def text_of(run: Run) -> str:
-    """The told file of `run`, each of whose proposals has a verdict."""
+    """The told file of `run`, each of whose proposals has a verdict or a checkout that does
+    not read."""
     head = (
         f"# The scan's proposals of {clock.minute(run.at)}\n\n"
         "Each proposal the scan filed, in the repository that owns its cause, with the "
         "reviewer's verdict and the Backlog item it became. A finding the scan did not file is "
         "in its report only."
     )
+    unread = {
+        (one.checkout, one.proposal): one.text
+        for one in run.verdicts
+        if one.verdict == "unread"
+    }
     sections = (
-        section_of(checkout, name)
+        section_of(checkout, name, unread.get((checkout, name)))
         for checkout, listed in filed_of(run).items()
         for name in listed
     )

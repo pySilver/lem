@@ -18,8 +18,10 @@ if TYPE_CHECKING:
     from lem.ports.plannotator import Inbox
     from lem.records.scan_runs import Run
 
-# The verdicts that leave a proposal with none yet.
-UNDECIDED = frozenset(("waiting", "unread"))
+# The verdicts that leave a proposal with none yet. A proposal whose checkout does not read
+# (`unread`: its folder is gone, or its records do not read) waits for no reviewer, as the stage
+# starts none for it: its run goes with why.
+UNDECIDED = frozenset(("waiting",))
 
 
 class SentRun(Frozen, frozen=True, kw_only=True, omit_defaults=False):

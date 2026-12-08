@@ -5,7 +5,8 @@ Each ended run that filed a proposal and whose message has no receipt gets the r
 verdicts read again into its record and its report. Then its told file goes, written first when
 every proposal has a verdict (`told.py`); a told file with no receipt goes again as it is, under
 the same key. A run with a proposal that waits sends nothing yet and says which, and the next
-scan's `tell` sends it. A run with no proposal sends nothing. The Inbox is bound only for a send,
+scan's `tell` sends it; a proposal whose checkout does not read waits for no reviewer, and its
+run goes with why. A run with no proposal sends nothing. The Inbox is bound only for a send,
 and a send it refused is named at the end, after the claim ended, so a scan that cannot tell
 blocks no other.
 """

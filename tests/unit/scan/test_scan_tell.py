@@ -4,12 +4,15 @@ reply goes again under the same key, and the claim ends (the plan of 2026-12-08,
 criterion 4)."""
 
 import datetime as dt
+import shutil
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 
 from fakes.plannotator import FakePlannotator
+from lem.addons.proposals import days
 from lem.addons.scan import claims, history
 from lem.kernel.errors import Refusal
 from lem.store import places
@@ -162,3 +165,36 @@ def test_a_run_with_no_proposal_sends_nothing(tmp_path: Path) -> None:
     record = history.read(history.path_of(mac.folder, SCAN.date()))
     assert record is not None
     assert record.runs[0].verdicts == ()
+
+
+def test_a_run_whose_repository_went_away_goes_with_why(tmp_path: Path) -> None:
+    mac = Mac(tmp_path)
+    lem, mybaze = two_repositories(mac)
+    judge(
+        lem / places.STATE,
+        [{"proposal": "scan of 2026-12-08 #1", "refuted": "the stage names it"}],
+        today=JUDGED,
+    )
+    shutil.rmtree(mybaze)
+    told = mac.tell(TOLD)
+    assert [one.run for one in told.sent] == [SCAN]
+    assert told.held == ()
+    text = (mac.folder / "told" / "20261208T030000Z.md").read_text(encoding="utf-8")
+    assert "the stage names it" in text
+    assert f"Repository: `{mybaze}`; not read: its folder is gone." in text
+
+
+def test_a_repository_whose_record_does_not_read_goes_with_why(tmp_path: Path) -> None:
+    mac = Mac(tmp_path)
+    lem, mybaze = two_repositories(mac)
+    judged(lem, mybaze)
+    path = days.path_of(mybaze / places.STATE, "scan", SCAN.date())
+    record = days.read(path, "scan")
+    assert record is not None
+    lost = msgspec.structs.replace(record, proposals=())
+    path.write_bytes(msgspec.json.encode(lost))
+    told = mac.tell(TOLD)
+    assert [one.run for one in told.sent] == [SCAN]
+    text = (mac.folder / "told" / "20261208T030000Z.md").read_text(encoding="utf-8")
+    assert f"Repository: `{mybaze}`; not read: " in text
+    assert "its runs do not add up to its proposals" in text
