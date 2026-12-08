@@ -103,11 +103,9 @@ The rules of every task:
    and `tests/unit/landing/test_bar.py::test_a_lowered_bar_the_review_does_not_hold_is_a_reason_on_both_tracks`,
    the line of `docs/rulings/history.md` names the new test in their place. Then the old tests of
    `tests/unit/landing/test_green.py` and `tests/unit/landing/test_bar.py` that the table holds
-   go. The task also adds `tests/unit/green` to `pytest_add_cli_args_test_selection` of
-   `[tool.mutmut]` in `pyproject.toml`, so that a mutation run over `src/lem/model/landing/`
-   still runs the tests that replace the old ones.
-   Serves criterion 1. Files: `tests/unit/green/test_green.py` (new), `docs/rulings/history.md`,
-   `pyproject.toml`, `tests/unit/landing/test_green.py`, `tests/unit/landing/test_bar.py`.
+   go.
+   Serves criterion 1. Files: `tests/unit/landing/green/test_green.py` (new),
+   `docs/rulings/history.md`, `tests/unit/landing/test_green.py`, `tests/unit/landing/test_bar.py`.
 2. **The review and the pull request.** Tests of their own for:
    - C005: a review form with no bar list, or fewer must-fix than bars not held, is refused
      through `src/lem/model/landing/review.py::decide` (the code of
@@ -148,7 +146,7 @@ The rules of every task:
      outcome `refused`, which gives `not-passed`, and `proved` is false.
    The old tests of `tests/unit/landing/test_review.py` and `tests/unit/landing/test_carry.py`
    that these hold go.
-   Serves criterion 1. Files: `tests/unit/green/test_review.py` (new),
+   Serves criterion 1. Files: `tests/unit/landing/green/test_review.py` (new),
    `tests/unit/landing/test_review.py`, `tests/unit/landing/test_carry.py`.
 3. **The checks that hold, and the order of the steps.** One table test `checks-hold` over
    `src/lem/model/landing/checks.py::holds` for C009 (a new tip, changed inputs or check
@@ -175,7 +173,7 @@ The rules of every task:
      (`tests/model/test_due.py::test_in_preparing_every_row_before_the_due_one_holds`).
    - C023, the rule: `src/lem/model/criteria/plan.py::against` refuses a plan whose criteria
      are not the approved ones. Its git read is in task 5.
-   Serves criterion 1. Files: `tests/unit/green/test_checks.py` (new),
+   Serves criterion 1. Files: `tests/unit/landing/green/test_checks.py` (new),
    `tests/unit/landing/test_review.py`.
 4. **The proof.** One table test `proof` for C016 (a test that passes on the base, fails on
    the branch, cannot start on the base with 126 or 127, or passes on the base by a carried
@@ -191,7 +189,7 @@ The rules of every task:
    times under one criterion asks one; a duplicate verdict and a verdict for evidence that is not
    there are refused. C021: a changed test file, base exit or kept branch output expires the
    verdict; changed words of the output do not (`green_proof.evidence`, then `green.found`).
-   Serves criterion 1. Files: `tests/unit/green/test_proof.py` (new),
+   Serves criterion 1. Files: `tests/unit/landing/green/test_proof.py` (new),
    `tests/unit/landing/test_review.py`.
 5. **The cases with real git.** Each in a throwaway repository
    (`tests/fakes/repo.py::RealRepo`, bound to Lem's git adapter as
@@ -260,10 +258,12 @@ The rules of every task:
 - The model and histories levels stay whole: the owner's word of 2026-12-08 keeps them
   (`57b1fc8cc`, "the model and histories levels"), and `tests/model/test_green.py` holds C013
   in part; task 2 writes C013 at unit level beside it, with a reason with no words.
-- The new unit tests go into a folder of their own, `tests/unit/green/`, so that the later parts
-  find the area by its name, and the old `tests/unit/landing/` files shrink as their tests go.
-  The folder joins the test selection of `[tool.mutmut]` in `pyproject.toml`, which names
-  `tests/unit/landing`.
+- The new unit tests go into a folder of their own inside the old one,
+  `tests/unit/landing/green/`, so that the later parts find the area by its name, the old
+  `tests/unit/landing/` files shrink as their tests go, and the test selection of
+  `[tool.mutmut]` in `pyproject.toml`, which names `tests/unit/landing`, takes the new tests with
+  no edit (pytest runs with `--import-mode=importlib`, so a file name the old folder holds too is
+  no clash).
 
 ## What it will not verify
 
@@ -273,7 +273,7 @@ The rules of every task:
   files only; the feature's last criterion measures the whole run.
 - A rule of the list that this area names "no test" (part 6, "What the list leaves without a
   test", topics 1 and 8: a killed rerun, X001) stays without one.
-- A mutation run: the task adds the new folder to its selection and runs none.
+- A mutation run: the new folder is in its selection, and the task runs none.
 
 ## The bar
 
