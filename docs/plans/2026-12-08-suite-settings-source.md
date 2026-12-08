@@ -69,8 +69,10 @@ the files it runs, so the report can say what this part adds.
      refused with `.lem/settings.toml` named. The team's file takes its own path in
      `reading.source` (`base.team_text`, then `files.decoded`), which the local file's row never
      reaches (question 7 of the plan talk).
-   - C116: `--base` wins over `origin/HEAD`; with no `--base`, `origin/HEAD` names the base; with
-     neither, the refusal leaves no `.lem/` folder.
+   - C116: the checkout is on `main` and `origin/HEAD` names `trunk`, so that no case passes
+     when init takes the checkout's own branch (the test's `repository` gives both `main` today):
+     `--base release` writes `release`; with no `--base` the file names `trunk`; with neither, the
+     refusal leaves no `.lem/` folder (question 8 of the plan talk).
    - C117: `settings.landing.landing_of` and `settings.load.team_of` on a checkout whose HEAD is a
      task's branch, with a faked git port that holds the base's file: topics, checks, `land` and
      base are the base's.
