@@ -12,7 +12,7 @@ from urllib.parse import parse_qs, urlsplit
 import pytest
 
 from fakes.records import record
-from lem.addons.proposals import days, listing
+from lem.addons.proposals import adding, days, listing
 from lem.addons.scan import history
 from lem.kernel.errors import Refusal
 from lem.store import places, tasks
@@ -332,12 +332,28 @@ def test_lems_own_cause_with_two_copies_names_both_and_files_nothing(
 
 
 def test_an_end_again_finishes_its_run_and_an_ended_run_is_refused(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     mac = Mac(tmp_path)
-    mac.checkout("lem")
+    lem = mac.checkout("lem")
+    gift = mac.session(lem, "gift-note", AT)
+    export = mac.session(lem, "export-order", AT)
     mac.begin(SCAN)
-    mac.end(run_of(), SCAN)
+    real = adding.added
+
+    def cut(*_: object) -> adding.Added:
+        raise OSError("the disk is full")
+
+    monkeypatch.setattr(adding, "added", cut)
+    with pytest.raises(OSError, match="the disk is full"):
+        mac.end(run_of(finding(lem, [(lem, gift), (lem, export)])), SCAN)
+    monkeypatch.setattr(adding, "added", real)
+    done = mac.end(run_of(finding(lem, [(lem, gift)], "a slow test")), SCAN)
+    assert [one.names for one in done.filed] == [("scan of 2026-12-08 #1",)]
+    assert scans_of(lem) == ["Fix: the checks ran from the main checkout"]
+    assert [one.cause for one in findings_of(mac)] == [
+        "the checks ran from the main checkout"
+    ]
     with pytest.raises(Refusal) as again:
         mac.end(run_of(), LATE)
     assert again.value.code == "scan-ended"
