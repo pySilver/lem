@@ -3,11 +3,16 @@ kind, its day and its number in that day's record."""
 
 import datetime as dt
 import re
+from types import MappingProxyType
 
 from lem.addons.proposals.record import Kind
 from lem.records.base import Frozen
 
-PATTERN = re.compile(r"(retro|night) of (\d{4}-\d{2}-\d{2}) #([1-9]\d*)")
+PATTERN = re.compile(r"(retro|night|scan) of (\d{4}-\d{2}-\d{2}) #([1-9]\d*)")
+# Each kind by the word of its name.
+KINDS: MappingProxyType[str, Kind] = MappingProxyType(
+    {"night": "night", "retro": "retro", "scan": "scan"}
+)
 
 
 class Named(Frozen, frozen=True, kw_only=True):
@@ -28,7 +33,7 @@ def parsed(text: str) -> Named | None:
     found = PATTERN.fullmatch(text.strip())
     if found is None:
         return None
-    kind: Kind = "retro" if found[1] == "retro" else "night"
+    kind = KINDS[found[1]]
     try:
         day = dt.date.fromisoformat(found[2])
     except ValueError:

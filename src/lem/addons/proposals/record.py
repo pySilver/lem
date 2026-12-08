@@ -1,5 +1,6 @@
-"""A day's record of the night's or the retro's proposals, `night/DAY.json` or
-`retros/DAY.json` of the state folder (`project.cmd_proposals_add` on `main`).
+"""A day's record of the night's, the retro's or the scan's proposals, `night/DAY.json`,
+`retros/DAY.json` or `scans/DAY.json` of the state folder (`project.cmd_proposals_add` on
+`main`). A scan's record is in the state folder of the repository that receives its proposals.
 
 One file a day for each kind of run: what each run read and the proposals it added, numbered
 from 1 in the order they came; then the reviewer's verdicts, each proposal refuted with its
@@ -14,7 +15,7 @@ import msgspec
 
 from lem.records.base import Day, Frozen, Moment
 
-type Kind = Literal["night", "retro"]
+type Kind = Literal["night", "retro", "scan"]
 # An area: lower-case words joined by hyphens, as `lessons` or `board`.
 type Area = Annotated[str, msgspec.Meta(pattern=r"^[a-z0-9]+(?:-[a-z0-9]+)*\Z")]
 

@@ -1,9 +1,10 @@
 """Each verdict read against its record, and the areas that passed with the title of each: what
-`lem proposals verdict` checks in full before it writes anything."""
+`lem proposals verdict` checks in full before it writes anything, a scan's proposals in an item
+of their own among them (`apart.py`)."""
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.addons.proposals import item_files, names, verdicts
+from lem.addons.proposals import apart, item_files, names, verdicts
 from lem.addons.proposals.record import Proposal
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
@@ -44,6 +45,7 @@ def judged_all(
     every = tuple(
         judged_one(state, verdict, seen, records) for verdict in given.verdicts
     )
+    apart.refused(areas_of(every))
     return every, records
 
 

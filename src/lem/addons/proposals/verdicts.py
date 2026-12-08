@@ -67,7 +67,8 @@ def named_of(verdict: VerdictGiven, seen: set[names.Named]) -> names.Named:
         raise Refusal(
             "verdict-name",
             f"a verdict names {verdict.proposal!r}, which is no proposal's name",
-            f"name it as the list does, retro of DATE #N or night of DATE #N; {LIST}",
+            f"name it as the list does, as retro of DATE #N, night of DATE #N or scan of "
+            f"DATE #N; {LIST}",
         )
     if named in seen:
         raise Refusal(
