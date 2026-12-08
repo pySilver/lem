@@ -150,9 +150,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   nothing, no workflow subscribes to GitHub's `push` event, and the Mac's run stays the check of a
   landing.** "Shadow CI now, as a measure only": no rule of a branch requires the run, and a push
   to an open pull request starts it as an event of the pull request. (2026-11-17, 2026-12-01)
-- **A text for agents grows past its limit in `tests/unit/texts/word_limits.toml`, and the texts
-  past the table's total, only on the owner's word; a repair that adds a sentence removes one.**
-  (2026-12-06)
+- **Each line of `tests/unit/texts/word_limits.toml` is a soft limit: the test fails a text for its
+  length only past two times its line, and the texts together only past two times `total`.**
+  "those limits should be treated as soft limits, not hard. If hard is still recommended, lets put
+  it x2 soft word limits." The landing level's last line names a changed text past its line, and a
+  line goes up only on his word (the form is the session's). (2026-12-07)
 - **A check of Lem's repository that fails is never run again in order to pass: its cause is found
   and fixed, or the case is deleted with the reason written where it was.** The reason is a comment
   at the case's place, and the commit that deletes the case names it too. A run that only

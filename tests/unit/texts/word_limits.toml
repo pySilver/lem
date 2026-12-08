@@ -1,11 +1,14 @@
-# The word limit of each text for agents: every `.md` file under `skills/lem/` and `agents/`, by
-# its path, at its count of words (a whitespace split, as `wc -w` counts), and `total`, the sum of
-# those limits when the table was written. `tests/unit/texts/test_word_counts.py` reads it.
+# The soft word limit of each text for agents: every `.md` file under `skills/lem/` and `agents/`,
+# by its path, at its count of words (a whitespace split, as `wc -w` counts), and `total`, the sum
+# of those limits when the table was written. `tests/words.py` reads it, for the word-count test of
+# `tests/unit/texts/test_word_counts.py` and for the landing level's last line.
 #
-# A limit is a ceiling: a text under it passes. Only the owner raises a limit or the total
-# (docs/rulings/rulings.md, "The plan, the build and the tests"), so a line that goes up is his
-# word, in the commit that raises it. A new text's line, at its count, needs no word of his while
-# the total holds; a removed text's line goes with it.
+# A limit is soft, and its ceiling is two times it: a text over its limit and at or under its
+# ceiling passes, and the landing level's last line names it when the task changed it; a text past
+# its ceiling fails. The total is soft in the same way. A line or the total goes up only on the
+# owner's word (docs/rulings/rulings.md, "The plan, the build and the tests"), in the commit that
+# raises it. A new text's line, at its count, needs no word of his; a removed text's line goes with
+# it.
 
 total = 115260
 

@@ -1,7 +1,8 @@
 """Which levels a landing runs for a task's diff, and the last line that says so: the six fast
 levels always, journeys for `tests/journeys/`, browser for what the browser cases open, every
-level for a change of the test entry or a diff the landing cannot read; and the diff as git gives
-it against `origin/BASE` of the main checkout's settings."""
+level for a change of the test entry or a diff the landing cannot read; the note at the line's
+end of each changed text for agents over its soft word limit, and of the sum over the total; and
+the diff as git gives it against `origin/BASE` of the main checkout's settings."""
 
 import ast
 from pathlib import Path
@@ -9,6 +10,7 @@ from pathlib import Path
 import pytest
 
 import levels
+import words
 from fakes.repo import run_git
 
 TESTS = Path(__file__).resolve().parents[2]
@@ -313,6 +315,84 @@ def test_the_last_line_names_the_levels_that_ran_and_the_slow_levels_left_out() 
     assert levels.landing_line([GREEN, gone], browser, 0).startswith(
         "total: collected 5, passed 4, skipped 1, failed 0, no result 1 (browser); "
     )
+
+
+NAP = "skills/lem/stages/nap.md"
+PARK = "skills/lem/stages/park.md"
+# The soft band of criteria 3 and 4 of docs/plans/2026-12-07-word-limits-are-soft.md: nap.md and
+# park.md are both over their soft limits and at or under their ceilings, and so is the sum.
+BAND = words.Band(
+    {NAP: words.Over(436, 416), PARK: words.Over(700, 600)},
+    words.Over(115_300, 115_260),
+)
+ALL_TEXTS = "all texts for agents 115,300 of 115,260, ceiling 230,520"
+
+
+def test_a_diff_of_one_text_names_that_text_and_the_sum_and_no_text_it_left_alone() -> (
+    None
+):
+    named = levels.soft_named(BAND, levels.Diff("origin/main", (NAP, "src/lem/cli.py")))
+    assert named.texts == {NAP: words.Over(436, 416)}
+    assert named.total == words.Over(115_300, 115_260)
+
+
+def test_a_diff_with_no_text_for_agents_names_nothing() -> None:
+    for paths in (("src/lem/cli.py",), ("skills/lem/assets/lem.css", "docs/board.md")):
+        named = levels.soft_named(BAND, levels.Diff("origin/main", paths))
+        assert named.texts == {}
+        assert named.total is None
+        assert levels.soft_note(named) == ""
+
+
+def test_a_diff_the_landing_cannot_read_names_every_text_over_its_limit_and_the_sum() -> (
+    None
+):
+    named = levels.soft_named(BAND, levels.Diff("origin/main", None, "no base"))
+    assert named == BAND
+
+
+def test_a_changed_text_under_its_limit_still_names_the_sum() -> None:
+    named = levels.soft_named(
+        BAND, levels.Diff("origin/main", ("agents/lem-builder.md",))
+    )
+    assert named.texts == {}
+    assert levels.soft_note(named) == f"over the soft word limit: {ALL_TEXTS}"
+
+
+def test_the_last_line_ends_with_the_note_of_the_texts_over_their_soft_limit() -> None:
+    choice = choice_of("skills/lem/stages/land.md")
+    named = levels.soft_named(BAND, levels.Diff("origin/main", (NAP,)))
+    assert levels.landing_line([GREEN], choice, 0, named) == (
+        "total: collected 5, passed 4, skipped 1, failed 0; "
+        f"ran {FAST}; not reached: journeys, browser; against origin/main; "
+        f"over the soft word limit: {NAP} 436 of 416, ceiling 832; {ALL_TEXTS}"
+    )
+    # The note comes after the wait for the browser lock, the line's last part before it.
+    assert levels.landing_line([GREEN], choice, 75.4, named).endswith(
+        f"; waited 75 s for the browser lock; over the soft word limit: {NAP} 436 of 416, "
+        f"ceiling 832; {ALL_TEXTS}"
+    )
+
+
+def test_with_nothing_to_name_the_last_line_is_as_it_was() -> None:
+    choice = choice_of("src/lem/cli.py")
+    today = levels.landing_line([GREEN], choice, 0)
+    nothing = levels.soft_named(BAND, levels.Diff("origin/main", ("src/lem/cli.py",)))
+    assert levels.landing_line([GREEN], choice, 0, nothing) == today
+    assert levels.landing_line([GREEN], choice, 0, None) == today
+    assert today == (
+        "total: collected 5, passed 4, skipped 1, failed 0; "
+        f"ran {FAST}; not reached: journeys, browser; against origin/main"
+    )
+
+
+def test_the_landing_reads_the_texts_for_agents_in_the_folders_words_counts() -> None:
+    assert levels.AGENT_TEXTS == words.FOLDERS
+    assert levels.agent_text(NAP)
+    assert levels.agent_text("agents/lem-builder.md")
+    assert not levels.agent_text("skills/lem/assets/lem.css")
+    assert not levels.agent_text("skills/lem-panel/SKILL.md")
+    assert not levels.agent_text("docs/agents/page.md")
 
 
 def test_exclude_docs_keeps_a_file_off_the_site_as_an_ignore_file_does() -> None:

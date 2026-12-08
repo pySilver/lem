@@ -6,7 +6,8 @@ collects nothing fails, and so does one in which a file does not collect. A full
 tree runs its levels one after the other, adds them up in one `total:` line, holds the tree's own
 lock and stops on a SIGTERM. A landing of a scratch checkout in git runs the levels its diff reaches, ends with the
 line that says so, runs of the browser level the part its diff reaches (the site's cases or the
-board's), and holds the browser lock, as a full run does."""
+board's), and holds the browser lock, as a full run does; that line ends with a note of a changed
+text for agents over its soft word limit, and of the sum over the total."""
 
 import fcntl
 import json
@@ -1396,6 +1397,35 @@ def test_a_landing_whose_diff_reaches_no_slow_level_runs_the_fast_levels_and_say
     assert said[-1] == (
         "total: collected 6, passed 6, skipped 0, failed 0; "
         f"ran {FAST_NAMES}; not reached: journeys, browser; against origin/main"
+    )
+
+
+# The soft limits of a scratch checkout: nap.md over its line of 416 words and the sum of 436 over
+# the total of 420, each at or under two times it (criteria 3 and 4 of
+# docs/plans/2026-12-07-word-limits-are-soft.md).
+SOFT_TABLE = 'total = 420\n"skills/lem/stages/nap.md" = 416\n'
+
+
+def test_a_landing_names_a_changed_text_over_its_soft_word_limit_and_the_sum_last(
+    tmp_path: Path,
+) -> None:
+    # The revision's words.py, which the entry reads the counts through. A revision without it
+    # runs its own entry, whose last line has no note.
+    counted = TESTS / "words.py"
+    reader = {"words.py": counted.read_text()} if counted.is_file() else {}
+    landing_scratch(
+        tmp_path,
+        {"skills/lem/stages/nap.md": "word " * 436},
+        files={**reader, "unit/texts/word_limits.toml": SOFT_TABLE},
+    )
+    ran = run_merged(tmp_path, "--level", "landing")
+    # A note fails nothing.
+    assert ran.returncode == 0, ran.stdout
+    assert ran.stdout.splitlines()[-1] == (
+        "total: collected 6, passed 6, skipped 0, failed 0; "
+        f"ran {FAST_NAMES}; not reached: journeys, browser; against origin/main; "
+        "over the soft word limit: skills/lem/stages/nap.md 436 of 416, ceiling 832; "
+        "all texts for agents 436 of 420, ceiling 840"
     )
 
 

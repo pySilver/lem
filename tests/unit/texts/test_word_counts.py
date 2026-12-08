@@ -1,66 +1,26 @@
-"""Each text for agents stays at or under its word limit
-(`docs/plans/2026-12-06-agent-texts-hold-their-word-count.md`, criteria 1 to 4).
+"""Each text for agents stays at or under its ceiling, two times its soft limit
+(`docs/plans/2026-12-07-word-limits-are-soft.md`, criteria 1 and 2).
 
-The texts are every `.md` file under `skills/lem/` and `agents/`, found by a glob of the
-checkout, so a scratch file left there counts too. A word is what a whitespace split gives, the
-count of `wc -w`. `word_limits.toml` beside this file holds each text's limit by its path, and
-`total`, the sum of the limits when the table was written. A limit is a ceiling: a text under it
-passes, and only the owner raises a limit or the total (`docs/rulings/rulings.md`, "The plan, the
-build and the tests").
+`tests/words.py` counts the texts, reads `word_limits.toml` beside this file and gives the
+findings. Each line of the table is a soft limit, and so is its `total`: a text over its limit and
+at or under two times it passes, and so does a sum over the total and at or under two times it;
+the landing level's last line names such a text when the task changed it. A line or the total goes
+up only on the owner's word (`docs/rulings/rulings.md`, "The plan, the build and the tests"); a
+new text's line at its count, and the removal of a removed text's line, need no word of his.
 
-The check fails for a text over its limit, a text with no limit, a limit with no text and a sum
-over the total, with one message for each kind. The cases on a tree in a temporary folder hold
-each message; the case on the real tree holds the table against the checkout.
+The check fails for a text past its ceiling, a text with no limit, a limit with no text and a sum
+past the ceiling of the total, with one message for each kind. The cases on a tree in a temporary
+folder hold each message and the soft band; the case on the real tree holds the table against the
+checkout.
 """
 
-import tomllib
 from pathlib import Path
 
+from words import TOTAL, Band, Over, counts, findings, soft, table
+
 ROOT = Path(__file__).resolve().parents[3]
-TABLE = Path(__file__).with_name("word_limits.toml")
-FOLDERS = ("skills/lem", "agents")
-TOTAL = "total"
-NAMED = "`tests/unit/texts/word_limits.toml`"
-
-
-def counts(root: Path) -> dict[str, int]:
-    """Each text for agents under ROOT, by its path from ROOT, with its count of words."""
-    texts = sorted(path for folder in FOLDERS for path in (root / folder).rglob("*.md"))
-    return {
-        str(path.relative_to(root)): len(path.read_text(encoding="utf-8").split())
-        for path in texts
-    }
-
-
-def findings(found: dict[str, int], table: dict[str, int]) -> list[str]:
-    """What breaks the table: a text over its limit, a text with no limit, a limit with no text,
-    and a sum of the counts over the total, one message each."""
-    limits = {name: limit for name, limit in table.items() if name != TOTAL}
-    messages = [
-        f"{name} has {count:,} words, over its limit of {limits[name]:,}: remove words "
-        f"from the file: only the owner raises a limit in {NAMED}"
-        for name, count in found.items()
-        if name in limits and count > limits[name]
-    ]
-    messages.extend(
-        f"{name} is a text with no limit, at {count:,} words: add its line to {NAMED} at "
-        "its count, and lower the line of each text its words came from to that text's "
-        "count; the test's `total` holds the sum"
-        for name, count in found.items()
-        if name not in limits
-    )
-    messages.extend(
-        f"{name} has a limit of {limit:,} and no file: remove its line from {NAMED}"
-        for name, limit in limits.items()
-        if name not in found
-    )
-    words = sum(found.values())
-    if words > table[TOTAL]:
-        messages.append(
-            f"the texts have {words:,} words, over the total of {table[TOTAL]:,}: remove "
-            f"words from the texts: only the owner raises the total in {NAMED}"
-        )
-    return messages
+NAP = "skills/lem/stages/nap.md"
+PARK = "skills/lem/stages/park.md"
 
 
 def write(root: Path, name: str, words: int) -> None:
@@ -69,48 +29,52 @@ def write(root: Path, name: str, words: int) -> None:
     path.write_text(" ".join(["word"] * words) + "\n", encoding="utf-8")
 
 
-def test_each_text_for_agents_is_within_its_limit_and_the_total() -> None:
-    table = tomllib.loads(TABLE.read_text(encoding="utf-8"))
-    assert findings(counts(ROOT), table) == []
+def test_each_text_for_agents_is_within_its_ceiling_and_the_total() -> None:
+    assert findings(counts(ROOT), table(ROOT)) == []
 
 
-def test_a_text_past_its_limit_names_the_file_its_count_and_its_limit(
+def test_a_text_at_two_times_its_limit_passes(tmp_path: Path) -> None:
+    write(tmp_path, NAP, 832)
+    assert findings(counts(tmp_path), {NAP: 416, TOTAL: 112_118}) == []
+
+
+def test_a_text_one_word_past_two_times_its_limit_names_the_file_its_count_and_its_ceiling(
     tmp_path: Path,
 ) -> None:
-    land = "skills/lem/stages/land.md"
-    write(tmp_path, land, 12_954)
-    with (tmp_path / land).open("a", encoding="utf-8") as text:
-        text.write("Run it twice.\n")
-    assert findings(counts(tmp_path), {land: 12_954, TOTAL: 112_118}) == [
+    write(tmp_path, NAP, 832)
+    with (tmp_path / NAP).open("a", encoding="utf-8") as text:
+        text.write("Run\n")
+    assert findings(counts(tmp_path), {NAP: 416, TOTAL: 112_118}) == [
         (
-            "skills/lem/stages/land.md has 12,957 words, over its limit of 12,954: remove "
-            "words from the file: only the owner raises a limit in "
+            "skills/lem/stages/nap.md has 833 words, over its ceiling of 832, two times its "
+            "soft limit of 416: remove words from the file: only the owner raises a limit in "
             "`tests/unit/texts/word_limits.toml`"
         )
     ]
 
 
-def test_a_text_with_no_limit_is_named(tmp_path: Path) -> None:
-    write(tmp_path, "skills/lem/stages/nap.md", 416)
+def test_a_text_with_no_limit_is_named_and_a_line_over_its_count_is_kept(
+    tmp_path: Path,
+) -> None:
+    # A split: nap.md keeps 426 words against its line of 416, and its notes go to a new file.
+    write(tmp_path, NAP, 426)
     write(tmp_path, "skills/lem/stages/nap-notes.md", 40)
-    table = {"skills/lem/stages/nap.md": 416, TOTAL: 112_118}
-    assert findings(counts(tmp_path), table) == [
+    limits = {NAP: 416, TOTAL: 112_118}
+    assert findings(counts(tmp_path), limits) == [
         (
             "skills/lem/stages/nap-notes.md is a text with no limit, at 40 words: add its line "
             "to `tests/unit/texts/word_limits.toml` at its count, and lower the line of each "
-            "text its words came from to that text's count; the test's `total` holds the sum"
+            "text its words came from to that text's count where the count is under the line; "
+            "where the count is over the line, keep the line, since only the owner raises a "
+            "limit; the test's `total` holds the sum"
         )
     ]
 
 
 def test_a_limit_whose_file_is_gone_is_named(tmp_path: Path) -> None:
     write(tmp_path, "agents/lem-builder.md", 2_434)
-    table = {
-        "agents/lem-builder.md": 2_434,
-        "skills/lem/stages/nap.md": 416,
-        TOTAL: 112_118,
-    }
-    assert findings(counts(tmp_path), table) == [
+    limits = {"agents/lem-builder.md": 2_434, NAP: 416, TOTAL: 112_118}
+    assert findings(counts(tmp_path), limits) == [
         (
             "skills/lem/stages/nap.md has a limit of 416 and no file: remove its line from "
             "`tests/unit/texts/word_limits.toml`"
@@ -118,17 +82,55 @@ def test_a_limit_whose_file_is_gone_is_named(tmp_path: Path) -> None:
     ]
 
 
-def test_texts_each_within_its_limit_fail_over_the_total(tmp_path: Path) -> None:
-    write(tmp_path, "skills/lem/stages/nap.md", 400)
-    write(tmp_path, "skills/lem/stages/nap-notes.md", 40)
-    table = {
-        "skills/lem/stages/nap.md": 416,
-        "skills/lem/stages/nap-notes.md": 40,
-        TOTAL: 416,
-    }
-    assert findings(counts(tmp_path), table) == [
+def test_texts_at_two_times_the_total_pass(tmp_path: Path) -> None:
+    write(tmp_path, NAP, 800)
+    write(tmp_path, PARK, 32)
+    limits = {NAP: 416, PARK: 40, TOTAL: 416}
+    assert findings(counts(tmp_path), limits) == []
+
+
+def test_texts_one_word_past_two_times_the_total_name_the_sum_and_its_ceiling(
+    tmp_path: Path,
+) -> None:
+    write(tmp_path, NAP, 800)
+    write(tmp_path, PARK, 33)
+    limits = {NAP: 416, PARK: 40, TOTAL: 416}
+    assert findings(counts(tmp_path), limits) == [
         (
-            "the texts have 440 words, over the total of 416: remove words from the texts: "
-            "only the owner raises the total in `tests/unit/texts/word_limits.toml`"
+            "the texts have 833 words, over the ceiling of 832, two times the total of 416: "
+            "remove words from the texts: only the owner raises the total in "
+            "`tests/unit/texts/word_limits.toml`"
         )
     ]
+
+
+def test_the_soft_band_holds_each_text_over_its_limit_to_its_ceiling_and_the_sum(
+    tmp_path: Path,
+) -> None:
+    write(tmp_path, NAP, 436)
+    write(tmp_path, PARK, 80)
+    write(tmp_path, "skills/lem/stages/new.md", 100)
+    write(tmp_path, "skills/lem/stages/land.md", 201)
+    write(tmp_path, "agents/lem-builder.md", 10)
+    limits = {
+        NAP: 416,
+        PARK: 40,
+        "skills/lem/stages/new.md": 100,
+        "skills/lem/stages/land.md": 100,
+        TOTAL: 800,
+    }
+    band = soft(counts(tmp_path), limits)
+    # land.md is past its ceiling and lem-builder.md has no limit: both fail, neither is soft.
+    assert band == Band({PARK: Over(80, 40), NAP: Over(436, 416)}, Over(827, 800))
+    assert (band.texts[NAP].ceiling, band.total.ceiling if band.total else 0) == (
+        832,
+        1_600,
+    )
+
+
+def test_the_soft_band_has_no_sum_at_or_under_the_total_or_past_its_ceiling(
+    tmp_path: Path,
+) -> None:
+    write(tmp_path, NAP, 416)
+    assert soft(counts(tmp_path), {NAP: 416, TOTAL: 416}) == Band({}, None)
+    assert soft(counts(tmp_path), {NAP: 416, TOTAL: 207}) == Band({}, None)
