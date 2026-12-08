@@ -81,12 +81,17 @@ def commit_round(
         raise hook_refused(context, number, paths, made.said, words)
 
 
+def commits(context: Context, writes: tuple[Write, ...], words: Words) -> None:
+    """Commit the written items, one commit per review round with the message of `words`."""
+    for number in sorted({each.round for each in writes}):
+        commit_round(context, writes, number, words)
+
+
 def committed(
     context: Context, writes: tuple[Write, ...], words: Words = OUTSIDE
 ) -> tuple[str, ...]:
     """Write and commit the items, one commit per review round with the message of `words`,
     and give their paths."""
     written = wrote(context, writes)
-    for number in sorted({each.round for each in writes}):
-        commit_round(context, writes, number, words)
+    commits(context, writes, words)
     return written

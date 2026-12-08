@@ -550,6 +550,34 @@ def test_a_commit_hook_s_refusal_leaves_the_items_written_and_names_the_answer_a
     assert isinstance(after.task.hold, Blocked)
 
 
+def test_criterion_8_an_item_the_disk_refuses_names_its_finding_and_writes_the_hold_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git, made = landed(tmp_path)
+    worktree = places_of_tasks.worktree(made.space, SLUG)
+    # a file where the backlog folder goes: the item cannot be written there
+    (worktree / "docs").mkdir()
+    (worktree / "docs" / "backlog").write_text("not a folder\n")
+    facing(monkeypatch, git)
+    error = refused_answer(made.space, ports_of(git))
+    unwritten = (
+        f'the item {GREEN_ITEM} of the must-fix "{GREEN.title}" could not be written: '
+        "File exists"
+    )
+    assert error.code == "item-write"
+    assert unwritten in error.why
+    assert error.fix.endswith(
+        f"then the owner answers: lem land answer {SLUG} --round 3 repair|merge|drop"
+    )
+    assert git.branches[BRANCH] == made.tip
+    after = tasks.read(made.space.state, SLUG)
+    assert (after.landing or Landing()).answers == ()
+    hold = after.task.hold
+    assert isinstance(hold, Blocked)
+    assert hold.why == f"{WHY}{REFUSED}{unwritten}"
+    assert hold.since == ANSWERED
+
+
 def test_a_dirty_worktree_is_refused_before_any_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

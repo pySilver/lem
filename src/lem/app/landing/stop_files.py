@@ -8,10 +8,11 @@ The gates: a round the release before recorded with no list of its must-fix
 (`stop_answer.unlisted`), a pull request on the branch that is not the task's own, which the push
 would get around (`propose.adopted`), and a worktree with a change nobody committed. Then one
 item of the backlog folder for each must-fix that no item holds yet (`stop_merged.placed`),
-committed in one commit (`filing_commits.committed`), and each place with the paths written on
+committed in one commit (`filing_commits.commits`), and each place with the paths written on
 the record (`filing.filed`), so that `Checked.items_after` holds them and the checks and the
-review cover the commit by Git's proof. A run after a refused push finds each item by its defect
-and writes none twice.
+review cover the commit by Git's proof. An item the disk refuses is a refusal that names it, its
+must-fix and the cause. A run after a refused push finds each item by its defect and writes none
+twice.
 """
 
 from dataclasses import replace as with_context
@@ -41,6 +42,7 @@ MERGED = (
     "are backlog items on {branch}, pushed at {tip}. lem land next {slug} names the proposal, "
     "not green, whose merge his answer approves while it is the change he answered."
 )
+UNWRITTEN = 'the item {0} of the must-fix "{1}" could not be written: {2}'
 KEPT = (
     " The items filed for its must-fix stay on the branch ({0}): the fix builder removes the "
     "item of each must-fix it fixes."
@@ -70,21 +72,44 @@ def gated(context: Context, number: int) -> Reviewed:
     return review
 
 
-def written(context: Context, review: Reviewed) -> tuple[Placed, tuple[str, ...]]:
-    """The places of the must-fix of `review`, and the paths of the items written and
-    committed for those that no item holds yet."""
+def written(
+    context: Context, review: Reviewed, number: int
+) -> tuple[Placed, tuple[str, ...]]:
+    """The places of the must-fix of `review`, round `number`, and the paths of the items
+    written and committed for those that no item holds yet."""
     world = context.world
     shelf = backlog.shelf(context.ports.git, context.worktree, world.tip or "")
     today = world.now.date().isoformat()
     placed = stop_merged.placed(context.record, review, shelf, today)
-    return placed, filing_commits.committed(context, placed.writes, filing_commits.MUST)
+    done = stored(context, placed, number)
+    filing_commits.commits(context, placed.writes, filing_commits.MUST)
+    return placed, done
+
+
+def stored(context: Context, placed: Placed, number: int) -> tuple[str, ...]:
+    """Write each item of `placed` into the worktree, and give their paths; an item the disk
+    refuses (a full disk, a folder Lem may not write) is refused with its path, its must-fix
+    and the cause, so that the stop's hold is written again with them."""
+    again = ANSWER.format(context.record.task.slug, number, "merge")
+    for pending in placed.writes:
+        try:
+            filing_commits.wrote(context, (pending,))
+        except OSError as error:
+            cause = error.strerror or str(error)
+            raise Refusal(
+                "item-write",
+                UNWRITTEN.format(pending.path, pending.defect.title, cause),
+                "the owner or a builder removes the cause; then the owner answers again: "
+                f"{again}",
+            ) from error
+    return tuple(each.path for each in placed.writes)
 
 
 def committed(context: Context, number: int) -> Context:
     """Pass the gates, write and commit an item for each must-fix of round `number` that no
     item holds yet, record each place and the paths written, and give the context at the
     branch's new tip."""
-    placed, done = written(context, gated(context, number))
+    placed, done = written(context, gated(context, number), number)
     record = context.write(
         context.record, partial(filing.filed, places=placed.filed, written=done)
     )
