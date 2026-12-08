@@ -92,9 +92,11 @@ flowchart TD
    writes (a take and a free of a test run's place, of a landing's place, a lend and a return of
    task 2, the queue file of each kind) with a copy of the types of 0.4.27
    (`checks_place.Logged`, `checks_line.Entry`) kept in the test, and checks each key that
-   criterion 5 names: a key with its value in the JSON, or `wanted` and `test` left out at their
-   default false, as 0.4.27 itself writes them (`records/base.py`, `Frozen` with
-   `omit_defaults`), which the old type reads as false (question 4). Serves 1, 2
+   criterion 5 names, in the JSON with its value. The queue file writes `wanted` and `test`
+   always, also when they are false (its one type encodes its defaults, where every other record
+   leaves them out: `records/base.py`, `Frozen` with `omit_defaults`); 0.4.27 reads an explicit
+   false as a missing one (question 4; decision 13 of the ladder, by the gate on the two-release
+   rule of AGENTS.md). Serves 1, 2
    and 5. Files: `src/lem/model/landing/checks_line.py`, `src/lem/app/landing/checks_place.py`,
    `src/lem/app/landing/checks_gate.py`, `src/lem/model/landing/checks_said.py` and
    `src/lem/app/landing/checks_tellers.py` (the wait's words), `src/lem/settings/machine.py`
@@ -158,6 +160,10 @@ flowchart TD
    `src/lem/app/landing/checks_serial.py`, `checks_place.py`, `checks_gate.py`,
    `checks_waits.py`, `checks_ready.py` (the variable, at `gated`), `fence_run.py`,
    `src/lem/records/journal/landing.py` (`CheckWait`), `src/lem/board/views/telling.py`,
+   `src/lem/board/views/activity/tell_landing.py` (`waits_for`: the Activity view and the task's
+   timeline read every `CheckWait` through `journal_told.landing_told`; it says "for the browser
+   tests" for `serial` "wait" and tells the end as the end of that wait; question 6, decision 12
+   of the ladder),
    `tests/__main__.py`, and their tests. Runs after task 1, on its commits.
 3. **The spacing of landings.** A landing's start writes the moment of its start into the file
    `load.last` of Lem's home, under the hold of `load.lock`, as seconds of the epoch with their
@@ -175,7 +181,11 @@ flowchart TD
    (`telling.checks_wait`); the words become "waits for its turn to start" with the seconds left,
    which go in a new key beside (question 6). Test runs are not spaced. Serves 4. Files:
    `src/lem/model/landing/checks_line.py`, `src/lem/app/landing/checks_gate.py`,
-   `checks_waits.py`, `telling.py`, the wait's words, and their tests. Runs after task 2.
+   `checks_waits.py`, `telling.py`, `activity/tell_landing.py` (`waits_for` says "for its turn to
+   start" with the seconds left, in place of "a minute after ... started"; question 6, decision 12
+   of the ladder), the wait's words, and their tests. The 60 seconds are measured on the wall
+   clock, the gauges' `time.time`, as the removed spacing measured them (question 5, decision 11
+   of the ladder). Runs after task 2.
 4. **The browser case.** Read the two failed runs (the logs `r3-1-793c70547e67.log` of task
    secret-scan-in-the-pre-push-hook and `r2-1-b051be9cddb7.log` of task criterion-case-number-once,
    in Lem's state folder of each task), find which step of the case's 15,000 ms wait runs out on a
@@ -260,18 +270,23 @@ The reviewer's list, and how each question ended:
    decodes with 0.4.27's types); the reviewer: holds, at the cause, since criterion 5 says the
    queue file has `wanted` and `test` and a landing's row leaves both out. The defender's
    refutation (0.4.27 itself leaves them out, `Frozen` with `omit_defaults`) held. **A design
-   choice**, which the ladder decides after the talk.
+   choice**: decision 13, by the gate (cheap, and the two-release rule of AGENTS.md: its test
+   "finds each old key in one the new code writes"), chose the reverse: the queue file writes
+   `wanted` and `test` always (task 1).
 5. **What records the last landing start?** (task 3). Repaired in d289eb40f (`load.last` with the
    fraction, also with no places); the reviewer: holds, a layer over the start gap, since
    `time.time` can step forward and let B start before 60 seconds pass. The defender's refutation
-   (the removed spacing used the same clock, d4f50fe1f) held. **A design choice**, which the
-   ladder decides after the talk.
+   (the removed spacing used the same clock, d4f50fe1f) held. **A design choice**: decision 11,
+   by the gate (cheap: a step of the clock lets one landing start as every landing starts today),
+   kept the wall clock (task 3).
 6. **What tells the board that a serial wait starts and ends?** (tasks 2 and 3; `CheckWait`,
    `telling.py`). Repaired in d289eb40f (`serial` "wait" and "end"; the gap as `reason` "after");
    the reviewer: holds, a layer over the journal wait, since the Activity view and the timeline
    (`activity/journal_told.landing_told`, `tell_landing.check_wait`) read the serial wait and its
    end as a wait for the load and keep the old words of the gap. The defender had no refutation.
-   **A design choice**, which the ladder decides after the talk.
+   **A design choice**: decision 12, by the gate (checkable: criterion 4 and
+   `tell_landing.waits_for`), kept the journal's keys and added the Activity reader to tasks 2
+   and 3.
 7. **What does the third landing show during the start gap?** (task 3). Settled: closed, at the
    cause, by the repair in d289eb40f (each landing behind a first that waits for the gap alone says
    "waits for its turn to start"); settled by the two, not checked by the review.
