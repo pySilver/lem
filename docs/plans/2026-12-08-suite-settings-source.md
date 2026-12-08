@@ -108,7 +108,9 @@ the files it runs, so the report can say what this part adds.
      `Places.show` gives None and the working file stands in. The test asserts that `team_of` of
      that checkout fails with `Unanswered` and gives no team with the working file's topic. The row
      of `tests/contract/suites/git.py` asserts that `show` of that blob raises `Unanswered`, while
-     `refs/heads/gone` and a path that is not there still give None.
+     `refs/heads/gone` and a path that is not there still give None. A second case removes the
+     base's commit object in place of the blob: `team_of` fails with `Unanswered` there too, and
+     the git suite's row asserts that `show` raises `Unanswered` on that commit (decision 3).
    - C121: in each of five states (HEAD on the base; HEAD on another branch with `origin/HEAD`;
      the same with no `origin/HEAD`; a base that names another base; no commit of the file yet),
      `lem.hooks.team_file.team_text` and `lem.settings.base.team_text` give the same bytes. In
@@ -152,7 +154,11 @@ the files it runs, so the report can say what this part adds.
    The fix tells "not there" from a failed read: `git rev-parse --verify --quiet REV:PATH` that
    exits 1 is "not there" (None); any other exit, and a `git cat-file blob` that fails after it,
    raise `Unanswered` (the probe of 2026-12-09: `rev-parse` exits 0 and `cat-file blob` exits 128
-   on the removed blob, and `rev-parse` exits 1 on a missing ref and on a missing path). It
+   on the removed blob, and `rev-parse` exits 1 on a missing ref and on a missing path). A
+   `REV:PATH` that exits 1 is "not there" only when the commit reads: when `REV` resolves and
+   `REV^{commit}` does not (`rev-parse --verify --quiet`, exit 0 and exit 1 on a commit object
+   removed, the probe of 2026-12-09), `show` raises `Unanswered` too (the gate's pick on question
+   2 of the plan talk, from row C119 and the shared rule "no silent fallbacks"). It
    reaches each caller of `show` (20 lines in 9 files of `src/lem/app/landing/`, `grep -rn "\.show(" src/lem/app/landing`):
    each then fails loudly on an object git cannot read, where it took "no file" before, as the
    shared rule "fail loudly" asks. When the fix reaches past the settings reader and the git
@@ -179,6 +185,9 @@ the files it runs, so the report can say what this part adds.
   checks in the hook is refused as unpriced: it prevents a file that lives until the worker reads
   it, on a machine file the owner edited by hand with a wrong value, which every other command of
   Lem refuses at once (question 3 of the plan talk).
+- That a home or a machine file in the form of `BEFORE` loads: X027 reads the team files of the
+  tag `vBEFORE` only, since its `docs/settings.md` documents the home and machine keys in
+  Markdown tables (the gate's pick on question 5 of the plan talk).
 - That the load fence of the hook uses the team's file it reads: C121 holds that the two readers
   agree, and the fence's own tests are another area of the merged list (area 9).
 
@@ -207,7 +216,9 @@ The reviewer's list, numbered as it came:
    throwaway repository, 2026-12-09: the ref alone exits 0, `REV:PATH` and `REV^{commit}` exit
    1), so the fix still gives None and the working file stands in. Positions: the plan, decision 3
    as repaired (`src/lem/adapters/git_cli_facts.py::Places.show`); the reviewer, a fix that also
-   tells an unreadable commit from a missing path. It goes to the ladder (stages/plan.md, step 5).
+   tells an unreadable commit from a missing path. The ladder's gate settled it as checkable:
+   row C119 ("with no fallback") and the shared rule "no silent fallbacks" pick the reviewer's
+   position, which is now decision 3 and task 2's second C119 case.
 3. **C122: do the hook and the app agree on a file with `collect = true` and a wrong value in
    another table?** A design choice. The first answer was a refutation (the row names the tables
    and the read of `collect`; a hook is standard library only, AGENTS.md; the worker checks the
@@ -216,7 +227,7 @@ The reviewer's list, numbered as it came:
    the ruling says "the hook works only on its yes". The repair 2a3243f2e added a C122 case of the
    worker's no and a line of "What it will not verify". It held a second time: a worker that exits
    in its start, before `worker.taken`, leaves the words on disk
-   (`src/lem/cli/corrections/worker.py::run` imports the worker first). It goes to the ladder.
+   (`src/lem/cli/corrections/worker.py::run` imports the worker first). The ladder's gate settled it as cheap (a later task adds or drops the value checks of `machine_yes.py` at little cost; every other command refuses that file, and nothing leaves the machine): the plan as the talk left it stands.
 4. **C112: does the test check who merges as the landing reads it?** Settled, at the cause:
    each row also asserts `landing_of(checkout).land` and `own_land`. Repair 00dd4b1d9. Settled by
    the two, not checked by the review.
@@ -227,7 +238,7 @@ The reviewer's list, numbered as it came:
    contract level. It held a second time: the tag's `docs/settings.md` has one TOML block, the
    team's `[built]`; the home's `auto_pick.on` and the machine's `corrections.collect` are in
    Markdown tables, so no home or machine file is read, and a loader that refuses
-   `auto_pick.on = true` in the home file passes. It goes to the ladder.
+   `auto_pick.on = true` in the home file passes. The ladder's gate settled it as cheap (a home and a machine file go into the one test later at little cost; X027's failure, "an update that refuses every repository's settings", is the team's file): the plan as the talk left it stands.
 6. **C121: which bytes tell the sources apart in each state?** Settled, at the cause: the working
    file, the base's commit and each of two bases hold their own bytes, and the test asserts the
    source the state names. Repair e7c03edef. Settled by the two, not checked by the review.
