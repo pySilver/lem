@@ -20,7 +20,7 @@
 {% for detail in part.parts %}<section><h3>{{ detail.label }}</h3>
 {% if detail.text %}<p>{{ detail.text | inline | safe }}</p>{% endif %}
 {% for line in detail.lines %}<p>{{ line | inline | safe }}</p>{% endfor %}
-{% for link in detail.links %}{{ p.href(link, native) }}{% endfor %}
+{% for link in detail.links %}{{ p.href(link, native, 'card-link') }}{% endfor %}
 </section>{% endfor %}
 </div>
 </details>

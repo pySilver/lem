@@ -26,5 +26,5 @@
 </div><figcaption>{{ shot.caption }}</figcaption></figure>{% endfor %}</div>{% endif %}
 {%- endmacro %}
 {% macro went(part, native) -%}
-{% if part %}<section class="card" id="{{ part.id }}"><p>{{ part.said }}</p>{{ p.href(part.artifacts, native) }}</section>{% endif %}
+{% if part %}<section class="card" id="{{ part.id }}"><p>{{ part.said }}</p>{{ p.href(part.artifacts, native, 'card-link') }}</section>{% endif %}
 {%- endmacro %}
