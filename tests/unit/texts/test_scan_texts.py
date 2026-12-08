@@ -1,5 +1,5 @@
 """The scan's stage (`stages/scan.md`), its row in `SKILL.md` and the reviewer's text, against the plan of 2026-12-08 (`docs/plans/2026-12-08-global-scan-
-across-projects.md`, task 3, criteria 1 to 7 as texts) and the commands as task 2 built them.
+across-projects.md`, task 3, criteria 1 to 5 as texts) and the commands as task 2 built them.
 
 The stage names its commands in the order it runs them, with `lem scan begin` first and no read
 of a project's settings; each key it says `begin`, `end` and `tell` give is a key of their result;
