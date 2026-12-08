@@ -98,6 +98,46 @@ def test_a_start_or_a_leave_no_turn_of_his_has_is_refused(tmp_path: Path) -> Non
             talking.copied(here, SLUG, turns, asked)
 
 
+def queued(text: str, at: str, kind: str = "human") -> dict[str, object]:
+    """A message sent while the agent's turn ran, as Claude Code 2.1.336 writes it: an
+    `attachment` record, and no `user` record (read in the owner's transcripts, 2026-12-08)."""
+    said = {
+        "type": "queued_command",
+        "prompt": text,
+        "source_uuid": "7ea987ee-f56e-4cd8-8bc6-df07c6dee2e3",
+        "delivery_id": "c2bc2b0f-6a21-4469-b6d1-8d100149c80e",
+        "commandMode": "prompt",
+        "origin": {"kind": kind},
+        "timestamp": at,
+    }
+    return {"type": "attachment", "timestamp": at, "attachment": said}
+
+
+def test_a_message_the_owner_sent_while_the_agent_worked_is_copied_in_its_place(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path / "repo")
+    made(here)
+    records = (
+        owner("the page does not load", "2026-12-04T17:44:06Z"),
+        agent("The address does not help.", "2026-12-04T17:45:26Z"),
+        queued("not loaded again. use tailscale", "2026-12-04T17:45:28Z"),
+        queued("a task finished", "2026-12-04T17:45:29Z", kind="task-notification"),
+        agent("I open the task.", "2026-12-04T17:47:26Z"),
+    )
+    environ = transcript(tmp_path / "claude", records)
+    turns = claude_talk_turns.turns(claude_talk.own_transcript(environ))
+    assert [(one.who, one.text) for one in turns] == [
+        ("owner", "the page does not load"),
+        ("lem", "The address does not help."),
+        ("owner", "not loaded again. use tailscale"),
+        ("lem", "I open the task."),
+    ]
+    talking.copied(here, SLUG, turns, ("the page", ()))
+    text = (here.folder(SLUG) / "talk.md").read_text()
+    assert text.count("not loaded again. use tailscale") == 1
+
+
 def test_a_transcript_of_another_form_or_no_session_is_refused(tmp_path: Path) -> None:
     environ = transcript(
         tmp_path / "claude", ({"type": "user", "message": {"content": "x"}},)
