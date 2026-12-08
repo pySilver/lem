@@ -63,7 +63,7 @@ class LazyGroup(click.Group):
         command = loaded(path)
         if isinstance(command, click.Group):
             return command
-        return listing.first(cmd_name, command)
+        return listing.first(cmd_name, command, self.name)
 
     def parse_args(self, ctx: click.Context, args: list[str]) -> list[str]:
         """Put the default verb before a first word that is no verb and no help option."""

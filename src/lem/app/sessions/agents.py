@@ -26,8 +26,9 @@ AGENTS = frozenset(("claude", "codex"))
 SHELL_COMMAND = re.compile(r"-[a-zA-Z]*c[a-zA-Z]*|--command")
 # A word of a command that sets a variable for it, `NAME=value`.
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
-# The line a scheduled job starts its agent with: `/lem night`, `/lem night N`, `/lem retro`.
-JOB_LINE = re.compile(r"/lem (?:night(?: [1-9][0-9]*)?|retro)")
+# The line a scheduled job starts its agent with: `/lem night`, `/lem night N`, `/lem retro`,
+# `/lem scan`.
+JOB_LINE = re.compile(r"/lem (?:night(?: [1-9][0-9]*)?|retro|scan)")
 # A session opened this long ago counts as live while its agent starts: the login shell runs
 # first, and a second open in that time must not open another. A guess (`session.STARTING`).
 STARTING = 60

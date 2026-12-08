@@ -68,11 +68,11 @@ whether a shell command of it runs, `signs`, whether the two could be read, `tur
 the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be told (null), and
 `ended`, the time that turn ended (null while it runs or when it cannot be told).
 
-`lem session close-job [--session ID]` closes the session of a scheduled night or retro, which no
-task owns, with the same wait and the same `--undoable`. It refuses the id of a task's session,
-with the `lem session close` line that closes it, and a session whose `foreground` in `agtermctl
-tree --json` is not an agent's command with `/lem night`, `/lem night N` or `/lem retro` as its last
-word: the job's script starts the agent with the prompt as its last argument, so an agent the owner
+`lem session close-job [--session ID]` closes the session of a scheduled night, retro or scan,
+which no task owns, with the same wait and the same `--undoable`. In a repository it refuses the id of a task's session,
+with the `lem session close` line; in any folder it refuses a session whose `foreground` in
+`agtermctl tree --json` is not an agent's command with `/lem night`, `/lem night N`, `/lem retro`
+or `/lem scan` as its last word: the job's script starts the agent with the prompt as its last argument, so an agent the owner
 started and typed `/lem retro` into keeps its session. With no `AGTERM_SESSION_ID` and no
 `--session` it refuses with "no session to close", and a session gone from agterm's tree is exit 0
 with `"closed": false`. Not run yet in a session a real job opened.

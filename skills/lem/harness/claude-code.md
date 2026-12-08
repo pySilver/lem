@@ -115,7 +115,7 @@ every 10 seconds, a guess; it also ends when that task's session is gone from ag
 `"gone": true`, its `session`, the task's `status` and a `say` that names `lem session open SLUG
 --why dead`; with `--companion ID` it ends too when that companion is gone, with `"gone": true`
 and its `companion`; its other ends print `"gone": false`), the `lem session close` line that `lem session next` prints, and
-`lem session close-job`, the last step of a scheduled night or retro, which waits while the owner
+`lem session close-job`, the last step of a scheduled night, retro or scan, which waits while the owner
 has its session selected (its JSON says `closed`, false for a session gone from agterm's tree; its
 refusal, on exit 1, names whose the session is, or says "no session to close" with no agterm
 session). Keep

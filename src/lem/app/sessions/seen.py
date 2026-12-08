@@ -15,7 +15,7 @@ if TYPE_CHECKING:
 
     from lem.app.sessions.acts import Open
     from lem.app.sessions.here import Here
-    from lem.ports.terminal import Foreground
+    from lem.ports.terminal import Foreground, Terminal
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -59,16 +59,25 @@ class Unlisted(Refusal):
         self.said = said
 
 
-def listed(here: Here) -> dict[str, Pane]:
-    """The terminal's sessions by id in capitals; refused when the terminal cannot say."""
-    panes = here.ports.terminal.sessions()
+def panes_of(terminal: Terminal) -> dict[str, Pane]:
+    """The sessions of `terminal` by id in capitals; refused when the terminal cannot say."""
+    panes = terminal.sessions()
     if isinstance(panes, Unreadable):
         raise Unlisted(panes.why)
     return {pane.id.upper(): pane for pane in panes}
 
 
+def listed(here: Here) -> dict[str, Pane]:
+    """The terminal's sessions by id in capitals; refused when the terminal cannot say."""
+    return panes_of(here.ports.terminal)
+
+
+def grounds_of(terminal: Terminal) -> dict[str, Foreground]:
+    """The program in each session's main pane, by the session's id in capitals."""
+    found = terminal.foregrounds()
+    return {key.upper(): words for key, words in found.items()}
+
+
 def look(here: Here) -> Seen:
     """The terminal's sessions and their programs, now."""
-    found = here.ports.terminal.foregrounds()
-    grounds = {key.upper(): words for key, words in found.items()}
-    return Seen(panes=listed(here), grounds=grounds)
+    return Seen(panes=listed(here), grounds=grounds_of(here.ports.terminal))
