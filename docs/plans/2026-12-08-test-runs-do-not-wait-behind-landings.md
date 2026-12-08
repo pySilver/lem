@@ -117,25 +117,38 @@ flowchart TD
      `lem fence` takes it out of its command's environment. A sync's checks and the polish
      pass's check set none, and lend nothing. A `lem serial` under a `lem fence` (`lem fence --
      sh -c 'lem serial -- pytest tests/browser & pytest tests/unit; wait'`) lends nothing, as
-     today.
+     today. Under a landing, a `lem serial` lends only when its own parent process holds the
+     place: a landing starts each command of `checks.serial` with no shell
+     (`checks_run.serial_of`, `checks_output.ended`), so a `lem serial` that a shell line of
+     `checks.commands` starts beside other tests lends nothing. Lem's test entry lends on the
+     marker, since its levels run one after another. The one under-count left is a project's
+     whole-suite command that starts Lem's test entry beside other tests: accepted (decision 14
+     of the ladder, with fable's narrower form).
    - **The lend** (question 1). The waiting process finds the place it lends: its own, or that of
      its nearest ancestor that holds one (the holders `checks_place.inside` reads, with their
      numbers). Under the hold of `load.lock` it makes the file `lent/N.lock` in the folder of
      that place's count, holds it with `flock` for its wait, and writes into it its process id,
-     the place N and the path of the serial lock it waits for. The release before globs
+     the place N, the process id of the place's holder and the path of the serial lock it waits
+     for. A lend counts only while that holder still holds place N (`holders` reads the holder's
+     id from the place's file): after a hard kill of the landing's process, its place's file goes
+     free, the lend counts for nothing, and the run that takes the file is counted (question 1,
+     decision 14). The release before globs
      `places/*.lock` only, so it sees no lend and counts the place as held: it waits longer and
      never passes its count.
    - **The count** (question 1). `room` counts a place as held when its file is held and no live
      lend names it. A take takes the first free file of `1 … places + live lends`: a number is a
      file's name, and the count is the rule. So landing C takes the file `places/3.lock` while
      B's landing still holds `places/2.lock` and B's wait lends it.
-   - **The return reserves its place** (question 3). At each look of another run, under the hold
-     of `load.lock`, a lend whose serial lock is free (the look tries that lock as `holders`
-     tries a place) counts as held, so a place that frees while B's lock is free goes to B: D
-     reads "2 of 2 are held" and waits. B's wait looks every `LOOK` seconds under the same hold:
-     when the serial lock is free and the places held, its own counted again, are fewer than
-     `places`, it takes the serial lock with a try and ends its lend at that one moment, with no
-     look at the load (it passed the load gate at its start).
+   - **The return reserves its place** (question 3, decision 14). Of the lends that name one
+     serial lock, only the oldest (by the moment its lend began) reserves: at each look of
+     another run, under the hold of `load.lock`, that lend counts as held while its serial lock
+     is free (the look tries that lock as `holders` tries a place), so a place that frees while
+     B's lock is free goes to B: D reads "2 of 2 are held" and waits. The other lends on that
+     lock reserve nothing, so no two lends wait for each other. B's wait looks every `LOOK`
+     seconds under the same hold: when the serial lock is free and the places held by the others
+     (B's own not counted) are fewer than `places`, it takes the serial lock with a try and ends
+     its lend at that one moment, with no look at the load (it passed the load gate at its
+     start). In criterion 3, step 6, A ends while C runs: the others hold 1 of 2, and B goes on.
    - **A wait that ends another way** (question 1). The lend's `flock` goes with its process, so a
      stop or a kill of the wait ends the lend, and the holder's place counts as held again, also
      while C holds the file it took: the machine counts 3 held of 2 until a run ends, and no run
@@ -253,18 +266,27 @@ The reviewer's list, and how each question ended:
    which hides the live place of the landing D that takes B's file, so a landing E starts: three
    landings on two places. The defender's refutation (`checks_place.py`'s docstring accepts a kill
    that leaves a child with the place free) held: that failure is the orphan's own work, and this
-   one also hides D's. **A design choice**, which the ladder decides after the talk.
+   one also hides D's. **A design choice**: decision 14, which no level of the ladder settled (the gate held it; the
+   personas leaned to the reverse; the dialectic confirmed two breaks of the reverse; the experts
+   split, fable for the kept lend and astra for neither), so the plan's lend stands with the
+   guards of task 2, and the pull request is not green for it.
 2. **When is the whole run idle?** (task 2, who may lend). Repaired in d289eb40f (`LEM_LANDING`,
    lend only under a landing or by the holder itself); the reviewer: holds, at the cause, since a
    project's whole-suite command in `checks.commands` runs in a shell and may start a serial child
    beside a unit-test child, both with the marker. The defender's refutation (serial tests go in
    `checks.serial`, `docs/settings.md`) held: the docs allow a whole-suite command. It names the
-   decision of question 1. **A design choice**, which the ladder decides after the talk.
+   decision of question 1. **A design choice**: decision 14, which no level of the ladder settled (the gate held it; the
+   personas leaned to the reverse; the dialectic confirmed two breaks of the reverse; the experts
+   split, fable for the kept lend and astra for neither), so the plan's lend stands with the
+   guards of task 2, and the pull request is not green for it.
 3. **What gives B the next free place?** (task 2, the return). Repaired in d289eb40f (a lend whose
    lock is free reserves its place); the reviewer: holds, a layer over the return's priority, since
    the return counts B's own place and so needs one place more than criterion 3, step 6 gives, and
    several lends on one lock reserve against each other, so none returns. The defender had no
-   refutation. **A design choice**, which the ladder decides after the talk.
+   refutation. **A design choice**: decision 14, which no level of the ladder settled (the gate held it; the
+   personas leaned to the reverse; the dialectic confirmed two breaks of the reverse; the experts
+   split, fable for the kept lend and astra for neither), so the plan's lend stands with the
+   guards of task 2, and the pull request is not green for it.
 4. **What bytes does the previous release read?** (tasks 1 and 2; `checks_place.Logged`,
    `checks_line.Entry`). Repaired in d289eb40f (the key `lend` beside today's `act`; the test
    decodes with 0.4.27's types); the reviewer: holds, at the cause, since criterion 5 says the
