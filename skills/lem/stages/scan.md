@@ -56,7 +56,9 @@ while its session's agent runs.
    `lem` when the cause is in Lem's own text or app. It names the cause in one line, the move in
    one line, the `body` (the file, the change and the case), the `where` (the file it would
    change, `PATH` or `PATH:SYMBOL`), and each of its sessions of this run, as a `checkout` and a
-   `transcript` that `begin` printed. A finding of a cause in `filed` names that cause (`filed`,
+   `transcript` that `begin` printed. A finding owned by `lem` names each file by its path in
+   Lem's source, and no path of this computer: its text can go into an issue link. A finding of
+   a cause in `filed` names that cause (`filed`,
    its `checkout` and `name`) and stays in the report, since its item waits. A finding of a
    cause in `refuted` names it too, with `new_fact`, the fact the reviewer's reason did not
    know, only when there is one: without one it stays in the report. Write a finding that only
@@ -102,7 +104,7 @@ while its session's agent runs.
    which is its report. With no such proposal, no reviewer starts.
 6. **The owner's Inbox**, after the reviewers' replies or when none started: run `lem scan
    tell`. It reads the verdicts into the report, and sends each run whose proposals all have a
-   verdict as one message, with a file attached that names each repository, its filed
+   verdict, or a repository that does not read with why, as one message, with a file attached that names each repository, its filed
    proposals, their verdicts and their items, and no finding the run did not file. A run with no
    proposal sends nothing. Then it ends the claim. Its result's `sent` gives each run's file and
    its thread's link, and `held` each run that waits for a verdict, with why, which the next

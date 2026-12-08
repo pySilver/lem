@@ -58,7 +58,9 @@ oldest kept session. `lem uninstall` also removes it, with all of `~/.config/lem
    the proposals. It writes their items, as [after a retro](night.md#the-retro).
 4. The scan sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each run whose
    proposals all have a verdict. The message attaches a file with each repository, its
-   proposals, their verdicts and their items. A run with no proposal sends nothing.
+   proposals, their verdicts and their items. A repository that the scan cannot read, for
+   example because its folder is gone, is in the file with the reason. A run with no proposal
+   sends nothing.
 
 A run starts the agent of its session and one reviewer for each such repository. Lem has no
 measurement of how long a run takes.
@@ -71,7 +73,9 @@ not change where the next retro starts.
 - The one message of each run to your Inbox. It holds the filed proposals with their verdicts,
   and no other finding. A note on its file does not go to the item.
 - The text of a finding, in the address of an issue link, when you open the link. The link
-  holds no path of your computer.
+  holds the text as the agent of the scan wrote it, and not the paths of the sessions. The agent
+  must not write a path of your computer in it, but no code checks this. Read the text before
+  you send the issue.
 
 ## When it runs
 
@@ -98,7 +102,7 @@ The session of the job closes itself at its end. cronn reads `crontab.yml` again
 To remove the job, delete its lines from `crontab.yml`. `lem uninstall` names each cronn job of
 Lem.
 
-## Back to Lem 0.4.26
+## Back to Lem 0.4.27
 
-Lem 0.4.26 shows an item of a scan's proposals on the board, but it cannot drop it. With that
+Lem 0.4.27 shows an item of a scan's proposals on the board, but it cannot drop it. With that
 release, remove such an item by hand: delete its file from `.lem/state/backlog/`.
