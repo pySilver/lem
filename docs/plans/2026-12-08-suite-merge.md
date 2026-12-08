@@ -74,6 +74,7 @@ by its mutation run):
 | C031 | `tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` (the URL, the head and the base) | another number at the same URL: the draws `pulls` and `facing_worlds` of `tests/model/landings.py` never change the number, so the kept test cannot see it |
 | C032 | the same model test (`world.rules.base not in world.rules.protected`) | his word, by name |
 | C033 | `tests/model/test_merge.py::test_a_merge_goes_only_onto_a_base_the_checks_or_a_safe_read_covered`, `tests/histories/test_moved.py::test_a_base_that_moved_again_after_the_safe_read_is_read_again` | nothing, if the mutation runs go red |
+| C035 | `tests/unit/landing/test_carry.py::test_the_owners_merge_stands_while_the_change_and_its_reasons_stay` (a clean carry), `::test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_read` (a changed criterion, through `proposal_carry.judged`), `tests/model/test_approval.py::test_other_criteria_hold_it_with_the_same_reasons` | a subset of the approved reasons keeps it, a new must-fix key ends it, and GitHub's refusal of the tip ends it, each only where its mutation run leaves the kept tests green |
 | C037 | `tests/journeys/test_skeleton.py::test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more` (the app path, at night only); `tests/histories/test_cutoffs.py` and `test_merge_calls.py` write the intent in the story itself and hold no order | the order in `merge_called.called` and the refusal of the second attempt in `merge.locked`, on each change |
 | C039 | `tests/histories/test_merge_calls.py::test_a_merge_github_refused_is_kept_for_its_tip_and_only_the_owner_s_word_merges` | the server's standing ask |
 | C042 | `tests/histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge` (the receipt, and `queued` on `lem land merged`) | the second merge refused as not due, the server names no merger while a receipt waits, and the forge's report ends the receipt and makes the cleanup due |
@@ -109,8 +110,10 @@ by its mutation run):
    stays_his`). There `phases.due` gives his merge, not `merge-review`, since `merge.kept` keeps the
    old read. With his approval on record the case would prove nothing: `phases.pending` gives
    `start` (the recheck) before `phases.opened` reaches `merge.kept`. Its mutation run: `merge.kept`
-   returns None, and the case goes red; his approval stands through a clean carry and with a subset of the approved reasons,
-   and ends on a changed criterion, a new must-fix key and GitHub's refusal of the tip (C035).
+   returns None, and the case goes red; for C035, only the parts the kept tests of the table leave
+   (a subset of the approved reasons keeps his approval, a new must-fix key and GitHub's refusal of
+   the tip end it); the clean carry and the changed criterion are held by the kept tests, each
+   proven by its mutation run.
    Files: a new `tests/unit/landing/test_merge_evidence.py` and
    `tests/unit/landing/test_merge_approval.py`.
 3. **The merge line and the server's merge duty** (C036, C044). The line: a recheck holds the front
