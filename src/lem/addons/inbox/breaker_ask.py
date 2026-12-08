@@ -22,7 +22,6 @@ from lem.model.decisions.options import Recommended, options_of, recommended
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
 
-DROP = "Drop — the task ends, and nothing is merged"
 OPTIONS = "the options"
 RECOMMENDATION = "the recommendation"
 
@@ -43,7 +42,7 @@ def prompt_of(labels: tuple[str, ...]) -> str:
 def block(labels: tuple[str, ...], said: Recommended | None, places: str) -> str:
     """The question block of the options `labels`, with the pairs `places` above its choices
     and the recommendation `said` under them."""
-    choices = (*labels, DROP)
+    choices = (*labels, body.DROP)
     inside = body.inside_of((places,), choices, recommend.lines(said))
     return f":::question\n{prompt_of(labels)}\n\n{inside}\n:::"
 

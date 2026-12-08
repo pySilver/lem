@@ -22,16 +22,14 @@ HELP = (
     "Help — you talk it through with the task's session, and the task goes on from what you "
     "decide"
 )
+DROP = "Drop — the task ends, and nothing is merged"
 # The choices of each question with a choice, each with what happens next (criteria 7 and 8 of
 # `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox
 # gives back the bare label of a choice written `- [ ] LABEL — WHAT HAPPENS` (the probe of that
 # task, `probe/result.md`, `b-reply-bare-label`), so his reply reads as before.
 CHOICES = MappingProxyType(
     {
-        "breaker": (
-            HELP,
-            "Drop — the task ends, and nothing is merged",
-        ),
+        "breaker": (HELP, DROP),
         "merge": ("Merge", "Not now"),
         "plan": (
             "Build — builders start on the task's branch",
