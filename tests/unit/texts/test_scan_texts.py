@@ -1,14 +1,14 @@
-"""The scan's stage (`stages/scan.md`), its row in `SKILL.md`, the reviewer's and the retro's texts
-and the owner's rulings, against the plan of 2026-12-08 (`docs/plans/2026-12-08-global-scan-
+"""The scan's stage (`stages/scan.md`), its row in `SKILL.md` and the reviewer's text, against the plan of 2026-12-08 (`docs/plans/2026-12-08-global-scan-
 across-projects.md`, task 3, criteria 1 to 7 as texts) and the commands as task 2 built them.
 
 The stage names its commands in the order it runs them, with `lem scan begin` first and no read
 of a project's settings; each key it says `begin`, `end` and `tell` give is a key of their result;
 the example it gives `lem scan end` reads as that command's form (`addons/scan/given.py`). The
-retro proposes no second time a cause the scan filed (decision 15), the reviewer keeps one cause
-from becoming two items and a scan's proposals in items of their own (questions 6, 7 and 11), and
-the rulings say in his words that the scan is Lem's one read across repositories and that it
-files only what comes back (criterion 7). The skill's texts of the scan name no project.
+reviewer keeps one cause from becoming two items and a scan's proposals in items of their own
+(questions 6, 7 and 11). The skill's texts of the scan name no project. The retro's text on a
+cause the scan filed (decision 15, criterion 6) is held in `test_retro_texts.py`, and the
+rulings' words (criterion 7) in `tests/unit/guides/test_rulings.py`: files that import no module
+of the scan, so that each fails on a base with no scan for its text alone.
 
 A real scan is what tests how an agent follows the text.
 """
@@ -29,7 +29,6 @@ SCAN = "skills/lem/stages/scan.md"
 SKILL = "skills/lem/SKILL.md"
 LEARN = "skills/lem/stages/learn.md"
 REVIEWER = "skills/lem/prompts/proposals.md"
-RULINGS = "docs/rulings/rulings.md"
 # Names of real projects and of this Mac's folders, which no text of the skill holds but as the
 # dated source of a measurement; the scan's texts name none.
 PROJECTS = (
@@ -93,17 +92,6 @@ def example() -> EndGiven:
 
 def row(name: str, head: str) -> str:
     found = [line for line in raw(name).splitlines() if line.startswith(f"| {head} |")]
-    assert len(found) == 1, (head, found)
-    return found[0]
-
-
-def bullet(head: str) -> str:
-    """The bullet of the rulings whose bold sentence starts with `head`, as one line."""
-    found = [
-        " ".join(one.split())
-        for one in raw(RULINGS).split("\n- ")
-        if one.startswith(f"**{head}")
-    ]
     assert len(found) == 1, (head, found)
     return found[0]
 
@@ -234,23 +222,6 @@ def test_the_scans_texts_name_no_project() -> None:
     assert [(name, one[:40]) for one in texts for name in PROJECTS if name in one] == []
 
 
-def test_the_retro_proposes_no_second_time_a_cause_a_scan_filed() -> None:
-    retro = part(LEARN, "## retro", "## The correction queue")
-    since = retro.partition("1. Since when.")[2].partition("2. What it reads")[0]
-    assert "(`undecided`, of the kind `night` or `scan`)" in since
-    assert (
-        "a cause the scan across repositories filed gets no second proposal here"
-        in since
-    )
-    inbox = retro.partition("7. The owner's Inbox")[2].partition(
-        "8. The closing report"
-    )[0]
-    assert (
-        "A scan's records are not among them: `lem scan tell` sends them in the scan's own"
-        " message (`stages/scan.md`)." in inbox
-    )
-
-
 def test_the_reviewer_keeps_one_cause_in_one_item_and_a_scans_proposals_apart() -> None:
     reviewer = text(REVIEWER)
     assert "`scan of 2026-12-08 #1`" in reviewer
@@ -267,26 +238,3 @@ def test_the_reviewer_keeps_one_cause_in_one_item_and_a_scans_proposals_apart() 
     assert "A scan's `source` names each session by its task's folder" in facts
     assert "with `lem --repo CHECKOUT` for its commands" in facts
     assert "a scan's proposals go in the scan's own message" in reviewer
-
-
-def test_the_rulings_say_the_scan_is_the_one_read_across_repositories_and_files_what_comes_back() -> (
-    None
-):
-    one = bullet("One Lem for one repository")
-    assert (
-        '"lem should work per project and I want it also run a global cross-project'
-        ' (singleton) scan too"' in one
-    )
-    assert "`/lem scan` is Lem's one read across repositories" in one
-    assert one.endswith("(2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07)")
-    scan = bullet(
-        "The scan across repositories files a finding only when it comes back"
-    )
-    assert "as one proposal for its cause" in scan
-    assert (
-        "in two sessions or more, or in two repositories or more (the form is the session's)"
-        in scan
-    )
-    retro = bullet("The retro reads this repository's task transcripts")
-    assert "stays outside Lem" not in retro
-    assert "the read across repositories is the scan's alone" in retro
