@@ -83,9 +83,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    line each, with his words. His yes to the guess of the nearest code (step 2) is a direction
    too: write it into `directions.md` with his yes. A guess nobody confirmed is no direction and
    stays out of `directions.md`, and its decision of Lem's names the file and the symbol of the
-   code it rests on, which the question's prompt carries: in a task of the day that goes alone
-   by his word or his "busy", `lem ask put` logs it from that prompt; in a task of the night, log
-   it with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why
+   code it rests on, which the question's prompt carries: in an autonomous task, log it with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why
    WHY` ("Without him", step 1), the question in the same words. That prompt's "a yes" is his
    yes: Lem's pick of it makes no direction. The lead's plan follows the directions; a plan that
    departs from one is a decision of the build (`stages/build.md`, "A choice in the build"). Then
