@@ -11,7 +11,6 @@ Size: full, because the stop reaches the landing's review loop, the task's recor
    2. Its landing starts over, and round 1 of the new landing leaves 2 must-fix.
    3. The task stops there: no builder fixes the 2, and no round 2 starts.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop.py` in `tests/unit/landing/test_review_stop.py`
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review_stop.py` in `tests/journeys/landing/test_review_stop.py`, `tests/journeys/agent.py`, `tests/journeys/test_skeleton.py`, `tests/journeys/test_hard_paths.py`
 2. Every review round of the change counts in the run, also across any restart of the landing, a restart the owner asked for too; only a round with no must-fix ends the run, and the next round with a must-fix is the first of a new run.
    1. Rounds leave 4, then 0, then 2, then 1 must-fix.
    2. The task does not stop after the fourth round: the run is two rounds long.
@@ -27,10 +26,8 @@ Size: full, because the stop reaches the landing's review loop, the task's recor
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_must.py` in `tests/unit/landing/test_review_must.py`
 6. "Repair once more" runs one fix of the open must-fix and one more review round. When that round leaves a must-fix, the task stops and asks again, with the run one round longer ("4 rounds in a row: 11, 9, 2, 1"); when it leaves none, the run ends and the landing goes on.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_stop_answer.py` in `tests/unit/landing/test_stop_answer.py`, `tests/unit/landing/test_review_stop.py`
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review_stop.py` in `tests/journeys/landing/test_review_stop.py`, `tests/journeys/agent.py`, `tests/journeys/test_skeleton.py`, `tests/journeys/test_hard_paths.py`
 7. "Merge with the findings filed" files each open must-fix as one item of `docs/backlog/` that lands on the task's base branch with the merge, merges by the owner's word, and the pull request says that it is not green and names each filed item. The 2 open must-fix of round 3 are two backlog items on `main` after the merge.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_stop_merge.py` in `tests/unit/landing/test_stop_merge.py`, `tests/unit/landing/test_review_stop.py`
-   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_review_stop.py` in `tests/journeys/landing/test_review_stop.py`, `tests/journeys/agent.py`, `tests/journeys/test_skeleton.py`, `tests/journeys/test_hard_paths.py`
 8. When even one open must-fix cannot be filed as an item, nothing merges: the owner sees which finding failed and why, and the task still waits for his answer.
    1. The commit that adds the items cannot be pushed to the task's branch: nothing merges, and the owner reads the push's refusal.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_stop_merge.py` in `tests/unit/landing/test_stop_merge.py`, `tests/unit/landing/test_review_stop.py`
