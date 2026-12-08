@@ -12,6 +12,7 @@ Size: full, because the machine's gate changes for landings and for test runs, a
    pull request) while the load is under its limit: with `load.slots = 2` and a load limit of 40
    (`load.start = 40`), two landings run at a load of 12, and `lem fence -- pytest
    tests/unit/test_x.py` starts at once.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places` in `tests/unit/landing/test_two_counts.py`
 2. Test runs get their own places, as many as `load.slots`, apart from the landings' places, so up
    to four heavy runs go on one computer with the default of 2; a third test run waits with one
    line that says what it waits for, how to change the count for this computer only, and that it
@@ -24,6 +25,7 @@ Size: full, because the machine's gate changes for landings and for test runs, a
       load.slots N --machine` changes the count on this computer only, and that it starts by
       itself.
    5. When one of the two test runs ends, the third one starts.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_places.py::test_two_test_runs_start_while_two_landings_run_and_a_third_says_why_it_waits` in `tests/unit/landing/test_places.py`
 3. When a landing waits for the tests that run one at a time on a computer (Lem's browser tests,
    a project's `checks.serial`), it gives its place to the next landing in the queue; when those
    tests are free for it, it takes the next free place before any queued landing, and it holds the
@@ -36,22 +38,26 @@ Size: full, because the machine's gate changes for landings and for test runs, a
       neither a place nor the browser.
    6. A ends; B takes the free place and the browser before any landing in the queue, and its
       browser tests run.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_lent_place.py::test_a_landing_that_waits_for_the_browser_lends_its_place_and_takes_one_back_first` in `tests/unit/landing/test_lent_place.py`
 4. When several landings wait and the load is under its limit, each starts no sooner than 60
    seconds after the last landing started, the board shows each one that waits as "waits for its
    turn to start", and test runs start with no gap: with `load.start = 40`, three landings that
    wait at a load of 4 start one after the other, 60 seconds or more apart; a landing that comes
    10 minutes after the last start waits for no gap.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_spacing.py::test_three_landings_that_wait_at_a_load_of_4_start_a_minute_apart` in `tests/unit/landing/test_spacing.py`
 5. After an update with tasks open, a Lem of the release before reads the queue and the log that
    this release writes on the computer (Lem's own files, none in the repository) with no error,
    because every field the old release reads is still there in both: a log line of a test run
    still has `at`, `act`, `place`, `held`, `places`, `kind`, `task`, `repo` and `pid`, and a file
    of the queue still has `task`, `repo`, `since`, `wanted` and `test`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_two_counts.py::test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key tests/unit/landing/test_two_counts.py::test_a_queue_file_of_either_kind_reads_in_the_release_before_with_each_key` in `tests/unit/landing/test_two_counts.py`
 6. The pull request says why the picture-gallery browser test
    (`browser.test_pictures.test_a_picture_whose_gallery_is_read_does_not_open_over_the_tab_shown_after_it`)
    failed by its 15-second limit on a busy computer; if this change removes the cause, the test
    passes on a busy computer, and if the cause lies outside this change, the test stays unchanged
    (not skipped, and no longer limit) and one backlog item names the cause, the area it belongs to
    and the two failed landing runs.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_pictures.py::test_cmd_k_as_soon_as_the_files_tab_shows_opens_the_search_on_a_busy_computer` in `tests/browser/test_pictures.py`
 
 ## How it works
 
