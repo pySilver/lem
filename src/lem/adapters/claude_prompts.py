@@ -28,7 +28,10 @@ keys), and that is not Lem's first prompt of a session it opened as the session'
 `Read .../.lem/state/tasks/SLUG/FILE.md and follow it.`, the task's session with `session.md`
 (`claude_transcript.LAUNCH`) and the plan talk's pair with `talk-brief.md`
 (`skills/lem/harness/claude-code/plan-talk.md`; 9 such first prompts of the owner's sessions of
-this repository on 2026-12-07 read as typed before this form, `lem corrections said`). A key
+this repository on 2026-12-07 read as typed before this form, `lem corrections said`), and the
+plan talk's reviewer seat in Claude Code with `You are the reviewer. Wait for the first
+message.` and its words on the reply (`skills/lem/harness/claude-code/second-opinion.md`; two of
+the owner's sessions of 2026-11-23 start so, with `turnOrigin` and `origin.kind` `human`). A key
 Lem cannot read makes the record no prompt: a wrong guess this way is a judgment of the owner's
 words, never a drop of them.
 """
@@ -50,6 +53,10 @@ BRIEFED = re.compile(
     r"Read [^\n]*/\.lem/state/tasks/[a-z0-9]+(?:-[a-z0-9]+)*/[A-Za-z0-9._-]+\.md and "
     r"follow it\."
 )
+# How Lem's first prompt of the plan talk's reviewer seat in Claude Code starts
+# (`skills/lem/harness/claude-code/second-opinion.md`); the words after it changed with the
+# harness, and two forms of 2026-11-23 differ from today's.
+REVIEWER = "You are the reviewer. Wait for the first message."
 TOOL_RESULT = "tool_result"
 QUEUED = "queued_command"
 
@@ -166,4 +173,6 @@ def by_person(prompt: Prompt, words: str, *, first: bool) -> bool:
         or kind not in {None, HUMAN}
     ):
         return False
-    return not (first and BRIEFED.fullmatch(words.strip()))
+    said = words.strip()
+    lems = BRIEFED.fullmatch(said) is not None or said.startswith(REVIEWER)
+    return not (first and lems)

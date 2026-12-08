@@ -9,7 +9,8 @@ The transcripts hold the forms of the owner's Claude Code 2.1.332 to 2.1.337 (co
 """
 
 import json
-from typing import TYPE_CHECKING
+import re
+from pathlib import Path
 
 import msgspec
 import pytest
@@ -21,13 +22,15 @@ from lem.records.corrections import Correction
 from unit.addons.flow.test_corrections import NOW, Jev, home
 from unit.task.spaces import workspace
 
-if TYPE_CHECKING:
-    from pathlib import Path
-
 TYPED = "no, the night takes one item"
 SCHEDULED = "Read night-run.md whole, do its Watch steps"
 LAUNCH = "Read /repo/.lem/state/tasks/gift-note/session.md and follow it."
 TALK = "Read /repo/.lem/state/tasks/gift-note/talk-brief.md and follow it."
+ROOT = Path(__file__).resolve().parents[4]
+# The first prompt that the reviewer seat's Claude Code line passes after the system prompt.
+REVIEWER_LINE = re.compile(
+    r'"\$\(cat "PATH/prompts/reviewer\.md"\)" "(?P<first>[^"]+)"'
+)
 # The record forms of each origin, as the owner's transcripts write them.
 FORMS: dict[str, dict[str, object]] = {
     "typed": {
@@ -161,6 +164,25 @@ def test_the_plan_talks_first_prompt_is_lems_for_the_correction_worker_too() -> 
     )
 
     assert claude_turn_origin.origin_in([line], None, TALK) == "machine"
+
+
+def test_the_reviewer_seats_first_prompt_is_lems_and_later_words_his() -> None:
+    harness = ROOT / "skills/lem/harness/claude-code/second-opinion.md"
+    seat = REVIEWER_LINE.search(harness.read_text(encoding="utf-8"))
+    assert seat is not None, "the reviewer seat's line names no first prompt"
+    for first in (
+        seat["first"],
+        # Two forms of the harness of 2026-11-23, in the owner's transcripts.
+        (
+            "You are the reviewer. Wait for the first message. Write each answer as a file "
+            "under /tmp and send it with mailbox-chat.py say --file PATH."
+        ),
+        f"{seat['first']} This talk is a probe of this pane's guard.",
+    ):
+        typed = prompt(first, "p1")
+        lines = [json.dumps(typed).encode(), json.dumps(prompt(TYPED, "p2")).encode()]
+        assert claude_turn_origin.origin_in(lines, "p1", first) == "machine"
+        assert claude_turn_origin.origin_in(lines, "p2", TYPED) == "person"
 
 
 def test_the_owners_words_are_judged_and_only_they(tmp_path: Path) -> None:
