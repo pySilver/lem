@@ -147,8 +147,10 @@ by its mutation run):
    (`tests/contract/gh_standin.py`), so that `test_a_merge_with_a_head_that_moved_is_refused_and_merges_nothing`
    runs again, with one case that the merge passes `--match-head-commit` with the proposed head.
    C046: one journey, two approved tasks on a moved base, each rechecked on the rebased task, merge
-   in the order of the approvals, and the second is refused with `front` while the first's run holds
-   it. Files: a new `tests/contract/test_forge_gh.py` and `tests/journeys/landing/test_merge_line.py`.
+   in the order of the approvals, and the owner's own word on the second, `lem land merge SECOND
+   --by owner --tip TIP`, is refused with `front` while the first's run holds it, with nothing
+   merged (`merge_word.behind`). The server's standing call on the same input is no proof of the
+   line: it sees `wait` and is refused as not due (`merge_step.allowed`). Files: a new `tests/contract/test_forge_gh.py` and `tests/journeys/landing/test_merge_line.py`.
 
 Each builder: one mutation run for each row it holds, new test or kept, with the source line it
 broke, the node id it ran, and pytest's `FAILED` and `E` lines for that node, in its report; then
