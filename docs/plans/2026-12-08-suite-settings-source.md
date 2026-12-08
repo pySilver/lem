@@ -1,0 +1,121 @@
+# The source of the settings has its tests
+
+careful: yes, because the task writes the tests that hold topic 10 ("Lem reads a project's settings wrong") and a new test that cannot fail lowers the bar of topic 1 ("A pull request says green when it should not").
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 7 (C111 to C125 without C120, and X027) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a branch that adds a topic to `flow.topics` in its `.lem/settings.toml` does not change the topics its landing reads, and that test goes red when the landing reads the branch's file.
+
+## How it works
+
+Area 7 of the merged list has fifteen rows. The suite that is left after the deletion of
+2026-12-08 (commit `57b1fc8cc`) still holds five of them. The other ten get a new test or a new
+row of a table test.
+
+| Row | The rule | Held by |
+| --- | --- | --- |
+| C111 | the nearest file wins, each value names its file, no file gives Lem's default | kept: `tests/unit/settings/test_load.py::test_each_seat_from_each_of_the_four_places`, `::test_each_seat_comes_from_the_nearest_file_that_names_it`, `::test_with_no_file_every_value_is_lems_default`, `::test_the_machines_values_hold_with_their_source` |
+| C112 | `land = "owner"` in the local, home or team file wins over the team's "agent" | new, task 1 |
+| C113 | a file sets only what its place allows, and his own file refuses `land = "agent"`, a base and a protected list | kept for the tables: `::test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest`; new rows for his own `[branch]`, task 1 |
+| C114 | an unknown table or key is refused with the nearest | kept: the same guard as C113 |
+| C115 | no `branch.base`, bad TOML, bytes that are not UTF-8, a wrong type: each refused | kept: `::test_team_of_reads_the_teams_file_and_base_of_names_the_base`, `::test_a_file_that_is_not_utf8_is_refused_by_name`, `::test_a_wrong_value_is_refused_with_what_its_key_takes`, the TOML row of the guard |
+| C116 | `lem init` takes `--base`, then `origin/HEAD`, else refuses and writes nothing | kept for the refusal: `tests/unit/settings/test_init.py::test_init_refuses_a_checkout_whose_base_it_cannot_tell`; new for the order and "writes nothing", task 1 |
+| C117 | a branch cannot set its own topics, checks, `land` or base | new, task 1 (unit, with the git port faked) |
+| C118 | his edit in the main checkout counts while it is on the base | kept: `::test_the_main_checkout_on_another_branch_reads_the_bases_commit` (its second half) |
+| C119 | a failed or missing read of the base's file is refused, with no fallback | kept for "missing": `::test_a_base_named_with_no_file_of_its_own_is_refused`; new for "failed", task 1 |
+| C121 | the hook's reader of the team file and the app's give the same bytes in real git | new, task 2 |
+| C122 | the hook's machine tables and its read of `collect` agree with the app's | new, task 1 |
+| C123 | a set of `flow.topics`, `checks.commands` or `built.*` is refused with every flag | new rows of `tests/unit/settings/test_set.py::test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may`, task 1 |
+| C124 | the rulings path comes from the main checkout's settings; an absolute or escaped path is refused | new, task 1 |
+| C125 | from a task's worktree whose branch commits other checks, `land` and topics, the landing reads the main checkout's | new, task 2: the criterion's example |
+| X027 | settings files in the form of `BEFORE` load with no refusal | new, task 1 |
+
+The criterion's example is C125, told as one run:
+
+1. The main checkout of a throwaway repository is on `main`, and its `.lem/settings.toml` has the topic "money stays whole".
+2. The task's worktree is on the branch `feature/lift`, which commits a second topic "nothing else matters", other `checks.commands` and `land = "agent"` over the main checkout's `land = "owner"`.
+3. The landing reads its settings from that worktree.
+4. It gets one topic, the main checkout's commands and `land = "owner"`.
+5. A copy of the reader that takes the worktree's own file gives two topics, and the test goes red.
+
+## How it holds the load
+
+The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
+of a landing in their time on main plus 1 to 2 minutes. This part adds about 10 functions
+(unmeasured estimate): table rows in files that exist, and two contract tests in real git, each a
+few `git` runs in `tmp_path` and no `sleep`. Task 2 runs in the contract level, which is one of
+the six fast levels; it starts no Claude Code, `gh` or agterm. Each builder reports the time of
+the files it runs, so the report can say what this part adds.
+
+## Tasks
+
+1. **The unit rows of area 7.** Serves criterion 1, rows C112, C113, C116, C117, C119, C122,
+   C123, C124 and X027. Files: `tests/unit/settings/test_load.py`, `tests/unit/settings/test_set.py`,
+   `tests/unit/settings/test_init.py`, `tests/unit/settings/given.py`, a new
+   `tests/unit/settings/test_team_file.py` for C117 and C119 with a faked git port, a new
+   `tests/hooks/test_machine_yes.py` for C122, and for C119 only, `src/lem/settings/base.py` and the
+   git port's `show` (`src/lem/adapters/git_cli_facts.py`, `src/lem/ports/git*.py`) when its test is
+   red today (decision 3).
+   - C112: a table test over the three files that may say `branch.land`: "owner" in any one of
+     them gives "owner" with that file as its `from`; "agent" in the team's file and nothing else
+     gives "agent".
+   - C113: rows for the local and the home file that say `land = "agent"`, `base`, or
+     `protected`: each refused with the fix of `personal.OWN_LAND`.
+   - C116: `--base` wins over `origin/HEAD`; with no `--base`, `origin/HEAD` names the base; with
+     neither, the refusal leaves no `.lem/` folder.
+   - C117: `settings.landing.landing_of` and `settings.load.team_of` on a checkout whose HEAD is a
+     task's branch, with a faked git port that holds the base's file: topics, checks, `land` and
+     base are the base's.
+   - C119: a git whose read of the base's file fails (not "the file is not there") is refused, and
+     the working file never stands in.
+   - C122: `hooks/machine_yes.MACHINE_TABLES` equals the tables `settings/places.TABLES` gives to
+     the machine's file alone, and `said_yes` agrees with `load.machine_of` on a set of machine
+     files (yes, no, an unknown table, an unknown key of `[corrections]`).
+   - C123: `flow.topics`, `checks.commands` and `built.PATH` with `--local`, `--home` and
+     `--machine`: each refused, and the team's file stays byte for byte.
+   - C124: `lem path rulings` from a task's worktree whose branch commits another `paths.rulings`
+     gives the main checkout's file; `paths.rulings` absolute, or with `..` out of the checkout,
+     is refused at load.
+   - X027: the team's, local, home and machine files in the form release `BEFORE` (0.4.26, the
+     tag `v0.4.26`) writes and documents load with no refusal. Take each text from that tag (the
+     init template, `docs/settings.md`, this repository's `.lem/settings.toml`), and name the tag
+     in the test's docstring.
+2. **The two contract rows in real git.** Serves criterion 1, rows C121 and C125. One new file,
+   `tests/contract/test_settings_source.py`, with a throwaway repository and a linked worktree
+   made with `git worktree add`, as `tests/unit/settings/test_load.py::test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team` makes them.
+   - C121: in each of five states (HEAD on the base; HEAD on another branch with `origin/HEAD`;
+     the same with no `origin/HEAD`; a base that names another base; no commit of the file yet),
+     `lem.hooks.team_file.team_text` and `lem.settings.base.team_text` give the same bytes.
+   - C125: the run of "How it works". The landing's read is
+     `lem.app.landing.world.rules` for checks and `land`, and the topics the review's brief takes
+     (`lem.app.landing.review`, `team_of(context.workspace.checkout).flow.topics`), each reached
+     through the workspace of the worktree (`lem.store.places.workspace`). The test proves it can
+     fail: it reads the worktree's own file once with the same reader, and asserts that this read
+     gives the branch's two topics.
+
+## Decisions
+
+1. **C120 has no test.** The approved criterion leaves it out, and the merged list says the owner
+   has not answered whether its rule is right (Fable Doubt 3).
+2. **A row that a kept test holds gets no new test.** The table above names the test, and the
+   report repeats it. The criterion allows it ("or a kept test that holds it").
+3. **A new test that is red on the base shows a defect, and this task fixes it in a commit of its
+   own.** The merged list says C119's "failed read" fails today (Opus S11, from a read of the
+   code): `git_cli_facts.show` takes any failure of `git cat-file -e` for "no file", so the
+   working file stands in. A skip or an expected failure would lower the bar of topic 1, and the
+   criterion needs a test that holds the rule. The builder confirms the red on the base first.
+   When the fix reaches past the settings reader and the git port's `show`, the builder stops and
+   reports, and the lead takes it up the ladder.
+4. **No guard of `docs/rulings/history.md` moves.** Each guard this area touches stays by its
+   name (the merged list, part 5: rows 4, 21, 28, 30, 31 and 32). `history.md` does not change.
+5. **The tests of X027 hold copies of the 0.4.26 texts.** A copy does not move by itself when
+   `BEFORE` moves. A test that ties the copy to `BEFORE` would add a step to each release; the
+   release's own full run reads the old records already.
+
+## What it will not verify
+
+- C120, by decision 1.
+- That the load fence of the hook uses the team's file it reads: C121 holds that the two readers
+  agree, and the fence's own tests are another area of the merged list (area 9).
