@@ -20,7 +20,7 @@ row of a table test.
 | C112 | `land = "owner"` in the local, home or team file wins over the team's "agent" | new, task 1 |
 | C113 | a file sets only what its place allows, and his own file refuses `land = "agent"`, a base and a protected list | kept for the tables: `::test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest`; new rows for his own `[branch]`, task 1 |
 | C114 | an unknown table or key is refused with the nearest | kept: the same guard as C113 |
-| C115 | no `branch.base`, bad TOML, bytes that are not UTF-8, a wrong type: each refused | kept: `::test_team_of_reads_the_teams_file_and_base_of_names_the_base`, `::test_a_file_that_is_not_utf8_is_refused_by_name`, `::test_a_wrong_value_is_refused_with_what_its_key_takes`, the TOML row of the guard |
+| C115 | no `branch.base`, bad TOML, bytes that are not UTF-8, a wrong type: each refused | kept: `::test_team_of_reads_the_teams_file_and_base_of_names_the_base`, `::test_a_file_that_is_not_utf8_is_refused_by_name` (the local file), `::test_a_wrong_value_is_refused_with_what_its_key_takes`, the TOML row of the guard; new for the team's file that is not UTF-8, task 1 |
 | C116 | `lem init` takes `--base`, then `origin/HEAD`, else refuses and writes nothing | kept for the refusal: `tests/unit/settings/test_init.py::test_init_refuses_a_checkout_whose_base_it_cannot_tell`; new for the order and "writes nothing", task 1 |
 | C117 | a branch cannot set its own topics, checks, `land` or base | new, task 1 (unit, with the git port faked) |
 | C118 | his edit in the main checkout counts while it is on the base | kept: `::test_the_main_checkout_on_another_branch_reads_the_bases_commit` (its second half) |
@@ -51,7 +51,7 @@ the files it runs, so the report can say what this part adds.
 
 ## Tasks
 
-1. **The unit rows of area 7.** Serves criterion 1, rows C112, C113, C116, C117, C122,
+1. **The unit rows of area 7.** Serves criterion 1, rows C112, C113, C115, C116, C117, C122,
    C123, C124 and X027. Files: `tests/unit/settings/test_load.py`, `tests/unit/settings/test_set.py`,
    `tests/unit/settings/test_init.py`, `tests/unit/settings/given.py`, a new
    `tests/unit/settings/test_team_file.py` for C117 with a faked git port, and a new
@@ -64,6 +64,11 @@ the files it runs, so the report can say what this part adds.
      `land.owner_said`, apart from `load.settings_of` (question 4 of the plan talk).
    - C113: rows for the local and the home file that say `land = "agent"`, `base`, or
      `protected`: each refused with the fix of `personal.OWN_LAND`.
+   - C115: `::test_a_file_that_is_not_utf8_is_refused_by_name` takes a row for the team's file
+     too: the main checkout on its base, the working team's file with a byte that is not UTF-8,
+     refused with `.lem/settings.toml` named. The team's file takes its own path in
+     `reading.source` (`base.team_text`, then `files.decoded`), which the local file's row never
+     reaches (question 7 of the plan talk).
    - C116: `--base` wins over `origin/HEAD`; with no `--base`, `origin/HEAD` names the base; with
      neither, the refusal leaves no `.lem/` folder.
    - C117: `settings.landing.landing_of` and `settings.load.team_of` on a checkout whose HEAD is a
