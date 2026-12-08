@@ -278,7 +278,7 @@ background and a wake-up from the board's server.
   one line in the task's session. A pick of the dialectic, or one that no level settled, makes
   the pull request not green; experts of two families keep it green, and experts of one lab, one
   alone too, do where `branch.one_lab` says `agent`, the default. Two
-  stops hold a task, and only that one: the circuit breaker, when the next step cannot be reversed
+  stops each hold only their own task: the circuit breaker, when the next step cannot be reversed
   by a later "no", or no option keeps the criteria he approved (`stages/breaker.md`), which leaves
   him a document, and he helps, parks the task or drops it; and the review's, at its third round in
   a row with a must-fix, which he answers repair, merge or drop (`stages/land.md`, step 5). No
