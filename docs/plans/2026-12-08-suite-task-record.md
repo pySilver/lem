@@ -70,3 +70,40 @@ This part writes the rows C073 to C091 and X062 of the merged list, with the inp
 
 - The time of the levels: the feature's last criterion measures it in a full run. This part runs only its own files at the unit level, and the landing runs its levels once.
 - A real process that dies while it holds a lock: C088 shows a holder that ended through a closed file in the same process, which is how `flock` frees a lock; a second process is a contract case that the list does not ask for here.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: codex, GPT 6.2 Sol, effort high, as its pane's status line showed them; the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. It sat alone, with no stand-in.
+- The defender: claude, Opus 5.5, effort high, as its pane's status line showed them.
+
+The two are of different families. The talk took 7 turns over 9 questions, within the bound of 38.
+
+The list, numbered as the reviewer gave it:
+
+1. **Task 4, C091: which records tell the prune that a panel's task ended.** `store/retention/old.py:read` skips a record of a newer release, so a rule that took its set from `records_of` would remove a live task's panel. Settled by a repair (e83d7c4ec): a task has ended only when its record reads, this Lem may write it, and it says so; every folder name under `tasks/` counts, and one more row shows a newer release's live task. Settled by the two, not checked by the review.
+2. **Task 3, C085: what ties the snapshot to the released reader.** A design choice. The plan, after its repair (cfdb0705d): the snapshot's file names `BEFORE`, and a new tag passes only through the test's list of tags read now and written from the next release, which the review reads in the diff; cite: the row C085 asks for no removed or changed key, tag or default, and whether a tag is written is a fact of the write sites. The reviewer: the label and the list cannot show that the snapshot came from `BEFORE` or that no writer emits a listed tag, and `v0.4.26`'s `records/journal/entry.py:Entry` refuses an unknown tag. The ladder's decision is below.
+3. **Task 2, C077: where the two writers overlap.** A design choice. The plan, after its repair (89fa43426): a spy on `store/tasks.py:read` and the first writer's change each find the task lock held, then the second writer is refused as `stale`; cite: `store/tasks.py:update` calls `update_held`, which writes, inside its hold of the lock. The reviewer: both probes still pass when `files.write_whole` moves outside the lock. The ladder's decision is below.
+4. **Task 4, C091: whether the suffix rule keeps an ended task's panel while a shorter slug is live.** Settled by a refutation: criterion 3, and `addons/cast/setup.py:run_dir`, which answers a repeat with "add a suffix to the slug", so the folder may be a live task's second panel; in doubt the rule keeps it until the shorter task ends. Settled by the two, not checked by the review.
+5. **Task 3, C087: where the release before comes from.** A design choice. The plan, after its repair (0aa94413b): `BEFORE` must equal the greatest release tag below the manifest's version, and a checkout with no such tag fails; cite: `AGENTS.md`, "A release", runs the full suite before the version edit, so no test sees the edit before the tag. The reviewer: a release can still go out with a stale `BEFORE`, and the case fails only at the first run after it. The ladder's decision is below.
+6. **Task 3 and the load: whether the landing takes the slow levels.** Settled by a repair (5f169fcab): the fixtures sit beside their tests, out of `tests/levels.py:ENTRY`. Settled by the two, not checked by the review.
+7. **The base proof: which files let each case reach its assertion on the base.** Settled by a repair (b1dad2f97): each test line names every file its test reads, and the tests of criteria 2 and 3 import only what the base has. Settled by the two, not checked by the review.
+8. **Task 1, X021: how the test keeps each copy of the ended set.** A design choice. The plan, after its repair (6e7a778d7): a literal list of the named copies, a sweep of the module-level names `ENDED`, and the cover of `Status`; cite: the row X021 is about the copies of `ENDED`, inline sets of statuses are often deliberate subsets (`app/tasks/resume.py`, `app/sessions/phase.py`), and the plan put a move of the copies outside these rows. The reviewer: `board/views/frame/notices.py:stopped` holds a whole inline copy that the sweep misses. The ladder's decision is below.
+9. **Task 3, C086: whether the second command still gets `release`.** Settled by a repair (2759b13b3): two ordinary commands are both refused, and the hold is written once. Settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- The panel rule's input, the task folders less the records that read as ended (question 1). It sits on the decision "The prune's panel rule counts a task as ended only from a record that reads as ended", which rests on criterion 3. The reviewer: closed, at the cause.
+- The test's list of tags read now and written from the next release (question 2). It sits on the decision "C085's snapshot belongs to `BEFORE`", which rests on the rule of two releases in `AGENTS.md`. The reviewer: holds, at the cause.
+
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- Task 1: X021 names each copy and holds the cover of `Status` (question 8).
+- Task 2: C077 shows the lock held over the read and the change (question 3).
+- Task 3: the snapshot belongs to `BEFORE`, with the list of new tags (question 2); C087 reads the release tags, and `.github/workflows/ci.yml` fetches them (question 5); the fixtures sit beside their tests (question 6); C086 refuses each ordinary command (question 9).
+- Task 4: the panel rule counts a task as ended only from a record that reads so (question 1).
+- How it holds the load: no file of this part reaches a slow level (question 6).
+- Decisions of the plan: three new lines, for questions 1, 2 and 7.
