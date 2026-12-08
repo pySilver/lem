@@ -53,6 +53,15 @@ def test_criterion_9_an_old_line_still_loads(
     assert found.sources["branch.explainer"] == named_file
 
 
+def test_off_beside_his_land_keeps_both(tmp_path: Path) -> None:
+    both = "[branch]\nland = 'owner'\nexplainer = false\n"
+    found = given(tmp_path, team="[branch]\nland = 'agent'\n", local=both).loaded()
+    assert (found.settings.branch.land, found.settings.branch.explainer) == (
+        "owner",
+        False,
+    )
+
+
 def test_criterion_9_doctor_says_the_home_line_is_ignored_and_can_be_removed(
     tmp_path: Path,
 ) -> None:
@@ -141,6 +150,7 @@ def test_the_doctors_line_takes_it_out(
     said = set_in(setup, "branch.explainer", "false", scope)
     assert (said.line, said.source) == ("explainer = false", named_file)
     assert tomllib.loads(path.read_text())["branch"] == {"explainer": False}
+    assert setup.loaded().settings.branch.explainer is False
     back = set_in(setup, "branch.explainer", "default", scope)
     assert back.source == DEFAULT
     assert setup.loaded().settings.branch.explainer is True
