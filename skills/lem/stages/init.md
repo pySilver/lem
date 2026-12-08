@@ -451,7 +451,8 @@ itself at its end (`lem session close-job`) once he is not looking at it:
 Offer a job only when its first run has something to read, and say what that is. A retro reads
 landed tasks, their transcripts, the queue when it is on, and the owner's words from each channel
 (`lem corrections said`) always: in a repository with no landed task and no words of his, say it
-is worth adding after the first landing, and add nothing. A night run reads the backlog: with no item in it, say the same of the first item.
+is worth adding after the first landing, and add nothing. A night run reads the backlog: with no
+item in it, say the same of the first item.
 
 On his yes to a job, read the `cronn` row of step 1, or of a new `lem doctor` when he installed
 something since:

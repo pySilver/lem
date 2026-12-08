@@ -50,11 +50,11 @@ corrected does it:
    changes goes unnamed, whichever folder holds it.
 4. A lead commits a project file on the task's branch with the work. A session with no task's
    branch (a session of no task): there the edit of a project file is a task of its own
-   (`/lem new`), so it lands through the checks like any change. Every file a lesson changes is in this repository, the review tool's
-   folder included: never a file in the home directory, and no session commits in another
-   repository. A retro started in one repository once committed an edit of a stage on the
-   checked-out base branch of the clone the skill was linked from, with nobody's review, and the
-   next push from that clone published it (2026-11-17).
+   (`/lem new`), so it lands through the checks like any change. Every file a lesson changes is
+   in this repository, the review tool's folder included: never a file in the home directory,
+   and no session commits in another repository. A retro started in one repository once
+   committed an edit of a stage on the checked-out base branch of the clone the skill was linked
+   from, with nobody's review, and the next push from that clone published it (2026-11-17).
 
 A lesson about one project never goes into a skill, and the lessons file never holds what a style
 guide file, a persona or a lens could hold: it is the last target, and it stays short enough to be
@@ -172,12 +172,13 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    ```
 
    `read` says what this run read, also in a run of no proposal (`"proposals": []`): the tasks,
-   the transcripts and the channels. Each proposal has exactly these five keys: `area` (lower-case words joined by
-   hyphens), `move` in one line, `body` (the file, the change and the case), `source` (the records
-   it rests on, each by its name: a task, a report, an event, a nap's folder, a correction group)
-   and `where` (the file it would change, `PATH` or `PATH:SYMBOL`). The command writes
-   `retros/YYYY-MM-DD.json` in the state folder, or adds after the runs already there, and its
-   result's `names` gives each proposal's name (`retro of 2026-11-24 #3`).
+   the transcripts and the channels. Each proposal has exactly these five keys: `area`
+   (lower-case words joined by hyphens), `move` in one line, `body` (the file, the change and the
+   case), `source` (the records it rests on, each by its name: a task, a report, an event, a
+   nap's folder, a correction group) and `where` (the file it would change, `PATH` or
+   `PATH:SYMBOL`). The command writes `retros/YYYY-MM-DD.json` in the state folder, or adds after
+   the runs already there, and its result's `names` gives each proposal's name (`retro of
+   2026-11-24 #3`).
 5. **The correction queue's records**, when the project keeps a queue: record each group as "The
    correction queue" below says, a lesson with the name of its proposal.
 6. **The reviewer**, when `lem proposals list` now gives an `undecided` proposal of any
@@ -217,10 +218,10 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
 A session that is corrected does not always record it, and a correction that is given again is
 what a retro is for. So a project may keep a queue: a small decision model judges only the words
 the owner typed, never a scheduled prompt or Lem's first message, and queues the ones an agent
-should learn a lesson from. The machine's own file turns it on, for every repository on that machine (`collect`
-under `[corrections]` of `~/.config/lem/machine.toml`), and `stages/init.md` says how the owner
-agrees to it. `lem settings show` says whether it is on, as `corrections.collect`. When it is off, skip this
-section.
+should learn a lesson from. The machine's own file turns it on, for every repository on that
+machine (`collect` under `[corrections]` of `~/.config/lem/machine.toml`), and `stages/init.md`
+says how the owner agrees to it. `lem settings show` says whether it is on, as
+`corrections.collect`. When it is off, skip this section.
 
 ```bash
 lem corrections list      # unreviewed groups, most sessions first

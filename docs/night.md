@@ -7,10 +7,11 @@ smallest first. It builds each item without you, one after another, to its pull 
 approves the criteria for you, so each of these pull requests is not green. A night opens nothing
 while two or more pull requests of earlier nights wait for your merge. A night also opens nothing
 while another task builds, and its report names that task. A task that waits for you or for its
-merge does not stop a night. It leaves out an item that can affect
-what must never go wrong. A task of the day takes the same path after your "go alone" or "busy"
-([When you go away](when-lem-needs-you.md#when-you-go-away)). Your "with me" on a night task makes
-it ask you again.
+merge does not stop a night. A task whose session stopped still builds, so it stops each night
+until you look at it ([Three points](when-lem-needs-you.md#three-points)). A night leaves out an
+item that can affect what must never go wrong. A task of the day takes the same path after your
+"go alone" or "busy" ([When you go away](when-lem-needs-you.md#when-you-go-away)). Your "with me"
+on a night task makes it ask you again.
 
 ## The retro
 
@@ -20,7 +21,8 @@ Inbox and your answers on question pages. In the transcripts, it only searches f
 as the words of a correction. It changes no file. It writes each thing that it finds as a
 **proposal**: a change that it suggests, such as a lesson, a ruling or a topic. A thing that came
 back in two tasks or in two channels is one proposal. When the retro cannot read a channel, that
-channel is a proposal too, so its message to your Inbox tells you. When your `AGENTS.md` asks for it, a night also writes proposals.
+channel is a proposal too, so its message to your Inbox tells you. When your `AGENTS.md` asks for
+it, a night also writes proposals.
 
 After each retro, a reviewer agent reads the new proposals. It writes one item for each area of the
 proposals that pass. Each refuted proposal becomes an item with `worth: no` and its reason.
