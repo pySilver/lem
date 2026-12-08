@@ -5,15 +5,16 @@ The landing's own statuses (`landing`, `open`, `landed`) are entered by `lem lan
 task with its landing takes no lead's state (a lead that woke late), but for `ready` with a
 start over, which only the landing's refusal names, `shaping` (the owner's standard track) and
 the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, a
-seat's block by the owner's go on (`lem seat again`) or a drop, and the hold of the stop after
-review rounds that keep leaving a must-fix by the owner's answer or a drop.
+seat's block by the owner's go on (`lem seat again`) or a drop, and the stop after review rounds
+that keep leaving a must-fix, with its hold or with none after an update, by the owner's answer
+or a drop.
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import review_stop
+from lem.model.landing import review_run, review_stop
 from lem.model.task import queue
 from lem.records.base import Frozen
 from lem.records.holds import Blocked, Parked
@@ -72,13 +73,29 @@ def held_refusal(task: Task, status: Status) -> Refusal | None:
         )
     stopped = review_stop.waiting(task)
     if stopped is not None and status != DROPPED:
-        return Refusal(
-            "review-stop",
-            f"{slug} waits for the owner: {stopped.why}, and only his answer lifts that "
-            "stop",
-            f"{stopped.fix}; a drop ends it",
-        )
+        return stop_refusal(slug, stopped)
     return None
+
+
+def stop_refusal(slug: str, hold: Blocked) -> Refusal:
+    """The refusal of a move while the stop after review rounds that keep leaving a must-fix
+    waits for the owner, with its hold's words."""
+    return Refusal(
+        "review-stop",
+        f"{slug} waits for the owner: {hold.why}, and only his answer lifts that stop",
+        f"{hold.fix}; a drop ends it",
+    )
+
+
+def unheld_stop(record: Record, status: Status) -> Refusal | None:
+    """The stop's refusal of every move but a drop while the rule stops the task and no hold
+    is on it: after an update across the third round, until `lem land stop` puts the hold
+    back. Another hold keeps its own way on."""
+    task, landing = record.task, record.landing
+    found = review_run.stop(landing) if landing else None
+    if found is None or task.hold is not None or status == DROPPED:
+        return None
+    return stop_refusal(task.slug, review_stop.hold_of(task.slug, found, task.since))
 
 
 def landing_refusal(
@@ -139,8 +156,9 @@ def refusal(task: Task, status: Status, start_over: str | None) -> Refusal | Non
 
 def gate(record: Record, status: Status, every: tuple[Record, ...]) -> Refusal | None:
     """The refusals that read past the task: a queue a move may not go around (the owner's
-    word or the end of the task it waits for lifts it), and a track that no longer changes
-    once the task's pull request exists."""
+    word or the end of the task it waits for lifts it), a track that no longer changes
+    once the task's pull request exists, and the stop with no hold on the task
+    (`unheld_stop`)."""
     task = record.task
     if task.status == "queued" and status in {"shaping", "building"}:
         return queue.behind(task, every)
@@ -151,4 +169,4 @@ def gate(record: Record, status: Status, every: tuple[Record, ...]) -> Refusal |
             f"{task.slug} has its pull request {pull.url}: its track no longer changes",
             "a new request changes it (/lem new)",
         )
-    return None
+    return unheld_stop(record, status)

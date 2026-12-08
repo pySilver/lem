@@ -13,6 +13,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import following, review_changes, review_stop
+from lem.app.tasks import move, planned
 from lem.kernel.errors import Refusal
 from lem.model.landing import phases, review_run
 from lem.model.landing import review_stop as stop_hold
@@ -27,6 +28,7 @@ from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import Standing
 from lem.records.landing.record import Landing, StopAnswer
 from lem.records.landing.review import Counts, Reviewed
+from lem.records.work import Plan
 from lem.store import tasks
 from unit.landing.worlds import (
     MOMENT,
@@ -312,6 +314,35 @@ def test_the_stops_hold_refuses_every_move_but_a_drop(
         f"{FIX}; a drop ends it",
     )
     assert table.refusal(stopped, "dropped", None) is None
+
+
+@pytest.mark.parametrize(
+    ("status", "start_over"),
+    [("planned", None), ("ready", "a new base"), ("shaping", None)],
+)
+def test_the_stop_with_no_hold_after_an_update_refuses_every_move_but_a_drop(
+    tmp_path: Path, status: Status, start_over: str | None
+) -> None:
+    where = workspace(tmp_path / "repo")
+    tasks.create(where.state, pr_242())
+    with pytest.raises(Refusal) as error:
+        move.moved(where.checkout, SLUG, status, (), start_over)
+    assert (error.value.code, error.value.why, error.value.fix) == (
+        "review-stop",
+        f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
+        f"{FIX}; a drop ends it",
+    )
+    with pytest.raises(Refusal) as planning:
+        planned.planned(where, SLUG, Plan(path="", tasks=1))
+    assert planning.value.code == "review-stop"
+    assert tasks.read(where.state, SLUG).task.status == "landing"
+    assert table.gate(pr_242(), "dropped", ()) is None
+
+
+def test_another_hold_with_the_stop_keeps_its_own_way_on() -> None:
+    seat = Blocked(why="the seat codex failed", fix="go on", seat="codex", since=MOMENT)
+    other = replace(pr_242(), task=replace(pr_242().task, hold=seat))
+    assert table.gate(other, "ready", ()) is None
 
 
 def test_a_hold_of_another_kind_is_not_the_stops() -> None:
