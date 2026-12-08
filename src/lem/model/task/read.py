@@ -6,9 +6,10 @@ owner's words, and with no task named the order waits for his answer (`owner: or
 task that runs without him may not put, nor his one question (`read_unasked.py`). A read
 again with no `--after` lifts a queue by a need that went, and one by his order once each task
 it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
-start`). A feature's parts stay in its `after`, and it waits for each
-part that has not ended (`read_parts.py`). What a read again keeps of the read before is
-`read_again.py`'s.
+start`). In a task that runs without him, the read again lifts a task that was dropped too,
+since its session decides it (`decide_dropped.py`). A feature's parts stay in its `after`, and it
+waits for each part that has not ended (`read_parts.py`). What a read again keeps of the read
+before is `read_again.py`'s.
 """
 
 from types import MappingProxyType
@@ -18,6 +19,7 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.task import (
+    decide_dropped,
     feature_parts,
     holds,
     read_again,
@@ -120,10 +122,12 @@ def removal_refusal(
 ) -> Refusal | None:
     """Only the owner's word removes an ordered dependency that has not landed nor been
     answered, or one that was dropped; one that ended met his order, and the read drops it. A
-    feature's parts (`kept`) the read never removes."""
-    removed = tuple(
+    feature's parts (`kept`) the read never removes. In a task that runs without him, the
+    session's read again removes a dropped one itself (`decide_dropped.py`)."""
+    taken = tuple(
         one for one in task.after if one not in queue.after and one not in kept
     )
+    removed = decide_dropped.his_word_lifts(task, taken, others)
     if unended(removed, others) and task.order is not None:
         return Refusal(
             "order",

@@ -33,7 +33,8 @@ at other times:
 - A task is blocked when a tool or the computer fails, or when it comes from an
   [older release](update.md#a-task-of-an-older-release).
 - A request waits for a task whose result it needs, or that you put before it. When that task is
-  dropped, the request waits for you: type `start <task> now` or `/lem drop <task>`.
+  dropped, the request waits for you: type `start <task> now` or `/lem drop <task>`. An
+  autonomous request does not wait for you: Lem decides from your notes and records the decision.
 - GitHub or Lem refuses a merge. A conflict at a merge of the merge agent does not wait for you:
   the task puts its branch on the base again.
 

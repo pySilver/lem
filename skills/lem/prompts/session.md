@@ -90,7 +90,8 @@ you to `SKILL_DIR/stages/feature.md` first.
   has not landed or been answered, it still waits: write `handoff.md` and close this session as step
   7 of "The request" says. When that task was dropped, it stays `queued` for his word, "start SLUG
   now" or `/lem drop SLUG`, as step 7 says: tell him so in one line, and run nothing that `lem
-  task may-start SLUG` printed before his word. When that task landed or was answered, or its
+  task may-start SLUG` printed before his word; in an autonomous task, decide it as step 7 says,
+  with no word of his. When that task landed or was answered, or its
   record names no `after` (his word removed his order or started it past a dropped task,
   `SKILL_DIR/stages/start.md`, "His word to build"), it goes on where it stopped. A task its lead queued
   (its record names a `lead`) takes `SKILL_DIR/stages/start.md`. A task no lead started is in the

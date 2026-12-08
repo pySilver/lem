@@ -16,9 +16,9 @@ which the owner may keep selected, so that its close never comes) gets the line,
 alive a session opens. A wait begins when the task became queued (`Task.since`), so a task
 queued again behind another task waits anew. Only a `queue` wake or open since then is its
 turn: a feature's `sync` wakes while it waits (`sync.py`) never stand for its end. Nothing
-happens while the terminal cannot say which sessions live, and a queued task behind a dropped
-one waits for the owner's word, but for a dropped part that a part also in its `after` went on
-from (`behind.waited`). A record that does not read holds only the turn of a task
+happens while the terminal cannot say which sessions live. A dropped prerequisite waits for
+the owner's word unless another part took its place, or the task runs without the owner and
+its session decides (`behind.py`). A record that does not read holds only the turn of a task
 queued after it; the workspace page names it (decision 30).
 """
 
@@ -29,7 +29,7 @@ from lem.app.owner import releases
 from lem.app.sessions import waking
 from lem.board.duties import wakes
 from lem.kernel.errors import Fault
-from lem.model.task.behind import waited
+from lem.model.task import behind, decide_dropped
 from lem.store import survey
 
 if TYPE_CHECKING:
@@ -113,9 +113,10 @@ def clear(duty: Duty, patience: checks_queue.Patience) -> bool:
 
 def turn(record: Record, every: tuple[Record, ...]) -> bool:
     """Whether the queued task's turn came: it has no hold, and each task it is queued after
-    landed or was answered by a record that reads, but one that went on in a resumed part
-    (`behind.waited`, the one rule the panel reads too)."""
+    ended or was replaced. An autonomous session can also open to decide a dropped task
+    (`behind.behind`)."""
     task = record.task
     if task.status != "queued" or task.hold is not None or not task.after:
         return False
-    return not waited(task, every)
+    refused = behind.behind(task, every)
+    return refused is None or refused.code == decide_dropped.DECIDE

@@ -141,7 +141,8 @@ filed does not go with it unseen. Its task
 directory stays, `handoff.md` and each breaker's document (`breaker-N.md`) with it, so that `/lem resume SLUG` opens a new task
 from them and from the branch (`stages/park.md`), and for a task the release stop blocked a new
 request from its notes and its branch; say so in the line that tells him it is dropped. A task queued after this one does not
-start: it stays `queued` for his word (step 7 of "The request", `stages/new.md`). The same line
+start: it stays `queued` for his word (step 7 of "The request", `stages/new.md`), but an autonomous
+one, whose session decides with no word of his, as that step says. The same line
 that tells him this one is dropped names each such task as one that waits for his word, "start
 SLUG now" or `/lem drop SLUG`: in `lem waiting`, take each `after_dropped` entry whose `after`
 list contains the slug of the task just dropped. Last, the task's session closes: typed there, as its

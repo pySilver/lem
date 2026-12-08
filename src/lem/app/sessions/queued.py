@@ -1,13 +1,15 @@
 """Whether a queued task may get its session now: a task queued after others waits until each
 of them landed or was answered; a dropped one leaves it queued for the owner's word, which
-starts it or drops it (`session.queued_behind` on `main`). A feature, which a part names, gets
-its session for a sync while it waits for its parts (`board/duties/sync.py`)."""
+starts it or drops it (`session.queued_behind` on `main`), but in a task that runs without
+him: once each task it waits for was dropped, its session opens and decides
+(`decide_dropped.py`). A feature, which a part names, gets its session for a sync while it waits
+for its parts (`board/duties/sync.py`)."""
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.task import behind as dependencies
-from lem.model.task import sync
+from lem.model.task import decide_dropped, sync
 from lem.records.holds import ReleaseHold
 from lem.store import survey, tasks
 
@@ -31,14 +33,14 @@ def record_of(here: Here, slug: str) -> Record | None:
 def behind(here: Here, task: Task) -> None:
     """Refuse a queued task one of whose `after` tasks has not landed or been answered, or is
     not on record, a dropped one first: only the owner's word starts it then
-    (`session.queued_behind` on `main`)."""
+    (`session.queued_behind` on `main`); but not a task that runs without him and waits for
+    dropped tasks only, whose session decides them (`decide_dropped.py`)."""
     if task.status != "queued":
         return
     records = (record_of(here, slug) for slug in task.after)
-    refused = dependencies.behind(
-        task, tuple(record for record in records if record is not None)
-    )
-    if refused is not None:
+    found = tuple(record for record in records if record is not None)
+    refused = dependencies.behind(task, found)
+    if refused is not None and refused.code != decide_dropped.DECIDE:
         start = dependencies.word(task.slug)
         raise Refusal(
             "queued-after", refused.why, f"the owner's word starts it now: {start}"
