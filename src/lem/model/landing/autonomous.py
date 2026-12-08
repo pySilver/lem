@@ -19,6 +19,12 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 LINE = "Autonomous: it ran without the owner from its start; the merge is the owner's."
+# The line of the owner's merge mark in the pull request: by his word, or, for a task that ran
+# without him from its start, the mark `lem land propose` wrote (`model/task/merge_mark.py`).
+REVIEWS = "The owner reviews this one before the merge, by his word."
+STARTED = (
+    "The owner reviews this one before the merge: it ran without him from its start."
+)
 
 
 class Label(Frozen, frozen=True, kw_only=True):
@@ -35,6 +41,14 @@ LABEL = Label(
     color="5319e7",
     description="Lem ran this task without the owner; the owner reviews it before the merge.",
 )
+
+
+def reviews(task: Task) -> tuple[str, ...]:
+    """The line of the owner's merge mark, when the task has one: why he reviews it before the
+    merge, a start without him (`way.from_start`) or his word."""
+    if task.owner_review is None:
+        return ()
+    return (STARTED if way.from_start(task) else REVIEWS,)
 
 
 def labels(task: Task) -> tuple[Label, ...]:

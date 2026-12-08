@@ -4,11 +4,12 @@
 reason, the owner's choice to merge with the must-fix filed first; the document of each pick by
 time, folded (`pr_events.py`); for a task that went alone in
 its middle on Lem 0.4.26, the time it first ran without him; why it is careful, which makes no one
-merge it by itself; that the owner reviews it before the merge, by his word (`Task.owner_review`; a
-word said after the text was written reaches it at the merge review, `merge_notes.reviewed`); that
-he merges it by his own settings, which the project's file does not say (`Proposal.own_land`); each
-built file Lem rebuilt at a rebase, with the command that ran; and where its checks ran when that is
-not origin's base now or came after his approval (`model/landing/runs_said.py`)."""
+merge it by itself; that the owner reviews it before the merge (`Task.owner_review`), because it
+ran without him from its start or by his word (`autonomous.reviews`; a word said after the text
+was written reaches it at the merge review, `merge_notes.reviewed`); that he merges it by his own
+settings, which the project's file does not say (`Proposal.own_land`); each built file Lem rebuilt
+at a rebase, with the command that ran; and where its checks ran when that is not origin's base
+now or came after his approval (`model/landing/runs_said.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -26,7 +27,6 @@ if TYPE_CHECKING:
 
 GREEN = f"**Green.** {green.MEANS}."
 
-REVIEWS = "The owner reviews this one before the merge, by his word."
 OWN_MERGES = (
     'The owner merges it, by his own settings: branch.land is "owner" in his home or local '
     "file, not in .lem/settings.toml."
@@ -64,11 +64,12 @@ def alone(record: Record) -> tuple[str, ...]:
 
 
 def careful(record: Record, proposal: Proposal) -> tuple[str, ...]:
-    """Why the request is careful, read first, then the owner's merge by his word that he
-    reviews this one or by his own settings. A careful request names no one who merges it: the
-    merge is his for those, for not green, or for `branch.land` alone, as for any request."""
+    """Why the request is careful, read first, then the owner's merge by his mark that he
+    reviews this one (`autonomous.reviews`) or by his own settings. A careful request names no
+    one who merges it: the merge is his for those, for not green, or for `branch.land` alone, as
+    for any request."""
     his = (
-        *(() if record.task.owner_review is None else (REVIEWS,)),
+        *autonomous.reviews(record.task),
         *((OWN_MERGES,) if proposal.own_land else ()),
     )
     if not proposal.careful:

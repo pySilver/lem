@@ -20,9 +20,15 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.app.landing import frame, propose_onto, propose_push, propose_seen
+from lem.app.landing import (
+    frame,
+    merge_notes,
+    propose_onto,
+    propose_push,
+    propose_seen,
+)
 from lem.app.landing import propose as land_propose
-from lem.model.landing import merge, propose
+from lem.model.landing import autonomous, merge, propose
 from lem.model.landing.propose_facts import Facts
 from lem.model.task import merge_mark
 from lem.records.decisions import Taken
@@ -229,9 +235,12 @@ def test_the_proposal_writes_the_owners_merge_mark_and_names_him_who_merges(
     landing = done.record.landing
     assert landing is not None and landing.proposed is not None
     assert landing.proposed.who_acts == "owner"
-    assert "The owner reviews this one before the merge, by his word." in text_lines(
-        done
+    lines = text_lines(done)
+    assert (
+        "The owner reviews this one before the merge: it ran without him from its start."
+        in lines
     )
+    assert "The owner reviews this one before the merge, by his word." not in lines
 
 
 def test_a_mark_already_there_stays_as_it_is() -> None:
@@ -260,4 +269,5 @@ def test_the_merge_agent_may_not_merge_a_task_without_the_owner_mark_or_not(
     assert refused.code == "merger-rule"
     assert merge.due(unmarked, facing()).by == "owner"
     marked = merge_mark.autonomous(unmarked, MOMENT)
-    assert merge.authority(marked, facing()) == merge.REVIEWS
+    assert merge.authority(marked, facing()) == merge.WITHOUT
+    assert merge_notes.wanted(marked, None) == (autonomous.STARTED,)

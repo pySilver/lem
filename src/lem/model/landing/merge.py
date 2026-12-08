@@ -79,8 +79,8 @@ def authority(
     known: merge_careful.Known = KNOWN_NONE,
 ) -> str | None:
     """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`): a
-    feature, the owner's word that he reviews this one (`Task.owner_review`), a task that runs
-    without him (`way.autonomous`), mark or not, the reasons it is not green read again now, no
+    feature, a task that runs without him (`way.autonomous`), mark or not, the owner's word
+    that he reviews this one (`Task.owner_review`), the reasons it is not green read again now, no
     careful call, the settings, an earlier read of the tip that called him (`kept_read.called`),
     which no later read of any base undoes, and, with `verdict`, the read that counts on origin's
     base now (`kept_read.counts`: the read that covers it, else the read kept there), one read for
@@ -99,8 +99,8 @@ def authority(
     current_land = world.rules.land if world else known.land
     found = (
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
-        (record.task.owner_review is not None, REVIEWS),
         (merge_careful.runs_without(record), WITHOUT),
+        (record.task.owner_review is not None, REVIEWS),
         (
             landing.proposed is None or bool(reasons_now(record, world)),
             NOT_GREEN,

@@ -4,7 +4,8 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merge_reasons, merges, recommend, stops
-from lem.model.landing.merge import REVIEWS
+from lem.model.landing import merge_careful
+from lem.model.landing.merge import REVIEWS, WITHOUT
 from lem.records.holds import Blocked, OwnerHold
 
 if TYPE_CHECKING:
@@ -123,9 +124,10 @@ def merge_said(found: RowFacts) -> str:
     """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its own
     reason folded into Lem's one line (`merge_reasons.reason`), or, for a review that would
     merge, the rule of Lem's that gives the merge to him (`model/owner/merge_calls.calling`), and
-    his word that he reviews the task beside a call; then each reason the pull request is not
-    green, and last, under a safe read on a moved base, the move of the base in a line of its
-    own (`merge_reasons.after`). No text of a file stands in the block."""
+    his mark that he reviews the task beside a call, with its reason (a task that ran without
+    him, or his word); then each reason the pull request is not green, and last, under a safe
+    read on a moved base, the move of the base in a line of its own (`merge_reasons.after`). No
+    text of a file stands in the block."""
     read = merges.review_of(found)
     record = found.look.record
     reads = record.landing.reads if record.landing else ()
@@ -135,7 +137,8 @@ def merge_said(found: RowFacts) -> str:
         why = "" if read is None else f" {merge_reasons.reason(read, reads)}"
         said = f"The merge agent calls the owner.{why}"
         if record.task.owner_review is not None:
-            said = f"{said}\n\nThe merge is the owner's: {REVIEWS}."
+            why = WITHOUT if merge_careful.runs_without(record) else REVIEWS
+            said = f"{said}\n\nThe merge is the owner's: {why}."
     return "\n\n".join((said, *merge_reasons.after(found.look)))
 
 
