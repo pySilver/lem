@@ -100,7 +100,11 @@ the files it runs, so the report can say what this part adds.
      `refs/heads/gone` and a path that is not there still give None.
    - C121: in each of five states (HEAD on the base; HEAD on another branch with `origin/HEAD`;
      the same with no `origin/HEAD`; a base that names another base; no commit of the file yet),
-     `lem.hooks.team_file.team_text` and `lem.settings.base.team_text` give the same bytes.
+     `lem.hooks.team_file.team_text` and `lem.settings.base.team_text` give the same bytes. In
+     each state the working file, the base's commit and, where a base names another, each of the
+     two bases hold different bytes (a topic of their own), and the test asserts that both readers
+     give the bytes of the source the state names, not only that they agree (question 6 of the
+     plan talk).
    - C125: the run of "How it works". Each read goes through the code the landing runs, from
      the workspace of the worktree (`lem.store.places.workspace(worktree)`), and the test never
      writes the reader's expression again: checks and `land` through
