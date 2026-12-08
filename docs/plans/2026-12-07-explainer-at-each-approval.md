@@ -65,18 +65,24 @@ Size: full, because it changes the asks, the Inbox messages of a breaker, a plan
    1. Safety stop 20 of flaky-checks-fixed-not-rerun has a chart in its part "The case that broke".
    2. His Inbox message shows that chart drawn at the top level, under the recommendation.
    3. The fold "The case that broke" holds the rest of the part, with no chart in it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_the_chart_of_stop_20_is_drawn_under_the_recommendation tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_no_line_of_stop_20_is_lost tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_a_chart_in_a_fold_of_the_plans_summary_is_drawn_before_the_folds tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_an_ask_is_stored_with_its_chart_out_of_its_fold` in `tests/unit/addons/outside/test_inbox_reads_first.py`, `tests/unit/addons/outside/breaker-20.md`, `tests/fakes/forge.py`, `tests/unit/landing/worlds.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_fold_charts.py::test_criterion_11_the_charts_of_two_folds_go_before_the_first_fold_in_their_order` in `tests/unit/asks/test_fold_charts.py`
 12. The Inbox message of a safety stop and of a plan to read opens with two or three lines of the case in plain words (what stopped and why), then the question, then the folds.
    1. Safety stop 20 of flaky-checks-fixed-not-rerun waits for the owner.
    2. His Inbox message opens with what stopped and why, in the words of the stop's document, before the question.
    3. The question and its choices follow, then the options, the recommendation and the folds.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_12_stop_20_opens_with_what_stopped_and_why_then_the_question tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_12_a_plan_opens_with_the_first_paragraph_of_its_summary` in `tests/unit/addons/outside/test_inbox_reads_first.py`, `tests/unit/addons/outside/breaker-20.md`, `tests/fakes/forge.py`, `tests/unit/landing/worlds.py`
 13. The question of a safety stop asks the options of its document, each by its label, or Drop; his pick of an option is his help, and the task's session records it as his decision. A stop whose document has no options asks Help or Drop.
    1. Safety stop 20 of flaky-checks-fixed-not-rerun has options A, B and C.
    2. The question reads "A, B, C or Drop?", with one choice for each option and one for Drop.
    3. He picks "A: Delete the timing test, with its reason"; the session records his decision on breaker 20 and builds A.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_13_stop_20_asks_its_options_or_drop_and_no_park tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_13_a_document_with_no_options_asks_help_or_drop tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_13_a_stop_with_no_document_opens_with_its_line_and_asks_help_or_drop` in `tests/unit/addons/outside/test_inbox_reads_first.py`, `tests/unit/addons/outside/breaker-20.md`, `tests/fakes/forge.py`, `tests/unit/landing/worlds.py`
 14. A question card whose record holds a recommendation names it: a safety stop's card carries a "Recommended:" line with the label of the option its document recommends, and a "Why:" line with the recommendation's reason; a merge whose merge agent would merge recommends "Merge".
    1. The document of safety stop 20 recommends A.
    2. The card says "Recommended: A: Delete the timing test, with its reason", and under it why, in one line.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_14_stop_20_recommends_option_a_with_its_reason_in_one_line tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_14_a_recommendation_that_names_no_option_is_left_out tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_14_a_merge_the_merge_agent_would_merge_recommends_merge` in `tests/unit/addons/outside/test_inbox_reads_first.py`, `tests/unit/addons/outside/breaker-20.md`, `tests/fakes/forge.py`, `tests/unit/landing/worlds.py`
 15. The explainer of a plan to read opens with the parts the owner is likeliest to change (the data model, an interface, what a user sees); the mechanical tasks come last.
+   - no test: a stage text, step 3 of `skills/lem/stages/plan.md`; its test is a real task's plan to read
 
 ## How it works
 
