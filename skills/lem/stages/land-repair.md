@@ -102,7 +102,8 @@ is the owner's decision only.
   the bar becomes `worth: later` in a commit; an item it keeps under the bar keeps `worth: no` with
   its `Decided against:` line, which the read asks for again while it is missing. Then run
   `lem land next SLUG`: it names the checks after a commit, and then the read, which does not ask
-  Jev about that item a second time.
+  Jev about that item a second time. So the review reads each item's `worth` as it stays, and
+  `propose` does not ask Jev about it again.
 - *a must-fix*: when `next` names `read` again because the last review left a must-fix, that read
   waits for the fix. `spawn-builder` with the brief at the end of `stages/land.md`, the job "the
   fix of a review's findings", and as its paths `reviews/review-N.md`, the task's plan, and each
@@ -121,7 +122,8 @@ is the owner's decision only.
   with N, TIP and FLOOR from the brief, and record it as step 5 of `stages/land.md` says. It makes
   no careful call, and the step takes it without one.
 
-It is green when the last round left no must-fix and nothing changed after it.
+It is green when the last round left no must-fix and nothing changed after it, and not green
+otherwise.
 
 ## Step 6
 
@@ -172,4 +174,4 @@ item, and the step refuses nothing for it. The polish pass and the fast track's 
 first; when neither did, `spawn-builder` with the brief at the end of `stages/land.md`, the job
 "the removal of the task's item", and as its path the item the refusal names. Then the checks and
 this step again, as `next` names them: the removal is a commit, which the checks run on, and the
-review still covers it when the builder changed nothing else.
+review still covers it when the builder changed nothing else. Nothing waits for the owner.

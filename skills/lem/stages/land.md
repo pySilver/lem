@@ -13,7 +13,9 @@ session reads no diff and lands no other task.
 A task on the fast track lands by six steps and no more: `start`, `base`, `checks`, the review at
 its floor, which is one read, `propose`, and the merge agent's read. Its criterion's check runs
 once, in the checks, and its pull request is short: green or not green, the acceptance criterion,
-the checks, the read, and at its end what was seen outside the change. Its criterion is `criteria.md` in the task directory, which
+the checks, the read, and at its end what was seen outside the change: the items filed, the cheap
+defects fixed on the way, and the others seen and not filed: those an open item holds, and a
+review's cheap ones that nobody fixed. Its criterion is `criteria.md` in the task directory, which
 the steps read in the place of a plan; a step's word "the plan" means that file for it.
 
 A part of a feature and a feature (`part_of` or `parts` in `lem task show SLUG`) land with what
@@ -192,7 +194,8 @@ turns true, say its `say` once.
      itself. The fast track's change is chosen for the same way, with no lean to one read: its
      criterion file may hold a `## Review hint`, which the agent reads as an input. It reads the
      diff and what each profile and lens of the review tool says it is for, and it writes one
-     reason for each one it runs and each one it leaves out. It runs the
+     reason for each one it runs and each one it leaves out; so a change of documentation gets no
+     security or architecture check, and nobody decides that by a list of paths. It runs the
      review, confirms each finding against the code, and writes `reviews/review-N.md` and the
      record at the brief's `record` (`reviews/review-N.json`), naming the brief's `tip`, and
      replies with their paths. It records nothing: when it replies, you run `lem land read SLUG
@@ -200,8 +203,8 @@ turns true, say its `say` once.
      task directory), which writes the review down. The step refuses a record under the floor
      (`under-floor`), one with no careful call (`no-careful-call`), a careful call with less than
      the full set (`careful-not-full`), one whose `attempt` is not the number the brief gave
-     (`attempt`; a record sent twice counts once), an answered one with no `bar`, `must` or
-     verdict for each test of the proof (`bar`, `must`, `proof`), and one whose `tip` is not the
+     (`attempt`; a record that is sent twice counts once), an answered one with no `bar`, `must`
+     or verdict for each test of the proof (`bar`, `must`, `proof`), and one whose `tip` is not the
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
      due. A careful call the plan did not make is written down as a `careful-missed` entry of the
      task's record, for the retro.
@@ -240,8 +243,10 @@ turns true, say its `say` once.
      `worth: no` and its reason. With no key, no answer, or Jev off in the settings, the item keeps
      `worth: no`, and its line in the pull request says why Jev was not asked. `propose` does not
      ask Jev about these items again, so no commit of `worth` comes after the review. Those commits
-     hold no code and no test, so they ask for no `checks` again and the review still covers the
-     change; an item written by hand asks for the checks.
+     ask for no `checks` again, since they hold no code and no test, and the review still covers the
+     change: new files of the backlog folder are no change the review did not see. An item written
+     by hand asks for the checks, as any other
+     commit does.
      `propose` refuses while a defect over or under the bar has no item, and while an item is gone
      from the tip (`item-gone`): then `lem land file SLUG --again` puts it back. An item the owner
      does not want stays, with `worth: no` and his reason in it; it is never deleted.
@@ -318,8 +323,8 @@ turns true, say its `say` once.
    `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
-   standing word for this push and this pull request (`SKILL.md`, "The pull request is no step to
-   ask about"). The text is what the
+   standing word for this push and this pull request, and asking here stops the task one step
+   before its end (`SKILL.md`, "The pull request is no step to ask about"). The text is what the
    owner reads on GitHub. The task is `open`.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own

@@ -259,7 +259,8 @@ These waits keep their own stop: the interview and his yes to the criteria (noth
 before his yes), a breaker or the review's stop (each stops its task), a plan he asked to read,
 and a block of the machine, which waits for his "go on". A task that goes alone (`alone` in
 `lem task show SLUG`) asks him nothing: its interview and its criteria take the night's path
-(`stages/interview.md`, "Without him"), and only the other waits above still wait for him, and,
+(`stages/interview.md`, "Without him"), and only a breaker, the review's stop, a plan he asked to
+read and a block still wait for him, and,
 under his "busy", the criteria of a request somebody else wrote.
 While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.
@@ -267,8 +268,8 @@ background and a wake-up from the board's server.
 ## What holds in every stage
 
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
-  stop, and the pull request when the merge agent calls him; the fast track needs him only at its
-  pull request and the review's stop. He answers each question in its one place (`ask-owner`): in the
+  stop, and the pull request when the merge agent calls him; a task on the fast track needs him
+  at its pull request and the review's stop only. He answers each question in its one place (`ask-owner`): in the
   task's own session while its shape waits for him in a task that runs with him, else in its
   thread in his inbox (`inbox-reply`), where his words typed in the session answer too. A question
   that comes back to him after his yes goes through `ask-owner`, to his inbox, with the whole
@@ -282,11 +283,12 @@ background and a wake-up from the board's server.
   by a later "no", or no option keeps the criteria he approved (`stages/breaker.md`), which leaves
   him a document, and he helps, parks the task or drops it; and the review's, at its third round in
   a row with a must-fix, which he answers repair, merge or drop (`stages/land.md`, step 5). No
-  question of his is answered for him while the task runs with him: it waits for his own answer. A
-  night's task runs without him until it ends or his "with me", and a task of the day goes alone
+  question of his is answered for him while the task runs with him: it waits for his own answer,
+  and only the work that needs it waits with it. A night's task runs without him until it ends or his "with me", and a task of the day goes alone
   from his "go alone" on it, or his "busy" on the machine, until his "with me" or "back"
   (`stages/correct.md`): each of its questions then takes its recommended option, logged as a
-  decision of Lem's, and is never sent. A task he sent alone is his to merge, green or not.
+  decision of Lem's, and is never sent. A task he sent alone is his to merge, also when its pull
+  request is green: the merge agent writes its review and calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.

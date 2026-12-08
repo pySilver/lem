@@ -32,7 +32,8 @@ relative to the file or absolute, is copied with it, so the Inbox and every page
 `lem ask put` checks the file and refuses it with each part it lacks, writing nothing
 (`ask-markdown`); a block the Inbox would read from another line or to another line than Lem is
 such a part, named by its line. Write what it names again (a sample with no `:::` line in the
-block, a `:::note` closed by a `:::` of its own) and put the ask again. Else it copies it to `ask/ID/question.md` of the task's folder,
+block, a `:::note` closed by a `:::` of its own) and put the ask again: nothing went out, so he
+sees only the fixed question. Else it copies it to `ask/ID/question.md` of the task's folder,
 records it with its place, and puts it there. Its `result` gives `ask` (the ask's id), `kind`,
 `thread` (the thread's link, empty for an ask of a talk) and `say`.
 
@@ -99,6 +100,8 @@ it a page is refused (`explainer-missing`): when the skill is missing, say so in
 Past its title and a line's question and options, an ask holds 300 words at most (an unmeasured
 estimate, 2026-12-06), a chart's labels counted and none in a closed `<details>` fold; an unclosed
 fold refuses it (`ask-words`).
+
+An ask of the Inbox has a kind too, and its `say` is the one line above whatever its kind.
 
 **Past his yes** (his criteria approved, the task out of its shape) an ask goes to his Inbox, far
 from the task, so a page holds the whole picture, and `lem ask put` refuses one that lacks a
