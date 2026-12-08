@@ -17,7 +17,7 @@ import pytest
 
 from fakes.repo import run_git
 from journeys.agent import ok, refused
-from journeys.test_hard_paths import Board
+from journeys.board import Board
 from journeys.test_skeleton import BRANCH, REVIEW, SLUG, SUBJECT, made, upto
 
 if TYPE_CHECKING:
