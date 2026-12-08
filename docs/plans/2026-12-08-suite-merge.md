@@ -126,9 +126,12 @@ by its mutation run):
    (the server's standing merge), and else the agent. Files: a new `tests/unit/landing/test_merge_line.py` and
    `tests/unit/board/duties/test_merge_duty.py`; helpers in `tests/unit/board/duties/world.py`.
 4. **One merge call, and the forge's answers** (C037 to C043). C037: the test calls
-   `lem.app.landing.merge.act` (the lock, the world read again, `merge.locked`) twice, over
-   `fakes.ports.fake_ports` with `ModelGit` and `LocalForge` as `tests/unit/landing/test_base_rebuild.py`
-   builds a context: the forge's `at_call` reads the record and finds the intent there, a lost
+   `lem.app.landing.merge.act` (the lock, the world read again, `merge.locked`) twice, over a
+   real workspace that both calls read and write (`tests/unit/task/spaces.py: workspace`, with
+   the task's record in its state) and `lem.app.wiring.bound` set to `fake_ports(ModelGit,
+   LocalForge)`, as `tests/unit/board/acts/conftest.py: board_of` does; the context of
+   `tests/unit/landing/test_base_rebuild.py` has no workspace, and `merge_lock.held` and
+   `frame.Context.again` read `workspace.state` (decision 4 of the task, question 9): the forge's `at_call` reads the record and finds the intent there, a lost
    answer (`Unanswered`) keeps the intent, and the second `act` is refused with `intent` and makes
    no forge call. A second call of `merge_called.called` itself proves nothing, since the check
    that stops it is in `merge.locked`. The kept journey
@@ -212,7 +215,9 @@ word):
    `workspace.state`, which `frame.Context.again` reads too. The defender had no refutation. Open:
    the plan's text as it stands, against a context over a real workspace
    (`tests/unit/task/spaces.py: workspace`, with `wiring.bound` set to `fake_ports`, as
-   `tests/unit/board/acts/conftest.py: board_of` does). `stages/plan.md`, step 5, takes it.
+   `tests/unit/board/acts/conftest.py: board_of` does). `stages/plan.md`, step 5, took it: the
+   gate judged it checkable (the code shows the first context stops at `workspace.state`), and
+   decision 4 of the task, `--by gate`, took the real workspace, written into task 4.
 10. **C040: no row for the merged result.** Settled: rows for `MergeDone` and `MergeTaken`
     (1910d2a71). Settled by the two, not checked by the review.
 11. **C035: kept tests hold the clean carry and the changed criterion.** Settled: the table names
