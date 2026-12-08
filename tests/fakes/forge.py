@@ -23,7 +23,6 @@ from msgspec.structs import replace
 from lem.kernel import clock
 from lem.model.landing.queue_evidence import Event
 from lem.ports.faults import Unanswered
-from lem.ports.forge_comment import Comment
 from lem.ports.forge_facts import (
     MergeBehind,
     MergeDenied,
@@ -42,6 +41,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from fakes.git import Landed
+    from lem.ports.forge_comment import Comment
 
 # What gh says first when GitHub shows the head behind its base and a rule of the base branch
 # wants it up to date (gh 2.101.0, `pkg/cmd/pr/merge/merge.go`, `blockedReason`, read
@@ -205,6 +205,10 @@ class LocalForge:
             raise Unanswered("gh", f"no pull request {number}")
         if not picture.is_file():
             raise Unanswered("gh", f"no file {picture} to attach")
+        # Imported here, not at the top, so that a test that imports the fake starts on a base
+        # with no comment in its port and fails on its own assertion.
+        from lem.ports.forge_comment import Comment
+
         self.comment_ids += 1
         self.notes.setdefault(number, []).append(
             Comment(id=self.comment_ids, body=body)

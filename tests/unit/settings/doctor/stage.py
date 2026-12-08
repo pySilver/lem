@@ -8,10 +8,10 @@ asked for, and a joined machine's board answers from `boards`.
 """
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor.look import Look
+from lem.cli.doctor.look import Look, looked
 from unit.plannotator.stand_in import StandIn, status_of
 
 if TYPE_CHECKING:
@@ -109,22 +109,22 @@ class Stage:
         return stand_in
 
     def look(self, folder: Path | None = None, **environ: str) -> Look:
-        """The look of a call from `folder` (the work folder when None)."""
+        """The look of a call from `folder` (the work folder when None). The folder of apps
+        comes through `LEM_APPS`, as `looked` reads it for a call of `lem doctor`."""
         given = {
             "HOME": str(self.home),
             "PATH": str(self.bin),
             "XDG_CONFIG_HOME": str(self.config),
+            "LEM_APPS": str(self.apps),
             **self.extra,
             **environ,
         }
-        return Look(
-            environ=given,
+        return replace(
+            looked(given, folder or self.work),
             home=self.home,
-            folder=folder or self.work,
             executable=self.app / "bin" / "python",
             prefix=self.app,
             brews=(self.brew,),
-            apps=self.apps,
             status=self.status,
             peer_live=self.peer_live,
         )

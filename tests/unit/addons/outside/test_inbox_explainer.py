@@ -163,8 +163,10 @@ def made(here: Here, slug: str, tip: str = TIP, *, old: bool = False) -> None:
     folder = here.folder(slug) / explainer.FOLDER / tip
     folder.mkdir(parents=True, exist_ok=True)
     (folder / explainer.PAGE).write_text("<html>the page</html>", encoding="utf-8")
-    page = Page(tip=tip, made=True, at=NOW, round=1)
-    body = OLD_PAGE.replace("TIP", tip).encode() if old else msgspec.json.encode(page)
+    if old:
+        body = OLD_PAGE.replace("TIP", tip).encode()
+    else:
+        body = msgspec.json.encode(Page(tip=tip, made=True, at=NOW, round=1))
     (folder / explainer.RECORD).write_bytes(body)
 
 

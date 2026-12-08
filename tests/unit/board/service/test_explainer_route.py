@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.records import record
-from lem.model.task.explainer_address import address
 from lem.store import tasks
 from unit.board.pages.markup import Node, Parsed
 from unit.board.service.given import DOOR, MAC, MAIN, OWNER
@@ -96,6 +95,10 @@ def test_criterion_7_the_overview_lists_the_explainers_and_a_click_opens_one_ove
 def test_the_address_the_questions_link_to_opens_the_view_at_the_mac_and_through_the_door(
     opened: Board,
 ) -> None:
+    # Imported here, so that the tests of criteria 7 and 10, which do not call it, reach the
+    # board's route on a base that lacks the module.
+    from lem.model.task.explainer_address import address
+
     folder = made(opened)
     local = address(
         f"http://127.0.0.1:{MAIN}", "studio", "shop", SLUG, "criteria-1.html"

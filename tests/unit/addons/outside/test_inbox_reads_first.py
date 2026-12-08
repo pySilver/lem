@@ -99,7 +99,8 @@ def stop_20(
     here: Here, document: str = DOCUMENT, explainer: str | None = None
 ) -> source.RowFacts:
     """Safety stop 20 of the task, which holds it, with its document `document` in the task's
-    folder and the page `explainer` on its record."""
+    folder and the page `explainer` on its record. A stop with no page is built without the
+    key, so that a case of criteria 13 and 14 reaches its own assertion on a base that lacks it."""
     tripped = Breaker(
         id=20,
         at=NOW,
@@ -107,8 +108,9 @@ def stop_20(
         what=WHAT,
         document="breaker-20.md",
         handoff="handoff.md",
-        explainer=explainer,
     )
+    if explainer is not None:
+        tripped = replace(tripped, explainer=explainer)
     (here.folder(SLUG) / "breaker-20.md").write_text(document, encoding="utf-8")
     hold = BreakerHold(number=20, since=NOW)
     return facts_of("breaker", status="building", decisions=(tripped,), hold=hold)
