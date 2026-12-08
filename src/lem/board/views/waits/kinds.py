@@ -9,6 +9,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.app.sessions.acts import Open
+from lem.model.landing import review_stop
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -62,13 +63,21 @@ def said(seen: Seen, row: Row) -> Said:
     if row.kind in {"session", "stopped"}:
         return Said(BAD, ALERT, session_note(seen, row))
     if row.kind == "blocked":
-        note = "since Lem stopped it" if row.say else "since it stopped"
-        return Said(BAD, ALERT, note)
+        return blocked_said(seen, row)
     if row.kind == "after_dropped":
         after = " and ".join(row.after)
         verb = "were" if len(row.after) > 1 else "was"
         return Said(YOU, "user", f"since {after} {verb} dropped")
     return merge_said(seen, row)
+
+
+def blocked_said(seen: Seen, row: Row) -> Said:
+    """A block: the review's stop waits for the owner's answer, in the look of his question;
+    any other block is a fault."""
+    if review_stop.waiting(seen.record.task) is not None:
+        return Said(YOU, "user", "since the review stopped it")
+    note = "since Lem stopped it" if row.say else "since it stopped"
+    return Said(BAD, ALERT, note)
 
 
 def asked_said(found: Said, row: Row) -> Said:

@@ -1,7 +1,8 @@
 """The notices at the top of the sidebar (`board_pages.notices` on `main`): demo data, the owner's
 "busy" on the machine (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, criterion 7:
 "You are busy since 08:00", at the clock time the board shows), and each blocked task with its
-line."""
+line. The review's stop is no notice: it is a question that waits for the owner, whose row is
+in what waits for him (`waits/kinds.py`), as a question's row is."""
 
 from typing import TYPE_CHECKING
 
@@ -9,6 +10,7 @@ from lem.board.inputs import clock
 from lem.board.inputs.names import task_href, title_of
 from lem.board.inputs.sidebar import Notice
 from lem.board.views import telling, words
+from lem.model.landing import review_stop
 from lem.records.holds import Blocked, ReleaseHold
 
 if TYPE_CHECKING:
@@ -49,10 +51,12 @@ def busy(world: World) -> Notice | None:
 
 
 def stopped(seen: Seen) -> bool:
-    """Whether a task that did not end is blocked, or began two releases back."""
+    """Whether a task that did not end is blocked, or began two releases back; a task the
+    review's stop holds waits for the owner's answer, and is not blocked."""
     task = seen.record.task
     ended = task.status in {"landed", "answered", "dropped"}
-    return not ended and isinstance(task.hold, Blocked | ReleaseHold)
+    held = isinstance(task.hold, Blocked | ReleaseHold)
+    return not ended and held and review_stop.waiting(task) is None
 
 
 def blocked(world: World, seen: Seen) -> Notice:
