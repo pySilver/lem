@@ -52,7 +52,7 @@ def picture_ready(context: Context) -> Picture:
     """The picture of the page of the tip in the landing's round; refused when the page or the
     picture is not there."""
     # The proposal is due only after a checked worktree supplies its tip.
-    tip = context.world.tip or ""  # pragma: no mutate
+    tip = context.world.tip or ""
     slug = context.record.task.slug
     landing_round = (context.record.landing or Landing()).round
     why = explainer_picture.unready(
