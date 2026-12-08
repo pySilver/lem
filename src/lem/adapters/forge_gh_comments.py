@@ -1,6 +1,7 @@
-"""The comments of a pull request's conversation through `gh` (`ForgeComments`): the list, read
-whole through `gh api` page by page with each comment's author, a new comment with one picture
-attached, the delete of one by its id, and the login of the account gh runs as (`gh api user`).
+"""The comments of a pull request's conversation through `gh` (the comment methods of
+`ForgeRefs`): the list, read whole through `gh api` page by page with each comment's author, a new
+comment with one picture attached, the delete of one by its id, and the login of the account gh
+runs as (`gh api user`).
 
 A pull request's conversation is its issue's comments on GitHub's REST API
 (`repos/OWNER/NAME/issues/N/comments`). The text goes to `gh pr comment` on its standard input,
