@@ -11,6 +11,7 @@ Size: full, because a check found that Lem's refusal of a push drops the words o
    2. The same repository and hook with a branch whose commits never add that line: the same push succeeds, and the branch is on the bare remote.
    3. The same hook in a folder of the branch that `core.hooksPath` names by a relative path, and none in `.git/hooks`: the push of step 1 fails the same way.
    4. The same folder only in the main checkout, ignored by git, so that the worktree does not have it: the push of step 1 runs no hook and succeeds, which is why the page names the condition.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_git.py` in `tests/contract/test_git.py`
 2. When the project's pre-push hook refuses the push of a task's branch, Lem's refusal holds each line the hook printed, on its standard output and on its standard error, beside git's own line, and its fix says to tell the owner what the hook said, that the hook is never skipped, that when the hook reads each commit of the push (a secret scan does) what it found must leave each commit of the branch that holds it and not only the last one, and that the step runs again once the cause is gone.
    1. Task fix-login's landing pushes its branch `fix/fix-login`.
    2. The project's pre-push hook prints "1 finding" on its standard output and "secret found in config.py at commit 1a2b3c4" on its standard error, and exits 1.
@@ -18,7 +19,10 @@ Size: full, because a check found that Lem's refusal of a push drops the words o
    4. Lem refuses with `git-refused`: its why names the branch and holds "1 finding", "secret found in config.py at commit 1a2b3c4" and git's line.
    5. Its fix says to tell the owner what the hook said, that the hook is never skipped, that when the hook reads each commit of the push what it found must leave each commit of `fix/fix-login` that holds it and not only the last one, and that `lem land next fix-login` names the step again once the cause is gone.
    6. A push that origin's move refuses (the lease) keeps its words and its fix as today: `lem land next fix-login` names what origin holds now.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_git.py` in `tests/contract/test_git.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_propose.py` in `tests/unit/landing/test_propose.py`
 3. The same part of `docs/settings.md` tells the developer to set his scanner to name where it found a secret (the file, the line, the commit) and never to print the secret's value, because Lem gives the hook's whole output to the agent of the task's session in its refusal and removes no value from it; and it names each place where Lem keeps those words.
+   - no test: a sentence of a document
 
 ## How it works
 
