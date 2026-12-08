@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
     from lem.records.base import Moment
     from lem.records.record import Record
-    from lem.records.task import Status, Task
+    from lem.records.task import Status
 
 
 def may(folder: Path, slug: str) -> queue.May:
@@ -54,10 +54,13 @@ def started(
     return holds.moved(unqueued, status=status, line=line, now=now)
 
 
-def startable(task: Task) -> None:
-    """Refuse his word over a task that is not queued, or that a park or a seat's block
-    holds."""
-    held = table.held_refusal(task, "building")
+def startable(record: Record) -> None:
+    """Refuse his word over a task that is not queued, that a park or a seat's block holds, or
+    that the stop after review rounds that keep leaving a must-fix holds, with its hold or with
+    none (`table.unheld_stop`)."""
+    task = record.task
+    status = queue.started_in(task)
+    held = table.held_refusal(task, status) or table.unheld_stop(record, status)
     if held is not None:
         raise held
     if task.status != "queued":
@@ -78,7 +81,7 @@ def start(folder: Path, slug: str, words: str) -> table.Moved:
     """His "start SLUG now": the queued task starts."""
     state = places.workspace(folder).state
     record = release.checked(state, slug)
-    startable(record.task)
+    startable(record)
     status = queue.started_in(record.task)
     change = change_of(state, record, status, words)
     tasks.update(state, slug, change, record.revision)

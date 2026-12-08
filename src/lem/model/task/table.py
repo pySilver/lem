@@ -169,10 +169,10 @@ def gate(record: Record, status: Status, every: tuple[Record, ...]) -> Refusal |
     """The refusals that read past the task: a queue a move may not go around (the owner's
     word or the end of the task it waits for lifts it), a track that no longer changes
     once the task's pull request exists, and the stop with no hold on the task
-    (`unheld_stop`)."""
+    (`unheld_stop`), which a move out of the queue meets before the queue."""
     task = record.task
     if task.status == "queued" and status in {"shaping", "building"}:
-        return queue.behind(task, every)
+        return unheld_stop(record, status) or queue.behind(task, every)
     pull = record.landing.pull if record.landing else None
     if status == "shaping" and pull is not None:
         return Refusal(

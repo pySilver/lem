@@ -13,7 +13,7 @@ import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import following, review_changes, review_stop, stop_answer
-from lem.app.tasks import building, move, planned
+from lem.app.tasks import building, move, planned, start
 from lem.kernel.errors import Refusal
 from lem.model.landing import phases, review_run
 from lem.model.landing import review_stop as stop_hold
@@ -358,6 +358,46 @@ def test_the_stop_with_no_hold_on_a_planned_task_refuses_its_build(
         UNHELD_FIX,
     )
     assert tasks.read(where.state, SLUG).task.status == "planned"
+
+
+def queued(where: Workspace) -> None:
+    """Create the task of PR 242 that moves of the release before took to queued after its
+    third round, with no hold and nothing it waits behind."""
+    record = pr_242()
+    tasks.create(
+        where.state, replace(record, task=replace(record.task, status="queued"))
+    )
+
+
+@pytest.mark.parametrize("status", ["building", "shaping"])
+def test_the_stop_with_no_hold_on_a_queued_task_refuses_its_move_out_of_the_queue(
+    tmp_path: Path, status: Status
+) -> None:
+    where = workspace(tmp_path / "repo")
+    queued(where)
+    with pytest.raises(Refusal) as error:
+        move.moved(where.checkout, SLUG, status, ())
+    assert (error.value.code, error.value.why, error.value.fix) == (
+        "review-stop",
+        f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
+        UNHELD_FIX,
+    )
+    assert tasks.read(where.state, SLUG).task.status == "queued"
+
+
+def test_the_stop_with_no_hold_on_a_queued_task_refuses_the_owners_start(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo")
+    queued(where)
+    with pytest.raises(Refusal) as error:
+        start.start(where.checkout, SLUG, f"start {SLUG} now")
+    assert (error.value.code, error.value.why, error.value.fix) == (
+        "review-stop",
+        f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
+        UNHELD_FIX,
+    )
+    assert tasks.read(where.state, SLUG).task.status == "queued"
 
 
 def test_a_planned_task_under_the_stop_with_no_hold_takes_its_hold_and_his_answer(
