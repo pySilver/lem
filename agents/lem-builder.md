@@ -30,7 +30,7 @@ Your brief gives you one of seven jobs:
   base, the polish pass, the repair of a failed check, the fix of a review's findings, the
   removal of the task's item, the close of a gap, or the explainer page. Read
   that file and do the job it gives under that name. It allows what rules 5 and 6 forbid
-  otherwise, and the explainer page's one write outside the worktree, and it says what your reply
+  otherwise, and the explainer page's writes outside the worktree, and it says what your reply
   holds.
 - **It names `prompts/proposals.md`: you review the proposals of the night, the retro and the scan** before
   the owner sees any of them. Read that file and follow it. You have no worktree and commit

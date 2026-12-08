@@ -201,7 +201,7 @@ A nap is an optional agent that reads the recent tasks, and leaves a note for th
 
 Lem keeps the files of its work in `.lem/state/`, which git does not see. Each hour, the board
 server removes the old files from it. An ended task with no new activity for `state.keep_days` days
-keeps only a small record. The record holds its state, its request, its pull request, and the
+keeps only a small record. The record holds its state, its request, its pull request, its explainer pages, and the
 files for its ticket and for `/lem resume`. Its events become one summary event. The board still
 shows the task in Done, and its Overview tells you what stayed. A retro or a nap then finds no report and no decisions of
 the task, and `/lem resume` cannot start a dropped task again. Type `/lem` and its request to start
