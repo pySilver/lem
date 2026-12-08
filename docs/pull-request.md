@@ -22,8 +22,9 @@ A pull request is not green when one of these is true:
   review agrees with the reason, the pull request lists the file with the reason and the review's
   word, and it stays green;
 - the review left a must-fix after two rounds, or no reviewer answered;
-- the review did not say that the test of a criterion failed on the old code because the change
-  is absent. For example, the test stopped before it ran, because a helper file was not there;
+- the review did not say that a criterion's test ran on the branch and failed on the old code
+  because the change is absent. For example, the test stopped before it ran, because a
+  helper file was not there. Or the test was skipped on the branch;
 - a criterion changed during the build. You can clear this reason if you approve the revised
   criteria. Lem also omits this reason for a change you make through a breaker, after you answer
   Yes or No to that change;

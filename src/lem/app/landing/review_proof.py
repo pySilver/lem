@@ -19,8 +19,8 @@ class Proven(Frozen, frozen=True, kw_only=True):
     """One test of a criterion as the review is told of it: the criterion, its command, the
     files of its line, its exit on the base, the file that keeps the end of what it printed
     there (`printed`) and the one that keeps the end of what it printed on the branch
-    (`branch_printed`), each None for a run of the release before, and the digest of its
-    evidence, which the review's verdict gives back (`green_proof.evidence`)."""
+    (`branch_printed`, None for a run of the release before, which kept none), and the digest
+    of its evidence, which the review's verdict gives back (`green_proof.evidence`)."""
 
     criterion: int
     command: str
