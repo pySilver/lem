@@ -65,6 +65,12 @@ Raised, not argued: task 1's file list leaves out `tests/conftest.py`, where `Li
 
 No repair added a mechanism (a guard, a lock, a flag, a job, a retry, a cache), and no addition was refused.
 
+Decisions of the ladder, each settled by the gate (`lem decisions`, this task):
+
+- Decision 14, question 3: B, "every level chosen" whenever `Choice.every` is set and the run stopped, a changed test entry or an unread diff, and "no result" with each level's why (`f5ef7ed5f`). Checkable: criterion 1 asks the line to name each level that did not run, and task 1's own text promised the why.
+- Decision 15, question 2: B, a third scratch case red on the base at the comparison's own assertion: a landing's unit run on a copy of `test_repository.py`, with a `plugin.json` at another number, shows no failed comparison (`e693441b7`). Checkable: `prompts/review.md`, step 7, judges an argparse refusal on the base as a selector that ran no test.
+- Decision 16, question 6: A, the plan as the talk left it. Cheap: the note fails nothing, and a reversal edits one function and its cases; B (remove the bold marks, name each entry by its line) was the reviewer's position.
+
 What changed in the plan: task 1, the last line part by part (question 3); task 2, the checkout's path and two scratch runs of the release level (question 2); task 3, the cut of a mixed assertion and the lines under `## The bar` (question 4), the 9,000-word count (question 5), the sentence parser and the note's entries (question 6); task 4, the two probes to `histories` and the worker rule in `test_entry.py` (question 1); task 5, `small.md` and the journey sentences of "Checks" (question 7); task 6, three rules in place of two, and `## The bar` with them (question 8).
 
 ## Decisions the plan takes
