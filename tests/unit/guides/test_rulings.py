@@ -442,3 +442,11 @@ def test_the_rulings_say_the_scan_is_the_one_read_across_repositories_and_files_
     retro = bullet_of("- **The retro reads this repository's task transcripts")
     assert "stays outside Lem" not in retro
     assert "the read across repositories is the scan's alone" in retro
+
+
+def test_the_agreed_paths_of_lem_s_improvements_name_the_scan_s_proposal() -> None:
+    paths = bullet_of(
+        "- **A project that uses Lem gets Lem's improvements only through the agreed paths"
+    )
+    assert "A proposal of the night, the retro or the scan across repositories" in paths
+    assert paths.endswith("(2026-11-23, 2026-12-07)")

@@ -351,8 +351,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   night's file, and the scheduled retro takes no free hour: "Those proposals should go through
   reviewer Agent and eventually my “yes” first". (2026-11-23)
 - **A project that uses Lem gets Lem's improvements only through the agreed paths.** A proposal of
-  the night or the retro, the reviewer's read, a backlog item he starts as a task, and its pull
-  request. (2026-11-23)
+  the night, the retro or the scan across repositories, the reviewer's read, a backlog item he
+  starts as a task, and its pull request. (2026-11-23, 2026-12-07)
 - **Lem naps, and the naps are Lem's look back over its own memory.** An optional part, after his
   own nap brief, and the retro reads its waking note. (2026-11-17, 2026-11-21)
 - **The lessons, the retro and Jev stay; a night that builds a backlog item ends as a pull request;
