@@ -5,6 +5,9 @@
 The run is a JSON object, `{"read": WHAT IT READ, "proposals": [{"area", "move", "body",
 "source", "where"}, ...]}`, from the file or from standard input; its proposals get the numbers
 after those of the day's record (`addons/proposals/adding.py`).
+
+`--kind scan` is refused: only `lem scan end` writes a scan's proposals, each with the sessions
+its code counted, so that none exists without them.
 """
 
 import datetime as dt
@@ -20,7 +23,7 @@ from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.store import places
 
-type Kind = Literal["night", "retro"]
+type Kind = Literal["night", "retro", "scan"]
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -35,7 +38,14 @@ RUN = '{"read": WHAT THE RUN READ, "proposals": [{"area", "move", "body", "sourc
 
 
 def run(call: Call) -> adding.Added:
-    """Add the run to the record of its day."""
+    """Add the run to the record of its day; refused for the kind `scan`."""
+    if call.kind == "scan":
+        raise Refusal(
+            "kind-scan",
+            "a scan's proposals are written only by lem scan end, which counts the sessions "
+            "of each one",
+            "add the night's or the retro's run here; a scan files its own",
+        )
     now = clock.now()
     day = day_of(call.date, now)
     state = places.state_of(places.workspace(place.folder()).checkout)
@@ -62,7 +72,7 @@ COMMAND = click.Command(
             ["--kind"],
             required=True,
             type=choice(Kind),
-            help="the run: the night or the retro",
+            help="the run: the night or the retro (a scan's come from lem scan end)",
         ),
         click.Option(["--date"], help="the run's day (default: today, in UTC)"),
         click.Option(

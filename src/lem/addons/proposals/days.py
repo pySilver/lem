@@ -18,12 +18,14 @@ from lem.addons.proposals.record import DayRecord, Kind
 from lem.kernel import files
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
     from pathlib import Path
 
 # The folder of each kind of run in the state folder.
 FOLDERS: MappingProxyType[Kind, str] = MappingProxyType(
-    {"night": "night", "retro": "retros"}
+    {"night": "night", "retro": "retros", "scan": "scans"}
 )
+KINDS: tuple[Kind, ...] = tuple(FOLDERS)
 type Found = tuple[Kind, Path, DayRecord]
 
 
@@ -56,11 +58,12 @@ def write(path: Path, record: DayRecord) -> None:
     files.write_whole(path, b"".join((formatted, b"\n")))
 
 
-def every(state: Path) -> tuple[Found, ...]:
-    """Every record of the state folder, the night's and the retro's, oldest day first."""
+def every(state: Path, kinds: Iterable[Kind] = KINDS) -> tuple[Found, ...]:
+    """Every record of the state folder of the `kinds`, by default the night's, the retro's and
+    the scan's, oldest day first."""
     found: list[Found] = []
-    for kind, folder in FOLDERS.items():
-        for path in sorted((state / folder).glob("*.json")):
+    for kind in kinds:
+        for path in sorted((state / FOLDERS[kind]).glob("*.json")):
             record = read(path, kind) if dated(path) else None
             if record is None:
                 raise refusals.unreadable(

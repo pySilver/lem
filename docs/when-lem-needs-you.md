@@ -249,7 +249,7 @@ merge agent makes sends you no message. The weekly digest tells you about it.
 
 ## What Lem tells you
 
-Two messages in your Inbox ask you nothing:
+Three messages in your Inbox ask you nothing:
 
 - **The weekly digest.** On Monday at 08:00 local time, or when it next starts, the board server
   of each computer sends one message for each repository. It lists each task that merged on that
@@ -267,6 +267,10 @@ Two messages in your Inbox ask you nothing:
     became. A note on a line of the file goes to the item of that proposal on the board, and the
     next retro reads it. A note starts no task and drops no item.
 
+- **The proposals of the scan.** Each run of [the scan](scan.md) that filed proposals sends one
+    message when all its proposals have a verdict. Its file lists each repository with its
+    proposals, their verdicts and their items. A note on this file does not go to the item.
+
 ## What waits for you
 
 Type `/lem` for the board and one list. Each task that waits for you is one entry, with its
@@ -278,9 +282,9 @@ then plans to read, then merges. In a group, the oldest wait comes first.
 
 A task is on the list only while it waits for you: not while its session works on your answer.
 A careful change that the merge agent merged is in **Done**, and its Overview shows the review of
-the merge agent. What the [night and the retro](night.md) propose waits in the board's
-[**Backlog**](board.md#the-reviewers-items), and [a message](#what-lem-tells-you) tells you about
-it.
+the merge agent. What the [night and the retro](night.md) and [the scan](scan.md) propose waits
+in the board's [**Backlog**](board.md#the-reviewers-items), and [a message](#what-lem-tells-you)
+tells you about it.
 
 The board shows the same list in its view **Waits for you**. Click a stack to show a row for each
 thing. Click a row to go to the session of its task.

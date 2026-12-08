@@ -131,5 +131,7 @@ skill. "Let's brainstorm this" starts `interview-me`. "Argue both sides" starts 
 | `/lem panel docs/backlog/export-drops-custom-columns.md` | you want the personas to read a text |
 
 Lem needs your yes at setup to schedule [`/lem retro` or `/lem night`](night.md).
+[`/lem scan`](scan.md) reads the task sessions of all the repositories on this computer, and runs
+only when you start it.
 
 Lem has the [MIT License](https://github.com/pySilver/lem/blob/main/LICENSE).

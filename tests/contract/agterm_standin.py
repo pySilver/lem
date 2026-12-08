@@ -30,7 +30,8 @@ ends between the list and the attach. This tree's
 `group_attach = false` is an app too old for a group attach, and `old_cli = true` an agtermctl
 that does not know `--companions`. `windows` names this Mac's open windows (`W1` alone when it
 names none, and then a call's window places nothing); a session's `window` places it, and
-`tree --window` and `session select --window` read it.
+`tree --window` and `session select --window` read it; `mirrors` names more open windows, each
+of another Mac, which `window list` gives with its `remote`.
 `restore mode` answers in the owner's own form of 2026-11-27.
 """
 
@@ -372,6 +373,9 @@ elif args[:2] == ["restore", "mode"]:
 elif args[:2] == ["window", "list"]:
     print(json.dumps({"ok": True, "result": {"windows": [
         {"id": one, "name": one, "open": True} for one in tree.get("windows", ["W1"])
+    ] + [
+        {"id": one, "name": one, "open": True, "remote": {"host": "far"}}
+        for one in tree.get("mirrors", [])
     ]}}))
 elif args[:2] == ["zmx", "tree"]:
     far = farther(args[2])

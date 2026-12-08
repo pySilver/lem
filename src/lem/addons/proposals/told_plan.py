@@ -7,7 +7,8 @@ verdict and some of which no told file names yet: one new file `KIND-DAY-N.md` w
 proposals, `N` after the sends of that record already there. A record with a proposal that has
 no verdict yet sends nothing and says which ones wait, so a night judged a day later is told by
 the first retro after its verdicts. A record with no proposal sends nothing; the newest record
-of each kind says so, and an older one is still.
+of each kind says so, and an older one is still. A record of `scans/` is not told here: the scan
+that filed its proposals tells them in its own one message, so none reaches the owner twice.
 """
 
 from typing import TYPE_CHECKING
@@ -21,7 +22,7 @@ from lem.store import reviewer_items
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.addons.proposals.record import DayRecord
+    from lem.addons.proposals.record import DayRecord, Kind
 
 
 class Held(Frozen, frozen=True, kw_only=True):
@@ -32,6 +33,9 @@ class Held(Frozen, frozen=True, kw_only=True):
 
 
 type Planned = tuple[tuple[told_sends.Send, ...], tuple[Held, ...]]
+
+# The kinds whose records `lem proposals tell` sends; the scan sends its own.
+TOLD: tuple[Kind, ...] = ("night", "retro")
 
 
 def refuted_paths(state: Path) -> dict[str, str]:
@@ -89,8 +93,9 @@ def told_of(
 def outcomes_of(
     state: Path, sends: told_sends.Sends
 ) -> list[told_sends.Send | Held | None]:
-    """What each record of the state folder tells, oldest day first."""
-    records = days.every(state)
+    """What each record of the state folder tells, oldest day first; a scan's record tells
+    nothing here."""
+    records = days.every(state, TOLD)
     latest = set({kind: path for kind, path, _ in records}.values())
     return [told_of(state, sends, found, latest) for found in records]
 

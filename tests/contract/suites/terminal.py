@@ -93,4 +93,5 @@ class TerminalContract:
         grounds = terminal.foregrounds()
         assert list(grounds) == [made]
         assert grounds[made]
+        assert terminal.everywhere() == grounds
         assert terminal.here() is None

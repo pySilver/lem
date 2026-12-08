@@ -10,7 +10,7 @@ from lem.board.views.backlog.days import day_of
 if TYPE_CHECKING:
     from lem.board.views.backlog_read import Entry
 
-REVIEWER = "added by the reviewer of the night's and the retro's proposals"
+REVIEWER = "added by the reviewer of the proposals of the night, the retro and the scan"
 
 
 def added_of(entry: Entry) -> Added | None:

@@ -2,7 +2,7 @@
 
 Lem keeps no record of the jobs it added, and the jobs file is the developer's own, with his
 comments, so Lem never writes it: it names each job that runs the program `lem` or sends
-`/lem night` or `/lem retro` to an agent, and the one step that removes it. cronn reads
+`/lem night`, `/lem retro` or `/lem scan` to an agent, and the one step that removes it. cronn reads
 `crontab.yml` again every 10 s, and its status names no job, only its command and schedule
 (the `cronn` skill, read 2026-11-27).
 """
@@ -25,7 +25,7 @@ if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
     from lem.cli.uninstall.report import Report
 
-STAGE = re.compile(r"/lem (?:night|retro)\b")
+STAGE = re.compile(r"/lem (?:night|retro|scan)\b")
 ASSIGNMENT = re.compile(r"[A-Za-z_][A-Za-z0-9_]*=.*", re.DOTALL)
 # The words before a program that leave it the program: `exec lem`, `env lem`.
 PREFIXES = frozenset(("exec", "env", "command"))

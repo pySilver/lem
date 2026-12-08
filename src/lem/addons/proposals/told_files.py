@@ -9,8 +9,8 @@ every text of a proposal or of the reviewer goes in as a quote, `> ` before each
 proposal of a line is the nearest Lem heading at or above it (the plan of 2026-12-05, decision
 10): a note on a heading is a note on its proposal, and a note on the title's lines is on none.
 
-The folder is apart from `night/` and `retros/`, whose every `*.json` `days.every` reads as a
-day's record, in this release and in the release before.
+The folder is apart from `night/`, `retros/` and `scans/`, whose every `*.json` `days.every`
+reads as a day's record (the release before reads no `scans/`).
 """
 
 import datetime as dt

@@ -419,3 +419,34 @@ def test_the_load_gate_holds_a_tasks_test_runs_by_the_ruling_of_2026_11_30() -> 
     assert "load gate for a builder's tests" not in flat(
         LIST.read_text(encoding="utf-8")
     )
+
+
+def test_the_rulings_say_the_scan_is_the_one_read_across_repositories_and_files_what_comes_back() -> (
+    None
+):
+    one = bullet_of("- **One Lem for one repository")
+    assert (
+        '"lem should work per project and I want it also run a global cross-project'
+        ' (singleton) scan too"' in one
+    )
+    assert "`/lem scan` is Lem's one read across repositories" in one
+    assert one.endswith("(2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07)")
+    scan = bullet_of(
+        "- **The scan across repositories files a finding only when it comes back"
+    )
+    assert "as one proposal for its cause" in scan
+    assert (
+        "in two tasks or more, or in two repositories or more (the form is the session's)"
+        in scan
+    )
+    retro = bullet_of("- **The retro reads this repository's task transcripts")
+    assert "stays outside Lem" not in retro
+    assert "the read across repositories is the scan's alone" in retro
+
+
+def test_the_agreed_paths_of_lem_s_improvements_name_the_scan_s_proposal() -> None:
+    paths = bullet_of(
+        "- **A project that uses Lem gets Lem's improvements only through the agreed paths"
+    )
+    assert "A proposal of the night, the retro or the scan across repositories" in paths
+    assert paths.endswith("(2026-11-23, 2026-12-07)")

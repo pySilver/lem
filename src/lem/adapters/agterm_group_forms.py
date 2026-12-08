@@ -11,10 +11,13 @@ import msgspec
 
 
 class Window(msgspec.Struct, frozen=True, kw_only=True):
-    """A window of this Mac's agterm, and whether it is open."""
+    """A window of this Mac's agterm, whether it is open, and what it names of the Mac it
+    mirrors (its ssh destination, its window there), None for a window of this Mac's own
+    sessions."""
 
     id: str
     open: bool = True
+    remote: dict[str, object] | None = None
 
 
 class Windowed(msgspec.Struct, frozen=True, kw_only=True):

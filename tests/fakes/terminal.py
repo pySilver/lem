@@ -6,7 +6,8 @@ waits in the session's mailbox until a test marks it `read`; a session's foregro
 opening's command until a test sets another; `caller` is the session the command runs in. A page
 shown in a session's overlay is listed there by its page id (`overlaid`) until it closes; a test
 closes it as the owner does by taking it off that list, and `presenting` names the sessions
-another Mac presents.
+another Mac presents. `panes` are the sessions of the command's window; `elsewhere` holds the
+programs of the sessions of this Mac's other windows, which only `everywhere` reads.
 """
 
 from dataclasses import dataclass, field
@@ -41,6 +42,7 @@ class FakeTerminal:
     overlaid: dict[str, list[str]] = field(default_factory=dict)
     pages_opened: list[tuple[str, str]] = field(default_factory=list)
     presenting: set[str] = field(default_factory=set)
+    elsewhere: dict[str, Foreground] = field(default_factory=dict)
 
     def known(self, session: str) -> Pane:
         """The session `session`, or the fault agtermctl gives for one that is gone."""
@@ -101,6 +103,11 @@ class FakeTerminal:
 
     def foregrounds(self) -> dict[str, Foreground]:
         return {session: self.grounds.get(session) for session in self.panes}
+
+    def everywhere(self) -> dict[str, Foreground] | Unreadable:
+        if self.unreadable is not None:
+            return Unreadable(why=self.unreadable)
+        return {**self.foregrounds(), **self.elsewhere}
 
     def here(self) -> str | None:
         return self.caller
