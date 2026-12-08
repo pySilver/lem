@@ -13,11 +13,11 @@
 total = 115260
 
 "agents/lem-builder.md" = 2434
-"skills/lem/SKILL.md" = 7189
+"skills/lem/SKILL.md" = 7191
 "skills/lem/harness/README.md" = 1640
 "skills/lem/harness/claude-code/ask-experts.md" = 658
 "skills/lem/harness/claude-code/ask-merger.md" = 712
-"skills/lem/harness/claude-code/ask-owner.md" = 4857
+"skills/lem/harness/claude-code/ask-owner.md" = 4855
 "skills/lem/harness/claude-code/correction-hook.md" = 482
 "skills/lem/harness/claude-code/onboarding.md" = 483
 "skills/lem/harness/claude-code/owner-steps.md" = 315
