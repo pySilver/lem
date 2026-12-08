@@ -98,9 +98,10 @@ task.
      which "Waits for you" shows and the board's server sends to his Inbox. Say its `say` as it
      is, and ask nothing more; his answer comes from the Inbox (`inbox-reply`) or typed here.
      Write his answer into `task.md`, add one line to the brief, `tried before:` with the
-     report's tries, and start a fresh investigator from step 1. An autonomous task holds nothing
-     and asks nothing: it ends as *not a bug* does, its line naming the fact it lacks and
-     `/lem new` with the report's path and that fact.
+     report's tries, and start a fresh investigator from step 1. An autonomous task off the
+     night's path holds nothing and asks nothing: it ends as *not a bug* does, its line naming the
+     fact it lacks and `/lem new` with the report's path and that fact. A night's task holds for
+     the fact as above.
    - *answer*, for a question: show him the answer as the report gives it, with where each
      part was read.
 
@@ -108,8 +109,8 @@ task.
    *Not a bug* and *answer* end alike. A choice the report leaves him goes through `ask-owner`
    first: one choice block, the recommended option first, each label the change in a few words,
    never a bare letter (the record keeps only the label), and each step with who takes it ("Lem
-   runs `lem serve door on` for you", "You run it at your Mac"). In an autonomous task `lem ask
-   put` refuses it (`autonomous`): log the recommended option, `lem decisions log SLUG --by
+   runs `lem serve door on` for you", "You run it at your Mac"). In an autonomous task off the
+   night's path `lem ask put` refuses it (`autonomous`): log the recommended option, `lem decisions log SLUG --by
    lem`, as your pick; it starts nothing, since a task from it could reach the merge agent with
    no word of his. Then `lem task move SLUG answered --line "THE LINE"`: the answer in one line,
    and your pick, when you took one, with the report's reason and how he starts it (`/lem new`
