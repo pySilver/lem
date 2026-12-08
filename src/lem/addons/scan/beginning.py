@@ -1,7 +1,9 @@
 """`lem scan begin`: take the claim of the one scan of the Mac, and say what the run reads.
 
-Under the lock `scan/scan.lock`: a claim that stands refuses the run with `running`, since when
-and in which session, and nothing is written; a dead one is taken over, and the claim says so.
+Under the lock `scan/scan.lock`: a claim of another session that stands refuses the run with
+`running`, since when and in which session, and nothing is written; a dead one is taken over, and
+the claim says so. A claim of the caller's own session is taken over too, while its agent runs:
+the owner stopped its run and typed `/lem scan` again there.
 Then each run of a dead scan that did not end makes its filings, before anything is read (the
 plan of 2026-12-08, question 1). Then the run reads the checkouts of the machine's list, and the
 claim keeps what it printed, so that `lem scan end` takes nothing else.
@@ -39,11 +41,16 @@ def finish_dead(folder: Path, now: datetime) -> tuple[Moment, ...]:
     return tuple(one.at for one in runs)
 
 
-def taken_over(terminal: Terminal, before: Claim | None, now: datetime) -> Taken | None:
-    """The dead claim this run takes over, None with no claim; refused while it stands."""
+def taken_over(
+    terminal: Terminal, before: Claim | None, caller: str, now: datetime
+) -> Taken | None:
+    """The claim this run takes over, dead or of the session `caller`, None with no claim;
+    refused while another session's stands."""
     if before is None:
         return None
-    if standing.stands(terminal, before, now):
+    if not claims.mine(before.session, caller) and standing.stands(
+        terminal, before, now
+    ):
         raise standing.running(before)
     return Taken(session=before.session, at=before.at)
 
@@ -71,7 +78,7 @@ def claimed(home: Path, terminal: Terminal, caller: str, now: datetime) -> Claim
     """Take the claim for the session `caller` under the lock, and read what the run reads."""
     folder = claims.folder_of(home)
     with locks.held(folder / claims.LOCK):
-        taken = taken_over(terminal, claims.read(folder), now)
+        taken = taken_over(terminal, claims.read(folder), caller, now)
         claim = claim_of(home, caller, taken, now)
         claims.write(folder, claim)
     return claim

@@ -27,9 +27,9 @@ while its session's agent runs.
      2026-12-07 #3`), its `cause` and its `sessions`;
    - `filed`: each cause a scan filed whose item still waits, by its `checkout`, its `name`, its
      `move` and its `item`; and `refuted`: each one the reviewer refuted, with its `reason`;
-   - `took_over`: the scan whose session had ended, which this run took over, and `finished`:
-     the moments of its runs whose filings this `begin` made first. Say that it took that scan
-     over.
+   - `took_over`: the scan whose session had ended, or the one this session ran before the
+     owner stopped it, which this run took over, and `finished`: the moments of its runs whose
+     filings this `begin` made first. Say that it took that scan over.
 
    A refusal `running` says since when a scan runs and in which session: this run writes
    nothing. Say its line, and go to the end (step 8). Any other refusal names its fix: say its

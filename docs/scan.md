@@ -52,7 +52,8 @@ oldest kept session. `lem uninstall` also removes it, with all of `~/.config/lem
 
 1. The scan takes the claim. While another scan runs, it names that session and the start time,
    and writes nothing. When the session of a scan closed before its end, the next scan takes
-   over and says so.
+   over and says so. When you stop a scan and type `/lem scan` again in its session, the scan
+   starts again there and says that it took over the scan it stopped.
 2. It reads the task sessions, and writes the report and the proposals.
 3. For each repository with a proposal of a scan that has no verdict, one reviewer agent reads
    the proposals. It writes their items, as [after a retro](night.md#the-retro).

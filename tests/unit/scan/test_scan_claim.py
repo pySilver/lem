@@ -147,6 +147,35 @@ def test_the_scan_after_a_dead_one_takes_it_over_and_says_so(tmp_path: Path) -> 
     assert claims.read(mac.folder) == claim
 
 
+def test_a_scan_begun_again_in_its_own_session_takes_its_claim_up_again(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    mac = Mac(tmp_path)
+    lem = mac.checkout("lem")
+    at = dt.datetime(2026, 12, 7, 10, tzinfo=dt.UTC)
+    gift = mac.session(lem, "gift-note", at)
+    export = mac.session(lem, "export-order", at)
+    mac.begin(SCAN)
+
+    def cut(*_: object) -> adding.Added:
+        raise OSError("the owner stopped the agent")
+
+    monkeypatch.setattr(adding, "added", cut)
+    with pytest.raises(OSError, match="the owner stopped the agent"):
+        mac.end(run_of(finding(lem, [(lem, gift), (lem, export)])), SCAN)
+    monkeypatch.undo()
+    claim = mac.begin(SECOND)
+    assert (claim.session, claim.at, claim.finished) == (JOB, SECOND, (SCAN,))
+    assert claim.took_over is not None
+    assert (claim.took_over.session, claim.took_over.at) == (JOB, SCAN)
+    assert claims.read(mac.folder) == claim
+    record = days.read(days.path_of(lem / places.STATE, "scan", SCAN.date()), "scan")
+    assert record is not None
+    assert [one.move for one in record.proposals] == [
+        "Fix: the checks ran from the main checkout"
+    ]
+
+
 def test_a_claim_whose_pane_holds_a_shell_is_dead_but_one_that_starts_is_not(
     tmp_path: Path,
 ) -> None:

@@ -4,7 +4,7 @@ session that runs it, the run's moment, and what `lem scan begin` printed for it
 `lem scan begin` writes it under the lock `scan/scan.lock`, and `lem scan tell` removes it. A
 claim stands while its session is live (`app/sessions/agents.py`, `live`); one whose session left
 agterm's tree, or whose main pane holds only a shell, is taken over by the next `begin`, which
-names it in `took_over`.
+names it in `took_over`, and so is one that a `begin` in its own session finds.
 """
 
 from lem.records.base import Frozen, Moment
@@ -12,7 +12,8 @@ from lem.records.scan_reads import Cause, Checkout, Held, Unread
 
 
 class Taken(Frozen, frozen=True, kw_only=True):
-    """A claim of a scan whose session had ended: its session and its run's moment."""
+    """A claim of a scan whose session had ended, or whose own session began again: its
+    session and its run's moment."""
 
     session: str
     at: Moment
