@@ -3,7 +3,7 @@
 ("go alone", "with me", "busy", "back") and kept on the task's record (`Task.heard`), so that
 such a reply never comes back as a note on an ask that still waits
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 4 and question 9 of its
-plan talk). 0.4.28 or later may drop the test of `Task.heard` with the key."""
+plan talk). 0.4.29 or later may drop the test of `Task.heard` with the key."""
 
 from typing import TYPE_CHECKING
 

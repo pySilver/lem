@@ -21,9 +21,9 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
 
-# The why of the mark that his "go alone" of Lem 0.4.26 wrote, and the start of the one that his
-# "busy" of that release wrote, which a record of that release may hold; 0.4.28 or later may drop
-# them.
+# The why of the mark that his "go alone" of Lem 0.4.26 or 0.4.27 wrote, and the start of the one
+# that his "busy" of those releases wrote, which a record of them may hold; 0.4.29 or later may
+# drop them.
 GO_ALONE = "go alone"
 BUSY_SINCE = "busy since "
 # The why of the mark that `lem land propose` writes for a task that runs without him.

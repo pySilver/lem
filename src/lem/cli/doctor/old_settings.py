@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 
 NAME = "settings of Lem 0.3"
 PARKED = "old settings tables"
-# The tables of the home file that load and do nothing; release 0.4.28 or later may drop them
+# The tables of the home file that load and do nothing; release 0.4.29 or later may drop them
 # with their classes (`settings/shared.py:Ask`, `settings/personal.py:AutoPick`).
 TABLES = ("ask", "auto_pick")
 IGNORED = "branch.explainer"

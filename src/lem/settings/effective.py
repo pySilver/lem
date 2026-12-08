@@ -55,7 +55,7 @@ class Effective(Table, frozen=True, kw_only=True):
     state: State = State()
     jev: Jev = Jev()
     built: Built = msgspec.field(default_factory=dict)
-    # Read by nothing, so that a home file that holds them loads; 0.4.28 or later may drop them.
+    # Read by nothing, so that a home file that holds them loads; 0.4.29 or later may drop them.
     ask: Ask = Ask()
     auto_pick: AutoPick = AutoPick()
     load: Load = Load()

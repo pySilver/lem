@@ -73,7 +73,7 @@ word wrote), and every struct field that 0.4.26 reads stays in its struct in thi
 by no new code and written back with the value it holds (`Question.went_alone`, `Task.heard`,
 `Task.plan_only_word`, and each other field the inventory lists): a field taken out would drop a
 value 0.4.26 wrote at the next write, and 0.4.26 would then read its default (question 5 of the
-plan talk). Each such kept value carries a comment that release 0.4.28 or later may drop it. A
+plan talk). Each such kept value carries a comment that release 0.4.29 or later may drop it. A
 test reads a record of the 0.4.26 form with each kept value set, writes it through the new code,
 and finds each old key with its value in what it wrote.
 
@@ -151,7 +151,7 @@ and finds each old key with its value in what it wrote.
    of `busy_word.py`), `store/busy.py`, and the board's busy notice and its CSS go; a `busy.json`
    in Lem's folder is left and read by nothing. `[ask]` and `[auto_pick]` keep their classes in
    the settings so that a file that holds them loads, each read by nothing, with a comment that
-   0.4.28 may drop it; `lem doctor` names each such table present in a file, with the file, as
+   0.4.29 may drop it; `lem doctor` names each such table present in a file, with the file, as
    one that does nothing now and can be removed (`cli/doctor/old_settings.py` names `auto_pick.on
    = true` only today); the note says that no other setting takes its place. Inventory items 2 and
    3 list every file, reader and test. Serves criteria
@@ -169,7 +169,7 @@ and finds each old key with its value in what it wrote.
    `of_thread`, through `app/asks/inbox_heard.py:answering`) skips a reply whose id is in
    `Task.heard`, in place of today's test of its text, so that a "busy" 0.4.26 took never comes
    back as a note on an ask that still waits; `Task.heard` stays for this release (question 5),
-   and 0.4.28 may drop both (question 9 of the plan talk).
+   and 0.4.29 may drop both (question 9 of the plan talk).
    Inventory item 1 lists every file, reader and test. Serves criteria 5 and 6.
 5. **Lem's picks for him go, and the approval without him takes one rule for each way to run
    without him.** `model/asks/alone_picks.py`, `alone_put.py`, `guesses.py`, `app/asks/put_alone.py`,

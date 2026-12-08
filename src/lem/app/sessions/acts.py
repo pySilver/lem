@@ -83,10 +83,10 @@ class Worked(Tagged, tag="worked", frozen=True, kw_only=True):
 
 class Missed(Tagged, tag="missed", frozen=True, kw_only=True):
     """A wake of the task's live session for the owner's word ("go alone", "with me") that the
-    terminal did not take: the session, why (`owner`), and the terminal's words. Lem 0.4.26 wrote
-    it and its board server woke the session again; this release writes none and wakes nothing
-    for it, and reads such a line so that a file of acts of 0.4.26 still reads (0.4.28 or later
-    may drop it). The reader of Lem 0.4.24 skips a line of this kind."""
+    terminal did not take: the session, why (`owner`), and the terminal's words. Lem 0.4.26 and
+    0.4.27 wrote it and their board server woke the session again; this release writes none and
+    wakes nothing for it, and reads such a line so that a file of acts of those releases still
+    reads (0.4.29 or later may drop it). The reader of Lem 0.4.24 skips a line of this kind."""
 
     at: Moment
     session: str

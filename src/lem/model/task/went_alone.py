@@ -25,8 +25,8 @@ if TYPE_CHECKING:
 
     from lem.records.task import Task
 
-# The start of the why of each option Lem 0.4.26 took for the owner as the task went alone, which
-# a record of that release may hold; 0.4.28 or later may drop it.
+# The start of the why of each option Lem 0.4.26 or 0.4.27 took for the owner as the task went
+# alone, which a record of those releases may hold; 0.4.29 or later may drop it.
 PICKED = "the task goes alone"
 
 

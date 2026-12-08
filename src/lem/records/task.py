@@ -83,7 +83,8 @@ class Task(Frozen, frozen=True, kw_only=True):
     ticket: Ticket | None = None
     night: Day | None = None
     plan_only: bool = False
-    # Written by "go alone, plan only" of 0.4.26, read by no code now; 0.4.28 or later may drop it.
+    # Written by "go alone, plan only" up to 0.4.27, read by no code now; 0.4.29 or later may
+    # drop it.
     plan_only_word: bool = False
     after: tuple[Slug, ...] = ()
     order: str | None = None
@@ -104,5 +105,5 @@ class Task(Frozen, frozen=True, kw_only=True):
     decisions: tuple[Decision, ...] = ()
     questions: tuple[Question, ...] = ()
     asks: tuple[Ask, ...] = ()
-    # Written by Lem 0.4.26 only, read by the reply search; 0.4.28 or later may drop it.
+    # Written up to Lem 0.4.27 only, read by the reply search; 0.4.29 or later may drop it.
     heard: tuple[str, ...] = ()

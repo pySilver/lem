@@ -70,7 +70,8 @@ class Question(Frozen, frozen=True, kw_only=True):
     state: State = "open"
     answer: Answer | None = None
     late: tuple[str, ...] = ()
-    # Written by "go alone" and "busy" of 0.4.26, read by no code now; 0.4.28 or later may drop it.
+    # Written by "go alone" and "busy" up to 0.4.27, read by no code now; 0.4.29 or later may
+    # drop it.
     went_alone: bool = False
     withdrawn: Moment | None = None
 
