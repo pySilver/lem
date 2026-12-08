@@ -1,20 +1,21 @@
-"""The two facts of a task that runs without the owner, read from its record
+"""A task that runs without the owner, read from its record
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1; criteria 4 and 6):
-`autonomous`, that it runs without him now, which the merge rule of task 2 reads, and
-`from_start`, that it did from its open; a part and a breaker's successor keep the way of the
-task before them, and a record of Lem 0.4.26 reads with each of its keys kept at the next write."""
+its key `autonomous`, and the one rule that reads it (`model/owner/alone.py`), which the merge
+rule of task 2 reads too; a part and a breaker's successor keep the way of the task before them,
+and a record of Lem 0.4.26 reads with each of its keys kept at the next write. Each case reaches
+the change through a name the base commit has too, so that it starts there and fails; the two
+facts of `model/owner/way.py` have their own cases in `test_way.py`."""
 
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
 import msgspec
-import pytest
 from msgspec.structs import replace
 
 from fakes.records import record
 from lem.app.tasks import opening
 from lem.kernel import release
-from lem.model.owner import way
+from lem.model.owner.alone import Alone, alone
 from lem.model.task import part_record, resumes
 from lem.model.task.parts import Part
 from lem.records.criteria import Criteria
@@ -31,39 +32,10 @@ if TYPE_CHECKING:
 SLUG = "export-notes-in-order"
 OPEN = datetime(2026, 12, 6, 9, 0, tzinfo=UTC)
 LATER = OPEN + timedelta(hours=2)
-NIGHT = date(2026, 12, 6)
 
 
 def task(**fields: object) -> Task:
     return record(SLUG, opened=OPEN, since=OPEN, **fields).task
-
-
-@pytest.mark.parametrize(
-    ("fields", "expected"),
-    [
-        ({}, (False, False)),
-        ({"autonomous": True, "mode": "alone", "mode_since": OPEN}, (True, True)),
-        ({"mode": "alone", "mode_since": LATER}, (True, False)),
-        ({"mode": "with-owner", "mode_since": LATER}, (False, False)),
-        ({"night": NIGHT, "mode": "alone", "mode_since": OPEN}, (True, True)),
-        ({"night": NIGHT, "mode": "alone", "mode_since": LATER}, (True, False)),
-        ({"night": NIGHT, "mode": "with-owner", "mode_since": LATER}, (False, False)),
-    ],
-    ids=[
-        "a task opened with no key runs with him",
-        "a task the key opened runs without him from its open",
-        "a task he sent alone on 0.4.26 runs without him, not from its open",
-        "a task he took back on 0.4.26 runs with him",
-        "a night's task of 0.4.26 with the night's word runs without him from its open",
-        "a night's task of 0.4.26 he sent alone again runs without him, not from its open",
-        "a night's task of 0.4.26 he took back runs with him",
-    ],
-)
-def test_whether_a_task_runs_without_the_owner_and_from_its_open(
-    fields: dict[str, object], expected: tuple[bool, bool]
-) -> None:
-    found = task(**fields)
-    assert (way.autonomous(found), way.from_start(found)) == expected
 
 
 def test_a_part_keeps_its_features_way() -> None:
@@ -71,13 +43,11 @@ def test_a_part_keeps_its_features_way() -> None:
     keyed = task(autonomous=True, mode="alone", mode_since=OPEN)
     made = part_record.part_task(keyed, part, Criteria(), LATER)
     assert made.autonomous
-    assert way.autonomous(made)
-    assert way.from_start(made)
+    assert alone(made).alone
     went_alone = task(mode="alone", mode_since=LATER)
     old_part = part_record.part_task(went_alone, part, Criteria(), LATER)
     assert (old_part.autonomous, old_part.mode_since) == (False, LATER)
-    assert way.autonomous(old_part)
-    assert not way.from_start(old_part)
+    assert alone(old_part).alone
 
 
 def test_a_breakers_successor_keeps_the_way_and_its_open() -> None:
@@ -88,9 +58,8 @@ def test_a_breakers_successor_keeps_the_way_and_its_open() -> None:
         "alone",
         LATER,
     )
-    assert way.from_start(went_on)
     with_him = resumes.breaker_task(task(), f"{SLUG}-2", 1, LATER)
-    assert not way.autonomous(with_him)
+    assert not alone(with_him).alone
 
 
 # A task record as Lem 0.4.26 wrote it for a task the owner sent alone, plan only, in its
@@ -177,10 +146,9 @@ def test_a_record_of_lem_0_4_26_reads_and_its_next_write_keeps_each_old_key(
     old = {"schema": 1, "release": release.running(), "revision": 1, "task": OLD_TASK}
     (folder / "task.json").write_bytes(msgspec.json.encode(old))
     read = tasks.read(state, SLUG).task
-    assert (read.autonomous, way.autonomous(read), way.from_start(read)) == (
+    assert (read.autonomous, alone(read)) == (
         False,
-        True,
-        False,
+        Alone(alone=True, by="word", plan_only=True),
     )
     tasks.update(state, SLUG, noted, 1)
     written = msgspec.json.decode((folder / "task.json").read_bytes())

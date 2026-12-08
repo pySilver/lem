@@ -2,7 +2,10 @@
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1; criteria 1 and 2):
 only the exact key opens a task without the owner, a task opened from other words runs with him
 and says so in its first line, a retry asks the way its open wrote, and `--auto` with
-`--plan-only` is refused."""
+`--plan-only` is refused. Each case reaches the change through a name the base commit has
+too, so that it starts there and fails: the first line's words are written out here, and the two
+facts of `model/owner/way.py` for a task the key or a night opened are in
+`tests/unit/owner/test_way.py`."""
 
 from typing import TYPE_CHECKING
 
@@ -17,8 +20,8 @@ from lem.app.tasks import open as opening
 from lem.app.tasks.opening import Asked
 from lem.kernel.errors import Refusal
 from lem.model.asks import place
-from lem.model.owner import alone, way
-from lem.model.task import first_line, first_steps, first_without
+from lem.model.owner import alone
+from lem.model.task import first_line, first_steps
 from lem.records.task import Shape
 from lem.store import places
 from unit.task.spaces import read, refusal, result, workspace
@@ -32,6 +35,11 @@ if TYPE_CHECKING:
 SLUG = "export-notes-in-order"
 WORDS = "the export keeps the notes in their order"
 INTERVIEW = "an interview here now, then acceptance criteria for your yes"
+# The words of the first line of a task that runs without the owner (`model/task/first_without.py`).
+AUTONOMOUS = "It runs without you to its pull request, and its merge is yours."
+WITHOUT_HIM = (
+    "a lead writes acceptance criteria, the personas read them, and nothing asks you."
+)
 
 
 def opened(where: Workspace, ask: str = WORDS, **words: object) -> Task:
@@ -62,8 +70,7 @@ def test_the_key_opens_a_task_without_the_owner_and_show_says_it(
     assert result(ran)["status"] == "shaping"
     task = read(where, SLUG).task
     assert (task.autonomous, task.mode, task.mode_since) == (True, "alone", task.opened)
-    assert way.autonomous(task)
-    assert way.from_start(task)
+    assert alone.alone(task).alone
     shown = result(lem("task", "show", SLUG, cwd=where.checkout))
     assert shown["autonomous"] is True
     assert {"alone", "alone_by", "criteria_his"}.isdisjoint(shown)
@@ -83,7 +90,7 @@ def test_other_words_open_a_task_with_the_owner_that_says_so(
     where = workspace(tmp_path)
     task = opened(where, ask)
     assert (task.autonomous, task.mode, task.mode_since) == (False, "with-owner", None)
-    assert not way.autonomous(task)
+    assert not alone.alone(task).alone
     assert listing.shown(where.checkout, SLUG).autonomous is False
     assert INTERVIEW in said(shaped(task, "interview"))
 
@@ -93,7 +100,6 @@ def test_a_nights_open_writes_the_same_way_as_the_key(tmp_path: Path) -> None:
     task = opened(where, night="2026-12-07")
     assert (task.autonomous, task.mode, task.mode_since) == (True, "alone", task.opened)
     assert alone.night_path(task)
-    assert way.from_start(task)
 
 
 def test_the_key_with_a_stop_at_the_plan_is_refused_and_writes_nothing(
@@ -157,8 +163,8 @@ def test_the_standard_track_without_the_owner_names_no_interview_and_no_yes(
     where = workspace(tmp_path)
     task = shaped(opened(where, auto=True), then)
     line = said(task)
-    assert f"Standard track: {first_without.WITHOUT_HIM}" in line
-    assert line.endswith(f"{first_without.AUTONOMOUS} Wrong read? /lem be-careful.")
+    assert f"Standard track: {WITHOUT_HIM}" in line
+    assert line.endswith(f"{AUTONOMOUS} Wrong read? /lem be-careful.")
     assert "interview" not in line
     assert "your yes" not in line
 
@@ -170,7 +176,7 @@ def test_the_fast_track_without_the_owner_runs_to_a_pull_request_whose_merge_is_
     task = shaped(opened(where, auto=True), "fast", track="small")
     line = said(task)
     assert first_steps.FAST_STEPS in line
-    assert first_without.AUTONOMOUS in line
+    assert AUTONOMOUS in line
     assert "Nothing waits for you." not in line
 
 
@@ -181,10 +187,10 @@ def test_another_session_says_that_the_task_runs_without_the_owner(
     task = shaped(opened(where, auto=True), "interview")
     line = other_session.line_of(task)
     assert line == (
-        f'{SLUG} · feat: "{WORDS}". Standard track: his words. {first_without.AUTONOMOUS}'
+        f'{SLUG} · feat: "{WORDS}". Standard track: his words. {AUTONOMOUS}'
     )
     with_him = shaped(replace(task, autonomous=False, mode="with-owner"), "interview")
-    assert first_without.AUTONOMOUS not in other_session.line_of(with_him)
+    assert AUTONOMOUS not in other_session.line_of(with_him)
 
 
 def test_a_task_the_key_opened_holds_no_talk_with_the_owner(tmp_path: Path) -> None:

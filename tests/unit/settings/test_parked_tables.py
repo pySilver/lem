@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
-from lem.cli.doctor.old_settings import PARKED, TABLES, parked_rows
+from lem.cli.doctor import old_settings
 from lem.cli.doctor.row import failing
 from lem.cli.doctor.rows import gathered
 from lem.kernel.errors import Refusal
@@ -92,7 +92,7 @@ def test_the_table_is_the_home_files_alone_and_set_writes_it(tmp_path: Path) -> 
 @pytest.mark.parametrize(
     ("home", "tables"),
     [
-        pytest.param(OLD_HOME, TABLES, id="both"),
+        pytest.param(OLD_HOME, ("ask", "auto_pick"), id="both"),
         pytest.param(ONLY_ASK, ("ask",), id="ask"),
         pytest.param(ONLY_AUTO_PICK, ("auto_pick",), id="auto_pick-off"),
     ],
@@ -111,7 +111,7 @@ def test_doctor_names_each_old_table_and_its_file_as_a_note(
             "setting takes its place."
         )
         assert row not in failing(rows)
-    assert len(parked_rows(stage.look())) == len(tables)
+    assert len(old_settings.parked_rows(stage.look())) == len(tables)
     assert path.read_text(encoding="utf-8") == home
 
 
@@ -119,10 +119,12 @@ def test_doctor_names_no_old_table_of_a_home_file_that_holds_none(
     tmp_path: Path,
 ) -> None:
     stage = Stage(tmp_path)
-    assert parked_rows(stage.look()) == ()
+    assert old_settings.parked_rows(stage.look()) == ()
     stage.write("config/lem/settings.toml", '[seats]\nreviewer = "claude/opus:high"\n')
-    assert parked_rows(stage.look()) == ()
-    assert not [row for row in gathered(stage.look()) if row.name == PARKED]
+    assert old_settings.parked_rows(stage.look()) == ()
+    assert not [
+        row for row in gathered(stage.look()) if row.name == old_settings.PARKED
+    ]
 
 
 @pytest.mark.parametrize("module", GONE)

@@ -19,7 +19,7 @@ from lem.app.tasks import goes_on, opening
 from lem.kernel.errors import Refusal
 from lem.model.decisions import marks
 from lem.model.landing import merge
-from lem.model.owner.alone import Alone, alone, unasked
+from lem.model.owner import alone as rule
 from lem.model.task import merge_mark, release, resumes
 from lem.records.asks import Ask, Question
 from lem.records.base import Frozen
@@ -76,19 +76,19 @@ def task(**fields: object) -> Task:
 @pytest.mark.parametrize(
     ("fields", "expected"),
     [
-        ({}, Alone(alone=False)),
-        ({"shape": THEIRS}, Alone(alone=False)),
-        ({"ticket": Ticket(tracker="github", id="44")}, Alone(alone=False)),
+        ({}, rule.Alone(alone=False)),
+        ({"shape": THEIRS}, rule.Alone(alone=False)),
+        ({"ticket": Ticket(tracker="github", id="44")}, rule.Alone(alone=False)),
         (
             {"mode": "alone", "mode_since": EIGHT, "shape": THEIRS, "plan_only": True},
-            Alone(alone=True, by="word", plan_only=True),
+            rule.Alone(alone=True, by="word", plan_only=True),
         ),
-        ({"mode": "alone", "mode_since": EIGHT}, Alone(alone=True, by="word")),
+        ({"mode": "alone", "mode_since": EIGHT}, rule.Alone(alone=True, by="word")),
         (
             {"mode": "alone", "mode_since": EIGHT, "opened": EIGHT, "night": NIGHT},
-            Alone(alone=True, by="night"),
+            rule.Alone(alone=True, by="night"),
         ),
-        ({"mode": "alone", "night": NIGHT}, Alone(alone=True, by="night")),
+        ({"mode": "alone", "night": NIGHT}, rule.Alone(alone=True, by="night")),
         (
             {
                 "mode": "alone",
@@ -96,7 +96,7 @@ def task(**fields: object) -> Task:
                 "opened": EIGHT,
                 "night": NIGHT,
             },
-            Alone(alone=True, by="word"),
+            rule.Alone(alone=True, by="word"),
         ),
         (
             {
@@ -105,11 +105,11 @@ def task(**fields: object) -> Task:
                 "opened": EIGHT,
                 "night": NIGHT,
             },
-            Alone(alone=False),
+            rule.Alone(alone=False),
         ),
         (
             {"mode": "with-owner", "mode_since": EIGHT - timedelta(days=1)},
-            Alone(alone=False),
+            rule.Alone(alone=False),
         ),
     ],
     ids=[
@@ -126,9 +126,9 @@ def task(**fields: object) -> Task:
     ],
 )
 def test_whether_a_task_goes_alone_now(
-    fields: dict[str, object], expected: Alone
+    fields: dict[str, object], expected: rule.Alone
 ) -> None:
-    assert alone(task(**fields)) == expected
+    assert rule.alone(task(**fields)) == expected
 
 
 def nights_task(checkout: Path) -> Record:
@@ -172,13 +172,13 @@ def test_his_go_alone_after_his_with_me_on_a_nights_task_asks_him_nothing_more(
 ) -> None:
     world = alone_world.world_of(tmp_path / "shop")
     opened = nights_task(world.checkout).task
-    assert alone(opened) == Alone(alone=True, by="night")
-    assert unasked(opened) is None
+    assert rule.alone(opened) == rule.Alone(alone=True, by="night")
+    assert rule.unasked(opened) is None
     world.worded("with-me", WITH_ME, TIDY)
-    assert alone(world.read(TIDY).task) == Alone(alone=False)
+    assert rule.alone(world.read(TIDY).task) == rule.Alone(alone=False)
     world.worded("alone", GO_ALONE, TIDY)
     sent_alone = world.read(TIDY).task
-    assert alone(sent_alone) == Alone(alone=True, by="word")
+    assert rule.alone(sent_alone) == rule.Alone(alone=True, by="word")
     put_refused(world, TIDY)
 
 
@@ -193,17 +193,17 @@ def test_a_nights_task_with_no_word_of_his_keeps_the_nights_path(
     done = put.put(world.checkout, TIDY, asked, world.inbox)
     assert isinstance(done, put.Put)
     assert len(world.inbox.messages) == sent + 1
-    assert alone(world.read(TIDY).task) == Alone(alone=True, by="night")
+    assert rule.alone(world.read(TIDY).task) == rule.Alone(alone=True, by="night")
 
 
 def test_a_nights_task_that_goes_on_after_its_breaker_keeps_whose_word_it_is() -> None:
     opened = task(night=NIGHT, opened=EIGHT, mode="alone", mode_since=EIGHT)
     later = EIGHT + timedelta(hours=3)
     went_on = resumes.breaker_task(opened, "export-notes-in-order-2", 1, later)
-    assert alone(went_on) == Alone(alone=True, by="night")
+    assert rule.alone(went_on) == rule.Alone(alone=True, by="night")
     said = replace(opened, mode_since=EIGHT + timedelta(hours=1))
     went_on = resumes.breaker_task(said, "export-notes-in-order-2", 1, later)
-    assert alone(went_on) == Alone(alone=True, by="word")
+    assert rule.alone(went_on) == rule.Alone(alone=True, by="word")
 
 
 def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
@@ -221,12 +221,12 @@ def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
     state = tmp_path / places.STATE
     tasks.create(state, replace(old, release="0.4.24"))
     read = tasks.read(state, "tidy-export-names-2").task
-    assert alone(read) == Alone(alone=True, by="night")
-    assert unasked(read) is None
+    assert rule.alone(read) == rule.Alone(alone=True, by="night")
+    assert rule.unasked(read) is None
     said = replace(old.task, slug="tidy-export-names-3", mode_since=WITH_ME)
     tasks.create(state, replace(old, release="0.4.25", task=said))
     newer = tasks.read(state, "tidy-export-names-3").task
-    assert alone(newer) == Alone(alone=True, by="word")
+    assert rule.alone(newer) == rule.Alone(alone=True, by="word")
 
 
 def gone_on(world: alone_world.World) -> Record:
@@ -248,7 +248,7 @@ def test_his_go_alone_holds_in_a_go_on_of_this_release_of_a_task_the_release_bef
     world = alone_world.world_of(tmp_path / "shop")
     read = gone_on(world)
     assert (read.release, read.task.mode_since) == (BEFORE, GO_ALONE)
-    assert alone(read.task) == Alone(alone=True, by="word")
+    assert rule.alone(read.task) == rule.Alone(alone=True, by="word")
     put_refused(world, GONE_ON)
 
 
@@ -336,6 +336,6 @@ def test_a_task_that_ran_only_under_busy_of_lem_0_4_26_goes_on_with_him_and_his_
     why = f"{merge_mark.BUSY_SINCE}{EIGHT:%Y-%m-%d %H:%M} UTC"
     marked = merge_mark.marked(record("export-notes-in-order"), why, EIGHT)
     assert marked.task.owner_review == EIGHT
-    assert alone(marked.task) == Alone(alone=False)
-    assert unasked(marked.task) is None
+    assert rule.alone(marked.task) == rule.Alone(alone=False)
+    assert rule.unasked(marked.task) is None
     assert merge.authority(marked, verdict=False) == merge.REVIEWS
