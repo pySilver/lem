@@ -44,7 +44,7 @@ Size: full, because it removes five words of the owner with their commands, thei
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_contracts.py` in `tests/unit/guides/test_contracts.py`
 6. A task that began on Lem 0.4.26 goes on after the update: one the owner sent alone goes on autonomous with his merge, one he took back goes on with him, and an old "busy" state changes nothing.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_autonomous.py` in `tests/unit/owner/test_autonomous.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_old_words.py` in `tests/unit/owner/test_old_words.py`
 7. A settings file that still holds `[ask]` or `[auto_pick]` loads with no error and Lem does not change it, and `lem doctor` names each such table and its file, as a note and not a failure, as one that has no effect now and that the owner can remove.
