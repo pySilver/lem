@@ -5,7 +5,9 @@
 The session's transcript is `projects/*/ID.jsonl` under `CLAUDE_CONFIG_DIR`, else `~/.claude`,
 with ID the `CLAUDE_CODE_SESSION_ID` that Claude Code gives the Bash tool. The owner's turn is a
 `user` record whose `origin.kind` is `human`, with no `isMeta` (the text `/lem` loads) and no
-`isCompactSummary`; a `/lem` line is kept as he typed it. The agent's turn is the text of the
+`isCompactSummary`; a `/lem` line is kept as he typed it. A message he sends while the agent
+works is his turn too, where the agent got it: an `attachment` record that
+`claude_prompts.Queued.said` reads. The agent's turn is the text of the
 `assistant` records between two prompts; a tool's call and its result are no words, and a
 subagent's record is no turn of this session. A transcript that names no prompt's origin is of
 another form, and refused.
@@ -17,6 +19,7 @@ from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
+from lem.adapters.claude_prompts import Queued
 from lem.adapters.claude_transcript import Part
 from lem.kernel.errors import Refusal
 
@@ -50,6 +53,7 @@ class Record(msgspec.Struct, frozen=True, kw_only=True):
     compacted: bool = msgspec.field(default=False, name="isCompactSummary")
     origin: Origin | None = None
     message: Said | None = None
+    attachment: Queued | None = None
 
     def texts(self) -> tuple[str, ...]:
         """The text blocks of the message."""

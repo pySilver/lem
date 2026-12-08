@@ -138,6 +138,28 @@ def test_a_message_the_owner_sent_while_the_agent_worked_is_copied_in_its_place(
     assert text.count("not loaded again. use tailscale") == 1
 
 
+def test_two_messages_sent_during_one_turn_are_two_turns_in_their_order(
+    tmp_path: Path,
+) -> None:
+    records = (
+        owner("fix the page", "2026-12-04T17:44:06Z"),
+        agent("I read the page.", "2026-12-04T17:45:26Z"),
+        queued("the header first", "2026-12-04T17:45:28Z"),
+        queued("then the footer", "2026-12-04T17:45:30Z"),
+        {"type": "queue-operation", "operation": "enqueue", "content": "not yet got"},
+        agent("The header is fixed.", "2026-12-04T17:47:26Z"),
+    )
+    environ = transcript(tmp_path / "claude", records)
+    turns = claude_talk_turns.turns(claude_talk.own_transcript(environ))
+    assert [(one.who, one.text) for one in turns] == [
+        ("owner", "fix the page"),
+        ("lem", "I read the page."),
+        ("owner", "the header first"),
+        ("owner", "then the footer"),
+        ("lem", "The header is fixed."),
+    ]
+
+
 def test_a_transcript_of_another_form_or_no_session_is_refused(tmp_path: Path) -> None:
     environ = transcript(
         tmp_path / "claude", ({"type": "user", "message": {"content": "x"}},)
