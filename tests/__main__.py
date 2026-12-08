@@ -12,7 +12,8 @@ After the child ended, a trip of the fence that no case took (`lem.kernel.fence`
 each runs are in levels.py.
 
 `--level full` holds the machine's lock and runs one child for each level, one after the
-other, each as that level runs alone; it prints a line after each level and ends with one
+other, each as that level runs alone, but the release level, which neither it nor a landing runs
+(`levels.RELEASE`); it prints a line after each level and ends with one
 `total:` line, read from the counts each child writes into its own root; a level that fails does
 not stop it. `--level landing` runs the six fast levels the same way, without the machine's
 lock, then the task's own case files of journeys and browser, those its diff changes or adds, in

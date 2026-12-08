@@ -9,7 +9,9 @@ the case files of journeys and browser its diff changes or adds and no other slo
 first level that fails, ends with the line that says what ran, what failed and what did not run,
 and holds the browser lock for its browser case files, as a full run does for its browser level;
 that line ends with a note of a changed text for agents over its soft word limit, and of the sum
-over the total."""
+over the total. The release level of a scratch checkout passes at the installed release and fails
+at another, and a landing's unit level compares no version with the installed one and checks no
+marketplace tag."""
 
 import fcntl
 import json
@@ -658,6 +660,92 @@ def test_a_wrong_call_is_refused_before_pytest_starts(tmp_path: Path) -> None:
         ran = run_entry(tmp_path, *args)
         assert (ran.returncode, ran.stdout) == (2, ""), ran.stderr
         assert said in ran.stderr
+
+
+# The two cases of the release level, which only step 2 of "A release" in AGENTS.md runs: the
+# version comparison and the marketplace's tag.
+VERSION_CASE = "test_the_package_and_the_running_release_are_the_plugins_version"
+MARKETPLACE_CASE = "test_the_marketplace_clones_the_release_tag_over_https"
+# A release that is not the one installed in the checkout's .venv.
+OTHER_RELEASE = "0.0.1"
+
+
+def plugin_files(work: Path, version: str | None = None) -> None:
+    """The checkout's own `.claude-plugin/` files in the scratch `work`, with `version` in the
+    plugin's manifest and in the marketplace entry, whose ref is its tag, when one is given."""
+    folder = work / ".claude-plugin"
+    shutil.copytree(ROOT / ".claude-plugin", folder)
+    if version is None:
+        return
+    plugin = json.loads((folder / "plugin.json").read_text())
+    plugin["version"] = version
+    (folder / "plugin.json").write_text(json.dumps(plugin))
+    marketplace = json.loads((folder / "marketplace.json").read_text())
+    for entry in marketplace["plugins"]:
+        entry["version"] = version
+        entry["source"]["ref"] = f"v{version}"
+    (folder / "marketplace.json").write_text(json.dumps(marketplace))
+
+
+def release_scratch(work: Path, version: str | None = None) -> None:
+    """A scratch checkout whose release level holds the checkout's own two cases of it, with
+    the checkout's `.claude-plugin/` files at `version` when one is given."""
+    tests = scratch(work, "release")
+    shutil.copy(TESTS / "release" / "test_version.py", tests / "release")
+    plugin_files(work, version)
+
+
+def test_the_release_level_passes_at_the_installed_release(tmp_path: Path) -> None:
+    release_scratch(tmp_path)
+    assert_results(
+        run_entry(tmp_path, "--level", "release"),
+        0,
+        "collected 2",
+        f"ok   release.test_version.{VERSION_CASE}",
+        f"ok   release.test_version.{MARKETPLACE_CASE}",
+    )
+
+
+def test_the_release_level_fails_at_another_release_and_names_both(
+    tmp_path: Path,
+) -> None:
+    release_scratch(tmp_path, OTHER_RELEASE)
+    ran = run_entry(tmp_path, "--level", "release")
+    (failed,) = [line for line in ran.stdout.splitlines() if line.startswith("FAIL ")]
+    assert failed.startswith(f"FAIL release.test_version.{VERSION_CASE}: "), ran.stdout
+    # The result line ends with the last line of pytest's diff; the case's detail lines below it
+    # name both numbers.
+    installed = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())
+    said = f"assert '{installed['version']}' == '{OTHER_RELEASE}'"
+    assert said in ran.stdout, ran.stdout
+    assert ran.returncode == 1
+
+
+def test_a_landings_unit_level_compares_no_version_with_the_installed_one(
+    tmp_path: Path,
+) -> None:
+    # Criterion 2: a worktree whose install says the release before fails no landing for it.
+    # The checkout's own test_repository.py runs in a scratch whose plugin names another
+    # release; its hatchling case, which reads the scratch's pyproject.toml, shows that the file
+    # ran, and its other cases read files the scratch lacks and are no concern here.
+    tests = scratch(tmp_path)
+    (tests / "unit" / "core").mkdir()
+    shutil.copy(TESTS / "unit" / "core" / "test_repository.py", tests / "unit" / "core")
+    plugin_files(tmp_path, OTHER_RELEASE)
+    ran = run_entry(tmp_path, "--level", "unit", "tests/unit/core/test_repository.py")
+    results = ran.stdout.splitlines()
+    module = "unit.core.test_repository"
+    assert (
+        f"ok   {module}.test_the_build_backend_and_the_dev_tools_name_one_hatchling"
+        in results
+    ), ran.stdout
+    assert [
+        line
+        for line in results
+        if line.startswith(
+            (f"FAIL {module}.{VERSION_CASE}", f"FAIL {module}.{MARKETPLACE_CASE}")
+        )
+    ] == []
 
 
 def test_snapshots_create_writes_the_missing_values_through_the_entry(

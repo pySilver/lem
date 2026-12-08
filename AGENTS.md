@@ -91,7 +91,10 @@ GitHub. The session that makes the release takes each step, in this order:
    landing runs only the task's own case files of journeys and browser, so this run, with the
    night's, is the one that runs those two levels whole on every change since the release before.
 2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
-   `NUMBER` too.
+   `NUMBER` too. Then run `.venv/bin/python -I -B tests --level release`, which checks that the
+   installed package and the running release say the plugin's version and that the marketplace
+   entry clones its tag, and go on only when it is green. Neither a landing nor a full run runs
+   this level.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
    `git push --atomic origin main vNUMBER`.
 4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`: its `url`, its
@@ -129,6 +132,7 @@ uv sync --locked                                     # .venv: Lem from this chec
 npm ci                                               # ESLint and neostandard, for the gate of the JavaScript
 .venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint
 .venv/bin/python -I -B tests --level unit [PATHS]    # the unit level, or the files of it named
+.venv/bin/python -I -B tests --level release         # the version checks of step 2 of "A release" only
 .venv/bin/zensical build --clean                     # the docs into _site/docs/, which git ignores
 ```
 

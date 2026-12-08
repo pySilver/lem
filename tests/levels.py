@@ -1,15 +1,16 @@
 """The levels of Lem's tests (the design's part 8), and what each one runs.
 
 A level is a folder of `tests/`, but `gates`, whose cases are `tests/gates.py`, `full`, gates
-and every level whose folder exists, one after the other, each in a child of its own with the
-workers it takes alone, and `landing`, the one command of a landing: the six fast levels as
-`full` runs them, then the task's own case files of journeys and browser, those its diff against
-`origin/BASE` changes or adds (`chosen`), and no whole slow level: journeys and browser run whole
-in the full level, each night on `main` and before a release. A landing stops at the first level
-that fails, and its last line names each level that did not run and says that journeys and
-browser run at night; a full run runs every level. The entry gives pytest only what this module
-chose, and adds up the levels of a full run or a landing with what this module reads of each
-child's end.
+and every level of `FOLDERS` whose folder exists, one after the other, each in a child of its
+own with the workers it takes alone, and `landing`, the one command of a landing: the six fast
+levels as `full` runs them, then the task's own case files of journeys and browser, those its
+diff against `origin/BASE` changes or adds (`chosen`), and no whole slow level: journeys and
+browser run whole in the full level, each night on `main` and before a release. A landing stops
+at the first level that fails, and its last line names each level that did not run and says
+that journeys and browser run at night; a full run runs every level of `FOLDERS`. `release` has
+a folder and is no level of either: step 2 of "A release" in AGENTS.md runs it alone, after the
+version changes. The entry gives pytest only what this module chose, and adds up the levels of a
+full run or a landing with what this module reads of each child's end.
 
 A landing's last line also names, as a note that fails nothing, each text for agents that the
 task changes and that is over its soft word limit in `tests/unit/texts/word_limits.toml`, and
@@ -38,11 +39,16 @@ if TYPE_CHECKING:
 
     from words import Band
 
-# The levels with a folder of their own, in the order a full run takes them.
+# The levels with a folder of their own that a full run takes, in its order.
 FOLDERS = ("unit", "model", "histories", "contract", "journeys", "hooks", "browser")
 # A level's other folders: the ledger's check is a unit case of its own folder.
 BESIDE = (("unit", ("ledger",)),)
-LEVELS = ("gates", *FOLDERS, "full", "landing")
+# The level of the checks that hold only after a release's version changed and `uv sync --locked`
+# installed it, which step 2 of "A release" in AGENTS.md runs. It has a folder, but `FOLDERS` does
+# not name it, so neither a full run nor a landing runs it: on a task's branch, and on `main` before
+# the release's commit, the installed package may still say the release before.
+RELEASE = "release"
+LEVELS = ("gates", *FOLDERS, RELEASE, "full", "landing")
 # A landing runs the fast levels, in this order, then the task's own case files of each slow
 # level, up to the first level that fails. A whole slow level runs only in the full level, each
 # night on `main` and before a release (the owner's answer of 2026-12-08). Of 236 check runs of

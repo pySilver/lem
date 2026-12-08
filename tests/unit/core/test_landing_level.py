@@ -1,6 +1,7 @@
 """What a landing runs for a task's diff, and the last line that says what ran: the six fast
 levels always, then the task's own case files of journeys and browser, those its diff changes or
-adds, and no whole slow level, which the full level runs each night and before a release; each
+adds, and no whole slow level, which the full level runs each night and before a release, and
+never the release level, which neither a landing nor a full run runs; each
 level's counts, and after a stop at a failed level each failed case, each level with no result and
 each level that did not run; the note at the line's end of each changed text for agents over its
 soft word limit, and of the sum over the total; and the diff as git gives it against `origin/BASE`
@@ -146,6 +147,22 @@ def test_the_case_files_of_a_slow_level_are_those_pytest_collects() -> None:
     pyproject = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
     pytest_options = pyproject["tool"]["pytest"]["ini_options"]
     assert pytest_options["python_files"] == [levels.CASE_FILES]
+
+
+def test_the_release_level_runs_alone_and_neither_a_full_run_nor_a_landing_runs_it() -> (
+    None
+):
+    # Criterion 2: the version comparison runs only in step 2 of "A release", after the version
+    # changes, so neither the full run of step 1 nor a task's landing holds it.
+    folder = str(TESTS / "release")
+    assert "release" in levels.LEVELS
+    assert levels.selection(TESTS, "release", []) == [folder]
+    assert "release" not in [name for name, _ in levels.full_levels(TESTS)]
+    for level in ("full", "landing"):
+        assert folder not in levels.selection(TESTS, level, [])
+    assert "release" not in choice_of("tests/release/test_version.py", *CARDS).names
+    unread = levels.chosen(levels.Diff(why="it could not read the base"), ROOT)
+    assert "release" not in unread.names
 
 
 def test_the_last_line_names_the_levels_that_ran_and_that_journeys_and_browser_run_at_night() -> (
