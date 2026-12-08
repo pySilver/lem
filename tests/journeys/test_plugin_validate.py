@@ -61,7 +61,8 @@ def claude_program(home: Path, path: str) -> str:
 
 def closed_environment(home: Path) -> dict[str, str]:
     """The test entry's environment with `home` as the home folder, no key or token, no folder of
-    Claude Code's outside `home`, no proxy exception, and every way out at a closed port."""
+    Claude Code's outside `home`, no proxy but the four of `CLOSED`, and the model address and
+    those proxies at a closed port."""
     kept = {
         name: value
         for name, value in os.environ.items()
