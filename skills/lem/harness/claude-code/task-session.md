@@ -173,6 +173,10 @@ Claude Code 2.1.328, 2026-11-19): an owner's turn is a `user` record whose `orig
 `human`, with no `isMeta` (the text a skill loads) and no `isCompactSummary`; a task's
 notification, agterm's mail and a peer's message have another origin; a `/lem` line is a command
 record (`<command-name>/lem:lem</command-name>` with its `<command-args>`), copied as `/lem ARGS`;
+a message the owner sends while the agent works is an owner's turn too, where the agent got it:
+an `attachment` record whose `attachment.type` is `queued_command`, with his words as `prompt`
+and `origin.kind` `human`, and no `user` record (83 of his in Lem's own repository, Claude Code
+2.1.325 to 2.1.336, 2026-11-14 to 2026-12-07); a message still queued is no turn;
 a record with a `tool_result` and one with `isSidechain` (a subagent's) are no turn; the agent's
 turn is the text blocks of the `assistant` records between two prompts. A transcript in which no
 prompt has an origin is refused, since the owner's turns cannot then be told from the rest.

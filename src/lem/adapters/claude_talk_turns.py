@@ -31,6 +31,8 @@ class Reader:
             self.agent(record)
         elif record.kind == "user" and not tool_result(record):
             self.prompt(record)
+        elif record.kind == "attachment" and record.attachment:
+            self.queued(record, record.attachment.said())
 
     def agent(self, record: Record) -> None:
         """An agent's record: its text joins the agent's open turn, or opens one."""
@@ -55,11 +57,23 @@ class Reader:
         human = record.origin is not None and record.origin.kind == "human"
         if record.meta or record.compacted or not human:
             return
-        text, args = typed(record.prompt())
+        self.owner(record.timestamp, record.prompt())
+
+    def queued(self, record: Record, said: str | None) -> None:
+        """A message the owner sent while the agent worked, `said` (None for another
+        attachment): it ends the agent's turn and is his turn, where the agent got it. A message
+        still queued is only a `queue-operation` record, which is no turn."""
+        if said is None:
+            return
+        self.speaking = False
+        self.owner(record.timestamp, said)
+
+    def owner(self, at: str | None, said: str) -> None:
+        """The words `said` the owner gave at `at`, as his turn, when they hold any."""
+        text, args = typed(said)
         if text:
-            self.turns.append(
-                Turn(who="owner", at=record.timestamp, text=text, args=args)
-            )
+            turn = Turn(who="owner", at=at, text=text, args=args)
+            self.turns.append(turn)
 
 
 def tool_result(record: Record) -> bool:
