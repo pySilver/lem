@@ -31,8 +31,8 @@ repository. In each repository, the scan writes only in `.lem/state/`, which git
 - `.lem/state/backlog/`: the items of the reviewer, as for the retro.
 
 A cause in Lem itself goes to the one clone of Lem where you run the tasks of Lem on this
-computer. With no such clone, or with two or more, the finding stays in the report, with a link
-that opens a new issue on the project of Lem. The scan does not open it.
+computer. With no such clone, or with two or more, the finding stays in the report. The report
+gives a link that opens a new issue on the project of Lem, and the scan does not open it.
 
 The scan keeps its own files in `~/.config/lem/scan/`:
 
