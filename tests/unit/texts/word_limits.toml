@@ -10,7 +10,7 @@
 # raises it. A new text's line, at its count, needs no word of his; a removed text's line goes with
 # it.
 
-total = 115712
+total = 115260
 
 "agents/lem-builder.md" = 2434
 "skills/lem/SKILL.md" = 7194
@@ -41,7 +41,7 @@ total = 115712
 "skills/lem/prompts/proposals.md" = 1335
 "skills/lem/prompts/review.md" = 3239
 "skills/lem/prompts/reviewer.md" = 905
-"skills/lem/prompts/scout.md" = 503
+"skills/lem/prompts/scout.md" = 363
 "skills/lem/prompts/session.md" = 5021
 "skills/lem/prompts/small.md" = 1693
 "skills/lem/prompts/writing.md" = 1310
@@ -51,7 +51,7 @@ total = 115712
 "skills/lem/stages/correct.md" = 3467
 "skills/lem/stages/feature.md" = 2120
 "skills/lem/stages/init.md" = 6138
-"skills/lem/stages/interview.md" = 5905
+"skills/lem/stages/interview.md" = 5593
 "skills/lem/stages/investigate.md" = 1508
 "skills/lem/stages/ladder.md" = 1164
 "skills/lem/stages/land-again.md" = 1926
