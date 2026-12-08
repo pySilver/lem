@@ -6,13 +6,13 @@ file`, and the session's lines.
 
 The gates: a round the release before recorded with no list of its must-fix
 (`stop_answer.unlisted`), a pull request on the branch that is not the task's own, which the push
-would get around (`propose.adopted`), and a worktree with a change nobody committed. Then one
-item of the backlog folder for each must-fix that no item holds yet (`stop_merged.placed`),
-committed in one commit (`filing_commits.commits`), and each place with the paths written on
-the record (`filing.filed`), so that `Checked.items_after` holds them and the checks and the
-review cover the commit by Git's proof. An item the disk refuses is a refusal that names it, its
-must-fix and the cause. A run after a refused push finds each item by its defect and writes none
-twice.
+would get around (`propose.adopted`), a branch Lem pushes nothing to (`invariants.protected`),
+and a worktree with a change nobody committed. Then one item of the backlog folder for each
+must-fix that no item holds yet (`stop_merged.placed`), committed in one commit
+(`filing_commits.commits`), and each place with the paths written on the record
+(`filing.filed`), so that `Checked.items_after` holds them and the checks and the review cover the
+commit by Git's proof. An item the disk refuses is a refusal that names it, its must-fix and the
+cause. A run after a refused push finds each item by its defect and writes none twice.
 """
 
 from dataclasses import replace as with_context
@@ -23,7 +23,13 @@ from msgspec.structs import replace
 
 from lem.app.landing import backlog, filing, filing_commits
 from lem.kernel.errors import Refusal
-from lem.model.landing import propose, review_run, stop_answer, stop_merged
+from lem.model.landing import (
+    invariants,
+    propose,
+    review_run,
+    stop_answer,
+    stop_merged,
+)
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -36,6 +42,10 @@ ANSWER = "lem land answer {0} --round {1} {2}"
 DIRTY = (
     "the worktree of {0} has a change nobody committed, where the items of the must-fix "
     "would be written"
+)
+AGAIN = (
+    "a builder commits it in the project's form or removes it; then the owner answers "
+    "again: {0}"
 )
 MERGED = (
     "The owner answered merge with the findings filed at round {round}: its {count} must-fix "
@@ -50,26 +60,35 @@ KEPT = (
 
 
 def gated(context: Context, number: int) -> Reviewed:
-    """The review of round `number`, or the first refusal before anything is written: its
-    must-fix have no list, a pull request on the branch is somebody else's, or the worktree
-    has a change nobody committed."""
-    record = context.record
-    review = review_run.rounds(record.landing or Landing())[number - 1]
-    adopted = propose.adopted(record, context.world)
-    found = stop_answer.unlisted(record, review, number)
-    if found is None and isinstance(adopted, Refusal):
-        found = adopted
-    if found is None and not context.world.clean:
-        slug = record.task.slug
-        found = Refusal(
-            "dirty",
-            DIRTY.format(slug),
-            "a builder commits it in the project's form or removes it; then the owner "
-            f"answers again: {ANSWER.format(slug, number, 'merge')}",
-        )
-    if found is not None:
-        raise found
+    """The review of round `number`, or the first refusal of `refusals` before anything is
+    written."""
+    landing = context.record.landing or Landing()
+    review = review_run.rounds(landing)[number - 1]
+    for found in refusals(context, review, number):
+        if found is not None:
+            raise found
     return review
+
+
+def refusals(
+    context: Context, review: Reviewed, number: int
+) -> tuple[Refusal | None, ...]:
+    """The gates of the merge answer to round `number`, in their order, each a refusal or
+    None: its must-fix have no list, a pull request on the branch is somebody else's, the
+    branch is one Lem pushes nothing to (rule 4 of `model/landing/invariants.py`), or the
+    worktree has a change nobody committed."""
+    record, world = context.record, context.world
+    adopted = propose.adopted(record, world)
+    slug = record.task.slug
+    dirty = Refusal(
+        "dirty", DIRTY.format(slug), AGAIN.format(ANSWER.format(slug, number, "merge"))
+    )
+    return (
+        stop_answer.unlisted(record, review, number),
+        adopted if isinstance(adopted, Refusal) else None,
+        invariants.protected(world.branch, world.rules, "pushes"),
+        None if world.clean else dirty,
+    )
 
 
 def written(

@@ -55,7 +55,7 @@ from unit.landing.test_review_stop import (
     held,
     pr_242,
 )
-from unit.landing.worlds import BRANCH, CHECKED, world
+from unit.landing.worlds import BRANCH, CHECKED, RULES, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -587,6 +587,28 @@ def test_a_dirty_worktree_is_refused_before_any_write(
     assert error.code == "dirty"
     assert f"lem land answer {SLUG} --round 3 merge" in error.fix
     assert git.branches[BRANCH] == made.tip
+
+
+def test_a_protected_branch_is_refused_before_any_write_or_push(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git, made = landed(tmp_path)
+    facing(monkeypatch, git, rules=replace(RULES, protected=(BRANCH,)))
+    error = refused_answer(made.space, ports_of(git))
+    protected = (
+        f"{BRANCH} is in branch.protected of .lem/settings.toml: Lem pushes nothing"
+    )
+    assert error.code == "protected"
+    assert error.why.endswith(f"was refused: {protected}")
+    assert git.branches[BRANCH] == made.tip
+    assert BRANCH not in git.remote
+    worktree = places_of_tasks.worktree(made.space, SLUG)
+    assert not (worktree / "docs").exists()
+    after = tasks.read(made.space.state, SLUG)
+    assert (after.landing or Landing()).answers == ()
+    hold = after.task.hold
+    assert isinstance(hold, Blocked)
+    assert hold.why == f"{WHY}{REFUSED}{protected}"
 
 
 def test_repair_after_a_refused_push_keeps_the_items_and_drops_their_places(
