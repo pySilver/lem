@@ -1,6 +1,7 @@
 """The asks carry their explainer (task 2 of `docs/plans/2026-12-07-explainer-at-each-approval.md`):
 criterion 1, a page that reaches the owner has its explainer page before it reaches him, and one
-with none is stopped while a line needs none; criterion 2, the stored question holds one line
+with none is stopped while a line needs none, the ask of a change of a criterion that shows a
+picture among them; criterion 2, the stored question holds one line
 "Explainer:" with the link and the path under its title, and the Inbox's message attaches the
 page; criterion 8, the stop at the put names the skill and `lem doctor`."""
 
@@ -15,15 +16,22 @@ import pytest
 from fakes.plannotator import FakePlannotator
 from fakes.records import record
 from lem.app.asks import criteria_ask, criteria_put, explained, page_start
+from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
+from lem.app.criteria import approve
+from lem.app.decisions import criterion
+from lem.app.decisions.writing import updated
 from lem.cli import lazy
 from lem.kernel.errors import Refusal
 from lem.model.asks import placed
+from lem.model.decisions.criterion import Asked
 from lem.model.task.explainer_address import Bases
 from lem.records.asks import Ask, Question
 from lem.records.busy import Busy
+from lem.records.decisions import Breaker, Taken
 from lem.store import places
 from unit.asks import world
+from unit.criteria import world as criteria_world
 from unit.criteria.world import FULL
 
 if TYPE_CHECKING:
@@ -218,6 +226,102 @@ def test_criterion_1_the_put_takes_its_explainer_on_the_command_line(
     assert lazy.main([*argv, "--explainer", name]) == 0
     capsys.readouterr()
     assert world.ask_of(checkout).explainer == name
+
+
+# ---- criterion 1: the ask of a change of a criterion that shows a picture is a page ----
+
+WAS = 'An order with no gift note has an empty cell, not the word "None".'
+NOW = "An order with no gift note has an empty cell."
+PICTURE = "![The row](media/row.png)"
+# The owner's help on breaker 1, the decision that led to the change.
+HELP = 2
+
+
+@pytest.fixture
+def pictured(tmp_path: Path) -> Path:
+    """A building task with approved criteria, its criterion 2 with a picture of the task's
+    `media/`, stopped at breaker 1, which the owner's help, decision 2, settled."""
+    found = criteria_world.workspace(tmp_path / "shop")
+    slug = criteria_world.SLUG
+    criteria_world.task(found, status="building")
+    text = FULL.replace(f"{WAS}\n", f"{WAS}\n   {PICTURE}\n")
+    sheet = criteria_world.sheet(found, text)
+    approve.approved(found, slug, approve.Asked(by="owner", path=sheet))
+    stopped = Breaker(
+        id=1,
+        at=criteria_world.EARLY,
+        cause="criteria",
+        what="The empty cell",
+        document="breaker-1.md",
+        handoff="handoff.md",
+    )
+    helped = Taken(
+        id=HELP,
+        at=criteria_world.EARLY,
+        what="The empty cell",
+        chose="drop the word None from the criterion",
+        why="his words",
+        by="owner",
+        breaker=1,
+    )
+    decided = (*criteria_world.read(found).task.decisions, stopped, helped)
+    updated(
+        found / places.STATE,
+        slug,
+        lambda found_record: msgspec.structs.replace(
+            found_record,
+            task=msgspec.structs.replace(found_record.task, decisions=decided),
+        ),
+    )
+    picture = world.folder_of(found, slug) / "media" / "row.png"
+    picture.parent.mkdir()
+    picture.write_bytes(b"\x89PNG row")
+    return found
+
+
+def pictured_change() -> Asked:
+    """His help's change of criterion 2, whose picture makes its ask a page
+    (`model/asks/kind.py`)."""
+    return Asked(
+        how="changed",
+        number=2,
+        was=f"{WAS}\n{PICTURE}",
+        now=f"{NOW}\n{PICTURE}",
+        why="the owner's help on breaker 1",
+        decision=HELP,
+    )
+
+
+def test_criterion_1_a_change_whose_criterion_holds_a_picture_is_stopped_without_its_explainer(
+    pictured: Path,
+) -> None:
+    """Review 2 of explainer-at-each-approval, must-fix 1: nothing of the change is written."""
+    fake = FakePlannotator(inbox_runs=False)
+    slug = criteria_world.SLUG
+    before = criteria_world.read(pictured)
+    asking = Asking(typed=True, claude=world.SESSION)
+    with pytest.raises(Refusal) as refused:
+        criterion.recorded(pictured, slug, pictured_change(), (asking, fake))
+    assert refused.value.code == "explainer-missing"
+    assert "is a page for the owner" in refused.value.why
+    assert criteria_world.read(pictured) == before
+    assert not (world.folder_of(pictured, slug) / "ask").exists()
+    assert fake.messages == []
+
+
+def test_criterion_1_the_page_of_a_change_carries_its_explainer_to_his_inbox(
+    pictured: Path,
+) -> None:
+    fake = FakePlannotator()
+    slug = criteria_world.SLUG
+    asking = Asking(claude=world.SESSION, explainer=world.explainer(pictured, slug))
+    criterion.recorded(pictured, slug, pictured_change(), (asking, fake))
+    ask = criteria_world.read(pictured).task.asks[-1]
+    assert (ask.kind, ask.place, ask.explainer) == ("page", "inbox", "question-1.html")
+    page = world.folder_of(pictured, slug) / "explainer" / "question-1.html"
+    ((_, message),) = fake.messages
+    assert LINE.findall(message.body) == [f"Explainer: `{page}`"]
+    assert str(page) in message.attachments
 
 
 # ---- criterion 2: one line under the title, and the page attached in the Inbox ----
