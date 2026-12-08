@@ -42,14 +42,17 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     his answer, and its moment; for "merge with the findings filed", the tip it pushed with the
     items of the round's must-fix (`tip`) and the criteria's contract mark of that moment
     (`contract`), which the grant of his approval at the proposal compares
-    (`model/landing/stop_grant.py`). Both are keys Lem 0.4.26 reads past, and none in another
-    answer."""
+    (`model/landing/stop_grant.py`), and his word that he reviews the task as it stood at his
+    answer (`review_seen`, the task's `owner_review`), which the grant gives the approval, so
+    that a word after his answer holds it. Each is a key Lem 0.4.26 reads past, and none is in
+    another answer."""
 
     round: int
     answer: StopWord
     at: Moment
     tip: Sha | None = None
     contract: str | None = None
+    review_seen: Moment | None = None
 
 
 class Landing(Frozen, frozen=True, kw_only=True):

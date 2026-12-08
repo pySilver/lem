@@ -140,14 +140,16 @@ def must_ids(landing: Landing, number: int) -> frozenset[str]:
 
 def merged(record: Record, number: int, now: Moment, tip: Sha) -> Record:
     """The record with the owner's "merge with the findings filed" to the stop of round
-    `number` at `now`, with the tip it pushed and the criteria's contract mark of now, and the
-    stop's hold lifted; its caller filed, committed and pushed each item first."""
+    `number` at `now`, with the tip it pushed, the criteria's contract mark of now and his word
+    of now that he reviews the task, and the stop's hold lifted; its caller filed, committed and
+    pushed each item first."""
     answer = StopAnswer(
         round=number,
         answer="merge",
         at=now,
         tip=tip,
         contract=contract.mark(record.task),
+        review_seen=record.task.owner_review,
     )
     return answered(record, answer, MERGED.format(number, tip[:9]))
 

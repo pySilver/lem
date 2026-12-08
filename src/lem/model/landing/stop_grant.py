@@ -3,9 +3,11 @@ proposal it judges (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, t
 ladder's picks of design choices 2 and 3).
 
 His answer is his word to merge, but no approval can stand before the proposal it judges, so the
-answer keeps the tip it pushed and the criteria's contract mark of that moment
-(`StopAnswer.tip`, `StopAnswer.contract`), and `propose` grants his approval through the one
-writer (`merge_approval.granted`) only for a proposal that is the change he answered:
+answer keeps the tip it pushed, the criteria's contract mark of that moment and his word of that
+moment that he reviews the task (`StopAnswer.tip`, `StopAnswer.contract`,
+`StopAnswer.review_seen`), and `propose` grants his approval through the one writer
+(`merge_approval.granted`), with the word his answer saw, so that a word after his answer holds
+the approval (`merge_approval_keys.heard`), only for a proposal that is the change he answered:
 
 - its tip is the pushed tip, or Git proves that only items Lem filed in this landing come after
   it (`World.item_chain`, the proof by which the checks and the review cover those items), so
@@ -66,5 +68,5 @@ def granted(record: Record, world: World, proposed: Proposed) -> Standing | None
     if not reasons_held(proposed.reason_keys, green_review.identity(review)):
         return None
     return merge_approval.granted(
-        proposed, VIA, world.now, review_seen=record.task.owner_review
+        proposed, VIA, world.now, review_seen=answer.review_seen
     )

@@ -28,6 +28,7 @@ from lem.model.landing import (
     green,
     green_review,
     merge_approval,
+    merge_approval_keys,
     phases,
     propose,
     review,
@@ -329,6 +330,33 @@ def test_criterion_7_the_proposal_of_the_pushed_tip_gets_his_approval_from_the_a
         landing=replace(landing, phase="open", proposed=proposed, standing=standing),
     )
     assert merge_approval.stands(opened, now).standing == standing
+
+
+def test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_approval() -> (
+    None
+):
+    record = merged_record(TIP, AFTER)
+    record = replace(record, task=replace(record.task, owner_review=at(11)))
+    now = after_items()
+    proposed = propose.made(record, now, ())
+    standing = stop_grant.granted(record, now, proposed)
+    assert standing is not None
+    assert standing.review_seen is None
+    landing = record.landing or Landing()
+    opened = replace(
+        record, landing=replace(landing, proposed=proposed, standing=standing)
+    )
+    assert merge_approval_keys.heard(opened) == merge_approval_keys.REVIEWS
+
+
+def test_his_word_before_his_answer_is_the_one_the_granted_approval_saw() -> None:
+    record = stopped(TIP)
+    record = replace(record, task=replace(record.task, owner_review=at(9)))
+    record = answer_rule.merged(record, 3, ANSWERED, AFTER)
+    now = after_items()
+    standing = stop_grant.granted(record, now, propose.made(record, now, ()))
+    assert standing is not None
+    assert standing.review_seen == at(9)
 
 
 def test_the_grant_takes_items_lem_filed_after_the_pushed_tip_as_git_proved() -> None:
