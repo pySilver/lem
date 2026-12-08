@@ -201,7 +201,8 @@ def test_a_landing_that_waits_for_the_browser_lends_its_place_and_takes_one_back
         assert machine.lent(2)
         assert machine.room() == checks_line.Room(places=2, held=1)
         assert (
-            telling.waiting(machine.record()) == "Its checks wait for the browser tests"
+            telling.waiting(machine.record())
+            == "Its checks wait for the tests that run one at a time"
         )
         # 4. Landing C, which waited in the line, takes that place and starts.
         landing_c.passed()
@@ -253,8 +254,10 @@ def test_a_landing_that_waits_for_the_browser_lends_its_place_and_takes_one_back
         ("end", RUN, "load"),
     ]
     wait, end = journal
-    assert wait.say == "export-notes: the checks wait for the browser tests"
-    assert tell_landing.check_wait(wait).text == "for the browser tests"
+    assert (
+        wait.say == "export-notes: the checks wait for the tests that run one at a time"
+    )
+    assert tell_landing.check_wait(wait).text == "for the tests that run one at a time"
     assert tell_landing.check_wait(end).head == "The checks waited"
 
 
@@ -433,13 +436,22 @@ def test_the_card_the_feed_and_the_status_say_the_wait_for_the_browser_tests_and
     landing = record(LANDING_B, status="landing")
     waiting = msgspec.structs.replace(landing, journal=(wait,))
     ended = msgspec.structs.replace(landing, journal=(wait, end))
-    assert telling.waiting(waiting) == "Its checks wait for the browser tests"
+    assert (
+        telling.waiting(waiting)
+        == "Its checks wait for the tests that run one at a time"
+    )
     assert telling.waiting(ended) is None
-    assert tell_landing.check_wait(wait).text == "for the browser tests"
-    assert tell_landing.check_wait(end).text == "for the browser tests, and run them"
+    assert tell_landing.check_wait(wait).text == "for the tests that run one at a time"
+    assert (
+        tell_landing.check_wait(end).text
+        == "for the tests that run one at a time, and run them"
+    )
     shown = checks_waits.latest((wait,), RUN)
     assert shown is not None
-    assert shown.say == "export-notes: the checks wait for the browser tests"
+    assert (
+        shown.say
+        == "export-notes: the checks wait for the tests that run one at a time"
+    )
     assert checks_waits.latest((wait, end), RUN) is None
     assert totals.wait_of(wait) == "checks"
     assert totals.wait_of(end) is None

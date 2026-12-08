@@ -57,7 +57,8 @@ class Spoken:
 
 
 def told_as(wait: checks_said.Wait) -> tuple[object, ...]:
-    """What makes a wait another one: why it waits (a place, how many are held), the first in
-    the line and why."""
+    """What makes a wait another one: why it waits (a place, how many are held, the turn after
+    the landing that started last), the first in the line and why; not the seconds left of a
+    turn, which change at each look."""
     first = (wait.behind, wait.behind_repo, wait.why)
-    return (wait.held, *first, wait.unread)
+    return (wait.held, wait.after, *first, wait.unread)

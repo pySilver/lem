@@ -6,11 +6,11 @@ The wait finds the place it lends, its own or that of its nearest ancestor that 
 under the hold of `load.lock`, holds the file `lent/N.lock` in the folder of that place's count
 for its wait, with the lend in it. A line of `places.log` says the lend (`act` "free", `lend`
 "lend"), and a landing's journal says the wait (`serial` "wait"), which the board says as a wait
-for the browser tests. The wait looks every `LOOK` seconds under the same hold: when the serial
-lock is free and the places that the others hold are fewer than the count, it takes the lock
-with a try and ends its lend at that one moment, with no look at the load, which it passed at its
-start (`act` "take", `lend` "return"; the journal's `serial` "end"). With no place to lend, the
-wait blocks on the lock, as before.
+for the tests that run one at a time. The wait looks every `LOOK` seconds under the same hold:
+when the serial lock is free and the places that the others hold are fewer than the count, it
+takes the lock with a try and ends its lend at that one moment, with no look at the load, which
+it passed at its start (`act` "take", `lend` "return"; the journal's `serial` "end"). With no
+place to lend, the wait blocks on the lock, as before.
 
 The lend's `flock` goes with its process, so a stop or a kill of the wait ends the lend, and the
 holder's place counts as held again, also while another run holds the file it took: the machine

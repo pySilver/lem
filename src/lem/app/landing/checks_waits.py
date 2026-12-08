@@ -37,10 +37,16 @@ def wait_of(
     wait: checks_said.Wait, slug: str, position: int, now: float, *, run: str | None
 ) -> CheckWait:
     """The facts and words of one wait, tied to the run that wrote it; a wait for a place has
-    the reason "load", the word of the release before (`CheckWait`)."""
+    the reason "load", and a wait for the turn to start the reason "after", the words of the
+    release before (`CheckWait`)."""
+    reason: Literal["load", "behind", "after"] = "load"
+    if wait.behind:
+        reason = "behind"
+    elif wait.after:
+        reason = "after"
     return CheckWait(
         at=datetime.fromtimestamp(now, UTC).replace(microsecond=0),
-        reason="behind" if wait.behind else "load",
+        reason=reason,
         load=wait.load,
         start_below=wait.start,
         behind=wait.behind,
@@ -52,6 +58,8 @@ def wait_of(
         run=run,
         places=wait.places,
         held=wait.held,
+        after=wait.after,
+        starts_in=wait.starts_in,
     )
 
 
@@ -91,6 +99,8 @@ def shown(entry: CheckWait) -> Waited | None:
         behind_repo=entry.behind_repo,
         why=entry.why,
         unread=entry.unread,
+        after=entry.after,
+        starts_in=entry.starts_in,
     )
     return Waited(at=entry.at, wait=wait, say=entry.say)
 

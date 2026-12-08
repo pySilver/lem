@@ -168,7 +168,7 @@ def test_a_test_run_behind_a_queued_landing_with_both_test_places_held_waits_beh
         machine.home / checks_gate.LINE, export, (LOAD, 40.0), room
     )
     assert (found.look.reason, found.look.held, found.position) == ("place", 2, 1)
-    wait = checks_gate.waiting(found, (LOAD, 40.0), 2)
+    wait = found.wait((LOAD, 40.0), 2)
     assert checks_said.fenced(wait, found.position) == (
         "waits for one of the 2 test runs to end; lem settings set load.slots N --machine "
         "changes the count on this computer only; it starts by itself when one ends; no run "

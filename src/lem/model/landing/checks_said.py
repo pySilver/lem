@@ -31,11 +31,12 @@ NOTHING = checks_next.NOTHING
 # The change of the test runs' count, on this machine only, as a waiting test run names it.
 SLOTS = "lem settings set load.slots N --machine"
 # The words of a wait of the running checks for the serial lock (the tests that run one at a
-# time on a machine, Lem's browser tests among them), and of its end (`CheckWait.serial`).
+# time on a machine: Lem's browser tests, a project's `checks.serial`), and of its end
+# (`CheckWait.serial`).
 SERIAL = MappingProxyType(
     {
-        "wait": "the checks wait for the browser tests",
-        "end": "the checks waited for the browser tests, and run them",
+        "wait": "the checks wait for the tests that run one at a time",
+        "end": "the checks waited for the tests that run one at a time, and run them",
     }
 )
 # The words of a wait behind another run: the first in the line is a landing and this run a
@@ -54,8 +55,9 @@ BEHIND_WHY = MappingProxyType(
 class Wait(Frozen, frozen=True, kw_only=True):
     """Why a run waits at the gate: the load and the start number (0, no gate), the machine's
     places when it counts them, how many are held when the run waits for one, or the first in
-    the line, its repository when not this one, and why it goes first; `unread` names each
-    repository whose state did not read at this look."""
+    the line, its repository when not this one, and why it goes first, or, for a landing that
+    waits for its turn to start, the task that started last and the whole seconds until the next
+    start; `unread` names each repository whose state did not read at this look."""
 
     load: float
     start: float
@@ -65,6 +67,8 @@ class Wait(Frozen, frozen=True, kw_only=True):
     behind_repo: str | None = None
     why: Behind | None = None
     unread: tuple[str, ...] = ()
+    after: str | None = None
+    starts_in: int | None = None
 
     def starts(self) -> str:
         """When the run starts, in the words after "they start": once a place is free, below
@@ -87,12 +91,24 @@ class Wait(Frozen, frozen=True, kw_only=True):
                 other = f"{self.behind} of {Path(self.behind_repo).name}"
             words = BEHIND_WHY[self.why or "first"]
             return f"{slug}: the checks wait behind {other}, {words}; they start {self.starts()}"
+        if self.after:
+            return f"{slug}: {self.turn()}"
         if self.held is None:
             return (
                 f"{slug}: the checks wait for the load: {self.load:g}, they start below "
                 f"{self.start:g}"
             )
         return f"{slug}: the checks wait for a place: {self.taken()}; they start {self.starts()}"
+
+    def turn(self) -> str:
+        """The wait of a landing for its turn to start, in the words after its task's name."""
+        words = (
+            f"the checks wait for their turn to start; {self.after} started less than a minute "
+            "ago"
+        )
+        if self.starts_in is None:
+            return words
+        return f"{words}, and the next start is in {self.starts_in} s"
 
     def level(self) -> str:
         """What a test run waits for, as its agent reads it: one of the test runs that hold

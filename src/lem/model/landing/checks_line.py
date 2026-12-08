@@ -8,9 +8,10 @@ the runs of its own kind (`ours`), so a test run is never behind a landing, nor 
 a test run. Within a kind, a run another open task waits for (`wanted`) goes first, then the run
 whose wait began first, then by the task and the repository, so that every run reads the same
 first. A run starts when it is first of its kind, a place of its kind is free, and the load is
-under the start number. The run holds its place for its whole life, so the runs that go at one
-time never pass the places, whatever the load average of the last minute, which shows a run only
-a minute after it started, says.
+under the start number; a landing also waits for its turn to start, a minute after the last
+landing started (`checks_spacing.py`). The run holds its place for its whole life, so the runs
+that go at one time never pass the places, whatever the load average of the last minute, which
+shows a run only a minute after it started, says.
 """
 
 from typing import Literal
@@ -47,14 +48,18 @@ class Room(Frozen, frozen=True, kw_only=True):
 
 class Look(Frozen, frozen=True, kw_only=True):
     """One look of a run: it starts (`go`), or why it waits: `behind` the first in the line, for
-    a `place`, with how many are held, or for the `load`."""
+    a `place`, with how many are held, for the `load`, or for its turn to start, `after` the
+    landing that started last, with the seconds `left` until the next start
+    (`checks_spacing.py`)."""
 
     go: bool
-    reason: Literal["behind", "place", "load"] | None = None
+    reason: Literal["behind", "place", "load", "after"] | None = None
     behind: str | None = None
     behind_repo: str | None = None
     why: Behind | None = None
     held: int | None = None
+    after: str | None = None
+    left: float | None = None
 
 
 def ours(line: Line, own: Entry) -> Line:

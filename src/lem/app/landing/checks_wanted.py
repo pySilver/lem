@@ -5,6 +5,7 @@ queued after the entries were made counts at the next look; and the look itself 
 on `main`).
 """
 
+import math
 import sys
 from itertools import chain
 from pathlib import Path
@@ -13,7 +14,7 @@ import msgspec
 
 from lem.app.landing import checks_queue
 from lem.kernel.errors import Refusal
-from lem.model.landing import checks_line
+from lem.model.landing import checks_line, checks_said, checks_spacing
 from lem.model.task import red_base
 from lem.records.base import Frozen
 from lem.store import places, survey
@@ -84,18 +85,40 @@ class Seen(Frozen, frozen=True, kw_only=True):
                 "landings counted as wanted by no task.\n"
             )
 
+    def wait(self, levels: checks_line.Levels, slots: int) -> checks_said.Wait:
+        """Why the run waits, from this look: the load and the start number (`levels`), the
+        places of its kind when the machine counts them (`slots`), and the whole seconds left
+        until the next start of a landing when it waits for its turn."""
+        load, start = levels
+        look = self.look
+        left = None if look.left is None else math.ceil(look.left)
+        return checks_said.Wait(
+            load=load,
+            start=start,
+            places=slots or None,
+            held=look.held,
+            behind=look.behind,
+            behind_repo=look.behind_repo,
+            why=look.why,
+            unread=self.unread,
+            after=look.after,
+            starts_in=left,
+        )
+
 
 def seen(
     folder: Path,
     own: checks_queue.Own,
     levels: checks_line.Levels,
     room: checks_line.Room | None,
+    gap: checks_line.Look | None = None,
 ) -> Seen:
     """One look of the run `own`, under the hold of `load.lock`: the line now, read whole, and
-    whether it starts, with the places of its kind (`room`, None when the machine counts none);
-    its position counts only the runs of its kind, as the look does."""
+    whether it starts, with the places of its kind (`room`, None when the machine counts none)
+    and the gap since the last start of a landing (`gap`, `checks_spacing.turned`); its position
+    counts only the runs of its kind, as the look does."""
     line, unread = wanted(checks_queue.live(folder, own), own.entry)
     me = line[-1]
-    look = checks_line.look(line, me, levels, room)
+    look = checks_spacing.turned(line, me, levels, room, gap)
     position = checks_line.ours(line, me).index(me) + 1
     return Seen(look=look, unread=unread, position=position)
