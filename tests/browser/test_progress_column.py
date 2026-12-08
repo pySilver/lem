@@ -1,12 +1,14 @@
 """Hold the Progress card of a task's panel at three phone widths and on a computer: on a panel
 520 px wide or less the ring stands at the top and each step has a line of its own, with the marks
 of the row and a line from dot to dot; a wider panel keeps the ring at the left and the steps in
-one row.
+one row only where every name and note of the row fits, and takes the column below that width.
 
 On a phone the eight steps of a task stood in one row, about 41 px each, and their names ran into
-each other ("InvestigatiCriteriaPlanBuild" in the owner's picture of 2026-12-07). The cases read
-the boxes of the card's text and the computed style of its dots, not a picture, so that a change
-of a font or of a fixture's words moves no case.
+each other ("InvestigatiCriteriaPlanBuild" in the owner's picture of 2026-12-07); on the default
+panel of a 1440 px screen they did too ("InvestigationCriteriaPlan"). The cases read the boxes of
+the card's text and the computed style of its dots, not a picture, so that a change of a font or
+of a fixture's words moves no case. A case sets the panel's width as the board's grip does, by
+`--pw` on `#stage`.
 """
 
 from itertools import pairwise
@@ -117,6 +119,15 @@ CARD = r"""() => {
     dots: steps.map(step => ({text: `the dot of ${step.name}`, ...step.dot})),
   }
 }"""
+WIDEN = """width => {
+  document.getElementById('stage').style.setProperty('--pw', `${width}px`)
+  return document.body.offsetWidth
+}"""
+STAGE = "Math.floor(document.getElementById('stage').getBoundingClientRect().width)"
+# The room the stage keeps beside the panel, and the narrowest panel (`--pw-now` in `board.css`).
+BESIDE, NARROWEST = 264, 380
+# The step of the walk over the panel's widths, in px.
+STEP = 10
 
 
 @pytest.fixture
@@ -126,14 +137,34 @@ def board(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Board]:
         yield running
 
 
-def card_of(
+def opened(
     window: OpenWindow, board: Board, slug: str, screen: tuple[int, int]
-) -> dict:
-    """What the Progress card of task `slug` draws at `screen`, with its animations still."""
+) -> Page:
+    """The panel of task `slug` at `screen`, with its animations still."""
     page: Page = window(screen, phone=screen != DESKTOP).pages[0]
     page.emulate_media(reduced_motion="reduce")
     visit(page, board.task(slug), "#progress")
+    return page
+
+
+def card_of(
+    window: OpenWindow, board: Board, slug: str, screen: tuple[int, int]
+) -> dict:
+    """What the Progress card of task `slug` draws at `screen`."""
+    return opened(window, board, slug, screen).evaluate(CARD)
+
+
+def widened(page: Page, width: int) -> dict:
+    """What the Progress card draws once the panel asks for `width` px, as the grip asks: `--pw`
+    on `#stage`. The board keeps the panel from 380 px to the stage's width less 264 px."""
+    page.evaluate(WIDEN, width)
     return page.evaluate(CARD)
+
+
+def widest(page: Page) -> int:
+    """The widest panel the stage gives: its width less the 264 px it keeps beside the panel
+    (`--pw-now` in `board.css`)."""
+    return page.evaluate(STAGE) - BESIDE
 
 
 def crossed(one: dict, other: dict) -> bool:
@@ -163,14 +194,35 @@ def assert_column(card: dict, where: str) -> None:
     """The ring at the top of the card, then one step on each line, each text whole and on one
     line, and no text over another text or a dot."""
     steps = card["steps"]
-    assert card["panel"] <= NARROW, where
     assert card["ring"] is not None, f"{where}: the ring is hidden"
-    assert card["ring"]["bottom"] <= steps[0]["box"]["top"] + SLACK, where
+    assert card["ring"]["bottom"] <= steps[0]["box"]["top"] + SLACK, (
+        f"{where}: the ring does not stand over the first step"
+    )
     for above, below in pairwise(steps):
         assert below["box"]["top"] >= above["box"]["bottom"] - SLACK, (
             f"{where}: {below['name']} does not stand under {above['name']}"
         )
-    for step in steps:
+    assert_whole(card, where)
+
+
+def assert_row(card: dict, where: str) -> None:
+    """The ring at the left of the steps, every step's top on one line, each text whole and on
+    one line, and no text over another text or a dot."""
+    steps = card["steps"]
+    assert card["ring"] is not None, f"{where}: the ring is hidden"
+    assert card["ring"]["right"] <= steps[0]["box"]["left"], where
+    assert {round(step["box"]["top"]) for step in steps} == {
+        round(steps[0]["box"]["top"])
+    }, f"{where}: the steps are not in one row"
+    for before, after in pairwise(steps):
+        assert after["dot"]["left"] > before["dot"]["right"], where
+    assert_whole(card, where)
+
+
+def assert_whole(card: dict, where: str) -> None:
+    """Each name and note on one line inside the card, and no text over another text or a
+    dot."""
+    for step in card["steps"]:
         assert len(step["nameLines"]) == 1, f"{where}: {step['name']} breaks"
         if step["note"]:
             assert len(step["noteLines"]) == 1, f"{where}: {step['note']} breaks"
@@ -182,11 +234,18 @@ def assert_column(card: dict, where: str) -> None:
     assert not overlaps(card), f"{where}: {overlaps(card)}"
 
 
+def in_a_column(card: dict) -> bool:
+    """Whether the second step stands under the first, as in the column."""
+    first, second = card["steps"][:2]
+    return second["box"]["top"] >= first["box"]["bottom"] - SLACK
+
+
 def test_a_narrow_panel_shows_the_ring_over_one_line_for_each_step(
     board: Board, window: OpenWindow
 ) -> None:
     for screen in PHONES:
         card = card_of(window, board, eight_steps.SLUG, screen)
+        assert card["panel"] <= NARROW, screen
         assert steps_of(card) == EIGHT, screen
         assert (card["big"], card["small"]) == ("1/3", "plan tasks"), screen
         assert_column(card, f"{screen}")
@@ -218,27 +277,48 @@ def test_the_column_keeps_the_marks_of_the_row_and_a_line_from_dot_to_dot(
         assert steps[-1]["line"]["display"] == "none", screen
 
 
-def test_a_wide_panel_keeps_the_ring_at_the_left_and_the_steps_in_one_row(
+def test_the_default_panel_of_a_computer_shows_the_column_for_eight_steps(
     board: Board, window: OpenWindow
 ) -> None:
     card = card_of(window, board, eight_steps.SLUG, DESKTOP)
-    steps = card["steps"]
     assert card["panel"] > NARROW
     assert steps_of(card) == EIGHT
-    assert card["ring"] is not None
-    assert card["ring"]["right"] <= steps[0]["box"]["left"]
-    assert {round(step["box"]["top"]) for step in steps} == {
-        round(steps[0]["box"]["top"])
-    }
-    for before, after in pairwise(steps):
-        assert after["box"]["left"] >= before["box"]["left"]
-        assert after["dot"]["left"] > before["dot"]["right"]
+    assert_column(card, f"the default panel of {DESKTOP}, {card['panel']} px")
+
+
+def test_a_panel_wide_enough_for_the_row_keeps_the_ring_at_the_left_and_the_steps_in_one_row(
+    board: Board, window: OpenWindow
+) -> None:
+    page = opened(window, board, eight_steps.SLUG, DESKTOP)
+    card = widened(page, widest(page))
+    assert steps_of(card) == EIGHT
+    assert_row(card, f"a panel of {card['panel']} px on {DESKTOP}")
+
+
+def test_at_every_panel_width_the_steps_stand_in_a_column_or_in_a_row_where_each_name_fits(
+    board: Board, window: OpenWindow
+) -> None:
+    for slug, steps in ((eight_steps.SLUG, EIGHT), (COUPON.task.slug, FIVE)):
+        page = opened(window, board, slug, DESKTOP)
+        most = widest(page)
+        shapes = set()
+        for width in (*range(NARROWEST, most, STEP), most):
+            card = widened(page, width)
+            where = f"{slug}, a panel of {card['panel']} px"
+            assert steps_of(card) == steps, where
+            if in_a_column(card):
+                assert_column(card, where)
+            else:
+                assert_row(card, where)
+            shapes.add(in_a_column(card))
+        assert shapes == {True, False}, f"{slug}: one shape at every width"
 
 
 def test_a_task_with_fewer_steps_takes_the_same_column(
     board: Board, window: OpenWindow
 ) -> None:
     card = card_of(window, board, COUPON.task.slug, PHONES[0])
+    assert card["panel"] <= NARROW
     assert steps_of(card) == FIVE
     assert [step["classes"] for step in card["steps"]] == [["past"], ["cur"]] + [[]] * 3
     assert (card["big"], card["small"], card["current"]) == ("–", "plan tasks", False)

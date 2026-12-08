@@ -345,6 +345,36 @@ h2 { margin: 0; font: 600 var(--text-sm)/16px var(--sans); color: var(--dim); }
   .phase::before { top: 14px; bottom: -2px; left: 5.5px; right: auto; width: 1px; height: auto; }
   .phase small { white-space: nowrap; }
 }
+/* a wider panel keeps the row only where every name and note of it fits, and takes the column
+   above at every narrower width: one width for each count of steps (`phases.py`), each the
+   narrowest panel at which that row fits with its widest names and notes (`phase_lines.py`), each
+   note on one line, measured in the suite's Chromium on 2026-12-08 with the current step's bold
+   name where it is widest, and rounded up to a step of 8 px. The query reads the panel's content
+   box, 1 px under its width (its left border).
+   - 2 steps (Investigation, "Not reproduced"; Answered): 321 px, under 520 px.
+   - 5 steps (Change, "task 10 of 10"; Checks, "10 green"; Review, "not reviewed"; Proposed, "not
+     green"; Landed): 483.3 px, under 520 px.
+   - 6 steps (Investigation, "Not reproduced", and the five): 573.9 px; 7 steps (Criteria, Plan,
+     Build, "task 10 of 10", and Checks to Landed as the five): 570.0 px. Both take 576 px.
+   - 8 steps (Investigation, "Not reproduced", and the seven): 660.5 px, so 664 px. */
+@container (max-width: 576px) {
+  .prog:has(.phase:nth-child(6)) { grid-template-columns: minmax(0, 1fr); }
+  .prog:has(.phase:nth-child(6)) .phases { flex-direction: column; }
+  .prog:has(.phase:nth-child(6)) .phase { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 0 0 8px 20px; }
+  .prog:has(.phase:nth-child(6)) .phase:last-child { padding-bottom: 0; }
+  .prog:has(.phase:nth-child(6)) .phase i { top: 2px; }
+  .prog:has(.phase:nth-child(6)) .phase::before { top: 14px; bottom: -2px; left: 5.5px; right: auto; width: 1px; height: auto; }
+  .prog:has(.phase:nth-child(6)) .phase small { white-space: nowrap; }
+}
+@container (max-width: 664px) {
+  .prog:has(.phase:nth-child(8)) { grid-template-columns: minmax(0, 1fr); }
+  .prog:has(.phase:nth-child(8)) .phases { flex-direction: column; }
+  .prog:has(.phase:nth-child(8)) .phase { flex: none; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 8px; padding: 0 0 8px 20px; }
+  .prog:has(.phase:nth-child(8)) .phase:last-child { padding-bottom: 0; }
+  .prog:has(.phase:nth-child(8)) .phase i { top: 2px; }
+  .prog:has(.phase:nth-child(8)) .phase::before { top: 14px; bottom: -2px; left: 5.5px; right: auto; width: 1px; height: auto; }
+  .prog:has(.phase:nth-child(8)) .phase small { white-space: nowrap; }
+}
 .stat { min-width: 0; }
 .stat dd { margin: 0; }
 .stat .sk { font: 500 var(--text-sm)/16px var(--sans); color: var(--dim); }
