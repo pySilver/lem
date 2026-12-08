@@ -2,9 +2,11 @@
 
 A checkout's `since` is the `until` of the newest ended run that read it whole, so a checkout a
 run named as not read whole is read again from where it stood. A held finding is one of an ended
-run that no proposal holds: it was not filed, it named no filed cause, and no finding that filed
-or that named a filed cause named it as the same cause. A run that did not end is one whose
-filings a takeover finishes.
+run that no proposal holds: it was not filed, the cause it named did not keep it in the report
+(a filed cause whose item waits, or a refuted one with no new fact), and no finding that filed or
+that such a cause kept named it as the same cause. A finding that names a refuted cause with a
+new fact and stays only since it does not come back is held, so that a later run's session of
+that cause files it. A run that did not end is one whose filings a takeover finishes.
 """
 
 from typing import TYPE_CHECKING
@@ -37,15 +39,15 @@ def since_of(records: Kept, checkout: str) -> Moment | None:
 
 
 def used_of(runs: Dated) -> set[str]:
-    """The held findings that a finding which filed, or which named a filed cause, named as
-    the same cause."""
+    """The held findings that a finding which filed, or which the cause it named kept in the
+    report, named as the same cause."""
     findings = (finding for _, run in runs for finding in run.findings)
     return {name for finding in findings if unheld(finding) for name in finding.same_as}
 
 
 def unheld(finding: Finding) -> bool:
-    """Whether a proposal holds the finding, or it named a filed cause."""
-    return finding.proposal is not None or finding.named is not None
+    """Whether a proposal holds the finding, or the cause it named kept it in the report."""
+    return finding.proposal is not None or finding.cause_kept
 
 
 def held_of(records: Kept) -> tuple[Held, ...]:
@@ -56,7 +58,8 @@ def held_of(records: Kept) -> tuple[Held, ...]:
 
 
 def named_of(runs: Dated) -> tuple[Held, ...]:
-    """Each finding of `runs` that no proposal holds and that names no filed cause."""
+    """Each finding of `runs` that no proposal holds and that the cause it named did not keep
+    in the report."""
     every = ((day, finding) for day, run in runs for finding in run.findings)
     return tuple(
         Held(

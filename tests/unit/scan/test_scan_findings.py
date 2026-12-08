@@ -42,14 +42,16 @@ def findings_of(mac: Mac, day: dt.date = SCANNED) -> tuple[Finding, ...]:
     return record.runs[-1].findings
 
 
-def lem_copy(mac: Mac, name: str = "lem") -> Path:
-    """A checkout of Lem's own source where the owner runs Lem's tasks."""
+def lem_copy(mac: Mac, name: str = "lem", *, runs_tasks: bool = True) -> Path:
+    """A checkout of Lem's own source, where the owner runs Lem's tasks unless `runs_tasks`
+    is false."""
     path = mac.checkout(name)
     (path / ".claude-plugin").mkdir()
     (path / ".claude-plugin" / "plugin.json").write_text(
         json.dumps({"name": "lem", "version": "0.4.26"})
     )
-    tasks.create(path / places.STATE, record("lem-task"))
+    if runs_tasks:
+        tasks.create(path / places.STATE, record("lem-task"))
     return path
 
 
@@ -139,6 +141,23 @@ def test_a_held_finding_that_a_second_runs_session_shows_again_is_filed(
     assert (filed.counted, filed.repositories) == (2, 2)
     assert mac.tell(SCAN).held
     assert mac.begin(NEXT, session="S-NEXT").held == ()
+
+
+def test_a_findings_sessions_are_its_own_then_those_of_the_held_findings_it_names(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path)
+    lem = mac.checkout("lem")
+    old = dt.datetime(2026, 12, 6, 10, tzinfo=dt.UTC)
+    gift = mac.session(lem, "gift-note", old)
+    again = mac.session(lem, "gift-note", old, "gift-note-again")
+    mac.begin(FIRST)
+    mac.end(run_of(finding(lem, [(lem, gift), (lem, again)])), FIRST)
+    mac.tell(FIRST)
+    mac.session(lem, "gift-note", AT, "gift-note-again")
+    mac.begin(SCAN)
+    mac.end(run_of(finding(lem, [(lem, again)], same_as=["scan 2026-12-07 #1"])), SCAN)
+    assert [one.transcript for one in findings_of(mac)[0].sessions] == [again, gift]
 
 
 def test_a_held_name_or_a_session_begin_did_not_print_is_refused(
@@ -280,6 +299,66 @@ def test_a_refuted_cause_files_again_only_with_a_new_fact(tmp_path: Path) -> Non
     assert filed.proposal == "scan of 2026-12-08 #1"
 
 
+def test_a_refuted_causes_new_fact_seen_in_one_task_is_held_until_it_comes_back(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path)
+    lem = mac.checkout("lem")
+    gift = mac.session(lem, "gift-note", dt.datetime(2026, 12, 6, 10, tzinfo=dt.UTC))
+    export = mac.session(
+        lem, "export-order", dt.datetime(2026, 12, 6, 11, tzinfo=dt.UTC)
+    )
+    mac.begin(FIRST)
+    mac.end(run_of(finding(lem, [(lem, gift), (lem, export)])), FIRST)
+    judge(
+        lem / places.STATE,
+        [{"proposal": "scan of 2026-12-07 #1", "refuted": "the hook stops it already"}],
+        today=FIRST.date(),
+    )
+    mac.tell(FIRST)
+    cause = {"checkout": str(lem), "name": "scan of 2026-12-07 #1"}
+    fact = "the hook is off in a worktree of another clone"
+    coupon = mac.session(lem, "coupon", AT)
+    mac.begin(SCAN)
+    done = mac.end(
+        run_of(
+            finding(lem, [(lem, coupon)], filed=cause, new_fact=fact),
+            finding(lem, [(lem, coupon)], filed=cause),
+        ),
+        SCAN,
+    )
+    assert done.filed == ()
+    once, refuted = findings_of(mac)
+    assert (once.named, once.why) == (
+        "scan of 2026-12-07 #1",
+        "seen in one task of one repository",
+    )
+    assert refuted.why is not None
+    assert "and no new fact" in refuted.why
+    mac.tell(SCAN)
+    refund = mac.session(lem, "refund", LATE)
+    claim = mac.begin(NEXT, session="S-NEXT")
+    assert [one.name for one in claim.held] == ["scan 2026-12-08 #1"]
+    done = mac.end(
+        run_of(
+            finding(
+                lem,
+                [(lem, refund)],
+                filed=cause,
+                new_fact=fact,
+                same_as=["scan 2026-12-08 #1"],
+            )
+        ),
+        NEXT,
+    )
+    assert [one.names for one in done.filed] == [("scan of 2026-12-09 #1",)]
+    filed = findings_of(mac, NEXT.date())[0]
+    assert (filed.counted, [one.task for one in filed.sessions]) == (
+        2,
+        ["refund", "coupon"],
+    )
+
+
 def test_lems_own_cause_goes_to_the_one_copy_where_its_tasks_run(
     tmp_path: Path,
 ) -> None:
@@ -293,6 +372,23 @@ def test_lems_own_cause_goes_to_the_one_copy_where_its_tasks_run(
     assert [(one.checkout, one.names) for one in done.filed] == [
         (str(copy), ("scan of 2026-12-08 #1",))
     ]
+
+
+def test_a_copy_of_lem_where_no_task_runs_takes_no_proposal_of_lems_cause(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path)
+    copy = lem_copy(mac)
+    spare = lem_copy(mac, "lem-spare", runs_tasks=False)
+    mybaze = mac.checkout("mybaze")
+    gift = mac.session(copy, "gift-note", AT)
+    refund = mac.session(mybaze, "refund-total", AT)
+    mac.begin(SCAN)
+    done = mac.end(run_of(finding("lem", [(copy, gift), (mybaze, refund)])), SCAN)
+    assert [(one.checkout, one.names) for one in done.filed] == [
+        (str(copy), ("scan of 2026-12-08 #1",))
+    ]
+    assert not (spare / places.STATE / "scans").exists()
 
 
 def test_lems_own_cause_with_no_copy_stays_in_the_report_with_an_issue_link(

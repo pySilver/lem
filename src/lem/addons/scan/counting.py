@@ -22,7 +22,6 @@ from lem.records.scan_runs import Finding
 if TYPE_CHECKING:
     from lem.addons.scan.given import FindingGiven
     from lem.records.scan_claim import Claim
-    from lem.records.scan_reads import Cause
 
 # A finding files when the code counts this many tasks, or this many repositories.
 TASKS = 2
@@ -55,9 +54,15 @@ def spots_of(claim: Claim, finding: FindingGiven) -> tuple[Spot, ...]:
         for one in finding.sessions
     )
     held = (one for one in claim.held if one.name in finding.same_as)
-    every = (*own, *(spot for one in held for spot in one.sessions))
-    unique = {(spot.checkout, spot.transcript): spot for spot in reversed(every)}
-    return tuple(reversed(unique.values()))
+    return once_each((*own, *(spot for one in held for spot in one.sessions)))
+
+
+def once_each(spots: tuple[Spot, ...]) -> tuple[Spot, ...]:
+    """`spots` in their order, each pair of a checkout and a transcript at its first place."""
+    unique: dict[tuple[str, str], Spot] = {}
+    for spot in spots:
+        unique.setdefault((spot.checkout, spot.transcript), spot)
+    return tuple(unique.values())
 
 
 def destination(claim: Claim, finding: FindingGiven, text: str) -> Outcome:
@@ -80,24 +85,30 @@ def comes_back(spots: tuple[Spot, ...]) -> bool:
 
 
 def decided(
-    claim: Claim, finding: FindingGiven, spots: tuple[Spot, ...]
-) -> tuple[Outcome, Cause | None, str]:
-    """Where the finding files or why it stays, the cause it names, and its body."""
-    cause, kept = causes.cause_of(claim, finding)
-    body = causes.body_of(finding, cause)
+    claim: Claim,
+    finding: FindingGiven,
+    spots: tuple[Spot, ...],
+    *,
+    kept: str | None,
+    body: str,
+) -> Outcome:
+    """Where the finding files, or why it stays: `kept`, why the cause it names keeps it in
+    the report, or since it does not come back."""
     if kept is not None:
-        return Outcome(why=kept), cause, body
+        return Outcome(why=kept)
     if not comes_back(spots):
-        return Outcome(why=ONCE), cause, body
+        return Outcome(why=ONCE)
     where = finding.where.strip()
     text = f"{body}\n\nWhere it would change: {where}"
-    return destination(claim, finding, text), cause, body
+    return destination(claim, finding, text)
 
 
 def counted(claim: Claim, finding: FindingGiven, number: int) -> Finding:
     """The finding as the day's record keeps it, with what the code decided."""
     spots = spots_of(claim, finding)
-    outcome, cause, body = decided(claim, finding, spots)
+    cause, kept = causes.cause_of(claim, finding)
+    body = causes.body_of(finding, cause)
+    outcome = decided(claim, finding, spots, kept=kept, body=body)
     return Finding(
         number=number,
         cause=finding.cause.strip(),
@@ -109,6 +120,7 @@ def counted(claim: Claim, finding: FindingGiven, number: int) -> Finding:
         sessions=spots,
         same_as=finding.same_as,
         named=None if cause is None else cause.name,
+        cause_kept=kept is not None,
         counted=len(spots),
         repositories=len({spot.checkout for spot in spots}),
         checkout=outcome.checkout,
