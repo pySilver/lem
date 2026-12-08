@@ -7,8 +7,8 @@ comes after.
 
 The pull request starts with the decision: green or not green, each reason for "not green", and
 what you must do. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) has the GitHub
-label `autonomous`, and one line comes before green or not green: "Autonomous: it ran without the
-owner from its start; the merge is the owner's." Then come the results in five lines or fewer, and
+label `autonomous`. In it, the line "Autonomous: it ran without the owner from its start; the merge
+is the owner's." comes before green or not green. Then come the results in five lines or fewer, and
 the path of each explainer page of the task from the root of the repository. Each other part is in
 a closed fold: your request, the acceptance criteria with their tests, the checks (your test
 commands), and the decisions. The fold "Decided without a person" holds each decision that you

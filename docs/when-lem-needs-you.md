@@ -166,9 +166,9 @@ without you.
 ## An autonomous task
 
 Type `--auto` as the last word of `/lem new`, and the task runs without you from its open up to
-its pull request. Only the key at the end does this. The key at a different place, or words such
-as "go alone on this", open a task that runs with you, and its first line tells you so. A task of
-the [night](night.md) runs without you too.
+its pull request. Only the key at the end does this. The key at a different place opens a task
+that runs with you, and so do words such as "go alone on this". Its first line tells you so. A task
+of the [night](night.md) runs without you too.
 
 An autonomous task asks you nothing until its pull request. It has no talk with you. Lem makes each
 choice from the settings and the notes of your project, such as your
@@ -178,14 +178,13 @@ each decision in doubt. The personas read the criteria, and Lem approves them.
 The task can still stop and wait for you:
 
 - The [circuit breaker](#the-circuit-breaker) stops it. The breaker is the safety check of each
-  task: it stops the task before a step that you cannot undo, or when no option keeps the
+  task. It stops the task before a step that you cannot undo, or when no option keeps the
   criteria. Its document comes to your Inbox.
 - The computer cannot go on, for example when a tool is missing. The task is blocked.
 - [The review's stop](#the-reviews-stop) asks you what to do after three rounds with a must-fix.
 
-Its pull request has the GitHub label `autonomous`. Its first line is "Autonomous: it ran without
-the owner from its start; the merge is the owner's.", and green or not green comes below it. Lem
-approved the criteria without you, so the pull request is not green. No agent merges it: the merge
+Its pull request has the GitHub label `autonomous`. The line "Autonomous: it ran without the owner
+from its start; the merge is the owner's." comes first, above green or not green. Lem approved the criteria without you, so the pull request is not green. No agent merges it: the merge
 agent writes its review and calls you.
 
 No word changes the way a task runs after its open. When you type "go alone" in a task that runs

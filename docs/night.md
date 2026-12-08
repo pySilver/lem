@@ -11,8 +11,8 @@ merge does not stop a night. A task whose session stopped still builds, so it st
 until you look at it ([Three points](when-lem-needs-you.md#three-points)). A night leaves out an
 item that can affect what must never go wrong. A night task is an
 [autonomous task](when-lem-needs-you.md#an-autonomous-task), and no word of yours changes that. Its
-pull request has the GitHub label `autonomous`, and its first line is "Autonomous: it ran without
-the owner from its start; the merge is the owner's." No agent merges it.
+pull request has the GitHub label `autonomous`. The line "Autonomous: it ran without the owner
+from its start; the merge is the owner's." comes first in it, and no agent merges it.
 
 ## The retro
 
