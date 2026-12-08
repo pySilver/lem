@@ -126,12 +126,13 @@ you to `SKILL_DIR/stages/feature.md` first.
   for that task. A block of the reviewer's or the planner's seat: a seat of the plan talk gave an
   error and no fallback stood in for it; as the lead, take `SKILL_DIR/stages/plan.md`, step 4, at
   its wait, which waits for the owner's "go on".
-- **The landing**: `ready`, `landing`, `open`, or a task that ended and whose worktree is still
-  there: `SKILL_DIR/stages/land.md`, for this task only. A block of the merger's seat is the
-  landing's too: the merge agent's seat gave an error, no fallback stood in for it, and its pull
-  request stays open. Mark this session as waiting for the owner (`mark-waiting`) first, then say
-  the block's `why` in one line, the last text of your turn, and on his "go on" run `lem seat again
-  SLUG`, then take step 7 of `SKILL_DIR/stages/land.md`.
+- **The landing**: `ready`, `landing`, `open`, the review's stop in any status, or a task that
+  ended and whose worktree is still there: `SKILL_DIR/stages/land.md`, for this task only. A
+  block of the merger's seat is the landing's too: the merge agent's seat gave an error, no
+  fallback stood in for it, and its pull request stays open. Mark this session as waiting for the
+  owner (`mark-waiting`) first, then say the block's `why` in one line, the last text of your
+  turn, and on his "go on" run `lem seat again SLUG`, then take step 7 of
+  `SKILL_DIR/stages/land.md`.
 - **Nothing to do**: parked, or an ended task with its worktree gone. Say so in one line, and
   close this session (below).
 
