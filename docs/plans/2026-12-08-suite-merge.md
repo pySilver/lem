@@ -28,8 +28,14 @@ flowchart TD
 ```
 
 A mutation run is a temporary edit of the source line that holds the rule (a condition made
-false, a call removed, a file read left out), one run of the test's file with its exact last line,
-and `git -C WORKTREE checkout -- FILE` after it. No mutation is committed.
+false, a call removed, a file read left out), one run of the one case that holds the row, by its
+node id (`FILE::TEST`, and a table test's row by its id, `FILE::TEST[ROW]`), and `git -C WORKTREE
+checkout -- FILE` after it. No mutation is committed. The report gives, for each run, the source
+line it broke, the node id, pytest's `FAILED` line for that node and the assertion line it names
+(the `E` line). A run of a whole file is no proof: the same edit can turn another case red. One
+such case: with `--match-head-commit` dropped from the adapter, the stand-in passes an empty head
+to `LocalForge.merge`, which refuses it, so the stale-head case stays green and the case of a fresh
+head goes red; that row's proof is the case that checks the flag and its head.
 
 The story of the criterion's example, as the C028 test runs it:
 
@@ -141,7 +147,8 @@ by its mutation run):
    it. Files: a new `tests/contract/test_forge_gh.py` and `tests/journeys/landing/test_merge_line.py`.
 
 Each builder: one mutation run for each row it holds, new test or kept, with the source line it
-broke and the exact last line of the red run, in its report; then its tests green. It runs the
+broke, the node id it ran, and pytest's `FAILED` and `E` lines for that node, in its report; then
+its tests green. It runs the
 unit, model, histories, contract or journeys level of its own files only.
 
 ## How it holds the load
