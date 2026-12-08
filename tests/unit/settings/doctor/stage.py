@@ -9,6 +9,7 @@ asked for, and a joined machine's board answers from `boards`.
 
 import json
 from dataclasses import dataclass, field, replace
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.cli.doctor.look import Look, looked
@@ -22,6 +23,11 @@ if TYPE_CHECKING:
 
 EXECUTABLE = 0o755
 MAILBOX_EVENTS = ("SessionStart", "Stop", "UserPromptSubmit")
+# What the gh of Lem's tests prints first for `gh --version` (2026-12-07).
+GH_SAID = "gh version 2.101.0 (2026-09-15)"
+# What a stand-in prints when a case gives it nothing: its name and a release, as `gh` does for
+# gh, whose row reads the release.
+DEFAULTS = MappingProxyType({"gh": GH_SAID})
 
 
 @dataclass
@@ -81,7 +87,21 @@ class Stage:
 
     def tool(self, name: str, said: str | None = None, code: int = 0) -> Path:
         """A stand-in program on the PATH that prints `said` and exits `code`."""
-        return script(self.bin / name, said or f"{name} 1.0", code)
+        return script(self.bin / name, said or DEFAULTS.get(name, f"{name} 1.0"), code)
+
+    def signed_out_gh(self) -> Path:
+        """A gh on the PATH that prints its release, as gh does signed in or not, and is
+        signed in to no host: `gh auth status` exits 1."""
+        path = self.bin / "gh"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(
+            '#!/bin/sh\nif [ "$1" = auth ]; then\n'
+            "  echo 'You are not logged into any GitHub hosts.' >&2\n  exit 1\nfi\n"
+            f"echo '{GH_SAID}'\n",
+            encoding="utf-8",
+        )
+        path.chmod(EXECUTABLE)
+        return path
 
     def status(self, port: int) -> bool:
         """The stand-in of cronn's status: records the port, answers as told."""

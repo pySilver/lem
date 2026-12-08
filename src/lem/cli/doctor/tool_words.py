@@ -90,6 +90,16 @@ GH = Tool(
     program="gh",
     formula="gh",
 )
+# The oldest gh with `gh pr comment --attach`, which puts the picture of each pull request's
+# explainer page on it: gh 2.99.0 added the flag (cli/cli's release notes of v2.99.0, 2026-09-01,
+# read 2026-12-08); Lem's tests used gh 2.101.0 (2026-12-07).
+GH_OLDEST = (2, 99, 0)
+GH_OLDEST_TEXT = "2.99.0"
+GH_TOO_OLD = (
+    "an older gh has no `gh pr comment --attach`, so Lem cannot put the picture of the "
+    "explainer page on a pull request and no proposal goes: the owner updates gh "
+    "(`brew upgrade gh`)"
+)
 PLANNOTATOR_TUI = Tool(
     name="plannotator-tui",
     need=RECOMMENDED,

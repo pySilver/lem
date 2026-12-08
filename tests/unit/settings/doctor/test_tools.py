@@ -8,11 +8,12 @@ import pytest
 
 from lem.cli.doctor import agents, skill_words, tool_words
 from lem.cli.doctor.browser import CHROME
+from lem.cli.doctor.gh_rows import gh_row
 from lem.cli.doctor.row import reported
 from lem.cli.doctor.rows import gathered
 from lem.cli.doctor.skills import skill_row
-from lem.cli.doctor.tools import cronn_row, gh_row, python_row, tool_row
-from unit.settings.doctor.stage import Stage, named, names, script
+from lem.cli.doctor.tools import cronn_row, python_row, tool_row
+from unit.settings.doctor.stage import GH_SAID, Stage, named, names, script
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -140,18 +141,40 @@ def test_gh_is_required_found_not_signed_in_or_signed_in(stage: Stage) -> None:
     assert absent.without_it is not None
     assert absent.without_it.startswith("no task lands")
     assert reported((absent,)).ok is False
-    stage.tool("gh", "gh version 2.80", code=1)
+    stage.signed_out_gh()
     out = gh_row(stage.look())
     assert (out.found, out.signed_in) == (True, False)
     assert out.detail is not None
     assert "`gh auth login` signs it in" in out.detail
-    stage.write("bin/gh", "#!/bin/sh\necho 'gh version 2.80'\nexit 0\n")
+    stage.write("bin/gh", f"#!/bin/sh\necho '{GH_SAID}'\nexit 0\n")
     signed = gh_row(stage.look())
-    assert (signed.found, signed.signed_in, signed.detail) == (
-        True,
-        True,
-        "gh version 2.80",
-    )
+    assert (signed.found, signed.signed_in, signed.detail) == (True, True, GH_SAID)
+
+
+@pytest.mark.parametrize(
+    "said", ["gh version 2.99.0 (2026-09-01)", "gh version 3.0.0 (2027-01-04)"]
+)
+def test_a_gh_with_attach_passes_the_check(stage: Stage, said: str) -> None:
+    stage.tool("gh", said)
+    row = gh_row(stage.look())
+    assert (row.found, row.signed_in, row.detail) == (True, True, said)
+
+
+@pytest.mark.parametrize(
+    "said", ["gh version 2.98.1 (2026-08-20)", "gh, a build of its own"]
+)
+def test_a_gh_older_than_the_first_with_attach_fails_the_check_and_names_that_release(
+    stage: Stage, said: str
+) -> None:
+    stage.tool("gh", said)
+    row = gh_row(stage.look())
+    assert (row.found, row.signed_in) == (False, True)
+    assert reported((row,)).ok is False
+    assert row.detail is not None
+    assert row.detail.startswith(said)
+    assert "2.99.0" in row.detail
+    assert "`gh pr comment --attach`" in row.detail
+    assert "`brew upgrade gh`" in (row.without_it or "")
 
 
 def test_cronn_is_optional_for_the_night_and_the_retro_and_names_its_formula(
@@ -232,7 +255,7 @@ def test_the_brew_lines_name_only_the_absent_programs_and_never_optional_cronn(
         "brew install gh",
         "brew install --cask codex",
     )
-    stage.tool("gh", "gh version 2.80", code=1)
+    stage.signed_out_gh()
     assert reported(gathered(stage.look())).brew == ("brew install --cask codex",)
 
 

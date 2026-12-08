@@ -1,5 +1,6 @@
-"""The rows of a program on PATH: found or not, with its version and its Homebrew name; the
-GitHub CLI signed in or not; cronn and whether its status answers; and the Python of Lem's app.
+"""The rows of a program on PATH: found or not, with its version and its Homebrew name; cronn
+and whether its status answers; and the Python of Lem's app. The GitHub CLI's row is
+`gh_rows.py`.
 """
 
 import sys
@@ -44,19 +45,6 @@ def tool_row(look: Look, tool: tool_words.Tool) -> Row:
         cask=tool.cask,
         recipe=tool.recipe,
     )
-
-
-def gh_row(look: Look) -> Row:
-    """The GitHub CLI, and whether it is signed in. Required, since every task lands through a
-    GitHub pull request; a login that is missing is said in the row's detail."""
-    row = tool_row(look, tool_words.GH)
-    path = look.which(tool_words.GH.program)
-    if path is None:
-        return msgspec.structs.replace(row, signed_in=False)
-    if look.succeeds((str(path), "auth", "status")):
-        return msgspec.structs.replace(row, signed_in=True)
-    detail = f"{row.detail}; not signed in: `gh auth login` signs it in"
-    return msgspec.structs.replace(row, signed_in=False, detail=detail)
 
 
 def cronn_folder(look: Look) -> Path:

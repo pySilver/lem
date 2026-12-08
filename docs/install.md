@@ -7,7 +7,8 @@ must be on GitHub. Lem assumes auto mode in Claude Code and Codex. A permission 
 agent.
 
 Homebrew installs the programs. On a computer that has none of them, `lem doctor` gives these two
-lines. It names only the programs that are absent.
+lines. It names only the programs that are absent. Any one browser of the list below serves:
+`google-chrome` is in the line only when `lem doctor` finds no browser.
 
 ```bash
 brew install git gh
@@ -23,8 +24,10 @@ when you type `install`.
 - [agterm skill](https://agterm.com) from the agterm Help menu.
 - [Claude Code](https://code.claude.com/docs) for the agents.
 - [git](https://git-scm.com) for branches and worktrees.
-- [GitHub CLI](https://cli.github.com) for pull requests and issues. Install `gh` and sign in with
-  `gh auth login`.
+- [GitHub CLI](https://cli.github.com) 2.99.0 or newer for pull requests and issues. Install `gh`
+  and sign in with `gh auth login`. Release 2.99.0 is the first with `gh pr comment --attach`, which
+  puts the picture of the explainer page on each pull request. Lem's tests used 2.101.0 on
+  2026-12-07.
 - [revmux](https://github.com/umputun/revmux) for review rounds.
 - [revmux skill](https://github.com/umputun/revmux#agent-skills) for agents that run reviews.
 - [mailbox-chat](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) for agent messages and session wake-ups.
