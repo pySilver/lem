@@ -51,6 +51,11 @@ def fold(summary: str, lines: Lines) -> Block:
     return Block(lines=(opening(summary), "", *inside, "", CLOSE))
 
 
+def folded(summary: str, lines: Lines) -> tuple[Block, ...]:
+    """The fold named `summary` around `lines`, or nothing when there is no line."""
+    return (fold(summary, lines),) if lines else ()
+
+
 def told(decision: Taken, one_lab: OneLab) -> Lines:
     """One decision's line, and its story folded after it where one is stored, with a blank
     line after the story so a line after it is Markdown again."""
@@ -110,5 +115,5 @@ def blocks(record: Record, one_lab: OneLab, noted: Lines) -> tuple[Block, ...]:
         for line in told(found, one_lab)
     )
     both = (*stops, *his)
-    owners = (fold(WITH, both),) if both else ()
+    owners = folded(WITH, both)
     return (without(record, one_lab, noted), *owners)

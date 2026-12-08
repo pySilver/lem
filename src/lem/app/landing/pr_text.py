@@ -67,7 +67,7 @@ def body(record: Record, proposal: Proposal, facts: Facts) -> str:
     )
     folds = (
         pr_criteria.request(record),
-        *((pr_folds.fold(PARTS, facts.parts),) if facts.parts else ()),
+        *pr_folds.folded(PARTS, facts.parts),
         *tracked(record, proposal, facts),
     )
     text = Text(blocks=(*decision, *short, *folds))
