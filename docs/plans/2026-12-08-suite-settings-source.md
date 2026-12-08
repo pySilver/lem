@@ -30,7 +30,7 @@ row of a table test.
 | C123 | a set of `flow.topics`, `checks.commands` or `built.*` is refused with every flag | new rows of `tests/unit/settings/test_set.py::test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may`, task 1 |
 | C124 | the rulings path comes from the main checkout's settings; an absolute or escaped path is refused | new, task 1 |
 | C125 | from a task's worktree whose branch commits other checks, `land` and topics, the landing reads the main checkout's | new, task 2: the criterion's example |
-| X027 | settings files in the form of `BEFORE` load with no refusal | new, task 1 |
+| X027 | settings files in the form of `BEFORE` load with no refusal | new, task 2 (real git, the tag of `BEFORE`) |
 
 The criterion's example is C125, told as one run:
 
@@ -52,7 +52,7 @@ the files it runs, so the report can say what this part adds.
 ## Tasks
 
 1. **The unit rows of area 7.** Serves criterion 1, rows C112, C113, C115, C116, C117, C122,
-   C123, C124 and X027. Files: `tests/unit/settings/test_load.py`, `tests/unit/settings/test_set.py`,
+   C123 and C124. Files: `tests/unit/settings/test_load.py`, `tests/unit/settings/test_set.py`,
    `tests/unit/settings/test_init.py`, `tests/unit/settings/given.py`, a new
    `tests/unit/settings/test_team_file.py` for C117 with a faked git port, and a new
    `tests/hooks/test_machine_yes.py` for C122.
@@ -91,11 +91,9 @@ the files it runs, so the report can say what this part adds.
    - C124: `lem path rulings` from a task's worktree whose branch commits another `paths.rulings`
      gives the main checkout's file; `paths.rulings` absolute, or with `..` out of the checkout,
      is refused at load.
-   - X027: the team's, local, home and machine files in the form release `BEFORE` (0.4.26, the
-     tag `v0.4.26`) writes and documents load with no refusal. Take each text from that tag (the
-     init template, `docs/settings.md`, this repository's `.lem/settings.toml`), and name the tag
-     in the test's docstring.
-2. **The contract rows in real git.** Serves criterion 1, rows C119, C121 and C125. One new file,
+   - X027: its texts come from a tag, a fact only git shows, so its test is in task 2 (decision
+     5, question 5 of the plan talk).
+2. **The contract rows in real git.** Serves criterion 1, rows C119, C121, C125 and X027. One new file,
    `tests/contract/test_settings_source.py`, with a throwaway repository and a linked worktree
    made with `git worktree add`, as `tests/unit/settings/test_load.py::test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team` makes them;
    for C119 only, a row of `tests/contract/suites/git.py`, and the fix of decision 3 in the git
@@ -129,6 +127,14 @@ the files it runs, so the report can say what this part adds.
      worktree's own bytes, the same `briefed` call gives the two topics. `team_of(worktree)` is no
      such proof: a linked worktree's `.git` is a file, so `base.team_text` finds no branch in it
      and reads the base's commit (question 1 of the plan talk).
+   - X027: the files in the form of the release `lem.model.task.release.BEFORE` names load with
+     no refusal, read at test time from this repository's tag `vBEFORE` (decision 5): its
+     `.lem/settings.toml`, each TOML block of its `docs/settings.md`, and the team's file its init
+     writes, made by its own `src/lem/app/init/template.py` (`written(base, codex)`, for
+     `codex` "yes" and "no"), loaded by path from the bytes `git show` gives into `tmp_path`.
+     Each loads with today's reader with no refusal, as the team's, the local, the home and the
+     machine file where its tables allow. A tag that is not there fails the test, and never skips
+     it: the release that moves `BEFORE` makes that tag.
 
 ## Decisions
 
@@ -151,9 +157,13 @@ the files it runs, so the report can say what this part adds.
    port's `show`, the builder stops and reports, and the lead takes it up the ladder.
 4. **No guard of `docs/rulings/history.md` moves.** Each guard this area touches stays by its
    name (the merged list, part 5: rows 4, 21, 28, 30, 31 and 32). `history.md` does not change.
-5. **The tests of X027 hold copies of the 0.4.26 texts.** A copy does not move by itself when
-   `BEFORE` moves. A test that ties the copy to `BEFORE` would add a step to each release; the
-   release's own full run reads the old records already.
+5. **The test of X027 reads the texts of `BEFORE` from its tag, each run.** A copy of the
+   0.4.26 texts would hold 0.4.26 after `BEFORE` moves on, and a loader that refuses a key added
+   after it would still pass (question 5 of the plan talk). The read costs no step at a release:
+   a release already moves `BEFORE` and makes the tag (AGENTS.md, "A release"). The tag's
+   template is code, so the test runs it from the tag's bytes; when its `written` takes other
+   arguments in a later release, the test fails and names it, and that release's task changes
+   the call.
 
 ## What it will not verify
 
