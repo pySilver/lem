@@ -1,6 +1,6 @@
 """The reviewer's verdict on the proof of the criteria as a reason of green (`green.found`): each
 test of the run on record whose failure on the base the newest answered review did not say shows
-that the behavior the change adds is absent.
+that the behavior the change adds is absent, or whose branch output it read as no run.
 
 Code holds the exact gate of the proof (the test ran on both sides, its exits, `checks_red.py`);
 whether its failure on the base is the expected one is the reviewer's judgment. The base with
@@ -8,13 +8,17 @@ the test files laid over it differs from the tip only by the branch's change, so
 that the tip does not have comes from the change's absence; what the reviewer judges is whether
 it is the behavior under test or a missing support of the test (a helper the line does not name,
 a selector that ran nothing). That depends on the test, its line and the criterion it holds, not
-on the words of one run. So the verdict is bound by its digest (`evidence`) to the criterion,
-the command, the files of its line and its exit on the base: one command under two criteria is
-judged for each criterion's own behavior, so each has its own verdict. A run with the same four
-keeps it, after a clean rebase too, and when a run on the same tip replaces the proof on record;
-a changed line or another exit drops it. The words are kept and given to the reviewer
-(`app/landing/checks_red_words.py`), and are no part of the digest. A review of the release
-before gave no verdict: each test is then unknown, and not green until the next review.
+on the words of one run. The reviewer reads too what the test printed on the branch, and takes
+no proof from a test that it shows was skipped or ran no case. So the verdict is bound by its
+digest (`evidence`) to the criterion, the command, the files of its line, its exit on the base
+and whether the run kept the test's branch output: one command under two criteria is judged for
+each criterion's own behavior, so each has its own verdict. A run with the same five keeps it,
+after a clean rebase too, and when a run on the same tip replaces the proof on record; a changed
+line or another exit drops it. The words of both sides are kept and given to the reviewer
+(`app/landing/checks_red_words.py`), and are no part of the digest, since they change from run
+to run; whether the branch output was kept is, so that a verdict given on a run of the release
+before, which kept none, binds no run that keeps one. A review of the release before gave no
+verdict: each test is then unknown, and not green until the next review.
 
 An answered review must hold one verdict for each test of the proof on record, and none for
 evidence that is not there (`refused`, which `read --record` applies): an agent that forgot a
@@ -22,9 +26,10 @@ line is told so at once, and the task does not go to the owner for it. A silent 
 none, as it holds no word on the bar; a read of a conflict's resolution holds them all, since
 the proof ran again on the new base.
 
-The known limit: when a test's exit on the base changes between two runs and no new review
+The known limits: when a test's exit on the base changes between two runs and no new review
 comes (a clean rebase carries the review), the request is not green with the reason that no
-review judged the test, which is the safe side.
+review judged the test, which is the safe side. And a clean rebase carries the verdicts to the
+new run's branch output, which no review read: a skip that the base brought is not seen there.
 """
 
 from collections import Counter
@@ -57,9 +62,10 @@ FIX = (
     'and give one {{"evidence": EVIDENCE, "shows": true or false, "why": ONE SENTENCE}} for '
     "each entry, with its `evidence` as the brief gives it"
 )
-# A test whose failure on the base the review judged not to show the change's absence, and one
-# on which no review gave a verdict.
-OTHER = "criterion {0}: its test `{1}` failed on the base for another reason: {2}"
+# A test from which the review took no proof, in its own sentence with no full stop (a failure
+# on the base for another reason, a skip on the branch), and one on which no review gave a
+# verdict.
+OTHER = "criterion {0}: no proof, {2} (`{1}`)"
 UNJUDGED = (
     "criterion {0}: no review said whether its test `{1}` failed on the base because the "
     "change is absent"
@@ -67,9 +73,11 @@ UNJUDGED = (
 
 
 def evidence(test: RedTest) -> str:
-    """The digest of what binds the reviewer's verdict on one test's run on the base: the
-    criterion it holds, its command, the files of its line, and its exit there."""
-    read = (test.criterion, test.command, test.files, test.on_base)
+    """The digest of what binds the reviewer's verdict on one test's run: the criterion it
+    holds, its command, the files of its line, its exit on the base, and whether the run kept
+    what it printed on the branch."""
+    kept = test.branch_output is not None
+    read = (test.criterion, test.command, test.files, test.on_base, kept)
     return files.digest(msgspec.json.encode(read))
 
 
@@ -91,7 +99,7 @@ def reason(test: RedTest, verdict: Mapping[str, Proved]) -> green_reason.Reason 
         return green_reason.made("base-failure", text, subject, facts=(test.command,))
     if said.shows:
         return None
-    text = OTHER.format(test.criterion, test.command, said.why)
+    text = OTHER.format(test.criterion, test.command, said.why.rstrip("."))
     return green_reason.made(
         "base-failure", text, subject, facts=(test.command, said.why)
     )

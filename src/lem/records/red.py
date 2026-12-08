@@ -21,9 +21,10 @@ class RedTest(Frozen, frozen=True, kw_only=True):
 
 
 class Proved(Frozen, frozen=True, kw_only=True):
-    """The review's verdict on one test of a criterion, by the digest of that test's command,
-    files and exit on the base (`evidence`, `green_proof.evidence`): whether the failure
-    there shows that the behavior the change adds is absent (`shows`), and why."""
+    """The review's verdict on one test of a criterion, by the digest of that test's
+    criterion, command, files, exit on the base and whether its branch output was kept
+    (`evidence`, `green_proof.evidence`): whether the failure there shows that the behavior the
+    change adds is absent and the test ran on the branch (`shows`), and why."""
 
     evidence: str
     shows: bool

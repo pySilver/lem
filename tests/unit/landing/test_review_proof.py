@@ -1,6 +1,6 @@
 """What the review is told of the proof on record (`app/landing/review_proof.py`): the files of
 the overlay that the branch changed, from git's diff of the run's own base and tip, over every
-test line."""
+test line, and the files of what each test printed on the base and on the branch."""
 
 from pathlib import Path
 from types import SimpleNamespace
@@ -89,3 +89,41 @@ def test_the_same_line_two_times_under_one_criterion_is_one_entry_of_the_brief()
         (2, None),
     ]
     assert told.overlaid == ("tests/a.sh",)
+
+
+def test_each_entry_of_the_brief_names_its_branch_file_beside_its_base_file() -> None:
+    # criterion 2's test printed `1 skipped` on the branch and `1 failed` on the base; a run of
+    # the release before kept no branch file, and its entry names none
+    kept = RedTest(
+        criterion=2,
+        command="sh tests/check.sh",
+        files=("tests/check.sh",),
+        on_branch=0,
+        on_base=1,
+        base_output="red/criterion-2.1-base.log",
+        branch_output="red/criterion-2.1-branch.log",
+    )
+    old = replace(kept, criterion=3, branch_output=None)
+    red = Red(
+        ok=True,
+        at=MOMENT,
+        digest="d",
+        inputs=Inputs(tip=TIP, base=BASE),
+        tests=(kept, old),
+    )
+    context = cast(
+        "Context",
+        SimpleNamespace(
+            record=SimpleNamespace(
+                task=SimpleNamespace(criteria=SimpleNamespace(red=red))
+            ),
+            folder=Path("/f"),
+            ports=SimpleNamespace(git=Diffs(())),
+            worktree=Path("/w"),
+        ),
+    )
+    told = review_proof.proven(context).tests
+    assert [(one.printed, one.branch_printed) for one in told] == [
+        ("/f/red/criterion-2.1-base.log", "/f/red/criterion-2.1-branch.log"),
+        ("/f/red/criterion-2.1-base.log", None),
+    ]

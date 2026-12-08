@@ -45,7 +45,7 @@ class Outside(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 class Judged(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The review's verdict on one test's failure on the base: the digest of the evidence the
     brief gave it (`evidence`), whether the failure shows that the behavior the change adds is
-    absent (`shows`), and why."""
+    absent and the test ran on the branch (`shows`), and why."""
 
     evidence: Line
     shows: bool
