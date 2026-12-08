@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/addons/proposals/note_items.py:ENTRY
 added: 2026-12-08
 ---
@@ -15,4 +15,4 @@ look take notes only from the told sends of `lem proposals tell` in a repository
 `src/lem/addons/proposals/note_items.py`) reads only `night of DATE #N` and `retro of DATE #N`. The
 note reaches no item, and the next retro does not read it.
 
-Decided against: decision 30 of the task global-scan-across-projects keeps it, and `docs/scan.md` and `docs/when-lem-needs-you.md` tell the owner that a note on the scan's file does not go to the item.
+Decision 30 of the task global-scan-across-projects left this for a later task; `docs/scan.md` and `docs/when-lem-needs-you.md` tell the owner meanwhile.
