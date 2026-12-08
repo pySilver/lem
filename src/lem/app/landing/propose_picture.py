@@ -18,9 +18,9 @@ import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.app.landing import explainer_files, explainer_picture, pr_explainers
+from lem.app.landing import explainer_picture, pr_explainers
 from lem.kernel.errors import Refusal
-from lem.model.landing import explainer, explainer_row
+from lem.model.landing import explainer
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 
@@ -54,22 +54,15 @@ def picture_ready(context: Context) -> Picture:
     # The proposal is due only after a checked worktree supplies its tip.
     tip = context.world.tip or ""  # pragma: no mutate
     slug = context.record.task.slug
-    path = explainer_picture.picture_path(context.folder, tip)
-    why = unready(context, tip, path)
+    landing_round = (context.record.landing or Landing()).round
+    why = explainer_picture.unready(
+        context.folder, tip, landing_round, context.world.now
+    )
     if why is not None:
         raise refusal(slug, why)
     page = pr_explainers.path_of(slug, f"{tip}/{explainer.PAGE}")
-    return Picture(
-        path=path, tip=tip, round=(context.record.landing or Landing()).round, page=page
-    )
-
-
-def unready(context: Context, tip: str, path: Path) -> str | None:
-    """Why the proposal of `tip` has no page or no picture at `path` of the landing's round."""
-    page = explainer_files.page_of(context.folder, tip, context.world.now)
-    landing_round = (context.record.landing or Landing()).round
-    reads = explainer_picture.picture_reads(path)
-    return explainer_row.unready(page, tip, landing_round, picture=reads)
+    path = explainer_picture.picture_path(context.folder, tip)
+    return Picture(path=path, tip=tip, round=landing_round, page=page)
 
 
 def refusal(slug: str, why: str) -> Refusal:

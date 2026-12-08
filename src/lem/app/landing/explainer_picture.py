@@ -11,10 +11,12 @@ from typing import TYPE_CHECKING
 from PIL import Image
 
 from lem.app.landing import explainer_files
-from lem.model.landing import explainer
+from lem.model.landing import explainer, explainer_row
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from lem.records.base import Moment
 
 
 def picture_path(folder: Path, tip: str) -> Path:
@@ -31,3 +33,11 @@ def picture_reads(path: Path) -> bool:
     except OSError, SyntaxError, Image.DecompressionBombError:
         return False
     return kind == "PNG"
+
+
+def unready(folder: Path, tip: str, landing_round: int, now: Moment) -> str | None:
+    """Why the page and the picture of `tip` in the task's folder `folder` are not made in the
+    landing's round `landing_round`, or None."""
+    page = explainer_files.page_of(folder, tip, now)
+    reads = picture_reads(picture_path(folder, tip))
+    return explainer_row.unready(page, tip, landing_round, picture=reads)

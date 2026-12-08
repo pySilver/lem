@@ -24,7 +24,7 @@ from lem.app.landing import (
 from lem.app.landing.frame import bound
 from lem.app.tasks import where
 from lem.kernel import clock
-from lem.model.landing import explainer, explainer_row
+from lem.model.landing import explainer
 from lem.records.base import Frozen, Moment
 from lem.records.landing.record import Landing
 from lem.records.record import Record
@@ -74,14 +74,6 @@ def landing_round(seen: Seen) -> int:
     return (seen.record.landing or Landing()).round
 
 
-def unready(seen: Seen, tip: str) -> str | None:
-    """Why the page and the picture of `tip` are not made in the landing's round, or None."""
-    page = explainer_files.page_of(seen.folder, tip, seen.now)
-    path = explainer_picture.picture_path(seen.folder, tip)
-    reads = explainer_picture.picture_reads(path)
-    return explainer_row.unready(page, tip, landing_round(seen), picture=reads)
-
-
 def told(seen: Seen) -> explainer_said.Owed:
     """The page owed for the proposal of the worktree's tip in the landing's round, with the
     builder's inputs, or why none is owed."""
@@ -90,7 +82,7 @@ def told(seen: Seen) -> explainer_said.Owed:
         return explainer_said.Owed(
             task=slug, why=f"the worktree of {slug} is not there"
         )
-    left = unready(seen, tip)
+    left = explainer_picture.unready(seen.folder, tip, landing_round(seen), seen.now)
     drafts = explainer_made.drafts_of(seen.folder, tip)
     given = explainer_inputs.Given(
         record=seen.record, folder=seen.folder, worktree=seen.worktree
