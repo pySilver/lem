@@ -4,9 +4,10 @@ A checkout's `since` is the `until` of the newest ended run that read it whole, 
 run named as not read whole is read again from where it stood. A held finding is one of an ended
 run that no proposal holds: it was not filed, the cause it named did not keep it in the report
 (a filed cause whose item waits, or a refuted one with no new fact), and no finding that filed or
-that such a cause kept named it as the same cause. A finding that names a refuted cause with a
-new fact and stays only since it does not come back is held, so that a later run's session of
-that cause files it. A run that did not end is one whose filings a takeover finishes.
+that such a cause kept named it as the same cause, by itself or through a held finding it named.
+A finding that names a refuted cause with a new fact and stays only since it does not come back
+is held, so that a later run's session of that cause files it. A run that did not end is one
+whose filings a takeover finishes.
 """
 
 from typing import TYPE_CHECKING
@@ -40,9 +41,15 @@ def since_of(records: Kept, checkout: str) -> Moment | None:
 
 def used_of(runs: Dated) -> set[str]:
     """The held findings that a finding which filed, or which the cause it named kept in the
-    report, named as the same cause."""
-    findings = (finding for _, run in runs for finding in run.findings)
-    return {name for finding in findings if unheld(finding) for name in finding.same_as}
+    report, named as the same cause, and each held finding that one of those named, link by
+    link: its sessions are in theirs (`counting.spots_of`). A finding names only findings of
+    the runs before its own, so one read from the newest finding back finds each link."""
+    used: set[str] = set()
+    for day, run in reversed(runs):
+        for finding in reversed(run.findings):
+            if unheld(finding) or name_of(day, finding.number) in used:
+                used.update(finding.same_as)
+    return used
 
 
 def unheld(finding: Finding) -> bool:

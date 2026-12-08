@@ -160,6 +160,36 @@ def test_a_findings_sessions_are_its_own_then_those_of_the_held_findings_it_name
     assert [one.transcript for one in findings_of(mac)[0].sessions] == [again, gift]
 
 
+def test_a_held_finding_named_only_through_another_is_held_no_more_once_it_files(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path)
+    lem = mac.checkout("lem")
+    gift = mac.session(lem, "gift-note", dt.datetime(2026, 12, 6, 10, tzinfo=dt.UTC))
+    mac.begin(FIRST)
+    mac.end(run_of(finding(lem, [(lem, gift)])), FIRST)
+    mac.tell(FIRST)
+    again = mac.session(lem, "gift-note", AT, "gift-note-again")
+    mac.begin(SCAN)
+    mac.end(run_of(finding(lem, [(lem, again)], same_as=["scan 2026-12-07 #1"])), SCAN)
+    mac.tell(SCAN)
+    refund = mac.session(lem, "refund", LATE)
+    claim = mac.begin(NEXT, session="S-NEXT")
+    assert [one.name for one in claim.held] == [
+        "scan 2026-12-07 #1",
+        "scan 2026-12-08 #1",
+    ]
+    done = mac.end(
+        run_of(finding(lem, [(lem, refund)], same_as=["scan 2026-12-08 #1"])), NEXT
+    )
+    assert [one.names for one in done.filed] == [("scan of 2026-12-09 #1",)]
+    filed = findings_of(mac, NEXT.date())[0]
+    assert [one.transcript for one in filed.sessions] == [refund, again, gift]
+    mac.tell(NEXT)
+    after = dt.datetime(2026, 12, 10, 3, 0, tzinfo=dt.UTC)
+    assert mac.begin(after, session="S-AFTER").held == ()
+
+
 def test_a_held_name_or_a_session_begin_did_not_print_is_refused(
     tmp_path: Path,
 ) -> None:
