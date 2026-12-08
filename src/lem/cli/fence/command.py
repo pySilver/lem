@@ -1,5 +1,5 @@
-"""`lem fence`: run one test command in a place of the machine, after its wait in the line of the
-gate.
+"""`lem fence`: run one test command in a place of the test runs, after its wait in the line of
+the gate.
 
     lem fence -- COMMAND...
 
@@ -39,7 +39,7 @@ COMMAND = click.Command(
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
-        "Run one test command in a place of the machine, once one is free, the load is below "
-        "the start number and no landing waits before it."
+        "Run one test command in a place of the test runs, once one is free, the load is below "
+        "the start number and no test run waits before it."
     ),
 )

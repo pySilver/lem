@@ -21,9 +21,9 @@ LOAD_LINE = "lem settings set load.start N --machine"
 HANDOFF_LINE = "lem settings set handoff.tokens N --machine"
 LOAD_USED_FOR = (
     "a counted test run (a landing's checks, the polish pass's check of the criteria, a sync's "
-    "checks, `lem fence`, `lem serial`) starts only in a "
-    "free place of the machine (load.slots) and while its load average is below the number "
-    "set for this machine"
+    "checks, `lem fence`, `lem serial`) starts only in a free place of its kind (load.slots "
+    "landings, and as many test runs) and while its load average is below the number set for "
+    "this machine"
 )
 HANDOFF_USED_FOR = (
     "each task's session compacts itself past this number of tokens, with the handoff's "

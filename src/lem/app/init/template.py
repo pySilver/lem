@@ -68,9 +68,9 @@ serial = []
 # The start that each test run of a suite shares, without the words that pick a part of it, as
 # "uv run pytest" for the check "uv run pytest tests" or "go test" for "go test ./...". Lem does
 # not run these. A Bash command of a task's agent, or a part of its shell line, that starts with
-# one is a test run: it runs as `lem fence -- COMMAND`, which waits for a place of the machine
-# (load.slots of ~/.config/lem/machine.toml) and for its load below load.start. With none, the
-# load fence holds no command.
+# one is a test run: it runs as `lem fence -- COMMAND`, which waits for a place of the test runs
+# (load.slots of ~/.config/lem/machine.toml, a count apart from the landings') and for its load
+# below load.start. With none, the load fence holds no command.
 # tests = []
 
 [flow]

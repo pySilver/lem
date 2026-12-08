@@ -181,7 +181,7 @@ Then edit `.lem/settings.toml` with the three answers and the assumptions of ste
   (`uv run pytest` beside `make test`, `npx vitest` beside `npm test`), propose that start too.
   A linter, a type check or a command of `checks.setup` is no entry. Lem never runs these: a
   Bash command of a task's agent that starts with one runs as `lem fence -- COMMAND`, which
-  takes a place of the machine (`load.slots`, the load fence), and with no entry the fence holds
+  takes a place of the test runs (`load.slots`, the load fence), and with no entry the fence holds
   nothing. With no test command in the checks the list stays empty;
 - `checks.serial`, only when `examined.md` shows a sign of a suite that two tasks cannot run at
   the same time: the test command of that suite, your guess from the file the sign is in, out of

@@ -133,7 +133,7 @@ def fence_rows(look: Look) -> tuple[Row, ...]:
             used_for=(
                 "the load fence: a Bash command of a task's agent that starts with one of "
                 "these goes through `lem fence -- COMMAND`, which waits for a place of the "
-                "machine (load.slots), and for its load below load.start"
+                "test runs (load.slots), and for its load below load.start"
             ),
             without_it=(
                 "a test run of a task's agent takes no place, and starts beside the landings' "

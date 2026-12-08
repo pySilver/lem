@@ -1,5 +1,5 @@
 """`lem fence`: a test run of a task's agent waits in the machine's one line of the gate, takes a
-place of the machine, then runs, and gives its own exit.
+place of the test runs, then runs, and gives its own exit.
 
 The plugin's hook holds a test run of a task's agent and offers the agent the same line with
 `lem fence -- ` before the test (`hooks/load_fence.py`). The run joins the line as a test run

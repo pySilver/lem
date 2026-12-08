@@ -9,9 +9,10 @@ a test run. Within a kind, a run another open task waits for (`wanted`) goes fir
 whose wait began first, then by the task and the repository, so that every run reads the same
 first. A run starts when it is first of its kind, a place of its kind is free, and the load is
 under the start number; a landing also waits for its turn to start, a minute after the last
-landing started (`checks_spacing.py`). The run holds its place for its whole life, so the runs
-that go at one time never pass the places, whatever the load average of the last minute, which
-shows a run only a minute after it started, says.
+landing started (`checks_spacing.py`). The run holds its place for its whole life, but for a wait
+for the serial lock that lends it to the next run and takes it back before the line
+(`app/landing/checks_lend.py`), so the runs that go at one time never pass the places, whatever the
+load average of the last minute, which shows a run only a minute after it started, says.
 """
 
 from typing import Literal

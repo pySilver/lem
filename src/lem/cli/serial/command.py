@@ -1,5 +1,5 @@
-"""`lem serial`: run one command under the repository's one serial lock, in a place of the
-machine when it counts them (`app/landing/checks_serial.py`).
+"""`lem serial`: run one command under the repository's one serial lock, in a place of the test
+runs when the machine counts them (`app/landing/checks_serial.py`).
 
     lem serial -- COMMAND...
 
@@ -36,7 +36,7 @@ COMMAND = click.Command(
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
-        "Run one command under the repository's one serial lock, in a place of the machine "
-        "when it counts them."
+        "Run one command under the repository's one serial lock, in a place of the test runs "
+        "when the machine counts them."
     ),
 )

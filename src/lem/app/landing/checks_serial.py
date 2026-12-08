@@ -7,10 +7,10 @@ The lock is the kernel's, so it goes with its process however that ends: a stale
 dead process blocks nothing. The command runs in a process group of its own
 (`checks_group.py`). The run first goes through the gate as `lem fence` does: first of the test
 runs in the machine's line, a free place of the test runs (`load.slots`) and a load under
-`load.start`, and holds its place to its end; inside a run that holds one (a landing's serial
-command, a fence's command) it neither waits nor takes one. The gate comes before the lock, as in
-a landing, so no run waits for a place or the load while it holds the lock that a landing which
-holds a place waits for.
+`load.start`, and holds its place to its end but for a lend (below); inside a run that holds one
+(a landing's serial command, a fence's command) it neither waits nor takes one. The gate comes
+before the lock, as in a landing, so no run waits for a place or the load while it holds the lock
+that a landing which holds a place waits for.
 
 A wait for the lock that may lend its place lends it while it waits, and takes the lock and its
 place back at one moment (`checks_lend.py`): a `lem serial` that holds its own place, one that a
