@@ -30,8 +30,10 @@ words.py; a table or a text that does not read leaves the note out and fails not
 run's browser level and the landing's browser case files take the `lem serial` lock in the main
 checkout (`lem.app.landing.checks_serial`), so that two such runs never go at the same time on
 one machine. `--level browser` alone takes no lock, so that `lem serial` running it does not
-wait for itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no
-later level, and the last line says where the run stopped.
+wait for itself. Under a landing's checks (`LEM_LANDING`), the wait for the browser lock lends
+the landing's place and takes it back with the lock (`lem.app.landing.checks_lend`). A SIGTERM
+or SIGINT ends the level that runs or the wait for a lock, starts no later level, and the last
+line says where the run stopped.
 
 The last line of a landing ends with one more note that fails nothing: each sentence over 25
 words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
@@ -257,9 +259,10 @@ class Run:
 
     @contextmanager
     def held(self, name: str) -> Generator[None]:
-        """The browser lock around the browser level, nothing around another. A stop ends the
-        wait, as it ends the wait for the full run's lock: a blocking wait would go on."""
-        from lem.app.landing import checks_serial
+        """The browser lock around the browser level, nothing around another; under a
+        landing, the wait lends the landing's place. A stop ends the wait, as it ends the wait for
+        the full run's lock: a blocking wait would go on."""
+        from lem.app.landing import checks_lender, checks_serial
 
         with ExitStack() as stack:
             if name == "browser":
@@ -267,7 +270,9 @@ class Run:
                 started = time.monotonic()
                 self.stop.raising = True
                 try:
-                    stack.enter_context(checks_serial.holding(browser_lock(), shown))
+                    lender = checks_lender.of_entry(os.environ, ROOT)
+                    held = checks_serial.holding(browser_lock(), shown, lender)
+                    stack.enter_context(held)
                 finally:
                     self.stop.raising = False
                 self.waited = time.monotonic() - started

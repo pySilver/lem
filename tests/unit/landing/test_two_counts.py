@@ -1,11 +1,13 @@
 """The two counts of places of `docs/plans/2026-12-08-test-runs-do-not-wait-behind-landings.md`,
 task 1: a test run takes a place of the test runs and a landing a place of the landings, each
 count `load.slots`, and a test run is never behind a landing in the line (criteria 1 and 2); and
-the queue file and the lines of `places.log` that this release writes read in the types of the
-release before, 0.4.27, with each key it reads there (criterion 5)."""
+the queue file and the lines of `places.log` that this release writes, a lend and its return of
+task 2 among them, read in the types of the release before, 0.4.27, with each key it reads there
+(criterion 5)."""
 
 import fcntl
 import json
+import os
 import subprocess
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -16,8 +18,10 @@ import pytest
 
 from lem.app.landing import (
     checks_gate,
+    checks_lender,
     checks_place,
     checks_queue,
+    checks_serial,
     checks_tellers,
     checks_wanted,
 )
@@ -230,6 +234,28 @@ LOGGED_KEYS = ("at", "act", "place", "held", "places", "kind", "task", "repo", "
 ENTRY_KEYS = ("task", "repo", "since", "wanted", "test")
 
 
+def lent_and_returned(machine: Machine) -> None:
+    """A wait of this process for a serial lock that another holds lends the place this process
+    holds, and takes it back when the lock is free (task 2)."""
+    lock = machine.home.parent / "serial.lock"
+    browser = lock.open("a+")
+    fcntl.flock(browser, fcntl.LOCK_EX)
+
+    def free_the_lock(seconds: float) -> None:
+        browser.close()
+
+    lender = checks_lender.Lender(
+        pids=(os.getpid(),),
+        task=GIFT,
+        repo=machine.repo,
+        gauges=checks_gate.Gauges(
+            load=lambda: LOAD, clock=lambda: SINCE, sleep=free_the_lock
+        ),
+    )
+    with checks_serial.holding(lock, "the browser tests of gift-note", lender):
+        assert browser.closed
+
+
 def test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key(
     machine: Machine,
 ) -> None:
@@ -237,10 +263,12 @@ def test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each
         gate = machine.gate(slug, test=test)
         try:
             gate.passed()
+            if not test:
+                lent_and_returned(machine)
         finally:
             gate.freed()
     lines = machine.lines()
-    assert len(lines) == 4
+    assert len(lines) == 6
     for raw in lines:
         read = msgspec.json.decode(raw, type=LoggedBefore)
         written = json.loads(raw)
@@ -257,6 +285,18 @@ def test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each
         ("free", "test", EXPORT, 1, 0),
         ("take", "landing", GIFT, 1, 1),
         ("free", "landing", GIFT, 1, 0),
+        ("take", "landing", GIFT, 1, 1),
+        ("free", "landing", GIFT, 1, 0),
+    ]
+    # The lend and its return: the key `lend` beside the keys of the release before, which reads
+    # each `act` as what it does to the count.
+    assert [json.loads(line).get("lend") for line in lines] == [
+        None,
+        None,
+        None,
+        "lend",
+        "return",
+        None,
     ]
 
 

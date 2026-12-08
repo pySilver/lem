@@ -30,6 +30,14 @@ OVERDUE_FLOOR = 60
 NOTHING = checks_next.NOTHING
 # The change of the test runs' count, on this machine only, as a waiting test run names it.
 SLOTS = "lem settings set load.slots N --machine"
+# The words of a wait of the running checks for the serial lock (the tests that run one at a
+# time on a machine, Lem's browser tests among them), and of its end (`CheckWait.serial`).
+SERIAL = MappingProxyType(
+    {
+        "wait": "the checks wait for the browser tests",
+        "end": "the checks waited for the browser tests, and run them",
+    }
+)
 # The words of a wait behind another run: the first in the line is a landing and this run a
 # test run (a wait of the release before), the first is one another task waits for and this run
 # is not, its wait began earlier, or the two began at one moment.

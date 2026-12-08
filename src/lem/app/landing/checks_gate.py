@@ -7,7 +7,8 @@ A run waits until it is first of its kind in the machine's one line of the runs 
 as many again for the test runs), and the machine's load average is under this machine's start
 number (`load.start`), of any repository. A test run never waits behind a landing, nor for a
 landing's place. It then takes its place (`checks_place.py`) and holds it until the run ends
-(`freed`). It is in
+(`freed`), but while a wait of the run for the serial lock lends it (`checks_lend.py`), which
+takes it back before any run in the line. It is in
 the line from its first look to its start, by its own locked file (`checks_queue.py`), and leaves
 it in a `finally` when its wait ends in any other way. The numbers are read again at each look,
 so that a run that waits takes the developer's new numbers, or starts at once when he took both

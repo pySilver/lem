@@ -3,12 +3,15 @@ place of the machine, then runs, and gives its own exit.
 
 The plugin's hook holds a test run of a task's agent and offers the agent the same line with
 `lem fence -- ` before the test (`hooks/load_fence.py`). The run joins the line as a test run
-(`checks_gate.Gate` with `test`), behind every landing that waits, and tells its wait on standard
-error (`checks_tellers.Spoken`). First in the line, with a place free and the load below the
-number, it takes the place, runs the command in a group of its own with every descriptor its
-shell passed and the place's (`checks_group.exited` with `keep_fds`), and frees the place when
-the command ends; its exit is the command's. Inside a run that holds a place (`lem serial --
-lem fence -- TEST`) it runs at once and takes no second place.
+(`checks_gate.Gate` with `test`), behind the test runs that wait before it and no landing, and
+tells its wait on standard error (`checks_tellers.Spoken`). First of the test runs in the line,
+with a place of the test runs free and the load below the number, it takes the place, runs the
+command in a group of its own with every descriptor its shell passed and the place's
+(`checks_group.exited` with `keep_fds`), and frees the place when the command ends; its exit is
+the command's. Inside a run that holds a place (`lem serial --
+lem fence -- TEST`) it runs at once and takes no second place. Its command runs without the
+mark of a landing's commands (`checks_lender.MARK`), so that a `lem serial` or a test entry
+under a fence lends no place while it waits for the serial lock (`checks_lend.py`).
 
 The agent stops the wait with a term to the background command: the run leaves the line and
 exits as the signal says, and no other run waits for it. A stop of the background command may
@@ -22,13 +25,14 @@ ends while an inner shell, the run's parent, still waits for it. A run started w
 
 import contextlib
 import dataclasses
+import os
 import signal
 import sys
 from typing import TYPE_CHECKING
 
 import psutil
 
-from lem.app.landing import checks_gate, checks_group, checks_tellers
+from lem.app.landing import checks_gate, checks_group, checks_lender, checks_tellers
 from lem.kernel.errors import Refusal
 from lem.store import places
 
@@ -137,5 +141,6 @@ def ran(
         stop = stopped(gate)
         if stop is not None:
             return stop
+        os.environ.pop(checks_lender.MARK, None)
         code = checks_group.exited(command, keep_fds=True)
     return code if code >= 0 else checks_group.SIGNALLED - code

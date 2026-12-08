@@ -9,6 +9,7 @@ no case waits at the gate it does not test (`tests/journeys/conftest.py`).
 """
 
 import fcntl
+import json
 import os
 import select
 import signal
@@ -38,7 +39,9 @@ from lem.app.landing import (
     checks_criteria,
     checks_gate,
     checks_judge,
+    checks_lender,
     checks_output,
+    checks_place,
     checks_red_places,
     checks_run,
     checks_verdict,
@@ -50,7 +53,7 @@ from lem.board.views.timeline import drawn as timeline_drawn
 from lem.board.views.timeline import frame as timeline_frame
 from lem.board.views.timeline.shapes import Held
 from lem.cli import lazy
-from lem.kernel import clock, folders
+from lem.kernel import clock, folders, locks
 from lem.model.criteria import digest, read
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
@@ -190,6 +193,78 @@ def test_the_checks_run_each_serial_command_after_the_commands_under_the_one_loc
     size = record_of(world)["landing"]["checked"]["size"]
     assert (size["files"], size["lines"]) == (1, 2)
     assert due(capsys, world) == "read"
+
+
+def test_a_serial_command_that_waits_for_the_lock_lends_the_landings_place_until_it_runs(
+    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Task 2 of docs/plans/2026-12-08-test-runs-do-not-wait-behind-landings.md: the landing marks
+    # its commands with LEM_LANDING, and its `lem serial`, whose parent holds the landing's
+    # place, lends that place while it waits for the lock, then takes the lock and the place
+    # back at one moment.
+    home = folders.home_for_writing(os.environ)
+    (home / "machine.toml").write_text("[load]\nstart = 0\nslots = 1\n")
+    probe = world.folder / "held.py"
+    probe.write_text(HELD)
+    marked = world.folder / "marked"
+    started = world.folder / "serial-ran"
+    lock = lock_path(world)
+    serial = f'["{sys.executable} -I {probe} {lock} {started}"]'
+    settings(world, f'["printenv LEM_LANDING > {marked}"]', serial)
+    places.locks_folder(world.checkout / ".lem" / "state")
+    grouped = checks_output.grouped
+    lent = home / "places" / "lent" / "1.lock"
+
+    def lends() -> bool:
+        if not lent.exists():
+            return False
+        with locks.tried(lent) as stream:
+            return stream is None
+
+    with lock.open("w+", encoding="utf-8") as builder:
+        fcntl.flock(builder, fcntl.LOCK_EX)
+        builder.write("builder\n")
+        builder.flush()
+
+        @contextmanager
+        def observe(
+            argv: list[str], cwd: Path, output: IO[bytes], grace: float
+        ) -> Iterator[subprocess.Popen[bytes]]:
+            with grouped(argv, cwd, output, grace) as proc:
+                if argv[-3:-1] == ["serial", "--"]:
+                    reached(lends, "the lend of the landing's place")
+                    with locks.held(home / checks_gate.LOCK):
+                        room = checks_place.room(home, 1, test=False)
+                    assert room is not None
+                    assert room.held == 0
+                    assert proc.poll() is None
+                    assert not started.exists()
+                    fcntl.flock(builder, fcntl.LOCK_UN)
+                yield proc
+
+        monkeypatch.setattr(checks_output, "grouped", observe)
+        envelope = checks(capsys, world)
+
+    assert envelope["ok"] is True, envelope
+    assert marked.read_text().split()[0] == SLUG
+    assert checks_lender.MARK not in os.environ
+    assert not lends()
+    outcomes = record_of(world)["landing"]["checked"]["outcomes"]
+    assert outcomes[1]["last"] == "held"
+    logged = (home / checks_place.LOG).read_text().splitlines()
+    told = [(one["act"], one.get("lend")) for one in map(json.loads, logged)]
+    assert told == [
+        ("take", None),
+        ("free", "lend"),
+        ("take", "return"),
+        ("free", None),
+    ]
+    waits = [
+        one.get("serial")
+        for one in record_of(world)["journal"]
+        if one["kind"] == "check-wait"
+    ]
+    assert waits == ["wait", "end"]
 
 
 def test_a_red_command_leaves_the_serial_commands_out(

@@ -13,6 +13,10 @@ leaves running holds no place. A process the run started and a kill left behind 
 place free: the smaller failure of the two. The release before reads `places/*.lock` only, so
 the test runs' places are out of its sight, and it counts the landings' places as it did.
 
+A run that waits for the repository's serial lock may lend its place for that wait
+(`checks_lend.py`): the count of a kind is its held place files that no live lend gives away,
+and a take takes the first free file of `1 ... places + live lends` (`checks_lent.py`).
+
 A call is inside a run that holds a place when one of the processes above it holds one of
 either count (`inside`): a landing's `lem serial`, a fence's `lem serial`, a worker two levels
 down. It takes no second place. Each take and each free is one line of `places.log` in Lem's
@@ -20,7 +24,10 @@ home folder, with the moment, the run and its kind, the places of its kind held 
 count in force, and at a take the
 test runs of the repository that hold no place (`checks_outside.py`), so that a trial reads that
 the holders never passed the places and how often a test run went past the count; a run that
-is killed writes no free, and the next line counts the places held at its moment.
+is killed writes no free, and the next line counts the places held at its moment. A lend is a
+line with `act` "free" and `lend` "lend", and its return a line with `act` "take" and `lend`
+"return": the release before reads each `act` as what it does to the count, and passes over the
+key it does not know.
 """
 
 import dataclasses
@@ -31,7 +38,7 @@ from typing import TYPE_CHECKING, Literal, Self
 import msgspec
 import psutil
 
-from lem.app.landing import checks_outside
+from lem.app.landing import checks_lent, checks_outside
 from lem.kernel import fence, locks
 from lem.kernel.errors import Fault
 from lem.model.landing import checks_line
@@ -52,7 +59,8 @@ SYSTEM = 1
 class Logged(Frozen, frozen=True, kw_only=True):
     """One line of `places.log`: its moment, a take or a free, the place, the places of its kind
     held after it and the count of its kind in force, the kind of run, its task, its repository,
-    its process, and at a take the test runs of the repository that hold no place."""
+    its process (the place's holder), at a take the test runs of the repository that hold no
+    place, and whether it is a lend of the place or its return (`checks_lend.py`)."""
 
     at: Moment
     act: Literal["take", "free"]
@@ -64,6 +72,7 @@ class Logged(Frozen, frozen=True, kw_only=True):
     repo: str
     pid: int
     outside: int = 0
+    lend: Literal["lend", "return"] | None = None
 
 
 @dataclasses.dataclass(kw_only=True, slots=True)
@@ -73,19 +82,19 @@ class Held:
     line: Logged
     stream: TextIOWrapper
 
-    def named(self, home: Path, number: int, before: tuple[int, ...]) -> Self:
-        """Write this process's id into the place taken, then the log's line: the places of its
-        kind held with this one (`before` are the others of its kind), and the test runs that
-        hold no place of either count, this one's among the holders."""
+    def named(self, home: Path, folder: Path, number: int) -> Self:
+        """Write this process's id into the place `number` taken in `folder`, then the log's
+        line: the places of its kind held with this one, and the test runs that hold no place of
+        either count, this one's among the holders."""
         self.stream.seek(0)
         self.stream.truncate()
         self.stream.write(str(os.getpid()))
         self.stream.flush()
-        mine = (*before, os.getpid())
+        held, _ = checks_lent.counted(folder)
         every = holders(home / FOLDER, home / FOLDER / TESTS)
         outside = checks_outside.counted(Path(self.line.repo), every)
         self.line = msgspec.structs.replace(
-            self.line, place=number, held=len(mine), outside=outside
+            self.line, place=number, held=held, outside=outside
         )
         self.logged(home, self.line)
         return self
@@ -95,7 +104,7 @@ class Held:
         of its kind held after it."""
         self.stream.close()
         test = self.line.kind == "test"
-        held = len(holders(folder_of(home, test=test)))
+        held, _ = checks_lent.counted(folder_of(home, test=test))
         free = msgspec.structs.replace(self.line, at=at, act="free", places=places)
         self.logged(home, msgspec.structs.replace(free, held=held, outside=0))
 
@@ -128,28 +137,30 @@ def holders(*folders: Path) -> tuple[int, ...]:
 
 def room(home: Path, places: int, *, test: bool) -> checks_line.Room | None:
     """The places of one kind (`test`, the test runs'; else the landings') and how many are
-    held now, under the hold of `load.lock`; None when the machine counts none."""
+    held now, each held file that no live lend gives away (`checks_lent.counted`), under the
+    hold of `load.lock`; None when the machine counts none."""
     if not places:
         return None
-    held = len(holders(folder_of(home, test=test)))
+    held, _ = checks_lent.counted(folder_of(home, test=test))
     return checks_line.Room(places=places, held=held)
 
 
 def taken(home: Path, places: int, line: Logged) -> Held | None:
-    """Take the first free place of the `places` of the run's kind, under the hold of
-    `load.lock`, and write its holder (`Held.named`); None when the machine counts none. A look
-    that found one free and a take that finds none is a fault: every take holds that lock."""
+    """Take the first free file of `1 ... places + live lends` of the run's kind, under the
+    hold of `load.lock`, and write its holder (`Held.named`); None when the machine counts none.
+    A look that found one free and a take that finds none is a fault: every take holds that
+    lock."""
     if not places:
         return None
     folder = folder_of(home, test=line.kind == "test")
     folder.mkdir(parents=True, exist_ok=True)
-    before = holders(folder)
-    for number in range(1, places + 1):
+    _, lent = checks_lent.counted(folder)
+    for number in range(1, places + lent + 1):
         path = folder / f"{number}{LOCK}"
         fence.inside_test_root(path)
         stream = path.open("a+", encoding="utf-8")
         if locks.taken(stream):
-            return Held(line=line, stream=stream).named(home, number, before)
+            return Held(line=line, stream=stream).named(home, folder, number)
         stream.close()
     raise Fault(f"no place of {folder} was free, though the look found one free")
 

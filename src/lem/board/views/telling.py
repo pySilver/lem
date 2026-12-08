@@ -91,7 +91,7 @@ def newest_state(journal: tuple[Entry, ...]) -> StateNoted | None:
 
 def waiting(record: Record) -> str | None:
     """What a landing or an open task waits for now, when its newest checks' or merge's entry
-    is a wait; else None."""
+    is a wait; else None, also after the end of the checks' wait for the browser tests."""
     if record.task.status not in WAITING:
         return None
     entries = filter(wait_mark, reversed(record.journal))
@@ -102,7 +102,7 @@ def waiting(record: Record) -> str | None:
             return None
         behind = newest.behind or "another task"
         return f"Waits for the merge of {behind}"
-    if isinstance(newest, CheckWait):
+    if isinstance(newest, CheckWait) and newest.serial != "end":
         return checks_wait(newest)
     return None
 
@@ -117,8 +117,10 @@ def wait_mark(entry: Entry) -> bool:
 
 
 def checks_wait(wait: CheckWait) -> str:
-    """The words of a wait of the checks: behind another run, for a place, a minute after a
-    run (as the release before wrote it), or for the load."""
+    """The words of a wait of the checks: for the browser tests, behind another run, for a
+    place, a minute after a run (as the release before wrote it), or for the load."""
+    if wait.serial == "wait":
+        return "Its checks wait for the browser tests"
     if wait.held is not None:
         return f"Its checks wait for a place: {wait.held} of {wait.places} are held"
     if wait.behind:

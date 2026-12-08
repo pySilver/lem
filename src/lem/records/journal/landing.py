@@ -38,7 +38,9 @@ class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
     owner (`land.wait_for_load` on `main`), or, as the release before wrote it, a minute after the
     run of `after` (a test run of that task when `test`). Written on each change of reason or
     place. The machine's `places` are written when it counts them; a wait for a place writes the
-    `held` ones too, and keeps the release before's `reason` "load", which that release reads."""
+    `held` ones too, and keeps the release before's `reason` "load", which that release reads.
+    A wait of the running checks for the serial lock, while their place is lent, is `serial`
+    "wait", and its end `serial` "end" (`checks_lend.py`), each with the reason "load" too."""
 
     at: Moment
     reason: Literal["load", "behind", "after"]
@@ -55,6 +57,7 @@ class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
     test: bool = False
     places: int | None = None
     held: int | None = None
+    serial: Literal["wait", "end"] | None = None
 
 
 class CommandEnd(Frozen, frozen=True, kw_only=True):

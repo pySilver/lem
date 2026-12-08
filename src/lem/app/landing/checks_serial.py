@@ -11,22 +11,35 @@ runs in the machine's line, a free place of the test runs (`load.slots`) and a l
 command, a fence's command) it neither waits nor takes one. The gate comes before the lock, as in
 a landing, so no run waits for a place or the load while it holds the lock that a landing which
 holds a place waits for.
+
+A wait for the lock that may lend its place lends it while it waits, and takes the lock and its
+place back at one moment (`checks_lend.py`): a `lem serial` that holds its own place, one that a
+landing started, whose parent holds the landing's place (`checks_lender.of_serial`), and the
+browser level of Lem's test entry under a landing (`checks_lender.of_entry`). Any other wait
+blocks on the lock, as before.
 """
 
-import fcntl
 import os
 import sys
 from contextlib import ExitStack, contextmanager
 from pathlib import Path
 from typing import IO, TYPE_CHECKING
 
-from lem.app.landing import checks_gate, checks_group, checks_tellers, fence_run
+from lem.app.landing import (
+    checks_gate,
+    checks_group,
+    checks_lend,
+    checks_lender,
+    checks_tellers,
+    fence_run,
+)
 from lem.kernel import clock, locks
 from lem.kernel.errors import Refusal
 from lem.store import guard, places
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
+    from io import TextIOWrapper
 
 LOCK = "serial.lock"
 
@@ -46,11 +59,14 @@ def words_of(words: Sequence[str]) -> tuple[str, ...]:
 
 
 @contextmanager
-def holding(path: Path, shown: str) -> Generator[None]:
-    """Hold the serial lock, waiting for its holder, with this run's line in it while held."""
+def holding(
+    path: Path, shown: str, lender: checks_lender.Lender | None = None
+) -> Generator[None]:
+    """Hold the serial lock, waiting for its holder, with this run's line in it while held;
+    a wait lends the place of `lender` when it may (`checks_lend.waited`)."""
     with path.open("a+", encoding="utf-8") as stream:
         if not locks.taken(stream):
-            waits(stream)
+            waits(stream, path, lender)
         named(stream, holder_line(shown))
         try:
             yield
@@ -64,7 +80,9 @@ def holder_line(shown: str) -> str:
     return f"pid {os.getpid()}, since {since}, in {Path.cwd()}: {shown}"
 
 
-def waits(stream: IO[str]) -> None:
+def waits(
+    stream: TextIOWrapper, path: Path, lender: checks_lender.Lender | None
+) -> None:
     """Say who holds the lock, then wait for it."""
     stream.seek(0)
     holder = stream.read().strip() or "its holder wrote no line yet"
@@ -72,7 +90,7 @@ def waits(stream: IO[str]) -> None:
         f"lem: another serial test holds the lock ({holder}); this one waits\n"
     )
     sys.stderr.flush()
-    fcntl.flock(stream, fcntl.LOCK_EX)
+    checks_lend.waited(stream, path, lender)
 
 
 def named(stream: IO[str], line: str) -> None:
@@ -93,7 +111,13 @@ def ran(folder: Path, words: Sequence[str]) -> int:
         stop = gated(freeing, workspace.checkout)
         if stop is not None:
             return stop
-        with holding(places.locks_folder(workspace.state) / LOCK, " ".join(command)):
+        with holding(
+            places.locks_folder(workspace.state) / LOCK,
+            " ".join(command),
+            checks_lender.of_serial(
+                os.environ, workspace, fence_run.slug_of(os.environ)
+            ),
+        ):
             code = checks_group.exited(command)
     return code if code >= 0 else checks_group.SIGNALLED - code
 

@@ -48,7 +48,10 @@ def span_seconds(span: Span) -> tuple[str, int]:
 
 
 def wait_of(entry: Entry) -> str | None:
-    """The name an entry is summed under when it is a wait, else None."""
+    """The name an entry is summed under when it is a wait, else None: the end of the checks'
+    wait for the serial lock is none, as they run after it."""
+    if isinstance(entry, CheckWait) and entry.serial == "end":
+        return None
     return next((name for kind, name in WAITS if isinstance(entry, kind)), None)
 
 
