@@ -360,6 +360,25 @@ def test_a_proposal_with_no_page_or_no_picture_is_refused_and_names_lem_doctor(
     assert "no picture that reads" in again.value.why
 
 
+def test_a_page_deleted_after_its_record_owes_the_builder_and_refuses_the_proposal(
+    tmp_path: Path,
+) -> None:
+    space, record = landed(tmp_path)
+    context = context_of(
+        space, record, LocalForge(remote=ModelGit(checkout=tmp_path / "remote"))
+    )
+    made_in(space)
+    explainer_files.page_path(context.folder, TIP).unlink()
+    with pytest.raises(Refusal) as caught:
+        propose_picture.picture_ready(context)
+    assert f"the explainer page of {TIP} is not there" in caught.value.why
+    found = explainer_world.gathered(
+        space.state, "fix-the-login", world(explained=None)
+    )
+    assert found.explained is None
+    assert phases.due(record, found).step == "explainer"
+
+
 def test_criterion_4_one_comment_holds_the_picture_and_a_newer_proposal_replaces_it(
     tmp_path: Path,
 ) -> None:

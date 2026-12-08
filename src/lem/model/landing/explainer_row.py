@@ -3,7 +3,8 @@ propose, after the review and before `propose` (criterion 4 of
 `docs/plans/2026-12-07-explainer-at-each-approval.md`, task 4).
 
 It holds while `explainer/TIP/explainer.json` of the world's tip says made in the landing's
-round, and the picture `explainer.png` is beside it (`World.explained`). A page is of one
+round, and the page `explainer.html` and its picture `explainer.png` are beside it
+(`World.explained`). A page is of one
 proposal, not of one tip: a new round on the same tip (a careful call after the proposal, a read
 that asks another round) makes the page due again, so the page and the picture never tell the
 verdict of an earlier round. A page of Lem 0.4.26 names no round, so its pull request takes a new
@@ -27,8 +28,8 @@ STEP = "explainer"
 
 def explained(page: Page | None, tip: str | None, *, picture: bool) -> int | None:
     """The landing's round in which the page of `tip` was made, when its record `page` says made
-    for that tip and its picture is beside it (`picture`); None otherwise, and for a page of
-    Lem 0.4.26, which names no round."""
+    for that tip and the page with its picture is beside it (`picture`); None otherwise, and
+    for a page of Lem 0.4.26, which names no round."""
     if page is None or not page.made or not picture:
         return None
     return page.round if page.tip == tip else None

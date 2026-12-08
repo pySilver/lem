@@ -1,6 +1,6 @@
 """The explainer page of the world's tip, as the row `explainer` reads it
 (`model/landing/explainer_row.py`): the landing's round in which its page was made, when the page's
-record says made for that tip and its picture reads beside it."""
+record says made for that tip, and the page is there with its picture that reads beside it."""
 
 from typing import TYPE_CHECKING
 
@@ -24,7 +24,5 @@ def gathered(state: Path, slug: str, world: World) -> World:
         return world
     folder = places.task_folder(state, slug)
     page = explainer_files.page_of(folder, tip, world.now)
-    picture = explainer_picture.picture_reads(
-        explainer_picture.picture_path(folder, tip)
-    )
+    picture = explainer_picture.kept(folder, tip)
     return replace(world, explained=explainer_row.explained(page, tip, picture=picture))

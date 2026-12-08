@@ -35,9 +35,20 @@ def picture_reads(path: Path) -> bool:
     return kind == "PNG"
 
 
+def kept(folder: Path, tip: str) -> bool:
+    """Whether the page of `tip` is there in the task's folder `folder`, and its picture reads
+    beside it: a record that says made counts only with both, since a hand may delete a file
+    after it."""
+    page = explainer_files.page_path(folder, tip)
+    return page.is_file() and picture_reads(picture_path(folder, tip))
+
+
 def unready(folder: Path, tip: str, landing_round: int, now: Moment) -> str | None:
     """Why the page and the picture of `tip` in the task's folder `folder` are not made in the
     landing's round `landing_round`, or None."""
     page = explainer_files.page_of(folder, tip, now)
     reads = picture_reads(picture_path(folder, tip))
-    return explainer_row.unready(page, tip, landing_round, picture=reads)
+    why = explainer_row.unready(page, tip, landing_round, picture=reads)
+    if why is None and not explainer_files.page_path(folder, tip).is_file():
+        return f"the explainer page of {tip} is not there"
+    return why
