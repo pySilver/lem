@@ -38,10 +38,6 @@ computer, and shows its last answer. After 10 seconds, the rows of that computer
 show the age of that answer, for example "last answer 2m 05s ago". A computer that does not answer shows "Not reachable".
 `/lem serve leave HOST` removes it.
 
-Your "busy" and your "back" ([When you go away](when-lem-needs-you.md#when-you-go-away)) go to
-each joined computer, in the two directions. The tasks there go alone, or ask you again, as on the
-computer where you said the word. A computer that sleeps gets the newer word when it answers again.
-
 The browser tab, the sidebar header and the switcher show the computer and the repository. Each
 repository has its own `/HOST/REPOSITORY/` address, even when two repositories have the same name.
 

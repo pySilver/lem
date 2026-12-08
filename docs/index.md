@@ -100,6 +100,7 @@ Lem merges a safe green change, and you merge the others.
 | `/lem` | the list of what waits for you, and the board |
 | `/lem status <task>` | the board of one task |
 | a chord in agterm (`ctrl+cmd+t`), after you add the keymap line that `lem doctor` gives | pick a task: you go to its session, or its board opens when no session runs it |
+| `/lem new <request> --auto` | a task that runs without you up to its pull request. The merge is yours |
 | `/lem <request>, plan only` | a standard-track task that stops after its plan. "build it" in its session builds it |
 | `/lem land <task>` | you merge an open pull request yourself |
 | `/lem park [task]`, `/lem resume [task]` | you put a stopped task aside, or go back to it |

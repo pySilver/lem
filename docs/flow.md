@@ -63,8 +63,8 @@ When the request does not fit, the builder stops, and the standard track starts.
    minutes at most. Then it says which agent failed, and why.
 5. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
-   personas agree. A [night task](night.md), and a task that you send
-   [alone](when-lem-needs-you.md#when-you-go-away), go on without your yes.
+   personas agree. A [night task](night.md), and a task that you open with
+   [`--auto`](when-lem-needs-you.md#an-autonomous-task), go on without your yes.
 6. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
    of each builder names the other open tasks on its files. The builder writes only code in its
    own part and tells where the changes meet, and the pull request names them. The tester writes
