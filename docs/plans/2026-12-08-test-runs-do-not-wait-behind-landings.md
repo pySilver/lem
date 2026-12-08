@@ -222,3 +222,86 @@ flowchart TD
   (`.claude/reviews/2026-12-08/speed/analyze.py`), not by this task's tests.
 - The load a real burst of landings gives with the spacing: the tests check the 60 seconds with a
   clock of their own, not a load of 164.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: codex, `gpt-6.2-sol`, effort high (its pane's status line: "GPT 6.2 Sol high"),
+  the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. Another family than the defender.
+- The defender: claude, Opus 5.5, effort high (its pane's status line: "Opus 5.5 high").
+
+The talk took 7 turns, under its bound of 38 (4 × 9 + 2). The turns are in the task directory's
+`talk-turns.md`.
+
+The reviewer's list, and how each question ended:
+
+1. **Who owns the place while the serial child waits or exits?** (task 2; `checks_place.Held`,
+   `checks_serial.holding`, `checks_run.serial_of`, `tests/__main__.py` `Run.held`). Repaired in
+   d289eb40f (the lent file, the count, the end by `flock`); the reviewer: holds, a layer over the
+   lend in `checks_serial.holding`, since a SIGKILL of B's landing process leaves its child's lend,
+   which hides the live place of the landing D that takes B's file, so a landing E starts: three
+   landings on two places. The defender's refutation (`checks_place.py`'s docstring accepts a kill
+   that leaves a child with the place free) held: that failure is the orphan's own work, and this
+   one also hides D's. **A design choice**, which the ladder decides after the talk.
+2. **When is the whole run idle?** (task 2, who may lend). Repaired in d289eb40f (`LEM_LANDING`,
+   lend only under a landing or by the holder itself); the reviewer: holds, at the cause, since a
+   project's whole-suite command in `checks.commands` runs in a shell and may start a serial child
+   beside a unit-test child, both with the marker. The defender's refutation (serial tests go in
+   `checks.serial`, `docs/settings.md`) held: the docs allow a whole-suite command. It names the
+   decision of question 1. **A design choice**, which the ladder decides after the talk.
+3. **What gives B the next free place?** (task 2, the return). Repaired in d289eb40f (a lend whose
+   lock is free reserves its place); the reviewer: holds, a layer over the return's priority, since
+   the return counts B's own place and so needs one place more than criterion 3, step 6 gives, and
+   several lends on one lock reserve against each other, so none returns. The defender had no
+   refutation. **A design choice**, which the ladder decides after the talk.
+4. **What bytes does the previous release read?** (tasks 1 and 2; `checks_place.Logged`,
+   `checks_line.Entry`). Repaired in d289eb40f (the key `lend` beside today's `act`; the test
+   decodes with 0.4.27's types); the reviewer: holds, at the cause, since criterion 5 says the
+   queue file has `wanted` and `test` and a landing's row leaves both out. The defender's
+   refutation (0.4.27 itself leaves them out, `Frozen` with `omit_defaults`) held. **A design
+   choice**, which the ladder decides after the talk.
+5. **What records the last landing start?** (task 3). Repaired in d289eb40f (`load.last` with the
+   fraction, also with no places); the reviewer: holds, a layer over the start gap, since
+   `time.time` can step forward and let B start before 60 seconds pass. The defender's refutation
+   (the removed spacing used the same clock, d4f50fe1f) held. **A design choice**, which the
+   ladder decides after the talk.
+6. **What tells the board that a serial wait starts and ends?** (tasks 2 and 3; `CheckWait`,
+   `telling.py`). Repaired in d289eb40f (`serial` "wait" and "end"; the gap as `reason` "after");
+   the reviewer: holds, a layer over the journal wait, since the Activity view and the timeline
+   (`activity/journal_told.landing_told`, `tell_landing.check_wait`) read the serial wait and its
+   end as a wait for the load and keep the old words of the gap. The defender had no refutation.
+   **A design choice**, which the ladder decides after the talk.
+7. **What does the third landing show during the start gap?** (task 3). Settled: closed, at the
+   cause, by the repair in d289eb40f (each landing behind a first that waits for the gap alone says
+   "waits for its turn to start"); settled by the two, not checked by the review.
+8. **Does the test run's position use its own line?** (task 1; `checks_wanted.Seen.position`).
+   Settled: closed, at the cause, by the repair in d289eb40f (the position counts the run's own
+   kind); settled by the two, not checked by the review.
+9. **Which cause sends the browser case to the backlog?** (task 4, criterion 6). Settled: closed,
+   at the cause, by the repair in d289eb40f (a cause in this repository is fixed in this change;
+   only one outside it is filed); settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The lent file `lent/N.lock` and its count (question 1): on the decision "the lend is made in
+  `checks_serial.holding`", which rests on criterion 3 and on the wait in a child process
+  (`checks_run.serial_of`, `Run.held`); the reviewer: a layer over that decision, held.
+- The variable `LEM_LANDING` (question 2): on the same decision; the reviewer: at the cause, held.
+- The reserve of a returning lend (question 3): on the decision "a returning run goes first"
+  (Decisions of the plan, criterion 3, step 6); the reviewer: a layer over it, held.
+- The key `lend` of `places.log` (question 4): on the two-release rule of AGENTS.md; the
+  reviewer: at the cause for the log, held for the queue file.
+- The file `load.last` (question 5): on criterion 4; the reviewer: a layer over the start gap,
+  held.
+- The key `serial` of `CheckWait` (question 6): on criterion 3's line on the board; the reviewer:
+  a layer over the journal wait, held.
+
+Raised after the first turn: none. Refused as unpriced: none.
+
+What changed in the plan, by question and by task: task 1, the position by kind (8) and the test
+of the form with 0.4.27's types (4); task 2, who may lend (2), the lent file, the count and the
+end by `flock` (1), the reserve of a return (3), the log's lines (4), the journal's `serial` wait
+and its end (6), and the files it names; task 3, `load.last` with the fraction and with no places
+(5), the gap's wait for each landing behind the first (7), the gap as `reason` "after" (6); task 4,
+the boundary of criterion 6 and the reviewer's lead in the logs (9).
