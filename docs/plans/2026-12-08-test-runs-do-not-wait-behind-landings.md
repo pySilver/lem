@@ -83,42 +83,112 @@ flowchart TD
    `places/test/N.lock` is out of its sight), and a test run's wait says which count it waits for.
    The order key "a landing first" goes, since it orders nothing between two counts; the value
    `"landing"` of `Behind` in `checks_said.py` stays readable, since the journal holds waits of
-   the release before with it (AGENTS.md, the two-release rule). A test reads a queue file and a
-   `places.log` line of today's form with the new code, and finds each old key in what the new
-   code writes. Serves 1, 2
+   the release before with it (AGENTS.md, the two-release rule). The position a run tells
+   (`checks_wanted.Seen.position`, which `checks_said.fenced` and the journal's `CheckWait`
+   carry) counts only the runs of its own kind, by the same filter as the look: a test run behind
+   one queued landing, with both test places held, says "no run waits before this one", and a
+   test proves it (question 8 of the talk). A test reads a queue file and a `places.log` line of
+   today's form with the new code. The test of the form decodes each line and file the new code
+   writes (a take and a free of a test run's place, of a landing's place, a lend and a return of
+   task 2, the queue file of each kind) with a copy of the types of 0.4.27
+   (`checks_place.Logged`, `checks_line.Entry`) kept in the test, and checks each key that
+   criterion 5 names: a key with its value in the JSON, or `wanted` and `test` left out at their
+   default false, as 0.4.27 itself writes them (`records/base.py`, `Frozen` with
+   `omit_defaults`), which the old type reads as false (question 4). Serves 1, 2
    and 5. Files: `src/lem/model/landing/checks_line.py`, `src/lem/app/landing/checks_place.py`,
    `src/lem/app/landing/checks_gate.py`, `src/lem/model/landing/checks_said.py` and
    `src/lem/app/landing/checks_tellers.py` (the wait's words), `src/lem/settings/machine.py`
    (docstrings and the key's description), and their tests under `tests/unit/landing/` and
    `tests/journeys/landing/`.
-2. **The lent place.** `checks_serial.holding`, which `lem serial` and the browser level of Lem's
-   own test entry both take, lends the place of the run above it while it waits for the lock: the
-   place counts as free, and another run may take one. The run waits for the lock and a place
-   together, and holds neither while it waits: it takes the two at one moment, under the hold of
-   `load.lock`, when the lock is free and a place is free, before any run in the line, with no
-   look at the load (it passed the load gate at its start). A lent place goes back to its holder however
-   the wait ends (a stop, a kill), as the place's own lock does. `places.log` gets a line for a
-   lend and for a return, with the keys of today and the act's new name beside them. While it
-   waits, its wait says "waits for the browser tests" (the journal for a landing, standard error
-   for a test run), as a new key of `checks_said.Wait`. A test reads a place folder of today's
-   form, with no lent file. Serves 3 and
-   5. Files: `src/lem/app/landing/checks_serial.py`, `src/lem/app/landing/checks_place.py`,
-   `src/lem/app/landing/checks_gate.py`, and their tests. Runs after task 1, on its commits.
-3. **The spacing of landings.** A landing that is first in the line, with a place free and the
-   load under the start number, still waits while another landing took its place less than 60
-   seconds ago; its wait says so, with a new key of `checks_said.Wait` beside the old ones and no
-   new value of a `Literal` the release before reads, and with the seconds left to the end of the
-   gap. Test runs are not spaced. Serves 4. Files:
-   `src/lem/model/landing/checks_line.py`, `src/lem/app/landing/checks_gate.py`, the wait's words,
-   and their tests. Runs after task 2.
+2. **The lent place.** The lend is made in `checks_serial.holding`, the one wait for the serial
+   lock that `lem serial` and the browser level of Lem's own test entry (`tests/__main__.py`,
+   `Run.held`) both take. The process that waits there is not the process that holds the place:
+   a landing's serial command is a `lem serial` of its own (`checks_run.serial_of`), and the
+   browser level waits in the test entry, a child of the landing's command; the place is held by
+   the landing's `lem` process (`checks_place.Held`).
+   - **Who may lend** (question 2). A wait lends only when nothing else of its run goes on while
+     it waits: when its own process holds the place (a `lem serial` that passed the gate itself),
+     or when the place's holder is a landing, whose commands run one after another
+     (`checks_run.every`, then `checks_run.serials`) and whose test entry runs its levels one
+     after another (`Run.level`). The landing's checks mark that in the environment of their
+     commands with one variable, `LEM_LANDING`, which holds the task and the run (`SLUG RUN`);
+     `lem fence` takes it out of its command's environment. A sync's checks and the polish
+     pass's check set none, and lend nothing. A `lem serial` under a `lem fence` (`lem fence --
+     sh -c 'lem serial -- pytest tests/browser & pytest tests/unit; wait'`) lends nothing, as
+     today.
+   - **The lend** (question 1). The waiting process finds the place it lends: its own, or that of
+     its nearest ancestor that holds one (the holders `checks_place.inside` reads, with their
+     numbers). Under the hold of `load.lock` it makes the file `lent/N.lock` in the folder of
+     that place's count, holds it with `flock` for its wait, and writes into it its process id,
+     the place N and the path of the serial lock it waits for. The release before globs
+     `places/*.lock` only, so it sees no lend and counts the place as held: it waits longer and
+     never passes its count.
+   - **The count** (question 1). `room` counts a place as held when its file is held and no live
+     lend names it. A take takes the first free file of `1 … places + live lends`: a number is a
+     file's name, and the count is the rule. So landing C takes the file `places/3.lock` while
+     B's landing still holds `places/2.lock` and B's wait lends it.
+   - **The return reserves its place** (question 3). At each look of another run, under the hold
+     of `load.lock`, a lend whose serial lock is free (the look tries that lock as `holders`
+     tries a place) counts as held, so a place that frees while B's lock is free goes to B: D
+     reads "2 of 2 are held" and waits. B's wait looks every `LOOK` seconds under the same hold:
+     when the serial lock is free and the places held, its own counted again, are fewer than
+     `places`, it takes the serial lock with a try and ends its lend at that one moment, with no
+     look at the load (it passed the load gate at its start).
+   - **A wait that ends another way** (question 1). The lend's `flock` goes with its process, so a
+     stop or a kill of the wait ends the lend, and the holder's place counts as held again, also
+     while C holds the file it took: the machine counts 3 held of 2 until a run ends, and no run
+     starts meanwhile. The count may go over for that time, never under, and no level goes
+     unrun.
+   - **The log** (question 4). A lend is a line of `places.log` with `act` "free" and the new key
+     `lend` "lend"; a return is a line with `act` "take" and `lend` "return". The type of 0.4.27
+     reads each `act` as what it does to the count, and passes over the new key (`Frozen` forbids
+     no unknown field). Task 1's test of the form decodes both lines with that type.
+   - **What the owner sees** (question 6). A landing's wait for the lock is a `CheckWait` of the
+     run that `LEM_LANDING` names, which the waiting process writes into the task's journal
+     (`checks_waits.noted`, with the state folder of the worktree as `lem serial` reads it
+     today): the release before's `reason` "load" and the new key `serial` "wait". The return
+     writes one with `serial` "end". `checks_waits.latest` and the board's `telling.waiting` read
+     the newest of them: a `serial` "wait" says "waits for the browser tests"
+     (`telling.checks_wait`, and `checks_waits.shown` for `--status`), and a `serial` "end" says
+     no wait, so the card does not keep the wait until the run ends. No new span name: `SpanName`
+     is a `Literal` that the release before reads (`records/work.py`). A test reads a journal with
+     the wait and then the end, and the card's line after each. A test run's wait says it on
+     standard error, as today.
+   A test reads a place folder of today's form, with no `lent` folder. Serves 3 and 5. Files:
+   `src/lem/app/landing/checks_serial.py`, `checks_place.py`, `checks_gate.py`,
+   `checks_waits.py`, `checks_ready.py` (the variable, at `gated`), `fence_run.py`,
+   `src/lem/records/journal/landing.py` (`CheckWait`), `src/lem/board/views/telling.py`,
+   `tests/__main__.py`, and their tests. Runs after task 1, on its commits.
+3. **The spacing of landings.** A landing's start writes the moment of its start into the file
+   `load.last` of Lem's home, under the hold of `load.lock`, as seconds of the epoch with their
+   fraction (the gauges' clock, never the whole seconds of `places.log`'s `at`), and its task,
+   also when the machine counts no places (`load.slots = 0` with `load.start = 40`). This is the
+   record `checks_line.LastStart` that d4f50fe1f (#141) removed with the spacing (question 5). A
+   landing that is first in the line, with a place free and the load under the start number,
+   waits while that moment is less than 60 seconds ago, and looks again when the gap ends
+   (`min(LOOK, seconds left)`); with no start number and no places the gate stays off, as
+   today. Its wait, and the wait of each landing behind it while the first waits for the gap
+   alone, says "waits for its turn to start" with the seconds left; a landing behind a first that
+   waits for a place or the load says that it waits behind it, as today (question 7). The
+   journal writes it as a `CheckWait` with the release before's own `reason` "after" and `after`
+   the task that started last, which the release before reads and the board already draws
+   (`telling.checks_wait`); the words become "waits for its turn to start" with the seconds left,
+   which go in a new key beside (question 6). Test runs are not spaced. Serves 4. Files:
+   `src/lem/model/landing/checks_line.py`, `src/lem/app/landing/checks_gate.py`,
+   `checks_waits.py`, `telling.py`, the wait's words, and their tests. Runs after task 2.
 4. **The browser case.** Read the two failed runs (the logs `r3-1-793c70547e67.log` of task
    secret-scan-in-the-pre-push-hook and `r2-1-b051be9cddb7.log` of task criterion-case-number-once,
    in Lem's state folder of each task), find which step of the case's 15,000 ms wait runs out on a
    loaded Mac and why, and fix the cause (a wait for the wrong signal, a step that a loaded Mac
-   makes slower than the wait, a race). A longer timeout alone is no fix of a cause. When the cause
-   is outside this repository, file it as a backlog item that names the cause and its area and
-   copies the error text of the two runs, and leave the case unchanged (not skipped, and no longer
-   limit). The fix is checked under a load like that of the two runs. Serves 6. Files:
+   makes slower than the wait, a race). A longer timeout alone is no fix of a cause. The boundary
+   of criterion 6 (question 9): a cause in this repository (the board's code under
+   `tools/board-kit/`, the case itself) is fixed in this change, so this change removes it and the
+   case passes; only a cause outside this repository (Chromium, Playwright, macOS) lies outside
+   this change. Then file it as a backlog item that names the cause and its area and copies the
+   error text of the two runs, and leave the case unchanged (not skipped, and no longer limit).
+   The reviewer's read of the two logs, a lead to check first and not a finding: the Files tab
+   passed its check and the search stayed closed after one `Control+k`, and
+   `tools/board-kit/controllers/pictures.js` stops a key with Control while `opening` is set. The fix is checked under a load like that of the two runs. Serves 6. Files:
    `tests/browser/test_pictures.py` and what the cause names. Independent of tasks 1 to 3.
 5. **The documents.** The texts that say one count and "a landing first": `docs/settings.md`
    (`load.slots`, `load.start`), `docs/flow.md` (the paragraph on places), the form part of the
