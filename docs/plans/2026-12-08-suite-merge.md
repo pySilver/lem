@@ -103,9 +103,13 @@ by its mutation run):
    the number from `destination.same_pull`; rows for another URL, head or base only where their own
    mutation run (one part of the identity dropped at a time) leaves the kept property test green. A table test `approval`: an approved task on a moved base is
    refused with `base` until checks ran on the rebased task, a red recheck leaves the merge line,
-   and his own merge on a moved base asks no read of the merge agent (the ruling of 2026-12-03:
-   `merge.kept` and `phases.due` give no `merge-review`; `tests/unit/landing/moved_owner.py` has
-   the record); his approval stands through a clean carry and with a subset of the approved reasons,
+   and his own merge on a moved base asks no read of the merge agent (the ruling of 2026-12-03),
+   on an open task that waits for his first word: one of his reasons holds, no approval of his is
+   on record, and origin's base moved to a tree no read covers (`tests/unit/landing/moved_owner.py:
+   stays_his`). There `phases.due` gives his merge, not `merge-review`, since `merge.kept` keeps the
+   old read. With his approval on record the case would prove nothing: `phases.pending` gives
+   `start` (the recheck) before `phases.opened` reaches `merge.kept`. Its mutation run: `merge.kept`
+   returns None, and the case goes red; his approval stands through a clean carry and with a subset of the approved reasons,
    and ends on a changed criterion, a new must-fix key and GitHub's refusal of the tip (C035).
    Files: a new `tests/unit/landing/test_merge_evidence.py` and
    `tests/unit/landing/test_merge_approval.py`.
