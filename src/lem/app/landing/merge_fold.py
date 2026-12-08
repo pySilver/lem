@@ -1,14 +1,18 @@
 """A decision Lem took after the pull request opened, put into the fold "Decided without a
 person" of its text (`docs/plans/2026-12-07-explainer-at-each-approval.md`, task 5, question 11
-of its plan talk): its line in place of the fold's `none`, else before the fold's own
-`</details>`, each with its story after it where one is stored, as the proposal writes it
-(`pr_folds.told`). A text with no such fold, one that Lem 0.4.26 wrote, keeps the rule of the
-decisions' heading (`merge_picks.placed`).
+of its plan talk): its line in place of the fold's own `none`, its first row, else before the
+fold's own `</details>`, each with its story after it where one is stored, as the proposal writes
+it (`pr_folds.told`). A `none` inside an earlier decision's story stays, and a tag inside a code
+fence of the build's notes opens and closes no fold (`model/asks/fold_depths.py`). A text with
+no such fold, one that Lem 0.4.26 wrote, keeps the rule of the decisions' heading
+(`merge_picks.placed`).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_folds
+from lem.model.asks import fold_depths
+from lem.model.criteria import fences
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
@@ -19,7 +23,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 OPENING = pr_folds.opening(pr_folds.WITHOUT)
-OPENS = "<details"
+# The place of the fold's own `none`, after its opening and a blank line (`pr_folds.fold`).
+FIRST = 2
 
 
 def stories(record: Record, one_lab: OneLab) -> Mapping[str, Lines]:
@@ -34,11 +39,13 @@ def stories(record: Record, one_lab: OneLab) -> Mapping[str, Lines]:
 
 def close_of(rows: list[str], start: int) -> int:
     """The place of the `</details>` that closes the fold opened at `start`, past each fold
-    inside it; the end of the rows when none closes it."""
+    inside it and each tag inside a code fence; the end of the rows when none closes it."""
+    code = {row for fence in fences.fences(rows) for row in fold_depths.rows_of(fence)}
     depth = 0
     for place, row in enumerate(rows[start:], start=start):
-        depth += row.startswith(OPENS)
-        depth -= row == pr_folds.CLOSE
+        if place in code:
+            continue
+        depth = fold_depths.deeper(depth, row)
         if not depth:
             return place
     return len(rows)
@@ -61,12 +68,12 @@ def written(added: tuple[str, ...], told: Mapping[str, Lines]) -> str:
 
 
 def placed(rows: list[str], lines: str) -> str:
-    """The rows with `lines` in the fold: in place of its `none`, else before its closing
-    tag, a blank line on each side."""
+    """The rows with `lines` in the fold: in place of its own `none`, its first row, else
+    before its closing tag, a blank line on each side."""
     start = rows.index(OPENING)
     end = close_of(rows, start)
-    if pr_folds.NONE in rows[start:end]:
-        at = rows.index(pr_folds.NONE, start, end)
+    at = start + FIRST
+    if at < end and rows[at] == pr_folds.NONE:
         return joined(rows, lines, (at, at + 1))
     kept = end - 1 if rows[end - 1] == "" else end
     return joined(rows, f"\n{lines}\n", (kept, end))
