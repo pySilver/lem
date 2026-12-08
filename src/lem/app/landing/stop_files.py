@@ -12,7 +12,8 @@ must-fix that no item holds yet (`stop_merged.placed`), committed in one commit
 (`filing_commits.commits`), and each place with the paths written on the record
 (`filing.filed`), so that `Checked.items_after` holds them and the checks and the review cover the
 commit by Git's proof. An item the disk refuses is a refusal that names it, its must-fix and the
-cause. A run after a refused push finds each item by its defect and writes none twice.
+cause, and the items written before it are removed. A run after a refused push finds each item by
+its defect and writes none twice.
 """
 
 from dataclasses import replace as with_context
@@ -108,12 +109,15 @@ def written(
 def stored(context: Context, placed: Placed, number: int) -> tuple[str, ...]:
     """Write each item of `placed` into the worktree, and give their paths; an item the disk
     refuses (a full disk, a folder Lem may not write) is refused with its path, its must-fix
-    and the cause, so that the stop's hold is written again with them."""
+    and the cause, so that the stop's hold is written again with them, and the items written
+    before it are removed, so that the owner's answer again finds the worktree clean."""
     again = ANSWER.format(context.record.task.slug, number, "merge")
-    for pending in placed.writes:
+    for place, pending in enumerate(placed.writes):
         try:
             filing_commits.wrote(context, (pending,))
         except OSError as error:
+            for before in placed.writes[:place]:
+                (context.worktree / before.path).unlink(missing_ok=True)
             cause = error.strerror or str(error)
             raise Refusal(
                 "item-write",

@@ -578,6 +578,24 @@ def test_criterion_8_an_item_the_disk_refuses_names_its_finding_and_writes_the_h
     assert hold.since == ANSWERED
 
 
+def test_a_later_item_the_disk_refuses_leaves_no_earlier_item_in_the_worktree(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git, made = landed(tmp_path)
+    worktree = places_of_tasks.worktree(made.space, SLUG)
+    # a folder where the second item goes: the first is written, the second cannot be
+    (worktree / PICTURES_ITEM).mkdir(parents=True)
+    facing(monkeypatch, git)
+    error = refused_answer(made.space, ports_of(git))
+    assert error.code == "item-write"
+    assert f'the item {PICTURES_ITEM} of the must-fix "{PICTURES.title}"' in error.why
+    assert not (worktree / GREEN_ITEM).exists()
+    assert git.branches[BRANCH] == made.tip
+    after = tasks.read(made.space.state, SLUG)
+    assert (after.landing or Landing()).filed == ()
+    assert isinstance(after.task.hold, Blocked)
+
+
 def test_a_dirty_worktree_is_refused_before_any_write(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
