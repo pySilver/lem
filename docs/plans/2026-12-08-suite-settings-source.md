@@ -181,3 +181,83 @@ the files it runs, so the report can say what this part adds.
   Lem refuses at once (question 3 of the plan talk).
 - That the load fence of the hook uses the team's file it reads: C121 holds that the two readers
   agree, and the fence's own tests are another area of the merged list (area 9).
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, GPT 6.2 Sol at high effort, as its pane's status line showed it (the seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; no stand-in);
+- the defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed it.
+
+Two families. Seven turns, inside the bound of 4 × 8 + 2. Agreement carries no authority: the
+review before the pull request reads each settled position as a claim.
+
+The reviewer's list, numbered as it came:
+
+1. **C125: can the red check reach the code that puts the topics into the review's brief?**
+   Settled, at the cause. The test calls `review.briefed` itself, and its proof of failure
+   replaces `base.team_text`. `team_of(worktree)` was no proof: a linked worktree's `.git` is a
+   file, so the reader finds no branch and reads the base's commit (`src/lem/settings/base.py::team_text`).
+   Repair 795fdbf87. Settled by the two, not checked by the review.
+2. **C119: where does the test give the failed read?** A design choice. The repair a7d1dbab8 moved
+   the test to real git (a blob removed from `.git/objects`) and named the fix of
+   `Places.show` in decision 3: `rev-parse --verify --quiet REV:PATH` exit 1 is "not there".
+   The reviewer's hold: a commit object git cannot read also gives exit 1 there (reproduced in a
+   throwaway repository, 2026-12-09: the ref alone exits 0, `REV:PATH` and `REV^{commit}` exit
+   1), so the fix still gives None and the working file stands in. Positions: the plan, decision 3
+   as repaired (`src/lem/adapters/git_cli_facts.py::Places.show`); the reviewer, a fix that also
+   tells an unreadable commit from a missing path. It goes to the ladder (stages/plan.md, step 5).
+3. **C122: do the hook and the app agree on a file with `collect = true` and a wrong value in
+   another table?** A design choice. The first answer was a refutation (the row names the tables
+   and the read of `collect`; a hook is standard library only, AGENTS.md; the worker checks the
+   app's yes first, `src/lem/addons/corrections/worker.py::worked`). It held: the hook writes the
+   owner's words and starts the worker before that check (`src/lem/hooks/handoff.py::handed`), and
+   the ruling says "the hook works only on its yes". The repair 2a3243f2e added a C122 case of the
+   worker's no and a line of "What it will not verify". It held a second time: a worker that exits
+   in its start, before `worker.taken`, leaves the words on disk
+   (`src/lem/cli/corrections/worker.py::run` imports the worker first). It goes to the ladder.
+4. **C112: does the test check who merges as the landing reads it?** Settled, at the cause:
+   each row also asserts `landing_of(checkout).land` and `own_land`. Repair 00dd4b1d9. Settled by
+   the two, not checked by the review.
+5. **X027: what holds the form of `BEFORE` after it moves past 0.4.26?** A design choice. The first
+   answer was a refutation (decision 5 priced the copy; AGENTS.md's rule of two releases). It held:
+   a loader refactor can refuse a key that the release before writes. The repair f2df91a2c and
+   3b439546d changed decision 5 (root): the test reads the texts of `vBEFORE` at each run, in the
+   contract level. It held a second time: the tag's `docs/settings.md` has one TOML block, the
+   team's `[built]`; the home's `auto_pick.on` and the machine's `corrections.collect` are in
+   Markdown tables, so no home or machine file is read, and a loader that refuses
+   `auto_pick.on = true` in the home file passes. It goes to the ladder.
+6. **C121: which bytes tell the sources apart in each state?** Settled, at the cause: the working
+   file, the base's commit and each of two bases hold their own bytes, and the test asserts the
+   source the state names. Repair e7c03edef. Settled by the two, not checked by the review.
+7. **C115: which kept case fails when the team's file takes bytes that are not UTF-8?** Settled, at
+   the cause: a row for the team's file, which goes through `reading.source` and
+   `base.team_text`. Repair be2caac6f. Settled by the two, not checked by the review.
+8. **C116: does the case with no `--base` give `origin/HEAD` another branch than HEAD?** Settled,
+   at the cause: HEAD on `main`, `origin/HEAD` on `trunk`, `--base release`. Repair 01516244d.
+   Settled by the two, not checked by the review.
+
+Mechanisms a repair added: none. The fix of `Places.show` (question 2) is decision 3's, which rests
+on criterion 1 (row C119) and the shared rule "fail loudly", and reaches every caller of
+`GitFacts.show`; the reviewer called it at the cause.
+
+Raised after the first turn, not argued: none.
+
+Refused as unpriced: a copy of the app's value checks of the machine's file in the correction
+hook (question 3).
+
+What changed in the plan:
+
+- question 1: task 2, C125;
+- question 2: task 1 and task 2 (C119 moved to real git, with a row of
+  `tests/contract/suites/git.py`), the table's C119 row, decision 3;
+- question 3: task 1, C122; "What it will not verify";
+- question 4: task 1, C112;
+- question 5: task 1 and task 2 (X027 moved to the contract level), the table's X027 row,
+  decision 5, "How it holds the load";
+- question 6: task 2, C121;
+- question 7: task 1 (C115 added), the table's C115 row;
+- question 8: task 1, C116;
+- no question: task 1, C117 names where its faked git goes, since `team_of` and `landing_of` take
+  none (4fbae7aab, the defender's read).
