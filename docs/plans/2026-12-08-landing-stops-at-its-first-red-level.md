@@ -6,11 +6,11 @@ careful: yes, because the plan deletes and softens cases of the landing and move
 
 Size: full, because the change has five rules in four places: the test entry, the cases of the unit level, the release steps and the texts of the builder and the review.
 
-1. When a level of a landing run fails, the run starts no later level, and its last line gives the counts of each level that ran, the name of each failed case with its level, and each level that did not run, a slow level the diff reached among them.
-   1. A branch changes a file of `tests/journeys/` and breaks one case of the unit level.
+1. When a level of a landing run fails, the run starts no later level, and its last line gives the counts of each level that ran, the name of each failed case with its level, and each level that did not run, the task's own journey or browser case files among them.
+   1. A branch changes the case file `tests/journeys/landing/test_merge.py` and breaks one case of the unit level.
    2. `.venv/bin/python -I -B tests --level landing` runs gates, then unit, and unit fails.
-   3. The levels model, histories, contract and hooks, and journeys, which the diff reached, do not start.
-   4. The last line gives the counts of gates and unit, the failed case by its name, and "did not run: model, histories, contract, hooks, journeys".
+   3. The levels model, histories, contract and hooks, and the task's own journey case file, do not start.
+   4. The last line gives the counts of gates and unit, the failed case by its name, and "did not run: model, histories, contract, hooks, journeys (tests/journeys/landing/test_merge.py)".
    5. A run whose levels all pass runs every level it chose, as today, and `--level full` still runs every level after a failure.
 2. A task's landing no longer compares the version of the installed app with the plugin's version, so a worktree whose install still says 0.4.27 after `main` moved to 0.4.28 does not fail its landing for that; step 2 of "A release" in `AGENTS.md` runs the comparison after the version changes and stops the release on a mismatch, and every landing still checks that the marketplace entry points to the release's tag.
 3. A change to the words of a stage text or a guide no longer fails a landing, and a sentence over 25 words in a guide or the README shows as a note on the landing's last line, which the pull request shows with each check; a landing still fails when a text breaks a ruling's guard (a test of `tests/unit/guides/test_rulings*.py`, or a test that `docs/rulings/history.md` names), drops a name that the code needs, or passes the hard word ceiling of two times a text's soft limit.
@@ -21,19 +21,26 @@ Size: full, because the change has five rules in four places: the test entry, th
 5. The builder's and the review's texts make each criterion's proof the cheapest test that fails without its change: a criterion about a rule of `tests/levels.py` gets a unit test of that rule, or an edit of the unit test that holds it already, and no new end-to-end journey; one test may prove two criteria only when the review names the check of each and shows that each fails on the code before the change; a new journey or browser test is only for an effect no faster test can show; the review flags a new test that repeats a check a faster test already makes.
 6. A test that checks only a helper of the tests is deleted, with its reason at its place and in the commit message, and each rule of the board's input types has one test that names every type that breaks it: a new type `Badge` that can be changed after it is made fails the one test of that rule, and its message names `Badge`.
 
+7. A landing runs the six fast levels and the task's own journey and browser case files, and no whole slow level: journeys and the whole browser level run in the full level each night on `main` and before a release, and the landing's last line says so.
+   1. A branch changes `src/lem/board/views/cards.py` and `tests/fixtures/board.py`, and changes or adds no case file of `tests/journeys/` or `tests/browser/`.
+   2. `.venv/bin/python -I -B tests --level landing` runs gates, unit, model, histories, contract and hooks, and no journey or browser case.
+   3. A second branch changes the case file `tests/browser/test_close_refresh.py`: its landing also runs that file, under the browser lock.
+   4. The last line names the levels that ran, and says that journeys and browser run each night and before a release.
+   5. Each criterion's own test still runs on the branch and on the base, whatever its level, as `lem criteria red` runs it today.
+
 ## How it works
 
-The landing's run after this change, for a diff that reaches journeys:
+The landing's run after this change, for a diff that changes a journey case file:
 
 ```mermaid
 flowchart TD
   A["gates"] -->|"passed"| B["unit"]
   B -->|"passed"| C["model, histories, contract, hooks, one at a time"]
-  C -->|"all passed"| D["journeys, which the diff reached"]
+  C -->|"all passed"| D["the task's own journey case files"]
   A -->|"failed"| S["The run stops"]
   B -->|"failed"| S
   C -->|"one failed"| S
-  D --> E["Last line: the counts, what ran, what the diff did not reach"]
+  D --> E["Last line: the counts, what ran, and that journeys and browser run each night"]
   S --> F["Last line: the counts, each failed case, and did not run: the rest"]
 ```
 
@@ -46,7 +53,9 @@ flowchart TD
 5. **The rule that makes tests, in the texts** (criterion 5). `skills/lem/stages/build.md` (the brief's line on a test for each criterion), `skills/lem/prompts/small.md` (step 3, "Hold the criterion", the brief of the fast track's one builder, which never reads `build.md`), `skills/lem/prompts/review.md` (step 7, the proof, and the place where the review reads the tests of the change) and "Checks" of `AGENTS.md` carry the rule of criterion 5. The review's text says that a new case which repeats a rule a lower level holds is a finding that names both cases. In "Checks" the sentences "Run one journey for the path. Test its other inputs at a lower level." stay as they are: they say which journey the loop runs and already send the other inputs lower, so they agree with the rule, and `tests/unit/guides/test_repairs.py`, `test_the_checks_keep_the_baseline_journey_and_timing_rules`, which task 3's sweep leaves alone (it reads `AGENTS.md`, outside the sweep's folders), keeps passing; the rule goes beside them. No test: a stage text has none (`AGENTS.md`, "Checks"); the commit names this task. Files: those four.
 6. **The tests of test helpers, and the board's input shapes** (criterion 6). Check each before it goes: `tests/unit/guides/test_repairs.py` near line 168 (it forbids an old helper's name), `tests/unit/core/test_wiring.py` near line 51 (a fake passes through a dataclass replacement); delete each that tests only a helper, with its reason at its place and in the commit message, and keep one that guards a contract of the app, with that reason in the report. `tests/unit/board/inputs/test_shapes.py`: the three cases parametrized over every input (`STRUCTS`), 111 results each in the log `r3-1-c1ee109bfd26.log` of facts.md, become one case for each of their three rules, which runs each assertion of today's case on every input, collects every input that breaks it and names each: `test_each_input_is_frozen_takes_keywords_and_refuses_a_key_it_does_not_know` (the struct's configuration; a new input `Badge` that is not frozen, so it can be changed after it is made, fails this one, and its message names `Badge`, as criterion 6 says), `test_no_input_holds_a_mapping_a_list_or_a_value_of_any_type` (the field types) and `test_a_default_is_an_empty_value_or_a_fixed_word_never_a_mutable_one` (the defaults). The other cases of the file stay. Files: those three.
 
-Tasks 1, 2, 3 and 4 touch `tests/levels.py` and run one after the other in that order. Task 5 touches only texts and runs beside task 4. Task 6 runs after task 3, which edits `test_repairs.py` too.
+7. **A landing runs the fast levels and the task's own slow case files** (criteria 7 and 1; the owner's answer to q-0fafed09, decision 17; criterion records 18 and 19). It runs after task 1 and before task 2. In `tests/levels.py`, `chosen` no longer brings a slow level into a landing by a ground: `JOURNEYS`, the browser level's grounds and parts (`SITE_GROUND`, `BOARD_GROUND`, `BOTH_GROUND`, `part_of`) and `ENTRY` add no level any more. A landing runs `FAST`, then, as the task's own tests, each case file of `tests/journeys/` and of `tests/browser/` (a file pytest collects as a case, `test_*.py`, also below a folder) that the diff changes or adds and that is there at HEAD: the journey files in one child with the journeys level's workers, the browser files in one child under the browser lock (`held`), each child as its level runs today. A diff the landing cannot read runs no slow case file, and its last line says why and how to repair it. The last line names each such file with its level in "ran" (`journeys (tests/journeys/landing/test_merge.py)`), and, with task 1's stop, under "did not run" when the stop came first; in place of "not reached: ..." and "every level ran/chosen: ...", it always says "journeys and browser run each night and before a release". Remove what no reader needs any more once the grounds go (the part logic, `site_of`, `on_site`, `kept_off`, the comments on the grounds, their unit cases, the case of `tests/unit/core/test_landing_level.py` that fails "until the link does"), after a search for each reader with three spellings: `--level full`, `--level browser` and `--level journeys` keep working as today. Not built, since it is not in his pick: an exception for `tests/journeys/landing/` when the diff reaches `src/lem/app/landing/` or `src/lem/model/landing/`. His ruling's bullet in `docs/rulings/rulings.md` ("The plan, the build and the tests": "The full level runs on `main` each night ... A landing runs a slow level only when its diff reaches it ...") takes the new rule in its words, with his day 2026-12-08, by the form of `AGENTS.md` ("A ruling that changes a part of another changes that bullet's words"). The texts that follow it: the comment of `[checks]` in `.lem/settings.toml`, "Checks" and step 1 of "A release" in `AGENTS.md` ("A landing runs only the slow levels its diff reaches"), the docstrings of `tests/__main__.py` and `tests/levels.py`, and any page of `docs/` that says what a landing runs (a search found none but the rulings; search again). Check that the night's full run and its report hold when the night is the first place a slow case fails (`skills/lem/stages/night.md`, the job that runs it, the line that names the commits since the last green night), and write in the report what was checked. Unit cases of `chosen` and `landing_line` hold criterion 7's case: steps 1 and 2 (no slow case file), step 3 (the one changed browser case file, in its part of the run), step 4 (the line); a scratch case of `tests/unit/core/test_runner.py` shows a landing that runs a changed journey case file of the scratch and no other. Files: `tests/levels.py`, `tests/__main__.py`, `tests/unit/core/test_landing_level.py`, `tests/unit/core/test_runner.py`, `docs/rulings/rulings.md`, `.lem/settings.toml` (its comment only), `AGENTS.md`.
+
+Tasks 1, 7, 2, 3 and 4 touch `tests/levels.py` and run one after the other in that order. Task 5 touches only texts and runs beside task 4, after task 7, which edits `AGENTS.md` too. Task 6 runs after task 3, which edits `test_repairs.py` too.
 
 ## Plan talk
 
@@ -75,6 +84,7 @@ What changed in the plan: task 1, the last line part by part (question 3); task 
 
 ## Decisions the plan takes
 
+- **A landing runs the fast levels and the task's own tests; journeys and browser run each night and before a release.** The owner's answer to q-0fafed09 in the Inbox thread "Speed up" (decision 17), which the maintaining session put into this task's `handoff.md` during the build; it changes his ruling of 2026-11-30, and task 7 builds it.
 - **The version comparison gets a level of its own, `release`, which only "A release" runs.** It must run after the version changes and `uv sync --locked`, so neither the landing nor the full run of step 1 can hold it, and a folder outside both is how the entry keeps a case out of a run today. It assumes the release session runs the steps of `AGENTS.md` in order. The night's proposal "release-steps" (the full run after the version change) is not taken here: it changes the order of the owner's release steps, and the ask names it only as related.
 - **The 25-word rule becomes a note on the last line, not a deleted rule.** It is the one machine check of the owner's ruling "The README is in ASD-STE100 ... 25 in a description" (2026-11-14, 2026-11-17), and a note keeps it visible as the soft word limit is kept. The ask allows either.
 - **`--level full` still runs every level after a failure.** The ask names the landing; the night's full run names every break between two releases, which a stop would hide.
@@ -87,6 +97,7 @@ What changed in the plan: task 1, the last line part by part (question 3); task 
 
 ## The bar
 
+- `tests/levels.py`: the journeys and the browser level leave the landing, but for the task's own changed case files; they run in the full level each night on `main` and before a release. The owner's answer to q-0fafed09 (decision 17).
 - `tests/unit/core/test_repository.py`: the version comparison moves out of what a landing runs, to `tests/release/`, which step 2 of "A release" runs after the version changes; it failed 10 landing logs and was the only failure in 9 (facts.md of the consult, 2026-12-08).
 - `tests/unit/guides/test_guides.py`: the 25-word rule stops failing a run and becomes a note of the landing's last line; the rule stays in the ruling and in the note.
 - Each test file task 3 deletes a sentence pin from: a stage text or a guide changes its words with no defect, and `AGENTS.md` says "A change to a stage file has no test"; the report lists each file with its deleted cases.
