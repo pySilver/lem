@@ -7,7 +7,9 @@ measure**` under the head `B: Keep it as a measure that never fails`, safety sto
 flaky-checks-fixed-not-rerun). The heads of the table are the labels; a part with no such head
 takes the bold labels of its list. The part "The recommendation" names its option in bold, `**A:
 LABEL.**`, and its reason after it on the same line; the option it names is found by its letter,
-so the question's `Recommended:` line is the label exactly as its choice writes it. A
+so the question's `Recommended:` line is the label exactly as its choice writes it. The Inbox cuts
+a choice's label at its first dash (`model/asks/choices.py:choice_of`), so a label that holds one
+is the words before it: `A: Keep the test — report its time` is the option `A: Keep the test`. A
 recommendation whose letter names no option is none: no card names a recommendation that the
 document does not hold.
 """
@@ -15,6 +17,7 @@ document does not hold.
 import re
 from typing import TYPE_CHECKING
 
+from lem.model.asks.choices import choice_of
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -27,8 +30,6 @@ BOLD = re.compile(
     r"^(?:\s*(?:[-*]|>)\s+)?\*\*(?P<label>[A-Z]:\s+[^*]+?)\.?\*\*(?P<rest>.*)$"
 )
 CELL = "|"
-# The Inbox cuts a choice at its first dash: a label must not hold one.
-DASH = " — "
 
 type Texts = tuple[str, ...]
 
@@ -42,10 +43,11 @@ class Recommended(Frozen, frozen=True, kw_only=True):
 
 
 def labelled(cell: str) -> str | None:
-    """The label of a cell of the table's head, its bold left out, or None when it is none."""
+    """The label of a cell of the table's head, its bold left out and cut where the Inbox cuts a
+    choice, or None when it is none."""
     bare = cell.strip().strip("*")
-    words = " ".join(bare.split()).rstrip(".")
-    if DASH in words or LABEL.fullmatch(words) is None:
+    words = choice_of(" ".join(bare.split())).label.rstrip(".")
+    if LABEL.fullmatch(words) is None:
         return None
     return words
 
