@@ -23,69 +23,55 @@ import msgspec
 
 from lem.app.tasks import explainers
 from lem.cli import board_bases, place
-from lem.cli.checks import Given, counted, listed
+from lem.cli.checks import listed
 from lem.model.task.explainers import KINDS, Kind
 from lem.store import places
 
-# The words of a page to keep, which `--read` takes none of, and the word of a page to read.
+# The words of a page to keep, which `--read` takes none of.
 KEPT = ("kind", "page", "markdown")
-READ = "read"
-SLUG = "slug"
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """The words of `lem task explainer` that keep a page."""
+    """The words of `lem task explainer`: the three of a page to keep, or the one of a page to
+    read."""
 
     slug: str
-    kind: Kind
-    page: str
-    markdown: str
+    kind: Kind | None = None
+    page: str | None = None
+    markdown: str | None = None
+    read: str | None = None
 
 
-class ReadCall(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """The words of `lem task explainer --read`."""
-
-    slug: str
-    read: str
-
-
-def run(call: Call) -> explainers.Placed:
-    """Place the page, and say where it is."""
+def run(call: Call) -> explainers.Placed | explainers.Read:
+    """Read the page `--read` names, or keep the page the three words give, and say where it
+    is; refuse a call that mixes the two or keeps a page with fewer words."""
+    if call.read is not None:
+        if (call.kind, call.page, call.markdown) != (None, None, None):
+            why = f"--read takes none of {listed(KEPT)}"
+            raise click.UsageError(why, click.get_current_context())
+        space = places.workspace(place.folder())
+        return explainers.read(space.state, call.slug, call.read)
+    draft = drafted(call)
     space = places.workspace(place.folder())
-    draft = explainers.Draft(
+    return explainers.placed(space.state, call.slug, draft, board_bases.bases_of(space))
+
+
+def drafted(call: Call) -> explainers.Draft:
+    """The page to keep, refused unless the call gives each of its three words."""
+    if call.kind is None or call.page is None or call.markdown is None:
+        why = f"a page to keep needs each of {listed(KEPT)}"
+        raise click.UsageError(why, click.get_current_context())
+    return explainers.Draft(
         kind=call.kind,
         page=Path(call.page).resolve(),
         markdown=Path(call.markdown).resolve(),
     )
-    return explainers.placed(space.state, call.slug, draft, board_bases.bases_of(space))
-
-
-def run_read(call: ReadCall) -> explainers.Read:
-    """Say the Markdown version of the page."""
-    space = places.workspace(place.folder())
-    return explainers.read(space.state, call.slug, call.read)
-
-
-def called(given: Given) -> explainers.Placed | explainers.Read:
-    """Read the page `--read` names, or keep the page the three words give; refuse a call that
-    mixes the two or keeps a page with fewer words."""
-    if given.get(READ) is not None:
-        if counted(given, KEPT):
-            why = f"--read takes none of {listed(KEPT)}"
-            raise click.UsageError(why, click.get_current_context())
-        asked = {SLUG: given[SLUG], READ: given[READ]}
-        return run_read(msgspec.convert(asked, ReadCall))
-    if counted(given, KEPT) != len(KEPT):
-        why = f"a page to keep needs each of {listed(KEPT)}"
-        raise click.UsageError(why, click.get_current_context())
-    kept = {word: given[word] for word in (SLUG, *KEPT)}
-    return run(msgspec.convert(kept, Call))
 
 
 COMMAND = click.Command(
     "explainer",
     params=[
-        click.Argument([SLUG]),
+        click.Argument(["slug"]),
         click.Option(
             ["--kind"],
             type=click.Choice(KINDS),
@@ -108,7 +94,7 @@ COMMAND = click.Command(
             ),
         ),
     ],
-    callback=lambda **given: called(given),
+    callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
         "The explainer page of an approval the owner gives: its Markdown version goes inside "
         "it, and Lem keeps it in the task as explainer/KIND-N.html. With --read, the Markdown "

@@ -492,7 +492,7 @@
             "--kind": {
               "aliases": [],
               "value": true,
-              "required": true,
+              "required": false,
               "choices": [
                 "interview",
                 "criteria",
@@ -504,12 +504,17 @@
             "--page": {
               "aliases": [],
               "value": true,
-              "required": true
+              "required": false
             },
             "--markdown": {
               "aliases": [],
               "value": true,
-              "required": true
+              "required": false
+            },
+            "--read": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
