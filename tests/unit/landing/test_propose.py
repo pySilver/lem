@@ -18,6 +18,7 @@ from lem.app.landing import (
     pr_talk,
     pr_text,
     pull_identity,
+    push_said,
 )
 from lem.kernel.errors import Refusal
 from lem.model.criteria import approve, digest, skip
@@ -37,6 +38,7 @@ from lem.model.landing import (
 from lem.model.landing.propose_facts import Facts, Filing
 from lem.model.landing.world import Due, Held, Rules
 from lem.model.task import span_forms, spans
+from lem.ports.git_facts import LEASE
 from lem.records.criteria import Waited
 from lem.records.decisions import Answered
 from lem.records.holds import OwnerHold
@@ -153,6 +155,29 @@ def test_propose_pushes_a_tip_origin_lacks_and_adopts_only_a_request_lem_pushed(
     owner = decided(record, SMALL_NOTES, rules=Rules(base="main", land="owner"))
     assert not isinstance(owner, Refusal)
     assert owner.proposed.who_acts == "owner"
+
+
+def test_a_push_a_hook_refuses_tells_the_owner_its_words_and_the_lease_names_origin() -> (
+    None
+):
+    git_line = "error: failed to push some refs to 'origin'"
+    hook_lines = ("1 finding", "secret found in config.py at commit 1a2b3c4")
+    said = " / ".join((*hook_lines, git_line))
+    code, why, fix = refusal_words(
+        push_said.refused("fix/fix-login", "fix-login", said)
+    )
+    assert code == "git-refused"
+    assert "fix/fix-login" in why
+    assert all(line in why for line in (*hook_lines, git_line))
+    assert fix.startswith("tell the owner what git said")
+    assert "never skips" in fix
+    assert "each commit of fix/fix-login that holds it, not only the last one" in fix
+    assert fix.endswith("lem land next fix-login names the step again")
+    lease = push_said.refused("fix/fix-login", "fix-login", f"{LEASE}: moved")
+    assert refusal_words(lease)[::2] == (
+        "git-refused",
+        "lem land next fix-login names what origin holds now",
+    )
 
 
 def test_a_new_round_edits_the_request_on_record_and_a_closed_one_is_refused() -> None:

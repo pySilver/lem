@@ -94,7 +94,9 @@ class Rewrite(Shell):
             # origin moved between the read above and the push
             return GitRefused(said=f"{LEASE}: {last_words(ran)}")
         if ran.returncode:
-            return GitRefused(said=last_words(ran))
+            # a pre-push hook's words come on git's standard output and standard error, and
+            # git's own last line says only that it failed: each line is kept
+            return GitRefused(said=all_words(f"{ran.stdout}\n{ran.stderr}"))
         return commit
 
     def on_origin(self, where: Path, ref: str) -> str:

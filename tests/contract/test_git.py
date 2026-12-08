@@ -482,17 +482,100 @@ def test_a_push_whose_lease_git_refuses_after_the_read_says_stale_info(
     assert refused.said.startswith(f"{LEASE}: ")
 
 
-def test_a_push_a_hook_refuses_is_no_lease_refusal(tmp_path: Path) -> None:
+def test_a_push_a_hook_refuses_is_no_lease_refusal_and_keeps_each_line_it_printed(
+    tmp_path: Path,
+) -> None:
     world = real_world(tmp_path)
     where = task_worktree(world)
     first = commit_file(world, where, "a.txt", b"a\n")
-    hook = world.checkout / ".git" / "hooks" / "pre-push"
-    hook.parent.mkdir(parents=True, exist_ok=True)
-    hook.write_text("#!/bin/sh\necho 'no push today' >&2\nexit 1\n")
-    hook.chmod(0o755)
+    said = "secret found in config.py at commit 1a2b3c4"
+    hook_in(
+        world.checkout / ".git" / "hooks",
+        f"echo '1 finding'\necho '{said}' >&2\nexit 1",
+    )
     refused = world.git.push(where, "fix-the-login", None, commit=first)
     assert isinstance(refused, GitRefused)
     assert not refused.said.startswith(LEASE)
+    assert "1 finding" in refused.said
+    assert said in refused.said
+    assert "error: failed to push some refs" in refused.said
+
+
+# A pre-push hook that reads the diff of each commit the push sends, as a secret scan does,
+# and refuses one that adds the line `TOKEN=abc`.
+SCAN = """while read local_ref local_sha remote_ref remote_sha; do
+  for commit in $(git rev-list "$local_sha" --not --remotes=origin); do
+    if git show --format= "$commit" | grep -q '^+TOKEN=abc$'; then
+      echo 'secret found'
+      exit 1
+    fi
+  done
+done
+exit 0"""
+
+
+def hook_in(folder: Path, body: str) -> None:
+    """A pre-push hook of `body` in `folder`."""
+    hook = folder / "pre-push"
+    hook.parent.mkdir(parents=True, exist_ok=True)
+    hook.write_text(f"#!/bin/sh\n{body}\n")
+    hook.chmod(0o755)
+
+
+def secret_added_and_removed(world: RealWorld, where: Path) -> str:
+    """A commit that adds `TOKEN=abc`, then one that removes it: the tip."""
+    commit_file(world, where, "config.env", b"TOKEN=abc\n")
+    return commit_file(world, where, "config.env", b"NAME=lem\n")
+
+
+def on_origin(world: RealWorld, branch: str) -> str:
+    """What the bare origin has at `branch`, or an empty text."""
+    return run_git(world.repo.origin, "for-each-ref", f"refs/heads/{branch}")
+
+
+def test_a_pre_push_scan_refuses_a_secret_any_pushed_commit_adds_and_passes_a_clean_one(
+    tmp_path: Path,
+) -> None:
+    world = real_world(tmp_path)
+    hook_in(world.checkout / ".git" / "hooks", SCAN)
+    where = task_worktree(world)
+    tip = secret_added_and_removed(world, where)
+    refused = world.git.push(where, "fix-the-login", None, commit=tip)
+    assert isinstance(refused, GitRefused)
+    assert "secret found" in refused.said
+    assert not on_origin(world, "fix-the-login")
+    clean_tree = task_worktree(world, "fix-the-logout")
+    clean_tip = commit_file(world, clean_tree, "config.env", b"NAME=lem\n")
+    assert world.git.push(clean_tree, "fix-the-logout", None, commit=clean_tip) == (
+        clean_tip
+    )
+    assert on_origin(world, "fix-the-logout")
+
+
+def test_a_hook_folder_core_hooks_path_names_runs_only_where_the_worktree_has_it(
+    tmp_path: Path,
+) -> None:
+    world = real_world(tmp_path)
+    run_git(world.checkout, "config", "core.hooksPath", "githooks")
+    # the folder on the branch, and none in .git/hooks: the worktree has it, and it runs
+    where = task_worktree(world)
+    hook_in(where / "githooks", SCAN)
+    made = world.git.commit(where, "the hooks", ("githooks/pre-push",))
+    assert isinstance(made, str), made
+    assert not (world.checkout / ".git" / "hooks" / "pre-push").exists()
+    tip = secret_added_and_removed(world, where)
+    refused = world.git.push(where, "fix-the-login", None, commit=tip)
+    assert isinstance(refused, GitRefused)
+    assert "secret found" in refused.said
+    assert not on_origin(world, "fix-the-login")
+    # the folder only in the main checkout, ignored by git: the worktree has none
+    hook_in(world.checkout / "githooks", SCAN)
+    world.ignore("githooks")
+    bare = task_worktree(world, "fix-the-logout")
+    assert not (bare / "githooks").exists()
+    tip = secret_added_and_removed(world, bare)
+    assert world.git.push(bare, "fix-the-logout", None, commit=tip) == tip
+    assert on_origin(world, "fix-the-logout")
 
 
 def test_a_conflict_whose_resolution_rerere_staged_waits_for_a_builder(
