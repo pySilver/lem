@@ -4,11 +4,12 @@ pytest, Lem, Jev and git variables never reach a case, no variable whose name sa
 secret reaches a case, its process's own environment block or its output, a selection that
 collects nothing fails, and so does one in which a file does not collect. A full run of a scratch
 tree runs its levels one after the other, adds them up in one `total:` line, holds the tree's own
-lock and stops on a SIGTERM. A landing of a scratch checkout in git runs the levels its diff
-reaches up to the first that fails, ends with the line that says what ran, what failed and what
-did not run, runs of the browser level the part its diff reaches (the site's cases or the
-board's), and holds the browser lock, as a full run does; that line ends with a note of a changed
-text for agents over its soft word limit, and of the sum over the total."""
+lock and stops on a SIGTERM. A landing of a scratch checkout in git runs the fast levels, then
+the case files of journeys and browser its diff changes or adds and no other slow case, up to the
+first level that fails, ends with the line that says what ran, what failed and what did not run,
+and holds the browser lock for its browser case files, as a full run does for its browser level;
+that line ends with a note of a changed text for agents over its soft word limit, and of the sum
+over the total."""
 
 import fcntl
 import json
@@ -1338,6 +1339,8 @@ FAST_RAN = ["gates", "unit", "model", "histories", "contract", "hooks"]
 # of a landing in which each of them passed its one case.
 ONE = "collected 1, passed 1, skipped 0, failed 0"
 FAST_NAMES = ", ".join(f"{name} ({ONE})" for name in FAST_RAN)
+# What the last line of every landing says of the slow levels.
+AT_NIGHT = "journeys and browser run each night and before a release"
 
 
 def landing_scratch(
@@ -1388,10 +1391,18 @@ def run_merged(work: Path, *args: str) -> subprocess.CompletedProcess[str]:
     )
 
 
-def test_a_landing_whose_diff_reaches_no_slow_level_runs_the_fast_levels_and_says_so(
+def test_a_landing_of_the_app_and_a_fixture_runs_the_fast_levels_and_no_slow_case(
     tmp_path: Path,
 ) -> None:
-    landing_scratch(tmp_path, {"skills/lem/stages/land.md": "a step\n"})
+    # The case of criterion 7: the branch changes the app and a fixture, and no case file of
+    # tests/journeys/ or tests/browser/.
+    landing_scratch(
+        tmp_path,
+        {
+            "src/lem/board/views/cards.py": "CARDS = 1\n",
+            "tests/fixtures/board.py": "BOARD = 1\n",
+        },
+    )
     ran = run_merged(tmp_path, "--level", "landing")
     assert ran.returncode == 0, ran.stdout
     assert [level for level, _, _ in ran_levels(tmp_path)] == FAST_RAN
@@ -1401,7 +1412,7 @@ def test_a_landing_whose_diff_reaches_no_slow_level_runs_the_fast_levels_and_say
     ]
     assert said[-1] == (
         "total: collected 6, passed 6, skipped 0, failed 0; "
-        f"ran {FAST_NAMES}; not reached: journeys, browser; against origin/main"
+        f"ran {FAST_NAMES}; {AT_NIGHT}; against origin/main"
     )
 
 
@@ -1428,64 +1439,55 @@ def test_a_landing_names_a_changed_text_over_its_soft_word_limit_and_the_sum_las
     assert ran.returncode == 0, ran.stdout
     assert ran.stdout.splitlines()[-1] == (
         "total: collected 6, passed 6, skipped 0, failed 0; "
-        f"ran {FAST_NAMES}; not reached: journeys, browser; against origin/main; "
+        f"ran {FAST_NAMES}; {AT_NIGHT}; against origin/main; "
         "over the soft word limit: skills/lem/stages/nap.md 436 of 416, ceiling 832; "
         "all texts for agents 436 of 420, ceiling 840"
     )
 
 
-def test_a_landing_adds_each_slow_level_its_diff_reaches_and_names_the_files(
+def test_a_landing_runs_the_tasks_own_journey_case_file_and_no_other_slow_case(
     tmp_path: Path,
 ) -> None:
+    # The scratch's journeys level holds tests/journeys/test_journeys.py too, and its browser
+    # level a board case and a site case: none of them runs, nor a browser case for a page.
     landing_scratch(
         tmp_path,
         {
-            "tests/journeys/test_journeys.py": recorded("journeys", 2),
+            "tests/journeys/landing/test_merge.py": recorded("journeys", 2),
+            "tests/journeys/conftest.py": "",
             "docs/board.md": "a page\n",
-            "docs/plans/a-plan.md": "off the site\n",
         },
     )
     ran = run_merged(tmp_path, "--level", "landing")
     assert ran.returncode == 0, ran.stdout
-    levels_ran = [level for level, _, _ in ran_levels(tmp_path)]
-    # A page of the site runs the site's case of the browser level, and not the board's.
-    assert levels_ran == [*FAST_RAN, "journeys", "journeys", "site"]
+    cases = ran_levels(tmp_path)
+    assert [level for level, _, _ in cases] == [*FAST_RAN, "journeys", "journeys"]
+    # The journey case file runs on the journeys level's workers.
+    for _, worker, workers in cases[len(FAST_RAN) :]:
+        assert (worker[:2], workers) == ("gw", "4"), cases
     assert ran.stdout.splitlines()[-1] == (
-        "total: collected 9, passed 9, skipped 0, failed 0; "
-        f"ran {FAST_NAMES}, journeys (collected 2, passed 2, skipped 0, failed 0, reached by "
-        f"tests/journeys/test_journeys.py), browser site cases ({ONE}, reached by "
-        "docs/board.md); not reached: browser board cases; against origin/main"
+        "total: collected 8, passed 8, skipped 0, failed 0; "
+        f"ran {FAST_NAMES}, journeys (tests/journeys/landing/test_merge.py: collected 2, "
+        f"passed 2, skipped 0, failed 0); {AT_NIGHT}; against origin/main"
     )
 
 
-def test_a_landing_whose_diff_reaches_only_the_board_runs_the_boards_browser_cases(
+def test_a_landing_that_cannot_read_its_base_runs_the_fast_levels_and_says_what_repairs_it(
     tmp_path: Path,
 ) -> None:
-    landing_scratch(tmp_path, {"skills/lem/assets/board.css": "body {}\n"})
-    ran = run_merged(tmp_path, "--level", "landing")
-    assert ran.returncode == 0, ran.stdout
-    assert [level for level, _, _ in ran_levels(tmp_path)] == [*FAST_RAN, "browser"]
-    assert ran.stdout.splitlines()[-1] == (
-        "total: collected 7, passed 7, skipped 0, failed 0; "
-        f"ran {FAST_NAMES}, browser board cases ({ONE}, reached by "
-        "skills/lem/assets/board.css); not reached: journeys, browser site cases; "
-        "against origin/main"
+    landing_scratch(
+        tmp_path,
+        {"tests/journeys/test_journeys.py": recorded("journeys", 2)},
+        fetched=False,
     )
-
-
-def test_a_landing_that_cannot_read_its_base_runs_every_level_and_says_what_repairs_it(
-    tmp_path: Path,
-) -> None:
-    landing_scratch(tmp_path, {"skills/lem/stages/land.md": "a step\n"}, fetched=False)
     ran = run_merged(tmp_path, "--level", "landing")
     assert ran.returncode == 0, ran.stdout
-    levels_ran = [level for level, _, _ in ran_levels(tmp_path)]
-    assert levels_ran == [*FAST_RAN, "journeys", "browser", "site"]
+    assert [level for level, _, _ in ran_levels(tmp_path)] == FAST_RAN
     last = ran.stdout.splitlines()[-1]
     assert last.startswith(
-        "total: collected 9, passed 9, skipped 0, failed 0; "
-        f"ran {FAST_NAMES}, journeys ({ONE}), browser (collected 2, passed 2, skipped 0, "
-        "failed 0); every level ran: it could not read the base origin/main (git merge-base: "
+        "total: collected 6, passed 6, skipped 0, failed 0; "
+        f"ran {FAST_NAMES}; {AT_NIGHT}; no journey or browser case file of the task ran: "
+        "it could not read the base origin/main (git merge-base: "
     ), last
     assert last.endswith("), and git fetch origin repairs that"), last
 
@@ -1519,7 +1521,7 @@ def test_a_landing_stops_at_its_first_failed_level_and_names_what_did_not_run(
         "failed: unit.test_broken.test_fail; "
         "did not run: model, histories, contract, hooks, "
         "journeys (tests/journeys/landing/test_merge.py); "
-        "not reached: browser; against origin/main"
+        f"{AT_NIGHT}; against origin/main"
     )
 
 
@@ -1540,35 +1542,48 @@ def test_a_trip_that_no_case_took_stops_the_landing_whose_line_still_comes_last(
     assert said[-1] == (
         "total: collected 3, passed 3, skipped 0, failed 0, problems in unit; "
         f"ran gates ({ONE}), unit (collected 2, passed 2, skipped 0, failed 0); "
-        "did not run: model, histories, contract, hooks; "
-        "not reached: journeys, browser; against origin/main"
+        f"did not run: model, histories, contract, hooks; {AT_NIGHT}; against origin/main"
     )
 
 
-def test_a_chosen_level_with_no_folder_fails_the_landing_and_stops_it(
+def test_a_fast_level_with_no_folder_fails_the_landing_and_stops_it(
     tmp_path: Path,
 ) -> None:
+    # The task removes the contract level's one case file, and with it the level's folder.
     landing_scratch(
         tmp_path,
-        {"tests/journeys/test_journeys.py": None, "docs/board.md": "a page\n"},
+        {
+            "tests/contract/test_contract.py": None,
+            "tests/journeys/test_journeys.py": recorded("journeys", 2),
+        },
     )
     ran = run_merged(tmp_path, "--level", "landing")
     assert ran.returncode == 1, ran.stdout
-    assert [level for level, _, _ in ran_levels(tmp_path)] == FAST_RAN
+    assert [level for level, _, _ in ran_levels(tmp_path)] == [
+        "gates",
+        "unit",
+        "model",
+        "histories",
+    ]
     said = ran.stdout.splitlines()
-    assert "level journeys: no folder, no result" in said
+    assert "level contract: no folder, no result" in said
     assert said[-1] == (
-        "total: collected 6, passed 6, skipped 0, failed 0, no result 1 (journeys); "
-        f"ran {FAST_NAMES}; no result: journeys (no folder); "
-        "did not run: browser site cases (docs/board.md); "
-        "not reached: browser board cases; against origin/main"
+        "total: collected 4, passed 4, skipped 0, failed 0, no result 1 (contract); "
+        f"ran gates ({ONE}), unit ({ONE}), model ({ONE}), histories ({ONE}); "
+        "no result: contract (no folder); "
+        "did not run: hooks, journeys (tests/journeys/test_journeys.py); "
+        f"{AT_NIGHT}; against origin/main"
     )
 
 
 def test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for(
     tmp_path: Path,
 ) -> None:
-    landing_scratch(tmp_path, {"tests/browser/test_browser.py": recorded("browser", 2)})
+    # Step 3 of criterion 7: the branch changes one browser case file, which runs under the
+    # browser lock; the scratch's board case and site case of the browser level do not run.
+    landing_scratch(
+        tmp_path, {"tests/browser/test_close_refresh.py": recorded("browser", 2)}
+    )
     lock = serial_lock(tmp_path)
     with checks_serial.holding(lock, "the browser level of another task"):
         entry = start_entry(tmp_path, "--level", "landing")
@@ -1582,7 +1597,6 @@ def test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for(
     with entry:
         output, _ = entry.communicate(timeout=120)
     assert entry.returncode == 0, output
-    # A board case file runs the board's part, under the lock: the site's case does not run.
     assert [level for level, _, _ in ran_levels(tmp_path)] == [
         *FAST_RAN,
         "browser",
@@ -1591,10 +1605,9 @@ def test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for(
     last = output.splitlines()[-1]
     assert re.fullmatch(
         "total: collected 8, passed 8, skipped 0, failed 0; "
-        rf"ran {re.escape(FAST_NAMES)}, browser board cases \(collected 2, passed 2, skipped 0, "
-        r"failed 0, reached by tests/browser/test_browser.py\); "
-        r"not reached: journeys, browser site cases; against origin/main; "
-        r"waited [1-9]\d* s for the browser lock",
+        rf"ran {re.escape(FAST_NAMES)}, browser \(tests/browser/test_close_refresh.py: "
+        r"collected 2, passed 2, skipped 0, failed 0\); "
+        rf"{AT_NIGHT}; against origin/main; waited [1-9]\d* s for the browser lock",
         last,
     ), last
 
@@ -1665,6 +1678,6 @@ def test_the_eslint_gate_fails_in_a_landing_as_in_a_full_run(tmp_path: Path) -> 
         "total: collected 1, passed 0, skipped 0, failed 1 (gates 1); "
         "ran gates (collected 1, passed 0, skipped 0, failed 1); "
         f"failed: {case}; did not run: unit, model, histories, contract, hooks; "
-        "not reached: journeys, browser; against origin/main"
+        f"{AT_NIGHT}; against origin/main"
     )
     assert [level for level, _, _ in ran_levels(tmp_path)] == []

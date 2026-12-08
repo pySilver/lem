@@ -14,20 +14,21 @@ each runs are in levels.py.
 `--level full` holds the machine's lock and runs one child for each level, one after the
 other, each as that level runs alone; it prints a line after each level and ends with one
 `total:` line, read from the counts each child writes into its own root; a level that fails does
-not stop it. `--level landing` runs the levels levels.py chooses from the task's diff the same
-way, without the machine's lock, and of the browser level only the part the diff reaches: the
-site's cases, the board's, or the whole level; it stops at the first level that fails or has no
-result. Its last line says which levels ran, each with its counts, with the part of the browser
-level when only one ran, each failed case by its name, each level with no result and why, each
-chosen level that did not run after the stop, which slow levels and which part the diff did not
-reach, and why each slow level ran, and it ends with a note that names each text for agents the
-diff changes that is over its soft word limit, and the sum of the texts when it is over the
-total and the diff changes a text for agents, each with its ceiling; of a diff it cannot read,
-it names every text over its soft word limit and the sum over the total (`levels.soft_named`,
-read through words.py; a table or a text that does not read leaves the note out and fails
-nothing). Both run the browser level under the lock file of `lem serial` in the main checkout
-(`lem.app.landing.checks_serial`), so that two runs of it never go at the same time on one
-machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait
+not stop it. `--level landing` runs the six fast levels the same way, without the machine's
+lock, then the task's own case files of journeys and browser, those its diff changes or adds, in
+one child for each of the two levels; it runs no whole slow level, which the full level runs each
+night on `main` and before a release. It stops at the first level that fails or has no result.
+Its last line says which levels ran, each with its counts and a slow one with its case files, each
+failed case by its name, each level with no result and why, each level that did not run after the
+stop, that journeys and browser run each night and before a release, and why no slow case file
+ran when the diff did not read, and it ends with a note that names each text for agents the diff
+changes that is over its soft word limit, and the sum of the texts when it is over the total and
+the diff changes a text for agents, each with its ceiling; of a diff it cannot read, it names
+every text over its soft word limit and the sum over the total (`levels.soft_named`, read through
+words.py; a table or a text that does not read leaves the note out and fails nothing). A full run
+its browser level and a landing its browser case files hold the lock file of `lem serial` in the
+main checkout (`lem.app.landing.checks_serial`), so that two runs of browser cases never go at
+the same time on one machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait
 for itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
 level, and the last line says where the run stopped.
 """
@@ -297,25 +298,24 @@ def run_full(snapshots: list[str]) -> int:
 
 
 def run_landing(snapshots: list[str]) -> int:
-    """Run the levels the task's diff reaches, of the browser level the part it reaches, up to
-    the first level that fails, and end with the line that says what ran, what failed and what
-    did not run. A chosen level with no folder, or a part with no case file, has no result and
-    fails the run: the diff reached it."""
+    """Run the fast levels, then the task's own case files of each slow level, up to the first
+    level that fails, and end with the line that says what ran, what failed and what did not run.
+    A fast level with no folder has no result and fails the run."""
     import levels
 
     diff = levels.diff_of(ROOT)
-    choice = levels.chosen(diff, levels.site_of(ROOT))
+    choice = levels.chosen(diff, ROOT)
     over = soft_band(diff)
     selections = dict(levels.full_levels(HERE))
-    selections["browser"] = levels.browser_part(HERE, choice.part)
+    for name, files in choice.files:
+        selections[name] = [str(ROOT / path) for path in files]
     with Stop().handling() as stop:
         run = Run(stop, snapshots)
         for name in choice.names:
             chosen = selections[name]
             if chosen is None and not stop.came():
-                why = levels.unselected(HERE, name)
-                run.ended.append(levels.Ended(name, 1, why=why))
-                print(f"level {name}: {why}, no result", flush=True)
+                run.ended.append(levels.Ended(name, 1, why="no folder"))
+                print(f"level {name}: no folder, no result", flush=True)
                 break
             if not run.level(name, chosen or []):
                 return stop.status()

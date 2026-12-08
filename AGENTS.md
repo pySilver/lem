@@ -88,8 +88,8 @@ release before. The entry's source is the HTTPS clone URL, so an update needs no
 GitHub. The session that makes the release takes each step, in this order:
 
 1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green. A
-   landing runs only the slow levels its diff reaches, so this run is the one that runs journeys
-   and browser on every change since the release before.
+   landing runs only the task's own case files of journeys and browser, so this run, with the
+   night's, is the one that runs those two levels whole on every change since the release before.
 2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
    `NUMBER` too.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
@@ -134,8 +134,10 @@ npm ci                                               # ESLint and neostandard, f
 
 `tests/__main__.py` is the one entry. Its docstring, `tests/levels.py`, `tests/conftest.py` and
 the comment of `[checks]` in `.lem/settings.toml` say what each level runs, what a landing adds
-and what a run counts. A level that reaches its 30-minute time limit fails. The test entry does
-not enforce that limit.
+and what a run counts. A landing runs the six fast levels and the task's own case files of
+journeys and browser, those its diff changes or adds, and no whole slow level: journeys and
+browser run whole in the full level each night on `main` and before a release. A level that
+reaches its 30-minute time limit fails. The test entry does not enforce that limit.
 
 The loop: the unit level of the files a change touches after each edit; the levels of the folders
 it touches once at its end; `--level landing` once before `main` moves, which the landing's check

@@ -146,9 +146,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   one reviewer and a closed list, "Not task by task", in a companion of the task's session; the
   ladder decides its choices, and it stops a task only by the circuit breaker. (2026-11-16,
   2026-11-17 and 2026-11-18)
-- **The full level runs on `main` each night, on his Mac, and he gets its last line.** A landing
-  runs a slow level only when its diff reaches it, so this run finds a break of the others between
-  two releases; a red night names the commits since the last green one. (2026-11-30)
+- **A landing runs the fast levels and the task's own journey and browser case files; the full
+  level runs on `main` each night, on his Mac, and he gets its last line.** So the night finds a
+  break of the journeys and the browser cases between two releases, and a red night names the
+  commits since the last green one. (2026-11-30, 2026-12-08)
 - **GitHub runs the landing level on each pull request of Lem's repository as a measure and blocks
   nothing, no workflow subscribes to GitHub's `push` event, and the Mac's run stays the check of a
   landing.** "Shadow CI now, as a measure only": no rule of a branch requires the run, and a push

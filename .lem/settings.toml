@@ -33,27 +33,23 @@ protected = []
 # During the build, each builder runs only the tests of its own change. Before the pull request,
 # Lem runs these commands one time, at the root of the task's worktree.
 # One command: the test entry's landing level. It runs the six fast levels (gates, unit, model,
-# histories, contract and hooks), and adds a slow level only when the task's diff against
-# origin/BASE (BASE is branch.base of the main checkout) reaches that level's ground: journeys for
-# tests/journeys/; browser for what the browser cases open, in two parts: a diff that reaches only
-# the site runs the site's cases (tests/browser/test_site_*.py), one that reaches only the board
-# runs the board's, and one that reaches both, or a file both read (uv.lock, pyproject.toml,
-# the files of tests/browser/ but its case files and site_server.py), runs the whole
-# level. tests/levels.py lists the ground of each. A diff of the test entry itself
-# (tests/__main__.py, tests/levels.py, tests/conftest.py, tests/fakes/, tests/fixtures/), or a diff
-# the entry cannot read, chooses every level, and the last line says why. It runs one level after
-# the other and stops at the first level that fails or has no result. The last line names the levels
-# that ran, each with its counts, each failed case, each level with no result and why, each chosen
-# level that did not run after the stop, the part of browser when only one ran, the slow levels and
-# the part it did not reach, and the files that brought in each slow level that ran, and it ends
-# with a note, which fails nothing, of each text for agents the diff changes that is over its soft
-# word limit, and of the sum over the total when the diff changes a text for agents; of a diff the
-# entry cannot read, the note names every text over its soft word limit and the sum over the total.
-# The entry runs the browser level one landing at a time, under the lock file of `lem serial`, so it
-# is no serial command here. What a landing does not reach, the full level runs on main before each
-# release ("A release" in AGENTS.md). Lem reads this table from the main checkout, so a change of it
-# counts for the landings that start after its merge; the machine's load gate keeps a run from
-# starting on a loaded machine.
+# histories, contract and hooks), then the task's own case files of the two slow levels: each
+# test*.py file of tests/journeys/ and of tests/browser/, also below a folder of them, that the
+# task's diff against origin/BASE (BASE is branch.base of the main checkout) changes or adds and
+# that is there at HEAD. It runs no whole slow level: journeys and browser run whole in the full
+# level, each night on main and before each release ("A release" in AGENTS.md). A diff the entry
+# cannot read runs no slow case file, and the last line says why and what repairs it. It runs one
+# level after the other and stops at the first level that fails or has no result. The last line
+# names the levels that ran, each with its counts and a slow one with its case files, each failed
+# case, each level with no result and why, each level that did not run after the stop, and says
+# that journeys and browser run each night and before a release; it ends with a note, which fails
+# nothing, of each text for agents the diff changes that is over its soft word limit, and of the
+# sum over the total when the diff changes a text for agents; of a diff the entry cannot read, the
+# note names every text over its soft word limit and the sum over the total. The entry runs the
+# browser case files one landing at a time, under the lock file of `lem serial`, so it is no
+# serial command here. Lem reads this table from the main checkout, so a change of it counts for
+# the landings that start after its merge; the machine's load gate keeps a run from starting on a
+# loaded machine.
 commands = [".venv/bin/python -I -B tests --level landing"]
 # What a new worktree needs before its tests can run ("uv sync", "npm ci"). Lem runs these one
 # time in each worktree it makes for a task, in this order, and again after each act of Lem that
@@ -66,7 +62,7 @@ commands = [".venv/bin/python -I -B tests --level landing"]
 # the network for that.
 setup = ["uv sync --locked", "npm ci"]
 # The tests that two tasks cannot run at the same time. None here: the landing level holds the
-# browser level's lock itself.
+# browser lock itself for its browser case files.
 serial = []
 # The start of each command that runs the tests. A Bash command of a task's agent, or a part
 # of its shell line, that starts with one waits while the machine's load is at or above
