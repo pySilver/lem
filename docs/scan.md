@@ -2,7 +2,7 @@
 
 A [retro](night.md#the-retro) reads one repository. `/lem scan` reads the task sessions of all the
 repositories that Lem knows on this computer. It looks for a problem that came back: in two or
-more sessions, or in two or more repositories. Type `/lem scan` in a Claude Code session in agterm
+more tasks, or in two or more repositories. Type `/lem scan` in a Claude Code session in agterm
 that has the plugin `lem@lem`. It runs from any folder.
 
 ## What it reads
@@ -23,7 +23,7 @@ The scan changes no file that git tracks, no branch and no worktree.
 ## What it writes
 
 A finding that came back becomes one **proposal**, in the repository that owns its cause. A
-finding of one session in one repository stays in the report only, and writes no file in a
+finding of one task in one repository stays in the report only, and writes no file in a
 repository. In each repository, the scan writes only in `.lem/state/`, which git ignores:
 
 - `.lem/state/scans/<day>.json`: the proposals of the day's scans, each named

@@ -57,7 +57,7 @@ def test_the_report_names_each_findings_repositories_sessions_and_proposal(
     assert f"- `{mybaze}`, task refund-total: `{refund}`" in text
     assert f"Filed as scan of 2026-12-08 #1 in `{mybaze}`." in text
     assert "### scan 2026-12-08 #2: a slow test" in text
-    assert "Not filed: seen in one session of one repository." in text
+    assert "Not filed: seen in one task of one repository." in text
 
 
 def test_a_second_run_of_the_day_adds_its_part_under_its_own_time(

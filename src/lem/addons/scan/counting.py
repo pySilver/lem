@@ -3,11 +3,12 @@ in which checkout, or why it stays in the report (the plan of 2026-12-08, "The c
 agent, applies the limit").
 
 A finding counts each distinct pair of a checkout and a transcript of its own sessions and of
-each held finding it names. It files only when it comes back, in two sessions or in two
+each held finding it names. It files only when it comes back, in two tasks or in two
 repositories: the owner's limit as he passed it on 2026-12-07 ("It files a finding only when the
 finding recurs, in two or more sessions or in two or more repositories"), whose numbers are a
-first guess. A finding that names a filed cause stays in the report or files with a new fact
-(`causes.py`).
+first guess, counted by task (the plan of 2026-12-08, criterion 2): a task has several
+sessions and an update of Lem restarts one, so two sessions of one task are one incident. A
+finding that names a filed cause stays in the report or files with a new fact (`causes.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -23,10 +24,10 @@ if TYPE_CHECKING:
     from lem.records.scan_claim import Claim
     from lem.records.scan_reads import Cause
 
-# A finding files when the code counts this many sessions, or this many repositories.
-SESSIONS = 2
+# A finding files when the code counts this many tasks, or this many repositories.
+TASKS = 2
 REPOSITORIES = 2
-ONCE = "seen in one session of one repository"
+ONCE = "seen in one task of one repository"
 
 
 class Outcome(Frozen, frozen=True, kw_only=True):
@@ -71,9 +72,11 @@ def destination(claim: Claim, finding: FindingGiven, text: str) -> Outcome:
 
 
 def comes_back(spots: tuple[Spot, ...]) -> bool:
-    """Whether the sessions `spots` make a finding that comes back."""
+    """Whether the sessions `spots` make a finding that comes back: in two tasks, each a task
+    of its checkout, or in two repositories."""
+    found = {(spot.checkout, spot.task) for spot in spots}
     repositories = {spot.checkout for spot in spots}
-    return len(spots) >= SESSIONS or len(repositories) >= REPOSITORIES
+    return len(found) >= TASKS or len(repositories) >= REPOSITORIES
 
 
 def decided(

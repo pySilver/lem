@@ -46,7 +46,7 @@ while its session's agent runs.
    is one cause, with every session that shows it, in whichever repository: one proposal for one
    cause, never one for each repository.
    - a correction the owner gave again, in another session or another repository;
-   - a step that failed the same way in two sessions: the same refusal, the same error, the
+   - a step that failed the same way in two tasks: the same refusal, the same error, the
      same wrong command;
    - a review finding that repeats across tasks;
    - a held finding that a session of this run shows again: name it in `same_as`, so that its
@@ -62,7 +62,7 @@ while its session's agent runs.
    its `checkout` and `name`) and stays in the report, since its item waits. A finding of a
    cause in `refuted` names it too, with `new_fact`, the fact the reviewer's reason did not
    know, only when there is one: without one it stays in the report. Write a finding that only
-   one session shows too: it stays in the report, where a later run can name it as held.
+   one task shows too: it stays in the report, where a later run can name it as held.
 4. **End the run**, also when it found nothing, on stdin as a quoted heredoc:
 
    ```bash
@@ -79,11 +79,12 @@ while its session's agent runs.
    nothing. The code, not you, applies the
    limit: it counts the sessions of each finding, the distinct pairs of a checkout and a
    transcript of its own and of each held finding it names, and files the finding only when it
-   comes back, in two sessions or more or in two repositories or more (the owner's limit,
-   2026-12-07, its numbers a first guess). It files it as one proposal of the kind `scan` in the
-   repository that owns its cause. A cause in Lem goes to the one checkout of the list that holds
-   Lem's source and runs Lem's tasks; with none, or with two or more, it stays in the report with
-   a link that opens an issue on Lem's project, which only the owner opens. A refusal names the
+   comes back, in two tasks or more or in two repositories or more (the owner's limit,
+   2026-12-07, its numbers a first guess; counted by task, since a task has several sessions).
+   It files it as one proposal of the kind `scan` in the repository that owns its cause. A cause
+   in Lem goes to the one checkout of the list that holds Lem's source and runs Lem's tasks; with
+   none, or with two or more, it stays in the report with a link that opens an issue on Lem's
+   project, which only the owner opens. A refusal names the
    finding and what `begin` did not print: correct the JSON and call it again, twice at most;
    after that, say its line and go to the owner's Inbox (step 6), which ends the claim. Its
    result gives the day's `report` and `record` in Lem's home folder, `filed` (each `checkout`,

@@ -369,7 +369,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   should". The retro stays in its repository; the read across repositories is the scan's alone.
   (2026-12-07)
 - **The scan across repositories files a finding only when it comes back, as one proposal for its
-  cause, and keeps the rest in its report.** Comes back: in two sessions or more, or in two
+  cause, and keeps the rest in its report.** Comes back: in two tasks or more, or in two
   repositories or more (the form is the session's). The proposal goes to the repository that owns
   the cause, and what the scan does not file stays in Lem's home folder, with no backlog file.
   (2026-12-07)

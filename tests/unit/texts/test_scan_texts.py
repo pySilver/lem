@@ -147,7 +147,7 @@ def test_the_stage_looks_for_what_came_back_and_names_a_filed_cause() -> None:
     looks = part(SCAN, "3. What it looks for", "4. End the run")
     for sought in (
         "a correction the owner gave again",
-        "a step that failed the same way in two sessions",
+        "a step that failed the same way in two tasks",
         "a review finding that repeats",
         "a held finding that a session of this run shows again: name it in `same_as`",
     ):
@@ -177,8 +177,8 @@ def test_the_code_applies_the_limit_and_the_stage_names_what_end_and_tell_give()
     end = part(SCAN, "4. End the run", "5. The reviewer")
     assert "The code, not you, applies the limit" in end
     assert (
-        "in two sessions or more or in two repositories or more (the owner's limit,"
-        " 2026-12-07, its numbers a first guess)" in end
+        "in two tasks or more or in two repositories or more (the owner's limit,"
+        " 2026-12-07, its numbers a first guess; counted by task" in end
     )
     assert sorted(key for key in keys(Ended, FiledIn) if f"`{key}`" not in end) == []
     tell = part(SCAN, "6. The owner's Inbox", "7. The closing report")

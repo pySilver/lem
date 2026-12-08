@@ -83,29 +83,36 @@ def test_a_cause_in_two_repositories_is_one_proposal_where_it_lives(
     assert str(mybaze / places.STATE / "tasks" / "refund-total") in source
     assert refund in source
     slow = findings_of(mac)[1]
-    assert (slow.proposal, slow.why) == (None, "seen in one session of one repository")
+    assert (slow.proposal, slow.why) == (None, "seen in one task of one repository")
     assert done.kept == ("scan 2026-12-08 #2",)
     assert (mybaze / places.STATE / ".gitignore").read_text() == "*\n"
 
 
-def test_two_sessions_of_one_repository_come_back_and_one_does_not(
+def test_two_tasks_of_one_repository_come_back_and_two_sessions_of_one_task_do_not(
     tmp_path: Path,
 ) -> None:
     mac = Mac(tmp_path)
     lem = mac.checkout("lem")
     gift = mac.session(lem, "gift-note", AT)
+    again = mac.session(lem, "gift-note", AT, "gift-note-again")
     export = mac.session(lem, "export-order", AT)
     mac.begin(SCAN)
     done = mac.end(
         run_of(
             finding(lem, [(lem, gift), (lem, export)]),
-            finding(lem, [(lem, gift)], "a slow test"),
+            finding(lem, [(lem, gift), (lem, again)], "a slow test"),
+            finding(lem, [(lem, export)], "a lost note"),
         ),
         SCAN,
     )
     assert [one.names for one in done.filed] == [("scan of 2026-12-08 #1",)]
-    counted = [(one.counted, one.repositories) for one in findings_of(mac)]
-    assert counted == [(2, 1), (1, 1)]
+    assert done.kept == ("scan 2026-12-08 #2", "scan 2026-12-08 #3")
+    found = [(one.counted, one.repositories, one.why) for one in findings_of(mac)]
+    assert found == [
+        (2, 1, None),
+        (2, 1, "seen in one task of one repository"),
+        (1, 1, "seen in one task of one repository"),
+    ]
 
 
 def test_a_held_finding_that_a_second_runs_session_shows_again_is_filed(

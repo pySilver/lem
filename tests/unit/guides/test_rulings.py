@@ -436,7 +436,7 @@ def test_the_rulings_say_the_scan_is_the_one_read_across_repositories_and_files_
     )
     assert "as one proposal for its cause" in scan
     assert (
-        "in two sessions or more, or in two repositories or more (the form is the session's)"
+        "in two tasks or more, or in two repositories or more (the form is the session's)"
         in scan
     )
     retro = bullet_of("- **The retro reads this repository's task transcripts")
