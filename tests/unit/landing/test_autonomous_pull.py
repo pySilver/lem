@@ -20,6 +20,8 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
+from lem.addons.inbox import body
+from lem.addons.inbox.source import RowFacts
 from lem.app.landing import (
     frame,
     merge_notes,
@@ -30,6 +32,8 @@ from lem.app.landing import (
 from lem.app.landing import propose as land_propose
 from lem.model.landing import autonomous, merge, propose
 from lem.model.landing.propose_facts import Facts
+from lem.model.owner import waiting
+from lem.model.owner.looks import Look, MergeBasis
 from lem.model.task import merge_mark
 from lem.records.decisions import Taken
 from lem.store import tasks
@@ -43,6 +47,7 @@ from unit.landing.worlds import (
     task,
     world,
 )
+from unit.owner import looked
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -271,3 +276,17 @@ def test_the_merge_agent_may_not_merge_a_task_without_the_owner_mark_or_not(
     marked = merge_mark.autonomous(unmarked, MOMENT)
     assert merge.authority(marked, facing()) == merge.WITHOUT
     assert merge_notes.wanted(marked, None) == (autonomous.STARTED,)
+
+
+@pytest.mark.parametrize("made", WAYS.values(), ids=WAYS.keys())
+def test_his_inbox_question_says_it_ran_without_him_and_not_his_word(made: Way) -> None:
+    found = looked.opened(proposed=looked.proposed(), reads=(looked.read("call"),))
+    marked = merge_mark.autonomous(made(found.record), MOMENT)
+    basis = MergeBasis(tree=looked.TREE, base=looked.BASE, land="agent")
+    seen = Look(record=marked, basis=basis)
+    rows = waiting.rows((seen,), now=looked.LATER)
+    merge_row = next(row for row in rows if row.kind == "merge")
+    facts = RowFacts(row=merge_row, look=seen, claude=None, now=looked.LATER)
+    said = body.merge_said(facts)
+    assert f"The merge is the owner's: {merge.WITHOUT}." in said
+    assert merge.REVIEWS not in said
