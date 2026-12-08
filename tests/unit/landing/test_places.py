@@ -9,8 +9,14 @@ line of the log holds the count in force, never more holders than places, and at
 runs that hold none.
 
 The runs are real `lem fence` and `lem serial` processes in a throwaway repository and a home of
-their own, through a runner that looks every fifth of a second, not every 15 seconds; the start
-number is far above any load, so that no case depends on the machine's own load.
+their own, through a runner that looks every fifth of a second, not every 15 seconds, and writes
+each look of a run into the file `TASK.looks` of the repository; the start number is far above
+any load, so that no case depends on the machine's own load. A case waits for the events of the
+runs, never for a span of the clock: a test that marks its start, a look that a run writes, a
+run's exit. On a loaded Mac, three runs did not start two tests in the 60 seconds a case once
+gave them (a landing of 2026-12-08, in a trial where the load was 40 or more in 11% of the
+minutes). So a case waits as long as its runs live, and fails at once, with the run's own words,
+when one of them ends before the case lets it.
 """
 
 import contextlib
@@ -41,40 +47,40 @@ if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
     from pathlib import Path
 
-# How long a case waits for a process to reach a point, in seconds: Python starts on a machine
-# other builders load (unmeasured estimate, with room).
-REACH = 60.0
-# How long a case watches that a run does not start: ten looks of the runner.
-STILL = 2.0
+# How many looks of a run that waits a case watches, to see that it does not start.
+STILL = 10
+# The runner of the real `lem`: a look every fifth of a second, and each look of a run's gate one
+# line of `TASK.looks` in its repository, `go` or `wait`, after the look and its pause.
 RUNNER = (
     "import sys\n"
     "from lem.app.landing import checks_gate\n"
     "from lem.cli import lazy\n"
     "checks_gate.LOOK = 0.2\n"
+    "looked = checks_gate.Gate.looked\n"
+    "def written(gate, home):\n"
+    "    found = looked(gate, home)\n"
+    "    with (gate.repo / f'{gate.slug}.looks').open('a') as stream:\n"
+    "        stream.write('go\\n' if found.go else 'wait\\n')\n"
+    "    return found\n"
+    "checks_gate.Gate.looked = written\n"
     "sys.exit(lazy.main(sys.argv[1:]))\n"
 )
 # A test that says it started, then runs until the case lets it end.
 TEST = 'touch "$0.started"; while [ ! -e "$0.stop" ]; do sleep 0.05; done'
 
 
-def reached(found: Callable[[], object], what: str) -> None:
-    """Wait until `found()` gives something true, else fail naming `what`."""
-    deadline = time.monotonic() + REACH
-    while not found():
-        assert time.monotonic() < deadline, f"the case did not reach {what}"
-        time.sleep(0.05)
-
-
 @dataclass
 class Machine:
-    """A home of Lem with its machine's settings, a repository that uses Lem, and the runner of
-    the real `lem` with a quick look."""
+    """A home of Lem with its machine's settings, a repository that uses Lem, the runner of the
+    real `lem` with a quick look, the run of each task, and the tasks whose run the case lets
+    end."""
 
     home: Path
     repo: Path
     runner: Path
     environ: dict[str, str]
-    runs: list[subprocess.Popen[bytes]] = field(default_factory=list)
+    runs: dict[str, subprocess.Popen[bytes]] = field(default_factory=dict)
+    ending: set[str] = field(default_factory=set)
 
     def lem(self, *words: str) -> list[str]:
         """The words of a real `lem` through the runner."""
@@ -89,8 +95,44 @@ class Machine:
             stdout=subprocess.DEVNULL,
             stderr=subprocess.PIPE,
         )
-        self.runs.append(run)
+        self.runs[task] = run
         return run
+
+    def reached(self, found: Callable[[], object], what: str) -> None:
+        """Wait until `found()` gives something true, for as long as it takes; fail at once,
+        naming `what` and with its standard error, when a run ends that the case did not let
+        end."""
+        while not found():
+            for task, run in self.runs.items():
+                code = run.poll()
+                if code is None or task in self.ending:
+                    continue
+                said = run.stderr.read().decode() if run.stderr else ""
+                raise AssertionError(
+                    f"the run of {task} ended with {code} before the case reached {what}: "
+                    f"{said}"
+                )
+            time.sleep(0.05)
+
+    def looks(self, task: str) -> list[str]:
+        """Each look of the gate of `task`'s run so far, `go` or `wait`."""
+        path = self.repo / f"{task}.looks"
+        return path.read_text().split() if path.exists() else []
+
+    def still(self, task: str) -> None:
+        """Wait while the run of `task` looks STILL more times, or until it goes; then it has not
+        gone, nor started its test."""
+        seen = len(self.looks(task))
+        self.reached(
+            lambda: len(self.looks(task)) >= seen + STILL or "go" in self.looks(task),
+            f"{STILL} more looks of {task}",
+        )
+        assert "go" not in self.looks(task)
+        assert not self.started(task)
+
+    def ended(self, task: str) -> None:
+        """The case lets the run of `task` end."""
+        self.ending.add(task)
 
     def fence(self, task: str) -> subprocess.Popen[bytes]:
         """`lem fence -- TEST` of `task`, whose test marks `task.started` and runs until
@@ -102,6 +144,8 @@ class Machine:
         return (self.repo / f"{task}.started").exists()
 
     def stop(self, task: str) -> None:
+        """Let the test of `task` end, and its run with it."""
+        self.ended(task)
         (self.repo / f"{task}.stop").touch()
 
     def log(self) -> list[checks_place.Logged]:
@@ -132,12 +176,12 @@ def machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Machine
     try:
         yield made
     finally:
-        for run in made.runs:
+        for run in made.runs.values():
             with contextlib.suppress(psutil.NoSuchProcess):
                 for child in psutil.Process(run.pid).children(recursive=True):
                     child.kill()
             run.kill()
-            run.wait(timeout=REACH)
+            run.wait()
             if run.stderr is not None:
                 run.stderr.close()
         for name in ("one", "two", "three"):
@@ -155,22 +199,21 @@ def test_three_runs_with_two_places_start_two_and_the_third_when_one_ends(
 ) -> None:
     for task in ("one", "two", "three"):
         machine.fence(task)
-    reached(
-        lambda: sum(map(machine.started, ("one", "two", "three"))) == 2,
+    machine.reached(
+        lambda: sum(map(machine.started, ("one", "two", "three"))) >= 2,
         "two started runs",
     )
-    time.sleep(STILL)
     first = [task for task in ("one", "two", "three") if machine.started(task)]
-    waiting = next(task for task in ("one", "two", "three") if task not in first)
     assert len(first) == 2
-    assert not machine.started(waiting)
+    waiting = next(task for task in ("one", "two", "three") if task not in first)
+    machine.still(waiting)
     assert machine.held() == 2
     machine.stop(first[0])
-    reached(lambda: machine.started(waiting), "the third run's start")
+    machine.reached(lambda: machine.started(waiting), "the third run's start")
     for task in (first[1], waiting):
         machine.stop(task)
-    for run in machine.runs:
-        assert run.wait(timeout=REACH) == 0
+    for run in machine.runs.values():
+        assert run.wait() == 0
     assert machine.held() == 0
     log = machine.log()
     never_past(log, 2)
@@ -204,21 +247,21 @@ def test_two_test_runs_start_while_two_landings_run_and_a_third_says_why_it_wait
         fcntl.flock(first, fcntl.LOCK_EX)
         fcntl.flock(second, fcntl.LOCK_EX)
         runs = {task: machine.fence(task) for task in ("one", "two", "three")}
-        reached(
-            lambda: sum(map(machine.started, ("one", "two", "three"))) == 2,
+        machine.reached(
+            lambda: sum(map(machine.started, ("one", "two", "three"))) >= 2,
             "two started test runs beside two landings",
         )
-        time.sleep(STILL)
         going = [task for task in ("one", "two", "three") if machine.started(task)]
+        assert len(going) == 2
         waiting = next(task for task in ("one", "two", "three") if task not in going)
-        assert not machine.started(waiting)
+        machine.still(waiting)
         assert (machine.held(test=True), machine.held(test=False)) == (2, 2)
         machine.stop(going[0])
-        reached(lambda: machine.started(waiting), "the third test run's start")
+        machine.reached(lambda: machine.started(waiting), "the third test run's start")
         for task in (going[1], waiting):
             machine.stop(task)
         for run in runs.values():
-            assert run.wait(timeout=REACH) == 0
+            assert run.wait() == 0
         assert machine.held(test=False) == 2
     stderr = runs[waiting].stderr
     assert stderr is not None
@@ -232,8 +275,8 @@ def test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on(
     machine: Machine,
 ) -> None:
     runs = {task: machine.fence(task) for task in ("one", "two", "three")}
-    reached(
-        lambda: sum(map(machine.started, ("one", "two", "three"))) == 2,
+    machine.reached(
+        lambda: sum(map(machine.started, ("one", "two", "three"))) >= 2,
         "two started runs",
     )
     first = next(task for task in ("one", "two", "three") if machine.started(task))
@@ -242,11 +285,14 @@ def test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on(
     )
     fence = psutil.Process(runs[first].pid)
     [test] = fence.children()
+    machine.ended(first)
     os.kill(fence.pid, signal.SIGKILL)
-    runs[first].wait(timeout=REACH)
+    runs[first].wait()
     # The place goes with its one holder; the test the killed fence started runs on, outside
     # the count, which is the cost of a holder of one process.
-    reached(lambda: machine.started(waiting), "the third run's start after the kill")
+    machine.reached(
+        lambda: machine.started(waiting), "the third run's start after the kill"
+    )
     assert test.is_running()
     test.kill()
     for task in ("one", "two", "three"):
@@ -270,10 +316,10 @@ def test_a_lem_serial_and_a_lem_fence_inside_each_other_hold_one_place(
         *machine.lem(inner, "--", "sh", "-c", TEST, mark),
     ]
     run = machine.start("one", *words)
-    reached(lambda: machine.started("one"), "the nested run's start")
+    machine.reached(lambda: machine.started("one"), "the nested run's start")
     assert machine.held() == 1
     machine.stop("one")
-    assert run.wait(timeout=REACH) == 0
+    assert run.wait() == 0
     log = machine.log()
     assert [(line.act, line.held) for line in log] == [("take", 1), ("free", 0)]
 
@@ -296,10 +342,10 @@ def test_a_child_with_close_fds_and_a_worker_two_levels_down_hold_no_second_plac
     if levels == 2:
         inner = [sys.executable, "-I", "-B", str(child), *inner]
     run = machine.start("one", *machine.lem("fence", "--", *inner))
-    reached(lambda: machine.started("one"), "the worker's start")
+    machine.reached(lambda: machine.started("one"), "the worker's start")
     assert machine.held() == 1
     machine.stop("one")
-    assert run.wait(timeout=REACH) == 0
+    assert run.wait() == 0
     assert [(line.act, line.held) for line in machine.log()] == [
         ("take", 1),
         ("free", 0),
@@ -315,12 +361,12 @@ def test_a_take_counts_the_test_runs_of_the_repository_that_hold_no_place(
     outside = subprocess.Popen(["sleep", "600"], cwd=machine.repo)
     try:
         run = machine.fence("one")
-        reached(lambda: machine.started("one"), "the fence's start")
+        machine.reached(lambda: machine.started("one"), "the fence's start")
         machine.stop("one")
-        assert run.wait(timeout=REACH) == 0
+        assert run.wait() == 0
     finally:
         outside.kill()
-        outside.wait(timeout=REACH)
+        outside.wait()
     take, free = machine.log()
     # The fence's own `sleep 0.05` runs under its holder, so only the other one counts.
     assert (take.act, take.outside, free.act, free.outside) == ("take", 1, "free", 0)
@@ -353,7 +399,7 @@ def test_a_landings_serial_command_runs_in_the_landings_place(machine: Machine) 
         assert gate.place is not None
         argv = machine.lem("serial", "--", "sh", "-c", "exit 0")
         serial = procs.start_group(argv, machine.repo, os.environ, subprocess.DEVNULL)
-        assert serial.wait(timeout=REACH) == 0
+        assert serial.wait() == 0
     finally:
         gate.freed()
     log = machine.log()
@@ -399,14 +445,14 @@ def test_with_no_count_a_run_takes_no_place_and_writes_no_line(
     (machine.home / "machine.toml").write_text("[load]\nstart = 100000\nslots = 0\n")
     for task in ("one", "two", "three"):
         machine.fence(task)
-    reached(
+    machine.reached(
         lambda: all(map(machine.started, ("one", "two", "three"))),
         "three runs at once",
     )
     for task in ("one", "two", "three"):
         machine.stop(task)
-    for run in machine.runs:
-        assert run.wait(timeout=REACH) == 0
+    for run in machine.runs.values():
+        assert run.wait() == 0
     assert not (machine.home / checks_place.FOLDER).exists()
     assert machine.log() == []
 
@@ -427,7 +473,6 @@ def asked(home: Path) -> str:
         capture_output=True,
         text=True,
         check=True,
-        timeout=REACH,
     )
     return ran.stdout.strip()
 
