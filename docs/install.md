@@ -38,8 +38,10 @@ when you type `install`.
 - [plannotator-visual-explainer skill](https://github.com/backnotprop/plannotator/tree/main/apps/skills/extra/plannotator-visual-explainer)
   for the explainer page of each approval and of each pull request. Without it, a task stops
   before each page that needs it.
-- [Google Chrome](https://www.google.com/chrome/) in `/Applications`, for the picture of each pull
-  request's explainer. Without it, a task stops before its pull request.
+- [A browser](https://www.google.com/chrome/) for the picture of each pull request's explainer:
+  Google Chrome or Chromium in `/Applications`, or Playwright's Chromium in
+  `~/Library/Caches/ms-playwright`. `lem doctor` names the browser that it finds. Without one, a
+  task stops before its pull request.
 
 The line below installs the skill into `~/.agents/skills` and links it into `~/.claude/skills`,
 where Claude Code reads it.

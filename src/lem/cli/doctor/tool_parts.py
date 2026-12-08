@@ -4,7 +4,7 @@ owner reads them."""
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.cli.doctor import agents, chrome, skill_words, tool_words
+from lem.cli.doctor import agents, browser, skill_words, tool_words
 from lem.cli.doctor.explainer import explainer_row
 from lem.cli.doctor.jev_row import jev_row
 from lem.cli.doctor.mailbox import mailbox_row
@@ -40,7 +40,7 @@ TOOL_PARTS: tuple[Part, ...] = (
     tooled(tool_words.PLANNOTATOR_TUI),
     ("plannotator", REQUIRED, plannotator_rows),
     (EXPLAINER.name, EXPLAINER.need, explainer_row),
-    (chrome.NAME, REQUIRED, chrome.chrome_row),
+    (browser.NAME, REQUIRED, browser.browser_row),
     ("Jev key", OPTIONAL, jev_row),
     tooled(tool_words.CODEX),
     ("claude", REQUIRED, agents.claude_rows),

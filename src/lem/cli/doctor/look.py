@@ -28,7 +28,7 @@ RUN_WAIT = 10
 STATUS_WAIT = 2
 # Homebrew's prefixes, on Apple silicon and on Intel.
 BREWS = (Path("/opt/homebrew"), Path("/usr/local"))
-# The Mac's folder of apps, where an app such as Google Chrome is installed; `LEM_APPS`, an
+# The Mac's folder of apps, where a browser such as Google Chrome is installed; `LEM_APPS`, an
 # absolute path, names another, as a test's machine of its own does.
 APPS = Path("/Applications")
 APPS_NAMED = "LEM_APPS"

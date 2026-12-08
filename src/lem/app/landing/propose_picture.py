@@ -75,7 +75,7 @@ def refusal(slug: str, why: str) -> Refusal:
         CODE,
         f"{why}: no pull request goes without its explainer page and its picture",
         f"lem land next {slug} names the builder of the page; when the builder said that "
-        "the skill plannotator-visual-explainer or Google Chrome is missing, lem doctor "
+        "the skill plannotator-visual-explainer or a browser is missing, lem doctor "
         "names its install line",
     )
 

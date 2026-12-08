@@ -223,8 +223,9 @@ brief of a pull request that Lem 0.4.26 opened names no picture.
    `plannotator annotate`: the page goes to the owner with the pull request and his question, not
    as a review of its own. Commit nothing, change no other file, and leave the worktree as it was.
 3. When the brief names a picture, take one PNG of the page with `take-screenshot` at a desktop
-   size, from the page's file, to that path. The picture is public in a public repository: it
-   shows no secret and no absolute path.
+   size, from the page's file, to that path, with the browser that the row `browser` of `lem
+   doctor` names, `--use-mock-keychain` and a throwaway `--user-data-dir`. The picture is public in
+   a public repository: it shows no secret and no absolute path.
 4. When the skill is not there, the diff does not read, or the page or its picture cannot be made,
    write nothing and say why in one sentence.
 

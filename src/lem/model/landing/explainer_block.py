@@ -28,7 +28,7 @@ def block_of(slug: str, tip: str, why: str, now: Moment) -> Blocked:
         why=f"no builder made the explainer page of {tip}: {why}",
         fix=(
             "run lem doctor, which names the install line of a missing tool (the skill "
-            "plannotator-visual-explainer, Google Chrome); then, on the owner's go on, "
+            "plannotator-visual-explainer, a browser); then, on the owner's go on, "
             f"{command} clears the hold, and lem land next {slug} names the page again"
         ),
         since=now,

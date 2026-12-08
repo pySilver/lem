@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.command import lem
-from lem.cli.doctor.chrome import PROGRAM as CHROME
+from lem.cli.doctor.browser import CHROME
 from lem.cli.doctor.rows import gathered
 from unit.settings.doctor.stage import Stage, script
 

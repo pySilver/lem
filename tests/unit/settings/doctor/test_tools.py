@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.cli.doctor import agents, skill_words, tool_words
-from lem.cli.doctor.chrome import PROGRAM as CHROME
+from lem.cli.doctor.browser import CHROME
 from lem.cli.doctor.row import reported
 from lem.cli.doctor.rows import gathered
 from lem.cli.doctor.skills import skill_row
