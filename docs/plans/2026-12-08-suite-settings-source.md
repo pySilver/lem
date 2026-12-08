@@ -81,7 +81,11 @@ the files it runs, so the report can say what this part adds.
      `base.committed` today and proves nothing.
    - C122: `hooks/machine_yes.MACHINE_TABLES` equals the tables `settings/places.TABLES` gives to
      the machine's file alone, and `said_yes` agrees with `load.machine_of` on a set of machine
-     files (yes, no, an unknown table, an unknown key of `[corrections]`).
+     files (yes, no, an unknown table, an unknown key of `[corrections]`). One more case holds
+     the gap between the two reads (question 3 of the plan talk): a file with `collect = true` and
+     `[load] start = -1`, which the hook reads as a yes and the app refuses. The test asserts that
+     `corrections.worker.worked` on the correction the hook wrote for it gives `queued=False`, sends
+     nothing to Jev, and leaves no file in the waiting folder (`worker.taken` removes it first).
    - C123: `flow.topics`, `checks.commands` and `built.PATH` with `--local`, `--home` and
      `--machine`: each refused, and the team's file stays byte for byte.
    - C124: `lem path rulings` from a task's worktree whose branch commits another `paths.rulings`
@@ -154,5 +158,14 @@ the files it runs, so the report can say what this part adds.
 ## What it will not verify
 
 - C120, by decision 1.
+- That the correction hook says no to every machine file the app refuses. The hook reads the
+  tables and `[corrections]` only, on the standard library (AGENTS.md: "the standard library only
+  in a hook"), and the app checks each value with msgspec. On a file with `collect = true` and a
+  wrong value in another table, the hook writes the owner's words into a file only he reads and
+  starts the worker, and the worker removes the file and stops on the app's no
+  (`worker.py::worked`, the C122 case above): nothing leaves the machine. A copy of the app's value
+  checks in the hook is refused as unpriced: it prevents a file that lives until the worker reads
+  it, on a machine file the owner edited by hand with a wrong value, which every other command of
+  Lem refuses at once (question 3 of the plan talk).
 - That the load fence of the hook uses the team's file it reads: C121 holds that the two readers
   agree, and the fence's own tests are another area of the merged list (area 9).
