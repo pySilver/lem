@@ -19,7 +19,7 @@ of `stages/land.md`.
   and his question says so: then run `lem land explainer SLUG`. When its `next` starts a builder,
   `spawn-builder` with the brief at the end of `stages/land.md`, the job "the explainer page", and
   its `paths`; when the builder replies, run its `--made` command, else `--missing "WHY"` with its
-  reason. When its `next` is `done`, start no builder. That page stays in the task's folder, and
+  reason. When its `next` is `done`, its `why` says why no page is owed, and you start no builder. That page stays in the task's folder, and
   the question that went stays as it is. Wait: his merge wakes this session (step 8 below). A fresh session for the
   wait would cost a fresh start and buy nothing. When origin's base moves with no conflict, the wait
   stays his: the newest read of the tip stays in force on the new base when its verdict is not

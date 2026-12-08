@@ -218,9 +218,10 @@ brief of a pull request that Lem 0.4.26 opened names no picture.
 1. Load the skill `plannotator-visual-explainer` (`load-skill`) and take its pull request path: a
    short summary, the reason, a tour of the files, a map of the risk, and where to look. Read the
    diff from the base to the tip, and the review for the reason and what the owner looks at.
-2. Write the page and its Markdown version to those paths and nowhere else, outside the
-   worktree. Run no `plannotator annotate`. Commit nothing and change no other
-   file.
+2. Write the page and its Markdown version to those paths and nowhere else: with the picture of
+   step 3, these are the writes of this job, and the only ones outside the worktree. Run no
+   `plannotator annotate`: the page goes to the owner with the pull request and his question, not
+   as a review of its own. Commit nothing, change no other file, and leave the worktree as it was.
 3. When the brief names a picture, take one PNG of the page with `take-screenshot` at a desktop
    size, from the page's file, to that path. The picture is public in a public repository: it
    shows no secret and no absolute path.

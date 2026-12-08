@@ -205,7 +205,7 @@ merge brings in beside the change, which no check ran on.
 
 Then the results, in five lines at most (the owner's choice for the body of a pull request, in
 the criteria he approved on 2026-12-07, not a measurement): the checks, the criteria's tests and
-the review; the load's numbers, when there are some, and whether the change holds them; each
+the review; the load's numbers, when there are some, whether the change holds them and where; each
 criterion whose test asserts less than it requires, and each observation the evidence cannot
 settle, with who can make it. Then `Explainer: PATH`, the path of this tip's explainer page as the
 brief gives it, when it does.
@@ -240,7 +240,9 @@ Then, in this order, each part only when it holds something:
 The review is always shorter than what you read, and it grows only with what he must read. For a
 safe change on the fast track (green, not careful, one criterion that the change holds) it is the
 verdict line and at most three sentences after it, 60 words in all (a bound by guess), which are its
-results: what changed, that its test proves it, and the time. Then its `Explainer:` line. No
+results: what changed, that its test proves it, and the time. On a moved base the base line comes
+second: it is one sentence, and it stands alone in the pull request and the commit. Then its
+`Explainer:` line. No
 heading, no list, no story and no chart then; the parts above are for every other review. The
 pictures or the no-picture line of a change to what a person sees still go in, after those words.
 The 60 words count none of these: the base line, the list of the commits that moved after it

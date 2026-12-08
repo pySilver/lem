@@ -206,8 +206,15 @@ reply or page the take read (in doubt, ask him once).
 itself, in its one place. In a talk it waits in this session alone, with no copy attached. Else
 (under "busy", the criteria of a request somebody else wrote) it goes to the task's thread in his
 Inbox, with a copy of `criteria.md` attached, so a note on a line of the copy comes back with it.
-Lem writes it decision first, and your part is `--cards FILE`, Markdown with no `:::` line, each
-card as `stages/interview.md`, step 6, gives it; Lem adds its own line under each. `put` refuses a missing card or a card's bad form (`criteria-cards`), a card over 80
+The decision comes first: one question, "Approve the criteria of SLUG?", holding why the request
+is not his and its source, Lem's line on notes and his note after his No (page only), Yes and No;
+the read's or the skip's line; `criteria.md` whole as the Inbox draws it, each pair of `lem
+criteria change SLUG --pairs` marked in place; your cards; then closed folds of `directions.md`,
+the panel's `criteria-read.md` and the grilling. Your part is `--cards FILE`, Markdown with no `:::`
+line: a `### Criterion N: DOUBT` card for each criterion the read names (`--flagged-on`,
+`--split-on`) and a `### Obstacle K: PLACE` card, K from 1, for each obstacle of a grilling of this
+text, each with a `Lem's read:` line and its options coded (`3b`, `O1b`); Lem adds its own line
+under each. `put` refuses a missing card or a card's bad form (`criteria-cards`), a card over 80
 words, other text over 150 (unmeasured estimates, 2026-12-06) or a fold that never closes
 (`ask-words`), and a `:::` line or a missing picture
 (`cards-markdown`). Any line the Inbox still reads

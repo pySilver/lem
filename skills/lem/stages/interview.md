@@ -41,7 +41,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 2. **The interview** is a meeting on six things: what the thing is, whether it is needed, why
    (and why now), for whom, what it affects, and the load it must hold. Each question carries
    your own guess, first among its options, so that he reacts and does not compose. Every
-   question goes through `ask-owner`, in one of two forms. A question he answers with a yes to your guess, or by typing
+   question goes through `ask-owner`. While the task runs with him it waits in this session
+   alone, and his Inbox gets nothing of it, also when he leaves the Mac; you write it in one of
+   two forms. A question he answers with a yes to your guess, or by typing
    a value (a name, a number, a word), is a line: the bare yes or no, or one question in words,
    which stays one line in the terminal; that is the owner's own exception to the page,
    "something fixed choice, trivial, without additional context". A question that sets two or

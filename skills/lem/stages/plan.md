@@ -210,8 +210,8 @@ with each of its lines and that one. Your report says the same. A task he named 
 
    `N` is the count under `## Tasks`. Give `--careful` with the plan's reason when it says yes,
    and `--large` when the count is more than three. This writes `plan` and moves the task to
-   `planned`. When you resume and `lem task show SLUG` already has `plan`, keep that record.
-   When the commit
+   `planned`. When you resume and `lem task show SLUG` already has `plan`, keep that record:
+   the count and careful call are the ones the plan took to its talk or build. When the commit
    exists but `plan` is absent, record the committed plan's count and call before going on.
 3. **A careful or large plan is talked through before a builder leads its build.** A plan is
    large when its record has more than three tasks. When the `plan` record says careful or large,
@@ -238,11 +238,17 @@ with each of its lines and that one. Your report says the same. A task he named 
    data model, an interface, what a user sees) and the mechanical tasks last; keep it with
    `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`, and run
    `lem --repo WORKTREE task plan-waits SLUG --summary FILE --explainer NAME`, NAME the name it
-   printed, FILE your summary of the plan: the task stays `planned`, held with the line `the owner
-   reads the plan`. Its one place is the task's Inbox thread, opened by the page and your summary's first
-   paragraph. Say its `say`, your one line, and ask nothing more. With the skill missing, run it without `--explainer`: it blocks the task, and
-   its `say` names `lem doctor`.
-   Then wait for his build or his "drop", replied in the thread
+   printed, FILE your summary of the plan (what it builds, its number of tasks, whether it gets
+   the full review, a chart where it branches). Its first paragraph is the case in plain words,
+   what the plan builds, in prose with no heading, chart, table or fold: it opens his message.
+   The task stays `planned`, held for the owner with the line `the owner reads the plan`. The
+   plan to read has one place, the task's thread in his Inbox: the server's message there opens
+   with the line of the page and your summary's first paragraph, then Build and Drop, then the
+   rest of your summary, the plan attached. The command's `say` is your one line: the plan that
+   waits, the thread's link, and that he may type his answer here; say it, and ask nothing more.
+   With the skill missing, run it without `--explainer`: it blocks the task, and its `say` names
+   `lem doctor`.
+   Then wait in this session for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
    "go") takes "His word to build" of `stages/start.md`, his drop `/lem drop SLUG`; each ends the
    wait.
