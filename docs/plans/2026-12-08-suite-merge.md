@@ -70,7 +70,7 @@ by its mutation run):
 | C033 | `tests/model/test_merge.py::test_a_merge_goes_only_onto_a_base_the_checks_or_a_safe_read_covered`, `tests/histories/test_moved.py::test_a_base_that_moved_again_after_the_safe_read_is_read_again` | nothing, if the mutation runs go red |
 | C037 | `tests/histories/test_cutoffs.py`, `tests/histories/test_merge_calls.py` (the story writes the intent itself) | the order in `merge_called.called`: intent on record before the forge call |
 | C039 | `tests/histories/test_merge_calls.py::test_a_merge_github_refused_is_kept_for_its_tip_and_only_the_owner_s_word_merges` | the server's standing ask |
-| C042 | `tests/histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge` | the server names no merger while a receipt waits |
+| C042 | `tests/histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge` (the receipt, and `queued` on `lem land merged`) | the second merge refused as not due, the server names no merger while a receipt waits, and the forge's report ends the receipt and makes the cleanup due |
 
 1. **The authority table and his own word on who merges** (C027, C028, X002, C029). A table test
    `merge-authority` over `lem.model.landing.merge.authority` and `merge.decide`: each reason of
@@ -120,8 +120,13 @@ by its mutation run):
    GitHub refused. C040: `forge_gh_pulls.denied` and `outcome` map GitHub's words to behind, head
    changed, conflict and branch rule, and an answer with no line of GitHub's own raises `Unanswered`,
    never a refusal. One test `reconcile`: a merge reported into another base keeps the task open
-   with `target` and makes no cleanup due (C041); a queue receipt keeps the task open, refuses a
-   second merge with `queued` and makes the server name no merger (C042). C043: the merge lock
+   with `target` and makes no cleanup due (C041); a queue receipt keeps the task open (C042):
+   while it stands, the due step is `merged`, so a second `lem land merge` is refused as not due
+   (`merge_step.allowed`, code `not-due`), the server names no merger (`merger_of`: `accepted` is
+   on record), and `lem land merged` is refused with `queued` (`reconcile_queue.queued`); after the
+   forge reports the merge, `lem land merged` records it, `landing.accepted` is gone and the due
+   step is `clean`. The kept queue story does not hold this last part: it sees `merged` due before
+   and after the forge's report. C043: the merge lock
    (`merge_lock.held`, `merge_mutex.holder_of`) admits one holder, a waiter waits and records whom
    it waits behind, and a holder whose process died reads as none. Files: new
    `tests/unit/landing/test_merge_calls.py`, `tests/unit/landing/test_merge_reconcile.py`,
