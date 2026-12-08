@@ -2,10 +2,12 @@
 check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`
 (`land.wait_for_load` and `gate_look` on `main`).
 
-A run waits until it is first in the machine's one line of the runs that wait
-(`model/landing/checks_line.py`), a place of the machine is free (`load.slots`), and the
-machine's load average is under this machine's start number (`load.start`), of any repository.
-It then takes its place (`checks_place.py`) and holds it until the run ends (`freed`). It is in
+A run waits until it is first of its kind in the machine's one line of the runs that wait
+(`model/landing/checks_line.py`), a place of its kind is free (`load.slots` for the landings, and
+as many again for the test runs), and the machine's load average is under this machine's start
+number (`load.start`), of any repository. A test run never waits behind a landing, nor for a
+landing's place. It then takes its place (`checks_place.py`) and holds it until the run ends
+(`freed`). It is in
 the line from its first look to its start, by its own locked file (`checks_queue.py`), and leaves
 it in a `finally` when its wait ends in any other way. The numbers are read again at each look,
 so that a run that waits takes the developer's new numbers, or starts at once when he took both
@@ -56,8 +58,8 @@ class Gauges:
 
 
 def levels_of(home: Path) -> tuple[float, int]:
-    """This machine's start number and its places, `[load] start` and `slots` of its settings
-    (`settings/machine.py`, Lem's 40 and 2 when it sets none); 0 takes each away."""
+    """This machine's start number and the places of each kind, `[load] start` and `slots` of
+    its settings (`settings/machine.py`, Lem's 40 and 2 when it sets none); 0 takes each away."""
     load = machine_of(home, os.environ).load
     return load.start, load.slots
 
@@ -115,7 +117,7 @@ class Gate:
             if not (start or slots):
                 return checks_line.Look(go=True)
             levels = (self.gauges.load(), start)
-            room = checks_place.room(home, slots)
+            room = checks_place.room(home, slots, test=self.test)
             found = checks_wanted.seen(home / LINE, self.joined(home), levels, room)
             if found.look.go:
                 self.place = checks_place.taken(home, slots, taking(self, slots))

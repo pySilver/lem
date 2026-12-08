@@ -3,12 +3,14 @@
 
 The line is one for every repository on the machine, and it holds two kinds of run: the checks
 of a landing, and a test run of a task's agent (`test`), which `lem fence` and `lem serial` put
-in the line. A landing goes before every test run, then a run another open task waits for
-(`wanted`), then the run whose wait began first, then by the task and the repository, so that
-every run reads the same first. A run starts when it is first, a place of the machine is free
-(`Room`, `load.slots`), and the load is under the start number. The run holds its place for its
-whole life, so the runs that go at one time never pass the places, whatever the load average of
-the last minute, which shows a run only a minute after it started, says.
+in the line. Each kind has its own count of places (`load.slots` each, `Room`) and looks only at
+the runs of its own kind (`ours`), so a test run is never behind a landing, nor a landing behind
+a test run. Within a kind, a run another open task waits for (`wanted`) goes first, then the run
+whose wait began first, then by the task and the repository, so that every run reads the same
+first. A run starts when it is first of its kind, a place of its kind is free, and the load is
+under the start number. The run holds its place for its whole life, so the runs that go at one
+time never pass the places, whatever the load average of the last minute, which shows a run only
+a minute after it started, says.
 """
 
 from typing import Literal
@@ -21,11 +23,12 @@ type Line = tuple[Entry, ...]
 type Levels = tuple[float, float]
 
 
-class Entry(Frozen, frozen=True, kw_only=True):
+class Entry(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     """A run in the line: its task, the main checkout of its repository, when its wait began
     (seconds of the epoch), whether another open task of its repository waits for it, and
-    whether it is a test run of a task's agent rather than a landing's checks. A landing's entry
-    leaves `test` out of its JSON, the form the release before reads."""
+    whether it is a test run of a task's agent rather than a landing's checks. Its file writes
+    every key, `wanted` and `test` also when they are false, so that each key the release before
+    reads is there (AGENTS.md, the two-release rule)."""
 
     task: str
     repo: str
@@ -35,7 +38,8 @@ class Entry(Frozen, frozen=True, kw_only=True):
 
 
 class Room(Frozen, frozen=True, kw_only=True):
-    """The places of the machine at one look: how many there are, and how many runs hold one."""
+    """The places of one kind of run at one look: how many there are, and how many runs of that
+    kind hold one."""
 
     places: int
     held: int
@@ -53,13 +57,18 @@ class Look(Frozen, frozen=True, kw_only=True):
     held: int | None = None
 
 
+def ours(line: Line, own: Entry) -> Line:
+    """The runs of the line of the same kind as `own`, the test runs or the landings, first
+    first."""
+    return order(tuple(entry for entry in line if entry.test == own.test))
+
+
 def order(entries: Line) -> Line:
     """The line, first first."""
     return tuple(
         sorted(
             entries,
             key=lambda entry: (
-                entry.test,
                 not entry.wanted,
                 entry.since,
                 entry.task,
@@ -70,9 +79,7 @@ def order(entries: Line) -> Line:
 
 
 def why(first: Entry, own: Entry) -> Behind:
-    """Why `first` goes before `own` in the line."""
-    if own.test and not first.test:
-        return "landing"
+    """Why `first` goes before `own`, a run of its kind, in the line."""
     if first.wanted and not own.wanted:
         return "wanted"
     return "longer" if first.since < own.since else "first"
@@ -80,11 +87,11 @@ def why(first: Entry, own: Entry) -> Behind:
 
 def look(line: Line, own: Entry, levels: Levels, room: Room | None) -> Look:
     """One look of the run `own` at the line (the other runs that wait, `own` among them), the
-    load and the start number (`levels`) and the machine's places (`room`, None when it counts
-    none): behind the first; for a place while every one is held; for the load while it is at
-    or above a start number; else it starts, and the caller takes its place under the same
-    lock."""
-    first = order(line)[0]
+    load and the start number (`levels`) and the places of its kind (`room`, None when the
+    machine counts none): behind the first of its kind; for a place while every one of its kind
+    is held; for the load while it is at or above a start number; else it starts, and the caller
+    takes its place under the same lock."""
+    first = ours(line, own)[0]
     if first != own:
         other = None if first.repo == own.repo else first.repo
         return Look(

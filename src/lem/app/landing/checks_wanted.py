@@ -69,7 +69,7 @@ def read_of(repo: str, own: checks_line.Entry, unread: list[str]) -> frozenset[s
 
 class Seen(Frozen, frozen=True, kw_only=True):
     """One look of a run: what it says, the repositories whose state did not read, and the
-    run's place in the line, from 1."""
+    run's place among the runs of its kind in the line, from 1."""
 
     look: checks_line.Look
     unread: tuple[str, ...] = ()
@@ -92,9 +92,10 @@ def seen(
     room: checks_line.Room | None,
 ) -> Seen:
     """One look of the run `own`, under the hold of `load.lock`: the line now, read whole, and
-    whether it starts, with the machine's places (`room`, None when it counts none)."""
+    whether it starts, with the places of its kind (`room`, None when the machine counts none);
+    its position counts only the runs of its kind, as the look does."""
     line, unread = wanted(checks_queue.live(folder, own), own.entry)
     me = line[-1]
     look = checks_line.look(line, me, levels, room)
-    position = checks_line.order(line).index(me) + 1
+    position = checks_line.ours(line, me).index(me) + 1
     return Seen(look=look, unread=unread, position=position)

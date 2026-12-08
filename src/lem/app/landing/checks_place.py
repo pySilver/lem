@@ -1,18 +1,23 @@
-"""The places of the counted test runs of this machine: `load.slots` of `machine.toml` says how
-many go at one time (`checks_gate.py` admits them). The count covers a landing's checks, the
-polish pass's check of the criteria, a sync's checks, `lem fence` and `lem serial`.
+"""The places of the counted test runs of this machine, in two counts of `load.slots` of
+`machine.toml` each (`checks_gate.py` admits them): the landings' places, for a landing's checks,
+the polish pass's check of the criteria and a sync's checks, and the test runs' places, for
+`lem fence` and `lem serial`. A test run never waits for a landing's place, nor a landing for a
+test run's.
 
-A place is a file `places/N.lock` of Lem's home folder, held with `flock` by the one `lem`
-process that took it, which writes its process id into the file. That process waits for its
-command and ends the command's process group, as Lem ends a check's group, before it gives the
-place back; the system frees the place when that process ends, however it ends. No descriptor
-goes to the commands, so a server a test leaves running holds no place. A process the run
-started and a kill left behind runs on with the place free: the smaller failure of the two.
+A place is a file of Lem's home folder, `places/N.lock` for a landing and `places/test/N.lock`
+for a test run, held with `flock` by the one `lem` process that took it, which writes its
+process id into the file. That process waits for its command and ends the command's process
+group, as Lem ends a check's group, before it gives the place back; the system frees the place
+when that process ends, however it ends. No descriptor goes to the commands, so a server a test
+leaves running holds no place. A process the run started and a kill left behind runs on with the
+place free: the smaller failure of the two. The release before reads `places/*.lock` only, so
+the test runs' places are out of its sight, and it counts the landings' places as it did.
 
-A call is inside a run that holds a place when one of the processes above it holds one
-(`inside`): a landing's `lem serial`, a fence's `lem serial`, a worker two levels down. It
-takes no second place. Each take and each free is one line of `places.log` in Lem's home folder,
-with the moment, the run, the places held after it and the count in force, and at a take the
+A call is inside a run that holds a place when one of the processes above it holds one of
+either count (`inside`): a landing's `lem serial`, a fence's `lem serial`, a worker two levels
+down. It takes no second place. Each take and each free is one line of `places.log` in Lem's
+home folder, with the moment, the run and its kind, the places of its kind held after it and the
+count in force, and at a take the
 test runs of the repository that hold no place (`checks_outside.py`), so that a trial reads that
 the holders never passed the places and how often a test run went past the count; a run that
 is killed writes no free, and the next line counts the places held at its moment.
@@ -36,6 +41,8 @@ if TYPE_CHECKING:
     from io import TextIOWrapper
 
 FOLDER = "places"
+# The folder of the test runs' places, inside FOLDER.
+TESTS = "test"
 LOG = "places.log"
 LOCK = ".lock"
 # The highest process id that is never a holder: the kernel's and launchd's, above every process.
@@ -43,9 +50,9 @@ SYSTEM = 1
 
 
 class Logged(Frozen, frozen=True, kw_only=True):
-    """One line of `places.log`: its moment, a take or a free, the place, the places held after
-    it and the machine's count in force, the kind of run, its task, its repository, its process,
-    and at a take the test runs of the repository that hold no place."""
+    """One line of `places.log`: its moment, a take or a free, the place, the places of its kind
+    held after it and the count of its kind in force, the kind of run, its task, its repository,
+    its process, and at a take the test runs of the repository that hold no place."""
 
     at: Moment
     act: Literal["take", "free"]
@@ -67,35 +74,51 @@ class Held:
     stream: TextIOWrapper
 
     def named(self, home: Path, number: int, before: tuple[int, ...]) -> Self:
-        """Write this process's id into the place taken, then the log's line: the places held
-        with this one, and the test runs that hold no place."""
+        """Write this process's id into the place taken, then the log's line: the places of its
+        kind held with this one (`before` are the others of its kind), and the test runs that
+        hold no place of either count, this one's among the holders."""
         self.stream.seek(0)
         self.stream.truncate()
         self.stream.write(str(os.getpid()))
         self.stream.flush()
         mine = (*before, os.getpid())
-        outside = checks_outside.counted(Path(self.line.repo), mine)
+        every = holders(home / FOLDER, home / FOLDER / TESTS)
+        outside = checks_outside.counted(Path(self.line.repo), every)
         self.line = msgspec.structs.replace(
             self.line, place=number, held=len(mine), outside=outside
         )
-        logged(home, self.line)
+        self.logged(home, self.line)
         return self
 
     def freed(self, home: Path, at: Moment, places: int) -> None:
-        """Give the place back, then the log's line, with the count in force now."""
+        """Give the place back, then the log's line, with the count in force now and the places
+        of its kind held after it."""
         self.stream.close()
-        held = len(holders(home / FOLDER))
+        test = self.line.kind == "test"
+        held = len(holders(folder_of(home, test=test)))
         free = msgspec.structs.replace(self.line, at=at, act="free", places=places)
-        logged(home, msgspec.structs.replace(free, held=held, outside=0))
+        self.logged(home, msgspec.structs.replace(free, held=held, outside=0))
+
+    def logged(self, home: Path, line: Logged) -> None:
+        """Append one line to `places.log`, under the hold of `load.lock`."""
+        path = home / LOG
+        fence.inside_test_root(path)
+        with path.open("ab") as stream:
+            stream.write(b"".join((msgspec.json.encode(line), b"\n")))
 
 
-def holders(folder: Path) -> tuple[int, ...]:
-    """The process of each held place file, 0 for one whose file names none; under the hold of
-    `load.lock`, since the look takes a free file's lock for a moment."""
-    if not folder.is_dir():
-        return ()
+def folder_of(home: Path, *, test: bool) -> Path:
+    """The folder of the places of one kind: the test runs', or the landings'."""
+    landings = home / FOLDER
+    return landings / TESTS if test else landings
+
+
+def holders(*folders: Path) -> tuple[int, ...]:
+    """The process of each held place file of the `folders`, 0 for one whose file names none;
+    under the hold of `load.lock`, since the look takes a free file's lock for a moment."""
     found: list[int] = []
-    for path in sorted(folder.glob(f"*{LOCK}")):
+    paths = (path for folder in folders for path in folder.glob(f"*{LOCK}"))
+    for path in sorted(paths):
         with locks.tried(path) as stream:
             if stream is None:
                 text = path.read_text(encoding="utf-8").strip()
@@ -103,21 +126,22 @@ def holders(folder: Path) -> tuple[int, ...]:
     return tuple(found)
 
 
-def room(home: Path, places: int) -> checks_line.Room | None:
-    """The machine's places and how many are held now, under the hold of `load.lock`; None
-    when it counts none."""
+def room(home: Path, places: int, *, test: bool) -> checks_line.Room | None:
+    """The places of one kind (`test`, the test runs'; else the landings') and how many are
+    held now, under the hold of `load.lock`; None when the machine counts none."""
     if not places:
         return None
-    return checks_line.Room(places=places, held=len(holders(home / FOLDER)))
+    held = len(holders(folder_of(home, test=test)))
+    return checks_line.Room(places=places, held=held)
 
 
 def taken(home: Path, places: int, line: Logged) -> Held | None:
-    """Take the first free place of the `places`, under the hold of `load.lock`, and write its
-    holder (`Held.named`); None when the machine counts none. A look that found one free and a
-    take that finds none is a fault: every take holds that lock."""
+    """Take the first free place of the `places` of the run's kind, under the hold of
+    `load.lock`, and write its holder (`Held.named`); None when the machine counts none. A look
+    that found one free and a take that finds none is a fault: every take holds that lock."""
     if not places:
         return None
-    folder = home / FOLDER
+    folder = folder_of(home, test=line.kind == "test")
     folder.mkdir(parents=True, exist_ok=True)
     before = holders(folder)
     for number in range(1, places + 1):
@@ -131,19 +155,11 @@ def taken(home: Path, places: int, line: Logged) -> Held | None:
 
 
 def inside(home: Path, lock: Path) -> bool:
-    """Whether a process above this one holds a place of this home, read under the hold of
-    `lock`."""
+    """Whether a process above this one holds a place of either count of this home, read under
+    the hold of `lock`."""
     if not (home / FOLDER).is_dir():
         return False
     with locks.held(lock):
-        held = set(holders(home / FOLDER))
+        held = set(holders(home / FOLDER, home / FOLDER / TESTS))
     above = {process.pid for process in psutil.Process().parents()}
     return any(pid > SYSTEM for pid in held & above)
-
-
-def logged(home: Path, line: Logged) -> None:
-    """Append one line to `places.log`, under the hold of `load.lock`."""
-    path = home / LOG
-    fence.inside_test_root(path)
-    with path.open("ab") as stream:
-        stream.write(b"".join((msgspec.json.encode(line), b"\n")))

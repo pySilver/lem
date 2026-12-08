@@ -5,11 +5,12 @@ tasks cannot run at the same time (`checks.serial`), with its exit status given 
 Another run that holds the lock is waited for, and the wait says on standard error who holds it.
 The lock is the kernel's, so it goes with its process however that ends: a stale lock file of a
 dead process blocks nothing. The command runs in a process group of its own
-(`checks_group.py`). The run first goes through the gate as `lem fence` does: first in the
-machine's line, a free place (`load.slots`) and a load under `load.start`, and holds its place
-to its end; inside a run that holds one (a landing's serial command, a fence's command)
-it neither waits nor takes one. The gate comes before the lock, as in a landing, so no run waits
-for a place or the load while it holds the lock that a landing which holds a place waits for.
+(`checks_group.py`). The run first goes through the gate as `lem fence` does: first of the test
+runs in the machine's line, a free place of the test runs (`load.slots`) and a load under
+`load.start`, and holds its place to its end; inside a run that holds one (a landing's serial
+command, a fence's command) it neither waits nor takes one. The gate comes before the lock, as in
+a landing, so no run waits for a place or the load while it holds the lock that a landing which
+holds a place waits for.
 """
 
 import fcntl

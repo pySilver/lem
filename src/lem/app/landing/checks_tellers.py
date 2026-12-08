@@ -42,7 +42,9 @@ class Journal:
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Spoken:
     """A test run's wait, one line on standard error after the command's name, in the words its
-    agent reads: "lem fence: waits for a place, 2 of 2 are held; 1 run waits before this one"."""
+    agent reads: "lem fence: waits for one of the 2 test runs to end; lem settings set load.slots
+    N --machine changes the count on this computer only; it starts by itself when one ends; no
+    run waits before this one"."""
 
     name: str = "lem fence"
 

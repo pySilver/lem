@@ -12,6 +12,9 @@ from lem.model.landing import checks_next
 from lem.records.base import Frozen, Moment
 
 type Ending = Literal["passed", "red", "refused", "stopped"]
+# Why the first in the line goes before a run. "landing" no longer comes, since each kind of run
+# looks only at its own kind; it stays, for the journal holds waits of the release before with
+# it (AGENTS.md, the two-release rule).
 type Behind = Literal["landing", "wanted", "longer", "first"]
 # The checks are overdue when they run more than this many times as long as their last
 # finished run: the owner's "three times longer than their last finished run" (criterion 5 of
@@ -25,9 +28,11 @@ OVERDUE_TIMES = 3
 # measurement.
 OVERDUE_FLOOR = 60
 NOTHING = checks_next.NOTHING
+# The change of the test runs' count, on this machine only, as a waiting test run names it.
+SLOTS = "lem settings set load.slots N --machine"
 # The words of a wait behind another run: the first in the line is a landing and this run a
-# test run, the first is one another task waits for and this run is not, its wait began
-# earlier, or the two began at one moment.
+# test run (a wait of the release before), the first is one another task waits for and this run
+# is not, its wait began earlier, or the two began at one moment.
 BEHIND_WHY = MappingProxyType(
     {
         "landing": "which is a landing",
@@ -82,11 +87,11 @@ class Wait(Frozen, frozen=True, kw_only=True):
         return f"{slug}: the checks wait for a place: {self.taken()}; they start {self.starts()}"
 
     def level(self) -> str:
-        """What a test run waits for, as its agent reads it: a place, the load against the
-        start number, or its turn."""
+        """What a test run waits for, as its agent reads it: one of the test runs that hold
+        their places to end, the load against the start number, or its turn."""
         load, start = f"{self.load:g}", f"{self.start:g}"
         if self.held is not None:
-            return f"waits for a place, {self.taken()}"
+            return self.counted()
         if self.start and self.load > self.start:
             return f"the load is {load}, above {start}"
         if self.start and self.load == self.start:
@@ -94,6 +99,17 @@ class Wait(Frozen, frozen=True, kw_only=True):
         if self.start:
             return f"the load is {load}, below {start}"
         return "waits for its turn"
+
+    def counted(self) -> str:
+        """The wait of a test run for a place of the test runs, as its agent reads it: which
+        count, how to change it on this machine, and that the run starts by itself."""
+        ends = f"waits for one of the {self.held} test runs to end"
+        if self.held != self.places:
+            ends = f"{ends}, {self.places} go at one time"
+        return (
+            f"{ends}; {SLOTS} changes the count on this computer only; it starts by "
+            "itself when one ends"
+        )
 
 
 def ended(
