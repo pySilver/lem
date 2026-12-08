@@ -19,7 +19,7 @@ import pytest
 from browser.board_ui import visit
 from browser.chromium import DESKTOP, PHONE
 from browser.server import serve
-from fixtures.board import eight_steps
+from fixtures.board import eight_steps, widest_rows
 from fixtures.board.working import COUPON
 
 if TYPE_CHECKING:
@@ -33,7 +33,9 @@ if TYPE_CHECKING:
 
 # The widths of a phone (`test_kept.SCREENS`): its two ends and the one of the owner's picture.
 PHONES = ((375, 812), PHONE, (430, 932))
-# The widest panel that takes the column: the container rule on `.panel` in `board.css`.
+# Every card takes the column on a panel this wide or narrower: the first container rule of "the
+# phases" in `board.css`. A card of six or seven steps takes it up to 592 px, and one of eight up
+# to 680 px, by the two rules after it.
 NARROW = 520
 EIGHT = (
     ("Investigation", "The cause"),
@@ -51,6 +53,29 @@ FIVE = (
     ("Review", None),
     ("Proposed", None),
     ("Landed", None),
+)
+# The rows of `widest_rows`, with the widest note of each step, which the widths of `board.css`
+# were measured with.
+SEVEN_WIDEST = (
+    ("Criteria", None),
+    ("Plan", None),
+    ("Build", "task 10 of 10"),
+    ("Checks", "10 green"),
+    ("Review", "not reviewed"),
+    ("Proposed", "not green"),
+    ("Landed", None),
+)
+WIDEST = (
+    (
+        widest_rows.SIX,
+        (
+            ("Investigation", "Not reproduced"),
+            ("Change", "task 10 of 10"),
+            *SEVEN_WIDEST[3:],
+        ),
+    ),
+    (widest_rows.SEVEN, SEVEN_WIDEST),
+    (widest_rows.EIGHT, (("Investigation", "Not reproduced"), *SEVEN_WIDEST)),
 )
 # Half a pixel of slack: a layout on a fractional scale rounds an edge by that much.
 SLACK = 0.5
@@ -126,14 +151,16 @@ WIDEN = """width => {
 STAGE = "Math.floor(document.getElementById('stage').getBoundingClientRect().width)"
 # The room the stage keeps beside the panel, and the narrowest panel (`--pw-now` in `board.css`).
 BESIDE, NARROWEST = 264, 380
-# The step of the walk over the panel's widths, in px.
+# The step of the walk over the panel's widths, in px; the walk takes every px of the step where
+# the card changes shape.
 STEP = 10
 
 
 @pytest.fixture
 def board(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Board]:
-    """The afternoon, and beside it the task with all eight steps."""
-    with serve(tmp_path, monkeypatch, eight_steps.lay) as running:
+    """The afternoon, and beside it the task with all eight steps and the widest rows of six,
+    seven and eight steps."""
+    with serve(tmp_path, monkeypatch, widest_rows.lay) as running:
         yield running
 
 
@@ -240,6 +267,40 @@ def in_a_column(card: dict) -> bool:
     return second["box"]["top"] >= first["box"]["bottom"] - SLACK
 
 
+def shape_at(
+    page: Page, width: int, slug: str, steps: tuple[tuple[str, str | None], ...]
+) -> bool:
+    """Whether the card of task `slug` stands in a column once the panel asks for `width` px,
+    after it holds there: its steps, and the column or a row in which each name fits."""
+    card = widened(page, width)
+    where = f"{slug}, a panel of {card['panel']} px"
+    assert steps_of(card) == steps, where
+    column = in_a_column(card)
+    if column:
+        assert_column(card, where)
+    else:
+        assert_row(card, where)
+    return column
+
+
+def assert_walk(
+    page: Page, slug: str, steps: tuple[tuple[str, str | None], ...]
+) -> None:
+    """The card of task `slug` holds at each panel width from the narrowest to the widest the
+    stage gives, by steps of `STEP` px and at every px of the step where its shape changes, and
+    takes both shapes."""
+    most = widest(page)
+    widths = (*range(NARROWEST, most, STEP), most)
+    shapes = [shape_at(page, width, slug, steps) for width in widths]
+    for (narrower, before), (wider, after) in pairwise(
+        zip(widths, shapes, strict=True)
+    ):
+        if before != after:
+            for width in range(narrower + 1, wider):
+                shape_at(page, width, slug, steps)
+    assert set(shapes) == {True, False}, f"{slug}: one shape at every width"
+
+
 def test_a_narrow_panel_shows_the_ring_over_one_line_for_each_step(
     board: Board, window: OpenWindow
 ) -> None:
@@ -254,7 +315,9 @@ def test_a_narrow_panel_shows_the_ring_over_one_line_for_each_step(
 def test_the_column_keeps_the_marks_of_the_row_and_a_line_from_dot_to_dot(
     board: Board, window: OpenWindow
 ) -> None:
-    wide = card_of(window, board, eight_steps.SLUG, DESKTOP)
+    page = opened(window, board, eight_steps.SLUG, DESKTOP)
+    wide = widened(page, widest(page))
+    assert not in_a_column(wide), f"the reference of {wide['panel']} px is a column"
     for screen in PHONES:
         card = card_of(window, board, eight_steps.SLUG, screen)
         steps = card["steps"]
@@ -299,19 +362,14 @@ def test_at_every_panel_width_the_steps_stand_in_a_column_or_in_a_row_where_each
     board: Board, window: OpenWindow
 ) -> None:
     for slug, steps in ((eight_steps.SLUG, EIGHT), (COUPON.task.slug, FIVE)):
-        page = opened(window, board, slug, DESKTOP)
-        most = widest(page)
-        shapes = set()
-        for width in (*range(NARROWEST, most, STEP), most):
-            card = widened(page, width)
-            where = f"{slug}, a panel of {card['panel']} px"
-            assert steps_of(card) == steps, where
-            if in_a_column(card):
-                assert_column(card, where)
-            else:
-                assert_row(card, where)
-            shapes.add(in_a_column(card))
-        assert shapes == {True, False}, f"{slug}: one shape at every width"
+        assert_walk(opened(window, board, slug, DESKTOP), slug, steps)
+
+
+def test_the_widest_rows_of_six_seven_and_eight_steps_stand_in_a_column_or_in_a_row_where_each_name_fits(
+    board: Board, window: OpenWindow
+) -> None:
+    for slug, steps in WIDEST:
+        assert_walk(opened(window, board, slug, DESKTOP), slug, steps)
 
 
 def test_a_task_with_fewer_steps_takes_the_same_column(
