@@ -57,7 +57,9 @@ After the last part ends, the session of the feature starts its end:
 4. You approve it. The merge agent never merges a feature.
 
 Lem refuses the merge while an open pull request goes into `feature/<name>`. When you drop a part,
-the feature waits for you: type `start <name> now`, or `/lem drop <name>`.
+the feature waits for you: type `start <name> now`, or `/lem drop <name>`. An autonomous feature
+does not wait for you. Its session decides if the feature continues without that part, and
+records the decision.
 
 ## Throw it away
 

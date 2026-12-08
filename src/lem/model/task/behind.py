@@ -1,7 +1,8 @@
 """What a queued task waits for: each task named by `Task.after` that has not landed nor been
 answered, and the refusal that says so (`project.cmd_may_start` on `main`). A dropped one comes
 first, since only the owner's word gets past it, but in a task that runs without him: its
-session decides it once no task it waits for still runs (`decide_dropped.py`).
+session decides it once no task it waits for still runs (`decide_dropped.py`), and its read
+again, which takes the task out of the queue, is that decision.
 """
 
 from typing import TYPE_CHECKING
@@ -42,7 +43,9 @@ def waited(task: Task, every: tuple[Record, ...]) -> Waits:
 def behind(task: Task, every: tuple[Record, ...]) -> Refusal | None:
     """Why a task queued after others may not start yet, or None: a dropped one first, which
     only the owner's word gets past; in a task that runs without him, the tasks that still run
-    first, then the dropped ones, which its session decides."""
+    first, then the dropped ones, which its session decides while the task is queued. Its read
+    again takes it out of the queue, and a dropped part a feature keeps in `after` holds it no
+    more."""
     waits = waited(task, every)
     if not waits:
         return None
@@ -54,7 +57,7 @@ def behind(task: Task, every: tuple[Record, ...]) -> Refusal | None:
     if running:
         return still_queued(task, running)
     which = ", and ".join(map(described, waits))
-    return decide_dropped.decided(task.slug, which)
+    return decide_dropped.decided(task, which)
 
 
 def after_dropped(task: Task, waits: Waits) -> Refusal:

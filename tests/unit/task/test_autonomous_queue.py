@@ -99,6 +99,23 @@ def test_its_read_again_lifts_the_dropped_task_with_no_word_of_the_owners(
     assert (task.status, task.after, task.hold) == ("shaping", (), None)
 
 
+def test_an_autonomous_feature_goes_on_after_its_session_decides_a_dropped_part(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    made(where, BEFORE, status="dropped", part_of=SLUG)
+    made(where, "gift-note-on-invoice", status="landed", part_of=SLUG)
+    parts = (BEFORE, "gift-note-on-invoice")
+    made(where, SLUG, after=parts, **AUTONOMOUS)
+    with pytest.raises(Refusal) as refused:
+        start.may(tmp_path, SLUG)
+    assert refused.value.code == DECIDE
+    shape.shaped(where.checkout, SLUG, SHAPE, Queue())
+    task = read(where, SLUG).task
+    assert (task.status, task.after, task.hold) == ("shaping", parts, None)
+    assert start.may(tmp_path, SLUG).slug == SLUG
+
+
 def test_its_session_opens_to_decide_the_dropped_task_it_waited_for(
     tmp_path: Path,
 ) -> None:

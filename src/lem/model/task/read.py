@@ -8,7 +8,8 @@ again with no `--after` lifts a queue by a need that went, and one by his order 
 it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
 start`). In a task that runs without him, the read again lifts a task that was dropped too,
 since its session decides it (`decide_dropped.py`). A feature's parts stay in its `after`, and it
-waits for each part that has not ended (`read_parts.py`). What a read again keeps of the read
+waits for each part that has not ended (`read_parts.py`), but a part that was dropped in a
+feature that runs without him: its session decides that one too. What a read again keeps of the read
 before is `read_again.py`'s.
 """
 
@@ -65,15 +66,17 @@ class Queue(Frozen, frozen=True, kw_only=True):
 def parts_of(task: Task, named: Iterable[Task]) -> Parts:
     """The parts of `task` among the tasks its `after` names (`named`): the parts it keeps,
     and each one that has not landed nor been answered, but one that went on in another part
-    (`feature_parts.went_on`); and each task of its `after` that has not landed nor been
-    answered."""
+    (`feature_parts.went_on`) and, in a task that runs without the owner, one that was dropped,
+    since its session decides that one (`decide_dropped.py`); and each task of its `after` that
+    has not landed nor been answered."""
     tasks = tuple(named)
     found = feature_parts.named_parts(task, tasks)
     gone = feature_parts.went_on(task, tasks)
     statuses = {one.slug: one.status for one in tasks}
+    waits = unended((slug for slug in found if slug not in gone), statuses)
     return Parts(
         slugs=found,
-        waits=unended((slug for slug in found if slug not in gone), statuses),
+        waits=decide_dropped.his_word_lifts(task, waits, statuses),
         unended=unended(task.after, statuses),
     )
 

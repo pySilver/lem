@@ -17,30 +17,36 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 DROPPED = "dropped"
+QUEUED = "queued"
 # The code of the refusal of such a task's start.
 DECIDE = "after-dropped-decide"
 
 
-def decided(slug: str, which: str) -> Refusal:
-    """The refusal of the start of `slug`, queued after the dropped tasks `which`: its session
-    decides, and logs what it took."""
+def decided(task: Task, which: str) -> Refusal | None:
+    """The refusal of the start of `task`, queued after the dropped tasks `which`: its session
+    decides, and logs what it took. None once its read again took it out of the queue, since
+    that read was the decision: a feature keeps its dropped part in `after`."""
+    if task.status != QUEUED:
+        return None
+    slug = task.slug
     return Refusal(
         DECIDE,
         f"{slug} runs without the owner and is queued after {which}: its session decides "
         "from the project's settings and notes, and Lem asks him nothing until its pull "
         "request",
-        f"when its work no longer needs that result, lem task read {slug} again with no "
-        f"--after for it; when it still needs it, lem task move {slug} dropped; either "
-        f'way log it: lem decisions log {slug} --by lem --what "the dropped task before it" '
-        '--chose CHOICE --why "WHY"',
+        f'log the decision first: lem decisions log {slug} --by lem --what "the dropped '
+        'task before it" --chose CHOICE --why "WHY"; then, when its work no longer needs '
+        f"that result, lem task read {slug} again with no --after for it, and when it still "
+        "needs it, drop it as /lem drop does (stages/correct.md, drop)",
     )
 
 
 def his_word_lifts(
     task: Task, removed: tuple[str, ...], others: Mapping[str, str]
 ) -> tuple[str, ...]:
-    """The tasks of `removed` that only the owner's word takes out of the queue of `task`:
-    each of them, but a dropped one in a task that runs without him."""
+    """The tasks of `removed` that only the owner's word takes out of the queue of `task`, or
+    out of a feature's wait for its parts (`read.parts_of`): each of them, but a dropped one in
+    a task that runs without him."""
     if not way.autonomous(task):
         return removed
     return tuple(one for one in removed if others.get(one) != DROPPED)

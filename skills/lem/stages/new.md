@@ -340,9 +340,10 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    task show SLUG`), a night's too, a dropped task asks him nothing and gives him no row: once no
    task it waits for still runs, the board's server opens or wakes its session, and `lem task
    may-start SLUG` refuses it with `after-dropped-decide`. Decide from the project's settings and
-   notes: when its work goes on without that result, read the request again with no `--after` for
-   it; when it does not, drop it (`stages/correct.md`, "drop"). Either way log it, `lem decisions
-   log SLUG --by lem`. Only his word removes his
+   notes, and log the decision first, `lem decisions log SLUG --by lem`, since a dropped task
+   takes no decision. Then, when its work goes on without that result, read the request again
+   with no `--after` for it: a feature keeps its parts, and a dropped part holds it no more. When
+   it does not, drop it (`stages/correct.md`, "drop"). Only his word removes his
    order before that task lands or is answered: his "start SLUG now" (`stages/start.md`, "His word
    to build"). Two asks that only name the same thing (the same screen, the same file, the same
    function) each start on their own. Do not read the code to find an overlap the asks do not show;
