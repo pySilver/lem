@@ -3,17 +3,22 @@
 The lease's refusal names what origin holds now. Any other holds each line git said, the words
 of the project's pre-push hook among them, and tells the owner what they say: a push that fails
 with no hook (the credentials, the network, a rule of the forge) gives the same refusal, so its
-fix holds there too.
+fix holds there too. The lease is told by the refusal's `lease`, since a hook's words may begin
+as the lease's do.
 """
 
+from typing import TYPE_CHECKING
+
 from lem.kernel.errors import Refusal
-from lem.ports.git_facts import LEASE
+
+if TYPE_CHECKING:
+    from lem.ports.git_facts import GitRefused
 
 
-def refused(branch: str, slug: str, said: str) -> Refusal:
-    """The refusal of the push of `branch` that git refused with `said`."""
-    why = f"git refused the push of {branch}: {said}"
-    if said.startswith(LEASE):
+def refused(branch: str, slug: str, made: GitRefused) -> Refusal:
+    """The refusal of the push of `branch` that git refused as `made` says."""
+    why = f"git refused the push of {branch}: {made.said}"
+    if made.lease:
         return Refusal(
             "git-refused", why, f"lem land next {slug} names what origin holds now"
         )

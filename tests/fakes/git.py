@@ -786,7 +786,9 @@ class ModelGit:
     ) -> str | GitRefused:
         there = self.remote.get(branch)
         if there != expect:
-            return GitRefused(said=f"{LEASE}: {branch} is at {there}, not {expect}")
+            return GitRefused(
+                said=f"{LEASE}: {branch} is at {there}, not {expect}", lease=True
+            )
         self.remote[branch] = self.fetched[branch] = self.must(worktree, commit)
         return self.remote[branch]
 

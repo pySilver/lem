@@ -480,6 +480,7 @@ def test_a_push_whose_lease_git_refuses_after_the_read_says_stale_info(
     refused = world.git.push(where, "fix-the-login", first, commit=second)
     assert isinstance(refused, GitRefused)
     assert refused.said.startswith(f"{LEASE}: ")
+    assert refused.lease
 
 
 def test_a_push_a_hook_refuses_is_no_lease_refusal_and_keeps_each_line_it_printed(
@@ -499,6 +500,22 @@ def test_a_push_a_hook_refuses_is_no_lease_refusal_and_keeps_each_line_it_printe
     assert "1 finding" in refused.said
     assert said in refused.said
     assert "error: failed to push some refs" in refused.said
+
+
+def test_a_push_a_hook_refuses_in_words_that_begin_as_the_lease_does_is_no_lease_refusal(
+    tmp_path: Path,
+) -> None:
+    world = real_world(tmp_path)
+    where = task_worktree(world)
+    first = commit_file(world, where, "a.txt", b"a\n")
+    hook_in(
+        world.checkout / ".git" / "hooks",
+        "echo 'stale information: regenerate metadata'\nexit 1",
+    )
+    refused = world.git.push(where, "fix-the-login", None, commit=first)
+    assert isinstance(refused, GitRefused)
+    assert refused.said.startswith(LEASE)
+    assert not refused.lease
 
 
 # A pre-push hook that reads the diff of each commit the push sends, as a secret scan does,

@@ -86,13 +86,15 @@ class Rewrite(Shell):
         there = self.on_origin(worktree, ref)
         if there != (expect or ""):
             # git checks no lease for a push that changes nothing, so it is read here too
-            return GitRefused(said=f"{LEASE}: origin's {ref} is not {expect}")
+            return GitRefused(
+                said=f"{LEASE}: origin's {ref} is not {expect}", lease=True
+            )
         lease = f"--force-with-lease={ref}:{there}"
         sent = f"{commit}:{ref}"
         ran = self.tried(worktree, "push", QUIET, lease, "origin", sent)
         if ran.returncode and f"({LEASE})" in ran.stderr:
             # origin moved between the read above and the push
-            return GitRefused(said=f"{LEASE}: {last_words(ran)}")
+            return GitRefused(said=f"{LEASE}: {last_words(ran)}", lease=True)
         if ran.returncode:
             # a pre-push hook's words come on git's standard output and standard error, and
             # git's own last line says only that it failed: each line is kept

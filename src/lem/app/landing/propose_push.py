@@ -40,7 +40,7 @@ def sent(context: Context, last: str | None) -> str:
     tip = checked_tip(context)
     made = context.ports.git.push(context.worktree, world.branch, last, commit=tip)
     if not isinstance(made, str):
-        raise push_said.refused(world.branch, slug, made.said)
+        raise push_said.refused(world.branch, slug, made)
     return made
 
 

@@ -18,9 +18,12 @@ class Conflict(Frozen, frozen=True, kw_only=True):
 
 class GitRefused(Frozen, frozen=True, kw_only=True):
     """Git refused an act (a hook, a lock, a lease, a branch not at the commit named): its
-    words, which begin with LEASE for a push its lease refused."""
+    words, which begin with LEASE for a push its lease refused, and `lease`, true only for that
+    push. A reader tells the lease by `lease`, never by the words: a refusal that is not the
+    lease's may begin with the words of a hook, and a hook may print anything."""
 
     said: str
+    lease: bool = False
 
 
 class Commit(Frozen, frozen=True, kw_only=True):
