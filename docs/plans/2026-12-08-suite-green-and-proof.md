@@ -134,7 +134,12 @@ The rules of every task:
      record, once. `Proposed.reason_keys` holds the key of each reason of `green.found`. Each
      expected line comes from the record through these functions and constants, so the test
      writes no sentence; a decision's id and a reason's key are read from the record, where they
-     are, and not from the body, which shows neither.
+     are, and not from the body, which shows neither. Beside these, by the record's own values
+     (the ladder's pick on question 4 of the plan talk): for each criterion with tests, the body
+     holds each test's command beside `pr_criteria.PROVED` when `pr_criteria.proved` is true, and
+     beside "not checked" when it is false; and the body's line of each `Taken` decision holds the
+     decision's `what`, its `chose` and its actor as `pr_decisions.who(decision)` gives it. So a
+     `criterion_lines` that drops the proof lines, and a `line_of` that drops the actor, go red.
    - C015: `green_checks.shown` (through `green.found`) and
      `src/lem/app/landing/pr_criteria.py::proved` agree on the records a run of the checks
      writes: a criterion whose run is red on the base and green on the tip gives no `untested`
@@ -159,7 +164,14 @@ The rules of every task:
      writes it when they did not; `src/lem/app/landing/checks_plan.py::can_take` takes no kept
      run whose inputs (`Red.inputs`) are not the live ones, or whose digest is not the
      criteria's, and takes it when both match. Both with a task that has no plan path, so
-     `checks_plan.verified` reads no git.
+     `checks_plan.verified` reads no git. And one case of `checks_verdict.Judgment.judged` (the
+     ladder's pick on question 6 of the plan talk): a record that holds an earlier proof the
+     checks may take (`early` taken), the criteria changed in the stored record after the run
+     began, and the ports and the proof runner replaced by fakes; it asserts the refusal
+     `contract-moved`, the outcome `refused`, that the earlier proof is not taken, and that the
+     proof runner was not called. A `judged` that skips `reread` goes red here, and only here:
+     with no earlier proof the proof runs again and `with_red` refuses it with the same code,
+     which is why the kept journey cannot show the skip.
    - C011: a killed check or a nonzero exit does not pass:
      `src/lem/app/landing/checks_output.py::ended` on `/bin/sh -c "kill -9 $$"` and
      `checks_run.outcome_of`.
@@ -249,7 +261,7 @@ The list, as the reviewer numbered it, and how each question ended:
    (`pr_head.GREEN`, `Proposed.reasons`, `pr_decisions.line_of`; keys from
    `Proposed.reason_keys`); the reviewer's position: no case reads the proof lines of
    `pr_criteria.criterion_lines`, and a `line_of` that drops the actor passes, since the expected
-   line comes from `line_of` too. Step 5 of the plan stage takes it up the ladder.
+   line comes from `line_of` too. The ladder settled it at level 0, the gate (checkable: row C014 names the proof and the actor, and the plan rewrites a case that stays green under its break): the reviewer's position, written into task 2. Decision 4 of the task.
 5. C013, a reason with no words. Settled: `propose.made` on the inputs `green.found` makes, with a
    must-fix beside a stale review (task 2). Settled by the two, not checked by the review.
 6. C018, a `Judgment.judged` that skips `reread`. A design choice, open after the talk: the plan
@@ -258,7 +270,7 @@ The list, as the reviewer numbered it, and how each question ended:
    reviewer's position: that journey starts with no earlier proof, so a `judged` that skips
    `reread` runs the proof again, `with_red` refuses it with the same `contract-moved`, and the
    journey cannot tell the two paths apart; only a case where the checks can reuse an earlier
-   proof shows the skip. Step 5 of the plan stage takes it up the ladder.
+   proof shows the skip. The ladder settled it at level 0, the gate (checkable: AGENTS.md, Checks, "the cheapest level that can show its failure", and no case of the plan could show it): the reviewer's position, written into task 3. Decision 5 of the task.
 7. C010, a `judged` that ignores `tree_refusal`. Settled: the journey
    `test_a_command_that_changes_the_tree_it_judges_is_refused` stays by name (tasks 5 and 6).
    Settled by the two, not checked by the review.
