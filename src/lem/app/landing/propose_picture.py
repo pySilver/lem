@@ -61,8 +61,12 @@ def picture_ready(context: Context) -> Picture:
     if why is not None:
         raise refusal(slug, why)
     page = pr_explainers.path_of(slug, f"{tip}/{explainer.PAGE}")
-    path = explainer_picture.picture_path(context.folder, tip)
-    return Picture(path=path, tip=tip, round=landing_round, page=page)
+    return Picture(
+        path=explainer_picture.picture_path(context.folder, tip),
+        tip=tip,
+        round=landing_round,
+        page=page,
+    )
 
 
 def refusal(slug: str, why: str) -> Refusal:
