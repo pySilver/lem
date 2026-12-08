@@ -1,12 +1,13 @@
 """What the checks judge once their commands passed (`land.checks_body` on `main`), and the
 criteria's check of the preflight before them (`checks_verdict.py`): that no command changed
 the tree it judged, that each criterion's tests pass on the branch and fail on the base. A run
-of them on record that passed is taken in place of a new one when the criteria's digest and its
-five inputs are the same now (`checks_plan.can_take`), whoever ran it: the polish pass, a
-builder's `lem criteria red`, an earlier run of the checks, or this run's preflight, whose
-check stands as it was, fresh or taken. Only a changed input makes the two fresh worktrees of a
-new run (`checks_red_run.py`). The size of the change is kept for the review; no code reads the
-bar, which the review judges (`model/landing/bar.py`).
+of them on record that passed is taken in place of a new one when it kept each test's branch
+output and the criteria's digest and its five inputs are the same now (`checks_plan.can_take`),
+whoever ran it: the polish pass, a builder's `lem criteria red`, an earlier run of the checks,
+or this run's preflight, whose check stands as it was, fresh or taken. Only a changed input, or
+a run of the release before, makes the two fresh worktrees of a new run (`checks_red_run.py`).
+The size of the change is kept for the review; no code reads the bar, which the review judges
+(`model/landing/bar.py`).
 """
 
 from functools import partial
@@ -20,7 +21,7 @@ from lem.app.landing import (
     checks_ready,
 )
 from lem.kernel import clock
-from lem.model.landing import checks_ended, checks_red
+from lem.model.landing import checks, checks_ended, checks_red
 from lem.records.journal.criteria import CriteriaRun
 from lem.records.landing.checks import ChangeSize, CriterionCheck
 
@@ -48,10 +49,12 @@ def tree_refusal(context: frame.Context, tip: str) -> Refusal | None:
 
 def taken(context: frame.Context) -> str | None:
     """The tip of the run of the criteria's tests on record that the checks take, when it
-    passed and the criteria's digest and its five inputs are the same now; else None."""
+    passed and the criteria's digest and its five inputs are the same now; else None. A run of
+    the release before, which kept no branch output, is not taken (`checks.unheard`): its
+    tests run again, so that the review always reads what each printed on the branch."""
     record = context.record
     red = record.task.criteria.red
-    if red is None or not red.ok:
+    if red is None or not red.ok or checks.unheard(red):
         return None
     now = checks_criteria.inputs(context.workspace, record)
     if not checks_plan.can_take(context.worktree, record, now):

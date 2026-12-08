@@ -132,11 +132,14 @@ def test_a_test_that_passes_on_the_branch_and_fails_on_the_base_holds(
             "on_branch": 0,
             "on_base": 1,
             "base_output": words,
+            "branch_output": "red/criterion-1.1-branch.log",
         }
     ]
-    # the base's words are kept, in one file for the test
+    # the words of each side are kept, in one file for the test and side
     assert words == "red/criterion-1.1-base.log"
-    assert (task.state / "tasks" / SLUG / words).read_bytes() == b""
+    folder = task.state / "tasks" / SLUG
+    assert (folder / words).read_bytes() == b""
+    assert (folder / "red" / "criterion-1.1-branch.log").read_bytes() == b""
     assert run["run_without"] == ["feature.txt"]
     assert run["inputs"]["tip"] == run_git(task.worktree, "rev-parse", "HEAD")
     kept = tasks.read(task.state, SLUG).task.criteria.red
@@ -184,18 +187,78 @@ def test_a_test_that_holds_keeps_only_the_end_of_what_it_printed_on_the_base(
     envelope = task.lem(capsys, "criteria", "red", SLUG)
     assert envelope["code"] == 0, envelope
     folder = task.state / "tasks" / SLUG
-    # nothing of the branch, where it passed; the end of the base's words
-    [kept] = (folder / "red").iterdir()
-    assert kept.read_bytes() == b"the end\n"
+    # the end of each side's words, where it passed and where it failed
+    kept = sorted((folder / "red").iterdir())
+    assert [one.name for one in kept] == [
+        "criterion-1.1-base.log",
+        "criterion-1.1-branch.log",
+    ]
+    assert [one.read_bytes() for one in kept] == [b"the end\n", b"the end\n"]
     red = tasks.read(task.state, SLUG).task.criteria.red
     assert red is not None
-    assert red.tests[0].base_output == f"red/{kept.name}"
-    assert kept.name == "criterion-1.1-base.log"
-    # a run again writes the same file, with its own words
+    assert red.tests[0].base_output == "red/criterion-1.1-base.log"
+    assert red.tests[0].branch_output == "red/criterion-1.1-branch.log"
+    # a run again writes the same files, with its own words
     monkeypatch.setattr(checks_red_words, "TAIL", len(b"trace\nthe end\n"))
     assert task.lem(capsys, "criteria", "red", SLUG)["code"] == 0
-    assert [one.name for one in (folder / "red").iterdir()] == [kept.name]
-    assert kept.read_bytes() == b"trace\nthe end\n"
+    assert sorted((folder / "red").iterdir()) == kept
+    assert [one.read_bytes() for one in kept] == [b"trace\nthe end\n"] * 2
+
+
+def test_a_skipped_test_keeps_its_words_on_the_branch_and_a_run_refused_on_the_way_keeps_none(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    # criterion 1's test prints what `said` holds at the run; criterion 2's test says that it
+    # skipped on the branch and failed on the base, as a test runner would
+    said = tmp_path / "said.txt"
+    said.write_text("the first run\n")
+    one = f'cat "{said}"\n'.encode() + NEEDS_FEATURE
+    two = b"test -f feature.txt || { echo 1 failed; exit 1; }\necho 1 skipped\n"
+    files = {**FEATURE, "tests/one.sh": one, "tests/two.sh": two}
+    first = CriterionTest(command="sh tests/one.sh", files=("tests/one.sh",))
+    second = CriterionTest(command="sh tests/two.sh", files=("tests/two.sh",))
+    criteria = Criteria(
+        criteria=(
+            Criterion(number=1, text="the login works", tests=(first,)),
+            Criterion(number=2, text="the login is fast", tests=(second,)),
+        ),
+        digest="d",
+    )
+    task = made(tmp_path, monkeypatch, criteria, files)
+    envelope = task.lem(capsys, "criteria", "red", SLUG)
+    assert envelope["code"] == 0, envelope
+    named = [
+        (test["criterion"], test["on_branch"], test["on_base"], test["branch_output"])
+        for test in envelope["result"]["tests"]
+    ]
+    assert named == [
+        (1, 0, 1, "red/criterion-1.1-branch.log"),
+        (2, 0, 1, "red/criterion-2.1-branch.log"),
+    ]
+    red = tasks.read(task.state, SLUG).task.criteria.red
+    assert red is not None
+    folder = task.state / "tasks" / SLUG
+    skipped = red.tests[1]
+    assert skipped.branch_output == "red/criterion-2.1-branch.log"
+    assert skipped.base_output == "red/criterion-2.1-base.log"
+    assert (folder / skipped.branch_output).read_text() == "1 skipped\n"
+    assert (folder / skipped.base_output).read_text() == "1 failed\n"
+    kept = {one.name: one.read_bytes() for one in (folder / "red").iterdir()}
+    assert kept["criterion-1.1-branch.log"] == b"the first run\n"
+    # a second run whose setup fails on the base: its tests ran on the branch, and it writes
+    # none of their words, so the files beside the record are the first run's
+    said.write_text("the second run\n")
+    setup = f'{SETTINGS}setup = ["test -f feature.txt"]\n'
+    (task.checkout / ".lem" / "settings.toml").write_text(setup)
+    refused = task.lem(capsys, "criteria", "red", SLUG)
+    assert refused["code"] == 1, refused
+    assert refused["refusal"]["why"].startswith(
+        "`test -f feature.txt` of checks.setup failed in a fresh worktree of the base commit"
+    )
+    after = {one.name: one.read_bytes() for one in (folder / "red").iterdir()}
+    assert after == {**kept, "setup-base.log": b""}
+    assert tasks.read(task.state, SLUG).task.criteria.red == red
+    assert task.red_worktrees() == []
 
 
 def test_a_test_that_passes_on_the_base_too_does_not_hold(
