@@ -33,14 +33,27 @@ and `git -C WORKTREE checkout -- FILE` after it. No mutation is committed.
 
 The story of the criterion's example, as the C028 test runs it:
 
-1. Task export-notes is open, green, with a passed run and a read of the merge agent that says merge.
-2. `.lem/settings.toml` says `land = "agent"`; `.lem/settings.local.toml` says `land = "owner"`.
-3. The merge agent's merge of export-notes runs (`lem land merge export-notes --by merger`, through
-   the app with the fake forge).
-4. It is refused with the code `merger-rule`, and the fake forge counts no merge call.
+1. Task export-notes is open and green (`export_notes(read, reasons=())`: the default
+   `export_notes()` is not green, with the reason `COVER`), with a passed run and a read of the
+   merge agent that says merge on the proposed tip and base.
+2. `.lem/settings.toml` says `land = "agent"` and `history = "squash"`; `.lem/settings.local.toml`
+   says `land = "owner"`.
+3. The merge agent's merge of export-notes runs with the subject a squash needs (`lem land merge
+   export-notes --by merger --message SUBJECT`, through the app with the fake forge): with no
+   `--message`, `merge_asked.message_refusal` refuses it with `message` before any authority is
+   read.
+4. It is refused with the code `merger-rule` and the words of `merge.LAND_OWN`, and the fake forge
+   counts no merge call.
 5. The same test with the read of his own files cut off (`lem.settings.places.OWN` set to `()`)
-   makes the merge call: this control case is in the suite, so the test cannot pass by a setup that
-   never reaches the forge.
+   makes the merge call, one on the fake forge: this control case is in the suite, so the test
+   cannot pass by a setup that never reaches the forge, or that another refusal stops first.
+6. The team's file end to end: `.lem/settings.toml` says `land = "owner"` and there is no local
+   file. The same merge is refused with `merger-rule` and the words of `merge.LAND_OWNER`, and no
+   call goes. A table row with `Rules.land` set to `owner` does not hold this: it stays green when
+   `settings.landing.landing_of` drops the team's value.
+
+The mutation runs of C028: `landing_of` takes `team.branch.land` alone (step 4 goes red), and
+`landing_of` takes "agent" in place of `team.branch.land` (step 6 goes red).
 
 ## Tasks
 
@@ -67,7 +80,8 @@ by its mutation run):
    merge. X002 as a row: a feature's merge is refused with `pulls-into-feature` while a pull
    request goes into its branch, also on his word. C028 as the criterion's story above, through the
    app with a real `.lem/settings.local.toml` in a temporary checkout and the fake forge, task
-   export-notes (`tests/unit/landing/export_notes.py`), and its control case. C029: a home line
+   export-notes (`tests/unit/landing/export_notes.py`, made green), with `--message`, its control
+   case, and the case of the team's file (steps 1 to 6). C029: a home line
    `land = "owner"` written after the world was gathered still refuses the agent's merge under its
    lock, and no forge call goes. Files: a new `tests/unit/landing/test_merge_authority.py`; helpers
    in `tests/unit/landing/merges.py`, `worlds.py`, `export_notes.py`, `tests/fakes/`.
