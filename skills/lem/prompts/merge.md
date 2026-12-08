@@ -203,11 +203,12 @@ touches this change ("- 4f2a9c1e0 docs: the board's colors: touches no file this
 Name every commit, also when the call is another round: the owner reads from this list what the
 merge brings in beside the change, which no check ran on.
 
-Then the results, in five lines at most: the checks, the criteria's tests and the review; the
-load's numbers, when there are some, and whether the change holds them; each criterion whose test
-asserts less than it requires, and each observation the evidence cannot settle, with who can make
-it. Then `Explainer: PATH`, the path of this tip's explainer page as the brief gives it, when it
-does.
+Then the results, in five lines at most (the owner's choice for the body of a pull request, in
+the criteria he approved on 2026-12-07, not a measurement): the checks, the criteria's tests and
+the review; the load's numbers, when there are some, and whether the change holds them; each
+criterion whose test asserts less than it requires, and each observation the evidence cannot
+settle, with who can make it. Then `Explainer: PATH`, the path of this tip's explainer page as the
+brief gives it, when it does.
 
 Then, in this order, each part only when it holds something:
 
