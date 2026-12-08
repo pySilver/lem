@@ -32,7 +32,6 @@ Size: full, because it removes five words of the owner with their commands, thei
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_autonomous_pull.py` in `tests/unit/landing/test_autonomous_pull.py`
 4. No agent merges an autonomous task: its pull request says that the owner reviews it before the merge, the merge agent's review goes to the owner and the board shows the merge as his, and Lem refuses the merge agent's merge of it.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_autonomous_pull.py` in `tests/unit/landing/test_autonomous_pull.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_autonomous.py` in `tests/unit/owner/test_autonomous.py`
 5. No word moves a task away from the owner or back once it runs.
    1. The task `export-notes-in-order` runs with the owner and waits on its interview.
    2. He types "go alone" in its session, from habit.
@@ -41,12 +40,10 @@ Size: full, because it removes five words of the owner with their commands, thei
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_tree.py` in `tests/unit/cli/test_tree.py`, `tests/unit/cli/tree.json`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_old_words.py` in `tests/unit/owner/test_old_words.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_texts.py` in `tests/unit/owner/test_texts.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_contracts.py` in `tests/unit/guides/test_contracts.py`
 6. A task that began on Lem 0.4.26 goes on after the update: one the owner sent alone goes on autonomous with his merge, one he took back goes on with him, and an old "busy" state changes nothing.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_autonomous.py` in `tests/unit/owner/test_autonomous.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_old_words.py` in `tests/unit/owner/test_old_words.py`
 7. A settings file that still holds `[ask]` or `[auto_pick]` loads with no error and Lem does not change it, and `lem doctor` names each such table and its file, as a note and not a failure, as one that has no effect now and that the owner can remove.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_parked_tables.py` in `tests/unit/settings/test_parked_tables.py`
 8. The rulings list states that a task runs with the owner or runs autonomously from its open: it replaces the bullets about 'go alone', 'with me', 'busy', 'back' and the pick Lem made for him when his answer waited too long, lets the line of an autonomous task come before green or not green in its pull request, and changes no other bullet, each with the date of the owner's ruling.
