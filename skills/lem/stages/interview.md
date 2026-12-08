@@ -84,10 +84,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    code it rests on, which the question's prompt carries: in a task of the day that goes alone
    by his word or his "busy", `lem ask put` logs it from that prompt; in a task of the night, log
    it with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why
-   WHY` ("Without him", step 1), the question in the same words. The lead's plan follows the
-   directions; a plan that departs from one is a decision of the build (`stages/build.md`, "A
-   choice in the build"). Then write `task.md` again
-   with the outcome and the "done when" his answers gave, once the last question is answered, and
+   WHY` ("Without him", step 1), the question in the same words. That prompt's "a yes" is his
+   yes: Lem's pick of it makes no direction. The lead's plan follows the directions; a plan that
+   departs from one is a decision of the build (`stages/build.md`, "A choice in the build"). Then
+   write `task.md` again with the outcome and the "done when" his answers gave, once the last question is answered, and
    beside `## Outcome` a `## Why` (why, and why now) and a `## Whether` (his answer, and what
    spoke against the work), one or two lines each. Read `SKILL_DIR/prompts/writing.md` first:
    the `## Outcome` is its story of what he will see, Today and After, with a chart when the
