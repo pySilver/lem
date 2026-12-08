@@ -107,8 +107,10 @@ by its mutation run):
    while it runs, then the order of the approvals; a red or stopped run gives the front up; each other
    merge is refused with `front` (`lem.model.landing.merge_front`). The duty:
    `lem.board.duties.merge.merger_of` names none for a hold, an intent, a queue receipt, a running
-   step and a conflict; the owner when his approval stands or one of his reasons holds; else the
-   agent. Files: a new `tests/unit/landing/test_merge_line.py` and
+   step and a conflict, and none for an open task with one of his reasons and no approval of his
+   that stands: that merge is his own act (`model/owner/merging.py: proposed_wait` gives it to
+   him, so `merge_look.server_merges` is false). It names the owner only when his approval stands
+   (the server's standing merge), and else the agent. Files: a new `tests/unit/landing/test_merge_line.py` and
    `tests/unit/board/duties/test_merge_duty.py`; helpers in `tests/unit/board/duties/world.py`.
 4. **One merge call, and the forge's answers** (C037 to C043). C037: `merge_called.called` puts
    the intent on record before the forge call, and a lost answer (`Unanswered`) keeps the intent
