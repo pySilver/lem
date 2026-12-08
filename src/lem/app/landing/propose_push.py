@@ -9,7 +9,7 @@ pull request with its head at the pushed commit, and edits it only when its word
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.landing import changes
+from lem.app.landing import changes, push_said
 from lem.kernel.errors import Refusal
 from lem.records.landing.record import Pull
 
@@ -40,11 +40,7 @@ def sent(context: Context, last: str | None) -> str:
     tip = checked_tip(context)
     made = context.ports.git.push(context.worktree, world.branch, last, commit=tip)
     if not isinstance(made, str):
-        raise Refusal(
-            "git-refused",
-            f"git refused the push of {world.branch}: {made.said}",
-            f"lem land next {slug} names what origin holds now",
-        )
+        raise push_said.refused(world.branch, slug, made)
     return made
 
 

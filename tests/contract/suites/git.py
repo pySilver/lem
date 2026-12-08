@@ -201,6 +201,7 @@ class GitContract:
         refused = world.git.push(where, "fix-the-login", second, commit=third)
         assert isinstance(refused, GitRefused)
         assert refused.said.startswith(LEASE)
+        assert refused.lease
         world.git.fetch(where)
         assert world.git.remote_head(where, "fix-the-login") == teammate
         assert world.git.tip(where, "HEAD") == third

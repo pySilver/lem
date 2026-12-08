@@ -10,7 +10,6 @@ from msgspec.structs import replace
 from lem.app.landing import merge_lock
 from lem.app.tasks import sync_checks, sync_tip
 from lem.model.task import sync_stops
-from lem.ports.git_facts import LEASE
 from lem.records.base import Frozen, Sha
 from lem.records.landing.checks import Outcome
 
@@ -43,7 +42,7 @@ def published(sync: Sync, found: Synced, prior: Sha) -> Synced | None:
     sent = pushed(sync, found)
     if isinstance(sent, str):
         return replace(found, head=sent, pushed=True, checks=outcomes)
-    if not sent.said.startswith(LEASE):
+    if not sent.lease:
         raise sync_stops.refused(sync.place, "push", sent.said)
     sync_tip.undone(sync, prior, found.merge)
     return None
