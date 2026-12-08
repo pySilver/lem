@@ -28,7 +28,11 @@ from lem.board.duties.memory import MEMORY
 from lem.board.inputs.page import Page as Drawn
 from lem.board.inputs.parts import Link
 from lem.board.inputs.task.cards import Breaker, Verdict
-from lem.board.inputs.task.overview import Overview, Pruned, Put
+from lem.board.inputs.task.checks import Checks
+from lem.board.inputs.task.decisions import Criteria, Decision, Part
+from lem.board.inputs.task.overview import Overview, Pruned, Put, Went
+from lem.board.inputs.task.panel import Panel
+from lem.board.inputs.task.timeline import Timeline
 from lem.board.inputs.ways import Way
 from lem.board.pages.render import section
 from lem.board.views.panel.verdict import ALERT, GREEN, not_green
@@ -218,6 +222,14 @@ INBOX = Link(
     title="Open the task’s thread in the Inbox",
     out=True,
 )
+# The link to the tab Artifacts of a task whose events became one summary.
+ARTIFACTS = Link(
+    href=task(SLUG, "artifacts"),
+    label="Artifacts",
+    title="Open the tab Artifacts · key 5",
+    icon="folder",
+    frame=True,
+)
 
 
 def stopped(*, waits: bool, artifact: Link) -> Breaker:
@@ -268,13 +280,7 @@ def cards(*, waits: bool = True, label: str = "breaker-1.md") -> Overview:
             kept="It keeps the task’s record and its documents",
             went="The rest went with them",
             files="Its folder holds 11 files",
-            artifacts=Link(
-                href=task(SLUG, "artifacts"),
-                label="Artifacts",
-                title="Open the tab Artifacts · key 5",
-                icon="folder",
-                frame=True,
-            ),
+            artifacts=ARTIFACTS,
         ),
         review=msgspec.structs.replace(overview.review, artifact=artifact),
         parked=None
@@ -293,14 +299,15 @@ def cards(*, waits: bool = True, label: str = "breaker-1.md") -> Overview:
 
 def drawn(board: Board, page: PlaywrightPage, overview: Overview) -> None:
     """Draw the panel with `overview` on the board's own address, with its own styles."""
+    shown(board, page, msgspec.structs.replace(panel.OPEN, overview=overview))
+
+
+def shown(board: Board, page: PlaywrightPage, opened: Panel) -> None:
+    """Draw the panel `opened` on the board's own address, with its own styles."""
     url = f"{board.url}/"
     source = section(
         "page.html",
-        Drawn(
-            frame=frame.FRAME,
-            tasks=columns.TASKS,
-            panel=msgspec.structs.replace(panel.OPEN, overview=overview),
-        ),
+        Drawn(frame=frame.FRAME, tasks=columns.TASKS, panel=opened),
     )
     page.route(
         url,
@@ -522,6 +529,144 @@ def test_every_plain_link_of_a_panel_card_takes_the_board_link_look(
                     ref.evaluate("link => getComputedStyle(link).textDecorationLine")
                     == "none"
                 )
+
+
+def went(tab: str) -> Went:
+    """The card of a tab of a summarized task, whose detail went with its events."""
+    return Went(
+        id=f"went-{tab}",
+        said=f"The {tab} went with its events: they became one summary.",
+        artifacts=ARTIFACTS,
+    )
+
+
+# The three tabs of a summarized task that show the card of what went, each with that card.
+WENT_TABS = (
+    Panel(
+        slug=SLUG,
+        shows="criteria",
+        head=panel.HEAD,
+        tabs=panel.tabs("criteria"),
+        criteria=Criteria(went=went("criteria")),
+    ),
+    Panel(
+        slug=SLUG,
+        shows="checks",
+        head=panel.HEAD,
+        tabs=panel.tabs("checks"),
+        checks=Checks(went=went("checks")),
+    ),
+    Panel(
+        slug=SLUG,
+        shows="timeline",
+        head=panel.HEAD,
+        tabs=panel.tabs("timeline"),
+        timeline=Timeline(went=went("timeline")),
+    ),
+)
+
+
+def test_the_artifacts_link_of_a_summarized_tab_takes_the_board_link_look(
+    board: Board,
+    window: OpenWindow,
+    subtests: pytest.Subtests,
+) -> None:
+    for dark in (False, True):
+        page = window(DESKTOP, dark=dark).pages[0]
+        for opened in WENT_TABS:
+            shown(board, page, opened)
+            with subtests.test(dark=dark, tab=opened.shows):
+                link = page.locator(f"#went-{opened.shows} > a")
+                expect(link).to_have_text("Artifacts")
+                looks_like_the_board(link)
+
+
+def file_of(name: str, label: str) -> Link:
+    """A file of a breaker on the tab Artifacts, as the breaker's row links it."""
+    return Link(
+        href=task(SLUG, f"artifacts/{name}"),
+        label=label,
+        title=f"Open {name} on Artifacts",
+        frame=True,
+    )
+
+
+FILES = Part(
+    label="Its files",
+    links=(
+        file_of("breaker-1.md", "the document"),
+        file_of("handoff.md", "the handoff"),
+    ),
+)
+# The card Decisions with two breakers: one that waits for the owner, and one his decision 3
+# helped, with the link to that decision.
+BREAKERS = Panel(
+    slug=SLUG,
+    shows="criteria",
+    head=panel.HEAD,
+    tabs=panel.tabs("criteria"),
+    criteria=Criteria(
+        decisions_said="2 breakers",
+        decisions=(
+            Decision(
+                kind="breaker",
+                id=1,
+                look="you",
+                important="The plan's task 2 failed twice",
+                mark="breaker",
+                what="The refund line of the receipt",
+                chose="The plan's task 2 failed twice",
+                who="it waits for you · 08:10",
+                parts=(Part(label="Now", text="It waits for you"), FILES),
+            ),
+            Decision(
+                kind="breaker",
+                id=2,
+                look="done",
+                mark="breaker",
+                what="The total under the refund line",
+                chose="The plan's task 2 failed twice",
+                who="helped by your decision 3 · 07:40",
+                parts=(
+                    Part(
+                        label="Now",
+                        text="Helped by your decision 3",
+                        links=(
+                            Link(
+                                href="#dec-3",
+                                label="decision 3",
+                                title="Decision 3, your help",
+                                anchor="dec-3",
+                            ),
+                        ),
+                    ),
+                    FILES,
+                ),
+            ),
+        ),
+    ),
+)
+
+
+def test_the_links_of_a_breaker_row_take_the_board_link_look(
+    board: Board,
+    window: OpenWindow,
+    subtests: pytest.Subtests,
+) -> None:
+    for dark in (False, True):
+        page = window(DESKTOP, dark=dark).pages[0]
+        shown(board, page, BREAKERS)
+        helped = page.locator("#breaker-2")
+        helped.locator("summary").click()
+        expect(helped).to_have_attribute("open", "")
+        for row, count in (("#breaker-1", 2), ("#breaker-2", 3)):
+            links = page.locator(f"#decisions {row} .dec-body a")
+            expect(links).to_have_count(count)
+            for index in range(count):
+                with subtests.test(dark=dark, row=row, link=index):
+                    link = links.nth(index)
+                    expect(link).to_be_visible()
+                    looks_like_the_board(link)
 
 
 def test_the_changed_links_and_the_verdict_stay_whole_on_a_phone_and_a_desktop(
