@@ -237,8 +237,8 @@ folds. A document with no options asks "Help or Drop?".
 Answer in its thread in the Inbox, or type your answer in the session of the task:
 
 - **An option**, such as "A": your decision. The session records it and builds it.
-- **Help**, or your own words in the Inbox: you talk it through with the session of the task, and
-  the task goes on from what you decide.
+- **Help**, or your own words in the Inbox: you talk it through with the session of the task. The
+  task goes on from what you decide.
 - **Park**, `/lem park <task>`: the task stops, and nothing is merged. The worktree, the branch
   and the files stay.
 - **Drop**, or `/lem drop <task>`: the task ends, and nothing is merged. The worktree goes, and the
@@ -259,10 +259,10 @@ the work that needs that criterion waits.
 After `/lem <request>, plan only`, or ["go alone, plan only"](#when-you-go-away), the plan comes
 to the thread of the task in your Inbox as one message. It starts with the line of its
 [explainer page](#the-explainer-page). Then the first paragraph of a short summary by the lead
-tells what the plan builds. Then come **Build** and **Drop**, and the rest of the summary: its
-number of tasks, if it gets the full review, and a chart where it branches. The message attaches
-the plan and the explainer page. Answer in the
-thread, or type "build it" in the session of the task.
+tells what the plan builds. Then come **Build** and **Drop**, and the rest of the summary. It
+gives the number of tasks, if the plan gets the full review, and a chart where the plan branches.
+The message attaches the plan and the explainer page. Answer in the thread, or type "build it" in
+the session of the task.
 
 <img src="assets/screens/plan-message.png" alt="A plan in the Inbox: Build and Drop first, the summary with its chart, and closed folds" width="430" height="1315">
 
