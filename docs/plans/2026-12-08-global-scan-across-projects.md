@@ -14,17 +14,25 @@ Size: full, because the change is careful, reaches two rulings and the proposals
    3. A second `/lem scan` at 03:05 says that a scan runs since 03:00 and in which session, and writes nothing.
    4. A repository on the list whose folder is gone is not read, and the report names it.
    5. The session of a scan closes at 03:10 before its end. The next `/lem scan` starts, and says that it took over the scan of 03:00.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_scan_claim.py` in `tests/unit/scan/test_scan_claim.py`, `tests/unit/scan/world.py`
 2. A finding seen in two or more sessions, or in two or more repositories, becomes one proposal for its cause, filed in a folder that git ignores in the repository that owns the cause, on the owner's Mac only; a finding seen in one session of one repository stays in the report and makes no file.
    1. The scan finds that a builder ran the checks from the main checkout in the task `gift-note` of `lem` and in the task `refund-total` of `mybaze`, and the cause is a rule of `mybaze`.
    2. It files one proposal in `mybaze`, which names both tasks; `lem` gets none for it.
    3. It finds a slow test in one session of the task `export-order` of `lem`, and nowhere else.
    4. That finding is in the report only, and no repository gets a backlog file for it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_scan_findings.py` in `tests/unit/scan/test_scan_findings.py`, `tests/unit/scan/world.py`
 3. When the cause of a finding is in Lem itself, the scan files it as a proposal in a copy of Lem's source only when you run Lem's tasks in that copy on this Mac; otherwise the finding stays in the report, which gives the address where you send it to the Lem project.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_scan_findings.py` in `tests/unit/scan/test_scan_findings.py`, `tests/unit/scan/world.py`
 4. An automatic check reads the proposals of each repository and turns down the weak ones with a reason the report keeps; the rest become backlog items in the owner's local folder, and only the owner gets one message that lists each repository and its proposals.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_scan_tell.py tests/unit/addons/flow/test_proposals_scan.py` in `tests/unit/scan/test_scan_tell.py`, `tests/unit/scan/world.py`, `tests/unit/addons/flow/test_proposals_scan.py`, `tests/unit/addons/flow/release_0426.py`
 5. Each run writes its report to one file under a folder that the docs name by its full path (`~/.config/lem/scan/`), and the report says what the run read and, for each finding, its repositories, its sessions, and whether the scan filed it and as which proposal; a run with no finding writes a report too.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/scan/test_scan_report.py` in `tests/unit/scan/test_scan_report.py`, `tests/unit/scan/world.py`
 6. A scan does not change where the repository's own regular review of past sessions starts next, and that review does not file a second proposal for a cause the scan already filed.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_proposals_scan.py tests/unit/texts/test_scan_texts.py` in `tests/unit/addons/flow/test_proposals_scan.py`, `tests/unit/addons/flow/release_0426.py`, `tests/unit/texts/test_scan_texts.py`
 7. The owner's rulings say, in his words, that this scan is Lem's one read across repositories, and that it files only what comes back.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/texts/test_scan_texts.py` in `tests/unit/texts/test_scan_texts.py`
 8. The docs say which repositories `/lem scan` reads and how a repository gets on that list or comes off it. They also say that it reads only the sessions Lem opened for tasks, which files it writes into each repository (git ignores them) and where the report is. Last, they say that it runs only when you start it, and they give the cronn lines to schedule it, to install cronn and to remove the job.
+   - no test: a sentence of a document (`docs/scan.md`)
 
 ## How it works
 
