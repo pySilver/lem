@@ -75,7 +75,9 @@ the files it runs, so the report can say what this part adds.
      refusal leaves no `.lem/` folder (question 8 of the plan talk).
    - C117: `settings.landing.landing_of` and `settings.load.team_of` on a checkout whose HEAD is a
      task's branch, with a faked git port that holds the base's file: topics, checks, `land` and
-     base are the base's.
+     base are the base's. Neither function takes a git: `base.team_text` makes
+     `GitCli(environ=os.environ)` when it gets none, so the test puts the fake in its place with
+     `monkeypatch` on `lem.settings.base.GitCli`.
    - C119: the failed read is a fact only real git shows, so its test is in task 2 (question 2
      of the plan talk). A faked `show` that raises `Unanswered` already stops
      `base.committed` today and proves nothing.
