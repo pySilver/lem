@@ -36,6 +36,8 @@ review = "never"
 browser = true
 status = { asking = ["blocked"], answered = ["active"] }
 """
+# The table of the pick by time with each of its keys set.
+FULL_AUTO_PICK = "[auto_pick]\non = true\nminutes = 30\nwhile_active = true\n"
 ONLY_ASK = '[ask]\nstyle = "bold"\n'
 ONLY_AUTO_PICK = "[auto_pick]\non = false\nminutes = 5\n"
 # The modules of the pick by time and the stamp, which nothing imports now.
@@ -56,8 +58,18 @@ def test_a_home_file_with_the_old_tables_loads_and_lem_does_not_change_it(
     setup = given(tmp_path, home=OLD_HOME)
     path = setup.home / "settings.toml"
     found = settings_of(setup.checkout, setup.environ, home=setup.home).settings
-    assert (found.auto_pick.on, found.ask.style) == (True, "minimal")
+    assert (found.auto_pick.on, found.auto_pick.minutes) == (True, None)
+    assert (found.ask.style, found.ask.size, found.ask.review) == (
+        "minimal",
+        60,
+        "never",
+    )
+    assert found.ask.browser is True
     assert path.read_text(encoding="utf-8") == OLD_HOME
+    full = given(tmp_path / "full", home=FULL_AUTO_PICK)
+    kept = settings_of(full.checkout, full.environ, home=full.home).settings
+    assert (kept.auto_pick.minutes, kept.auto_pick.while_active) == (30, True)
+    assert (full.home / "settings.toml").read_text(encoding="utf-8") == FULL_AUTO_PICK
     asked = Asked(
         key="seats.reviewer",
         word="codex/gpt-6.2-sol:high",
