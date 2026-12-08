@@ -63,10 +63,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    there with its commit, and that a yes makes it a direction the plan follows ("Build it the way
    `copy_notes` in `shop/invoice.py` keeps the notes of an invoice in their order? A yes makes
    it a direction the plan follows."): a line shows only the prompt, and a decision of Lem's
-   keeps it as its `what`. Nothing holds the question open for the report: when his ask already
-   says what it affects, or he answered it before the report came, ask nothing more, and the
-   find stays in `scout.md`, which the lead reads. With no nearest code, guess from the rest of
-   the report.
+   keeps it as its `what`. Nothing holds the question open for the report, and a question
+   already put keeps its guess, answered or not: never put it again for the report. When his ask
+   already says what it affects, or that question was put before the report came, ask nothing
+   more, and the find stays in `scout.md`, which the lead reads. With no nearest code, guess from
+   the rest of the report.
    Ask only for the load figures that are missing, in plain numbers: how many (rows, items,
    requests, users, files: this feature's size), how fast it grows, and what must still hold at
    that size; the `## Scale` of the project's profile is your guess. A change with no load (a
