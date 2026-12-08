@@ -102,8 +102,9 @@ GitHub. The session that makes the release takes each step, in this order:
 A red full run stops the release. A case that failed is a defect: the session finds the merge that
 broke the level, a task repairs it, and the full run on `main` goes again after that task lands. A
 level with no result, or a failure the fixtures give as a fault of the machine (no Chromium for the
-browser level), is no defect of a merge: the session puts the machine right with the step the
-fault names and runs the full level again. Only a red that stays after that is a defect.
+browser level, no Claude Code, or one that can not start, for the journeys level's check of the
+plugin), is no defect of a merge: the session puts the machine right with the step the fault names
+and runs the full level again. Only a red that stays after that is a defect.
 
 An update installs that tag, so a merge to `main` reaches no user. A release reads the records of
 `BEFORE` and none older. The owner's Mac takes each release first, and a newer one repairs a bad
