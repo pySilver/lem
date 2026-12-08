@@ -74,7 +74,7 @@ by its mutation run):
 | C031 | `tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` (the URL, the head and the base) | another number at the same URL: the draws `pulls` and `facing_worlds` of `tests/model/landings.py` never change the number, so the kept test cannot see it |
 | C032 | the same model test (`world.rules.base not in world.rules.protected`) | his word, by name |
 | C033 | `tests/model/test_merge.py::test_a_merge_goes_only_onto_a_base_the_checks_or_a_safe_read_covered`, `tests/histories/test_moved.py::test_a_base_that_moved_again_after_the_safe_read_is_read_again` | nothing, if the mutation runs go red |
-| C037 | `tests/histories/test_cutoffs.py`, `tests/histories/test_merge_calls.py` (the story writes the intent itself) | the order in `merge_called.called`: intent on record before the forge call |
+| C037 | `tests/journeys/test_skeleton.py::test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more` (the app path, at night only); `tests/histories/test_cutoffs.py` and `test_merge_calls.py` write the intent in the story itself and hold no order | the order in `merge_called.called` and the refusal of the second attempt in `merge.locked`, on each change |
 | C039 | `tests/histories/test_merge_calls.py::test_a_merge_github_refused_is_kept_for_its_tip_and_only_the_owner_s_word_merges` | the server's standing ask |
 | C042 | `tests/histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge` (the receipt, and `queued` on `lem land merged`) | the second merge refused as not due, the server names no merger while a receipt waits, and the forge's report ends the receipt and makes the cleanup due |
 
@@ -122,9 +122,15 @@ by its mutation run):
    him, so `merge_look.server_merges` is false). It names the owner only when his approval stands
    (the server's standing merge), and else the agent. Files: a new `tests/unit/landing/test_merge_line.py` and
    `tests/unit/board/duties/test_merge_duty.py`; helpers in `tests/unit/board/duties/world.py`.
-4. **One merge call, and the forge's answers** (C037 to C043). C037: `merge_called.called` puts
-   the intent on record before the forge call, and a lost answer (`Unanswered`) keeps the intent
-   and gives no second call; with C038 in one test `merge-intent`: his explicit retry
+4. **One merge call, and the forge's answers** (C037 to C043). C037: the test calls
+   `lem.app.landing.merge.act` (the lock, the world read again, `merge.locked`) twice, over
+   `fakes.ports.fake_ports` with `ModelGit` and `LocalForge` as `tests/unit/landing/test_base_rebuild.py`
+   builds a context: the forge's `at_call` reads the record and finds the intent there, a lost
+   answer (`Unanswered`) keeps the intent, and the second `act` is refused with `intent` and makes
+   no forge call. A second call of `merge_called.called` itself proves nothing, since the check
+   that stops it is in `merge.locked`. The kept journey
+   `tests/journeys/test_skeleton.py::test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more`
+   holds the same path at night; with C038 in one test `merge-intent`: his explicit retry
    (`merge_word.explicit`) covers only the unanswered intent's stamp and commit, and `--checked`
    with no intent on record is refused. C039: the server's standing ask does not try a tip that
    GitHub refused. C040: `forge_gh_pulls.denied` and `outcome` map GitHub's words to behind, head
