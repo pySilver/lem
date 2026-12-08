@@ -65,7 +65,7 @@ by its mutation run):
 | Row | Kept test that holds it | What is still missing |
 | --- | --- | --- |
 | C030 | `tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed`, `tests/histories/test_merge_calls.py::test_a_stale_tap_of_the_owner_merges_nothing` | his word on red checks or checks of another tip, by name |
-| C031 | `tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` | nothing, if the mutation runs go red |
+| C031 | `tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` (the URL, the head and the base) | another number at the same URL: the draws `pulls` and `facing_worlds` of `tests/model/landings.py` never change the number, so the kept test cannot see it |
 | C032 | the same model test (`world.rules.base not in world.rules.protected`) | his word, by name |
 | C033 | `tests/model/test_merge.py::test_a_merge_goes_only_onto_a_base_the_checks_or_a_safe_read_covered`, `tests/histories/test_moved.py::test_a_base_that_moved_again_after_the_safe_read_is_read_again` | nothing, if the mutation runs go red |
 | C037 | `tests/histories/test_cutoffs.py`, `tests/histories/test_merge_calls.py` (the story writes the intent itself) | the order in `merge_called.called`: intent on record before the forge call |
@@ -93,8 +93,9 @@ by its mutation run):
 2. **The evidence of a merge and his approval** (C030 to C035, the input of C034). A table test
    `merge-evidence` over `merge.decide` for the parts the kept tests leave out: his word on red
    checks, on checks of another tip, and into a base that is now protected (C030, C032); a pull
-   request of another number, head or base gets no merge (C031) only when its mutation run shows the
-   kept property test does not go red. A table test `approval`: an approved task on a moved base is
+   request of another number at the same URL gets no merge (C031), with the mutation run that drops
+   the number from `destination.same_pull`; rows for another URL, head or base only where their own
+   mutation run (one part of the identity dropped at a time) leaves the kept property test green. A table test `approval`: an approved task on a moved base is
    refused with `base` until checks ran on the rebased task, a red recheck leaves the merge line,
    and his own merge on a moved base asks no read of the merge agent (the ruling of 2026-12-03:
    `merge.kept` and `phases.due` give no `merge-review`; `tests/unit/landing/moved_owner.py` has
