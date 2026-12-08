@@ -133,9 +133,12 @@ by its mutation run):
    holds the same path at night; with C038 in one test `merge-intent`: his explicit retry
    (`merge_word.explicit`) covers only the unanswered intent's stamp and commit, and `--checked`
    with no intent on record is refused. C039: the server's standing ask does not try a tip that
-   GitHub refused. C040: `forge_gh_pulls.denied` and `outcome` map GitHub's words to behind, head
-   changed, conflict and branch rule, and an answer with no line of GitHub's own raises `Unanswered`,
-   never a refusal. One test `reconcile`: a merge reported into another base keeps the task open
+   GitHub refused. C040: `forge_gh_pulls.outcome` and `denied` map each answer, one table row each: a
+   pull request the forge shows merged, with its merge commit, merged head and base parent, is
+   `MergeDone` with those three (also when `gh` exits non-zero); one with no merge commit yet is
+   `MergeTaken`; GitHub's words map to behind, head changed, conflict and branch rule; and an answer
+   with no line of GitHub's own raises `Unanswered`, never a refusal. Without the merged row, an
+   `outcome` that returns `MergeTaken` for a merge passes every other row. One test `reconcile`: a merge reported into another base keeps the task open
    with `target` and makes no cleanup due (C041); a queue receipt keeps the task open (C042):
    while it stands, the due step is `merged`, so a second `lem land merge` is refused as not due
    (`merge_step.allowed`, code `not-due`), the server names no merger (`merger_of`: `accepted` is
