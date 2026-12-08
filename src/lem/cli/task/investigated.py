@@ -72,7 +72,7 @@ def run(call: Call) -> Envelope:
     )
 
 
-def asked(space: places.Workspace, call: Call, made: str) -> bool:
+def asked(space: places.Workspace, call: Call, made: str | None) -> bool:
     """Whether the findings asked the owner for one more fact: a bug not reproduced, in a task
     that waits for it."""
     return made == fact.UNREPRODUCED and investigated.waits_for_fact(
