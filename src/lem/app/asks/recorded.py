@@ -47,8 +47,8 @@ def ask_of(record: Record, asked: Asked, text: str) -> Ask:
     parsed = checked.checked(record, asked.path, text, asked.replaces)
     number = len(record.task.asks) + 1
     slug = record.task.slug
-    told = kind.kind_of(parsed)
-    ask = made.made(slug, number, parsed, told, clock.now())
+    ask_kind = kind.kind_of(parsed)
+    ask = made.made(slug, number, parsed, ask_kind, clock.now())
     return explained.on(ask, asked.explainer)
 
 
