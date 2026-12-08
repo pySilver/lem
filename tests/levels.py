@@ -5,9 +5,10 @@ and every level whose folder exists, one after the other, each in a child of its
 workers it takes alone, and `landing`, the one command of a landing: the six fast levels as
 `full` runs them, and a slow level only when the task's diff against `origin/BASE` reaches that
 level's ground (`JOURNEYS`, and the browser level's three lists: of a diff that reaches only the
-site or only the board, only that part's cases run). The entry gives pytest only what this module
-chose, and adds up the levels of a full run or a landing with what this module reads of each
-child's end.
+site or only the board, only that part's cases run). A landing stops at the first level that
+fails, and its last line names each level that did not run; a full run runs every level. The
+entry gives pytest only what this module chose, and adds up the levels of a full run or a landing
+with what this module reads of each child's end.
 
 A landing's last line also names, as a note that fails nothing, each text for agents that the
 task changes and that is over its soft word limit in `tests/unit/texts/word_limits.toml`, and
@@ -41,7 +42,8 @@ FOLDERS = ("unit", "model", "histories", "contract", "journeys", "hooks", "brows
 # A level's other folders: the ledger's check is a unit case of its own folder.
 BESIDE = (("unit", ("ledger",)),)
 LEVELS = ("gates", *FOLDERS, "full", "landing")
-# A landing runs the fast levels always, in this order, and then each slow level its diff reaches.
+# A landing runs the fast levels, in this order, and then each slow level its diff reaches, up to
+# the first level that fails.
 FAST = ("gates", "unit", "model", "histories", "contract", "hooks")
 SLOW = ("journeys", "browser")
 # What every level's cases take: the entry, its conftest, the fakes and the fixtures. A diff that
@@ -133,6 +135,9 @@ FULL_LOCK = Path("/tmp/lem-full-run.lock")
 COMPLETED = "completed"
 COUNTS = "counts.json"
 COUNTED = ("collected", "passed", "skipped", "failed", "uncollected", "problems")
+# The key of the counts' file that lists the name of each failed case, as conftest's `Lines`
+# prints it (`unit.core.test_store.test_x`), so that a landing's last line names each one.
+FAILED_CASES = "failed_cases"
 # Why a level whose child exited has no result when pytest never returned.
 NO_MARK = "no completed mark"
 # The parts of a variable's name that say it holds a secret. A case that fails may print its
@@ -253,14 +258,15 @@ def full_levels(tests: Path) -> list[tuple[str, list[str] | None]]:
 @dataclass(frozen=True)
 class Ended:
     """How the child of one level of a full run or a landing ended: its exit status, its counts
-    when it has a result, why it has none, and whether it left a trip of the fence that no case
-    took."""
+    when it has a result, why it has none, whether it left a trip of the fence that no case
+    took, and the name of each case that failed."""
 
     name: str
     code: int
     counts: dict[str, int] | None = None
     why: str = ""
     untaken: bool = False
+    cases: tuple[str, ...] = ()
 
     @property
     def failed(self) -> bool:
@@ -272,8 +278,9 @@ class Ended:
 
 def ended_of(name: str, root: Path, returncode: int) -> Ended:
     """The end of a level's child in `root`. It has a result only when the child exited, left
-    the completed mark and left counts that read; a case that calls `os._exit`, a child a
-    signal killed and a file that is missing or does not read leave a level with no result."""
+    the completed mark and left counts that read, the list of its failed cases among them; a
+    case that calls `os._exit`, a child a signal killed and a file that is missing or does not
+    read leave a level with no result."""
     if returncode < 0:
         return Ended(name, 128 - returncode, why=f"ended by signal {-returncode}")
     if not (root / COMPLETED).is_file():
@@ -281,9 +288,17 @@ def ended_of(name: str, root: Path, returncode: int) -> Ended:
     try:
         read = json.loads((root / COUNTS).read_text())
         counts = {key: int(read[key]) for key in COUNTED}
+        cases = names_of(read[FAILED_CASES])
     except OSError, ValueError, KeyError, TypeError:
         return Ended(name, returncode, why="no counts")
-    return Ended(name, returncode, counts)
+    return Ended(name, returncode, counts, cases=cases)
+
+
+def names_of(listed: object) -> tuple[str, ...]:
+    """The failed cases' names of a counts' file: a list of strings, or TypeError."""
+    if not isinstance(listed, list) or not all(isinstance(one, str) for one in listed):
+        raise TypeError(f"{FAILED_CASES} is no list of names: {listed!r}")
+    return tuple(listed)
 
 
 def counted(counts: Mapping[str, int]) -> str:
@@ -361,10 +376,10 @@ class Site:
 
 @dataclass(frozen=True)
 class Choice:
-    """The levels a landing runs: the fast ones, then each slow level with the files that brought
-    it in; or every level, with why. `part` is the one part of the browser level that runs, `SITE`
-    or `BOARD`, when the diff brought in only that one; empty when the whole level runs or none
-    of it."""
+    """The levels a landing chooses to run, up to the first that fails: the fast ones, then each
+    slow level with the files that brought it in; or every level, with why. `part` is the one
+    part of the browser level that runs, `SITE` or `BOARD`, when the diff brought in only that
+    one; empty when the whole level runs or none of it."""
 
     base: str
     reached: tuple[tuple[str, tuple[str, ...]], ...] = ()
@@ -556,26 +571,31 @@ def soft_note(over: Band | None) -> str:
 def landing_line(
     ended: Sequence[Ended], choice: Choice, waited: float, over: Band | None = None
 ) -> str:
-    """A landing's last line: the total of the levels that ran, the levels that ran with the
-    files that brought in each slow one, and the part of the browser level when only one ran,
-    the slow levels and the part it did not reach, why every level ran when it did, the ref of
-    the diff, the wait for the browser lock when there was one, and last the texts for agents
-    of `over` (`soft_named`) over their soft word limit, with the sum over the total, when it
-    names one."""
-    ran = [
-        *FAST,
-        *(
-            f"{slow_name(name, choice.part)} (reached by {files_text(by)})"
-            if by
-            else name
-            for name, by in choice.reached
-        ),
+    """A landing's last line, each part only when it names something: the total of the levels
+    that ran; the levels that ran, each with its own counts, the files that brought in each slow
+    one and the part of the browser level when only one ran; each failed case by its name; each
+    level with no result and why; each chosen level after the one that stopped the run, which did
+    not run, a slow one with the files that brought it in (`ended` holds the levels in the order
+    of `choice.names`, up to the first that failed); the slow levels and the part the diff did not reach; why every level was chosen,
+    and whether it ran or the run stopped, or else the ref of the diff; the wait for the browser
+    lock when there was one; and last the texts for agents of `over` (`soft_named`) over their
+    soft word limit, with the sum over the total."""
+    started = {one.name for one in ended}
+    reached = dict(choice.reached)
+    unrun = [
+        f"{slow_name(name, choice.part)} ({files_text(reached[name])})"
+        if reached.get(name)
+        else slow_name(name, choice.part)
+        for name in choice.names
+        if name not in started
     ]
-    parts = [total_line(ended), f"ran {', '.join(ran)}"]
+    parts = [total_line(ended), *level_parts(ended, choice)]
+    if unrun:
+        parts.append(f"did not run: {', '.join(unrun)}")
     if choice.left:
         parts.append(f"not reached: {', '.join(choice.left)}")
     if choice.every:
-        parts.append(f"every level ran: {choice.every}")
+        parts.append(f"every level {'chosen' if unrun else 'ran'}: {choice.every}")
     elif choice.base:
         parts.append(f"against {choice.base}")
     if waited >= WAIT_SECONDS:
@@ -584,6 +604,32 @@ def landing_line(
     if note:
         parts.append(note)
     return "; ".join(parts)
+
+
+def level_parts(ended: Sequence[Ended], choice: Choice) -> list[str]:
+    """The parts of a landing's last line that name the levels that started: "ran" with each
+    level that has a result, its counts and the files that brought it in; "failed" with each
+    failed case, by the name its result line gives, which starts with its level's folder, and
+    with the level after it when that folder is another (`BESIDE`); "no result" with each level
+    that has none and why."""
+    reached = dict(choice.reached)
+    ran = []
+    for one, counts in results(ended):
+        by = reached.get(one.name)
+        brought = f", reached by {files_text(by)}" if by else ""
+        ran.append(f"{slow_name(one.name, choice.part)} ({counted(counts)}{brought})")
+    failed = [
+        case if case.startswith(f"{one.name}.") else f"{case} ({one.name})"
+        for one in ended
+        for case in one.cases
+    ]
+    missing = [
+        f"{slow_name(one.name, choice.part)} ({one.why})"
+        for one in ended
+        if one.counts is None
+    ]
+    named = (("ran ", ran), ("failed: ", failed), ("no result: ", missing))
+    return [f"{label}{', '.join(items)}" for label, items in named if items]
 
 
 def slow_name(name: str, part: str) -> str:

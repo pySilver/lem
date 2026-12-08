@@ -4,9 +4,9 @@ The entry (`tests/__main__.py`) registers `Setup` before pytest reads its argume
 pytest, and each worker of pytest-xdist, gets it from `pytest_addoption` below, with a temporary
 folder of its own. The lines are the controller's: with xdist it reads the cases each worker
 collected and the reports each worker sends, and a worker prints nothing. Run by the entry, the
-controller also writes its counts into the entry's root, where a full run or a landing reads
-them; a level of either prints no `total:` line, since the run prints the one total of all its
-levels.
+controller also writes its counts and the names of its failed cases into the entry's root,
+where a full run or a landing reads them; a level of either prints no `total:` line, since the
+run prints the one total of all its levels.
 After each phase of a case, the process that ran it takes the case's trips of the fence out of
 the run's file and fails that phase with them (`lem.kernel.fence`).
 """
@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.kernel import fence
-from levels import COUNTS, LEVELS, secret_name
+from levels import COUNTS, FAILED_CASES, LEVELS, secret_name
 
 if TYPE_CHECKING:
     from collections.abc import Generator, Sequence
@@ -284,6 +284,8 @@ class Lines:
         self.results: set[str] = set()
         self.reports: dict[str, list[pytest.TestReport]] = {}
         self.counts = {"ok": 0, "SKIP": 0, "FAIL": 0}
+        # The node ids of the failed cases, which the counts' file names for the entry.
+        self.failures: list[str] = []
         self.deselected = 0
         # The files (or folders) whose collection failed: their cases are in no count.
         self.uncollected: set[str] = set()
@@ -349,6 +351,7 @@ class Lines:
         self.reports.pop(report.nodeid, None)
         self.results.add(report.nodeid)
         self.counts["FAIL"] += 1
+        self.failures.append(report.nodeid)
         print(f"FAIL {name}: {reason(report)}", flush=True)
 
     def pytest_runtest_logfinish(self, nodeid: str) -> None:
@@ -383,6 +386,7 @@ class Lines:
         marked = any((MARKED, True) in report.user_properties for report in reports)
         if marked or bad:
             self.counts["FAIL"] += 1
+            self.failures.append(nodeid)
             why = MARKED_TO_FAIL if marked else reason(bad[0])
             print(f"FAIL {name}: {why}", flush=True)
         elif skips:
@@ -445,6 +449,16 @@ class Lines:
             "problems": len(self.problems),
         }
 
+    def failed_cases(self) -> list[str]:
+        """The name of each failed case, in the order of the collection."""
+        order = {nodeid: at for at, nodeid in enumerate(self.names)}
+        return [
+            self.names.get(nodeid, nodeid)
+            for nodeid in sorted(
+                self.failures, key=lambda one: order.get(one, len(order))
+            )
+        ]
+
     @pytest.hookimpl(trylast=True)
     def pytest_sessionfinish(self, session: pytest.Session) -> None:
         if self.deselected:
@@ -457,7 +471,8 @@ class Lines:
             if detail:
                 print(indent(detail, "  "), flush=True)
         if self.counts_file is not None:
-            self.counts_file.write_text(json.dumps(self.summary()))
+            written = {**self.summary(), FAILED_CASES: self.failed_cases()}
+            self.counts_file.write_text(json.dumps(written))
         if not self.part:
             print(total, flush=True)
         if session.exitstatus in (

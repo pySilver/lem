@@ -13,20 +13,23 @@ each runs are in levels.py.
 
 `--level full` holds the machine's lock and runs one child for each level, one after the
 other, each as that level runs alone; it prints a line after each level and ends with one
-`total:` line, read from the counts each child writes into its own root. `--level landing` runs
-the levels levels.py chooses from the task's diff the same way, without the machine's lock, and
-of the browser level only the part the diff reaches: the site's cases, the board's, or the whole
-level. Its last line says which levels ran, with the part of the browser level when only one
-ran, which slow levels and which part the diff did not reach, and why each slow level ran, and
-it ends with a note that names each text for agents the diff changes that is over its soft word
-limit, and the sum of the texts when it is over the total and the diff changes a text for
-agents, each with its ceiling; of a diff it cannot read, it names every text over its soft word
-limit and the sum over the total (`levels.soft_named`, read through words.py; a table or a text
-that does not read leaves the note out and fails nothing). Both run the browser level under the
-lock file of `lem serial` in the main checkout (`lem.app.landing.checks_serial`), so that two
-runs of it never go at the same time on one machine; `--level browser` alone takes no lock, so
-that `lem serial` running it does not wait for itself. A SIGTERM or SIGINT ends the level that
-runs or the wait for a lock, starts no later level, and the last line says where the run stopped.
+`total:` line, read from the counts each child writes into its own root; a level that fails does
+not stop it. `--level landing` runs the levels levels.py chooses from the task's diff the same
+way, without the machine's lock, and of the browser level only the part the diff reaches: the
+site's cases, the board's, or the whole level; it stops at the first level that fails or has no
+result. Its last line says which levels ran, each with its counts, with the part of the browser
+level when only one ran, each failed case by its name, each level with no result and why, each
+chosen level that did not run after the stop, which slow levels and which part the diff did not
+reach, and why each slow level ran, and it ends with a note that names each text for agents the
+diff changes that is over its soft word limit, and the sum of the texts when it is over the
+total and the diff changes a text for agents, each with its ceiling; of a diff it cannot read,
+it names every text over its soft word limit and the sum over the total (`levels.soft_named`,
+read through words.py; a table or a text that does not read leaves the note out and fails
+nothing). Both run the browser level under the lock file of `lem serial` in the main checkout
+(`lem.app.landing.checks_serial`), so that two runs of it never go at the same time on one
+machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait
+for itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
+level, and the last line says where the run stopped.
 """
 
 import argparse
@@ -294,9 +297,10 @@ def run_full(snapshots: list[str]) -> int:
 
 
 def run_landing(snapshots: list[str]) -> int:
-    """Run the levels the task's diff reaches, of the browser level the part it reaches, and end
-    with the line that says what ran. A chosen level with no folder, or a part with no case file,
-    has no result and fails the run: the diff reached it."""
+    """Run the levels the task's diff reaches, of the browser level the part it reaches, up to
+    the first level that fails, and end with the line that says what ran, what failed and what
+    did not run. A chosen level with no folder, or a part with no case file, has no result and
+    fails the run: the diff reached it."""
     import levels
 
     diff = levels.diff_of(ROOT)
@@ -312,9 +316,11 @@ def run_landing(snapshots: list[str]) -> int:
                 why = levels.unselected(HERE, name)
                 run.ended.append(levels.Ended(name, 1, why=why))
                 print(f"level {name}: {why}, no result", flush=True)
-                continue
+                break
             if not run.level(name, chosen or []):
                 return stop.status()
+            if run.ended[-1].failed:
+                break
     print(levels.landing_line(run.ended, choice, run.waited, over), flush=True)
     return int(any(one.failed for one in run.ended))
 
