@@ -2,6 +2,7 @@
 the page owed and the builder that makes it, why none is owed, the builder's end on record, and the
 refusal of a tip that is not the newest read's."""
 
+import shlex
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -43,13 +44,19 @@ class Owed(Frozen, frozen=True, kw_only=True):
     report: str | None = None
 
 
+def quoted(path: str | None) -> str:
+    """`path` as a word of a shell command, quoted when it holds a space or another sign the
+    shell splits on, so that the command runs as Lem gives it."""
+    return shlex.quote(path or "")
+
+
 def builder(said: Owed) -> Next:
     """The builder that makes the page of a read that calls the owner on a pull request that is
     open, with the commands that write its end."""
     slug, tip = said.task, said.tip
     made = (
-        f"lem land explainer {slug} --tip {tip} --made --page {said.draft} "
-        f"--markdown {said.markdown}"
+        f"lem land explainer {slug} --tip {tip} --made --page {quoted(said.draft)} "
+        f"--markdown {quoted(said.markdown)}"
     )
     missing = f'lem land explainer {slug} --tip {tip} --missing "WHY"'
     paths = (said.draft, said.markdown, said.review)

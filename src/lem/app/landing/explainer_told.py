@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing.explainer_said import JOB, Owed
+from lem.app.landing.explainer_said import JOB, Owed, quoted
 from lem.kernel.envelope import Envelope, Next
 from lem.model.task import span_forms
 from lem.records.holds import Blocked
@@ -37,8 +37,8 @@ def round_builder(said: Owed) -> Next:
     """The builder that makes the page and the picture of the proposal of the tip, with the
     commands that write its end."""
     made = (
-        f"{pinned_of(said)} --made --page {said.draft} --markdown {said.markdown} "
-        f"--picture {said.picture}"
+        f"{pinned_of(said)} --made --page {quoted(said.draft)} "
+        f"--markdown {quoted(said.markdown)} --picture {quoted(said.picture)}"
     )
     missing = f'{pinned_of(said)} --missing "WHY"'
     paths = (

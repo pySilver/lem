@@ -8,6 +8,7 @@ task 1 of `docs/plans/2026-12-07-explainer-at-each-approval.md`).
 
 Each moment comes from the kernel's clock."""
 
+import shlex
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -22,6 +23,7 @@ from lem.app.landing import (
     explainer_page,
     explainer_said,
     explainer_seen,
+    explainer_told,
 )
 from lem.app.tasks import explainer_draft
 from lem.kernel import clock
@@ -97,6 +99,28 @@ def test_the_newest_read_that_calls_him_names_its_builder(tmp_path: Path) -> Non
     assert str(text) in following.paths
     assert str(page) in (following.why or "")
     assert explainer_said.JOB in (following.why or "")
+
+
+def test_a_path_with_a_space_stays_one_word_of_each_made_command() -> None:
+    folder = "/Users/the owner/My Shop/.lem/state/tasks/fix-the-login/explainer"
+    draft, text, picture = (
+        f"{folder}/draft {TIP}.{one}" for one in ("html", "md", "png")
+    )
+    said = explainer_said.Owed(
+        task="fix-the-login",
+        tip=TIP,
+        owed=True,
+        draft=draft,
+        markdown=text,
+        picture=picture,
+        round=1,
+    )
+    for following in (explainer_said.builder(said), explainer_told.round_builder(said)):
+        words = shlex.split(following.command or "")
+        assert words[words.index("--page") + 1] == draft
+        assert words[words.index("--markdown") + 1] == text
+    words = shlex.split(explainer_told.round_builder(said).command or "")
+    assert words[words.index("--picture") + 1] == picture
 
 
 def test_with_the_skill_not_found_no_page_is_owed_and_it_says_why(
