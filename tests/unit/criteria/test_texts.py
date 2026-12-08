@@ -145,3 +145,87 @@ def test_each_ruling_the_step_carries_is_in_its_text(
 ) -> None:
     text = " ".join((paths.root() / name).read_text(encoding="utf-8").split())
     assert words in text, ruling
+
+
+def words_of(name: str) -> str:
+    """The text of NAME with each run of whitespace as one space."""
+    return " ".join((paths.root() / name).read_text(encoding="utf-8").split())
+
+
+def scout_return() -> str:
+    """The numbered list of what the scout returns, from `skills/lem/prompts/scout.md`."""
+    text = words_of("skills/lem/prompts/scout.md")
+    _, returned = text.split("Return, as short lines", 1)
+    returned, _ = returned.split("No design, no plan, no recommendation", 1)
+    return returned
+
+
+def interview_step(first: str, after: str) -> str:
+    """The text of `skills/lem/stages/interview.md` from FIRST up to AFTER."""
+    text = words_of("skills/lem/stages/interview.md")
+    _, step = text.split(first, 1)
+    step, _ = step.split(after, 1)
+    return step
+
+
+def test_the_scout_reports_the_nearest_code() -> None:
+    returned = scout_return()
+    assert "The nearest code that already does what the request asks" in returned
+    assert "its file, its symbol and why it matches" in returned
+    assert "When you found none, one line that says so and where you looked" in returned
+
+
+def test_the_scout_reports_what_was_tried_there_before() -> None:
+    returned = scout_return()
+    assert (
+        "`git log` there, each revert, removed function or change taken back, with its "
+        "commit, its day and its subject line"
+    ) in returned
+    assert "give that commit's day and subject too" in returned
+    assert "When you found nothing tried before, one line that says so" in returned
+
+
+def test_the_nearest_code_is_the_guess_of_the_open_question_it_affects() -> None:
+    step = interview_step("2. **The interview**", "3. **The directions.**")
+    assert (
+        "it is the guess of the question on what it affects, first among its options, only "
+        "while that question is still open, never a question of its own"
+    ) in step
+    assert (
+        "The question's own prompt, not only a `Why:` line or an option, names its file and "
+        "its symbol, what that code does in a few words"
+    ) in step
+    assert "a yes makes it a direction the plan follows" in step
+    assert "Nothing holds the question open for the report" in step
+    assert (
+        "ask nothing more, and the find stays in `scout.md`, which the lead reads"
+        in step
+    )
+
+
+def test_his_yes_to_the_guess_is_a_direction() -> None:
+    step = interview_step("3. **The directions.**", "4. **The criteria**")
+    assert (
+        "His yes to the guess of the nearest code (step 2) is a direction too: write it into "
+        "`directions.md` with his yes"
+    ) in step
+
+
+def test_a_guess_nobody_confirmed_is_a_decision_of_lems() -> None:
+    step = interview_step("3. **The directions.**", "4. **The criteria**")
+    assert (
+        "A guess nobody confirmed is no direction and stays out of `directions.md`"
+        in step
+    )
+    assert (
+        "its decision of Lem's names the file and the symbol of the code it rests on"
+    ) in step
+    assert "`lem ask put` logs it from that prompt" in step
+    assert (
+        'log it with `lem decisions log SLUG --by lem --what "THE QUESTION"'
+    ) in step
+    assert "the question in the same words" in step
+    assert (
+        "That prompt's \"a yes\" is his yes: Lem's pick of it makes no direction"
+        in step
+    )

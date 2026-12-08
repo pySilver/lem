@@ -30,6 +30,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 
    The interview does not wait for it, so it costs him no wait: on 2026-11-16 a scout took 26.7 s
    in a tiny repository and 116.5 s in Lem's own, 12 files opened in each (one request each).
+   Those times are from before the scout reported the nearest code and what was tried there; the
+   time the two add is not measured.
    Log the start of each, so that the board draws both: `lem task
    span SLUG scout start` as the scout starts, and `lem task span SLUG interview start` before
    the first question. The scout is your builder, so its reply comes to you, and it is its
@@ -54,6 +56,18 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    for, or whether it is needed, goes into a question as it comes ("the export already writes an
    empty cell for a missing value; keep that for the note?"), also when the report comes after
    the last question, before his yes; take his answer. It may be technical: he is a developer.
+   The report's nearest code is no fact of that kind: it is the guess of the question on what it
+   affects, first among its options, only while that question is still open, never a question
+   of its own. The question's own prompt, not only a `Why:` line or an option, names its file and
+   its symbol, what that code does in a few words, a revert or removed function the report names
+   there with its commit, and that a yes makes it a direction the plan follows ("Build it the way
+   `copy_notes` in `shop/invoice.py` keeps the notes of an invoice in their order? A yes makes
+   it a direction the plan follows."): a line shows only the prompt, and a decision of Lem's
+   keeps it as its `what`. Nothing holds the question open for the report, and a question
+   already put keeps its guess, answered or not: never put it again for the report. When his ask
+   already says what it affects, or that question was put before the report came, ask nothing
+   more, and the find stays in `scout.md`, which the lead reads. With no nearest code, guess from
+   the rest of the report.
    Ask only for the load figures that are missing, in plain numbers: how many (rows, items,
    requests, users, files: this feature's size), how fast it grows, and what must still hold at
    that size; the `## Scale` of the project's profile is your guess. A change with no load (a
@@ -65,9 +79,16 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 3. **The directions.** What he names in the interview, a technology, a library, an approach, an
    option he picked between two, is a direction, and so is one he named in the talk that led to
    the ask (`talk.md`). Write each into `directions.md` in the task directory as he names it, one
-   line each, with his words. The lead's plan follows them; a plan that departs from one is a
-   decision of the build (`stages/build.md`, "A choice in the build"). Then write `task.md` again
-   with the outcome and the "done when" his answers gave, once the last question is answered, and
+   line each, with his words. His yes to the guess of the nearest code (step 2) is a direction
+   too: write it into `directions.md` with his yes. A guess nobody confirmed is no direction and
+   stays out of `directions.md`, and its decision of Lem's names the file and the symbol of the
+   code it rests on, which the question's prompt carries: in a task of the day that goes alone
+   by his word or his "busy", `lem ask put` logs it from that prompt; in a task of the night, log
+   it with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why
+   WHY` ("Without him", step 1), the question in the same words. That prompt's "a yes" is his
+   yes: Lem's pick of it makes no direction. The lead's plan follows the directions; a plan that
+   departs from one is a decision of the build (`stages/build.md`, "A choice in the build"). Then
+   write `task.md` again with the outcome and the "done when" his answers gave, once the last question is answered, and
    beside `## Outcome` a `## Why` (why, and why now) and a `## Whether` (his answer, and what
    spoke against the work), one or two lines each. Read `SKILL_DIR/prompts/writing.md` first:
    the `## Outcome` is its story of what he will see, Today and After, with a chart when the
