@@ -59,7 +59,12 @@ def test_uninstall_names_a_cronn_job_that_sends_the_scan() -> None:
     assert runs_lem("JOB_PROMPT='/lem scan' /cronn/jobs/agent-session-job.sh")
 
 
-def test_the_scans_verbs_put_no_repository_on_the_machines_list(tmp_path: Path) -> None:
+def test_the_scans_verbs_put_no_repository_on_the_machines_list(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # A home of Lem for this case alone: the run's home is shared by the cases of one worker,
+    # and another case puts its own checkout on the machine's list there.
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
     checkout = tmp_path / "shop"
     workspace(checkout)
     ran = lem("scan", "begin", cwd=checkout)
