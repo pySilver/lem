@@ -82,8 +82,13 @@ by its mutation run):
    app with a real `.lem/settings.local.toml` in a temporary checkout and the fake forge, task
    export-notes (`tests/unit/landing/export_notes.py`, made green), with `--message`, its control
    case, and the case of the team's file (steps 1 to 6). C029: a home line
-   `land = "owner"` written after the world was gathered still refuses the agent's merge under its
-   lock, and no forge call goes. Files: a new `tests/unit/landing/test_merge_authority.py`; helpers
+   `land = "owner"` written after the world was gathered under the lock still refuses the agent's
+   merge, and no forge call goes. The test writes the line from inside the fake git's `tree` read
+   that `merge_world.checks_tree` makes (the record has a checks' base, so that read runs): it
+   comes after `merge.act` gathered the world again under the lock (`context.again`) and before
+   `merge_now.decided` reads who merges (`world.land_now`). Its mutation run: `merge_now.decided`
+   passes `context.world` in place of `land_now(...)`, and the case goes red; a line written
+   before the lock's gather would stay green under that mutation, so it does not hold this row. Files: a new `tests/unit/landing/test_merge_authority.py`; helpers
    in `tests/unit/landing/merges.py`, `worlds.py`, `export_notes.py`, `tests/fakes/`.
 2. **The evidence of a merge and his approval** (C030 to C035, the input of C034). A table test
    `merge-evidence` over `merge.decide` for the parts the kept tests leave out: his word on red
