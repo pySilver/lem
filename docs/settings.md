@@ -304,6 +304,8 @@ In `~/.config/lem/`, for all repositories:
 - `settings.toml` and `machine.toml`: the two files above.
 - `workspaces.json`, `serve.json`, `serve.log`, `lem.log`: the repositories that the board server
   shows, the server, its output and the faults of Lem.
+- `scan/`: the reports and records of [the scan](scan.md#what-it-writes). Lem does not remove
+  them.
 - `busy.json`: your last "busy" or "back" on this computer, with its time and the computer that
   heard it first ([When you go away](when-lem-needs-you.md#when-you-go-away)). Each joined
   computer keeps the newer of the two words.

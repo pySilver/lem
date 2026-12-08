@@ -82,7 +82,8 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
 - A reply that is only "go alone", "go alone, plan only", "with me", "busy" or "back" is a
   word, not an answer. It works in the thread of a task also when no question waits there
   ([When you go away](when-lem-needs-you.md#when-you-go-away)).
-- Two messages ask you nothing: the weekly digest, and the proposals of the night and the retro.
+- Three messages ask you nothing: the weekly digest, the proposals of the night and the retro,
+  and the proposals of [the scan](scan.md).
   The digest lists what merged, and the tasks that waited on a question of yours after your yes.
   [What Lem tells you](when-lem-needs-you.md#what-lem-tells-you) tells more.
 - The links to the board use its Tailscale address. While the door of the board is closed, a
