@@ -10,6 +10,7 @@ import pytest
 
 from lem.addons.proposals import adding, days
 from lem.addons.scan import beginning, claims, history
+from lem.cli.scan import begin
 from lem.kernel.errors import Refusal
 from lem.store import places
 from unit.scan.world import (
@@ -145,6 +146,10 @@ def test_the_scan_after_a_dead_one_takes_it_over_and_says_so(tmp_path: Path) -> 
     assert claim.took_over is not None
     assert (claim.took_over.session, claim.took_over.at) == (JOB, SCAN)
     assert claims.read(mac.folder) == claim
+    assert begin.said(claim).endswith(
+        f"It took over the scan of 2026-12-08T03:00Z of the session {JOB}, which had "
+        "ended."
+    )
 
 
 def test_a_scan_begun_again_in_its_own_session_takes_its_claim_up_again(
@@ -169,6 +174,10 @@ def test_a_scan_begun_again_in_its_own_session_takes_its_claim_up_again(
     assert claim.took_over is not None
     assert (claim.took_over.session, claim.took_over.at) == (JOB, SCAN)
     assert claims.read(mac.folder) == claim
+    assert begin.said(claim).endswith(
+        "It took over the scan of 2026-12-08T03:00Z that the owner stopped in this "
+        "session."
+    )
     record = days.read(days.path_of(lem / places.STATE, "scan", SCAN.date()), "scan")
     assert record is not None
     assert [one.move for one in record.proposals] == [

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 import click
 import msgspec
 
-from lem.addons.scan import beginning
+from lem.addons.scan import beginning, claims
 from lem.cli.scan import bound
 from lem.kernel import clock
 
@@ -37,10 +37,10 @@ def said(claim: Claim) -> str:
     took = claim.took_over
     if took is None:
         return f"{line}."
-    return (
-        f"{line}. It took over the scan of {clock.minute(took.at)} of the session "
-        f"{took.session}, which had ended."
-    )
+    at = clock.minute(took.at)
+    if claims.mine(took.session, claim.session):
+        return f"{line}. It took over the scan of {at} that the owner stopped in this session."
+    return f"{line}. It took over the scan of {at} of the session {took.session}, which had ended."
 
 
 def run(call: Call) -> Envelope:
