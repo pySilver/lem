@@ -57,11 +57,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 ## What Lem needs on the machine
 
-- **agterm, the mailbox chat, revmux and Plannotator, with its Inbox, are required.**
-  agterm is a hard dependency: Lem does not run outside it. "If one decide to use opionated
-  approach then Plannotator beign open become a requirement". agdoc and plannotator-tui are
-  recommended, and Lem installs one only on a developer's yes. (2026-11-14, 2026-11-15, 2026-11-17
-  and 2026-11-18, 2026-12-03, 2026-12-05)
+- **agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill
+  plannotator-visual-explainer are required.**
+  agterm is a hard dependency: Lem does not run outside it. "If one decide to use opionated approach
+  then Plannotator beign open become a requirement"; the skill is a "hard requirement for now".
+  agdoc and plannotator-tui are recommended, and Lem installs one only on a developer's yes.
+  (2026-11-14, 2026-11-15, 2026-11-17 and 2026-11-18, 2026-12-03, 2026-12-05, 2026-12-07)
 - **Lem takes four things from Plannotator and no more: a question, a message, a page at the Mac,
   and his reply.** No card, no Grid, no routine and no Swarm: a narrow joint breaks less when
   Plannotator changes. His word: "okay". (2026-12-05)
@@ -285,10 +286,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   reopens this. (2026-11-21, 2026-12-05)
 - **The board sends no push to his phone: the Plannotator Inbox does.** "I see no point in having
   Web Push there. Plannotator Inbox sends pushes already." (2026-12-05)
-- **A page that needs his read is a short, beautiful explainer with charts, so that he stays with
-  the task and accepts nothing blindly.** It holds for each decision, question and review page:
-  "Walls of text are boring and causes blind accepts. Beautiful explainers with shorter text and
-  charts are less probable to have this problem." (2026-12-05, 2026-12-06)
+- **A page that needs his read is a short, beautiful explainer with charts, made with
+  plannotator-visual-explainer at each approval and each pull request, and kept in the task with
+  its Markdown for agents inside.** "Walls of text are boring and causes blind accepts"; "Every
+  stage where my approval is needed - I want visual explaination to be used". The board lists a
+  task's explainers, shows one "comfortably expanded to a whole board" and copies its path.
+  (2026-12-05, 2026-12-06, 2026-12-07)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
 - **A newer install replaces Lem's server at once, with no note of its own:** the report of the

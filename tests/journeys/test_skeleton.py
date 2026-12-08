@@ -12,6 +12,7 @@ git_cli`, and `LocalForge` over the repository's origin. The working directory i
 folder in no repository, so a call that forgot `--repo` touches nothing.
 """
 
+import functools
 import json
 import signal
 import subprocess
@@ -28,6 +29,7 @@ from fakes.harness import FakeHarness
 from fakes.outside import FakeJudge, FakeTracker
 from fakes.repo import RealRepo, git_env, run_git
 from fakes.terminal import FakeTerminal
+from journeys.explaining import before_proposal, drafted
 from lem.adapters import git_cli
 from lem.app import wiring
 from lem.app.landing import checks_run, frame
@@ -113,6 +115,8 @@ ACTS = frozenset(
         "fast_forward",
         "open_pull",
         "update_pull",
+        "comment",
+        "delete_comment",
         "merge",
         "delete_ref",
     )
@@ -124,6 +128,7 @@ ONCE = Counter(
         "rebase",
         "push",
         "open_pull",
+        "comment",
         "merge",
         "fast_forward",
         "worktree_remove",
@@ -375,8 +380,17 @@ def review(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     return lem(capsys, world.checkout, "land", "read", SLUG, "--record", record)
 
 
+def explained(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
+    """The builder of the explainer page writes its drafts where `lem land explainer` names
+    them, and the session keeps them with the `--made` command it names."""
+    told = lem(capsys, world.checkout, "land", "explainer", SLUG)
+    return lem(capsys, world.checkout, "land", "explainer", SLUG, *drafted(told))
+
+
 def proposal(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
-    """The pull request, with the agent's title and notes."""
+    """The pull request, with the agent's title and notes, after the step `explainer` when
+    `lem land next` names it."""
+    before_proposal(functools.partial(lem, capsys, world.checkout), SLUG)
     notes = world.written("notes.md", "none\n")
     title = ("--title", SUBJECT, "--notes", notes)
     return lem(capsys, world.checkout, "land", "propose", SLUG, *title)
@@ -436,6 +450,7 @@ JOURNEY: tuple[tuple[str | None, Step], ...] = (
     ("read", due_read),
     ("read", review),
     ("file", command("land", "file", "SLUG")),
+    ("explainer", explained),
     ("propose", proposal),
     ("merge-review", brief),
     ("merge-review", reply),
@@ -561,6 +576,7 @@ CUTS = (
     ("rebase", 1),
     ("push", 1),
     ("open_pull", 1),
+    ("comment", 1),
     ("merge", 1),
     ("fast_forward", 1),
     ("worktree_remove", 1),

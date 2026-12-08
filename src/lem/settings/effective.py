@@ -28,13 +28,15 @@ type Named = tuple[Tables, str]
 
 class InForce(Branch, frozen=True, kw_only=True):
     """`[branch]` in force: the team's keys, and `explainer`, which only the developer's own
-    files may say, and only as false (`personal.OwnBranch`)."""
+    files may say, and only as false (`personal.OwnBranch`). It loads for one release, and
+    nothing but `lem doctor`'s row of it reads it (`cli/doctor/old_settings.py`)."""
 
     explainer: Annotated[
         bool,
         msgspec.Meta(
             description=(
-                "branch.explainer: whether a merge that is the owner's gets the explainer page"
+                "branch.explainer: ignored; every approval and every pull request gets its "
+                "explainer page"
             )
         ),
     ] = True

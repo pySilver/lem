@@ -3,7 +3,7 @@
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import merge_reasons, merges
+from lem.addons.inbox import merge_reasons, merges, recommend
 from lem.addons.inbox.stops import block
 from lem.model.landing.merge import REVIEWS
 from lem.records.holds import Blocked, OwnerHold
@@ -12,24 +12,24 @@ if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
     from lem.records.landing.record import Landing
 
-# The breaker's question, which comes first in its message, and what Help does.
-BREAKER = "Help, Park or Drop?"
+type Lines = tuple[str, ...]
+
+# The question of a breaker whose document names no option (`breaker_ask.py` asks the options
+# of one that does), and what Help does. Park left the card (criterion 13 of
+# `docs/plans/2026-12-07-explainer-at-each-approval.md`); `/lem park SLUG` stays a command.
+BREAKER = "Help or Drop?"
 HELP = (
     "Help — you talk it through with the task's session, and the task goes on from what you "
     "decide"
 )
-# The choices of each question with a choice, each with what happens next, which the owner reads
-# before any other text of a breaker's or a plan's message (criteria 7 and 8 of
+DROP = "Drop — the task ends, and nothing is merged"
+# The choices of each question with a choice, each with what happens next (criteria 7 and 8 of
 # `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox
 # gives back the bare label of a choice written `- [ ] LABEL — WHAT HAPPENS` (the probe of that
 # task, `probe/result.md`, `b-reply-bare-label`), so his reply reads as before.
 CHOICES = MappingProxyType(
     {
-        "breaker": (
-            HELP,
-            "Park — the task stops and keeps its branch, and nothing is merged",
-            "Drop — the task ends, and nothing is merged",
-        ),
+        "breaker": (HELP, DROP),
         "merge": ("Merge", "Not now"),
         "plan": (
             "Build — builders start on the task's branch",
@@ -44,19 +44,23 @@ def question(found: RowFacts, places: str = "") -> str:
     merge agent calls him (its whole review is attached when its file is there; else one line
     says that it is missing, `payload.Material`), and `places`, the lines of its Before and
     After pairs (`framed.places`), at the question's indent before its choices, where the
-    Inbox draws them. A breaker's and a plan's question hold their prompt and their choices
-    alone: what the owner reads to choose follows the block (`payload.asked`)."""
+    Inbox draws them, and its `Recommended:` line when its merge agent would merge. A
+    breaker's and a plan's question hold their prompt and their choices alone: the lines of the
+    case stand above the block, and what the owner reads to choose under it
+    (`payload.asked`)."""
     choices = CHOICES.get(found.row.kind, ())
     fence = "question" if choices else "question-text"
     label, context = words(found)
-    return f":::{fence}\n{label}\n\n{inside_of((context, places), choices)}\n:::"
+    inside = inside_of((context, places), choices, recommend.merge(found))
+    return f":::{fence}\n{label}\n\n{inside}\n:::"
 
 
-def inside_of(parts: tuple[str, ...], choices: tuple[str, ...]) -> str:
+def inside_of(parts: Lines, choices: Lines, after: Lines = ()) -> str:
     """The lines under a question's prompt: each part of its context that it has, then its
-    choices."""
+    choices, then each line of `after` (its `Recommended:` and `Why:` lines)."""
     said = "".join(f"{part}\n\n" for part in parts if part)
-    return said + "\n".join(f"- [ ] {choice}" for choice in choices)
+    listed = "\n".join(f"- [ ] {choice}" for choice in choices)
+    return "\n\n".join((said + listed, *after))
 
 
 def words(found: RowFacts) -> tuple[str, str]:

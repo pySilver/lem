@@ -7,7 +7,7 @@ to the rule of now."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import merge_picks, merge_world, pr_head, stand_ins
+from lem.app.landing import merge_fold, merge_picks, merge_world, pr_head, stand_ins
 from lem.kernel.errors import Refusal
 from lem.model.landing import merge_lines, reconcile
 from lem.records.landing.record import Landing
@@ -54,7 +54,8 @@ def body_of(body: str, record: Record, moved: str | None) -> str | None:
     if moved is None and not fallback and not review and not picks:
         return None
     shown = body if moved is None else merge_lines.noted_body(body, moved) or body
-    shown = merge_picks.placed(with_stand_ins(shown, fallback), picks)
+    told = merge_fold.stories(record, merge_picks.one_lab_of(record))
+    shown = merge_picks.placed(with_stand_ins(shown, fallback), picks, told)
     return reviewed(shown) if review else shown
 
 

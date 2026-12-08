@@ -26,6 +26,7 @@ type Verb = Literal[
     "checks",
     "read",
     "file",
+    "explainer",
     "propose",
     "merge-review",
     "gap",
@@ -96,7 +97,9 @@ class World(Frozen, frozen=True, kw_only=True):
     the items Lem filed after it (`proposal_items_from`); for an open pull request, the task
     that holds the front of the merge line (`front`, `merge_front.py`, None when none does or
     the phase is another); and for a feature, its parts and the open pull requests into its
-    branch (None for a task that no part names)."""
+    branch (None for a task that no part names); and the landing's round in which the
+    explainer page of the tip and its picture were made, None when they are not (`explained`,
+    `explainer_row.py`)."""
 
     rules: Rules
     branch: str
@@ -122,6 +125,7 @@ class World(Frozen, frozen=True, kw_only=True):
     dequeued: str | None = None
     front: Slug | None = None
     feature: Feature | None = None
+    explained: int | None = None
 
     def items_from(self, tip: Sha) -> bool:
         """Whether the item-only history joins the checked tip to this tip."""

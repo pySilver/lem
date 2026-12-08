@@ -5,11 +5,21 @@ comes after.
 
 ## What it says
 
-The first line says green or not green, and each reason for "not green" comes next. Then come your
-request, the acceptance criteria with their tests, the checks (your test commands), and each
-decision with who took it and why. In a task that went alone, the decisions include each option
-that Lem took for you, also after the pull request opened. The checks also list
-each obstacle that agents found in the criteria before your yes.
+The pull request starts with the decision: green or not green, each reason for "not green", and
+what you must do. Then come the results in five lines or fewer, and the path of each explainer page
+of the task from the root of the repository. Each other part is in a closed fold: your request, the
+acceptance criteria with their tests, the checks (your test commands), and the decisions. The fold
+"Decided without a person" holds each decision that you did not make, with who made it, why, and
+its story. In a task that went alone, it holds each option that Lem took for you, also after the
+pull request opened. The checks also list each obstacle that agents found in the criteria before
+your yes.
+
+Before the pull request opens, a builder makes its
+[explainer page](when-lem-needs-you.md#the-explainer-page) and one picture of that page. Lem does
+not open or update the pull request without both. One comment of the pull request shows the picture. Each
+time Lem proposes the pull request again, a comment with a new picture replaces the old comment.
+In a public
+repository, everybody can see the picture.
 
 If the base moved after the checks, the pull request names the base commit of the checks. After
 your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It

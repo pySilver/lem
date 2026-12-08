@@ -197,6 +197,11 @@ class Story:
         assert not found.writes
         self.write(filed=(*self.landing.filed, *found.filed))
 
+    def explainer(self) -> None:
+        """`explainer`'s effect: the page of the tip and its picture made in the landing's
+        round, whose end on record is the world's `explained`."""
+        self.effect(explained=self.landing.round)
+
     def proposal(self, notes: str = NOTES) -> Proposal | Refusal:
         """What `propose` decides now."""
         facts = Facts(notes=notes)

@@ -10,7 +10,9 @@ retarget (`retarget`), a closed pull request (`close`), a pull request GitHub ca
 wants the head up to date with the base (`up_to_date`): an open request whose head lacks the
 base's head is then `behind`, and its merge is refused in gh's words. The queue merges only the
 head it accepted, of a request still open; else it removes the request and says why, as GitHub
-does. `merge_calls` counts every merge call, as trial R5 does.
+does. `merge_calls` counts every merge call, as trial R5 does. The comments of each pull
+request's conversation are `notes`, with the picture each one attached in `pictures`, and a post
+that fails is `fail_comments`; each comment it posts is by `login`, the account it runs as.
 """
 
 from dataclasses import dataclass, field
@@ -36,8 +38,10 @@ from lem.ports.git_facts import Conflict
 
 if TYPE_CHECKING:
     from collections.abc import Callable
+    from pathlib import Path
 
     from fakes.git import Landed
+    from lem.ports.forge_comment import Comment
 
 # What gh says first when GitHub shows the head behind its base and a rule of the base branch
 # wants it up to date (gh 2.101.0, `pkg/cmd/pr/merge/merge.go`, `blockedReason`, read
@@ -77,6 +81,10 @@ class LocalForge:
     lag: int = 0
     lagging: dict[int, tuple[Pull, int]] = field(default_factory=dict)
     waiting: dict[int, tuple[str, MergeMethod, MergeText]] = field(default_factory=dict)
+    notes: dict[int, list[Comment]] = field(default_factory=dict)
+    pictures: dict[int, tuple[str, str]] = field(default_factory=dict)
+    comment_ids: int = 0
+    fail_comments: bool = False
 
     def url(self, number: int) -> str:
         """The address of the pull request `number`."""
@@ -184,6 +192,40 @@ class LocalForge:
             for pull in self.pulls.values()
             if pull.state == "open" and pull.base == branch
         )
+
+    def comments(self, number: int) -> tuple[Comment, ...]:
+        if number not in self.pulls:
+            raise Unanswered("gh", f"no pull request {number}")
+        return tuple(self.notes.get(number, ()))
+
+    def comment(self, number: int, body: str, picture: Path, alt: str) -> None:
+        if self.fail_comments:
+            raise Unanswered("gh", "HTTP 502: the comment did not post")
+        if number not in self.pulls:
+            raise Unanswered("gh", f"no pull request {number}")
+        if not picture.is_file():
+            raise Unanswered("gh", f"no file {picture} to attach")
+        # Imported here, not at the top, so that a test that imports the fake starts on a base
+        # with no comment in its port and fails on its own assertion.
+        from lem.ports.forge_comment import Comment
+
+        self.comment_ids += 1
+        self.notes.setdefault(number, []).append(
+            Comment(id=self.comment_ids, body=body, author=self.login)
+        )
+        self.pictures[self.comment_ids] = (str(picture), alt)
+
+    def delete_comment(self, comment_id: int) -> None:
+        for kept in self.notes.values():
+            for found in kept:
+                if found.id == comment_id:
+                    kept.remove(found)
+                    self.pictures.pop(comment_id, None)
+                    return
+        raise Unanswered("gh", f"HTTP 404: no comment {comment_id}")
+
+    def signed_in(self) -> str:
+        return self.login
 
     def delete_ref(self, name: str, expect: str) -> bool:
         if not name.startswith("refs/heads/"):

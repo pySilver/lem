@@ -1,7 +1,7 @@
 """`lem ask put`: put a question to the owner, written once as Markdown.
 
-    lem ask put SLUG --file FILE [--replaces QUESTION_ID]
-    lem ask put SLUG --criteria [--cards FILE]
+    lem ask put SLUG --file FILE [--explainer NAME] [--replaces QUESTION_ID]
+    lem ask put SLUG --criteria [--cards FILE] [--explainer NAME]
 
 FILE is the ask in Plannotator's own form (`plannotator inbox --help`, "Asking the reviewer
 questions"): a first heading of its own, then one question block or more (`:::question`,
@@ -20,6 +20,14 @@ line of its page. Otherwise it is sent to the task's thread in the Plannotator I
 the session that runs it, and `say` is one line with the questions, the thread's link and "or
 type your answer here"; with no Inbox that runs it is refused, and nothing is written.
 `--replaces` names an open card question of the release before that this ask asks again.
+
+`--explainer NAME` is the explainer page the task's session made for the ask and kept with
+`lem task explainer`, by the name that command printed. A page that reaches the owner, in a talk
+or in the Inbox, is refused without one (`explainer-missing`), and so is an ask that names a page
+whose file is not there; a line needs none, and an ask Lem takes for the owner is not checked.
+The stored question holds one line under its title, "Explainer:" with the board's link (its
+address at the Mac in a talk, on the tailnet for the Inbox) and the page's absolute path; an ask
+of the Inbox attaches the page.
 
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes, the
 decision first: one question with Yes and No, bound to the wait's own question, with Lem's line
@@ -50,8 +58,15 @@ from pathlib import Path
 import click
 import msgspec
 
-from lem.app.asks import criteria_put, inbox, put, put_alone, recorded
-from lem.cli import place
+from lem.app.asks import (
+    criteria_ask,
+    criteria_put,
+    inbox,
+    put,
+    put_alone,
+    recorded,
+)
+from lem.cli import board_bases, place
 from lem.cli.checks import Given, exactly_one
 
 # The variable Claude Code sets in each command its session runs: the session's id.
@@ -66,6 +81,15 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     replaces: str | None = None
     criteria: bool = False
     cards: str | None = None
+    explainer: str | None = None
+
+
+def given_of(folder: Path, call: Call) -> criteria_ask.Given:
+    """What the call gives beside the criteria: its cards and its explainer."""
+    cards = Path(call.cards).resolve() if call.cards else None
+    return criteria_ask.Given(
+        cards=cards, explainer=board_bases.named_of(folder, call.explainer)
+    )
 
 
 def run(call: Call) -> put.Put | put_alone.Took:
@@ -74,10 +98,15 @@ def run(call: Call) -> put.Put | put_alone.Took:
     claude = os.environ.get(SESSION)
     bound = inbox.bound(folder, os.environ)
     if call.criteria:
-        cards = Path(call.cards).resolve() if call.cards else None
-        return criteria_put.put(folder, call.slug, claude, bound, cards)
+        return criteria_put.put(
+            folder, call.slug, claude, bound, given_of(folder, call)
+        )
+    named = board_bases.named_of(folder, call.explainer)
     asked = recorded.Asked(
-        path=Path(call.path or "").resolve(), replaces=call.replaces, claude=claude
+        path=Path(call.path or "").resolve(),
+        replaces=call.replaces,
+        claude=claude,
+        explainer=named,
     )
     return put.put(folder, call.slug, asked, bound)
 
@@ -116,6 +145,13 @@ COMMAND = click.Command(
             help=(
                 "with --criteria: the session's cards, one for each criterion the personas "
                 "doubt and each obstacle the code check found"
+            ),
+        ),
+        click.Option(
+            ["--explainer"],
+            help=(
+                "the explainer page of the ask, the name lem task explainer printed; a page "
+                "that reaches the owner needs one"
             ),
         ),
         click.Option(

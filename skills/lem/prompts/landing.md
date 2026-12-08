@@ -210,23 +210,24 @@ the tip (`git rev-parse HEAD`); the output of `git status --short`.
 
 ## The explainer page
 
-The brief gives a pull request whose merge is the owner's, the tip of the merge agent's read that
-calls him, that read's review, and the page's path: `explainer/TIP/explainer.html` in the task
-directory. The page goes with his merge question in his Inbox, whatever the reason the merge is
-his. The board's server holds that question for the page 20 minutes at most from the read (an
-unmeasured estimate), so make it at once.
+The brief gives the tip to propose, its round and base, the round's review or why there is none,
+the criteria, the report, and three paths of the task directory: the page, its Markdown version and
+its picture. Lem keeps the page in the task's folder and puts its picture on the pull request. A
+brief of a pull request that Lem 0.4.26 opened names no picture.
 
 1. Load the skill `plannotator-visual-explainer` (`load-skill`) and take its pull request path: a
    short summary, the reason, a tour of the files, a map of the risk, and where to look. Read the
-   pull request's diff at the tip the brief names, and the review for the reason and for what the
-   owner looks at.
-2. Write the page to the path the brief gives, and nowhere else: this is the one write of this
-   job, and the one outside the worktree. Run no `plannotator annotate`: the page goes to the
-   owner with his question, not as a review of its own. Commit nothing, change no other file, and
-   leave the worktree as it was.
-3. When the skill is not there, the pull request does not read, or the page cannot be made, write
-   nothing and say why in one sentence: his question goes with that sentence in place of the
-   page.
+   diff from the base to the tip, and the review for the reason and what the owner looks at.
+2. Write the page and its Markdown version to those paths and nowhere else: with the picture of
+   step 3, these are the writes of this job, and the only ones outside the worktree. Run no
+   `plannotator annotate`: the page goes to the owner with the pull request and his question, not
+   as a review of its own. Commit nothing, change no other file, and leave the worktree as it was.
+3. When the brief names a picture, take one PNG of the page with `take-screenshot` at a desktop
+   size, from the page's file, to that path, with the browser that the row `browser` of `lem
+   doctor` names, `--use-mock-keychain` and a throwaway `--user-data-dir`. The picture is public in
+   a public repository: it shows no secret and no absolute path.
+4. When the skill is not there, the diff does not read, or the page or its picture cannot be made,
+   write nothing and say why in one sentence.
 
-Your reply: the page's path, or the sentence that says why there is none; the output of
+Your reply: the paths written, or the sentence that says why there are none; the output of
 `git status --short` in the worktree, which is empty.

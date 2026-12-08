@@ -6,7 +6,10 @@ its newest moment is after the cutoff, and `old` after it. An old task keeps its
 `task.json`, whose journal becomes one summary entry (`fold.py`) and whose citations of the
 files that go are cleared, its sessions (`sessions.jsonl`, so that Done and the token totals
 still count, and Lem's acts on them, so that no duty wakes it again), its request (`task.md`;
-the owner's words are the record's `ask`), and its locks. Every other file of its folder goes.
+the owner's words are the record's `ask`), its locks, and its explainer pages: each `.html` and
+`explainer.json` under `explainer/`, so the board's list and the paths in a pull request still
+open (the owner, 2026-12-07: "Visual explainer documents should be preserved in tasks"). Every
+other file of its folder goes.
 """
 
 from functools import partial
@@ -35,10 +38,14 @@ KEPT = frozenset(
     )
 )
 LOCKS = ".lock"
+EXPLAINERS = "explainer/"
+EXPLAINER_KEPT = (".html", "/explainer.json")
 
 
 def kept(name: str) -> bool:
     """Whether a file of the task's folder, by its path inside it, is of the small record."""
+    if name.startswith(EXPLAINERS):
+        return name.endswith(EXPLAINER_KEPT)
     return name in KEPT or (name.endswith(LOCKS) and "/" not in name)
 
 

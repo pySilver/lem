@@ -1,5 +1,6 @@
 """The row of the skill `plannotator-visual-explainer`, found only where Claude Code reads a skill,
-by the one rule that `lem land explainer` and the board server read too
+by the one rule that `lem land explainer`, the board server, and the stops of `lem decisions
+breaker` and `lem task plan-waits` (`app/tasks/stop_page.py`) read too
 (`adapters/claude_skill.py`): the `skills` folder of Claude Code's own folder
 (`CLAUDE_CONFIG_DIR`, else `~/.claude`), the repository's `.claude/skills`, and a plugin that
 carries it and that this repository gets and turns on.
@@ -8,7 +9,9 @@ It does not use `skill_row` of `lem.cli.doctor.skills`: that row also reads `~/.
 which Claude Code does not read, and Claude Code's folder of plugins, where a plugin that is off
 still has its files. A copy only in `~/.agents/skills`, where the skills tool installs it, is
 named in the row with the line that links it into Claude Code's skills folder and the line that
-removes that link. The row only reads; it writes no file.
+removes that link; a skill in no folder, with the one line that installs it for Claude Code. The
+row is required: a task stops before each page that needs the skill. It only reads; it writes no
+file.
 """
 
 import shlex
@@ -66,7 +69,6 @@ def missing(look: Look, off: tuple[str, ...]) -> Row:
         detail=f"in no folder Claude Code reads a skill from{plugin}",
         without_it=words.ADD_IT,
         line=words.ADD_SKILL,
-        lines=(words.ADD_SKILL, linked),
     )
 
 

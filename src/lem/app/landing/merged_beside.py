@@ -9,7 +9,9 @@ if TYPE_CHECKING:
     from lem.model.landing.world import Due
 
 # The steps of a round that prepares a proposal.
-PREPARING = frozenset(("start", "base", "polish", "checks", "read", "file", "propose"))
+PREPARING = frozenset(
+    ("start", "base", "polish", "checks", "read", "file", "explainer", "propose")
+)
 
 
 def admits(context: Context, due: Due) -> bool:

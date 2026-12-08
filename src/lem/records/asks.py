@@ -119,7 +119,9 @@ class Ask(Frozen, frozen=True, kw_only=True):
     criterion's change it is about (`change`): the change it asks the owner to confirm
     (`model/asks/change_ask.py`), or the change his No set back, whose new words Lem's question
     after that No asks (`model/asks/change_follow.py`); none for every other ask and for each
-    ask of the release before."""
+    ask of the release before; and the explainer page it carries (`explainer`), the file's name
+    in the task's `explainer/` folder (`model/asks/explaining.py`), none for an ask that carries
+    none and for each ask of the release before."""
 
     id: str
     kind: Kind
@@ -143,3 +145,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     after_yes: bool = False
     place: Place = "inbox"
     change: int | None = None
+    explainer: str | None = None

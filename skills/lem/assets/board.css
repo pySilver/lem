@@ -1308,3 +1308,33 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 [data-js-copy-failed] .copy-failed { display: inline; }
 
 .brand .mark img { display: block; width: 100%; height: 100%; }
+
+/* A task's explainer pages. On its Overview, one row for each page, newest first: its title as the link, and at its right
+   what it is for and when it was written; on a phone the two go under the title. The view of one page takes the whole
+   window: a bar with the way back, the title and the copy of the page's path, then the page in its sandboxed frame. */
+.ex-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ex-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px; min-height: 32px; padding: 4px 0; border-top: 1px solid var(--line); }
+.ex-row:first-child { border-top: 0; }
+.ex-open { display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1 1 240px; color: var(--fg); font-weight: 600; text-decoration: none; overflow-wrap: anywhere; }
+.ex-open:hover span { text-decoration: underline; text-underline-offset: 3px; }
+.ex-open .ic { flex: none; color: var(--dim); }
+.ex-for { display: flex; align-items: center; gap: 8px; font-size: var(--text-sm); color: var(--dim); font-variant-numeric: tabular-nums; }
+.app.explainer-view { display: flex; flex-direction: column; height: 100dvh; }
+.ex-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 8px 16px; border-bottom: 1px solid var(--line); background: var(--side); }
+.ex-back { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 40ch; }
+.ex-back span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ex-title { display: flex; align-items: center; gap: 8px; flex: 1 1 280px; min-width: 0; }
+.ex-title h1 { margin: 0; font: 600 var(--text-body)/20px var(--sans); color: var(--fg); overflow-wrap: anywhere; }
+.ex-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ex-acts .btn { display: inline-flex; align-items: center; gap: 8px; }
+.ex-frame { flex: 1; min-height: 0; width: 100%; border: 0; background: var(--bg); display: block; }
+@media (max-width: 700px) {
+  .ex-row { padding: 4px 0 8px; }
+  .ex-open { min-height: 40px; }
+  .ex-bar { padding: 8px 12px; }
+  .ex-back { max-width: 100%; }
+  .ex-back, .ex-acts .btn { min-height: 40px; }
+}
+/* the copy of a text where the page has no clipboard (plain HTTP over the tailnet): a field out of sight that the copy
+   selects (`controllers/copy.js`), at the size of a field, so that a phone does not zoom in when it takes the focus */
+.copy-source { position: fixed; top: 0; left: -9999px; width: 1px; height: 1px; padding: 0; border: 0; margin: 0; font-size: var(--text-field); }

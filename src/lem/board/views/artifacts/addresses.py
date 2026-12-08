@@ -1,14 +1,16 @@
 """The addresses of a task's files on the board (`board_pages.task_href` with a file, and the
 server's `raw_href` and `media_href` on `main`): a file on the tab Artifacts, a page of the
-folder on its own, and the folder of the task's pictures. Each part of a path is encoded, and an
-address on the tab ends in a slash, so that none ends in an extension Turbo refuses to visit; the
-viewer of a request takes that slash off the file it names (`board/pages/viewer.py`, `file_of`)."""
+folder on its own, an explainer page over the whole board, and the folder of the task's
+pictures. Each part of a path is encoded, and an address on the tab ends in a slash, so that none
+ends in an extension Turbo refuses to visit; the viewer of a request takes that slash off the file
+it names (`board/pages/viewer.py`, `file_of`)."""
 
 from typing import TYPE_CHECKING
 from urllib.parse import quote
 
 from lem.board.inputs.names import task_href
 from lem.board.inputs.parts import Link
+from lem.model.landing.explainer import FOLDER
 
 if TYPE_CHECKING:
     from lem.board.inputs.text import Href
@@ -34,6 +36,16 @@ def raw_href(world: World, slug: str, path: str) -> Href:
     task = media_href(world, slug).removesuffix("media/")
     named = encoded(path)
     return f"{task}raw/{named}"
+
+
+def explainer_href(world: World, slug: str, name: str) -> Href:
+    """The view over the whole board of the explainer page `name`, its path inside the task's
+    `explainer/` folder, whose way back opens the task over the page's view; without that view,
+    the address is `model/task/explainer_address.py`'s."""
+    task = media_href(world, slug).removesuffix("media/")
+    view = world.viewer.view
+    under = "" if view == "tasks" else f"?in={view}"
+    return f"{task}{FOLDER}/{encoded(name)}{under}"
 
 
 def media_href(world: World, slug: str) -> Href:

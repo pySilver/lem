@@ -1,6 +1,7 @@
 """`lem decisions criterion`: log the change of one criterion in the build.
 
     lem decisions criterion SLUG (--changed N|--added N|--removed N) --why WHY ... [--typed]
+        [--explainer NAME]
 
 N is the criterion's number in the criteria as they stand after every earlier change (`lem
 decisions changes SLUG` gives them); `--was` and `--now` are its whole text, its sentence and the
@@ -10,9 +11,12 @@ pick, with `--said`.
 
 When `--decision` is the owner's help on a breaker, the same write records Lem's ask of his one
 Yes or No on the change: `Before: WAS. After: NOW. Yes or No?`. With `--typed`, his help was typed
-in the task's session, and the ask is one line there, which `say` gives; else it goes to the
+in the task's session, and the ask waits there, with the line `say` gives; else it goes to the
 task's thread in his Inbox, which must run, also while the task goes alone or he is busy. His Yes
-keeps the change; his No records it back in the write of his answer.
+keeps the change; his No records it back in the write of his answer. When the criterion's text
+holds a picture, a table or a chart, the ask is a page, and `--explainer NAME` names the
+explainer page the session made for it and kept with `lem task explainer`; without one the
+command is refused (`explainer-missing`) and writes nothing.
 """
 
 import os
@@ -24,7 +28,7 @@ import msgspec
 from lem.app.asks import inbox
 from lem.app.asks.change_put import Asking
 from lem.app.decisions import criterion
-from lem.cli import place
+from lem.cli import board_bases, place
 from lem.cli.checks import exactly_one
 from lem.cli.words import choice
 from lem.kernel.envelope import Envelope
@@ -50,6 +54,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     by: By | None = None
     said: str | None = None
     typed: bool = False
+    explainer: str | None = None
 
 
 def asked_of(call: Call) -> Asked:
@@ -76,7 +81,11 @@ def run(call: Call) -> criterion.Criteria | Envelope:
     """Write the change, and give the criteria as they stand after it; with the line the
     session says of the owner's Yes or No when his help on a breaker led to it."""
     folder = place.folder()
-    asking = Asking(typed=call.typed, claude=os.environ.get(SESSION))
+    asking = Asking(
+        typed=call.typed,
+        claude=os.environ.get(SESSION),
+        explainer=board_bases.named_of(folder, call.explainer),
+    )
     bound = inbox.bound(folder, os.environ)
     made = criterion.recorded(folder, call.slug, asked_of(call), (asking, bound))
     if made.say is None:
@@ -130,7 +139,15 @@ COMMAND = click.Command(
             is_flag=True,
             help=(
                 "with --decision the owner's help on a breaker: he typed it in the task's "
-                "session, where his Yes or No on the change is one line"
+                "session, where his Yes or No on the change waits"
+            ),
+        ),
+        click.Option(
+            ["--explainer"],
+            help=(
+                "with --decision the owner's help on a breaker: the explainer page that lem "
+                "task explainer kept for his Yes or No, when the criterion's text holds a "
+                "picture, a table or a chart"
             ),
         ),
     ],

@@ -37,11 +37,15 @@ export default class extends Controller {
     }
   }
 
-  // a page without the clipboard's permission copies through a selection; a throw is a refusal too
+  // A page without the clipboard copies through a selection: one without its permission, and one served over plain HTTP,
+  // which has no navigator.clipboard (the board through the tailnet's door, on the owner's phone). A throw is a refusal
+  // too. The field is read-only so that a phone opens no keyboard, and the range is set too, as a phone's Safari selects
+  // nothing on select() alone (the select package of clipboard.js does the same).
   selected () {
-    const area = Object.assign(document.createElement('textarea'), { value: this.textValue })
+    const area = Object.assign(document.createElement('textarea'), { value: this.textValue, readOnly: true, className: 'copy-source' })
     document.body.append(area)
     area.select()
+    area.setSelectionRange(0, area.value.length)
     try {
       return document.execCommand('copy')
     } catch {

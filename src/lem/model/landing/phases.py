@@ -30,7 +30,8 @@ from lem.records.landing.record import Landing
 from lem.records.record import Record
 
 type Rule = Callable[[Record, World], Held | Due]
-# The rows of `preparing`, in their order (`landing.md` C).
+# The rows of `preparing`, in their order (`landing.md` C). `propose.holds` names the step
+# `explainer` first (`explainer_row.py`), until the page and the picture of the tip are made.
 PREPARING: tuple[Rule, ...] = (
     start.holds,
     base.holds,

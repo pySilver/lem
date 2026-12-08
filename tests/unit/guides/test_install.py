@@ -22,6 +22,7 @@ ROW_NAMES = {
     "GitHub CLI": "gh",
     "Plannotator": "plannotator",
     "JEV_API_KEY": "Jev key",
+    "A browser": "browser",
 }
 
 

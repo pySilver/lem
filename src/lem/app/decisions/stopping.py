@@ -19,12 +19,14 @@ FORM = "in the form of templates/breaker.md"
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Asked:
-    """A breaker as the command asks it: its cause, the kind of an irreversible step, and the
-    document's path (None: `breaker.md` of the task's folder)."""
+    """A breaker as the command asks it: its cause, the kind of an irreversible step, the
+    document's path (None: `breaker.md` of the task's folder), and the name of the page of its
+    stop that `lem task explainer` printed (`model/task/stop_pages.py`)."""
 
     cause: breaker.Cause
     kind: breaker.Kind | None = None
     document: str | None = None
+    explainer: str | None = None
 
 
 def document_of(here: Here, named: str | None) -> Path:

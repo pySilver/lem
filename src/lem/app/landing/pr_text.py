@@ -1,8 +1,11 @@
 """The pull request's text, in the order the owner reads it (`main:land.pr_text`,
-`small_text`): green or each reason it is not, then the request in the owner's words, a
-feature's parts with their pull requests and reviews, the criteria with their tests, each check
-with what it returned, each decision of the record with who took it and why, and the agent's
-notes with what was seen outside the change.
+`small_text`; `docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5): the decision,
+green or each reason it is not and what the owner does; then the results in at most five lines;
+then the paths of the task's explainer pages; then, each in a closed fold, the request in the
+owner's words, a feature's parts with their pull requests and reviews, the criteria with their
+tests, each check with what it returned, each decision taken without a person and each one the
+owner took, with who took it, why and its story, and the agent's notes with what was seen outside
+the change (`pr_folds.py`).
 
 The text is a function of the record, the facts of the branch and the notes, so a proposal cut
 off and made again writes the same bytes. Each body is published at a path of its own,
@@ -13,8 +16,16 @@ from typing import TYPE_CHECKING
 
 import jinja2
 
-from lem.app.landing import pr_criteria, pr_fast, pr_head, pr_standard
-from lem.app.landing.pr_inputs import Block, Text, block
+from lem.app.landing import (
+    pr_criteria,
+    pr_explainers,
+    pr_fast,
+    pr_folds,
+    pr_head,
+    pr_results,
+    pr_standard,
+)
+from lem.app.landing.pr_inputs import Block, Text
 from lem.kernel import files
 from lem.model.landing import green_owner
 from lem.model.landing.propose_facts import small
@@ -27,7 +38,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 SHORT = 12
-PARTS = "## Parts"
+PARTS = "Parts"
 TEMPLATES = jinja2.Environment(
     loader=jinja2.PackageLoader("lem.app.landing", "templates"),
     autoescape=jinja2.select_autoescape(default=False, default_for_string=False),
@@ -44,12 +55,23 @@ def tracked(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ..
 
 
 def body(record: Record, proposal: Proposal, facts: Facts) -> str:
-    """The whole text of the pull request."""
-    opening = pr_head.blocks(record, proposal, facts)
-    head = (*opening, *pr_criteria.request(record))
-    parts = block(PARTS, facts.parts)
-    blocks = (*head, *parts, *tracked(record, proposal, facts))
-    return TEMPLATES.get_template("pr.md.j2").render(text=Text(blocks=blocks))
+    """The whole text of the pull request: its decision, its results and its explainers,
+    then its folds."""
+    decision = (
+        *pr_head.blocks(record, proposal, facts),
+        pr_results.owner_does(proposal),
+    )
+    short = (
+        pr_results.block(record, proposal),
+        *pr_explainers.block(record.task.slug, facts.explainers),
+    )
+    folds = (
+        pr_criteria.request(record),
+        *((pr_folds.fold(PARTS, facts.parts),) if facts.parts else ()),
+        *tracked(record, proposal, facts),
+    )
+    text = Text(blocks=(*decision, *short, *folds))
+    return TEMPLATES.get_template("pr.md.j2").render(text=text)
 
 
 def published(folder: Path, number: int, text: str) -> str:

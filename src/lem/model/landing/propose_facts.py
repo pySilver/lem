@@ -47,7 +47,9 @@ class Facts(Frozen, frozen=True, kw_only=True):
     number, "" when its file is not there (`events`); and whether git's merge of the tip the
     owner approved, proposed before, onto origin's base as it is now is the tree of the tip
     now, which holds that base (`approved_onto`, `carry.proposed_carries`), False where it was
-    not asked. The items under the bar carry their text and any reason."""
+    not asked; and the name inside the task's `explainer/` folder of each explainer page the
+    text names (`explainers`, `app/landing/pr_explainers.py`). The items under the bar carry
+    their text and any reason."""
 
     changed: tuple[str, ...] = ()
     settings: Settings = Settings()
@@ -62,6 +64,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     runs: Runs = Runs()
     events: tuple[tuple[int, str], ...] = ()
     approved_onto: bool = False
+    explainers: tuple[str, ...] = ()
 
 
 def small(record: Record) -> bool:

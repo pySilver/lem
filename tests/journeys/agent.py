@@ -5,6 +5,7 @@ through the tree in this process with `--repo` to the journey's own repository, 
 from typing import TYPE_CHECKING
 
 from fakes.repo import run_git, write
+from journeys.explaining import drafted
 from journeys.test_skeleton import JOURNEY, lem, parses
 
 if TYPE_CHECKING:
@@ -52,7 +53,7 @@ SHAPING = 2
 BUILDING = 6
 READY = 10
 LANDING = 11
-OPEN = 17
+OPEN = 18
 
 
 SMALL_CRITERIA = """## Acceptance criteria
@@ -121,6 +122,8 @@ def small_landed(capsys: Capsys, world: World, slug: str, subject: str) -> None:
             told = ok(capsys, world, "land", "read", slug)["result"]
             said = {**CLEAN_READ, "attempt": told["attempt"], "tip": told["tip"]}
             words = ("--record", world.written(f"{slug}-read.json", said))
+        elif verb == "explainer":
+            words = drafted(ok(capsys, world, "land", "explainer", slug))
         elif verb == "propose":
             words = ("--title", subject, "--notes", world.written("none.md", "none\n"))
         elif verb == "merge-review":

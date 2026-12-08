@@ -15,6 +15,7 @@ VERBS = (
     ("span", "lem.cli.task.span"),
     ("planned", "lem.cli.task.planned"),
     ("plan-waits", "lem.cli.task.plan_waits"),
+    ("explainer", "lem.cli.task.explainer"),
     ("list", "lem.cli.task.list"),
     ("show", "lem.cli.task.show"),
     ("alone", "lem.cli.task.alone"),

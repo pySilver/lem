@@ -7,12 +7,13 @@ criterion 3). A line opens no page, an ask with nothing that waits has nothing t
 ask the owner closed with no answer opens no page again but on his word
 (`model/asks/page_open.py`). A task has at most one page that runs at a time ("How it holds the
 load"); a page on record with no end whose program is gone (a `lem ask page` that was killed)
-holds no other page back.
+holds no other page back. An ask whose explainer page is gone from the task's folder opens no page
+(`model/asks/explaining.py`); one that names none, as each ask of Lem 0.4.26, opens as before.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import taking
+from lem.app.asks import explainer_checks, taking
 from lem.app.asks.due import page_of
 from lem.app.asks.page_stop import runs
 from lem.app.tasks import release
@@ -59,6 +60,7 @@ def checked(where: Where, ask_id: str, plannotator: Plannotator, *, again: bool)
     record = release.checked(where.state, where.slug)
     ask = taking.found(record, ask_id)
     in_inbox(ask, where.slug)
+    explainer_checks.opens(where.folder, where.slug, ask)
     refused = page_open.refusal(ask, where.slug, again=again)
     if refused is not None:
         raise refused

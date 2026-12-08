@@ -9,6 +9,10 @@ terminal as it is (`blocks.read_block` keeps the first line), and a bare Yes and
 no `Recommended:` line: the change is his own, and Lem takes no pick for him, so "go alone" and
 "busy" leave it open (`alone_picks.taken`). The ask keeps the change's number in its key
 `change`. His Yes keeps the change; the write of his No records it back (`change_back.py`).
+
+A criterion whose text holds a picture, a table or a chart makes the ask a page (`kind.py`), which
+carries the explainer the session made for it, as every page that reaches the owner does
+(`explaining.py`), and is refused without one before anything of it is written.
 """
 
 from typing import TYPE_CHECKING
@@ -23,7 +27,6 @@ if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.records.asks import Ask
-    from lem.records.holds import HoldPlace
     from lem.records.record import Record
     from lem.records.task import Task
 
@@ -91,10 +94,10 @@ def checked(record: Record, asked: criterion.Asked, now: datetime) -> None:
 
 
 def made_with(
-    record: Record, *, asked: criterion.Asked, ask: Ask, now: datetime, where: HoldPlace
+    record: Record, *, asked: criterion.Asked, ask: Ask, now: datetime
 ) -> Record:
-    """The record with the change `asked` and its ask `ask` in its place `where`, the ask
-    keeping the change's number, in one write."""
+    """The record with the change `asked` and its ask `ask`, already in its place
+    (`explaining.placed_in`), the ask keeping the change's number, in one write."""
     after = criterion.recorded(record, asked=asked, now=now)
     change = after.task.decisions[-1]
-    return kept.kept(after, replace(ask, change=change.id, place=where))
+    return kept.kept(after, replace(ask, change=change.id))

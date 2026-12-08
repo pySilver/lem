@@ -88,6 +88,15 @@ it goes to his Inbox.
   options but a bare Yes and No, a picture or a chart. So a yes whose options say what each would
   cause is a page; for a line, write the bare form. In a talk it opens over this session (below).
 
+**The explainer.** Before you put a page that reaches him, the criteria's too, make its
+explainer with `load-skill` of plannotator-visual-explainer: the decision first, one story in
+steps, charts, the reasoning folded, then its Markdown version. Keep it with `lem task explainer
+SLUG --kind interview|criteria|question --page HTML --markdown MD`, and put the ask with
+`--explainer NAME`, the name it prints. Lem puts "Explainer:", its link and path, under the
+title, and attaches it in the Inbox. Each question still holds its whole context. Without
+it a page is refused (`explainer-missing`): when the skill is missing, say so in one line with
+`lem doctor`, and wait.
+
 Past its title and a line's question and options, an ask holds 300 words at most (an unmeasured
 estimate, 2026-12-06), a chart's labels counted and none in a closed `<details>` fold; an unclosed
 fold refuses it (`ask-words`).

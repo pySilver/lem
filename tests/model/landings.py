@@ -169,6 +169,7 @@ def worlds(draw: st.DrawFn) -> World:
         local_in_base=draw(st.booleans()),
         pull=draw(st.none() | pulls()),
         candidates=tuple(draw(st.lists(pulls(), max_size=2))),
+        explained=draw(one_of(1, None, 2)),
     )
 
 
@@ -516,6 +517,7 @@ def near_worlds(draw: st.DrawFn) -> World:
         remote_in_tip=draw(mostly(True, False)),
         pull=pull,
         candidates=draw(mostly((), (SEEN,), (replace(SEEN, head=OTHER),))),
+        explained=draw(mostly(1, None)),
     )
 
 

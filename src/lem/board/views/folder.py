@@ -100,6 +100,21 @@ def text_of(folder: Path, name: str) -> str | None:
         return None
 
 
+def head_of(folder: Path, name: str, size: int) -> bytes | None:
+    """The first `size` bytes of a regular file within its folder, or None when it does not
+    read."""
+    path = (folder / name).resolve()
+    if not path.is_relative_to(folder.resolve()):
+        return None
+    if stat_of(path, name) is None:
+        return None
+    try:
+        with path.open("rb") as stream:
+            return stream.read(size)
+    except OSError:
+        return None
+
+
 def stat_of(path: Path | os.DirEntry[str], name: str) -> Stat | None:
     """A regular file's facts, a link's to one too, with its name relative to the folder that
     holds it; a walk's entry gives the `stat` it keeps."""

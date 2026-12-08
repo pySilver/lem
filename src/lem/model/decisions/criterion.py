@@ -82,15 +82,25 @@ def formed(asked: Asked) -> None:
         )
 
 
-def typed_alone() -> Refusal:
-    """The refusal of `--typed` on a change that no help of the owner's on a breaker led to:
-    it says where his Yes or No on such a change goes, and no other change asks one."""
+# What each flag that goes only with a change of the owner's help on a breaker says.
+HELP_FLAGS = MappingProxyType(
+    {
+        "typed": "the owner typed his help on a breaker in the task's session",
+        "explainer": (
+            "a page explains the owner's Yes or No on a change his help on a breaker led to"
+        ),
+    }
+)
+
+
+def no_help(flag: str) -> Refusal:
+    """The refusal of `--typed` or `--explainer` (`flag`) on a change that no help of the
+    owner's on a breaker led to: no other change asks him, so neither has a use."""
     return Refusal(
-        "typed-no-help",
-        "--typed says that the owner typed his help on a breaker in the task's session, and "
-        "no such help led to this change",
+        f"{flag}-no-help",
+        f"--{flag} says that {HELP_FLAGS[flag]}, and no such help led to this change",
         "give --decision HELP, HELP the number of his help on the breaker; with no help of "
-        "his, leave --typed out",
+        f"his, leave --{flag} out",
     )
 
 
