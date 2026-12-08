@@ -1,0 +1,151 @@
+# The merge's authority and evidence have their tests
+
+careful: yes, because the topic "A pull request says green when it should not: ... the bar went
+lower" reaches every task: a new test of the merge that cannot fail, or a kept test named for a row
+it does not hold, lowers Lem's own bar while the landing says green; and the rows guard the topics
+"The landing lets through a change that should not land" and "Lem changes a developer's repository
+without his word".
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 2 (C027 to C046, with the input of C034, and X002) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: with `branch.land = "owner"` in `.lem/settings.local.toml`, the merge agent's merge of task export-notes is refused and no call reaches GitHub, and that test goes red when the merge reads only the team's file.
+
+## How it works
+
+Each row of area 2 ends in one of two places, and each test, new or kept, has one run that shows it
+fail when its rule breaks.
+
+```mermaid
+flowchart TD
+  R["A row of area 2"] --> K{"Does a kept test fail when this rule breaks?"}
+  K -->|"yes, for the whole row"| N["The report names the kept test"]
+  K -->|"no, or only for a part"| W["A builder writes a test for the row or its missing part"]
+  N --> M["One mutation run: break the rule, the test goes red, put the rule back"]
+  W --> M
+  M --> L["The report has one line for the row: the test and its red run"]
+```
+
+A mutation run is a temporary edit of the source line that holds the rule (a condition made
+false, a call removed, a file read left out), one run of the test's file with its exact last line,
+and `git -C WORKTREE checkout -- FILE` after it. No mutation is committed.
+
+The story of the criterion's example, as the C028 test runs it:
+
+1. Task export-notes is open, green, with a passed run and a read of the merge agent that says merge.
+2. `.lem/settings.toml` says `land = "agent"`; `.lem/settings.local.toml` says `land = "owner"`.
+3. The merge agent's merge of export-notes runs (`lem land merge export-notes --by merger`, through
+   the app with the fake forge).
+4. It is refused with the code `merger-rule`, and the fake forge counts no merge call.
+5. The same test with the read of his own files cut off (`lem.settings.places.OWN` set to `()`)
+   makes the merge call: this control case is in the suite, so the test cannot pass by a setup that
+   never reaches the forge.
+
+## Tasks
+
+The level of each row is the cheapest one that shows its failure (AGENTS.md, "Checks"). Rows with
+the same key in the list's "One test" column go into one table test, one row of it for each
+input. The rows that kept tests hold (from the two read-only maps of 2026-12-08, each to be proven
+by its mutation run):
+
+| Row | Kept test that holds it | What is still missing |
+| --- | --- | --- |
+| C030 | `tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed`, `tests/histories/test_merge_calls.py::test_a_stale_tap_of_the_owner_merges_nothing` | his word on red checks or checks of another tip, by name |
+| C031 | `tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed` | nothing, if the mutation runs go red |
+| C032 | the same model test (`world.rules.base not in world.rules.protected`) | his word, by name |
+| C033 | `tests/model/test_merge.py::test_a_merge_goes_only_onto_a_base_the_checks_or_a_safe_read_covered`, `tests/histories/test_moved.py::test_a_base_that_moved_again_after_the_safe_read_is_read_again` | nothing, if the mutation runs go red |
+| C037 | `tests/histories/test_cutoffs.py`, `tests/histories/test_merge_calls.py` (the story writes the intent itself) | the order in `merge_called.called`: intent on record before the forge call |
+| C039 | `tests/histories/test_merge_calls.py::test_a_merge_github_refused_is_kept_for_its_tip_and_only_the_owner_s_word_merges` | the server's standing ask |
+| C042 | `tests/histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge` | the server names no merger while a receipt waits |
+
+1. **The authority table and his own word on who merges** (C027, C028, X002, C029). A table test
+   `merge-authority` over `lem.model.landing.merge.authority` and `merge.decide`: each reason of
+   the table (a feature, his review word, not green, criteria moved, no careful call, `land =
+   "owner"` in the team's file and in his own, an earlier call to him, a read that calls him, a gap)
+   gives its own words and refuses the agent's merge with `merger-rule`, and with none the agent may
+   merge. X002 as a row: a feature's merge is refused with `pulls-into-feature` while a pull
+   request goes into its branch, also on his word. C028 as the criterion's story above, through the
+   app with a real `.lem/settings.local.toml` in a temporary checkout and the fake forge, task
+   export-notes (`tests/unit/landing/export_notes.py`), and its control case. C029: a home line
+   `land = "owner"` written after the world was gathered still refuses the agent's merge under its
+   lock, and no forge call goes. Files: a new `tests/unit/landing/test_merge_authority.py`; helpers
+   in `tests/unit/landing/merges.py`, `worlds.py`, `export_notes.py`, `tests/fakes/`.
+2. **The evidence of a merge and his approval** (C030 to C035, the input of C034). A table test
+   `merge-evidence` over `merge.decide` for the parts the kept tests leave out: his word on red
+   checks, on checks of another tip, and into a base that is now protected (C030, C032); a pull
+   request of another number, head or base gets no merge (C031) only when its mutation run shows the
+   kept property test does not go red. A table test `approval`: an approved task on a moved base is
+   refused with `base` until checks ran on the rebased task, a red recheck leaves the merge line,
+   and his own merge on a moved base asks no read of the merge agent (the ruling of 2026-12-03:
+   `merge.kept` and `phases.due` give no `merge-review`; `tests/unit/landing/moved_owner.py` has
+   the record); his approval stands through a clean carry and with a subset of the approved reasons,
+   and ends on a changed criterion, a new must-fix key and GitHub's refusal of the tip (C035).
+   Files: a new `tests/unit/landing/test_merge_evidence.py` and
+   `tests/unit/landing/test_merge_approval.py`.
+3. **The merge line and the server's merge duty** (C036, C044). The line: a recheck holds the front
+   while it runs, then the order of the approvals; a red or stopped run gives the front up; each other
+   merge is refused with `front` (`lem.model.landing.merge_front`). The duty:
+   `lem.board.duties.merge.merger_of` names none for a hold, an intent, a queue receipt, a running
+   step and a conflict; the owner when his approval stands or one of his reasons holds; else the
+   agent. Files: a new `tests/unit/landing/test_merge_line.py` and
+   `tests/unit/board/duties/test_merge_duty.py`; helpers in `tests/unit/board/duties/world.py`.
+4. **One merge call, and the forge's answers** (C037 to C043). C037: `merge_called.called` puts
+   the intent on record before the forge call, and a lost answer (`Unanswered`) keeps the intent
+   and gives no second call; with C038 in one test `merge-intent`: his explicit retry
+   (`merge_word.explicit`) covers only the unanswered intent's stamp and commit, and `--checked`
+   with no intent on record is refused. C039: the server's standing ask does not try a tip that
+   GitHub refused. C040: `forge_gh_pulls.denied` and `outcome` map GitHub's words to behind, head
+   changed, conflict and branch rule, and an answer with no line of GitHub's own raises `Unanswered`,
+   never a refusal. One test `reconcile`: a merge reported into another base keeps the task open
+   with `target` and makes no cleanup due (C041); a queue receipt keeps the task open, refuses a
+   second merge with `queued` and makes the server name no merger (C042). C043: the merge lock
+   (`merge_lock.held`, `merge_mutex.holder_of`) admits one holder, a waiter waits and records whom
+   it waits behind, and a holder whose process died reads as none. Files: new
+   `tests/unit/landing/test_merge_calls.py`, `tests/unit/landing/test_merge_reconcile.py`,
+   `tests/unit/landing/test_merge_lock.py` and `tests/unit/adapters/test_forge_merge_answers.py`
+   (or the unit folder's place for an adapter, as the builder finds it).
+5. **The head pin at the forge, and the merge line end to end** (C045, C046). C045: a contract test
+   class that runs `ForgeContract` of `tests/contract/suites/forge.py` against the stand-in `gh`
+   (`tests/contract/gh_standin.py`), so that `test_a_merge_with_a_head_that_moved_is_refused_and_merges_nothing`
+   runs again, with one case that the merge passes `--match-head-commit` with the proposed head.
+   C046: one journey, two approved tasks on a moved base, each rechecked on the rebased task, merge
+   in the order of the approvals, and the second is refused with `front` while the first's run holds
+   it. Files: a new `tests/contract/test_forge_gh.py` and `tests/journeys/landing/test_merge_line.py`.
+
+Each builder: one mutation run for each row it holds, new test or kept, with the source line it
+broke and the exact last line of the red run, in its report; then its tests green. It runs the
+unit, model, histories, contract or journeys level of its own files only.
+
+## How it holds the load
+
+The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
+of a landing in about the time of main plus 1 to 2 minutes (the list's unmeasured estimates). This
+part adds about 15 test functions (an unmeasured estimate: one table test for each key of the
+"One test" column, one for each other row) at the unit level, each a call of a function or a run of
+the app with fakes and no sleep, one contract class with the stand-in `gh`, and one journey. The
+journey makes this landing run the journeys level once, since the diff reaches `tests/journeys/`;
+after the merge it runs at night and before a release only.
+
+## Decisions
+
+- **The criterion's line is `- no test:` with the mutation runs as the proof.** Every test of this
+  part checks behavior that the base commit has already, so each passes on the base too, and `lem
+  criteria red` refuses it ("passes on the base commit too, so it does not test the change",
+  `src/lem/model/landing/checks_red.py`), while `green_checks.shown` wants a red-on-base run for a
+  criterion with a test line. The criterion names its own proof ("that test goes red when the merge
+  reads only the team's file"): a red run when the rule breaks. Undo: test lines under the criterion,
+  once Lem has a proof run for a change that adds tests only.
+- **C045 runs against the stand-in `gh` on each change, not real GitHub at night.** No harness runs
+  the contract level against GitHub (trial S3 of `docs/plans/2026-11-25-lem-built-again/trials/skeleton.md`
+  was not run), and the stand-in reads `--match-head-commit` as GitHub does by its docs. Undo: a
+  class over a scratch repository, when such a run exists.
+- **C028's control case is in the suite.** The criterion asks that the test "goes red when the
+  merge reads only the team's file"; a second case with that read cut off, which makes the call,
+  keeps that true after the part lands.
+
+## Not verified
+
+- Real GitHub's answer to a stale head (C045): only the stand-in `gh`.
+- Whether the hypothesis draws of the kept model tests reach each row on every run: the mutation
+  runs show one run each.
