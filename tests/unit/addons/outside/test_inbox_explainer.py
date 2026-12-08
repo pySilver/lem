@@ -32,7 +32,7 @@ from lem.model.owner import waiting
 from lem.model.owner.looks import Look as TaskLook
 from lem.model.owner.looks import MergeBasis, Session
 from lem.records.landing.explainer import Page
-from lem.store import places
+from lem.store import guard, places
 from unit.landing.merges import alone, opened
 from unit.landing.worlds import BASE, READ, TIP, TREE
 
@@ -124,8 +124,10 @@ def facts_of(
 
 
 def here_of(tmp_path: Path, record: Record) -> Here:
-    """A workspace with the task's folder."""
+    """A workspace with the task's folder, in a state folder of this form, as the board
+    server's look reads it."""
     state = tmp_path / ".lem" / "state"
+    guard.writable(state)
     git = ModelGit(checkout=tmp_path)
     called_here = Here(
         where=places.Workspace(checkout=tmp_path, lem=state.parent, state=state),
@@ -159,22 +161,28 @@ def no_skill(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
 
 def made(here: Here, slug: str, tip: str = TIP, *, old: bool = False) -> None:
     """The builder's page of `tip`, and its end on record: of round 1, or as Lem 0.4.26 wrote
-    it, with no round (`old`)."""
+    it, with no round (`old`). The end of round 1 is written as its keys, which a reader of
+    either form reads: the Inbox reads no round."""
     folder = here.folder(slug) / explainer.FOLDER / tip
     folder.mkdir(parents=True, exist_ok=True)
     (folder / explainer.PAGE).write_text("<html>the page</html>", encoding="utf-8")
     if old:
         body = OLD_PAGE.replace("TIP", tip).encode()
     else:
-        body = msgspec.json.encode(Page(tip=tip, made=True, at=NOW, round=1))
+        body = msgspec.json.encode({"tip": tip, "made": True, "at": NOW, "round": 1})
     (folder / explainer.RECORD).write_bytes(body)
 
 
-def waits(monkeypatch: pytest.MonkeyPatch, found: source.RowFacts) -> tuple[str, ...]:
-    """The keys of the waits the board server's look makes."""
+def waits(
+    monkeypatch: pytest.MonkeyPatch, here: Here, found: source.RowFacts
+) -> tuple[str, ...]:
+    """The keys of the waits the board server's look makes of the task of `found` in `here`,
+    by its own gather, with the task's Claude Code session as `found` names it."""
     monkeypatch.setattr(snapshot.door, "status", lambda: OPEN)
+    sessions = {found.row.task: found.claude} if found.claude else {}
+    monkeypatch.setattr(snapshot, "live_of", lambda *_: sessions)
     seen = Looked(looks=(found.look,), forge=forge.Look())
-    look = snapshot.look_of((found,), seen, found.now, frozenset())
+    look = snapshot.gather(here, seen, found.now).look
     return tuple(wait.key for wait in look.waits)
 
 
@@ -210,7 +218,7 @@ def test_criterion_4_each_reason_of_the_call_sends_the_question_at_once_with_the
     slug = found.row.task
     here = here_of(tmp_path, found.look.record)
     made(here, slug)
-    assert waits(monkeypatch, found) == (found.row.key,)
+    assert waits(monkeypatch, here, found) == (found.row.key,)
     payload = drafted(here, found)
     assert attached_line() in payload.body
     assert page_of(here, slug) in payload.attachments
@@ -224,7 +232,7 @@ def test_criterion_10_a_page_of_lem_0_4_26_goes_with_his_question_whatever_the_s
     found = facts_of(look_of(called()), timedelta(seconds=1))
     here = here_of(tmp_path, found.look.record)
     made(here, found.row.task, old=True)
-    assert waits(monkeypatch, found) == (found.row.key,)
+    assert waits(monkeypatch, here, found) == (found.row.key,)
     payload = drafted(here, found)
     assert attached_line() in payload.body
     assert page_of(here, found.row.task) in payload.attachments
@@ -236,7 +244,7 @@ def test_criterion_10_a_pull_request_that_lem_0_4_26_opened_goes_at_once_with_it
 ) -> None:
     found = facts_of(look_of(called()), timedelta(seconds=1))
     here = here_of(tmp_path, found.look.record)
-    assert waits(monkeypatch, found) == (found.row.key,)
+    assert waits(monkeypatch, here, found) == (found.row.key,)
     payload = drafted(here, found)
     assert OPENED_BEFORE_LINE in payload.body.splitlines()
     assert ":::question" in payload.body
@@ -248,7 +256,7 @@ def test_the_skill_not_found_and_no_page_give_its_missing_line_at_once(
 ) -> None:
     found = facts_of(look_of(called()))
     here = here_of(tmp_path, found.look.record)
-    assert waits(monkeypatch, found) == (found.row.key,)
+    assert waits(monkeypatch, here, found) == (found.row.key,)
     payload = drafted(here, found)
     assert NOT_INSTALLED_LINE in payload.body.splitlines()
     assert ":::question" in payload.body
@@ -264,7 +272,7 @@ def test_a_page_given_up_goes_with_its_reason_at_once(
     record.parent.mkdir(parents=True)
     gave_up = Page(tip=TIP, made=False, why="the pull request did not load", at=NOW)
     record.write_bytes(msgspec.json.encode(gave_up))
-    assert waits(monkeypatch, found) == (found.row.key,)
+    assert waits(monkeypatch, here, found) == (found.row.key,)
     line = "Missing: the explainer page, because the pull request did not load."
     assert line in drafted(here, found).body.splitlines()
 
@@ -287,7 +295,7 @@ def test_a_page_made_after_the_send_withdraws_nothing(
     )
     made(here, found.row.task)
     after = facts_of(found.look, timedelta(minutes=30))
-    assert waits(monkeypatch, after) == (after.row.key,)
+    assert waits(monkeypatch, here, after) == (after.row.key,)
     wait = source.wait_of(after)
     assert wait == before
     look = Look(now=after.now, door=OPEN, waits=(wait,))
@@ -302,7 +310,7 @@ def test_a_page_of_an_earlier_tip_reaches_no_message_of_a_later_one(
     found = facts_of(look_of(called()))
     here = here_of(tmp_path, found.look.record)
     made(here, found.row.task, tip=OTHER_TIP)
-    assert waits(monkeypatch, found) == (found.row.key,)
+    assert waits(monkeypatch, here, found) == (found.row.key,)
     payload = drafted(here, found)
     assert OTHER_TIP not in payload.body
     assert page_of(here, found.row.task, OTHER_TIP) not in payload.attachments

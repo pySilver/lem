@@ -100,7 +100,7 @@ def stop_20(
 ) -> source.RowFacts:
     """Safety stop 20 of the task, which holds it, with its document `document` in the task's
     folder and the page `explainer` on its record. A stop with no page is built without the
-    key, so that a case of criteria 13 and 14 reaches its own assertion on a base that lacks it."""
+    key, so that a case of criteria 12 to 14 reaches its own assertion on a base that lacks it."""
     tripped = Breaker(
         id=20,
         at=NOW,
@@ -255,12 +255,8 @@ def test_criterion_12_stop_20_opens_with_what_stopped_and_why_then_the_question(
     tmp_path: Path,
 ) -> None:
     here = here_of(tmp_path)
-    (here.folder(SLUG) / "explainer").mkdir()
-    page = here.folder(SLUG) / "explainer" / "breaker-1.html"
-    page.write_text(PAGE, encoding="utf-8")
-    said = sent(here, stop_20(here, explainer="breaker-1.html")).body
-    explainer, title, callout, outcome, question = said.split("\n\n")[:5]
-    assert explainer.startswith("Explainer: [breaker-1.html](")
+    said = sent(here, stop_20(here)).body
+    title, callout, outcome, question = said.split("\n\n")[:4]
     assert title == f"**{WHAT}**"
     assert callout.startswith(
         "> [!IMPORTANT]\n> **The build of flaky-checks-fixed-not-rerun stopped here"
@@ -269,6 +265,20 @@ def test_criterion_12_stop_20_opens_with_what_stopped_and_why_then_the_question(
     assert question == ":::question\nA, B, C or Drop?"
     options = said.index("## The options")
     assert said.index(":::\n\n## The options") < options < said.index("<details>")
+
+
+def test_the_line_of_the_page_of_stop_20_stands_above_what_stopped(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    (here.folder(SLUG) / "explainer").mkdir()
+    page = here.folder(SLUG) / "explainer" / "breaker-1.html"
+    page.write_text(PAGE, encoding="utf-8")
+    said = sent(here, stop_20(here, explainer="breaker-1.html")).body
+    explainer, title = said.split("\n\n")[:2]
+    assert explainer.startswith("Explainer: [breaker-1.html](")
+    assert title == f"**{WHAT}**"
+    assert said.split("\n\n", 1)[1] == stop_20_body()
 
 
 def test_criterion_12_a_plan_opens_with_the_first_paragraph_of_its_summary() -> None:
