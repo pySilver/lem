@@ -44,7 +44,7 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     (`contract`), which the grant of his approval at the proposal compares
     (`model/landing/stop_grant.py`), and his word that he reviews the task as it stood at his
     answer (`review_seen`, the task's `owner_review`), which the grant gives the approval, so
-    that a word after his answer holds it. Each is a key Lem 0.4.26 reads past, and none is in
+    that a word after his answer holds it. Each is a key Lem 0.4.27 reads past, and none is in
     another answer."""
 
     round: int
@@ -76,7 +76,7 @@ class Landing(Frozen, frozen=True, kw_only=True):
     is the board server's cleanup that refused, the owner's or the session's to finish;
     `answers` keeps the owner's answers to the stop after review rounds that keep leaving a
     must-fix, each against the round it names, which no new round and no start over clears (a
-    key Lem 0.4.26 reads past; none in a record of that release)."""
+    key Lem 0.4.27 reads past; none in a record of that release)."""
 
     round: int = 1
     relands: int = 0

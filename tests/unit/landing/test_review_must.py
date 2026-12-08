@@ -202,10 +202,10 @@ def test_an_entry_of_another_form_is_refused_by_the_key_that_is_wrong(
         msgspec.json.decode(msgspec.json.encode(body), type=Said)
 
 
-# `Reviewed` as Lem 0.4.26, the release before this one, reads it: every key of this release's
+# `Reviewed` as Lem 0.4.27, the release before this one, reads it: every key of this release's
 # but `must`, each with its type and its default (no key of `Reviewed` has a factory).
 BEFORE = msgspec.defstruct(
-    "ReviewedOf0426",
+    "ReviewedOf0427",
     [
         (field.name, field.type)
         if field.required

@@ -58,7 +58,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     silent attempt, which made none, as `land.cmd_read` on `main` records it), who answered and
     who was silent, the findings, the counts the agent wrote, which go to `file`, each must-fix
     of the change with its place, its title and what the review found (`must`, one for each
-    must-fix it counts, a key Lem 0.4.26 reads past; none in a review of that release, which
+    must-fix it counts, a key Lem 0.4.27 reads past; none in a review of that release, which
     has the count alone), each lowered bar the review found, with whether the builder's
     reason holds (`lowered`, which `model/landing/bar.py` reads; empty when it found none), and
     whether it judged the bar (`bar_listed`: true in an answered review of this release, a key
