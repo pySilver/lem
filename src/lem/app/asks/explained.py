@@ -1,10 +1,13 @@
-"""The explainer page `lem ask put` names (`--explainer NAME`, the name `lem task explainer`
-printed), in the ask's stored question and its write (`model/asks/explaining.py`).
+"""The explainer page an ask names (`--explainer NAME` of `lem ask put` or `lem decisions
+criterion`, the name `lem task explainer` printed), in the ask's stored question and its write
+(`model/asks/explaining.py`).
 
 Its line goes under the question's title before the ask is stored, with the link of the place
-the task stands in then (decision 19 of `docs/plans/2026-12-07-explainer-at-each-approval.md`).
-The write that places the ask checks the page, and a write it refuses leaves no stored question
-behind (`explainer_checks.py`), so the session puts the ask again once the page is made.
+the task stands in then (decision 19 of `docs/plans/2026-12-07-explainer-at-each-approval.md`),
+or, for the ask of a change of a criterion, of the place his help decides (`shown_in`). The write
+that places the ask checks the page, and a write it refuses leaves no stored question behind
+(`explainer_checks.py`; the ask of a change of a criterion is checked before its file is stored,
+`change_ask.py`), so the session puts the ask again once the page is made.
 """
 
 from dataclasses import dataclass
