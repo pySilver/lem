@@ -1754,6 +1754,11 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--explainer": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [

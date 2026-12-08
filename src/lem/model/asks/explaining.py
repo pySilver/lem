@@ -5,10 +5,13 @@ A page that reaches the owner, in the task's session or in his Inbox, carries th
 the task's session made for it and kept with `lem task explainer`: the ask names the page's file
 (`Ask.explainer`), its stored question holds one line under its title with the board's link and
 the page's absolute path, and an ask of the Inbox attaches the page. The check is made in the
-write that decides the ask's place (`placed.py`): a page placed in the session or the Inbox with
-no explainer is refused, and so is any ask that names a page whose file is not there. An ask
-Lem takes for the owner reaches nobody and is not checked. A line, one bare yes or no or one
-question for his words, needs no explainer.
+write that decides the ask's place (`placed.py`; for the ask of a change of a criterion, whose
+place his help decides, before its file is stored, `app/asks/change_ask.py`): a page placed in
+the session or the Inbox with no explainer is refused, and so is any ask that names a page whose
+file is not there. An ask Lem takes for the owner reaches nobody and is not checked. A line, one
+bare yes or no or one question for his words, needs no explainer. Lem's question after his No on
+a change carries the explainer of the change's ask, with its line and its attachment
+(`change_follow.py`): it is written in the write of his answer, where no session makes a page.
 
 The link is chosen before that write, from the place the task stands in then (decision 19 of the
 plan): the board's local address for a page over the session at the Mac, its tailnet address for
@@ -19,12 +22,16 @@ address (no board that runs, or its door closed for the Inbox); the attachment c
 import re
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.kernel.errors import Refusal
+from lem.model.asks import place
 from lem.model.task import explainers
 
 if TYPE_CHECKING:
     from lem.model.task.explainer_address import Addresses
     from lem.records.asks import Ask
+    from lem.records.holds import HoldPlace
 
 CODE = "explainer-missing"
 PREFIX = "Explainer:"
@@ -68,6 +75,15 @@ def attached(ask: Ask) -> tuple[str, ...]:
     if ask.explainer is None:
         return ()
     return (explainers.relative(ask.explainer),)
+
+
+def placed_in(ask: Ask, slug: str, where: HoldPlace, *, found: bool) -> Ask:
+    """`ask` of the task `slug` in `where`, the session or the Inbox, which reach the owner,
+    with its explainer attached in the Inbox; refused when it may not reach him as it is
+    (`refused`, `found` whether the file of the explainer it names is there)."""
+    checked(ask, slug, found=found)
+    files = attached(ask) if where == place.IN_INBOX else ()
+    return replace(ask, place=where, attachments=files)
 
 
 def link_of(addresses: Addresses | None, *, inbox: bool) -> str | None:

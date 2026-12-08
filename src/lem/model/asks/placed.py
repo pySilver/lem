@@ -86,9 +86,7 @@ def placed(
     where = place.placed(record.task, busy)
     if where == "alone":
         return taken(record, ask, busy, now)
-    explaining.checked(ask, record.task.slug, found=found)
-    attached = explaining.attached(ask) if where == place.IN_INBOX else ()
-    ask = replace(ask, place=where, attachments=attached)
+    ask = explaining.placed_in(ask, record.task.slug, where, found=found)
     return kept.kept(record, ask), Placed(ask=ask)
 
 

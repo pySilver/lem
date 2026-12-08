@@ -99,8 +99,9 @@ def answered(
     """The record with the ask `after`, the answer written into `before`, and, when it records
     the owner's No to a change of his, the change back in the same write, at the moment of his
     answer, with Lem's question `follow` of what the criterion should say instead in the place
-    of `before` (`change_follow.py`); a task that ended, or criteria approved again after the
-    change, keep the criteria as they are and take no question."""
+    of `before`, with its attachment, the explainer they share (`change_follow.py`); a task that
+    ended, or criteria approved again after the change, keep the criteria as they are and take
+    no question."""
     record = kept.kept(record, after)
     found = backed(record, before, after)
     if found is None:
@@ -111,4 +112,6 @@ def answered(
     )
     if follow is None:
         return record
-    return kept.kept(record, replace(follow, place=before.place))
+    return kept.kept(
+        record, replace(follow, place=before.place, attachments=before.attachments)
+    )

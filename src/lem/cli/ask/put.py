@@ -61,7 +61,6 @@ import msgspec
 from lem.app.asks import (
     criteria_ask,
     criteria_put,
-    explained,
     inbox,
     put,
     put_alone,
@@ -69,7 +68,6 @@ from lem.app.asks import (
 )
 from lem.cli import board_bases, place
 from lem.cli.checks import Given, exactly_one
-from lem.store import places
 
 # The variable Claude Code sets in each command its session runs: the session's id.
 SESSION = "CLAUDE_CODE_SESSION_ID"
@@ -86,18 +84,12 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     explainer: str | None = None
 
 
-def named_of(folder: Path, call: Call) -> explained.Named:
-    """The explainer the call names, with the board's base addresses of its link."""
-    if call.explainer is None:
-        return explained.NONE
-    bases = board_bases.bases_of(places.workspace(folder))
-    return explained.Named(name=call.explainer, bases=bases)
-
-
 def given_of(folder: Path, call: Call) -> criteria_ask.Given:
     """What the call gives beside the criteria: its cards and its explainer."""
     cards = Path(call.cards).resolve() if call.cards else None
-    return criteria_ask.Given(cards=cards, explainer=named_of(folder, call))
+    return criteria_ask.Given(
+        cards=cards, explainer=board_bases.named_of(folder, call.explainer)
+    )
 
 
 def run(call: Call) -> put.Put | put_alone.Took:
@@ -109,7 +101,7 @@ def run(call: Call) -> put.Put | put_alone.Took:
         return criteria_put.put(
             folder, call.slug, claude, bound, given_of(folder, call)
         )
-    named = named_of(folder, call)
+    named = board_bases.named_of(folder, call.explainer)
     asked = recorded.Asked(
         path=Path(call.path or "").resolve(),
         replaces=call.replaces,

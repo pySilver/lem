@@ -9,7 +9,7 @@ write records back, the question's file is stored. When the write found the reco
 kept no question (the task ended, or the criteria were approved again meanwhile), its folder
 goes again, with its file and the copies of the criterion's pictures, so the next ask of that
 number finds its folder free. An answer to any other ask is written as it is, with no lock of
-asks.
+asks. The question carries the explainer page of the change's ask, with its line under its title.
 """
 
 from functools import partial
@@ -47,6 +47,20 @@ def no_of(record: Record, before: Ask | None, step: Step) -> change_back.Backed 
     return change_back.backed(kept.kept(record, after), before, after)
 
 
+def drafted_of(
+    state: Path, record: Record, before: Ask, found: change_back.Backed
+) -> change_follow.Drafted:
+    """Lem's question after the owner's No to the change's ask `before`, and its Markdown;
+    with the explainer of `before` and its line, when `before` names one: a criterion that makes
+    the question a page made `before` one too, and no session makes a page in the write of his
+    answer (`model/asks/change_follow.py`)."""
+    drafted = change_follow.drafted(record, found, clock.now())
+    if before.explainer is None:
+        return drafted
+    source = stored.text_of(state, record.task.slug, before)
+    return change_follow.explained(drafted, before, source)
+
+
 def stored_follow(
     state: Path, record: Record, before: Ask | None, step: Step
 ) -> Ask | None:
@@ -54,11 +68,10 @@ def stored_follow(
     the ask `before` records the owner's No to a change of his that the write records back;
     None otherwise."""
     found = no_of(record, before, step)
-    if found is None:
+    if before is None or found is None:
         return None
-    ask, text = change_follow.drafted(record, found, clock.now())
-    folder = places.task_folder(state, record.task.slug)
-    digest = stored.stored_in(text, folder, ask)
+    ask, text = drafted_of(state, record, before, found)
+    digest = stored.stored_in(text, places.task_folder(state, record.task.slug), ask)
     return made.bound(ask, digest, replaces=None, criteria=None)
 
 

@@ -80,9 +80,11 @@ there would, and the server withdraws the question in the Inbox at its next look
   build what he decided, in this session, from `handoff.md`, the breaker's document and that
   record. A
   criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, and
-  `--typed` when he typed his help here. The same write asks his Yes or No on it, a line here or
-  his Inbox thread, and its `say` is your line; until he answers, the pull request is not green
-  and no other change of that criterion is recorded (`criterion-asked`). His No records it back;
+  `--typed` when he typed his help here. The same write asks his Yes or No on it, here or in his
+  Inbox thread: a line, or a page when the criterion holds a picture, a table or a chart, which
+  takes `--explainer NAME` of a `--kind question` page made as above. Its `say` is your line;
+  until he answers, the pull request is not green and no other change of that criterion is
+  recorded (`criterion-asked`). His No records it back;
   Lem asks him there what it should say, also alone: never word it; only its work waits. Record
   his words the same way: Lem asks their Yes or No too. `lem ask show SLUG` has each.
 - **He leaves the talk with no decision**: leave the breaker on the record and wait in the task's
