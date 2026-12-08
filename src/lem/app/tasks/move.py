@@ -2,7 +2,8 @@
 
 The record is read through the release stop; the table refuses a move of an ended task, a
 lead's move over a task with its landing, a move over a park, a seat's block or the stop after
-review rounds that keep leaving a must-fix, and a move the table does not have. A drop goes
+review rounds that keep leaving a must-fix, and a move the table does not have; the write
+(`move_write.moved`) checks the holds and the stop again on the record it reads. A drop goes
 through `app/tasks/drop.py`, under the landing's step lock, and the drop of a feature drops its
 parts first (`app/tasks/drop_feature.py`).
 """
@@ -12,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.tasks import drop_feature, move_state, release
 from lem.kernel import clock
-from lem.model.task import ending, holds, table
+from lem.model.task import ending, move_write, table
 from lem.store import places, task_file, tasks
 
 if TYPE_CHECKING:
@@ -31,7 +32,7 @@ def change(
     if start_over is not None:
         record = ending.started_over(record, start_over)
         line = ending.start_over_line(start_over)
-    return holds.moved(record, status=status, line=line, now=now)
+    return move_write.moved(record, status=status, line=line, now=now)
 
 
 def checked(where: places.Workspace, record: Record, status: Status) -> None:

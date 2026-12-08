@@ -71,12 +71,11 @@ def slug_of(target: str, every: tuple[Record, ...], pattern: str) -> str | None:
 def refusal(record: Record, workspace: Workspace) -> errors.Refusal | None:
     """Why a task does not build now, with the way on: his "start SLUG now" for a queued
     task, the plans that wait for one that is not planned (a view of the readable records),
-    its hold, or the review's stop with no hold on it after an update."""
+    or its hold; the write (`move_write.moved`) refuses the review's stop with no hold on it
+    too."""
     task = record.task
     if task.status == PLANNED:
-        return table.refusal(task, "building", None) or table.unheld_stop(
-            record, "building"
-        )
+        return table.refusal(task, "building", None)
     shown = task_reads.visible(workspace.state)
     listed = ", ".join(row.slug for row in waiting(shown)) or "none"
     fix = f"build one whose plan waits (lem task build SLUG): {listed}"

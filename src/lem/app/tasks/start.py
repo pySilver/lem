@@ -15,7 +15,7 @@ from msgspec.structs import replace
 from lem.app import task_reads
 from lem.app.tasks import parts, release
 from lem.kernel import clock, errors
-from lem.model.task import holds, queue, table
+from lem.model.task import move_write, queue, table
 from lem.store import places, task_file, tasks
 
 if TYPE_CHECKING:
@@ -51,16 +51,15 @@ def started(
     landing finds them; a task that is no longer queued waits for none of them."""
     unqueued = replace(record, task=replace(record.task, after=kept, order=None))
     line = f'the owner\'s word: "{words}"'
-    return holds.moved(unqueued, status=status, line=line, now=now)
+    return move_write.moved(unqueued, status=status, line=line, now=now)
 
 
 def startable(record: Record) -> None:
-    """Refuse his word over a task that is not queued, that a park or a seat's block holds, or
-    that the stop after review rounds that keep leaving a must-fix holds, with its hold or with
-    none (`table.unheld_stop`)."""
+    """Refuse his word over a task that is not queued, or that a hold refuses
+    (`table.held_refusal`): a park, a seat's block or the stop's hold. The write
+    (`move_write.moved`) refuses the stop with no hold on the task too."""
     task = record.task
-    status = queue.started_in(task)
-    held = table.held_refusal(task, status) or table.unheld_stop(record, status)
+    held = table.held_refusal(task, queue.started_in(task))
     if held is not None:
         raise held
     if task.status != "queued":

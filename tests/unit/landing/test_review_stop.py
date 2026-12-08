@@ -21,7 +21,7 @@ from lem.model.landing.world import Due
 from lem.model.owner import due as owner_due
 from lem.model.owner.held import blocked_rows
 from lem.model.owner.looks import Look
-from lem.model.task import plan_read, red_base, table
+from lem.model.task import move_write, plan_read, red_base, table
 from lem.records.base import Frozen, Moment, Sha
 from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked
 from lem.records.journal.task import StateNoted
@@ -339,7 +339,8 @@ def test_the_stop_with_no_hold_after_an_update_refuses_every_move_but_a_drop(
         planned.planned(where, SLUG, Plan(path="", tasks=1))
     assert planning.value.code == "review-stop"
     assert tasks.read(where.state, SLUG).task.status == "landing"
-    assert table.gate(pr_242(), "dropped", ()) is None
+    dropped = move_write.moved(pr_242(), status="dropped", line="dropped", now=at(5))
+    assert dropped.task.status == "dropped"
 
 
 def test_the_stop_with_no_hold_on_a_planned_task_refuses_its_build(
@@ -398,6 +399,23 @@ def test_the_stop_with_no_hold_on_a_queued_task_refuses_the_owners_start(
         UNHELD_FIX,
     )
     assert tasks.read(where.state, SLUG).task.status == "queued"
+
+
+@pytest.mark.parametrize("status", ["queued", "planned", "shaping", "ready"])
+def test_every_move_into_a_build_meets_the_stop_with_no_hold_in_the_one_write(
+    status: Status,
+) -> None:
+    # the one place of the check: the write of `lem task move`, of his word that starts a
+    # queued task and of `lem task build`, whatever its caller checked before
+    record = pr_242()
+    stopped = replace(record, task=replace(record.task, status=status))
+    with pytest.raises(Refusal) as error:
+        move_write.moved(stopped, status="building", line="build", now=at(5))
+    assert (error.value.code, error.value.why, error.value.fix) == (
+        "review-stop",
+        f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
+        UNHELD_FIX,
+    )
 
 
 def test_a_planned_task_under_the_stop_with_no_hold_takes_its_hold_and_his_answer(
@@ -507,14 +525,19 @@ def test_a_hold_that_comes_first_with_the_stop_refuses_every_move_but_its_own_wa
     fix = red_base.way_on(SLUG, "fix-base")
     red = Blocked(why=red_base.WHY, fix=fix, after="fix-base", since=MOMENT)
     blocked = replace(record, task=replace(record.task, status="ready", hold=red))
-    assert table.gate(blocked, "building", ()) is not None
-    assert table.gate(blocked, "ready", ()) is None
+    with pytest.raises(Refusal) as building_past:
+        move_write.moved(blocked, status="building", line="build", now=at(5))
+    assert building_past.value.code == "review-stop"
+    lifted = move_write.moved(
+        blocked, status="ready", line="the base is green", now=at(5)
+    )
+    assert (lifted.task.status, lifted.task.hold) == ("ready", None)
 
 
 def test_another_hold_with_the_stop_keeps_its_own_way_on() -> None:
     seat = Blocked(why="the seat codex failed", fix="go on", seat="codex", since=MOMENT)
     other = replace(pr_242(), task=replace(pr_242().task, hold=seat))
-    assert table.gate(other, "ready", ()) is None
+    assert table.unheld_stop(other, "ready") is None
 
 
 def test_a_hold_of_another_kind_is_not_the_stops() -> None:

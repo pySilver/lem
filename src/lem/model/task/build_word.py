@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.task import holds
+from lem.model.task import move_write
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
@@ -18,7 +18,7 @@ if TYPE_CHECKING:
 
 def built(record: Record, *, line: str, now: Moment) -> Record:
     """The record with the task in `building` since `now`, the move with `line` in its journal,
-    and no stop after the plan."""
-    moved = holds.moved(record, status="building", line=line, now=now)
+    and no stop after the plan; refused as `move_write.moved` refuses a move into a build."""
+    moved = move_write.moved(record, status="building", line=line, now=now)
     task = replace(moved.task, plan_only=False, plan_only_word=False)
     return replace(moved, task=task)

@@ -7,7 +7,9 @@ start over, which only the landing's refusal names, `shaping` (the owner's stand
 the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, a
 seat's block by the owner's go on (`lem seat again`) or a drop, and the stop after review rounds
 that keep leaving a must-fix, with its hold, with none after an update or under another hold, by
-the owner's answer or a drop.
+the owner's answer or a drop. Each move of `lem task move`, of his word that starts a queued task
+and of `lem task build`, the three ways into a build, is written through `move_write.moved`, the
+one place that checks the holds and the stop for it, under the record's lock.
 """
 
 from types import MappingProxyType
@@ -167,12 +169,12 @@ def refusal(task: Task, status: Status, start_over: str | None) -> Refusal | Non
 
 def gate(record: Record, status: Status, every: tuple[Record, ...]) -> Refusal | None:
     """The refusals that read past the task: a queue a move may not go around (the owner's
-    word or the end of the task it waits for lifts it), a track that no longer changes
-    once the task's pull request exists, and the stop with no hold on the task
-    (`unheld_stop`), which a move out of the queue meets before the queue."""
+    word or the end of the task it waits for lifts it), and a track that no longer changes
+    once the task's pull request exists. The stop with no hold on the task is
+    `move_write.moved`'s."""
     task = record.task
     if task.status == "queued" and status in {"shaping", "building"}:
-        return unheld_stop(record, status) or queue.behind(task, every)
+        return queue.behind(task, every)
     pull = record.landing.pull if record.landing else None
     if status == "shaping" and pull is not None:
         return Refusal(
@@ -180,4 +182,4 @@ def gate(record: Record, status: Status, every: tuple[Record, ...]) -> Refusal |
             f"{task.slug} has its pull request {pull.url}: its track no longer changes",
             "a new request changes it (/lem new)",
         )
-    return unheld_stop(record, status)
+    return None
