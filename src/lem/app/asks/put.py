@@ -14,8 +14,8 @@ Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compare
 session's.
 
 The place is read again in the write that records the ask (`recorded.py`). A task that runs
-without the owner off the night's path (`model/owner/alone.py`, `unasked`) asks him nothing until
-its pull request: the place refuses the ask before its check, with nothing sent or written and no
+without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its
+pull request: the place refuses the ask before its check, with nothing sent or written and no
 Inbox that must run, and refuses it again in the write
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 5).
 """
@@ -80,7 +80,7 @@ def said(slug: str, ask: Ask) -> str:
 def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     """Check the ask, write it in its place, and send it as the session when its place is the
     Inbox, which must run then, before anything is written; refused in a task that runs without
-    the owner off the night's path, which asks him nothing."""
+    the owner, a night's too, which asks him nothing."""
     workspace = places.workspace(folder)
     text = checked.text_of(asked.path)
     record = release.checked(workspace.state, slug)

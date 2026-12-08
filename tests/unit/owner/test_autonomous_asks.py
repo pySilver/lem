@@ -2,10 +2,10 @@
 option for him (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 2
 and task 5): `lem ask put` in it is refused with nothing sent or written, and its criteria take
 the rule of `model/criteria/alone_approval.py`, the personas' read on either track with no skip,
-no `--small`, and `--alone` of the criteria that read read. A night's task keeps its own path:
-its questions go to his Inbox, and its approval is `approvers.by_night`: `--small` refused for a
-request the night opened, and `--alone` with no read of the personas. A task that runs with him
-has no `--alone`."""
+no `--small`, and `--alone` of the criteria that read read. A night's task asks him nothing
+either (decision 40 of the task), and keeps its own approval, `approvers.by_night`: `--small`
+refused for a request the night opened, and `--alone` with no read of the personas. A task that
+runs with him has no `--alone`."""
 
 from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING
@@ -71,9 +71,9 @@ def task(**fields: object) -> Task:
         ({"mode": "with-owner", "mode_since": LATER}, None),
         (
             {"autonomous": True, "night": NIGHT, "mode": "alone", "mode_since": OPEN},
-            None,
+            "autonomous",
         ),
-        ({"night": NIGHT, "mode": "alone", "mode_since": OPEN}, None),
+        ({"night": NIGHT, "mode": "alone", "mode_since": OPEN}, "autonomous"),
         ({"night": NIGHT, "mode": "alone", "mode_since": LATER}, "autonomous"),
     ],
     ids=[
@@ -81,8 +81,8 @@ def task(**fields: object) -> Task:
         "a task the key opened asks nothing",
         "a task he sent alone on 0.4.26 asks nothing",
         "a task he took back on 0.4.26 is asked",
-        "a night's task keeps the night's path",
-        "a night's task of 0.4.26 keeps the night's path",
+        "a night's task asks nothing",
+        "a night's task of 0.4.26 asks nothing",
         "a night's task of 0.4.26 he sent alone again asks nothing",
     ],
 )
@@ -214,7 +214,7 @@ def nights(checkout: Path) -> Record:
     return tasks.create(checkout / places.STATE, replace(made, task=shaped))
 
 
-def test_a_nights_task_keeps_by_night_with_its_small_and_its_inbox(
+def test_a_nights_task_keeps_by_night_and_asks_the_owner_nothing(
     tmp_path: Path,
 ) -> None:
     checkout = asks.workspace(tmp_path / "shop")
@@ -224,8 +224,12 @@ def test_a_nights_task_keeps_by_night_with_its_small_and_its_inbox(
     assert refused(checkout, approve.Asked(by="lem", path=path)) == "not-his"
     made = approve.approved(checkout, BUTTON, approve.Asked(by="alone", path=path))
     assert (made.by, made.size) == ("alone", "small")
+    before = tasks.read(checkout / places.STATE, BUTTON)
     inbox = FakePlannotator(session=asks.SESSION)
-    put_question(checkout, inbox)
-    (ask,) = tasks.read(checkout / places.STATE, BUTTON).task.asks
-    assert ask.place == "inbox"
-    assert len(inbox.messages) == 1
+    with pytest.raises(Refusal) as caught:
+        put_question(checkout, inbox)
+    assert caught.value.code == "autonomous"
+    after = tasks.read(checkout / places.STATE, BUTTON)
+    assert inbox.messages == []
+    assert after.task.asks == ()
+    assert after.revision == before.revision

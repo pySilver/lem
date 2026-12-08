@@ -44,11 +44,12 @@ text that flagged or split a criterion refuses the ask without its card, and so 
 of a grilling of this text. His answer is recorded by `lem criteria approve` or `change --typed`
 with `--question`.
 
-In a task that runs without the owner off the night's path (the key `--auto` opened it, or it
-went alone by his word on Lem 0.4.26), the ask is refused, and nothing is sent or written: the
+In a task that runs without the owner (the key `--auto` or the night opened it, or it went alone
+by his word on the release before), the ask is refused, and nothing is sent or written: the
 session decides each question from the project's settings and notes and logs it with `lem
-decisions log SLUG --by lem`. The criteria's ask is refused there too: they take the personas'
-read and `lem criteria approve SLUG --file FILE --alone`.
+decisions log SLUG --by lem`. The criteria's ask is refused there too, but in a night's task,
+whose criteria keep the night's rule; either way the session approves them with `lem criteria
+approve SLUG --file FILE --alone` and asks nothing.
 """
 
 import os

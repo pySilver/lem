@@ -173,7 +173,7 @@ def test_his_go_alone_after_his_with_me_on_a_nights_task_asks_him_nothing_more(
     world = alone_world.world_of(tmp_path / "shop")
     opened = nights_task(world.checkout).task
     assert rule.alone(opened) == rule.Alone(alone=True, by="night")
-    assert rule.unasked(opened) is None
+    assert rule.unasked(opened) is not None
     world.worded("with-me", WITH_ME, TIDY)
     assert rule.alone(world.read(TIDY).task) == rule.Alone(alone=False)
     world.worded("alone", GO_ALONE, TIDY)
@@ -182,17 +182,14 @@ def test_his_go_alone_after_his_with_me_on_a_nights_task_asks_him_nothing_more(
     put_refused(world, TIDY)
 
 
-def test_a_nights_task_with_no_word_of_his_keeps_the_nights_path(
+def test_a_nights_task_with_no_word_of_his_keeps_the_nights_path_and_asks_nothing(
     tmp_path: Path,
 ) -> None:
+    """A night's task asks the owner nothing either (decision 40 of
+    `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`)."""
     world = alone_world.world_of(tmp_path / "shop")
     nights_task(world.checkout)
-    sent = len(world.inbox.messages)
-    path = asks.ask_file(world.checkout.parent / "session", NEXT_QUESTION)
-    asked = recorded.Asked(path=path, claude=asks.SESSION)
-    done = put.put(world.checkout, TIDY, asked, world.inbox)
-    assert isinstance(done, put.Put)
-    assert len(world.inbox.messages) == sent + 1
+    put_refused(world, TIDY)
     assert rule.alone(world.read(TIDY).task) == rule.Alone(alone=True, by="night")
 
 
@@ -222,7 +219,7 @@ def test_a_nights_go_on_that_lem_0_4_24_wrote_keeps_the_nights_path(
     tasks.create(state, replace(old, release="0.4.24"))
     read = tasks.read(state, "tidy-export-names-2").task
     assert rule.alone(read) == rule.Alone(alone=True, by="night")
-    assert rule.unasked(read) is None
+    assert rule.unasked(read) is not None
     said = replace(old.task, slug="tidy-export-names-3", mode_since=WITH_ME)
     tasks.create(state, replace(old, release="0.4.25", task=said))
     newer = tasks.read(state, "tidy-export-names-3").task

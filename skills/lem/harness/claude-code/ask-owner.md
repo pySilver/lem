@@ -44,7 +44,7 @@ it in the write that records the ask, and no later word moves it.
   request, his order, its interview or its criteria wait for his answer. The ask waits in this session alone: one line in the terminal or one page over the
   session (below). Nothing goes to his Inbox, now or later, and no Inbox has to run. When he leaves
   the Mac, the question waits here for him.
-- **Every other ask**: past his yes, a fact or a step of his, a task of the night. It goes to the
+- **Every other ask**: past his yes, a fact or a step of his. It goes to the
   task's thread in his Inbox alone, as this session, and no page opens at the Mac (`lem ask page`
   refuses it, `ask-in-inbox`). Its `say` is one line: the questions, the thread's link, and "or type your answer
   here". Say it as it is, and ask nothing more. With no Inbox that runs it refuses
@@ -61,11 +61,9 @@ it in the write that records the ask, and no later word moves it.
 
 **In an autonomous task** (`autonomous` is true in `lem task show SLUG`: the key `--auto` or the
 scheduled night opened it, and it runs without him to a pull request whose merge is his), ask him
-nothing. Off the night, `lem ask put` refuses every ask with `autonomous` and writes nothing:
+nothing. `lem ask put` refuses every ask with `autonomous` and writes nothing:
 decide the question from the project's settings and notes, and log it as its fix says, `lem
-decisions log SLUG --by lem`. Its criteria take "Without him" of `stages/interview.md`. A task of
-the night asks nothing in its shape either (`stages/interview.md`, "Without him"); any other
-question of it goes to his Inbox.
+decisions log SLUG --by lem`. Its criteria take "Without him" of `stages/interview.md`.
 
 **A line or a page.** Lem tells the kind from the file, never from your word:
 

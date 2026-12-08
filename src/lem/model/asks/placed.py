@@ -3,14 +3,15 @@
 
 The place is read inside the write that records the ask, from the record it changes at that moment,
 never before it. In a talk the ask waits in the session, and nothing sends it; otherwise in the
-Inbox, where its send follows the write. A task that runs without the owner off the night's path
-puts no ask: the place refuses it before the write and in it (`place.placed`).
+Inbox, where its send follows the write. A task that runs without the owner, a night's too, puts
+no ask: the place refuses it before the write and in it (`place.placed`).
 
 A page placed in the session or the Inbox carries its explainer, and the write refuses one that
 lacks it (`explaining.py`).
 
 The criteria's ask is no question such a task puts either: it is refused in its write
-(`model/criteria/alone_approval.py`).
+(`model/criteria/alone_approval.py`), but in a night's task, whose criteria keep their own rule
+(`approvers.by_night`) and which `stages/new.md` approves with `--alone`.
 """
 
 from typing import TYPE_CHECKING

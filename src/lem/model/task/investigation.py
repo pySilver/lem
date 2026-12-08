@@ -5,8 +5,8 @@ whether the bug was reproduced. Its record ends the investigation's span. A bug 
 reproduced waits for one more fact from the owner, whose one place is the server's message in his
 Inbox: its question (each try in a few words, and the one fact asked) is the hold's line, which
 the message shows (`docs/plans/2026-12-05-one-question-one-place.md`, task 3). A task that runs
-without him off the night's path (`model/owner/alone.py`, `unasked`) holds nothing for the fact:
-its session ends it as answered, with the fact it lacks in the line
+without him, a night's too (`model/owner/alone.py`, `unasked`), holds nothing for the fact: its
+session ends it as answered, with the fact it lacks in the line, and logs that end
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 2)."""
 
 from types import MappingProxyType

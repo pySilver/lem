@@ -2,10 +2,11 @@
 `--auto` or a night opened it, or it went alone by the owner's word on Lem 0.4.26)
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, tasks 1, 3 and 5).
 
-A night's task takes the night's path while it runs without him from its open (`night_path`).
-Any other task that runs without him asks him nothing until its pull request (`unasked`): Lem
-takes no option for him, and the session decides each question from the project's settings and
-notes and logs it. The machine's word "busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a
+A night's task takes the night's path while it runs without him from its open (`night_path`),
+which keeps its own approval of the criteria (`model/criteria/approvers.py`, `by_night`). Every
+task that runs without him, a night's too, asks him nothing until its pull request (`unasked`):
+Lem takes no option for him, and the session decides each question from the project's settings
+and notes and logs it. The machine's word "busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a
 task it sent alone goes on with him (task 3).
 """
 
@@ -51,10 +52,10 @@ def alone(task: Task) -> Alone:
 
 
 def unasked(task: Task) -> Refusal | None:
-    """The refusal of a question to the owner in a task that runs without him off the night's
-    path, or None: such a task asks him nothing until its pull request, and Lem takes no option
-    for him; a night's task keeps its own path."""
-    if alone(task).by != "word":
+    """The refusal of a question to the owner in a task that runs without him, a night's too,
+    or None: such a task asks him nothing until its pull request, and Lem takes no option for
+    him."""
+    if not alone(task).alone:
         return None
     slug = task.slug
     return Refusal(

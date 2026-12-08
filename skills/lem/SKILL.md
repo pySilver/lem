@@ -288,9 +288,9 @@ background and a wake-up from the board's server.
   key `--auto` at the end of `/lem new` (`stages/new.md`, "Open the task"), or a night, opens an
   autonomous task, and no later word changes the way a task runs (`stages/correct.md`, "A word to
   go alone"). An autonomous task decides its questions from the project's settings and notes,
-  and logs them with `lem decisions log SLUG --by lem`. A night's task can still put a question
-  outside its interview and criteria to his Inbox (`ask-owner`). It is his to merge, also when
-  its pull request is green: the merge agent writes its review and calls him.
+  and logs them with `lem decisions log SLUG --by lem`. It sends none of those questions
+  (`ask-owner`). It is his to merge, also when its pull request is green: the merge agent writes
+  its review and calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.

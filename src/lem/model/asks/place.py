@@ -6,8 +6,8 @@ In a talk the question waits only in the task's session: a line in its terminal,
 it. A talk is a task that runs with the owner (it goes alone by no cause, `model/owner/alone.py`,
 and takes no night's path) while his answer is awaited on its request, its order, its interview or
 its criteria. Every other question goes to the task's thread in his Inbox only: past his yes, a
-wait of his on a fact, a step or a plan, a night's task. A task that runs without him off the
-night's path asks him nothing, and its question takes no place: `placed` refuses it
+wait of his on a fact, a step or a plan. A task that runs without him, a night's too, asks him
+nothing, and its question takes no place: `placed` refuses it
 (`alone.unasked`). The owner's Yes or No on a criterion his help on a breaker changed has a rule of
 its own (`model/asks/change_ask.py`): the task's session when he typed that help there, else the
 task's thread in his Inbox, also while the task runs without him, since the change is his own; it
@@ -56,7 +56,7 @@ def talk(task: Task) -> bool:
 
 def placed(task: Task) -> Placed:
     """Where a question of the task goes now: the session in a talk, his Inbox otherwise;
-    refused in a task that runs without the owner off the night's path, which asks him nothing
+    refused in a task that runs without the owner, a night's too, which asks him nothing
     (`alone.unasked`)."""
     refusal = alone.unasked(task)
     if refusal is not None:

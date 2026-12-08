@@ -84,21 +84,19 @@ KEYED = MappingProxyType({"autonomous": True, "mode": "alone", "mode_since": MOM
 NIGHTS = MappingProxyType({**KEYED, "night": date(2026, 12, 7)})
 
 
-@pytest.mark.parametrize(
-    ("way", "held"), [(KEYED, False), (NIGHTS, True)], ids=["auto", "night"]
-)
-def test_a_task_the_key_opened_holds_nothing_for_the_fact_and_a_night_still_does(
-    tmp_path: Path, way: Mapping[str, object], *, held: bool
+@pytest.mark.parametrize("way", [KEYED, NIGHTS], ids=["auto", "night"])
+def test_a_task_the_key_or_the_night_opened_holds_nothing_for_the_fact(
+    tmp_path: Path, way: Mapping[str, object]
 ) -> None:
     """Criterion 2 of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`: an
-    autonomous task asks the owner nothing, so a bug it did not reproduce puts no `fact` hold
-    and says no line of his Inbox; a night's task keeps its hold and its Inbox send."""
+    autonomous task asks the owner nothing, a night's too (decision 40 of the task), so a bug it
+    did not reproduce puts no `fact` hold and says no line of his Inbox."""
     where = spaces.workspace(tmp_path / "shop")
     spaces.made(where, SLUG, status="building", **way)
     served(where.checkout)
     ran = lem(*FIX, "--question", QUESTION, cwd=where.checkout)
     assert ran.code == 0, ran
     hold = spaces.read(where, SLUG).task.hold
-    assert (isinstance(hold, OwnerHold) and hold.on == "fact") is held
-    assert (ran.envelope().get("say") is not None) is held
+    assert not (isinstance(hold, OwnerHold) and hold.on == "fact")
+    assert ran.envelope().get("say") is None
     assert spaces.read(where, SLUG).task.investigation is not None

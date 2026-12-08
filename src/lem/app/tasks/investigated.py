@@ -1,7 +1,7 @@
 """`lem task investigated`: what the investigation of a bug or a question found, written after
 Lem read the investigator's report; it ends the investigation's span, and a bug that was not
 reproduced waits for one more fact from the owner, with its question in the hold's line, unless
-the task runs without him off the night's path (`model/task/investigation.py`)."""
+the task runs without him, a night's too (`model/task/investigation.py`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
