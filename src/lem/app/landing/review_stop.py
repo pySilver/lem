@@ -53,11 +53,22 @@ def said(folder: Path, slug: str, at: Moment, link: str | None) -> str | None:
     return line(slug, hold.why, link)
 
 
+def unlanded(record: Record) -> bool:
+    """Whether a move took the task out of its landing while the rule stops it, so that the
+    stop's own commands, `lem land stop` and `lem land answer`, take it past
+    `phases.settled`, which names the stop: its hold goes back and the owner's answer lifts
+    it."""
+    status = record.task.status
+    if status in phases.LANDS or status in phases.ENDS:
+        return False
+    return review_stop.stopped(record, out=True) is not None
+
+
 def put(record: Record, now: Moment) -> Record:
     """The record with the stop's hold back; the refusal when the landing names another
     step from the record alone, the rule does not stop the task, or another hold comes
     first."""
-    early = phases.settled(record)
+    early = None if unlanded(record) else phases.settled(record)
     if early is not None:
         raise say.not_due(record.task.slug, "stop", early)
     refusal = review_stop.refused(record)

@@ -132,13 +132,18 @@ def opened(record: Record, world: World) -> Due:
 def settled(record: Record) -> Due | None:
     """The due step that the record alone decides, with no look at git or the forge: a task
     not ready to land, one that ended, a landing after the forge's merge; None while the
-    landing prepares or its pull request is open, which the world decides."""
+    landing prepares or its pull request is open, which the world decides. A task not ready to
+    land that a move of the release before took out of its landing after the stop's round
+    gets the stop after review rounds that keep leaving a must-fix (`review_stop.stopped`)
+    while its rule holds; else nothing until it is ready."""
     landing = record.landing or Landing()
     status = record.task.status
     if status in ENDS:
         return ended(landing)
     if status not in LANDS:
-        return Due(step="none", why=f"the task is {status}: it lands once it is ready")
+        return stopped(record, out=True) or Due(
+            step="none", why=f"the task is {status}: it lands once it is ready"
+        )
     if landing.phase in {"merged", "ended"}:
         return after(record)
     return None

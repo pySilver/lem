@@ -24,7 +24,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import say, stop_files, stop_merge
+from lem.app.landing import review_stop, say, stop_files, stop_merge
 from lem.app.tasks import drop_feature, release
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
@@ -53,7 +53,7 @@ DROP_LINE = "the owner dropped it at the stop after review round {0}"
 def checked(record: Record, number: int, answer: StopWord) -> None:
     """Refuse the `answer` for the round `number` when the landing names another step from
     the record alone, or the stop takes no such answer for that round now."""
-    early = phases.settled(record)
+    early = None if review_stop.unlanded(record) else phases.settled(record)
     if early is not None:
         raise say.not_due(record.task.slug, "answer", early)
     refusal = stop_answer.refused(record, number, answer)

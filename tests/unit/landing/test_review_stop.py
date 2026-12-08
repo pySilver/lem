@@ -12,7 +12,7 @@ import msgspec
 import pytest
 from msgspec.structs import replace
 
-from lem.app.landing import following, review_changes, review_stop
+from lem.app.landing import following, review_changes, review_stop, stop_answer
 from lem.app.tasks import building, move, planned
 from lem.kernel.errors import Refusal
 from lem.model.landing import phases, review_run
@@ -59,6 +59,8 @@ FIX = (
     f"the owner answers with lem land answer {SLUG} --round 3 repair|merge|drop: repair "
     "once more, merge with the findings filed as backlog items, or drop"
 )
+# The way on of a move that the stop refuses while its hold is not on the task.
+UNHELD_FIX = f"lem land stop {SLUG} puts the stop's hold back for the owner's answer; a drop ends it"
 
 
 def at(minute: int) -> Moment:
@@ -330,7 +332,7 @@ def test_the_stop_with_no_hold_after_an_update_refuses_every_move_but_a_drop(
     assert (error.value.code, error.value.why, error.value.fix) == (
         "review-stop",
         f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
-        f"{FIX}; a drop ends it",
+        UNHELD_FIX,
     )
     with pytest.raises(Refusal) as planning:
         planned.planned(where, SLUG, Plan(path="", tasks=1))
@@ -352,9 +354,41 @@ def test_the_stop_with_no_hold_on_a_planned_task_refuses_its_build(
     assert (error.value.code, error.value.why, error.value.fix) == (
         "review-stop",
         f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
-        f"{FIX}; a drop ends it",
+        UNHELD_FIX,
     )
     assert tasks.read(where.state, SLUG).task.status == "planned"
+
+
+def test_a_planned_task_under_the_stop_with_no_hold_takes_its_hold_and_his_answer(
+    tmp_path: Path,
+) -> None:
+    # a move of the release before took the task to planned after its third round
+    where = workspace(tmp_path / "repo")
+    record = pr_242()
+    planned_task = replace(record, task=replace(record.task, status="planned"))
+    tasks.create(where.state, planned_task)
+    found = phases.settled(planned_task)
+    assert found == Due(
+        step="stop", why=f"{WHY}, and its hold is not on the task: it goes back"
+    )
+    assert following.following(SLUG, found).command == f"lem land stop {SLUG}"
+    assert owner_due.due_of(Look(record=planned_task)) == found
+    review_stop.run(where.checkout, SLUG, LINK)
+    stopped = tasks.read(where.state, SLUG)
+    assert stopped.task.status == "planned"
+    assert [(row.kind, row.task) for row in blocked_rows(Look(record=stopped))] == [
+        ("blocked", SLUG)
+    ]
+    assert owner_due.due_of(Look(record=stopped)) == Due(
+        step="wait", why=f"{WHY}; {FIX}"
+    )
+    stop_answer.run(where.checkout, SLUG, 3, "repair")
+    after = tasks.read(where.state, SLUG)
+    assert after.task.hold is None
+    assert phases.settled(after) == Due(
+        step="none", why="the task is planned: it lands once it is ready"
+    )
+    assert building.refusal(after, where) is None
 
 
 def test_another_hold_with_the_stop_keeps_its_own_way_on() -> None:

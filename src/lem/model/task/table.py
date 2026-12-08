@@ -73,29 +73,35 @@ def held_refusal(task: Task, status: Status) -> Refusal | None:
         )
     stopped = review_stop.waiting(task)
     if stopped is not None and status != DROPPED:
-        return stop_refusal(slug, stopped)
+        return stop_refusal(slug, stopped.why, stopped.fix)
     return None
 
 
-def stop_refusal(slug: str, hold: Blocked) -> Refusal:
+def stop_refusal(slug: str, why: str, fix: str) -> Refusal:
     """The refusal of a move while the stop after review rounds that keep leaving a must-fix
-    waits for the owner, with its hold's words."""
+    waits for the owner: the stop's `why`, and the way on `fix` before a drop."""
     return Refusal(
         "review-stop",
-        f"{slug} waits for the owner: {hold.why}, and only his answer lifts that stop",
-        f"{hold.fix}; a drop ends it",
+        f"{slug} waits for the owner: {why}, and only his answer lifts that stop",
+        f"{fix}; a drop ends it",
     )
 
 
 def unheld_stop(record: Record, status: Status) -> Refusal | None:
     """The stop's refusal of every move but a drop while the rule stops the task and no hold
     is on it: after an update across the third round, until `lem land stop` puts the hold
-    back. Another hold keeps its own way on."""
+    back, which its way on names, also for a task a move took out of its landing. Another
+    hold keeps its own way on."""
     task, landing = record.task, record.landing
     found = review_run.stop(landing) if landing else None
     if found is None or task.hold is not None or status == DROPPED:
         return None
-    return stop_refusal(task.slug, review_stop.hold_of(task.slug, found, task.since))
+    slug = task.slug
+    return stop_refusal(
+        slug,
+        review_stop.hold_of(slug, found, task.since).why,
+        f"lem land stop {slug} puts the stop's hold back for the owner's answer",
+    )
 
 
 def landing_refusal(

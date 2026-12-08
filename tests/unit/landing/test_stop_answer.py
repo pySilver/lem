@@ -300,6 +300,21 @@ def test_an_answer_behind_another_hold_is_refused_but_a_drop(tmp_path: Path) -> 
     assert tasks.read(where.state, SLUG).task.status == "dropped"
 
 
+def test_an_answer_takes_a_planned_task_that_the_stop_holds_and_refuses_one_it_does_not(
+    tmp_path: Path,
+) -> None:
+    # a move of the release before took the task to planned after its third round
+    planned = replace(pr_242(), task=replace(pr_242().task, status="planned"))
+    where = stored(tmp_path, planned)
+    stop_answer.run(where.checkout, SLUG, 3, "drop")
+    assert tasks.read(where.state, SLUG).task.status == "dropped"
+    clean = replace(planned, landing=replace(planned.landing or Landing(), reviews=()))
+    other = stored(tmp_path / "other", clean)
+    with pytest.raises(Refusal) as error:
+        stop_answer.run(other.checkout, SLUG, 3, "repair")
+    assert error.value.code == "not-due"
+
+
 def test_an_answer_to_a_task_that_ended_is_not_due(tmp_path: Path) -> None:
     ended = replace(pr_242(), task=replace(pr_242().task, status="dropped"))
     where = stored(tmp_path, ended)
