@@ -105,13 +105,13 @@ class Side(msgspec.Struct, frozen=True, kw_only=True):
     @property
     def ends(self) -> Ends:
         """The end of what each test printed on this side, in their order."""
-        return tuple(heard for _, heard in self.ran)
+        return tuple(end for _, end in self.ran)
 
     def heard(self, tests: Tests) -> Tests:
         """Each test with the file that keeps the end of what it printed on this side."""
         return tuple(
-            self.named(test, heard.name)
-            for test, (_, heard) in zip(tests, self.ran, strict=True)
+            self.named(test, end.name)
+            for test, (_, end) in zip(tests, self.ran, strict=True)
         )
 
     def named(self, test: RedTest, name: str) -> RedTest:
