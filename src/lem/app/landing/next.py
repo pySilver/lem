@@ -79,7 +79,6 @@ def due_now(folder: Path, slug: str, inbox_tip: str | None = None) -> Envelope:
     workspace = places.workspace(folder)
     record = step_release.observed(workspace.state, slug)
     due, squash = due_with(workspace, record)
-    step_release.reportable(record, due)
     then = parked(record, due)
     if then is None and due.step == review_fix.STEP:
         then = review_repair.following(workspace.state, record)

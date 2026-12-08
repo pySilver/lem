@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 import msgspec
 from msgspec.structs import replace
 
-from lem.app.landing import fixed_look, following, step_release
+from lem.app.landing import fixed_look, following
 from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Fault, Refusal
 from lem.model.landing.world import Due, Verb
@@ -45,7 +45,6 @@ class Ran(Frozen, frozen=True, kw_only=True):
 def ended(record: Record, outcome: Ran, say: str | None) -> Envelope:
     """What the command prints of `outcome`, for the task of `record`, with the line `say` of
     the run of the checks it took, or of the block its `start` wrote."""
-    step_release.reportable(record, outcome.due)
     then = None
     if outcome.refused is None and outcome.held is None:
         then = following.following(record.task.slug, outcome.due)

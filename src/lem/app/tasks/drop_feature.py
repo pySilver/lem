@@ -107,7 +107,7 @@ def feature_dropped(
     where: places.Workspace, slug: str, line: str, given: Ports | None = None
 ) -> table.Moved | Envelope:
     """Drop the task `slug`; a feature with each of its parts that has not ended first."""
-    before = release.checked(where.state, slug, ends=True)
+    before = release.checked(where.state, slug)
     drop.checked(before)
     found = parts_named(where, before.task)
     if not found:

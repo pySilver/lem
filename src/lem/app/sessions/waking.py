@@ -7,8 +7,7 @@ commit of origin's base it was for too (`Aim`), so that it is woken once for eac
 With no live session it opens one, as
 `open --why WHY`; but the owner's act on a task that then gets no session (a park) has nothing to
 wake, and is no refusal; and a thing of the task in the owner's Inbox opens no session, since it
-waits there for the session that comes. A task two releases back gets no line but the one
-after its merge, whose session cleans it up. The guard's status message is `guard_steps.status`.
+waits there for the session that comes. The guard's status message is `guard_steps.status`.
 """
 
 from typing import TYPE_CHECKING
@@ -16,9 +15,8 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.app.landing import clean_taken
-from lem.app.sessions import log, opening, queued, seen
+from lem.app.sessions import log, opening, seen
 from lem.app.sessions.acts import Wake, WakeWhy
-from lem.app.tasks import release
 from lem.records.base import Frozen, Moment
 from lem.store import tasks
 
@@ -89,8 +87,6 @@ def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     """Send the line for `aim` to the task's live session, or open one; the act on record
     names its head and its base."""
     why = aim.why
-    if why != "merged":
-        queued.release_stop(release.checked(here.where.state, slug).task)
     newest = log.newest_open(log.read(here.folder(slug)))
     pane = seen.look(here).carries(newest, now)
     if newest is None or pane is None:

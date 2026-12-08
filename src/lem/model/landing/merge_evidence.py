@@ -23,7 +23,6 @@ from lem.model.landing import (
 )
 from lem.model.landing.invariants import protected
 from lem.model.landing.world import Due, World
-from lem.model.task.release import guard
 from lem.model.task.table import held_refusal
 from lem.records.landing.record import Landing
 
@@ -42,12 +41,7 @@ def hold_refusal(record: Record) -> Refusal | None:
 
 def new_call_refusal(record: Record) -> Refusal | None:
     """Check the task's hold, review stop and careful call before a new call to the forge."""
-    return (
-        guard(record)
-        or hold_refusal(record)
-        or review_refusal(record)
-        or careful_refusal(record)
-    )
+    return hold_refusal(record) or review_refusal(record) or careful_refusal(record)
 
 
 def review_refusal(record: Record) -> Refusal | None:

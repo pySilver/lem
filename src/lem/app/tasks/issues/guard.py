@@ -1,5 +1,5 @@
 """The guards of a step of `lem issue` on a task, before any write: a project whose tracker is
-GitHub's, a task read through the release stop, a task of an issue of GitHub, in the status the
+GitHub's, a task of an issue of GitHub, in the status the
 step belongs to, that holds its issue itself, and whose issue is of origin's repository."""
 
 from typing import TYPE_CHECKING
@@ -72,7 +72,7 @@ def repository(issues: facts.Issues, ticket: Ticket, slug: str) -> str:
 def run_of(ports: Ports, where: Workspace, slug: str, step: status.IssueStep) -> Run:
     """The step `step` on the issue of the task `slug`, once every guard passed."""
     status.github(where.checkout)
-    record = release.checked(where.state, slug, ends=step != "start")
+    record = release.checked(where.state, slug)
     every = tasks.every(where.state)
     ticket = ticket_of(record.task, step, every)
     issues = facts.of(ports)

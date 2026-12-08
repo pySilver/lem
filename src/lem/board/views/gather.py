@@ -12,7 +12,6 @@ board says that the sessions are not known.
 
 from typing import TYPE_CHECKING
 
-from lem.app.owner import releases
 from lem.app.sessions import log
 from lem.board.views import (
     branch,
@@ -63,10 +62,10 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
 def records_of(
     state: Path, read: survey.Survey | None
 ) -> tuple[tuple[Record, ...], tuple[str, ...]]:
-    """The records of the state folder `state` that read (`read`, or read now), each with its
-    stops, and the line the board shows for each record that does not read."""
+    """The records of the state folder `state` that read (`read`, or read now), and the line
+    the board shows for each record that does not read."""
     read = survey.records(state) if read is None else read
-    return releases.with_stops(read.readable), survey.warnings(state, read.unread)
+    return read.readable, survey.warnings(state, read.unread)
 
 
 def seen_of(

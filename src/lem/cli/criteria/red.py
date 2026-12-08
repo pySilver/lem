@@ -2,11 +2,10 @@
 
     lem criteria red SLUG
 
-The run is written to the task's record and printed; a task begun two releases back stops first
-(`app/tasks/release.py`). A run that does not hold is refused in the words of its first test
-with a problem, as `criteria.main` on `main` exits 1 for it. A term, an interrupt or a hangup
-while it runs ends its tests and removes its worktrees, then refuses. The step `land-checks`
-owns it.
+The run is written to the task's record and printed. A run that does not hold is refused in the
+words of its first test with a problem, as `criteria.main` on `main` exits 1 for it. A term, an
+interrupt or a hangup while it runs ends its tests and removes its worktrees, then refuses. The step
+`land-checks` owns it.
 """
 
 from typing import TYPE_CHECKING

@@ -1,7 +1,8 @@
 """`lem task resume`: the owner's word to go on with a task he put aside (`stages/park.md`).
 
 A parked task comes back as it was. A dropped task goes on in a new task: from its breaker's
-handoff, or, when the release stop dropped it, as a new request on this release. A dropped task
+handoff, or, when it was dropped under the release stop of an older Lem, as a new request on
+this release. A dropped task
 whose journal retention folded into its summary is refused with its ask: the files a new task
 would go on from are gone.
 """
@@ -68,8 +69,8 @@ def dropped(where: places.Workspace, record: Record) -> park.Resumed:
 def resumed(folder: Path, slug: str) -> park.Resumed:
     """Bring back the parked task `slug`, or go on from the dropped one."""
     where = places.workspace(folder)
-    status = tasks.read(where.state, slug).task.status
-    record = release.checked(where.state, slug, ends=status == "dropped")
+    record = release.checked(where.state, slug)
+    status = record.task.status
     if isinstance(record.task.hold, Parked):
         return park.brought_back(where, record)
     if status == "dropped":

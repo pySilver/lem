@@ -6,13 +6,12 @@ criteria, the persona read, a fact or the order is the shape's, the fast track's
 breaker's and a plan's are the build's. Then a task on the fast track is `fast`; a queued task
 no lead started goes on in the shape; `queued`, `building` and `planned` are the build's;
 `ready`, `landing` and `open` the landing's. A landed or dropped task whose worktree is still
-there is in the landing, whose session cleans it up. A parked task, a task two releases back and
-an ended one get no session, and are refused with the way on.
+there is in the landing, whose session cleans it up. A parked task and an ended one get no
+session, and are refused with the way on.
 """
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.app.sessions import queued
 from lem.kernel.errors import Refusal
 from lem.records.holds import BreakerHold, OwnerHold, Parked
 
@@ -72,8 +71,8 @@ def held_phase(task: Task) -> Phase | None:
 
 
 def refused(task: Task, *, worktree: bool) -> None:
-    """Refuse a task that gets no session: parked, two releases back, or ended with no
-    worktree left (a landed or dropped task's session cleans up its worktree)."""
+    """Refuse a task that gets no session: parked, or ended with no worktree left (a landed or
+    dropped task's session cleans up its worktree)."""
     slug = task.slug
     if isinstance(task.hold, Parked):
         raise Refusal(
@@ -82,8 +81,6 @@ def refused(task: Task, *, worktree: bool) -> None:
             f"lem task resume {slug} brings it back",
         )
     cleans = task.status in {"landed", "dropped"} and worktree
-    if not cleans:
-        queued.release_stop(task)
     if task.status in ENDED and not cleans:
         raise Refusal(
             "ended",

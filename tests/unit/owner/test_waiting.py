@@ -301,16 +301,22 @@ def test_a_queued_task_needs_a_session_once_the_server_gave_its_turn() -> None:
     ]
 
 
-def test_a_task_two_releases_back_has_the_stops_one_row_only() -> None:
+def test_a_queued_task_an_older_lem_stopped_needs_its_session_and_no_stop(
+    tmp_path: Path,
+) -> None:
+    """The record holds the stop of an older Lem, and the store's read gives the task with no
+    hold (`store/old_stop.py`): the server gave its turn, so its session's row is his, with no
+    stop."""
+    where = workspace(tmp_path / "shop")
     stopped = ReleaseHold(
         began="0.9.0", running="1.1.0", say="drop, then resume", since=MOMENT
     )
-    task = seen(opened(), stop=stop())
-    task = replace(
-        task, record=replace(task.record, task=replace(task.record.task, hold=stopped))
-    )
-    found = waiting.rows((task,), now=NOW)
-    assert [(row.kind, row.say) for row in found] == [("blocked", "drop, then resume")]
+    made = record("last", status="queued", after=("first",), hold=stopped)
+    tasks.create(where.state, replace(made, release="0.9.0"))
+    found = Look(record=tasks.read(where.state, "last"))
+    first = look("first", status="landed")
+    turned = seen(found, session=gone(), turned=True)
+    assert rows(first, turned) == [("session", "session:last")]
 
 
 def test_a_parked_task_has_no_row() -> None:

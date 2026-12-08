@@ -22,7 +22,7 @@ from lem.kernel.errors import Refusal
 from lem.model.decisions import marks
 from lem.model.landing import merge
 from lem.model.owner import alone as rule
-from lem.model.task import merge_mark, release, resumes
+from lem.model.task import merge_mark, resumes
 from lem.records.asks import Ask, Question
 from lem.records.base import Frozen
 from lem.records.decisions import Taken
@@ -55,9 +55,8 @@ GO_ALONE = NIGHT_OPEN + timedelta(hours=7)
 # tidy-export-names-2, which still names the release before this one, which it began on.
 BREAKER_AT = NIGHT_OPEN + timedelta(hours=9)
 GONE_ON = "tidy-export-names-2"
-# The release before this one, from the place a release moves it, so that a release leaves
-# these cases green.
-BEFORE = release.BEFORE
+# A release before this one: no release stops a task, so the go-on needs only an older release.
+BEFORE = "0.4.27"
 CELL = "Keep an empty cell for a missing name?"
 NEXT_QUESTION = f"""# The names of the export
 

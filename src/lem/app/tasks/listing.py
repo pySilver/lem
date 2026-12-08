@@ -171,7 +171,7 @@ def listed(folder: Path, *, ended: bool) -> tuple[Row, ...]:
 
 
 def shown(folder: Path, slug: str) -> Row:
-    """One task; a read, which writes nothing, the release stop's hold neither."""
+    """One task; a read, which writes nothing."""
     where = places.workspace(folder)
     record = tasks.read(where.state, slug)
     line = first_line.said(where, record, named=True)

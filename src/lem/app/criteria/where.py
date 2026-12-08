@@ -70,9 +70,9 @@ def here_of(folder: Path, slug: str) -> Here:
 
 
 def acting_of(folder: Path, slug: str) -> Here:
-    """The places of the task `slug`, for a command that writes its record; refused, with the
-    hold `release`, when the task began two releases back (`app/tasks/release.py`). A command
-    that only shows takes `here_of`, as `lem task show` reads with no stop."""
+    """The places of the task `slug`, for a command that writes its record; refused when the
+    task's record does not read (`app/tasks/release.py`). A command that only shows takes
+    `here_of`."""
     here = here_of(folder, slug)
     release.checked(here.workspace.state, slug)
     return here

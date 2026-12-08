@@ -1,6 +1,5 @@
 """Where the owner answers what waits for him in a task (`board_model.answer_of` on `main`): in
-the task's own session; for a task queued after a dropped one, in any Lem session; for a task two
-releases back, the stop's message.
+the task's own session; for a task queued after a dropped one, in any Lem session.
 
 The words of each wait of his own hold are `held.py`'s.
 """
@@ -8,8 +7,7 @@ The words of each wait of his own hold are `held.py`'s.
 from typing import TYPE_CHECKING
 
 from lem.board.views.panel import held
-from lem.board.views.rule import ENDED
-from lem.records.holds import Blocked, BreakerHold, OwnerHold, ReleaseHold
+from lem.records.holds import Blocked, BreakerHold, OwnerHold
 
 if TYPE_CHECKING:
     from lem.model.owner.looks import Rows
@@ -23,8 +21,6 @@ def answer(task: Task, after: tuple[str, ...] = ()) -> str:
     """Where the owner answers the task; `after` names the dropped task it was queued
     behind."""
     hold = task.hold
-    if isinstance(hold, ReleaseHold) and task.status not in ENDED:
-        return hold.say
     if after:
         return dropped(task.slug, after)
     if isinstance(hold, BreakerHold):

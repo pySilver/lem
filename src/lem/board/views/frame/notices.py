@@ -7,7 +7,7 @@ from lem.board.inputs.names import task_href, title_of
 from lem.board.inputs.sidebar import Notice
 from lem.board.views import telling, words
 from lem.model.landing import review_stop
-from lem.records.holds import Blocked, ReleaseHold
+from lem.records.holds import Blocked
 
 if TYPE_CHECKING:
     from lem.board.views.frame.counted import Counted
@@ -29,19 +29,18 @@ def notices(world: World, counts: Counted) -> tuple[Notice, ...]:
 
 
 def stopped(seen: Seen) -> bool:
-    """Whether a task that did not end is blocked, or began two releases back; a task the
-    review's stop holds waits for the owner's answer, and is not blocked."""
+    """Whether a task that did not end is blocked; a task the review's stop holds waits for
+    the owner's answer, and is not blocked."""
     task = seen.record.task
     ended = task.status in {"landed", "answered", "dropped"}
-    held = isinstance(task.hold, Blocked | ReleaseHold)
+    held = isinstance(task.hold, Blocked)
     return not ended and held and review_stop.waiting(task) is None
 
 
 def blocked(world: World, seen: Seen) -> Notice:
     """The notice of a blocked task, with its line."""
     task = seen.record.task
-    hold = task.hold
-    line = hold.say if isinstance(hold, ReleaseHold) else telling.said(seen.record)
+    line = telling.said(seen.record)
     said = words.capital(line) if line else "No line is on record."
     return Notice(
         id=f"notice-blocked-{task.slug}",

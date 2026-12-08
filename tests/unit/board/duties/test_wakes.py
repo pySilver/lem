@@ -336,7 +336,7 @@ def test_a_conflict_of_an_approval_behind_the_front_is_woken_once_it_holds_the_f
     assert wakes(here, "task-d") == [("conflict", None), ("conflict", TIP)]
 
 
-def test_a_task_two_releases_back_is_not_woken(tmp_path: Path) -> None:
+def test_a_task_an_older_lem_stopped_is_woken_for_its_conflict(tmp_path: Path) -> None:
     here = here_of(tmp_path)
     found = opened(here, SLUG, proposed=proposed())
     hold = ReleaseHold(
@@ -346,7 +346,21 @@ def test_a_task_two_releases_back_is_not_woken(tmp_path: Path) -> None:
     tasks.update(here.where.state, SLUG, lambda one: replace(one, task=task), 1)
     looked(here, SLUG, "CONFLICTING")
     conflict.tick(duty_of(here, HOUR))
-    assert wakes(here) == []
+    assert wakes(here) == [("conflict", None), ("conflict", TIP)]
+
+
+def test_a_queued_task_an_older_lem_stopped_gets_its_turn(tmp_path: Path) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, "first", status="landed", since=LATER)
+    found = made(here, status="queued", after=("first",), lead="builder")
+    hold = ReleaseHold(
+        began="0.1.0", running="0.3.0", say="it began two releases back", since=MOMENT
+    )
+    task = replace(found.task, hold=hold)
+    tasks.update(here.where.state, SLUG, lambda one: replace(one, task=task), 1)
+    queue.tick(duty_of(here, HOUR))
+    assert wakes(here) == [("queue", None)]
 
 
 def test_a_queued_task_gets_its_turn_once_when_its_tasks_ended(tmp_path: Path) -> None:
@@ -427,7 +441,7 @@ def test_no_queued_task_opens_while_the_terminal_cannot_say_which_sessions_live(
     assert wakes(here) == [("queue", None)]
 
 
-def test_the_release_stop_prevents_conflict_but_permits_cleanup(
+def test_a_task_begun_two_releases_back_is_woken_for_its_conflict_and_its_merge(
     tmp_path: Path,
 ) -> None:
     here = here_of(tmp_path)
@@ -436,7 +450,7 @@ def test_the_release_stop_prevents_conflict_but_permits_cleanup(
     path.write_bytes(tasks.encode(replace(found, release="0.2.0")))
     looked(here, SLUG, "CONFLICTING")
     conflict.tick(duty_of(here, HOUR))
-    assert wakes(here) == []
+    assert wakes(here) == [("conflict", None), ("conflict", TIP)]
 
     worktree(here)
     current = tasks.read(here.where.state, SLUG)
@@ -447,7 +461,7 @@ def test_the_release_stop_prevents_conflict_but_permits_cleanup(
         current.revision,
     )
     conflict.tick(duty_of(here, HOUR + timedelta(minutes=1)))
-    assert wakes(here) == [("merged", None)]
+    assert wakes(here) == [("conflict", None), ("conflict", TIP), ("merged", None)]
 
 
 def test_a_damaged_task_it_does_not_name_leaves_the_queued_turn_and_one_it_names_holds_it(

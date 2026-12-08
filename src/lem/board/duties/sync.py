@@ -14,7 +14,6 @@ each landing step fetches. With no feature on record, the duty makes no git call
 
 from typing import TYPE_CHECKING
 
-from lem.app.owner import releases
 from lem.app.tasks import bases
 from lem.board.duties import queue, wakes
 from lem.store import survey
@@ -45,7 +44,7 @@ def tick(duty: Duty) -> None:
 def waiting(duty: Duty) -> list[Record]:
     """The features that wait for their parts; none, with no git call, when no part names a
     feature."""
-    records = releases.with_stops(survey.records(duty.state).readable)
+    records = survey.records(duty.state).readable
     named = {record.task.part_of for record in records} - {None}
     if not named:
         return []

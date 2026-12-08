@@ -1,5 +1,6 @@
 """Read a task file and name the files that a workspace scan reads. A record of the release
-before is read in the form this release writes where the two differ (`night_form.py`)."""
+before is read in the form this release writes where the two differ (`night_form.py`), and the
+release stop of an older Lem is read gone (`old_stop.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -7,7 +8,7 @@ import msgspec
 
 from lem.kernel.errors import Fault, Refusal
 from lem.records.record import Record
-from lem.store import guard, night_form, places
+from lem.store import guard, night_form, old_stop, places
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -77,7 +78,7 @@ def read(path: Path) -> Record:
     named = record.task.slug
     if named != slug or not places.SLUG.fullmatch(slug):
         raise Fault(f"{path} is no task record for {slug}: it names {named}")
-    return night_form.read(record)
+    return old_stop.read(night_form.read(record))
 
 
 def required(path: Path) -> Record:

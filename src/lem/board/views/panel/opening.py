@@ -1,7 +1,7 @@
 """Whether a click on a task opens a session of it first (`board_model.opens_session` on
 `main`): nothing says its session lives, or it lives and the guard logged its stop; and `lem
-session open` would take it (`phase_or_none`: not parked, not two releases back, not ended
-unless its worktree stays for the cleanup), and its dependencies allow the session to open."""
+session open` would take it (`phase_or_none`: not parked, not ended unless its worktree stays
+for the cleanup), and its dependencies allow the session to open."""
 
 from typing import TYPE_CHECKING
 
