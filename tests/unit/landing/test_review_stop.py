@@ -16,12 +16,13 @@ from lem.app.landing import following, review_changes, review_stop
 from lem.kernel.errors import Refusal
 from lem.model.landing import phases, review_run
 from lem.model.landing import review_stop as stop_hold
+from lem.model.landing.world import Due
 from lem.model.owner import due as owner_due
 from lem.model.owner.held import blocked_rows
 from lem.model.owner.looks import Look
 from lem.model.task import table
 from lem.records.base import Frozen, Moment, Sha
-from lem.records.holds import Blocked, Parked
+from lem.records.holds import Blocked, BreakerHold, Parked
 from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import Standing
 from lem.records.landing.record import Landing, StopAnswer
@@ -252,6 +253,31 @@ def test_a_move_that_cleared_the_hold_leaves_the_stop_and_next_names_lem_land_st
     assert found.step == "stop"
     assert found.why == f"{WHY}, and its hold is not on the task: it goes back"
     assert following.following(SLUG, found).command == f"lem land stop {SLUG}"
+
+
+def test_another_hold_first_names_its_own_way_on_and_never_lem_land_stop() -> None:
+    seat = Blocked(
+        why="the seat codex failed: the model is not on this machine",
+        fix=f"lem seat again {SLUG} once the owner has fixed it",
+        seat="codex",
+        since=MOMENT,
+    )
+    other = f"{WHY}, after another hold of the task: {seat.why}; {seat.fix}"
+    preparing = replace(pr_242(), task=replace(pr_242().task, hold=seat))
+    assert phases.due(preparing, world()) == Due(step="wait", why=other)
+    reviews = (attempt(1, 11), attempt(2, 9), attempt(3, 2))
+    opened = task("open", **{**OPENED, "reviews": reviews})
+    opened = replace(opened, task=replace(opened.task, hold=seat))
+    assert phases.due(opened, world(pull=SEEN)) == Due(step="wait", why=other)
+    parked = replace(pr_242(), task=replace(pr_242().task, hold=Parked(since=MOMENT)))
+    found = phases.due(parked, world())
+    assert found.step == "wait"
+    assert found.why.endswith(f"lem task resume {SLUG} brings it back on his word")
+    breaker = BreakerHold(number=1, since=MOMENT)
+    broken = replace(pr_242(), task=replace(pr_242().task, hold=breaker))
+    found = phases.due(broken, world())
+    assert found.step == "wait"
+    assert found.why.endswith(f"lem waiting names the way on of {SLUG}'s hold")
 
 
 def test_the_board_and_the_list_of_waits_show_the_stop_as_the_owners_block() -> None:

@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import repair_limit, review_run
+from lem.model.landing import other_hold, repair_limit, review_run
 from lem.model.landing.world import Due
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
@@ -81,10 +81,10 @@ def blocked(record: Record, now: Moment) -> Record:
 def stopped(record: Record) -> Due | None:
     """The stop's step, before the rows of a landing (after the repair limit, `ahead`, and on an
     open request after the forge's own answer, `phases.pending`): the wait for the owner while
-    the stop's hold is on the task, else `lem land stop`, which puts it back. While the rule
-    does not stop the task, a new round when the owner answered "repair once more" after the
-    proposal of an open request with no hold (`review_run.repaired`), so that the fix he asked
-    for gets its round; else None."""
+    the stop's hold is on the task, the wait on another hold that comes first (`other_hold`), else
+    `lem land stop`, which puts it back. While the rule does not stop the task, a new round when
+    the owner answered "repair once more" after the proposal of an open request with no hold
+    (`review_run.repaired`), so that the fix he asked for gets its round; else None."""
     landing = record.landing or Landing()
     found = review_run.stop(landing)
     task = record.task
@@ -94,6 +94,8 @@ def stopped(record: Record) -> Due | None:
     if hold is not None:
         return Due(step="wait", why=f"{hold.why}; {hold.fix}")
     why = hold_of(task.slug, found, task.since).why
+    if task.hold is not None and waiting(task) is None:
+        return Due(step="wait", why=f"{why}, {other_hold.after(task)}")
     return Due(step="stop", why=f"{why}, and its hold is not on the task: it goes back")
 
 
