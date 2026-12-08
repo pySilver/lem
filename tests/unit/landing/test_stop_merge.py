@@ -39,14 +39,22 @@ from lem.model.landing import (
 from lem.model.landing import stop_answer as answer_rule
 from lem.model.landing.world import Held
 from lem.ports.forge_facts import Pull
-from lem.records.base import Frozen, Moment
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import ReasonKey
 from lem.records.landing.record import Landing, StopAnswer
 from lem.records.landing.review import Filed, Finding
 from lem.store import tasks
-from unit.landing.test_review_stop import FIX, SLUG, WHY, at, attempt, held, pr_242
+from unit.landing.test_review_stop import (
+    FIX,
+    SLUG,
+    WHY,
+    LandingBefore,
+    at,
+    attempt,
+    held,
+    pr_242,
+)
 from unit.landing.worlds import BRANCH, CHECKED, world
 from unit.task.spaces import workspace
 
@@ -55,6 +63,7 @@ if TYPE_CHECKING:
 
     from lem.app import wiring
     from lem.model.landing.world import PullSeen, World
+    from lem.records.base import Moment
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -571,25 +580,23 @@ def test_repair_after_a_refused_push_keeps_the_items_and_drops_their_places(
 # ---- the release before ----
 
 
-class OldAnswer(Frozen, frozen=True, kw_only=True):
-    """`StopAnswer` as the release before writes and reads it."""
-
-    round: int
-    answer: str
-    at: Moment
-
-
-def test_criterion_11_the_release_before_reads_past_the_tip_and_contract_of_an_answer() -> (
+def test_criterion_11_the_release_before_reads_past_a_merge_answer_and_finds_each_old_key() -> (
     None
 ):
-    new = StopAnswer(round=3, answer="merge", at=ANSWERED, tip=AFTER, contract="c")
-    old = msgspec.json.decode(msgspec.json.encode(new), type=OldAnswer)
-    assert (old.round, old.answer, old.at) == (3, "merge", ANSWERED)
-    written = msgspec.json.encode(OldAnswer(round=3, answer="repair", at=ANSWERED))
-    read = msgspec.json.decode(written, type=StopAnswer)
-    assert (read.tip, read.contract) == (None, None)
-    assert set(msgspec.json.decode(msgspec.json.encode(new))) >= {
-        "round",
-        "answer",
-        "at",
-    }
+    answer = StopAnswer(
+        round=3,
+        answer="merge",
+        at=ANSWERED,
+        tip=AFTER,
+        contract="c",
+        review_seen=ANSWERED,
+    )
+    made = replace(stopped(TIP).landing or Landing(), answers=(answer,))
+    written = msgspec.json.encode(made)
+    unanswered = msgspec.json.encode(replace(made, answers=()))
+    new = msgspec.json.decode(written, type=dict[str, object])
+    old = msgspec.json.decode(unanswered, type=dict[str, object])
+    assert set(new) - set(old) == {"answers"}
+    assert {key: new[key] for key in old} == old
+    before = msgspec.json.decode(written, type=LandingBefore)
+    assert before == msgspec.json.decode(unanswered, type=LandingBefore)
