@@ -6,11 +6,11 @@ that is already open.
 Each proposal has its page and its picture before it goes (`explainer_row.py`), so the page is
 there when the merge is his, whatever the reason of the call (a careful change, a change that is
 not green, `branch.land = "owner"`, his "I review this one", the merge agent's call). No setting
-turns it off: an old `branch.explainer = false` still loads, and nothing reads it
-(`cli/doctor/old_settings.py`). His merge question goes at once with the page that exists: the
-saved page first, whatever the skill's state now; with no page, a `Missing:` line with why: given
-up, the skill not installed, or a pull request opened by Lem 0.4.26, before a page came with each
-proposal. A page made after the send changes no `Wait`, so the question that went is never
+turns it off: an old `branch.explainer = false` still loads, and nothing but `lem doctor`'s row
+of it reads it (`cli/doctor/old_settings.py`). His merge question goes at once with the page that
+exists: the saved page first, whatever the skill's state now; with no page, a `Missing:` line with
+why: given up, the skill not installed, or a pull request opened by Lem 0.4.26, before a page came
+with each proposal. A page made after the send changes no `Wait`, so the question that went is never
 withdrawn for it, and the page stays in the task's folder.
 """
 

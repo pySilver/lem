@@ -1,5 +1,5 @@
 """The block of a landing whose explainer page no builder makes: a second give-up for the same tip
-and round, or a skill that is not installed (`app/landing/explainer_round.py`).
+and round, or a skill that is not installed (`app/landing/explainer_end.py`).
 
 The task goes back to `ready` with the `Blocked` hold, as after the stage's two repair builders
 (`repair_limit.py`): the owner's go on, `lem task move SLUG ready --line "go on"`, clears it, and

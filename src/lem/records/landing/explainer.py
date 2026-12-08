@@ -1,4 +1,4 @@
-"""The end of the builder that makes the explainer page of a merge that is the owner's:
+"""The end of the builder that makes the explainer page of a pull request:
 `explainer/TIP/explainer.json` in the task's folder, beside the page, `explainer.html`, under the
 tip the page explains (`model/landing/explainer.py`).
 

@@ -3,14 +3,14 @@
 
 `lem decisions breaker` and `lem task plan-waits` take `--explainer NAME`, the name `lem task
 explainer` printed, and refuse a stop with no page, a name of another kind, or one whose file is
-not in the task's folder (`refused`). The record names the page it accepted: the `Breaker`
-decision, or the `OwnerHold` of the plan's wait. A plan that waits keeps the first page it
+not in the task's folder (`unnamed`, `refused`). The record names the page it accepted: the
+`Breaker` decision, or the `OwnerHold` of the plan's wait. A plan that waits keeps the first page it
 accepted: the same name again is no change, and another is refused (`taken`; decision 21 of the
 plan), so the record and the message that went name one page.
 
 When the skill that makes the page is not where Claude Code reads it, the lead cannot make it,
 and a bare refusal would leave the stop on no record that a fresh lead reads: the command writes
-the `Blocked` hold instead (`blocked`), whose fix is `lem doctor` and the owner's go on.
+the `Blocked` hold instead (`block`, `held`), whose fix is `lem doctor` and the owner's go on.
 """
 
 from types import MappingProxyType

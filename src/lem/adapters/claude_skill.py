@@ -1,8 +1,9 @@
 """Where Claude Code loads a skill from, if it loads it: the `skills` folder of Claude Code's own
 folder (`CLAUDE_CONFIG_DIR`, else `~/.claude`), the repository's `.claude/skills`, and a plugin
 that carries it and that the repository gets and turns on. One rule for the row of `lem doctor`
-(`cli/doctor/explainer.py`), `lem land explainer` and the board server's merge question, which
-all ask for the skill `plannotator-visual-explainer`.
+(`cli/doctor/explainer.py`), `lem land explainer`, the board server's questions and the stops
+of `lem decisions breaker` and `lem task plan-waits`, which all ask for the skill
+`plannotator-visual-explainer`.
 
 It does not read `~/.agents/skills`, which Claude Code does not read, nor Claude Code's folder of
 plugins, where a plugin that is off still has its files. It only reads; it writes no file.

@@ -1,7 +1,8 @@
-"""The board's address of a task's explainer page: one pure function, so that the app and the
-add-on make the same address from the base addresses the command line reads (the board's local
-`url` of `serve.json`, and its tailnet address while the door is open; question 10 of the plan
-talk of `docs/plans/2026-12-07-explainer-at-each-approval.md`).
+"""The board's address of a task's explainer page, made in one pure function (`within`), so that
+the app and the add-on make the same address: the app from the base addresses the command line
+reads (the board's local `url` of `serve.json`, and its tailnet address while the door is open),
+the add-on from the workspace's address that the board server's Inbox look has (question 10 of
+the plan talk of `docs/plans/2026-12-07-explainer-at-each-approval.md`).
 
 The address is `BASE/HOST/WORKSPACE/tasks/SLUG/explainer/NAME`, NAME the page's path inside the
 task's `explainer/` folder (`criteria-1.html`, or `TIP/explainer.html` of a merge), each part

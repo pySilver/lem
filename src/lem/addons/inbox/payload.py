@@ -38,9 +38,10 @@ class Material(Frozen, frozen=True, kw_only=True):
     task's folder, which `lem task plan-waits` checked), the breaker's document, and of a merge
     the files to attach, each with what it is (the merge agent's review, an event document, the
     explainer page), the `Missing:` line of a part with no file, and the pictures of the task's
-    `media/` folder to show in the text. The summary and the breaker's parts stand under the
-    question, each line that would open a block of the Inbox unblocked, so no text of a file adds
-    a question or eats Lem's. The parts under the plan's question in a task that went alone are
+    `media/` folder to show in the text. The summary and the breaker's parts stand around the
+    question (the breaker's case and the summary's first paragraph above it, the rest under it),
+    each line that would open a block of the Inbox unblocked, so no text of a file adds a
+    question or eats Lem's. The parts under the plan's question in a task that went alone are
     Lem's own lines from the task's record, unblocked too (`alone_plan.py`). The explainer page
     of a breaker's or a plan's stop is `page`, attached, and `opening` the lines that open the
     message: its "Explainer:" line, and its `Missing:` line when the page does not go

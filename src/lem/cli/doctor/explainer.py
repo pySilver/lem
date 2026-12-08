@@ -1,5 +1,6 @@
 """The row of the skill `plannotator-visual-explainer`, found only where Claude Code reads a skill,
-by the one rule that `lem land explainer` and the board server read too
+by the one rule that `lem land explainer`, the board server, and the stops of `lem decisions
+breaker` and `lem task plan-waits` (`app/tasks/stop_page.py`) read too
 (`adapters/claude_skill.py`): the `skills` folder of Claude Code's own folder
 (`CLAUDE_CONFIG_DIR`, else `~/.claude`), the repository's `.claude/skills`, and a plugin that
 carries it and that this repository gets and turns on.
