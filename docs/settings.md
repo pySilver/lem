@@ -101,37 +101,20 @@ runs the commands below one time, in the worktree of the task. When you change `
 | `checks.serial` | `[]` | the tests that two tasks cannot run at the same time, such as an end-to-end suite with fixed ports. They run after `checks.commands`, one task at a time |
 | `checks.setup` | `[]` | what a new worktree needs before its tests can run, such as `"uv sync"` or `"npm ci"`. Lem runs it again each time a landing or a feature's sync brings new commits of the base into the worktree, whatever files they change. Each command must be safe to run again. When a command fails there, the landing or the sync stops and names the command and `setup.log`, and the next run runs the setup again |
 
-Lem has no secret scan. To scan for secrets, put your own scanner in the Git pre-push hook of your
-repository. Set the hook to read each commit that a push sends, not only the last one. A secret
-that one commit adds and a later commit removes is still in the branch.
-
-Lem pushes the branch of a task from the worktree of the task, and each push runs your pre-push
-hook. Lem never skips the hook, and never installs or changes it. With no `core.hooksPath`, a hook
-in `.git/hooks` runs in each worktree. When `core.hooksPath` names a relative path, git looks for
-that folder in the worktree. The worktree has the folder only when it is a folder that the branch
-tracks in git, or when `checks.setup` makes it. An absolute path is the same in each worktree. When
-the worktree does not have the folder, the push runs no hook and no scan, and Lem gives no warning.
-
-When the hook refuses the push of the landing, no branch and no pull request go to the remote. The
-session of the task stops and tells you the words of the hook
-([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). When the cause is gone from
-each commit that holds it, the step runs again.
-
-Lem also pushes the branch of a [feature](features.md#what-lem-does): when it cuts the branch, and
-after it merges the base into it. When the hook refuses one of these pushes, the refusal holds the
-words of the hook too. Its fix tells the session to correct what git names and to do the step
-again. It does not tell the session to ask you.
-
-Set your scanner to show where it found a secret: the file, the line and the commit. Do not let it
-show the value of the secret. Lem gives all the output of the hook to the agent of the session in
-its refusal, and removes no value from it. Lem writes the refusal in no file: it is only in the
-JSON that the command prints to the session. `lem.log` keeps only the faults of Lem, and the
-record of the landing keeps a refused merge, not a refused push. The agent sends what it reads to
-the service of its model, so the words go out of your computer. When the session tells you the
-words in a question, Lem keeps that question in the folder of the task in `.lem/state/`. A
-question of the Inbox also goes to the thread of the task in your Inbox. In a task that goes
-alone, Lem takes the recommended option of the question, and the
-[pull request](pull-request.md#what-it-says) shows the question with that decision.
+Lem has no secret scan. Put your own scanner in the Git pre-push hook of your repository, and set
+it to read each commit that a push sends, not only the last one. Lem pushes the branch of a task
+from the worktree of the task, and each push runs the hook. Lem never skips the hook, and never
+installs or changes it. When `core.hooksPath` names a relative folder, the hook runs only when the
+worktree has that folder: a folder that the branch tracks, or one that `checks.setup` makes. An
+absolute path is the same in each worktree. When the hook refuses, no branch and no pull request go
+to the remote, and the session of the task stops and tells you the words of the hook. Set your
+scanner to show the file, the line and the commit of a secret, and never its value: Lem gives all
+the output of the hook to the agent of the session, and removes no value from it. The agent sends
+the words to the service of its model. Lem keeps them where it keeps a message of the agent: a
+question in the folder of the task in `.lem/state/`, the thread of the task in your Inbox, the
+[pull request](pull-request.md#what-it-says) of a task that goes alone, and, when
+[the correction queue](install.md#the-correction-queue) is on, `corrections.jsonl` in `.lem/state/`
+and the Jev model.
 
 ### `[built]`
 
