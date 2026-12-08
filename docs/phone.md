@@ -46,8 +46,8 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   opens with the line of its [explainer page](when-lem-needs-you.md#the-explainer-page), and the
   message attaches the page. More questions of one moment are one message. When no session runs the task, the board server sends the question. A question of a
   talk never goes to the Inbox.
-- Criteria never go to the Inbox. You give your yes to the criteria in a talk, and an
-  autonomous task or a task of the [night](night.md) does not ask for it
+- Criteria never go to the Inbox. You give your yes to the criteria in a talk. An autonomous
+  task or a task of the [night](night.md) does not ask for it
   ([Your yes to the criteria](when-lem-needs-you.md#your-yes-to-the-criteria)).
 - The board server sends the other things that wait for you. These are a breaker, the review's
   stop, a plan to read, a block, a fact for an investigation and a step of yours. The message of
