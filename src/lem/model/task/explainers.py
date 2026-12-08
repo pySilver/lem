@@ -11,7 +11,7 @@ The board's address of a page is `explainer_address.py`'s.
 import re
 from typing import TYPE_CHECKING, Literal, cast
 
-from lem.model.landing.explainer import FOLDER
+from lem.model.landing.explainer import FOLDER, PAGE
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -22,6 +22,8 @@ KINDS: tuple[Kind, ...] = ("interview", "criteria", "question", "breaker", "plan
 SUFFIX = ".html"
 KIND_WORDS = "|".join(KINDS)
 NAMED = re.compile(f"(?P<kind>{KIND_WORDS})-(?P<number>[1-9][0-9]*)[.]html")
+# The page of a merge inside `explainer/`: its tip's full sha, then the page's file name.
+MERGE_NAMED = re.compile(f"[0-9a-f]{{40}}/{re.escape(PAGE)}")
 
 
 def name_of(kind: Kind, number: int) -> str:
@@ -36,6 +38,13 @@ def parsed(name: str) -> tuple[Kind, int] | None:
     if found is None:
         return None
     return cast("Kind", found["kind"]), int(found["number"])
+
+
+def page_named(name: str) -> bool:
+    """Whether `name` is the name inside `explainer/` of a page of the task: of an approval
+    (`criteria-1.html`) or of a merge (`TIP/explainer.html`), and so of no file outside the
+    folder."""
+    return parsed(name) is not None or MERGE_NAMED.fullmatch(name) is not None
 
 
 def number_of(name: str, kind: Kind) -> int:

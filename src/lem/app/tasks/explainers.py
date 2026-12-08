@@ -1,6 +1,7 @@
 """`lem task explainer`: the explainer page of an approval, placed in the task's folder as
 `explainer/KIND-N.html` with its Markdown version inside (`model/task/explainers.py`), and the
-board's addresses of it (`model/task/explainer_address.py`).
+board's addresses of it (`model/task/explainer_address.py`); and the Markdown version of a page
+of the task read back out of it, for an agent (`--read`).
 
 The page takes the next free number of its kind by a write that takes a free name only
 (`kernel/files.write_new`), so two pages made at once never take one name, and a reader finds the
@@ -14,6 +15,7 @@ import msgspec
 
 from lem.app.tasks import explainer_draft
 from lem.kernel import files
+from lem.kernel.errors import Refusal
 from lem.model.landing.explainer import FOLDER
 from lem.model.task import explainer_address, explainers
 from lem.records.base import Frozen
@@ -40,6 +42,26 @@ class Placed(Frozen, frozen=True, kw_only=True):
     tailnet: str | None = None
 
 
+class Read(Frozen, frozen=True, kw_only=True):
+    """A page of the task read back: its name in `explainer/`, its absolute path, and the
+    Markdown version it holds, word for word."""
+
+    name: str
+    path: str
+    markdown: str
+
+
+READ_CODE = "explainer-read"
+NOT_A_PAGE = (
+    "name a page by its name inside the task's explainer/ folder: KIND-N.html, or "
+    "TIP/explainer.html for the page of a pull request"
+)
+NO_MARKDOWN = (
+    "read the page itself: a page that Lem 0.4.26 made, or one made by hand, holds no "
+    "Markdown version"
+)
+
+
 def written(folder: Path, kind: explainers.Kind, body: bytes) -> Path:
     """Write `body` as the next free page of `kind` in `folder`, the task's `explainer/`."""
     folder.mkdir(parents=True, exist_ok=True)
@@ -64,6 +86,23 @@ def placed(
         return found
     shown = explainer_address.addresses(bases, slug, path.name)
     return msgspec.structs.replace(found, board=shown.local, tailnet=shown.tailnet)
+
+
+def read(state: Path, slug: str, name: str) -> Read:
+    """The Markdown version of the page `name` of the task `slug`, read back out of the page;
+    refused for a task that is not here, a name of no page, and a page that is not there or
+    holds no Markdown version."""
+    tasks.read(state, slug)
+    if not explainers.page_named(name):
+        raise Refusal(READ_CODE, f"{name} is no name of a page of {slug}", NOT_A_PAGE)
+    path = places.task_folder(state, slug) / FOLDER / name
+    if not path.is_file():
+        raise Refusal(READ_CODE, f"the page {path} is not there", NOT_A_PAGE)
+    markdown = explainer_draft.markdown_in(path)
+    if markdown is None:
+        why = f"the page {path} holds no Markdown version"
+        raise Refusal(READ_CODE, why, NO_MARKDOWN)
+    return Read(name=name, path=str(path), markdown=markdown)
 
 
 def pages_of(folder: Path) -> list[Path]:

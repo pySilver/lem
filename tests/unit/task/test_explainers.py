@@ -7,7 +7,9 @@ here, and writes nothing then.
 
 Criterion 6: the Markdown goes in and comes out word for word, with `\\r\\n` line ends, a first
 blank line, `<`, `&` and `</textarea>` in it, and a second fold of the same page replaces only what
-is between the markers."""
+is between the markers; `lem task explainer SLUG --read NAME` gives an agent the Markdown of a page
+of the task, of an approval or of a pull request, and refuses a page with none, a page that is not
+there and a name of no page."""
 
 import os
 from typing import TYPE_CHECKING
@@ -17,6 +19,7 @@ import pytest
 from fakes.command import lem
 from fakes.served import HOST, URL, served
 from lem.app.tasks import explainer_draft
+from lem.app.tasks import explainers as explainers_app
 from lem.kernel import files
 from lem.model.task import explainer_address, explainer_fold, explainers
 from lem.store import places
@@ -24,6 +27,8 @@ from unit.task.spaces import made, refusal, result, workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    from fakes.command import Ran
 
 SLUG = "gift-note-in-export"
 PAGE = """<!DOCTYPE html>
@@ -259,3 +264,71 @@ def test_the_command_takes_only_the_kinds_of_approval(tmp_path: Path) -> None:
     html, text = drafts(tmp_path / "session")
     ran = lem(*placed("merge", html, text), cwd=where.checkout)
     assert ran.code == 2, ran
+
+
+def read_back(where: places.Workspace, name: str) -> Ran:
+    """The run of `lem task explainer SLUG --read NAME` in the workspace `where`."""
+    return lem("task", "explainer", SLUG, "--read", name, cwd=where.checkout)
+
+
+def test_criterion_6_the_command_reads_the_markdown_of_a_page_back_word_for_word(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "shop")
+    made(where, SLUG)
+    markdown = CASES["a closing textarea"]
+    html, text = drafts(tmp_path / "session", markdown=markdown)
+    lem(*placed("criteria", html, text), cwd=where.checkout)
+    said = result(read_back(where, "criteria-1.html"))
+    path = explainer_folder(where) / "criteria-1.html"
+    assert said == {"name": "criteria-1.html", "path": str(path), "markdown": markdown}
+
+
+def test_the_command_reads_the_markdown_of_the_page_of_a_pull_request(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "shop")
+    made(where, SLUG)
+    name = f"{'a' * 40}/explainer.html"
+    page = explainer_folder(where) / name
+    page.parent.mkdir(parents=True)
+    page.write_text(explainer_fold.folded(PAGE, MARKDOWN), encoding="utf-8")
+    assert result(read_back(where, name))["markdown"] == MARKDOWN
+
+
+def test_the_command_refuses_a_page_with_no_markdown_one_not_there_and_no_page(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "shop")
+    made(where, SLUG)
+    old = explainer_folder(where) / f"{'b' * 40}/explainer.html"
+    old.parent.mkdir(parents=True)
+    old.write_text(PAGE, encoding="utf-8")
+    none = refusal(read_back(where, f"{'b' * 40}/explainer.html"))
+    assert none["code"] == explainers_app.READ_CODE
+    assert none["why"] == f"the page {old} holds no Markdown version"
+    gone = refusal(read_back(where, "plan-1.html"))
+    assert gone["why"].endswith("plan-1.html is not there")
+    for name in ("../task.json", "criteria-1.md", f"{'c' * 40}/explainer.json"):
+        outside = refusal(read_back(where, name))
+        assert outside["why"] == f"{name} is no name of a page of {SLUG}"
+
+
+def test_read_with_a_word_of_a_page_to_keep_and_a_page_with_fewer_words_are_wrong_calls(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "shop")
+    made(where, SLUG)
+    mixed = lem(
+        "task",
+        "explainer",
+        SLUG,
+        "--read",
+        "plan-1.html",
+        "--kind",
+        "plan",
+        cwd=where.checkout,
+    )
+    assert mixed.code == 2, mixed
+    alone = lem("task", "explainer", SLUG, "--kind", "plan", cwd=where.checkout)
+    assert alone.code == 2, alone
