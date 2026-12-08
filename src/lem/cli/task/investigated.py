@@ -69,14 +69,14 @@ def run(call: Call) -> Envelope:
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(found)),
-        say=asked_line(space, call) if asked(space, call, found.call) else None,
+        say=asked_line(space, call) if fact_asked(space, call, found.call) else None,
     )
 
 
-def asked(space: places.Workspace, call: Call, made: str | None) -> bool:
+def fact_asked(space: places.Workspace, call: Call, found_call: str | None) -> bool:
     """Whether the findings asked the owner for one more fact: a bug not reproduced, in a task
     that waits for it."""
-    return made == fact.UNREPRODUCED and investigated.waits_for_fact(
+    return found_call == fact.UNREPRODUCED and investigated.waits_for_fact(
         space.state, call.slug
     )
 

@@ -43,7 +43,7 @@ class ThreadsRead(Frozen, frozen=True, kw_only=True):
     taken_at: Dates
 
 
-def named(threads: dict[str, Thread], reply_id: str, slug: str) -> None:
+def named(threads: Threads, reply_id: str, slug: str) -> None:
     """Refuse a reply that is no message of the owner in a thread of the task."""
     people = {
         one.id
@@ -60,7 +60,7 @@ def named(threads: dict[str, Thread], reply_id: str, slug: str) -> None:
 
 
 def messages_of(
-    threads: dict[str, Thread], asks: tuple[Ask, ...]
+    threads: Threads, asks: tuple[Ask, ...]
 ) -> tuple[tuple[Ask, ThreadMessage], ...]:
     """Each sent ask with its message, when its thread still holds it."""
     by_id = {one.id: one for thread in threads.values() for one in thread.messages}

@@ -39,7 +39,7 @@ def thread_of(ask: Ask) -> str:
     return ask.receipt.thread_id if ask.receipt else ""
 
 
-def fresh(threads: Threads, ask: Ask, heard: replies.Heard) -> replies.Heard:
+def fresh(threads: Threads, ask: Ask, heard: replies.Heard) -> tuple[str, ...]:
     """The owner's replies in the ask's thread of `threads` after the ask's message that no
     session was woken for, that no `lem ask took` handled, that Lem 0.4.26 did not take as his
     word (`heard`), and that a take owes the ask: for an ask that no longer waits, only his late
