@@ -44,7 +44,7 @@ The criterion's example is C125, told as one run:
 
 The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
 of a landing in their time on main plus 1 to 2 minutes. This part adds about 10 functions
-(unmeasured estimate): table rows in files that exist, and two contract tests in real git, each a
+(unmeasured estimate): table rows in files that exist, and four contract tests and one row of the git suite in real git (C119, C121, C125, X027), each a
 few `git` runs in `tmp_path` and no `sleep`. Task 2 runs in the contract level, which is one of
 the six fast levels; it starts no Claude Code, `gh` or agterm. Each builder reports the time of
 the files it runs, so the report can say what this part adds.
