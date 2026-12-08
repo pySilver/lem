@@ -14,7 +14,8 @@ if TYPE_CHECKING:
     from lem.board.inputs.text import Look
 
 REVIEWER = (
-    "added by the reviewer of the night's and the retro's proposals on 2026-11-25"
+    "added by the reviewer of the proposals of the night, the retro and the scan on "
+    "2026-11-25"
 )
 TODAY = Chip(label="today", title="added 2026-11-25")
 STATE = ".lem/state/backlog"
@@ -210,8 +211,8 @@ BACKLOG = Backlog(
             look="you",
             name="The reviewer's items",
             title=(
-                "What the night and the retro proposed and the reviewer passed, in "
-                ".lem/state/backlog: start a task or drop it"
+                "What the night, the retro and the scan proposed and the reviewer passed, "
+                "in .lem/state/backlog: start a task or drop it"
             ),
             opens_first=True,
             opened=True,
