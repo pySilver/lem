@@ -73,6 +73,7 @@ def named_of(runs: Dated) -> tuple[Held, ...]:
             name=name_of(day, finding.number),
             cause=finding.cause,
             sessions=finding.sessions,
+            refuted=finding.refuted,
         )
         for day, finding in every
         if not unheld(finding)

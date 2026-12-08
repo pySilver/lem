@@ -4,7 +4,9 @@ keeps (`scan_claim.py`) so that `lem scan end` takes only what was printed.
 For each checkout of the machine's list it read: its name and path, its `since` and `until`, each
 transcript of its task sessions changed since then, and its undecided proposals of the kind
 `scan`. Then each checkout it could not read, the held findings of the kept records, and the
-causes the scan filed whose item waits or that the reviewer refuted.
+causes the scan filed whose item waits or that the reviewer refuted. A held finding keeps the
+refuted cause it named with a new fact, so that a finding that names it files that cause again
+with that fact.
 """
 
 import msgspec
@@ -61,10 +63,20 @@ class Cause(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     reason: str | None
 
 
+class Refuted(Frozen, frozen=True, kw_only=True):
+    """A refuted cause that a finding named with a new fact: the checkout that holds it, its
+    proposal's name, and the fact its refutation did not know."""
+
+    checkout: str
+    name: str
+    fact: str
+
+
 class Held(Frozen, frozen=True, kw_only=True):
-    """A finding of a kept record that no proposal holds: its name (`scan DAY #N`), its cause
-    and its sessions."""
+    """A finding of a kept record that no proposal holds: its name (`scan DAY #N`), its cause,
+    its sessions, and the refuted cause it named with a new fact, null when none."""
 
     name: str
     cause: str
     sessions: tuple[Spot, ...]
+    refuted: Refuted | None = None

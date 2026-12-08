@@ -9,6 +9,7 @@ import json
 from typing import TYPE_CHECKING
 from urllib.parse import parse_qs, urlsplit
 
+import msgspec
 import pytest
 
 from fakes.records import record
@@ -386,6 +387,53 @@ def test_a_refuted_causes_new_fact_seen_in_one_task_is_held_until_it_comes_back(
     assert (filed.counted, [one.task for one in filed.sessions]) == (
         2,
         ["refund", "coupon"],
+    )
+
+
+@pytest.mark.parametrize("names_the_cause", [True, False])
+def test_a_finding_that_names_a_held_finding_takes_its_refuted_cause_and_new_fact(
+    tmp_path: Path, *, names_the_cause: bool
+) -> None:
+    mac = Mac(tmp_path)
+    lem = mac.checkout("lem")
+    gift = mac.session(lem, "gift-note", dt.datetime(2026, 12, 6, 10, tzinfo=dt.UTC))
+    export = mac.session(
+        lem, "export-order", dt.datetime(2026, 12, 6, 11, tzinfo=dt.UTC)
+    )
+    mac.begin(FIRST)
+    mac.end(run_of(finding(lem, [(lem, gift), (lem, export)])), FIRST)
+    judge(
+        lem / places.STATE,
+        [{"proposal": "scan of 2026-12-07 #1", "refuted": "the hook stops it already"}],
+        today=FIRST.date(),
+    )
+    mac.tell(FIRST)
+    cause = {"checkout": str(lem), "name": "scan of 2026-12-07 #1"}
+    fact = "the hook is off in a worktree of another clone"
+    coupon = mac.session(lem, "coupon", AT)
+    mac.begin(SCAN)
+    mac.end(run_of(finding(lem, [(lem, coupon)], filed=cause, new_fact=fact)), SCAN)
+    mac.tell(SCAN)
+    refund = mac.session(lem, "refund", LATE)
+    claim = mac.begin(NEXT, session="S-NEXT")
+    held = msgspec.to_builtins(claim.held[0].refuted)
+    assert held == {**cause, "fact": fact}
+    done = mac.end(
+        run_of(
+            finding(
+                lem,
+                [(lem, refund)],
+                same_as=["scan 2026-12-08 #1"],
+                filed=cause if names_the_cause else None,
+            )
+        ),
+        NEXT,
+    )
+    assert [one.names for one in done.filed] == [("scan of 2026-12-09 #1",)]
+    record = days.read(days.path_of(lem / places.STATE, "scan", NEXT.date()), "scan")
+    assert record is not None
+    assert record.proposals[0].body.endswith(
+        f"New since scan of 2026-12-07 #1 was refuted: {fact}"
     )
 
 

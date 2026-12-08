@@ -24,7 +24,8 @@ while its session's agent runs.
    - `gone`: each repository of the list it cannot read, with `why` (its folder is gone, its
      state folder does not read);
    - `held`: the findings of earlier runs that filed nothing, each with its `name` (`scan
-     2026-12-07 #3`), its `cause` and its `sessions`;
+     2026-12-07 #3`), its `cause`, its `sessions`, and `refuted`, the refuted cause it named
+     with its new fact, or null;
    - `filed`: each cause a scan filed whose item still waits, by its `checkout`, its `name`, its
      `move` and its `item`; and `refuted`: each one the reviewer refuted, with its `reason`;
    - `took_over`: the scan whose session had ended, or the one this session ran before the
@@ -61,8 +62,10 @@ while its session's agent runs.
    a cause in `filed` names that cause (`filed`,
    its `checkout` and `name`) and stays in the report, since its item waits. A finding of a
    cause in `refuted` names it too, with `new_fact`, the fact the reviewer's reason did not
-   know, only when there is one: without one it stays in the report. Write a finding that only
-   one task shows too: it stays in the report, where a later run can name it as held.
+   know, only when there is one: without one it stays in the report. A finding that names a
+   held finding with `refuted` takes that cause and its fact when it gives none of its own.
+   Write a finding that only one task shows too: it stays in the report, where a later run can
+   name it as held.
 4. **End the run**, also when it found nothing, on stdin as a quoted heredoc:
 
    ```bash

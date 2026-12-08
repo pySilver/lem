@@ -13,7 +13,7 @@ from typing import Literal
 
 from lem.records.base import Day, Frozen, Moment
 from lem.records.scan_claim import Taken
-from lem.records.scan_reads import Spot, Unread
+from lem.records.scan_reads import Refuted, Spot, Unread
 
 type Judged = Literal["waiting", "refuted", "passed", "dropped", "unread"]
 
@@ -24,8 +24,8 @@ class Finding(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     sessions, the held findings and the filed or refuted cause it is the same cause as, and
     whether that cause kept it in the report (a filed cause whose item waits, or a refuted one
     with no new fact), the sessions and repositories the code counted, the checkout it files
-    in, its proposal's name once filed, why it files nothing, and the link of an issue on Lem's
-    project."""
+    in, its proposal's name once filed, why it files nothing, the link of an issue on Lem's
+    project, and the refuted cause it named with a new fact."""
 
     number: int
     cause: str
@@ -44,6 +44,7 @@ class Finding(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     proposal: str | None
     why: str | None
     link: str | None
+    refuted: Refuted | None = None
 
 
 class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):

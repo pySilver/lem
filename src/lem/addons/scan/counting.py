@@ -106,25 +106,25 @@ def decided(
 def counted(claim: Claim, finding: FindingGiven, number: int) -> Finding:
     """The finding as the day's record keeps it, with what the code decided."""
     spots = spots_of(claim, finding)
-    cause, kept = causes.cause_of(claim, finding)
-    body = causes.body_of(finding, cause)
-    outcome = decided(claim, finding, spots, kept=kept, body=body)
+    named = causes.named_of(claim, finding)
+    outcome = decided(claim, finding, spots, kept=named.kept, body=named.body)
     return Finding(
         number=number,
         cause=finding.cause.strip(),
         area=finding.area,
         move=finding.move.strip(),
-        body=body,
+        body=named.body,
         where=finding.where.strip(),
         owner=finding.owner,
         sessions=spots,
         same_as=finding.same_as,
-        named=None if cause is None else cause.name,
-        cause_kept=kept is not None,
+        named=None if named.cause is None else named.cause.name,
+        cause_kept=named.kept is not None,
         counted=len(spots),
         repositories=len({spot.checkout for spot in spots}),
         checkout=outcome.checkout,
         proposal=None,
         why=outcome.why,
         link=outcome.link,
+        refuted=named.refuted,
     )
