@@ -2,7 +2,8 @@
 it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:` on `main`).
 
 `--after` queues the task behind others, a task each time it is given; `--order` keeps the
-owner's words, and with no task named the order waits for his answer (`owner: order`). A read
+owner's words, and with no task named the order waits for his answer (`owner: order`), which a
+task that runs without him may not put, nor his one question (`read_unasked.py`). A read
 again with no `--after` lifts a queue by a need that went, and one by his order once each task
 it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
 start`). A feature's parts stay in its `after`, and it waits for each
@@ -16,7 +17,14 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.task import feature_parts, holds, read_again, read_question, table
+from lem.model.task import (
+    feature_parts,
+    holds,
+    read_again,
+    read_question,
+    read_unasked,
+    table,
+)
 from lem.model.task.behind import after_dropped, word
 from lem.model.task.read_parts import Parts, unended
 from lem.records.base import Frozen
@@ -74,12 +82,16 @@ def refusal(
     others: Mapping[str, Status],
     parts: Parts,
 ) -> Refusal | None:
-    """Why the read may not be written: the task is past its shape, its queue names itself
-    or no task, or it drops the queue of his order."""
+    """Why the read may not be written: the task is past its shape, it puts a wait of the
+    owner's on a task that runs without him (`read_unasked.py`), its queue names itself or no
+    task, or it drops the queue of his order."""
     task = record.task
     slug = task.slug
-    held = table.held_refusal(task, task.status) or read_question.refusal(
-        queue.wait, queue.question
+    order_held = queue.order is not None and not queue.after
+    held = (
+        table.held_refusal(task, task.status)
+        or read_question.refusal(queue.wait, queue.question)
+        or read_unasked.refusal(task, queue.wait, order_held=order_held)
     )
     if held is not None:
         return held

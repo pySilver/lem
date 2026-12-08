@@ -200,7 +200,8 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    either: when more than one open task fits his words, the read queues it after each of them
    (`--after` once for each), and when none fits, the read takes no order; either way log what you
    took, `lem decisions log SLUG --by lem`, with his words. `--order` with no `--after`, below, is
-   for a task that runs with him only.
+   for a task that runs with him only: in an autonomous task `lem task read` refuses it, and
+   `--wait request` too (`autonomous`).
    For the order, when exactly one open task fits his words, take that one: step 7 queues the task
    after it, with `--fits` on its read, and you log the read, `lem decisions log SLUG --by lem`, with the task you took and
    his words. When none fits, or more than one, read the request with his words and no task to

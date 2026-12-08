@@ -25,6 +25,7 @@ Size: full, because it removes five words of the owner with their commands, thei
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_auto_open.py` in `tests/unit/task/test_auto_open.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_autonomous_asks.py` in `tests/unit/owner/test_autonomous_asks.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_fact_question.py` in `tests/unit/task/test_fact_question.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_hold_place.py` in `tests/unit/owner/test_hold_place.py`
 3. The pull request of a task that ran without the owner from its start, autonomous or a night's, explains itself where he sees it.
    1. The task `export-notes-in-order` opened with `--auto` reaches its pull request.
    2. The pull request carries the GitHub label `autonomous`.
