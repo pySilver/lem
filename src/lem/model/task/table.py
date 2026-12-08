@@ -6,15 +6,15 @@ task with its landing takes no lead's state (a lead that woke late), but for `re
 start over, which only the landing's refusal names, `shaping` (the owner's standard track) and
 the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, a
 seat's block by the owner's go on (`lem seat again`) or a drop, and the stop after review rounds
-that keep leaving a must-fix, with its hold or with none after an update, by the owner's answer
-or a drop.
+that keep leaving a must-fix, with its hold, with none after an update or under another hold, by
+the owner's answer or a drop.
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import review_run, review_stop
+from lem.model.landing import other_hold, review_run, review_stop
 from lem.model.task import queue
 from lem.records.base import Frozen
 from lem.records.holds import Blocked, Parked
@@ -88,20 +88,25 @@ def stop_refusal(slug: str, why: str, fix: str) -> Refusal:
 
 
 def unheld_stop(record: Record, status: Status) -> Refusal | None:
-    """The stop's refusal of every move but a drop while the rule stops the task and no hold
-    is on it: after an update across the third round, until `lem land stop` puts the hold
-    back, which its way on names, also for a task a move took out of its landing. Another
-    hold keeps its own way on."""
-    task, landing = record.task, record.landing
-    found = review_run.stop(landing) if landing else None
-    if found is None or task.hold is not None or status == DROPPED:
+    """The stop's refusal of every move but a drop while the rule stops the task and its hold
+    is not on it, also for a task a move took out of its landing: with no hold after an update
+    across the third round, or with the owner's wait for his read of the plan, until
+    `lem land stop` puts the stop's hold on, which the way on names; and with another hold
+    that comes first (`other_hold.first`) and that the move does not refuse itself, as a red
+    base's block, which `lem land next` names. A move to the status the task is in passes under
+    that other hold: it lifts the hold, the way on of a red base's block, and starts nothing."""
+    task = record.task
+    found = review_run.stop(record.landing) if record.landing else None
+    if found is None or status == DROPPED or held_refusal(task, status) is not None:
         return None
     slug = task.slug
-    return stop_refusal(
-        slug,
-        review_stop.hold_of(slug, found, task.since).why,
-        f"lem land stop {slug} puts the stop's hold back for the owner's answer",
-    )
+    other = other_hold.first(task, review_stop.waiting(task))
+    if other and status == task.status:
+        return None
+    fix = f"lem land stop {slug} puts the stop's hold back for the owner's answer"
+    if other:
+        fix = f"lem land next {slug} names the way on of the hold that comes first"
+    return stop_refusal(slug, review_stop.hold_of(slug, found, task.since).why, fix)
 
 
 def landing_refusal(

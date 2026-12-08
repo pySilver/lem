@@ -63,13 +63,14 @@ def current(task: Task, found: review_run.Stop) -> Blocked | None:
 
 
 def blocked(record: Record, now: Moment) -> Record:
-    """The record with the stop's hold, when the rule stops the task and the task holds no
-    hold, or a stop's hold of an older round; else the record as it is."""
+    """The record with the stop's hold, when the rule stops the task and no other hold comes
+    first (`other_hold.first`): in place of no hold, of the owner's wait for his read of the
+    plan, or of a stop's hold of an older round; else the record as it is."""
     found = review_run.stop(record.landing or Landing())
     task = record.task
     if found is None or current(task, found) is not None:
         return record
-    if task.hold is not None and waiting(task) is None:
+    if other_hold.first(task, waiting(task)):
         return record
     hold = hold_of(task.slug, found, now)
     entry = StateNoted(at=now, status=task.status, hold="blocked", line=hold.why)
@@ -82,11 +83,11 @@ def stopped(record: Record, *, out: bool = False) -> Due | None:
     """The stop's step, before the rows of a landing (after the repair limit, `ahead`, and on an
     open request after the forge's own answer, `phases.pending`), and of a task that a move
     took out of its landing (`out`, `phases.settled`): the wait for the owner while
-    the stop's hold is on the task, the wait on another hold that comes first (`other_hold`), else
-    `lem land stop`, which puts it back. While the rule does not stop the task, a new round when
-    the owner answered "repair once more" after the proposal of an open request with no hold
-    (`review_run.repaired`), so that the fix he asked for gets its round, but never for a task
-    out of its landing; else None."""
+    the stop's hold is on the task, the wait on another hold that comes first (`other_hold`),
+    else `lem land stop`, which puts it back. While the rule does not stop the task, a new
+    round when the owner answered "repair once more" after the proposal of an open request with
+    no hold (`review_run.repaired`), so that the fix he asked for gets its round, but never for
+    a task out of its landing; else None."""
     landing = record.landing or Landing()
     found = review_run.stop(landing)
     task = record.task
@@ -96,14 +97,14 @@ def stopped(record: Record, *, out: bool = False) -> Due | None:
     if hold is not None:
         return Due(step="wait", why=f"{hold.why}; {hold.fix}")
     why = hold_of(task.slug, found, task.since).why
-    if task.hold is not None and waiting(task) is None:
+    if other_hold.first(task, waiting(task)):
         return Due(step="wait", why=f"{why}, {other_hold.after(task)}")
     return Due(step="stop", why=f"{why}, and its hold is not on the task: it goes back")
 
 
 def refused(record: Record) -> Refusal | None:
     """Why `lem land stop` may not put the stop's hold on the task: the rule does not stop
-    it, or another hold of the task comes first."""
+    it, or another hold of the task comes first (`other_hold.first`)."""
     task, slug = record.task, record.task.slug
     if review_run.stop(record.landing or Landing()) is None:
         return Refusal(
@@ -112,7 +113,7 @@ def refused(record: Record) -> Refusal | None:
             "the owner's answer",
             f"lem land next {slug} names the landing's step",
         )
-    if task.hold is not None and waiting(task) is None:
+    if other_hold.first(task, waiting(task)):
         return Refusal(
             "held",
             f"{slug} holds another hold, which comes before the stop's",

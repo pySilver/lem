@@ -60,8 +60,9 @@ REFUSED = (
 
 def refused(record: Record, number: int, answer: StopWord) -> Refusal | None:
     """Why the stop takes no `answer` for the round `number` now: the rule does not stop the
-    task, the stop waits on another round, or another hold of the task comes first, which a
-    drop passes as every drop of the owner does (`table.held_refusal`)."""
+    task, the stop waits on another round, or another hold of the task comes first, as
+    `lem land stop` refuses it (`review_stop.refused`), which a drop passes as every drop of the
+    owner does (`table.held_refusal`)."""
     task = record.task
     slug = task.slug
     found = review_run.stop(record.landing or Landing())
@@ -78,13 +79,7 @@ def refused(record: Record, number: int, answer: StopWord) -> Refusal | None:
             f"{found.round}: an answer to another round answers nothing",
             review_stop.hold_of(slug, found, task.since).fix,
         )
-    if answer != "drop" and task.hold and review_stop.waiting(task) is None:
-        return Refusal(
-            "held",
-            f"{slug} holds another hold, which comes before the stop's",
-            f"lem land next {slug} names the way on",
-        )
-    return None
+    return None if answer == "drop" else review_stop.refused(record)
 
 
 def unlisted(record: Record, review: Reviewed, number: int) -> Refusal | None:

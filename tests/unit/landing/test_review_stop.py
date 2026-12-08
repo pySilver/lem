@@ -21,9 +21,9 @@ from lem.model.landing.world import Due
 from lem.model.owner import due as owner_due
 from lem.model.owner.held import blocked_rows
 from lem.model.owner.looks import Look
-from lem.model.task import table
+from lem.model.task import plan_read, red_base, table
 from lem.records.base import Frozen, Moment, Sha
-from lem.records.holds import Blocked, BreakerHold, Parked
+from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked
 from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import Standing
 from lem.records.landing.record import Landing, StopAnswer
@@ -47,6 +47,7 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
     from lem.records.task import Status
+    from lem.store.places import Workspace
 
 SLUG = "fix-the-login"
 LINK = f"http://127.0.0.1:4537/studio/repo/inbox/{SLUG}"
@@ -389,6 +390,85 @@ def test_a_planned_task_under_the_stop_with_no_hold_takes_its_hold_and_his_answe
         step="none", why="the task is planned: it lands once it is ready"
     )
     assert building.refusal(after, where) is None
+
+
+def planned_waiting(where: Workspace) -> OwnerHold:
+    """Create the task of PR 242 that a move of the release before took to planned after its
+    third round, with the owner's wait for his read of its plan; return that wait."""
+    record = pr_242()
+    plan = Plan(path="docs/plans/fix-the-login.md", tasks=1)
+    planned_task = replace(
+        record, task=replace(record.task, status="planned", plan=plan)
+    )
+    waiting = plan_read.waiting(planned_task, now=at(4))
+    tasks.create(where.state, waiting)
+    hold = waiting.task.hold
+    assert isinstance(hold, OwnerHold)
+    return hold
+
+
+def test_the_plans_wait_with_the_stop_refuses_the_build_and_gives_way_to_the_stops_hold(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo")
+    wait = planned_waiting(where)
+    with pytest.raises(Refusal) as error:
+        building.started(where, SLUG)
+    assert (error.value.code, error.value.why, error.value.fix) == (
+        "review-stop",
+        f"{SLUG} waits for the owner: {WHY}, and only his answer lifts that stop",
+        UNHELD_FIX,
+    )
+    with pytest.raises(Refusal) as moving:
+        move.moved(where.checkout, SLUG, "building", ())
+    assert moving.value.code == "review-stop"
+    waiting = tasks.read(where.state, SLUG)
+    assert (waiting.task.status, waiting.task.hold) == ("planned", wait)
+    found = phases.settled(waiting)
+    assert found == Due(
+        step="stop", why=f"{WHY}, and its hold is not on the task: it goes back"
+    )
+    review_stop.run(where.checkout, SLUG, LINK)
+    stopped = tasks.read(where.state, SLUG)
+    assert isinstance(stopped.task.hold, Blocked)
+    assert (stopped.task.hold.why, stopped.task.hold.fix) == (WHY, FIX)
+    stop_answer.run(where.checkout, SLUG, 3, "repair")
+    assert building.refusal(tasks.read(where.state, SLUG), where) is None
+
+
+def test_his_answer_to_the_stop_keeps_the_plans_wait_for_his_build(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo")
+    wait = planned_waiting(where)
+    stop_answer.run(where.checkout, SLUG, 3, "repair")
+    answered = tasks.read(where.state, SLUG)
+    assert (answered.task.status, answered.task.hold) == ("planned", wait)
+    assert building.refusal(answered, where) is None
+
+
+def test_a_hold_that_comes_first_with_the_stop_refuses_every_move_but_its_own_way_on(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo")
+    record = pr_242()
+    breaker = BreakerHold(number=1, since=MOMENT)
+    planned_task = replace(
+        record, task=replace(record.task, status="planned", hold=breaker)
+    )
+    tasks.create(where.state, planned_task)
+    with pytest.raises(Refusal) as error:
+        building.started(where, SLUG)
+    assert (error.value.code, error.value.fix) == (
+        "review-stop",
+        f"lem land next {SLUG} names the way on of the hold that comes first; a drop ends it",
+    )
+    assert tasks.read(where.state, SLUG).task.status == "planned"
+    fix = red_base.way_on(SLUG, "fix-base")
+    red = Blocked(why=red_base.WHY, fix=fix, after="fix-base", since=MOMENT)
+    blocked = replace(record, task=replace(record.task, status="ready", hold=red))
+    assert table.gate(blocked, "building", ()) is not None
+    assert table.gate(blocked, "ready", ()) is None
 
 
 def test_another_hold_with_the_stop_keeps_its_own_way_on() -> None:
