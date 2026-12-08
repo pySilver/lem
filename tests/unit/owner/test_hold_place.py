@@ -29,7 +29,6 @@ SLUG = "gift-note"
 SHAPE = Shape(type="fix", why="the note is lost", track="small")
 QUESTION = "I read this as a fix for the fast track. Fast track? (y/n)"
 EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
-NINE = EIGHT + timedelta(hours=1)
 TEN = EIGHT + timedelta(hours=2)
 
 

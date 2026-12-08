@@ -21,7 +21,6 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
 
-STAMP = "%Y-%m-%d %H:%M UTC"
 # The why of the mark that his "go alone" of Lem 0.4.26 wrote, and the start of the one that his
 # "busy" of that release wrote, which a record of that release may hold; 0.4.28 or later may drop
 # them.
