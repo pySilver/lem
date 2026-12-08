@@ -224,6 +224,84 @@ The rules of every task:
    Serves criterion 1. Files: the six named, and the helpers of `tests/unit/landing/` that they
    leave unused.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, `gpt-6.2-sol` at effort `high` (its pane's status line:
+"GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, which sat alone;
+and the defender, Claude Code, Opus 5.5 at effort `high` (its pane's status line). Two model
+families. Seven turns, within the bound of 66. The turns are in `talk-turns.md` of the task
+directory.
+
+The list, as the reviewer numbered it, and how each question ended:
+
+1. C015, `green_checks.shown` (any run) against `pr_criteria.proved` (all runs). Settled: the
+   record with outcome `passed` and a test not red on the base cannot be written
+   (`checks_red.problem_of`, `Red.ok`, `checks_judge.criteria_refusal`), and a refused record
+   keeps `checks` due before `propose` (`checks.holds`, `phases.PREPARING`). Repaired in task 2,
+   then refuted on its hold about a 127 exit. Settled by the two, not checked by the review.
+2. C012, a test of `allowed` alone misses a `held` that skips it. Settled: the case runs
+   `propose.run` with a recorder for the act (task 3). Settled by the two, not checked by the
+   review.
+3. Two builders' breaks of `src/` in one worktree. Settled: the tasks run one after the other
+   (rules of every task). Settled by the two, not checked by the review.
+4. C014, what the test of the pull request's text reads. A design choice, open after the talk:
+   the plan's C014 reads the body against the record through the module's own functions
+   (`pr_head.GREEN`, `Proposed.reasons`, `pr_decisions.line_of`; keys from
+   `Proposed.reason_keys`); the reviewer's position: no case reads the proof lines of
+   `pr_criteria.criterion_lines`, and a `line_of` that drops the actor passes, since the expected
+   line comes from `line_of` too. Step 5 of the plan stage takes it up the ladder.
+5. C013, a reason with no words. Settled: `propose.made` on the inputs `green.found` makes, with a
+   must-fix beside a stale review (task 2). Settled by the two, not checked by the review.
+6. C018, a `Judgment.judged` that skips `reread`. A design choice, open after the talk: the plan
+   tests `with_red` and `can_take` at unit level and keeps the journey
+   `test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_old_one`; the
+   reviewer's position: that journey starts with no earlier proof, so a `judged` that skips
+   `reread` runs the proof again, `with_red` refuses it with the same `contract-moved`, and the
+   journey cannot tell the two paths apart; only a case where the checks can reuse an earlier
+   proof shows the skip. Step 5 of the plan stage takes it up the ladder.
+7. C010, a `judged` that ignores `tree_refusal`. Settled: the journey
+   `test_a_command_that_changes_the_tree_it_judges_is_refused` stays by name (tasks 5 and 6).
+   Settled by the two, not checked by the review.
+8. C019 and C020 through `review.decide`, with two distinct lines under one criterion. Settled
+   (task 4). Settled by the two, not checked by the review.
+9. C004, `holds=None` on a listed bar against `bar_listed=False`. Settled: two inputs, two keys
+   (task 1). Settled by the two, not checked by the review.
+10. C008, the review's floor for a settings edit. Settled: `review.decide` with a `read` and a
+    `full` review (task 2). Settled by the two, not checked by the review.
+11. C009, a moved base with and without a strict rule. Settled (task 3). Settled by the two, not
+    checked by the review.
+12. C007, the tree comparison of `base.judged`. Settled (task 2). Settled by the two, not checked
+    by the review.
+13. X011, one unanswered read. Settled (task 1). Settled by the two, not checked by the review.
+14. The levels of C022 and C023. Settled: C022 is a journey (night and release); C023's rule is a
+    unit case and its git read a contract case (tasks 3 and 5). Settled by the two, not checked by
+    the review.
+15. The new folder outside `[tool.mutmut]`'s selection. Settled at the cause: the folder is
+    `tests/unit/landing/green/`. Settled by the two, not checked by the review.
+16. A table run's last line does not name the failed case. Settled: each break runs one case by
+    its node id and names its failed assertion (rules of every task). Settled by the two, not
+    checked by the review.
+
+Each mechanism a repair added: the rule that the tasks run one after the other (question 3) sits
+on the first decision, the break of each rule, which rests on the approved criterion's
+`- no test:` line; the reviewer: a layer over that decision. The repair of question 15 changed the
+decision of the folder (at the cause), which rested on the planner's choice only.
+
+Raised, not argued: the load section says the unit tests start no process, but C011 starts
+`/bin/sh` through `src/lem/app/landing/checks_output.py::ended` (How it holds the load).
+
+Refused as unpriced: none.
+
+What changed in the plan: the rules of every task (a rule tested through its caller, the break
+of one case by its node id, the tasks one after the other, a text of the record read from the
+record); task 1 (the inputs and keys of C004, X011's one unanswered read, the folder); task 2
+(C005 through `review.decide`, C007 through `base.judged`, C008's floor, C013's inputs, C014 read
+against the record, C015's records); task 3 (C009's moved base in two cases, C018 at `with_red`
+and `can_take`, C012 through `propose.run`, C023's rule only); task 4 (C019 and C020 through
+`review.decide`, with their inputs); task 5 (C023's git read, C022 as a journey, the journey of a
+command that changes the tree kept); task 6 (that journey kept); How it holds the load; the
+Decisions.
+
 ## Decisions
 
 - The criterion takes `- no test:` and a break of each rule in the builders' reports, not test
