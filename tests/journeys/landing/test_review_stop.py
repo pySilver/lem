@@ -18,7 +18,7 @@ import pytest
 from fakes.repo import run_git
 from journeys.agent import ok, refused
 from journeys.board import Board
-from journeys.test_skeleton import BRANCH, REVIEW, SLUG, SUBJECT, made, upto
+from journeys.test_skeleton import BRANCH, REVIEW, SLUG, SUBJECT, explained, made, upto
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -170,7 +170,9 @@ def test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_ite
     pushed = world.record()["landing"]["pushed"]
     assert world.repo.head_of(BRANCH) == pushed
     assert run_git(world.worktree, "rev-parse", "HEAD") == pushed
-    # the checks and the review cover the commit of the items: the proposal is due
+    # the checks and the review cover the commit of the items: make its explainer
+    assert due(capsys, world)["step"] == "explainer"
+    assert explained(capsys, world)["ok"] is True
     assert due(capsys, world)["step"] == "propose"
     notes = world.written("notes.md", "none\n")
     proposal = ok(
