@@ -8,9 +8,12 @@ comes after.
 The pull request starts with the decision: green or not green, each reason for "not green", and
 what you must do. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) has the GitHub
 label `autonomous`. In it, the line "Autonomous: it ran without the owner from its start; the merge
-is the owner's." comes before green or not green. Then come the results in five lines or fewer,
-the path of each explainer page of the task from the root of the repository, and the line
-`Issue: #42` of a task from a [GitHub issue](tickets.md). Last come two closed folds, with one line
+is the owner's." comes before green or not green. Under green or not green, the pull request of a
+part of a feature names the feature, the branch `feature/NAME` that it merges into, and each other
+part with its status. If the plan has more than seven tasks and Lem did not split it, a line there
+says why. Then come the results in five lines or fewer, the path of each explainer page of the task
+from the root of the repository, and the line `Issue: #42` of a task from a
+[GitHub issue](tickets.md). Last come two closed folds, with one line
 for each decision. The fold "Decided without a person" holds each decision that you did not make,
 with who made it, what it picked and why. In an autonomous task, it holds each choice that Lem made
 without you. The fold "Decided with the owner" holds your answers: careful or not, the track of the
