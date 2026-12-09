@@ -7,8 +7,17 @@ careful: yes, because each new test of this plan can be one that cannot fail, wh
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each rule of the task record has a test: when two writers write the record of task export-notes at once, the store refuses the older write and the file keeps its contents.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_store.py` in `tests/unit/store/test_store.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_locks.py` in `tests/unit/store/test_locks.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_release_pair.py` in `tests/unit/store/test_release_pair.py`, `tests/unit/store/release_shape.py`, `tests/unit/store/records/before-rich.json`, `tests/unit/store/records/before-leaving.json`, `tests/unit/store/records/before-shape.json`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_release_before.py` in `tests/unit/store/test_release_before.py`
+   - test: `.venv/bin/python -I -B tests --level unit 'tests/unit/task/test_moves.py::test_moves[C073]' 'tests/unit/task/test_moves.py::test_moves[C075]'` in `tests/unit/task/test_moves.py`
 2. No command can move a finished task (landed, answered or dropped) back to an earlier state, so a write of export-notes from `landed` to `building` is refused, and the file stays unchanged.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_ended_write.py` in `tests/unit/store/test_ended_write.py`
+   - test: `.venv/bin/python -I -B tests --level unit 'tests/unit/task/test_moves.py::test_moves[C074]'` in `tests/unit/task/test_moves.py`
 3. `lem prune` deletes nothing of a task that has not ended: task export-notes in building keeps all its dated folders after `lem prune`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_prune.py` in `tests/unit/store/test_prune.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_keep_days.py` in `tests/unit/store/test_keep_days.py`
 
 ## How it works
 
