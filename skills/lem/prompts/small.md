@@ -23,7 +23,11 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    needs a login this machine does not have), keep the reason in one line for your reply. A change
    that shows nothing on a screen takes no picture.
 3. **Hold the criterion.** A change of behavior gets a test that fails on the base and passes with
-   the change. A change that keeps behavior (a rename, a version bump, a refactor, a sentence of a
+   the change, the cheapest one that can show that failure: a rule (a function that takes facts
+   and returns a result) gets a unit test of that rule, or an edit of the unit test that holds it
+   already, and no new end-to-end test; a new end-to-end or browser test is only for an effect no
+   faster test can show. A new test that repeats a check a faster test already makes is one the
+   review flags: edit that faster test instead. A change that keeps behavior (a rename, a version bump, a refactor, a sentence of a
    document) gets no test of its own: its line is `- no test: the change keeps behavior; the suite
    holds it`. The checks run the whole suite one time before the pull request, and that is the
    proof; you do not run it.

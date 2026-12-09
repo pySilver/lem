@@ -152,7 +152,11 @@ gates, the guard tests that `docs/rulings/history.md` names with the files they 
 model and histories levels. The task new-suite-from-the-merged-list writes the new suite area by
 area from `.claude/reviews/2026-12-08/minimal-suite/merged-list.md`; an old case is read at
 2b0b24b0c, the commit before the deletion. A new test proves one criterion at the cheapest level
-that can show its failure.
+that can show its failure: a criterion about a rule of `tests/levels.py` gets a unit case of that
+rule, or an edit of the unit case that holds it already, and no new journey; a new journey or
+browser case is only for an effect no faster level can show; one case proves two criteria only
+when the review names the check of each and shows that each fails on the code before the change;
+and the review flags a new case that repeats a check a faster case already makes.
 Run one journey for the path. Test its other inputs at a lower level.
 A rule that takes facts and returns a result is a unit
 case, a call of its function; a fact only git can show is a contract or journey case, in a
