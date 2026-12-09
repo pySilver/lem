@@ -88,8 +88,9 @@ page: the decision first, one case in steps, charts, and the reasons in closed f
 it with the plannotator-visual-explainer skill before it asks you.
 
 When you can see the result of the criteria, their explainer page shows a sketch of it. Such a
-result is a page, a layout, or the text that a command shows. A sketch is a drawing with data that
-is not real, and it has the words "Sketch, not the product" on it. When the criteria do not set the
+result is a page, a layout, or the text that a command shows. A sketch shows data that is not
+real: a drawing of the page, or example lines of the text of the command. It has the words "Sketch,
+not the product" on it. When the criteria do not set the
 layout, the page shows two sketches, "Sketch A" and "Sketch B". To select one, write its letter,
 such as "B", in your note. When you select none, Lem selects one, and the pull request gives
 its reason.
