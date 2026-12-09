@@ -88,6 +88,18 @@ The list, as the reviewer gave it, and how each question ended:
 
 Mechanisms the repairs added, each with the decision it sits on and the reviewer's word: the groups on the feature's record (decision 2, changed; at the cause); the copy of `plan_only` (the parts start on his approval, criterion 3; held as a layer); the copy of the three files (each part its own directory, the existing split; held as a layer); the cherry-pick of the investigator's test (decision 1; held as a layer); the third verdict and the match by named place (decision 4; held). No question was raised after the first turn. No addition was refused as unpriced, but the change question 8 would need, which the defender left unpriced.
 
+The ladder after the talk (`stages/plan.md`, step 5), for the seven design choices:
+
+- Question 3: the gate, cheap; B taken (decision 22): a test that only the joined flow passes goes to the end (task 4).
+- Question 5: the gate, checkable; B taken (decision 23): the copy comes before the publish, and a run again fills every part that lacks it (task 1).
+- Question 8: the gate, cheap; A taken (decision 24): no change.
+- Question 10: the gate, checkable by the owner's rule "no quiet degradation"; B taken (decision 25): a grilling whose readers all failed is no check of the text (task 3).
+- Question 11: the gate, checkable by approved criterion 9; B taken (decision 21): one card for each stopping obstacle, by place and criterion (task 3).
+- Question 2: the gate held; the personas (developer, newcomer) both for B against the kept A; the dialectic confirmed that B breaks approved criteria 3 and 8; the experts (Fable, Astra) both for B, each saying B needs those criteria changed. A pick that changes the rule of an approved criterion is no pick to take: **breaker 1**, open.
+- Question 6: the gate held; the personas split (developer A, teammate B); the dialectic confirmed that A breaks criterion 6 on the input of one criterion; the experts split (Fable A, Astra B). B breaks criterion 6's "no new question to him", so no option keeps criterion 6 on that input: **breaker 1**, open, with question 2.
+
+The plan stands as the talk left it on questions 2 and 6 (A on each) until his answer to breaker 1.
+
 What changed in the plan: task 1 (questions 1, 2, 3, 4, 5, 9: the groups on the record, the approval's records, `plan_only`, the three files copied, `part_record.py` in its files); task 3 (questions 10 and 11: the verdict's three forms and its places); task 4 (questions 1, 3, 6, 7, 12, 13: "The end" and "A part's session" of `stages/feature.md`, the limit of seven in `stages/plan.md`, `harness/claude-code/ask-owner.md`, no word limit raised); decisions 1 and 2.
 
 ## Decisions of the plan
