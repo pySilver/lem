@@ -103,7 +103,8 @@ a guess until someone looks:
   that is new has only its "after". Put the two side by side in a table of one row, or one under
   the other, and say in the caption what differs.
 - **The real thing.** The product as it runs, in the state the acceptance criterion names, started
-  the way the project's `AGENTS.md` says. Never a mock, a drawing or an edited picture.
+  the way the project's `AGENTS.md` says. Never a mock, a drawing or an edited picture: the one
+  drawing allowed is a sketch, and only in the criteria's explainer page ("A sketch").
 - **Only what matters.** Crop to the part that changed, or mark it in the caption; a whole screen
   for a change of one line hides it. A narrow screen and a dark theme get a picture of their own
   only when the change touches them. Three pictures for one change at most; more is a gallery
@@ -118,6 +119,15 @@ a guess until someone looks:
 
 When you could not take one (the product does not start here, the view needs a login you do not
 have), say so in one line with the reason, and never describe it as if you saw it.
+
+## A sketch
+
+A sketch shows the owner, before the build, an outcome he will see: the page or the layout with
+made-up data, or a block of made-up output for the text a command prints, with the words
+"Sketch, not the product" on it. It lives only in the explainer page of a set of criteria, beside
+the criterion it shows (`stages/interview.md`, step 6). A sketch is never evidence of the change:
+never in `media/`, a report, the pull request or its explainer page. When no screenshot could be
+taken, the line of why (`No picture: REASON`) stands alone, with no sketch in its place.
 
 ## Emphasis
 
