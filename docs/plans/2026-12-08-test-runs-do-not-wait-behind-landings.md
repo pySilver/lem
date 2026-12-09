@@ -227,8 +227,10 @@ flowchart TD
    name the count, and the module docstrings tasks 1 to 3 did not reach. Runs last.
 6. **The places case under load.** `tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends`
    reads `time.monotonic` and failed on a loaded Mac (criterion-test-output-on-the-branch-kept,
-   `r3-1-5febd59bce77.log`, during the trial of 2 places). It holds its rule with no wall-clock
-   bound: a fake clock, or the events of the runs. A member of the class of criterion 6, added
+   `r3-1-5febd59bce77.log`, during the trial of 2 places). It holds its rule with no tight wall-clock
+   bound: a fake clock, or the events of the runs, with a bound of 600 s, ten times the 60 s that
+   ran out, only to end a case whose event never comes, so that the check of the criteria sees the
+   base red and does not wait without end. A member of the class of criterion 6, added
    after the plan talk by the lead (decision 25), from the maintaining session's note. Files:
    `tests/unit/landing/test_places.py`. Runs after task 3, beside task 5.
 

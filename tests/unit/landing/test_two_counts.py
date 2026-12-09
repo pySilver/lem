@@ -18,7 +18,6 @@ import pytest
 
 from lem.app.landing import (
     checks_gate,
-    checks_lender,
     checks_place,
     checks_queue,
     checks_serial,
@@ -236,7 +235,11 @@ ENTRY_KEYS = ("task", "repo", "since", "wanted", "test")
 
 def lent_and_returned(machine: Machine) -> None:
     """A wait of this process for a serial lock that another holds lends the place this process
-    holds, and takes it back when the lock is free (task 2)."""
+    holds, and takes it back when the lock is free (task 2). The lender is imported here, not at
+    the top: the code before this release has no `checks_lender`, and the cases of criteria 1 and
+    5 must start there and fail by what they check, not stop the whole file at its import."""
+    from lem.app.landing import checks_lender
+
     lock = machine.home.parent / "serial.lock"
     browser = lock.open("a+")
     fcntl.flock(browser, fcntl.LOCK_EX)

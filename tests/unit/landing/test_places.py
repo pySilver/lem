@@ -12,11 +12,12 @@ The runs are real `lem fence` and `lem serial` processes in a throwaway reposito
 their own, through a runner that looks every fifth of a second, not every 15 seconds, and writes
 each look of a run into the file `TASK.looks` of the repository; the start number is far above
 any load, so that no case depends on the machine's own load. A case waits for the events of the
-runs, never for a span of the clock: a test that marks its start, a look that a run writes, a
-run's exit. On a loaded Mac, three runs did not start two tests in the 60 seconds a case once
-gave them (a landing of 2026-12-08, in a trial where the load was 40 or more in 11% of the
-minutes). So a case waits as long as its runs live, and fails at once, with the run's own words,
-when one of them ends before the case lets it.
+runs: a test that marks its start, a look that a run writes, a run's exit. On a loaded Mac, three
+runs did not start two tests in the 60 seconds a case once gave them (a landing of 2026-12-08, in
+a trial where the load was 40 or more in 11% of the minutes). So a case fails at once, with the
+run's own words, when one of them ends before the case lets it, and gives an event that does not
+come `REACH` seconds, ten times that 60, before it fails: a code with one count of places starts
+no test run beside two landings, and the case must end red there, not wait without end.
 """
 
 import contextlib
@@ -49,6 +50,12 @@ if TYPE_CHECKING:
 
 # How many looks of a run that waits a case watches, to see that it does not start.
 STILL = 10
+# The seconds a case gives an event of its runs before it fails: ten times the 60 s that ran out
+# once on a loaded Mac (criterion-test-output-on-the-branch-kept, `r3-1-5febd59bce77.log`,
+# 2026-12-08, a load of 40 or more). The load stayed above 40 from 23:47 to 00:09 UTC that night,
+# so the bound has to hold under a load that lasts; that a run starts its test within 600 s of
+# such a load is a guess, not a measurement.
+REACH = 600.0
 # The runner of the real `lem`: a look every fifth of a second, and each look of a run's gate one
 # line of `TASK.looks` in its repository, `go` or `wait`, after the look and its pause.
 RUNNER = (
@@ -99,9 +106,10 @@ class Machine:
         return run
 
     def reached(self, found: Callable[[], object], what: str) -> None:
-        """Wait until `found()` gives something true, for as long as it takes; fail at once,
-        naming `what` and with its standard error, when a run ends that the case did not let
-        end."""
+        """Wait until `found()` gives something true, looking every 0.05 s; fail at once, naming
+        `what` and with its standard error, when a run ends that the case did not let end, and
+        fail naming `what` when `REACH` seconds pass first."""
+        deadline = time.monotonic() + REACH
         while not found():
             for task, run in self.runs.items():
                 code = run.poll()
@@ -112,6 +120,8 @@ class Machine:
                     f"the run of {task} ended with {code} before the case reached {what}: "
                     f"{said}"
                 )
+            if time.monotonic() >= deadline:
+                raise AssertionError(f"the case did not reach {what} in {REACH:.0f} s")
             time.sleep(0.05)
 
     def looks(self, task: str) -> list[str]:
