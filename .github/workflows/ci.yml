@@ -14,7 +14,11 @@ jobs:
         os: [macos-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
     steps:
+      # the whole history and its tags: a unit case reads the release tags below the version
+      # (tests/unit/store/test_release_before.py)
       - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
       # the Python Lem is written for, and uv, which installs Lem and its tools from uv.lock into .venv
       - uses: actions/setup-python@v7
         with:
