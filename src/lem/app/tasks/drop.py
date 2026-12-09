@@ -27,6 +27,7 @@ STEP = "task move SLUG dropped"
 
 if TYPE_CHECKING:
     from lem.app.wiring import Ports
+    from lem.records.base import Moment
     from lem.records.record import Record
 
 
@@ -61,30 +62,39 @@ def merged_refusal(
     )
 
 
+def checked(record: Record) -> None:
+    """Refuse the drop when the task of `record` cannot move to dropped."""
+    refused = table.refusal(record.task, DROPPED, None)
+    if refused is not None:
+        raise refused
+
+
+def locked(
+    where: places.Workspace, record: Record, line: str, given: Ports | None, now: Moment
+) -> table.Moved:
+    """Drop a task that the caller read under its step lock."""
+    checked(record)
+    merged_refusal(given, where, record)
+    slug = record.task.slug
+    worktree = move_state.gathered(where, slug)
+    tasks.update(
+        where.state,
+        slug,
+        lambda before: move_state.noted(
+            holds.moved(before, status=DROPPED, line=line, now=now), worktree
+        ),
+        record.revision,
+    )
+    return table.Moved(slug=slug, was=record.task.status, status=DROPPED)
+
+
 def dropped(
     where: places.Workspace, slug: str, line: str, given: Ports | None = None
 ) -> table.Moved:
     """Drop the task `slug` with the owner's reason `line`; `given` are the ports a test
     holds."""
-    before = release.checked(where.state, slug, ends=True)
-    refused = table.refusal(before.task, DROPPED, None)
-    if refused is not None:
-        raise refused
+    checked(release.checked(where.state, slug, ends=True))
     stop_checks(where, slug)
     now = clock.now()
     with steps.waited(where.state, slug, STEP, now):
-        record = tasks.read(where.state, slug)
-        refused = table.refusal(record.task, DROPPED, None)
-        if refused is not None:
-            raise refused
-        merged_refusal(given, where, record)
-        worktree = move_state.gathered(where, slug)
-        tasks.update(
-            where.state,
-            slug,
-            lambda before: move_state.noted(
-                holds.moved(before, status=DROPPED, line=line, now=now), worktree
-            ),
-            record.revision,
-        )
-    return table.Moved(slug=slug, was=record.task.status, status=DROPPED)
+        return locked(where, tasks.read(where.state, slug), line, given, now)

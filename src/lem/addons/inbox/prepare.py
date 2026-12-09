@@ -27,6 +27,7 @@ from lem.addons.inbox import (
     stops,
     summary,
 )
+from lem.addons.inbox.stop_parts import report as stopped_report
 from lem.app.tasks import lineage, plans
 
 if TYPE_CHECKING:
@@ -72,6 +73,7 @@ def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
         breaker=document(called, found)
         if wait.kind == "breaker" and wait.session
         else None,
+        stop_report=stopped_report(folder, found),
     )
 
 

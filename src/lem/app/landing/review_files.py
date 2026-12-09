@@ -1,12 +1,20 @@
-"""Where `--record` looks for the review agent's answer and which files are archived."""
+"""Where reviews are kept, and which report goes with a recorded answer."""
 
 import os
 import re
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 
+from lem.kernel import files
 from lem.kernel.errors import Refusal
+from lem.model.landing import review_run
+from lem.records.landing.record import Landing
 
+if TYPE_CHECKING:
+    from lem.records.record import Record
+
+ACCEPTED = "review-records"
 LANDING = re.compile(r"landing-\d+")
 MOVING = re.compile(r"\.landing-\d+\.moving")
 WHERE = "--record names a file by its path, or by its path inside the task's folder"
@@ -69,3 +77,56 @@ def landing_before(folder: Path, record: Path, slug: str) -> Refusal | None:
         f"lem land read {slug} says the review that is due, and --record names the file of "
         "that review",
     )
+
+
+def accepted_name(body: bytes) -> str:
+    """The task-relative name of the accepted answer with these exact bytes."""
+    return f"{ACCEPTED}/review-{files.digest(body)}.json"
+
+
+def matches(path: Path, accepted: str) -> bool:
+    """Whether the agent's answer file has the bytes Lem accepted."""
+    if path.is_symlink() or not path.is_file():
+        return False
+    try:
+        return accepted_name(path.read_bytes()) == accepted
+    except OSError:
+        return False
+
+
+def report(folder: Path, record: Record, number: int) -> Path | None:
+    """The report of round `number`, by its accepted answer, or None without a unique match.
+
+    A start-over moves the rounds on the record before it moves the files. An archived round's
+    report can therefore still be in the active folder or in a move's staging folder.
+    """
+    landing = record.landing or Landing()
+    review = review_run.rounds(landing)[number - 1]
+    root = folder / "reviews"
+    if review.review is None or root.is_symlink() or not root.is_dir():
+        return None
+    folders = (root,)
+    if not any(one is review for one in landing.reviews):
+        archives = (
+            path
+            for path in root.glob("*")
+            if kept_folder(path.name, record.task.slug)
+            and path.is_dir()
+            and not path.is_symlink()
+        )
+        folders = (*folders, *archives)
+    return matching_report(folder, folders, review.attempt, review.review)
+
+
+def matching_report(
+    folder: Path, folders: tuple[Path, ...], attempt: int, accepted: str
+) -> Path | None:
+    """The report beside the only answer file whose bytes Lem accepted."""
+    named = f"review-{attempt}"
+    found = [path for path in folders if matches(path / f"{named}.json", accepted)]
+    if len(found) != 1:
+        return None
+    shown = found[0] / f"{named}.md"
+    if shown.is_symlink() or not shown.is_file():
+        return None
+    return shown.relative_to(folder)

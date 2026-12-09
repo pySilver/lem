@@ -17,7 +17,6 @@ FORM = (
     "and must when some source answered, and of ran, left_out, silent, proof, must_fix, "
     "should, nit, outside, should_items, careful and careful_why what applies"
 )
-ACCEPTED = "review-records"
 type Answer = tuple[Said, bytes]
 
 
@@ -42,7 +41,7 @@ def active(folder: Path, slug: str, given: str) -> Answer:
     archived = review_files.landing_before(folder, path, slug)
     if archived is not None:
         raise archived
-    kept = review_files.looks_of(folder / ACCEPTED, path)
+    kept = review_files.looks_of(folder / review_files.ACCEPTED, path)
     if any(answer.is_relative_to(root) for root, answer in kept):
         raise Refusal(
             "kept-review",
@@ -54,6 +53,6 @@ def active(folder: Path, slug: str, given: str) -> Answer:
 
 def published(folder: Path, body: bytes) -> str:
     """Publish the accepted bytes at a path of their own, relative to the task's folder."""
-    named = f"{ACCEPTED}/review-{files.digest(body)}.json"
+    named = review_files.accepted_name(body)
     files.publish(folder / named, body)
     return named

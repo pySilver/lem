@@ -13,18 +13,27 @@ from datetime import timedelta
 from typing import TYPE_CHECKING, get_args
 
 import msgspec
+import pytest
 from msgspec.structs import replace
 
 from fakes import records
-from lem.addons.inbox import body, payload, source, stops
+from fakes.forge import LocalForge
+from fakes.git import ModelGit
+from fakes.ports import fake_ports
+from lem.addons.inbox import body, payload, prepare, source, stops
+from lem.app.landing import review_answer
+from lem.app.sessions.here import Here
 from lem.model.owner import owed, waiting
 from lem.model.owner.looks import Look, Row, Session
 from lem.records.busy import Busy
 from lem.records.holds import Blocked
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.records.base import Moment
     from lem.records.record import Record
 
@@ -172,28 +181,73 @@ def test_criterion_5_each_choice_gives_back_the_answer_word_of_lem_land_answer()
     assert [label.lower() for label in labels] == list(get_args(StopWord.__value__))
 
 
-def test_criterion_5_a_round_of_the_release_before_names_its_count_and_its_file() -> (
-    None
-):
-    old = attempt(1, 2, 3)
-    said = sent(facts_of(stopped(reviews=(old,))))
+@pytest.mark.parametrize("with_report", [True, False])
+def test_criterion_5_a_round_of_the_release_before_reports_its_count_and_file(
+    tmp_path: Path, *, with_report: bool
+) -> None:
+    where = workspace(tmp_path)
+    git = ModelGit(checkout=where.checkout)
+    called = Here(where=where, ports=fake_ports(git, LocalForge(remote=git)))
+    folder = called.folder(SLUG)
+    reviews = folder / "reviews"
+    reviews.mkdir(parents=True)
+    answer = b'{"attempt":1,"must_fix":2}'
+    cite = review_answer.published(folder, answer)
+    (reviews / "review-1.json").write_bytes(answer)
+    if with_report:
+        (reviews / "review-1.md").write_text("The open must-fix.\n")
+    old = replace(attempt(1, 2, 3), review=cite)
+    found = facts_of(stopped(reviews=(old,)))
+    wait = source.wait_of(found)
+    assert wait is not None
+
+    entry = prepare.prepare(called, "https://board.test.invalid", (found,), wait)
+
+    assert entry.payload is not None
+    said = entry.payload.body
     assert "The open must-fix" not in said
+    path = (
+        "Find them in reviews/review-1.md of the task's folder."
+        if with_report
+        else "Lem could not identify the review report."
+    )
     assert said.endswith(
         "Round 3 left 2 must-fix, which the release of Lem before this one recorded with "
-        "no place in the code: they are in reviews/review-1.md of the task's folder, and "
-        f"the answer Merge cannot file them.\n\n{BOARD}"
+        f"no place in the code. {path} The answer Merge cannot file them.\n\n{BOARD}"
     )
     assert said.startswith(f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n")
 
 
-def test_criterion_5_a_round_of_an_earlier_landing_names_the_file_in_its_archive() -> (
-    None
-):
-    # PR 242 as it was: landing 1 with rounds of 11 and 9, landing 2 whose round 1 left 2,
-    # then a start-over of the release before with no round since.
-    archived = (attempt(1, 11, 1), attempt(2, 9, 2), attempt(1, 2, 3))
-    said = sent(facts_of(stopped(archived=archived, reviews=())))
-    assert "they are in reviews/landing-2/review-1.md of the task's folder" in said
+def test_criterion_5_a_round_of_an_earlier_landing_names_the_file_in_its_archive(
+    tmp_path: Path,
+) -> None:
+    # A landing that wrote a brief and no answer also occupies an archive folder.
+    where = workspace(tmp_path)
+    git = ModelGit(checkout=where.checkout)
+    called = Here(where=where, ports=fake_ports(git, LocalForge(remote=git)))
+    folder = called.folder(SLUG)
+    earlier = folder / "reviews" / "landing-2"
+    earlier.mkdir(parents=True)
+    (earlier / "read-1-other.json").write_bytes(b"{}")
+    body = b'{"attempt":1,"must_fix":2}'
+    cite = review_answer.published(folder, body)
+    target = folder / "reviews" / "landing-3"
+    target.mkdir()
+    (target / "review-1.json").write_bytes(body)
+    (target / "review-1.md").write_text("The open must-fix.\n")
+    round_three = replace(attempt(1, 2, 3), review=cite)
+    archived = (attempt(1, 11, 1), attempt(2, 9, 2), round_three)
+    found = facts_of(stopped(archived=archived, reviews=()))
+    wait = source.wait_of(found)
+    assert wait is not None
+
+    entry = prepare.prepare(called, None, (found,), wait)
+
+    assert entry.payload is not None
+    assert (
+        "Find them in reviews/landing-3/review-1.md of the task's folder."
+        in entry.payload.body
+    )
 
 
 def test_criterion_5_a_hold_written_again_with_a_refusal_shows_its_words_under_why() -> (

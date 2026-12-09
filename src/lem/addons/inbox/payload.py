@@ -56,6 +56,7 @@ class Material(Frozen, frozen=True, kw_only=True):
     pictures: Pictures = Pictures()
     page: Attached | None = None
     opening: tuple[str, ...] = ()
+    stop_report: str | None = None
 
     def paths(self) -> tuple[str, ...]:
         """The files to attach: those that pass the Inbox's checks, as one refused file refuses
@@ -123,7 +124,7 @@ def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, .
     if wait.kind == "breaker":
         return breaker_ask.asked(found, written.breaker, places)
     said = body.question(found, places)
-    stopped = stop_parts.under(found)
+    stopped = stop_parts.under(found, written.stop_report)
     if stopped:
         return (said, *stopped)
     if wait.kind == "plan":

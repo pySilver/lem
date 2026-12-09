@@ -105,11 +105,15 @@ is the owner's decision only.
   Jev about that item a second time. So the review reads each item's `worth` as it stays, and
   `propose` does not ask Jev about it again.
 - *a must-fix*: when `next` names `read` again because the last review left a must-fix, or the
-  owner answered repair at the review's stop, the next read waits for the fix.
-  `spawn-builder` with the brief at the end of `stages/land.md`, the job "the
-  fix of a review's findings", and as its paths `reviews/review-N.md`, the task's plan, and each
-  finding of the record outside the change that the review called `cheap`, by its id, its `where`
-  and its title (`r1.3 src/app.py:load "the docstring says the opposite"`). It fixes each
+  owner answered repair at the review's stop, the next read waits for the fix. For repair at the
+  stop, take the report from the answer's `next.paths`, which can name an archive. If Lem gives
+  no report, put the stopped round's must-fix list from the task's record in the builder's brief.
+  If the record gives only a count, recover its report before you start the builder.
+  `spawn-builder` with the brief at the end of `stages/land.md`, the job "the fix of a review's
+  findings", and as its paths the report when you have it (`reviews/review-N.md` for a usual
+  repair), the task's plan, and each finding of the record outside the change that the review
+  called `cheap`, by its id, its `where` and its title
+  (`r1.3 src/app.py:load "the docstring says the opposite"`). It fixes each
   must-fix, and each should that is cheap, with a test for what was wrong, and each cheap entry in
   a commit of its own, which it names in its reply by its id. Then `lem land next SLUG` names the
   checks and the next round, which is a round of the review tool at the least. After his repair at

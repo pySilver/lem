@@ -131,10 +131,12 @@ def stopped(tip: str, must: tuple[Finding, ...] = (GREEN, PICTURES)) -> Record:
     return held(pr_242(reviews=(third,), checked=replace(CHECKED, tip=tip)))
 
 
-def landed(tmp_path: Path) -> tuple[ModelGit, Landed]:
+def landed(
+    tmp_path: Path, files: dict[str, bytes] | None = None
+) -> tuple[ModelGit, Landed]:
     """A checkout whose `main` is on origin, the task's branch one commit over it in its
     worktree, and the task stopped at round 3 with that commit reviewed."""
-    git = ModelGit.init(tmp_path, {"login.py": b"enabled = True\n"})
+    git = ModelGit.init(tmp_path, {"login.py": b"enabled = True\n", **(files or {})})
     space = workspace(tmp_path)
     parent = git.fetched["main"]
     tree = {**git.objects[parent].tree, "login.py": b"enabled = False\n"}
@@ -263,6 +265,52 @@ def test_criterion_7_each_item_is_in_the_item_format_with_worth_later_and_where_
         f"({at(3).date().isoformat()}); the owner chose to merge the change with it open, "
         "filed as this item.\n"
     )
+
+
+@pytest.mark.parametrize("second_rejection", [False, True])
+def test_merge_files_a_later_item_beside_rejected_items_and_reuses_it_on_retry(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    second_rejection: bool,
+) -> None:
+    rejected = (
+        f"---\nworth: no\nwhere: {GREEN.where}\n---\n"
+        f"# {GREEN.title}\n\n{GREEN.what}\n\nDecided against: below the bar.\n"
+    ).encode()
+    longer = GREEN_ITEM.removesuffix(".md") + "-green-changed"
+    files = {GREEN_ITEM: rejected}
+    if second_rejection:
+        files[f"{longer}.md"] = rejected
+    path = f"{longer}-2.md" if second_rejection else f"{longer}.md"
+    git, made = landed(tmp_path, files)
+    git.outside_commit(BRANCH, {"other.py": b"theirs\n"})
+    facing(monkeypatch, git)
+
+    assert refused_answer(made.space, ports_of(git)).code == "git-refused"
+    commit = git.branches[BRANCH]
+    tree = git.objects[commit].tree
+    assert {name: tree[name] for name in files} == files
+    assert set(tree) - set(git.objects[made.tip].tree) == {path, PICTURES_ITEM}
+    assert tree[path].startswith(b"---\nworth: later\n")
+    assert (
+        f"The same defect as `{GREEN_ITEM}`, now over the bar.".encode() in tree[path]
+    )
+    waiting = tasks.read(made.space.state, SLUG).landing or Landing()
+    assert waiting.answers == ()
+
+    del git.remote[BRANCH]
+    after = answer(made.space, ports_of(git))
+
+    landing = after.landing or Landing()
+    assert git.branches[BRANCH] == git.remote[BRANCH] == commit
+    assert [(one.round, one.answer, one.tip) for one in landing.answers] == [
+        (3, "merge", commit)
+    ]
+    assert [(one.path, one.worth, one.cites) for one in landing.filed] == [
+        (path, "later", GREEN_ITEM),
+        (PICTURES_ITEM, "later", None),
+    ]
 
 
 def merged_record(tip: str, after: str) -> Record:
