@@ -168,17 +168,27 @@ def test_default_gives_the_machines_number_back_to_lem(tmp_path: Path) -> None:
     assert (setup.home / "machine.toml").read_text() == "[load]\nstart = 9\n"
 
 
+BY_HAND = "edit .lem/settings.toml by hand"
+# A team's file whose guards a set must leave as they are, byte for byte.
+GUARDS = (
+    "[checks]\ncommands = ['make test']\n"
+    "[flow]\ntopics = ['money stays whole']\n"
+    "[built]\n'dist/app.js' = 'npm run build'\n"
+)
+
+
 @pytest.mark.parametrize(
     ("key", "word", "scope", "fix"),
     [
-        ("checks.commands", "make", Scope.local, "edit .lem/settings.toml by hand"),
-        (
-            "built.dist/app.js",
-            "npm run build",
-            Scope.local,
-            "edit .lem/settings.toml by hand",
-        ),
-        ("built.Makefile", "make", Scope.home, "edit .lem/settings.toml by hand"),
+        ("checks.commands", "make", Scope.local, BY_HAND),
+        ("checks.commands", "make", Scope.home, BY_HAND),
+        ("checks.commands", "make", Scope.machine, BY_HAND),
+        ("flow.topics", "anything goes", Scope.local, BY_HAND),
+        ("flow.topics", "anything goes", Scope.home, BY_HAND),
+        ("flow.topics", "anything goes", Scope.machine, BY_HAND),
+        ("built.dist/app.js", "npm run build", Scope.local, BY_HAND),
+        ("built.Makefile", "make", Scope.home, BY_HAND),
+        ("built.dist/app.js", "touch dist/app.js", Scope.machine, BY_HAND),
         ("corrections.collect", "yes", Scope.local, "--machine"),
         ("seats.reviewer", "codex/a:b", Scope.machine, "--home or --local"),
         ("state.keep_days", "3", Scope.home, "--local"),
@@ -189,10 +199,12 @@ def test_default_gives_the_machines_number_back_to_lem(tmp_path: Path) -> None:
 def test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may(
     tmp_path: Path, key: str, word: str, scope: Scope, fix: str
 ) -> None:
+    setup = given(tmp_path, team=GUARDS)
     with pytest.raises(Refusal) as caught:
-        set_in(given(tmp_path), key, word, scope)
+        set_in(setup, key, word, scope)
     assert caught.value.code == "table-place"
     assert fix in caught.value.fix
+    assert (setup.checkout / ".lem" / "settings.toml").read_bytes() == GUARDS.encode()
 
 
 def test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays(
