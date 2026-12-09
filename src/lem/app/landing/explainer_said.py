@@ -9,6 +9,7 @@ import msgspec
 
 from lem.kernel.envelope import Envelope, Next
 from lem.kernel.errors import Refusal
+from lem.model.landing.last_look import Since
 from lem.model.task import span_forms
 from lem.records.base import Frozen
 
@@ -25,7 +26,9 @@ class Owed(Frozen, frozen=True, kw_only=True):
     path, the builder's drafts (the page, its Markdown version and, for a proposal, its
     picture), and its inputs: the merge agent's review of a read that calls the owner, or for a
     proposal the landing's round, the base its checks ran on, the round's review or the line that
-    says it gave no usable answer, the criteria and the report; and the pull request."""
+    says it gave no usable answer, the criteria and the report, and the owner's last look the
+    page opens with (`since`, None on a first look: `model/landing/last_look.py`); and the pull
+    request."""
 
     task: str
     tip: str | None = None
@@ -42,6 +45,7 @@ class Owed(Frozen, frozen=True, kw_only=True):
     review_line: str | None = None
     criteria: str | None = None
     report: str | None = None
+    since: Since | None = None
 
 
 def quoted(path: str | None) -> str:

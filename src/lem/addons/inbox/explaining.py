@@ -3,7 +3,8 @@ part the page is in the message, which goes at once: attached, or a `Missing:` l
 
 Each proposal has its page before it goes (`model/landing/explainer_row.py`), so the question
 takes the page that exists, the saved page first; its `Wait` has no key of the page, so a page
-made after the send changes nothing that went.
+made after the send changes nothing that went. At the Inbox's receipt of a merge question that
+carries the page, the owner's look at it is written (`page_look.py`).
 """
 
 import functools

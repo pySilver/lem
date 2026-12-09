@@ -12,7 +12,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.addons.inbox import effects, old, payload, refused, rules, store
+from lem.addons.inbox import effects, old, page_look, payload, refused, rules, store
 from lem.addons.inbox.replies import replies
 from lem.kernel.errors import Refusal
 
@@ -74,7 +74,9 @@ class Delivery:
         effects.attempt(self.problem, self.send, entry)
 
     def send(self, entry: Entry) -> None:
-        """On a receipt, keep the link and forget the retried payload. On the Inbox's refusal of
+        """On a receipt, keep the link and forget the retried payload, then write the owner's
+        look at the page a merge question carried (`page_look.py`), a retry's receipt too,
+        as the Inbox gives back the first message under the same key. On the Inbox's refusal of
         one attachment, keep the message without it under a new key and send that
         (`refused.without`); any other failure, a lost reply too, keeps the first payload and
         key for the retry."""
@@ -90,6 +92,7 @@ class Delivery:
             self.send(lighter)
             return
         self.update(entry, msgspec.structs.replace(entry, payload=None, sent=sent))
+        page_look.looked(self.state, entry, self.now)
 
     def withdraw(self, entry: Entry, look: Look) -> None:
         """An already answered question leaves the record without a new message."""
