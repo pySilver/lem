@@ -196,7 +196,7 @@ def test_an_answer_of_the_owner_on_its_round_lifts_the_stop_and_the_next_round_s
     answer = StopAnswer(round=3, answer="repair", at=at(4))
     answered = pr_242(answers=(answer,))
     assert review_run.stop(answered.landing or Landing()) is None
-    assert phases.due(answered, world()).step == "read"
+    assert phases.due(answered, world()).step == "review-fix"
     again = pr_242(answers=(answer,), reviews=(attempt(3, 2), attempt(5, 1)))
     assert review_run.stop(again.landing or Landing()) == review_run.Stop(
         round=4, counts=(11, 9, 2, 1)

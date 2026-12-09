@@ -41,7 +41,17 @@ from unit.landing.test_review_stop import (
     held,
     pr_242,
 )
-from unit.landing.worlds import BRANCH, MOMENT, OPENED, PULL, TIP, task, world
+from unit.landing.worlds import (
+    BRANCH,
+    CHECKED,
+    MOMENT,
+    OPENED,
+    OTHER,
+    PULL,
+    TIP,
+    task,
+    world,
+)
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -165,13 +175,24 @@ def test_design_choice_7_a_reviewer_silent_twice_after_repair_sends_it_on_not_re
     again = answered(
         held(with_reviews(answered(held(pr_242()), 3, 4), attempt(5, 1))), 4, 6
     )
-    silent = with_reviews(again, attempt(7, None), attempt(8, None))
-    found = review.holds(silent, world())
+    repaired = replace(
+        again,
+        landing=replace(
+            again.landing or Landing(), checked=replace(CHECKED, tip=OTHER, tree=OTHER)
+        ),
+    )
+    silent = with_reviews(
+        repaired,
+        replace(attempt(7, None), tip=OTHER),
+        replace(attempt(8, None), tip=OTHER),
+    )
+    seen = world(tip=OTHER, tree=OTHER)
+    found = review.holds(silent, seen)
     assert (
         found.why
         == "not reviewed: two attempts in a row, and no source answered: the review of the change"
     )
-    assert phases.due(silent, world()).step not in {"read", "wait", "stop"}
+    assert phases.due(silent, seen).step == "file"
 
 
 def test_a_gap_round_after_his_repair_still_counts_from_the_newer_of_the_two() -> None:
