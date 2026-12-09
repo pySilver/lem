@@ -12,16 +12,16 @@ those of its review (`reviews/landing-2/review-1.md` of decision-pages-put-the-d
 from datetime import timedelta
 from typing import TYPE_CHECKING, get_args
 
+import msgspec
 from msgspec.structs import replace
 
 from fakes import records
 from lem.addons.inbox import body, payload, source, stops
-from lem.model.landing import review_stop
 from lem.model.owner import owed, waiting
 from lem.model.owner.looks import Look, Row, Session
 from lem.records.busy import Busy
 from lem.records.holds import Blocked
-from lem.records.landing.record import Landing, StopWord
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
 
 if TYPE_CHECKING:
@@ -83,19 +83,24 @@ def attempt(
 ) -> Reviewed:
     """Review attempt `number` of its landing, recorded at `minute`, that left `must_fix`
     with the list `must` (none in a review of the release before)."""
-    return Reviewed(
-        attempt=number,
-        tip="1" * 40,
-        of="change",
-        scope="whole",
-        floor="round",
-        kind="round",
-        careful=False,
-        answered=("claude",),
-        counts=Counts(must_fix=must_fix),
-        must=must,
-        bar_listed=True,
-        at=at(minute),
+    # Read the finding list from the record, as the Inbox does. The earlier reader can
+    # still load this input and read past the new list before it writes its question.
+    return msgspec.convert(
+        {
+            "attempt": number,
+            "tip": "1" * 40,
+            "of": "change",
+            "scope": "whole",
+            "floor": "round",
+            "kind": "round",
+            "careful": False,
+            "answered": ("claude",),
+            "counts": Counts(must_fix=must_fix),
+            "must": must,
+            "bar_listed": True,
+            "at": at(minute),
+        },
+        type=Reviewed,
     )
 
 
@@ -109,11 +114,17 @@ def stopped(
 ) -> Record:
     """The task of PR 242 in its landing with the reviews `archived` and `reviews`, and the
     stop's hold that the record of its newest round put."""
-    made = records.record(SLUG, status="landing", **task)
-    landing = Landing(archived=archived, reviews=reviews)
-    record = replace(made, landing=landing)
     newest = max((*archived, *reviews), key=lambda one: one.at)
-    return review_stop.blocked(record, newest.at)
+    hold = Blocked(
+        why=(
+            "the review stopped the task at round 3, after 3 rounds in a row "
+            "with a must-fix: 11, 9, 2"
+        ),
+        fix="ask the owner",
+        since=newest.at,
+    )
+    made = records.record(SLUG, status="landing", hold=hold, **task)
+    return replace(made, landing=Landing(archived=archived, reviews=reviews))
 
 
 def held(record: Record) -> Blocked:
@@ -153,6 +164,8 @@ def test_criterion_5_pr_242_puts_the_decision_first_then_why_the_counts_and_each
 def test_criterion_5_each_choice_gives_back_the_answer_word_of_lem_land_answer() -> (
     None
 ):
+    from lem.records.landing.record import StopWord
+
     asked = body.question(facts_of(stopped()))
     choices = [line for line in asked.splitlines() if line.startswith("- [ ] ")]
     labels = [line.removeprefix("- [ ] ").split(" — ")[0] for line in choices]
@@ -208,7 +221,9 @@ def test_criterion_4_no_choice_is_recommended_and_nothing_picks_one_alone_or_bus
     busy = Busy(word="busy", at=at(0), machine="studio")
     record = stopped(mode="alone", mode_since=at(0))
     alone = facts_of(record, busy)
-    assert sent(alone) == said
+    asked = sent(alone)
+    assert asked.startswith(f"{QUESTION}\n\n")
+    assert asked == said
     # the sweep of "busy" takes only the asks of a task, and the stop puts none
     assert not owed.owes(record, busy)
     assert record.task.asks == ()

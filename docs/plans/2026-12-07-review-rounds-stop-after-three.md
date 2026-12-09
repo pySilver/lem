@@ -10,19 +10,19 @@ Size: full, because the stop reaches the landing's review loop, the task's recor
    1. The task decision-pages-put-the-decision-first has round 1 with 11 must-fix and round 2 with 9.
    2. Its landing starts over, and round 1 of the new landing leaves 2 must-fix.
    3. The task stops there: no builder fixes the 2, and no round 2 starts.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop.py` in `tests/unit/landing/test_review_stop.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop_proof.py::test_the_third_round_after_a_start_over_stops_the_landing` in `tests/unit/landing/test_review_stop_proof.py`
 2. Every review round of the change counts in the run, also across any restart of the landing, a restart the owner asked for too; only a round with no must-fix ends the run, and the next round with a must-fix is the first of a new run.
    1. Rounds leave 4, then 0, then 2, then 1 must-fix.
    2. The task does not stop after the fourth round: the run is two rounds long.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop.py` in `tests/unit/landing/test_review_stop.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop_proof.py::test_a_clean_round_ends_the_run_across_a_start_over` in `tests/unit/landing/test_review_stop_proof.py`
 3. A review attempt with no answer from the reviewer neither counts in the run nor ends it: rounds with 3 and 2 must-fix, then an attempt with no answer, then a round with 1 must-fix, stop the task at that round.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop.py` in `tests/unit/landing/test_review_stop.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop_proof.py::test_a_silent_attempt_neither_counts_nor_ends_the_run` in `tests/unit/landing/test_review_stop_proof.py`
 4. The stop waits for the owner's own answer, also in a task he sent alone and also when he already approved its merge: nothing answers for him, the question goes to the task's thread in his Inbox, and the board's row and `lem waiting` show that the task waits for him. A task he sent with "go alone" that reaches its third round with a must-fix waits in his Inbox, and no option is picked.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop.py` in `tests/unit/landing/test_review_stop.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_review_stop_message.py` in `tests/unit/addons/outside/test_review_stop_message.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_review_stop_message.py::test_criterion_4_no_choice_is_recommended_and_nothing_picks_one_alone_or_busy` in `tests/unit/addons/outside/test_review_stop_message.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_review_stop_words.py` in `tests/unit/board/views/test_review_stop_words.py`
 5. The question puts the decision first, short: one line that says why the task stopped, the open must-fix of the newest round, each in a few words with its place in the code, the rounds of the run with their must-fix counts ("3 rounds in a row: 11, 9, 2"), and three answers: repair once more; merge with the findings filed, each written as an item in `docs/backlog/`; drop, with its pull request left open for the owner to close.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_review_stop_message.py` in `tests/unit/addons/outside/test_review_stop_message.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_review_stop_message.py::test_criterion_5_pr_242_puts_the_decision_first_then_why_the_counts_and_each_must_fix` in `tests/unit/addons/outside/test_review_stop_message.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_must.py` in `tests/unit/landing/test_review_must.py`
 6. "Repair once more" runs one fix of the open must-fix and one more review round. When that round leaves a must-fix, the task stops and asks again, with the run one round longer ("4 rounds in a row: 11, 9, 2, 1"); when it leaves none, the run ends and the landing goes on.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_stop_answer.py` in `tests/unit/landing/test_stop_answer.py`, `tests/unit/landing/test_review_stop.py`
@@ -37,9 +37,9 @@ Size: full, because the stop reaches the landing's review loop, the task's recor
 10. The ruling "Only a circuit breaker stops a task" in `docs/rulings/rulings.md` names this stop as the other stop of a task, and the stop is a new bullet under "The review, the pull request and the merge", with the day 2026-12-07.
    - no test: the criterion is the words of two bullets of a document; `tests/unit/guides/test_rulings.py` holds their form, and the base passes it too
 11. A task in the middle of its landing when the owner updates Lem keeps its count of rounds, and the release before still reads each record this release writes.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_must.py` in `tests/unit/landing/test_review_must.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop.py` in `tests/unit/landing/test_review_stop.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_stop_merge.py` in `tests/unit/landing/test_stop_merge.py`, `tests/unit/landing/test_review_stop.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop_records.py::test_review_records_keep_the_old_keys_beside_the_finding_list` in `tests/unit/landing/test_review_stop_records.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop_proof.py::test_the_landing_keeps_its_review_count_after_an_update` in `tests/unit/landing/test_review_stop_proof.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_stop_records.py::test_landing_records_keep_the_old_keys_beside_the_merge_answer` in `tests/unit/landing/test_review_stop_records.py`
 
 ## How it works
 

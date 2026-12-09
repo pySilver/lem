@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING, get_args
 from hypothesis import given, settings
 from msgspec.structs import replace
 
-from lem.model.landing import invariants, phases
+from lem.model.landing import invariants, phases, review_run
 from lem.model.landing.world import Due, Held, Rest, Verb
 from lem.records.landing.record import Landing
 from model.landings import (
@@ -145,16 +145,12 @@ def test_an_ended_task_goes_only_to_the_merge_bookkeeping_and_its_cleanup(
 
 @LANDING
 @given(records(("queued", "shaping", "building", "planned")), worlds())
-def test_a_task_not_ready_to_land_has_no_step_before_the_review_stop(
+def test_a_task_not_ready_to_land_only_gets_a_step_for_the_review_stop(
     record: Record, world: World
 ) -> None:
-    # A task that left its landing can still have a review stop. Keep the histories
-    # below its three-round threshold here; test_review_stop.py covers the stop itself.
-    if record.landing is not None:
-        record = replace(
-            record, landing=replace(record.landing, reviews=record.landing.reviews[:2])
-        )
-    assert phases.due(record, world).step == "none"
+    # Keep the whole history. The separate stop tests check which rounds qualify.
+    stop = review_run.stop(record.landing or Landing())
+    assert phases.due(record, world).step == ("none" if stop is None else "stop")
 
 
 @LANDING
