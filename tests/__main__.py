@@ -32,6 +32,11 @@ main checkout (`lem.app.landing.checks_serial`), so that two runs of browser cas
 the same time on one machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait
 for itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
 level, and the last line says where the run stopped.
+
+The last line of a landing ends with one more note that fails nothing: each sentence over 25
+words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
+sentence (`levels.sentences_named`, found through sentences.py; a guide that does not read leaves
+the note out).
 """
 
 import argparse
@@ -51,6 +56,7 @@ if TYPE_CHECKING:
     from types import FrameType
 
     import levels as levels_module
+    import sentences as sentences_module
     import words as words_module
 
 HERE = Path(__file__).resolve().parent
@@ -322,7 +328,8 @@ def run_landing(snapshots: list[str]) -> int:
                 return stop.status()
             if run.ended[-1].failed:
                 break
-    print(levels.landing_line(run.ended, choice, run.waited, over), flush=True)
+    long = long_sentences(diff)
+    print(levels.landing_line(run.ended, choice, run.waited, over, long), flush=True)
     return int(any(one.failed for one in run.ended))
 
 
@@ -340,6 +347,23 @@ def soft_band(diff: levels_module.Diff) -> words_module.Band | None:
     except ImportError, OSError, ValueError, KeyError, TypeError:
         return None
     return levels.soft_named(band, diff)
+
+
+def long_sentences(diff: levels_module.Diff) -> tuple[sentences_module.Long, ...]:
+    """The sentences over 25 words that the landing's last line names
+    (`levels.sentences_named`), found by sentences.py in the guides and `README.md`. None when
+    the diff changes none of them, and none either when
+    sentences.py, the site's nav or a guide does not read (a scratch entry may have none of
+    them): the note is no check, so it never fails the landing."""
+    import levels
+
+    try:
+        import sentences
+
+        found = sentences.long_sentences(ROOT)
+    except ImportError, OSError, ValueError, KeyError, TypeError:
+        return ()
+    return levels.sentences_named(found, diff)
 
 
 def untaken(root: Path) -> bool:

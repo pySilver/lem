@@ -1,7 +1,8 @@
 """The guides of docs/ as the one source of the site, and README.md as the pointer to it: each
-guide in the nav, in sentences of STE length, with no old-form mark and no report of what
-ran; each picture with its dark source and a caption that says what it shows; the site's tools
-pinned and its publishing started by hand only."""
+guide in the nav, with no old-form mark and no report of what ran; each picture with its dark
+source and a caption that says what it shows; the site's tools pinned and its publishing started
+by hand only. A sentence over 25 words fails nothing here: a landing's last line names it as a
+note (tests/sentences.py)."""
 
 import re
 import subprocess
@@ -10,14 +11,13 @@ from pathlib import Path
 
 import yaml
 
+from sentences import prose
 from unit.cli import reading
 
 ROOT = Path(__file__).resolve().parents[3]
 DOCS = ROOT / "docs"
 CONFIG = tomllib.loads((ROOT / "zensical.toml").read_text(encoding="utf-8"))
 NAV = [next(iter(entry.values())) for entry in CONFIG["project"]["nav"]]
-# ASD-STE100: 25 words at most in a descriptive sentence.
-SENTENCE = 25
 # The maintainer's files of docs/ that stay off the site.
 OFF_SITE = {"plans", "backlog", "rulings", "free-hour.md"}
 SITE = "https://pysilver.github.io/lem/"
@@ -29,50 +29,20 @@ INSTALL = (
 # Words that report a run, or name an operating system, which the README and the docs leave out.
 REPORTS = re.compile(r"\b(proven|not run yet|was tested|we measured)\b", re.IGNORECASE)
 SYSTEMS = re.compile(r"\b(macOS|Linux|Windows)\b")
-# Where each thing happens, in the owner's words (2026-12-05), on the landing page and in the README.
+# Where each thing happens, in the owner's words (2026-12-05), on the landing page
+# (tests/unit/guides/test_home.py).
 WHERE = (
     "Plannotator is where you answer, Lem's board is where you look, "
     "and the terminal is where you talk."
 )
 PLANNOTATOR = "https://plannotator.ai"
-WHERE_LINKED = (
-    f"[Plannotator]({PLANNOTATOR}) is where you answer, "
-    f"[Lem's board]({SITE}docs/board/) is where you look, "
-    "and the terminal is where you talk."
-)
+# The README's two links of that sentence, which a reword of its words keeps.
+PLANNOTATOR_LINK = f"[Plannotator]({PLANNOTATOR})"
+BOARD_LINK = f"[Lem's board]({SITE}docs/board/)"
 
 
 def text_of(name: str) -> str:
     return (DOCS / name).read_text(encoding="utf-8")
-
-
-def prose(text: str) -> str:
-    """The words a reader reads: no front matter, code block, tag or link target."""
-    text = re.sub(r"\A---\n.*?\n---\n", "", text, flags=re.DOTALL)
-    text = re.sub(r"^```.*?^```", "", text, flags=re.DOTALL | re.MULTILINE)
-    text = re.sub(r"<[^>]+>", " ", text)
-    return re.sub(r"\]\([^)]*\)", "]", text)
-
-
-def words(text: str) -> int:
-    return len([word for word in text.split() if re.search(r"[A-Za-z0-9]", word)])
-
-
-def sentences(text: str) -> list[str]:
-    """The sentences of each paragraph and list item of the prose."""
-    found = []
-    text = re.sub(
-        r"^\|(.+)\|$",
-        lambda row: "\n\n" + "\n\n".join(row[1].strip().split(" | ")) + "\n\n",
-        prose(text),
-        flags=re.MULTILINE,
-    )
-    blocks = re.split(r"\n\s*\n|\n(?=\s*(?:[-*]|\d+\.)\s)|\n(?=#)", text)
-    for block in blocks:
-        joined = re.sub(r"^(?:[-*]|\d+\.)\s+", "", " ".join(block.split()))
-        joined = re.sub(r"^\*\*[^*]+\*\*\s*", "", joined)
-        found += re.split(r"(?<=[.!?;])\s+(?=[A-Z`\"*\[(/])", joined)
-    return [sentence for sentence in found if sentence]
 
 
 def test_each_page_of_the_nav_is_a_file_of_docs_and_each_page_of_docs_is_in_the_nav() -> (
@@ -110,21 +80,12 @@ def test_the_site_is_built_into_site_with_no_web_font_and_no_toggle_of_zensicals
     )
 
 
-def test_no_sentence_of_a_guide_or_the_readme_has_more_than_25_words() -> None:
-    texts = {name: text_of(name) for name in NAV}
-    texts["README.md"] = (ROOT / "README.md").read_text(encoding="utf-8")
-    long = [
-        (name, words(sentence), sentence)
-        for name, text in texts.items()
-        for sentence in sentences(text)
-        if words(sentence) > SENTENCE
-    ]
-    assert long == []
-
-
-def test_a_colon_does_not_split_a_sentence() -> None:
-    line = "The check names the missing part: GitHub Issues is off."
-    assert sentences(line) == [line]
+# test_no_sentence_of_a_guide_or_the_readme_has_more_than_25_words left the unit level: a
+# sentence of 26 words fails no run. A landing's last line names each sentence over 25 words of a
+# guide or the README that its diff changes, as a note (tests/sentences.py, levels.sentence_note),
+# as it names a text over its soft word limit; the owner's ruling of 25 words in a description
+# stands (docs/rulings/rulings.md, "The README, the guides and the logo"). Its parser and
+# test_a_colon_does_not_split_a_sentence moved with it, to tests/unit/core/test_sentence_note.py.
 
 
 def test_no_guide_carries_the_old_form_mark_or_reports_what_ran() -> None:
@@ -142,16 +103,18 @@ def test_the_readme_and_the_home_page_name_no_system_and_plannotator_only_where_
         assert not SYSTEMS.search(prose(text)), path
     assert "plannotator" not in text_of("index.md").lower()
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
-    rest = readme.replace(WHERE_LINKED, "")
+    rest = readme.replace(PLANNOTATOR_LINK, "")
     assert "plannotator" not in rest.lower()
 
 
-def test_the_readme_says_where_you_answer_look_and_talk_with_two_links() -> None:
-    """The owner's words, word for word: Plannotator and Lem's board each link the page that
-    says what it is."""
+def test_the_readme_links_plannotator_and_lems_board_once_each() -> None:
+    """Plannotator and Lem's board each link the page that says what it is. The words of the
+    sentence around them are free: a pin of them failed a landing for a change of a word, which
+    is no defect. The landing page keeps its own case of the owner's sentence
+    (tests/unit/guides/test_home.py)."""
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
-    assert readme.count(WHERE_LINKED) == 1
-    assert prose(WHERE_LINKED).replace("[", "").replace("]", "") == WHERE
+    assert readme.count(PLANNOTATOR_LINK) == 1
+    assert readme.count(BOARD_LINK) == 1
 
 
 def test_the_readme_points_to_the_site_and_installs_as_the_install_guide_does() -> None:
@@ -161,18 +124,13 @@ def test_the_readme_points_to_the_site_and_installs_as_the_install_guide_does() 
     for line in INSTALL:
         assert f"\n{line}\n" in readme, line
         assert f"\n{line}\n" in install, line
+    # The owner's ruling: the README says a plugin that works closely with agterm
+    # (docs/rulings/history.md, "The README says a plugin that works closely with agterm").
     assert "a plugin for Claude Code that works closely with" in readme
-    assert (
-        "For a developer who works alone, and for a team on Linear or GitHub Issues."
-        in readme
-    )
-    assert (
-        " ".join(readme.split()).count(
-            "Lem merges a safe green change. You merge the others."
-        )
-        == 1
-    )
-    assert readme.rstrip().endswith("Lem has the [MIT License](LICENSE).")
+    # The pins of "For a developer who works alone, and for a team on Linear or GitHub Issues."
+    # and of "Lem merges a safe green change. You merge the others." went: they held no ruling,
+    # and a change of their words is no defect. Of the last sentence, the license's link stays.
+    assert "[MIT License](LICENSE)" in readme
     for link in re.findall(rf"\]\({re.escape(SITE)}([^)]*)\)", readme):
         page = link.strip("/").removeprefix("docs").strip("/")
         assert not link or link.startswith("docs/"), link

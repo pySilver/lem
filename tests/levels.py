@@ -18,6 +18,11 @@ the sum of the texts when it is over the table's `total` and the task changes a 
 agents; of a diff the landing cannot read, every text over its soft word limit and the sum over
 `total` (`soft_named`, `soft_note`). The entry reads the counts through tests/words.py and
 passes them here as data, so this module never imports that file.
+
+Last, as a note too, it names each sentence over 25 words of a guide or `README.md` that the
+task changes, and of a diff the landing cannot read every such sentence (`sentences_named`,
+`sentence_note`): the owner's ruling of 25 words in a description, which fails no run. The entry
+finds them through tests/sentences.py and passes them here as data, as it passes the counts.
 """
 
 import fcntl
@@ -37,6 +42,7 @@ from lem.adapters.git_cli_shell import own
 if TYPE_CHECKING:
     from collections.abc import Generator, Mapping, Sequence
 
+    from sentences import Long
     from words import Band
 
 # The levels with a folder of their own that a full run takes, in its order.
@@ -392,8 +398,30 @@ def soft_note(over: Band | None) -> str:
     return f"over the soft word limit: {'; '.join(named)}" if named else ""
 
 
+def sentences_named(found: Sequence[Long], diff: Diff) -> tuple[Long, ...]:
+    """What a landing's last line names of the long sentences `found` (tests/sentences.py,
+    `long_sentences`): each one of a file whose path is in the diff; every one when the landing
+    could not read the diff, so that the line then says more, never less."""
+    if diff.paths is None:
+        return tuple(found)
+    changed = set(diff.paths)
+    return tuple(one for one in found if one.path in changed)
+
+
+def sentence_note(found: Sequence[Long]) -> str:
+    """The part of a landing's last line that names each sentence of `found` apart, as `FILE: N
+    words, "FIRST FIVE WORDS ..."`; empty when `found` names none. It asks for no act and fails
+    nothing: the owner's ruling of 25 words in a description is a note of the landing."""
+    named = [f'{one.path}: {one.words} words, "{one.first} ..."' for one in found]
+    return f"over the 25-word rule: {'; '.join(named)}" if named else ""
+
+
 def landing_line(
-    ended: Sequence[Ended], choice: Choice, waited: float, over: Band | None = None
+    ended: Sequence[Ended],
+    choice: Choice,
+    waited: float,
+    over: Band | None = None,
+    long: Sequence[Long] = (),
 ) -> str:
     """A landing's last line, each part only when it names something but `AT_NIGHT`: the total
     of the levels that ran; the levels that ran, each with its own counts and a slow one with the
@@ -402,8 +430,8 @@ def landing_line(
     files (`ended` holds the levels in the order of `choice.names`, up to the first that failed);
     that journeys and browser run each night and before a release; why no slow case file ran when
     the diff did not read, or else the ref of the diff; the wait for the browser lock when there
-    was one; and last the texts for agents of `over` (`soft_named`) over their soft word limit,
-    with the sum over the total."""
+    was one; the texts for agents of `over` (`soft_named`) over their soft word limit, with the
+    sum over the total; and last each sentence of `long` (`sentences_named`) over 25 words."""
     started = {one.name for one in ended}
     files = dict(choice.files)
     unrun = [
@@ -423,9 +451,7 @@ def landing_line(
         parts.append(f"against {choice.base}")
     if waited >= WAIT_SECONDS:
         parts.append(f"waited {round(waited)} s for the browser lock")
-    note = soft_note(over)
-    if note:
-        parts.append(note)
+    parts.extend(note for note in (soft_note(over), sentence_note(long)) if note)
     return "; ".join(parts)
 
 

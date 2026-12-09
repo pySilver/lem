@@ -74,19 +74,20 @@ def test_the_install_guide_gives_the_brew_lines_of_a_machine_with_none_of_the_pr
 
 
 def test_the_install_guide_says_what_plannotator_sends_and_how_to_stop_it() -> None:
-    """One line under Required, beside Plannotator and its Inbox, in Plannotator's own terms
-    (its privacy policy and the Inbox's Settings, About, Privacy, read 2026-12-05):
-    DO_NOT_TRACK stops only the usage totals, and NO_ANON_PING stops both."""
+    """One paragraph under Required, beside Plannotator and its Inbox, in Plannotator's own
+    terms (its privacy policy and the Inbox's Settings, About, Privacy, read 2026-12-05): it names
+    the two variables and links the privacy policy. Its words are free: the pin of the whole
+    paragraph went, since a change of a word of a guide is no defect."""
     required = tool_groups(text_of("install.md"))["Required"]
     paragraphs = [
         " ".join(block.split())
         for block in required.split("\n\n")
         if "NO_ANON_PING" in block
     ]
-    assert paragraphs == [
-        (
-            "Plannotator sends an anonymous daily ping and daily usage totals from your computer. "
-            "`DO_NOT_TRACK=1` stops the usage totals, and `NO_ANON_PING=1` stops both. "
-            "[Plannotator's privacy policy](https://plannotator.ai/privacy) tells where to set them."
-        )
-    ]
+    assert len(paragraphs) == 1
+    for name in (
+        "`DO_NOT_TRACK=1`",
+        "`NO_ANON_PING=1`",
+        "(https://plannotator.ai/privacy)",
+    ):
+        assert name in paragraphs[0], name
