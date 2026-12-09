@@ -127,11 +127,13 @@ def test_a_landing_that_adds_a_sentence_of_27_words_to_the_readme_passes_with_a_
     shutil.copy(TESTS / "sentences.py", tmp_path / "tests" / "sentences.py")
     ran = run_merged(tmp_path, "--level", "landing")
     assert ran.returncode == 0, ran.stdout
-    assert ran.stdout.splitlines()[-1] == (
-        f"total: collected 6, passed 6, skipped 0, failed 0; ran {FAST_NAMES}; "
-        f"{AT_NIGHT}; against origin/main; "
-        f'over the 25-word rule: README.md: 27 words, "{FIRST} ..."'
-    )
+    # The note alone, so that the parts the stop and the task's own case files gave the line
+    # (criteria 1 and 6) are not this case's concern.
+    last = ran.stdout.splitlines()[-1]
+    assert last.endswith(
+        f'; over the 25-word rule: README.md: 27 words, "{FIRST} ..."'
+    ), last
+    assert "docs/index.md" not in last
 
 
 def test_a_sentence_of_27_words_in_the_readme_fails_no_case_of_the_guides(
