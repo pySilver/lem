@@ -145,7 +145,15 @@ def test_an_ended_task_goes_only_to_the_merge_bookkeeping_and_its_cleanup(
 
 @LANDING
 @given(records(("queued", "shaping", "building", "planned")), worlds())
-def test_a_task_not_ready_to_land_has_no_step(record: Record, world: World) -> None:
+def test_a_task_not_ready_to_land_has_no_step_before_the_review_stop(
+    record: Record, world: World
+) -> None:
+    # A task that left its landing can still have a review stop. Keep the histories
+    # below its three-round threshold here; test_review_stop.py covers the stop itself.
+    if record.landing is not None:
+        record = replace(
+            record, landing=replace(record.landing, reviews=record.landing.reviews[:2])
+        )
     assert phases.due(record, world).step == "none"
 
 

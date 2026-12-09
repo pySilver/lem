@@ -250,10 +250,14 @@ def test_criterion_11_an_open_request_whose_third_round_the_release_before_propo
     assert phases.due(without, world(pull=SEEN)).step != "stop"
 
 
-def test_a_move_that_cleared_the_hold_leaves_the_stop_and_next_names_lem_land_stop() -> (
-    None
-):
-    cleared = pr_242()
+@pytest.mark.parametrize(
+    "status", ["landing", "queued", "shaping", "building", "planned"]
+)
+def test_a_move_that_cleared_the_hold_leaves_the_stop_and_next_names_lem_land_stop(
+    status: Status,
+) -> None:
+    record = pr_242()
+    cleared = replace(record, task=replace(record.task, status=status))
     found = phases.due(cleared, world())
     assert found.step == "stop"
     assert found.why == f"{WHY}, and its hold is not on the task: it goes back"
