@@ -310,6 +310,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-12-05, 2026-12-06, 2026-12-07)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
+- **A page that asks his yes to the criteria of an outcome a person sees shows a sketch of it with
+  made-up data, marked as a sketch, two when the layout is still open, and a sketch is never
+  evidence of the change.** His word: "A rule now". (2026-12-07)
 - **A newer install replaces Lem's server at once, with no note of its own:** the report of the
   session that made the release tells him. (2026-11-27, 2026-12-03)
 

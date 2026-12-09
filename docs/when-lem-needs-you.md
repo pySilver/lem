@@ -87,6 +87,18 @@ A breaker, a plan to read and a pull request also come with one. The explainer p
 page: the decision first, one case in steps, charts, and the reasons in closed folds. The task makes
 it with the plannotator-visual-explainer skill before it asks you.
 
+When you can see the result of the criteria, their explainer page shows a sketch of it. Such a
+result is a page, a layout, or the text that a command shows. A sketch is a drawing with data that
+is not real, and it has the words "Sketch, not the product" on it. When the criteria do not set the
+layout, the page shows two sketches, "Sketch A" and "Sketch B". To select one, write its letter,
+such as "B", in your note. When you select none, Lem selects one, and the pull request gives
+its reason.
+
+A sketch is never proof that the change works. The proof is the tests of the criteria and the
+pictures of the real product. When the task cannot make a picture, the pull request tells why, and
+that line proves nothing. Some criteria need a check that the evidence cannot do, such as a look at
+a page on a phone. The merge agent then names that check and who can do it.
+
 Under its title, the question shows one line: "Explainer:", the link to the page on the board, and
 the path of the file. At the Mac, the link opens the board on this computer. In the Inbox, the link
 uses the [Tailscale address](phone.md#set-it-up-one-time) of the board, and the message attaches
