@@ -92,7 +92,7 @@ def asked_before(found: World, text: str = EVERY_ROW, **fields: object) -> Ask:
     the same put keeps them in the session, a talk's place; the ask moved to the Inbox reads
     as one of the Inbox, and the send writes its receipt."""
     asks.criteria_task(found.checkout, text, asks.CRITERIA, **fields)
-    criteria_put.put(found.checkout, SLUG, asks.SESSION, found.inbox)
+    asks.put_criteria(found.checkout, SLUG, asks.SESSION, found.inbox)
     state = found.checkout / places.STATE
     record = found.read()
     *before, kept = record.task.asks

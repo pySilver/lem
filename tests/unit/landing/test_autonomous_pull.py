@@ -30,6 +30,7 @@ from lem.app.landing import (
     propose_seen,
 )
 from lem.app.landing import propose as land_propose
+from lem.app.landing.propose_picture import Picture
 from lem.model.landing import autonomous, merge, propose
 from lem.model.landing.propose_facts import Facts
 from lem.model.owner import waiting
@@ -116,9 +117,19 @@ class Proposed:
     git: ModelGit
 
 
+def pictured(tmp_path: Path) -> Picture:
+    """The picture of the explainer page of `TIP` in round 1, as the landing's builder made it
+    before the proposal (`propose_picture.picture_ready`); the forge checks only its file."""
+    path = tmp_path / "explainer.png"
+    path.write_bytes(b"png")
+    page = f".lem/state/tasks/{SLUG}/explainer/{TIP}/explainer.html"
+    return Picture(path=path, tip=TIP, round=1, page=page)
+
+
 def proposed(tmp_path: Path, made: Record, monkeypatch: pytest.MonkeyPatch) -> Proposed:
     """`lem land propose` of the record `made`, its tip on origin as Lem pushed it, with the
-    facts only git shows given as the gates read them."""
+    facts only git shows given as the gates read them, and the picture of its explainer page
+    made."""
     git = ModelGit.init(tmp_path, {"README.md": b"readme\n"})
     git.remote[BRANCH] = TIP
     forge = LocalForge(remote=git)
@@ -128,6 +139,8 @@ def proposed(tmp_path: Path, made: Record, monkeypatch: pytest.MonkeyPatch) -> P
         propose_seen, "gathered", lambda _context, _notes: Facts(notes="none\n")
     )
     monkeypatch.setattr(propose_onto, "seen", lambda _context: False)
+    picture = pictured(tmp_path)
+    monkeypatch.setattr(land_propose, "picture_ready", lambda _context: picture)
     context = frame.Context(
         ports=fake_ports(git, forge),
         workspace=space,
