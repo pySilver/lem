@@ -12,7 +12,7 @@ Size: full, because two rules of the review change: the bar of a must-fix, and w
    3. A branch adds a test for a criterion, and the review finds that the test failed on the old code only because a helper file was missing there: the test does not prove its criterion, so it is a must-fix.
    - no test: a change of a stage text has no test (AGENTS.md); the review of a real task shows it.
 2. Every other confirmed finding is a should, or a nit when it is a small point; the pull request lists each should after its summary, with either a link to the backlog item filed for it or one line that says why it can wait, and counts the nits.
-   - no test: a change of a stage text has no test (AGENTS.md); the review of a real task shows it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_should_items.py` in `tests/unit/landing/test_should_items.py`
 3. When an earlier round left a must-fix, the review file of the next round opens with each one marked resolved, still open, or declined (no longer a must-fix), with one line of why; a declined one names the case of criterion 1 that it no longer meets.
    1. Round 1 of a task left one must-fix: "the note is lost when the task moves".
    2. A builder repaired it.
