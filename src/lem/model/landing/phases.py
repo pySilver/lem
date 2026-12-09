@@ -75,17 +75,20 @@ def preparing(record: Record, world: World) -> Due:
 
 
 def pending(record: Record, world: World, landing: Landing) -> Due | None:
-    """Settle the forge's answer first, then the stop after review rounds that keep leaving a
-    must-fix (`review_stop.stopped`, which an update can find on a proposed request), then
-    honor the park or seat block; last, a new round onto the base after GitHub refused the
-    merge agent's merge of the proposed tip for a conflict, which nobody merges again
+    """Settle a known forge answer first, then the stop after review rounds that keep leaving
+    a must-fix, before any retry of an intent. Settle that intent before starting a new round
+    for an answered stop. Then honor the park or seat block; last, a new round onto the base
+    after GitHub refused the merge agent's merge of the proposed tip for a conflict
     (`moved_base.conflict_due`), the recheck of a standing approval on a moved base, or its
     wait behind the front of the merge line, and a new round for a pull request that GitHub
     shows behind its base, before any merge is tried (`moved_base.round_due`)."""
     left = reconcile.pending(landing, world)
-    if left is not None and (left.step != "merge" or landing.intent is not None):
-        return left
     found = stopped(record)
+    retry = found is None or found.step == start.STEP
+    if left is not None and (
+        left.step != merge.STEP or (landing.intent is not None and retry)
+    ):
+        return left
     refused = hold_refusal(record)
     if found is None and refused is not None:
         found = Due(step="wait", why=f"{refused.why}; {refused.fix}")

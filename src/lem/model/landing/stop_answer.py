@@ -16,7 +16,7 @@ only the rounds after it (`review_due.counted`), so the review's row names the r
 which waits for the fix of the open must-fix (`stages/land-repair.md`, step 5); a must-fix in
 that round makes the run one round longer, and the stop comes again. An open request that the
 release before proposed with the stop's round on record gets a new round first
-(`review_run.repaired`).
+(`review_run.answered_after_proposal`).
 
 "Merge with the findings filed" (`app/landing/stop_merge.py`) is refused for a round the release
 before recorded with a count and no list of its must-fix (`unlisted`): such a round has nothing

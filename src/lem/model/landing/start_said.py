@@ -4,13 +4,11 @@
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import review_run, review_stop
 from lem.model.owner import inbox_line
 from lem.records.holds import Blocked
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
-    from lem.records.landing.record import Landing
     from lem.records.record import Record
 
 # Why `start` blocks a task whose project names no command of the checks: the one block it
@@ -85,20 +83,6 @@ def held(record: Record) -> Refusal | None:
     fix = hold.fix if isinstance(hold, Blocked) else f"lem task show {slug} names it"
     kind = hold.__struct_config__.tag
     return Refusal("held", f"{slug} is held ({kind}): no landing starts", fix)
-
-
-def review_stopped(record: Record, landing: Landing) -> Refusal | None:
-    """The review's stop refuses a start even when an older release left no hold."""
-    stopped = review_run.stop(landing)
-    if stopped is None:
-        return None
-    task = record.task
-    hold = review_stop.hold_of(task.slug, stopped, task.since)
-    return Refusal(
-        "review-stop",
-        f"{task.slug} waits for the owner: {hold.why}",
-        f"lem land next {task.slug} names the way on",
-    )
 
 
 def no_checks(record: Record) -> Refusal:

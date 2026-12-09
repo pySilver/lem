@@ -14,9 +14,8 @@ that round, the task waits for him. A hold alone could not stop the task, since 
 the task clears it (`model/task/holds.py`); the hold is the stop's display
 (`model/landing/review_stop.py`).
 
-After the owner's "repair once more" on an open request that the release before proposed with
-the stop's round on record, a new round is due (`repaired`), so that the fix he asked for gets
-its round.
+After the owner answers a stop on an open request that the release before proposed with
+the stop's round on record, a new proposal is due (`answered_after_proposal`).
 """
 
 from itertools import takewhile
@@ -39,6 +38,10 @@ STOP_AT = 3
 AGAIN = (
     "the owner answered repair once more at round {0}: a new round for the fix of its "
     "must-fix"
+)
+FILED = (
+    "the owner answered merge with the findings filed at round {0}: a new round for "
+    "the proposal with those items"
 )
 
 
@@ -93,16 +96,17 @@ def stop(landing: Landing) -> Stop | None:
     return Stop(round=newest, counts=tuple(one.must_fix for one in found))
 
 
-def repaired(landing: Landing) -> Due | None:
-    """A new round when the owner's newest "repair once more" came after the proposal of an
-    open request: the release before proposed the request with the stop's round on record, so
-    the fix he asked for needs a new round (`model/landing/stop_answer.py`); None otherwise,
-    and always while the landing prepares, where the review's row names the fix."""
+def answered_after_proposal(landing: Landing) -> Due | None:
+    """A new round when the owner answered a review stop after the proposal of an open
+    request: the fix or the filed items need their own proposal."""
     proposed = landing.proposed
-    repairs = [answer for answer in landing.answers if answer.answer == "repair"]
-    if landing.phase != "open" or proposed is None or not repairs:
+    if landing.phase != "open" or proposed is None or not landing.answers:
         return None
-    newest = repairs[-1]
+    newest = landing.answers[-1]
     if newest.at <= proposed.at:
         return None
-    return Due(step="start", why=AGAIN.format(newest.round))
+    if newest.answer == "repair":
+        return Due(step="start", why=AGAIN.format(newest.round))
+    if newest.answer == "merge":
+        return Due(step="start", why=FILED.format(newest.round))
+    return None

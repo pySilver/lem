@@ -12,7 +12,13 @@ starts once each of its parts ended (`feature.py`).
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import conflict_kept, destination, feature, start_said
+from lem.model.landing import (
+    conflict_kept,
+    destination,
+    feature,
+    review_stop,
+    start_said,
+)
 from lem.model.landing.invariants import protected
 from lem.model.landing.world import Due, Held, World
 from lem.records.base import Frozen
@@ -69,7 +75,7 @@ def entry(record: Record, *, conflicting: bool) -> Refusal | None:
         return start_said.status(record)
     if conflicting and task.status != "open":
         return start_said.not_open(record)
-    return start_said.held(record) or start_said.review_stopped(record, landing)
+    return start_said.held(record) or review_stop.unanswered(record, landing)
 
 
 def ready(record: Record, world: World, facts: Facts) -> Refusal | None:
