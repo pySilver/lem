@@ -37,7 +37,9 @@ ROUND_4 = (
 )
 
 
-def reviewed(capsys: Capsys, world: World, must_fix: int) -> Envelope:
+def reviewed(
+    capsys: Capsys, world: World, must_fix: int, *, kind: str = "round"
+) -> Envelope:
     """The review round that is due, recorded with `must_fix` must-fix of the README."""
     told = ok(capsys, world, "land", "read", SLUG)["result"]
     must = [
@@ -50,8 +52,10 @@ def reviewed(capsys: Capsys, world: World, must_fix: int) -> Envelope:
     ]
     said = {
         **REVIEW,
-        "kind": "round",
-        "ran": [{"name": "claude", "why": "the project's one profile"}],
+        "kind": kind,
+        "ran": []
+        if kind == "read"
+        else [{"name": "claude", "why": "the project's one profile"}],
         "attempt": told["attempt"],
         "tip": told["tip"],
         "must_fix": must_fix,
@@ -72,6 +76,16 @@ def fixed(capsys: Capsys, world: World, words: str) -> None:
 def due(capsys: Capsys, world: World) -> dict[str, str]:
     """What `lem land next` says is due."""
     return ok(capsys, world, "land", "next", SLUG)["result"]
+
+
+def still_due(capsys: Capsys, world: World) -> None:
+    """A fresh session can recover Repair, and an empty commit cannot start the review."""
+    resumed = ok(capsys, world, "land", "next", SLUG)
+    assert resumed["result"]["step"] == "review-fix"
+    assert resumed["next"]["job"] == "the fix of a review's findings"
+    assert refused(capsys, world, "land", "read", SLUG)["code"] == "not-due"
+    run_git(world.worktree, "commit", "--quiet", "--allow-empty", "-m", "chore: empty")
+    assert due(capsys, world)["step"] == "review-fix"
 
 
 def test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over(
@@ -125,7 +139,7 @@ def test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over(
     repaired = ok(capsys, world, *answer)
     assert repaired["say"].startswith("The owner answered repair once more at round 3")
     assert "hold" not in world.record()["task"]
-    assert due(capsys, world)["step"] == "read"
+    still_due(capsys, world)
     fixed(capsys, world, "the third fix")
     reviewed(capsys, world, 1)
     again = world.record()["task"]["hold"]
@@ -152,7 +166,7 @@ def stopped_at_round_3(capsys: Capsys, world: World) -> None:
     ok(capsys, world, "task", "move", SLUG, "ready", "--start-over", why)
     while (verb := due(capsys, world)["step"]) != "read":
         ok(capsys, world, "land", verb, SLUG)
-    reviewed(capsys, world, 2)
+    reviewed(capsys, world, 2, kind="read")
     assert world.record()["task"]["hold"]["why"] == WHY
 
 

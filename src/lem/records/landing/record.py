@@ -45,7 +45,8 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     (`model/landing/stop_grant.py`), and his word that he reviews the task as it stood at his
     answer (`review_seen`, the task's `owner_review`), which the grant gives the approval, so
     that a word after his answer holds it. Each is a key Lem 0.4.27 reads past, and none is in
-    another answer."""
+    another answer. A repair keeps the paths of items a refused merge answer filed, so
+    the fix builder can remove them after a restart."""
 
     round: int
     answer: StopWord
@@ -53,6 +54,7 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     tip: Sha | None = None
     contract: str | None = None
     review_seen: Moment | None = None
+    kept_paths: tuple[str, ...] = ()
 
 
 class Landing(Frozen, frozen=True, kw_only=True):

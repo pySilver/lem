@@ -42,6 +42,8 @@ type Verb = Literal[
 # No step is due: the task waits (for the owner, a builder, the forge), it ended, or it is not
 # ready to land.
 type Rest = Literal["wait", "done", "none"]
+# A builder job, taken by the session rather than by a command.
+type Builder = Literal["review-fix"]
 type Merger = Literal["owner", "merger"]
 # Who takes a due step (`taker.py`): the board's server, the task's session, or the owner.
 type Actor = Literal["server", "session", "owner"]
@@ -127,6 +129,7 @@ class World(Frozen, frozen=True, kw_only=True):
     item_chain: tuple[Sha, ...] = ()
     proposal_items_from: Sha | None = None
     own_item_removed_from: Sha | None = None
+    repair_same: bool = False
     dequeued: str | None = None
     front: Slug | None = None
     feature: Feature | None = None
@@ -151,7 +154,7 @@ class Due(Frozen, frozen=True, kw_only=True):
     that it is the owner's merge that stands, which the board's server carries out, and `actor`
     who takes the step, once `taker.taken` read it (none for a rest or a parked task)."""
 
-    step: Verb | Rest
+    step: Verb | Rest | Builder
     why: str
     by: Merger | None = None
     standing: bool = False

@@ -214,9 +214,9 @@ turns true, say its `say` once.
      `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
      puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
      answer SLUG --round N repair|merge|drop`, the round his question names: say its `say`.
-     After repair, run `lem land next SLUG`. If it names `start` for an open pull request,
-     start that round. Then take the *a must-fix* path of `stages/land-repair.md`, step 5.
-     Start the review after the repair changes the tip. After a drop, take the rest of "drop" in
+     After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
+     start that round. When `next` names `review-fix`, take the *a must-fix* path of
+     `stages/land-repair.md`, step 5. Take that path on a restart too. After a drop, take the rest of "drop" in
      `stages/correct.md`.
    - *a must-fix*, *nobody answered*, or a refusal `jev-over` of the read: read
      `stages/land-repair.md` now and follow it.

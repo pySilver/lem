@@ -35,7 +35,7 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.landing import review_run, review_stop
+from lem.model.landing import review_run, review_stop, stop_merged
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
 
@@ -122,7 +122,12 @@ def repaired(record: Record, number: int, now: Moment) -> Record:
     landing = record.landing or Landing()
     ids = must_ids(landing, number)
     kept = tuple(one for one in landing.filed if one.finding not in ids)
-    answer = StopAnswer(round=number, answer="repair", at=now)
+    answer = StopAnswer(
+        round=number,
+        answer="repair",
+        at=now,
+        kept_paths=stop_merged.filed(landing, review_run.rounds(landing)[number - 1]),
+    )
     filed = replace(record, landing=replace(landing, filed=kept))
     return answered(filed, answer, REPAIRED.format(number))
 

@@ -8,6 +8,7 @@ is read from the diff and from what each profile is for, by an agent: no code de
 
 from typing import TYPE_CHECKING, Literal
 
+from lem.model.landing import review_run
 from lem.model.landing.review_said import Kind
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -102,9 +103,15 @@ def resolution_due(landing: Landing, world: World) -> Resolution | None:
 
 
 def floor(
-    record: Record, careful: tuple[str, ...], *, resolution: bool = False
+    record: Record,
+    careful: tuple[str, ...],
+    *,
+    resolution: bool = False,
+    accepted: Reviewed | None = None,
 ) -> Floor:
-    """The least review the change gets now, and why."""
+    """The least review the change gets now, and why. A review whose findings the owner
+    chose to file cannot raise its own floor. A new review after Repair gets a round,
+    also when the stopped review is in the archive."""
     if resolution:
         kind: Literal["read", "full"] = "full" if careful else "read"
         return Floor(kind=kind, why="a builder resolved a conflict with the base")
@@ -115,8 +122,12 @@ def floor(
     if tasks is not None and tasks > LARGE_AFTER:
         return Floor(kind="round", why=f"the plan has {tasks} tasks, more than three")
     landing = record.landing or Landing()
-    answered = (review for review in landing.reviews if review.answered)
-    if any(review.counts.must_fix for review in answered):
+    answered = (
+        review for review in landing.reviews if review.answered and review != accepted
+    )
+    if any(review.counts.must_fix for review in answered) or review_run.repairing(
+        landing
+    ):
         return Floor(
             kind="round",
             why="an earlier review found a must-fix: after its fix a round reviews the change",

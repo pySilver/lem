@@ -104,9 +104,9 @@ is the owner's decision only.
   `lem land next SLUG`: it names the checks after a commit, and then the read, which does not ask
   Jev about that item a second time. So the review reads each item's `worth` as it stays, and
   `propose` does not ask Jev about it again.
-- *a must-fix*: when `next` names `read` again because the last review left a must-fix, or the
-  owner answered repair at the review's stop, the next read waits for the fix. For repair at the
-  stop, take the report from the answer's `next.paths`, which can name an archive. If Lem gives
+- *a must-fix*: when `next` names `read` again because the last review left a must-fix, or names
+  `review-fix` after the owner answered Repair, the next read waits for the fix. After Repair,
+  take the report from `next.paths`, which can name an archive. If Lem gives
   no report, put the stopped round's must-fix list from the task's record in the builder's brief.
   If the record gives only a count, recover its report before you start the builder.
   `spawn-builder` with the brief at the end of `stages/land.md`, the job "the fix of a review's
@@ -117,7 +117,7 @@ is the owner's decision only.
   must-fix, and each should that is cheap, with a test for what was wrong, and each cheap entry in
   a commit of its own, which it names in its reply by its id. Then `lem land next SLUG` names the
   checks and the next round, which is a round of the review tool at the least. After his repair at
-  the review's stop, add to its paths each item its `say` names: the builder removes the item of
+  the review's stop, add to its paths each item its `next.why` names: the builder removes the item of
   each must-fix it fixes.
 - *nobody answered*: that is no review. `next` names `read` once more: start the review agent on the
   new brief. A review agent that ended with no files of its own (it died, or hit a limit itself)

@@ -8,6 +8,7 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.kernel.envelope import Next
+from lem.model.landing import review_fix
 
 if TYPE_CHECKING:
     from lem.model.landing.world import Due
@@ -37,11 +38,18 @@ def following(slug: str, due: Due, *, squash: bool = True) -> Next:
         return Next(act="done", why=due.why)
     if due.step in RESTS or due.by == "owner":
         return Next(act="wait", why=due.why)
+    if due.step == review_fix.STEP:
+        return review_repair(slug, due)
     keeps = due.step == "merge" and not squash
     words, said = KEEPS if keeps else INPUTS.get(due.step, NONE)
     why = f"{due.why}; {said}" if said else due.why
     command = f"lem land {due.step} {slug}{words}"
     return Next(act="run", command=command, why=why)
+
+
+def review_repair(slug: str, due: Due) -> Next:
+    """The step that names the fix builder and recovers its report."""
+    return Next(act="run", command=f"lem land next {slug}", why=due.why)
 
 
 def answered(slug: str, brief: str, read: tuple[str, str, int]) -> Next:

@@ -23,6 +23,7 @@ from lem.app.landing import (
     pull_identity,
     review_item,
 )
+from lem.app.landing.review_repair import gathered as repair_seen
 from lem.app.tasks import bases, parts, where
 from lem.model.landing import destination
 from lem.model.landing import world as facts
@@ -144,6 +145,7 @@ def gather(
     world = item_carry.gathered(ports.git, path, checked, world)
     world = item_carry.proposed(ports.git, path, record.landing, world)
     world = review_item.gathered(ports.git, path, record, world)
+    world = repair_seen(ports.git, path, record, world)
     world = branches(ports, workspace.checkout, world)
     world = pull_identity.in_world(ports.forge, record, world)
     world = front_seen.gathered(workspace.state, record, world)

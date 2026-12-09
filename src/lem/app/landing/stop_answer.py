@@ -25,7 +25,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import review_files, review_stop, say, stop_files, stop_merge
+from lem.app.landing import review_repair, review_stop, say, stop_files, stop_merge
 from lem.app.tasks import drop_feature, release
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
@@ -72,21 +72,6 @@ def enveloped(outcome: object, line: str, *, following: Next | None = None) -> E
     )
 
 
-def repair_next(state: Path, record: Record, number: int) -> Next:
-    """The repair job and the report of the stopped round, if identified."""
-    folder = places.task_folder(state, record.task.slug)
-    report = review_files.report(folder, record, number)
-    if report is None:
-        return Next(
-            act="spawn",
-            job="fix of a review's findings",
-            why=f"Lem could not identify the report for round {number}.",
-        )
-    return Next(
-        act="spawn", job="fix of a review's findings", paths=(str(folder / report),)
-    )
-
-
 def repaired(state: Path, slug: str, number: int) -> Envelope:
     """Keep the owner's "repair once more" to the stop of round `number`, and lift its
     hold, under the task's step lock."""
@@ -94,7 +79,6 @@ def repaired(state: Path, slug: str, number: int) -> Envelope:
     with steps.step(state, slug, STEP, now):
         record = release.checked(state, slug)
         checked(record, number, "repair")
-        following = repair_next(state, record, number)
         updated = tasks.update(
             state,
             slug,
@@ -103,7 +87,9 @@ def repaired(state: Path, slug: str, number: int) -> Envelope:
         )
     line = REPAIRED.format(round=number)
     return enveloped(
-        updated.task, line + stop_files.kept(record, number), following=following
+        updated.task,
+        line + stop_files.kept(record, number),
+        following=review_repair.following(state, updated),
     )
 
 

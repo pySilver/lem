@@ -23,6 +23,7 @@ from lem.model.landing.merge_evidence import hold_refusal
 from lem.model.landing.merge_front import resumes
 from lem.model.landing.mergeread import another_round, latest
 from lem.model.landing.moved_base import conflict_due, round_due
+from lem.model.landing.review_fix import holds as repair_holds
 from lem.model.landing.review_stop import ahead, stopped
 from lem.model.landing.setup_due import holds as setup_holds
 from lem.model.landing.world import Due, Rule, World
@@ -37,6 +38,7 @@ PREPARING: tuple[Rule, ...] = (
     start.holds,
     base.holds,
     setup_holds,
+    repair_holds,
     checks.polished,
     checks.holds,
     review.holds,

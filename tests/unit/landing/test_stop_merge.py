@@ -44,6 +44,7 @@ from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import ReasonKey
 from lem.records.landing.record import Landing, StopAnswer
 from lem.records.landing.review import Filed, Finding
+from lem.records.work import Plan
 from lem.store import tasks
 from unit.landing.test_review_stop import (
     FIX,
@@ -350,6 +351,22 @@ def test_the_review_does_not_hold_by_his_answer_once_it_covers_no_longer() -> No
     moved = world(tip=LATER)
     assert stop_merged.chosen(record, moved) is None
     assert phases.due(record, moved).step != "propose"
+
+
+def test_merge_keeps_an_independent_increase_in_the_review_floor() -> None:
+    record = merged_record(TIP, AFTER)
+    landing = record.landing or Landing()
+    single = replace(landing.reviews[-1], floor="read", kind="read")
+    record = replace(
+        record,
+        landing=replace(landing, reviews=(single,)),
+        task=replace(record.task, plan=Plan(path="plan.md", tasks=4)),
+    )
+    now = after_items()
+    proposed = propose.made(record, now, ())
+    assert proposed.reason_keys is not None
+    assert any(reason.kind == "uncovered" for reason in proposed.reason_keys)
+    assert stop_grant.granted(record, now, proposed) is None
 
 
 def test_a_later_round_is_not_the_one_his_answer_named() -> None:
@@ -739,6 +756,10 @@ def test_repair_after_a_refused_push_keeps_the_items_and_drops_their_places(
     said = stop_answer.run(made.space.checkout, SLUG, 3, "repair")
     after = tasks.read(made.space.state, SLUG)
     assert (after.landing or Landing()).filed == ()
+    assert (after.landing or Landing()).answers[-1].kept_paths == ITEMS
+    assert said.following is not None
+    assert said.following.why is not None
+    assert all(path in said.following.why for path in ITEMS)
     assert (said.say or "").endswith(
         f" The items filed for its must-fix stay on the branch ({GREEN_ITEM}, "
         f"{PICTURES_ITEM}): the fix builder removes the item of each must-fix it fixes."

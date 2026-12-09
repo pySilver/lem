@@ -28,7 +28,7 @@ from lem.model.landing import (
     start,
 )
 from lem.model.landing import stop_answer as answer_rule
-from lem.model.landing.world import Held
+from lem.model.landing.world import Due, Held
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked, Parked
 from lem.records.journal.task import StateNoted
@@ -102,7 +102,10 @@ def test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix(
         "must-fix before the next review."
     )
     due = phases.due(after, world())
-    assert (due.step, due.why) == ("read", "the last one left 2 must-fix")
+    assert (due.step, due.why) == (
+        "review-fix",
+        "the owner asked for the fix of review round 3 before another review",
+    )
 
 
 def test_criterion_6_repair_gives_one_more_round_past_the_limit_of_two_in_a_landing() -> (
@@ -123,7 +126,10 @@ def test_criterion_6_repair_gives_one_more_round_past_the_limit_of_two_in_a_land
     assert len(review_due.rounds(again.landing or Landing())) == 2
     assert review_due.counted(again.landing or Landing()) == ()
     due = phases.due(again, world())
-    assert (due.step, due.why) == ("read", "the last one left 1 must-fix")
+    assert (due.step, due.why) == (
+        "review-fix",
+        "the owner asked for the fix of review round 4 before another review",
+    )
     # that round leaves none: the run ends and the landing goes on
     clean = with_reviews(again, replace(attempt(7, 0), kind="round"))
     assert review_run.stop(clean.landing or Landing()) is None
@@ -197,7 +203,10 @@ def test_an_open_request_the_release_before_proposed_gets_a_new_round_after_repa
     assert not isinstance(started, Refusal)
     new_round = begin.begun(after, started, world())
     due = phases.due(new_round, world())
-    assert (due.step, due.why) == ("read", "the last one left 2 must-fix")
+    assert (due.step, due.why) == (
+        "review-fix",
+        "the owner asked for the fix of review round 3 before another review",
+    )
     # a proposal after his answer is the proposal of the round he asked for
     proposed = replace(
         after,
@@ -393,7 +402,42 @@ def test_a_repair_with_the_hold_cleared_by_a_move_still_answers_the_rule(
     stop_answer.run(where.checkout, SLUG, 3, "repair")
     after = tasks.read(where.state, SLUG)
     assert (after.landing or Landing()).answers[-1].round == 3
-    assert phases.due(after, world()).step == "read"
+    assert phases.due(after, world()).step == "review-fix"
+
+
+def test_a_clean_rebase_of_an_archived_review_still_needs_its_fix(
+    tmp_path: Path,
+) -> None:
+    from lem.app.landing import review_repair
+    from lem.model.landing.review_fix import holds
+
+    git = ModelGit.init(tmp_path, {"login.py": b"old"})
+    base = git.fetched["main"]
+    reviewed = git.store({"login.py": b"change"}, (base,), "fix: login")
+    current_base = git.store(
+        {"login.py": b"old", "new.py": b"base change"}, (base,), "fix: base"
+    )
+    rebased = git.store(
+        {"login.py": b"change", "new.py": b"base change"}, (current_base,), "fix: login"
+    )
+    before = pr_242(reviews=(replace(attempt(3, 2), tip=reviewed),))
+    after = answer_rule.repaired(before, 3, at(4))
+    landing = after.landing or Landing()
+    after = replace(
+        after,
+        landing=replace(
+            landing, archived=(*landing.archived, *landing.reviews), reviews=()
+        ),
+    )
+    seen = world(
+        tip=rebased,
+        tree=git.tree(tmp_path, rebased),
+        base=current_base,
+        base_in_tip=True,
+    )
+    proof = review_repair.gathered(git, tmp_path, after, seen)
+    assert isinstance(holds(after, proof), Due)
+    assert review_due.floor(after, ()).kind == "round"
 
 
 def test_the_release_before_reads_past_a_repair_answer() -> None:

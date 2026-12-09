@@ -27,6 +27,7 @@ from lem.model.landing import (
 )
 from lem.model.landing.review_must import findings as must_findings
 from lem.model.landing.review_must import refused as must_refused
+from lem.model.landing.stop_merged import answered as merge_answered
 from lem.model.landing.stop_merged import chosen
 from lem.model.landing.world import Due, Held, World
 from lem.records.landing.record import Landing
@@ -64,6 +65,7 @@ def unmet(record: Record, review: Reviewed | None, world: World) -> tuple[str, .
     least = review_due.floor(
         record,
         careful.reasons(record, careful.Edits(), world.feature),
+        accepted=review if merge_answered(landing) == review else None,
     )
     left = (
         f"the last one left {must_fix(review)} must-fix" if must_fix(review) else None,

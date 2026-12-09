@@ -26,7 +26,7 @@ from lem.model.landing.world import Due
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
-    from lem.records.landing.record import Landing
+    from lem.records.landing.record import Landing, StopAnswer
     from lem.records.landing.review import Reviewed
 
 # The run of rounds with a must-fix that stops the task: the owner's yes of 2026-12-07 to "after
@@ -94,6 +94,17 @@ def stop(landing: Landing) -> Stop | None:
     if any(answer.round == newest for answer in landing.answers):
         return None
     return Stop(round=newest, counts=tuple(one.must_fix for one in found))
+
+
+def repairing(landing: Landing) -> tuple[StopAnswer, Reviewed] | None:
+    """The latest Repair answer and its review, before another answered round."""
+    if not landing.answers or landing.answers[-1].answer != "repair":
+        return None
+    answer = landing.answers[-1]
+    found = rounds(landing)
+    if not found or answer.round != len(found):
+        return None
+    return answer, found[-1]
 
 
 def answered_after_proposal(landing: Landing) -> Due | None:
