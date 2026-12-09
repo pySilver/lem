@@ -13,7 +13,7 @@ agent's stands on one line, so no line of it opens a block of the Inbox.
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import stops
+from lem.addons.inbox import review_hold
 from lem.model.landing import review_run, review_stop
 from lem.model.owner.verbs import capital
 from lem.records.landing.record import Landing
@@ -27,7 +27,7 @@ if TYPE_CHECKING:
 def under(found: RowFacts) -> tuple[str, ...]:
     """What stands under the stop's question: why it stopped, the run's counts, and the open
     must-fix of its newest round; none for a row that is not the stop's."""
-    stopped = stops.review(found)
+    stopped = review_hold.review(found)
     if stopped is None:
         return ()
     stop, hold = stopped

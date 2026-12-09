@@ -62,10 +62,9 @@ def question(found: RowFacts, places: str = "") -> str:
     case stand above the block, and what the owner reads to choose under it
     (`payload.asked`). The review's stop's holds them alone too, and what the owner reads to
     choose follows the block."""
-    kind = stops.kind_of(found)
-    choices = CHOICES.get(kind, ())
+    choices = CHOICES.get(stops.kind_of(found), ())
     fence = "question" if choices else "question-text"
-    label, context = (STOP, "") if kind == "stop" else words(found)
+    label, context = words(found)
     inside = inside_of((context, places), choices, recommend.merge(found))
     return f":::{fence}\n{label}\n\n{inside}\n:::"
 
@@ -95,10 +94,13 @@ def words(found: RowFacts) -> tuple[str, str]:
 
 
 def common(found: RowFacts) -> tuple[str, str]:
-    """The other questions use the board's owner instruction."""
+    """The other questions use the board's owner instruction; the block of the review's stop
+    asks its own question, with its choices alone (`STOP`)."""
     task = found.look.record.task
     row = found.row
     hold = task.hold
+    if stops.kind_of(found) == "stop":
+        return STOP, ""
     if row.kind == "blocked":
         fallback = row.why or task.ask
         detail = stops.block(task.slug, hold) if isinstance(hold, Blocked) else fallback

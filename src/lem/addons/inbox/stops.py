@@ -2,10 +2,9 @@
 
 from typing import TYPE_CHECKING, TypeIs
 
-from lem.model.landing import review_run, review_stop
+from lem.addons.inbox import review_hold
 from lem.records.decisions import Breaker
 from lem.records.holds import BreakerHold, OwnerHold
-from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
@@ -62,21 +61,7 @@ def block(slug: str, hold: Blocked) -> str:
     return f"{hold.why} {hold.fix} The owner can also run /lem drop {slug}."
 
 
-def review(found: RowFacts) -> tuple[review_run.Stop, Blocked] | None:
-    """The review's stop that holds the task (`model/landing/review_stop.py`): the rule's stop
-    and its hold, while the hold on the task is of the round the stop waits on; None for any
-    other row, so the row keeps the words of a block."""
-    if found.row.kind != "blocked":
-        return None
-    record = found.look.record
-    stop = review_run.stop(record.landing or Landing())
-    if stop is None:
-        return None
-    hold = review_stop.current(record.task, stop)
-    return None if hold is None else (stop, hold)
-
-
 def kind_of(found: RowFacts) -> str:
-    """The kind of the row's question: `stop` for the block of the review's stop (`review`),
-    else the row's kind."""
-    return found.row.kind if review(found) is None else "stop"
+    """The kind of the row's question: `stop` for the block of the review's stop
+    (`review_hold.review`), else the row's kind."""
+    return found.row.kind if review_hold.review(found) is None else "stop"

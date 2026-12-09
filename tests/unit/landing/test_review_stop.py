@@ -458,7 +458,7 @@ def planned_waiting(where: Workspace) -> OwnerHold:
     planned_task = replace(
         record, task=replace(record.task, status="planned", plan=plan)
     )
-    waiting = plan_read.waiting(planned_task, now=at(4))
+    waiting = plan_read.waiting(planned_task, now=at(4), explainer="plan-1.html")
     tasks.create(where.state, waiting)
     hold = waiting.task.hold
     assert isinstance(hold, OwnerHold)
