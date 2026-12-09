@@ -84,3 +84,32 @@ flowchart TD
 
 - How a page made by a builder reads. The job's text is a stage text; its test is a real task that calls the owner twice. This task's own landing runs the installed Lem, so it is not that test.
 - A force push that removes a commit on GitHub: the contract case removes it in a throwaway repository.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol, effort high, as its pane's status line showed them (the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`). Another family than the defender.
+- The defender: Claude Code, Opus 5.5, effort high, as its pane's status line showed them.
+
+Seven turns, nine questions in the reviewer's first list, none raised after it. Each question got one repair; two settled, seven closed as design choices that step 5 of the plan stage takes.
+
+1. **Which record keeps the base and the page of his last look.** Settled: a look is a record of its own, `explainer/looks/AT/`, written once at his question's receipt with the tip, `Proposed.base` and a copy of the page he got; a rebuild of the tip or a new proposal never rewrites it (commit 5db7a49c9). Root: it replaced the decision "his last look is the newest older page marked as sent". Settled by the two, not checked by the review.
+2. **A lost receipt.** Design choice. The plan: the look is written at the receipt of a merge question (a wait with a session) that still carries the page, a retry's receipt too; a pending entry that `rules.pending` forgets writes no look, and the next page is a whole first look (7cfc053a0). The reviewer: a lost reply and a change of the wait's session (`source.wait_of`) inside one look suffice, `rules.HOLD` gives no minimum time before `rules.pending` forgets, and A may still be in git, so this is not criterion 5's case. Goes to step 5.
+3. **The decision check and the page he sees.** Design choice. The plan: `--made` checks the Markdown and the page's text read by `html.parser`, with no `script`, `style` or `textarea` text (6d86a8cbc); hidden is not absent, since criterion 1 puts the files in a closed fold and the skill's tabs start hidden. The reviewer: a decision in a `hidden` element, with no control that shows it, passes while the part he reads omits it. A layer over the decision "the decisions are checked by Lem", which sits on criterion 2. Goes to step 5.
+4. **A late decision that is not Lem's.** Design choice. The plan: `said_after.said` and `merge_picks.lines` take every decision whose `by` is not `owner` (3899d6b29). The reviewer: `alone_plan.parts` puts `merge_picks.lines` under "The options Lem took for the owner" and `others` holds every decision but Lem's, so a lead's decision shows under both headings of the plan's message, which task 3 keeps as it is. The defender had no refutation. Goes to step 5.
+5. **His ended approval.** Design choice. The plan: the page says nothing of it (made before `propose`, which judges it in `proposal_carry.judged`); his Inbox question says it after the opener from `Proposed.owner_merge` with `state` `ended`, naming the commit he approved, which is the commit of the question he answered (`land-owner.md`, step 8) and so of his look (c952db724). Root: it replaced the plan's line that the page says it. The reviewer: `refused.without` can send that question without the page, so no look is written and nothing names the approved commit. Goes to step 5.
+6. **A conflict repair inside a merge commit.** Design choice. The plan: a feature's range adds `--remerge-diff` (2fe1511a8; measured in a throwaway repository with git 2.55.0, 2026-12-09: one line by default, two with the flag, the merge among them). The reviewer: a teammate can merge the base into a task branch that is no feature (`Task.own_remote`, `Landing.taken`), and `base.decide` takes `onto` before its feature test, so the default range omits that repair. The defender had no refutation. Goes to step 5.
+7. **What the Inbox opener describes.** Design choice. The plan: `Page.since`, the tip of the look the page opens with, written by `--made`; the opener reads it and the day of the newest look of that tip; `refused.without` drops the opener with the page (b28098214). Root: it replaced the plan's line "the last look comes from task 1's module". The reviewer: `land-again.md` step 8 checks one tip on a new base it already holds, so two looks of one tip can have two bases and two ranges, and the day the opener names may be of the other one. Goes to step 5.
+8. **The page's reasons and the proposal's.** Design choice. The plan: the reasons of `propose.made` with `propose_careful.why` on the facts of `propose_seen.gathered` (9a4bea501). The reviewer: `gathered` reads `notes.md`, which step 6 of `land.md` writes after the explainer, so the call refuses on a first round. The defender had no refutation. Goes to step 5.
+9. **A test that does not prove its criterion.** Settled: `pr_criteria.criterion_lines` says "passes on the branch, fails on the base commit" only when `green_proof.reason` gives no reason for that test, for the pull request and the page (bc78be494). At the cause. Settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The look record (question 1): sits on criteria 3 and 4; at the cause.
+- The check of the page's visible text (question 3): a layer over "the decisions are checked by Lem", which cites criterion 2; it stays as the plan's side of the design choice.
+- `Page.since` (question 7): sits on criterion 6 (the opener says what the attached page shows) and criterion 5 (a lost commit gives no comparison); held as a design choice.
+
+No addition was refused as unpriced. No question was raised after the first list.
+
+What changed in the plan, by task: task 1, the look record and when it is written (questions 1 and 2) and the `--remerge-diff` of a feature (question 6); task 2, the check of both drafts (3), the late decisions of every level but the owner's (4), the reasons of `propose.made` (8), and the criteria lines that read the review's verdict (9); task 3, the ended approval in his question (5) and the opener from `Page.since` (7); task 5, the page says nothing of his earlier approval (5); the decisions of the plan, the look as its own record, one key on `Page`, and the range of a feature.
