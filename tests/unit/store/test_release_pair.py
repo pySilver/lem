@@ -1,6 +1,7 @@
 """The release pair, one row of the table for each rule: this release reads a rich record that
-`BEFORE` wrote, and its write keeps each key path of it (C084), also those of the features that
-leave now, `mode: "alone"`, a `Parked` hold and `went_on` (X024); and the record types keep each
+`BEFORE` wrote, and its write keeps each key path of it (C084); a record of `BEFORE` with the keys
+of the features that leave now, `mode: "alone"`, a `Parked` hold and `went_on`, still decodes, and
+no write has to keep them, so that their removal can land (X024); and the record types keep each
 key, tag and default of the types of `BEFORE` (C085), so that `BEFORE` reads what this release
 writes (AGENTS.md, "a change of the form of a record takes two releases").
 
@@ -80,22 +81,30 @@ def at(value: object, path: KeyPath) -> object:
     return value
 
 
-def kept_on_a_write(tmp_path: Path, name: str) -> None:
-    """The record `name` of `BEFORE` reads, and a write of it by this release keeps each key
-    path with its value; only its revision moves on."""
+def placed(tmp_path: Path, name: str) -> Path:
+    """A state folder whose task export-notes is the record `name` of `BEFORE`; fails when the
+    file is a record of another release."""
     body = (RECORDS / name).read_bytes()
-    before = json.loads(body)
-    assert before["release"] == BEFORE, (
-        f"records/{name} is a record of {before['release']}, and BEFORE is {BEFORE}: "
+    release = json.loads(body)["release"]
+    assert release == BEFORE, (
+        f"records/{name} is a record of {release}, and BEFORE is {BEFORE}: "
         "take it again from the tag of BEFORE"
     )
     state = state_of(tmp_path)
     folder = state / "tasks" / SLUG
     folder.mkdir(parents=True)
     (folder / "task.json").write_bytes(body)
+    return state
+
+
+def kept_on_a_write(tmp_path: Path, name: str) -> None:
+    """The record `name` of `BEFORE` reads, and a write of it by this release keeps each key
+    path with its value; only its revision moves on."""
+    state = placed(tmp_path, name)
+    before = json.loads((RECORDS / name).read_bytes())
     read = tasks.read(state, SLUG)
     tasks.update(state, SLUG, lambda record: record, read.revision)
-    written = json.loads((folder / "task.json").read_bytes())
+    written = json.loads((state / "tasks" / SLUG / "task.json").read_bytes())
     assert written["revision"] == before["revision"] + 1
     lost = {
         path: (value, at(written, path))
@@ -111,7 +120,7 @@ def row_c084_a_rich_record_of_before_reads_and_a_write_keeps_each_key_path(
     kept_on_a_write(tmp_path, "before-rich.json")
 
 
-def row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_reads_and_keeps_them(
+def row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_still_decodes(
     tmp_path: Path,
 ) -> None:
     before = json.loads((RECORDS / "before-leaving.json").read_bytes())
@@ -120,7 +129,13 @@ def row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_rea
         "parked",
     )
     assert before["went_on"] == BEFORE
-    kept_on_a_write(tmp_path, "before-leaving.json")
+    state = placed(tmp_path, "before-leaving.json")
+    read = tasks.read(state, SLUG)
+    assert (read.task.slug, read.release, read.revision) == (
+        SLUG,
+        BEFORE,
+        before["revision"],
+    )
 
 
 def snapshot() -> Shape:
@@ -198,7 +213,7 @@ def row_c085_each_tag_read_now_is_new_since_before_and_read_now(tmp_path: Path) 
 
 ROWS: tuple[Callable[[Path], None], ...] = (
     row_c084_a_rich_record_of_before_reads_and_a_write_keeps_each_key_path,
-    row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_reads_and_keeps_them,
+    row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_still_decodes,
     row_c085_the_record_types_keep_each_key_tag_and_default_of_before,
     row_c085_each_tag_read_now_is_new_since_before_and_read_now,
 )

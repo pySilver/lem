@@ -91,7 +91,10 @@ GitHub. The session that makes the release takes each step, in this order:
    A landing runs the fast levels and the task's own case files of journeys and browser. This
    run and the night's run those two levels whole on every change since the release before.
 2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
-   `NUMBER` too. Then run `.venv/bin/python -I -B tests --level release`, which checks that the
+   `NUMBER` too. A release that moves `BEFORE` takes the three files of
+   `tests/unit/store/records/` again from the tag of the new `BEFORE`, as the docstring of
+   `tests/unit/store/test_release_pair.py` says.
+   Then run `.venv/bin/python -I -B tests --level release`, which checks that the
    installed package and the running release say the plugin's version and that the marketplace
    entry clones its tag, and go on only when it is green. Neither a landing nor a full run runs
    this level.
