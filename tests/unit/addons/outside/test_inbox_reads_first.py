@@ -8,8 +8,8 @@ is a bit weird from UX perspective."
 server prepares its message from the task's folder as it does for any breaker: the case in the
 document's words opens it, under the line of the explainer page when the stop names one; then the
 question, which asks the document's options and Drop, recommends its option with its reason; then
-the options, the recommendation, each chart of a fold drawn at the top level, and the other parts
-folded. A plan's message opens with the first paragraph of the lead's summary, and a merge whose
+the options, the recommendation, and the other parts folded, each chart of a fold drawn at the
+top level above its own fold. A plan's message opens with the first paragraph of the lead's summary, and a merge whose
 merge agent would merge recommends Merge.
 """
 
@@ -154,8 +154,8 @@ def stop_20_body() -> str:
             QUESTION,
             f"## The options\n\n{part_of('The options')}",
             f"## The recommendation\n\n{part_of('The recommendation')}",
-            CHART,
             fold("Today and after", part_of("Today and after")),
+            CHART,
             fold("The case that broke", case),
             fold("The root cause", part_of("The root cause")),
             fold("The assumptions", part_of("The assumptions")),
@@ -172,7 +172,8 @@ def test_criterion_11_the_chart_of_stop_20_is_drawn_under_the_recommendation(
     assert said == stop_20_body()
     recommendation = said.index("## The recommendation")
     chart = said.index("```mermaid")
-    assert recommendation < chart < said.index("<details>")
+    assert recommendation < chart < said.index("<summary>The case that broke</summary>")
+    assert said.index("<summary>Today and after</summary>") < chart
     case = said[said.index("<summary>The case that broke</summary>") :]
     case = case[: case.index("</details>")]
     assert "```mermaid" not in case

@@ -65,7 +65,7 @@ Size: full, because it changes the asks, the Inbox messages of a breaker, a plan
    2. His Inbox message shows that chart drawn at the top level, under the recommendation.
    3. The fold "The case that broke" holds the rest of the part, with no chart in it.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_the_chart_of_stop_20_is_drawn_under_the_recommendation tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_no_line_of_stop_20_is_lost tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_a_chart_in_a_fold_of_the_plans_summary_is_drawn_before_the_folds tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_an_ask_is_stored_with_its_chart_out_of_its_fold` in `tests/unit/addons/outside/test_inbox_reads_first.py`, `tests/unit/addons/outside/breaker-20.md`, `tests/fakes/forge.py`, `tests/unit/landing/worlds.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_fold_charts.py::test_criterion_11_the_charts_of_two_folds_go_before_the_first_fold_in_their_order` in `tests/unit/asks/test_fold_charts.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_fold_charts.py::test_criterion_11_the_chart_of_each_fold_goes_before_its_own_fold` in `tests/unit/asks/test_fold_charts.py`
 12. The Inbox message of a safety stop and of a plan to read opens with two or three lines of the case in plain words (what stopped and why), then the question, then the folds.
    1. Safety stop 20 of flaky-checks-fixed-not-rerun waits for the owner.
    2. His Inbox message opens with what stopped and why, in the words of the stop's document, before the question.

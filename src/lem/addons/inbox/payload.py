@@ -103,8 +103,8 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     """The lines that open it (the explainer page of a breaker or a plan), then the question
     with its text in the order of `asked` (around it for a breaker and a plan, above it for any
     other) and the pictures in and under it, or the note where no session answers, with the
-    same parts around it; each chart of a fold at the top level, before the folds, where the
-    Inbox draws it (`model/asks/fold_charts.py`)."""
+    same parts around it; each chart of a fold at the top level, before its outermost fold,
+    where the Inbox draws it (`model/asks/fold_charts.py`)."""
     question = bool(wait.session) or wait.stop_round is not None
     parts = asked(wait, found, written) if question else noted(found, written)
     shown = (*written.opening, *parts, *framed.under(written.pictures))
