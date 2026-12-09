@@ -95,10 +95,10 @@ The ladder after the talk (`stages/plan.md`, step 5), for the seven design choic
 - Question 8: the gate, cheap; A taken (decision 24): no change.
 - Question 10: the gate, checkable by the owner's rule "no quiet degradation"; B taken (decision 25): a grilling whose readers all failed is no check of the text (task 3).
 - Question 11: the gate, checkable by approved criterion 9; B taken (decision 21): one card for each stopping obstacle, by place and criterion (task 3).
-- Question 2: the gate held; the personas (developer, newcomer) both for B against the kept A; the dialectic confirmed that B breaks approved criteria 3 and 8; the experts (Fable, Astra) both for B, each saying B needs those criteria changed. A pick that changes the rule of an approved criterion is no pick to take: **breaker 1**, open.
-- Question 6: the gate held; the personas split (developer A, teammate B); the dialectic confirmed that A breaks criterion 6 on the input of one criterion; the experts split (Fable A, Astra B). B breaks criterion 6's "no new question to him", so no option keeps criterion 6 on that input: **breaker 1**, open, with question 2.
+- Question 2: the gate held; the personas (developer, newcomer) both for B against the kept A; the dialectic confirmed that B breaks approved criteria 3 and 8; the experts (Fable, Astra) both for B, each saying B needs those criteria changed. A pick that changes the rule of an approved criterion is no pick to take: **breaker 26**, open.
+- Question 6: the gate held; the personas split (developer A, teammate B); the dialectic confirmed that A breaks criterion 6 on the input of one criterion; the experts split (Fable A, Astra B). B breaks criterion 6's "no new question to him", so no option keeps criterion 6 on that input: **breaker 26**, open, with question 2.
 
-The plan stands as the talk left it on questions 2 and 6 (A on each) until his answer to breaker 1.
+The plan stands as the talk left it on questions 2 and 6 (A on each) until his answer to breaker 26.
 
 What changed in the plan: task 1 (questions 1, 2, 3, 4, 5, 9: the groups on the record, the approval's records, `plan_only`, the three files copied, `part_record.py` in its files); task 3 (questions 10 and 11: the verdict's three forms and its places); task 4 (questions 1, 3, 6, 7, 12, 13: "The end" and "A part's session" of `stages/feature.md`, the limit of seven in `stages/plan.md`, `harness/claude-code/ask-owner.md`, no word limit raised); decisions 1 and 2.
 
