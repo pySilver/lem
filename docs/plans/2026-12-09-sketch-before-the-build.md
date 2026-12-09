@@ -52,3 +52,30 @@ Size: full, because it changes the stage text that makes the criteria page's exp
 
 - That a session draws a good sketch: the rule is text an agent follows, and only a real task with a criteria page shows it.
 - That the merge agent never reads a sketch as evidence: only a real merge review shows it.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: codex, GPT 6.2 Sol, high (its pane's status line), from the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. One reviewer sat; no stand-in. Another family than the defender's.
+- Defender: claude, Opus 5.5, high (its pane's status line).
+
+Five turns, six questions; the bound of the rules is 26. The list, as the reviewer gave it, and how each ended:
+
+1. **The fast track's one criterion reaches no sketch** (`stages/new.md`, "The fast track"; `criteria_text.kind_of`; `explaining.refused`). Settled: repaired in e789e895d, a decision "The fast track's one criterion has no sketch" and task 1's text that names the page of a set of criteria; cite `kind_of` makes that ask a line, which has no explainer, and criterion 1 names "their explainer page". Settled by the two, not checked by the review.
+2. **What "B" means after a change reorders the sketches** (interview step 6, parts 3 and 4; `stages/plan.md`, step 1). Settled: repaired in 26d95a678, the direction keeps his words with the label and what it showed (`"B": Sketch B, cards`). Settled by the two, not checked by the review.
+3. **A sketch that goes stale after his change of a criterion** (`criteria_ask.written`; `explaining.refused`). Settled: refuted; `harness/claude-code/ask-owner.md`, "The explainer", makes a new explainer page before each page that reaches him, and interview step 6, part 4, puts the ask again through `ask-owner`. Settled by the two, not checked by the review.
+4. **Every pick with no note of his sent up the ladder** (`stages/ladder.md`, its opening rule; `pr_decisions.line_of`). Settled: repaired in daff96a46; with no pick at his yes the session writes `Layout open: ...; no pick of the owner's` into `directions.md`, and the lead's pick follows the ladder's opening rule, logged either way. Settled by the two, not checked by the review.
+5. **What the docs call the proof when no picture can be taken** (task 2; `prompts/merge.md`, "Read", step 3, and its `No picture: REASON` line). Design choice. The repair fa6d888ee wrote "the proof is the tests of the criteria and the pictures of the real product, or one line with the reason where no picture could be taken". The reviewer held it: a line that gives the reason for a missing picture accounts for the picture and proves nothing; `merge.md`, "Read", step 3, names an observation the evidence cannot settle and who can make it. The defender had no refutation, and the rules allow no second repair. `stages/plan.md`, step 5, takes it up the ladder; its pick is below, under "Decisions the talk left".
+6. **The rulings bullet drops the two sketches of an open layout** (task 2; `task.md`, "The ask, verbatim"; AGENTS.md on a ruling's bold sentence). Settled: repaired in 82d240ea3, the bold sentence holds "two when the layout is still open". Settled by the two, not checked by the review.
+
+Mechanisms a repair added, with the decision each sits on:
+
+- Question 2: the direction line with the sketch's label and what it showed sits on the decision to keep his pick as a direction, which criterion 2 names ("His note "B" goes into `directions.md` as a direction"). Reviewer: closed, a layer over that decision, cited by criterion 2.
+- Question 4: the `Layout open` line in `directions.md` sits on `stages/plan.md`, step 1 (the lead follows `directions.md`), existing text. Reviewer: closed, at the cause.
+
+Raised, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan, by task: task 1 names the page of a set of criteria (question 1), keeps the label and what it showed in a pick's direction (question 2), and writes the `Layout open` line and the ladder's opening rule for the lead's pick (question 4); task 2's docs sentence on the proof (question 5, then the ladder's pick) and its ruling's bold sentence (question 6); one new decision, "The fast track's one criterion has no sketch" (question 1).
+
+Agreement carries no authority: the review before the pull request reads each settled position as a claim.
