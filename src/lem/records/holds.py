@@ -48,14 +48,19 @@ class BreakerHold(Tagged, tag="breaker", frozen=True, kw_only=True):
 
 
 class Blocked(Tagged, tag="blocked", frozen=True, kw_only=True):
-    """A machine failure, a red base, no checks, a failed seat or a gone repair session: why,
-    the fix that names the way on, and the task whose landing clears it."""
+    """A machine failure, a red base, no checks, a failed seat, a gone repair session or a
+    record repaired with a loss: why, the fix that names the way on, and the task whose landing
+    clears it. `repaired` marks the block of a repair that lost a part of the record
+    (`lem task repair --blocked`), which only the owner's go on lifts (`lem task repair
+    --confirmed`); the release before reads past the key, and reads the block as one with no
+    seat."""
 
     why: str
     fix: str
     after: Slug | None = None
     seat: str | None = None
     since: Moment
+    repaired: bool = False
 
 
 class Parked(Tagged, tag="parked", frozen=True, kw_only=True):

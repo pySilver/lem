@@ -10,7 +10,8 @@ session whose agent ended leaves a shell, and the new one opens beside it. Other
 worktree by its path. Its seat is `seats.session`; the harness writes the launch line, with
 `--plugin-dir` where the project has no install of the plugin. The open is put on record at once:
 the session exists from then on. A queued task opens only once its turn came (`queued.behind`),
-but a feature for its sync: it takes in its base while it waits.
+but a feature for its sync: it takes in its base while it waits. A task whose record this Lem
+cannot read gets its session from `opening_unread.py`.
 """
 
 from typing import TYPE_CHECKING
@@ -25,6 +26,7 @@ from lem.store import tasks
 
 if TYPE_CHECKING:
     from datetime import datetime
+    from pathlib import Path
 
     from lem.app.sessions.here import Here
     from lem.records.task import Task
@@ -70,22 +72,22 @@ def opened_held(
     phase = here.phase(task)
     if not queued.syncs(here, task, why):
         queued.behind(here, task)
-    running = already(here, task, phase, replacing, now)
+    running = already(here, task.slug, phase, replacing, now)
     return running or launched(here, task, phase, why, now)
 
 
 def already(
-    here: Here, task: Task, phase: Phase, replacing: str | None, now: datetime
+    here: Here, slug: str, phase: Phase, replacing: str | None, now: datetime
 ) -> Opened | None:
     """The task's newest session while it still carries the task, but the one `replacing`."""
-    newest = log.newest_open(log.read(here.folder(task.slug)))
+    newest = log.newest_open(log.read(here.folder(slug)))
     if newest is None or log.same(newest.session, replacing):
         return None
     pane = seen.look(here).carries(newest, now)
     if pane is None:
         return None
     return Opened(
-        task=task.slug,
+        task=slug,
         session=newest.session,
         name=pane.name or newest.name,
         phase=phase,
@@ -118,10 +120,14 @@ def launched(here: Here, task: Task, phase: Phase, why: str, now: datetime) -> O
 
 
 def line_for(here: Here, task: Task, phase: Phase, why: str) -> str:
-    """Write the brief, and give the launch line of the session's seat, `seats.session`:
-    Claude Code, with the model and the effort it names."""
+    """Write the brief, and give the launch line of the session's seat."""
     facts = brief.facts(here, task, phase, why)
-    path = brief.write(here.folder(task.slug), facts)
+    return launch_line(here, brief.write(here.folder(task.slug), facts))
+
+
+def launch_line(here: Here, path: Path) -> str:
+    """The launch line of the session's seat, `seats.session`, on the brief `path`: Claude
+    Code, with the model and the effort it names."""
     checkout = here.where.checkout
     shown = seating.seat_of("session", checkout, here.home)
     seat = Seat(agent="claude", model=shown.model, effort=shown.effort)

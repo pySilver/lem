@@ -7,7 +7,9 @@ session starts from; `phase:` is also what the PreCompact hook reads (`hooks/pre
 `read first:` names the record and the handoff for a session that a hand-over opened, so that
 its first text says where the task stands. `feature:` says that the task is a part of a feature,
 or a feature in parts with its parts, so that the session reads the feature's stage
-(`stages/feature.md`) from a fact and not from words of the ask.
+(`stages/feature.md`) from a fact and not from words of the ask. The session of a task whose
+record does not read gets `read first:` with the stage of the repair, and `record unread:` with
+the refusal's words, from no read of the record.
 """
 
 from typing import TYPE_CHECKING
@@ -28,6 +30,8 @@ BRIEF = "session.md"
 # Why a session opens when the session before it handed the task over: at a change of phase or
 # the owner's hand off, and after an update of Lem.
 HANDED = frozenset(("handoff", "update"))
+# The stage a session reads when the task's record does not read.
+RECORD_STAGE = "`skills/lem/stages/record.md`"
 FIRST = (
     "Read `skills/lem/prompts/session.md` in the folder that `lem version` prints as `root`, "
     "and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, "
@@ -57,19 +61,39 @@ def feature_line(state: Path, task: Task) -> str | None:
     return f"{task.slug}, in parts: {joined}"
 
 
-def facts(here: Here, task: Task, phase: str, why: str) -> dict[str, str]:
-    """The lines of the brief after its first: the task, its phase and why it opened, the
-    task's folder, main checkout and worktree; for a session that a hand-over opened, what it
-    reads first; and for a feature or a part the line `feature:`."""
-    worktree = here.worktree(task.slug)
-    found = {
-        "task": task.slug,
+def placed(here: Here, slug: str, phase: str, why: str) -> dict[str, str]:
+    """The lines every brief holds: the task, its phase and why it opened, the task's folder,
+    main checkout and worktree."""
+    worktree = here.worktree(slug)
+    return {
+        "task": slug,
         "phase": phase,
         "opened because": why,
-        "task directory": str(here.folder(task.slug)),
+        "task directory": str(here.folder(slug)),
         "main checkout": str(here.where.checkout),
         "worktree": str(worktree) if worktree else "none yet",
     }
+
+
+def unread_facts(
+    here: Here, slug: str, phase: str, why: str, said: str
+) -> dict[str, str]:
+    """The lines of the brief of a task whose record this Lem cannot read: the lines every
+    brief holds, the stage the session reads first, and the refusal's words `said`."""
+    found = placed(here, slug, phase, why)
+    found["read first"] = (
+        f"{RECORD_STAGE} in the folder that `lem version` prints as `root`: the record of "
+        f"{slug} does not read, and the session repairs it before any other step"
+    )
+    found["record unread"] = said
+    return found
+
+
+def facts(here: Here, task: Task, phase: str, why: str) -> dict[str, str]:
+    """The lines of the brief after its first: the lines every brief holds; for a session
+    that a hand-over opened, what it reads first; and for a feature or a part the line
+    `feature:`."""
+    found = placed(here, task.slug, phase, why)
     if why in HANDED:
         handoff = here.folder(task.slug) / HANDOFF
         found["read first"] = (
