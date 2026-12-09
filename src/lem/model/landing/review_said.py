@@ -4,8 +4,9 @@ kind or a call by the bar it does not list, or a name with no why is refused by 
 which names the key (`land.cmd_read` and `land.defects_of` on `main`).
 
 The record counts the change's findings (`must_fix`, `should`, `nit`) and lists the defects the
-review saw outside the change (`outside`). The counts go in the review's record. Each defect
-outside the change gets a finding `rA.N`, which `file` places.
+review saw outside the change (`outside`), then the shoulds of the change it called over the bar
+(`should_items`). The counts go in the review's record. Each defect outside the change, and each
+should over the bar, gets a finding `rA.N`, which `file` places.
 """
 
 from typing import Annotated, Literal
