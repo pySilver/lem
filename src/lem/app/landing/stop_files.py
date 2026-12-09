@@ -7,9 +7,9 @@ file`, and the session's lines.
 The gates: a round the release before recorded with no list of its must-fix
 (`stop_answer.unlisted`), a pull request on the branch that is not the task's own, which the push
 would get around (`propose.adopted`), a branch Lem pushes nothing to (`invariants.protected`),
-and a worktree with a change nobody committed. Then one item of the backlog folder for each
-must-fix that no item holds yet (`stop_merged.placed`), committed in one commit
-(`filing_commits.commits`), and each place with the paths written on the record
+and a worktree that is unclean or is off the task's branch. Then one item of the backlog folder
+for each must-fix that no item holds yet (`stop_merged.placed`), committed in one commit
+(`filing_commits.commit_round`), and each place with the paths written on the record
 (`filing.filed`), so that `Checked.items_after` holds them and the checks and the review cover the
 commit by Git's proof. An item the disk refuses is a refusal that names it, its must-fix and the
 cause, and the items written before it are removed. A run after a refused push finds each item by
@@ -22,12 +22,13 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import backlog, filing, filing_commits
+from lem.app.landing import backlog, filing, filing_commits, propose_push
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     invariants,
     propose,
     review_run,
+    start_said,
     stop_answer,
     stop_merged,
 )
@@ -77,7 +78,7 @@ def refusals(
     """The gates of the merge answer to round `number`, in their order, each a refusal or
     None: its must-fix have no list, a pull request on the branch is somebody else's, the
     branch is one Lem pushes nothing to (rule 4 of `model/landing/invariants.py`), or the
-    worktree has a change nobody committed."""
+    worktree is unclean or off the task's branch."""
     record, world = context.record, context.world
     adopted = propose.adopted(record, world)
     slug = record.task.slug
@@ -89,6 +90,9 @@ def refusals(
         adopted if isinstance(adopted, Refusal) else None,
         invariants.protected(world.branch, world.rules, "pushes"),
         None if world.clean else dirty,
+        start_said.off_branch(record, world)
+        if world.clean and context.ports.git.branch_of(context.worktree) != world.branch
+        else None,
     )
 
 
@@ -96,14 +100,12 @@ def written(
     context: Context, review: Reviewed, number: int
 ) -> tuple[Placed, tuple[str, ...]]:
     """The places of the must-fix of `review`, round `number`, and the paths of the items
-    written and committed for those that no item holds yet."""
+    written for those that no item holds yet."""
     world = context.world
     shelf = backlog.shelf(context.ports.git, context.worktree, world.tip or "")
     today = world.now.date().isoformat()
     placed = stop_merged.placed(context.record, review, shelf, today)
-    done = stored(context, placed, number)
-    filing_commits.commits(context, placed.writes, filing_commits.MUST)
-    return placed, done
+    return placed, stored(context, placed, number)
 
 
 def stored(context: Context, placed: Placed, number: int) -> tuple[str, ...]:
@@ -131,14 +133,18 @@ def stored(context: Context, placed: Placed, number: int) -> tuple[str, ...]:
 def committed(context: Context, number: int) -> Context:
     """Pass the gates, write and commit an item for each must-fix of round `number` that no
     item holds yet, record each place and the paths written, and give the context at the
-    branch's new tip."""
+    branch's new tip, after git shows it holds the item commit."""
     placed, done = written(context, gated(context, number), number)
+    if placed.writes:
+        tip = filing_commits.commit_round(
+            context, placed.writes, placed.writes[0].round, filing_commits.MUST
+        )
+        context = with_context(context, world=replace(context.world, tip=tip))
+    propose_push.checked_tip(context)
     record = context.write(
         context.record, partial(filing.filed, places=placed.filed, written=done)
     )
-    world = context.world
-    tip = context.ports.git.tip(context.worktree, f"refs/heads/{world.branch}")
-    return with_context(context, record=record, world=replace(world, tip=tip))
+    return with_context(context, record=record)
 
 
 def said(record: Record, number: int) -> str:

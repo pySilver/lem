@@ -7,7 +7,8 @@ waits on another round (`stale`), no stop, or another hold first is refused, and
 written. Then:
 
 - "repair" keeps the answer against its round and lifts the stop's hold, in one write under the
-  task's step lock; `lem land next` then names the fix of the open must-fix and one more round.
+  task's step lock. The session starts the fix of the open must-fix before the next review
+  (`stages/land-repair.md`, step 5).
 - "drop" drops the task through the owner's drop of `lem task move SLUG dropped`
   (`app/tasks/drop_feature.py`), which takes its own step lock: the task ends dropped, and its
   pull request stays open for the owner to close. The stop's hold lets a drop through
@@ -41,8 +42,8 @@ if TYPE_CHECKING:
 # The step's name on the task's step lock: the command, in the words of the stop's `fix`.
 STEP = "land answer SLUG --round N repair|merge|drop"
 REPAIRED = (
-    "The owner answered repair once more at round {round}: lem land next {slug} names the fix "
-    "of the open must-fix and one more review round."
+    "The owner answered repair once more at round {round}. Start the fix of the open "
+    "must-fix before the next review."
 )
 DROPPED = "{slug} is dropped on the owner's answer at round {round}: "
 OPEN_PULL = "its pull request {0} stays open for the owner to close."
@@ -81,7 +82,7 @@ def repaired(state: Path, slug: str, number: int) -> Envelope:
             lambda _: stop_answer.repaired(record, number, now),
             record.revision,
         )
-    line = REPAIRED.format(slug=slug, round=number)
+    line = REPAIRED.format(round=number)
     return enveloped(updated.task, line + stop_files.kept(record, number))
 
 

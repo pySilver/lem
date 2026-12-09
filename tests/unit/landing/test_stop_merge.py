@@ -63,7 +63,8 @@ if TYPE_CHECKING:
 
     from lem.app import wiring
     from lem.model.landing.world import PullSeen, World
-    from lem.records.base import Moment
+    from lem.ports.git_facts import GitRefused
+    from lem.records.base import Moment, Sha
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -605,6 +606,57 @@ def test_a_dirty_worktree_is_refused_before_any_write(
     assert error.code == "dirty"
     assert f"lem land answer {SLUG} --round 3 merge" in error.fix
     assert git.branches[BRANCH] == made.tip
+
+
+@pytest.mark.parametrize("on_branch", [None, "another-branch"])
+def test_a_worktree_off_the_task_branch_cannot_file_or_push(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, on_branch: str | None
+) -> None:
+    git, made = landed(tmp_path)
+    facing(monkeypatch, git)
+    worktree = places_of_tasks.worktree(made.space, SLUG)
+    head = on_branch or "detached"
+    git.branches[head] = made.tip
+    git.worktree(worktree).branch = head
+    monkeypatch.setattr(ModelGit, "branch_of", lambda _git, _where: on_branch)
+
+    error = refused_answer(made.space, ports_of(git))
+
+    assert error.code == "off-branch"
+    assert f"switch {BRANCH}" in error.fix
+    assert (git.branches[BRANCH], git.branches[head]) == (made.tip, made.tip)
+    assert BRANCH not in git.remote
+    assert not (worktree / "docs").exists()
+    after = tasks.read(made.space.state, SLUG)
+    assert (after.landing or Landing()).filed == ()
+    assert (after.landing or Landing()).answers == ()
+    assert isinstance(after.task.hold, Blocked)
+
+
+def test_a_branch_that_lost_the_item_commit_is_neither_pushed_nor_approved(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git, made = landed(tmp_path)
+    facing(monkeypatch, git)
+    commit = ModelGit.commit
+
+    def moved(
+        model: ModelGit, worktree: Path, message: str, paths: tuple[str, ...]
+    ) -> Sha | GitRefused:
+        written = commit(model, worktree, message, paths)
+        model.branches[BRANCH] = made.tip
+        return written
+
+    monkeypatch.setattr(ModelGit, "commit", moved)
+
+    error = refused_answer(made.space, ports_of(git))
+
+    assert error.code == "tip"
+    assert BRANCH not in git.remote
+    after = tasks.read(made.space.state, SLUG)
+    assert (after.landing or Landing()).filed == ()
+    assert (after.landing or Landing()).answers == ()
+    assert isinstance(after.task.hold, Blocked)
 
 
 def test_a_protected_branch_is_refused_before_any_write_or_push(

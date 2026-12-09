@@ -16,6 +16,7 @@ from lem.records.base import Frozen
 if TYPE_CHECKING:
     from lem.app.landing.frame import Context
     from lem.model.landing.filing_place import Write
+    from lem.records.base import Sha
 
 
 class Words(Frozen, frozen=True, kw_only=True):
@@ -71,14 +72,15 @@ def wrote(context: Context, writes: tuple[Write, ...]) -> tuple[str, ...]:
 
 def commit_round(
     context: Context, writes: tuple[Write, ...], number: int, words: Words
-) -> None:
-    """Commit one review round's items alone; a refusal of git's is refused in its words."""
+) -> Sha:
+    """Commit one review round's items alone and give its commit; refuse in git's words."""
     slug = context.record.task.slug
     paths = tuple(write.path for write in writes if write.round == number)
     message = words.message.format(round=number, slug=slug)
     made = context.ports.git.commit(context.worktree, message, paths)
     if isinstance(made, GitRefused):
         raise hook_refused(context, number, paths, made.said, words)
+    return made
 
 
 def commits(context: Context, writes: tuple[Write, ...], words: Words) -> None:

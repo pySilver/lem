@@ -17,7 +17,15 @@ from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app.landing import stop_answer
 from lem.kernel.errors import Refusal
-from lem.model.landing import green_review, phases, review, review_due, review_run
+from lem.model.landing import (
+    begin,
+    green_review,
+    phases,
+    review,
+    review_due,
+    review_run,
+    start,
+)
 from lem.model.landing import stop_answer as answer_rule
 from lem.model.landing.world import Held
 from lem.ports.forge_facts import Pull
@@ -87,8 +95,8 @@ def test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix(
         "the owner answered repair once more at round 3: one fix and one more round"
     )
     assert said.say == (
-        f"The owner answered repair once more at round 3: lem land next {SLUG} names the "
-        "fix of the open must-fix and one more review round."
+        "The owner answered repair once more at round 3. Start the fix of the open "
+        "must-fix before the next review."
     )
     due = phases.due(after, world())
     assert (due.step, due.why) == ("read", "the last one left 2 must-fix")
@@ -182,6 +190,11 @@ def test_an_open_request_the_release_before_proposed_gets_a_new_round_after_repa
         "must-fix"
     )
     assert (due.step, due.why) == ("start", why)
+    started = start.decide(after, world(), start.Facts(), conflicting=False)
+    assert not isinstance(started, Refusal)
+    new_round = begin.begun(after, started, world())
+    due = phases.due(new_round, world())
+    assert (due.step, due.why) == ("read", "the last one left 2 must-fix")
     # a proposal after his answer is the proposal of the round he asked for
     proposed = replace(
         after,

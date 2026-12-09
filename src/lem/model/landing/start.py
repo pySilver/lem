@@ -61,15 +61,15 @@ def round_of(record: Record) -> int:
 
 
 def entry(record: Record, *, conflicting: bool) -> Refusal | None:
-    """Why the task may not start a round now: its status, a hold, a `--conflicting` the
-    forge does not call, or a phase past the merge."""
+    """Why the task may not start a round now: its status, a hold, the review's stop, a
+    `--conflicting` the forge does not call, or a phase past the merge."""
     task = record.task
     landing = record.landing or Landing()
     if task.status not in STARTS or landing.phase in {"merged", "ended"}:
         return start_said.status(record)
     if conflicting and task.status != "open":
         return start_said.not_open(record)
-    return start_said.held(record)
+    return start_said.held(record) or start_said.review_stopped(record, landing)
 
 
 def ready(record: Record, world: World, facts: Facts) -> Refusal | None:

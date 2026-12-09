@@ -104,8 +104,9 @@ is the owner's decision only.
   `lem land next SLUG`: it names the checks after a commit, and then the read, which does not ask
   Jev about that item a second time. So the review reads each item's `worth` as it stays, and
   `propose` does not ask Jev about it again.
-- *a must-fix*: when `next` names `read` again because the last review left a must-fix, that read
-  waits for the fix. `spawn-builder` with the brief at the end of `stages/land.md`, the job "the
+- *a must-fix*: when `next` names `read` again because the last review left a must-fix, or the
+  owner answered repair at the review's stop, the next read waits for the fix.
+  `spawn-builder` with the brief at the end of `stages/land.md`, the job "the
   fix of a review's findings", and as its paths `reviews/review-N.md`, the task's plan, and each
   finding of the record outside the change that the review called `cheap`, by its id, its `where`
   and its title (`r1.3 src/app.py:load "the docstring says the opposite"`). It fixes each
