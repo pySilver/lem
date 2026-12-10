@@ -25,6 +25,8 @@ def plugin_version() -> str:
 
 def test_the_package_and_the_running_release_are_the_plugins_version() -> None:
     plugin = plugin_version()
+    codex = json.loads((ROOT / ".codex-plugin" / "plugin.json").read_text())
+    assert codex["version"] == plugin
     assert importlib.metadata.version("lem") == plugin
     assert release.running() == plugin
 

@@ -58,14 +58,15 @@ def call(
     project: str,
     session: str | None,
 ) -> Call:
-    """Name the task's Claude Code session only on a session's send."""
+    """Name the task's harness and native session only on a session's send."""
     meta: dict[str, object] = {"ai.plannotator/working-folder": project}
     if session:
+        is_codex = session.startswith("codex:")
         payload = {
             **payload,
-            "agent_host": "claude-code",
-            "agent_session": session,
-            "agent_name": "Claude Code",
+            "agent_host": "codex" if is_codex else "claude-code",
+            "agent_session": session.removeprefix("codex:"),
+            "agent_name": "Codex" if is_codex else "Claude Code",
         }
     elif action == "read_thread":
         meta["ai.plannotator/inbox-peek"] = True

@@ -1,0 +1,49 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "LEM_AGENT=codex /bin/sh \"$PLUGIN_ROOT/hooks/run\" session-start",
+            "timeout": 5
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "LEM_AGENT=codex /bin/sh \"$PLUGIN_ROOT/hooks/run\" serve",
+            "timeout": 5
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "LEM_AGENT=codex /bin/sh \"$PLUGIN_ROOT/hooks/run\" corrections",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^Bash$",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "LEM_AGENT=codex /bin/sh \"$PLUGIN_ROOT/hooks/run\" load-fence",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  }
+}

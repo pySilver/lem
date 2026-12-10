@@ -20,8 +20,8 @@ import click
 import msgspec
 
 from lem.app.asks import inbox, show
+from lem.app.sessions import identity
 from lem.cli import place
-from lem.cli.ask.put import SESSION
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -34,7 +34,7 @@ def run(call: Call) -> show.Shown:
     """Send each ask with no receipt, then list what waits for the session."""
     folder = place.folder()
     bound = inbox.bound(folder, os.environ)
-    return show.show(folder, call.slug, bound, os.environ.get(SESSION))
+    return show.show(folder, call.slug, bound, identity.current(os.environ))
 
 
 COMMAND = click.Command(

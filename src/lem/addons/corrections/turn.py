@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import claude_turn_origin
+from lem.adapters import claude_turn_origin, codex_turns
 from lem.addons.corrections import queue
 from lem.records.corrections import Correction, Waiting
 
@@ -46,6 +46,11 @@ class Look:
     wait: float = WAIT_SECONDS
 
 
+def look_for(agent: str) -> Look:
+    """Use the transcript format named by the hook."""
+    return Look(turns=codex_turns.CodexTurns()) if agent == "codex" else Look()
+
+
 def waiting_of(body: bytes) -> Waiting:
     """Where the turn of the waiting file `body` is; nothing for a file of the release before,
     or one whose keys do not read, whose turn the worker cannot see."""
@@ -68,7 +73,7 @@ def origin_of(waiting: Waiting, words: str, look: Look) -> Origin:
             return found
         look.pause(STEP_SECONDS)
     found = look.turns.origin(transcript, waiting.prompt_id, words)
-    if found == "unseen" and waiting.prompt_id:
+    if found == "unseen" and waiting.prompt_id and waiting.agent == "claude":
         return look.turns.origin(transcript, None, words)
     return found
 

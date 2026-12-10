@@ -14,6 +14,8 @@ MANIFEST = ".claude-plugin/plugin.json"
 # The update command of each half, for the line that names the one that is behind.
 APP_UPDATE = "brew upgrade pySilver/tap/lem"
 PLUGIN_UPDATE = "claude plugin update lem@lem"
+CODEX_UPDATE = "codex plugin add lem@lem"
+CODEX_MANIFEST = ".codex-plugin/plugin.json"
 # What a manifest that does not read is called, and the fix of each half when its manifest is
 # damaged (`hooks.version_line` on `main`): that half is installed again.
 UNREADABLE = "unreadable"
@@ -38,11 +40,11 @@ def app_root() -> str | None:
     return checkout if found else None
 
 
-def version_of(folder: str) -> str:
+def version_of(folder: str, manifest_name: str = MANIFEST) -> str:
     """The version in the manifest of `folder`; a manifest that does not read is named."""
     import json
 
-    path = f"{folder}/{MANIFEST}"
+    path = f"{folder}/{manifest_name}"
     try:
         manifest = json.loads(raw.read_bytes(path))
     except (OSError, ValueError) as error:
@@ -59,21 +61,27 @@ def numbers(version: str) -> tuple[int, ...] | None:
     return tuple(int(part) for part in parts)
 
 
-def behind(plugin: str, app: str, then: str = RESTART) -> str | None:
+def behind(
+    plugin: str, app: str, then: str = RESTART, *, agent: str = "claude"
+) -> str | None:
     """The line for the plugin at `plugin` and the app at `app` when their versions differ,
     naming the one that is behind with its update command, and `then`, what follows it; None
     when they are one version. Two manifests of the same bytes are one version, read with no
     parse."""
-    if same_bytes(f"{plugin}/{MANIFEST}", f"{app}/{MANIFEST}"):
+    manifest = CODEX_MANIFEST if agent == "codex" else MANIFEST
+    if same_bytes(f"{plugin}/{manifest}", f"{app}/{MANIFEST}"):
         return None
-    theirs, mine = version_of(plugin), version_of(app)
+    theirs, mine = version_of(plugin, manifest), version_of(app)
     if theirs == mine:
         return None
     both = (theirs, mine)
-    return damaged(theirs, mine, then) or ordered(plugin, app, both, then)
+    update = CODEX_UPDATE if agent == "codex" else PLUGIN_UPDATE
+    return damaged(theirs, mine, then) or ordered(plugin, app, both, then, update)
 
 
-def ordered(plugin: str, app: str, both: tuple[str, str], then: str) -> str:
+def ordered(
+    plugin: str, app: str, both: tuple[str, str], then: str, update: str
+) -> str:
     """The line for two versions that both read, the plugin's and the app's: the half behind
     and its update command, or both commands when one is no version of numbers."""
     theirs, mine = both
@@ -81,12 +89,12 @@ def ordered(plugin: str, app: str, both: tuple[str, str], then: str) -> str:
     if plugin_numbers is None or app_numbers is None:
         return (
             f"lem: Lem's plugin {theirs} ({plugin}) and Lem's app {mine} ({app}) are two "
-            f"versions; the owner runs `{APP_UPDATE}` and `{PLUGIN_UPDATE}`, and {then}"
+            f"versions; the owner runs `{APP_UPDATE}` and `{update}`, and {then}"
         )
     if plugin_numbers < app_numbers:
         return (
             f"lem: Lem's plugin {theirs} ({plugin}) is behind Lem's app {mine}; the owner "
-            f"runs `{PLUGIN_UPDATE}` and {then}"
+            f"runs `{update}` and {then}"
         )
     return (
         f"lem: Lem's app {mine} ({app}) is behind Lem's plugin {theirs}; the owner runs "

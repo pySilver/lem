@@ -52,9 +52,13 @@ def worked(
     person typed it."""
     state = state_of(given)
     correction, waiting = taken(given)
-    origin = turn.origin_of(waiting, correction.owner, look or turn.Look())
+    origin = turn.origin_of(
+        waiting, correction.owner, look or turn.look_for(waiting.agent)
+    )
     if origin == "machine":
         return Worked(queued=False, p_lesson=None, why=turn.MACHINE)
+    if waiting.agent != "claude" and origin != "person":
+        return Worked(queued=False, p_lesson=None, why="no verified owner turn")
     if not switch.says_yes(environ):
         return Worked(
             queued=False, p_lesson=None, why="the machine says no to the queue"

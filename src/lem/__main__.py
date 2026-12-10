@@ -69,10 +69,11 @@ def refusal(argv: list[str], environ: Mapping[str, str]) -> Envelope | None:
     if not plugin or answers(words_of(argv), environ) or on_main(environ):
         return None
     slug = where.slug_of(environ)
-    if slug is None and versions.behind(plugin, str(paths.root())):
+    agent = environ.get("LEM_AGENT", "claude")
+    if slug is None and versions.behind(plugin, str(paths.root()), agent=agent):
         slug = here_task(argv, environ)
     then = versions.RESTART if slug is None else GOES_ON
-    line = versions.behind(plugin, str(paths.root()), then)
+    line = versions.behind(plugin, str(paths.root()), then, agent=agent)
     if line is None or version_guard.carries(
         words_of(argv), start_of(argv), slug, environ
     ):

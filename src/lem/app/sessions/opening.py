@@ -23,7 +23,6 @@ from lem.app.sessions import brief, limit_hold, log, placing, queued, seating, s
 from lem.app.sessions.acts import Open
 from lem.app.sessions.phase import Phase
 from lem.kernel import locks, paths
-from lem.ports.harness import Seat
 from lem.records.base import Frozen
 from lem.store import tasks
 
@@ -133,9 +132,9 @@ def line_for(here: Here, task: Task, phase: Phase, why: str) -> str:
 
 
 def launch_line(here: Here, path: Path) -> str:
-    """The launch line of the session's seat, `seats.session`, on the brief `path`: Claude
-    Code, with the model and the effort it names."""
+    """The launch line of the session's seat, `seats.session`, on the brief `path`: the agent,
+    the model and the effort it names, Claude Code where no file names one."""
     checkout = here.where.checkout
     shown = seating.seat_of("session", checkout, here.home)
-    seat = Seat(agent="claude", model=shown.model, effort=shown.effort)
+    seat = shown.selected()
     return here.ports.harness.launch(seat, str(path), checkout, paths.root())

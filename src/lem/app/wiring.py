@@ -38,12 +38,16 @@ def adapter(module: str, place: Place) -> object:
 
 
 def bound(place: Place) -> Ports:
-    """Every port bound to its first adapter for `place`."""
+    """Every port bound to its first adapter for `place`; the harness is the switch of the
+    agents (`app/harnesses.py`), which starts each seat on its own agent and reads each
+    transcript through the agent that wrote it."""
+    from lem.app.harnesses import Harnesses
+
     return Ports(
         git=cast("Git", adapter("lem.adapters.git_cli", place)),
         forge=cast("Forge", adapter("lem.adapters.forge_gh", place)),
         terminal=cast("Terminal", adapter("lem.adapters.terminal_agterm", place)),
-        harness=cast("Harness", adapter("lem.adapters.harness_claude", place)),
+        harness=Harnesses(place),
         tracker=cast("Tracker", adapter("lem.adapters.tracker_github", place)),
         judge=cast("Judge", adapter("lem.adapters.judge_jev", place)),
     )

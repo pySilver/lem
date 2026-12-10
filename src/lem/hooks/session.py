@@ -106,6 +106,7 @@ def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes |
         "v": VERSION,
         "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         SOURCE: raw.text(found, SOURCE),
+        "agent": environ.get("LEM_AGENT", "claude"),
         "claude": raw.text(found, "session_id"),
         "transcript": raw.text(found, "transcript_path"),
         "task": folder.rpartition("/")[2],

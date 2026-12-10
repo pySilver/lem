@@ -1,6 +1,7 @@
 """The rules of the plugin's hooks, called as functions: the main checkout from a task's worktree,
 the other `lem`, the correction gate, and the server's start."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -20,10 +21,12 @@ from lem.hooks import (
     marker,
     other,
     serve,
+    session,
     where,
 )
 from lem.hooks import fence as hook_fence
 from lem.kernel import fence, folders
+from lem.store import sessions
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -212,3 +215,26 @@ def test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_i
     gitdir = repo / ".git" / "worktrees" / "fix-the-login"
     (worktree / ".git").write_text(f"gitdir: {gitdir}\n")
     assert serve.wanted({"cwd": str(worktree)}, {}) == main
+
+
+def test_a_codex_session_line_names_its_agent_and_an_older_release_reads_it() -> None:
+    found: dict[str, object] = {
+        "session_id": "thread",
+        "transcript_path": "/t",
+        "source": "startup",
+    }
+    environ = {"LEM_AGENT": "codex", "AGTERM_SESSION_ID": "pane-1"}
+    encoded = session.framed(found, "/s/tasks/gift-note", environ)
+    assert encoded is not None
+    wire = json.loads(encoded)
+    assert (wire["claude"], wire["pane"]) == ("thread", "pane-1")
+    line = sessions.decoded(json.dumps(wire).encode())
+    assert line is not None
+    assert (line.agent, line.session_id) == ("codex", "thread")
+    assert wire.pop("agent") == "codex"
+    old = sessions.decoded(json.dumps(wire).encode())
+    assert old is not None
+    assert (old.agent, old.session_id) == ("claude", "thread")
+    claude = session.framed(found, "/s/tasks/gift-note", {"AGTERM_SESSION_ID": "p"})
+    assert claude is not None
+    assert json.loads(claude)["agent"] == "claude"

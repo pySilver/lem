@@ -97,7 +97,13 @@ def waiting(
     folder.mkdir(exist_ok=True)
     path = folder / f"{len(list(folder.iterdir()))}-1.json"
     body = handoff.correction(
-        "c1", str(state.parents[1]), words, str(transcript), prompt_id
+        {
+            "session_id": "c1",
+            "transcript_path": str(transcript),
+            "prompt_id": prompt_id,
+        },
+        str(state.parents[1]),
+        words,
     )
     path.write_bytes(body)
     return path

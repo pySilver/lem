@@ -53,13 +53,16 @@ class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 def own_transcripts(
     here: Here, slug: str, session: str, counted: Counted | None = None
 ) -> tuple[Transcript, ...]:
-    """The task's transcripts whose Claude Code session started in the agterm session
-    `session`, among `counted`, the task's transcripts as one read of every task's gave them
+    """The task's transcripts whose agent's session started in the terminal session
+    `session`, matched by agent and session id, so that two agents in one folder never share
+    a transcript, among `counted`, the task's transcripts as one read of every task's gave them
     (`Harness.transcripts_by_task`); the harness reads them now with none."""
     lines = sessions.read(here.folder(slug))
-    claudes = {line.claude for line in lines if log.same(line.pane, session)}
+    identities = {
+        (line.agent, line.session_id) for line in lines if log.same(line.pane, session)
+    }
     found = here.ports.harness.transcripts(slug) if counted is None else counted
-    return tuple(one for one in found if one.claude in claudes)
+    return tuple(one for one in found if (one.agent, one.session_id) in identities)
 
 
 def read_signs(

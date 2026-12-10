@@ -23,3 +23,9 @@ class SessionLine(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     transcript: str
     pane: str | None = None
     task: Slug
+    agent: str = "claude"
+
+    @property
+    def session_id(self) -> str:
+        """The harness session id, stored under the original wire key."""
+        return self.claude

@@ -26,6 +26,7 @@ class Waiting(Frozen, frozen=True, kw_only=True):
 
     transcript: str | None = None
     prompt_id: str | None = None
+    agent: str = "claude"
 
 
 class CorrectionReview(Frozen, frozen=True, kw_only=True):

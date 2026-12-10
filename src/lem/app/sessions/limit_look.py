@@ -20,7 +20,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.adapters import claude_projects
+from lem.adapters import claude_launch, claude_projects
 from lem.app.sessions import agents, log, seen, signs
 from lem.model.owner.limit_record import Key, key_of
 from lem.model.owner.limit_tries import TRIABLE, Looked, State
@@ -62,11 +62,19 @@ class Space:
 
     def own(self, slug: str, session: str) -> tuple[Transcript, ...]:
         """The task's transcripts whose Claude Code session started in the agterm session
-        `session`."""
+        `session`: the transcripts of another agent are not read here."""
         lines = sessions.read(self.here.folder(slug))
-        claudes = {line.claude for line in lines if log.same(line.pane, session)}
+        claudes = {
+            line.claude
+            for line in lines
+            if line.agent == claude_launch.AGENT and log.same(line.pane, session)
+        }
         found = self.transcripts.get(slug, ())
-        return tuple(one for one in found if one.claude in claudes)
+        return tuple(
+            one
+            for one in found
+            if one.agent == claude_launch.AGENT and one.claude in claudes
+        )
 
     def read(self, slug: str, session: str) -> signs.Read:
         """The signs of the task's agterm session `session`, read now."""

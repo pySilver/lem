@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import claude_skill
+from lem.app import skill_folder
 from lem.kernel import files
 from lem.model.landing import explainer
 from lem.records.landing.explainer import Page
@@ -70,4 +70,4 @@ def skill_found(checkout: Path) -> bool:
     `plannotator-visual-explainer` in the repository of `checkout` (`adapters/claude_skill.py`,
     the rule of `lem doctor`'s row)."""
     home = Path(os.environ.get("HOME") or Path.home())
-    return claude_skill.found(os.environ, home, checkout).place is not None
+    return skill_folder.found(os.environ, home, checkout).place is not None

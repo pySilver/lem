@@ -78,6 +78,8 @@ cache-keys = [
     { file = "hatch_build.py" },
     { file = "checkout.pth" },
     { file = ".claude-plugin/plugin.json" },
+    { file = ".codex-plugin/**/*" },
+    { file = ".agents/plugins/marketplace.json" },
     # what a formula writes before its build (`lem version`'s commit)
     { file = "src/lem/build-commit" },
     { file = "src/lem/**/*" },
@@ -106,6 +108,8 @@ only-include = [
     "agents",
     "hooks",
     ".claude-plugin/plugin.json",
+    ".codex-plugin",
+    ".agents/plugins/marketplace.json",
     "assets/lem-mark.svg",
     "assets/lem-mark-night.svg",
     "LICENSE",
@@ -123,6 +127,8 @@ packages = ["src/lem"]
 "agents" = "lem/data/agents"
 "hooks" = "lem/data/hooks"
 ".claude-plugin/plugin.json" = "lem/data/.claude-plugin/plugin.json"
+".codex-plugin" = "lem/data/.codex-plugin"
+".agents/plugins/marketplace.json" = "lem/data/.agents/plugins/marketplace.json"
 "assets/lem-mark.svg" = "lem/data/assets/lem-mark.svg"
 "assets/lem-mark-night.svg" = "lem/data/assets/lem-mark-night.svg"
 
