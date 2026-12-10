@@ -9,9 +9,10 @@ directory; whether you stop after the plan is the task's record (`stages/plan.md
 1. **Read `SKILL_DIR/SKILL.md`** for what holds in every stage, and the file in
    `SKILL_DIR/harness/` named after the agent you run in, when this session has not read them yet.
 2. **Read where the task stands**: `lem --repo WORKTREE task show SLUG`
-   for its status, then `task.md` in the task directory, with `directions.md`, `scout.md` and
-   `investigation.md` when it has them: what the owner named in his interview, which the plan
-   follows, the facts a scout read in the code then, and for a fix the investigator's cause, what
+   for its status, then `task.md` in the task directory, with `directions.md`, `brainstorm.md`,
+   `scout.md` and `investigation.md` when it has them: what the owner named in his interview, which
+   the plan follows, the ways a brainstorm showed him before it with the one he picked and why he
+   refused the others, the facts a scout read in the code then, and for a fix the investigator's cause, what
    else it reaches and the commit of the test that reproduces it, which the plan builds on.
    `lem --repo WORKTREE criteria approved SLUG` gives the acceptance criteria he approved: they
    are the plan's criteria word for word, and only a change with its own record changes one

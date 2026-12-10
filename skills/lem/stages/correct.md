@@ -144,8 +144,8 @@ the tracker says so on the ticket next (`load-skill` the skill `tracker.kind` na
 before anything else of the drop, so that a worktree the cleanup refuses does not stop the
 comment. It comments, removes an assignee it added at the start, and changes no status.
 Tell the owner which status the ticket has now (an issue stays open), since where it goes now is
-his call. Close the plan talk's pair when one
-is open (`open-task-session`). Remove its worktree the way the project does. A branch with commits of its own stays, because
+his call. Close the plan talk's pair and the brainstorm's companion (`SLUG · brainstorm`), each
+when one is open (`open-task-session`). Remove its worktree the way the project does. A branch with commits of its own stays, because
 those commits are on no other branch, and `lem land clean` names how to delete it; a branch with
 none, which the base holds whole, goes (`lem land clean` does both and says which). Before the
 branch can go, `lem land clean` reads each backlog item the branch adds whose text origin's base

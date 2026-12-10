@@ -58,7 +58,8 @@ lem  feat: "an export holds the gift note". Standard track: an interview here no
      then acceptance criteria for your yes.
 lem  Careful (a talk on the plan before any code, and the full review)? My guess: no.
      Stop after the plan for your read, or build? My guess: build.
-you  yes
+     Brainstorm first, or the interview? My guess: brainstorm first.
+you  interview
 lem  An order with two notes: both in one cell, with a semicolon? My guess: yes.
 you  yes
 lem  The acceptance criteria, which two personas read:
@@ -130,10 +131,12 @@ it. A new request there is a new task. When your words can mean two things, Lem 
 in one line, with its guess first.
 
 After a `/lem` in a session, plain words also start a
-skill. "Let's brainstorm this" starts `interview-me`. "Argue both sides" starts `dialectic`.
+skill. "Let's brainstorm this" starts the [brainstorm](flow.md#the-brainstorm). "Interview me"
+starts `interview-me`. "Argue both sides" starts `dialectic`.
 
 | You type | When you use it |
 | --- | --- |
+| `/lem brainstorm the export` | you want to see the ways to a result before you choose one |
 | `/lem root-cause the import stops at row 5000` | a defect comes back after two fixes |
 | `/lem ask-expert` | you want expert models to answer a question |
 | `/lem panel docs/backlog/export-drops-custom-columns.md` | you want the personas to read a text |

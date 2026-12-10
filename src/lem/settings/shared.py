@@ -4,8 +4,10 @@ developer's `[ask]` (docs/settings.md).
 A seat is one string, `agent/model:effort` (the owner, 2026-11-17); `seats.py` reads its parts
 and holds which seat must be written whole. Lem's own seat for each is "claude/opus:high" (the
 owner, 2026-11-22 and 2026-11-23), and its experts are the newest Fable through Claude Code and
-the newest Astra through Codex (2026-11-18). The days the state folder keeps are the owner's
-thirty (2026-11-21).
+the newest Astra through Codex (2026-11-18). The brainstorm sits on Fable, with the fallback,
+Opus, in its place when Fable cannot start (the owner, 2026-12-08: "we talk to Fable with Opus
+fallback for brainstorm session"), at `high`, the effort of Lem's other Fable seat. The days
+the state folder keeps are the owner's thirty (2026-11-21).
 """
 
 from typing import Annotated, Literal
@@ -16,6 +18,7 @@ from lem.settings.table import Table, Words
 
 SEAT = "claude/opus:high"
 EXPERTS = ("claude/fable:high", "codex/gpt-6.2-astra:high")
+BRAINSTORM = "claude/fable:high"
 KEEP_DAYS = 30
 
 type Days = Annotated[int, msgspec.Meta(ge=1)]
@@ -57,6 +60,12 @@ class Seats(Table, frozen=True, kw_only=True):
             description='seats.fallback: a whole seat, as "claude/opus:high", or false'
         ),
     ] = SEAT
+    brainstorm: Annotated[
+        Words,
+        msgspec.Meta(
+            description='seats.brainstorm: a whole seat of claude, as "claude/fable:high"'
+        ),
+    ] = BRAINSTORM
 
 
 class Naps(Table, frozen=True, kw_only=True):

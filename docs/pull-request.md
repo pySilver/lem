@@ -14,7 +14,8 @@ a closed fold: your request, the acceptance criteria with their tests, the check
 commands), and the decisions. The fold "Decided without a person" holds each decision that you
 did not make, with who made it, why, and its story. In an autonomous task, it holds each choice
 that Lem made without you. The fold "Decided with the owner" holds your answers: careful or not,
-the track of the fast track's line, and the stop after the plan or build. The checks also list each obstacle that agents found in the criteria
+the track of the fast track's line, the stop after the plan or build, the brainstorm or the
+interview, and the pick of a brainstorm with each way that you refused. The checks also list each obstacle that agents found in the criteria
 before your yes.
 
 Before the pull request opens, a builder makes its

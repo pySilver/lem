@@ -14,6 +14,7 @@ SKILLS = ROOT / "skills"
 SHIPPED = {
     "lem",
     "lem-ask-expert",
+    "lem-brainstorm",
     "lem-dialectic",
     "lem-gate",
     "lem-github",
@@ -24,7 +25,7 @@ SHIPPED = {
 }
 # "Opinionated": what the owner put out of scope, and the core's leavers, as a skill's name.
 OUT_OF_SCOPE = re.compile(
-    r"peer-planning|activation|language-server|output-style|brainstorm|clipboard|writing-style"
+    r"peer-planning|activation|language-server|output-style|clipboard|writing-style"
     r"|release|last-tag|annotate|backlog"
 )
 # The names of the markup recipe that Lem neither requires, recommends nor calls.
@@ -91,6 +92,35 @@ def test_opinionated_no_shipped_skill_is_out_of_scope_and_the_set_is_the_ten() -
     names = {path.name for path in SKILLS.iterdir() if (path / "SKILL.md").is_file()}
     assert names == SHIPPED
     assert [name for name in names if OUT_OF_SCOPE.search(name)] == []
+
+
+def bullet(path: str, head: str) -> str:
+    """The bullet of `path` that opens with `head` in bold, its lines joined by one space."""
+    after = text(path).split(f"\n- **{head}", 1)[1]
+    return " ".join(after.split("\n- ", 1)[0].split())
+
+
+def test_the_brainstorm_is_lems_own_step_before_the_interview() -> None:
+    rulings = "docs/rulings/rulings.md"
+    assert "brainstorm" not in bullet(rulings, "Opinionated.**")
+    assert '"lets braindstorm" starts the brainstorm' in bullet(
+        rulings, "A helper starts from plain words.**"
+    )
+    helper = flat("skills/lem-interview-me/SKILL.md")
+    assert "**Lem's brainstorm** (`lem-brainstorm`) — upstream" in helper
+    part = flat("docs/flow.md").split("## The brainstorm ", 1)[1].split(" ## ", 1)[0]
+    for words in (
+        "A brainstorm is a talk before the interview.",
+        "Lem offers it only in a task that runs with you on the standard track",
+        'To skip it, answer "interview".',
+        "One more agterm session beside the session of the task",
+        "`claude/fable:high` by default",
+        "Some minutes of talk.",
+        "`/lem brainstorm <request>` starts a brainstorm",
+        '"let\'s brainstorm this" also starts it',
+        "The brainstorm writes no file into your repository.",
+    ):
+        assert words in part, words
 
 
 def test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_on_list() -> (

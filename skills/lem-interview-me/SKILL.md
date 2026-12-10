@@ -12,7 +12,7 @@ What people ask for and what they actually want are different things. They ask f
 
 The cheapest moment to find this gap is before any plan, spec, ADR, or code exists. Once you've started building, switching costs are real, and the user will rationalize the wrong thing into a "good enough" thing. The misfit gets locked in.
 
-This skill closes the gap before it costs anything. It runs *before* the tools that assume you already know roughly what you want — a brainstorm that generates approaches, a planner that breaks work into tasks, a review panel that checks an artifact you already drafted. Here you ask one question at a time, with your best guess attached, until you can predict what the user is going to say before they say it.
+This skill closes the gap before it costs anything. It runs *before* the tools that assume you already know roughly what you want — a planner that breaks work into tasks, a review panel that checks an artifact you already drafted. In Lem, a brainstorm (`lem-brainstorm`) may come before it: that one looks wide at the ways to the result and ends at the user's pick, and this skill makes the picked way exact. Here you ask one question at a time, with your best guess attached, until you can predict what the user is going to say before they say it.
 
 ## When to Use
 
@@ -180,9 +180,9 @@ Two questions in, the agent has discovered the actual ask isn't "a dashboard." I
 
 ## Where This Sits Relative to Other Tools
 
-This skill produces **intent**. Everything below consumes it, and none of them produce it — that is the whole reason it runs first.
+This skill produces **intent**. Everything below but the brainstorm consumes it, and none of them produce it — that is the whole reason it runs before them.
 
-- **A brainstorm or ideation skill** — downstream. It generates and compares approaches, which is only worth doing once the target is explicit. Hand it the confirmed intent, not the original ask.
+- **Lem's brainstorm** (`lem-brainstorm`) — upstream, when the user takes it. It looks wide at the result and the ways to it, before the ask is narrowed, and ends at the user's pick. Read its record (`brainstorm.md`) first, ask nothing it answers, and take the pick as the direction you make exact.
 - **A planner** (`/planning:make` and equivalents) — downstream. A plan built on an unconfirmed ask inherits the misfit into every task.
 - **An ADR** — downstream. The decision an ADR records is a choice *between* options that serve a known intent; without the intent the alternatives can't be weighed honestly.
 - **`brief`** — adjacent but opposite direction. `brief` rebuilds *the user's* context so they can choose; `lem-interview-me` rebuilds *your* context so you stop guessing.

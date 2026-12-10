@@ -7,9 +7,9 @@ step.
 
 `/lem` and a request opens the task in an agterm session of its own. A picture that you paste
 with the request goes to the task too, in `.lem/state/tasks/<task>/media/`. A task has one session
-at a time. On the standard track, Lem opens a new session for each phase: the shape with you, the
-build, the landing. The fast track is one session to its merge. Say "hand off" for a fresh session
-at any time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
+of its own at a time. On the standard track, Lem opens a new session for each phase: the shape
+with you, the build, the landing. The fast track is one session to its merge. Say "hand off" for a
+fresh session at any time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
 
 ## The first line
 
@@ -41,14 +41,18 @@ When the request does not fit, the builder stops, and the standard track starts.
 
 ## The standard track
 
-1. **Interview, if needed.** Its first two questions come before all others, each with Lem's
+1. **Interview, if needed.** Its first three questions come before all others, each with Lem's
    guess. "Careful (a talk on the plan before any code, and the full review before the merge)?"
    has the guess yes when Lem's read names a topic of what must never go wrong. "Stop after the
    plan for your read, or build?" has the guess build, the default, or stop when your request
-   said "plan only". One answer, such as "yes", keeps both guesses. You can change one in the
-   same answer: "careful, and build". The pull request says your two answers. An
-   [autonomous task](when-lem-needs-you.md#an-autonomous-task) asks neither: it takes each guess
-   as a decision of Lem's, and the pull request lists both.
+   said "plan only". "Brainstorm first, or the interview?" has the guess brainstorm first when
+   your request names a result and no way to it, or a way where more ways are possible, and the
+   guess interview when it names the thing to build ([The brainstorm](#the-brainstorm)). One
+   answer, such as "yes", keeps the three guesses. You can change one in the same answer:
+   "careful, and build". The pull request says your three answers. An
+   [autonomous task](when-lem-needs-you.md#an-autonomous-task) asks none of them: it takes the
+   first two guesses as decisions of Lem's, the pull request lists both, and it has no
+   brainstorm.
    Then the interview is a meeting about what the change is, if you need it, why, for
    whom, what it affects, and its load. Each question comes with its guess. The questions that are ready at one time come together.
    Lem asks for the load figures that are missing, for example rows or requests and how fast
@@ -91,6 +95,47 @@ When the request does not fit, the builder stops, and the standard track starts.
 
 A ticket or a backlog item that already says what you want skips the interview. Say "interview
 me" to get it.
+
+## The brainstorm
+
+A brainstorm is a talk before the interview. A fresh agent reads your code, wider than your
+request, and asks you about the result that you want. Then it shows you two to four ways to that
+result, from the cheapest to the largest. "As you asked" and "do nothing" are always two of them,
+and one or more ways are a different type of change. You pick one. The interview then asks nothing
+that the brainstorm answered, and the plan follows your pick.
+
+Lem offers it only in a task that runs with you on the standard track, as the third of the first
+questions of the interview. The fast track, a [night task](night.md) and an autonomous task have no
+brainstorm. To skip it, answer "interview". To stop it early, say "just build it".
+
+What it costs:
+
+- One more agterm session beside the session of the task, `<task> · brainstorm`. The session of
+  the task tells you in one line that the task waits for you there, and agterm marks that session
+  as waiting.
+- The model of the [`brainstorm` seat](settings.md#seats), `claude/fable:high` by default. The
+  question names the seat of your settings.
+- Some minutes of talk. This is a guess, because no run measured it. The board counts these
+  minutes as part of the interview.
+
+The ways show on a page over the session of the brainstorm, and nothing of it goes to your Inbox.
+After your pick, Lem closes that session, and the next question of the interview waits in the
+session of the task. When you pick "do nothing", Lem asks `Drop <task>, as your pick says?
+(y/n)`. The pull request names your pick and each way that you refused, with your reason.
+
+The brainstorm writes no file into your repository. Its record, `brainstorm.md`, is in
+`.lem/state/tasks/<task>/`, which git does not see.
+
+When the agent of the seat cannot start, for example because your account cannot use its model,
+the brainstorm starts one more time on the [fallback seat](settings.md#seats), if that is a Claude
+seat and not the same seat. Its first line tells you which model runs it. Without such a seat, or
+when the fallback also cannot start, the session of the task tells you in one line that no
+brainstorm can run, and why, and the interview continues. The pull request and the task panel of
+the board show the fallback that ran it, or that no brainstorm ran, with the error.
+
+Outside a task, `/lem brainstorm <request>` starts a brainstorm in the same session, on the model
+of that session. After a `/lem` in a session, "let's brainstorm this" also starts it. It shows its
+record in the conversation, and writes a file only where you tell it.
 
 ## A bug or a question
 
