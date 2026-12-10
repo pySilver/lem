@@ -202,6 +202,9 @@ wait (`waiting`) stay in the ask's place: in this session for a talk, where `lem
 page of those alone, or in the Inbox. When the withdrawal fails (the Inbox stopped), the answer
 stays on record and the
 command exits 1 with `ask-effect-due`: the next `lem ask took` or `lem ask show` runs it again.
+His typed words for a question of an ask his Inbox took (a moved ask among them), and his typed
+yes or No to criteria it took, read its thread first: with no Inbox that runs they are refused
+(`plannotator-no-inbox`) and nothing is recorded, so take them again once the Inbox runs.
 Its `why` names each answer Lem could not read (`unread` above), and what no later take gives
 again: each first answer a later answer met (say it as `before` above) and his own words of each
 reply or page the take read (in doubt, ask him once).
