@@ -44,7 +44,13 @@ flowchart TD
 1. **The list at the stop, and the grant that takes it** (criteria 1, 3, 5). When the stop's
    hold is first written for a round, the same record write keeps the list of every reason the
    pull request is not green at that moment, each with its key and its words, as `green.found`
-   gives them (`careful_words.owner_says` for `careful`, and the `branch.one_lab` of the
+   gives them (for `careful`, each careful reason that the record holds, as the proposal
+   gives it: a new `propose_careful.recorded(record)`, the owner's word, the shape's topics,
+   the plan's call and the review's call in `why`'s order, which `why` then reuses, so that the
+   `fast` reason of a careful task on the fast track is on the list with the proposal's key; a
+   reason that only the proposal's look at git shows, an edit of Lem's settings or a careful
+   part of a feature, is not on it, and when it changes the `fast` key the merge question
+   comes, as for any reason not listed; and the `branch.one_lab` of the
    settings, `context.world.rules.one_lab`, which the write of the round has, as `propose`
    takes it). A later write of the same round's hold (`lem land stop`, a
    refused answer's `held_again`) keeps the first list. The owner's merge answer
@@ -60,7 +66,8 @@ flowchart TD
    written by `propose` after his answer, is taken as seen by the grant; his own later word
    that he reviews the task (a newer mark, `marks.marked`) still holds the approval.
    Files: `src/lem/records/landing/record.py`, `src/lem/model/landing/review_stop.py` or a
-   new module beside it for the list, `src/lem/app/landing/review_changes.py`,
+   new module beside it for the list, `src/lem/model/landing/propose_careful.py`
+   (`recorded`), `src/lem/app/landing/review.py`, `src/lem/app/landing/review_changes.py`,
    `src/lem/app/landing/review_stop.py`, `src/lem/model/landing/stop_answer.py`,
    `src/lem/model/landing/stop_grant.py`, `src/lem/model/task/merge_mark.py`, and the unit
    cases in `tests/unit/landing/` (`test_stop_merge.py`, `test_stop_answer.py`,
