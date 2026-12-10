@@ -35,10 +35,14 @@ class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
     """The checks wait: for the load to fall under `start_below`, for a place of the machine,
     behind another run at a place in the line, with that run's repository when it is not this
     one, why it goes first, the repositories whose state did not read, and the line for the
-    owner (`land.wait_for_load` on `main`), or, as the release before wrote it, a minute after the
-    run of `after` (a test run of that task when `test`). Written on each change of reason or
-    place. The machine's `places` are written when it counts them; a wait for a place writes the
-    `held` ones too, and keeps the release before's `reason` "load", which that release reads."""
+    owner (`land.wait_for_load` on `main`), or for its turn to start, a minute after the landing
+    of `after` started, with the whole seconds until the next start (`starts_in`, which the
+    release before passes over; a wait the release before wrote names no seconds, and `test` a
+    test run of that task). Written on each change of reason or place. The machine's `places`
+    are written when it counts them; a wait for a place writes the `held` ones too, and keeps
+    the release before's `reason` "load", which that release reads.
+    A wait of the running checks for the serial lock, while their place is lent, is `serial`
+    "wait", and its end `serial` "end" (`checks_lend.py`), each with the reason "load" too."""
 
     at: Moment
     reason: Literal["load", "behind", "after"]
@@ -55,6 +59,8 @@ class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
     test: bool = False
     places: int | None = None
     held: int | None = None
+    serial: Literal["wait", "end"] | None = None
+    starts_in: int | None = None
 
 
 class CommandEnd(Frozen, frozen=True, kw_only=True):

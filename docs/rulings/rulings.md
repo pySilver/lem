@@ -209,9 +209,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
   list of words routes, and `land.py` holds only the floor. (2026-11-16)
 - **Landings run in parallel, and a counted place decides when checks and a task's test runs start,
-  with the load as a second condition.** A landing's or a sync's checks, the polish pass's check,
-  `lem fence` and `lem serial` (a task's `[checks] tests`) take a place of `[load] slots` below
-  `[load] start`, a landing first; merges go one at a time (the form is the session's).
+  with the load as a second condition.** Landing, sync and polish checks share one `[load] slots`
+  count. `[checks] tests` (`lem fence`, `lem serial`) have their own. Merges go one at a time.
+  Landings start a minute apart with `[load] start` above 0 (the form is the session's).
   (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
 - **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
   one that is not green calls him, and a careful topic alone does not.**

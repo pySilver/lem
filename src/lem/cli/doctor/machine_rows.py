@@ -21,9 +21,9 @@ LOAD_LINE = "lem settings set load.start N --machine"
 HANDOFF_LINE = "lem settings set handoff.tokens N --machine"
 LOAD_USED_FOR = (
     "a counted test run (a landing's checks, the polish pass's check of the criteria, a sync's "
-    "checks, `lem fence`, `lem serial`) starts only in a "
-    "free place of the machine (load.slots) and while its load average is below the number "
-    "set for this machine"
+    "checks, `lem fence`, `lem serial`) starts only in a free place of its kind (load.slots "
+    "landings, and as many test runs) and while its load average is below the number set for "
+    "this machine"
 )
 HANDOFF_USED_FOR = (
     "each task's session compacts itself past this number of tokens, with the handoff's "
@@ -72,11 +72,13 @@ def gate_said(look: Look, loaded: Loaded) -> tuple[str, str | None]:
 
 
 def places_said(loaded: Loaded) -> str:
-    """How many counted test runs go at one time on this machine."""
+    """How many landings, and as many test runs again, go at one time on this machine."""
     slots = loaded.settings.load.slots
     if not slots:
         return "no count of the test runs (load.slots = 0)"
-    return f"{slots} counted test runs at one time (load.slots, a place each)"
+    return (
+        f"{slots} landings and {slots} test runs at one time (load.slots, a place each)"
+    )
 
 
 def load_row(look: Look) -> Row:

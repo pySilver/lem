@@ -1,9 +1,10 @@
-"""The wait the checks write into the journal and the wait their status gives."""
+"""The wait the checks write into the journal and the wait their status gives: a wait at the
+gate, and a wait of the running checks for the serial lock with its end (`checks_lend.py`)."""
 
 from datetime import UTC, datetime
 from functools import partial
 from itertools import takewhile
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
 from lem.app.landing import changes
 from lem.model.landing import checks_said
@@ -36,10 +37,16 @@ def wait_of(
     wait: checks_said.Wait, slug: str, position: int, now: float, *, run: str | None
 ) -> CheckWait:
     """The facts and words of one wait, tied to the run that wrote it; a wait for a place has
-    the reason "load", the word of the release before (`CheckWait`)."""
+    the reason "load", and a wait for the turn to start the reason "after", the words of the
+    release before (`CheckWait`)."""
+    reason: Literal["load", "behind", "after"] = "load"
+    if wait.behind:
+        reason = "behind"
+    elif wait.after:
+        reason = "after"
     return CheckWait(
         at=datetime.fromtimestamp(now, UTC).replace(microsecond=0),
-        reason="behind" if wait.behind else "load",
+        reason=reason,
         load=wait.load,
         start_below=wait.start,
         behind=wait.behind,
@@ -51,6 +58,31 @@ def wait_of(
         run=run,
         places=wait.places,
         held=wait.held,
+        after=wait.after,
+        starts_in=wait.starts_in,
+    )
+
+
+def serial_of(
+    slug: str,
+    edge: Literal["wait", "end"],
+    now: float,
+    levels: tuple[float, float],
+    run: str | None,
+) -> CheckWait:
+    """The wait of the running checks for the serial lock (`edge` "wait"), or its end, tied to
+    the run; with the load and the start number now and the reason "load", which the release
+    before reads."""
+    load, start = levels
+    said = checks_said.SERIAL[edge]
+    return CheckWait(
+        at=datetime.fromtimestamp(now, UTC).replace(microsecond=0),
+        reason="load",
+        load=load,
+        start_below=start,
+        say=f"{slug}: {said}",
+        run=run,
+        serial=edge,
     )
 
 
@@ -67,12 +99,15 @@ def shown(entry: CheckWait) -> Waited | None:
         behind_repo=entry.behind_repo,
         why=entry.why,
         unread=entry.unread,
+        after=entry.after,
+        starts_in=entry.starts_in,
     )
     return Waited(at=entry.at, wait=wait, say=entry.say)
 
 
 def latest(journal: tuple[Entry, ...], run: str | None) -> Waited | None:
-    """The active run's latest wait, until the checks start or end."""
+    """The active run's latest wait, until the checks start or end, or the end of its wait for
+    the serial lock."""
     if run is None:
         return None
     active = takewhile(before_checks, reversed(journal))
@@ -80,7 +115,9 @@ def latest(journal: tuple[Entry, ...], run: str | None) -> Waited | None:
         (one for one in active if isinstance(one, CheckWait) and one.run == run),
         None,
     )
-    return shown(entry) if isinstance(entry, CheckWait) else None
+    if not isinstance(entry, CheckWait) or entry.serial == "end":
+        return None
+    return shown(entry)
 
 
 def before_checks(entry: Entry) -> bool:

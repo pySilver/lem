@@ -42,7 +42,9 @@ class Journal:
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Spoken:
     """A test run's wait, one line on standard error after the command's name, in the words its
-    agent reads: "lem fence: waits for a place, 2 of 2 are held; 1 run waits before this one"."""
+    agent reads: "lem fence: waits for one of the 2 test runs to end; lem settings set load.slots
+    N --machine changes the count on this computer only; it starts by itself when one ends; no
+    run waits before this one"."""
 
     name: str = "lem fence"
 
@@ -55,7 +57,8 @@ class Spoken:
 
 
 def told_as(wait: checks_said.Wait) -> tuple[object, ...]:
-    """What makes a wait another one: why it waits (a place, how many are held), the first in
-    the line and why."""
+    """What makes a wait another one: why it waits (a place, how many are held, the turn after
+    the landing that started last), the first in the line and why; not the seconds left of a
+    turn, which change at each look."""
     first = (wait.behind, wait.behind_repo, wait.why)
-    return (wait.held, *first, wait.unread)
+    return (wait.held, wait.after, *first, wait.unread)
