@@ -69,7 +69,9 @@ Each other question goes only to the thread of the task in
 
 - a question after your yes;
 - a fact for an investigation, or a choice that the report of an investigation gives you;
-- a circuit breaker, the review's stop, a plan to read, a merge that is yours, or a blocked task.
+- a circuit breaker, the review's stop, a plan to read, a merge that is yours, or a blocked task;
+- in an autonomous task that was open at an [update](update.md#a-live-task-at-an-update), your
+  order that names a task that Lem does not have.
 
 The session shows one line: the question, the link to the thread, and "or type your answer
 here". When you type your answer in the session, Lem records it and takes the question out
