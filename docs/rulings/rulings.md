@@ -142,6 +142,14 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 ## The plan, the build and the tests
 
 - **Each task of a plan gets a fresh builder.** No threshold decides it. (2026-11-14)
+- **On the standard track a tester, `lem-tester`, writes the tests, and a builder writes code
+  only.** "Standard track only": the fast track's one builder writes its test by the tester's
+  rules. The lead's plan marks each code task "tests first" or "tests after", with its reason, and
+  the tester starts at most twice for a task. (2026-12-08)
+- **On the standard track a writer, `lem-writer`, writes the documents, and a builder writes
+  none.** "a writer on the standard track when the change reaches the docs": the plan's
+  documentation task, last, goes to it, by the project's own docs rules; the fast track's one
+  builder writes its docs by the writer's rules. (2026-12-08)
 - **The plan talk is a pair in a companion that closes after it, and it can stop a task.** One plan,
   one reviewer and a closed list, "Not task by task", in a companion of the task's session; the
   ladder decides its choices, and it stops a task only by the circuit breaker. (2026-11-16,

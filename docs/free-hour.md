@@ -44,8 +44,8 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
   out another branch in the main checkout, and never commit, stash or reset there.
 - **The owner's rulings are not the hour's to change** (`AGENTS.md`, "The owner's rulings").
 - **This page adds its own limit**: a proposal leaves alone the choices of the maintaining session
-  that `docs/rulings/rulings.md` lists as open to the owner, the builder agent's model and effort,
-  and the defaults of the settings template. Those are not rulings. They are choices a person
+  that `docs/rulings/rulings.md` lists as open to the owner, the model and effort of the builder,
+  tester and writer agents, and the defaults of the settings template. Those are not rulings. They are choices a person
   should see being made, and the hour runs with nobody there. A doubt about one is a proposal that
   names the doubt for the owner and proposes no change of it.
 

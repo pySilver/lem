@@ -40,8 +40,9 @@ track and `full` for the standard track (the `Size:` line of the criteria, `size
 `call` of an investigation), and the state line `small change: one builder` for the fast track's
 builder. Keep those tokens where a command needs them, and say the track's name to a person. A bug whose cause the request does not show is investigated
 before any criterion: a fresh builder reproduces it as a failing test and finds its cause, and its
-report sets the track. A question is the same work, and ends `answered`. Between the touches a task builds without him. A plan whose change makes a document
-false ends with a documentation task. After the last task a fresh builder makes the polish pass, a
+report sets the track. A question is the same work, and ends `answered`. Between the touches a task builds without him: builders write the code of the plan's tasks, a
+tester their tests, and a writer the documentation task that ends a plan whose change makes a
+document false. After the last task a fresh builder makes the polish pass, a
 short fixed list of what a build leaves behind (a comment made false, a leftover, code that reads
 badly, a document made false, the defects outside the task, each by the bar of rule 6 of the
 builder's standing rules: fixed when cheap, filed otherwise, `worth: no` under the bar), and
@@ -60,7 +61,7 @@ starts (`open-task-session`) with no focus: the owner stays where he is, and the
 takes the focus, also when it has a question only he can answer (`prompts/session.md`). It carries the task from its shape to its merge, and no session holds
 two tasks: a session that holds many tasks fills with their code and loses them. Its phases are the
 shape (the request read, an investigation, the interview and the criteria, with the owner), the
-build (the lead and its builders), and the landing (the checks, the review, the pull request, the
+build (the lead, its builders, the tester and the writer), and the landing (the checks, the review, the pull request, the
 merge agent, the cleanup). A fresh agent takes over at each change of phase: the one that leaves
 writes `handoff.md` and runs `lem session next`, which opens the next session and closes the old
 one once the owner left it. A live session that meets Lem's version guard after an update hands

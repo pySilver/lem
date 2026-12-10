@@ -376,6 +376,6 @@ thing. Click a row to go to the session of its task.
 - **Help**, **Park**, **Drop**: your answers to [a breaker](#the-circuit-breaker), with each
   option of its document.
 - **Repair**, **Merge**, **Drop**: your three answers to [the review's stop](#the-reviews-stop).
-- **Build**: builders start on the branch of the task.
+- **Build**: builders, the tester and the writer start.
 - **go alone**: your word that lets one task go on without you, up to a pull request.
 - **busy**: your word that lets each task go on without you, until you say "back".
