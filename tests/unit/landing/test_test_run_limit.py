@@ -28,7 +28,6 @@ from lem.app.landing import (
     checks_queue,
     checks_tellers,
 )
-from lem.kernel import procs
 from unit.landing import machines
 from unit.landing.machines import REACH, TEST, Machine
 
@@ -36,6 +35,9 @@ if TYPE_CHECKING:
     from collections.abc import Iterator
     from pathlib import Path
 
+# The mark of Lem's own runs (`procs.MARK`), by its literal name, so that a case starts on a Lem
+# that has no mark and fails there at its own assertion.
+OWN_RUN = "LEM_OWN_RUN"
 LIMIT_KEY = "LEM_CASE_LIMIT"
 CLOCK_KEY = "LEM_CASE_CLOCK"
 # The limit of a run that hangs, in seconds: a few, never under one.
@@ -45,17 +47,18 @@ LONG = 2 * REACH
 # A command that runs past the short limit, then exits with its own code.
 PAST = f"sleep {SHORT + 4:g}; exit 7"
 # The runner's patch: the limit of the run's environment, and the limit's wait that starts once
-# the run's clock file exists.
+# the run's clock file exists; the wait's other arguments pass on as they come, so that the
+# patch runs on a Lem whose wait takes the process alone.
 LIMITED = (
     "import os, time\n"
     "from lem.app.landing import checks_group\n"
     f"checks_group.LIMIT = float(os.environ['{LIMIT_KEY}'])\n"
-    "limited = checks_group.waited\n"
-    "def clocked(proc, limit, name):\n"
+    "waited = checks_group.waited\n"
+    "def clocked(proc, *args):\n"
     f"    clock = os.environ.get('{CLOCK_KEY}')\n"
     "    while clock and not os.path.exists(clock) and proc.poll() is None:\n"
     "        time.sleep(0.05)\n"
-    "    return limited(proc, limit, name)\n"
+    "    return waited(proc, *args)\n"
     "checks_group.waited = clocked\n"
 )
 # A worker that ignores a term, writes its process id into the file it is given, and waits for
@@ -85,9 +88,9 @@ def machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Machine
     gives a short one."""
     runner = machines.LOOKED + LIMITED + machines.EXIT
     monkeypatch.setenv(LIMIT_KEY, str(LONG))
-    monkeypatch.delenv(procs.MARK, raising=False)
+    monkeypatch.delenv(OWN_RUN, raising=False)
     with machines.made(tmp_path, monkeypatch, runner) as made:
-        for key in (procs.MARK, checks_lender.MARK):
+        for key in (OWN_RUN, checks_lender.MARK):
             made.environ.pop(key, None)
         made.environ[LIMIT_KEY] = str(LONG)
         try:
@@ -166,6 +169,28 @@ def test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place(
     machine.reached(lambda: machine.started("three"), "the next run's start")
     machine.stop("three")
     assert machine.runs["three"].wait() == 0
+
+
+def test_a_fence_past_its_limit_stops_the_worker_of_a_serial_inside_it(
+    machine: Machine,
+) -> None:
+    # Criterion 1, with a `lem serial` nested in the fence: the serial holds its worker, which
+    # ignores a term, in a session of its own, so only a stop that waits for the fence's whole
+    # group lets the serial end that session before the kill.
+    worker = machine.repo.parent / "worker.py"
+    worker.write_text(WORKER)
+    pid = machine.repo / "one.worker"
+    clock = machine.repo / "clock"
+    serial = machine.lem(
+        "serial", "--", sys.executable, "-I", "-B", str(worker), str(pid)
+    )
+    machine.start("one", *machine.lem("fence", "--", *serial), extra=short(clock))
+    machine.reached(pid.exists, "the nested serial's worker")
+    clock.touch()
+    code, _ = said(machine, "one")
+    assert code == checks_group.LIMITED
+    assert gone(int(pid.read_text()))
+    assert machine.held() == 0
 
 
 def test_a_fence_past_its_limit_says_so_and_exits_with_124(machine: Machine) -> None:
