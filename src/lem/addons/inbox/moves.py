@@ -151,12 +151,13 @@ def unsent(mover: Mover, slug: str) -> None:
 
 def resent(mover: Mover, slug: str, ask: Ask) -> None:
     """Send the moved ask `ask`, withdrawn before its receipt, again with its key; a send that
-    fails is a problem line of its own, since its questions wait in the session."""
+    fails is a problem line of its own, which names the task, since its questions wait in the
+    session."""
     port, _ = mover.inbox()
     try:
         send.sent(port, (mover.state, slug), ask, made.SERVER, mover.now)
     except (Refusal, Fault) as error:
-        mover.problem(slug, why_of(error))
+        mover.problem(slug, f"{slug}: {why_of(error)}")
 
 
 def due_now(mover: Mover, task: Task) -> bool:

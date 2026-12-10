@@ -26,7 +26,7 @@ from msgspec.structs import replace
 
 from lem.app.asks import criteria_draft, recorded, send, stored
 from lem.app.decisions.writing import updated
-from lem.kernel import locks
+from lem.kernel import clock, locks
 from lem.kernel.errors import Refusal
 from lem.model.asks import (
     explaining,
@@ -137,7 +137,10 @@ def frozen(where: Where, now: Moment, space: str | None = None) -> Ask | None:
     """The task's moved ask that waits, or one frozen now of the open questions of its session,
     on record with its stored text before any send; None when no question waits in the
     session. `space` is the workspace's address on the owner's tailnet, which the link of an
-    explainer names, None while no such address is known (the page's path stands alone)."""
+    explainer names, None while no such address is known (the page's path stands alone). The
+    moved ask's moment is Lem's clock after the read of the task, never before `now`: a hold
+    the read found was put before it, so its receipt knows the hold it carries
+    (`moved.hold_carried`), whatever time the board server's pass took before this task."""
     folder = places.task_folder(*where)
     with locks.held(folder / recorded.LOCK):
         task = tasks.read(*where).task
@@ -146,9 +149,13 @@ def frozen(where: Where, now: Moment, space: str | None = None) -> Ask | None:
             return found
         checked(task)
         text = text_of(folder, task, space)
-        attached = attachments_of(moved_made.carried_asks(task))
+        at = max(now, clock.now())
         return stored_and_kept(
-            where, text, moved_made.made_of(task, text, now, attached)
+            where,
+            text,
+            moved_made.made_of(
+                task, text, at, attachments_of(moved_made.carried_asks(task))
+            ),
         )
 
 

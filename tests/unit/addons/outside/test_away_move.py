@@ -386,6 +386,34 @@ def test_a_task_the_pass_has_no_time_for_fails_and_moves_at_the_next_pass(
     assert asked(fake) == [(world.SLUG, 3)]
 
 
+# Criteria 1 and 3 (should 1 of review 1): a request the session put while the pass ran, before
+# the move of its task, moves with the task and waits in the Inbox after the receipt.
+def test_a_request_put_while_the_pass_ran_moves_and_waits_in_the_inbox(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    now = clock.now()
+    request = OwnerHold(on="request", line=REQUEST.line, since=now, place="session")
+    world.task(checkout, INVOICE, hold=request)
+    Pass(checkout, fake, idle(612), now - timedelta(seconds=30)).ran(INVOICE)
+    found = tasks.read(checkout / places.STATE, INVOICE).task.asks
+    (moved,) = [ask for ask in found if ask.moved_from]
+    assert moved.moved_from == ("request",)
+    assert states_of(checkout, moved.id, INVOICE) == ["open"]
+
+
+# Criterion 8 (should 2 of review 1): a send again that fails names its task on the board.
+def test_a_send_again_that_fails_names_its_task(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    paged(checkout, fake, tmp_path)
+    now = clock.now()
+    fake.inbox_runs = False
+    Pass(checkout, fake, idle(612), now).ran(world.SLUG)
+    (line,) = Pass(checkout, fake, idle(3), now).ran(world.SLUG).problems[world.SLUG]
+    assert line.startswith(f"{world.SLUG}: ")
+    assert "does not run" in line
+
+
 # The owner comes back before the Inbox took the move: nothing of it stays in his Inbox.
 def test_a_move_the_inbox_did_not_take_is_withdrawn_when_the_owner_is_back(
     checkout: Path, fake: FakePlannotator, tmp_path: Path
