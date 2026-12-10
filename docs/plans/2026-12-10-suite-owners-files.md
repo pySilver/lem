@@ -27,7 +27,7 @@ Area 8 of the merged list has fourteen rows and two inputs. The suite after the 
 | C133 | `lem uninstall` takes out only Lem's exact allow rules | new, task 3 |
 | C134 | `lem uninstall` refuses while a task is open, unless `--force` | new, task 3 |
 | C135 | after his No, or with no terminal, it removes nothing | new, task 3 |
-| C136 | it refuses when a task started after the preview | new, task 3 |
+| C136 | it refuses when a task started after the preview | new, task 3, with the fix of a task opened after the recheck (decision 7) |
 | C137 | it keeps task data; with `--force` an open task's worktree, branch and state stay; a failed removal keeps the state | new, task 3, with the fix of a failed removal |
 | C138 | a settings import keeps his newer choice and the old file until the new one is written | new, task 2 |
 | C139 | the cast setup refuses a `.lem/personas` that is not empty | new, task 2 |
