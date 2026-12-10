@@ -8,7 +8,7 @@ the page's absolute path, and an ask of the Inbox attaches the page. The check i
 write that decides the ask's place (`placed.py`; for the ask of a change of a criterion, whose
 place his help decides, before its file is stored, `app/asks/change_ask.py`): a page placed in
 the session or the Inbox with no explainer is refused, and so is any ask that names a page whose
-file is not there. A task that runs without the owner off the night's path puts no ask, and its
+file is not there. A task that runs without the owner puts no ordinary ask, and its
 refusal comes before this check (`place.placed`). A line, one bare yes or no or one question for
 his words, needs no explainer. Lem's question after his No on
 a change carries the explainer of the change's ask, with its line and its attachment

@@ -79,9 +79,11 @@ def test_not_reproduced_needs_its_question_and_no_other_call_takes_one(
     assert "question goes with the call not-reproduced" in why_of(plain)
 
 
-# The way a task runs, as its open writes it: the key `--auto`, and a night's open.
+# The current key and the record of a night's open on Lem 0.4.26.
 KEYED = MappingProxyType({"autonomous": True, "mode": "alone", "mode_since": MOMENT})
-NIGHTS = MappingProxyType({**KEYED, "night": date(2026, 12, 7)})
+NIGHTS = MappingProxyType(
+    {"night": date(2026, 12, 7), "mode": "alone", "mode_since": MOMENT}
+)
 
 
 @pytest.mark.parametrize("way", [KEYED, NIGHTS], ids=["auto", "night"])

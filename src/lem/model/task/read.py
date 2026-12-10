@@ -68,7 +68,7 @@ def parts_of(task: Task, named: Iterable[Task]) -> Parts:
     and each one that has not landed nor been answered, but one that went on in another part
     (`feature_parts.went_on`) and, in a task that runs without the owner, one that was dropped,
     since its session decides that one (`decide_dropped.py`); and each task of its `after` that
-    has not landed nor been answered."""
+    has not landed nor been answered or been lifted by the same rule for dropped tasks."""
     tasks = tuple(named)
     found = feature_parts.named_parts(task, tasks)
     gone = feature_parts.went_on(task, tasks)
@@ -77,7 +77,9 @@ def parts_of(task: Task, named: Iterable[Task]) -> Parts:
     return Parts(
         slugs=found,
         waits=decide_dropped.his_word_lifts(task, waits, statuses),
-        unended=unended(task.after, statuses),
+        unended=unended(
+            decide_dropped.his_word_lifts(task, task.after, statuses), statuses
+        ),
     )
 
 

@@ -14,7 +14,7 @@ import pytest
 
 from fakes.plannotator import FakePlannotator
 from fakes.records import record
-from lem.app.asks import criteria_ask, criteria_put, explained, page_start
+from lem.app.asks import criteria_put, explained, page_start
 from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
 from lem.app.criteria import approve
@@ -90,10 +90,9 @@ def put_refused(
 def criteria_body(checkout: Path, fake: FakePlannotator, bases: Bases) -> Message:
     """The Inbox's message of the criteria's ask of FULL, with its explainer `criteria-1.html`
     and the board's base addresses `bases`."""
-    world.inbox_criteria_task(checkout, FULL)
+    world.criteria_task(checkout, FULL, shape=world.SOMEONE, **world.NIGHTS)
     name = world.explainer(checkout, kind="criteria").name
-    given = criteria_ask.Given(explainer=explained.Named(name=name, bases=bases))
-    criteria_put.put(checkout, world.SLUG, world.SESSION, fake, given)
+    world.past_criteria_ask(checkout, fake, explained.Named(name=name, bases=bases))
     ((_, message),) = fake.messages
     return message
 

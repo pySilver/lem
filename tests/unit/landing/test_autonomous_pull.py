@@ -31,7 +31,7 @@ from lem.app.landing import (
 )
 from lem.app.landing import propose as land_propose
 from lem.app.landing.propose_picture import Picture
-from lem.model.landing import autonomous, merge, propose
+from lem.model.landing import merge, propose
 from lem.model.landing.propose_facts import Facts
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look, MergeBasis
@@ -102,9 +102,9 @@ def went_alone_later(record: Record) -> Record:
 type Way = Callable[[Record], Record]
 
 WAYS: dict[str, Way] = {
-    "the key": keyed,
-    "a night": nights,
-    "a night of 0.4.26": old_nights,
+    "auto": keyed,
+    "night": nights,
+    "legacy-night": old_nights,
 }
 
 
@@ -166,11 +166,10 @@ def test_a_task_without_the_owner_from_its_start_gets_the_label_and_the_first_li
 ) -> None:
     done = proposed(tmp_path, made(task(**PREPARED)), monkeypatch)
     (pull,) = done.forge.pulls.values()
-    assert pull.labels == ("autonomous",)
+    lines = text_lines(done)
+    assert (getattr(pull, "labels", ()), lines[0]) == (("autonomous",), LINE)
     label = done.forge.labels["autonomous"]
     assert (label.color, len(label.description) <= 100) == ("5319e7", True)
-    lines = text_lines(done)
-    assert lines[0] == LINE
     assert lines[1] == ""
     assert lines[2].startswith(VERDICTS)
     assert not any(line.startswith("It ran without the owner from") for line in lines)
@@ -280,15 +279,16 @@ def test_the_merge_agent_may_not_merge_a_task_without_the_owner_mark_or_not(
     assert merge.authority(plain, facing()) is None
     unmarked = made(plain)
     assert unmarked.task.owner_review is None
+    refused = merge.merger_refusal(unmarked, facing(), BY_MERGER)
+    assert (None if refused is None else refused.code) == "merger-rule"
     why = merge.authority(unmarked, facing())
     assert why == "the task ran without the owner, so he reviews it before the merge"
-    refused = merge.merger_refusal(unmarked, facing(), BY_MERGER)
-    assert refused is not None
-    assert refused.code == "merger-rule"
     assert merge.due(unmarked, facing()).by == "owner"
     marked = merge_mark.autonomous(unmarked, MOMENT)
     assert merge.authority(marked, facing()) == merge.WITHOUT
-    assert merge_notes.wanted(marked, None) == (autonomous.STARTED,)
+    assert merge_notes.wanted(marked, None) == (
+        "The owner reviews this one before the merge: it ran without him from its start.",
+    )
 
 
 @pytest.mark.parametrize("made", WAYS.values(), ids=WAYS.keys())

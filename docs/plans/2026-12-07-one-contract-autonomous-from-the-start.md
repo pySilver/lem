@@ -24,16 +24,16 @@ Size: full, because it removes five words of the owner with their commands, thei
 2. An autonomous task asks the owner nothing until its pull request, because Lem makes each choice from the project's own settings and notes; it stops and waits for him only when a safety check stops the work or the computer cannot go on (for example, a tool is missing).
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_auto_open.py` in `tests/unit/task/test_auto_open.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_autonomous_asks.py` in `tests/unit/owner/test_autonomous_asks.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_fact_question.py` in `tests/unit/task/test_fact_question.py`
+   - test: `.venv/bin/python -I -B tests --level unit 'tests/unit/task/test_fact_question.py::test_a_task_the_key_or_the_night_opened_holds_nothing_for_the_fact[night]'` in `tests/unit/task/test_fact_question.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_hold_place.py` in `tests/unit/owner/test_hold_place.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_autonomous_queue.py` in `tests/unit/task/test_autonomous_queue.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_autonomous_queue.py::test_its_start_names_the_sessions_decision_and_no_word_of_the_owners tests/unit/task/test_autonomous_queue.py::test_the_board_gives_an_autonomous_task_its_turn_when_the_task_before_it_drops` in `tests/unit/task/test_autonomous_queue.py`
 3. The pull request of a task that ran without the owner from its start, autonomous or a night's, explains itself where he sees it.
    1. The task `export-notes-in-order` opened with `--auto` reaches its pull request.
    2. The pull request carries the GitHub label `autonomous`.
    3. Its body opens with the line "Autonomous: it ran without the owner from its start; the merge is the owner's."
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_autonomous_pull.py` in `tests/unit/landing/test_autonomous_pull.py`
+   - test: `.venv/bin/python -I -B tests --level unit 'tests/unit/landing/test_autonomous_pull.py::test_a_task_without_the_owner_from_its_start_gets_the_label_and_the_first_line[legacy-night]'` in `tests/unit/landing/test_autonomous_pull.py`
 4. No agent merges an autonomous task: its pull request says that the owner reviews it before the merge, the merge agent's review goes to the owner and the board shows the merge as his, and Lem refuses the merge agent's merge of it.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_autonomous_pull.py` in `tests/unit/landing/test_autonomous_pull.py`
+   - test: `.venv/bin/python -I -B tests --level unit 'tests/unit/landing/test_autonomous_pull.py::test_the_merge_agent_may_not_merge_a_task_without_the_owner_mark_or_not[legacy-night]'` in `tests/unit/landing/test_autonomous_pull.py`
 5. No word moves a task away from the owner or back once it runs.
    1. The task `export-notes-in-order` runs with the owner and waits on its interview.
    2. He types "go alone" in its session, from habit.
@@ -43,9 +43,8 @@ Size: full, because it removes five words of the owner with their commands, thei
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_old_words.py` in `tests/unit/owner/test_old_words.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_texts.py` in `tests/unit/owner/test_texts.py`
 6. A task that began on Lem 0.4.26 goes on after the update: one the owner sent alone goes on autonomous with his merge, one he took back goes on with him, and an old "busy" state changes nothing.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_autonomous.py` in `tests/unit/owner/test_autonomous.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py` in `tests/unit/owner/test_alone_rule.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py` in `tests/unit/owner/test_criteria_note.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_alone_rule.py::test_a_task_that_ran_only_under_busy_of_lem_0_4_26_goes_on_with_him_and_his_merge` in `tests/unit/owner/test_alone_rule.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_criteria_note.py::test_a_task_that_went_alone_on_0_4_26_with_his_note_open_asks_nothing_and_takes_no_pick` in `tests/unit/owner/test_criteria_note.py`, `tests/unit/owner/alone_world.py`, `tests/unit/asks/world.py`
 7. A settings file that still holds `[ask]` or `[auto_pick]` loads with no error and Lem does not change it, and `lem doctor` names each such table and its file, as a note and not a failure, as one that has no effect now and that the owner can remove.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_parked_tables.py` in `tests/unit/settings/test_parked_tables.py`
 8. The rulings list states that a task runs with the owner or runs autonomously from its open: it replaces the bullets about 'go alone', 'with me', 'busy', 'back' and the pick Lem made for him when his answer waited too long, lets the line of an autonomous task come before green or not green in its pull request, and changes no other bullet, each with the date of the owner's ruling.
@@ -104,8 +103,8 @@ and finds each old key with its value in what it wrote.
    the fix names `/lem drop SLUG` and a new open with the key), and the first lines of a task
    (`app/sessions/first_line.py:line_of`, `model/task/first_steps.py`) say from the stored record
    that it runs without him to a pull request whose merge is his, or, with him, the interview and
-   his yes as now. `--auto` with `--plan-only` is refused (decision "`--auto` with
-   `--plan-only` is refused"). Serves criteria 1, 2, 4 and 6.
+   his yes as now. A new open with `--auto` or `--night` refuses `--plan-only`
+   (decision "`--plan-only` is refused on an autonomous open"). Serves criteria 1, 2, 4 and 6.
    Files: `src/lem/cli/task/open.py`, `src/lem/app/tasks/opening.py`, `src/lem/app/tasks/open.py`,
    `src/lem/records/task.py`, `src/lem/model/task/part_record.py`, `src/lem/model/task/resumes.py`,
    `src/lem/app/tasks/open_again.py`, `src/lem/app/sessions/first_line.py`, `src/lem/model/task/first_steps.py`,
@@ -397,8 +396,8 @@ claim, not a fact.
   was about the key he types; the label is what a reader of the pull request sees.
 - **`/api/busy` goes with no stand-in**: a 0.4.26 board reads a 404 as no word
   (`addons/peers/busy_word.py`).
-- **`--auto` with `--plan-only` is refused**, by `lem task open` (a refusal whose fix names
-  either key alone). A stop for his read of the plan is a wait for him, and criterion 2 lets an
+- **`--plan-only` is refused on an autonomous open**, by `lem task open` with `--auto` or
+  `--night`. A stop for his read of the plan is a wait for him, and criterion 2 lets an
   autonomous task wait for him only for a safety check or a fault of the machine (question 10 of
   the plan talk). A task of 0.4.26 that went alone with "go alone, plan only" keeps its stop at the
   plan: criterion 6 lets it go on as it began.

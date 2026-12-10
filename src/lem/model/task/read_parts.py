@@ -23,8 +23,8 @@ if TYPE_CHECKING:
 class Parts(Frozen, frozen=True, kw_only=True):
     """A feature's parts, as the tasks its `after` names show them: each part in the order of
     `after`, and those it still waits for. A task with no parts has neither. Beside them, each
-    task of `after` that has not landed nor been answered, part or not (`unended`): while one
-    stays, the owner's order stays (`read_again.order_kept`)."""
+    task of `after` that can still hold the owner's order, part or not (`unended`): while
+    one stays, the order stays (`read_again.order_kept`)."""
 
     slugs: tuple[str, ...] = ()
     waits: tuple[str, ...] = ()

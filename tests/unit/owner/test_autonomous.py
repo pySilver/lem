@@ -2,9 +2,8 @@
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1; criteria 4 and 6):
 its key `autonomous`, and the one rule that reads it (`model/owner/alone.py`), which the merge
 rule of task 2 reads too; a part and a breaker's successor keep the way of the task before them,
-and a record of Lem 0.4.26 reads with each of its keys kept at the next write. Each case reaches
-the change through a name the base commit has too, so that it starts there and fails; the two
-facts of `model/owner/way.py` have their own cases in `test_way.py`."""
+and a record of Lem 0.4.26 reads with each of its keys kept at the next write. The two facts of
+`model/owner/way.py` have their own cases in `test_way.py`."""
 
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING, Literal
@@ -14,8 +13,7 @@ from msgspec.structs import replace
 
 from fakes.records import record
 from lem.app.tasks import opening
-from lem.kernel import release
-from lem.model.owner.alone import Alone, alone
+from lem.model.owner.alone import alone
 from lem.model.task import part_record, resumes
 from lem.model.task.parts import Part
 from lem.records.criteria import Criteria
@@ -143,13 +141,10 @@ def test_a_record_of_lem_0_4_26_reads_and_its_next_write_keeps_each_old_key(
     state = workspace(tmp_path).state
     folder = places.task_folder(state, SLUG)
     folder.mkdir(parents=True)
-    old = {"schema": 1, "release": release.running(), "revision": 1, "task": OLD_TASK}
+    old = {"schema": 1, "release": "0.4.26", "revision": 1, "task": OLD_TASK}
     (folder / "task.json").write_bytes(msgspec.json.encode(old))
     read = tasks.read(state, SLUG).task
-    assert (read.autonomous, alone(read)) == (
-        False,
-        Alone(alone=True, by="word", plan_only=True),
-    )
+    assert (read.mode, read.plan_only_word) == ("alone", True)
     tasks.update(state, SLUG, noted, 1)
     written = msgspec.json.decode((folder / "task.json").read_bytes())
     assert kept(OLD_TASK, written["task"])

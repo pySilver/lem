@@ -7,7 +7,7 @@ every record (`model/task/claim.py`); a part joins its feature's `after` there t
 own record is published (`feature.py`). The same words again under the same slug are a retry and
 pass; other words, or another way to run, are another request under the same name
 (`open_again.py`). `--auto` opens the task without the owner from its start, as a night's open
-does, and is refused with `--plan-only` before anything is written (`opening.autonomous_of`). A
+does. Both opens refuse `--plan-only` before anything is written (`opening.autonomous_of`). A
 `busy.json` that Lem 0.4.26 left in Lem's home folder changes nothing: a task opens with the owner
 unless its key says otherwise.
 """

@@ -14,14 +14,15 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
-from fakes.records import record
-from lem.app.asks import criteria_put, put, recorded
+from fakes.records import MOMENT, record
+from lem.app.asks import criteria_ask, criteria_put, put, recorded
 from lem.app.criteria import approve, persona, skipping
-from lem.app.tasks import opening
+from lem.app.tasks import opening, shape
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
 from lem.model.criteria.read import sheet_of
 from lem.model.owner import alone
+from lem.model.task.read import Queue
 from lem.records.task import Shape
 from lem.store import places, tasks
 from unit.asks import world as asks
@@ -44,6 +45,13 @@ ONE_CRITERION = """## Acceptance criteria
 Size: small, because it is one word of one button.
 
 1. The button of the form says Save, not Submit.
+"""
+STANDARD_CRITERIA = """## Acceptance criteria
+
+Size: full, because two controls change.
+
+1. The button of the form says Save, not Submit.
+2. The button that closes the form says Cancel.
 """
 QUESTION = """# The button color
 
@@ -212,6 +220,36 @@ def nights(checkout: Path) -> Record:
     made = opening.fresh(places.workspace(checkout), asked, None, OPEN)
     shaped = replace(made.task, status="shaping", shape=FAST, hold=asks.INTERVIEW)
     return tasks.create(checkout / places.STATE, replace(made, task=shaped))
+
+
+@pytest.mark.parametrize("current", [False, True], ids=["legacy", "current"])
+def test_a_nights_task_cannot_send_criteria_after_the_fast_track_grows(
+    tmp_path: Path,
+    *,
+    current: bool,
+) -> None:
+    checkout = asks.workspace(tmp_path / "shop")
+    if current:
+        nights(checkout)
+    else:
+        asks.task(
+            checkout, BUTTON, shape=FAST, night=NIGHT, mode="alone", mode_since=MOMENT
+        )
+    standard = replace(FAST, track="full", then="interview")
+    shape.shaped(checkout, BUTTON, standard, Queue(wait="interview"))
+    asks.folder_of(checkout, BUTTON).joinpath("criteria.md").write_text(
+        STANDARD_CRITERIA, encoding="utf-8"
+    )
+    named = asks.criteria_named(checkout, BUTTON)
+    given = criteria_ask.Given(explainer=named)
+    before = asks.read(checkout, BUTTON)
+    inbox = FakePlannotator(session=asks.SESSION)
+    with pytest.raises(Refusal) as caught:
+        criteria_put.put(checkout, BUTTON, asks.SESSION, inbox, given)
+    assert caught.value.code == "goes-alone"
+    assert inbox.messages == []
+    assert asks.read(checkout, BUTTON) == before
+    assert not (asks.folder_of(checkout, BUTTON) / "ask").exists()
 
 
 def test_a_nights_task_keeps_by_night_and_asks_the_owner_nothing(

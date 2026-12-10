@@ -18,8 +18,8 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from lem.app.asks import criteria_put, put, recorded, send, took_inbox
 from lem.app.asks import inbox as inboxes
+from lem.app.asks import put, recorded, took_inbox
 from lem.app.criteria import (
     answer_no,
     answer_yes,
@@ -28,16 +28,14 @@ from lem.app.criteria import (
     persona,
 )
 from lem.cli.criteria import approve as approve_command
-from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
 from lem.model.criteria.read import sheet_of
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.approvals import Approval
-from lem.records.asks import Sender
 from lem.records.decisions import Taken
 from lem.records.task import Shape
-from lem.store import places, tasks
+from lem.store import places
 from unit.asks import world as asks
 from unit.owner import alone_world
 from unit.owner.alone_world import SLUG
@@ -88,26 +86,11 @@ def asked(found: World, text: str = EVERY_ROW) -> Ask:
 
 def asked_before(found: World, text: str = EVERY_ROW, **fields: object) -> Ask:
     """The criteria of export-notes, the owner's own request unless `fields` say otherwise,
-    wait for his yes, asked as an older Lem asked them: written, then sent to his Inbox. Today
-    the same put keeps them in the session, a talk's place; the ask moved to the Inbox reads
-    as one of the Inbox, and the send writes its receipt."""
+    wait for his yes, asked as an older Lem asked them: on record and in his Inbox."""
     asks.criteria_task(found.checkout, text, asks.CRITERIA, **fields)
-    asks.put_criteria(found.checkout, SLUG, asks.SESSION, found.inbox)
-    state = found.checkout / places.STATE
-    record = found.read()
-    *before, kept = record.task.asks
-    assert kept.place == "session"
-    old = msgspec.structs.replace(kept, place="inbox")
-    tasks.update(
-        state,
-        SLUG,
-        lambda now: msgspec.structs.replace(
-            now, task=msgspec.structs.replace(now.task, asks=(*before, old))
-        ),
-        record.revision,
+    return asks.past_criteria_ask(
+        found.checkout, found.inbox, asks.criteria_named(found.checkout)
     )
-    sender = Sender(by="session", claude=asks.SESSION)
-    return send.sent(found.inbox, (state, SLUG), old, sender, clock.now())
 
 
 @pytest.fixture
@@ -307,18 +290,7 @@ def test_a_note_on_the_fast_track_of_a_ticket_ends_in_the_changed_criterion(
     """A note on the fast track ends in the changed criterion. Its criteria question is in his Inbox
     as the criteria of a request somebody else wrote under his "busy" of Lem 0.4.26: a talk's
     criteria wait in the session (the owner's ruling of 2026-12-05)."""
-    asks.inbox_criteria_task(shop.checkout, SMALL_EVERY_ROW)
-    state = shop.checkout / places.STATE
-    record = shop.read()
-    tasks.update(
-        state,
-        SLUG,
-        lambda now: msgspec.structs.replace(
-            now, task=msgspec.structs.replace(now.task, shape=TICKET)
-        ),
-        record.revision,
-    )
-    criteria_put.put(shop.checkout, SLUG, asks.SESSION, shop.inbox)
+    asked_before(shop, SMALL_EVERY_ROW, shape=TICKET)
     assert shop.read().task.asks[-1].kind == "line"
     reply = answered(shop, "No", NOTE)
     shop.worded("alone")

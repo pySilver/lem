@@ -37,6 +37,6 @@ def made(_record: Record, *, after: Record) -> Record:
 def criteria_placing(record: Record, *, ask: Ask, copy: str, found: bool) -> Record:
     """The record with the criteria's ask in its place, the copy of the criteria `copy` and its
     explainer attached only to an ask of the Inbox; refused when the task runs without the owner
-    off the night's path, and when the page lacks its explainer (`found` whether the file of the
+    and when the page lacks its explainer (`found` whether the file of the
     one it names is in the task's folder)."""
     return placed.criteria_kept(record, ask, copy, found=found)

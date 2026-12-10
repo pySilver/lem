@@ -22,9 +22,9 @@ It is written before its send (`criteria_ask.py`), which reads its place in that
 when its place is the Inbox, as the session that runs the command; and each effect an older
 criteria's ask owes runs after it.
 
-In a task that runs without the owner off the night's path, the ask is refused before anything
-is read or written: the criteria take the personas' read and `lem criteria approve --alone`
-(`model/criteria/alone_approval.py`).
+In a task that runs without the owner, the ask is refused before the criteria are read or a
+question is written. Its criteria take `lem criteria approve --alone`, with the approval rule
+of its path (`model/criteria/approvers.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -45,7 +45,7 @@ if TYPE_CHECKING:
 
 
 def asked_of_him(here: where.Here) -> None:
-    """Refuse the criteria's ask in a task that runs without the owner off the night's path."""
+    """Refuse the criteria's ask in a task that runs without the owner."""
     task = here.read().task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:

@@ -102,8 +102,12 @@ def test_a_nights_open_writes_the_same_way_as_the_key(tmp_path: Path) -> None:
     assert alone.night_path(task)
 
 
-def test_the_key_with_a_stop_at_the_plan_is_refused_and_writes_nothing(
+@pytest.mark.parametrize(
+    "flags", [("--auto",), ("--night", "2026-12-07")], ids=["auto", "night"]
+)
+def test_an_autonomous_open_with_a_stop_at_the_plan_is_refused(
     tmp_path: Path,
+    flags: tuple[str, ...],
 ) -> None:
     where = workspace(tmp_path)
     ran = lem(
@@ -112,13 +116,13 @@ def test_the_key_with_a_stop_at_the_plan_is_refused_and_writes_nothing(
         SLUG,
         "--ask",
         WORDS,
-        "--auto",
+        *flags,
         "--plan-only",
         cwd=where.checkout,
     )
     refused = refusal(ran)
     assert refused["code"] == "auto-plan-only"
-    assert "--auto alone" in refused["fix"]
+    assert flags[0] in refused["fix"]
     assert "--plan-only" in refused["fix"]
     assert not (places.task_folder(where.state, SLUG) / "task.json").exists()
 

@@ -9,9 +9,9 @@ no ask: the place refuses it before the write and in it (`place.placed`).
 A page placed in the session or the Inbox carries its explainer, and the write refuses one that
 lacks it (`explaining.py`).
 
-The criteria's ask is no question such a task puts either: it is refused in its write
-(`model/criteria/alone_approval.py`), but in a night's task, whose criteria keep their own rule
-(`approvers.by_night`) and which `stages/new.md` approves with `--alone`.
+The criteria's ask is refused in its write for every such task
+(`model/criteria/alone_approval.py`). A night's criteria keep their own approval rule
+(`approvers.by_night`).
 """
 
 from typing import TYPE_CHECKING
@@ -47,7 +47,7 @@ def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record
     """The record with the criteria's ask `ask` kept in its place as the task stands in this
     write: the session in a talk, with nothing attached, and the Inbox otherwise, with the copy
     of the criteria `copy` and the explainer attached; refused when the task runs without the
-    owner off the night's path, and when the standard track's page lacks its explainer or names
+    owner, and when the standard track's page lacks its explainer or names
     one whose file is not there (`found` False)."""
     task = record.task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))

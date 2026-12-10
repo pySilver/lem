@@ -20,10 +20,10 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, rewrites, waits
-from lem.model.owner import alone
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
+    from lem.model.owner import alone
     from lem.records.approvals import PersonaRead
     from lem.records.task import Task
 
@@ -110,9 +110,8 @@ def of_the_day(
 
 
 def asked_of_him(task: Task, rule: alone.Alone) -> Refusal | None:
-    """The refusal of the criteria's ask to the owner in a task that runs without him off the
-    night's path, or None."""
-    if alone.night_path(task) or not rule.alone:
+    """The refusal of a new criteria ask to the owner in a task that runs without him."""
+    if not rule.alone:
         return None
     return Refusal(
         "goes-alone",

@@ -13,9 +13,11 @@ import msgspec
 import pytest
 from msgspec.structs import replace
 
+from fakes.command import lem
 from fakes.records import record
 from lem.app.asks import put, recorded
 from lem.app.tasks import goes_on, opening
+from lem.kernel import folders
 from lem.kernel.errors import Refusal
 from lem.model.decisions import marks
 from lem.model.landing import merge
@@ -33,6 +35,7 @@ from lem.records.tickets import Ticket
 from lem.store import places, tasks
 from unit.asks import world as asks
 from unit.owner import alone_world
+from unit.task.spaces import result, workspace
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -324,15 +327,27 @@ def test_the_word_of_a_task_is_kept_in_the_keys_lem_0_4_23_reads() -> None:
     )
 
 
-def test_a_task_that_ran_only_under_busy_of_lem_0_4_26_goes_on_with_him_and_his_merge() -> (
-    None
-):
+def test_a_task_that_ran_only_under_busy_of_lem_0_4_26_goes_on_with_him_and_his_merge(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
     """Criterion 6 of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`: the
     "busy" of Lem 0.4.26 wrote no word on the task, only the owner's merge mark; read now, the
     task runs with him, takes no option for him, and its merge stays his."""
+    config = tmp_path / "config"
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
+    home = config / "lem"
+    folders.home_marked(home)
+    busy = {"word": "busy", "at": EIGHT, "machine": "mac"}
+    (home / "busy.json").write_bytes(msgspec.json.encode(busy))
+    where = workspace(tmp_path / "shop")
+    slug = "export-notes-in-order"
     why = f"{merge_mark.BUSY_SINCE}{EIGHT:%Y-%m-%d %H:%M} UTC"
-    marked = merge_mark.marked(record("export-notes-in-order"), why, EIGHT)
-    assert marked.task.owner_review == EIGHT
-    assert rule.alone(marked.task) == rule.Alone(alone=False)
-    assert rule.unasked(marked.task) is None
-    assert merge.authority(marked, verdict=False) == merge.REVIEWS
+    old = replace(record(slug), release="0.4.26")
+    marked = tasks.create(where.state, merge_mark.marked(old, why, EIGHT))
+    shown = result(lem("task", "show", slug, cwd=where.checkout))
+    assert shown["owner_review"] == msgspec.to_builtins(EIGHT)
+    saved = tasks.read(where.state, slug)
+    assert saved == marked
+    assert merge.authority(saved, verdict=False) == merge.REVIEWS
+    assert shown.get("autonomous", shown.get("alone")) is False

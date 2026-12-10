@@ -76,16 +76,18 @@ def night_of(asked: Asked) -> dt.date | None:
 
 def autonomous_of(asked: Asked) -> bool:
     """Whether the task runs without the owner from its open: the key `--auto` or a night's
-    open; refused for `--auto` with `--plan-only`, whose stop at the plan waits for him."""
-    if asked.auto and asked.plan_only:
+    open; refused with `--plan-only`, whose stop at the plan waits for him."""
+    auto = asked.auto or asked.night is not None
+    if auto and asked.plan_only:
+        use = "--auto" if asked.night is None else f"--night {asked.night}"
         raise errors.Refusal(
             "auto-plan-only",
-            "--auto runs the task without the owner to its pull request, and --plan-only "
+            f"{use} runs the task without the owner to its pull request, and --plan-only "
             "stops it after its plan for the owner to read",
-            "give --auto alone for a task that runs without the owner, or --plan-only "
-            "alone for one that stops at its plan",
+            f"give {use} without --plan-only for a task that runs without the owner, "
+            "or only --plan-only for one that stops at its plan",
         )
-    return asked.auto or asked.night is not None
+    return auto
 
 
 def words_of(asked: Asked) -> str:

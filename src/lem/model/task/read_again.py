@@ -74,9 +74,8 @@ def fits(task: Task, given: Shape, again: Again) -> bool:
 
 def order_kept(task: Task, again: Again) -> str | None:
     """The order the queue holds after the read (`read.queued`): his order while a task of the
-    queue before has not landed nor been answered (`Again.unended`), which the read keeps
-    since `read.removal_refusal` refuses one that drops it; else the read's. Once each task of
-    it ended, his order was met, and the queue after the read is not his."""
+    queue before still binds it (`Again.unended`), else the read's. A task that ended, or
+    one dropped before an autonomous task, keeps no order (`read.parts_of`)."""
     if again.unended and task.order is not None:
         return task.order
     return again.order

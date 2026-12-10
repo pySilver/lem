@@ -18,7 +18,6 @@ from lem.app.tasks import shape, start
 from lem.board.duties import queue
 from lem.kernel.errors import Refusal
 from lem.model.owner import waiting
-from lem.model.task.decide_dropped import DECIDE
 from lem.model.task.read import Queue
 from lem.records.task import Shape
 from lem.store import places
@@ -34,7 +33,8 @@ if TYPE_CHECKING:
 SLUG = "export-the-notes-in-order"
 BEFORE = "gift-note-in-export"
 SHAPE = Shape(type="feat", why="the notes in order", track="full", then="interview")
-AUTONOMOUS = {"autonomous": True, "mode": "alone", "mode_since": MOMENT}
+# The recorded word of a task on Lem 0.4.26.
+AUTONOMOUS = {"mode": "alone", "mode_since": MOMENT}
 
 
 def test_an_autonomous_task_after_a_dropped_task_is_no_row_of_the_owners() -> None:
@@ -70,7 +70,7 @@ def test_its_start_names_the_sessions_decision_and_no_word_of_the_owners(
     made(where, SLUG, after=(BEFORE,), **AUTONOMOUS)
     with pytest.raises(Refusal) as refused:
         start.may(tmp_path, SLUG)
-    assert refused.value.code == DECIDE
+    assert refused.value.code == "after-dropped-decide"
     assert f"lem decisions log {SLUG} --by lem" in refused.value.fix
     assert f"lem task read {SLUG} again with no --after" in refused.value.fix
     assert "HIS WORDS" not in refused.value.fix
@@ -99,6 +99,29 @@ def test_its_read_again_lifts_the_dropped_task_with_no_word_of_the_owners(
     assert (task.status, task.after, task.hold) == ("shaping", (), None)
 
 
+@pytest.mark.parametrize("old_runs", [False, True])
+def test_its_read_again_keeps_the_order_only_for_a_dependency_it_still_covers(
+    tmp_path: Path,
+    *,
+    old_runs: bool,
+) -> None:
+    where = workspace(tmp_path)
+    remaining = "gift-note-on-invoice"
+    new = "load-rates"
+    made(where, BEFORE, status="dropped")
+    made(where, remaining, status="building")
+    made(where, new, status="building")
+    original = (BEFORE, remaining) if old_runs else (BEFORE,)
+    active = (remaining, new) if old_runs else (new,)
+    order = "after the gift note work"
+    made(where, SLUG, after=original, order=order, **AUTONOMOUS)
+    shape.shaped(where.checkout, SLUG, SHAPE, Queue(after=active))
+    assert read(where, SLUG).task.order == (order if old_runs else None)
+    if not old_runs:
+        shape.shaped(where.checkout, SLUG, SHAPE, Queue())
+        assert read(where, SLUG).task.after == ()
+
+
 def test_an_autonomous_feature_goes_on_after_its_session_decides_a_dropped_part(
     tmp_path: Path,
 ) -> None:
@@ -109,7 +132,7 @@ def test_an_autonomous_feature_goes_on_after_its_session_decides_a_dropped_part(
     made(where, SLUG, after=parts, **AUTONOMOUS)
     with pytest.raises(Refusal) as refused:
         start.may(tmp_path, SLUG)
-    assert refused.value.code == DECIDE
+    assert refused.value.code == "after-dropped-decide"
     shape.shaped(where.checkout, SLUG, SHAPE, Queue())
     task = read(where, SLUG).task
     assert (task.status, task.after, task.hold) == ("shaping", parts, None)
