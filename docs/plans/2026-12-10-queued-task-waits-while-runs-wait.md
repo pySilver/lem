@@ -50,8 +50,16 @@ flowchart TD
    after a read under the lock. The test world (`here_of`) names a home folder it does not make,
    so the cases of today with no line stay on this path unchanged. The read goes beside the line's own code
    (`src/lem/app/landing/checks_queue.py`; `LINE` and `LOCK` are in `checks_gate.py`) and the duty
-   calls it (`src/lem/board/duties/queue.py`, `tick`); `turn` stays as it is, since the feature's
-   sync duty (`sync.py`) reads it for another purpose. The docstring of `queue.py` says the new
+   calls it (`src/lem/board/duties/queue.py`, `tick`). `turn` takes the one queue rule of
+   `lem.model.task.behind.waited`, which the panel reads too (Task 2): today it checks each name
+   of `after` against `STARTED` and passes over no part that went on in a resumed part
+   (`feature_parts.went_on`, `app/tasks/feature.py`, `rejoined`), so a feature whose dropped part
+   was resumed and landed never gets its turn while `waited` says it waits for nothing. With one
+   rule, the panel's new words are true whenever the line is the one wait left. `turn` keeps its
+   other conditions (queued, no hold, a non-empty `after`), and the sync duty (`sync.py`, `waits`)
+   keeps calling it: a feature whose turn came is not synced. A unit case: a feature queued after
+   a dropped part and the part resumed from it gets its turn once the resumed part landed. The
+   docstring of `queue.py` says the new
    condition. Unit cases in `tests/unit/board/duties/test_wakes.py`, on the world of that file
    (`here.home` is Lem's home folder of the test): an open held while a live entry waits and given
    once on the tick after it leaves (criterion 1), a live session's wake held and sent once the
