@@ -94,8 +94,10 @@ flowchart TD
      land" names two). Each name that fits one task or more: the task's session queues it after
      each of them (criterion 5). When every name fits, the open goes on as today. A name that fits
      none: it opens nothing and asks him in one line for that name, one line for each such name,
-     before the open. The line names the open tasks of `lem task list` beside the question: "Which task is export-notes: gift-note-in-export,
-     report-dates-stay-whole, or no order?" (criterion 1). An answer that names no task Lem has
+     before the open. The line is criterion 1's, with the name in his words: "Which task is
+     export-notes? Name the task, or say no order." It lists no task: the owner approved
+     criterion 1 with that line, and left card 1a (the open tasks in the line) untaken (his "Yes"
+     on the criteria's page of 2026-12-10, with no card's code). An answer that names no task Lem has
      gets the same line once more, and nothing opens before an answer that names a task or says
      no order. After his answer, the open with `--auto`, then `lem decisions log SLUG --by owner
      --what "the order of the ask: HIS ORDER WORDS" --chose "after TASK"` (or `"no order"`)
