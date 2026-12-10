@@ -58,7 +58,14 @@ Size: full, because it removes nine commands and words of the owner with their c
 
 ## Tasks
 
-1. **The commands that go from the app.** Serves criteria 7, 8 and 10. `lem task park`, the task
+Each code task carries its mark of the tests, with its reason. The build runs on the stages of the
+installed Lem 0.4.27, whose `stages/plan.md` and `stages/build.md` hold no tester (no line says
+"tests first" in either), so each task's builder writes its tests itself, in the order its mark
+says; a tester of a later release takes the marks as they are.
+
+1. **The commands that go from the app.** Serves criteria 7, 8 and 10. Tests first: the tree
+   without the four commands, a parked record of 0.4.27 that reads and resumes, and the doctor
+   rows can each be written now, and each is red until its code goes. `lem task park`, the task
    picker (`lem picker`, `src/lem/addons/picker/`, `Terminal.picker` and `PickRow` of
    `src/lem/ports/terminal.py`, the agterm adapter's `picker` and `picked`, the `task picker` row
    of `lem doctor`), `lem serve peers` with `src/lem/addons/peers/report.py`, `lem serve stop`, and
@@ -103,7 +110,9 @@ Size: full, because it removes nine commands and words of the owner with their c
    inventory that calls a removed command (`tests/journeys/test_server_slice.py` calls `serve
    stop` four times, `tests/unit/settings/doctor/test_tools.py`,
    `tests/unit/board/views/test_review_stop_words.py`) changes to the way that stays.
-2. **No compaction number.** Serves criterion 9. The launch line of a task's session
+2. **No compaction number.** Serves criterion 9. Tests first: the launch line on a machine whose
+   file sets `[handoff] tokens`, and the load of such a `machine.toml`, are red today and tell the
+   builder what to make. The launch line of a task's session
    (`src/lem/adapters/claude_launch.py`, `src/lem/adapters/harness_claude.py`) carries no
    `CLAUDE_CODE_AUTO_COMPACT_WINDOW` and reads no number. `Handoff` of
    `src/lem/settings/machine.py` stays readable for one release in the form 1cdc1ce84 gave `[ask]`
@@ -126,7 +135,9 @@ Size: full, because it removes nine commands and words of the owner with their c
    `tests/unit/settings/test_load.py` and `tests/unit/settings/test_set.py` drop their cases of
    the number, and `test_with_no_file_every_value_is_lems_default`, the guard of "`branch.history`
    is `"squash"` by default", stays.
-3. **The asks of the start, in the app.** Serves criteria 1, 3, 5, 6 and 11. `lem waiting`
+3. **The asks of the start, in the app.** Serves criteria 1, 3, 5, 6 and 11. Tests first: the
+   `say` of `lem waiting`, the read's `--plan-only` and `--build`, and the first line are rules on
+   facts, unit cases that are red before the code. `lem waiting`
    prints a `say`: one line for each thing that waits, in the board's order, the task's name, what
    waits (the thing's `verb` as `src/lem/app/owner/stacks.py:thing_of` gives it, unchanged, so
    "Check the pull request on GitHub" of `src/lem/model/owner/verbs.py:merge_verb` stays as it
@@ -161,7 +172,8 @@ Size: full, because it removes nine commands and words of the owner with their c
    `say` of `lem waiting` for two tasks and for none; a read with `--plan-only` sets the stop and
    an autonomous one is refused; a read again with no `--careful` leaves no topic; the first line
    names no command; `tests/unit/task/test_auto_open.py` takes the new first line.
-4. **The stage texts.** Serves criteria 1 to 8 and 11. `skills/lem/stages/interview.md` step 2:
+4. **The stage texts.** Serves criteria 1 to 8 and 11. No mark: it changes texts, not code;
+   `tests/unit/owner/test_texts.py` stays green. `skills/lem/stages/interview.md` step 2:
    the first ask of the interview holds careful and the stop after the plan, each a question with
    Lem's prediction as its `Recommended:` line, before the questions on what the thing is, and the
    answers go into the read (`--careful`, `--plan-only`) and each into `lem decisions log --by
@@ -207,7 +219,8 @@ Size: full, because it removes nine commands and words of the owner with their c
    `prompts/session.md`, `prompts/lead.md`, `harness/claude-code/ask-owner.md`,
    `skills/lem-github/SKILL.md` and `skills/lem-linear/SKILL.md` lose each line of a removed
    command. `tests/unit/owner/test_texts.py` and `tests/unit/texts/word_limits.toml` follow.
-5. **The rulings.** Serves criterion 12. In `docs/rulings/rulings.md`: "The first line is where he
+5. **The rulings.** Serves criterion 12. No mark: it changes the rulings, not code;
+   `tests/unit/guides/test_rulings.py` stays green. In `docs/rulings/rulings.md`: "The first line is where he
    corrects Lem's read of a request" (a fast read asks its one line, the first questions of an
    interview ask careful and the stop); "The rows `plan`, `build`, `read`, `set`, `serve peers`
    and `serve stop` leave his table" (with the rows of criterion 7 and "Little QA session is more
