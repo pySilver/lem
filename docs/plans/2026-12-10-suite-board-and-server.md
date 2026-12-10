@@ -365,3 +365,20 @@ proposal and a new case after a merge (6); task 4, C201 on kept tests with no ne
 row of the ruling and X093 over a real moved keg (4), X094 through `server.run` (9). Decisions:
 1 names main's changes row by row (7), 2 rests on decision 4 (3), 3 reversed (1), 4 and 5 new
 (1, 10).
+
+The ladder's picks on the seven design choices, each in `lem decisions list suite-board-and-server`
+by its number and written into the plan above:
+
+- Question 1, decision 9: A, this part fixes the two defects in commits of their own and names
+  each fix, by the experts (Fable and Astra, two families) after the gate held it, the personas
+  split (developer A, teammate B) and the dialectic found one break for the Timeline fix.
+- Question 2, decision 4: the kept tests at `test_two_counts.py:158` and `test_places.py:207`, by
+  the gate (checkable).
+- Question 3, decision 8: the `..` red run takes out `read`'s check of a leading `.` and `inside`'s
+  containment check together; decision 2 kept for `/note.html`, by the gate (checkable, and cheap).
+- Question 6, decision 7: the code's rule of one wake for each proposal, by the gate (checkable).
+- Question 7, decision 6: a listed route need not exist, by the gate (cheap).
+- Question 9, decision 5: the six session names go and every other name stays, by the gate
+  (checkable).
+- Question 10, decision 10: the line in the form of `seams.said_of` and the traceback logged, by
+  the gate (checkable).
