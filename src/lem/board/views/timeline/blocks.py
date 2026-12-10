@@ -36,7 +36,7 @@ def blocks_of(record: Record, drawn: frame.Frame) -> list[Block]:
     noted = [entry for entry in record.journal if isinstance(entry, StateNoted)]
     if not noted:
         return []
-    ends =[*(entry.at for entry in noted[1:]), None]
+    ends = [*(entry.at for entry in noted[1:]), None]
     pairs = zip(noted, ends, strict=True)
     return [block_of(entry, end, drawn) for entry, end in pairs]
 
