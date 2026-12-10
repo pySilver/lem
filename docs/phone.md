@@ -20,11 +20,11 @@ your phone.
 When the computer sleeps, the phone cannot open the board.
 
 The board on the phone only shows. A row that waits links to the task's thread in
-[your Inbox](#answer-from-the-inbox) when the board server sent the question of the row there.
-Answer each question of the Inbox in the Inbox. The row of the interview or of the criteria has
-no link, and a row of a talk has no link. A question of a talk waits only in the session at the
-Mac ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). A task with no session
-has **Open a session at the Mac**.
+[your Inbox](#answer-from-the-inbox) when the board server sent the question of the row there,
+or moved its talk there [when you left the Mac](when-lem-needs-you.md#when-you-leave-the-mac).
+Answer each question of the Inbox in the Inbox. Each other row of a talk has no link: its
+question waits in the session at the Mac. A task with no session has **Open a session at the
+Mac**.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/screens/phone-dark.png">
@@ -44,10 +44,12 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   [When Lem needs you](when-lem-needs-you.md#how-a-task-asks-you) tells. Each question has its
   words and its options, and the guess of the task first. A question that is more than a line
   opens with the line of its [explainer page](when-lem-needs-you.md#the-explainer-page), and the
-  message attaches the page. More questions of one moment are one message. When no session runs the task, the board server sends the question. A question of a
-  talk never goes to the Inbox.
-- Criteria never go to the Inbox. You give your yes to the criteria in a talk. An autonomous
-  task or a task of the [night](night.md) does not ask for it
+  message attaches the page. More questions of one moment are one message. When no session runs the task, the board server sends the question.
+- The board server moves the open questions of a talk to the Inbox
+  [when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac): one message for each
+  task. Nothing moves back.
+- Criteria go to the Inbox only in such a move. You give your yes to the criteria in a talk. An
+  autonomous task or a task of the [night](night.md) does not ask for it
   ([Your yes to the criteria](when-lem-needs-you.md#your-yes-to-the-criteria)).
 - The board server sends the other things that wait for you. These are a breaker, the review's
   stop, a plan to read, a block, a fact for an investigation and a step of yours. It also sends
@@ -68,7 +70,8 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   and the question goes all the same. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
 - Each question has one place. You can also type your answer to a question of the Inbox in the
-  session of the task. Lem then takes the question out of the Inbox.
+  session of the task. Lem then takes the question out of the Inbox. Lem takes your first answer
+  to a question, and a second answer changes nothing.
 - For a task with no session, the board server sends its questions, and one note in place of
   its other waits. The note has a link to the page of the task on the board. There,
   **Open a session at the Mac** opens one. A note about a merge also has the review and

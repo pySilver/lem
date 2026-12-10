@@ -58,9 +58,10 @@ it only tells you where the task continues.
 
 A question of the release before that you did not answer is asked again. The new session writes
 it again in its one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a
-talk, that is a line or a page at the Mac. Else it is your Inbox. You can answer the interview or the
-criteria in the Inbox before the update. Then the new session reads your answer first and does
-not ask again. Then the board server takes the old question out of the Inbox.
+talk, that is a line or a page at the Mac, which moves to your Inbox
+[when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac). Else it is your Inbox.
+You can answer the interview or the criteria in the Inbox before the update. Then the new session
+reads your answer first and does not ask again. Then the board server takes the old question out of the Inbox.
 
 `lem session next --update` stops while a step of the landing holds the task, for example a check
 run. It also stops when the new session would load a plugin of a different release than the app.
