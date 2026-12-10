@@ -218,7 +218,14 @@ turns true, say its `say` once.
      `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
      puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
      answer SLUG --round N repair|merge|drop`, the round his question names: say its `say`.
-     After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
+     The stop's `say` names the commit the round reviewed and the path of its diff against the
+     base (`stops/round-N.diff` in the task's folder), which his Inbox question attaches under
+     the open must-fix and the stop's list: each other reason the pull request is not green now,
+     a decision with its pick. His Merge pushes an item for each open must-fix and approves the
+     merge in his name with the reasons of that list, in an autonomous task too: once the merge
+     agent's read of the tip says `merge`, the board's server merges it (step 7). A reason not
+     on the list, a read that calls him, or his later word that he reviews the task makes the
+     merge his merge question. After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
      start that round. When `next` names `review-fix`, take the *a must-fix* path of
      `stages/land-repair.md`, step 5. Take that path on a restart too. After a drop, take the rest of "drop" in
      `stages/correct.md`.

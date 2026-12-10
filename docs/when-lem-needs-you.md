@@ -201,7 +201,9 @@ it starts with no order.
 The pull request of an autonomous task has the GitHub label `autonomous`. The line
 "Autonomous: it ran without the owner from its start; the merge is the owner's." comes first, above
 green or not green. Lem approved the criteria without you, so the pull request is not green. No
-agent merges it: the merge agent writes its review and calls you.
+agent merges it: the merge agent writes its review and calls you. Your Merge at
+[the review's stop](#the-reviews-stop) is the one answer that merges it with no merge question:
+after a read that says merge, the board server merges it in your name.
 
 No word changes the way a task runs after its open. When you type "go alone" in a task that runs
 with you, the task stays with you, and its question still waits. "with me", "busy" and "back" also
@@ -282,17 +284,26 @@ This rule also applies to an autonomous task.
 The board server sends the question to the thread of the task in
 [your Inbox](phone.md#answer-from-the-inbox), and the board shows the task in **Waits for you**. The
 message starts with "Repair, Merge or Drop?". Then it tells why the task stopped, and gives the
-must-fix count of each round: "3 rounds in a row: 11, 9, 2". Last, it gives each open must-fix with
-its place in the code. Lem recommends no option.
+must-fix count of each round: "3 rounds in a row: 11, 9, 2". Then it gives each open must-fix with
+its place in the code. Then it gives each other reason why the pull request is not green, such as
+"decision 3, taken by the dialectic: keep the notes in the order of their dates". Last, it names the
+commit that the round reviewed, and attaches the diff of that commit against the base. The line of
+the stop in the session of the task gives the path of this diff too. When your Inbox refuses the
+file, the message says that it is missing. Lem recommends no option.
 
 Answer in its thread in the Inbox, or type your answer in the session of the task:
 
 - **Repair**: a builder fixes the open must-fix, and one more review round starts. When that round
   finds a must-fix, the task stops again and asks you again.
 - **Merge**: Lem writes each open must-fix as an item in `docs/backlog/` and pushes the items to
-  the branch. The pull request is not green and names each item. Your answer approves its merge
-  while the change stays the one that you answered. When Lem cannot write or push an item, nothing
-  merges, and a new message tells you why.
+  the branch. The pull request is not green and names each item. Your answer approves its merge in
+  your name with the reasons that the question gave, also for an autonomous task, while the change
+  stays the one that you answered. Then the merge agent reads the change. When its verdict is
+  merge, the board server merges the pull request in your name, and no second question comes. The
+  merge question comes to your Inbox only for a reason that the question did not give: a new
+  reason after your answer, or a call of the merge agent. "I review this one" after your answer
+  also makes the merge yours again. When Lem cannot write or push an item, nothing merges, and a
+  new message tells you why.
 - **Drop**: the task ends, as with `/lem drop <task>`. Its pull request stays open for you to
   close.
 

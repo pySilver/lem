@@ -22,7 +22,11 @@ config:
 ---
 flowchart TD
     A["A merge agent reads the pull request"] --> D{"Is it green?"}
-    D -->|"no"| Y["You read the review and merge"]
+    D -->|"no"| S{"Your Merge at the review's stop?"}
+    S -->|"no"| Y["You read the review and merge"]
+    S -->|"yes"| R{"The verdict"}
+    R -->|"merge"| O["Lem merges in your name"]
+    R -->|"call,<br>or a gap"| Y
     D -->|"yes"| L{"branch.land"}
     L -->|"owner"| Y
     L -->|"agent"| V{"The verdict"}
@@ -48,7 +52,10 @@ merge agent reads the checked commit. A second gap calls you. After your "make i
 that task gets the full review. After "I review this one" or `/lem hold-merge <task>`, you merge
 that task, but its review and its checks do not change. Nothing removes this word. In this
 release, `/lem i-review <task>` still does the same, and Lem gives you its new name. You also
-merge each [autonomous task](when-lem-needs-you.md#an-autonomous-task).
+merge each [autonomous task](when-lem-needs-you.md#an-autonomous-task). Your Merge at
+[the review's stop](when-lem-needs-you.md#the-reviews-stop) is your merge too, also of a pull
+request that is not green or autonomous. After a read that says merge, Lem merges it in your name.
+A call sends you the merge question.
 A careful
 change that the merge agent merged is in **Done**, and its Overview shows the merge review.
 
