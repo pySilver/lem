@@ -155,6 +155,12 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    - `lem session open` launches `codex --no-daemon` with the session seat's model and effort and
      the brief as the first prompt when the session seat is Codex; for a Claude seat the launch
      line stays byte for byte that of `main` (a unit test compares the two lines).
+   - One function of the Codex launch module builds every interactive Codex line, with
+     `--no-daemon` in it: the task's lead and the plan talk's Codex defender alike. The mailbox
+     recipe refuses a Codex that the daemon started (`is_codex_daemon` in the installed
+     `mailbox-chat.py`), and the cut's line for a Codex defender left `--no-daemon` out
+     (`skills/lem/harness/claude-code/plan-talk.md`, step 1, at b10d167b0). `plan-talk.md` and
+     `codex.md` give that line, and a unit case finds `--no-daemon` in both lines it builds.
    - The Codex plugin: `.codex-plugin/plugin.json` (no `mcpServers`), `.agents/plugins/marketplace.json`,
      `hooks/codex.json` and its packaging in `pyproject.toml`. Its hooks: SessionStart writes the
      session line with `agent = "codex"`, says the version notice, and puts the record and
