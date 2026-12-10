@@ -435,8 +435,24 @@ No question was raised after the first turn. No addition was refused as unpriced
 
 What changed in the plan, by task: task 1 (questions 6, 10), task 2 (questions 1, 4, 7, 8),
 task 3 (questions 2, 3, 5, 6), task 4 (question 9), task 5 (questions 11, 12), task 6
-(questions 3, 9, 12, 13), decision 7 (question 4). Each design choice above goes to the ladder
-of `stages/plan.md`, step 5, and its pick is written into the plan below.
+(questions 3, 9, 12, 13), decision 7 (question 4). Each design choice above went to the ladder
+of `stages/plan.md`, step 5, and its pick is written into the plan (`lem decisions list` holds
+each):
+
+- questions 1 and 8: the dialectic took D, decision 9: `lem fence` and `lem serial` run a Codex
+  worker's command inside its write profile, with the network on for that command (task 2,
+  decision 3). The gate held it, the defender picked B (no network), the personas `developer`
+  and `newcomer` both chose D (leaning), and the antithesis found no break. A pick of the
+  dialectic: the pull request is not green for it.
+- question 4: the gate (checkable) kept decision 7, decision 4: the whole task directory, since
+  workers also write `media/` there.
+- question 5: the gate (checkable) took B, decision 5: the family of the session's newest line.
+- question 6: the gate (checkable) took B, decision 6: the display reads only `model` and
+  `effort`, and the chart follows the source rule.
+- question 10: the gate (checkable) took B, decision 7: every reader of `stand_ins` reads
+  `worker_stand_ins` too.
+- question 11: the gate (checkable) took B, decision 8: a row is required unless a stand-in can
+  start on this machine.
 
 ## Decisions
 
