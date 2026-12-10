@@ -1,5 +1,6 @@
 """Poll the Inbox beside the board's other duties, at its own interval."""
 
+import logging
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import busy_retry, week, words, workspace
@@ -21,6 +22,7 @@ type Problems = tuple[str | None, ...]
 
 # The Inbox poll interval on main, 2026-11-25.
 INTERVAL = 10
+LOGGER = logging.getLogger(__name__)
 
 
 class Target(Frozen, frozen=True, kw_only=True):
@@ -75,10 +77,24 @@ def heard_of(listed: tuple[Target, ...], now: Moment) -> Problems:
 
 
 def problem_of(target: Target, now: Moment) -> str | None:
-    """The look's problem at one workspace, or None when it had none."""
+    """The look's problem at one workspace, or None when it had none. Any failure of the look
+    is that workspace's problem line, so that the next workspace is still looked at, as the
+    duties' runner keeps each duty's failure apart (`board/duties/seams.py`, `attempt`)."""
     local = week.Local(host=target.host, at=now.astimezone())
     try:
         saved = workspace.tick(target.where, now, target.url, local=local)
-    except (Fault, Refusal, OSError) as error:
-        return str(error)
+    except Exception as error:
+        LOGGER.debug("One workspace's look at the Inbox failed", exc_info=True)
+        return said_of(error)
     return saved.problem
+
+
+def said_of(error: Exception) -> str:
+    """The failure's kind and words on one line, a refusal's fix after its why, as the
+    duties' runner words a failure (`board/duties/seams.py`, which an add-on does not import):
+    never empty, also for an error with no words."""
+    why = str(error)
+    if isinstance(error, Refusal):
+        why = f"{why}. {error.fix}"
+    said = " ".join(why.split())
+    return f"{type(error).__name__}: {said}"
