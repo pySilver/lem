@@ -159,9 +159,10 @@ A command of a task's agent that starts with an entry of
 [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a test run's
 place. Other commands, and tests in your own sessions, start at once.
 
-A queued task starts only when no checks or test runs that Lem started wait, from any project on
-your Mac. A run waits for a free place, for the load, or, for a landing, for the 60 seconds after
-the last landing start. So a queued task can wait when a place is free and the load is low.
-Until it starts, its panel says "It starts when no checks or test runs wait on this Mac". A
-queued task that you parked, or that a different hold stops (for example a block or a question
-to you), does not start, and its panel shows that hold.
+The board starts a queued task only when no Lem checks or test runs wait on your Mac.
+This includes all projects. A run waits for a free place or for the load.
+A landing also waits for 60 seconds after the last landing starts.
+So a queued task can wait when a place is free and the load is low.
+Your own start of a task does not wait for these runs.
+Until the board starts the task, its panel says "It starts when no checks or test runs wait on this Mac".
+If the start fails, the panel shows the cause. If a hold stops the start, the panel shows that hold.

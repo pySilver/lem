@@ -91,6 +91,4 @@ def test_the_panel_names_no_runs_wait_once_the_server_gave_its_turn() -> None:
     """The task stays queued while its session, opened for its turn, starts it."""
     task = record(QUEUED, status="queued", after=(BEFORE,))
     started = Seen(record=task, session=live(), acts=(opened("queue"),))
-    assert key_text(before("landed"), started) != (
-        "It starts when no checks or test runs wait on this Mac"
-    )
+    assert key_text(before("landed"), started) is None

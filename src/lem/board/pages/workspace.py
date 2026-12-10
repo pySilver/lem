@@ -6,6 +6,7 @@ stamp read (`stamps.py`), so that the page's token names the commit it shows."""
 from dataclasses import replace
 from typing import TYPE_CHECKING
 
+from lem.board.duties import queue
 from lem.board.duties.memory import MEMORY
 from lem.board.pages import stamps, viewer
 from lem.board.views import branch, gather
@@ -39,6 +40,7 @@ def read(request: Request, board: Kept, version: str) -> world.World:
         drawn,
         unknown=None if drawn.demo else found.unknown,
         problems=(*drawn.problems, *problems, *MEMORY.problems_of(space.checkout)),
+        queue_failures=queue.failures(MEMORY.of(space.checkout).problems.copy()),
         running=MEMORY.of(space.checkout).running(),
     )
 

@@ -2,9 +2,9 @@
 does in it with where he answers, else what its landing waits for, else, for a queued task,
 the task it starts after, or, once each task before it landed or was answered and no hold holds
 it, the runs that wait on the Mac, since the board's server gives it its turn only when no
-checks or test runs wait in the load line and it has no hold (`board/duties/queue.py`); nothing
-once the server gave that turn, while its session starts it. The header's fact "Waits for" and
-its key line say it."""
+checks or test runs wait in the load line and it has no hold (`board/duties/queue.py`); the cause
+when the server fails to give its turn; nothing once its session starts it. The header's fact
+"Waits for" and its key line say it."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -58,7 +58,12 @@ def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
         return None
     if after_ended(world, seen):
         # The server gives no turn to a task with a hold, so its park or block says it.
-        return Waiting(text=RUNS_WAIT, yours=False) if task.hold is None else None
+        line = world.queue_failures.get(task.slug, RUNS_WAIT)
+        return (
+            Waiting(text=words.capital(line), yours=False)
+            if task.hold is None
+            else None
+        )
     named = title_of(task.after[0])
     return Waiting(text=words.capital(f"it starts after “{named}” ends"), yours=False)
 
