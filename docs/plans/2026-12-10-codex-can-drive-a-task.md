@@ -273,6 +273,10 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      launch line, the builder's commit on `feat/report-dates-stay-whole` and the refused write to
      `README.md`, a Lem line that reached the Codex lead with no typing, and that the correction
      queue holds none of Lem's lines.
+   - The corrections are read in one live Codex lead, with the machine's `collect = true` and the
+     plugin's UserPromptSubmit hook trusted (its doctor row of task 5): first type one correction
+     in its terminal and find it in the queue, then let a Lem line reach the same session and
+     find no new entry. An empty queue with no typed correction before it proves nothing.
    - Run one fast-track task in a Claude Code project with no Codex seat to its pull request, and
      compare its launch line and its builder's start with `main`'s.
    - Each defect the trial finds goes back to the task that owns its file, as a new builder.
