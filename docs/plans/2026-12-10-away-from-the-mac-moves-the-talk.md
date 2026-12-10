@@ -172,8 +172,14 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    line of criterion 4 with the thread's link; `lem ask show` lists a moved ask with that line, so
    a session the server woke says it; the session says that line once, whether the page's end or
    the wake brought it; a page refused with `ask-in-inbox` says the same line.
-   A second answer to a moved question, typed after the Inbox answer was taken, gets the line of
-   criterion 5: which answer stands, and that he changes it by saying so in the session.
+   His typed words take the first answer he gave: `lem ask took --typed` with no `--reply`, on an
+   ask the Inbox took (a receipt on record), reads its thread once (`inbox_read`) before it
+   records anything, and refuses (`inbox-answer-first`) when the Inbox holds his sent answer to
+   that question, with the fix to take that answer first (`lem ask show SLUG`); today it reads no
+   thread for typed words (`took_typed.thread_of`), so a typed answer could beat an earlier one
+   in the Inbox that no session read yet. A second answer to a moved question, after the first
+   was taken, gets the line of criterion 5: which answer stands, and that he changes it by saying
+   so in the session.
    The texts that a session follows say the new rule: `skills/lem/prompts/session.md` ("While the
    owner is needed", and the wake the task 3 sends), `skills/lem/harness/claude-code/ask-owner.md`,
    `skills/lem/stages/interview.md`, `skills/lem/stages/new.md` and `skills/lem/SKILL.md`, where
