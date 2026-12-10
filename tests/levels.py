@@ -332,7 +332,7 @@ class Choice:
 
     @property
     def names(self) -> tuple[str, ...]:
-        """The levels that run, in their order."""
+        """The selected levels, in the order a landing starts them."""
         return (*FAST, *(name for name, _ in self.files))
 
 
@@ -459,7 +459,7 @@ def landing_line(
 
 
 def level_parts(ended: Sequence[Ended], choice: Choice) -> list[str]:
-    """The parts of a landing's last line that name the levels that started: "ran" with each
+    """The parts of a landing's last line that name the levels it processed: "ran" with each
     level that has a result, a slow one with the task's case files of it, and its counts;
     "failed" with each failed case, by the name its result line gives, which starts with its
     level's folder, and with the level after it when that folder is another (`BESIDE`); "no

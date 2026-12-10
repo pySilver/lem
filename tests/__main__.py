@@ -26,12 +26,12 @@ ran when the diff did not read, and it ends with a note that names each text for
 changes that is over its soft word limit, and the sum of the texts when it is over the total and
 the diff changes a text for agents, each with its ceiling; of a diff it cannot read, it names
 every text over its soft word limit and the sum over the total (`levels.soft_named`, read through
-words.py; a table or a text that does not read leaves the note out and fails nothing). A full run
-its browser level and a landing its browser case files hold the lock file of `lem serial` in the
-main checkout (`lem.app.landing.checks_serial`), so that two runs of browser cases never go at
-the same time on one machine; `--level browser` alone takes no lock, so that `lem serial` running it does not wait
-for itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no later
-level, and the last line says where the run stopped.
+words.py; a table or a text that does not read leaves the note out and fails nothing). The full
+run's browser level and the landing's browser case files take the `lem serial` lock in the main
+checkout (`lem.app.landing.checks_serial`), so that two such runs never go at the same time on
+one machine. `--level browser` alone takes no lock, so that `lem serial` running it does not
+wait for itself. A SIGTERM or SIGINT ends the level that runs or the wait for a lock, starts no
+later level, and the last line says where the run stopped.
 
 The last line of a landing ends with one more note that fails nothing: each sentence over 25
 words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
@@ -351,10 +351,9 @@ def soft_band(diff: levels_module.Diff) -> words_module.Band | None:
 
 def long_sentences(diff: levels_module.Diff) -> tuple[sentences_module.Long, ...]:
     """The sentences over 25 words that the landing's last line names
-    (`levels.sentences_named`), found by sentences.py in the guides and `README.md`. None when
-    the diff changes none of them, and none either when
-    sentences.py, the site's nav or a guide does not read (a scratch entry may have none of
-    them): the note is no check, so it never fails the landing."""
+    (`levels.sentences_named`), found by sentences.py in the guides and `README.md`. The tuple
+    is empty when there is no long sentence to name or when sentences.py, the site's nav or a
+    guide does not read. A scratch entry may have none of them. The note fails no run."""
     import levels
 
     try:

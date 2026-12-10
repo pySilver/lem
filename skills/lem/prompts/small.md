@@ -27,10 +27,10 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    and returns a result) gets a unit test of that rule, or an edit of the unit test that holds it
    already, and no new end-to-end test; a new end-to-end or browser test is only for an effect no
    faster test can show. A new test that repeats a check a faster test already makes is one the
-   review flags: edit that faster test instead. A change that keeps behavior (a rename, a version bump, a refactor, a sentence of a
-   document) gets no test of its own: its line is `- no test: the change keeps behavior; the suite
-   holds it`. The checks run the whole suite one time before the pull request, and that is the
-   proof; you do not run it.
+   review flags: edit that faster test instead. A change that keeps behavior (a rename, a version
+   bump, a refactor, a sentence of a document) gets no test of its own: its line is
+   `- no test: the change keeps behavior; the suite holds it`. The checks run the whole suite one
+   time before the pull request, and that is the proof; you do not run it.
 4. **Check** the tests of your files and of their direct callers, and the formatter, linter and
    type checker the project's `AGENTS.md` names. Run each test command as `lem fence -- COMMAND`
    from the first run: it takes a place of the machine's count of test runs, and Lem's hook
