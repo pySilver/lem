@@ -64,8 +64,9 @@ installed Lem 0.4.27, whose `stages/plan.md` and `stages/build.md` hold no teste
 says; a tester of a later release takes the marks as they are.
 
 1. **The commands that go from the app.** Serves criteria 7, 8 and 10. Tests first: the tree
-   without the four commands, a parked record of 0.4.27 that reads and resumes, and the doctor
-   rows can each be written now, and each is red until its code goes. `lem task park`, the task
+   without the four commands and the doctor rows can be written now, and each is red until its
+   code goes; the case of a parked record of 0.4.27 that reads and resumes is the two-release
+   rule's guard, green before and after the change (decision 17, question 9 of the talk). `lem task park`, the task
    picker (`lem picker`, `src/lem/addons/picker/`, `Terminal.picker` and `PickRow` of
    `src/lem/ports/terminal.py`, the agterm adapter's `picker` and `picked`, the `task picker` row
    of `lem doctor`), `lem serve peers` with `src/lem/addons/peers/report.py`, `lem serve stop`, and
@@ -142,7 +143,10 @@ says; a tester of a later release takes the marks as they are.
    waits (the thing's `verb` as `src/lem/app/owner/stacks.py:thing_of` gives it, unchanged, so
    "Check the pull request on GitHub" of `src/lem/model/owner/verbs.py:merge_verb` stays as it
    is), and where he acts, by the thing's `kind` and the rule of `SKILL.md` that each question
-   has one place: `criteria`, `held` and an interview in the task's session, named by the task;
+   has one place: `criteria` and an interview in the task's session, named by the task; a `held` row by its hold,
+   the hold `owner: fact` (and any other question past his yes) in the task's Inbox thread and the
+   holds of the shape (interview, request, order) in the task's session (decision 18, question 5
+   of the talk);
    `breaker` and `plan` in the task's Inbox thread, by the link of
    `src/lem/model/owner/inbox_line.py` (`BOARD/inbox/SLUG`, or "the thread of SLUG" with no
    board's address); `review` and `merge` at the pull request's address; `session` and `stopped`
