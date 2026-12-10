@@ -50,7 +50,11 @@ flowchart TD
    grace), and gives the exit 124. The term's grace at the limit is longer than the whole stop of a
    `lem serial` or `lem fence` nested in the command (a term, `GRACE`, a kill, `GRACE`), one second
    more: so a nested wrapper, which holds its own command in a session of its own, ends that
-   command's group before the outer kill can reach the wrapper (question 1 of the talk). `fence_run.ran` and
+   command's group before the outer kill can reach the wrapper (question 1 of the talk). A term
+   of the agent that comes while the group's stop runs (at the limit, or after the command ended)
+   cuts that stop, since `checks_stop.Stopper` raises at the first term: the stop then runs again,
+   whole, before the error goes up, as `rebuild_run.ended` does, so the place is never free with
+   the group alive (question 3 of the talk). `fence_run.ran` and
    `checks_serial.ran` pass the limit unless the run is one of Lem's own: a command that Lem
    started itself, or one under it, carries a mark in its environment, which
    `procs.start_group` writes into the environment it passes (that is the one start of every
@@ -80,8 +84,9 @@ flowchart TD
    command's own exit and no time-limit line; a second case holds a place in the test's own
    process, so that the `lem fence` it starts is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
    board's queue duty makes, before and after the limit.
-   Files: `src/lem/app/landing/checks_group.py`, `fence_run.py`, `checks_serial.py`, the
-   docstrings named above, `tests/unit/landing/test_test_run_limit.py`.
+   Files: `src/lem/app/landing/checks_group.py`, `fence_run.py`, `checks_serial.py`,
+   `src/lem/kernel/procs.py` (the mark, question 2), the docstrings named above,
+   `tests/unit/landing/test_test_run_limit.py`.
 2. **The documents** (no criterion: the change makes them false). `docs/settings.md`, the row of
    `load.slots` ("A run holds its place until it ends"): a test run that an agent starts ends at
    30 minutes, counts as failed and frees its place; a run inside a landing's checks has no limit
