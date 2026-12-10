@@ -108,8 +108,9 @@ folder with no repository answers with nothing; every other case has no `git`. E
      refuses with `uninstall-changed`, nothing removed. A task that opens after that recheck,
      while the board, the plugin and the allow rules go (a record written into the state between
      `found.unchanged` and `repos.cleaned`, with the answer `all`): `cleaned` keeps that
-     repository's state and names it as staying. The second case is red on the base; the fix is
-     decision 7.
+     repository's state and records a failed step with `uninstall-changed`, so Lem's home and its
+     list of repositories stay and the run ends `uninstall-incomplete`. The second case is red on
+     the base; the fix is decision 7.
    - C137: `repos.cleaned` keeps the task's state in four cases: no removal asked, an open task
      under `--force`, a worktree removal git refuses, and a file of his that is in the worktrees
      folder when `computer.emptied` runs. No branch is deleted in any case. The first three are
@@ -186,8 +187,12 @@ folder with no repository answers with nothing; every other case has no `git`. E
    where it holds its row and fails on a break of its rule, and writes it into the area's file.
 7. **The removal of a repository's state reads its open tasks again, just before.** `repos.cleaned`
    reads the open tasks of `repo.state` (`tasks.every`, as `repos.read` does) right before
-   `computer.removed(repo.state, ...)`, and keeps the state, named as staying, when they differ
-   from the preview's `repo.open` (question 2 of the plan talk). The failure it prevents: the
+   `computer.removed(repo.state, ...)`, and when they differ from the preview's `repo.open` it
+   keeps the state and records a failed step with `report.fail` and the code `uninstall-changed`,
+   the code `command.run` gives the same event before the removal (question 2 of the plan talk;
+   the gate's decision 3, against a state only named as kept, which would let
+   `command.removed` remove Lem's home and its list of repositories and end as a success). Lem's
+   home then stays, the run ends `uninstall-incomplete`, and the next run finds the new task. The failure it prevents: the
    owner's `all` was given for the tasks he read, and a task opened after the recheck of
    `command.run` loses its record and handoff with the state. Its input: a `lem new` in another
    session, or a scheduled night through cronn (the uninstall names the cronn jobs and does not
@@ -222,15 +227,18 @@ Seven turns (the bound is 4 × 7 + 2 = 30). The list, as the reviewer numbered i
    file (`settings/places.py:TABLES`). Positions: decision 1 as it stands, a refusal of a link to
    the team's file only (cite: the module's contract, "Nothing writes the team's file"), against a
    refusal of a link to any other of Lem's settings files (cite: `TABLES`, `reading.py:source`).
-   The ladder's decision is below.
+   Decided by the gate, `cheap` (decision 2 of the task's log): decision 1 stands, the team's
+   file only; a later reversal costs one comparison and one case, and the machine case fails
+   loudly on the next read.
 2. **Which part of the interval after the preview does the C136 test cover?** Design choice. The
    repair (59b2e435d, a9fabf02a) added decision 7, a layer over the one recheck of
    `command.run`. The reviewer held it: `Report.stays` records no failure, so `command.removed`
    removes Lem's home with its workspace list and `report.ended` says success. Positions:
    decision 7 as written, the state named as kept (cite: `repos.cleaned`, which names a kept
    state this way), against a failed step, so that the home stays and the run ends
-   `uninstall-incomplete` (cite: `report.py:Report.fail`, `ended`, `command.py:removed`). The
-   ladder's decision is below.
+   `uninstall-incomplete` (cite: `report.py:Report.fail`, `ended`, `command.py:removed`).
+   Decided by the gate, `checkable` (decision 3 of the task's log): a failed step, by the owner's
+   rule "fail loudly, no silent fallbacks".
 3. **What makes the generated path stay in the backlog folder on disk?** Settled: decision 3
    changed at the root (b9ba8934c), after a refutation that held. Tests at the agent's path
    (`filing_flags.same_of`), at the name, and one check of the folder in
@@ -261,7 +269,8 @@ Mechanisms a repair added:
 - the refusal of a link to the team's file (question 1): a layer over decision 1, which cites
   criterion 2; held, a design choice;
 - decision 7, the read of the open tasks before a state goes (question 2): a layer over the
-  recheck of `command.run`, existing code; held, a design choice;
+  recheck of `command.run`, existing code; held, a design choice, which the gate settled as a
+  failed step;
 - the check of the backlog folder in `filing_commits.wrote` (question 3): at the cause, on
   ACT-13.
 
