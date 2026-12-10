@@ -62,14 +62,18 @@ flowchart TD
    is not in `v0.4.27`), so no hold or Inbox message that a release published meets the list;
    an answer with no list, which only a build of `main` before this change writes, keeps
    today's rule, the must-fix only (directions 2 and 9).
-   Lem's own merge mark of an autonomous task (`merge_mark.autonomous`, why `autonomous`),
-   written by `propose` after his answer, is taken as seen by the grant; his own later word
-   that he reviews the task (a newer mark, `marks.marked`) still holds the approval.
+   Lem's own merge mark of an autonomous task needs no rule of its own: his merge answer
+   pushes through `propose_push.pushed`, whose write (`recorded`) puts the mark
+   (`merge_mark.autonomous`) before `stop_answer.merged` keeps `review_seen`
+   (`app/landing/stop_merge.py`, `pushed`), so his answer has seen the mark, and `heard`
+   lets the approval stand; his own later word that he reviews the task (a newer mark,
+   `marks.marked`) still holds it. A unit case holds that order: after his merge answer in an
+   autonomous task with no mark, the answer's `review_seen` is the task's `owner_review`.
    Files: `src/lem/records/landing/record.py`, `src/lem/model/landing/review_stop.py` or a
    new module beside it for the list, `src/lem/model/landing/propose_careful.py`
    (`recorded`), `src/lem/app/landing/review.py`, `src/lem/app/landing/review_changes.py`,
    `src/lem/app/landing/review_stop.py`, `src/lem/model/landing/stop_answer.py`,
-   `src/lem/model/landing/stop_grant.py`, `src/lem/model/task/merge_mark.py`, and the unit
+   `src/lem/model/landing/stop_grant.py`, and the unit
    cases in `tests/unit/landing/` (`test_stop_merge.py`, `test_stop_answer.py`,
    `test_review_stop_records.py`), with one case that reads a landing and an answer of the old
    form.
@@ -151,9 +155,13 @@ comes last.
   pull request not green at the stop and no other (direction 12). When the setting changes
   between the stop and the proposal, a decision it makes not green is not on the list, and the
   merge question comes (direction 3, criterion 3) (plan talk, question 6).
-- **Only Lem's `autonomous` mark is taken as seen.** Rests on direction 4: the mark is Lem's,
-  written by `propose` after his answer; his own "I review this one" writes a newer moment and
-  still holds the merge (criterion 5).
+- **Lem's `autonomous` mark is seen by his answer through today's order, with no exception.**
+  Rests on direction 4 ("the merge takes Lem's own autonomous mark ... as seen"): the merge
+  answer's own push writes the mark before the answer keeps `review_seen`
+  (`app/landing/stop_merge.py`, `pushed`; `app/landing/propose_push.py`, `recorded`), so the
+  direction holds with no new rule, and a unit case keeps the order. His own "I review this
+  one" after his answer writes a newer moment and still holds the merge (criterion 5) (plan
+  talk, question 8).
 - **A call of the merge agent holds an approval of his stop answer, in every task, in the one
   rule of whether an approval stands.** Rests on directions 8 and 13. The rule is
   `merge_approval.stands`, which the merge step, the owner's rows, the merge line and the merge
