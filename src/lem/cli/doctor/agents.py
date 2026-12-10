@@ -1,5 +1,5 @@
-"""The rows of the agents and the terminal: agterm with its skill and the task picker, and Claude
-Code with Lem's builder, tester and writer.
+"""The rows of the agents and the terminal: agterm with its skill, and Claude Code with Lem's
+builder, tester and writer.
 
 A row that only a machine with its tool needs comes only with that tool: no agterm skill without
 agterm, no builder, tester or writer without Claude Code.
@@ -13,7 +13,6 @@ import msgspec
 from lem.adapters import claude_installs
 from lem.adapters.claude_checkouts import roots
 from lem.cli.doctor import tool_words
-from lem.cli.doctor.picker import picker_row
 from lem.cli.doctor.row import REQUIRED, Row
 from lem.cli.doctor.skills import HOMES, SKILL
 from lem.cli.doctor.tools import tool_row
@@ -79,7 +78,7 @@ WRITER = Agent(
 
 
 def agterm_rows(look: Look) -> tuple[Row, ...]:
-    """agterm, whether this is one of its sessions, its skill and the task picker."""
+    """agterm, whether this is one of its sessions, and its skill."""
     session = bool(look.environ.get("AGTERM_SESSION_ID"))
     row = msgspec.structs.replace(tool_row(look, tool_words.AGTERM), in_session=session)
     if not row.found:
@@ -97,7 +96,7 @@ def agterm_rows(look: Look) -> tuple[Row, ...]:
             "Help menu"
         ),
     )
-    return (row, skill, picker_row(look))
+    return (row, skill)
 
 
 def own_agent(agent: Agent, found: tuple[Path, ...]) -> str | None:

@@ -29,5 +29,4 @@ NOUNS = (
     ("experts", "lem.cli.experts.verbs"),
     ("cast", "lem.cli.cast.verbs"),
     ("jev", "lem.cli.jev.verbs"),
-    ("picker", "lem.cli.picker.command"),
 )

@@ -1,5 +1,5 @@
 """`lem decisions breaker`: the circuit breaker, recorded with its cause and its document, and the
-task held until the owner's help, park or drop (`decisions.cmd_breaker` on `main`).
+task held until the owner's help or drop (`decisions.cmd_breaker` on `main`).
 
 The agent that stops commits what the task has, writes `handoff.md` and `breaker.md` in the task's
 folder, makes the page of its stop, and runs this. The document is kept under the breaker's number

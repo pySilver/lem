@@ -49,12 +49,12 @@ def checked(home: Path, address: addresses.Address) -> None:
         raise Refusal(
             "other-install",
             heard.which(found),
-            "use that install, or stop its server with its own lem serve stop",
+            f"use that install, or end its server with kill {found.pid}",
         )
     if found is not None:
         raise Refusal(
             "running",
             f"the board server of this home folder runs on port {port} (pid "
             f"{found.pid})",
-            "lem serve stop ends it",
+            f"lem serve restart starts it anew, or kill {found.pid} ends it",
         )

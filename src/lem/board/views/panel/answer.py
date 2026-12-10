@@ -65,8 +65,7 @@ def breaker(slug: str) -> str:
     """Where he answers a breaker."""
     return (
         "Read its document, first on the task’s Overview. Then help in the task’s "
-        f"session. Or type /lem park {slug} to put the task aside, or /lem drop {slug} "
-        "to end it."
+        f"session. Or type /lem drop {slug} to end it."
     )
 
 

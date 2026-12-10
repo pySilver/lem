@@ -77,7 +77,6 @@ at the Mac, needs no Inbox ([How a task asks you](when-lem-needs-you.md#how-a-ta
 
 - [Codex](https://github.com/openai/codex) for a second model family. It reviews the larger
   changes and answers as a second expert. Codex is optional and highly recommended.
-- [agdoc skill](https://github.com/umputun/agterm/tree/master/cookbook/html-doc-overlay) for pages about issues, plans or changes.
 - [Plannotator Inbox on the tailnet](https://plannotator.ai/inbox/), so that your phone opens the
   Inbox. With no Tailscale address, Lem still sends to the Inbox. Then `lem doctor` warns that your
   phone cannot open it, unless you set up Cloudflare Access for it.
@@ -90,7 +89,6 @@ at the Mac, needs no Inbox ([How a task asks you](when-lem-needs-you.md#how-a-ta
   asks if you want them. Only then does it check cronn. [The scan](scan.md#when-it-runs) gives
   the lines of its own job.
 - [`JEV_API_KEY`](settings.md#jev) for Jev. The [correction queue](#the-correction-queue) needs this key when it is on.
-- [task picker](board.md#open-it) to open a task board from a key in agterm. `lem doctor` gives the keymap line.
 
 [Update and remove](update.md#remove) gives the steps to remove Lem and its `.lem/` folder.
 

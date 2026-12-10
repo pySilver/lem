@@ -11,17 +11,11 @@ programs of the sessions of this Mac's other windows, which only `everywhere` re
 """
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Foreground, Mark, Opening, Pane, ShowMode, Unreadable
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
-    from lem.ports.terminal import PickRow
 
 
 @dataclass
@@ -35,7 +29,6 @@ class FakeTerminal:
     shown: list[tuple[str, str, ShowMode]] = field(default_factory=list)
     closed: list[str] = field(default_factory=list)
     unreadable: str | None = None
-    picked: str | None = None
     read: set[tuple[str, str]] = field(default_factory=set)
     grounds: dict[str, Foreground] = field(default_factory=dict)
     caller: str | None = None
@@ -97,9 +90,6 @@ class FakeTerminal:
         self.known(session)
         for name, pane in self.panes.items():
             self.panes[name] = replace(pane, selected=name == session)
-
-    def picker(self, rows: tuple[PickRow, ...], cwd: Path) -> str | None:
-        return self.picked if any(row.row_id == self.picked for row in rows) else None
 
     def foregrounds(self) -> dict[str, Foreground]:
         return {session: self.grounds.get(session) for session in self.panes}

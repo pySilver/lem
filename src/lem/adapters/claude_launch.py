@@ -2,16 +2,14 @@
 (`harness_claude`).
 
 The line is the plugin's folder of the session it came from, emptied, `LEM_TASK=SLUG`, which the
-`session-start` hook reads, then `CLAUDE_CODE_AUTO_COMPACT_WINDOW=N`, the number of tokens past
-which the session compacts itself with the handoff's form, then `claude`, the seat's model and
-effort, `--plugin-dir` when the project loads no installed plugin, and the first prompt, `Read
-BRIEF and follow it.`. Each word is quoted for sh, zsh and fish alike: bare when it needs no
-quote, in double quotes when it holds nothing those read inside them, so that the usual line stays
-readable in agterm's tree.
+`session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir` when the
+project loads no installed plugin, and the first prompt, `Read BRIEF and follow it.`. Each word is
+quoted for sh, zsh and fish alike: bare when it needs no quote, in double quotes when it holds
+nothing those read inside them, so that the usual line stays readable in agterm's tree.
 
-N is `[handoff] tokens` of the machine's `machine.toml` in Lem's home folder, else the owner's
-number for every repository, as `lem.settings.load.machine_of` reads and checks it; 0 leaves the
-word out, and Claude Code compacts at its own trigger.
+The line sets no number for the session's compaction, and Claude Code compacts it at its own
+(the owner, 2026-12-07: "Lets not be smarter than model providers here"). A `[handoff]` table that
+a machine's file still holds loads and does nothing (`settings/machine.py:Handoff`).
 """
 
 import re
@@ -19,10 +17,8 @@ import shlex
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.settings.load import machine_of
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
     from pathlib import Path
 
     from lem.ports.harness import Seat
@@ -54,15 +50,10 @@ def shell_word(word: str) -> str:
     return shlex.quote(word) if DOUBLE_QUOTED.search(word) else f'"{word}"'
 
 
-def launch_words(
-    seat: Seat, brief: Path, plugin: Path | None, tokens: int | None
-) -> list[str]:
+def launch_words(seat: Seat, brief: Path, plugin: Path | None) -> list[str]:
     """The words of the launch line, before their quotes."""
     slug = brief.parent.name
-    words = [*UNSET, f"LEM_TASK={slug}"]
-    if tokens is not None:
-        words.append(f"CLAUDE_CODE_AUTO_COMPACT_WINDOW={tokens}")
-    words.append(AGENT)
+    words = [*UNSET, f"LEM_TASK={slug}", AGENT]
     if seat.model:
         words.extend(("--model", seat.model))
     if seat.effort:
@@ -71,11 +62,3 @@ def launch_words(
         words.extend(("--plugin-dir", str(plugin)))
     words.append(f"Read {brief} and follow it.")
     return words
-
-
-def compaction(home: Path, environ: Mapping[str, str]) -> int | None:
-    """The number a session compacts itself at, `handoff.tokens` of the machine's file in
-    Lem's home folder `home`; None for Claude Code's own trigger. The settings refuse a number
-    Claude Code would refuse."""
-    tokens = machine_of(home, environ).handoff.tokens
-    return tokens or None

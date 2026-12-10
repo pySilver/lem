@@ -6,7 +6,8 @@ yes. It runs in the task's own session, with him, and ends with criteria he appr
 lead may not change without the record saying so, and with the hand-over to the build. In a task
 of the night, and in one the key `--auto` opened (`autonomous` in `lem task show SLUG`), it goes
 on without him ("Without him", at the end). A session that ended before the
-end is opened again on his word (a click on the board's row, or `/lem status SLUG`), and the new
+end is opened again on his word (a click on the board's row, or the command its line in a bare
+`/lem` names), and the new
 one goes on from the files these steps write as they go, so each step writes as it comes and never
 after the last question.
 
@@ -38,8 +39,57 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    report: write it word for word into `scout.md` in the task directory, and log `lem task span
    SLUG scout end`, its end. It is the one place where knowledge of the code comes up to you, and
    only as facts for the criteria: you still read no diff and write no code.
-2. **The interview** is a meeting on six things: what the thing is, whether it is needed, why
-   (and why now), for whom, what it affects, and the load it must hold. Each question carries
+2. **The interview.** **Its first questions: careful, and the stop after the plan.** Its first
+   ask opens with two questions, each with Lem's guess as its `Recommended:` line and the guess's
+   option first, before any question on what the thing is; the questions of the next paragraph
+   that are ready go into the same ask, after them:
+
+   ```
+   :::question
+   Careful (a talk on the plan before any code, and the full review before the merge)? Lem's guess: no
+   - [ ] Not careful — the plan is built with no talk, and the review is as large as the change needs
+   - [ ] Careful — a talk on the plan before any code, the full review, and the merge as any other
+   Recommended: Not careful
+   Why: the read names no topic of what must never go wrong
+   :::
+
+   :::question
+   Stop after the plan for your read, or build? Lem's guess: build
+   - [ ] Build — the lead builds after the plan, with no stop
+   - [ ] Stop after the plan — the lead stops at the committed plan for your read
+   Recommended: Build
+   Why: you did not ask for the plan only
+   :::
+   ```
+
+   The careful guess is the read's: "Careful", with its topic in the `Why:` line, when the read
+   named one (`shape.careful` in `lem task show SLUG`), else "Not careful". The stop's guess is
+   "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), else
+   "Build", the default. One answer of his that keeps the guesses ("yes", "ok", Approve) keeps
+   both; he changes one in the same answer ("careful, and build"). When the record already holds
+   his careful word (`owner_careful` in `lem task show SLUG`: his words in the ask, or his "make it
+   careful" after the first line), ask no careful question: say in one line "SLUG is careful by
+   your word.", and log nothing new for it, since nothing clears his mark and a "not careful"
+   against it would be a line of the pull request that took no effect.
+   Take his answers as they come, before the next question:
+   - log each, as his: careful with `lem decisions log SLUG --by owner --what "whether the task is
+     careful" --chose "careful until its merge" --why "HIS ANSWER"`, which marks the task careful
+     until its merge (`stages/correct.md`, "His careful word"); "not careful" with `--chose "not
+     careful"`, never a `--chose` that starts with "careful", which would mark it; and the stop
+     with `--what "the stop after the plan" --chose "build"` or `--chose "stop after the plan"`;
+   - then the read again, with the words of the read before (`lem task show SLUG`: the type, its
+     reason, the track, `--then interview`, and its order and the tasks it waited for when it has
+     them), `--wait interview`, and: each `--careful` topic of the read before
+     for careful, none for "not careful", which takes the read's topics off; `--plan-only` for the
+     stop, `--build` for build, which clears a stop his ask asked for. Its `say` is the first line
+     again: do not say it.
+   His "not careful" is his word on the request only. The lead still reads its plan against the
+   topics (`stages/plan.md`, step 2), and the review reads the diff against them: when either finds
+   a topic in reach, the task is careful again, and the pull request says his answer and why it
+   became careful. The pull request lists his two answers as his decisions.
+
+   **The questions on the thing.** The interview is a meeting on six things: what the thing is,
+   whether it is needed, why (and why now), for whom, what it affects, and the load it must hold. Each question carries
    your own guess, first among its options, so that he reacts and does not compose. Every
    question goes through `ask-owner`. While the task runs with him it waits in this session
    alone, and his Inbox gets nothing of it, also when he leaves the Mac; you write it in one of
@@ -352,8 +402,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 
 1. Each question of the interview takes your guess, first among its options, logged with `lem
    decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why WHY`, and put no
-   ask: `lem ask put` refuses one (`autonomous`, `ask-owner`). Then end the questions as step 3
-   says.
+   ask: `lem ask put` refuses one (`autonomous`, `ask-owner`). The first two of step 2 are such
+   questions: careful takes the read's guess, logged as `--what "whether the task is careful"`
+   with `--chose "not careful"`, or with `--chose "careful: TOPIC"` when the read named one, and
+   the read stays as it is; the stop takes build, logged as `--what "the stop after the plan"
+   --chose "build"`, since an autonomous task never stops at its plan. The pull request lists both
+   as decisions of Lem's. Then end the questions as step 3 says.
 
    **His note on the criteria**, when a reply of his in the criteria's open question carries one
    (a task that went on without him in its middle, on the release before), is listed by `lem ask

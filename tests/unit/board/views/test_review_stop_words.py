@@ -1,12 +1,11 @@
 """The board's words for the review's stop
 (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 3; criterion 4): the task waits
-for the owner's answer, so its row, its card's state, its head and the picker say so, where any
+for the owner's answer, so its row, its card's state and its head say so, where any
 other block of a stopped session keeps "Blocked"."""
 
 from typing import TYPE_CHECKING
 
 from fakes.records import MOMENT, record
-from lem.addons.picker import words as picker_words
 from lem.board.views import owed, standing
 from lem.board.views.panel import heads
 from lem.board.views.world import Seen
@@ -66,11 +65,9 @@ def test_criterion_4_the_stopped_task_stands_as_waiting_for_the_owner() -> None:
     assert standing.standing(other, owed.of_task(world(other), SLUG)).label == "Blocked"
 
 
-def test_criterion_4_the_card_and_the_picker_name_the_owners_answer() -> None:
+def test_criterion_4_the_card_names_the_owners_answer() -> None:
     assert heads.now_head(stopped()) == (
         "The review stopped it after rounds that kept leaving a must-fix: it waits for "
         "your answer"
     )
     assert heads.now_head(blocked()) == "Its session stopped: it waits for your word"
-    assert picker_words.state_words(stopped().record.task) == "Waits for you"
-    assert picker_words.state_words(blocked().record.task) == "Blocked"

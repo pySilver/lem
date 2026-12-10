@@ -15,12 +15,13 @@ import msgspec
 from lem.board import install
 from lem.board.facts import Facts
 from lem.board.serve_file import SERVE
-from lem.cli.doctor.picker import stable_lem
 from lem.cli.doctor.row import OPTIONAL, Row
 from lem.kernel import paths
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.cli.doctor.look import Look
 
 SERVER_USED_FOR = (
@@ -28,6 +29,19 @@ SERVER_USED_FOR = (
     "owner's phone through his tailnet (`lem serve door on`, one time); the first Claude "
     "Code session in a repository that uses Lem starts it"
 )
+
+
+def stable_lem(look: Look) -> Path | None:
+    """The path of this app's command `lem` that outlives an update, or None when the app has
+    none beside its Python."""
+    home = look.prefix.resolve()
+    for brew in look.brews:
+        opt = brew / "opt" / "lem"
+        command = opt / "bin" / "lem"
+        if command.is_file() and home.is_relative_to(opt.resolve()):
+            return command
+    own = look.executable.parent / "lem"
+    return own.resolve() if own.is_file() else None
 
 
 def running(look: Look) -> Facts | None:
@@ -43,7 +57,7 @@ def running(look: Look) -> Facts | None:
         raise Refusal(
             "serve-file",
             f"{path} does not read: {error}",
-            f"lem serve stop, or remove {path} when no server runs",
+            f"lem serve restart, or remove {path} when no server runs",
         ) from error
     return facts if alive(facts.pid) else None
 

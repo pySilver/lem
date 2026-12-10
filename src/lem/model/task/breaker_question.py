@@ -13,7 +13,7 @@ if TYPE_CHECKING:
     from lem.records.holds import BreakerHold
     from lem.records.task import Task
 
-OPTIONS = ("help", "park", "drop")
+OPTIONS = ("help", "drop")
 
 
 def asked(task: Task, hold: BreakerHold) -> Question:
@@ -22,7 +22,7 @@ def asked(task: Task, hold: BreakerHold) -> Question:
     return Question(
         id=f"breaker:{task.slug}:{hold.number}:{stamp}",
         topic="breaker",
-        question=f"Breaker {hold.number} of {task.slug}: help, park or drop the task?",
+        question=f"Breaker {hold.number} of {task.slug}: help or drop the task?",
         options=OPTIONS,
         asked=hold.since,
     )

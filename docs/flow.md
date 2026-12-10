@@ -9,15 +9,16 @@ step.
 with the request goes to the task too, in `.lem/state/tasks/<task>/media/`. A task has one session
 at a time. On the standard track, Lem opens a new session for each phase: the shape with you, the
 build, the landing. The fast track is one session to its merge. Say "hand off" for a fresh session
-at any time. Inside a phase, Claude Code compacts the session at 600,000 tokens of context, or at the
-number of [`handoff.tokens`](settings.md#configlemmachinetoml).
+at any time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
 
 ## The first line
 
 The session of the task, and the one where you typed the request, first say the type, the track,
 and what you must do. The type is a Conventional Commits type such as `feat`, or
-`question`, which commits nothing. In doubt, Lem asks one question, with its guess.
-`/lem standard-track` and `/lem be-careful` correct the line.
+`question`, which commits nothing. In doubt, Lem asks one question, with its guess. The line ends
+with "Wrong read? Say so here." Your own words correct it: "make it careful" makes the task careful
+until its merge, and "take the standard track" gives it an interview. Lem says the change back in
+one line.
 
 ## The fast track
 
@@ -26,15 +27,29 @@ a rename, a version bump.
 
 1. Lem writes the rule as one acceptance criterion, and approves it for you. When another person
    wrote the ticket, the criterion waits for your yes, except in a night task.
-2. One builder makes the change, with a test when the behavior changes. Before its first edit and
+2. Before the builder starts, Lem asks one line: "I read this as one plain change, not careful:
+   the fast track. Go? (y / n / careful)". "y" starts the builder. "n" gives the task the
+   standard track. "careful" keeps the one builder and gives the change the full review. Its pull
+   request is then not green, and you merge it. The approval of a ticket's criterion asks the
+   same three answers in its line. An autonomous task asks nothing: it takes the fast track and
+   not careful as decisions of Lem's. The pull request says each answer, and who gave it.
+3. One builder makes the change, with a test when the behavior changes. Before its first edit and
    its report, it finds the other open tasks on the same files, and its report names them.
-3. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
+4. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
 
 When the request does not fit, the builder stops, and the standard track starts.
 
 ## The standard track
 
-1. **Interview, if needed.** It is a meeting about what the change is, if you need it, why, for
+1. **Interview, if needed.** Its first two questions come before all others, each with Lem's
+   guess. "Careful (a talk on the plan before any code, and the full review before the merge)?"
+   has the guess yes when Lem's read names a topic of what must never go wrong. "Stop after the
+   plan for your read, or build?" has the guess build, the default, or stop when your request
+   said "plan only". One answer, such as "yes", keeps both guesses. You can change one in the
+   same answer: "careful, and build". The pull request says your two answers. An
+   [autonomous task](when-lem-needs-you.md#an-autonomous-task) asks neither: it takes each guess
+   as a decision of Lem's, and the pull request lists both.
+   Then the interview is a meeting about what the change is, if you need it, why, for
    whom, what it affects, and its load. Each question comes with its guess. The questions that are ready at one time come together.
    Lem asks for the load figures that are missing, for example rows or requests and how fast
    they grow. A change with no load gets "No load" and the reason. Lem keeps the load with the
@@ -92,7 +107,9 @@ writes a test that fails, and finds the cause. Then:
 
 Your settings list what must never go wrong as topics, such as "a customer is charged the wrong
 amount". A change that can affect one is careful, also in doubt. Every reviewer reads a careful
-change. The merge agent merges it when it finds it right, as any green change
+change. Your "not careful" in the interview takes off the read of your request. The plan and the
+review still read the change against the topics. When one of them finds a topic, the task is
+careful, and the pull request says your answer and why the task became careful. The merge agent merges it when it finds it right, as any green change
 ([The merge review](merge.md#the-merge-review)). Then you read it after the merge.
 
 ## The checks and the review

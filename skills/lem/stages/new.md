@@ -22,9 +22,7 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    open of step 3 takes `--ticket` and `--plan-only`. When the settings have no tracker, say that
    this project has none, and ask the owner for the ask in his words. When `lem task list` already
    lists a task with this ticket that is not `dropped` or `answered`, open no second one: say
-   which task it is and where it stands. Words that ask to see a ticket ("show me MBZ-12") never
-   reach this step: they take the tracker's "read" and open no task (`SKILL.md`, "What his plain
-   words reach").
+   which task it is and where it stands.
 2. **The slug.** Two to five plain words that say what the owner gets ("report-dates-stay-whole"),
    never a code. A slug that a `landed`, an `answered` or a `dropped` task has is taken, since that
    task's files stay under it (past `state.keep_days`, its small record alone), and so is the slug
@@ -194,7 +192,10 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    decisions log SLUG --by owner --what "the order of the ask" --chose "no order" --why "his
    answer" --words "HIS WORDS"`, and step 7 still reads the need. An answer that still names no
    task you can tell holds the task for him, as below. One question at most; his answer settles
-   it, and you go on. A clear read asks nothing. In an autonomous task (`autonomous` in `lem task
+   it, and you go on. A clear read for the standard track asks nothing here: its interview asks
+   careful and the stop after the plan first (`stages/interview.md`, step 2). A clear read for the
+   fast track asks nothing here either: its one line comes before its builder starts
+   (`stages/start.md`, step 4). In an autonomous task (`autonomous` in `lem task
    show SLUG`), a night's too, ask nothing: take the standard track, and careful in doubt, and log
    each other guess with `lem decisions log SLUG --by lem`. Its order asks and holds nothing
    either: when more than one open task fits his words, the read queues it after each of them
@@ -363,13 +364,14 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
      ```
 
    - an investigation: step 1 of `stages/investigate.md`, after the worktree, then its step 2;
-   - the fast track: its read, its worktree on the branch TYPE/SLUG, and the state `building`,
-     each one command, then its step 4 and step 3 of "The fast track" below:
+   - the fast track: its read and its worktree on the branch TYPE/SLUG, each one command, then
+     `stages/start.md`, step 4, which asks the fast track's one line while the task is still in
+     its shape, moves it to `building` after his answer (its step 3) and starts its builder, and
+     step 3 of "The fast track" below:
 
      ```bash
      lem task read SLUG --type TYPE --why "WHY" --track small --then fast
      lem task worktree SLUG
-     lem task move SLUG building
      ```
 
      For a ticket or an item somebody else wrote, in a task of the day, the read is the wait for his
@@ -389,13 +391,16 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    track and a careful topic are in no other line, and it is where he corrects your read. On the
    fast track it reads `docs: "the README says receive, not recieve". Branch
    docs/readme-receive-typo. Fast track: one builder, the checks, one read, then the pull request.
-   Nothing waits for you. Wrong read? /lem standard-track, /lem be-careful.` A task that waits by
-   his order says so on every track, in place of "Nothing waits for you" on the fast track, before
+   One question to you comes before the builder starts: go, the standard track, or careful. Wrong
+   read? Say so here.` In another session, its last words name the
+   task: `Wrong read? Say so, and name readme-receive-typo.` A task that waits by
+   his order says so on every track, in place of the one question on the fast track, before
    the steps of its track, which run when the wait ends: `feat: "the export keeps the notes in
    their order". Branch feat/export-notes-in-order. It waits for gift-note-in-export, as you said;
    "start export-notes-in-order now" starts it before that. Then the standard track: an interview
    here, then acceptance criteria for your yes. After that it runs to the pull request without you.
-   Wrong read? /lem be-careful.` A task that waits by a need says `It waits for gift-note-in-export, and
+   Wrong read? Say so here.` His words that correct it ("make it careful", "take the standard
+   track") are `stages/correct.md`, said back in one line. A task that waits by a need says `It waits for gift-note-in-export, and
    starts when that task lands or is answered.` in the same place. The first line of a task held
    for his order comes with his answer, one time. A read that prints no `say` for a task of the
    day, other than that hold, names no path: look at its options again. A decision you took for
@@ -408,7 +413,9 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
 
 One criterion, his own sentence made exact, nothing careful and no question open: one builder makes
 it, the landing checks it and one read reviews it, and it waits for nothing but a task that step 7
-puts it after and, for a ticket or an item somebody else wrote, his yes to that criterion. It stays
+puts it after, his answer to its one line before its builder starts (`stages/start.md`, step 4),
+and, for a ticket or an item somebody else wrote, his yes to that criterion, which the same line
+asks. It stays
 in this session from the request to the merge, with no fresh agent at a phase: a fresh session
 starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20), which a typo must not pay three times. A task that step 7 queues closes this session
 there once he leaves it; when the wait ends, the board's server opens a session for it, or wakes
@@ -446,7 +453,11 @@ queued task").
      Say its `say`, which tells him that the criterion waits for his yes. Then show him the
      criterion as `criteria.md` has it, its case with it, and put it to him through `ask-owner`,
      as the criteria's ask: for the fast track's one criterion it is a line, "Approve the criteria
-     of SLUG?", with a bare Yes and No, and nothing goes to his Inbox. A yes to one criterion he
+     of SLUG?", with a bare Yes and No, and nothing goes to his Inbox. Say the fast track's one
+     line with it, so that one answer settles both: "Approve the criteria of SLUG? Fast track, not
+     careful. (y / n / careful)". His "y" is his yes and his answer to the line; his "careful" is
+     his yes and his careful word; each is logged as `stages/start.md`, step 4, says, which then
+     asks nothing more. His "n" is his No, below. A yes to one criterion he
      can read above it is a fixed choice with no other context, so it stays in the conversation,
      as a yes to a guess does in the interview (`stages/interview.md`, step 2). The board shows
      the same wait in "Waits for you". His yes, typed here, is his approval,
@@ -458,7 +469,7 @@ queued task").
      reply says "Yes". His No with no words asks him what the criterion should say, where the
      criterion waits.
      His "standard", or a change that makes it more than one plain change, takes the standard
-     track as `/lem standard-track` does.
+     track (`stages/correct.md`, "His word for the standard track").
    - *A task on the night's path* (the night opened it): `lem criteria approve SLUG --file
      TASK_DIR/criteria.md --alone`, and its builder starts with no wait. Its pull request is then
      not green, since he did not approve the criterion, and the merge agent calls him.

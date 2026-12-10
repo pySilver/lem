@@ -372,6 +372,11 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--plan-only": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [
@@ -554,28 +559,6 @@
               ],
               "value": false,
               "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "slug",
-              "count": "1"
-            }
-          ]
-        },
-        "park": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--why": {
-              "aliases": [],
-              "value": true,
-              "required": true
             }
           },
           "positionals": [
@@ -2910,18 +2893,6 @@
           },
           "positionals": []
         },
-        "stop": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
         "restart": {
           "options": {
             "--help": {
@@ -3062,18 +3033,6 @@
               "count": "1"
             }
           ]
-        },
-        "peers": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
         }
       },
       "subcommand_required": true
@@ -3977,23 +3936,6 @@
       },
       "subcommand_required": true,
       "default": "ask"
-    },
-    "picker": {
-      "options": {
-        "--help": {
-          "aliases": [
-            "-h"
-          ],
-          "value": false,
-          "required": false
-        },
-        "--list": {
-          "aliases": [],
-          "value": false,
-          "required": false
-        }
-      },
-      "positionals": []
     },
     "help": {
       "options": {

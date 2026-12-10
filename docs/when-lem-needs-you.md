@@ -5,7 +5,8 @@
 A task usually needs you at three points:
 
 1. **The shape**, on the standard track: an interview if needed, and your yes to the acceptance
-   criteria when [the task needs it](flow.md#the-standard-track).
+   criteria when [the task needs it](flow.md#the-standard-track). The first questions of the
+   interview ask if the task is careful and if it stops after the plan, each with Lem's guess.
 2. **A stop**: a [circuit breaker](#the-circuit-breaker) stops a task and leaves a document for
    you, or [the review's stop](#the-reviews-stop) asks you how to continue.
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
@@ -15,7 +16,9 @@ A task usually needs you at three points:
 `--auto` [runs without you](#an-autonomous-task) up to its pull request. A task can also need you
 at other times:
 
-- On the fast track, the one criterion of a ticket that another person wrote waits for your yes.
+- On the fast track, one line asks you before the builder starts: go, the standard track, or
+  careful ([The fast track](flow.md#the-fast-track)). For a ticket that another person wrote, the
+  same line asks your yes to its one criterion.
 - A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`.
   [A plan to read](#a-plan-to-read) tells how you answer.
 - When the session of a task does no work for 45 minutes, the board server sends it the message
@@ -53,7 +56,7 @@ and a task of the [night](night.md) run without you. In a talk, the question sho
 Mac, in one of two forms:
 
 - **A line** in the terminal of the session: a yes or no to the guess of the task, or a value that
-  you type. The one criterion of the fast track is a line too.
+  you type. The question of the fast track is a line too.
 - **A page** of Plannotator over the session of the task: options, a picture, a chart, the
   acceptance criteria, or more than one question. The page does not take the focus, and the
   sidebar of agterm shows that the session waits for you.
@@ -240,12 +243,11 @@ Answer in its thread in the Inbox, or type your answer in the session of the tas
 - **An option**, such as "A": your decision. The session records it and builds it.
 - **Help**, or your own words in the Inbox: you talk it through with the session of the task. The
   task goes on from what you decide.
-- **Park**, `/lem park <task>`: the task stops, and nothing is merged. The worktree, the branch
-  and the files stay.
 - **Drop**, or `/lem drop <task>`: the task ends, and nothing is merged. The worktree goes, and the
   files and the commits of the branch stay.
 
-`/lem resume <task>` opens the talk again after a park or a drop. After
+`/lem resume <task>` opens the talk again after a drop. It also brings back a task that you
+parked with an older release of Lem. After
 [`state.keep_days`](settings.md#state), Lem cannot resume a dropped task: type `/lem` and its
 request to start a new task.
 
@@ -327,9 +329,18 @@ Three messages in your Inbox ask you nothing:
 
 ## What waits for you
 
-Type `/lem` for the board and one list. Each task that waits for you is one entry, with its
-things under it. A question that a task asks after your yes is not on the list: the Inbox shows
-it.
+Type `/lem` for one list, at once. Each thing that waits for you is one line: the task, what
+waits, and where you answer it. That place is the session of the task, its thread in your Inbox,
+or the address of the pull request. For example:
+
+```text
+gift-note-in-export: Approve the criteria. In the session of gift-note-in-export.
+export-dates: Merge the pull request #44. At https://github.com/OWNER/REPO/pull/44.
+```
+
+With nothing that waits, the line is "Nothing waits for you." When Lem cannot see the sessions or
+GitHub, a last line says so. A question that a task asks after your yes is not on the list: the
+Inbox shows it.
 
 The most urgent thing comes first: breakers and stopped sessions, then questions and other waits,
 then plans to read, then merges. In a group, the oldest wait comes first.
@@ -356,7 +367,7 @@ thing. Click a row to go to the session of its task.
 - **Code check**: agents read the criteria against the code before your yes, to find obstacles.
 - **Lem's read**: the option that the session thinks is best. Lem acts on it only on your answer.
 - **Breaker**: the circuit breaker. It stops one task and asks you how to continue.
-- **Help**, **Park**, **Drop**: your answers to [a breaker](#the-circuit-breaker), with each
+- **Help**, **Drop**: your answers to [a breaker](#the-circuit-breaker), with each
   option of its document.
 - **Repair**, **Merge**, **Drop**: your three answers to [the review's stop](#the-reviews-stop).
 - **Build**: builders, the tester and the writer start.

@@ -15,8 +15,7 @@ if TYPE_CHECKING:
 type Lines = tuple[str, ...]
 
 # The question of a breaker whose document names no option (`breaker_ask.py` asks the options
-# of one that does), and what Help does. Park left the card (criterion 13 of
-# `docs/plans/2026-12-07-explainer-at-each-approval.md`); `/lem park SLUG` stays a command.
+# of one that does), and what Help does. A breaker offers help and drop only.
 BREAKER = "Help or Drop?"
 HELP = (
     "Help — you talk it through with the task's session, and the task goes on from what you "

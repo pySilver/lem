@@ -10,7 +10,7 @@ if TYPE_CHECKING:
 
 
 def owner_says(record: Record) -> tuple[str, ...]:
-    """The owner's careful word as `/lem be-careful` records it."""
+    """The owner's careful word as his "make it careful" records it."""
     return ("the owner says so",) if record.task.owner_careful else ()
 
 

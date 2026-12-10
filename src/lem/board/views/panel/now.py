@@ -16,9 +16,7 @@ if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
 
-BREAKER = (
-    "Its document is the first card above: read it, then help, park or drop the task."
-)
+BREAKER = "Its document is the first card above: read it, then help or drop the task."
 
 
 def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:

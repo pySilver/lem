@@ -3,9 +3,15 @@
 home file that holds them loads with no error and Lem does not change it, and `lem doctor` names
 each such table and its file as a note, an optional row and never a failure, that has no effect
 now, that the owner can remove, and that no other setting replaces. The code of the pick by time
-and of the stamp, which the owner parked on 2026-12-03, stays gone."""
+and of the stamp, which the owner parked on 2026-12-03, stays gone.
+
+`[handoff]` of the machine's file does nothing too
+(`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, criterion 9 and task 2): a
+`machine.toml` that holds it loads with any number of 0 or more, a set of its key from habit still
+writes it, and `lem doctor` names it in that file the same way, with no row of its number."""
 
 import importlib.util
+import tomllib
 from typing import TYPE_CHECKING
 
 import pytest
@@ -137,6 +143,47 @@ def test_doctor_names_no_old_table_of_a_home_file_that_holds_none(
     assert not [
         row for row in gathered(stage.look()) if row.name == old_settings.PARKED
     ]
+
+
+def test_a_machine_file_with_handoff_under_the_old_floor_loads_and_doctor_names_it(
+    tmp_path: Path,
+) -> None:
+    stage = Stage(tmp_path)
+    body = "# mine\n[handoff]\ntokens = 5\n"
+    path = stage.write("config/lem/machine.toml", body)
+    found = given(tmp_path / "load", machine=body).loaded()
+    assert found.settings.load.start == 40
+    rows = gathered(stage.look())
+    row = named(rows, "settings table [handoff]")
+    assert (row.need, row.found, row.line) == ("optional", False, None)
+    assert row.detail == (
+        f"[handoff] in {path} has no effect now. The owner can remove it, and no other "
+        "setting takes its place."
+    )
+    assert row not in failing(rows)
+    assert not [row for row in rows if "handoff tokens" in row.name]
+    assert old_settings.parked_rows(stage.look()) == (row,)
+    assert path.read_text(encoding="utf-8") == body
+
+
+def test_a_set_of_handoff_from_habit_writes_and_doctor_names_the_table(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path)
+    asked = Asked(
+        key="handoff.tokens",
+        word="50000",
+        scope=Scope.machine,
+        folder=setup.checkout,
+        environ=setup.environ,
+    )
+    set_setting(asked)
+    written = (setup.home / "machine.toml").read_text(encoding="utf-8")
+    assert tomllib.loads(written) == {"handoff": {"tokens": 50000}}
+    stage = Stage(tmp_path / "doctor")
+    stage.write("config/lem/machine.toml", "[handoff]\ntokens = 50000\n")
+    names = [row.name for row in old_settings.parked_rows(stage.look())]
+    assert names == ["settings table [handoff]"]
 
 
 @pytest.mark.parametrize("module", GONE)

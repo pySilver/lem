@@ -41,7 +41,7 @@ class OwnerHold(Tagged, tag="owner", frozen=True, kw_only=True):
 
 
 class BreakerHold(Tagged, tag="breaker", frozen=True, kw_only=True):
-    """Breaker `number` waits for his help, park or drop."""
+    """Breaker `number` waits for his help or drop."""
 
     number: int
     since: Moment

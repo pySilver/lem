@@ -44,9 +44,10 @@ A [careful](flow.md#careful) change gets the full review. The merge agent merges
 finds it right, as any green change. It calls you for the same reasons as for any change. Some
 of these reasons are a defect that the review missed, your eye, a criterion to change, and a
 change you did not ask for. A builder closes its first gap, such as a missing test, and a fresh
-merge agent reads the checked commit. A second gap calls you. After `/lem be-careful <task>`,
-that task gets the full review. After "I review this one" or `/lem i-review <task>`, you merge
-that task, but its review and its checks do not change. Nothing removes this word. You also
+merge agent reads the checked commit. A second gap calls you. After your "make it careful",
+that task gets the full review. After "I review this one" or `/lem hold-merge <task>`, you merge
+that task, but its review and its checks do not change. Nothing removes this word. In this
+release, `/lem i-review <task>` still does the same, and Lem gives you its new name. You also
 merge each [autonomous task](when-lem-needs-you.md#an-autonomous-task).
 A careful
 change that the merge agent merged is in **Done**, and its Overview shows the merge review.

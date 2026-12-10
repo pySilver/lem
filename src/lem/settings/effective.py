@@ -61,6 +61,7 @@ class Effective(Table, frozen=True, kw_only=True):
     load: Load = Load()
     serve: Serve = Serve()
     peers: dict[Host, Port] = msgspec.field(default_factory=dict)
+    # Read by nothing, so that a machine's file that holds it loads; 0.4.29 or later may drop it.
     handoff: Handoff = Handoff()
     corrections: Corrections = Corrections()
 

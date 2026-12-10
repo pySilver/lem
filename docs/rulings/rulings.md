@@ -58,9 +58,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 - **agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill
   plannotator-visual-explainer are required.**
-  agterm is a hard dependency: Lem does not run outside it. "If one decide to use opionated approach
-  then Plannotator beign open become a requirement"; the skill is a "hard requirement for now".
-  agdoc and plannotator-tui are recommended, and Lem installs one only on a developer's yes.
+  Lem does not run outside agterm. "If one decide to use opionated approach then Plannotator beign
+  open become a requirement"; the skill is a "hard requirement for now". plannotator-tui is
+  recommended, installed on a developer's yes only; agdoc goes: "I cant see it in lem usage now".
   (2026-11-14, 2026-11-15, 2026-11-17 and 2026-11-18, 2026-12-03, 2026-12-05, 2026-12-07)
 - **Lem takes four things from Plannotator and no more: a question, a message, a page at the Mac,
   and his reply.** No card, no Grid, no routine and no Swarm: a narrow joint breaks less when
@@ -82,9 +82,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Lem tells the type of a request, asks when it is unclear, and a bug is investigated first.** The
   type is a Conventional Commits type or `question`, from the ask's words alone (the form is the
   session's). (2026-11-16)
-- **The first line is where he corrects Lem's read of a request.** A clear read asks nothing; a read
-  Lem cannot settle (the size, the type, careful) asks one line in the terminal with its guess,
-  before any agent starts, and a task of the night takes the safer read. (2026-11-18)
+- **The first line is where he corrects Lem's read of a request, and Lem asks early what is his,
+  with its guess.** "This careful can be asked in initial interview with prediction": an
+  interview first asks careful and the stop after the plan, build the default, and a fast read asks
+  its track and careful in one line; an autonomous task takes each guess. (2026-11-18, 2026-12-07)
 - **The two tracks are the fast track and the standard track.** A text for a person says "the fast
   track" and "the standard track"; "size" means files and changed lines only, and "full" means the
   review only. The records keep their words: `Size: small|full`, `--small`, `prompts/small.md`.
@@ -96,10 +97,13 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A task order in his words stays.** A task also waits when his words put it after another task,
   as after X or when X lands; a lead never removes that order, and says so in its report when it
   sees no need for it. (2026-11-21)
-- **The rows `plan`, `build`, `read`, `set`, `serve peers` and `serve stop` leave his table of
-  `/lem`, his plain words reach each, and the app keeps its commands.** Words that fit a command
-  and name no task, or fit two rows, get one question in one line with Lem's guess first; in a
-  task's session, "its obvious that the task is implied". (2026-12-05)
+- **The rows `plan`, `build`, `read`, `set`, `status <task>`, `park`, `be-careful` and
+  `standard-track` leave his table of `/lem`, and so do the task picker and the words to see a
+  ticket, set a seat, list the joined computers and stop the board's server.**
+  "Little QA session is more natural than remembering the commands": the board shows one task, and
+  a file holds a seat. Words that fit a command and name no task, or fit two rows, get one line
+  with Lem's guess first; in a task's session, "its obvious that the task is implied".
+  (2026-12-05, 2026-12-07)
 
 ## The interview, the criteria and the personas
 
@@ -263,6 +267,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
   `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
   2026-12-01)
+- **Lem sets no number for a session's compaction: the agent compacts it at its own number.**
+  "Lets not be smarter than model providers here". (2026-12-07)
 - **A step that destroys something while the build runs waits for him, also in an autonomous
   task.** "destructive during the plan execution", not what a merge would cause later.
   (2026-12-01, 2026-12-03, 2026-12-07)
@@ -270,9 +276,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   response should not stop the plan": the agent that asks names the work that waits and goes on
   with the rest; a breaker still stops its task, and a hold keeps its task. (2026-12-01)
 - **A session that Lem opens never takes the focus, also when it asks him a question.** Only his own
-  act selects a session (his pick in the picker, his click in agterm or on the board); one that
-  waits for him shows it by its mark in the sidebar and its row on the board.
-  (2026-11-23, 2026-12-03, 2026-12-05)
+  act selects a session (his click in agterm or on the board); one that waits for him shows it by
+  its mark in the sidebar and its row on the board.
+  (2026-11-23, 2026-12-03, 2026-12-05, 2026-12-07)
 
 ## The board and the pages for him
 

@@ -495,7 +495,6 @@ def test_the_default_verb_takes_a_first_word_that_names_no_verb(
             "--digest",
             "d1",
         ),
-        ("task", "park", "x", "--why", "the owner waits for the vendor"),
     ],
     ids=" ".join,
 )
@@ -615,6 +614,44 @@ def test_the_verbs_of_the_question_page_of_lem_ask_are_gone(
     code, out, err = called(capsys, "ask", verb, "PAGE")
     assert (code, out) == (2, "")
     assert f"No such command '{verb}'" in err
+
+
+@pytest.mark.parametrize(
+    ("argv", "gone"),
+    [
+        (("picker",), "picker"),
+        (("picker", "--list"), "picker"),
+        (("task", "park", "x", "--why", "the owner waits for the vendor"), "park"),
+        (("serve", "peers"), "peers"),
+        (("serve", "stop"), "stop"),
+    ],
+    ids=lambda value: " ".join(value) if isinstance(value, tuple) else value,
+)
+def test_criterion_7_the_picker_park_peers_and_the_servers_stop_are_no_commands(
+    capsys: pytest.CaptureFixture[str], argv: tuple[str, ...], gone: str
+) -> None:
+    """The chord of the task picker that the owner added to agterm's keymap runs `lem picker`,
+    and the app says that it has no such command; so does each of the other three."""
+    code, out, err = called(capsys, *argv)
+    assert (code, out) == (2, "")
+    assert err.startswith("Usage: lem")
+    assert gone in err
+
+
+def test_criterion_7_lem_help_lists_no_picker_no_park_no_peers_and_no_servers_stop(
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    listed = {
+        words: re.findall(
+            r"^  ([a-z-]+)  ", called(capsys, *words, "--help")[1], re.MULTILINE
+        )
+        for words in ((), ("task",), ("serve",))
+    }
+    assert "picker" not in listed[()]
+    assert "park" not in listed[("task",)]
+    assert {"peers", "stop"}.isdisjoint(listed[("serve",)])
+    assert {"resume", "list", "show"} <= set(listed[("task",)])
+    assert {"restart", "join", "leave"} <= set(listed[("serve",)])
 
 
 def test_lem_ask_has_the_verbs_put_show_page_took_and_close(

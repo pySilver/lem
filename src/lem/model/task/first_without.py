@@ -36,4 +36,4 @@ def steps(line: Line, named: str | None) -> Words:
         first = first.replace("Fast", "Then the fast", 1)
     stop = line.task.plan_only and not fast
     after = first_steps.after_that(line) if stop else AUTONOMOUS
-    return (first, after, correction(named, fast=fast))
+    return (first, after, correction(named))

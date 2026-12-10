@@ -11,7 +11,7 @@ Forms: SKILL_DIR/prompts/writing.md (the story, the chart, the table, emphasis).
 -->
 
 > [!IMPORTANT]
-> **The build of SLUG stopped here, and only this task.** WHY IN ONE LINE: the next step cannot be reversed (data, system, person or money), or no option keeps the criterion N he approved. Help with the choice below, `/lem park SLUG`, or `/lem drop SLUG`. `/lem resume SLUG` brings it back after either.
+> **The build of SLUG stopped here, and only this task.** WHY IN ONE LINE: the next step cannot be reversed (data, system, person or money), or no option keeps the criterion N he approved. Help with the choice below, or `/lem drop SLUG`. `/lem resume SLUG` brings it back after a drop.
 
 **THE OUTCOME HE ASKED FOR, AND WHAT STANDS IN ITS WAY, IN TWO SENTENCES.**
 

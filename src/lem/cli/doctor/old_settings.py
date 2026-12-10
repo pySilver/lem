@@ -1,11 +1,13 @@
 """The rows of settings an older Lem left: the repository's file that only onboarding imports,
-the tables `[ask]` and `[auto_pick]` of the home file, which load and do nothing
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 3), and
-`branch.explainer = false`. Each such table in the file is one optional row, a note and never a
-failure: it has no effect now, the owner can remove it, and no other setting takes its place.
-With neither table in the file, no row. While his local or home file still says
-`branch.explainer = false`, a row says that Lem ignores it, since every approval and every pull
-request gets its explainer page, and names the line that removes it; with no such line, no row.
+the tables `[ask]` and `[auto_pick]` of the home file
+(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 3) and `[handoff]` of the
+machine's file (`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, task 2), which load
+and do nothing, and `branch.explainer = false`. Each such table, read in its own file, is one
+optional row, a note and never a failure: it has no effect now, the owner can remove it, and no
+other setting takes its place. With none of the tables in its file, no row. While his local or
+home file still says `branch.explainer = false`, a row says that Lem ignores it, since every
+approval and every pull request gets its explainer page, and names the line that removes it; with
+no such line, no row.
 """
 
 from typing import TYPE_CHECKING
@@ -21,9 +23,14 @@ if TYPE_CHECKING:
 
 NAME = "settings of Lem 0.3"
 PARKED = "old settings tables"
-# The tables of the home file that load and do nothing; release 0.4.29 or later may drop them
-# with their classes (`settings/shared.py:Ask`, `settings/personal.py:AutoPick`).
-TABLES = ("ask", "auto_pick")
+# The tables that load and do nothing, each with the file of Lem's home folder that holds it;
+# release 0.4.29 or later may drop them with their classes (`settings/shared.py:Ask`,
+# `settings/personal.py:AutoPick`, `settings/machine.py:Handoff`).
+TABLES = (
+    ("ask", places.HOME),
+    ("auto_pick", places.HOME),
+    ("handoff", places.MACHINE),
+)
 IGNORED = "branch.explainer"
 
 
@@ -51,22 +58,27 @@ def settings_rows(look: Look) -> tuple[Row, ...]:
 
 
 def parked_rows(look: Look) -> tuple[Row, ...]:
-    """One row for each of `TABLES` that the home file holds, with the file; none for a file
-    that holds neither, or no file."""
-    path = paths.home(look.environ) / places.HOME
-    home = places.shown(path, look.environ)
-    held = files.read(path, home)
-    return tuple(parked_row(table, home) for table in TABLES if table in held)
+    """One row for each of `TABLES` that its file holds, with the file; none for a table its
+    file does not hold, or no file."""
+    found = (parked_in(look, table, name) for table, name in TABLES)
+    return tuple(row for row in found if row is not None)
 
 
-def parked_row(table: str, home: str) -> Row:
-    """The note of the table `table` in the home file `home`."""
+def parked_in(look: Look, table: str, name: str) -> Row | None:
+    """The note of the table `table` when the file `name` of Lem's home folder holds it."""
+    path = paths.home(look.environ) / name
+    shown = places.shown(path, look.environ)
+    return parked_row(table, shown) if table in files.read(path, shown) else None
+
+
+def parked_row(table: str, shown: str) -> Row:
+    """The note of the table `table` in the file `shown`, as a person writes it."""
     return Row(
         name=f"settings table [{table}]",
         need=OPTIONAL,
         found=False,
         detail=(
-            f"[{table}] in {home} has no effect now. The owner can remove it, and no other "
+            f"[{table}] in {shown} has no effect now. The owner can remove it, and no other "
             "setting takes its place."
         ),
         used_for="nothing: Lem loads the table and reads none of its keys",

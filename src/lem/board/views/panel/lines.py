@@ -13,13 +13,12 @@ SAID = "Or type in any session:"
 
 
 def owner_lines(task: Task) -> tuple[Way, ...]:
-    """`/lem park` and `/lem drop` for a breaker, `/lem resume` and `/lem drop` for a park;
-    none for any other task."""
+    """`/lem drop` for a breaker, `/lem resume` and `/lem drop` for a park; none for any other
+    task."""
     slug = task.slug
     drop = Typed(command=f"/lem drop {slug}", does="ends it")
     if isinstance(task.hold, BreakerHold):
-        park = Typed(command=f"/lem park {slug}", does="puts the task aside")
-        return (Way(said=SAID, typed=(park, drop), kind="owner"),)
+        return (Way(said=SAID, typed=(drop,), kind="owner"),)
     if isinstance(task.hold, Parked):
         resume = Typed(command=f"/lem resume {slug}", does="brings it back as it was")
         return (Way(said=SAID, typed=(resume, drop), kind="owner"),)

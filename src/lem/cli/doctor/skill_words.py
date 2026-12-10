@@ -3,14 +3,12 @@ without it, its need and the guide to install it by.
 
 The recipe of the agterm cookbook that Lem needs (the backlog) is required, and it has the
 guide the developer installs it by. A required skill with a recipe names it, and `/lem
-init` follows it on the owner's `install`. agdoc is recommended: no step of Lem makes its page
-since the merge agent's `merge-review.md` took the place of the owner's page of a task (the
-owner's ruling of 2026-11-20).
+init` follows it on the owner's `install`.
 """
 
 import msgspec
 
-from lem.cli.doctor.row import RECOMMENDED, REQUIRED, Need
+from lem.cli.doctor.row import REQUIRED, Need
 from lem.cli.doctor.tool_words import COOKBOOK, MAILBOX_RECIPE
 
 # How revmux's README installs its skill for Claude Code (revmux 0.2.7, read on 2026-11-27).
@@ -41,16 +39,6 @@ REVMUX = Skill(
     ),
     guide=REVMUX_SKILLS,
     recipe=REVMUX_SKILLS,
-)
-AGDOC = Skill(
-    name="agdoc",
-    used_for=(
-        "a page about an issue, a plan or a change that the owner asks for himself, to "
-        "read in agterm"
-    ),
-    without_it="no step of Lem needs it; the owner has no page of his own to ask for",
-    need=RECOMMENDED,
-    guide=f"{COOKBOOK}html-doc-overlay",
 )
 BACKLOG = Skill(
     name="backlog",

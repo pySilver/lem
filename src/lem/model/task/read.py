@@ -11,6 +11,10 @@ since its session decides it (`decide_dropped.py`). A feature's parts stay in it
 waits for each part that has not ended (`read_parts.py`), but a part that was dropped in a
 feature that runs without him: its session decides that one too. What a read again keeps of the read
 before is `read_again.py`'s.
+
+`--plan-only` and `--build` record the owner's answer to the stop after the plan, which the first
+questions of an interview ask with Lem's guess; a task that runs without him takes the build and
+asks nothing, so `--plan-only` is refused there (`read_unasked.py`).
 """
 
 from types import MappingProxyType
@@ -55,12 +59,15 @@ WAITS = MappingProxyType(
 class Queue(Frozen, frozen=True, kw_only=True):
     """What the read asks of the queue and of the owner: the tasks it waits for, his order in
     his words, what waits for his answer, and for the read's one question its words, which the
-    hold's line keeps so that his row, his Inbox and a session that takes the task up show it."""
+    hold's line keeps so that his row, his Inbox and a session that takes the task up show it;
+    and his answer to the stop after the plan, `stop`: True for the stop (`--plan-only`), False
+    for the build (`--build`), None to keep the record's stop as it is."""
 
     after: tuple[str, ...] = ()
     order: str | None = None
     wait: Wait | None = None
     question: str | None = None
+    stop: bool | None = None
 
 
 def parts_of(task: Task, named: Iterable[Task]) -> Parts:
@@ -99,6 +106,7 @@ def refusal(
         table.held_refusal(task, task.status)
         or read_question.refusal(queue.wait, queue.question)
         or read_unasked.refusal(task, queue.wait, order_held=order_held)
+        or read_unasked.stop_refusal(task, stop=queue.stop)
     )
     if held is not None:
         return held
@@ -183,12 +191,12 @@ def read(
     now: Moment,
     parts: Parts,
 ) -> Record:
-    """The record with its shape (`read_again.kept` makes it from the read before), its
-    queue, its parts kept, and what waits for the owner now: a criteria wait whose question
-    holds the mark of the text his page showed stays, unless the read asks another wait of
-    him."""
+    """The record with its shape (`read_again.kept` makes it from the read before), the
+    owner's answer to the stop after the plan (`stopped`), its queue, its parts kept, and what
+    waits for the owner now: a criteria wait whose question holds the mark of the text his page
+    showed stays, unless the read asks another wait of him."""
     marked = read_again.marked_wait(record.task, queue.wait)
-    shaped = replace(record, task=replace(record.task, shape=shape))
+    shaped = replace(record, task=stopped(record.task, shape, stop=queue.stop))
     record = queued(shaped, queue, now, parts)
     if not queue.after and queue.order is not None:
         return holds.waiting(record, on="order", line=ORDER_WAIT, now=now)
@@ -199,3 +207,16 @@ def read(
         line = read_question.line_of(WAITS[wait], queue.question)
         return holds.waiting(record, on=wait, line=line, now=now)
     return replace(record, task=replace(record.task, hold=None))
+
+
+def stopped(task: Task, shape: Shape, *, stop: bool | None) -> Task:
+    """The task with its shape and the owner's answer to the stop after the plan: `--plan-only`
+    sets the stop, `--build` clears it and the word of Lem 0.4.26 that set it, as his build does
+    (`build_word.py`), and a read with neither keeps the stop as the record holds it, so that a
+    read again for another reason does not clear a stop he chose."""
+    shaped = replace(task, shape=shape)
+    if stop is None:
+        return shaped
+    if stop:
+        return replace(shaped, plan_only=True)
+    return replace(shaped, plan_only=False, plan_only_word=False)

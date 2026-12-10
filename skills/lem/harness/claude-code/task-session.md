@@ -15,7 +15,7 @@ that runs with `already: true`. It writes `session.md` into the task directory a
 agterm's own words:
 
 ```bash
-agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG CLAUDE_CODE_AUTO_COMPACT_WINDOW=N claude \"Read TASK_DIR/session.md and follow it.\"'"
+agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG claude \"Read TASK_DIR/session.md and follow it.\"'"
 ```
 
 then `agtermctl session move --to bottom`, and never `agtermctl session select`: the task's session
@@ -31,8 +31,8 @@ installed, Claude Code 2.1.330) showed:
   session and its companions, and `--to top` before the owner's first session. A companion,
   `session new --parent` or `session overlay open --companion` (`lem board`), went after the last
   companion of its session with no move.
-- `session new` takes no environment, so the two variables are in the launch line, and `ps eww`
-  showed the variable in the Claude process. A builder inherits both.
+- `session new` takes no environment, so `LEM_TASK` is in the launch line, and `ps eww`
+  showed the variable in the Claude process. A builder inherits it.
 - `LOGIN_SHELL` is the owner's login shell by absolute path (`dscl . -read /Users/NAME UserShell`):
   agterm starts the command with its own `PATH`, and only the login shell finds `claude` the way
   the owner's terminal does. The line passes no flag that widens the session's permissions.
@@ -77,15 +77,14 @@ started and typed `/lem retro` into keeps its session. With no `AGTERM_SESSION_I
 `--session` it refuses with "no session to close", and a session gone from agterm's tree is exit 0
 with `"closed": false`. Not run yet in a session a real job opened.
 
-## The context's number
+## The compaction
 
-`N` is `[handoff] tokens` of `~/.config/lem/machine.toml`, the owner's number for all his
-repositories: 600,000 when the file has none, written with `lem settings set handoff.tokens N --machine`
-and shown by `lem doctor`. With 0 Lem sets nothing, and Claude Code compacts at its own trigger,
-"at about 967K tokens by default" on a 1M window (Claude Code's model-config page, read
-2026-11-21). Claude Code refuses a window under 100,000, and so does Lem. Past the number Claude
-Code compacts the session by itself; background commands and background subagents keep running
-through it (the context-window page, read 2026-11-21). The plugin brings two hooks for it, which
+The launch line sets no number for the compaction: Claude Code compacts the session at its own
+trigger, "at about 967K tokens by default" on a 1M window (Claude Code's model-config page, read
+2026-11-21), and Lem sets none (the owner, 2026-12-07: "Lets not be smarter than model providers
+here"). A `[handoff]` table that `~/.config/lem/machine.toml` still holds loads and does nothing,
+and `lem doctor` names it. Background commands and background subagents keep running through a
+compaction (the context-window page, read 2026-11-21). The plugin brings two hooks for it, which
 read no transcript and do nothing without `LEM_TASK`:
 
 - `PreCompact` prints the summary's form, the five headings of `handoff.md`. Its output "becomes
@@ -96,7 +95,7 @@ read no transcript and do nothing without `LEM_TASK`:
 
 Both hooks ran in a compaction the owner's `/compact` started, in a landing session that waited for
 a merge: the summary took the handoff's form, and the state came back after it (lem-scratch,
-2026-11-21). Not run yet: a compaction at the number.
+2026-11-21). Not run yet: a compaction at Claude Code's own trigger.
 
 ## The load fence
 
@@ -144,7 +143,7 @@ tool.
 ## A wake-up
 
 Nothing of a task's session watches GitHub or another task. The board's server runs `lem session
-wake SLUG --why merged|conflict|refused|queue|owner|inbox|status` (`owner` after his approval or his park on
+wake SLUG --why merged|conflict|refused|queue|owner|inbox|status` (`owner` after his approval on
 the board, `inbox` after his reply in an Inbox thread whose session is gone,
 `status` the guard's status message after 45 minutes with no sign of work, or with no event of the task when the signs do not read), which sends `agtermctl msg send "lem: SLUG WHY" --to
 ID:left` to the task's live session, or opens one when none lives (never for `inbox` or `status`). `replaced`

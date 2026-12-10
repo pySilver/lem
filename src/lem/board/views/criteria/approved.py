@@ -18,8 +18,8 @@ if TYPE_CHECKING:
     from lem.records.decisions import CriterionChanged
 
 STANDARD = (
-    "You may still say “/lem standard-track”: then the personas read it, and your "
-    "approval replaces this one."
+    "You may still ask for the standard track in the task’s session: then the personas "
+    "read it, and your approval replaces this one."
 )
 FROZEN = (
     "The whole request was written, and nobody was confused: the build started, and you "

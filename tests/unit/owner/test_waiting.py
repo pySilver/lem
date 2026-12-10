@@ -458,7 +458,7 @@ def test_a_read_and_base_refusal_in_the_same_second_follow_their_write_order(
         record = mergeread.noted(record, read=review)
 
     tasks.create(workspace(tmp_path).state, record)
-    found = listing.listed(tmp_path, None, NOW, NOW.date())
+    found = listing.told(tmp_path, None, NOW, None).waiting
     expected = (
         [] if read_first else ["Read the merge review", "Merge the pull request #44"]
     )

@@ -8,9 +8,9 @@ shows Lem's own colors, light or dark as your system is set.
 
 ## Open it
 
-- Type `/lem`. Lem opens the board in agterm, beside your sessions.
-- Type `/lem status <task>` to open one task.
+- Type `/lem serve`. Lem gives the address of the board.
 - In a browser on the same computer, open `http://127.0.0.1:4536/`.
+- Click a task on the board to open it.
 
 The first page lists the repositories that use Lem, each with what waits for you. The address
 `/laptop/shop/tasks/gift-note` names the computer, the repository and the task.
@@ -20,8 +20,8 @@ leaves the board, and a `lem` command in it adds it again. `lem serve remove <fo
 
 ## The server
 
-A new Claude Code session in a repository that uses Lem starts the board server. `/lem`,
-`/lem status` and `/lem serve` start it when it does not run. The server shows the board, merges
+A new Claude Code session in a repository that uses Lem starts the board server. `/lem serve`
+starts it when it does not run. The server shows the board, merges
 each [safe change](merge.md#the-merge-review), and wakes a task whose pull request conflicts. It
 also records a merge on GitHub while a task runs a new round. After a merge, it removes the
 worktree and the branch of a task with no ticket that is not in a [feature](features.md). The task
@@ -34,8 +34,8 @@ due while the task's session does no work. After 45 minutes, the task waits for 
 the name of the step. This needs a live session whose work Lem can read. The task gets this row
 only when it has no other row. Lem sends the session no wake for it. With the Inbox on, the row goes there as
 a note.
-It never types into a session. To stop it, tell Lem "stop the board's server". The next `lem`
-command starts it again.
+It never types into a session. `/lem serve restart` stops it and starts it again at the same
+address.
 
 The server watches the tasks, their branches and sessions, and sends each open tab only what
 changes. A hidden tab gets no changes, and shows "Loading ..." when you show it again. A card in

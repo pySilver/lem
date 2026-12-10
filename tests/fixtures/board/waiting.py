@@ -57,8 +57,7 @@ BREAKER = Wait(
     sub="No option keeps the criteria you approved",
     where=(
         "Read its document, first on the task’s Overview. Then help in the task’s "
-        f"session. Or type /lem park {GIFT} to put the task aside, or /lem drop {GIFT} "
-        "to end it."
+        f"session. Or type /lem drop {GIFT} to end it."
     ),
     inbox=Link(
         href=f"http://plannotator.localhost:50026/#thread={INBOX_MESSAGE}",

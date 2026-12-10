@@ -15,8 +15,9 @@ repository must be on GitHub.
 Many tasks build and land at the same time. A task takes one of two tracks:
 
 - The **fast track** is for one plain change with no open question: a typo, a rename, the fix of
-  one rule. One builder makes it, and nothing waits for you. When another person wrote the
-  ticket, its one criterion waits for your yes first.
+  one rule. Lem asks you one line first, with its guess: go, the standard track, or careful. Then
+  one builder makes it. When another person wrote the ticket, that line also asks your yes to its
+  one criterion.
 - The **standard track** is for every other request. It has acceptance criteria, a plan and a
   larger review. [How a task goes](flow.md#the-standard-track) tells when Lem asks for your yes.
 
@@ -44,7 +45,10 @@ Two examples. They are illustrations, not the output of a run.
 ```text
 you  /lem the footer says Terms, not Terms and Conditions
 lem  docs: "the footer says Terms". Fast track: one builder, the checks, one read,
-     then the pull request. Nothing waits for you.
+     then the pull request. One question to you comes before the builder starts:
+     go, the standard track, or careful. Wrong read? Say so here.
+lem  I read this as one plain change, not careful: the fast track. Go? (y / n / careful)
+you  y
 lem  The pull request is open. Green. The merge agent found nothing for you, and Lem merged it.
 ```
 
@@ -52,6 +56,9 @@ lem  The pull request is open. Green. The merge agent found nothing for you, and
 you  /lem the export holds the gift note of an order
 lem  feat: "an export holds the gift note". Standard track: an interview here now,
      then acceptance criteria for your yes.
+lem  Careful (a talk on the plan before any code, and the full review)? My guess: no.
+     Stop after the plan for your read, or build? My guess: build.
+you  yes
 lem  An order with two notes: both in one cell, with a semicolon? My guess: yes.
 you  yes
 lem  The acceptance criteria, which two personas read:
@@ -98,27 +105,25 @@ Lem merges a safe green change, and you merge the others.
 | You type | What happens |
 | --- | --- |
 | `/lem <request>`, in any session | Lem opens a task in a session of its own, and the task tells you its type and track |
-| `/lem` | the list of what waits for you, and the board |
-| `/lem status <task>` | the board of one task |
-| a chord in agterm (`ctrl+cmd+t`), after you add the keymap line that `lem doctor` gives | pick a task: you go to its session, or its board opens when no session runs it |
+| `/lem` | the list of what waits for you: one line for each thing, with the task, what waits, and the session, Inbox thread or pull request where you answer it |
 | `/lem new <request> --auto` | a task that runs without you up to its pull request. The merge is yours |
 | `/lem <request>, plan only` | a standard-track task that stops after its plan. "build it" in its session builds it |
 | `/lem land <task>` | you merge an open pull request yourself |
-| `/lem park [task]`, `/lem resume [task]` | you put a stopped task aside, or go back to it |
-| `/lem be-careful [task]`, `/lem standard-track [task]`, `/lem drop [task]` | you change a task: careful until the merge, the standard track until its pull request, or stopped |
-| `/lem i-review [task]`, or "I review this one" | you merge that task after the merge review, also when Lem merges the other tasks |
+| `/lem drop [task]` | you stop a task that you do not want |
+| `/lem resume [task]` | you go back to a task that you dropped |
+| `/lem hold-merge [task]`, or "I review this one" | you merge that task after the merge review, also when Lem merges the other tasks |
 | `/lem serve tailscale` | your phone gets the board |
 | `/lem learn` | Lem puts your correction into the file that owns the step |
 
 Plain words that say the same work too. Other work has no command. Tell Lem in your own words,
 for example:
 
-- "show me ABC-12" shows the ticket, and starts no task.
-- "use codex/gpt-6.2-sol:high as the reviewer here" sets [the seat](settings.md#seats) for this
-  repository on this computer.
-- "which computers are joined" lists the
-  [joined computers](two-computers.md#two-computers-one-address), and whether each answers.
-- "stop the board's server" stops the [board server](board.md#the-server).
+- "make it careful" makes the task [careful](flow.md#careful) until its merge.
+- "take the standard track" gives a task of the fast track an interview and the
+  [standard track](flow.md#the-standard-track).
+
+To see one task, open it on [the board](board.md#open-it). To set a seat, edit the file that
+[Change a setting](settings.md#change-a-setting) names.
 
 In the session of a task, an order on a task that names no task acts on that task: "drop it" drops
 it. A new request there is a new task. When your words can mean two things, Lem asks one question
