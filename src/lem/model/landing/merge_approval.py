@@ -57,12 +57,19 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
 
 
 def granted(
-    proposed: Proposed, via: str, now: Moment, *, review_seen: Moment | None
+    proposed: Proposed,
+    via: str,
+    now: Moment,
+    *,
+    review_seen: Moment | None,
+    review_count: int | None = None,
 ) -> Standing:
     """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
     criteria of the proposal he saw: their digest, and the keys of the reasons beside it; and
     his word that he reviews the task as the record holds it now (`review_seen`, the task's
-    `owner_review`), which each carry to a new tip keeps."""
+    `owner_review`), which each carry to a new tip keeps; for his stop answer, also the number
+    of those words that it saw (`review_count`), which `merge_approval_keys.heard` reads in place
+    of the moment."""
     return Standing(
         tip=proposed.tip,
         reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
@@ -70,6 +77,7 @@ def granted(
         at=now,
         reason_keys=proposed.reason_keys,
         review_seen=review_seen,
+        review_count=review_count,
     )
 
 

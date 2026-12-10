@@ -24,6 +24,7 @@ from lem.app.landing.pull_identity import seen
 from lem.app.tasks import where as places_of_tasks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
+from lem.model.decisions import log, marks
 from lem.model.landing import (
     checks,
     green,
@@ -233,6 +234,7 @@ def test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_t
             at=ANSWERED,
             tip=tip,
             contract=contract.mark(after.task),
+            review_count=0,
         ),
     )
     assert after.task.hold is None
@@ -446,12 +448,15 @@ def test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_ap
     None
 ):
     record = merged_record(TIP, AFTER)
-    record = replace(record, task=replace(record.task, owner_review=at(11)))
+    asked = log.Logged(
+        what=marks.REVIEW, chose=marks.REVIEWER, why="I review this one", by="owner"
+    )
+    record = log.logged(record, asked=asked, now=at(11))
     now = after_items()
     proposed = propose.made(record, now, ())
     standing = stop_grant.granted(record, now, proposed)
     assert standing is not None
-    assert standing.review_seen is None
+    assert (standing.review_seen, standing.review_count) == (None, 0)
     landing = record.landing or Landing()
     opened = replace(
         record, landing=replace(landing, proposed=proposed, standing=standing)

@@ -24,6 +24,7 @@ from collections import Counter
 from typing import TYPE_CHECKING
 
 from lem.model.criteria import contract
+from lem.model.decisions import marks
 from lem.model.landing import (
     careful_words,
     green,
@@ -101,9 +102,19 @@ def heard(record: Record) -> str | None:
     (`Standing.review_seen`). A fact, not two clocks: an approval and a word in the same second
     are told apart. A word after his approval holds it, his approval after his word stands, and
     the same word logged again after that approval holds it again; an approval that a Lem before
-    0.4.15 wrote saw no mark, so a mark holds it."""
+    0.4.15 wrote saw no mark, so a mark holds it.
+
+    An approval that his stop answer granted keeps the number of his "who merges the task"
+    decisions it saw (`Standing.review_count`), Lem's own mark of a task that runs without him
+    among them: one more on record holds it, also when it was logged in the second of that
+    mark, whose moment is the same."""
     approval = (record.landing or Landing()).standing
-    if approval is None or record.task.owner_review == approval.review_seen:
+    if approval is None:
+        return None
+    if approval.review_count is not None:
+        more = marks.reviews(record.task) > approval.review_count
+        return REVIEWS if more else None
+    if record.task.owner_review == approval.review_seen:
         return None
     return REVIEWS
 

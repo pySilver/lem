@@ -8,8 +8,10 @@ starts the review's span, and names next the command that takes the agent's reco
 (`model.landing.review_said.Said`), and records it for the attempt and the tip now, or refuses
 it with what is wrong. A feature's review follows `prompts/feature-review.md`, which its brief
 names. When that record makes the stop after review rounds that keep leaving a must-fix, its
-write holds the stop's hold too (`review_changes.recorded`), and the command's `say` is the
-stop's one line, with the board's address of the task's thread (`review_stop.line`).
+write holds the stop's hold too, with the list of every reason the pull request is not green
+then, from the world and the change's edits of Lem's settings this command read
+(`review_changes.recorded`), and the command's `say` is the stop's one line, with the board's
+address of the task's thread (`review_stop.line`).
 """
 
 from functools import partial
@@ -87,14 +89,22 @@ def briefed(context: frame.Context) -> Briefed:
 def taken(context: frame.Context, *, path: str) -> Reviewed:
     """Record the review of the file at `path`, or refuse it."""
     read, body = review_answer.active(context.folder, context.record.task.slug, path)
-    _, facts = known(context)
+    found, facts = known(context)
     attempt = review.decide(context.record, context.world, read, facts)
     if isinstance(attempt, Refusal):
         raise attempt
     attempt = msgspec.structs.replace(
         attempt, review=review_answer.published(context.folder, body)
     )
-    context.write(context.record, partial(review_changes.recorded, review=attempt))
+    context.write(
+        context.record,
+        partial(
+            review_changes.recorded,
+            review=attempt,
+            world=context.world,
+            edits=found.edits,
+        ),
+    )
     return attempt
 
 

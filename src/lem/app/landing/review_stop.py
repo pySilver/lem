@@ -5,7 +5,9 @@ task 2).
 `lem land next` names it while the rule stops the task and its hold is not on the task: a move
 cleared it, or the release before recorded the round that makes the stop, so that no write of
 this release put the hold. It puts the hold back, in place of the owner's wait for his read of
-the plan too, whose build waits for his answer to the stop, and does nothing else; with the hold
+the plan too, whose build waits for his answer to the stop, and does nothing else: the list of
+reasons the pull request is not green at the stop stays as the round's write made it, and a round
+whose write made none gets none (`model/landing/stop_list.py`); with the hold
 of the stop's round already on the task it changes nothing; and it refuses when the rule does not
 stop the task, or when another hold comes first (`model/landing/review_stop.refused`). The
 hold's one place is the board's server's message in the owner's Inbox, so the command's `say` is
