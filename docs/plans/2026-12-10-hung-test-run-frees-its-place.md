@@ -17,15 +17,20 @@ Size: full, because the runs of `lem fence` and `lem serial` get a time limit, a
    2. A test waits for an answer that never comes, and a worker process it started waits too.
    3. At 30 minutes, Lem stops the test and the worker.
    4. Test place 1 is free, and `places.log` has its free line.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_test_run_limit.py::test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place` in `tests/unit/landing/test_test_run_limit.py`, `tests/unit/landing/machines.py`
 2. A test run that Lem stopped at its time limit counts as failed: its agent reads "lem fence: the test ran past its time limit of 30 minutes, so Lem stopped it" on standard error, and the run exits with 124, never with 0.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_test_run_limit.py::test_a_fence_past_its_limit_says_so_and_exits_with_124` in `tests/unit/landing/test_test_run_limit.py`, `tests/unit/landing/machines.py`
 3. `lem serial -- COMMAND`, when my agent starts it alone and not inside the landing's checks, has the same 30-minute limit, prints the same line with the name `lem serial`, and exits with 124.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_test_run_limit.py::test_a_serial_past_its_limit_says_so_with_its_name_and_exits_with_124` in `tests/unit/landing/test_test_run_limit.py`, `tests/unit/landing/machines.py`
 4. A test run inside the landing's own checks, such as its serial step, does not get the 30-minute limit, so a step of 40 minutes there runs to its end and gives its own exit code.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_test_run_limit.py::test_a_landings_serial_step_runs_past_the_limit_with_no_places tests/unit/landing/test_test_run_limit.py::test_a_fence_inside_a_held_place_runs_past_the_limit` in `tests/unit/landing/test_test_run_limit.py`, `tests/unit/landing/machines.py`
 5. A queued task waits behind hung test runs no longer than their limit.
    1. Two test runs of task A hang and hold both test places of the Mac.
    2. A test run of task B waits in the line for a place.
    3. Task C is queued, and the board starts it only when no checks or test runs wait on the Mac.
    4. At 30 minutes, Lem stops the two runs of task A, and their places are free.
    5. The run of task B takes a place and leaves the line, so no run waits, and the board starts task C at its next look.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_test_run_limit.py::test_a_queued_task_waits_behind_hung_runs_no_longer_than_their_limit` in `tests/unit/landing/test_test_run_limit.py`, `tests/unit/landing/machines.py`
 
 ## How it works
 
