@@ -133,7 +133,15 @@ After:
    address the page would open whose host agterm does not load over plain http (a host other than
    `localhost`, `.local` or an IP literal). That check reads the address the page opens, chosen
    first: `url` for this Mac, `tailnet_url` for a presented session, so a blocked `url` never
-   stops a page that opens on another Mac (criteria 3 and 8). Nothing is sent again. The page ends when no
+   stops a page that opens on another Mac (criteria 3 and 8). Two failures come before any look at
+   the tree, and each gives the same line: an overlay agterm does not open (its slot shows another
+   page; `page_shown.shown` today refuses with `page-not-shown`) writes the page's end as Lem's stop
+   and refuses with why, the thread's link, `lem doctor`, and `lem ask page SLUG ID` once the slot
+   is free; and a command that runs in no agterm session. For that one, `lem ask page` reads the ask
+   before it binds the Mac (`cli/ask/page.py`, `run`; `at_mac.bound`), so an `at_mac` ask is
+   refused with the thread's link and the words that the owner answers there or types his answer
+   in the session, never with today's fix that says the questions in the terminal (criterion 7;
+   question 8 of the plan talk). Nothing is sent again. The page ends when no
    question of the ask waits on record: it closes its overlay, removes its small file, and reports
    its end by the rule of today's pages, `page_cause.cause_of`: `answered` when a question it shows
    has an answer, `withdrawn` when none has one (`lem ask close` of a dropped or parked task, an ask
@@ -156,7 +164,8 @@ After:
    of the thread page runs on (0.29.27 on this Mac, `investigation.md`, "Later facts"), never
    lower than 0.29.18, and `docs/install.md` says the same (task 5) (question 3 of the plan talk).
    Serves criteria 2, 3 and 8. Expected files: `src/lem/cli/doctor/plannotator_words.py`,
-   `src/lem/app/asks/page.py`, `page_start.py`, a new module for the thread's
+   `src/lem/app/asks/page.py`, `page_start.py`, `src/lem/cli/ask/page.py`,
+   `src/lem/app/asks/at_mac.py`, a new module for the thread's
    page beside `page_made.py`, `page_shown.py`, `page_wait.py`, `src/lem/adapters/agterm_pages.py`,
    `src/lem/adapters/agterm_overlays.py`, `src/lem/ports/terminal.py`, the Inbox's port and adapter
    when `status` needs a field, `src/lem/cli/doctor/plannotator_rows.py`, and unit tests with the fake
