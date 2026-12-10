@@ -90,7 +90,7 @@ def holds(record: Record, world: World) -> Held | Due:
             return merged
         return Due(step=STEP, why=left[-1])
     floor = "full" if careful_words.after_proposal(record) else None
-    gone = review_cover.gone_on(landing, left, floor=floor)
+    gone = review_cover.gone_on(review_due.after_merge(landing), left, floor=floor)
     return gone or Due(step=STEP, why=left[0])
 
 

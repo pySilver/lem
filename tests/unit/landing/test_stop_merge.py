@@ -354,6 +354,27 @@ def test_the_review_does_not_hold_by_his_answer_once_it_covers_no_longer() -> No
     assert phases.due(record, moved).step != "propose"
 
 
+@pytest.mark.parametrize("by_lem", [False, True])
+def test_only_the_commit_lem_filed_carries_the_stopped_review(*, by_lem: bool) -> None:
+    record = merged_record(TIP, AFTER)
+    landing = record.landing or Landing()
+    second = replace(landing.archived[-1], findings=(), to_file=())
+    checked = landing.checked if by_lem else replace(CHECKED, tip=AFTER)
+    record = replace(
+        record,
+        landing=replace(
+            landing,
+            archived=landing.archived[:1],
+            reviews=(second, *landing.reviews),
+            checked=checked,
+        ),
+    )
+    now = after_items() if by_lem else world(tip=AFTER)
+
+    assert isinstance(checks.holds(record, now), Held)
+    assert phases.due(record, now).step == ("propose" if by_lem else "read")
+
+
 @pytest.mark.parametrize(
     ("plan", "owner_careful", "floor"),
     [(Plan(path="plan.md", tasks=4), None, "round"), (None, ANSWERED, "full")],

@@ -8,6 +8,8 @@ is read from the diff and from what each profile is for, by an agent: no code de
 
 from typing import TYPE_CHECKING, Literal
 
+from msgspec.structs import replace
+
 from lem.model.landing import review_run
 from lem.model.landing.review_said import Kind
 from lem.records.base import Frozen
@@ -71,6 +73,19 @@ def counted(landing: Landing) -> tuple[Reviewed, ...]:
         return rounds(landing)
     since = max(marks)
     return tuple(one for one in rounds(landing) if one.at > since)
+
+
+def after_merge(landing: Landing) -> Landing:
+    """The attempts that count toward the limit when Merge left a new review due.
+
+    For example, a builder's commit after a hook refusal needs its own review.
+    """
+    if not landing.answers or landing.answers[-1].answer != "merge":
+        return landing
+    since = landing.answers[-1].at
+    return replace(
+        landing, reviews=tuple(one for one in landing.reviews if one.at > since)
+    )
 
 
 def silent_run(landing: Landing) -> int:

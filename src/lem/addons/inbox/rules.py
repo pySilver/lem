@@ -27,7 +27,7 @@ withdrawn and the new one sent. A pending plan message whose wait changed is not
 the Inbox may hold it with its receipt lost: it is sent again with its first payload and key,
 which gives the first message when the Inbox took it, that message is withdrawn and the new wait
 sent (`Act.recover`; criterion 5 of `docs/plans/2026-12-07-change-ask-five-gaps.md`, decision 11
-of its task). A new review stop question takes the same recovery path if the wait changed.
+of its task). A review stop question takes the same recovery path if the wait changed or ended.
 A pending message of any other kind whose wait changed is forgotten.
 """
 
@@ -136,12 +136,14 @@ def matches(saved: Wait, wait: Wait) -> bool:
 
 
 def pending(look: Look, entry: Entry, wait: Wait | None) -> Act:
-    """Retry a lost receipt with its original payload and key. For a plan or review stop
-    whose wait changed, recover the message and withdraw it while the Inbox runs."""
-    if entry.payload is None or wait is None:
+    """Retry a lost receipt with its original payload and key. Recover changed plans and
+    changed or ended review stops, then withdraw them while the Inbox runs."""
+    if entry.payload is None:
         return Act.forget
-    if matches(entry.wait, wait):
+    if wait is not None and matches(entry.wait, wait):
         return Act.retry if can_send(look) else Act.keep
-    if entry.wait.kind != "plan" and entry.wait.stop_round is None:
-        return Act.forget
-    return Act.recover if can_send(look) else Act.keep
+    if entry.wait.stop_round is not None or (
+        wait is not None and entry.wait.kind == "plan"
+    ):
+        return Act.recover if can_send(look) else Act.keep
+    return Act.forget

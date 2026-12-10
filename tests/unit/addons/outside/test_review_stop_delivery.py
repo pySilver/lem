@@ -94,12 +94,15 @@ class Served:
     sent: list[dict[str, object]] = field(default_factory=list)
     woke: list[str] = field(default_factory=list)
     answered: bool = False
+    lost_receipt: bool = False
 
     def handle(self, request: httpx.Request) -> httpx.Response:
         params = json.loads(request.content)["params"]
         args = params["arguments"]
         if params["name"] == "send_message":
             self.sent.append(args)
+            if self.lost_receipt and len(self.sent) == 1:
+                raise httpx.ReadTimeout("the Inbox took the message before the timeout")
             result = {"message_id": QUESTION_ID, "thread_id": "thread-stop"}
         else:
             assert params["name"] == "read_thread"
@@ -171,6 +174,35 @@ def test_the_original_question_carries_an_answer_after_a_new_session_arrives(
     deliver(called, inbox, done, None, monkeypatch)
     assert len(inbox.sent) == 2
     assert inbox.sent[1]["supersedes"] == [QUESTION_ID]
+
+
+def test_a_stop_that_ends_after_a_lost_receipt_withdraws_its_question(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(snapshot.door, "status", lambda: DOOR)
+    called = here_of(tmp_path)
+    inbox = Served(lost_receipt=True)
+    gone = observed("gone")
+    pending = deliver(called, inbox, gone, None, monkeypatch)
+    (entry,) = pending.entries
+    assert entry.payload is not None
+    assert entry.sent is None
+    assert pending.problem is not None and "ReadTimeout" in pending.problem
+    assert str(inbox.sent[0]["body"]).startswith(QUESTION)
+
+    record = replace(gone.record, task=replace(gone.record.task, hold=None))
+    done = replace(gone, record=record, session=None)
+    monkeypatch.setattr(snapshot.door, "status", Door)
+    closed = deliver(called, inbox, done, None, monkeypatch)
+    assert closed.entries == (entry,)
+
+    monkeypatch.setattr(snapshot.door, "status", lambda: DOOR)
+    retired = deliver(called, inbox, done, None, monkeypatch)
+    assert retired.entries == ()
+    assert retired.problem is None
+    sent, retry, withdraw = inbox.sent
+    assert retry == sent
+    assert withdraw["supersedes"] == [QUESTION_ID]
 
 
 def test_a_saved_block_note_from_the_release_before_becomes_the_review_question(
