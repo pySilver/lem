@@ -43,8 +43,10 @@ flowchart TD
 ## Tasks
 
 1. **The time limit of a test run that an agent starts** (criteria 1 to 5). `checks_group`
-   gets a wait with a limit: past it, the run writes its line on standard error (criterion 2's
-   words, with `lem serial` in place of `lem fence` for a serial run), stops the command's whole
+   gets a wait with a limit: past it, the run first stops the command and then writes its line on
+   standard error (criterion 2's words, with `lem serial` in place of `lem fence` for a serial
+   run), so that a write that blocks on a full pipe never keeps the command alive (question 6 of
+   the talk). The stop: the command's whole
    group (`procs.stop_group` with `whole_group=True`, as a landing's command stops in
    `checks_output.grouped`: a term, then a kill only for a group still there after the term's
    grace), and gives the exit 124. The term's grace at the limit is longer than the whole stop of a
@@ -70,7 +72,9 @@ flowchart TD
    Correct the docstrings that the limit makes false: `fence_run.py`, `checks_serial.py`,
    `checks_group.py`, `checks_place.py` ("holds it for the run's whole life"),
    `model/landing/checks_line.py` ("A run holds its place until it ends") and
-   `board/duties/queue.py` ("holds the turn with no time limit").
+   `board/duties/queue.py` ("holds the turn with no time limit"). Correct the deny's reason of
+   `hooks/load_fence.py`, `denied`, which the agent reads ("then gives the test's own output and
+   exit code"): past 30 minutes Lem stops the test and the exit is 124 (question 6 of the talk).
    Tests first, in a new `tests/unit/landing/test_test_run_limit.py`, with the real `lem` processes
    and the runner of `tests/unit/landing/test_places.py` (import its `Machine` and fixtures or
    share them through a small helper module; no copy of the runner): one case for each criterion,
@@ -85,8 +89,8 @@ flowchart TD
    process, so that the `lem fence` it starts is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
    board's queue duty makes, before and after the limit.
    Files: `src/lem/app/landing/checks_group.py`, `fence_run.py`, `checks_serial.py`,
-   `src/lem/kernel/procs.py` (the mark, question 2), the docstrings named above,
-   `tests/unit/landing/test_test_run_limit.py`.
+   `src/lem/kernel/procs.py` (the mark, question 2), `src/lem/hooks/load_fence.py` (the
+   reason's words), the docstrings named above, `tests/unit/landing/test_test_run_limit.py`.
 2. **The documents** (no criterion: the change makes them false). `docs/settings.md`, the row of
    `load.slots` ("A run holds its place until it ends"): a test run that an agent starts ends at
    30 minutes, counts as failed and frees its place; a run inside a landing's checks has no limit
@@ -98,7 +102,11 @@ flowchart TD
    rule as one bullet under "The review, the pull request and the merge", right after the
    bullet on the places, with his words and the day 2026-12-10. `AGENTS.md` keeps its line that
    the test entry does not enforce the level's limit: that is the entry, not `lem fence`.
-   Files: `docs/settings.md`, `docs/flow.md`, `docs/rulings/rulings.md`.
+   `skills/lem/harness/claude-code/task-session.md`, the paragraph on `lem fence -- COMMAND`
+   ("runs the command, whose output and exit are its own"): the same limit, its line and the exit
+   124, in one sentence (question 6 of the talk).
+   Files: `docs/settings.md`, `docs/flow.md`, `docs/rulings/rulings.md`,
+   `skills/lem/harness/claude-code/task-session.md`.
 
 ## Decisions
 
