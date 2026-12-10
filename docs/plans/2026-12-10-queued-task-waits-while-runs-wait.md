@@ -71,7 +71,24 @@ flowchart TD
    every queued task with an `after`) says "It starts when no checks or test runs wait on this
    Mac" once each task before it landed or was answered (`lem.model.task.behind.waited`, as
    `panel/opening.py` reads it), and keeps its words while one has not. A unit case of each of the
-   two words, at the level the board's views already test them. Serves criterion 1.
+   two words, at the level the board's views already test them.
+
+   The panel reaches that line only when the task has no row of the owner's
+   (`waiting.waits_for` takes the rows first). Today a queued task whose tasks before it ended,
+   with no live session, two minutes after its open, gets the row "No session runs this task"
+   (`model/owner/need.py`, `needs_agent`, its `queued` branch; `GRACE` counts from `Task.opened`
+   for a queued task), in "Waits for you" and on its panel, for as long as the server has not
+   opened its session: today one tick of 20 seconds, after this change the whole load wait. So
+   the `queued` branch of `needs_agent` changes its rule: a queued task needs its session once
+   the server gave it its turn, a `queue` open or wake of its session at `Task.since` or after
+   (the acts `board/duties/wakes.since` reads with `TURN`). Before that the step is the
+   server's, not a session's, as for a cleanup the server takes (`due.actor_of`). The owner's
+   look (`model/owner/looks.py`, `Look`) gets that fact as a field, which
+   `app/owner/looking.py`, `look_of`, fills from the task's session acts that it already reads
+   for the guard's stop (`sessions.stop_of`); a `Look` is built at each read and never written,
+   which the builder confirms before it adds the field. A unit case of `need`: no row while the
+   turn is not given, and the row `gone` once a `queue` open is on record and the session is
+   gone past `GRACE`. Serves criterion 1.
 3. **The documents say when a queued task starts.** `skills/lem/SKILL.md`: the paragraph of the
    board's server ("opens the session of a queued task when the task it waited for landed or was
    answered") and the row `queued` of the table of states, which say the turn comes when the task
@@ -101,7 +118,9 @@ flowchart TD
   place (`checks_gate.Gate.looked`, `Gate.freed`, `checks_place.inside`), so the wait is short,
   and each tick reads the line. The plan first took the lock only when free; the dialectic of
   criterion 3 found that a tick could then miss the start it promises.
-- **The panel says why the task waits; the board shows nothing else new.** A file whose process
+- **The panel says why the task waits; the board shows nothing else new, and drops one row.** The
+  row "No session runs this task" of a queued task waits for the server's turn (Task 2), since
+  before it the step is the server's. A file whose process
   ended leaves the line at the next look, so the wait ends when the runs that wait start. One check
   run takes 273 to 427 seconds (the ask's numbers, 2026-12-09). The panel's line is the one place
   that said what the task waits for, and it would say a task it waits for that already ended
