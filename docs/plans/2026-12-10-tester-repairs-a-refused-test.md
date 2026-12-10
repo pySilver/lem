@@ -66,7 +66,11 @@ flowchart TD
      has the lines of the tester's briefs (the worktree, the plan, the report file
      `reports/tests-repair.md`), the line `the repair run`, each refused test with its criterion,
      its line in the plan and the check's `problem` word for word, and the run's `run_without`
-     when it names a file. Its span is the tester's (`--job "the tests"`).
+     when it names a file. It also says the job in one sentence, so that a project's own
+     `lem-tester` that knows only runs 1 and 2 can do it: make each refused test fail on the base
+     commit for its criterion's reason (rule 1 of "The rules of a test"), change no file of the
+     application, and report each test's old line and new line (question 7). Its span is the
+     tester's (`--job "the tests"`).
    - **When it replies**, the lead replaces each refused test's line under its criterion with the
      new line the repair report gives for it, keeps every other line (question 4), commits, and
      runs `lem criteria record` and `lem criteria red` again.
