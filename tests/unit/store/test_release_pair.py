@@ -1,9 +1,9 @@
-"""The release pair, one row of the table for each rule: this release reads a rich record that
-`BEFORE` wrote, and its write keeps each key path of it (C084); a record of `BEFORE` with the keys
-of the features that leave now, `mode: "alone"`, a `Parked` hold and `went_on`, still decodes, and
-no write has to keep them, so that their removal can land (X024); and the record types keep each
-key, tag and default of the types of `BEFORE` (C085), so that `BEFORE` reads what this release
-writes (AGENTS.md, "a change of the form of a record takes two releases").
+"""The release pair, one row of the table for each rule. This release reads a rich record that
+`BEFORE` wrote, and its write keeps each key path of it (C084). A record of `BEFORE` with the
+keys of the features that leave now, `mode: "alone"`, a `Parked` hold and `went_on`, still
+decodes (X024 checks that read alone). The record types keep each key, tag and default of the
+types of `BEFORE` (C085), so that `BEFORE` reads what this release writes (AGENTS.md, "a change
+of the form of a record takes two releases").
 
 The three files of `records/` are `BEFORE`'s, made with the types and the code of its tag, never
 with this release's, and each names the release it was made at:
@@ -11,8 +11,9 @@ with this release's, and each names the release it was made at:
 - `before-rich.json` and `before-leaving.json` are records that `store/tasks.py:encode` of the tag
   wrote. The rich one fills every key of the record types, one journal entry of each kind; the
   other holds the keys of the features that leave now. When a release moves `BEFORE`, take each
-  again: decode it with `records/record.py:Record` of the new tag, set its `release` to `BEFORE`,
-  and write it with that tag's `encode`.
+  again: decode it with `records/record.py:Record` of the new tag and set `release` and `went_on`
+  to `BEFORE`, to model a task begun and carried on in the same release. Write it with that
+  tag's `encode`.
 - `before-shape.json` is `release_shape.py:shape` of the tag's `Record`, one key path on a line:
   extract the tag's `src` (`git archive vBEFORE src`), put it and this folder first on
   `sys.path`, and write `{"release": BEFORE, "shape": ...}`.

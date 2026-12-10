@@ -94,10 +94,10 @@ GitHub. The session that makes the release takes each step, in this order:
    `NUMBER` too. A release that moves `BEFORE` takes the three files of
    `tests/unit/store/records/` again from the tag of the new `BEFORE`, as the docstring of
    `tests/unit/store/test_release_pair.py` says.
-   Then run `.venv/bin/python -I -B tests --level release`, which checks that the
-   installed package and the running release say the plugin's version and that the marketplace
-   entry clones its tag, and go on only when it is green. Neither a landing nor a full run runs
-   this level.
+   Then run `.venv/bin/python -I -B tests --level release`. It checks that the installed package
+   and the running release say the plugin's version, the marketplace entry clones its tag,
+   and `BEFORE` names the previous release tag. Go on only when it is green. Neither a landing
+   nor a full run runs this level.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
    `git push --atomic origin main vNUMBER`.
 4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`: its `url`, its
