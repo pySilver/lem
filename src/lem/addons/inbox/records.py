@@ -19,7 +19,8 @@ class Wait(Frozen, frozen=True, kw_only=True):
     `summary_digest` names the lead's summary of a plan that waits (`summary.identity`), so that
     another summary is a new message, as another review is for a merge; a key with a default
     beside the old ones, which a record of the release before reads as None (the two-release
-    rule of AGENTS.md)."""
+    rule of AGENTS.md). `stop_round` identifies a review stop question even when it went
+    with no session; an older record reads past the key."""
 
     key: str
     task: str
@@ -31,6 +32,7 @@ class Wait(Frozen, frozen=True, kw_only=True):
     review_digest: str | None = None
     summary_digest: str | None = None
     takes: str | None = None
+    stop_round: int | None = None
 
 
 class Entry(Frozen, frozen=True, kw_only=True):

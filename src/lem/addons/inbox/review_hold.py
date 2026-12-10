@@ -10,6 +10,7 @@ from lem.records.landing.record import Landing
 if TYPE_CHECKING:
     from lem.addons.inbox.source import RowFacts
     from lem.records.holds import Blocked
+    from lem.records.record import Record
 
 
 def review(found: RowFacts) -> tuple[review_run.Stop, Blocked] | None:
@@ -18,7 +19,13 @@ def review(found: RowFacts) -> tuple[review_run.Stop, Blocked] | None:
     words of a block."""
     if found.row.kind != "blocked":
         return None
-    record = found.look.record
+    return current(found.look.record)
+
+
+def current(record: Record) -> tuple[review_run.Stop, Blocked] | None:
+    """The review stop that still holds this task."""
+    if review_stop.waiting(record.task) is None:
+        return None
     stop = review_run.stop(record.landing or Landing())
     if stop is None:
         return None

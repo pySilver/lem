@@ -54,7 +54,11 @@ def looked(
     if seen.unknown is not None:
         return saved
     rows = waiting.rows(seen.looks, now=now)
-    if not (source.eligible_rows(rows) or saved.entries or asks.pending(seen)):
+    if not (
+        any(row.kind not in source.UNSENT for row in rows)
+        or saved.entries
+        or asks.pending(seen)
+    ):
         return saved
     seen.require_complete()
     guard.writable(workspace.state)

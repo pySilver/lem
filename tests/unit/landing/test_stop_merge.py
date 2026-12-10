@@ -739,6 +739,37 @@ def test_a_branch_that_lost_the_item_commit_is_neither_pushed_nor_approved(
     assert isinstance(after.task.hold, Blocked)
 
 
+def test_merge_refuses_a_code_commit_that_appears_while_filing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    git, made = landed(tmp_path)
+    facing(monkeypatch, git)
+    commit = ModelGit.commit
+
+    def moved(
+        model: ModelGit, worktree: Path, message: str, paths: tuple[str, ...]
+    ) -> Sha | GitRefused:
+        tree = {
+            **model.objects[made.tip].tree,
+            "login.py": b"enabled = user.is_active\n",
+        }
+        model.branches[BRANCH] = model.store(
+            tree, (made.tip,), "fix: require an active user"
+        )
+        return commit(model, worktree, message, paths)
+
+    monkeypatch.setattr(ModelGit, "commit", moved)
+
+    error = refused_answer(made.space, ports_of(git))
+
+    assert error.code == "stale-tip"
+    assert BRANCH not in git.remote
+    after = tasks.read(made.space.state, SLUG)
+    assert (after.landing or Landing()).filed == ()
+    assert (after.landing or Landing()).answers == ()
+    assert isinstance(after.task.hold, Blocked)
+
+
 def test_a_protected_branch_is_refused_before_any_write_or_push(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

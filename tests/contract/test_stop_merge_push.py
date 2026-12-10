@@ -143,6 +143,91 @@ def refused_push(repo: RealRepo, space: Workspace, ports: wiring.Ports) -> None:
     hook.unlink()
 
 
+@pytest.mark.parametrize("filed", [False, True])
+def test_merge_refuses_an_unreviewed_commit_before_it_writes_or_pushes(
+    tmp_path: Path, *, filed: bool
+) -> None:
+    repo, space, _ = landed(tmp_path)
+    ports = ports_of(repo, tmp_path / "home")
+    if filed:
+        refused_push(repo, space, ports)
+    worktree = where.worktree(space, SLUG)
+    write(worktree, {"login.py": b"enabled = user.is_active\n"})
+    run_git(worktree, "commit", "--quiet", "--all", "-m", "fix: require an active user")
+    changed = run_git(worktree, "rev-parse", "HEAD")
+    with pytest.raises(Refusal) as error:
+        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    assert error.value.code == "stale-tip"
+    assert repo.head_of(BRANCH) is None
+    assert run_git(worktree, "rev-parse", "HEAD") == changed
+    assert all((worktree / item).is_file() == filed for item in ITEMS)
+    record = tasks.read(space.state, SLUG)
+    assert not (record.landing or Landing()).answers
+    assert isinstance(record.task.hold, Blocked)
+    assert f"lem land answer {SLUG} --round 3 repair" in error.value.fix
+
+
+@pytest.mark.parametrize("edited", [False, True])
+def test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote(
+    tmp_path: Path, *, edited: bool
+) -> None:
+    from lem.app.landing.world import gather
+    from lem.model.landing import checks
+    from lem.model.landing.world import Due
+
+    repo, space, _ = landed(tmp_path)
+    ports = ports_of(repo, tmp_path / "home")
+    hook = repo.checkout / ".git" / "hooks" / "commit-msg"
+    hook.write_text(HOOK)
+    hook.chmod(0o755)
+    with pytest.raises(Refusal) as error:
+        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    assert error.value.code == "commit"
+    hook.unlink()
+    worktree = where.worktree(space, SLUG)
+    if edited:
+        item = worktree / GREEN_ITEM
+        item.write_text(item.read_text() + "\nOther content.\n")
+    run_git(
+        worktree, "commit", "--quiet", "-m", "docs: file review findings", "--", *ITEMS
+    )
+    manual = run_git(worktree, "rev-parse", "HEAD")
+    if edited:
+        with pytest.raises(Refusal) as stale:
+            stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        assert stale.value.code == "stale-tip"
+        assert repo.head_of(BRANCH) is None
+        return
+
+    stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    assert repo.head_of(BRANCH) == manual
+    record = tasks.read(space.state, SLUG)
+    checked = (record.landing or Landing()).checked
+    assert checked is not None and checked.items_after == ()
+    assert isinstance(
+        checks.holds(record, gather(ports, space, record, MOMENT, fetch=False)), Due
+    )
+
+
+def test_merge_refuses_rewritten_content_at_a_recorded_item_path(
+    tmp_path: Path,
+) -> None:
+    repo, space, reviewed = landed(tmp_path)
+    ports = ports_of(repo, tmp_path / "home")
+    refused_push(repo, space, ports)
+    worktree = where.worktree(space, SLUG)
+    run_git(worktree, "reset", "--soft", reviewed)
+    item = worktree / GREEN_ITEM
+    item.write_text(item.read_text() + "\nOther content.\n")
+    run_git(worktree, "commit", "--quiet", "-m", "docs: replace an item", "--", *ITEMS)
+
+    with pytest.raises(Refusal) as error:
+        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+
+    assert error.value.code == "stale-tip"
+    assert repo.head_of(BRANCH) is None
+
+
 @pytest.mark.parametrize("rebase", [False, True])
 def test_repair_after_a_refused_push_still_needs_the_fix_after_no_code_change(
     tmp_path: Path, *, rebase: bool

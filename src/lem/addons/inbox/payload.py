@@ -103,7 +103,8 @@ def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
     other) and the pictures in and under it, or the note where no session answers, with the
     same parts around it; each chart of a fold at the top level, before the folds, where the
     Inbox draws it (`model/asks/fold_charts.py`)."""
-    parts = asked(wait, found, written) if wait.session else noted(found, written)
+    question = bool(wait.session) or wait.stop_round is not None
+    parts = asked(wait, found, written) if question else noted(found, written)
     shown = (*written.opening, *parts, *framed.under(written.pictures))
     return lifted("\n\n".join(part for part in shown if part))
 

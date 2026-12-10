@@ -7,8 +7,9 @@ file`, and the session's lines.
 The gates: a round the release before recorded with no list of its must-fix
 (`stop_answer.unlisted`), a pull request on the branch that is not the task's own, which the push
 would get around (`propose.adopted`), a branch Lem pushes nothing to (`invariants.protected`),
-and a worktree that is unclean or is off the task's branch. Then one item of the backlog folder
-for each must-fix that no item holds yet (`stop_merged.placed`), committed in one commit
+an unclean or off-branch worktree, and a tip the stopped review did not see (`stop_tip.py`).
+Then one item of the backlog folder for each must-fix that no item holds yet
+(`stop_merged.placed`), committed in one commit
 (`filing_commits.commit_round`), and each place with the paths written on the record
 (`filing.filed`), so that `Checked.items_after` holds them and the checks and the review cover the
 commit by Git's proof. An item the disk refuses is a refusal that names it, its must-fix and the
@@ -22,7 +23,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import backlog, filing, filing_commits, propose_push
+from lem.app.landing import backlog, filing, filing_commits, propose_push, stop_tip
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     invariants,
@@ -69,6 +70,10 @@ def gated(context: Context, number: int) -> Reviewed:
     for found in refusals(context, review, number):
         if found is not None:
             raise found
+    stale = stop_tip.refused(context, review, number)
+    if stale is not None:
+        raise stale
+    propose_push.checked_tip(context)
     return review
 
 
@@ -139,6 +144,7 @@ def committed(context: Context, number: int) -> Context:
         tip = filing_commits.commit_round(
             context, placed.writes, placed.writes[0].round, filing_commits.MUST
         )
+        stop_tip.committed(context, tip, placed.writes)
         context = with_context(context, world=replace(context.world, tip=tip))
     propose_push.checked_tip(context)
     record = context.write(
