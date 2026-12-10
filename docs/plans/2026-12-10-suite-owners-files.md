@@ -1,0 +1,142 @@
+# The owner's files have their tests
+
+careful: yes, because the task writes the tests that hold topic 4 (the owner's own files) and a new test that cannot fail lowers the bar of topic 1 ("A pull request says green when it should not"); task 1 also changes how `lem settings set` writes a linked file.
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 8 (C126 to C139, with the input X029, and X047) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `lem settings set seats.reviewer codex/gpt-6.2-sol:high --local` keeps the owner's comments and his other keys in `.lem/settings.local.toml`, and that test goes red when the set writes the file anew.
+2. When `.lem/settings.local.toml` is a link to `~/dotfiles/lem.toml`, a `lem settings set` call changes `~/dotfiles/lem.toml` and keeps the link.
+
+## How it works
+
+Area 8 of the merged list has fourteen rows and two inputs. The suite after the deletion of
+2026-12-08 still holds five rows. The others get a new test, and two of them a fix of the code.
+
+| Row | The rule | Held by |
+| --- | --- | --- |
+| C126 | `set --local` from a worktree writes the main checkout's local file | kept: `tests/unit/settings/test_set.py::test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file` |
+| C127 | a set keeps his comments and other keys; a wrong result is refused and the file keeps its bytes | kept for the refusal: `::test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays`, `::test_set_refuses_a_value_its_key_does_not_take_and_writes_nothing`; new for criterion 1's example, task 1 |
+| X029 | back to the default removes only a file that holds Lem's line alone | kept: `::test_default_takes_the_line_out_and_keeps_every_other_line_as_written`, `::test_a_file_left_with_nothing_but_lems_line_goes` |
+| C128 | a set on a linked settings file keeps the link | new, task 1, with the fix (criterion 2); red on the base |
+| C129 | a home or state folder with files and no marker is not claimed and gets no write | new, task 1 |
+| C130 | `lem init` refuses an existing team file and leaves its bytes | kept: `tests/unit/settings/test_init.py::test_init_refuses_a_settings_file_that_exists_and_changes_nothing` |
+| C131 | `lem init` keeps his `.lem/.gitignore` lines | new, task 2 |
+| C132 | `lem init` refuses a `.lem` that links outside the checkout | kept: `::test_init_refuses_a_lem_folder_that_leads_out_of_the_checkout` |
+| C133 | `lem uninstall` takes out only Lem's exact allow rules | new, task 3 |
+| C134 | `lem uninstall` refuses while a task is open, unless `--force` | new, task 3 |
+| C135 | after his No, or with no terminal, it removes nothing | new, task 3 |
+| C136 | it refuses when a task started after the preview | new, task 3 |
+| C137 | it keeps task data; with `--force` an open task's worktree, branch and state stay; a failed removal keeps the state | new, task 3, with the fix of a failed removal |
+| C138 | a settings import keeps his newer choice and the old file until the new one is written | new, task 2 |
+| C139 | the cast setup refuses a `.lem/personas` that is not empty | new, task 2 |
+| X047 | a filed backlog item never lands outside the backlog folder | new, task 4: a test of how the path is made |
+
+Criterion 2 as one run:
+
+1. `.lem/settings.local.toml` of the checkout is a link to `dotfiles/lem.toml` in another folder, which holds `# Mine` and `[seats] merger = "claude/opus:low"`.
+2. The owner runs `lem settings set seats.reviewer codex/gpt-6.2-sol:high --local`.
+3. `.lem/settings.local.toml` is still a link to the same target.
+4. `dotfiles/lem.toml` holds `# Mine`, the merger's line and the new reviewer's line.
+5. Today the set renames a new file over the link: the link is gone and the dotfiles file is unchanged, so the test is red on the base.
+
+```mermaid
+flowchart TD
+  A["The owner sets a value"] --> B{"Is the settings file a link?"}
+  B -->|"no"| C["The file is written whole, as today"]
+  B -->|"yes"| D{"Does the link end at a file whose folder exists?"}
+  D -->|"yes"| E["The target is written, the link stays"]
+  D -->|"no: a broken link or a loop"| F["Refused, nothing is written"]
+```
+
+## How it holds the load
+
+The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
+of a landing in their time on main plus 1 to 2 minutes. This part adds about 15 functions
+(unmeasured estimate), all at the unit level in `tmp_path`, with no `git`, Claude Code, `gh` or
+agterm, and no `sleep`. Each builder reports the time of the files it runs.
+
+## Tasks
+
+1. **The settings files and Lem's folders.** Serves criteria 1 and 2, rows C127, C128 and C129.
+   Files: `tests/unit/settings/test_set.py`, `src/lem/settings/edit.py`, and a new
+   `tests/unit/settings/test_owned_folders.py` for C129.
+   - C127: criterion 1's example. The local file holds a comment line of his, a comment at the
+     end of a line, and another key (`[seats] merger`); `seats.reviewer` is set; the test asserts
+     the whole text: his lines byte for byte, then the new line. A writer that dumps the parsed
+     document anew (a `tomllib` read and a plain write) loses the comments, and the builder shows
+     that red once by that change.
+   - C128: the run of "How it works", first red on the base, then the fix of decision 1. Two more
+     cases: a `default` that leaves only Lem's line in a linked file writes that text into the
+     target and keeps the link (no unlink); a broken link and a link loop are each refused with a
+     code, and the target's folder and the link stay as they were.
+   - C129: `lem.kernel.folders.home_marked` and `lem.store.guard.writable` on a folder with a file
+     of his and no marker: each refuses with `old-state`, and the folder holds his one file with
+     its bytes. Read the two functions first; when another call claims a folder (the first task of
+     a state folder, the first write of a home), it takes a row too.
+2. **The init, the import and the cast.** Serves criterion 1, rows C131, C138 and C139. Files:
+   `tests/unit/settings/test_init.py`, and `tests/unit/addons/outside/test_cast.py` for C139.
+   - C131: `.lem/.gitignore` holds his comment and his own line beside one of Lem's lines;
+     `lem init` keeps his lines in their order and adds only Lem's missing lines, each once.
+   - C138: the old team file (`places.LEGACY_TEAM`) and a new team file with his newer choice:
+     the import keeps his choice, and when the write of the new file fails, both files keep their
+     bytes; a second run then ends the import and removes the old file.
+   - C139: a `.lem/personas` with a file of his: the cast setup refuses, and his file keeps its
+     bytes.
+3. **The uninstall.** Serves criterion 1, rows C133 to C137. Files: a new
+   `tests/unit/cli/test_uninstall_guards.py`, `src/lem/cli/uninstall/repos.py`.
+   - C133: a settings file with Lem's two allow rules, near misses of his (`Bash(lem helper *)`,
+     another `Read` under the plugin), a `deny` list and a key of his: only Lem's two exact rules
+     go, the rest stays equal.
+   - C134: `repos.guarded` with an open task refuses `uninstall-open-tasks`, and passes with
+     `force`.
+   - C135: with no terminal, and after his "no", the run refuses and the removal is never called.
+   - C136: the task list changes between the preview and the removal: refused with
+     `uninstall-changed`, nothing removed.
+   - C137: `repos.cleaned` keeps the task's state in four cases: no removal asked, an open task
+     under `--force`, a worktree removal git refuses, and a file of his that appears in the
+     worktrees folder during the removal. No branch is deleted in any case. The last two are red
+     on the base; the fix is decision 2.
+4. **The path of a filed item.** Serves criterion 1, row X047. File: a new
+   `tests/unit/landing/test_filing_names.py`. The test holds how the path is made: for defects
+   whose title and `where` hold `/`, `..`, an absolute path and a backslash, each name
+   `lem.model.landing.item_names.names_for` gives is one plain file name (no separator, not `.`
+   or `..`), and the `Write` that `filing_place.itemized` gives has the path
+   `docs/backlog/NAME.md` under `lem.app.landing.backlog.FOLDER`. A `names_for` that keeps the
+   title's `/` makes it red (decision 3).
+
+## Decisions
+
+1. **The set writes through a link to its target and never removes a link.** It reads
+   `os.readlink` with `Path.resolve(strict=True)`, writes the target with the same whole write and
+   lock, and refuses with its own code a link it cannot follow (a loop, or a target whose folder is
+   not there), before anything is written. The candidate of 2026-12-10 (efdbb8b1e) also made the
+   missing folder with `mkdir` and added a lock on the target's folder; both are left out: a
+   `mkdir` in a folder of his is a write that nobody asked for, and the folder lock guards an input
+   nobody showed (the read of 2026-12-10, D2 and D3). The fix of defect f of the task
+   `owners-settings-files-kept-whole` is this one; the first of the two tasks to land carries it.
+2. **A failed removal of a worktree keeps the repository's state.** `repos.cleaned` removes the
+   state only when no step of its repository failed, and names the state as staying otherwise,
+   as the candidate 098494282 does. Without it the state of a task goes while its worktree is
+   still on disk.
+3. **X047 gets a test of the construction, not a new guard.** Every path a filing writes is
+   `FOLDER/` and a name from `names_for`, and the `--same` path of an agent only picks an item
+   that is already on the shelf (`filing_plan.place`, `shelf.held()`). A check of the path before
+   the write (the candidate's `filing_commits.destination`) guards paths that production never
+   makes. The test fails when the construction changes.
+4. **A row that a kept test holds gets no new test.** The table names it, and the report repeats
+   it. The criterion allows it.
+5. **No guard of `docs/rulings/history.md` moves.** The two guards this area touches
+   (`test_init.py::test_the_file_init_writes_holds_every_key_of_the_teams_file`,
+   `::test_path_gives_one_absolute_path_from_any_folder_of_the_checkout`) stay by their name, as
+   do the guard `test_set.py::test_set_local_writes_a_whole_seat_and_says_where_it_comes_from`.
+6. **The candidate's code is read, not copied whole.** A builder takes a test of 098494282 only
+   where it holds its row and fails on a break of its rule, and writes it into the area's file.
+
+## What it will not verify
+
+- The preview of `lem uninstall` and a marketplace of another source (defect g): the task
+  `owners-settings-files-kept-whole` holds them.
+- That a set through a link holds when two writers race on one target through two links: the
+  lock is the link's file lock, as for a plain file.
