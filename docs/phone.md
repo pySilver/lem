@@ -50,8 +50,10 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   task or a task of the [night](night.md) does not ask for it
   ([Your yes to the criteria](when-lem-needs-you.md#your-yes-to-the-criteria)).
 - The board server sends the other things that wait for you. These are a breaker, the review's
-  stop, a plan to read, a block, a fact for an investigation and a step of yours. The message of
-  a breaker or a plan to read opens with the line of its explainer page, and attaches the page.
+  stop, a plan to read, a block, a fact for an investigation, a step of yours, and the order of
+  an [autonomous task](when-lem-needs-you.md#an-autonomous-task) that names a task that Lem does
+  not have. The message of a breaker or a plan to read opens with the line of its explainer
+  page, and attaches the page.
   The server sends each 10 to 20 seconds after it starts to wait. An answer
   in the session before then sends nothing to your phone. The note of a task with no session can
   go at once. A merge goes at once, with the explainer page of its pull request.
