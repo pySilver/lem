@@ -73,9 +73,14 @@ is read from the response the stream builds, or from a run whose interval the te
      foreign `Origin` or from a client that is not local gets 403, the act's function is not called,
      and the task's record reads the same after it; the local page's act passes, as the control row.
    - C189: each route of the board app answers GET and HEAD only, but for the named POST list, and
-     no template of `board/pages/render.ENV` holds a `<form`. The POST list is the one this branch
-     has: the builder reads it from the routes, and names in its report each POST that `main` has
-     not (decision 1).
+     no template of `board/pages/render.ENV` holds a `<form`. The named list is a constant of the
+     test, each path with the methods it may answer (on this branch `/api/busy` answers GET, HEAD
+     and POST, `src/lem/addons/peers/busy_route.py:ROUTE`). The case fails when a route that is not
+     in the list answers a method other than GET and HEAD, or a route in the list answers a method
+     its entry does not name; it does not require a route of the list to exist. So the case holds
+     the rule on both sides of the feature's sync, where commit `1cdc1ce84` of `main` removes
+     `/api/busy`, and its entry is then one line the report names as no longer needed. The red
+     run: a PUT added to a route of the board that is not in the list.
    - C190: each page and tab answers 200 for each task status (`records.task.Status`), the page
      names its task, and a set of GETs leaves the workspace's files and the board's home as they
      were (each path, its bytes and its modification time). The states include a `shaping`
@@ -190,8 +195,17 @@ is read from the response the stream builds, or from a run whose interval the te
    sync of the feature (`lem task sync`) is the feature's own step. Before a builder starts, the
    lead fetches origin; when origin's feature branch holds `main` by then, the lead rebases this
    part's branch onto it first, so that the rows read the code that lands. Otherwise the rows read
-   the branch as it is, and the report names each case that reads code `main` changed (C189's POST
-   list, C200, C201), for the feature's sync to run against. Rests on `stages/feature.md`, "The
+   the branch as it is, and the report names each case that reads code `main` changed, for the
+   feature's sync to run against. Read with `git diff test/suite-board-and-server origin/main` on
+   the rows' files (2026-12-10): `addons/inbox/schedule.py` (X086: `cycle` takes `mac=` and no
+   longer takes the owner's words first), `views/waits/rows.py` (C192: a row links the thread
+   also when the Inbox received an ask of the task), `duties/runner.py` (C196: `missed` leaves
+   `DUTIES`), `duties/wakes.py` (C200: `aimed` takes `problem=`), `views/timeline/tracks.py` and
+   `worked.py` (C190's Timeline, not `blocks.py`), `model/landing/checks_line.py` (C201's kept
+   tests come with the sync as `main` has them), and `/api/busy`, which `1cdc1ce84` removes
+   (C189's case does not require a route of its list to exist). `duties/conflict.py`,
+   `duties/memory.py` but a comment, `shield.py`, `stream.py`, `install.py`, `handover.py`,
+   `replaced.py`, `opening.py`, `server.py` and `taskfile_read.py` are the same on both. Rests on `stages/feature.md`, "The
    sync", and the lead's rule to change no other branch.
 2. **C191 needs no change of `taskfile_read.py`.** The candidate refuses a path that starts with
    `/` (`taskfile_read.py:43` of `5fb0e51a3`). Today `read` drops the empty parts, so `/note.html`
