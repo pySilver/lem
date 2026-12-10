@@ -235,71 +235,76 @@ ENTRY_KEYS = ("task", "repo", "since", "wanted", "test")
 
 def lent_and_returned(machine: Machine) -> None:
     """A wait of this process for a serial lock that another holds lends the place this process
-    holds, and takes it back when the lock is free (task 2). The lender is imported here, not at
-    the top: the code before this release has no `checks_lender`, and the cases of criteria 1 and
-    5 must start there and fail by what they check, not stop the whole file at its import."""
+    holds, and takes it back when the lock is free (task 2). The ordinary take-and-free case
+    also runs on the base, where the lender does not exist."""
     from lem.app.landing import checks_lender
 
     lock = machine.home.parent / "serial.lock"
-    browser = lock.open("a+")
-    fcntl.flock(browser, fcntl.LOCK_EX)
+    with lock.open("a+") as browser:
+        fcntl.flock(browser, fcntl.LOCK_EX)
 
-    def free_the_lock(seconds: float) -> None:
-        browser.close()
+        def free_the_lock(seconds: float) -> None:
+            browser.close()
 
-    lender = checks_lender.Lender(
-        pids=(os.getpid(),),
-        task=GIFT,
-        repo=machine.repo,
-        gauges=checks_gate.Gauges(
-            load=lambda: LOAD, clock=lambda: SINCE, sleep=free_the_lock
-        ),
-    )
-    with checks_serial.holding(lock, "the browser tests of gift-note", lender):
-        assert browser.closed
+        lender = checks_lender.Lender(
+            pids=(os.getpid(),),
+            task=GIFT,
+            repo=machine.repo,
+            gauges=checks_gate.Gauges(
+                load=lambda: LOAD, clock=lambda: SINCE, sleep=free_the_lock
+            ),
+        )
+        with checks_serial.holding(lock, "the browser tests of gift-note", lender):
+            assert browser.closed
 
 
-def test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key(
-    machine: Machine,
-) -> None:
+def logged_runs(machine: Machine, *, lend: bool) -> list[tuple[object, ...]]:
+    """Run each kind, then read the written rows with the old decoder and check their keys."""
     for slug, test in ((EXPORT, True), (GIFT, False)):
         gate = machine.gate(slug, test=test)
         try:
             gate.passed()
-            if not test:
+            if lend and not test:
                 lent_and_returned(machine)
         finally:
             gate.freed()
-    lines = machine.lines()
-    assert len(lines) == 6
-    for raw in lines:
+    acts: list[tuple[object, ...]] = []
+    for raw in machine.lines():
         read = msgspec.json.decode(raw, type=LoggedBefore)
         written = json.loads(raw)
         assert set(LOGGED_KEYS) <= set(written), written
         assert written["at"] == "2026-12-08T10:00:00Z"
         assert (read.places, read.repo) == (2, str(machine.repo))
         assert written["pid"] == read.pid > 0
-    told = [
-        (one["act"], one["kind"], one["task"], one["place"], one["held"])
-        for one in map(json.loads, lines)
+        acts.append(
+            (read.act, read.kind, read.task, read.place, read.held, written.get("lend"))
+        )
+    return acts
+
+
+def test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key(
+    machine: Machine,
+) -> None:
+    assert logged_runs(machine, lend=False) == [
+        ("take", "test", EXPORT, 1, 1, None),
+        ("free", "test", EXPORT, 1, 0, None),
+        ("take", "landing", GIFT, 1, 1, None),
+        ("free", "landing", GIFT, 1, 0, None),
     ]
-    assert told == [
-        ("take", "test", EXPORT, 1, 1),
-        ("free", "test", EXPORT, 1, 0),
-        ("take", "landing", GIFT, 1, 1),
-        ("free", "landing", GIFT, 1, 0),
-        ("take", "landing", GIFT, 1, 1),
-        ("free", "landing", GIFT, 1, 0),
-    ]
+
+
+def test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take(
+    machine: Machine,
+) -> None:
     # The lend and its return: the key `lend` beside the keys of the release before, which reads
     # each `act` as what it does to the count.
-    assert [json.loads(line).get("lend") for line in lines] == [
-        None,
-        None,
-        None,
-        "lend",
-        "return",
-        None,
+    assert logged_runs(machine, lend=True) == [
+        ("take", "test", EXPORT, 1, 1, None),
+        ("free", "test", EXPORT, 1, 0, None),
+        ("take", "landing", GIFT, 1, 1, None),
+        ("free", "landing", GIFT, 1, 0, "lend"),
+        ("take", "landing", GIFT, 1, 1, "return"),
+        ("free", "landing", GIFT, 1, 0, None),
     ]
 
 
