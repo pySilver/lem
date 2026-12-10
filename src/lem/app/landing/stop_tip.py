@@ -10,10 +10,14 @@ from lem.kernel.errors import Refusal
 from lem.model.landing import items, stop_merged
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.app.landing.frame import Context
     from lem.model.landing.filing_place import Write
+    from lem.ports.git import Git
     from lem.records.base import Sha
     from lem.records.landing.review import Reviewed
+    from lem.records.record import Record
 
 STALE = "stale-tip"
 REPAIR = "the owner runs lem land answer {slug} --round {round} repair for a new review"
@@ -29,7 +33,9 @@ def repair(context: Context, number: int, why: str) -> Refusal:
 def refused(context: Context, review: Reviewed, number: int) -> Refusal | None:
     """The answer covers the reviewed change, including the items for its findings."""
     world = context.world
-    if world.tip == review.tip or only_items(context, review):
+    if world.tip == review.tip or written_paths(
+        context.ports.git, context.worktree, context.record, review, world.tip
+    ):
         return None
     return repair(
         context,
@@ -38,34 +44,39 @@ def refused(context: Context, review: Reviewed, number: int) -> Refusal | None:
     )
 
 
-def only_items(context: Context, review: Reviewed) -> bool:
-    """A retry may take the exact backlog additions of the round, including after a hook refusal.
+def written_paths(
+    git: Git, worktree: Path, record: Record, review: Reviewed, tip: Sha | None
+) -> tuple[str, ...]:
+    """The backlog paths only when the tip adds the exact items of the stopped round.
 
-    The manual commit is not a recorded filing. The checks and review run again on it.
+    A builder can commit them after a hook refusal. Merge can retry that exact commit,
+    and Repair names the items the builder removes as it fixes the findings.
     """
-    git, worktree = context.ports.git, context.worktree
-    tip = context.world.tip
-    if tip is None or git.tip(worktree, review.tip) is None:
-        return False
+    if tip is None or tip == review.tip:
+        return ()
+    if git.tip(worktree, review.tip) is None:
+        return ()
     span = (review.tip, tip)
     changed = frozenset(git.diff_stat(worktree, *span).paths)
     if not changed or not item_carry.chain(git, worktree, span, changed):
-        return False
-    return items_written(context, review, tip, changed)
+        return ()
+    writes = expected(git, worktree, record, review, changed)
+    matching = tuple(
+        write.path
+        for write in writes
+        if write.path in changed
+        and same_item(git.show(worktree, tip, write.path), write)
+    )
+    return matching if changed.issubset(matching) else ()
 
 
-def items_written(
-    context: Context, review: Reviewed, tip: Sha, changed: frozenset[str]
-) -> bool:
-    """Recreate the round's item names and compare each added file to its exact text."""
-    git, worktree = context.ports.git, context.worktree
+def expected(
+    git: Git, worktree: Path, record: Record, review: Reviewed, changed: frozenset[str]
+) -> tuple[Write, ...]:
+    """Recreate the items the round would add to the reviewed tip."""
     shelf = backlog.shelf(git, worktree, review.tip)
     shelf = replace(shelf, taken=shelf.taken - changed)
-    placed = stop_merged.placed(context.record, review, shelf, "")
-    expected = {write.path: write for write in placed.writes}
-    return changed.issubset(expected) and all(
-        same_item(git.show(worktree, tip, path), expected[path]) for path in changed
-    )
+    return stop_merged.placed(record, review, shelf, "").writes
 
 
 def same_item(body: bytes | None, write: Write) -> bool:

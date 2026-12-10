@@ -246,8 +246,7 @@ def test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_t
     assert said.say == (
         "The owner answered merge with the findings filed at round 3: its 2 must-fix are "
         f"backlog items on {BRANCH}, pushed at {tip[:9]}. lem land next {SLUG} names the "
-        "proposal, not green, whose merge his answer approves while it is the change he "
-        "answered."
+        "next step. The proposal records whether the owner's answer covers its merge."
     )
 
 

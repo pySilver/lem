@@ -52,8 +52,8 @@ AGAIN = (
 )
 MERGED = (
     "The owner answered merge with the findings filed at round {round}: its {count} must-fix "
-    "are backlog items on {branch}, pushed at {tip}. lem land next {slug} names the proposal, "
-    "not green, whose merge his answer approves while it is the change he answered."
+    "are backlog items on {branch}, pushed at {tip}. lem land next {slug} names the next "
+    "step. The proposal records whether the owner's answer covers its merge."
 )
 UNWRITTEN = 'the item {0} of the must-fix "{1}" could not be written: {2}'
 KEPT = (

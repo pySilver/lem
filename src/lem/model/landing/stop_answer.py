@@ -56,6 +56,7 @@ MERGED = (
 REFUSED = (
     "{0}; the answer merge with the findings filed was refused, and nothing merged: {1}"
 )
+type Paths = tuple[str, ...]
 
 
 def refused(record: Record, number: int, answer: StopWord) -> Refusal | None:
@@ -114,11 +115,11 @@ def answered(record: Record, answer: StopAnswer, line: str) -> Record:
     )
 
 
-def repaired(record: Record, number: int, now: Moment) -> Record:
+def repaired(record: Record, number: int, now: Moment, *, manual: Paths = ()) -> Record:
     """The record with the owner's "repair once more" to the stop of round `number` at `now`,
     the stop's hold lifted, and no place of a must-fix of that round, which a merge answer
     that the push refused filed as an item: the fix builder removes the item of each must-fix
-    it fixes."""
+    it fixes, including an item a builder committed after a hook refusal (`manual`)."""
     landing = record.landing or Landing()
     ids = must_ids(landing, number)
     kept = tuple(one for one in landing.filed if one.finding not in ids)
@@ -126,22 +127,23 @@ def repaired(record: Record, number: int, now: Moment) -> Record:
         round=number,
         answer="repair",
         at=now,
-        kept_paths=repair_items(landing, number, kept),
+        kept_paths=repair_items(landing, number, kept, manual),
     )
     filed = replace(record, landing=replace(landing, filed=kept))
     return answered(filed, answer, REPAIRED.format(number))
 
 
 def repair_items(
-    landing: Landing, number: int, kept: tuple[Filed, ...]
-) -> tuple[str, ...]:
+    landing: Landing, number: int, kept: tuple[Filed, ...], manual: Paths
+) -> Paths:
     """The items the refused merge wrote and no other finding uses."""
     checked = landing.checked
-    if checked is None:
-        return ()
-    written = set(checked.items_after).difference(one.path for one in kept)
+    recorded = () if checked is None else checked.items_after
+    written = set(recorded).union(manual)
+    written.difference_update(one.path for one in kept)
     review = review_run.rounds(landing)[number - 1]
-    return tuple(path for path in stop_merged.filed(landing, review) if path in written)
+    filed = stop_merged.filed(landing, review) + manual
+    return tuple(path for path in dict.fromkeys(filed) if path in written)
 
 
 def must_ids(landing: Landing, number: int) -> frozenset[str]:

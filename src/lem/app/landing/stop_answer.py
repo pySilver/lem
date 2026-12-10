@@ -25,11 +25,19 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import review_repair, review_stop, say, stop_files, stop_merge
-from lem.app.tasks import drop_feature, release
+from lem.app.landing import (
+    frame,
+    review_repair,
+    review_stop,
+    say,
+    stop_files,
+    stop_merge,
+    stop_tip,
+)
+from lem.app.tasks import drop_feature, release, where
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
-from lem.model.landing import phases, stop_answer
+from lem.model.landing import phases, review_run, stop_answer
 from lem.records.landing.record import Landing
 from lem.store import places, steps, tasks
 
@@ -73,25 +81,43 @@ def enveloped(outcome: object, line: str, *, following: Next | None = None) -> E
     )
 
 
-def repaired(state: Path, slug: str, number: int) -> Envelope:
+def manual_items(
+    space: places.Workspace, record: Record, number: int, given: Ports | None
+) -> tuple[str, ...]:
+    """Find the round's items a builder committed, from local Git facts alone."""
+    worktree = space.lem / where.WORKTREES / record.task.slug
+    branch = record.task.branch
+    if branch is None or not (worktree / ".git").exists():
+        return ()
+    git = (given or frame.bound(space)).git
+    tip = git.tip(worktree, "HEAD")
+    if tip is None or git.branch_of(worktree) != branch:
+        return ()
+    review = review_run.rounds(record.landing or Landing())[number - 1]
+    return stop_tip.written_paths(git, worktree, record, review, tip)
+
+
+def repaired(
+    space: places.Workspace, slug: str, number: int, given: Ports | None
+) -> Envelope:
     """Keep the owner's "repair once more" to the stop of round `number`, and lift its
     hold, under the task's step lock."""
     now = clock.now()
-    with steps.step(state, slug, STEP, now):
-        record = release.checked(state, slug)
+    with steps.step(space.state, slug, STEP, now):
+        record = release.checked(space.state, slug)
         checked(record, number, "repair")
+        manual = manual_items(space, record, number, given)
         updated = tasks.update(
-            state,
+            space.state,
             slug,
-            lambda _: stop_answer.repaired(record, number, now),
+            lambda _: stop_answer.repaired(record, number, now, manual=manual),
             record.revision,
         )
-    line = REPAIRED.format(round=number)
     answer = (updated.landing or Landing()).answers[-1]
     return enveloped(
         updated.task,
-        line + stop_files.kept(answer.kept_paths),
-        following=review_repair.following(state, updated),
+        REPAIRED.format(round=number) + stop_files.kept(answer.kept_paths),
+        following=review_repair.following(space.state, updated),
     )
 
 
@@ -131,11 +157,11 @@ def run(
     folder: Path, slug: str, number: int, answer: StopWord, given: Ports | None = None
 ) -> Envelope:
     """Take the owner's `answer` to the stop of round `number` of the task `slug`; `given`
-    are the ports a test holds for a drop or a merge."""
-    where = places.workspace(folder)
-    tasks.read(where.state, slug)
+    are the ports a test holds."""
+    space = places.workspace(folder)
+    tasks.read(space.state, slug)
     if answer == "drop":
-        return dropped(where, slug, number, given)
+        return dropped(space, slug, number, given)
     if answer == "repair":
-        return repaired(where.state, slug, number)
-    return merged(where, slug, number, given)
+        return repaired(space, slug, number, given)
+    return merged(space, slug, number, given)

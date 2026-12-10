@@ -228,6 +228,43 @@ def test_merge_refuses_rewritten_content_at_a_recorded_item_path(
     assert repo.head_of(BRANCH) is None
 
 
+def test_repair_after_a_commit_hook_refusal_keeps_the_manually_committed_items(
+    tmp_path: Path,
+) -> None:
+    from lem.app.landing import review_repair
+    from lem.app.landing.world import gather
+    from lem.model.landing import review_fix
+
+    repo, space, _ = landed(tmp_path)
+    ports = ports_of(repo, tmp_path / "home")
+    hook = repo.checkout / ".git" / "hooks" / "commit-msg"
+    hook.write_text(HOOK)
+    hook.chmod(0o755)
+    with pytest.raises(Refusal) as error:
+        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    assert error.value.code == "commit"
+    hook.unlink()
+    worktree = where.worktree(space, SLUG)
+    run_git(
+        worktree, "commit", "--quiet", "-m", "docs: file review findings", "--", *ITEMS
+    )
+
+    said = stop_answer.run(space.checkout, SLUG, 3, "repair", ports)
+
+    assert repo.head_of(BRANCH) is None
+    record = tasks.read(space.state, SLUG)
+    landing = record.landing or Landing()
+    assert landing.answers[-1].kept_paths == ITEMS
+    assert said.following is not None
+    assert all(item in (said.following.why or "") for item in ITEMS)
+    next_job = review_repair.following(space.state, record)
+    assert next_job == said.following
+    seen = gather(ports, space, record, MOMENT, fetch=False)
+    assert review_fix.holds(record, seen).why == (
+        "the owner asked for the fix of review round 3 before another review"
+    )
+
+
 @pytest.mark.parametrize("rebase", [False, True])
 def test_repair_after_a_refused_push_still_needs_the_fix_after_no_code_change(
     tmp_path: Path, *, rebase: bool
