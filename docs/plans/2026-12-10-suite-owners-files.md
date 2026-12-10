@@ -96,10 +96,13 @@ folder with no repository answers with nothing; every other case has no `git`. E
      go, the rest stays equal.
    - C134: through `found.gathered`, the read that `command.run` makes before its question, with
      Lem's home in `tmp_path` listing one repository that holds an open task and a stub of git:
-     without `force` it refuses `uninstall-open-tasks` before any question; `repos.guarded` with
-     `force` passes the same repository (the rest of `gathered` reads Claude Code's and cronn's
-     files, which a unit case does not reach). A `gathered` that no longer calls
-     `repos.guarded` makes it red (question 4 of the plan talk).
+     without `force` it refuses `uninstall-open-tasks` before any question; with `force`, and
+     the environment's home folders in `tmp_path` too, it gives the repository with its open task
+     named. A `gathered` that no longer calls `repos.guarded`, or that passes `force=False`
+     always, makes one of them red (question 4 of the plan talk; the gate's decision 1). Read
+     the calls of `gathered` outside `report.tried` first (`look.looked`, `rules.own`,
+     `cronn.jobs_file`, `temp_pages.folder`): one that reads the real home gets its environment
+     variable in `tmp_path`, or a patch of that one call.
    - C135: with no terminal, and after his "no", the run refuses and the removal is never called.
    - C136: two windows. A task that opens between the preview and the owner's answer: `run`
      refuses with `uninstall-changed`, nothing removed. A task that opens after that recheck,
@@ -239,7 +242,8 @@ Seven turns (the bound is 4 × 7 + 2 = 30). The list, as the reviewer numbered i
    cases green. Positions: the force case as a call of `repos.guarded` (cite: the rest of
    `found.gathered` reads Claude Code's and cronn's files), against a force case through
    `found.gathered` (cite: `found.py:gathered`, AGENTS.md "Checks": a test fails on a mutation
-   that breaks its rule). The ladder's decision is below.
+   that breaks its rule). Decided by the gate, `checkable` (decision 1 of the task's log): both
+   cases through `found.gathered`.
 5. **Which C137 case fails on the base?** Settled (189bd83b6): only a file of his in the
    worktrees folder at `computer.emptied` is red on the base; decision 2 now counts that step
    (cite: `repos.py:cleaned`, `report.py:Report.step`). Settled by the two, not checked by the
