@@ -1,11 +1,14 @@
 """The steps a task's first line names, by the path its read named (`Shape.then`): the fast
 track, an interview, a lead with no interview, or an investigation first; and what waits for
-the owner on each (`compose_opening_line` on `main`)."""
+the owner on each (`compose_opening_line` on `main`). On the fast track that is its one line
+before the builder (`skills/lem/stages/start.md`, step 4), until the record holds his answer."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.model.decisions import marks
 from lem.model.task.first_words import correction
+from lem.records.decisions import Taken
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
@@ -13,9 +16,14 @@ if TYPE_CHECKING:
 
     from lem.model.task.first_line import Line
     from lem.model.task.first_words import Words
+    from lem.records.task import Task
 
 FAST_STEPS = "Fast track: one builder, the checks, one read, then the pull request."
 NOTHING = "Nothing waits for you."
+ONE_LINE = (
+    "One question to you comes before the builder starts: go, the standard track, "
+    "or careful."
+)
 CRITERION_FIRST = "Its criterion waits for your yes before the builder starts."
 YES_FIRST = (
     "Someone else wrote the request, so its criterion waits for your yes before the "
@@ -47,22 +55,45 @@ def after_that(line: Line) -> str:
 
 
 def fast(line: Line, named: str | None) -> Words:
-    """The fast track's steps; a criterion that waits for his yes says so, someone else's
-    request waits for it before the builder, and a builder that started without it leaves
-    him the pull request. Someone else's request whose criterion he approved is as his own."""
+    """The fast track's steps, what waits for him on it, and that his words correct the read."""
+    steps = (
+        FAST_STEPS.replace("Fast", "Then the fast", 1)
+        if line.task.after
+        else FAST_STEPS
+    )
+    return (steps, waits_for_him(line), correction(named))
+
+
+def waits_for_him(line: Line) -> str | None:
+    """What waits for him on the fast track: its one line before the builder, or nothing once
+    the record holds his answer to it. A criterion that waits for his yes says so, someone
+    else's request waits for it before the builder, and a builder that started without it
+    leaves him the pull request. Someone else's request whose criterion he approved is as his
+    own, and his yes answered the one line with it (`stages/new.md`, "The fast track"). A task
+    queued by his order says its wait in place of this."""
     task = line.task
-    nothing = NOTHING if not task.after or task.order is None else None
-    if isinstance(task.hold, OwnerHold) and task.hold.on == "criteria":
-        nothing = CRITERION_FIRST
     approvals = task.criteria.approvals
     his = bool(approvals) and approvals[-1].by == "owner"
     if line.shape.someone_else and not his:
         # an approval without him (`--alone`) lets a builder start in any status
-        nothing = NOT_APPROVED
-        if not approvals and task.status in BEFORE_BUILDER:
-            nothing = YES_FIRST
-    steps = FAST_STEPS.replace("Fast", "Then the fast", 1) if task.after else FAST_STEPS
-    return (steps, nothing, correction(named))
+        before = not approvals and task.status in BEFORE_BUILDER
+        return YES_FIRST if before else NOT_APPROVED
+    if isinstance(task.hold, OwnerHold) and task.hold.on == "criteria":
+        return CRITERION_FIRST
+    if task.after and task.order is not None:
+        return None
+    return NOTHING if line.shape.someone_else or answered(task) else ONE_LINE
+
+
+def answered(task: Task) -> bool:
+    """Whether the record holds his answer to the fast track's one line: his careful word, or
+    a decision of his on whether the task is careful (`stages/start.md`, step 4)."""
+    if task.owner_careful is not None:
+        return True
+    return any(
+        isinstance(taken, Taken) and taken.by == "owner" and taken.what == marks.CAREFUL
+        for taken in task.decisions
+    )
 
 
 def interview(line: Line, named: str | None) -> Words:

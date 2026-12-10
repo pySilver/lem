@@ -391,9 +391,10 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    track and a careful topic are in no other line, and it is where he corrects your read. On the
    fast track it reads `docs: "the README says receive, not recieve". Branch
    docs/readme-receive-typo. Fast track: one builder, the checks, one read, then the pull request.
-   Nothing waits for you. Wrong read? Say so here.` In another session, its last words name the
+   One question to you comes before the builder starts: go, the standard track, or careful. Wrong
+   read? Say so here.` In another session, its last words name the
    task: `Wrong read? Say so, and name readme-receive-typo.` A task that waits by
-   his order says so on every track, in place of "Nothing waits for you" on the fast track, before
+   his order says so on every track, in place of the one question on the fast track, before
    the steps of its track, which run when the wait ends: `feat: "the export keeps the notes in
    their order". Branch feat/export-notes-in-order. It waits for gift-note-in-export, as you said;
    "start export-notes-in-order now" starts it before that. Then the standard track: an interview
