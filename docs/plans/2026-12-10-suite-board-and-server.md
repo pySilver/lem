@@ -114,7 +114,16 @@ is read from the response the stream builds, or from a run whose interval the te
      the changed part (a Turbo Stream `replace`) to a stream whose open names its tab's address
      (`at=`), and sends a ping on a quiet stream. The candidate checks only that a ping is set up;
      this case reads a ping the stream sent, from a run of the response with an interval the test
-     sets, with no wait of its own over one second and no assertion on how long it took.
+     sets, with no wait of its own over one second and no assertion on how long it took. The
+     refresh and the part are read from the generators `refreshed` and `pushing` themselves, with
+     a stand-in look whose stamp changes and `stream.TICK_SECONDS` set small. The ping is read
+     from a run of the `EventSourceResponse` of `stream.endpoint` with `stream.PING_SECONDS` set
+     to a small number above 0 (0 turns the ping off in `sse_starlette`). Each read of a stream
+     runs under a bound of its own (`anyio.fail_after`, 10 seconds), since `refreshed` and
+     `pushing` loop for ever: an event that never comes ends the case red by that bound, never
+     hung. The bound is a stop, not an assertion of time. The red runs: the `yield` of the
+     change in `refreshed`, the `yield` of the part in `pushing`, and `ping_message_factory`
+     taken out of `endpoint` (the ping then has no `ping` event).
    Serves criterion 1. Files: the new test file, and helpers beside it.
 3. **The server's duties.** The table test `duties`, and tests of their own, in
    `tests/unit/board/duties/test_server_contract.py` (new), on `tests/unit/board/duties/world.py`
