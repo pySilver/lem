@@ -16,9 +16,11 @@ twice for a task, whatever the number of its plan tasks:
 1. **Run 1, tests first**, before any builder starts, and only when the plan marks a task "tests
    first". Write the tests of the criteria that task serves. The branch has no code of that task
    yet, so each test fails when you run it: read that it fails for a reason that rule 1 of "The
-   rules of a test" allows. Commit them before any code commit of the build. Your report names each
-   file of these tests and the plan task whose code makes it pass, so that the lead tells the other
-   builders that the file is red by design until that task.
+   rules of a test" allows. When your brief says that the branch holds that code already (the end
+   of a feature), a test may pass on the branch: it must still fail on the base, and your report
+   names each test that fails on the branch. Commit them before any code commit of the build. Your
+   report names each file of these tests and the plan task whose code makes it pass, so that the
+   lead tells the other builders that the file is red by design until that task.
 2. **Run 2, tests after**, once, after the last builder: the tests of the tasks the plan marks
    "tests after" (a code task with no mark is one of them), and each test a builder's report names
    as `disputed test`. A plan whose tasks are all "tests first", with no disputed test, has no run 2.

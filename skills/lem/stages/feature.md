@@ -178,7 +178,10 @@ answered. Behind a dropped part NAME waits for his word, as step 7 of "The reque
 - The plan's criteria are his approval, with the headings and the numbers it has. Under a part's
   criterion goes the test line of that part's plan, which `feature/NAME` holds.
 - One task, "tests first": the tester's run 1 writes the tests of the whole-feature criteria, and
-  then one builder builds what they show is missing, code only (`stages/build.md`). A criterion the build must change takes `lem decisions criterion`, as in every build.
+  then one builder builds what they show is missing, code only (`stages/build.md`). `feature/NAME`
+  holds every part already, so the tester's brief says that a test may pass on the branch: each
+  test must still fail on the base, and its report names those that fail on the branch. When none
+  fails there, no builder starts. A criterion the build must change takes `lem decisions criterion`, as in every build.
 
 The landing is `stages/land.md`, with these differences:
 
