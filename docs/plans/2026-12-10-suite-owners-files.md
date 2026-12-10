@@ -30,7 +30,7 @@ Area 8 of the merged list has fourteen rows and two inputs. The suite after the 
 | C136 | it refuses when a task started after the preview | new, task 3, with the fix of a task opened after the recheck (decision 7) |
 | C137 | it keeps task data; with `--force` an open task's worktree, branch and state stay; a failed removal keeps the state | new, task 3, with the fix of a failed emptying of the worktrees folder |
 | C138 | a settings import keeps his newer choice and the old file until the new one is written | new, task 2 |
-| C139 | the cast setup refuses a `.lem/personas` that is not empty | new, task 2 |
+| C139 | the cast setup refuses a `.lem/personas` that is not empty | kept: `tests/unit/addons/outside/test_cast.py::test_index_only_and_invalid_settings_are_refused` |
 | X047 | a filed backlog item never lands outside the backlog folder | new, task 4: a test of how the path is made |
 
 Criterion 2 as one run:
@@ -77,15 +77,13 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
      of his and no marker: each refuses with `old-state`, and the folder holds his one file with
      its bytes. Read the two functions first; when another call claims a folder (the first task of
      a state folder, the first write of a home), it takes a row too.
-2. **The init, the import and the cast.** Serves criterion 1, rows C131, C138 and C139. Files:
-   `tests/unit/settings/test_init.py`, and `tests/unit/addons/outside/test_cast.py` for C139.
+2. **The init and the import.** Serves criterion 1, rows C131 and C138. File:
+   `tests/unit/settings/test_init.py`.
    - C131: `.lem/.gitignore` holds his comment and his own line beside one of Lem's lines;
      `lem init` keeps his lines in their order and adds only Lem's missing lines, each once.
    - C138: the old team file (`places.LEGACY_TEAM`) and a new team file with his newer choice:
      the import keeps his choice, and when the write of the new file fails, both files keep their
      bytes; a second run then ends the import and removes the old file.
-   - C139: a `.lem/personas` with a file of his: the cast setup refuses, and his file keeps its
-     bytes.
 3. **The uninstall.** Serves criterion 1, rows C133 to C137. Files: a new
    `tests/unit/cli/test_uninstall_guards.py`, `src/lem/cli/uninstall/repos.py`.
    - C133: a settings file with Lem's two allow rules, near misses of his (`Bash(lem helper *)`,
@@ -151,7 +149,9 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
    the write (the candidate's `filing_commits.destination`) guards paths that production never
    makes. The test fails when the construction changes.
 4. **A row that a kept test holds gets no new test.** The table names it, and the report repeats
-   it. The criterion allows it.
+   it. The criterion allows it. C139 is one: the kept cast test gives `.lem/personas` a
+   `README.md` of his, calls `setup.init`, checks the refusal and the file's bytes, and
+   `setup.occupied` refuses any folder that is not empty (question 6 of the plan talk).
 5. **No guard of `docs/rulings/history.md` moves.** The two guards this area touches
    (`test_init.py::test_the_file_init_writes_holds_every_key_of_the_teams_file`,
    `::test_path_gives_one_absolute_path_from_any_folder_of_the_checkout`) stay by their name, as
