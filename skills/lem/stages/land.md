@@ -516,5 +516,6 @@ comes after `lem land start` (`stages/land-again.md`).
 
 A task queued `after` this one starts by itself when this one is `landed` or `answered` and no
 checks or test runs wait on this machine: the board's server opens its session, or wakes it when
-it still runs. When this one is dropped, it
-waits for the owner's word.
+it still runs. When this one is dropped, step 7 of "The request" (`stages/new.md`) gives the
+next step. An autonomous task's session takes its turn when no checks or test runs wait, then
+decides what to do without that result.

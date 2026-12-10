@@ -119,9 +119,9 @@ feature's (`lem criteria approved PART`). It runs no read, no interview and no p
 From there the part is a task as any other: its build, its landing into `feature/NAME`, and its
 merge by the merge agent or by the owner as step 7 of `stages/land.md` says. After its merge, the
 tick ("The ticks"). The owner may drop a part (`/lem drop PART`). NAME then waits for his "start
-NAME now" (`stages/start.md`, "His word to build"), as behind any dropped task. An autonomous NAME
-waits for no word of his: once no part runs, its session decides, as step 7 of "The request"
-says.
+NAME now" (`stages/start.md`, "His word to build"), as behind any dropped task. For an autonomous
+NAME, the session takes its turn once no part runs and no checks or test runs wait on this
+machine. The session decides as step 7 of "The request" says.
 
 ## A part added later
 

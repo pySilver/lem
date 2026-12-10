@@ -59,7 +59,7 @@ def test_the_board_gives_an_autonomous_task_its_turn_when_the_task_before_it_dro
     status: Status, fields: dict[str, object], *, turn: bool
 ) -> None:
     queued = record(SLUG, after=(BEFORE,), **fields)
-    assert queue.turn(queued, {BEFORE: status}) is turn
+    assert queue.turn(queued, (record(BEFORE, status=status),)) is turn
 
 
 def test_its_start_names_the_sessions_decision_and_no_word_of_the_owners(

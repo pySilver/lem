@@ -13,8 +13,9 @@ session), his word to build a plan he read, and a task he resumed. The investiga
    `queued`: write `handoff.md` and close this session as step 7 of "The request" says; the board's
    server opens it again when that task is `landed` or `answered` and no checks or test runs wait on this machine, or wakes it when it still runs.
    A task queued by the owner's order (`order` in `lem task show SLUG`) stays so until that task
-   is landed or answered, or his word removes the order ("His word to build"). Behind a task that was
-   dropped, the refusal names his word: tell him in one line that the task waits for it, "start
+   is landed or answered, or his word removes the order ("His word to build"). In a task that
+   runs with the owner and waits for a dropped task, the refusal names his word: tell him
+   in one line that the task waits for it, "start
    SLUG now" or `/lem drop SLUG`, and on his word do what "His word to build" says. In an
    autonomous task the refusal is `after-dropped-decide`, and the session decides as step 7 of
    "The request" says. A task in `landing`,

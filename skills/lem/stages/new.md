@@ -327,7 +327,7 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    `landed` or `answered` and no checks or test runs wait on this machine, the board's server
    opens the task's session, or wakes it when it still runs, and the session goes on where it
    stopped (`prompts/session.md`, "What comes next"), so it builds on what the earlier one
-   changed. When that task is dropped, the result it waited for
+   changed. When that task is dropped and this task runs with the owner, the result it waited for
    never comes: it stays `queued`, no session opens for it, and the owner says whether it starts
    without that result or is dropped too. Its row of "Waits for you" names his two words, "start
    SLUG now" and `/lem drop SLUG`, which he types in any Lem session of this repository. `lem
@@ -338,15 +338,17 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    (`stages/correct.md`, "drop"). A dropped task is no task to queue behind again: what a task
    started past it still needs is planned inside it. In an autonomous task (`autonomous` in `lem
    task show SLUG`), a night's too, a dropped task asks him nothing and gives him no row: once no
-   task it waits for still runs, the board's server opens or wakes its session, and `lem task
-   may-start SLUG` refuses it with `after-dropped-decide`. Decide from the project's settings and
+   task it waits for still runs and no checks or test runs wait on this machine, the board's
+   server opens or wakes its session, and `lem task may-start SLUG` refuses it with
+   `after-dropped-decide`. Decide from the project's settings and
    notes, and log the decision first, `lem decisions log SLUG --by lem`, since a dropped task
    takes no decision. Then, when its work goes on without that result, read the request again
    with no `--after` for it: a feature keeps its parts, and a dropped part holds it no more. When
-   it does not, drop it (`stages/correct.md`, "drop"). Only his word removes his
-   order before that task lands or is answered: his "start SLUG now" (`stages/start.md`, "His word
-   to build"). Two asks that only name the same thing (the same screen, the same file, the same
-   function) each start on their own. Do not read the code to find an overlap the asks do not show;
+   it does not, drop it (`stages/correct.md`, "drop"). Apart from that decision on a dropped
+   task, only his word removes his order before that task lands or is answered: his
+   "start SLUG now" (`stages/start.md`, "His word to build"). Two asks that only name the same
+   thing (the same screen, the same file, the same function) each start on their own.
+   Do not read the code to find an overlap the asks do not show;
    the landing settles that one, as a conflict at its rebase (`stages/land-repair.md`, step 2).
 8. **The read of the request, and the line.** The read names the task's path (`--then`) and
    carries the type of step 1, its reason, the track, and each `--careful` topic of step 1 when a

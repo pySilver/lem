@@ -29,7 +29,7 @@ from lem.app.owner import releases
 from lem.app.sessions import waking
 from lem.board.duties import wakes
 from lem.kernel.errors import Fault
-from lem.model.task import behind, decide_dropped
+from lem.model.task import behind
 from lem.store import survey
 
 if TYPE_CHECKING:
@@ -114,9 +114,8 @@ def clear(duty: Duty, patience: checks_queue.Patience) -> bool:
 def turn(record: Record, every: tuple[Record, ...]) -> bool:
     """Whether the queued task's turn came: it has no hold, and each task it is queued after
     ended or was replaced. An autonomous session can also open to decide a dropped task
-    (`behind.behind`)."""
+    (`behind.session_refusal`)."""
     task = record.task
     if task.status != "queued" or task.hold is not None or not task.after:
         return False
-    refused = behind.behind(task, every)
-    return refused is None or refused.code == decide_dropped.DECIDE
+    return behind.session_refusal(task, every) is None

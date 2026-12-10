@@ -33,8 +33,9 @@ later pull request is brought onto the base if the forge calls it conflicting.
 
 An order that the owner gave stays. Read `order` and `after` in `lem task show SLUG`, and the
 words in the ask of `task.md` that put the whole task
-after another task ("After gift-note-in-export: ...", "when the gift note task lands"). You never
-remove it, also when the code shows that this task needs nothing of the other one. The owner's
+after another task ("After gift-note-in-export: ...", "when the gift note task lands"). Keep
+that order even if the task does not need the result. For a dropped dependency of an autonomous
+task, follow step 7 of "The request". The owner's
 `lem task start` command clears `order` and `after` and writes `the owner's word` in the task's
 journal (`stages/start.md`, "His word to build"). Read that record before the ask, so his words in
 `task.md` do not bring back an order he removed. A task that started all the same while the task

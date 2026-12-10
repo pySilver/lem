@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.task import behind as dependencies
-from lem.model.task import decide_dropped, sync
+from lem.model.task import sync
 from lem.records.holds import ReleaseHold
 from lem.store import survey, tasks
 
@@ -39,8 +39,8 @@ def behind(here: Here, task: Task) -> None:
         return
     records = (record_of(here, slug) for slug in task.after)
     found = tuple(record for record in records if record is not None)
-    refused = dependencies.behind(task, found)
-    if refused is not None and refused.code != decide_dropped.DECIDE:
+    refused = dependencies.session_refusal(task, found)
+    if refused is not None:
         start = dependencies.word(task.slug)
         raise Refusal(
             "queued-after", refused.why, f"the owner's word starts it now: {start}"

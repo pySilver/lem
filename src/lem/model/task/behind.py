@@ -60,6 +60,15 @@ def behind(task: Task, every: tuple[Record, ...]) -> Refusal | None:
     return decide_dropped.decided(task, which)
 
 
+def session_refusal(task: Task, every: tuple[Record, ...]) -> Refusal | None:
+    """Why the queued task's session cannot open or take its turn. The session can take
+    its turn to decide a dropped dependency before the task itself can start."""
+    refused = behind(task, every)
+    if refused is None or refused.code == decide_dropped.DECIDE:
+        return None
+    return refused
+
+
 def after_dropped(task: Task, waits: Waits) -> Refusal:
     """The refusal of a task queued after one that was dropped: the owner's word decides."""
     slug = task.slug

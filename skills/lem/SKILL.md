@@ -89,11 +89,12 @@ it notices a merge or a close on GitHub and runs `lem land merged`; it runs `lem
 landed task itself, one at a time, with no session (not for a task with a ticket, a feature or a
 part of one; a worktree with changes of its own, or in use, stays, as the task's row of "Waits for
 you", and the server tries again until it can); after that cleanup it wakes a live session of the
-task for its own part, and it wakes a task's session for a pull request that became conflicting, opens the session of a queued task when the
-tasks it waited for landed or were answered, or in an autonomous task were dropped. The server
-opens or wakes the session only when no checks or test runs Lem started, of any repository,
-wait on this machine for a place, for the load or for the gap between landing starts. It shows a task whose
-session is gone as "no session" for the owner. It guards a task in
+task for its own part. It also wakes a task's session for a pull request that became conflicting.
+It gives a queued task its turn when the tasks it waits for landed or were answered, or in an
+autonomous task were dropped. It opens or wakes the queued task's session only when no checks or
+test runs Lem started, of any repository, wait on this machine for a place, for the load or for
+the gap between landing starts. It shows a task whose session is gone as "no session" for the owner.
+It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
 shell command, no event of the task): after 45 minutes it sends that session `lem: SLUG status`, 10
 minutes later with still no sign it opens a fresh session beside the old pane, once for one stop,
