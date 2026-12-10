@@ -201,3 +201,73 @@ folder with no repository answers with nothing; every other case has no `git`. E
   `owners-settings-files-kept-whole` holds them.
 - That a set through a link holds when two writers race on one target through two links: the
   lock is the link's file lock, as for a plain file.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high (its pane's status line), the seat
+  `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; another family than the defender;
+- the defender: Claude Code, model Opus 5.5, effort high (its pane's status line).
+
+Seven turns (the bound is 4 × 7 + 2 = 30). The list, as the reviewer numbered it:
+
+1. **Can a local set write the team's file?** Design choice. The repair (8c0741b57, ac6ed786e)
+   refuses a link to the checkout's team file, a layer over decision 1, which rests on criterion
+   2. The reviewer held it: a link to `machine.toml` that holds only a comment passes the check of
+   `settings/edit.py:loaded_with`, the set writes `[seats]` there, and the next read refuses that
+   file (`settings/places.py:TABLES`). Positions: decision 1 as it stands, a refusal of a link to
+   the team's file only (cite: the module's contract, "Nothing writes the team's file"), against a
+   refusal of a link to any other of Lem's settings files (cite: `TABLES`, `reading.py:source`).
+   The ladder's decision is below.
+2. **Which part of the interval after the preview does the C136 test cover?** Design choice. The
+   repair (59b2e435d, a9fabf02a) added decision 7, a layer over the one recheck of
+   `command.run`. The reviewer held it: `Report.stays` records no failure, so `command.removed`
+   removes Lem's home with its workspace list and `report.ended` says success. Positions:
+   decision 7 as written, the state named as kept (cite: `repos.cleaned`, which names a kept
+   state this way), against a failed step, so that the home stays and the run ends
+   `uninstall-incomplete` (cite: `report.py:Report.fail`, `ended`, `command.py:removed`). The
+   ladder's decision is below.
+3. **What makes the generated path stay in the backlog folder on disk?** Settled: decision 3
+   changed at the root (b9ba8934c), after a refutation that held. Tests at the agent's path
+   (`filing_flags.same_of`), at the name, and one check of the folder in
+   `filing_commits.wrote` before its first write (cite: ACT-13, `fable-report.md` line 131).
+   Settled by the two, not checked by the review.
+4. **How does a direct test of `repos.guarded` prove the uninstall calls it?** Design choice. The
+   repair (108f5978a, f3efafe83) moved the case without `force` into `found.gathered`. The
+   reviewer held it: a `gathered` that passes `force=False` in both cases keeps both planned
+   cases green. Positions: the force case as a call of `repos.guarded` (cite: the rest of
+   `found.gathered` reads Claude Code's and cronn's files), against a force case through
+   `found.gathered` (cite: `found.py:gathered`, AGENTS.md "Checks": a test fails on a mutation
+   that breaks its rule). The ladder's decision is below.
+5. **Which C137 case fails on the base?** Settled (189bd83b6): only a file of his in the
+   worktrees folder at `computer.emptied` is red on the base; decision 2 now counts that step
+   (cite: `repos.py:cleaned`, `report.py:Report.step`). Settled by the two, not checked by the
+   review.
+6. **What does the new cast test catch beyond the kept case?** Settled (c755740d7): the kept test
+   `test_cast.py::test_index_only_and_invalid_settings_are_refused` holds C139, and task 2 drops
+   it. Settled by the two, not checked by the review.
+7. **How do C131 and C138 run the init path, and is it free of git?** Settled (8f239fc78): both go
+   through `setup.initialized_in` with a named base, and the load section names its one
+   `git config` process (cite: `setup.py:written`, `origin.py:origin_url`). Settled by the two,
+   not checked by the review.
+
+Mechanisms a repair added:
+
+- the refusal of a link to the team's file (question 1): a layer over decision 1, which cites
+  criterion 2; held, a design choice;
+- decision 7, the read of the open tasks before a state goes (question 2): a layer over the
+  recheck of `command.run`, existing code; held, a design choice;
+- the check of the backlog folder in `filing_commits.wrote` (question 3): at the cause, on
+  ACT-13.
+
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan: task 1 has the case of a link to the team's file (1); task 2 has no
+C139 case, and C131 and C138 run through `setup.initialized_in` (6, 7); task 3 has C134 through
+`found.gathered`, C136 in two windows, and C137 with one red case (2, 4, 5); task 4 has three
+cases and a change of `filing_commits.wrote` (3); decisions 1, 2 and 3 changed and decision 7 is
+new; the load section names the git process of task 2 (7).
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim.
