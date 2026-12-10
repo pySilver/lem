@@ -284,7 +284,11 @@ is read from the response the stream builds, or from a run whose interval the te
    gate's pick on question 10 of the talk: `str(error)` of an error with no message is an empty
    line, which `src/lem/board/pages/joined.py:with_addons` drops, and today `turns.kept_up` shows
    that error and logs its traceback). It reports that line as
-   that workspace's problem, where the board shows it. The failure it prevents: one workspace's
+   that workspace's problem, where the board shows it. The traceback stays where it is today:
+   after every workspace is looked at and reported, `cycle` raises the first error that is not a
+   `Fault`, a `Refusal` or an `OSError`, and `src/lem/board/turns.py:kept_up` logs it at error
+   level once in `TRACE_EVERY`, as it does today; `problem_of` logs nothing at debug level, which
+   the server's log does not show (decision 16 of the record, after task 3). The failure it prevents: one workspace's
    error that is not a `Fault`, a `Refusal` or an `OSError` ends the cycle, and every workspace
    after it gets no Inbox look, so the owner's answers in their threads are not taken. The input:
    such an error from one workspace's `workspace.tick`, a defect of Lem's code on one record of
