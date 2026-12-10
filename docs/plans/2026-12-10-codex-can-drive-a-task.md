@@ -98,8 +98,12 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      the command line, as the reviewer's `lem_review` profile is today, so Lem writes no file of
      the developer's Codex settings: read on the whole machine, write on the task's worktree, its
      own folder under the common git folder (`worktrees/NAME`), and the common `objects`, `refs`
-     and `logs`, plus each file outside the worktree that the brief names as the job's output
-     (the explainer page of `skills/lem/prompts/landing.md`). Measure the profile first with
+     and `logs`, plus the task's own directory (`lem task dir SLUG`), which `lem seat run` takes
+     from the task's record and never from the brief's text: the explainer page of
+     `skills/lem/prompts/landing.md` and a worker's report go there, and a brief that names
+     another path outside the worktree gets no grant for it. The task directory is Lem's state,
+     which git ignores, where a Claude builder writes its report today; no other file of the main
+     checkout is writable (criterion 5). Measure the profile first with
      `codex sandbox` and then with `codex exec` (codex-cli 0.176.0 on this Mac) in a throwaway
      repository with a linked worktree: `git add` and `git commit` pass in the worktree, and a
      write to the main checkout's `README.md` and to a second worktree is refused. Keep the
@@ -128,8 +132,8 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      and hooks (criterion 4.2).
    - A role that reads before a worktree exists (the scout, the investigator) runs read-only in the
      main checkout; every other role needs the task's worktree.
-   - `lem seat run` writes the worker's reply into the report file the brief names, since the
-     worker's profile does not reach the task directory.
+   - `lem seat run` writes the worker's reply into the task directory's report file as well, for a
+     worker that ends without writing it.
    - A worker's prompt is never taken for the owner's words: the child runs with no correction
      hook, or the hook knows it for Lem's.
    - Delete `skills/lem/harness/worker-commit.md` (the lead commits for nobody now) and the two
@@ -248,8 +252,9 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    reviewer and a Codex expert today (`tests/unit/settings/test_init.py`), and the rulings say
    "Codex is highly recommended"; criterion 12 says "writes no Codex seat". This decision climbs
    the ladder after the plan talk, and the build follows its pick.
-7. **The worker's output files outside the worktree are the ones its brief names.** The task
-   directory is Lem's state, which git ignores; the explainer page of the landing is written
+7. **A worker's one write root outside the worktree and its git folders is its task's directory**,
+   which Lem takes from the task's record; a brief's text grants nothing. The task directory is
+   Lem's state, which git ignores; the explainer page of the landing and the report are written
    there. Undo: `lem seat run` writes those files from the reply.
 
 ## Not verified
