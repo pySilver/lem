@@ -162,4 +162,6 @@ place. Other commands, and tests in your own sessions, start at once.
 A queued task starts only when no checks or test runs that Lem started wait, from any project on
 your Mac. A run waits for a free place, for the load, or, for a landing, for the 60 seconds after
 the last landing start. So a queued task can wait when a place is free and the load is low.
-Until it starts, its panel says "It starts when no checks or test runs wait on this Mac".
+Until it starts, its panel says "It starts when no checks or test runs wait on this Mac". A
+queued task that you parked, or that a different hold stops (for example a block or a question
+to you), does not start, and its panel shows that hold.
