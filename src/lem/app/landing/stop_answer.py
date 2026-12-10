@@ -94,7 +94,9 @@ def manual_items(
     if tip is None or git.branch_of(worktree) != branch:
         return ()
     review = review_run.rounds(record.landing or Landing())[number - 1]
-    return stop_tip.written_paths(git, worktree, record, review, tip)
+    return stop_tip.written_paths(
+        git, worktree, record, (review, tip), allow_empty=True
+    )
 
 
 def repaired(

@@ -19,19 +19,23 @@ type Span = tuple[str, str]
 type Paths = frozenset[str]
 
 
-def added(git: Git, where: Path, span: Span, paths: Paths) -> bool:
-    """Each path in a commit is a recorded item that its parent did not have."""
+def added(
+    git: Git, where: Path, span: Span, paths: Paths, *, allow_empty: bool
+) -> bool:
+    """Each path in a commit is a new recorded item, or the tree did not change."""
     changed = git.diff_stat(where, *span).paths
-    parent = span[0]
-    return (
-        bool(changed)
-        and paths.issuperset(changed)
-        and all(git.show(where, parent, path) is None for path in changed)
+    parent, tip = span
+    if not changed:
+        return allow_empty and git.tree(where, parent) == git.tree(where, tip)
+    return paths.issuperset(changed) and all(
+        git.show(where, parent, path) is None for path in changed
     )
 
 
-def chain(git: Git, where: Path, span: Span, paths: Paths) -> tuple[str, ...]:
-    """The checked tip and each item-only commit in order, or no proof."""
+def chain(
+    git: Git, where: Path, span: Span, paths: Paths, *, allow_empty: bool = False
+) -> tuple[str, ...]:
+    """The checked tip and its linear chain of item-only commits, empty if allowed."""
     if not git.is_ancestor(where, *span):
         return ()
     proven = [span[0]]
@@ -39,7 +43,9 @@ def chain(git: Git, where: Path, span: Span, paths: Paths) -> tuple[str, ...]:
         parent = proven[-1]
         step = (parent, commit.sha)
         contiguous = commit.parents == (parent,)
-        if not contiguous or not added(git, where, step, paths):
+        if not contiguous or not added(
+            git, where, step, paths, allow_empty=allow_empty
+        ):
             return ()
         proven.append(commit.sha)
     return tuple(proven) if proven[-1] == span[1] else ()

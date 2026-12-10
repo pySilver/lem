@@ -34,7 +34,7 @@ def refused(context: Context, review: Reviewed, number: int) -> Refusal | None:
     """The answer covers the reviewed change, including the items for its findings."""
     world = context.world
     if world.tip == review.tip or written_paths(
-        context.ports.git, context.worktree, context.record, review, world.tip
+        context.ports.git, context.worktree, context.record, (review, world.tip)
     ):
         return None
     return repair(
@@ -45,25 +45,33 @@ def refused(context: Context, review: Reviewed, number: int) -> Refusal | None:
 
 
 def written_paths(
-    git: Git, worktree: Path, record: Record, review: Reviewed, tip: Sha | None
+    git: Git,
+    worktree: Path,
+    record: Record,
+    review_to_tip: tuple[Reviewed, Sha | None],
+    *,
+    allow_empty: bool = False,
 ) -> tuple[str, ...]:
     """The backlog paths only when the tip adds the exact items of the stopped round.
 
     A builder can commit them after a hook refusal. Merge can retry that exact commit,
-    and Repair names the items the builder removes as it fixes the findings.
+    and Repair names the items the builder removes as it fixes the findings. Only Repair
+    accepts empty commits in the chain.
     """
+    review, tip = review_to_tip
     if tip is None or tip == review.tip:
         return ()
     if git.tip(worktree, review.tip) is None:
         return ()
     span = (review.tip, tip)
     changed = frozenset(git.diff_stat(worktree, *span).paths)
-    if not changed or not item_carry.chain(git, worktree, span, changed):
+    if not changed or not item_carry.chain(
+        git, worktree, span, changed, allow_empty=allow_empty
+    ):
         return ()
-    writes = expected(git, worktree, record, review, changed)
     matching = tuple(
         write.path
-        for write in writes
+        for write in expected(git, worktree, record, review, changed)
         if write.path in changed
         and same_item(git.show(worktree, tip, write.path), write)
     )

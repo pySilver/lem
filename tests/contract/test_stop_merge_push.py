@@ -143,6 +143,19 @@ def refused_push(repo: RealRepo, space: Workspace, ports: wiring.Ports) -> None:
     hook.unlink()
 
 
+def commit_nothing(worktree: Path) -> None:
+    """Append an empty commit even if the refused item commit left files staged."""
+    run_git(
+        worktree,
+        "commit",
+        "--quiet",
+        "--only",
+        "--allow-empty",
+        "-m",
+        "test: no change",
+    )
+
+
 @pytest.mark.parametrize("filed", [False, True])
 def test_merge_refuses_an_unreviewed_commit_before_it_writes_or_pushes(
     tmp_path: Path, *, filed: bool
@@ -167,9 +180,9 @@ def test_merge_refuses_an_unreviewed_commit_before_it_writes_or_pushes(
     assert f"lem land answer {SLUG} --round 3 repair" in error.value.fix
 
 
-@pytest.mark.parametrize("edited", [False, True])
+@pytest.mark.parametrize("change", ["none", "edited-item", "empty-commit"])
 def test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote(
-    tmp_path: Path, *, edited: bool
+    tmp_path: Path, change: str
 ) -> None:
     from lem.app.landing.world import gather
     from lem.model.landing import checks
@@ -185,14 +198,16 @@ def test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote(
     assert error.value.code == "commit"
     hook.unlink()
     worktree = where.worktree(space, SLUG)
-    if edited:
+    if change == "edited-item":
         item = worktree / GREEN_ITEM
         item.write_text(item.read_text() + "\nOther content.\n")
     run_git(
         worktree, "commit", "--quiet", "-m", "docs: file review findings", "--", *ITEMS
     )
+    if change == "empty-commit":
+        commit_nothing(worktree)
     manual = run_git(worktree, "rev-parse", "HEAD")
-    if edited:
+    if change != "none":
         with pytest.raises(Refusal) as stale:
             stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
         assert stale.value.code == "stale-tip"
@@ -228,8 +243,9 @@ def test_merge_refuses_rewritten_content_at_a_recorded_item_path(
     assert repo.head_of(BRANCH) is None
 
 
+@pytest.mark.parametrize("empty_at", ["none", "before", "between", "after"])
 def test_repair_after_a_commit_hook_refusal_keeps_the_manually_committed_items(
-    tmp_path: Path,
+    tmp_path: Path, empty_at: str
 ) -> None:
     from lem.app.landing import review_repair
     from lem.app.landing.world import gather
@@ -245,9 +261,31 @@ def test_repair_after_a_commit_hook_refusal_keeps_the_manually_committed_items(
     assert error.value.code == "commit"
     hook.unlink()
     worktree = where.worktree(space, SLUG)
+    remaining = ITEMS
+    if empty_at == "between":
+        run_git(
+            worktree,
+            "commit",
+            "--quiet",
+            "-m",
+            "docs: file one finding",
+            "--",
+            ITEMS[0],
+        )
+        remaining = ITEMS[1:]
+    if empty_at in {"before", "between"}:
+        commit_nothing(worktree)
     run_git(
-        worktree, "commit", "--quiet", "-m", "docs: file review findings", "--", *ITEMS
+        worktree,
+        "commit",
+        "--quiet",
+        "-m",
+        "docs: file review findings",
+        "--",
+        *remaining,
     )
+    if empty_at == "after":
+        commit_nothing(worktree)
 
     said = stop_answer.run(space.checkout, SLUG, 3, "repair", ports)
 
