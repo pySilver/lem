@@ -442,7 +442,9 @@ of `stages/plan.md`, step 5, and its pick is written into the plan below.
 7. **A worker's one write root outside the worktree and its git folders is its task's directory**,
    which Lem takes from the task's record; a brief's text grants nothing. The task directory is
    Lem's state, which git ignores; the explainer page of the landing and the report are written
-   there. Undo: `lem seat run` writes those files from the reply.
+   there, and so do the pictures of `media/` (`skills/lem/prompts/small.md`,
+   `skills/lem/prompts/writing.md`), which a list of paths would refuse; the gate kept this
+   decision on the plan talk's question 4. Undo: `lem seat run` writes those files from the reply.
 
 ## Not verified
 
