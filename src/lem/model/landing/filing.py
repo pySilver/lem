@@ -1,7 +1,9 @@
-"""`file`: every defect a review saw outside the change gets its place (`landing.md` C, row 6;
-D, filing; `land.cmd_file` on `main`).
+"""`file`: every defect a review saw outside the change, and every should of the change it
+called over the bar, gets its place (`landing.md` C, row 6; D, filing; `land.cmd_file` on
+`main`).
 
-It holds while each defect of the reviews that answered has its place. `decide` gives each
+It holds while each such finding of the reviews that answered has its place; a should of the
+change is filed by the same steps, `worth: later`. `decide` gives each
 waiting defect its place (`model/landing/filing_place.py`) and the items to write, one commit
 for each review round; `--same` and `--new` judge an item Jev named, and `--again` writes once
 more an item `file` filed that the tip no longer holds.
@@ -10,7 +12,13 @@ more an item `file` filed that the tip no longer holds.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import filing_asks, filing_flags, filing_place, filing_plan
+from lem.model.landing import (
+    carry,
+    filing_asks,
+    filing_flags,
+    filing_place,
+    filing_plan,
+)
 from lem.model.landing.elsewhere import filed_key
 from lem.model.landing.world import Due, Held, World
 from lem.records.base import Frozen
@@ -46,9 +54,18 @@ class Placed(Frozen, frozen=True, kw_only=True):
 
 
 def waiting(landing: Landing, again: tuple[str, ...] = ()) -> filing_plan.Waiting:
-    """Each defect of an answered review that waits for its place, with its review: one with
-    no place yet, and each whose item `again` names."""
-    done = {filed.finding for filed in landing.filed if filed_key(filed) not in again}
+    """Findings without a place and items to file again. Only the newest answered change
+    review can send a new should from the change to the backlog."""
+    newest = carry.newest(landing)
+    superseded = {
+        finding.id
+        for review in landing.reviews
+        if review.of == "change" and review is not newest
+        for finding in review.findings
+        if finding.level == "should"
+    }
+    renewed = {filed.finding for filed in landing.filed if filed_key(filed) in again}
+    done = superseded.union(filed.finding for filed in landing.filed) - renewed
     return tuple(
         (review, finding)
         for review in landing.reviews
@@ -59,14 +76,18 @@ def waiting(landing: Landing, again: tuple[str, ...] = ()) -> filing_plan.Waitin
 
 
 def holds(record: Record, world: World) -> Held | Due:
-    """Whether every defect of the reviews that answered has its place."""
+    """Whether every defect outside the change and every should over the bar of the
+    reviews that answered has its place."""
     left = waiting(record.landing or Landing())
     if left:
         return Due(
             step=STEP,
-            why=f"{len(left)} defects outside the change wait for their place",
+            why=f"{len(left)} findings to file wait for their place: defects outside the "
+            "change, or shoulds of the change over the bar",
         )
-    return Held(why="every defect outside the change has its place")
+    return Held(
+        why="every defect outside the change and every should over the bar has its place"
+    )
 
 
 def refused(

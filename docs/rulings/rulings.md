@@ -232,6 +232,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
   feature flags and no other machinery: one pull request takes the branch to the base at the end, so
   that "throw away whole thing easily if we decide we don't like it" holds. (2026-11-25)
+- **A review finding blocks the pull request only as a must-fix: it breaks an approved criterion,
+  reaches one of the project's topics, or is a defect a person meets in the normal use of the
+  change.** "Only what a person meets", "yes, thats must-fix". A weaker test with no reason that
+  holds, one that does not prove its criterion, or a confirmed secret is a must-fix in every round.
+  Outside the repair, only the fix, a criterion, a topic, such a test or a secret blocks.
+  (2026-12-08, 2026-12-10)
 
 ## A task's session, and whether he is there
 

@@ -160,7 +160,7 @@ Your reply: for each check, whose failure it was and what you did; the tip
 
 The brief gives the review's file (`reviews/review-N.md` in the task directory) and the task's
 plan. Each finding there was confirmed against the code, and each must-fix names the input that
-fails or the criterion it breaks.
+fails, the criterion it breaks or the topic it reaches.
 
 1. For each must-fix: write the test that fails on that input, then the fix. A must-fix you
    find to be wrong, you do not fix and do not drop: say why, with the lines that show it.

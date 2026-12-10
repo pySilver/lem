@@ -212,16 +212,20 @@ turns true, say its `say` once.
    What the record says decides the next step, which `next` names:
    - *a must-fix*, *nobody answered*, or a refusal `jev-over` of the read: read
      `stages/land-repair.md` now and follow it.
-   - *no must-fix*: step 6, once the defects outside the change have their place (below). The
-     should findings stay open and go into the notes: a fix now would be a change nobody reviewed.
-   - *defects outside the change*: When `next` names `file`, file the recorded defects outside the
-     change. The review saw defects the base already has, and called each one by the bar of rule 6
-     of the builder's standing rules. `lem land file SLUG` writes one item in the backlog folder for
-     each one over the bar and each one under it whose `open` item neither the tip holds nor another
-     open task's branch adds, `worth: later` or `worth: no` as rule 6 gives, and commits them on the
-     task's branch; it writes nothing for the others, which the pull request names on a line each
-     under "Seen, not filed" by itself. An over defect whose `open` item says `worth: no` gets a new
-     item, `worth: later`, that names the old one, which stays as it is. Before it writes anything,
+   - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
+     have their place (below). The should findings stay open and go into the notes: a fix now
+     would be a change nobody reviewed.
+   - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
+     recorded ones. The review saw defects the base already has, and called each one by the bar of
+     rule 6 of the builder's standing rules; it called each should of the change by the same bar,
+     and its record lists those over it beside the base's defects. `lem land file SLUG` writes one
+     item in the backlog folder for each one over the bar and each one under it whose `open` item
+     neither the tip holds nor another open task's branch adds, `worth: later` or `worth: no` as
+     rule 6 gives, and commits them on the task's branch; it writes nothing for the others. The
+     pull request names each other defect of the base on a line under "Seen, not filed" by
+     itself, and a should of the change goes under "Left open" with the path of its item, never
+     under "Seen, not filed". An over defect whose `open` item says `worth: no` gets a new item,
+     `worth: later`, that names the old one, which stays as it is. Before it writes anything,
      the step asks the Jev model whether each other defect is one an item of the backlog folder, or
      an item another open task's branch adds, holds already; when Jev names an item for any of them,
      it writes nothing and refuses (`jev-same`) with each such defect and its items. Read each item
@@ -251,7 +255,10 @@ turns true, say its `say` once.
    Then `propose`, with `--title` and `--notes`. The title is the report's commit subject. The
    notes are a file you write in the task directory, `notes.md`. Pass its full path with
    `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's full path. Write it from
-   `report.md` and the last review's file. The fast track's notes are the should findings the review left, one line each
+   `report.md` and the file of the newest review of the change that a source answered (its
+   `review-N.json` names one in `answered`), never a silent attempt's: it carries each should of
+   the rounds before it that is still left. Add the shoulds of a read of a resolution after it.
+   The fast track's notes are the should findings the review left, one line each
    with its file and its bar call, or the one word `none`, `## Fixed on the way` and `## Seen, not filed` from the
    builder's reply when it gave those lists, `## Worth a look` with its line on where its change
    meets another open task's when it gave one, and `## Migration` when it is careful. That line
@@ -266,7 +273,8 @@ turns true, say its `say` once.
      came up, what was chosen, and why in a few words. The lead's call on whether the task is
      careful, with its sentence of why, is one of them. Do not copy the record: the step puts
      each of its decisions into the text by itself.
-   - `## Left open`: each should finding the review left, with its file and its bar call.
+   - `## Left open`: each should finding the review left, with its file and its bar call, or
+     the path of its item when the review called it over the bar.
    - `## Worth a look`: up to three places a person's eye is worth, and why each, and the
      report's lines on other open tasks: each task a builder's brief named, the files in common
      and where the changes meet.

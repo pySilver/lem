@@ -151,6 +151,7 @@ def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> Non
         "careful_why",
         "bar",
         "proof",
+        "should_items",
     } == keys
     assert outside == {"where", "title", "what", "bar", "why", "open"}
     assert outside - {"bar"} <= told | {"where", "title", "what"}

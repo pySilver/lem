@@ -1,5 +1,5 @@
-"""`lem land file`: each defect a review saw outside the change gets its place (`land.cmd_file`
-on `main`).
+"""`lem land file`: each defect a review saw outside the change, and each should of the change
+it called over the bar, gets its place (`land.cmd_file` on `main`).
 
 In a clean worktree only: the places are decided (`model.landing.filing`), Jev is asked whether
 a defect about to get a file of its own is one an item holds already, of the tip or of another

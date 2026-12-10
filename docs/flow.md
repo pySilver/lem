@@ -106,6 +106,40 @@ more reviewers for a larger change. A reviewer marks each finding as a must-fix,
 (a small point). A builder fixes each must-fix, in two rounds at most. Then Lem opens
 [the pull request](pull-request.md).
 
+The pull request says green or not green. Green means that nothing blocks the merge. It does not
+mean that the review found nothing.
+
+A reviewer marks a confirmed secret as a must-fix in every round.
+
+In the first round, each other finding is a must-fix only when one of these is true:
+
+- it breaks an acceptance criterion that you approved;
+- it can affect a topic of your list of what must never go wrong,
+  [`flow.topics`](settings.md#flow);
+- a person meets the defect in the normal use of the change. For example, the board cuts its
+  cards at the width of a phone;
+- a test got less strict, and the builder's reason does not hold;
+- the test of a criterion does not prove its criterion.
+
+After a builder's fix, the next round reads the lines that the fix changed with the same rules. In
+the other lines, a new finding also blocks when one of these is true:
+
+- it stops the fix;
+- it breaks a criterion, or it can affect a topic of your list;
+- it is a test that got less strict with no good reason, or a test that proves nothing.
+
+Each other finding is a should or a nit:
+
+- A should is worth a fix, but it never blocks. It is a line in the pull request that you read,
+  green or not green. When it is [over the bar](pull-request.md#what-lem-saw-outside-the-task),
+  the line names its item in the backlog. A defect that occurs only when a person clicks two
+  times in the same second is a should.
+- A nit is a small point. The pull request only counts the nits.
+
+The reviewer decides what the normal use is and if a reason is good. Its review file names the
+case of each must-fix. The fix and the next round run without you. When a must-fix stays open
+after the last round, the pull request is not green.
+
 ## Many tasks at once
 
 Many tasks build and land at the same time, and Lem merges one at a time. Your computer has a
