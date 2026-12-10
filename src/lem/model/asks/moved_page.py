@@ -15,7 +15,8 @@ from msgspec.structs import replace
 from lem.model.asks import moved, page_end
 
 if TYPE_CHECKING:
-    from lem.model.asks.picked import Picks
+    from lem.model.asks.picked import Pick
+    from lem.model.asks.unread import Unread
     from lem.records.asks import Ask
     from lem.records.task import Task
 
@@ -32,16 +33,18 @@ def took_page(task: Task, ask: Ask, number: int) -> Ask | None:
     return None
 
 
-def redirected(target: Ask, ask_id: str, picks: Picks) -> Picks:
-    """The answers `picks` to questions of the ask `ask_id`, each as the answer to the question
-    of the moved ask `target` that carries it; one to a question it does not carry is left
-    out."""
+def redirected[Read: (Pick, Unread)](
+    target: Ask, ask_id: str, found: tuple[Read, ...]
+) -> tuple[Read, ...]:
+    """The answers `found` to questions of the ask `ask_id`, the picks Lem read or his words it
+    left for the session, each as the answer to the question of the moved ask `target` that
+    carries it; one to a question it does not carry is left out."""
     numbers = {
         key: one.number
         for one, key in zip(target.questions, target.moved_from, strict=True)
     }
     return tuple(
-        replace(pick, number=numbers[f"{ask_id}/{pick.number}"])
-        for pick in picks
-        if f"{ask_id}/{pick.number}" in numbers
+        replace(one, number=numbers[f"{ask_id}/{one.number}"])
+        for one in found
+        if f"{ask_id}/{one.number}" in numbers
     )

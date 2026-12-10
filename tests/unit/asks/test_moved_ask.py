@@ -8,6 +8,7 @@ receives a task's moved ask with the functions the pass calls (`app/asks/moving.
 fake Inbox."""
 
 import json
+from functools import partial
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -16,12 +17,13 @@ from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
 from lem.app.asks import moving, send, took_inbox, took_typed
-from lem.app.asks.took_out import Typed
+from lem.app.asks.took_out import Took, Typed
 from lem.app.criteria import answer_yes, approve
+from lem.app.decisions.writing import updated
 from lem.app.tasks import shape as shaping
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import kept, made, place_kept
+from lem.model.asks import kept, made, moved_line, place_kept
 from lem.model.task.read import Queue
 from lem.ports.plannotator_pages import Annotated
 from lem.ports.plannotator_threads import ThreadAnswer
@@ -47,6 +49,14 @@ ORDER = (
 YES = ThreadAnswer(selected=("Yes",))
 PICKED_A = Annotated(
     feedback=world.feedback(world.answer(1, FORM, "Answer: A (your recommendation)"))
+)
+# His own words for the second question of the page, with no pick.
+HIS_WORDS = "only when the note is empty"
+PICKED_A_AND_WORDS = Annotated(
+    feedback=world.feedback(
+        world.answer(1, FORM, "Answer: A (your recommendation)"),
+        world.answer(2, CELL, f"Answer: Other: {HIS_WORDS}"),
+    )
 )
 
 
@@ -240,6 +250,100 @@ def test_a_moved_ask_withdrawn_after_a_lost_receipt_withdraws_its_message(
     assert fake.states[f"{lost.message_id}/q-2"] == "superseded"
     # Its questions never left the session.
     assert [one.state for one in now_of(checkout, ask.id).questions] == ["open"] * 2
+
+
+def withdrawn_and_sent_again(checkout: Path, fake: FakePlannotator) -> Ask:
+    """The task's moved ask, withdrawn unsent when the owner came back before its send, then
+    sent again for its receipt, as the board server's next pass sends it."""
+    frozen = moving.frozen(where(checkout), clock.now())
+    assert frozen is not None
+    moving.withdrawn_unsent(where(checkout), clock.now(), back=True)
+    (again,) = kept.unsent(world.read(checkout))
+    assert again.id == frozen.id
+    send.sent(fake, where(checkout), again, made.SERVER, clock.now())
+    return now_of(checkout, frozen.id)
+
+
+# Criterion 8 (must-fix 1 of review 1): the receipt of a moved ask withdrawn unsent moves
+# nothing, so the questions it carried are the session's alone.
+def test_a_moved_ask_withdrawn_unsent_moves_nothing_at_the_receipt_of_its_send_again(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    ask = asked(checkout, fake, tmp_path, world.TWO_ASK)
+    withdrawn = withdrawn_and_sent_again(checkout, fake)
+    assert withdrawn.receipt is not None
+    assert [one.state for one in withdrawn.questions] == ["withdrawn"] * 2
+    typed(checkout, fake, f"{ask.id}/1", "A")
+    task = world.read(checkout).task
+    # A page of the question that waits opens over the session: no move took the ask.
+    assert moved_line.moved_of(task, now_of(checkout, ask.id)) is None
+    # His second answer to the first question says the first, and is sent to no moved one.
+    again = typed(checkout, fake, f"{ask.id}/1", "B")
+    assert isinstance(again, Took)
+    assert [one.question for one in again.before] == [f"{ask.id}/1"]
+
+
+# Criterion 8 (must-fix 1 of review 1): once the owner is away again, the next move carries the
+# same questions, which a move the Inbox read otherwise than Lem would refuse.
+def test_the_move_after_a_moved_ask_withdrawn_unsent_carries_the_same_questions(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    ask = asked(checkout, fake, tmp_path, world.TWO_ASK)
+    withdrawn = withdrawn_and_sent_again(checkout, fake)
+    moved = moved_now(checkout, fake)
+    assert moved.id != withdrawn.id
+    assert moved.moved_from == withdrawn.moved_from
+    assert [one.state for one in now_of(checkout, ask.id).questions] == [
+        "withdrawn"
+    ] * 2
+
+
+# Criterion 5 (must-fix 2 of review 1): the ask of a change of his stays in the session, where
+# his Yes or No sets the criterion back by its own rule.
+def test_the_ask_of_a_change_of_his_stays_in_the_session(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    change = asked(checkout, fake, tmp_path, world.LINE_ASK)
+    ask = asked(checkout, fake, tmp_path, world.TWO_ASK)
+    marked = replace(change, change=1)
+    updated(*where(checkout), partial(kept.kept, ask=marked))
+    moved = moved_now(checkout, fake)
+    assert moved.moved_from == (f"{ask.id}/1", f"{ask.id}/2")
+    assert [one.state for one in now_of(checkout, change.id).questions] == ["open"]
+
+
+# Criterion 5 (must-fix 3 of review 1): his own words on a page the move stopped are left for
+# the session, with the line that takes them on the moved question.
+def test_his_words_on_a_page_the_move_stopped_reach_the_session(
+    checkout: Path, tmp_path: Path
+) -> None:
+    fake = pages.pages()
+    tree = pages.tree()
+    mac = pages.mac_of(fake, tree, tmp_path)
+    ask = asked(checkout, fake, tmp_path, world.TWO_ASK)
+    fake.rounds = 1
+    fake.annotate_ends["page"] = PICKED_A_AND_WORDS
+    tree.then = lambda: moving.sent(fake, where(checkout), clock.now())
+    paged = pages.shown(checkout, ask.id, mac)
+    (moved,) = [one for one in world.read(checkout).task.asks if one.moved_from]
+    assert paged.took is not None
+    (line,) = paged.took.unread
+    assert f'--typed "{HIS_WORDS}" --question {moved.id}/2' in line
+    assert moved.questions[1].state == "open"
+
+
+# Criterion 5: his typed words for a moved question read its thread first, so with the Inbox
+# stopped they are refused and nothing is recorded (should 4 of review 1).
+def test_words_typed_for_a_moved_question_wait_for_an_inbox_that_runs(
+    checkout: Path, fake: FakePlannotator, tmp_path: Path
+) -> None:
+    asked(checkout, fake, tmp_path, world.TWO_ASK)
+    moved = moved_now(checkout, fake)
+    fake.inbox_runs = False
+    with pytest.raises(Refusal) as refused:
+        typed(checkout, fake, f"{moved.id}/1", "A")
+    assert refused.value.code == "plannotator-no-inbox"
+    assert [one.state for one in now_of(checkout, moved.id).questions] == ["open"] * 2
 
 
 # Case b: the page printed his decision before the receipt's write stopped it.

@@ -4,7 +4,9 @@ task 2, case b of question 1 of the plan talk).
 
 The page is read against its own list of keys, as any page is (`page_took.py`), and his answers
 are written on the moved ask's questions that carry the page's, from the page at the Mac, with
-what they owe: their withdrawal in the Inbox, which runs at once. A moved question he answered
+what they owe: their withdrawal in the Inbox, which runs at once. His own words on the page with
+no pick are left for the session, as any page leaves them (`page_took.py`), with the line that
+takes them on the moved ask's question that carries the page's. A moved question he answered
 before, in the Inbox, records nothing again and says the answer on record.
 """
 
@@ -63,9 +65,19 @@ def step_of(target: Ask, asked: PageEnd, read: page_read.PageRead) -> taking.Ste
     return taking.answered(picks, ("page", clock.now(), None), ())
 
 
+def unread_of(slug: str, given: Given, read: page_read.PageRead) -> tuple[str, ...]:
+    """His words on the page that Lem leaves for the session (`read.worded`), each with the
+    line of `lem ask took --typed` that takes them on the moved ask's question that carries
+    the page's."""
+    target, asked, _ = given
+    worded = moved_page.redirected(target, asked.ask, read.worded)
+    return tuple(one.told(slug, target.id) for one in worded)
+
+
 def took(folder: Path, slug: str, given: Given, plannotator: Plannotator) -> Took:
     """Take the feedback of the page `given` names as his answers to the questions of the
-    moved ask that carries the page's, and run what they owe."""
+    moved ask that carries the page's, with his words it left for the session, and run what
+    they owe."""
     where = (places.workspace(folder).state, slug)
     done, read = written(where, given)
     said = Took(
@@ -74,5 +86,6 @@ def took(folder: Path, slug: str, given: Given, plannotator: Plannotator) -> Too
         before=done.before,
         waiting=page_end.waiting(done.ask),
         notes=notes_of(read.notes, page=given[1].page),
+        unread=unread_of(slug, given, read),
     )
     return taking.settled(*where, plannotator, said)

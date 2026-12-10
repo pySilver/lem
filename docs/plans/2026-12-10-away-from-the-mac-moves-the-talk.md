@@ -132,7 +132,8 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    red case of each tells the builder what to make. A move is two writes of the task's record, each
    under the task's lock, with the send between them (decision "A move is a moved ask").
    - **The freeze** puts one new ask in the Inbox place, the moved ask. Its questions are, in their
-     order, each open question of each open ask of the task placed in the session, and the
+     order, each open question of each open ask of the task placed in the session but the ask
+     of a change of his (`Ask.change`), which is no talk's and stays there, and the
      question of a request or an order hold of a talk, in the words of the hold's line. Its text
      is stored as `lem ask put` stores an ask (its file, its digest, its blocks checked as
      `inbox_blocks` reads them), under its own idempotency key. It attaches each explainer of the

@@ -4,7 +4,8 @@ while he is away from the Mac, as one message for the task
 is a moved ask").
 
 The moved ask is one new ask placed in the Inbox. It carries, in their order, each open question
-of each open ask of the task placed in the session, then the question of an owner's hold of a
+of each open ask of the task placed in the session but the ask of a change of his, which is no
+talk's and stays there, then the question of an owner's hold of a
 request or an order put in a talk, which has no ask; its `moved_from` names, for each of its
 questions in their order, the question it carries: `ASK/N`, or the hold's `on`. A hold is told
 apart from a later one of the same wait by its moment: the hold it carries was put before the
@@ -30,6 +31,7 @@ if TYPE_CHECKING:
 HOLDS = frozenset(("request", "order"))
 OPEN = "open"
 SESSION = "session"
+WITHDRAWN = "withdrawn"
 
 
 class Carried(Frozen, frozen=True, kw_only=True):
@@ -43,11 +45,16 @@ class Carried(Frozen, frozen=True, kw_only=True):
 
 def of_asks(task: Task) -> tuple[Carried, ...]:
     """Each open question of each open ask of the task placed in the session, in their order;
-    never one of a moved ask."""
+    never one of a moved ask, nor the question of the ask of a change of his (`Ask.change`),
+    which is no talk's: its Yes or No has a rule of its own (`model/asks/change_back.py`), so
+    it stays in the session."""
     asks = (
         ask
         for ask in task.asks
-        if ask.place == SESSION and not ask.moved_from and made.waiting(ask)
+        if ask.place == SESSION
+        and not ask.moved_from
+        and ask.change is None
+        and made.waiting(ask)
     )
     return tuple(
         carried_of(ask, one.number)
@@ -137,10 +144,18 @@ def hold_carried(task: Task, moved: Ask, on: str) -> bool:
 
 
 def took_effect(ask: Ask) -> bool:
-    """Whether `ask` is a moved ask whose receipt moved its questions: the Inbox took it and
-    gave a key for each of its questions."""
+    """Whether `ask` is a moved ask whose receipt moved its questions: the Inbox took it, gave
+    a key for each of its questions, and one of them was not withdrawn with no answer. A moved
+    ask whose every question was withdrawn unanswered holds none of the questions it carries:
+    its receipt moved nothing (it was withdrawn unsent and sent again for that receipt,
+    `held_back`, or the receipt found each question it carries closed in the session), or each
+    was withdrawn since."""
     keyed = all(one.key for one in ask.questions)
-    return bool(ask.moved_from) and ask.receipt is not None and keyed
+    if not ask.moved_from or ask.receipt is None or not keyed:
+        return False
+    return not all(
+        one.state == WITHDRAWN and one.answer is None for one in ask.questions
+    )
 
 
 def carrier(task: Task, key: str) -> tuple[Ask, Question] | None:

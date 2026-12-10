@@ -6,7 +6,9 @@ A moved ask the Inbox has not taken is withdrawn unsent when the owner is back a
 no question it carries still waits in the session: its questions never left the session. Its
 withdrawal is held for its receipt, and it is sent again with its key (`moved.held_back`), so that
 a send whose receipt was lost, whose message reached his Inbox all the same, gets the receipt
-that puts the withdrawal due, and no question of it stays open there.
+that puts the withdrawal due, and no question of it stays open there. That receipt moves
+nothing (`moved.took_effect`): the questions it carried wait in the session alone, and a later
+move may carry them again.
 """
 
 from typing import TYPE_CHECKING
@@ -35,12 +37,20 @@ GONE = (
 )
 
 
+def unread(ask: Ask) -> bool:
+    """Whether the moved ask `ask` has a receipt that bound no key to its questions: the
+    Inbox read them otherwise than Lem (`made.received`). A moved ask withdrawn unsent whose
+    send again got its receipt has its keys, and moved nothing for another cause."""
+    keyed = any(one.key for one in ask.questions)
+    return ask.receipt is not None and not keyed
+
+
 def failed(task: Task, keys: tuple[str, ...]) -> Ask | None:
     """The newest moved ask whose receipt moved nothing, since the Inbox read its questions
     otherwise than Lem (`moved_receipt.py`), when it carried the questions `keys` that wait
     now: the same text would fail the same way, so no move sends it again."""
     found = [ask for ask in task.asks if ask.moved_from and ask.receipt is not None]
-    if not found or moved.took_effect(found[-1]):
+    if not found or not unread(found[-1]):
         return None
     return found[-1] if found[-1].moved_from == keys else None
 
