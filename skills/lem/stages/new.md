@@ -364,14 +364,14 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
      ```
 
    - an investigation: step 1 of `stages/investigate.md`, after the worktree, then its step 2;
-   - the fast track: its read, its worktree on the branch TYPE/SLUG, and the state `building`,
-     each one command, then `stages/start.md`, step 4, which asks the fast track's one line and
-     starts its builder, and step 3 of "The fast track" below:
+   - the fast track: its read and its worktree on the branch TYPE/SLUG, each one command, then
+     `stages/start.md`, step 4, which asks the fast track's one line while the task is still in
+     its shape, moves it to `building` after his answer (its step 3) and starts its builder, and
+     step 3 of "The fast track" below:
 
      ```bash
      lem task read SLUG --type TYPE --why "WHY" --track small --then fast
      lem task worktree SLUG
-     lem task move SLUG building
      ```
 
      For a ticket or an item somebody else wrote, in a task of the day, the read is the wait for his

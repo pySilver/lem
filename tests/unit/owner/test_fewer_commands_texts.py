@@ -77,6 +77,26 @@ def test_criterion_1_a_bare_lem_says_the_lines_of_lem_waiting_and_none_of_its_ow
     assert not [line for line in table_rows() if line.startswith("| `status <task>`")]
 
 
+def test_criterion_1_the_fast_tracks_one_line_waits_on_record_so_a_bare_lem_lists_it() -> (
+    None
+):
+    fast = fast_line()
+    held = '--then fast --wait request --question "I read this as one plain change'
+    assert held in fast
+    assert fast.index(held) < fast.index("ask it in this session")
+    lifted = "the read again with no `--wait` lifts the hold"
+    assert fast.index(held) < fast.index(lifted) < fast.index('- "y":')
+    assert "then the read again, the move, and the builder starts" in fast
+    moved = between("stages/start.md", "3. **The state**", "4. **Who builds.**")
+    assert "On the fast track the move comes after his answer" in moved
+    read = between(
+        "stages/new.md", "- the fast track: its read", "- the standard track from"
+    )
+    assert "lem task move SLUG building" not in read
+    taken = between("prompts/session.md", "- **The shape**", "- **A queued task**")
+    assert "whose shape's `then` is `fast`" in taken
+
+
 def test_criterion_2_the_interview_asks_careful_and_the_stop_first_with_lems_guess() -> (
     None
 ):
