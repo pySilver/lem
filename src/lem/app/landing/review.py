@@ -10,8 +10,9 @@ it with what is wrong. A feature's review follows `prompts/feature-review.md`, w
 names. When that record makes the stop after review rounds that keep leaving a must-fix, its
 write holds the stop's hold too, with the list of every reason the pull request is not green
 then, from the world and the change's edits of Lem's settings this command read
-(`review_changes.recorded`), and the command's `say` is the stop's one line, with the board's
-address of the task's thread (`review_stop.line`).
+(`review_changes.recorded`); the command writes the diff of the reviewed commit against the
+base into the task's folder (`stop_diff.py`), and its `say` is the stop's one line, which names
+that diff, with the board's address of the task's thread (`review_stop.line`).
 """
 
 from functools import partial
@@ -43,6 +44,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.landing import frame
+    from lem.model.landing.careful import Edits
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -96,16 +98,23 @@ def taken(context: frame.Context, *, path: str) -> Reviewed:
     attempt = msgspec.structs.replace(
         attempt, review=review_answer.published(context.folder, body)
     )
-    context.write(
+    kept(context, attempt, found.edits)
+    return attempt
+
+
+def kept(context: frame.Context, attempt: Reviewed, edits: Edits) -> None:
+    """Write the record of `attempt`, with the change's settings `edits`, and the diff of the
+    stop's round when that write put the stop's hold (`review_stop.diffed`)."""
+    written = context.write(
         context.record,
         partial(
             review_changes.recorded,
             review=attempt,
             world=context.world,
-            edits=found.edits,
+            edits=edits,
         ),
     )
-    return attempt
+    review_stop.diffed(context, written)
 
 
 def answering(slug: str, envelope: Envelope) -> Envelope:

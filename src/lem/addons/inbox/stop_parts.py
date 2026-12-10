@@ -7,24 +7,37 @@ recorded has its count and no list: its part names the count and the review's fi
 folder (`reviews/review-N.md`, or `reviews/landing-K/review-N.md` after a start-over,
 `app/landing/review_archive.py`).
 
-No part recommends an answer: the three answers are the owner's alone. A text of the review
-agent's stands on one line, so no line of it opens a block of the Inbox.
+Under the open must-fix, each other reason the pull request is not green on the list the stop's
+round wrote (`model/landing/stop_list.py`), which the answer Merge approves with the must-fix
+(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 3): a decision of Lem's as
+"decision N, taken by WHO: PICK", every other reason in its own words. A round with no list
+(one a build before the list recorded) has no such part. Last, the commit the round reviewed and
+the line of its diff against the base, attached from the task's folder
+(`app/landing/stop_diff.py`), or its `Missing:` line with why, which the line of a refused
+attachment replaces too (`refused.without`).
+
+No part recommends an answer: the three answers are the owner's alone. A text of an agent (the
+review's, a decision's pick) stands on one line, so no line of it opens a block of the Inbox.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import review_hold
-from lem.app.landing import review_files
-from lem.model.landing import review_run, review_stop
+from lem.addons.inbox import framed, review_hold, shown
+from lem.app.landing import review_files, stop_diff
+from lem.model.landing import green_words, review_run, review_stop, stop_list
 from lem.model.owner.verbs import capital
+from lem.records.decisions import Taken
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.addons.inbox.parts import Attached
     from lem.addons.inbox.source import RowFacts
     from lem.records.holds import Blocked
+    from lem.records.landing.record import Listed
     from lem.records.landing.review import Finding
+    from lem.records.record import Record
 
 
 def report(folder: Path, found: RowFacts) -> str | None:
@@ -41,16 +54,35 @@ def report(folder: Path, found: RowFacts) -> str | None:
     return None if path is None else path.as_posix()
 
 
-def under(found: RowFacts, report: str | None) -> tuple[str, ...]:
-    """What stands under the stop's question: why it stopped, the run's counts, and the open
-    must-fix of its newest round; none for a row that is not the stop's."""
+def diff(folder: Path, found: RowFacts) -> Attached | None:
+    """The diff of the commit the stop's round reviewed, as the Inbox checks an attachment in
+    the task's folder `folder` (`stop_diff.py`); None for a row that is not the stop's."""
+    if review_hold.review(found) is None:
+        return None
+    answered = stop_diff.answered(found.look.record)
+    if answered is None:
+        return None
+    return shown.attached(folder, stop_diff.WHAT, stop_diff.relative(answered.round))
+
+
+def under(
+    found: RowFacts, report: str | None, attached: Attached | None = None
+) -> tuple[str, ...]:
+    """What stands under the stop's question: why it stopped, the run's counts, the open
+    must-fix of its newest round, each other reason on its round's list, and the commit it
+    reviewed with the line of its diff `attached`; none for a row that is not the stop's."""
     stopped = review_hold.review(found)
     if stopped is None:
         return ()
     stop, hold = stopped
     record = found.look.record
     said = lines(record.task.slug, stop, hold)
-    return (*said, opened(stop.round, record.landing or Landing(), report))
+    return (
+        *said,
+        opened(stop.round, record.landing or Landing(), report),
+        *others(record, stop.round),
+        *change(record, attached),
+    )
 
 
 def lines(slug: str, stop: review_run.Stop, hold: Blocked) -> tuple[str, ...]:
@@ -86,6 +118,54 @@ def opened(number: int, landing: Landing, report: str | None) -> str:
         f"before this one recorded with no place in the code. {where} "
         "The answer Merge cannot file them."
     )
+
+
+def others(record: Record, number: int) -> tuple[str, ...]:
+    """The part of each reason but the must-fix on the list of round `number`, in the list's
+    order; none for a round with no list, or with no other reason."""
+    listed = stop_list.of_round(record.landing or Landing(), number)
+    reasons = () if listed is None else listed.reasons
+    said = tuple(filter(None, (reason_of(record, one) for one in reasons)))
+    if not said:
+        return ()
+    shown_lines = "\n".join(f"- {one}" for one in said)
+    return (
+        f"The other reasons the pull request is not green at round {number}:\n\n{shown_lines}",
+    )
+
+
+def reason_of(record: Record, listed: Listed) -> str | None:
+    """One reason of the list on one line: a decision of Lem's as "decision N, taken by WHO:
+    PICK", any other in its own words; None for the must-fix, which its own part gives, and
+    for a key whose words another reason says."""
+    key = listed.key
+    if key.kind == "must-fix" or listed.text is None:
+        return None
+    decision = decided(record, key.subject) if key.kind == "decision" else None
+    if decision is None:
+        return one_line(listed.text)
+    taken = green_words.taken_by(decision)
+    return f"decision {decision.id}, taken by {taken}: {one_line(decision.chose)}"
+
+
+def decided(record: Record, subject: str | None) -> Taken | None:
+    """The decision of the record whose id a reason's key names as its subject."""
+    found = (
+        one
+        for one in record.task.decisions
+        if isinstance(one, Taken) and str(one.id) == subject
+    )
+    return next(found, None)
+
+
+def change(record: Record, attached: Attached | None) -> tuple[str, ...]:
+    """The commit the stop's round reviewed, and the line of its diff `attached`: the file,
+    or why it is missing; none without the diff's part."""
+    answered = stop_diff.answered(record)
+    if attached is None or answered is None:
+        return ()
+    commit = f"Round {answered.round} reviewed commit {answered.tip}: the change the owner answers."
+    return (f"{commit}\n{framed.named(attached)}",)
 
 
 def entry(finding: Finding) -> str:

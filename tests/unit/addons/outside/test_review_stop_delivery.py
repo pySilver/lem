@@ -25,6 +25,7 @@ from lem.model.owner import due, merging, waiting
 from lem.model.owner.looks import Look, MergeBasis, Session, Stop
 from lem.records.record import Record as TaskRecord
 from unit.addons.outside.test_review_stop_message import (
+    CHANGE,
     COUNTS,
     OPEN,
     QUESTION,
@@ -87,7 +88,7 @@ def test_a_review_stop_asks_in_the_inbox_without_a_live_session_id(
     entry = prepare.prepare(called, BOARD, (found,), wait)
     assert entry.payload is not None
     assert entry.payload.body == (
-        f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n{OPEN}\n\n"
+        f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n{OPEN}\n\n{CHANGE}\n\n"
         f"[Open the task on the board]({BOARD}/tasks/{SLUG})"
     )
 
