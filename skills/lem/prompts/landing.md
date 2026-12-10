@@ -6,6 +6,12 @@ write is relative to the repository's root, never a path inside the worktree: th
 removed after the landing.
 `load` in `lem criteria approved SLUG` is the load the owner approved: no job here breaks it.
 
+A test that a job below writes (the repair of a failed check, the fix of a review's findings, the
+close of a gap) follows "The rules of a test" in the tester's file: `.claude/agents/lem-tester.md`
+in the main checkout when the project has its own, else `agents/lem-tester.md` in the folder that
+`lem version` prints as `root`. A test you find wrong, you leave as it is, and your reply names it
+as `disputed test: PATH NAME` with why.
+
 ## The repair of a conflict with the base
 
 The brief gives the branch to rebase onto, the rebase the step named, and the files git named as

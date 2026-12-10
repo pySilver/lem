@@ -10,10 +10,13 @@ beside it.
 ## A bug
 
 1. **Reproduce it on the base.** The worktree's branch starts at the base branch, so what you run
-   there is the base. Write a test that fails because of the bug, in the project's own test
-   layout and style (`AGENTS.md`, and `lem --repo WORKTREE rules FILE` for the rule files that
-   cover it), and run it: it fails now, and it would
-   pass once the bug is fixed. Commit it on the task's branch, alone, as `test(scope): ...`; it can
+   there is the base. Write a test that fails because of the bug, by "The rules of a test" in the
+   tester's file (`.claude/agents/lem-tester.md` in the main checkout when the project has its
+   own, else `agents/lem-tester.md` in the folder that `lem version` prints as `root`), in the
+   project's own test layout and style (`AGENTS.md`, and `lem --repo WORKTREE rules FILE` for the
+   rule files that cover it), and run it: it fails now, and it would
+   pass once the bug is fixed. A test of the project you find wrong, you leave as it is, and the
+   report names it with why. Commit it on the task's branch, alone, as `test(scope): ...`; it can
    become the test of the task's acceptance criterion. When no test can show the bug (it needs a
    service the project has no stand-in for, or a person's eye), reproduce it another way, write down
    how, and commit nothing.

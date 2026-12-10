@@ -27,10 +27,10 @@ names each failed run, with the commands that failed and the commits after it.
 
 A pull request is not green when one of these is true:
 
-- your tests got less strict, and the review did not agree with the reason that the builder gave.
-  For example, a test that is skipped, or a comment that tells a checker to skip a line. When the
-  review agrees with the reason, the pull request lists the file with the reason and the review's
-  word, and it stays green;
+- your tests got less strict, and the review did not agree with the reason of the builder or the
+  [tester](flow.md#the-standard-track). For example, a test that is skipped, or a comment that
+  tells a checker to skip a line. When the review agrees, the pull request lists the file with the
+  reason and the review's word, and it stays green;
 - the review left a must-fix after two rounds, or no reviewer answered;
 - you answered Merge at [the review's stop](when-lem-needs-you.md#the-reviews-stop), and each open
   must-fix is an item of the backlog;

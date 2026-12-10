@@ -45,7 +45,7 @@ A task session that runs during an update keeps the plugin of the old release. I
 command stops. The message tells the agent of that session what to do, so you do not restart
 the session. The agent does these steps:
 
-1. It waits until its builders and its test runs stop.
+1. It waits until its agents and its test runs stop.
 2. It commits the work that is complete.
 3. It writes `handoff.md` in the task directory.
 4. It runs `lem session next <task> --update`.

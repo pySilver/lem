@@ -272,7 +272,8 @@ turns true, say its `say` once.
    the rounds before it that is still left. Add the shoulds of a read of a resolution after it.
    The fast track's notes are the should findings the review left, one line each
    with its file and its bar call, or the one word `none`, `## Fixed on the way` and `## Seen, not filed` from the
-   builder's reply when it gave those lists, `## Worth a look` with its line on where its change
+   builder's reply when it gave those lists, `## The tests` from its line of removed cases when
+   that line is not `none`, `## Worth a look` with its line on where its change
    meets another open task's when it gave one, and `## Migration` when it is careful. That line
    goes under its own heading, never before the notes' first heading, where `propose` reads each
    line as a should finding that needs a bar call; the pull request carries it as it carries
@@ -305,6 +306,11 @@ turns true, say its `say` once.
      verified.
    - `## Migration`, for a careful request only: whether the change holds a migration, and how
      to revert it.
+
+   `## The tests`, when the part "the tests" of `report.md` is not empty, holds that part. A
+   disputed test that a builder of the landing names in its reply (the repair of a failed check,
+   the fix of a review's findings, the close of a gap) goes under it too, with its reason, in
+   `notes.md` before the next `propose`, and stays in each later one.
 
    A bar call ends the line: `under: REASON` or `cheap: REASON`, by the bar of rule 6 of the
    builder's standing rules. A should finding takes the same calls: a missing test is `under:` with

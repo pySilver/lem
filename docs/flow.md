@@ -66,9 +66,9 @@ When the request does not fit, the builder stops, and the standard track starts.
    personas agree. A [night task](night.md), and a task that you send
    [alone](when-lem-needs-you.md#when-you-go-away), go on without your yes.
 6. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
-   of each builder names each other open task on the same files, with its stage, the files and the
-   lines. The builder keeps to its own part and tells where the two changes meet, and the pull
-   request names those tasks. The
+   of each builder names the other open tasks on its files. The builder writes only code in its
+   own part and tells where the changes meet, and the pull request names them. The tester writes
+   the tests, and the writer writes the documents. The
    [ladder](when-lem-needs-you.md#a-decision-in-doubt) decides each choice, and asks you nothing.
 7. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
    comment, docstring or sentence of a document. It files each other defect in `docs/backlog/`
@@ -101,7 +101,7 @@ The checks run your test commands. The test of each criterion must pass on the b
 on the old code. The reviewer reads what the test printed on the old code and on the branch. It
 says if the test ran on the branch, and if it failed on the old code because the change is
 absent. The reviewer also finds each place where your tests got less
-strict, in any language, and says if the builder's reason holds. The review is as large as the change: one read on the fast track,
+strict, in any language, and says if its reason holds. The review is as large as the change: one read on the fast track,
 more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes the must-fix findings. A landing usually allows two review rounds. Then Lem opens
 [the pull request](pull-request.md). When three rounds in a row find a must-fix, also across a new
@@ -120,7 +120,7 @@ In the first round, each other finding is a must-fix only when one of these is t
   [`flow.topics`](settings.md#flow);
 - a person meets the defect in the normal use of the change. For example, the board cuts its
   cards at the width of a phone;
-- a test got less strict, and the builder's reason does not hold;
+- a test got less strict, and its reason does not hold;
 - the test of a criterion does not prove its criterion.
 
 After a builder's fix, the next round reads the lines that the fix changed with the same rules. In

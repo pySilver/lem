@@ -21,9 +21,15 @@ GAP_JOB = "the close of a gap"
 # The builder's job of the explainer page of a merge that is the owner's, which `lem land
 # explainer` names (`app/landing/explainer_said.py`).
 EXPLAINER_JOB = "the explainer page"
-# A builder's jobs beside a task of the plan (the span `task`) and the fast track's one
-# builder (the span `small`).
+# The runs of the tester and of the docs writer in a build of the standard track: jobs of the
+# span `builder`, so that a record that holds them keeps the span names the release before reads.
+TESTS_JOB = "the tests"
+DOCS_JOB = "the docs"
+# The jobs of the span `builder`, beside a task of the plan (the span `task`) and the fast
+# track's one builder (the span `small`): the tester's and the writer's runs, and a builder's jobs.
 BUILDER_JOBS = (
+    TESTS_JOB,
+    DOCS_JOB,
     "the repair of a conflict with the base",
     "the repair of a failed check",
     "the fix of a review's findings",

@@ -46,11 +46,14 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   him, the waits, the agents it starts) as well as by what it guards.
 - **Lem's own tasks take the same landing steps as any other project's tasks.** The landing
   runs the checks in the task's worktree.
-- **Documentation describes the current state.** No changelog paragraphs, no "previously". The
-  pages of `docs/` are the one source of the docs, in ASD-STE100, each with one job and an aim of
-  under 800 words; the landing page and `README.md` hold only what a visitor needs before them.
-  A chart writes each node's and each edge's text in double quotes, and is drawn once on the built
-  site before it is committed.
+- **Documentation describes the current state.** No changelog paragraphs, no "previously". Lem's
+  docs pages are the pages of `docs/` that the site builds (not `docs/plans/`, `docs/backlog/`,
+  `docs/rulings/` or `docs/free-hour.md`), `README.md` and `landing/`. The pages of `docs/` are
+  the one source of the docs, in ASD-STE100, each with one job and an aim of under 800 words; the
+  landing page and `README.md` hold only what a visitor needs before them. A chart writes each
+  node's and each edge's text in double quotes, and is drawn once on the built site before it is
+  committed. A page that changes is looked at on the built site at the phone widths 375, 390 and
+  430, at a tablet's width and at a desktop's.
 - **A maintainer's session with nobody at the terminal reads `docs/free-hour.md` first.** It changes
   no file that git tracks, makes no branch and no worktree, and never pushes ("A release"); a task's
   own session is not one. The scheduled `/lem night` of this repository takes its free hour as a
@@ -163,6 +166,14 @@ case, a call of its function; a fact only git can show is a contract or journey 
 throwaway repository. A check that makes a dated name or reads the time keeps the value it made and
 checks that value. Never make a timing assertion depend on a step that finishes in less than
 one second.
+
+A browser case covers one of the board's ten main screens, a fixed set: the workspaces index; the
+board with its columns; the waits, backlog, activity and done views; and the task panel's
+overview, criteria, checks with timeline, and artifacts tabs. A change of the board edits the case
+of the screen it touches, and adds a browser case only when it adds a main screen. The list of
+guards is the first part of `docs/rulings/history.md`, "Held by a test or by the code": a guard
+named there goes only when its replacement guards the same rule, and the commit that removes it
+names the replacement on its line, or `tests/unit/guides/test_rulings.py` fails.
 
 A change to the app comes with its test. A change to a stage file has no test: its test is a real
 task, so say in the commit which task showed the need.

@@ -19,20 +19,34 @@ harness file says whether a builder can start builders in your agent. When it re
 of one, write the refusal in `report.md`, mark this session as waiting (`mark-waiting`), and say
 what the owner must do in one line. Wait for his word.
 
-1. **One builder per task of the plan**, through `spawn-builder`, in the task's worktree, one
+A builder writes the code of one code task and nothing else. The tests of the code tasks are the
+tester's (`lem-tester`), in at most two runs for a task whatever the count of its tasks, and the
+documentation task is the writer's (`lem-writer`), in one run. `spawn-builder` starts each with
+the agent named, holding its own standing rules, as the harness file says. The plan marks each
+code task "tests first" or "tests after" (`stages/plan.md`, step 1); a code task with no mark is
+"tests after", as in a plan the release before committed. The tester's and the writer's briefs
+have the lines of a builder's brief of step 2 for their tasks, but the line of code only, the
+lines of red by design and the report file, and add what their step says.
+
+1. **The tester's run 1, tests first**, before any builder, and only when a code task is "tests
+   first": one run for all such tasks. Its brief adds `run 1, tests first` and its report file,
+   `reports/tests-first.md`. As it starts, run `lem --repo WORKTREE task span SLUG builder start
+   --job "the tests"`, and when it replies, the same with `end`. Its commits come before any code
+   commit, and its report names each file red by design with the task whose code makes it pass.
+2. **One builder per code task of the plan**, through `spawn-builder`, in the task's worktree, one
    after the other unless two tasks touch no common file. Two that run at one moment share the
    worktree and its index, so each brief says so: the line `another builder runs: task N, its
    files PATH ...`. Once both ended, `git -C WORKTREE status --short` is empty; a file left over
    goes back to the builder whose task names it. Its brief names, by path:
    - the worktree;
-   - the plan file and the task's section, with the acceptance criteria the task serves: the builder
-     writes at least one test for each, one that fails without its change, except for a criterion
-     whose change keeps behavior (a rename, a bump, a refactor), which the whole suite holds at
-     the checks. The test is the cheapest one that fails without its change: a criterion about a
-     rule (a function that takes facts and returns a result) gets a unit test of that rule, or an
-     edit of the unit test that holds it already, and no new end-to-end test; a new end-to-end or
-     browser test is only for an effect no faster test can show. One test proves two criteria
-     only when each has a check of its own that fails on the code before the change;
+   - the plan file and the task's section, with the acceptance criteria the task serves;
+   - that it writes code only: the tests are the tester's and the documents the writer's (rules 3
+     and 14 of its standing rules), and its code makes pass each test the tester wrote first for
+     its task;
+   - for each file of run 1 whose task is not built yet, the line `red by design until task N:
+     PATH`. A tests-first case can import a unit that task N adds and stop the collection of the
+     whole file it extends, so the builder leaves that file out of its runs, and its report names
+     it `not run: red by design until task N`; the checks before the pull request run it whole;
    - the load, when `load` in `lem criteria approved SLUG` gives numbers: that text in one line,
      which the task's code must hold;
    - what the change is for, in the forms it was settled in: the `## Outcome` of `task.md` (its
@@ -72,7 +86,8 @@ what the owner must do in one line. Wait for his word.
    The rest a builder has with it: what it checks before it reports, how it commits, what it
    never does, and the report's form (what it did in three lines; proofs, each command with the
    exact last line of its output; what it did not verify; the decisions it took that the plan
-   did not; the defects it saw outside its task; and where its change meets another open task's,
+   did not; the defects it saw outside its task; each `disputed test` with its reason, and each
+   sentence of a document its change made false; and where its change meets another open task's,
    when its brief named one). The harness file says how those standing rules
    reach a builder in your agent.
    Read the report file, never a summary of it. When a builder's reply is the report itself,
@@ -81,7 +96,34 @@ what the owner must do in one line. Wait for his word.
    its number and the count of the plan's tasks. When it replies, run
    `lem --repo WORKTREE task span SLUG task end --of N/M` with the same numbers. The board shows
    each builder on its own span, also when two run at once.
-2. **A builder that stops** reports why in its file. Where it goes depends on what stopped it:
+3. **A false sentence and no documentation task.** When a builder's report lists a sentence of a
+   document its change made false and the plan has no documentation task, add one to the plan,
+   last, as `stages/plan.md` writes it, and commit it. The plan's record keeps its count: run no
+   `lem task planned` again.
+4. **After the last builder, the tester's run 2 and the writer, at one moment.** They share the
+   worktree, so each brief has the line `another builder runs:` of step 2, with the tester's tests
+   or the writer's documents.
+   - The tester's run 2, when a code task is "tests after" or a builder's report names a `disputed
+     test`. Its brief adds `run 2, tests after`, those tasks and their criteria, each builder's
+     report by path, and its report file, `reports/tests-after.md`. Its span is run 1's.
+   - The writer, when the plan has a documentation task. Its brief adds each builder's report by
+     path, and its report file, that task's `reports/NN-<task>.md`. Its span is run 1's, with `--job "the docs"`. When the
+     documentation task is the plan's only task, the writer starts at once, and no builder and no
+     tester starts.
+   When a task came from a bug and `investigation.md` names its test, the brief of the tester's
+   run whose criteria that test holds names it too.
+5. **A test of the tester's that fails on the branch** after its run 2 (a disputed test it kept or
+   corrected, or a test of a task "tests after" that shows a fault of the code): start one fresh
+   builder of the plan task that test names, as in step 2, with the test, the tester's report and
+   the line that it makes that test pass with code only and edits no test. When it disputes the
+   same test again, that is a decision in doubt: `stages/ladder.md`, with the builder's and the
+   tester's positions as its facts. A pick that keeps the test goes to one more fresh builder,
+   with the pick and its why in its brief. A pick that the test is wrong is no pick to build, since
+   no agent of the build edits a test after the tester's run 2: trip the breaker with the cause
+   `criteria` (`stages/breaker.md`), its document holding the test, the criterion, both positions
+   and each level's answer. The owner's help says who edits the test.
+6. **A builder that stops**, or the tester or the writer, reports why in its file. Where it goes
+   depends on what stopped it:
    - *a failure nobody can explain after two tries*: the `lem-root-cause` skill, before
      a third try. A task that came from a bug had that method once already, before its criteria
      (`prompts/investigator.md`): read its `investigation.md` first, since the failure may be
@@ -93,7 +135,7 @@ what the owner must do in one line. Wait for his word.
      the reviewer, and not for the owner.
    A builder's report also lists the decisions it took that the plan did not. Write each one into
    the record, as the next section says, before the next builder starts.
-3. **Go on to "The report"** when every task has its report.
+7. **Go on to "The report"** when every task and each run of the tester has its report.
 
 ## A choice in the build
 
@@ -157,9 +199,9 @@ owner reads.
   none, a builder's one line of why it took none (`No picture: REASON`): the owner's "What was
   built" opens with this part, and the merge agent's review shows the pictures or that line;
 - **the criteria**: each criterion of the plan with the tests that hold it. Before the report, write
-  under each criterion in the plan its tests (`- test: ...`, or `- no test: REASON` for a criterion
-  no test can hold, such as a sentence of a document, and `- no test: the change keeps behavior; the
-  suite holds it` for a rename, a bump or a refactor, which the checks prove with the whole suite
+  under each criterion in the plan its tests, as the tester's reports give each line (`- test:
+  ...`, or `- no test: REASON` for a criterion no test can hold, such as a sentence of a
+  document, and `- no test: the change keeps behavior; the suite holds it` for a rename, a bump or a refactor, which the checks prove with the whole suite
   before the pull request), commit
   that, and run
   `lem criteria record SLUG` and then `lem
@@ -172,11 +214,21 @@ owner reads.
   the base too; the refusal names each file of the lines that the branch changed. The `run_without` of
   `lem criteria red` lists the files of the branch that the base run lacked: a file of the test in
   that list belongs on its line, or the test fails on the base without it.
-  Repair what the check names before the task is `ready`, and give its last line here. A project
+  Repair what the check names before the task is `ready`, and give its last line here. A test line
+  that names a file of the change, or lacks a file of `run_without`, is yours to correct, since you
+  write the lines. A test of the tester's that the check refuses (it passes on the base commit too,
+  or does not start there) goes the way of a test that is wrong in step 5: no agent of the build
+  edits a test after the tester's last run, so trip the breaker with the cause `criteria`
+  (`stages/breaker.md`), its document holding the test, its criterion and the check's last line.
+  The owner's help says who edits the test. A project
   whose tests need more than a fresh worktree has says what in the settings' `checks.setup`, which
   `lem task worktree` runs in each worktree it makes and Lem runs again after each rebase,
   merge or sync that brings commits of the base in; when that is missing, it is an outside
   defect for your report, not yours to set;
+- **the tests**, from the tester's reports: each task "tests first" with the plan's reason; each
+  disputed test with the builder's reason and what the tester did, or that it is still open; each
+  removed case with the reason the tester wrote under `## The bar`; and an investigator's test the
+  tester moved or replaced, and why. Leave the heading out when there is none;
 - **not verified**: what you could not or did not check;
 - **decisions**: each one taken without the owner, with why and what it would take to undo, by
   its number in `lem decisions list SLUG`. Each is in that record before the report: the pull

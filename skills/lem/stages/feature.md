@@ -60,7 +60,7 @@ Size: full, because the server and both apps save an item, in three parts.
   free: no task has it. The words are the part's ask.
 - Each part waits for the part before it. A heading that ends in `(independent)` waits for none
   and starts at once.
-- `### The whole feature` holds at least one criterion. The lead of the end builds its tests.
+- `### The whole feature` holds at least one criterion. The tester of the end writes its tests ("The end").
 - A part is one pull request a reviewer reads in one sitting (a guess, not a measurement). A part
   that holds two outcomes is two parts.
 
@@ -177,8 +177,11 @@ answered. Behind a dropped part NAME waits for his word, as step 7 of "The reque
 
 - The plan's criteria are his approval, with the headings and the numbers it has. Under a part's
   criterion goes the test line of that part's plan, which `feature/NAME` holds.
-- One task: a builder writes the tests of the whole-feature criteria and builds what they show is
-  missing. A criterion the build must change takes `lem decisions criterion`, as in every build.
+- One task, "tests first": the tester's run 1 writes the tests of the whole-feature criteria, and
+  then one builder builds what they show is missing, code only (`stages/build.md`). `feature/NAME`
+  holds every part already, so the tester's brief says that a test may pass on the branch: each
+  test must still fail on the base, and its report names those that fail on the branch. When none
+  fails there, no builder starts. A criterion the build must change takes `lem decisions criterion`, as in every build.
 
 The landing is `stages/land.md`, with these differences:
 

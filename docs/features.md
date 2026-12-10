@@ -49,7 +49,8 @@ own criteria for your yes.
 
 After the last part ends, the session of the feature starts its end:
 
-1. A builder writes the tests of the criteria of the whole feature.
+1. The [tester](flow.md#the-standard-track) writes the tests of the criteria of the whole feature. Then a builder writes the code
+   that these tests show is missing.
 2. The review reads the commits that no review of a part read, and each
    [careful](flow.md#careful) part. A careful part can affect what must never go wrong.
 3. Lem opens the pull request of the feature into the base.

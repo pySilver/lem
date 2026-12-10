@@ -72,7 +72,7 @@ name, and with `subagent_type: "lem:lem-builder"` otherwise. Lem brings that age
 brief stays short and no builder misses one; its frontmatter sets the model and the effort,
 because a subagent on another model than the session's does not take the session's effort. There
 is no fallback to another agent type: when the session lists neither name, Lem's plugin is not
-installed here; say so, name `doctor.py`, and stop.
+installed here; say so, name `lem doctor`, and stop.
 
 The plugin `lem` brings the agent, and Claude Code puts the plugin's name before it,
 `lem:lem-builder`; the plain name then answers "Agent type 'lem-builder' not found" (Claude
@@ -82,6 +82,14 @@ A project that wants another builder (another model, more rules) keeps a file na
 `lem-builder.md` in its own `.claude/agents/`. That agent is `lem-builder`, so the rule above
 picks it first: beside the plugin the two agents have two names, and a call of `lem-builder`
 reaches the project's file. No setting of Lem's is involved.
+
+The tester and the writer start the same way, with their own names: `subagent_type:
+"lem-tester"` when the session lists an agent of that name, else `"lem:lem-tester"`, and
+`"lem-writer"`, else `"lem:lem-writer"`. Lem brings both, `agents/lem-tester.md` and
+`agents/lem-writer.md`, and a project's own `lem-tester.md` or `lem-writer.md` in its
+`.claude/agents/` replaces Lem's as the builder's does. When the session lists neither name of
+one of them, say so, name `lem doctor`, whose rows "lem-tester agent" and "lem-writer agent"
+give the fix, and stop.
 
 The brief gives the task's worktree as an absolute path; do not pass `isolation: "worktree"`,
 since the task already has its worktree. Agents run in the background and you are told when one

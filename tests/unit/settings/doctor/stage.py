@@ -28,6 +28,8 @@ GH_SAID = "gh version 2.101.0 (2026-09-15)"
 # What a stand-in prints when a case gives it nothing: its name and a release, as `gh` does for
 # gh, whose row reads the release.
 DEFAULTS = MappingProxyType({"gh": GH_SAID})
+# The agents Lem's plugin brings.
+LEM_AGENTS = ("lem-builder", "lem-tester", "lem-writer")
 
 
 @dataclass
@@ -155,6 +157,12 @@ class Stage:
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
         return path
+
+    def lem_plugin(self, agents: tuple[str, ...] = LEM_AGENTS) -> Path:
+        """The folder of an installed Lem plugin that brings the agents `agents`."""
+        for name in agents:
+            self.write(f"x/agents/{name}.md", "x")
+        return self.root / "x"
 
     def plugins(self, listed: object) -> None:
         """Claude Code's list of installed plugins in the home, as JSON."""
