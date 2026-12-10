@@ -145,11 +145,16 @@ After:
    stopped by its end on record alone: the effect of its stop sends no signal to its pid, which is
    the page's own `lem ask page` (task 2 reads that end and closes the overlay). His typed words
    withdraw the questions they answered in the Inbox, as for any Inbox ask (criterion 5). The board
-   server's wake (`app/asks/woken.py`) wakes no session for a reply to an `at_mac` ask whose page
-   still runs: Plannotator brings that reply into the session that sent it, a brainstorm's companion
-   among them, and a second wake of the task's session would take one answer twice. Serves criteria
-   4 and 5. Expected files: `src/lem/model/asks/answer_owes.py`, `src/lem/model/asks/owed.py`,
-   `src/lem/app/asks/due.py`, `src/lem/app/asks/woken.py`, and their unit tests.
+   server's wake does not change: `woken.others` wakes the task's live session only for a reply to
+   an ask that session did not send. So an `at_mac` ask that the task's session sent costs no wake,
+   since Plannotator brings the reply into it; one the server sent (`carried.unsent`), or one a
+   session that is gone sent, wakes the live session, which takes the reply. The page's process
+   plays no part in who gets a reply. The brainstorm's ways page, which its companion sends, can
+   wake the task's session too: the brainstorm stage says that the task's session takes nothing
+   for it while the companion runs (task 5), and a second take of the same reply records nothing
+   (`took_inbox.py`, an answer to a question answered before). Serves criteria 4 and 5. Expected
+   files: `src/lem/model/asks/answer_owes.py`, `src/lem/model/asks/owed.py`,
+   `src/lem/app/asks/due.py`, and their unit tests.
 4. **The move and the records of 0.4.27.** The away move carries only the questions placed in the
    session (`model/asks/moved.py`, `of_asks`), so an `at_mac` ask is never carried; a test holds it
    (criterion 10). An ask of 0.4.27 with `place="session"` and kind `page`, with an annotate page
@@ -166,7 +171,8 @@ After:
    the Mac"), `skills/lem/prompts/session.md` ("While the owner is needed"), `skills/lem/SKILL.md`
    ("Each question has one place"), `skills/lem/stages/brainstorm.md` and
    `skills/lem-brainstorm/SKILL.md` (the ways page goes to the task's thread and shows over the
-   companion), `skills/lem/harness/claude-code/brainstorm.md` (step 4, the mark), and the docstrings
+   companion; in step 4 of the stage, a wake of the task's session for the ways page's reply while
+   the companion runs is the companion's, and the task's session takes nothing for it), `skills/lem/harness/claude-code/brainstorm.md` (step 4, the mark), and the docstrings
    that say a talk's page waits in the session (`model/asks/place.py`, `placed.py`,
    `app/asks/put.py`, `page.py`). Each changed docs page is built and looked at at the phone widths
    375, 390 and 430, a tablet's and a desktop's. Serves criterion 12.
@@ -202,6 +208,10 @@ After:
   his answer in the session.
 - **The brainstorm's ways page follows the same rule** (card O2a): it goes to the task's thread,
   shows over the companion that put it, and its reply comes back there.
+- **The wake reads the sender, never the page** (question 2 of the plan talk). Who gets a reply
+  is Plannotator's delivery to the session that sent the ask, and the server's wake for an ask
+  the live session did not send (`woken.others`), both as they are. A wake of the task's session
+  for the companion's ask costs one turn there and records nothing twice.
 - **The explainer's link is the Inbox's** (card O5a): the board's tailnet address, as for every
   Inbox ask, so it opens on each of his machines.
 - **The fast track's one criterion stays a line** (card O10a): criterion 6 keeps the criteria
