@@ -108,8 +108,9 @@ COMMAND = click.Command(
         click.Option(
             ["--question"],
             help=(
-                "with --wait request: the read's one question, on one line, the guess first; "
-                "the hold's line keeps it"
+                "with --wait request: the read's one question, or with --order and no "
+                "--after: the question on the order; on one line, the guess first; the "
+                "hold's line keeps it"
             ),
         ),
         click.Option(

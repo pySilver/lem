@@ -204,7 +204,9 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    prints no `say`, the task stays `shaping`, and the hold's line, `the request waits for the
    owner: ` and the question, is its row in "Waits for you". The hold keeps the question's one
    place from the moment it is put. While the task runs with him, ask it in the session in the
-   same words: it waits here alone, and his Inbox gets nothing of it, now or later. A session that takes the
+   same words: it waits here alone, and his Inbox gets nothing of it until he is away from the
+   Mac; then Lem's board server moves it once to the task's thread in his Inbox, in those words,
+   and nothing moves it back (`prompts/session.md`, "While the owner is needed"). A session that takes the
    task up reads that line and its place (`hold_line` and `hold_place` of `lem task show
    SLUG`): for `session` it asks the question again in the session, and for `inbox` it says
    in one line that the question waits in his Inbox and asks nothing. His answer is the read of
@@ -253,10 +255,12 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    queue behind, and no path yet:
 
    ```bash
-   lem task read SLUG --type TYPE --why "WHY" --track full --order "HIS WORDS"
+   lem task read SLUG --type TYPE --why "WHY" --track full --order "HIS WORDS" --question "THE QUESTION, YOUR GUESS FIRST"
    ```
 
-   `--order` takes the words of his that give the order, on one line. With no `--after`, it puts
+   `--order` takes the words of his that give the order, on one line, and `--question` the one
+   question on the order that you ask him in the session, in the same words, so that a move to
+   his Inbox while he is away from the Mac asks what you asked. With no `--after`, it puts
    the hold `owner: order` on the task, and the task into the list of what waits for him (`lem
    waiting`). A read that names no path prints no `say`: the task gets its first line when he
    answers, and its row in "Waits for you" tells him that it waits. Start nothing: the task waits for his answer to the one question
@@ -497,7 +501,8 @@ queued task").
      Say its `say`, which tells him that the criterion waits for his yes. Then show him the
      criterion as `criteria.md` has it, its case with it, and put it to him through `ask-owner`,
      as the criteria's ask: for the fast track's one criterion it is a line, "Approve the criteria
-     of SLUG?", with a bare Yes and No, and nothing goes to his Inbox. Say the fast track's one
+     of SLUG?", with a bare Yes and No, and nothing goes to his Inbox until he is away from the
+     Mac (`prompts/session.md`, "While the owner is needed"). Say the fast track's one
      line with it, so that one answer settles both: "Approve the criteria of SLUG? Fast track, not
      careful. (y / n / careful)". His "y" is his yes and his answer to the line; his "careful" is
      his yes and his careful word; each is logged as `stages/start.md`, step 4, says, which then

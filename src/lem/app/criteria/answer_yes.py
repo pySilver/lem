@@ -7,12 +7,14 @@ terminal), the approval and the end of the wait, and each criteria's ask of that
 answered with its effects due (`answer_asks.py`); then those run. A question that is not the
 wait that stands records nothing: answered Yes before, its receipt is printed again, with the
 approval that ended its wait when the record names it exactly; else the answer is refused as one
-to an older text.
+to an older text. His yes typed in the session waits for his earlier answer in the Inbox, to a
+criteria's ask it took (`app/asks/inbox_first.py`).
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
+from lem.app.asks import inbox_first
 from lem.app.criteria import answer_asks, approve, where
 from lem.app.decisions.writing import written
 from lem.model.criteria import answered
@@ -28,6 +30,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 SAID_YES = "yes"
+TYPED = "typed"
 
 
 class YesTaken(Frozen, frozen=True, kw_only=True):
@@ -95,6 +98,8 @@ def taken(
     """Record his yes to the question `given` names, from where it came; then run what the
     criteria's asks owe."""
     here = where.acting_of(folder, slug)
+    if given[1] == TYPED:
+        inbox_first.criteria_checked(here.read().task, given[0], plannotator)
     with here.held():
         if answered.standing(here.read().task, given[0]):
             made = partial(making, here, asked, given)

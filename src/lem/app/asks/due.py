@@ -4,9 +4,10 @@
 Each effect runs, and each that ran is taken out of its ask in a write of its own. One that fails
 (the Inbox stopped between the answer and its withdrawal) stays due, and its failure is said; the
 next `lem ask took`, `lem ask show`, `lem criteria approve` or `change --typed` with a question, or
-the look of Lem's board server at a task with no live session, runs it again, with the same
-idempotency key and the same words, so a second withdrawal changes nothing. A task with nothing
-due makes no call.
+the look of Lem's board server at a task with no live session, or at a task whose session lives
+once a move took its questions to the Inbox (`addons/inbox/moves.py`), runs it again, with the
+same idempotency key and the same words, so a second withdrawal changes nothing. A task with
+nothing due makes no call.
 """
 
 from functools import partial

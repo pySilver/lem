@@ -9,7 +9,9 @@ ladder). It lists each ask with the key `ASK/N`
 of each question that waits, the owner's replies that no `lem ask took` handled, by their ids, a
 late answer of his to an ask that no longer waits among them (`late_listed.py`), and the waits that
 no ask carries: an open card question of the release before, and the owner's hold of the
-interview or of the criteria with no ask open for it. It calls the Inbox only when an ask or an
+interview or of the criteria with no ask open for it. A moved ask whose questions wait in the
+Inbox comes with the line the session says of the move, so that a session the board server woke
+after the move says it (`model/asks/moved_line.py`). It calls the Inbox only when an ask or an
 effect due needs it, and refuses an Inbox that does not run only when an ask is to be sent or
 read, or an old note is kept; an effect due that fails stays due. With no ask that waits, it
 reads the threads for late answers only when the Inbox runs.
@@ -26,7 +28,7 @@ from lem.app.asks import due, late_listed, old_listed, old_notes, replies, send
 from lem.app.asks import inbox as inboxes
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import kept, made, waits
+from lem.model.asks import kept, made, moved_line, waits
 from lem.records.asks import CriteriaWait, Kind
 from lem.records.base import Frozen
 from lem.store import places, tasks
@@ -40,8 +42,9 @@ if TYPE_CHECKING:
 
 class Listed(Frozen, frozen=True, kw_only=True):
     """One ask of the task: its id, its kind, its thread's link once sent, how many of its
-    questions wait and the key `ASK/N` of each, and the criteria's wait it is bound to, whose
-    question holds the owner's answer."""
+    questions wait and the key `ASK/N` of each, the criteria's wait it is bound to, whose
+    question holds the owner's answer, and for a moved ask whose questions wait in the Inbox,
+    the line the session says of the move (`model/asks/moved_line.py`)."""
 
     id: str
     kind: Kind
@@ -49,6 +52,7 @@ class Listed(Frozen, frozen=True, kw_only=True):
     waiting: int
     open: tuple[str, ...] = ()
     criteria: CriteriaWait | None = None
+    say: str | None = None
 
 
 class Shown(Frozen, frozen=True, kw_only=True):
@@ -78,6 +82,7 @@ def listed(ask: Ask) -> Listed:
         waiting=len(keys),
         open=keys,
         criteria=ask.criteria,
+        say=moved_line.line_of(ask),
     )
 
 

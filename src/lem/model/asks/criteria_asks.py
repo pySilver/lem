@@ -17,13 +17,17 @@ were approved without you" and its withdrawal in the Inbox due: an ask that a no
 open past "go alone" of Lem 0.4.26, and that the session kept as a direction or took on the fast
 track, would wait in his Inbox for ever
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
+
+A moved ask that carries the criteria's question beside others (`moved.py`) is bound to the wait
+too: the wait's answer settles only its question that carries the criteria's, and its other
+questions wait for their own answers (`moved_criteria.apart`).
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import answer_owes, made, owed, waits
+from lem.model.asks import answer_owes, made, moved_criteria, owed, waits
 from lem.model.criteria import waits as criteria_waits
 
 if TYPE_CHECKING:
@@ -32,19 +36,26 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 
-def answered_ask(ask: Ask, words: tuple[str, str], now: Moment) -> Ask:
+# The questions of an ask that the criteria's answer leaves as they are.
+type Keep = frozenset[int]
+
+
+def answered_ask(
+    ask: Ask, words: tuple[str, str], now: Moment, keep: Keep = owed.KEEP_NONE
+) -> Ask:
     """`ask` with its question answered by the wait's answer, and what that owes; `words` are
-    where the answer came from and the answer."""
+    where the answer came from and the answer; the questions `keep` stay as they are."""
     came, said = words
     told = answer_owes.told(came, (f"{ask.title}: {said}",))
-    return owed.settled(ask, "answered", (told, "answered"), now)
+    return owed.settled(ask, "answered", (told, "answered"), now, keep)
 
 
 def answered(task: Task, question: str, words: tuple[str, str], now: Moment) -> Task:
     """`task` with each ask bound to the criteria's question `question` that still waits
-    answered, and what that owes."""
+    answered, and what that owes; of a moved ask, only its question that carries the
+    criteria's."""
     asks = tuple(
-        answered_ask(ask, words, now)
+        answered_ask(ask, words, now, moved_criteria.apart(task, ask))
         if ask.criteria and ask.criteria.question == question and made.waiting(ask)
         else ask
         for ask in task.asks
@@ -70,7 +81,9 @@ def approved_alone(task: Task, now: Moment) -> Task:
     """`task` with each criteria's ask that still waits withdrawn, after an approval of the
     criteria without him, and what that owes."""
     asks = tuple(
-        owed.settled(ask, "withdrawn", APPROVED_ALONE, now)
+        owed.settled(
+            ask, "withdrawn", APPROVED_ALONE, now, moved_criteria.apart(task, ask)
+        )
         if ask.criteria is not None and made.waiting(ask)
         else ask
         for ask in task.asks

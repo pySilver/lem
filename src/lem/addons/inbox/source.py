@@ -5,8 +5,9 @@ session asks the owner with its own ask, in the session in a talk and in his Inb
 (`model/asks/place.py`); so no note "SLUG waits for the owner." with an empty box goes out for
 them. A hold of a request or an order put in a talk makes none either, now or later: its question
 waits in the task's session, as the hold's `place` keeps it from the moment it was put, whatever
-word comes after (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 1). Each other row
-keeps its message.
+word comes after (`docs/plans/2026-12-05-one-question-one-place.md`, criterion 1), until a move
+takes it to his Inbox while he is away from the Mac, in the task's moved ask (`moves.py`), whose
+message asks it there. Each other row keeps its message.
 
 A plan's wait carries the digest of the lead's summary in the task's folder (`plan-summary.md`),
 so that a summary that `lem task plan-waits` changed while the plan waits replaces the message

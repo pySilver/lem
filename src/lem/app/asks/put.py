@@ -2,16 +2,18 @@
 record, and put in its one place (`docs/plans/2026-12-05-one-question-one-place.md`, "How it
 works"; `model/asks/place.py`).
 
-The file's Markdown is checked first (`checked.py`), and its kind told from its parts. In a talk
-the ask waits in the task's session alone: it is recorded with its place, nothing sends it, and
-no Inbox need run; the session says a line's question in the terminal, or opens its page with
-`lem ask page`. Every other ask goes to the task's thread in the owner's Inbox only, sent as the
-session that runs it: the Inbox must run, the ask, its stored file and its idempotency key go on
-record before the send, and the receipt after it, so an ask whose send did not happen is sent by
-the next `lem ask show`; the session says one line with the questions, the thread's link and that
-the owner may type his answer there. The sender is the session that runs the command, with its
-Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compares with the live
-session's.
+The file's Markdown is checked first (`checked.py`), and its kind told from its parts. In a talk the
+ask waits in the task's session alone: it is recorded with its place, nothing sends it, and no Inbox
+need run; the session says a line's question in the terminal, or opens its page with `lem ask page`.
+While the owner is away from the Mac, a move carries its open questions to his Inbox in a moved ask
+of their own (`model/asks/moved.py`), and while that one waits there the talk puts no new ask
+(`model/asks/moved_line.py`, `moved-waits`). Every other ask goes to the task's thread in the
+owner's Inbox only, sent as the session that runs it: the Inbox must run, the ask, its stored file
+and its idempotency key go on record before the send, and the receipt after it, so an ask whose send
+did not happen is sent by the next `lem ask show`; the session says one line with the questions, the
+thread's link and that the owner may type his answer there. The sender is the session that runs the
+command, with its Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compares
+with the live session's.
 
 The place is read again in the write that records the ask (`recorded.py`). A task that runs
 without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its

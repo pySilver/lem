@@ -15,7 +15,8 @@ An example with a MacBook and a Mac mini:
 3. In a session of that window, type `/lem the footer says Terms`.
 4. The task, its worktree and its checks are on the Mac mini. A question of a
    [talk](when-lem-needs-you.md#how-a-task-asks-you) shows in the session of the task, in that
-   window. Each other question goes to the Inbox of the Mac mini.
+   window. While that window shows the session, the questions of the talk stay there, also when
+   the Mac mini is idle. Each other question goes to the Inbox of the Mac mini.
 5. The board of the Mac mini shows the task. The board of the MacBook shows it too after you type
    `/lem serve join mac-mini` on the MacBook one time.
 

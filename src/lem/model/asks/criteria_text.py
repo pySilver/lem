@@ -13,7 +13,7 @@ follows in the same thread.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.asks import kept, made, owed, waits
+from lem.model.asks import kept, made, moved_criteria, owed, waits
 from lem.model.criteria import waits as criteria_waits
 from lem.model.criteria.unblocked import unblocked
 from lem.records.asks import CriteriaWait
@@ -39,10 +39,11 @@ def copy_of(criteria: str) -> str:
     return unblocked(criteria)
 
 
-def withdrawn(ask: Ask, now: Moment) -> Ask:
+def withdrawn(ask: Ask, now: Moment, keep: frozenset[int] = owed.KEEP_NONE) -> Ask:
     """An older criteria's ask withdrawn, its withdrawal in the Inbox and the stop of its page
-    due."""
-    return owed.settled(ask, "withdrawn", (REPLACED, "replaced"), now)
+    due; the questions `keep`, of a moved ask that carries others beside the criteria's
+    (`moved_criteria.apart`), stay as they are."""
+    return owed.settled(ask, "withdrawn", (REPLACED, "replaced"), now, keep)
 
 
 def wait_of(task: Task, shown: str) -> CriteriaWait:
@@ -79,5 +80,6 @@ def kept_with(record: Record, ask: Ask) -> Record:
     its withdrawal due."""
     older = [one for one in record.task.asks if one.criteria]
     for one in filter(made.waiting, older):
-        record = kept.kept(record, withdrawn(one, ask.asked))
+        keep = moved_criteria.apart(record.task, one)
+        record = kept.kept(record, withdrawn(one, ask.asked, keep))
     return kept.kept(record, ask)

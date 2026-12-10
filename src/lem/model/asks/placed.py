@@ -2,9 +2,11 @@
 (`docs/plans/2026-12-05-one-question-one-place.md`, task 1; `place.py`).
 
 The place is read inside the write that records the ask, from the record it changes at that moment,
-never before it. In a talk the ask waits in the session, and nothing sends it; otherwise in the
-Inbox, where its send follows the write. A task that runs without the owner, a night's too, puts
-no ask: the place refuses it before the write and in it (`place.placed`).
+never before it. In a talk the ask waits in the session, and nothing sends it (a move carries its
+open questions to the Inbox in a moved ask of their own, `moved.py`, and while that one waits the
+talk puts no new ask, `moved_line.py`); otherwise in the Inbox, where its send follows the write. A
+task that runs without the owner, a night's too, puts no ask: the place refuses it before the write
+and in it (`place.placed`).
 
 A page placed in the session or the Inbox carries its explainer, and the write refuses one that
 lacks it (`explaining.py`).
@@ -18,7 +20,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import criteria_text, explaining, kept, place
+from lem.model.asks import criteria_text, explaining, kept, moved_line, place
 from lem.model.criteria import alone_approval
 from lem.model.owner import alone
 from lem.records.asks import Ask
@@ -47,14 +49,18 @@ def criteria_kept(record: Record, ask: Ask, copy: str, *, found: bool) -> Record
     """The record with the criteria's ask `ask` kept in its place as the task stands in this
     write: the session in a talk, with nothing attached, and the Inbox otherwise, with the copy
     of the criteria `copy` and the explainer attached; refused when the task runs without the
-    owner, and when the standard track's page lacks its explainer or names
-    one whose file is not there (`found` False)."""
+    owner, when the standard track's page lacks its explainer or names
+    one whose file is not there (`found` False), and in a talk whose questions a move took to
+    his Inbox while they wait there (`moved_line.asked_anew`)."""
     task = record.task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:
         raise refusal
     explaining.checked(ask, task.slug, found=found)
     if place.talk(task):
+        moved_away = moved_line.asked_anew(task)
+        if moved_away is not None:
+            raise moved_away
         ask = replace(ask, place=place.IN_SESSION, attachments=())
     else:
         attached = (copy, *explaining.attached(ask))

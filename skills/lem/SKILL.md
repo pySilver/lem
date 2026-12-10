@@ -29,8 +29,9 @@ it found, for a task he said he reviews ("I review this one") or an autonomous o
 with `--auto`, or a night's), or in every task where the settings say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
 reads afterwards, on its panel of the board, which shows the merge agent's review.
 Each question has one place, which the moment decides: the shape, while the task runs with him,
-in the task's own session; a stop and each question past his yes in its thread in his Inbox,
-where his words typed in that session answer too. The
+in the task's own session, until he is away from the Mac, when Lem's board server moves its open
+questions once to the task's thread in his Inbox and nothing moves back; a stop and each question
+past his yes in its thread in his Inbox, where his words typed in that session answer too. The
 board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
 somebody else wrote the request.
@@ -256,7 +257,8 @@ background and a wake-up from the board's server.
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   stop, and the pull request when the merge agent calls him; a task on the fast track needs him
   at its pull request and the review's stop only. He answers each question in its one place (`ask-owner`): in the
-  task's own session while its shape waits for him in a task that runs with him, else in its
+  task's own session while its shape waits for him in a task that runs with him, until he is away
+  from the Mac and its open questions move once to his inbox, else in its
   thread in his inbox (`inbox-reply`), where his words typed in the session answer too. A question
   that comes back to him after his yes goes through `ask-owner`, to his inbox, with the whole
   picture unless it is a bare yes or no, and the task goes on with the work that does not need its answer. The

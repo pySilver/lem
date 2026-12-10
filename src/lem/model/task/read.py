@@ -4,8 +4,12 @@ it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:`
 `--after` queues the task behind others, a task each time it is given; `--order` keeps the
 owner's words, and with no task named the order waits for his answer (`owner: order`), in his
 Inbox in a task that runs without him; a night's task may not put that wait, and no task that runs
-without him may put his one question (`read_unasked.py`). A read again with no `--after` lifts a
-queue by a need that went, and one by his order once each task
+without him may put his one question (`read_unasked.py`). The hold's line keeps the words of the
+question on the order, as it keeps those of the request's one question (`read_question.py`), so
+that a move of the talk to his Inbox asks what the terminal asked. A read that clears or replaces a
+hold whose question a moved ask carries is his answer to that question too, written in the same
+write (`model/asks/moved_holds.py`). A read again with no `--after` lifts a queue by a need that
+went, and one by his order once each task
 it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
 start`). In a task that runs without him, the read again lifts a task that was dropped too,
 since its session decides it (`decide_dropped.py`). A feature's parts stay in its `after`, and it
@@ -24,6 +28,7 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
+from lem.model.asks import moved_holds
 from lem.model.task import (
     decide_dropped,
     feature_parts,
@@ -106,7 +111,7 @@ def refusal(
     order_held = queue.order is not None and not queue.after
     held = (
         table.held_refusal(task, task.status)
-        or read_question.refusal(queue.wait, queue.question)
+        or read_question.refusal(queue.wait, queue.question, order=order_held)
         or read_unasked.refusal(task, queue.wait, order_held=order_held)
         or read_unasked.stop_refusal(task, stop=queue.stop)
     )
@@ -185,7 +190,37 @@ def queued(record: Record, queue: Queue, now: Moment, parts: Parts) -> Record:
     return record
 
 
+# The fast track and the standard track, as an answer's words name them.
+TRACKS = MappingProxyType({"small": "the fast track", "full": "the standard track"})
+
+
+def answer_words(task: Task) -> str:
+    """The read as the owner's answer to the question of a hold: its type and track, and the
+    tasks it is queued after, or no order."""
+    shape = task.shape
+    track = TRACKS[shape.track] if shape else ""
+    said = f"{shape.type}, {track}" if shape else "read"
+    names = " and ".join(task.after)
+    queue = f"queued after {names}" if names else "no order"
+    return f"{said}, {queue}"
+
+
 def read(
+    record: Record,
+    *,
+    shape: Shape,
+    queue: Queue,
+    now: Moment,
+    parts: Parts,
+) -> Record:
+    """The record of `waited`, and the moved question that carried the hold the read cleared
+    or replaced answered by the read (`moved_holds.py`)."""
+    done = waited(record, shape=shape, queue=queue, now=now, parts=parts)
+    task = moved_holds.answered(record.task, done.task, answer_words(done.task), now)
+    return replace(done, task=task)
+
+
+def waited(
     record: Record,
     *,
     shape: Shape,
@@ -196,12 +231,14 @@ def read(
     """The record with its shape (`read_again.kept` makes it from the read before), the
     owner's answer to the stop after the plan (`stopped`), its queue, its parts kept, and what
     waits for the owner now: a criteria wait whose question holds the mark of the text his page
-    showed stays, unless the read asks another wait of him."""
+    showed stays, unless the read asks another wait of him; the order's wait keeps the words of
+    its question on its line."""
     marked = read_again.marked_wait(record.task, queue.wait)
     shaped = replace(record, task=stopped(record.task, shape, stop=queue.stop))
     record = queued(shaped, queue, now, parts)
     if not queue.after and queue.order is not None:
-        return holds.waiting(record, on="order", line=ORDER_WAIT, now=now)
+        line = read_question.line_of(ORDER_WAIT, queue.question)
+        return holds.waiting(record, on="order", line=line, now=now)
     if marked is not None:
         return replace(record, task=replace(record.task, hold=marked))
     wait = queue.wait

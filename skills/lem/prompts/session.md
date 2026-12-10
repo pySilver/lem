@@ -46,7 +46,8 @@ after this session handed over: say where the task goes on, and do nothing of th
    is older than the record's newest state line, follow the record.
 5. **The questions to the owner**: `lem ask show SLUG` (`ask-owner`). It sends each question of
    his Inbox that a session before you wrote and did not send (a question of a talk waits in this
-   session, and you ask it here again), and lists each reply of his in the
+   session, and you ask it here again, unless a move took it to his Inbox: then its moved ask
+   comes with its line, as "While the owner is needed" says), and lists each reply of his in the
    task's Inbox thread that no session took yet, the waits that no question carries, and each old
    note of the release before that holds his words. Before anything else with a question, take
    his words there: the old notes first, as his answer to the wait each names, then each reply
@@ -205,8 +206,15 @@ is his to do, a question after his yes: mark this session as waiting for him (`m
 first, then say it in one line. Each question you put to him goes through `ask-owner`, and it has
 one place, which the moment decides. In a talk (the task runs with him while his request, his
 order, its interview or its criteria wait for his answer) it waits in this session alone: one line
-in the terminal or one page over this session, and nothing goes to his Inbox; when he leaves the
-Mac, it waits here. Every other question (past his yes, a fact or a step of his) you send to the
+in the terminal or one page over this session, and nothing goes to his Inbox until he is away
+from the Mac. Then Lem's board server moves the talk's open questions once to the task's thread in
+his Inbox, as one message, closes the page, and wakes you with `lem: SLUG inbox`. The page's end
+(`lem ask page`) or the moved ask that `lem ask show` lists gives one line, as its `say`: "The
+questions moved to your Inbox while you were away: LINK. You may type your answer here too." Say
+it once, whichever of the two brings it first. From then on the Inbox is the questions' one place:
+nothing moves back when he is back, `lem ask page` opens none of them again (`ask-in-inbox`), and
+the talk asks nothing new until he answered them, there or typed here (`lem ask put` refuses it,
+`moved-waits`). Every other question (past his yes, a fact or a step of his) you send to the
 task's thread in his Inbox alone, as this session, so that his reply comes back here; its one line
 here says the question, the thread's link, and that he may type his answer here, and no page
 opens. A question after his yes that is more than a bare line holds the whole picture.
@@ -297,8 +305,10 @@ says. `owner` follows his word: his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "His word to build"). An approval of the criteria that
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
 start of the build. `inbox` says that his reply
-came to the owner's Inbox in a thread whose session no longer runs the task: run `lem ask show
-SLUG` and take each reply it lists with `lem ask took` before anything else; a reply to a
+came to the owner's Inbox in a thread whose session no longer runs the task, or that Lem's board
+server moved the talk's open questions there while he was away from the Mac: run `lem ask show
+SLUG` and take each reply it lists with `lem ask took` before anything else, and say the line of a
+moved ask it lists, as "While the owner is needed" says; a reply to a
 message of the server, which it does not list, `inbox-reply` reads in the task's thread. `status` is Lem's guard of a
 stopped session: in `building`, `ready` or `landing`, this session showed no sign of work for 45
 minutes (no event of the task, no turn, no subagent that writes, no shell command that runs; the

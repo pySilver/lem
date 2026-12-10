@@ -49,12 +49,13 @@ question. Then it asks for your yes to the same criteria.
 
 ## How a task asks you
 
-Each question of a task has one place, and the moment when the task asks decides it.
+Each question of a task has one place, and the moment when the task asks decides it. Only a
+question of a talk moves, one time, [when you leave the Mac](#when-you-leave-the-mac).
 
 In a **talk**, a task runs with you and waits for your answer on its request, its order, its
 interview or its criteria. A task runs with you, but an [autonomous task](#an-autonomous-task)
-and a task of the [night](night.md) run without you. In a talk, the question shows only at the
-Mac, in one of two forms:
+and a task of the [night](night.md) run without you. In a talk, the question shows at the Mac,
+in one of two forms:
 
 - **A line** in the terminal of the session: a yes or no to the guess of the task, or a value that
   you type. The question of the fast track is a line too.
@@ -62,8 +63,7 @@ Mac, in one of two forms:
   acceptance criteria, or more than one question. The page does not take the focus, and the
   sidebar of agterm shows that the session waits for you.
 
-Nothing of a talk goes to your Inbox. When you go away from the Mac, or close a page with no
-answer, the question waits in the session.
+When you close a page with no answer, the question waits in the session.
 
 Each other question goes only to the thread of the task in
 [your Inbox](phone.md#answer-from-the-inbox):
@@ -82,6 +82,38 @@ Your reply goes to the session that sent the question, or to the next session of
 session of a task that ended closes before your answer, type `/lem new` with the path of the report
 of the investigation. When the Inbox does not run, a task cannot ask you a question of the Inbox,
 and `lem doctor` tells you what to do.
+
+### When you leave the Mac
+
+While a task waits for you in a talk, the board server reads two facts of the Mac every 10
+seconds: the time since the last input of the keyboard or the mouse, and if the screen is locked.
+Lem reads nothing else of the keyboard or the screen. When it cannot read the two facts, no question moves.
+
+When the Mac had no input for 10 minutes, or its screen stays locked for 1 minute, the talks
+move to your Inbox:
+
+1. The open questions of each task that waits for you in a talk go to the thread of the task, as
+   one message for each task. Its criteria can be one of them, and you answer them there by the
+   [same rule](#your-yes-to-the-criteria).
+2. The page over the session closes.
+3. The session shows one line: "The questions moved to your Inbox while you were away: LINK. You
+   may type your answer here too." The row of the task on the board links to the thread.
+
+The questions of a task do not move while a window of another Mac shows its session. The Mac of
+the task cannot tell if you are at that other Mac.
+
+Nothing moves back when you come back. A moved question stays in the Inbox until you answer it
+there or in the session, and the talk asks you nothing new while it waits. Lem takes your first
+answer. When you type it in the session first, Lem takes the question out of the Inbox. When you
+answer again in the other place, Lem tells you which answer it keeps. To change that answer, tell
+the session.
+
+When the Inbox does not run or does not take the message, the questions stay in the session.
+The server tries again at each pass. The footer of the board shows the error one time, as "The
+questions of gift-note could not move to the Inbox", with the reason. The log of the server,
+`serve.log` in Lem's home folder, has one line for each move: the task, the number of
+questions, the idle time, and if the screen was locked. The limits of 10 minutes and 1 minute are
+a first try, and no setting changes them.
 
 ### The explainer page
 
@@ -150,7 +182,8 @@ Lem reads your answer by one rule:
 - A note that only gives a direction, such as "keep the export in UTF-8": the session keeps it
   in `directions.md`. This file never goes into git. Your pick tells if the note is your yes. With
   no pick, the criteria wait for your Yes.
-- A page that you close: this is no answer. The criteria wait in the session.
+- A page that you close: this is no answer. The criteria wait in the session, or move to your
+  Inbox [when you leave the Mac](#when-you-leave-the-mac).
 
 ## A question after your yes
 
@@ -163,7 +196,8 @@ not wait for your answer, and repairs a part that your answer makes wrong.
 ## When you do not answer
 
 While a task runs with you, Lem takes no option for you. A question waits in its one place until
-you answer it, and only the work that needs the answer waits with it. An
+you answer it, and only the work that needs the answer waits with it. A question of a talk
+changes its place only one time, [when you leave the Mac](#when-you-leave-the-mac). An
 [autonomous task](#an-autonomous-task) and a [night task](night.md) approve their own criteria
 without you.
 

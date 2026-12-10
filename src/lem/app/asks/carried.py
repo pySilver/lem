@@ -9,7 +9,8 @@ comes back as the first message, never as a second one, and the receipt goes int
 ask with a receipt is never sent again.
 
 For a task with a live session, the server wakes it for the owner's replies to the asks it did
-not send (`woken.py`).
+not send (`woken.py`). While the owner is away from the Mac, the server's move sends the moved ask
+of such a task and runs the effects its asks owe (`addons/inbox/moves.py`).
 
 The server decides nothing: only a session records an answer.
 """

@@ -3,6 +3,7 @@
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import week, workspace
+from lem.addons.inbox.away_read import Away
 from lem.kernel import clock
 from lem.kernel.errors import Fault, Refusal
 from lem.records.base import Frozen
@@ -11,6 +12,7 @@ from lem.store.places import Workspace
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from lem.ports.mac import Mac
     from lem.records.base import Moment
 
 
@@ -33,9 +35,10 @@ class Target(Frozen, frozen=True, kw_only=True):
     name: str | None = None
 
 
-def cycle(targets: Targets, report: Report) -> None:
+def cycle(targets: Targets, report: Report, *, mac: Mac) -> None:
     """One failure does not keep another workspace from its Inbox. The look's moment is the
-    kernel's clock, and the weekly digest reads it in the machine's local time."""
+    kernel's clock, and the weekly digest reads it in the machine's local time; the Mac `mac`
+    is read once for the pass, at the first workspace that needs it (`away_read.py`)."""
     try:
         listed = targets()
     except (Fault, Refusal, OSError) as error:
@@ -43,15 +46,17 @@ def cycle(targets: Targets, report: Report) -> None:
         return
     report("*", None)
     now = clock.now()
+    away = Away(mac=mac, now=now)
     for target in listed:
-        report(target.name or target.where.checkout.name, problem_of(target, now))
+        problem = problem_of(target, now, away)
+        report(target.name or target.where.checkout.name, problem)
 
 
-def problem_of(target: Target, now: Moment) -> str | None:
+def problem_of(target: Target, now: Moment, away: Away) -> str | None:
     """The look's problem at one workspace, or None when it had none."""
     local = week.Local(host=target.host, at=now.astimezone())
     try:
-        saved = workspace.tick(target.where, now, target.url, local=local)
+        saved = workspace.tick(target.where, now, target.url, local=local, away=away)
     except (Fault, Refusal, OSError) as error:
         return str(error)
     return saved.problem

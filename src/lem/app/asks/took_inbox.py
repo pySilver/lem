@@ -18,16 +18,20 @@ Each answer keeps the moment the Inbox took the reply that sent it (`Answer.sent
 own reply's time, which the weekly digest's count of his waits reads (`addons/inbox/waited.py`).
 The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`): his yes only with
 a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
+A moved ask that carries the criteria's question beside others (`model/asks/moved.py`) gives that
+question alone to the criteria's rule, and its other questions are taken as any ask's.
 """
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread, taking
 from lem.app.asks.took_out import Note, Took
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import answering, made, page_end
+from lem.model.asks import answering, made, moved_criteria, page_end
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -36,17 +40,20 @@ if TYPE_CHECKING:
     from lem.ports.plannotator import Plannotator
     from lem.ports.plannotator_threads import ThreadMessage
     from lem.records.asks import Ask
+    from lem.records.task import Task
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Taking:
     """A take of the owner's answers in the Inbox: the task, the port, his replies that no
-    `took` handled, and the moment the Inbox took each message of the task's threads, by its
-    id, which each answer keeps as the moment of the reply that sent it (`Answer.sent_at`)."""
+    `took` handled, the moment the Inbox took each message of the task's threads, by its
+    id, which each answer keeps as the moment of the reply that sent it (`Answer.sent_at`), and
+    the task's record as the take read it."""
 
     where: criteria_took.Where
     unhandled: inbox_thread.Replies
     taken_at: inbox_thread.Dates
+    task: Task
 
     def handled(self, ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:
         """The replies that come after the ask's message, which an answer of it handles, but
@@ -83,9 +90,22 @@ def held_of(ask: Ask, read: inbox_read.InboxRead) -> tuple[str, ...]:
 
 
 def one_ask(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
-    """What the Inbox holds for one ask, recorded."""
-    if ask.criteria is not None:
-        return criteria_of(now, ask, message)
+    """What the Inbox holds for one ask, recorded: by the criteria's rule for its question
+    that the criteria's wait answers, and as any ask's for the others."""
+    if ask.criteria is None:
+        return questions_of(now, ask, message)
+    criteria = criteria_of(now, moved_criteria.criteria_view(now.task, ask), message)
+    others = moved_criteria.apart(now.task, ask)
+    if not others:
+        return criteria
+    rest = replace(
+        ask, questions=tuple(one for one in ask.questions if one.number in others)
+    )
+    return merged(now.where.slug, [criteria, questions_of(now, rest, message)], ())
+
+
+def questions_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
+    """What the Inbox holds for the questions of `ask`, recorded as any ask's."""
     read = inbox_read.read_ask(ask, message)
     step = now.step(ask, read)
     state = places.workspace(now.where.folder).state
@@ -122,8 +142,13 @@ def took(
     """Take the owner's answers the Inbox holds for the task's asks, after his reply
     `reply_id`, or every one with no reply named."""
     state = places.workspace(folder).state
-    read = inbox_thread.read(release.checked(state, slug), reply_id, plannotator)
-    where = criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator)
-    now = Taking(where=where, unhandled=read.unhandled, taken_at=read.taken_at)
+    record = release.checked(state, slug)
+    read = inbox_thread.read(record, reply_id, plannotator)
+    now = Taking(
+        where=criteria_took.Where(folder=folder, slug=slug, plannotator=plannotator),
+        unhandled=read.unhandled,
+        taken_at=read.taken_at,
+        task=record.task,
+    )
     parts = [one_ask(now, *pair) for pair in read.messages]
     return taking.settled(state, slug, plannotator, merged(slug, parts, read.notes))

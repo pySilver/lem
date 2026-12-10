@@ -300,8 +300,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A question of a task has one place, and the moment decides it. In a talk he is in: one simple
   question is a line in the terminal of that session, and several questions with context, or the
   criteria for his yes, are one Plannotator page over that session. In each other case it is the
-  task's thread in the Inbox.** No question goes to two places, and none moves by itself: "messages
-  going to both ways in case I suddenly leave the computer. That's madness." (2026-11-15,
+  task's thread in the Inbox. A talk's open questions move there once when the Mac the task runs
+  on is idle and no other Mac shows its session, and nothing moves back.** No question goes to two
+  places: "messages going to both ways in case I suddenly leave the computer. That's madness."
+  And: "Being away from computer and away from agterm are two different things." (2026-11-15,
   2026-12-01, 2026-12-05, 2026-12-07)
 - **What reaches across tasks is Lem's server; a task's session closes itself after its
   landing.** The server runs `lem land merged` and a landed task's cleanup, wakes a task's

@@ -9,9 +9,10 @@ is marked as waiting for the owner while the page runs. A session another Mac pr
 page on that Mac, over the tailnet (`--tailscale`). The command ends with the page: his answer
 read as `lem ask took --page N` reads it (`answered`), his close with no answer (`dismissed`), or
 Lem's close, reported by its cause: his answer typed in the terminal (`answered`), or a
-withdrawal (`withdrawn`). After his close no page of the ask opens again
-until the owner asks for it: `--again`, which the session passes only on his word. A line opens
-no page.
+withdrawal (`withdrawn`), whose `say` is the move's line with the thread's link when a move took
+its questions to his Inbox while he was away from the Mac. After his close no page of the ask
+opens again until the owner asks for it: `--again`, which the session passes only on his word. A
+line opens no page, and neither does an ask whose questions a move took (`ask-in-inbox`).
 """
 
 import os
