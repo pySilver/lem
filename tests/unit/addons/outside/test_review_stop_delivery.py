@@ -2,6 +2,7 @@
 
 import json
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import httpx
@@ -12,7 +13,7 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.inbox import answering
-from fakes.mac import in_use
+from fakes.mac import FakeMac
 from fakes.ports import fake_ports
 from lem.addons.inbox import prepare, replies, snapshot, source, store
 from lem.addons.inbox import workspace as inbox_workspace
@@ -25,6 +26,7 @@ from lem.app.sessions.here import Here
 from lem.model.landing import merge_approval, review_stop
 from lem.model.owner import due, merging, waiting
 from lem.model.owner.looks import Look, MergeBasis, Session, Stop
+from lem.ports.mac import Presence
 from lem.records.record import Record as TaskRecord
 from unit.addons.outside.test_review_stop_message import (
     CHANGE,
@@ -45,6 +47,8 @@ if TYPE_CHECKING:
 
 DOOR = Door(running=True, url="http://127.0.0.1:1234")
 BOARD = "https://board.test.invalid"
+# A Mac the owner used a moment ago, its screen not locked: no move runs.
+IN_USE = Presence(idle=timedelta(seconds=5))
 QUESTION_ID = "msg-question"
 REPLY_ID = "msg-answer"
 
@@ -194,7 +198,7 @@ def deliver(
         at(10),
         BOARD,
         httpx.MockTransport(answering(inbox.handle)),
-        away=Away(mac=in_use(), now=at(10)),
+        away=Away(mac=FakeMac(said=IN_USE), now=at(10)),
     )
 
 
