@@ -5,6 +5,7 @@ import re
 from typing import TYPE_CHECKING
 from uuid import UUID
 
+from lem.adapters import seat_profile
 from lem.kernel.errors import Refusal
 from lem.records.base import Frozen
 
@@ -12,21 +13,17 @@ if TYPE_CHECKING:
     from lem.ports.harness import Seat
 
 
-# Worker shells get the worktree and a private TMPDIR from the parent, no other write root.
-WORKTREE_SETTINGS = (
-    "sandbox_workspace_write.exclude_slash_tmp=true",
-    "sandbox_workspace_write.exclude_tmpdir_env_var=false",
-    "sandbox_workspace_write.network_access=false",
-    "sandbox_workspace_write.writable_roots=[]",
-)
-
-
 class Access(Frozen, frozen=True, kw_only=True):
-    """A one-shot read by default, or a worktree writer or a persistent pair seat."""
+    """A one-shot read by default, or a worker with its reach, or a persistent pair seat."""
 
-    write: bool = False
+    reach: seat_profile.Reach | None = None
     keep: bool = False
     resume: str | None = None
+
+    @property
+    def write(self) -> bool:
+        """Whether the seat is a worker, which writes within its reach."""
+        return self.reach is not None
 
 
 def session_id(access: Access) -> str:
@@ -57,19 +54,9 @@ def codex_cli() -> list[str]:
 
 def codex(seat: Seat, access: Access, servers: tuple[str, ...]) -> list[str]:
     """The native sandbox holds the child to its role. External tools cannot act for it."""
-    mode = "workspace-write" if access.write else "read-only"
-    words = [*codex_cli(), "-a", "never"]
-    if access.write:
-        words.extend(word for setting in WORKTREE_SETTINGS for word in ("-c", setting))
-    for server in servers:
-        if not re.fullmatch(r"[a-zA-Z0-9_-]+", server):
-            raise Refusal(
-                "seat-tools",
-                "the external tool name cannot be isolated",
-                "check the owner's MCP configuration",
-            )
-        words.extend(("-c", f"mcp_servers.{server}.enabled=false"))
-    words.extend(("exec", "--sandbox", mode, "--ignore-rules", "--json"))
+    words = [*codex_cli(), "-a", "never", *codex_reach(access)]
+    words.extend(word for server in servers for word in server_off(server))
+    words.extend(("exec", *codex_mode(access), "--json"))
     if seat.model:
         words.extend(("--model", seat.model))
     if seat.effort:
@@ -81,33 +68,37 @@ def codex(seat: Seat, access: Access, servers: tuple[str, ...]) -> list[str]:
     return [*words, "-"]
 
 
-def claude(seat: Seat, access: Access) -> list[str]:
-    """File tools of a restricted Claude session stay inside its working directory. No
-    `--safe-mode`: it turns off CLAUDE.md, skills, plugins and hooks, and a builder that runs
-    without them loses the owner's rules."""
-    words = [
-        "claude",
-        "--print",
-        "--output-format",
-        "json",
-        "--restricted",
-        "--strict-mcp-config",
-        "--permission-prompts",
-        "none",
-    ]
-    if access.write:
-        words.extend(
-            (
-                "--tools",
-                "Read,Glob,Grep,Edit,Write,Bash",
-                "--permission-mode",
-                "acceptEdits",
-                "--settings",
-                CLAUDE_SANDBOX,
-            )
+def codex_reach(access: Access) -> list[str]:
+    """A worker's write profile (`seat_profile`), with no network; none for a reader."""
+    if access.reach is None:
+        return []
+    table = seat_profile.filesystem(access.reach)
+    return seat_profile.config(table, network=False)
+
+
+def codex_mode(access: Access) -> tuple[str, ...]:
+    """A reader reads, and no rule of the developer's runs a command of it outside the sandbox.
+    A worker keeps the developer's Codex rules, so that the rule that lets Codex run `lem` runs
+    its `lem` commands outside the sandbox."""
+    if access.reach is None:
+        return ("--sandbox", "read-only", "--ignore-rules")
+    return ()
+
+
+def server_off(server: str) -> tuple[str, str]:
+    """The words that turn one external tool off; refused for a name that cannot be one."""
+    if not re.fullmatch(r"[a-zA-Z0-9_-]+", server):
+        raise Refusal(
+            "seat-tools",
+            "the external tool name cannot be isolated",
+            "check the owner's MCP configuration",
         )
-    else:
-        words.extend(("--tools", "Read,Glob,Grep"))
+    return ("-c", f"mcp_servers.{server}.enabled=false")
+
+
+def claude(seat: Seat, access: Access) -> list[str]:
+    """A Claude seat's line; its reach decides the tools (`claude_reach`)."""
+    words = ["claude", "--print", "--output-format", "json", *claude_reach(access)]
     if seat.model:
         words.extend(("--model", seat.model))
     if seat.effort:
@@ -119,6 +110,29 @@ def claude(seat: Seat, access: Access) -> list[str]:
     return words
 
 
+def claude_reach(access: Access) -> list[str]:
+    """A reader runs restricted: its file tools stay inside its working directory. A worker
+    runs with neither `--restricted` nor `--safe-mode`, which turn off the user's and the
+    project's settings, or CLAUDE.md, skills, plugins and hooks, so that it keeps the owner's
+    rules; its shell runs in Claude Code's sandbox, which writes its worktree and the shared git
+    folder of a linked worktree, and the task's folder that `--add-dir` adds (Claude Code's
+    sandboxing docs, read 2026-12-11)."""
+    if access.reach is None:
+        return ["--restricted", *CLAUDE_COMMON, "--tools", "Read,Glob,Grep"]
+    return [
+        *CLAUDE_COMMON,
+        "--tools",
+        "Read,Glob,Grep,Edit,Write,Bash",
+        "--permission-mode",
+        "acceptEdits",
+        "--settings",
+        CLAUDE_SANDBOX,
+        "--add-dir",
+        access.reach.task,
+    ]
+
+
+CLAUDE_COMMON = ("--strict-mcp-config", "--permission-prompts", "none")
 CLAUDE_SANDBOX = json.dumps(
     {
         "sandbox": {
@@ -126,6 +140,10 @@ CLAUDE_SANDBOX = json.dumps(
             "failIfUnavailable": True,
             "allowUnsandboxedCommands": False,
             "autoAllowBashIfSandboxed": True,
+            # Lem's own commands write Lem's state and its home, outside the worktree; the
+            # owner's permission rule for `lem` decides them, as for a builder of Claude Code's
+            # Agent tool.
+            "excludedCommands": ["lem *"],
         }
     }
 )

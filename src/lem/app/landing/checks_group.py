@@ -15,7 +15,12 @@ so that the run never ends with the group alive (`halted`, as `rebuild_run.ended
 A command starts with the descriptors of Python's default, its standard three only; `lem fence`
 alone keeps every descriptor its shell passed (`keep_fds`), so that a test's word such as the
 `/dev/fd/63` of a `<(...)` still reads: `bash -n <(printf 'true\n')` exits 126 through a Python
-subprocess with the default and 0 with every descriptor kept (run on 2026-11-30)."""
+subprocess with the default and 0 with every descriptor kept (run on 2026-11-30).
+
+A command that a Codex worker started, through the developer's rule that lets Codex run `lem`
+outside its sandbox, runs inside that worker's write profile again, with the network on for it
+alone (`seat_profile.sandboxed`): a test's write outside the worker's reach is refused as the
+worker's own write is."""
 
 import os
 import signal
@@ -25,6 +30,7 @@ from contextlib import contextmanager
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.adapters import seat_profile
 from lem.app.landing import checks_stop
 from lem.kernel import procs
 
@@ -119,11 +125,13 @@ def started(
 ) -> Generator[subprocess.Popen[bytes]]:
     """The command started in a group of its own, which is stopped however the run ends; it
     keeps the caller's standard input, output and errors, and with `keep_fds` every other
-    descriptor the caller has open."""
+    descriptor the caller has open. A Codex worker's command runs in that worker's write
+    profile, with the network on (`seat_profile.sandboxed`)."""
+    words, environ = seat_profile.sandboxed(argv, os.environ)
     proc = subprocess.Popen(
-        argv,
+        words,
         cwd=Path.cwd(),
-        env=os.environ,
+        env=environ,
         start_new_session=True,
         close_fds=not keep_fds,
     )

@@ -7,7 +7,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import seat_reply
+from lem.adapters import seat_profile, seat_reply
 from lem.adapters.seat_command import Access, claude, codex, codex_cli, session_id
 from lem.records.base import Frozen
 
@@ -27,8 +27,13 @@ class Server(Frozen, frozen=True, kw_only=True):
     enabled: bool
 
 
-def environment(agent: str) -> dict[str, str]:
-    """A child cannot register as the lead or inherit the lead's Inbox identity."""
+def environment(agent: str, slug: str, access: Access) -> dict[str, str]:
+    """A child cannot register as the lead or inherit the lead's Inbox identity. A Codex child,
+    whose hooks are off, keeps its task in `LEM_TASK`, so that `lem fence` counts its test runs
+    for the task, and a Codex worker carries its profile, which `lem fence` and `lem serial` run
+    its command in (`seat_profile.ENV`). A Claude child runs its hooks, and with `LEM_TASK` it
+    would write a session line of the task, as its lead. Codex marks a command of its own sandbox
+    itself, so the child starts with no such mark of the process that started it."""
     excluded = {
         "LEM_TASK",
         "LEM_PLUGIN_ROOT",
@@ -37,9 +42,21 @@ def environment(agent: str) -> dict[str, str]:
         "CLAUDE_CODE_SESSION_ID",
         "CODEX_THREAD_ID",
         "CLAUDECODE",
+        seat_profile.ENV,
+        seat_profile.HELD,
+        seat_profile.SANDBOX,
     }
+    kept = dict(os.environ)
+    for key in excluded:
+        kept.pop(key, None)
+    own: dict[str, str] = {}
+    if agent == "codex":
+        own = {"LEM_TASK": slug} if slug else {}
+        if access.reach is not None:
+            own[seat_profile.ENV] = seat_profile.filesystem(access.reach)
     return {
-        **{key: word for key, word in os.environ.items() if key not in excluded},
+        **kept,
+        **own,
         "LEM_AGENT": agent,
         # A child commits locally. Only the landing exchanges refs with a remote.
         "GIT_ALLOW_PROTOCOL": "",
@@ -76,10 +93,12 @@ def call(words: list[str], cwd: Path, environ: Environment, prompt: str) -> byte
     return ran.stdout
 
 
-def run(seat: Seat, cwd: Path, prompt: str, *, access: Access) -> seat_reply.Reply:
+def run(
+    seat: Seat, cwd: Path, prompt: str, *, access: Access, slug: str = ""
+) -> seat_reply.Reply:
     """Run the requested harness and return its own conversation id and final answer."""
     with TemporaryDirectory(prefix="lem-seat-") as scratch:
-        environ = {**environment(seat.agent), "TMPDIR": scratch}
+        environ = {**environment(seat.agent, slug, access), "TMPDIR": scratch}
         return execute(seat, cwd, prompt, access, environ)
 
 

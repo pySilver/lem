@@ -15,7 +15,10 @@ holds a place (`lem serial -- lem fence -- TEST`) it runs at once and takes no s
 its time is the holder's: it has no limit of its own, nor under a command of Lem's own checks
 (`procs.MARK`), also on a machine that counts no places (`limit_of`). Its command runs without the
 mark of a landing's commands (`checks_lender.MARK`), so that a `lem serial` or a test entry
-under a fence lends no place while it waits for the serial lock (`checks_lend.py`).
+under a fence lends no place while it waits for the serial lock (`checks_lend.py`). Inside the
+command that a `lem fence` or `lem serial` of a Codex worker runs in that worker's write profile
+(`seat_profile.held`), it runs at once: the run outside holds the place, and nothing inside the
+profile can write Lem's home.
 
 The agent stops the wait with a term to the background command: the run leaves the line and
 exits as the signal says, and no other run waits for it. A stop of the background command may
@@ -37,6 +40,7 @@ from typing import TYPE_CHECKING
 
 import psutil
 
+from lem.adapters import seat_profile
 from lem.app.landing import (
     checks_gate,
     checks_group,
@@ -143,6 +147,9 @@ def ran(
     exit, `checks_group.LIMITED` past its limit (`limit_of`); the exit of a stop when the wait
     stopped."""
     command = words_of(words)
+    if seat_profile.held(environ):
+        code = checks_group.exited(command, keep_fds=True)
+        return code if code >= 0 else checks_group.SIGNALLED - code
     gate = checks_gate.Gate(
         slug=slug_of(environ),
         repo=places.workspace(folder).checkout,

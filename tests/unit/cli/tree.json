@@ -2973,6 +2973,11 @@
               "aliases": [],
               "value": true,
               "required": true
+            },
+            "--report": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
@@ -2987,6 +2992,8 @@
                 "builder",
                 "tester",
                 "writer",
+                "investigator",
+                "scout",
                 "planner",
                 "reviewer",
                 "merger"
