@@ -8,14 +8,16 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
-from lem.app.landing import changes
+from lem.app.landing import changes, checks_gate, checks_queue
 from lem.app.landing.merged import CLOSED
 from lem.app.sessions import acts, log, opening
 from lem.app.tasks import shape
 from lem.board.duties import conflict, queue
 from lem.board.duties.memory import Kept
+from lem.kernel import locks
 from lem.model.criteria import contract
 from lem.model.landing import merge_texts
+from lem.model.landing.checks_line import Entry
 from lem.model.task.read import Queue
 from lem.records.holds import ReleaseHold
 from lem.records.journal.task import StateNoted
@@ -457,3 +459,135 @@ def test_a_damaged_task_it_does_not_name_leaves_the_queued_turn_and_one_it_names
     queue.tick(duty_of(here, HOUR))
     assert wakes(here) == [("queue", None)]
     assert wakes(here, "waits") == []
+
+
+# A read of the load line that tries `load.lock` once, so that no case waits for its bound.
+QUICK = checks_queue.Patience(bound=0.0, pause=0.0)
+DAY = timedelta(days=1)
+
+
+def home_of(here: Here) -> Path:
+    """Lem's home folder of the test, which `here_of` names and does not make."""
+    assert here.home is not None
+    return here.home
+
+
+def joined(here: Here, pid: int, since: datetime = HOUR) -> checks_queue.Own:
+    """A run of another repository that waits in the load line of the test's home folder, its
+    file locked by this process until it leaves."""
+    entry = Entry(task="other-task", repo="/elsewhere", since=since.timestamp())
+    return checks_queue.joined(home_of(here) / checks_gate.LINE, entry, pid)
+
+
+def crashed(here: Here, pid: int) -> None:
+    """The file of a run whose process ended: in the line, and locked by none."""
+    joined(here, pid).stream.close()
+
+
+def ticked(here: Here, kept: Kept, at: datetime) -> None:
+    """One tick of the queue duty at `at`, with a read that never waits."""
+    queue.tick(duty_of(here, at, kept), QUICK)
+
+
+def test_a_queued_task_opens_once_only_after_the_run_in_the_load_line_left(
+    tmp_path: Path,
+) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, "first", status="landed", since=LATER)
+    made(here, status="queued", after=("first",), lead="builder")
+    waiting = joined(here, 101)
+    kept = Kept()
+    ticked(here, kept, HOUR)
+    assert wakes(here) == []
+    assert terminal.openings == []
+    checks_queue.leave(waiting)
+    ticked(here, kept, HOUR + timedelta(seconds=20))
+    ticked(here, kept, HOUR + timedelta(seconds=40))
+    assert wakes(here) == [("queue", None)]
+    assert len(terminal.openings) == 1
+
+
+def test_a_live_session_of_a_queued_task_is_woken_once_only_after_the_line_emptied(
+    tmp_path: Path,
+) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, "first", status="landed", since=LATER)
+    made(here, status="building", lead="builder")
+    opening.open_session(here, SLUG, "new", None, MOMENT)
+    task = replace(
+        tasks.read(here.where.state, SLUG).task,
+        status="queued",
+        after=("first",),
+        since=LATER,
+    )
+    tasks.update(here.where.state, SLUG, lambda one: replace(one, task=task), 1)
+    waiting = joined(here, 102)
+    kept = Kept()
+    ticked(here, kept, HOUR)
+    assert terminal.told == []
+    checks_queue.leave(waiting)
+    ticked(here, kept, HOUR + timedelta(seconds=20))
+    ticked(here, kept, HOUR + timedelta(seconds=40))
+    assert terminal.told == [("session-1", f"lem: {SLUG} queue")]
+
+
+def test_a_crashed_runs_file_holds_no_turn_and_a_live_run_a_day_old_still_does(
+    tmp_path: Path,
+) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, "first", status="landed", since=LATER)
+    made(here, status="queued", after=("first",), lead="builder")
+    crashed(here, 103)
+    kept = Kept()
+    ticked(here, kept, HOUR)
+    assert wakes(here) == [("queue", None)]
+    assert list((home_of(here) / checks_gate.LINE).iterdir()) == []
+
+    made(here, "later", status="queued", after=("first",), lead="builder")
+    waiting = joined(here, 104, since=HOUR - DAY)
+    ticked(here, kept, HOUR + timedelta(seconds=20))
+    assert wakes(here, "later") == []
+    checks_queue.leave(waiting)
+
+
+def test_a_read_that_waits_its_bound_for_the_load_lock_gives_no_turn_until_the_lock_goes(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    made(here, "first", status="landed", since=LATER)
+    made(here, status="queued", after=("first",), lead="builder")
+    crashed(here, 105)
+    lock = home_of(here) / checks_gate.LOCK
+    kept = Kept()
+    with locks.held(lock):
+        ticked(here, kept, HOUR)
+    assert wakes(here) == []
+    assert kept.problems == {
+        queue.LINE: "the board's read of the load line waited 0 seconds for "
+        f"{lock}, so no queued task gets its turn now; the next look reads it again"
+    }
+    ticked(here, kept, HOUR + timedelta(seconds=20))
+    assert wakes(here) == [("queue", None)]
+    assert kept.problems == {}
+
+
+def test_a_feature_queued_after_a_dropped_part_gets_its_turn_once_the_resumed_part_landed(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    made(here, "part-one", status="dropped", part_of=SLUG, since=LATER)
+    made(
+        here,
+        "part-two",
+        status="landed",
+        part_of=SLUG,
+        resumed_from="part-one",
+        since=LATER,
+    )
+    made(here, status="queued", after=("part-one", "part-two"), lead="builder")
+    ticked(here, Kept(), HOUR)
+    assert wakes(here) == [("queue", None)]
+    assert not home_of(here).exists()

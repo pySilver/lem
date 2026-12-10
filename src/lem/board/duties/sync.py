@@ -20,7 +20,7 @@ from lem.board.duties import queue, wakes
 from lem.store import survey
 
 if TYPE_CHECKING:
-    from collections.abc import Collection, Mapping
+    from collections.abc import Collection
 
     from lem.app.sessions.acts import WakeWhy
     from lem.board.duties.context import Duty
@@ -49,12 +49,11 @@ def waiting(duty: Duty) -> list[Record]:
     named = {record.task.part_of for record in records} - {None}
     if not named:
         return []
-    statuses = {record.task.slug: record.task.status for record in records}
-    return [record for record in records if waits(record, named, statuses)]
+    return [record for record in records if waits(record, named, records)]
 
 
 def waits(
-    record: Record, named: Collection[str | None], statuses: Mapping[str, str]
+    record: Record, named: Collection[str | None], every: tuple[Record, ...]
 ) -> bool:
     """Whether the task is a feature that waits for its parts: queued on its branch, with no
     hold, and its turn not come."""
@@ -63,7 +62,7 @@ def waits(
         return False
     if task.status != "queued" or task.hold is not None:
         return False
-    return not queue.turn(record, statuses)
+    return not queue.turn(record, every)
 
 
 def behind(duty: Duty, record: Record) -> str | None:
