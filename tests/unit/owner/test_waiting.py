@@ -286,10 +286,14 @@ def test_all_drops_in_queue_order_give_the_owner_one_action() -> None:
 
 
 def test_a_queued_task_needs_a_session_once_the_server_gave_its_turn() -> None:
-    """Each task before it ended, but the server has not given its turn while runs wait in
-    the load line: the step is the server's, so no row says that no session runs it."""
+    """Until the server gave its turn, the step is the server's, so no row says that no
+    session runs it: while a task before it has no record or runs, with no `after`, and once
+    each task before it ended but runs wait in the load line."""
     queue = seen(look("last", status="queued", after=("first", "next")), session=gone())
     first = look("first", status="landed")
+    assert rows(first, queue) == []
+    assert rows(first, look("next", status="building"), queue) == []
+    assert rows(seen(look("last", status="queued"), session=gone())) == []
     answered = look("next", status="answered")
     assert rows(first, answered, queue) == []
     assert rows(first, answered, seen(queue, turned=True)) == [
