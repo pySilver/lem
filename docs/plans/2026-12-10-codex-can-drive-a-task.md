@@ -213,7 +213,15 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    - An Inbox reply to a question of a Codex task reaches its session by the identity
      `codex:THREAD` (`src/lem/app/sessions/identity.py`, `src/lem/addons/inbox/live.py`,
      `rpc.py`, `src/lem/cli/ask/put.py`), and the question closes as with Claude Code
-     (criterion 10).
+     (criterion 10). The send that a lead's `lem ask put` makes is `InboxCalls.send`
+     (`src/lem/app/asks/send.py:sent`), a `plannotator inbox call send_message` whose caller
+     Plannotator reads from the environment, `CODEX_THREAD_ID` for a Codex thread
+     (`src/lem/adapters/plannotator_inbox.py:CALLER`), not from the RPC payload the cut tests.
+     The unit case runs `lem ask put` with a fake `plannotator` that records its environment and
+     its JSON, and finds the Codex lead's thread in that call. Whether Plannotator brings the
+     reply into a Codex thread is a fact only the trial shows: task 6 answers Yes in the Inbox to
+     a question of the Codex lead and records the wake, the task's next state and the closed
+     question.
    - `lem session talk` and the token count read a Codex rollout (`codex_rollout.py`,
      `codex_tokens.py`, `src/lem/addons/scan/transcripts.py`); a session line with no `agent`
      still reads as Claude Code's transcript (criterion 11).
