@@ -221,15 +221,15 @@ one line of your report. Nobody answers for him: a question waits for his own an
 place, and his words typed here also answer a question of his Inbox, the one exception, which
 withdraws it there (`ask-owner`). That holds while the task runs with him. An autonomous task
 (`autonomous` in `lem task show SLUG`: the key `--auto` or the scheduled night opened it, and it
-runs without him to a pull request whose merge is his) sends him no question, a night's task
-too: decide each from
-the project's settings and notes, and log it with `lem decisions log SLUG --by lem` (`ask-owner`).
-Its shape goes on as "Without him" of `SKILL_DIR/stages/interview.md`; a breaker, a plan he asked
-to read (only a task of the release before holds one) and a block still wait for him, in his Inbox. A page he closes with no answer sends you back to the conversation: say so
+runs without him to a pull request whose merge is his) decides each question from the project's
+settings and notes. Log each decision with `lem decisions log SLUG --by lem` (`ask-owner`).
+Its shape goes on as "Without him" of `SKILL_DIR/stages/interview.md`. A breaker, the review's stop,
+a plan he asked to read (only a task of the release before holds one), and a block still wait
+for him in his Inbox. A page he closes with no answer sends you back to the conversation: say so
 in one line, go on there, and open that page again only on his word. Nothing needs a watch of
-yours. The board's server sends his Inbox its own things that wait (a breaker, a plan, a merge, a
-block, a fact), and each command that puts the task in such a wait prints its one line as its
-`say`: say it as it is, and ask nothing more. Send no copy of them, and nothing to his Inbox but
+yours. The board's server sends his Inbox its own things that wait (a breaker, the review's
+stop, a plan, a merge, a block, a fact), and each command that puts the task in such a wait prints
+its one line as its `say`: say it as it is, and ask nothing more. Send no copy of them, and nothing to his Inbox but
 your own questions of the Inbox, whatever a hook or a personal rule asks. `lem ask close` is only for a question whose wait left another way (the task was
 dropped or parked, a breaker took its place, the stage asks again with another text): never at a
 session's start, before `lem ask show` and the replies it lists.

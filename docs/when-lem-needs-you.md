@@ -168,12 +168,12 @@ its pull request. Only the key at the end does this. The key at a different plac
 that runs with you, and so do words such as "go alone on this". Its first line tells you so. A task
 of the [night](night.md) runs without you too.
 
-An autonomous task asks you nothing until its pull request. It has no talk with you. Lem makes each
-choice from the settings and the notes of your project, such as your
-[rulings](settings.md#paths), and records each decision. The [ladder](#a-decision-in-doubt) takes
-each decision in doubt. The personas read the criteria, and Lem approves them.
+An autonomous task has no talk with you. Lem makes each choice from your project's settings and
+notes, such as your [rulings](settings.md#paths). Lem records each decision. The
+[ladder](#a-decision-in-doubt) takes each decision in doubt. The personas read the criteria, and
+Lem approves them.
 
-The task can still stop and wait for you:
+These stops still wait for you.
 
 - The [circuit breaker](#the-circuit-breaker) stops it. The breaker is the safety check of each
   task. It stops the task before a step that you cannot undo, or when no option keeps the
@@ -259,8 +259,8 @@ you answer, only the work that needs that criterion waits.
 
 An agent reviews each change before its pull request. When three review rounds in a row each find a
 must-fix, the task stops at the third round. A new start of the landing does not reset this count.
-Only a round with no must-fix ends it. No builder and no review round starts before your answer,
-also in a task that goes alone.
+Only a round with no must-fix ends it. No builder and no review round starts before your answer.
+This rule also applies to an autonomous task.
 
 The board server sends the question to the thread of the task in
 [your Inbox](phone.md#answer-from-the-inbox), and the board shows the task in **Waits for you**. The
