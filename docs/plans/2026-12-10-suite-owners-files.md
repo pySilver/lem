@@ -126,9 +126,9 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
    here: rarely, as an owner's mistake, but nothing else stops it. Without it, the set leaves the
    team's file changed in the working tree for the next commit. It sits on this decision (the
    write through a link), which rests on criterion 2, and reaches one comparison in the set and
-   one case of task 1. A link to the home or machine file is not refused: the read of the local
-   scope already refuses a table that only those files take. The candidate of 2026-12-10 (efdbb8b1e) also made the
-   missing folder with `mkdir` and added a lock on the target's folder; both are left out: a
+   one case of task 1. A link to the home or machine file is not refused: each is the owner's own
+   file, which he chose to share with this place, while the team's file is everybody's and goes
+   through a commit. The candidate of 2026-12-10 (efdbb8b1e) also made the missing folder with `mkdir` and added a lock on the target's folder; both are left out: a
    `mkdir` in a folder of his is a write that nobody asked for, and the folder lock guards an input
    nobody showed (the read of 2026-12-10, D2 and D3). The fix of defect f of the task
    `owners-settings-files-kept-whole` is this one; the first of the two tasks to land carries it.
