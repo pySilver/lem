@@ -164,8 +164,11 @@ def precondition(
 
 def failed(red: Red) -> Refusal | None:
     """The refusal of a run that did not hold, in the words of its first test with a problem;
-    None when it holds. A builder repairs the test or the plan: the check is never edited to
-    pass."""
+    None when it holds. Its reader repairs the test or its line under the criterion as the stage
+    that runs the check says (in the build, a tester's test that passes on the base or does not
+    start there goes to the tester's repair run; the fast track's builder and a builder of the
+    landing repair the test themselves), then runs the check again: the check is never edited
+    to pass."""
     bad = next((test for test in red.tests if test.problem), None)
     # The runner sets ok exactly when no test has a problem.
     if red.ok or bad is None:  # pragma: no mutate
@@ -173,6 +176,6 @@ def failed(red: Red) -> Refusal | None:
     return Refusal(
         CODE,
         f"criterion {bad.criterion}: `{bad.command}` {bad.problem}",
-        "a builder repairs the test or the plan, and runs the check again; the check is "
-        "never edited to pass",
+        "repair the test or its line under the criterion as the stage that runs this check "
+        "says, then run the check again; the check is never edited to pass",
     )
