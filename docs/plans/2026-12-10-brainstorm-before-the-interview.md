@@ -156,10 +156,34 @@ flowchart TD
   expert of `.lem/settings.toml`. A project sets another in `seats.brainstorm`.
 - **The skill is the approved draft** (`approved-lem-brainstorm-SKILL.md` in the task directory).
   It changes only where the wiring needs it, and the pull request names each change.
-- **The ways page**: the skill shows the ways as one page in a task "where the stage that loaded
-  you says". `lem ask page` shows a page over the task's own session only, so the brainstorm agent
-  shows its page over its own companion with `show-page`, and his pick is typed in the companion.
-  His pick is no Inbox question: it is a talk he is in.
+- **The ways page is `ask-owner` as a page, from the companion** (question 6): the skill shows
+  the ways as one page in a task "where the stage that loaded you says". The brainstorm's agent
+  makes the page's explainer and puts the ask (`lem ask put SLUG --file`), then runs `lem ask page
+  SLUG ASK` in the companion. `bound` in `src/lem/app/asks/at_mac.py` takes `terminal.here()`, the
+  session the command runs in, so the page opens over the companion, where he talks; the task's
+  hold `owner: interview` makes it a talk's ask (`talk` in `src/lem/model/asks/place.py`), so it
+  stays in the session and never reaches the Inbox, as the ruling on one place for a question
+  says; and its answer comes back with `lem ask took`. No `show-page`.
+- **The first ask holds only the first questions when Lem's guess is "Brainstorm first"**
+  (question 4). Step 2 of the interview puts the questions on the thing that are ready into the
+  first ask; with the guess "Brainstorm first", it puts none: the first ask is the three first
+  questions alone, and the questions on the thing come after his answer, at once on "Interview",
+  or after the brainstorm on "Brainstorm first", with `brainstorm.md` read. With the guess
+  "Interview" the first ask is as today; when he picks "Brainstorm first" against it, his answers
+  of that ask stay in `interview-notes.md`, and the brainstorm's agent reads that file with the
+  ask and asks nothing it answers.
+- **"Do nothing" makes the interview's next question a drop** (question 5). When his pick is "do
+  nothing", the interview's next question in the task's session is one line, "Drop SLUG, as your
+  pick says? (y/n)": his yes is his `/lem drop SLUG` (`skills/lem/stages/correct.md`, "drop", with
+  his pick as its reason), and nothing is built; his no asks, in one line, which way he wants, and
+  the interview goes on with that way as his pick. No branch with no commit reaches the landing.
+- **By hand, the brainstorm runs on the session's own model** (question 10). `/lem brainstorm` in
+  a session of no task loads `lem-brainstorm` there (`load-skill`), as `/lem interview-me` loads
+  its skill; no task means no `lem seat show SLUG`, and a companion for a session of no task is a
+  new path this task does not need (criterion 7 asks the record "shown in the conversation"). The
+  skill's line "Lem runs you on its `brainstorm` seat" becomes "In a task, Lem runs you on its
+  `brainstorm` seat; by hand you run on the session's model, and your first line names it", a
+  wiring change named in the pull request. Criterion 5 is the seat of a task's brainstorm.
 - **The guess of criterion 1 is a guess**, not measured: the owner's words of 2026-12-08 give the
   rule, and he corrects it with his answer.
 
@@ -174,16 +198,19 @@ flowchart TD
    and the settings' docs strings.
 2. **The skill `lem-brainstorm`** (tests after: the guard tests of the shipped skills list it).
    `skills/lem-brainstorm/SKILL.md` from the approved draft, with each change for the wiring named
-   in the task's report; `NOTICE` credits obra/superpowers; `SHIPPED` and `OUT_OF_SCOPE` of
+   in the task's report (among them the line on the seat by hand, the ways page as `ask-owner`
+   from the companion, the decision of his pick as its last act, and `interview-notes.md` among
+   what it reads); `NOTICE` credits obra/superpowers; `SHIPPED` and `OUT_OF_SCOPE` of
    `tests/unit/guides/test_rulings_held.py`, and the list of texts of
    `tests/unit/criteria/test_texts.py`. Serves criteria 3 and 7.
 3. **The interview's brainstorm question and the brainstorm's part of the stage** (no test of its
    own: a stage text's test is a real task). Step 2 of `skills/lem/stages/interview.md` asks the
-   third question by criterion 1, only in a task that runs with the owner, logs his answer as his,
+   third question by criterion 1, only in a task that runs with the owner, with no question on the
+   thing beside it when the guess is "Brainstorm first", logs his answer as his,
    and on "Brainstorm first" names `skills/lem/stages/brainstorm.md` in one line; that new file
    opens the companion, waits for its end, takes the fallback of criterion 6, and gives the
    interview `brainstorm.md`; step 2 and 3 of the interview read `brainstorm.md`, ask nothing it
-   answers and write his pick into `directions.md`, and log each way he refused as his decision
+   answers and write his pick into `directions.md` (after "do nothing", the one line of the drop), and log each way he refused as his decision
    (`lem decisions log SLUG --by owner`, one line each in the pull request); his pick is the
    decision the brainstorm's agent logged as its last act, and nobody logs it again; the fallback
    that ran it, or the brainstorm that did not run, is a decision `--by lem`; `skills/lem/prompts/lead.md` names
