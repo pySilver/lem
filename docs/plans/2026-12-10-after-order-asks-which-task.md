@@ -151,6 +151,58 @@ flowchart TD
    which task it is." (2026-12-10). The page is checked on the built site at 375, 390 and 430, at a
    tablet's width and at a desktop's. Serves no criterion: the change makes these documents false.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, `gpt-6.2-sol` at `high` as its pane's status line
+showed them ("GPT 6.2 Sol high"), on the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`,
+the only reviewer that sat; the defender, Claude Code, Opus 5.5 at `high` as its pane's status line
+showed them. Two families. Five turns; the bound of the rules is 4 × 8 + 2 = 34.
+
+The list, as the reviewer gave it in its first turn (word for word in `talk-turns.md` of the
+task's folder):
+
+1. **How the task takes his Inbox reply in criterion 4.** Settled by repair f22afa2d4: no `Ask`
+   carries an order hold; the server sends "Which task should SLUG wait for?"
+   (`src/lem/addons/inbox/body.py`, the `order` branch) and wakes the session, which reads his
+   reply in the task's thread (`harness/claude-code/ask-owner.md`, "His reply to a message of the
+   server"), not with `lem ask show`. Settled by the two, not checked by the review.
+2. **"One or more" fits: for one name, or for the whole order.** Repaired at the cause in
+   0af8916d0 (the read takes each name on its own); the reviewer held it, at the cause: the
+   session's reader still applies one answer to the whole order, so "no order" for one name while
+   another fits has no branch, and the chart sends "no order" to the run. No refutation: a design
+   choice, which step 5 of `stages/plan.md` takes up the ladder (below, "The ladder's picks").
+3. **A task that already ended, and `lem task list`.** Repaired in eaba08f6b (`lem task list
+   --ended` for both reads). The reviewer held the repair's own new text: an autonomous task
+   after a dropped task decides by itself (`src/lem/model/task/decide_dropped.py`, `DECIDE`;
+   `stages/new.md`, step 7), not "for his word". No refutation: a design choice, for the ladder.
+4. **The first line in the terminal where he typed the request.** Settled at the cause by
+   962d37cdb: `src/lem/app/sessions/first_line.py` names each task a queued task waits for.
+   Settled by the two, not checked by the review.
+5. **The night's path.** Settled at the cause by 7d9d758a3: the `order_held` refusal stays for a
+   task on the night's path (`src/lem/model/owner/alone.py`, `night_path`). Settled by the two,
+   not checked by the review.
+6. **The line of criterion 1.** Settled by 690c19f88: the line is criterion 1's, with no list of
+   tasks; card 1a was not taken. Settled by the two, not checked by the review.
+7. **The words of the decision, for the reader and the pull request.** Repaired in f13ef873c
+   (`what` stays "the order of the ask", his order quoted in `why`). The reviewer held the
+   repair's own example: `src/lem/app/landing/pr_decisions.py`, `after`, prints "The owner's
+   words" only when they differ from the choice, so the example's last sentence does not show for
+   "no order". No refutation: a design choice, for the ladder.
+8. **The assertion of `tests/unit/owner/test_hold_place.py` that changes.** Settled by e7e10a2e9.
+   Settled by the two, not checked by the review.
+
+Mechanisms a repair added: one, the condition of repair 5 that keeps the `order_held` refusal on
+the night's path. It sits on the plan's decision that task 1 lifts that refusal for an autonomous
+task, and it rests on decision 2 of the task's record (the night is out of scope). The reviewer
+called it at the cause. No question was raised after the first turn, and no addition was refused
+as unpriced.
+
+What changed in the plan, by question and by task: task 1 took 1 (the server's message and its
+reply path), 4 (the opener's first line), 5 (the night keeps the refusal), 7 (the pull request's
+line is `pr_decisions.py`'s) and 8 (the test's cases); task 2 took 1 (the reply in the thread), 2
+(each name read on its own, and a decision bullet), 3 (`--ended`), 5 (the night's sentences stay),
+6 (criterion 1's line) and 7 (the decision's form).
+
 ## Decisions
 
 - **The open asks, not the task's session.** His words: "The task does not open, and the terminal
