@@ -1,0 +1,181 @@
+# The questions to the owner and the sessions have their tests
+
+careful: yes, because each new test of this plan can be one that cannot fail, which is the topic "A pull request says green when it should not: ... the bar went lower"; the rows guard three of the owner's rulings ("A question of a task has one place", "A session that Lem opens never takes the focus", and the server "never ... selects one without his click, closes one"), which is the topic "A change bends a ruling of the owner"; and task 3 changes how Lem reads agterm's list of sessions before a close.
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 11 (C170 to C185, with the inputs X033 and X100, and X079 and X081) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a question of task export-notes put while its interview runs with the owner waits in its session and is never sent to his Inbox, and that test goes red when the ask sends it.
+   - no test: the change of this criterion is the tests themselves, of rules that hold today, so no test can fail before it, and it keeps behavior; the landing's unit level runs them, and the full level runs the three night rows: `tests/unit/asks/test_questions.py` (C170, C171 with X033, C172, C176, C177, X081), `tests/unit/asks/test_inbox_wakes.py` (C173, C174, C175), `tests/unit/sessions/test_sessions.py` (C180, C181, C182, C184 with X100, X079), `tests/unit/board/duties/test_guard_newest.py` (C185) and `tests/journeys/test_real_inbox_and_terminal.py` (C178, C179, C183); each builder broke each row once in a throwaway edit and saw its case fail
+2. When agterm's tree gives a session no `active` key, Lem does not take that session as unselected: a guarded close of the session of task export-notes closes nothing (the half of Fable's JNT-01 that fails on main today); X100 stays an input of criterion 11, as a rule main keeps.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_sessions.py` in `tests/unit/sessions/test_sessions.py`
+
+## How it works
+
+Criterion 2, a close that waits until the owner leaves the session (`--when-unselected`), as task 3 makes it:
+
+```mermaid
+flowchart TD
+  A["Lem closes the session of export-notes when he is not in it"] --> B{"Does agterm's list read, with a selected mark for each session?"}
+  B -->|"no"| C["Refused: Lem cannot read the list, and the session stays open"]
+  B -->|"yes"| D{"Is the owner in that session?"}
+  D -->|"yes"| E["The close waits: the session stays open"]
+  D -->|"no"| F["The session closes"]
+```
+
+Each row of area 11 ends with one red run, as the part `suite-merge` does it. A red run is a
+temporary edit of the source line that holds the row's rule (a condition made false, a call
+removed, a key left out), one run of the one case that holds the row, by its node id
+(`FILE::TEST`, and a table test's row by its id, `FILE::TEST[ROW]`), and `git -C WORKTREE checkout
+-- FILE` after it. No such edit is committed. The builder's report gives, for each row, the source
+line it broke, the node id, pytest's `FAILED` line for that node and its `E` line. A run of a whole
+file is no proof: the same edit can turn another case red.
+
+## Where the rows go
+
+This part writes the rows of the merged list's part 2, "11 Questions and sessions", with the inputs
+X033 and X100 as rows of their tests, and the singles X079 and X081 of part 3. X094 is the server's
+(decision 1 of the task's record). Each row's behavior, failure and level are in the list; the
+designs' rows it names (`F ASK-02`, `O T11`, `S D17`, `A N01`) are in `fable-report.md`,
+`opus-report.md`, `sol-report.md` and `astra-report.md` beside it. A row whose "One test" column
+names a key (`questions`, `inbox`, `sessions`, `plannotator-real`) is one row of that table test; a
+row with `-` is a test of its own. An old case of the same rule may be read at commit `2b0b24b0c`,
+the commit before the old suite went (`git show 2b0b24b0c:tests/unit/asks/test_place.py`); it is a
+source to read, not a file to restore.
+
+| Task | Rows | Criterion |
+| --- | --- | --- |
+| 1 | C170, C171 with X033, C172, C176, C177, X081 | 1 |
+| 2 | C173, C174, C175, C185 | 1 |
+| 3 | C180, C181, C182, C184 with X100, X079, and the repair of criterion 2 | 1, 2 |
+| 4 | C178, C179, C183 | 1 |
+
+## How it holds the load
+
+The approval counts about 159 new test functions for the whole feature, and a landing's six fast
+levels may take 1 to 2 minutes more (the list's unmeasured estimate); the full run of the feature's
+last criterion measures the time.
+This part adds about 12 of them (unmeasured estimate: four table tests, five tests of their own and
+three journeys). Tasks 1 to 3 are unit cases on a state folder in the test's own temporary folder,
+with the fakes of `tests/fakes/` and no sleep. Task 4 is three journey cases: the full level runs
+them each night and before a release, and a landing runs them only when its diff changes their
+file (`tests/levels.py`, `case_files`).
+
+## Tasks
+
+1. **Where a question goes, once, and what reads as his answer.** The table test `questions` in
+   `tests/unit/asks/test_questions.py`, on the world of `tests/unit/asks/world.py` (`put_ask`,
+   `show_asks`, `answer`, `feedback`) and `tests/fakes/plannotator.py` (`FakePlannotator`):
+   - C170: the place of a question by the task and the machine's word, as
+     `model/asks/place.py:placed` gives it (session in a talk, the Inbox otherwise, Lem's pick for a
+     task that goes alone), and one `put_ask` per place that checks `FakePlannotator.messages`: a
+     session question sends nothing, an Inbox question sends one message.
+   - C171: an Inbox question is sent once with its key `lem-SLUG-ID` (`model/asks/made.py`); a
+     second `show_asks` sends nothing more; a session question is never sent by any path
+     (`model/asks/place.py:sendable`). Row X033: his answer typed in the session
+     (`app/asks/took_typed.py:took`) withdraws the Inbox question: one more message with
+     `supersedes` of the first's receipt.
+   - C172: an answered question keeps its first answer and its source; a later reply from the Inbox
+     records nothing (`model/asks/answering.py:answered_one`).
+   Tests of their own in the same file: C176, a stopped Inbox gives a refusal before any command
+   that could start it: with the stand-in `tests/unit/plannotator/stand_in.py`, its `calls.jsonl`
+   holds `inbox status` and no `inbox call`, and `lem ask put` with `FakePlannotator(inbox_runs=False)`
+   writes nothing; C177, a note, a dismissed page and a page Lem cannot read are never a Yes
+   (`model/asks/criteria_rule.py:reading`, `app/asks/criteria_read.py`), and one Inbox case with
+   two replies, a note then a bare Yes, approves nothing and keeps the note. The row says
+   "partial": when the second half does not hold today, the builder says so in its report and the
+   lead takes it as a choice of the build. X081, a page opened again with only the open questions
+   maps "Q1" to that question's own key (`model/asks/page_read.py:question_at`), and a prompt that
+   is not that question's is unread. Serves criterion 1. Files: `tests/unit/asks/test_questions.py`
+   (new), and helpers in `tests/unit/asks/world.py` when a case needs one.
+2. **His reply, the wakes and the guard.** The table test `inbox` in
+   `tests/unit/asks/test_inbox_wakes.py`:
+   - C173: a send whose receipt is lost keeps the ask, its payload and its key: a subclass of
+     `FakePlannotator` that posts the message and then raises, then `show_asks` again, gives one
+     message on the Inbox and the same key. One more row holds the server's own entries
+     (`addons/inbox/delivery.py:Delivery.send`) with `tests/fakes/inbox.py`: a failed send keeps the
+     payload and the key for the next look.
+   - C174: his reply wakes only the task of its question, once, in its newest live session
+     (`app/asks/woken.py:woken`, `addons/inbox/live.py:claude_of`): two tasks, two sessions of the
+     task, two looks; `FakeTerminal.told` holds one line, to the newest session of that task.
+   - C175: a wake with no live session opens one, but an Inbox wake opens none and leaves the
+     reply for the next session (`app/sessions/waking.py:stays`): `FakeTerminal.openings` is empty
+     and the reply is still unread by Lem after the wake.
+   And C185, a test of its own in `tests/unit/board/duties/test_guard_newest.py`, on
+   `tests/unit/board/duties/world.py`: the guard's step looks again under the task's lock and acts
+   only on the newest session (`app/sessions/guard_steps.py:stepped`, `guard_acts.py:refusal`): a
+   newer open written after the guard's look and before its step makes the step refuse as `gone`,
+   and nothing is told or opened. The row says "partial", as C177. Serves criterion 1. Files: the
+   two new test files, and helpers beside them.
+3. **The sessions: the hand-over, one session, no focus, no close of his session.** The table test
+   `sessions` in `tests/unit/sessions/test_sessions.py`, on `tests/unit/sessions/world.py`
+   (`here_of`) and `tests/fakes/terminal.py`:
+   - C180: a hand-over refuses a file that is stale, of the wrong phase, of the same phase or of
+     another task (`app/sessions/handoff.py:checked`, `first_of`, `app/sessions/handing.py:ending`),
+     each with its code (`handoff-old`, `handoff-phase`, `same-phase`, `handoff-form`).
+   - C181: two opens give one session while it lives (`app/sessions/opening.py:already`), and the
+     board's act opens one only when none carries the task (`board/acts/going.py:gone_to`).
+   - C182: Lem opens each session with no focus, and the server never selects or closes one. The
+     fake records each `select` and `close`: add a list of `select` calls to `FakeTerminal`, which
+     has `closed` already. One tick of the server's duties over a task that waits, that is woken
+     and that is guarded leaves both lists empty. The flag itself is the adapter's: one case runs
+     `adapters/terminal_agterm.py:open` against the stand-in `tests/contract/agterm_standin.py` and
+     finds `--no-select` in its call.
+   - C184: a close of a session that Lem did not open for the task is refused as `not-the-tasks`
+     (`app/sessions/closing.py:chosen`), and a selected session is never closed (`closing.py:once`,
+     `adapters/agterm_sessions.py:close`). Row X100: a tree with no `result` is "cannot read", never
+     "no sessions" (`adapters/agterm_tree.py:nodes_of`). And one more row, criterion 2, which fails
+     today: `Node.active` has the default `False` (`agterm_tree.py:37`), so an entry with no
+     `active` key reads as "not selected" and the guarded close would close it. Take the default
+     away, so that such a tree is "cannot read" as X100's is, and the close is refused with the
+     code `terminal` (`app/sessions/seen.py:panes_of`, `Unlisted`) before any close (decision 3).
+     The case of criterion 2 checks that nothing reaches the terminal's close, that the session is
+     still listed after the refusal, and that the refusal's `why` says that agterm gave no list of
+     its sessions, which is what the owner reads.
+   A test of its own: X079, the copied talk writes only `talk.md` in the state folder, whose
+   ignore file holds `*` (`app/sessions/talking.py:written`, `store/guard.py:writable`). Serves
+   criteria 1 and 2. Files: `src/lem/adapters/agterm_tree.py`, `tests/fakes/terminal.py`,
+   `tests/unit/sessions/test_sessions.py` (new), and helpers beside it.
+4. **The real Inbox and the real terminal, each night.** Three journey cases in
+   `tests/journeys/test_real_inbox_and_terminal.py` (decision 2): C178, the installed Plannotator
+   (`tests/contract/plannotator_program.py`, its `Program.inbox`) returns the thread and the
+   reply fields that `adapters/plannotator_inbox.py:thread` decodes into
+   `ports/plannotator_threads.py`; C179, two sends with one key give one message; C183, a real
+   `agtermctl` open (`adapters/terminal_agterm.py:open`) returns its id and leaves the selected
+   session selected, and the case closes the session it opened, through Lem's adapter, before it
+   ends. The cases reuse `tests/contract/suites/plannotator.py` (`InboxContract`,
+   `SessionInboxContract`) and `tests/contract/suites/terminal.py` (`TerminalContract`) where they
+   fit; no test imports those suites today, and their docstrings name test files that went, which
+   the builder corrects for each file it uses. A machine with no Plannotator or no agterm is a fault
+   of the machine, as the fixtures of the journeys give it, never a skip. Serves criterion 1.
+   Files: `tests/journeys/test_real_inbox_and_terminal.py` (new), and the docstrings of the suites
+   it uses.
+
+## Decisions
+
+1. **The night rows are journeys.** C178, C179 and C183 say `night`. The contract level is one of
+   the six fast levels, which every landing runs, and `tests/levels.py` has no mark for a contract
+   case that runs at night only. The parts `suite-green-and-proof` (C022) and `suite-merge` (C037)
+   put such rows in the journeys folder, which the full level runs each night and before a
+   release. This part does the same, so a landing opens no real session in the owner's agterm.
+2. **One file for the three journeys**, since they share the home of a real program and a landing
+   runs a journey file only when its diff changes it.
+3. **An agterm entry with no `active` key is "cannot read".** The decoder keeps `active` with no
+   default. Rests on: the owner's default "Correct by construction where possible; otherwise fail
+   loudly", and on today's agterm, whose `tree --json` gave `active` on 69 of 69 sessions
+   (`agtermctl tree --json`, read 2026-12-10), so the change refuses nothing today. A Node is no
+   record of Lem's: it decodes agterm's answer, and no older release reads it, so the rule of two
+   releases does not apply. The other way, `active: bool | None` with a refusal of the close only,
+   keeps the other reads going on such a tree; it was left out because a tree that lacks the mark
+   is a changed agterm, which every read of it should name.
+4. **C173 and C174 test the task's ask and the server's own entries.** Both send to his phone by
+   two paths (`app/asks/send.py` and `addons/inbox/delivery.py`); a row on one path alone leaves
+   the other free to send twice.
+
+## What it does not verify
+
+- The real Plannotator and the real agterm in a landing: only the full level runs them, each night
+  and before a release (decision 1).
+- The two halves of ruling 5 of the list's part 5 (c), "types" into a session and "decides": the
+  list gives them no test, and this part adds none.
