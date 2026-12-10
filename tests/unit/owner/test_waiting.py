@@ -285,15 +285,16 @@ def test_all_drops_in_queue_order_give_the_owner_one_action() -> None:
     ]
 
 
-def test_a_queued_task_needs_a_session_when_each_predecessor_finished() -> None:
+def test_a_queued_task_needs_a_session_once_the_server_gave_its_turn() -> None:
+    """Each task before it ended, but the server has not given its turn while runs wait in
+    the load line: the step is the server's, so no row says that no session runs it."""
     queue = seen(look("last", status="queued", after=("first", "next")), session=gone())
     first = look("first", status="landed")
-    assert rows(first, queue) == []
-    assert rows(first, look("next", status="building"), queue) == []
-    assert rows(first, look("next", status="answered"), queue) == [
+    answered = look("next", status="answered")
+    assert rows(first, answered, queue) == []
+    assert rows(first, answered, seen(queue, turned=True)) == [
         ("session", "session:last")
     ]
-    assert rows(seen(look("last", status="queued"), session=gone())) == []
 
 
 def test_a_task_two_releases_back_has_the_stops_one_row_only() -> None:

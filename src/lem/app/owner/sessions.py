@@ -1,14 +1,16 @@
 """The tasks' sessions as the list of what waits reads them (`project.waiting_sessions` and
 `board_model.stopped_of` on `main`): each task's newest session, or why the terminal could not
-say; and the guard's stop that stands, only over a task the guard watches whose session still
+say; the guard's stop that stands, only over a task the guard watches whose session still
 lives, since a stopped session that is gone from the terminal is a task with no session
-instead."""
+instead; and whether the board's server gave a queued task its turn, from Lem's acts on its
+sessions."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import guard_look, guard_rule, listing, log
-from lem.app.sessions.acts import Close, Open
+from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Refusal
+from lem.model.owner import need
 from lem.model.owner.looks import Session, Stop
 
 if TYPE_CHECKING:
@@ -109,3 +111,20 @@ def stop_of(here: Here, record: Record, session: Session | None) -> Stop | None:
         return None
     event = line.events[place]
     return Stop(at=event.at, unread=event.unread, restarted=guard_rule.restarted(line))
+
+
+def turned(here: Here, record: Record) -> bool:
+    """Whether the board's server gave the queued task of `record` its turn, from the acts of
+    its folder; a task that is not queued reads none."""
+    if record.task.status != "queued":
+        return False
+    return turned_of(record, log.read(here.folder(record.task.slug)))
+
+
+def turned_of(record: Record, acts: tuple[Act, ...]) -> bool:
+    """Whether the board's server gave the queued task of `record` its turn, by `acts`, Lem's
+    acts on its sessions (`need.turned`)."""
+    if record.task.status != "queued":
+        return False
+    reached = (act for act in acts if isinstance(act, Open | Wake))
+    return need.turned(record.task, ((act.why, act.at) for act in reached))

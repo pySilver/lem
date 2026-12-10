@@ -76,6 +76,8 @@ class Look(Frozen, frozen=True, kw_only=True):
     stop: Stop | None = None
     worktree: bool = False
     conflict: bool = False
+    # Whether the board's server gave a queued task its turn (`need.turned`).
+    turned: bool = False
     basis: MergeBasis = MergeBasis()
     read_after_refusal: bool | None = None
     busy: Busy | None = None

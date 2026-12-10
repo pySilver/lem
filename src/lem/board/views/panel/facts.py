@@ -25,7 +25,7 @@ def facts(world: World, seen: Seen, rows: Rows, standing: Standing) -> tuple[Fac
     found = (
         type_fact(seen),
         careful_fact(seen),
-        waits_fact(seen, rows),
+        waits_fact(world, seen, rows),
         parked_fact(world, seen),
         *places.places(world, seen, standing),
     )
@@ -64,10 +64,10 @@ def careful_fact(seen: Seen) -> Fact | None:
     return Fact(key=CAREFUL, term="Careful", sub=sub)
 
 
-def waits_fact(seen: Seen, rows: Rows) -> Fact | None:
+def waits_fact(world: World, seen: Seen, rows: Rows) -> Fact | None:
     """What the task waits for, in the owner's look when it is his, with where he answers
     as its hover."""
-    waiting = waits_for(seen, rows)
+    waiting = waits_for(world, seen, rows)
     if waiting is None:
         return None
     title = f"Where you answer: {waiting.where}" if waiting.where else None
