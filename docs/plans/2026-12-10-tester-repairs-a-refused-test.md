@@ -62,7 +62,10 @@ flowchart TD
      (question 1). A test that fails on the branch is no test of the repair run: it goes the way of
      step 5 of `stages/build.md`, or to `checks.setup` when it passes in the task's worktree only,
      as "The report" says (question 3).
-   - **One repair run**, at the first check that refuses such a test, for all of them. Its brief
+   - **One repair run**, at the check whose refusal names such a test, for every such test of
+     that check's record. A base refusal of an earlier check that a branch failure hid comes up
+     once that failure is repaired: the lead acts on one refusal at a time, so that the repair
+     run takes each test only once it passes on the branch (decision 7). Its brief
      has the lines of the tester's briefs (the worktree, the plan, the report file
      `reports/tests-repair.md`), the line `the repair run`, each refused test with its criterion,
      its line in the plan and the check's `problem` word for word, and the run's `run_without`
@@ -130,8 +133,12 @@ The reviewer's list, as it came, and how each question ended:
    names before the task is `ready`"): the hidden refusal comes up at the next check. It held a
    second time. **A design choice**: the plan's position (the read of the whole record sits in
    `build-repair.md`, entered by the first refusal the command names) against the reviewer's (the
-   lead reads the whole record at every refusal, before it picks a path). The ladder decides it
-   (`stages/plan.md`, step 5); its decision is below.
+   lead reads the whole record at every refusal, before it picks a path). The ladder decided it:
+   decision 7, the plan's position, by the dialectic (the gate held it; the developer persona
+   chose it, leaning, and the teammate had no pick twice; the antithesis found no break). Under
+   the reviewer's position the repair run can be spent before a test that fails on the branch
+   shows that it passes on the base too (`problem_of` returns at the branch failure). A decision
+   of the dialectic keeps the pull request not green.
 2. **The first refusal's lines are gone at the breaker**: `with_red` and `End.write` replace the
    record and the output files. Repaired in 9ecd910c0: the repair report keeps the check's
    `problem` word for word, and the breaker's document says when the first check took a test.
@@ -143,7 +150,9 @@ The reviewer's list, as it came, and how each question ended:
    the move `building` to `ready` in `MOVES` (`src/lem/model/task/table.py`) has no such guard.
    **A design choice**: the plan's position (line 216 asks for a passed last line, and the landing
    refuses a stale one) against the reviewer's (the stage says that the lead runs the check again
-   after step 5's commit). The ladder decides it; its decision is below.
+   after step 5's commit). The ladder decided it: decision 6, the plan's position, by the gate,
+   as cheap: `can_take` takes only a passed run on the live tip, so a skipped recheck costs a
+   refused landing check and a delay, never a wrong merge, and its reversal is one sentence.
 4. **Which line a moved test replaces**. Repaired in 9ecd910c0: the repair report gives each
    test's old line and new line; the lead replaces the old one and keeps every other line.
    Settled, settled by the two, not checked by the review.
