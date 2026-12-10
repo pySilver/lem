@@ -188,14 +188,22 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      with its own model and effort (criterion 4.1); a worker seat at Lem's default keeps the
      Agent tool and `lem:lem-builder`, as on `main` (criterion 3). `skills/lem/harness/claude-code/plan-talk.md`: a Codex
      planner opens in the pair's companion.
-   - The persona panel (`skills/lem-panel/SKILL.md`): in a session whose agent is Codex, the
-     criteria read runs each persona on its Codex seats with `codex exec`, as the panel's Codex
-     seat already runs, and its moderator too; the read then names one model family.
+   - The criteria read runs on one family, the session's own: the Claude seats in a Claude
+     session, as today, and the Codex seats in a Codex session, with `codex exec` as the panel's
+     Codex seat already runs, and its moderator too. A persona that names no seat of the
+     session's family answers on the session's own seat (`lem seat show SLUG session`), so a cast
+     that names only Claude seats still gets its answers on a Mac with only Codex. Both texts
+     that say "the Claude seats only" change to this: `skills/lem/stages/interview.md`, step 5,
+     and `skills/lem-panel/SKILL.md`, the "Criteria read" steps.
+   - `src/lem/addons/cast/person.py:named` marks a `claude` seat present only when the `claude`
+     program answers, as it marks a `codex` seat (`experts.answers`), so a Claude seat on a Mac
+     with only Codex is in `left_out`, never asked and silent.
    Files: `src/lem/app/sessions/opening.py`, `src/lem/adapters/claude_launch.py` and a Codex
    launch module beside it, `src/lem/app/harnesses.py`, `src/lem/app/wiring.py`, `src/lem/hooks/`,
    `.codex-plugin/`, `.agents/plugins/`, `hooks/codex.json`, `pyproject.toml`,
-   `skills/lem/harness/`, `skills/lem-panel/SKILL.md`, `skills/lem/SKILL.md` (its line on the
-   harness file), their tests.
+   `skills/lem/harness/`, `skills/lem-panel/SKILL.md`, `skills/lem/stages/interview.md`,
+   `src/lem/addons/cast/person.py`, `skills/lem/SKILL.md` (its line on the harness file), their
+   tests.
 
 4. **A Codex session's words, answers and tokens.** Criteria 7, 10, 11.
    - The correction hook in a Codex session reads the turn's origin from the Codex rollout
