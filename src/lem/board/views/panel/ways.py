@@ -71,9 +71,7 @@ def inbox_ways(world: World, seen: Seen, rows: Rows) -> tuple[Way, ...]:
         out=True,
     )
     if said.asks:
-        return (
-            asked_way(link, talk=place_kept.in_session(seen.record.task, seen.busy)),
-        )
+        return (asked_way(link, talk=place_kept.in_session(seen.record.task)),)
     if said.gone:
         return (gone_way(world, seen, link),)
     note = Way(

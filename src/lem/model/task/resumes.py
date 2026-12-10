@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.owner import alone
+from lem.model.owner import way
 from lem.model.task import span_marks
 from lem.records.holds import BreakerHold
 from lem.records.task import Task
@@ -99,16 +99,17 @@ def carried(made: Record, every: tuple[Record, ...]) -> Record:
 
 def breaker_task(old: Task, new: str, breaker: int, now: Moment) -> Task:
     """The task that goes on from `old`, dropped with `breaker` waiting: its shape, criteria,
-    decisions, plan talk and investigation, held by that breaker, on a branch of its own. The
-    word of a night's task that no word of the owner's changed opens with it, so that it keeps
-    the night's path (`model/owner/alone.py`, `nights_word`)."""
+    decisions, plan talk and investigation, held by that breaker, on a branch of its own, and
+    its way: a task that ran without the owner from its open keeps `autonomous` and opens with
+    its word, so that it still did from its open (`model/owner/way.py`, `from_start`), a
+    night's task of Lem 0.4.26 that no word of the owner's changed too (`nights_word`)."""
     shape = replace(old.shape, first_line=None) if old.shape else None
     kind = shape.type if shape else "feat"
     return replace(
         old,
         slug=new,
         opened=now,
-        mode_since=now if alone.nights_word(old) else old.mode_since,
+        mode_since=now if way.from_start(old) else old.mode_since,
         status="building",
         since=now,
         hold=BreakerHold(number=breaker, since=now),

@@ -9,7 +9,6 @@ NOUNS = (
     ("land", "lem.cli.land.verbs"),
     ("session", "lem.cli.session.verbs"),
     ("seat", "lem.cli.seat.verbs"),
-    ("owner", "lem.cli.owner.verbs"),
     ("waiting", "lem.cli.waiting.command"),
     ("board", "lem.cli.board.command"),
     ("serve", "lem.cli.serve.verbs"),

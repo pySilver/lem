@@ -1,6 +1,7 @@
 """The first record of a task, from the words of `lem task open`: its ask, its ticket, its
-backlog item, its night, its queue, the feature it is a part of and the dropped task it goes on
-from."""
+backlog item, its night, its queue, the feature it is a part of, the dropped task it goes on
+from, and its way, with the owner or without him from its open (`--auto` or `--night`), which
+the open writes once (`Task.autonomous`, with `mode` `alone` beside it)."""
 
 import datetime as dt
 from typing import TYPE_CHECKING
@@ -31,6 +32,7 @@ class Asked(Frozen, frozen=True, kw_only=True):
     night: str | None = None
     after: tuple[str, ...] = ()
     plan_only: bool = False
+    auto: bool = False
     backlog_item: str | None = None
     origin: str | None = None
     part_of: str | None = None
@@ -72,6 +74,22 @@ def night_of(asked: Asked) -> dt.date | None:
         ) from None
 
 
+def autonomous_of(asked: Asked) -> bool:
+    """Whether the task runs without the owner from its open: the key `--auto` or a night's
+    open; refused with `--plan-only`, whose stop at the plan waits for him."""
+    auto = asked.auto or asked.night is not None
+    if auto and asked.plan_only:
+        use = "--auto" if asked.night is None else f"--night {asked.night}"
+        raise errors.Refusal(
+            "auto-plan-only",
+            f"{use} runs the task without the owner to its pull request, and --plan-only "
+            "stops it after its plan for the owner to read",
+            f"give {use} without --plan-only for a task that runs without the owner, "
+            "or only --plan-only for one that stops at its plan",
+        )
+    return auto
+
+
 def words_of(asked: Asked) -> str:
     """The owner's words, as given, and the line that names his pictures (`pictures.line`) on a
     line of its own; refused when the words are empty."""
@@ -90,6 +108,7 @@ def fresh(
 ) -> Record:
     """The first record of the task `asked` names."""
     night = night_of(asked)
+    auto = autonomous_of(asked)
     status = "queued" if asked.after else "shaping"
     task = Task(
         slug=asked.slug,
@@ -105,9 +124,17 @@ def fresh(
         plan_only=asked.plan_only,
         after=asked.after,
         part_of=asked.part_of,
-        mode="with-owner" if night is None else "alone",
-        mode_since=None if night is None else now,
+        mode="alone" if auto else "with-owner",
+        mode_since=now if auto else None,
+        autonomous=auto,
     )
-    entry = StateNoted(at=now, status=status, line="the task is open")
-    journal = (entry,) if asked.owner_act is None else (entry, asked.owner_act)
-    return Record(release=release.running(), task=task, journal=journal)
+    return Record(
+        release=release.running(), task=task, journal=opened_lines(asked, task)
+    )
+
+
+def opened_lines(asked: Asked, task: Task) -> tuple[StateNoted | OwnerAct, ...]:
+    """The first lines of the task's journal: that it is open, and the owner's act that opened
+    it, when one did."""
+    entry = StateNoted(at=task.opened, status=task.status, line="the task is open")
+    return (entry,) if asked.owner_act is None else (entry, asked.owner_act)

@@ -1,6 +1,7 @@
 """The board's only add-on import: joined-board reads, the workspace switcher, the jump to a joined
-machine's session in this Mac's agterm, the reads of this Mac's agterm that a joined board asks
-for, and the owner's word "busy" or "back" that joined boards read and send (`busy_route.py`)."""
+machine's session in this Mac's agterm, and the reads of this Mac's agterm that a joined board asks
+for. The route `/api/busy` of Lem 0.4.26 is gone: a board of that release reads its 404 as no
+word."""
 
 import time
 from http import HTTPStatus
@@ -12,7 +13,6 @@ from starlette.responses import PlainTextResponse
 from starlette.routing import Match, Route
 
 from lem.addons.peers import (
-    busy_route,
     jump,
     origin,
     registry,
@@ -106,6 +106,5 @@ ROUTES = (
     JoinedRoute("/{peer}/{rest:path}", forward, methods=READS),
     JoinedRoute("/{peer}", forward, methods=READS),
     Route("/api/agterm", origin.agterm, methods=GET),
-    busy_route.ROUTE,
     Route("/{host}/{workspace}/agterm/{session}", origin.session, methods=GET),
 )

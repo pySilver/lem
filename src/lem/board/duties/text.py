@@ -1,11 +1,11 @@
 """A duty of the board server: the edit of a pull request's text that failed, tried again
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, decision 30 of the task's record).
 
-A command that writes an option Lem took for the owner while a pull request is on record edits
-its text at once, and a failed edit leaves the newer text waiting on record (`text_waits`,
+A command that writes a decision of Lem's while a pull request is on record edits its text at
+once, and a failed edit leaves the newer text waiting on record (`text_waits`,
 `app/landing/text_now.py`). While it waits, the merge agent's call to the owner waits too
-(`model/owner/merge_calls.calling`), so a word he sent from his phone, which the server takes
-with no session at hand, must not leave the edit to a session that may never come. So for each
+(`model/owner/merge_calls.calling`), so the edit must not wait for a session that may never
+come. So for each
 task whose pull request is on record with a text that waits, the server tries the edit again,
 by `text_now.edited`, as the command did: at once, and after a failure once at each look at the
 forge (`forge_open.LOOK_SECONDS`). The edit writes the task's record at the revision it read

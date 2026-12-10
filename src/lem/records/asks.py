@@ -56,10 +56,10 @@ class Question(Frozen, frozen=True, kw_only=True):
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
     state, its first answer, and the Inbox replies that answered it after it was answered or
     withdrawn and that a take read (`late`), so that no later read gives them again;
-    `went_alone` when the task's "go alone" or the owner's "busy" withdrew it, for the pick Lem
-    takes in his place (`model/asks/alone_picks.py`); and the moment Lem withdrew it
-    (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends its wait in
-    the weekly digest's count (`addons/inbox/waited.py`)."""
+    `went_alone` when the task's "go alone", or the owner's "busy", of Lem 0.4.26 withdrew it,
+    for the pick Lem took in his place, which nothing writes now; and the moment Lem
+    withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends
+    its wait in the weekly digest's count (`addons/inbox/waited.py`)."""
 
     number: int
     block: Block
@@ -70,6 +70,8 @@ class Question(Frozen, frozen=True, kw_only=True):
     state: State = "open"
     answer: Answer | None = None
     late: tuple[str, ...] = ()
+    # Written by "go alone" and "busy" up to 0.4.27, read by no code now; 0.4.29 or later may
+    # drop it.
     went_alone: bool = False
     withdrawn: Moment | None = None
 

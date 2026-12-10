@@ -14,7 +14,7 @@ past his yes, or one of Lem 0.4.23). `lem criteria approve --file` and `change -
 An approval of the criteria without him (`lem criteria approve --alone`) withdraws each criteria's
 ask that still waits, in the same write as the approval, with "No longer asked: the criteria
 were approved without you" and its withdrawal in the Inbox due: an ask that a note of his kept
-open past "go alone" or "busy", and that the session kept as a direction or took on the fast
+open past "go alone" of Lem 0.4.26, and that the session kept as a direction or took on the fast
 track, would wait in his Inbox for ever
 (`docs/plans/2026-12-06-criteria-note-survives-go-alone.md`, task 1).
 """

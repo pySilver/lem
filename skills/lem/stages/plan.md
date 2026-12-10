@@ -25,15 +25,17 @@ write `report.md` as `stages/build.md` gives it and `handoff.md`, and close this
 of "The request" (`stages/new.md`) says. `lem task may-start` keeps the task in the queue until
 that task is landed or answered, and once no checks or test runs wait on this machine the board's server opens its session, or wakes it when
 it still runs; its lead finds the base with the other task's change in it. When that task is
-dropped, it stays queued for the owner's word (step 7 of "The request"). A dropped task is no task
+dropped, it stays queued for the owner's word, or in an autonomous task for its session's
+decision (step 7 of "The request"). A dropped task is no task
 to queue behind again: what a task started past a dropped task still needs of it, its plan builds
 inside it. Two tasks that only touch the same file each go on: when the first one merges, the
 later pull request is brought onto the base if the forge calls it conflicting.
 
 An order that the owner gave stays. Read `order` and `after` in `lem task show SLUG`, and the
 words in the ask of `task.md` that put the whole task
-after another task ("After gift-note-in-export: ...", "when the gift note task lands"). You never
-remove it, also when the code shows that this task needs nothing of the other one. The owner's
+after another task ("After gift-note-in-export: ...", "when the gift note task lands"). Keep
+that order even if the task does not need the result. For a dropped dependency of an autonomous
+task, follow step 7 of "The request". The owner's
 `lem task start` command clears `order` and `after` and writes `the owner's word` in the task's
 journal (`stages/start.md`, "His word to build"). Read that record before the ask, so his words in
 `task.md` do not bring back an order he removed. A task that started all the same while the task
@@ -103,8 +105,8 @@ with each of its lines and that one. Your report says the same. A task he named 
      were not read: nobody answered twice`, and build: the pull request is not green for it. Nobody
      confused, and your brief says `request by: someone else`: the criteria wait for his yes all
      the same, since nobody at the terminal read that request; stop as for a doubt, below, with
-     the line `the criteria wait for the owner` and `nobody confused` beside it. In a task that
-     goes alone, as below, nothing waits: freeze them with `lem --repo WORKTREE criteria approve
+     the line `the criteria wait for the owner` and `nobody confused` beside it. In an autonomous
+     task, as below, nothing waits: freeze them with `lem --repo WORKTREE criteria approve
      SLUG --file PLAN --alone`, and build. Nobody
      confused otherwise: freeze the criteria they read, `lem --repo WORKTREE criteria
      approve SLUG --read`, which takes the plan's criteria and refuses any other text than the one
@@ -126,23 +128,19 @@ with each of its lines and that one. Your report says the same. A task he named 
      bullet says of criteria approved at an interview, before `lem criteria record`, and you build
      on. Leave a flagged criterion as you wrote it, but for a persona's rewrite that keeps its rule
      (step 6 there): what you would change goes
-     beside it, as a proposal, and he decides. A task that runs without him (`alone` is true and
-     `criteria_his` false in `lem --repo WORKTREE task show SLUG`: a task of the night, or his "go
-     alone" on it or his "busy", also one said while you wait here) waits for nothing of this, a
-     request somebody else wrote among it: each flagged criterion is a
+     beside it, as a proposal, and he decides. An autonomous task (`autonomous` is true in `lem
+     --repo WORKTREE task show SLUG`: the key `--auto` or the night opened it) waits for nothing
+     of this, a request somebody else wrote among it: each flagged criterion is a
      decision in doubt whose personas split, and it climbs `stages/ladder.md` from the dialectic,
      level 3. Write it as the level that settled it picked, log it with that level (`--option` as
-     you wrote it, `--option` as the persona expected it). In a task off the night's path
-     (`alone_by` is not `night`: a task of the day, or a task of the night after his word on it),
-     when a pick
+     you wrote it, `--option` as the persona expected it). In a task off the night's path (the key opened
+     it), when a pick
      changed the text of a criterion, run the read again on the changed text and write its
      record before the freeze: `--alone` approves only the criteria whose digest the newest read
      recorded. A criterion that this read flags and that the ladder has not settled yet takes the
      ladder too; one it settled keeps its pick. Then freeze the criteria with `lem --repo WORKTREE
      criteria approve SLUG --file PLAN --alone`, and build. The pull request is not green
-     for it, and a task that went alone is his to merge. Under "busy", the criteria of a request
-     somebody else wrote (`criteria_his` true) still wait for his yes, as above, until his own "go
-     alone" on the task;
+     for it, and an autonomous task is his to merge;
    - run `lem criteria record SLUG`: it refuses a section that does not
      have the form, or that departs from the approved criteria, and it puts the criteria where
      the board and Lem's status show them;
@@ -227,33 +225,25 @@ with each of its lines and that one. Your report says the same. A task he named 
    - *a record*: the talk is done, and you lead the build of the plan it left: skip step 4, take
      the questions it left open at step 5, and go on. Read the `## Plan talk` section first: a
      repair changed the plan after you wrote it.
-   Read `plan_only` and `alone` in `lem --repo WORKTREE task show SLUG` here, after the commit
-   and not at the start: the record alone says whether you stop at the plan. The open of a plan
-   only wrote it, his "go alone, plan only" may write it after your brief was written, and his
-   build clears it. His later "go alone" clears it too when his "go alone, plan only" wrote it,
-   and leaves the open's stop as it is. A lead that waits at the plan (below) and reads
-   `plan_only` false after his "go alone" (typed here, or the wake `lem: SLUG owner`), or a lead
-   of a task in the state `planned` with the line `the owner reads the plan` that reads it false
-   (his "go alone" opens a session when none carries the task), stands after decisions taken
-   through step 5 before the stop: it logs none of them again and goes on at step 6, the build,
-   with no "build it". A `planned` with any other line (step 2's, the plan talk's end, a
-   landing's `needs a session`) is no stop, and the rest of this step holds for it. When `plan_only` is true, take the plan's decisions through
-   step 5 first, then read `plan_only` once more just before the stop: when his "go alone"
-   cleared it meanwhile, write no stop and go on at step 6. Still true: make its page with
-   `load-skill` of plannotator-visual-explainer, the parts he is likeliest to change first (the
-   data model, an interface, what a user sees) and the mechanical tasks last; keep it with
-   `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`, and run
-   `lem --repo WORKTREE task plan-waits SLUG --summary FILE --explainer NAME`, NAME the name it
-   printed, FILE your summary of the plan (what it builds, its number of tasks, whether it gets
-   the full review, a chart where it branches). Its first paragraph is the case in plain words,
-   what the plan builds, in prose with no heading, chart, table or fold: it opens his message.
-   The task stays `planned`, held for the owner with the line `the owner reads the plan`. The
-   plan to read has one place, the task's thread in his Inbox: the server's message there opens
-   with the line of the page and your summary's first paragraph, then Build and Drop, then the
-   rest of your summary, the plan attached. The command's `say` is your one line: the plan that
-   waits, the thread's link, and that he may type his answer here; say it, and ask nothing more.
-   With the skill missing, run it without `--explainer`: it blocks the task, and its `say` names
-   `lem doctor`.
+   Read `plan_only` in `lem --repo WORKTREE task show SLUG` here, after the commit and not at the
+   start: the record alone says whether you stop at the plan. The open of a plan only wrote it,
+   and his build clears it. A `planned` with a line other than `the owner reads the plan` (step
+   2's, the plan talk's end, a landing's `needs a session`) is no stop, and the rest of this step
+   holds for it. When `plan_only` is true, take the plan's decisions through step 5 first, then
+   make its page with `load-skill` of plannotator-visual-explainer, the parts he is likeliest to
+   change first (the data model, an interface, what a user sees) and the mechanical tasks last;
+   keep it with `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`,
+   and run `lem --repo WORKTREE task plan-waits SLUG --summary FILE --explainer NAME`, NAME the
+   name it printed, FILE your summary of the plan (what it builds, its number of tasks, whether it
+   gets the full review, a chart where it branches). Its first paragraph is the case in plain
+   words, what the plan builds, in prose with no heading, chart, table or fold: it opens his
+   message. The task stays `planned`, held for the owner with the line `the owner reads the plan`.
+   The plan to read has one place, the task's thread in his Inbox: the server's message there
+   opens with the line of the page and your summary's first paragraph, then Build and Drop, then
+   the rest of your summary, the plan attached. The command's `say` is your one line: the plan
+   that waits, the thread's link, and that he may type his answer here; say it, and ask nothing
+   more. With the skill missing, run it without `--explainer`: it blocks the task, and its `say`
+   names `lem doctor`.
    Then wait in this session for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
    "go") takes "His word to build" of `stages/start.md`, his drop `/lem drop SLUG`; each ends the

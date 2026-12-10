@@ -60,7 +60,7 @@ def where(seen: Seen, row: Row) -> str:
     landing = seen.record.landing
     if row.kind == "blocked" and landing is not None and landing.unclean is not None:
         return landing.unclean.fix
-    return answer_of(task, row.after, busy=seen.busy)
+    return answer_of(task, row.after)
 
 
 def lacking(status: str, row: Row) -> str:
@@ -132,7 +132,7 @@ def merge(seen: Seen, row: Row) -> str:
         return refusal(refused)
     if row.conflict:
         return CONFLICT
-    return answer_of(record.task, busy=seen.busy)
+    return answer_of(record.task)
 
 
 def recovery(record: Record) -> str | None:

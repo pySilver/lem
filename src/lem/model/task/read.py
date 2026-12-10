@@ -2,12 +2,15 @@
 it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:` on `main`).
 
 `--after` queues the task behind others, a task each time it is given; `--order` keeps the
-owner's words, and with no task named the order waits for his answer (`owner: order`). A read
+owner's words, and with no task named the order waits for his answer (`owner: order`), which a
+task that runs without him may not put, nor his one question (`read_unasked.py`). A read
 again with no `--after` lifts a queue by a need that went, and one by his order once each task
 it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
-start`). A feature's parts stay in its `after`, and it waits for each
-part that has not ended (`read_parts.py`). What a read again keeps of the read before is
-`read_again.py`'s.
+start`). In a task that runs without him, the read again lifts a task that was dropped too,
+since its session decides it (`decide_dropped.py`). A feature's parts stay in its `after`, and it
+waits for each part that has not ended (`read_parts.py`), but a part that was dropped in a
+feature that runs without him: its session decides that one too. What a read again keeps of the read
+before is `read_again.py`'s.
 """
 
 from types import MappingProxyType
@@ -16,7 +19,15 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.task import feature_parts, holds, read_again, read_question, table
+from lem.model.task import (
+    decide_dropped,
+    feature_parts,
+    holds,
+    read_again,
+    read_question,
+    read_unasked,
+    table,
+)
 from lem.model.task.behind import after_dropped, word
 from lem.model.task.read_parts import Parts, unended
 from lem.records.base import Frozen
@@ -55,16 +66,20 @@ class Queue(Frozen, frozen=True, kw_only=True):
 def parts_of(task: Task, named: Iterable[Task]) -> Parts:
     """The parts of `task` among the tasks its `after` names (`named`): the parts it keeps,
     and each one that has not landed nor been answered, but one that went on in another part
-    (`feature_parts.went_on`); and each task of its `after` that has not landed nor been
-    answered."""
+    (`feature_parts.went_on`) and, in a task that runs without the owner, one that was dropped,
+    since its session decides that one (`decide_dropped.py`); and each task of its `after` that
+    has not landed nor been answered or been lifted by the same rule for dropped tasks."""
     tasks = tuple(named)
     found = feature_parts.named_parts(task, tasks)
     gone = feature_parts.went_on(task, tasks)
     statuses = {one.slug: one.status for one in tasks}
+    waits = unended((slug for slug in found if slug not in gone), statuses)
     return Parts(
         slugs=found,
-        waits=unended((slug for slug in found if slug not in gone), statuses),
-        unended=unended(task.after, statuses),
+        waits=decide_dropped.his_word_lifts(task, waits, statuses),
+        unended=unended(
+            decide_dropped.his_word_lifts(task, task.after, statuses), statuses
+        ),
     )
 
 
@@ -74,12 +89,16 @@ def refusal(
     others: Mapping[str, Status],
     parts: Parts,
 ) -> Refusal | None:
-    """Why the read may not be written: the task is past its shape, its queue names itself
-    or no task, or it drops the queue of his order."""
+    """Why the read may not be written: the task is past its shape, it puts a wait of the
+    owner's on a task that runs without him (`read_unasked.py`), its queue names itself or no
+    task, or it drops the queue of his order."""
     task = record.task
     slug = task.slug
-    held = table.held_refusal(task, task.status) or read_question.refusal(
-        queue.wait, queue.question
+    order_held = queue.order is not None and not queue.after
+    held = (
+        table.held_refusal(task, task.status)
+        or read_question.refusal(queue.wait, queue.question)
+        or read_unasked.refusal(task, queue.wait, order_held=order_held)
     )
     if held is not None:
         return held
@@ -108,10 +127,12 @@ def removal_refusal(
 ) -> Refusal | None:
     """Only the owner's word removes an ordered dependency that has not landed nor been
     answered, or one that was dropped; one that ended met his order, and the read drops it. A
-    feature's parts (`kept`) the read never removes."""
-    removed = tuple(
+    feature's parts (`kept`) the read never removes. In a task that runs without him, the
+    session's read again removes a dropped one itself (`decide_dropped.py`)."""
+    taken = tuple(
         one for one in task.after if one not in queue.after and one not in kept
     )
+    removed = decide_dropped.his_word_lifts(task, taken, others)
     if unended(removed, others) and task.order is not None:
         return Refusal(
             "order",

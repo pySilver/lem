@@ -1,6 +1,7 @@
 """The wakes the board server owes a task's session: the end of its landing, a conflict, a
 refused merge, and the turn of a queued task, each once, on the fake terminal."""
 
+from dataclasses import replace as replace_world
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
@@ -11,11 +12,14 @@ from fakes.records import MOMENT
 from lem.app.landing import changes, checks_gate, checks_queue
 from lem.app.landing.merged import CLOSED
 from lem.app.sessions import acts, log, opening
-from lem.app.tasks import shape
+from lem.app.tasks import shape, start
 from lem.board.duties import conflict, queue
 from lem.board.duties.memory import RETRY, Kept
+from lem.board.views import owed
+from lem.board.views.panel.waiting import waits_for
+from lem.board.views.world import Seen
 from lem.kernel import locks
-from lem.kernel.errors import Fault
+from lem.kernel.errors import Fault, Refusal
 from lem.model.criteria import contract
 from lem.model.landing import merge_texts
 from lem.model.landing.checks_line import Entry
@@ -27,6 +31,7 @@ from lem.records.task import Shape
 from lem.store import tasks
 from lem.store.retention.run import pruned
 from unit.board.duties.world import duty_of, landing_of, looked, opened
+from unit.board.views import small
 from unit.owner.looked import TIP, proposed, refused
 from unit.sessions.terminal import CALLER, with_caller
 from unit.sessions.world import SLUG, here_of, made
@@ -554,6 +559,59 @@ def test_a_queue_open_refusal_stays_visible_until_the_retry_succeeds(
     ticked(here, kept, HOUR + RETRY)
     assert wakes(here) == [("queue", None)]
     assert key not in kept.problems
+
+
+def queued_line(here: Here, kept: Kept) -> str | None:
+    """The panel's wait for the queued task, with the acts and failures of this duty."""
+    records = tuple(tasks.read(here.where.state, slug) for slug in ("first", SLUG))
+    before = Seen(record=records[0])
+    queued = Seen(
+        record=records[1], session=small.gone(), acts=log.read(here.folder(SLUG))
+    )
+    world = replace_world(
+        small.world(before, queued), queue_failures=queue.failures(kept.problems)
+    )
+    line = waits_for(world, queued, owed.of_task(world, SLUG))
+    return line.text if line is not None else None
+
+
+def test_an_autonomous_turn_after_a_drop_waits_for_load_and_shows_a_failed_open(
+    tmp_path: Path,
+) -> None:
+    terminal = with_caller()
+    here = here_of(tmp_path, terminal)
+    made(here, "first", status="dropped", since=LATER)
+    made(here, status="queued", after=("first",), lead="builder", autonomous=True)
+    terminal.panes.clear()
+    kept = Kept()
+    run = joined(here, 105)
+    try:
+        ticked(here, kept, HOUR)
+        assert wakes(here) == []
+        assert kept.problems == {}
+        assert (
+            queued_line(here, kept)
+            == "It starts when no checks or test runs wait on this Mac"
+        )
+    finally:
+        checks_queue.leave(run)
+
+    failed_at = HOUR + timedelta(seconds=20)
+    ticked(here, kept, failed_at)
+    assert wakes(here) == []
+    assert f"no workspace of agterm is known for {SLUG}" in (
+        queued_line(here, kept) or ""
+    )
+
+    terminal.panes[CALLER.id] = CALLER
+    ticked(here, kept, failed_at + RETRY)
+    ticked(here, kept, failed_at + 2 * RETRY)
+    assert kept.problems == {}
+    assert wakes(here) == [("queue", None)]
+    assert len(terminal.openings) == 1
+    with pytest.raises(Refusal) as refused:
+        start.may(here.where.checkout, SLUG)
+    assert refused.value.code == "after-dropped-decide"
 
 
 def test_a_queue_wake_failure_leaves_other_turns_free_and_clears_when_no_turn_is_owed(

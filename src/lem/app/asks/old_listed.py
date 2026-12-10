@@ -75,14 +75,19 @@ def shown_of(folder: Path, copy: str) -> str | None:
     return digest.shown(sheet.read_bytes()) if same else None
 
 
-def replies_to(thread: Thread, message: str) -> tuple[Reply, ...]:
-    """The owner's replies in `thread` after the note's `message`."""
-    owners = replies.owners_after(thread, message)
+def replies_to(thread: Thread, message: str, heard: replies.Heard) -> tuple[Reply, ...]:
+    """The owner's replies in `thread` after the note's `message`, but those in `heard`, which
+    Lem 0.4.26 took as his word."""
+    owners = replies.owners_after(thread, message, heard)
     return tuple(Reply(id=one.id, body=one.body) for one in owners)
 
 
-def listed_of(folder: Path, slug: str, note: OldNote, thread: Thread) -> Listed:
-    """The old `note` of the task `slug`, whose folder is `folder`, as read in its `thread`."""
+def listed_of(
+    where: tuple[Path, str], heard: replies.Heard, note: OldNote, thread: Thread
+) -> Listed:
+    """The old `note` of the task `slug`, whose folder is `folder` (`where`), as read in its
+    `thread`, with the owner's replies to it but those in `heard`."""
+    folder, slug = where
     found = (one for one in thread.messages if one.id == note.message_id)
     copy = copy_of(next(found, None)) if note.kind == "criteria" else None
     qid = Path(copy).parent.name if copy else None
@@ -93,17 +98,20 @@ def listed_of(folder: Path, slug: str, note: OldNote, thread: Thread) -> Listed:
         question=f"{TOPIC}:{slug}:{qid}" if qid else None,
         copy=copy,
         shown=shown_of(folder, copy) if copy else None,
-        replies=replies_to(thread, note.message_id),
+        replies=replies_to(thread, note.message_id, heard),
     )
 
 
-def read(folder: Path, slug: str, port: Messages) -> tuple[Listed, ...]:
-    """Each old note the server keeps for the task `slug`, whose folder is `folder`, with the
-    owner's replies to it, each thread read once; then each is marked read."""
-    notes = old_notes.kept_of(folder)
+def read(
+    where: tuple[Path, str], heard: replies.Heard, port: Messages
+) -> tuple[Listed, ...]:
+    """Each old note the server keeps for the task `slug`, whose folder is `folder` (`where`),
+    with the owner's replies to it but those in `heard`, each thread read once; then each is
+    marked read."""
+    notes = old_notes.kept_of(where[0])
     names = dict.fromkeys(kept.thread_id for kept in notes)
     threads = {name: port.thread(name) for name in names}
-    listing = partial(listed_of, folder, slug)
+    listing = partial(listed_of, where, heard)
     found = tuple(listing(one, threads[one.thread_id]) for one in notes)
-    old_notes.marked(folder, tuple(one.message_id for one in notes))
+    old_notes.marked(where[0], tuple(one.message_id for one in notes))
     return found

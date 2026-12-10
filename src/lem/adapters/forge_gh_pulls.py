@@ -2,20 +2,20 @@
 copy with a lease (`ForgeRefs`).
 
 A text goes to `gh` on its standard input (`--body-file -`), never as an argument, whatever its
-length. A merge pins the head it names (`--match-head-commit`), and its answer is read back from
-the forge: merged, taken by a queue, refused for a head behind its base, or refused in GitHub's
-words; a rebase merge's base is the commit before the first one it replayed. A merge call that
-GitHub answers with no such repository is that refusal at once, with no read after it that could
-lose the answer. The copy of a branch is deleted by a push with a lease on the commit named, so
-a push that came in between stops it.
+length. A label goes on at the create (`--label`) or the edit (`--add-label`), after its make on the
+repository (`forge_gh_labels.made`). A merge pins the head it names (`--match-head-commit`), and its
+answer is read back from the forge: merged, taken by a queue, refused for a head behind its base, or
+refused in GitHub's words; a rebase merge's base is the commit before the first one it replayed. A
+merge call that GitHub answers with no such repository is that refusal at once, with no read after
+it that could lose the answer. The copy of a branch is deleted by a push with a lease on the commit
+named, so a push that came in between stops it.
 """
 
 from typing import TYPE_CHECKING
 
 import msgspec
-from msgspec.structs import replace
 
-from lem.adapters import forge_gh_history, forge_gh_origin
+from lem.adapters import forge_gh_history, forge_gh_labels, forge_gh_origin
 from lem.adapters.forge_gh_shell import (
     FIELDS,
     JSON,
@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     import subprocess
     from collections.abc import Callable
 
+    from lem.model.landing.autonomous import Label
     from lem.ports.forge import Forge
     from lem.ports.forge_facts import MergeMethod, MergeOutcome, MergeText, Pull
 
@@ -76,7 +77,16 @@ class Pulls(Gh):
         found = msgspec.json.decode(said, type=list[GhPull])
         return tuple(self.pull_of(pull) for pull in found if pull.head_ref_name == head)
 
-    def open_pull(self, head: str, base: str, title: str, body: str) -> Pull:
+    def open_pull(
+        self,
+        head: str,
+        base: str,
+        title: str,
+        body: str,
+        *,
+        labels: tuple[Label, ...] = (),
+    ) -> Pull:
+        forge_gh_labels.made(self, labels)
         made = self.said(
             PR,
             "create",
@@ -86,14 +96,23 @@ class Pulls(Gh):
             base,
             "--title",
             title,
+            *forge_gh_labels.flags("--label", labels),
             *BODY,
             given=body,
         )
         return self.pull(number_of(made))
 
-    def update_pull(self, number: int, title: str | None, body: str) -> Pull:
+    def update_pull(
+        self,
+        number: int,
+        title: str | None,
+        body: str,
+        *,
+        labels: tuple[Label, ...] = (),
+    ) -> Pull:
+        forge_gh_labels.made(self, labels)
         named = () if title is None else ("--title", title)
-        words = (*named, *BODY)
+        words = (*named, *forge_gh_labels.flags("--add-label", labels), *BODY)
         self.said(PR, "edit", str(number), *words, given=body)
         return self.pull(number)
 
@@ -103,7 +122,7 @@ class Pulls(Gh):
         if shown.state != "merged" or shown.merge_commit is None:
             return shown
         parent = forge_gh_history.parent(self, read, shown.merge_commit)
-        return replace(shown, base_parent=parent)
+        return msgspec.structs.replace(shown, base_parent=parent)
 
     def merge(
         self,

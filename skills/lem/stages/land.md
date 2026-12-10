@@ -317,8 +317,8 @@ turns true, say its `say` once.
    why a test is not worth it now, or an item.
 
    The step writes the text of the pull request (its `result.text`, a file of the task directory):
-   the first line says green or not green, and each reason it is not green stands before
-   everything else; then the request in the owner's words, the criteria with their tests, each
+   an autonomous task's line comes first when it has one. Then come green or not green and each
+   reason it is not green, the request in the owner's words, the criteria with their tests, each
    check with what it returned, each decision of the record (`lem decisions list SLUG`) with who
    took it and why, and your notes. Green means seven things, the seven the step checks: the
    checks passed with the bar where it was, or lowered only where the review holds the reason;
@@ -328,16 +328,16 @@ turns true, say its `say` once.
    (two families, or one lab, one expert alone too, where it says `agent`), or by no level
    (`stages/ladder.md`), and no criteria were approved without him;
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
-   task on the fast track is not careful. A green request, careful or not, needs no read from
-   the owner: the merge agent reads it for him (step 7). A careful request says
+   task on the fast track is not careful. The merge agent reads a green request. Step 7 names
+   when it calls the owner. A careful request says
    so in the line after green or not green, with each reason, and its checks hold the careful call
    with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
    `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
-   standing word for this push and this pull request, and asking here stops the task one step
-   before its end (`SKILL.md`, "The pull request is no step to ask about"). The text is what the
+   standing word for this push and this pull request (`SKILL.md`, "The pull request is no step to
+   ask about"). The text is what the
    owner reads on GitHub. The task is `open`.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own
@@ -516,5 +516,6 @@ comes after `lem land start` (`stages/land-again.md`).
 
 A task queued `after` this one starts by itself when this one is `landed` or `answered` and no
 checks or test runs wait on this machine: the board's server opens its session, or wakes it when
-it still runs. When this one is dropped, it
-waits for the owner's word.
+it still runs. When this one is dropped, step 7 of "The request" (`stages/new.md`) gives the
+next step. An autonomous task's session takes its turn when no checks or test runs wait, then
+decides what to do without that result.

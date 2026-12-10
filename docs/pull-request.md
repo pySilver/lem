@@ -6,13 +6,15 @@ comes after.
 ## What it says
 
 The pull request starts with the decision: green or not green, each reason for "not green", and
-what you must do. Then come the results in five lines or fewer, and the path of each explainer page
-of the task from the root of the repository. Each other part is in a closed fold: your request, the
-acceptance criteria with their tests, the checks (your test commands), and the decisions. The fold
-"Decided without a person" holds each decision that you did not make, with who made it, why, and
-its story. In a task that went alone, it holds each option that Lem took for you, also after the
-pull request opened. The checks also list each obstacle that agents found in the criteria before
-your yes.
+what you must do. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) has the GitHub
+label `autonomous`. In it, the line "Autonomous: it ran without the owner from its start; the merge
+is the owner's." comes before green or not green. Then come the results in five lines or fewer, and
+the path of each explainer page of the task from the root of the repository. Each other part is in
+a closed fold: your request, the acceptance criteria with their tests, the checks (your test
+commands), and the decisions. The fold "Decided without a person" holds each decision that you
+did not make, with who made it, why, and its story. In an autonomous task, it holds each choice
+that Lem made without you. The checks also list each obstacle that agents found in the criteria
+before your yes.
 
 Before the pull request opens, a builder makes its
 [explainer page](when-lem-needs-you.md#the-explainer-page) and one picture of that page. Lem does
@@ -48,9 +50,9 @@ A pull request is not green when one of these is true:
   `"owner"`, only experts of two model families that chose the same option settle it;
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
-- Lem approved the criteria without you, in a night task or in a task that
-  [went alone](when-lem-needs-you.md#when-you-go-away). The pull request says "approved while the
-  task ran without the owner";
+- Lem approved the criteria without you, in a night task or in an
+  [autonomous task](when-lem-needs-you.md#an-autonomous-task). The pull request says "approved
+  while the task ran without the owner";
 - the task holds a decision that an older release of Lem took for you when you did not
   answer. The pull request holds the document of that event;
 - the personas did not answer, two times, when they read the criteria;

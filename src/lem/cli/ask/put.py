@@ -24,7 +24,7 @@ type your answer here"; with no Inbox that runs it is refused, and nothing is wr
 `--explainer NAME` is the explainer page the task's session made for the ask and kept with
 `lem task explainer`, by the name that command printed. A page that reaches the owner, in a talk
 or in the Inbox, is refused without one (`explainer-missing`), and so is an ask that names a page
-whose file is not there; a line needs none, and an ask Lem takes for the owner is not checked.
+whose file is not there; a line needs none.
 The stored question holds one line under its title, "Explainer:" with the board's link (its
 address at the Mac in a talk, on the tailnet for the Inbox) and the page's absolute path; an ask
 of the Inbox attaches the page.
@@ -44,12 +44,12 @@ text that flagged or split a criterion refuses the ask without its card, and so 
 of a grilling of this text. His answer is recorded by `lem criteria approve` or `change --typed`
 with `--question`.
 
-In a task that goes alone now, by the owner's word on it or his "busy", the ask is not sent and
-not recorded: each question takes its recommended option as a decision of Lem's, and the result
-gives the picks back; a question with no recommended option refuses the ask, for the session's
-own guess with `lem decisions log SLUG --by lem`. The criteria's ask is refused there, unless
-the criteria wait for the owner's yes under "busy": they take the personas' read and
-`lem criteria approve SLUG --file FILE --alone`.
+In a task that runs without the owner (the key `--auto` or the night opened it, or it went alone
+by his word on the release before), the ask is refused, and nothing is sent or written: the
+session decides each question from the project's settings and notes and logs it with `lem
+decisions log SLUG --by lem`. The criteria's ask is refused there too, but in a night's task,
+whose criteria keep the night's rule; either way the session approves them with `lem criteria
+approve SLUG --file FILE --alone` and asks nothing.
 """
 
 import os
@@ -58,14 +58,7 @@ from pathlib import Path
 import click
 import msgspec
 
-from lem.app.asks import (
-    criteria_ask,
-    criteria_put,
-    inbox,
-    put,
-    put_alone,
-    recorded,
-)
+from lem.app.asks import criteria_ask, criteria_put, inbox, put, recorded
 from lem.cli import board_bases, place
 from lem.cli.checks import Given, exactly_one
 
@@ -92,7 +85,7 @@ def given_of(folder: Path, call: Call) -> criteria_ask.Given:
     )
 
 
-def run(call: Call) -> put.Put | put_alone.Took:
+def run(call: Call) -> put.Put:
     """Check the ask, write it once in its place, and send it when that is the Inbox."""
     folder = place.folder()
     claude = os.environ.get(SESSION)

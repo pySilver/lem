@@ -12,10 +12,12 @@ session), his word to build a plan he read, and a task he resumed. The investiga
    stops a start. On exit 1 for a task queued after a task that has not ended, it stays
    `queued`: write `handoff.md` and close this session as step 7 of "The request" says; the board's
    server opens it again when that task is `landed` or `answered` and no checks or test runs wait on this machine, or wakes it when it still runs.
-   A task queued by the owner's order (`order` in `lem task show SLUG`) stays so until that task
-   is landed or answered, or his word removes the order ("His word to build"). Behind a task that was
-   dropped, the refusal names his word: tell him in one line that the task waits for it, "start
-   SLUG now" or `/lem drop SLUG`, and on his word do what "His word to build" says. A task in `landing`,
+   For a task that runs with the owner, his order (`order` in `lem task show SLUG`) holds it until
+   the task before it is landed or answered, or his word removes the order ("His word to build").
+   If the task before it was dropped, tell him in one line that it waits for "start SLUG now" or
+   `/lem drop SLUG`, and on his word do what "His word to build" says. In an autonomous task, the
+   refusal `after-dropped-decide` sends the session to step 7 of "The request" to decide.
+   A task in `landing`,
    `open`, `landed`, `answered` or `dropped`, or one he parked, gets no lead at all, and the step
    says so: it is no task to queue.
 2. **The worktree.** When the task has one, use it. When it has none, make it at the path in the

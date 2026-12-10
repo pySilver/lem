@@ -18,7 +18,6 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 import msgspec
-from msgspec.structs import replace
 
 from lem.app.landing import (
     pr_events,
@@ -33,6 +32,7 @@ from lem.app.landing import (
 from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
 from lem.kernel.errors import Refusal
 from lem.model.landing import feature_said, propose
+from lem.model.task import merge_mark
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -45,18 +45,22 @@ def written(
     context: Context, title: str, notes: str
 ) -> tuple[propose.Proposal, str, Context]:
     """The proposal and the pull request's text, or the refusal of the first gate the
-    request does not pass, before anything is written or pushed."""
+    request does not pass, before anything is written or pushed. Both read the record with the
+    owner's merge mark of a task that runs without him, which the push's write then writes
+    (`propose_push.recorded`), so that who merges and the text say his merge."""
     found = propose_seen.gathered(context, notes)
-    facts = replace(
+    facts = msgspec.structs.replace(
         found,
         parts=feature_said.lines(context.world),
         events=pr_events.texts(context.folder, context.record),
         approved_onto=propose_onto.seen(context),
     )
-    proposal = propose.decide(context.record, context.world, facts, title)
+    record = merge_mark.autonomous(context.record, context.world.now)
+    proposal = propose.decide(record, context.world, facts, title)
     if isinstance(proposal, Refusal):
         raise proposal
     proposal, facts, record = propose_marks.marked(context, proposal, facts)
+    record = merge_mark.autonomous(record, context.world.now)
     return (
         proposal,
         pr_text.body(record, proposal, facts),
@@ -86,7 +90,8 @@ def opened(
 ) -> propose_made.Made:
     """Publish the proposal, then keep the pull request the forge confirms, with the picture
     of its explainer page."""
-    made = replace(proposal.proposed, text=published(context, words[1]))
+    path = published(context, words[1])
+    made = msgspec.structs.replace(proposal.proposed, text=path)
     record = propose_push.pushed(context, push=proposal.push)
     pull = propose_push.pulled(context, proposal, words)
     picture_posted(context, pull.number, picture)
@@ -110,4 +115,4 @@ def run(folder: Path, slug: str, *, title: str, notes: str) -> Envelope:
     if envelope.outcome is None:
         return envelope
     made = msgspec.json.decode(envelope.outcome, type=propose_made.Made)
-    return replace(envelope, say=propose_made.said(made))
+    return msgspec.structs.replace(envelope, say=propose_made.said(made))

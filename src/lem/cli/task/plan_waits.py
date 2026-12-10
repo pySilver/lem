@@ -3,7 +3,8 @@
     lem task plan-waits SLUG --summary FILE --explainer NAME
 
 The lead runs it when it stops after the plan (the task's record says `plan_only`, which the open
-of a plan only or the owner's "go alone, plan only" sets), after `lem task planned`: the task
+of a plan only sets, and the owner's "go alone, plan only" of Lem 0.4.26 set), after `lem task
+planned`: the task
 stays `planned`, held for the owner with the line `the owner reads the plan`
 (`model/task/plan_read.py`). FILE is the lead's summary of the plan: what it builds, its number
 of tasks, whether it gets the full review before the merge, and a chart where it branches, in

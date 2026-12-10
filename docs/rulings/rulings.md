@@ -17,13 +17,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   review. (2026-11-16)
 - **One Lem for one repository, and one scan across the repositories of the Mac.**
   "lem should work per project and I want it also run a global cross-project (singleton) scan
-  too": `/lem scan` is Lem's one read across repositories, and no other ability crosses them; his
-  "busy" is his word on the machine, and holds in every repository its board shows.
+  too": `/lem scan` is Lem's one read across repositories, and no other ability crosses them.
   (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07)
 - **Lem knows no machines: a task runs on the machine of the session that opened it, and he opens
   another machine as a remote window of agterm.** "work happens where it start; and we start it
   from agterm window". No coordinator, no queue and no move of a task that runs; each machine has
-  its own tasks, they meet on GitHub, and "busy" and "back" reach each joined machine. (2026-12-05)
+  its own tasks, and they meet on GitHub. (2026-12-05, 2026-12-07)
 - **Claude Code and agterm first, and Codex for reviews.** The reviewer may be Codex or a second
   Claude, and the harness file for Codex comes after Claude Code works. (2026-11-14, 2026-11-20)
 - **Opinionated.** Out of scope: a peer-planning flow, a skill-activation hook, language-server
@@ -107,7 +106,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **In an interview, when each acceptance criterion names only the developer, Lem starts no
   personas' read and asks no question ("No read and no question").** His criteria page says so
   in one line, and he can ask for the read there; a criterion that names anyone else, a complete
-  ticket, a task of the night and a task that goes alone get the read. (2026-12-02, 2026-12-05)
+  ticket, a task of the night and an autonomous task get the read. (2026-12-02, 2026-12-05,
+  2026-12-07)
 - **Every project of Lem has personas, and a panel asks the project's own.** `/lem init` ends with a
   cast of two or more people who would notice different things; without one the setup is not
   finished, and no generic cast stands in. (2026-11-15)
@@ -118,7 +118,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   yes comes on one page after the personas' read, and Lem scans no ticket for an attack; a request
   he wrote himself runs with no touch. (2026-11-17)
 - **Most requests have an interview and his check of the acceptance criteria, and the pull request
-  says green or not green first.** (2026-11-16)
+  says green or not green first, after the line that says a task ran without him from its start.**
+  (2026-11-16, 2026-12-07)
 - **The interview is a meeting on what the thing is, whether it is needed, why, for whom, what it
   affects, and the real load it must hold.** "Treat it like a meeting that we used to have before
   AI"; the load is asked in numbers, "predictable real requirements (traffic or number of db
@@ -130,8 +131,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-12-02)
 - **After he changes the criteria, he approves the changed criteria again, also when the change
   follows his own pick.** The second question shows him the final words and what his pick costs;
-  no pick of his stands in for that yes, but his "go alone" lets the changed criteria go without
-  it. (2026-12-02, 2026-12-05)
+  no pick of his stands in for that yes. (2026-12-02, 2026-12-05, 2026-12-07)
 - **After his answer to a breaker changes a criterion, he approves it on one small page: that
   criterion before and after, and one Yes or No.** (2026-12-06)
 - **The personas read first, and their confusion may change the design.** (2026-11-16)
@@ -211,7 +211,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   refactor or a removal of unused code outside the task is an item. (2026-11-22, 2026-11-23)
 - **The third review round in a row that leaves a must-fix, across the landing's start-overs, stops
   the task until the owner answers: repair once more, merge with the findings filed, or drop.**
-  Nothing answers for him, also in a task he sent alone. A merge files each open must-fix as a
+  Nothing answers for him, also in an autonomous task. A merge files each open must-fix as a
   backlog item and is not green; a drop leaves the pull request open for him to close. (2026-12-07)
 - **The review is routed by an agent that knows what each profile is for.** It picks the profiles
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
@@ -228,8 +228,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   the repository, else `~/.config/lem/settings.toml`. (2026-11-20, 2026-11-30, 2026-12-01)
 - **`branch.land` stays the switch: `"owner"` in the project's file or in a developer's own makes
   each merge his, and his word "I review this one" makes one task's merge his.** (2026-12-01)
-- **A task he sent alone is never merged by an agent: he reviews its pull request.**
-  (2026-12-01, 2026-12-03)
+- **An autonomous task is never merged by an agent: he reviews its pull request.** (2026-12-01,
+  2026-12-03, 2026-12-07)
 - **GitHub pull requests are the one way to land.** The button on GitHub and `/lem land` are the
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)
@@ -255,22 +255,17 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 ## A task's session, and whether he is there
 
-- **A task runs with him or alone, and he can let go at any stage, with two ends: "go alone" runs
-  it to a pull request that he reviews, also after "go alone, plan only", and "go alone, plan only"
-  stops after the plan for his read of the criteria, the decisions and the plan.** Said in the
-  middle of a talk, the talk's other questions take their recommended options, each logged. "with
-  me" takes one task back; "busy" sends every task alone, and "back" ends only what "busy" did.
-  (2026-11-17 and 2026-11-18, 2026-12-03, 2026-12-05, 2026-12-06)
-- **The pick by time is parked: a question that waits for him waits for his answer, and Lem
-  counts the tasks that waited on a question past his yes, and how long.** The count says when to
-  build it again; a backlog item keeps its design. (2026-12-01, 2026-12-03)
+- **A task runs with him, or autonomously from its open, and no word in its middle moves it.**
+  Only the exact key `--auto` on `/lem new` makes a task autonomous, and a night's task is one:
+  "Not "in the middle of execution" not at any point." Its session decides ordinary questions.
+  "for night task we expect user to do a PR review manually". (2026-12-07)
 - **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
   session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
   `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,
   2026-12-01)
-- **A step that destroys something while the build runs waits for him, also in a task he sent
-  alone.** "destructive during the plan execution", not what a merge would cause later.
-  (2026-12-01, 2026-12-03)
+- **A step that destroys something while the build runs waits for him, also in an autonomous
+  task.** "destructive during the plan execution", not what a merge would cause later.
+  (2026-12-01, 2026-12-03, 2026-12-07)
 - **A question that waits for him stops only the work that needs its answer.** "my lack of
   response should not stop the plan": the agent that asks names the work that waits and goes on
   with the rest; a breaker still stops its task, and a hold keeps its task. (2026-12-01)
@@ -290,8 +285,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   question is a line in the terminal of that session, and several questions with context, or the
   criteria for his yes, are one Plannotator page over that session. In each other case it is the
   task's thread in the Inbox.** No question goes to two places, and none moves by itself: "messages
-  going to both ways in case I suddenly leave the computer. That's madness." Only his "go alone"
-  moves a task away from him. (2026-11-15, 2026-12-01, 2026-12-05)
+  going to both ways in case I suddenly leave the computer. That's madness." (2026-11-15,
+  2026-12-01, 2026-12-05, 2026-12-07)
 - **What reaches across tasks is Lem's server; a task's session closes itself after its
   landing.** The server runs `lem land merged` and a landed task's cleanup, wakes a task's
   session and brings it his Inbox reply; it never types into a session, selects one without his

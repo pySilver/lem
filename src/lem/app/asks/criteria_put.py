@@ -22,10 +22,9 @@ It is written before its send (`criteria_ask.py`), which reads its place in that
 when its place is the Inbox, as the session that runs the command; and each effect an older
 criteria's ask owes runs after it.
 
-In a task that goes alone now and whose criteria wait for no yes of his, the ask is refused before
-anything is read or written: the criteria take the personas' read and `lem criteria approve
---alone` (`model/criteria/alone_approval.py`). Under "busy", the criteria of a request somebody
-else wrote still wait for his yes, and their ask goes to him.
+In a task that runs without the owner, the ask is refused before the criteria are read or a
+question is written. Its criteria take `lem criteria approve --alone`, with the approval rule
+of its path (`model/criteria/approvers.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -34,7 +33,6 @@ from lem.app.asks import criteria_ask, criteria_parts, due, recorded, send
 from lem.app.asks import inbox as inboxes
 from lem.app.asks.put import Put, said
 from lem.app.criteria import texts, where
-from lem.app.tasks import alone_read
 from lem.kernel import clock, locks
 from lem.model.asks import made, place
 from lem.model.criteria import alone_approval
@@ -47,10 +45,9 @@ if TYPE_CHECKING:
 
 
 def asked_of_him(here: where.Here) -> None:
-    """Refuse the criteria's ask in a task that goes alone now and whose criteria wait for no
-    yes of the owner's."""
+    """Refuse the criteria's ask in a task that runs without the owner."""
     task = here.read().task
-    refusal = alone_approval.asked_of_him(task, alone.alone(task, alone_read.word()))
+    refusal = alone_approval.asked_of_him(task, alone.alone(task))
     if refusal is not None:
         raise refusal
 
@@ -69,7 +66,7 @@ def put(
     asked_of_him(here)
     raw = texts.bytes_of(here.sheet, "the criteria that wait for the owner's yes")
     checked_cards = criteria_parts.checked(here, raw, given.cards)
-    if not place.talk(here.read().task, alone_read.word()):
+    if not place.talk(here.read().task):
         inboxes.running(plannotator)
     with locks.held(here.folder / recorded.LOCK):
         done = criteria_ask.written(

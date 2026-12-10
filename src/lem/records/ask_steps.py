@@ -9,8 +9,8 @@ from lem.records.base import Frozen, Moment, TaskPath
 
 # How a page ended: his answer read, an answer Lem could not read, Lem's stop (after his answer
 # typed in the terminal or, for an ask of Lem 0.4.23, sent from the Inbox; after a withdrawal; or
-# after "go alone" or "busy"), or his close with no answer. `lem ask page` reports Lem's stop by
-# its cause (`model/asks/page_cause.py`).
+# after "go alone" or "busy" of Lem 0.4.26), or his close with no answer. `lem ask page`
+# reports Lem's stop by its cause (`model/asks/page_cause.py`).
 type Ended = Literal["answered", "unread", "stopped", "dismissed"]
 type Effect = Literal["withdraw", "stop"]
 

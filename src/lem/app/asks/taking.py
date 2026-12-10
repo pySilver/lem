@@ -72,8 +72,7 @@ def made(
 ) -> tuple[Change | None, answering.Applied]:
     """The write of `step` on the ask `ask_id` of the record as it is, with the change back of
     his No on a change of his and Lem's question `follow` after it; no write when the step
-    leaves the ask as it was, as a read of a reply whose words wait for the session does at
-    each look of the same "busy" (`app/owner/busy_task.py`)."""
+    leaves the ask as it was, as a read of a reply whose words wait for the session does."""
     ask = found(record, ask_id)
     done = step(ask)
     if done.ask == ask:

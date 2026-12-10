@@ -76,6 +76,7 @@ def seen(pull: Pull) -> facts.PullSeen:
         merged_head=pull.merged_head,
         base_parent=pull.base_parent,
         behind=pull.behind,
+        labels=pull.labels,
     )
 
 

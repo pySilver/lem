@@ -7,7 +7,6 @@ page; criterion 8, the stop at the put names the skill and `lem doctor`."""
 
 import json
 import re
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -15,7 +14,7 @@ import pytest
 
 from fakes.plannotator import FakePlannotator
 from fakes.records import record
-from lem.app.asks import criteria_ask, criteria_put, explained, page_start
+from lem.app.asks import criteria_put, explained, page_start
 from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
 from lem.app.criteria import approve
@@ -27,7 +26,6 @@ from lem.model.asks import placed
 from lem.model.decisions.criterion import Asked
 from lem.model.task.explainer_address import Bases
 from lem.records.asks import Ask, Question
-from lem.records.busy import Busy
 from lem.records.decisions import Breaker, Taken
 from lem.store import places
 from unit.asks import world
@@ -92,10 +90,9 @@ def put_refused(
 def criteria_body(checkout: Path, fake: FakePlannotator, bases: Bases) -> Message:
     """The Inbox's message of the criteria's ask of FULL, with its explainer `criteria-1.html`
     and the board's base addresses `bases`."""
-    world.inbox_criteria_task(checkout, FULL)
+    world.criteria_task(checkout, FULL, shape=world.SOMEONE, **world.NIGHTS)
     name = world.explainer(checkout, kind="criteria").name
-    given = criteria_ask.Given(explainer=explained.Named(name=name, bases=bases))
-    criteria_put.put(checkout, world.SLUG, world.SESSION, fake, given)
+    world.past_criteria_ask(checkout, fake, explained.Named(name=name, bases=bases))
     ((_, message),) = fake.messages
     return message
 
@@ -166,7 +163,7 @@ def test_criterion_1_a_line_needs_no_explainer(
     assert LINE.search(stored_text(checkout, ask)) is None
 
 
-def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
+def test_criterion_1_a_task_without_the_owner_is_refused_before_its_explainer() -> None:
     task_record = record(world.SLUG, status="shaping", hold=world.INTERVIEW)
     question = Question(
         number=1,
@@ -186,12 +183,18 @@ def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
         asked=world.EARLY,
         questions=(question,),
     )
-    busy = Busy(word="busy", at=world.EARLY, machine="macbook")
-    now = datetime(2026, 12, 7, 9, tzinfo=UTC)
-    _, done = placed.placed(task_record, ask, busy, now, found=False)
-    assert done.taken
+    alone_record = record(
+        world.SLUG,
+        status="shaping",
+        hold=world.INTERVIEW,
+        autonomous=True,
+        mode="alone",
+    )
+    with pytest.raises(Refusal) as unasked:
+        placed.placed(alone_record, ask, found=False)
+    assert unasked.value.code == "autonomous"
     with pytest.raises(Refusal) as refused:
-        placed.placed(task_record, ask, None, now, found=False)
+        placed.placed(task_record, ask, found=False)
     assert refused.value.code == "explainer-missing"
 
 

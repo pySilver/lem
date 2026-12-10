@@ -1,8 +1,9 @@
 """`lem task list` and `lem task show`: each task as its record says now (`project.read_tasks`
 on `main`), with what its ticket still owes and who holds it.
 
-A task's mode is the one its record keeps (a night task runs alone from its opening); whether it
-goes alone now, and each guess its going alone still owes, are `alone_read.py`'s.
+A task runs with the owner or without him (`autonomous`), as its record says
+(`model/owner/way.py`): the key `--auto` or a night opened it, or it went alone by his word
+on Lem 0.4.26.
 """
 
 from typing import TYPE_CHECKING
@@ -49,10 +50,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     """One task, as `lem task list` and `lem task show` print it: `hold_place` where the
     question of the owner's hold waits (`session` or `inbox`), by the place its write kept on
     the hold for a request or an order and on the ask that carries the interview or the
-    criteria (`model/asks/place_kept.py`, `held_at`), as the board says it; `alone` whether it
-    goes alone now, by what (`alone_by`: his word, his busy, a night), `criteria_his` while its
-    criteria still wait for his yes under his busy, and `guesses_due` each question its going
-    alone withdrew that still waits for the session's own guess."""
+    criteria (`model/asks/place_kept.py`, `held_at`), as the board says it; and `autonomous`
+    whether it runs without the owner (`model/owner/way.py`)."""
 
     slug: str
     ask: str
@@ -71,10 +70,8 @@ class Row(Frozen, frozen=True, kw_only=True):
     plan_only: bool = False
     night: Day | None = None
     mode: str
-    alone: bool = False
-    alone_by: str | None = None
-    criteria_his: bool = False
-    guesses_due: tuple[str, ...] = ()
+    # Printed false too: the session reads it as the way the task runs.
+    autonomous: bool
     ticket: TicketRow | None = None
     backlog_item: str | None = None
     resumed_from: str | None = None
@@ -125,8 +122,8 @@ def ticket_row(record: Record, read: task_reads.Shown) -> TicketRow | None:
 def row(
     record: Record, read: task_reads.Shown, rule: alone_read.Read, held: str | None
 ) -> Row:
-    """One task's row, with whether it goes alone now (`rule`) and where the question of the
-    owner's hold waits (`held`, `place_kept.held_at`)."""
+    """One task's row, with its way (`rule`) and where the question of the owner's hold waits
+    (`held`, `place_kept.held_at`)."""
     task, shape = record.task, record.task.shape
     hold = task.hold
     return Row(
@@ -147,10 +144,7 @@ def row(
         plan_only=task.plan_only,
         night=task.night,
         mode=task.mode,
-        alone=rule.alone,
-        alone_by=rule.by,
-        criteria_his=rule.criteria_his,
-        guesses_due=rule.guesses_due,
+        autonomous=rule.autonomous,
         ticket=ticket_row(record, read),
         backlog_item=task.backlog_item,
         resumed_from=task.resumed_from,
@@ -164,13 +158,12 @@ def listed(folder: Path, *, ended: bool) -> tuple[Row, ...]:
     """Every task of the workspace, the ended ones only with `ended`."""
     state = places.workspace(folder).state
     read = task_reads.surveyed(state)
-    said = alone_read.word()
     return tuple(
         row(
             record,
             read,
-            alone_read.read_of(record.task, said),
-            place_kept.held_at(record.task, said),
+            alone_read.read_of(record.task),
+            place_kept.held_at(record.task),
         )
         for record in read.records
         if ended or record.task.status not in claim.ENDED
@@ -182,13 +175,12 @@ def shown(folder: Path, slug: str) -> Row:
     where = places.workspace(folder)
     record = tasks.read(where.state, slug)
     line = first_line.said(where, record, named=True)
-    said = alone_read.word()
     return replace(
         row(
             record,
             task_reads.surveyed(where.state),
-            alone_read.read_of(record.task, said),
-            place_kept.held_at(record.task, said),
+            alone_read.read_of(record.task),
+            place_kept.held_at(record.task),
         ),
         first_line=line,
         shape=record.task.shape,

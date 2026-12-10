@@ -39,15 +39,15 @@ def thread_of(ask: Ask) -> str:
     return ask.receipt.thread_id if ask.receipt else ""
 
 
-def fresh(threads: Threads, ask: Ask) -> tuple[str, ...]:
+def fresh(threads: Threads, ask: Ask, heard: replies.Heard) -> tuple[str, ...]:
     """The owner's replies in the ask's thread of `threads` after the ask's message that no
-    session was woken for, that no `lem ask took` handled, and that a take owes the ask: for an
-    ask that no longer waits, only his late answers, by the rule of `lem ask show`
-    (`late_listed.owed`)."""
+    session was woken for, that no `lem ask took` handled, that Lem 0.4.26 did not take as his
+    word (`heard`), and that a take owes the ask: for an ask that no longer waits, only his late
+    answers, by the rule of `lem ask show` (`late_listed.owed`)."""
     message = ask.receipt.message_id if ask.receipt else ""
     done = frozenset((*ask.woken, *ask.handled))
     thread = threads[thread_of(ask)]
-    after = replies.owners_after(thread, message)
+    after = replies.owners_after(thread, message, heard)
     return tuple(
         one.id
         for one in after
@@ -70,11 +70,12 @@ def others(record: Record, claude: str) -> tuple[Ask, ...]:
     return tuple(ask for ask in sent if not kept.sent_by(ask, claude))
 
 
-def found_in(port: Messages, asks: tuple[Ask, ...]) -> Found:
-    """The owner's fresh replies to each of `asks`, each thread read once."""
+def found_in(port: Messages, asks: tuple[Ask, ...], heard: replies.Heard) -> Found:
+    """The owner's fresh replies to each of `asks`, but those in `heard`, each thread read
+    once."""
     names = dict.fromkeys(map(thread_of, asks))
     threads = {name: port.thread(name) for name in names}
-    replies = {ask.id: fresh(threads, ask) for ask in asks}
+    replies = {ask.id: fresh(threads, ask, heard) for ask in asks}
     return {name: ids for name, ids in replies.items() if ids}
 
 
@@ -87,7 +88,7 @@ def woken(
 ) -> tuple[str, ...]:
     """For a task whose live session is `claude`: wake it once for the owner's replies to the
     asks it did not send, and keep their ids in each ask; the ids it woke the session for."""
-    found = found_in(port, others(record, claude))
+    found = found_in(port, others(record, claude), record.task.heard)
     if not found or not wake():
         return ()
     updated(state, record.task.slug, partial(marked, found=found))

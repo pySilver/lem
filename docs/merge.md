@@ -47,7 +47,7 @@ change you did not ask for. A builder closes its first gap, such as a missing te
 merge agent reads the checked commit. A second gap calls you. After `/lem be-careful <task>`,
 that task gets the full review. After "I review this one" or `/lem i-review <task>`, you merge
 that task, but its review and its checks do not change. Nothing removes this word. You also
-merge a task that [went alone](when-lem-needs-you.md#when-you-go-away), also when it is green.
+merge each [autonomous task](when-lem-needs-you.md#an-autonomous-task).
 A careful
 change that the merge agent merged is in **Done**, and its Overview shows the merge review.
 

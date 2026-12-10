@@ -12,7 +12,6 @@ from lem.model.criteria import waits
 from lem.model.owner import turns
 
 if TYPE_CHECKING:
-    from lem.records.busy import Busy
     from lem.records.holds import OwnerHold
     from lem.records.task import Task
 
@@ -33,24 +32,22 @@ FAST = (
 )
 
 
-def where_of(task: Task, busy: Busy | None) -> str:
+def where_of(task: Task) -> str:
     """The one place of the wait's question, as a sentence ends with it: the task's session
     in a talk, else the task's thread in his Inbox, with his words typed in the session."""
-    return IN_SESSION if place_kept.in_session(task, busy) else IN_INBOX
+    return IN_SESSION if place_kept.in_session(task) else IN_INBOX
 
 
-def answer(task: Task, hold: OwnerHold, busy: Busy | None) -> str:
-    """Where he answers the wait `hold` of the task, with the owner's word `busy` on the
-    machine."""
+def answer(task: Task, hold: OwnerHold) -> str:
+    """Where he answers the wait `hold` of the task."""
     if hold.on == "interview" and turns.asked(task) is None:
-        return INTERVIEW if place_kept.in_session(task, busy) else INTERVIEW_INBOX
+        return INTERVIEW if place_kept.in_session(task) else INTERVIEW_INBOX
     if hold.on == "interview":
         return (
-            "The criteria wait for your yes. Approve or change them "
-            f"{where_of(task, busy)}."
+            f"The criteria wait for your yes. Approve or change them {where_of(task)}."
         )
     if hold.on == "criteria":
-        return criteria(task, hold, where_of(task, busy))
+        return criteria(task, hold, where_of(task))
     shown = words.said(hold.line)
     return (
         f"It waits on what its state says: “{shown}”. "

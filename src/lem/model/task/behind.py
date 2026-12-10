@@ -1,12 +1,15 @@
 """What a queued task waits for: each task named by `Task.after` that has not landed nor been
 answered, and the refusal that says so (`project.cmd_may_start` on `main`). A dropped one comes
-first, since only the owner's word gets past it.
+first, since only the owner's word gets past it, but in a task that runs without him: its
+session decides it once no task it waits for still runs (`decide_dropped.py`), and its read
+again, which takes the task out of the queue, is that decision.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.task import feature_parts
+from lem.model.owner import way
+from lem.model.task import decide_dropped, feature_parts
 
 if TYPE_CHECKING:
     from lem.records.record import Record
@@ -14,6 +17,7 @@ if TYPE_CHECKING:
 
 # The ends of a task that end a wait for it.
 STARTED = frozenset(("landed", "answered"))
+DROPPED = decide_dropped.DROPPED
 type Waits = tuple[tuple[str, str], ...]
 
 
@@ -38,19 +42,37 @@ def waited(task: Task, every: tuple[Record, ...]) -> Waits:
 
 def behind(task: Task, every: tuple[Record, ...]) -> Refusal | None:
     """Why a task queued after others may not start yet, or None: a dropped one first, which
-    only the owner's word gets past."""
+    only the owner's word gets past; in a task that runs without him, the tasks that still run
+    first, then the dropped ones, which its session decides while the task is queued. Its read
+    again takes it out of the queue, and a dropped part a feature keeps in `after` holds it no
+    more."""
     waits = waited(task, every)
     if not waits:
         return None
-    if any(status == "dropped" for _, status in waits):
+    if not any(status == DROPPED for _, status in waits):
+        return still_queued(task, waits)
+    if not way.autonomous(task):
         return after_dropped(task, waits)
-    return still_queued(task, waits)
+    running = tuple(pair for pair in waits if pair[1] != DROPPED)
+    if running:
+        return still_queued(task, running)
+    which = ", and ".join(map(described, waits))
+    return decide_dropped.decided(task, which)
+
+
+def session_refusal(task: Task, every: tuple[Record, ...]) -> Refusal | None:
+    """Why the queued task's session cannot open or take its turn. The session can take
+    its turn to decide a dropped dependency before the task itself can start."""
+    refused = behind(task, every)
+    if refused is None or refused.code == decide_dropped.DECIDE:
+        return None
+    return refused
 
 
 def after_dropped(task: Task, waits: Waits) -> Refusal:
     """The refusal of a task queued after one that was dropped: the owner's word decides."""
     slug = task.slug
-    ordered = sorted(waits, key=lambda pair: pair[1] != "dropped")
+    ordered = sorted(waits, key=lambda pair: pair[1] != DROPPED)
     which = ", and ".join(map(described, ordered))
     return Refusal(
         "after-dropped",

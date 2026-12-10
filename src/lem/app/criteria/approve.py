@@ -2,16 +2,15 @@
 and a number of their own (`criteria.cmd_approve` on `main`).
 
 The owner's yes approves FILE as it is, or, with `--shown`, the bytes his page showed and nothing
-else; after a change of the criteria, his yes approves only the bytes the change put to him,
-with or without `--shown`. `--small` is Lem's approval of a fast-track task's one criterion in
-his name, from the task's `criteria.md`; every approval is refused while the text does not show
-a persona's rewrite on record that binds it (`stopped.rewrites_shown`), so neither he nor Lem
-approves a text the record does not match; `--read` the lead's freeze of the plan's criteria after
-a clear read; `--alone` an approval without him, of a night's task or of one that goes alone now
-by the owner's word on it or his "busy" (`model/criteria/alone_approval.py`), which reads his word
-on the machine from Lem's home folder. His yes typed in the terminal answers, in the same write,
-each criteria's ask of the wait it ends, as `--question` does (`answer_asks.with_wait`), so the
-page of those criteria that runs closes; `typed_yes.py` then runs what those asks owe
+else; after a change of the criteria, his yes approves only the bytes the change put to him, with or
+without `--shown`. `--small` is Lem's approval of a fast-track task's one criterion in his name,
+from the task's `criteria.md`; every approval is refused while the text does not show a persona's
+rewrite on record that binds it (`stopped.rewrites_shown`), so neither he nor Lem approves a text
+the record does not match; `--read` the lead's freeze of the plan's criteria after a clear read;
+`--alone` an approval without him, of a task that runs without him (`model/criteria/approvers.py`,
+`alone_approval.py`). His yes typed in the terminal answers, in the same write, each
+criteria's ask of the wait it ends, as `--question` does (`answer_asks.with_wait`), so the page of
+those criteria that runs closes; `typed_yes.py` then runs what those asks owe
 (`docs/plans/2026-12-05-one-question-one-place.md`, task 2).
 """
 
@@ -22,7 +21,6 @@ from typing import TYPE_CHECKING
 
 from lem.app.criteria import answer_asks, mode, show, stopped, texts, where
 from lem.app.decisions.writing import Change, written
-from lem.app.tasks import alone_read
 from lem.kernel import clock
 from lem.model.criteria import approve, digest
 from lem.model.criteria.read import sheet_of
@@ -61,7 +59,7 @@ def make(
         shown=digest.shown(raw),
     )
     now = clock.now()
-    change = partial(approve.approved, asked=approving, now=now, busy=alone_read.word())
+    change = partial(approve.approved, asked=approving, now=now)
     return change, approve.approval_of(record.task, approving, now)
 
 

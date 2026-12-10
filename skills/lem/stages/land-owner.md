@@ -6,8 +6,8 @@ of `stages/land.md`.
 ## Step 7
 
 - It is a wait, with a why that the owner merges it: the merge waits for him. A task he said he
-  reviews (`stages/correct.md`, "i-review") or sent alone (its "go-alone, with-me" and "busy,
-  back"), a request that is not green, and every task where `branch.land` is `owner` (in the
+  reviews (`stages/correct.md`, "i-review"), an autonomous task (opened with `--auto`, or a
+  night's), a request that is not green, and every task where `branch.land` is `owner` (in the
   project's file or in the developer's own) always call him, whatever the agent found; so does a
   review whose verdict is `call` with no gap that `lem land gap` takes, and a second answer with no
   verdict on a base that did not move (`stages/land.md`, step 7). "Waits for you" shows "Read the

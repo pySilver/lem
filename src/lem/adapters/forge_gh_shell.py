@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
-from lem.adapters import forge_gh_json, forge_gh_origin, forge_gh_queue
+from lem.adapters import forge_gh_json, forge_gh_labels, forge_gh_origin, forge_gh_queue
 from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 from lem.ports.forge_facts import Mergeable, Pull
@@ -44,7 +44,7 @@ NO_LOGIN = re.compile(
 TIMEOUT = 120
 FIELDS = (
     "number,url,title,body,state,author,headRefOid,headRefName,baseRefName,mergeable,"
-    "mergeCommit,autoMergeRequest"
+    "mergeCommit,autoMergeRequest,labels"
 )
 STATES: Mapping[str, PullState] = MappingProxyType(
     {"OPEN": "open", "CLOSED": "closed", "MERGED": "merged"}
@@ -66,7 +66,8 @@ class Login(msgspec.Struct, frozen=True):
 
 
 class GhPull(msgspec.Struct, frozen=True, rename="camel"):
-    """A pull request as GitHub gives it, with queue evidence on a direct read."""
+    """A pull request as GitHub gives it, with queue evidence on a direct read, and its labels
+    in either shape (`forge_gh_labels.names`)."""
 
     number: int
     url: str
@@ -83,6 +84,7 @@ class GhPull(msgspec.Struct, frozen=True, rename="camel"):
     auto_merge_request: dict[str, object] | None = None
     merge_queue_entry: forge_gh_queue.Event | None = None
     timeline_items: forge_gh_queue.Timeline | None = None
+    labels: forge_gh_labels.Given = None
 
     def queued(self) -> str | None:
         """The queue that still holds the request."""
@@ -231,6 +233,7 @@ class Gh:
             if done and merged and depth is not None
             else None,
             behind=found.state == "OPEN" and found.merge_state_status == BEHIND,
+            labels=forge_gh_labels.names(found.labels),
         )
 
 

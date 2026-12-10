@@ -116,7 +116,7 @@ message of the agent:
 
 - a question in the folder of the task in `.lem/state/`
 - the thread of the task in your Inbox
-- the [pull request](pull-request.md#what-it-says) of a task that goes alone
+- the [pull request](pull-request.md#what-it-says) of an autonomous task
 - when [the correction queue](install.md#the-correction-queue) is on, `corrections.jsonl` in
   `.lem/state/` and the Jev model
 
@@ -255,8 +255,8 @@ Your settings for every repository on this computer.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `seats.reviewer`, `seats.planner`, `seats.merger`, `seats.session`, `seats.experts`, `seats.fallback` | as in [`[seats]`](#seats) | each seat and the fallback, in the form of [`[seats]`](#seats) |
-| `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | parked. Lem reads the table and does nothing with it. A question of a task has one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a talk, it is a line or a page at the Mac, and else your Inbox. Remove the table |
-| `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | parked. Lem reads the table and does nothing with it: no time makes Lem take an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)). Only your "go alone" or "busy" does ([When you go away](when-lem-needs-you.md#when-you-go-away)). While `auto_pick.on = true`, `lem doctor` says so and gives `lem settings set auto_pick.on false --home` |
+| `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. A question of a task has one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)), and no other setting takes the place of this table. You can remove it |
+| `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. No time makes Lem take an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)), and no other setting takes the place of this table. You can remove it |
 | `branch.land` | none | `"owner"`, the one value here: you merge every task of every repository on this computer. `lem settings set branch.land owner --home` writes it |
 | `branch.explainer` | none | ignored. Lem reads `false`, the one value here, and does nothing with it: each approval and each pull request gets its [explainer page](when-lem-needs-you.md#the-explainer-page). Only this file and `.lem/settings.local.toml` can hold it. While it is there, `lem doctor` says so and gives `lem settings set branch.explainer default --home`, or `--local` for `.lem/settings.local.toml`. Remove the line |
 
@@ -306,6 +306,3 @@ In `~/.config/lem/`, for all repositories:
   shows, the server, its output and the faults of Lem.
 - `scan/`: the reports and records of [the scan](scan.md#what-it-writes). Lem does not remove
   them.
-- `busy.json`: your last "busy" or "back" on this computer, with its time and the computer that
-  heard it first ([When you go away](when-lem-needs-you.md#when-you-go-away)). Each joined
-  computer keeps the newer of the two words.

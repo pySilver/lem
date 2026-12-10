@@ -24,10 +24,10 @@ than the ask holds (a block whose lines agree but whose body the Inbox does not 
 question), the receipt is kept with no key bound and the send is refused: his answers there
 would bind to the wrong questions.
 
-A withdrawal decided while the send was under way (the owner's "go alone" from his phone, a `lem
-ask close`) is kept with its words, and the receipt's write puts it due with the keys the receipt
-gives (`model/asks/held.py`); this command runs it at once, so the question leaves his Inbox
-within it, whether a session runs or not.
+A withdrawal decided while the send was under way (a `lem ask close`) is kept with its words, and
+the receipt's write puts it due with the keys the receipt gives (`model/asks/held.py`); this
+command runs it at once, so the question leaves his Inbox within it, whether a session runs or
+not.
 """
 
 from functools import partial

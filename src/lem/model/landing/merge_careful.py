@@ -2,14 +2,15 @@
 (`merge_gap.py`), and what the owner list read of the settings for the merge rule (`merge.py`).
 
 A careful request gets the project's full review; it does not make the merge the owner's by
-itself. Who merges is `branch.land`, the owner's word that he reviews the task, and what is not
-green (`merge.authority`). The owner list has no world: it passes what it read itself
-(`Known`), or nothing.
+itself. Who merges is `branch.land`, the owner's word that he reviews the task, a task that runs
+without him, and what is not green (`merge.authority`). The owner list has no world: it passes
+what it read itself (`Known`), or nothing.
 """
 
 from typing import TYPE_CHECKING, Literal
 
 from lem.model.landing import careful_words
+from lem.model.owner import way
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 
@@ -33,6 +34,13 @@ def own_land(world: World | None, known: Known) -> bool:
     project's file does not join: the words of `merge.authority` say whose file it is. With
     no world, what the owner list read (`known`)."""
     return world.rules.own_land if world else known.own_land
+
+
+def runs_without(record: Record) -> bool:
+    """Whether the task runs without the owner (`way.autonomous`), which makes its merge his
+    whether or not his merge mark is on record yet: a night's task of Lem 0.4.26 proposed
+    before the update has none until its next proposal."""
+    return way.autonomous(record.task)
 
 
 def careful(record: Record) -> bool:

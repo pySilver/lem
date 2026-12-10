@@ -1,10 +1,11 @@
 """`lem task open`: open a task: its record and its folder.
 
-    lem task open SLUG --ask WORDS [--ticket ID] [--branch B] [--image PATH] ...
+    lem task open SLUG --ask WORDS [--auto] [--ticket ID] [--branch B] [--image PATH] ...
 
-The task opens `shaping`, or `queued` behind each `--after`; a ticket, a backlog item and the
-dropped task `--from` names are claimed under the workspace lock, and a part joins the feature
-`--part-of` names there (`app/tasks/open.py`).
+The task opens `shaping`, or `queued` behind each `--after`; with `--auto` it runs without the
+owner from its open to a pull request whose merge is his, as a night's task does; a ticket, a
+backlog item and the dropped task `--from` names are claimed under the workspace lock, and a
+part joins the feature `--part-of` names there (`app/tasks/open.py`).
 """
 
 import click
@@ -26,6 +27,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     night: str | None = None
     after: tuple[str, ...] = ()
     plan_only: bool = False
+    auto: bool = False
     backlog_item: str | None = None
     origin: str | None = None
     part_of: str | None = None
@@ -66,6 +68,14 @@ COMMAND = click.Command(
             ["--plan-only"],
             is_flag=True,
             help="plan the task, and build nothing until the owner says",
+        ),
+        click.Option(
+            ["--auto"],
+            is_flag=True,
+            help=(
+                "run the task without the owner from its open to its pull request, whose "
+                "merge stays the owner's; chosen once, at the open"
+            ),
         ),
         click.Option(
             ["--item", "backlog_item"], help="the backlog item the task starts from"

@@ -11,7 +11,7 @@ was reproduced. A fix needs `--reproduced` or `--not-reproduced`, a plain cause 
 one fact asked): it waits for one more fact from the owner, whose one place is the board's
 server's message in his Inbox (`model/task/investigation.py`). Then its `say` is the one line
 the session shows: the question, the board's address of the task's thread, and that he may type
-his answer in the session.
+his answer in the session. A task that asks him nothing holds nothing for it, and says nothing.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -52,8 +52,9 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Write what the investigation found; for a bug that was not reproduced, say the line of
-    its question with the thread's address."""
+    """Write what the investigation found; for a bug that was not reproduced in a task that
+    waits for one more fact from the owner, say the line of its question with the thread's
+    address."""
     space = places.workspace(place.folder())
     given = Findings(
         kind=call.kind,
@@ -68,7 +69,15 @@ def run(call: Call) -> Envelope:
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(found)),
-        say=asked_line(space, call) if found.call == fact.UNREPRODUCED else None,
+        say=asked_line(space, call) if fact_asked(space, call, found.call) else None,
+    )
+
+
+def fact_asked(space: places.Workspace, call: Call, found_call: str | None) -> bool:
+    """Whether the findings asked the owner for one more fact: a bug not reproduced, in a task
+    that waits for it."""
+    return found_call == fact.UNREPRODUCED and investigated.waits_for_fact(
+        space.state, call.slug
     )
 
 

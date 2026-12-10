@@ -12,7 +12,7 @@ pick, with `--said`.
 When `--decision` is the owner's help on a breaker, the same write records Lem's ask of his one
 Yes or No on the change: `Before: WAS. After: NOW. Yes or No?`. With `--typed`, his help was typed
 in the task's session, and the ask waits there, with the line `say` gives; else it goes to the
-task's thread in his Inbox, which must run, also while the task goes alone or he is busy. His Yes
+task's thread in his Inbox, which must run, also while the task runs without him. His Yes
 keeps the change; his No records it back in the write of his answer. When the criterion's text
 holds a picture, a table or a chart, the ask is a page, and `--explainer NAME` names the
 explainer page the session made for it and kept with `lem task explainer`; without one the
