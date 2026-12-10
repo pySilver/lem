@@ -7,6 +7,8 @@ careful: yes, because the task writes the tests that hold topic 10 ("Lem reads a
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each kept row of area 7 (C111 to C125 without C120, and X027) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a branch that adds a topic to `flow.topics` in its `.lem/settings.toml` does not change the topics its landing reads, and that test goes red when the landing reads the branch's file.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused` in `tests/contract/test_settings_source.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read` in `tests/contract/test_settings_source.py`
 
 ## How it works
 
