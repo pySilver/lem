@@ -6,9 +6,10 @@ the criteria, the personas read them and agents grill them against the code, and
 what is missing once the read is in or skipped and each agent of the grilling is closed.
 Under the criteria's hold only a read or a grilling that runs is not his. A task that runs
 without him, a night's or any other (`model/owner/alone.py`), goes on without him through its
-interview and its criteria (`stages/night.md`), and puts no wait of his on its request, its
-order or one more fact (`model/task/read_unasked.py`, `model/task/investigation.py`); a step of
-his and a plan (a task of the release before) stay his.
+interview and its criteria (`stages/night.md`), and puts no wait of his on its request or one
+more fact (`model/task/read_unasked.py`, `model/task/investigation.py`); his order that names no
+task Lem has (but in a night's task), a step of his and a plan (a task of the release before)
+stay his.
 """
 
 from typing import TYPE_CHECKING

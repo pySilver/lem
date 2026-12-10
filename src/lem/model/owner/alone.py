@@ -6,8 +6,10 @@ A night's task takes the night's path while it runs without him from its open (`
 which keeps its own approval of the criteria (`model/criteria/approvers.py`, `by_night`). Every
 task that runs without him, a night's too, asks him nothing until its pull request (`unasked`):
 Lem takes no option for him, and the session decides each question from the project's settings
-and notes and logs it. The machine's word "busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a
-task it sent alone goes on with him (task 3).
+and notes and logs it. His order in his words that names no task Lem has is his, and outside the
+night's path it waits for him in his Inbox (`model/task/read_unasked.py`). The machine's word
+"busy" of Lem 0.4.26 (`busy.json`) is read by nothing: a task it sent alone goes on with him
+(task 3).
 """
 
 from typing import TYPE_CHECKING, Literal
