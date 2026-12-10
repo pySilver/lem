@@ -1,0 +1,131 @@
+# The owner's Merge answer to the review's stop merges once
+
+careful: yes, because the change reaches "Lem changes a developer's repository without his word: … a merge", "The landing lets through a change that should not land: … one a person should merge" and "A decision that is the owner's is taken without him": tasks 1 and 2 widen what one answer of his approves and when the board's server merges in his name; it also reaches "A task's record is lost or wrong", since task 1 adds two keys to the landing's record.
+
+## Acceptance criteria
+
+Size: full, because the change reaches which answer of the owner merges a pull request, the words of an Inbox question and a docs page, and two careful topics.
+
+1. In an autonomous task, the owner's "Merge with the findings filed" on the stop after three review rounds merges the pull request in his name, and no second merge question comes.
+   1. The task export-notes-in-order runs autonomous: it was opened with `--auto`, and its criteria were approved without the owner.
+   2. The review leaves a must-fix in rounds 1, 2 and 3, and the task stops.
+   3. The owner picks "Merge with the findings filed".
+   4. Lem files the must-fix as a backlog item, and the pull request merges with `--by owner`.
+   5. The pull request says not green, with each reason. The owner gets no "Merge / Not now" question for it.
+2. The stop's question lists every reason the pull request is not green at that moment, each decision of Lem's with what it picked: for export-notes-in-order it lists the must-fix, "the owner did not approve the criteria", and "decision 3, taken by the dialectic: keep the notes in the order of their dates".
+3. A reason that the stop's question did not list does not merge on his answer: when decision 4 of Lem's comes after his "Merge with the findings filed", the pull request does not merge, and the merge question comes to him and names decision 4.
+4. The words say what happens: the Merge choice of the stop's question and the Merge part of "The review's stop" in `docs/when-lem-needs-you.md` say that his answer merges the pull request, also in an autonomous task, and neither promises or hides a second question.
+5. A task that runs with the owner keeps today's behavior: his "Merge with the findings filed" on the stop merges it, and his own "I review this one", given after that answer, still holds the merge for his review.
+
+## How it works
+
+One answer of the owner approves the reasons that the stop's question showed him, and nothing
+else. Lem writes that list once, when the stop's hold is written, so the Inbox message and a
+Merge typed in the session take the same list.
+
+```mermaid
+flowchart TD
+  A["Round 3 leaves a must-fix: the task stops"] --> B["Lem writes the list of reasons the pull request is not green now"]
+  B --> C["The stop's question shows the list and the change he answers"]
+  C --> D{"The owner answers"}
+  D -->|"Repair or Drop"| E["As today"]
+  D -->|"Merge with the findings filed"| F["Lem files each must-fix and keeps his answer with the list"]
+  F --> G["The proposal"]
+  G --> H{"Is each reason of the proposal the must-fix or on the list?"}
+  H -->|"no"| I["The merge question comes to him and names the new reason"]
+  H -->|"yes"| J["His approval stands"]
+  J --> K{"The merge agent's read"}
+  K -->|"merge"| L["The board's server merges in his name, not green"]
+  K -->|"call: it found something"| I
+```
+
+## Tasks
+
+1. **The list at the stop, and the grant that takes it** (criteria 1, 3, 5). When the stop's
+   hold is first written for a round, the same record write keeps the list of every reason the
+   pull request is not green at that moment, each with its key and its words, as `green.found`
+   gives them (`careful_words.owner_says` for `careful`, and `branch.one_lab` from the settings
+   where the writer has them). A later write of the same round's hold (`lem land stop`, a
+   refused answer's `held_again`) keeps the first list. The owner's merge answer
+   (`stop_answer.merged`) copies the keys of the list of its round into the answer, whichever
+   way the answer came (the Inbox or `lem land answer`). The grant (`stop_grant.granted`)
+   then holds when each key of the proposal is the `must-fix` of the answered review (by kind
+   and subject, as today) or a key of that list, counted as `merge_approval_keys.new` counts;
+   an answer with no list (one that Lem 0.4.27 wrote) keeps today's rule, the must-fix only.
+   Lem's own merge mark of an autonomous task (`merge_mark.autonomous`, why `autonomous`),
+   written by `propose` after his answer, is taken as seen by the grant; his own later word
+   that he reviews the task (a newer mark, `marks.marked`) still holds the approval.
+   Files: `src/lem/records/landing/record.py`, `src/lem/model/landing/review_stop.py` or a
+   new module beside it for the list, `src/lem/app/landing/review_changes.py`,
+   `src/lem/app/landing/review_stop.py`, `src/lem/model/landing/stop_answer.py`,
+   `src/lem/model/landing/stop_grant.py`, `src/lem/model/task/merge_mark.py`, and the unit
+   cases in `tests/unit/landing/` (`test_stop_merge.py`, `test_stop_answer.py`,
+   `test_review_stop_records.py`), with one case that reads a landing and an answer of the old
+   form.
+2. **The merge after his answer waits for the merge agent's read** (criteria 1, 3, 5). While
+   an approval that his stop answer granted stands (`Standing.by_act` is `stop-answer`), the
+   board's server merges with `lem land merge SLUG --by owner --via server --standing` only on a
+   read of the tip whose verdict is merge; a read that calls him gives the owner's merge
+   question, which names the call. The merge agent's facts say that his stop answer approved
+   the merge and the reasons it listed, and `skills/lem/prompts/merge.md` says that with that
+   fact the agent merges unless it found something of its Call list that a person must see. A
+   standing approval of any other act keeps today's rule.
+   Files: `src/lem/model/landing/merge.py` (`due`), `src/lem/model/owner/merging.py`
+   (`proposed_wait`), `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, and
+   their unit cases.
+3. **The stop's question shows each reason and the change he answers** (criteria 2, 4). Under
+   the open must-fix, the stop's Inbox message lists each other reason of the list of task 1:
+   a decision as "decision N, taken by WHO: PICK" (`green_words.taken_by`, the decision's
+   `chose`), every other reason in its own words. It names the commit the stop's round
+   reviewed and attaches its diff against the base, a file that Lem writes into the task's
+   folder at the stop. The Merge choice (`FILED` in `src/lem/addons/inbox/body.py`) says that
+   his answer files each open must-fix and merges the pull request in his name, not green,
+   with the reasons listed above, also in an autonomous task, and that a reason not listed
+   (a new one after his answer, or a call of the merge agent) brings the merge question.
+   Files: `src/lem/addons/inbox/stop_parts.py`, `src/lem/addons/inbox/body.py`, the Inbox's
+   attachment of the diff (`src/lem/addons/inbox/payload.py` or `prepare.py`), the app's write
+   of the diff file at the stop, and the unit cases in `tests/unit/addons/`.
+4. **The documents say what the code does** (criterion 4). `docs/when-lem-needs-you.md`: the
+   Merge part of "The review's stop" says that his answer merges the pull request in his name,
+   also in an autonomous task, with the reasons the question listed, and when a merge question
+   still follows; the part on autonomous tasks (its line "No agent merges it: the merge agent
+   writes its review and calls you") names the stop's Merge as the one answer that merges one.
+   `skills/lem/stages/land.md`, the stop's part (step 5, "the review's stop"), and
+   `skills/lem/stages/land-owner.md`, its opening list, where it says an autonomous task always
+   calls him "whatever the agent found": the same exception. The page is looked at
+   on the built site at 375, 390 and 430 pixels, a tablet's width and a desktop's.
+
+Task 1 comes first; tasks 2 and 3 touch no common file and run after it, at one moment; task 4
+comes last.
+
+## Decisions
+
+- **The list lives in the landing's record, one for each stopped round, and the answer keeps
+  a copy of its keys.** Rests on directions 1, 2 and 10: Lem writes the list at the stop,
+  before any answer, and a new key beside the old ones holds what he approved. The copy on the
+  answer keeps what he answered when a later write of the stop's hold comes.
+- **The must-fix is compared by kind and subject, every other reason by its whole key.** The
+  must-fix reason's words change after his answer (`stop_merged.words`), and its subject names
+  the review; every other key keeps its facts, so a changed fact is a new reason, which asks
+  him.
+- **The list takes `branch.one_lab` from the settings where its writer has them, and `owner`
+  where it has none.** With `owner`, the list holds each decision of experts of one lab too, so
+  it holds at least the decisions the proposal names (direction 3: a reason only the proposal
+  finds asks him again).
+- **Only Lem's `autonomous` mark is taken as seen.** Rests on direction 4: the mark is Lem's,
+  written by `propose` after his answer; his own "I review this one" writes a newer moment and
+  still holds the merge (criterion 5).
+- **A call of the merge agent holds an approval of his stop answer, in every task.** Rests on
+  directions 8 and 13. Today a standing approval merges whatever the read says; for any act
+  but the stop answer it still does.
+- **The change he answers is a diff file attached to the stop's message.** Rests on direction
+  7. Before the first proposal, the branch need not be on GitHub, so a link to GitHub can be
+  dead; the file in the task's folder is there at the stop.
+
+## Not verified
+
+- A real autonomous task through GitHub to its merge: the unit cases hold each rule, and the
+  journey `tests/journeys/landing/test_review_stop.py` runs at the landing when a task changes
+  it.
+- The merge agent's verdict in a real read with the new fact: a prompt's effect shows only in a
+  real task.
