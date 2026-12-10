@@ -35,7 +35,8 @@ flowchart TD
 
 1. **The turn waits for an empty load line.** The queue duty reads the live entries of the
    machine's load line (Lem's home folder, `duty.here.home`, its `load.line/`) under the hold of
-   `load.lock`, which it waits for as each look of the gate does, and gives no queued task its
+   `load.lock`, which it waits for up to 5 seconds (Decisions, the read under `load.lock`), and
+   gives no queued task its
    turn (no open, no wake) while one entry is live, of any repository and of either kind (a
    landing's checks or a test run). It reads the line again just before each open or wake it is
    about to give (in `given`, after the check that the wait got no turn yet), never once for the
@@ -65,7 +66,11 @@ flowchart TD
    once on the tick after it leaves (criterion 1), a live session's wake held and sent once the
    same way (criterion 2), and for criterion 3 two inputs in one case: a file in the line whose lock
    no process holds, which holds no turn, and a live entry whose `since` is a day before the tick's
-   moment, whose lock the test holds, which still holds the turn (an age limit fails it). Serves criteria 1, 2 and 3.
+   moment, whose lock the test holds, which still holds the turn (an age limit fails it). One more
+   case for the bound on the wait: with a file in the line and `load.lock` held by the test, the
+   tick gives no turn and shows the problem `queue-line`; once the test lets the lock go, the next
+   tick gives the turn and clears it. The bound and the pause are values the case passes in, so
+   it does not wait 5 seconds. Serves criteria 1, 2 and 3.
 2. **The panel says why a queued task waits.** On a queued task's panel, the line that says what
    it waits for (`src/lem/board/views/panel/waiting.py`, today "It starts after “TITLE” ends" for
    every queued task with an `after`) says "It starts when no checks or test runs wait on this
@@ -111,13 +116,23 @@ flowchart TD
   machine (`model/landing/checks_line.py`), and the ask names its live entries. An entry is in
   the line only while its run waits: behind the first of its kind, for a place, for the load, or,
   for a landing, for the gap after the last landing start.
-- **The server reads the line under `load.lock`, and waits for it.** A look takes the lock of an
-  entry's file for a moment (`checks_queue.held`); a run that joins the line at that moment is
-  refused (`checks_queue.joined`, the refusal `line`). Each look of the gate holds `load.lock` for
-  that reason, and so does the server's read. Each holder holds it for one look or one free of a
-  place (`checks_gate.Gate.looked`, `Gate.freed`, `checks_place.inside`), so the wait is short,
-  and each tick reads the line. The plan first took the lock only when free; the dialectic of
-  criterion 3 found that a tick could then miss the start it promises.
+- **The server reads the line under `load.lock`, and waits for it up to 5 seconds.** A look takes
+  the lock of an entry's file for a moment (`checks_queue.held`); a run that joins the line at that
+  moment is refused (`checks_queue.joined`, the refusal `line`). Each look of the gate holds
+  `load.lock` for that reason, and so does the server's read. Each holder holds it for one look or
+  one free of a place (`checks_gate.Gate.looked`, `Gate.freed`, `checks_place.inside`), so the
+  wait is short, and each tick reads the line. The plan first took the lock only when free; the
+  dialectic of criterion 3 found that a tick could then miss the start it promises.
+  The wait has a bound (plan talk, question 1): a look of the gate reads the records of each
+  repository in the line under the lock (`checks_wanted.wanted`), and the duties of every
+  workspace run one after another in one loop (`board/duties/runner.py`, `ticked`), so a wait
+  with no bound in workspace A would wait on a read of workspace B and hold back each duty and
+  workspace after it. The read tries the lock (`locks.tried`) again every 0.1 seconds for up to
+  5 seconds (an unmeasured estimate: several looks of the gate, which each read records of a few
+  repositories). At the bound it gives no turn on that tick and shows the board's problem
+  `queue-line` (`duty.show`, one line in the server's log), which the next read that gets the
+  lock clears, as `wakes.known` does for the sessions. The tick after it reads again, so a
+  crashed run's file still leaves at the first read that gets the lock (criterion 3).
 - **The panel says why the task waits; the board shows nothing else new, and drops one row.** The
   row "No session runs this task" of a queued task waits for the server's turn (Task 2), since
   before it the step is the server's. A file whose process
