@@ -13,7 +13,16 @@ interview. The task stays `shaping` with the interview's hold, and the interview
 so the brainstorm's minutes count as the interview's: write no state, hold or span for it.
 
 1. **Where it stands.** Read `lem decisions list SLUG` and look in the task directory first:
-   - a decision whose `what` is "the brainstorm's pick": the brainstorm ended. Go on at step 5;
+   - a decision whose `what` is "the brainstorm's pick, after his no to the drop": the brainstorm
+     ended and he answered the drop. Do what the end of step 6 asks for "do nothing" and is not
+     there yet ("do nothing" logged as a way he refused, his way's line in `directions.md`), ask
+     nothing again, and go on at the questions on the thing (`stages/interview.md`, step 2);
+   - a decision whose `what` is "the brainstorm's pick", with a way other than "do nothing" as its
+     `chose`, whose line "The brainstorm's pick: HIS PICK" `directions.md` holds already: step 5
+     ran. Go on at the questions on the thing (`stages/interview.md`, step 2), with
+     `brainstorm.md` read first;
+   - another decision whose `what` is "the brainstorm's pick": the brainstorm ended. Go on at
+     step 5;
    - a decision whose `what` is "the brainstorm's seat" and whose `chose` is "no brainstorm ran":
      none can run. Go on at step 6;
    - neither, and `brainstorm.md` is there: it stopped in the talk. Open it again at step 2: its
@@ -62,14 +71,18 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
    harness part says), then say one line: "SLUG waits for you in the session `SLUG ·
    brainstorm`." Nothing of the brainstorm goes to his Inbox: its ways page opens over the
    companion, a talk's ask. Then wait, in this loop:
-   1. Look in `lem decisions list SLUG` for the decision "the brainstorm's pick". With it there,
-      go on at step 5.
-   2. Else `run-in-background` with `lem session wait SLUG --event decision --companion ID`, `ID`
-      the companion's id. Its end wakes you; look again at 1 first. A new decision ends the wait,
-      also one that is not the pick (his careful word typed in another session logs one): with no
-      pick, run the same wait again.
-   3. The wait ends with `"gone": true` and the companion, and no pick is on record: the companion
-      closed in the talk. Open it again at step 2, whose fresh agent goes on from `brainstorm.md`.
+   1. `run-in-background` with `lem session wait SLUG --event decision --companion ID`, `ID` the
+      companion's id, and only then look in `lem decisions list SLUG` for the decision "the
+      brainstorm's pick". The wait counts the decisions as it starts, so a pick logged before
+      that is in your look, and one logged after it ends the wait. With the pick there, go on at
+      step 5: its close of the companion ends that wait with `"gone": true`, an end that asks
+      nothing of you.
+   2. Else the wait's end wakes you. With `"gone": false`, go on at 1 again: a new decision ends
+      the wait, also one that is not the pick (his careful word typed in another session logs
+      one). With `"gone": true`, 3.
+   3. The wait ends with `"gone": true` and the companion: look in `lem decisions list SLUG`
+      once more. With the pick there, step 5. With no pick on record, the companion closed in the
+      talk. Open it again at step 2, whose fresh agent goes on from `brainstorm.md`.
       When it is gone a second time in a row with no pick, open nothing: ask one line through
       `ask-owner`, "The brainstorm of SLUG closed twice with no pick. Brainstorm again, or the
       interview? (brainstorm / interview)". His "brainstorm" opens it at step 2. His "interview"
@@ -91,7 +104,9 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
      his why as the file gives it, one for each, and none that `lem decisions list SLUG` holds
      already. The pull request names each, one line each, under his pick.
    - His pick of a way goes into `directions.md`, one line in his words, "The brainstorm's pick:
-     HIS PICK", with his why. The lead's plan follows it.
+     HIS PICK", with his why, unless `directions.md` holds that line already. The lead's plan
+     follows it. "do nothing" and "no pick" write no line here: after "do nothing", only the way
+     he names after his no to the drop goes there (step 6).
 6. **Back to the interview**, by what ended it:
    - **A way**: the questions on the thing start (`stages/interview.md`, step 2), with
      `brainstorm.md` read first; they ask nothing it answers.
@@ -101,7 +116,8 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
      is one more decision of his, `lem decisions log SLUG --by owner --what "the brainstorm's pick,
      after his no to the drop" --chose "HIS WAY" --words "HIS WORDS" --why "his no to the drop"`;
      "do nothing" is a way he refused (step 5, with "his no to the drop" as its why), and his way
-     goes into `directions.md` as his pick. Then the questions on the thing start. The line "the
+     goes into `directions.md` as his pick, one line "The brainstorm's pick: HIS WAY", with his
+     why. Then the questions on the thing start. The line "the
      brainstorm's pick: do nothing" stays in the pull request above the one of his way.
    - **No pick** ("no pick: the owner ended the brainstorm", "no pick: the owner refused every
      way", "no pick: nothing to brainstorm"), or "no brainstorm ran": the questions on the thing
