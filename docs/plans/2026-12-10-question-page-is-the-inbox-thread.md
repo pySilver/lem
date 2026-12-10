@@ -107,10 +107,15 @@ After:
    fix says how the owner starts it (the words of `lem doctor`'s Inbox row) (criterion 9). The put's
    `say` for an `at_mac` ask is one line with the thread's link and the page's command, `lem ask
    page SLUG ID`, and none of the questions, so he does not read them twice (criterion 7). Its
-   explainer link is the Inbox's, the board's tailnet address, as for every Inbox ask. The text of
+   explainer link is the Inbox's, the board's tailnet address, as for every Inbox ask. That link is
+   chosen where the text is stored, before the write places the ask (`recorded.written` calls
+   `explained.shown`, which reads `place.talk` alone today): both read one rule of the place, by
+   the task and the ask's kind, so a talk's page stores the Inbox's link and its text and its place
+   never differ (question 10 of the plan talk). The text of
    an `at_mac` ask needs none of the parts an ask past his yes needs (`Agreed:`, `Holds up:`): it is
    still a talk's. Serves criteria 1, 6, 7 and 9. Expected files: `src/lem/model/asks/place.py`,
    `src/lem/model/asks/placed.py`, `src/lem/app/asks/put.py`, `src/lem/app/asks/inbox.py`,
+   `src/lem/app/asks/explained.py`, `src/lem/app/asks/recorded.py`,
    `src/lem/records/asks.py`, the check of the parts past his yes (`src/lem/app/asks/checked.py`
    or the model it calls), and their unit tests under `tests/unit/asks/`.
 2. **The thread alone over the session.** `lem ask page SLUG ID` for an `at_mac` ask opens no
