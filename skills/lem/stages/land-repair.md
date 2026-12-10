@@ -117,8 +117,8 @@ is the owner's decision only.
   must-fix, and each should that is cheap, with a test for what was wrong, and each cheap entry in
   a commit of its own, which it names in its reply by its id. Then `lem land next SLUG` names the
   checks and the next round, which is a round of the review tool at the least. After his repair at
-  the review's stop, add to its paths each item its `next.why` names: the builder removes the item of
-  each must-fix it fixes.
+  the review's stop, add to its paths each item its `next.why` names. The builder removes an item
+  named there when it fixes that item's finding.
 - *nobody answered*: that is no review. `next` names `read` once more: start the review agent on the
   new brief. A review agent that ended with no files of its own (it died, or hit a limit itself)
   wrote no record, and with none the attempt is not counted: you write the record at the brief's

@@ -52,7 +52,7 @@ lem land next SLUG
 lem land STEP SLUG
 ```
 
-Each step is one command. It prints one JSON document: `ok`, its `result`, a `say` for the owner
+Each command prints one JSON document: `ok`, its `result`, a `say` for the owner
 when it has one, and `next`, the command to run, the agent to start, or the wait and its `why`.
 When it may not run it exits 1 with a `refusal`: a `code`, the `why` and the `fix`.
 `lem land next SLUG` names the step that is due and why, from the task's record and from what

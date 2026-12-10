@@ -9,6 +9,7 @@ rule's other inputs are unit cases (`tests/unit/landing/test_stop_merge.py`)."""
 from typing import TYPE_CHECKING
 
 import pytest
+from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.harness import FakeHarness
@@ -26,8 +27,14 @@ from lem.records.holds import Blocked
 from lem.records.landing.record import Landing
 from lem.store import tasks
 from unit.landing.test_review_stop import SLUG, WHY
-from unit.landing.test_stop_merge import ITEMS, MESSAGE, stopped
-from unit.landing.worlds import BRANCH
+from unit.landing.test_stop_merge import (
+    GREEN_ITEM,
+    ITEMS,
+    MESSAGE,
+    PICTURES_ITEM,
+    stopped,
+)
+from unit.landing.worlds import BRANCH, MOMENT
 from unit.task.spaces import SETTINGS, workspace
 
 if TYPE_CHECKING:
@@ -37,12 +44,23 @@ if TYPE_CHECKING:
 
 SAID = "the branch is frozen by a rule of the team"
 HOOK = f"#!/bin/sh\necho '{SAID}' >&2\nexit 1\n"
+EXISTING = (
+    b"---\nworth: later\nwhere: src/lem/model/landing/green.py:changed\n---\n"
+    b"# an open change ask does not stop a green pull request\n\n"
+    b"changed leaves out every change for which owners_change is true\n"
+)
 
 
-def landed(tmp_path: Path) -> tuple[RealRepo, Workspace, str]:
+def landed(
+    tmp_path: Path, extra: dict[str, bytes] | None = None
+) -> tuple[RealRepo, Workspace, str]:
     """A repository whose `main` is on origin, the task's branch one commit over it in its
     worktree, and the task stopped at round 3 with that commit reviewed."""
-    files = {"login.py": b"enabled = True\n", ".lem/settings.toml": SETTINGS.encode()}
+    files = {
+        "login.py": b"enabled = True\n",
+        ".lem/settings.toml": SETTINGS.encode(),
+        **(extra or {}),
+    }
     repo = RealRepo.init(tmp_path / "repo", files)
     space = workspace(repo.checkout)
     path = where.worktree(space, SLUG)
@@ -112,3 +130,68 @@ def test_criterion_8_a_push_origin_refuses_merges_nothing_and_the_hold_says_gits
     ]
     assert after.task.hold is None
     assert [one.path for one in landing.filed] == list(ITEMS)
+
+
+def refused_push(repo: RealRepo, space: Workspace, ports: wiring.Ports) -> None:
+    """Leave the filed items on the branch after origin refuses its push."""
+    hook = repo.origin / "hooks" / "pre-receive"
+    hook.write_text(HOOK)
+    hook.chmod(0o755)
+    with pytest.raises(Refusal) as error:
+        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    assert error.value.code == "git-refused"
+    hook.unlink()
+
+
+@pytest.mark.parametrize("rebase", [False, True])
+def test_repair_after_a_refused_push_still_needs_the_fix_after_no_code_change(
+    tmp_path: Path, *, rebase: bool
+) -> None:
+    from lem.app.landing.world import gather
+    from lem.model.landing import review_fix
+
+    repo, space, _ = landed(tmp_path)
+    ports = ports_of(repo, tmp_path / "home")
+    refused_push(repo, space, ports)
+    stop_answer.run(space.checkout, SLUG, 3, "repair", ports)
+    record = tasks.read(space.state, SLUG)
+    worktree = where.worktree(space, SLUG)
+    if rebase:
+        base = repo.outside_commit("main", {"new.py": b"an unrelated base change\n"})
+        run_git(worktree, "fetch", "--quiet", "origin")
+        run_git(worktree, "rebase", "--quiet", base)
+        landing = record.landing or Landing()
+        record = replace(
+            record,
+            landing=replace(
+                landing, archived=(*landing.archived, *landing.reviews), reviews=()
+            ),
+        )
+    else:
+        run_git(worktree, "commit", "--quiet", "--allow-empty", "-m", "test: no change")
+
+    seen = gather(ports, space, record, MOMENT, fetch=False)
+    assert review_fix.holds(record, seen).why == (
+        "the owner asked for the fix of review round 3 before another review"
+    )
+    write(worktree, {"login.py": b"enabled = user.is_active\n"})
+    run_git(worktree, "commit", "--quiet", "--all", "-m", "fix: require an active user")
+    fixed = gather(ports, space, record, MOMENT, fetch=False)
+    assert (
+        review_fix.holds(record, fixed).why
+        == "the branch changed after the stopped review"
+    )
+
+
+def test_repair_after_a_refused_push_keeps_an_existing_backlog_item(
+    tmp_path: Path,
+) -> None:
+    repo, space, _ = landed(tmp_path, {GREEN_ITEM: EXISTING})
+    ports = ports_of(repo, tmp_path / "home")
+    refused_push(repo, space, ports)
+    said = stop_answer.run(space.checkout, SLUG, 3, "repair", ports)
+    landing = tasks.read(space.state, SLUG).landing or Landing()
+    assert landing.answers[-1].kept_paths == (PICTURES_ITEM,)
+    assert said.following is not None
+    assert GREEN_ITEM not in (said.following.why or "")
+    assert GREEN_ITEM not in (said.say or "")

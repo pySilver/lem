@@ -8,8 +8,8 @@ then the request goes on to the owner, not green. It covers the tip it read, and
 The carry over a clean rebase is `model/landing/carry.py`'s, which the step `land-base` builds.
 The stop after review rounds that keep leaving a must-fix comes before this row and before the
 limit of two rounds (`review_stop.py`, `phases.preparing`); after the owner's answer "merge with
-the findings filed", the round it names holds the row, not green, while it covers the tip
-(`stop_merged.chosen`).
+the findings filed", the round it names holds the row, not green, while it covers the tip and
+meets the review floor (`stop_merged.chosen`).
 """
 
 from functools import partial
@@ -85,7 +85,10 @@ def holds(record: Record, world: World) -> Held | Due:
         return Held(why="the newest review covers this change, with no must-fix")
     merged = chosen(record, world)
     if merged is not None:
-        return merged
+        # The answer covers the must-fix of this round. The review floor still holds.
+        if len(left) == 1:
+            return merged
+        return Due(step=STEP, why=left[-1])
     floor = "full" if careful_words.after_proposal(record) else None
     gone = review_cover.gone_on(landing, left, floor=floor)
     return gone or Due(step=STEP, why=left[0])

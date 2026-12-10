@@ -29,17 +29,27 @@ def gathered(git: Git, path: Path, record: Record, world: World) -> World:
     found = review_run.repairing(landing)
     if found is None:
         return world
-    _, review = found
-    if review_fix.unchanged(landing, world, review):
-        return world
-    if git.tip(path, review.tip) is None:
+    answer, review = found
+    if (
+        review_fix.unchanged(landing, world, review)
+        or git.tip(path, review.tip) is None
+    ):
         return world
     tree = (
         git.merge_tree(path, world.base, review.tip)
         if world.base_in_tip
         else git.tree(path, review.tip)
     )
-    return replace(world, repair_same=tree == world.tree)
+    # A refused merge may have left its own item files on the branch.
+    if tree == world.tree or (
+        isinstance(tree, str)
+        and answer.kept_paths
+        and frozenset(answer.kept_paths).issuperset(
+            git.changed_paths(path, tree, world.tip)
+        )
+    ):
+        return replace(world, repair_same=True)
+    return world
 
 
 def following(state: Path, record: Record) -> Next | None:

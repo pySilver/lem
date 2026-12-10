@@ -42,7 +42,7 @@ from lem.records.landing.record import Landing, StopAnswer
 if TYPE_CHECKING:
     from lem.records.base import Moment, Sha
     from lem.records.landing.record import StopWord
-    from lem.records.landing.review import Reviewed
+    from lem.records.landing.review import Filed, Reviewed
     from lem.records.record import Record
 
 REPAIRED = (
@@ -126,10 +126,22 @@ def repaired(record: Record, number: int, now: Moment) -> Record:
         round=number,
         answer="repair",
         at=now,
-        kept_paths=stop_merged.filed(landing, review_run.rounds(landing)[number - 1]),
+        kept_paths=repair_items(landing, number, kept),
     )
     filed = replace(record, landing=replace(landing, filed=kept))
     return answered(filed, answer, REPAIRED.format(number))
+
+
+def repair_items(
+    landing: Landing, number: int, kept: tuple[Filed, ...]
+) -> tuple[str, ...]:
+    """The items the refused merge wrote and no other finding uses."""
+    checked = landing.checked
+    if checked is None:
+        return ()
+    written = set(checked.items_after).difference(one.path for one in kept)
+    review = review_run.rounds(landing)[number - 1]
+    return tuple(path for path in stop_merged.filed(landing, review) if path in written)
 
 
 def must_ids(landing: Landing, number: int) -> frozenset[str]:

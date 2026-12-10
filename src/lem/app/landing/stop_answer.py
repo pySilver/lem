@@ -30,6 +30,7 @@ from lem.app.tasks import drop_feature, release
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
 from lem.model.landing import phases, stop_answer
+from lem.records.landing.record import Landing
 from lem.store import places, steps, tasks
 
 if TYPE_CHECKING:
@@ -86,9 +87,10 @@ def repaired(state: Path, slug: str, number: int) -> Envelope:
             record.revision,
         )
     line = REPAIRED.format(round=number)
+    answer = (updated.landing or Landing()).answers[-1]
     return enveloped(
         updated.task,
-        line + stop_files.kept(record, number),
+        line + stop_files.kept(answer.kept_paths),
         following=review_repair.following(state, updated),
     )
 

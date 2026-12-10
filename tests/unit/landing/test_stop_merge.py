@@ -25,6 +25,7 @@ from lem.app.tasks import where as places_of_tasks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import (
+    checks,
     green,
     green_review,
     merge_approval,
@@ -353,16 +354,30 @@ def test_the_review_does_not_hold_by_his_answer_once_it_covers_no_longer() -> No
     assert phases.due(record, moved).step != "propose"
 
 
-def test_merge_keeps_an_independent_increase_in_the_review_floor() -> None:
+@pytest.mark.parametrize(
+    ("plan", "owner_careful", "floor"),
+    [(Plan(path="plan.md", tasks=4), None, "round"), (None, ANSWERED, "full")],
+)
+def test_merge_keeps_an_independent_increase_in_the_review_floor(
+    plan: Plan | None, owner_careful: Moment | None, floor: str
+) -> None:
     record = merged_record(TIP, AFTER)
     landing = record.landing or Landing()
     single = replace(landing.reviews[-1], floor="read", kind="read")
+    checked = replace(
+        CHECKED, tip=TIP, inputs=checks.inputs(RULES, plan.path if plan else None)
+    )
     record = replace(
         record,
-        landing=replace(landing, reviews=(single,)),
-        task=replace(record.task, plan=Plan(path="plan.md", tasks=4)),
+        landing=replace(landing, reviews=(single,), checked=checked),
+        task=replace(record.task, plan=plan, owner_careful=owner_careful),
     )
     now = after_items()
+    due = phases.due(record, now)
+    assert (due.step, due.why) == (
+        "read",
+        f"it was read, and this change gets {floor} at the least",
+    )
     proposed = propose.made(record, now, ())
     assert proposed.reason_keys is not None
     assert any(reason.kind == "uncovered" for reason in proposed.reason_keys)

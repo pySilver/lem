@@ -160,9 +160,6 @@ def said(record: Record, number: int) -> str:
     )
 
 
-def kept(record: Record, number: int) -> str:
-    """The words, after the line of the owner's repair of round `number`, of the items a
-    refused merge answer filed for its must-fix, which stay on the branch; empty with none."""
-    landing = record.landing or Landing()
-    paths = stop_merged.filed(landing, review_run.rounds(landing)[number - 1])
+def kept(paths: tuple[str, ...]) -> str:
+    """The words after the owner's repair for the items the refused merge wrote."""
     return KEPT.format(", ".join(paths)) if paths else ""
