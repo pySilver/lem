@@ -25,7 +25,7 @@ Size: full, because the change reaches the settings, the session's launch, the w
 9. `lem doctor` shows one row for each part that Codex needs and does not have, each with a command that I can copy to install it, and Lem changes no Codex setting by itself.
 10. When I answer 'Yes' in the Inbox to a question from a task that Codex runs, the answer reaches that task, the task goes on, and the question closes in the Inbox, as it does with Claude Code.
 11. A record that this release writes is still readable by the previous release, and this release reads the previous release's records as Claude Code sessions.
-12. Lem writes no new seat key into a settings file by itself: `lem init` on a Mac with Codex writes no Codex seat, and a project's settings file that names no new key loads on Lem 0.4.27 as before.
+12. Lem writes no new seat key into a settings file by itself: `lem init` on a Mac with Codex writes no Codex seat for the session, the planner or a worker, and a project's settings file that names no new key loads on Lem 0.4.27 as before.
 13. The proof runs before this task's own pull request: in `pySilver/lem-scratch`, a fast-track task and a standard-track task, each with every seat on Codex and no `claude` on the PATH of its session, reach a green pull request in agterm.
 14. The pages say that Codex can drive a task: `docs/install.md` gives the Codex install, `docs/settings.md` gives the seats with an example of each agent, and `README.md` and the landing page name Codex in one line beside Claude Code.
 15. The bullet "Claude Code and agterm first, and Codex for reviews" of `docs/rulings/rulings.md` says the owner's ruling of 2026-12-10: each seat can use its own agent and model, and agterm and Claude Code stay the default.
@@ -216,6 +216,9 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      the plan talk's mail arrive through the agterm mailbox recipe, and the talk's mail stays
      between the defender and the reviewer. It names the date and the Codex and agterm versions
      of the trial of task 6, which writes them.
+   - Every harness text that starts an investigator or a scout says that its seat's failure is
+     reported as `lem seat failed SLUG builder`, since `lem seat failed` takes the worker roles
+     `builder`, `tester` and `writer` only (task 1, decision 13).
    - `skills/lem/harness/claude-code.md`: the seat's `source` in `lem seat show SLUG ROLE`
      decides the start, as the cut's text does. A worker seat that a file of the settings names,
      on any agent and so also `claude/sonnet:low`, starts with `lem seat run` in the background,
@@ -328,6 +331,11 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      mailbox recipe), as the doctor rows give it.
    - `docs/settings.md`: the seats, each job, with an example of a Claude seat and a Codex seat,
      and that a team file with a new key needs this release on each Mac of the team.
+   - `docs/settings.md` also says today that `seats.planner` and `seats.session` take only
+     `claude`, and that the fallback stands in only for the reviewer, the planner or the merge
+     agent (its seats part and its table rows): both are false after task 1.
+   - `docs/backlog/a-codex-planner-in-the-plan-talk.md`: its step 1 is done by task 1 and its text
+     names `ROLES` of `seating.py`, which is gone; the item is removed or narrowed to what is left.
    - `README.md` and `landing/`: one line each that names Codex beside Claude Code.
    - `docs/rulings/rulings.md`: the bullet "Claude Code and agterm first, and Codex for reviews"
      takes his ruling of 2026-12-10 in its place, and its ledger row in `tests/ledger/rows.tsv`
@@ -472,10 +480,13 @@ each):
 5. **A settings file that names a new key is refused by Lem 0.4.27**, with its "unknown field"
    reason, and the docs say to update each Mac of a team first. Criterion 12 covers a file with
    no new key. Undo: new keys only in `.lem/settings.local.toml`.
-6. **In doubt: what `lem init` writes for the reviewer and the experts.** It writes a Codex
-   reviewer and a Codex expert today (`tests/unit/settings/test_init.py`), and the rulings say
-   "Codex is highly recommended"; criterion 12 says "writes no Codex seat". This decision climbs
-   the ladder after the plan talk, and the build follows its pick.
+6. **`lem init` keeps writing today's Codex reviewer and Codex expert on `--codex yes`**, and
+   writes no Codex seat for the session, the planner or a worker and no new key. Criterion 12's
+   example changed by record to say so (change 11, from decision 10): its rule, "no new seat key
+   by itself", stays. The ladder settled it at the dialectic (the gate held it, the newcomer and
+   the teammate had no pick between B and C and leaned against A, and the antithesis found no
+   break), so the pull request is not green for it. Undo: `lem init` writes no Codex seat, and
+   criterion 12 goes back to its approved words.
 7. **A worker's one write root outside the worktree and its git folders is its task's directory**,
    which Lem takes from the task's record; a brief's text grants nothing. The task directory is
    Lem's state, which git ignores; the explainer page of the landing and the report are written
