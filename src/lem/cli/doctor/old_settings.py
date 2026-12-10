@@ -71,14 +71,14 @@ def parked_in(look: Look, table: str, name: str) -> Row | None:
     return parked_row(table, shown) if table in files.read(path, shown) else None
 
 
-def parked_row(table: str, home: str) -> Row:
-    """The note of the table `table` in the file `home`, as a person writes it."""
+def parked_row(table: str, shown: str) -> Row:
+    """The note of the table `table` in the file `shown`, as a person writes it."""
     return Row(
         name=f"settings table [{table}]",
         need=OPTIONAL,
         found=False,
         detail=(
-            f"[{table}] in {home} has no effect now. The owner can remove it, and no other "
+            f"[{table}] in {shown} has no effect now. The owner can remove it, and no other "
             "setting takes its place."
         ),
         used_for="nothing: Lem loads the table and reads none of its keys",
