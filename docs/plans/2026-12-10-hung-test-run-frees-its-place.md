@@ -44,8 +44,13 @@ flowchart TD
 
 1. **The time limit of a test run that an agent starts** (criteria 1 to 5). `checks_group`
    gets a wait with a limit: past it, the run writes its line on standard error (criterion 2's
-   words, with `lem serial` in place of `lem fence` for a serial run), stops the command's group
-   as a stop does today (a term, 3 s, a kill, 3 s), and gives the exit 124. `fence_run.ran` and
+   words, with `lem serial` in place of `lem fence` for a serial run), stops the command's whole
+   group (`procs.stop_group` with `whole_group=True`, as a landing's command stops in
+   `checks_output.grouped`: a term, then a kill only for a group still there after the term's
+   grace), and gives the exit 124. The term's grace at the limit is longer than the whole stop of a
+   `lem serial` or `lem fence` nested in the command (a term, `GRACE`, a kill, `GRACE`), one second
+   more: so a nested wrapper, which holds its own command in a session of its own, ends that
+   command's group before the outer kill can reach the wrapper (question 1 of the talk). `fence_run.ran` and
    `checks_serial.ran` pass the limit unless the run is inside a run that holds a place
    (`checks_place.inside`, which `Gate.passed` reads first and returns on), so a run on a Mac
    with `load.slots = 0` gets the limit too (decision 5); a run inside a holder, such as a
@@ -60,6 +65,9 @@ flowchart TD
    and the runner of `tests/unit/landing/test_places.py` (import its `Machine` and fixtures or
    share them through a small helper module; no copy of the runner): one case for each criterion,
    each with a limit of a few seconds, never under one second, and the `REACH` bound for each event.
+   Criterion 1's case fences a shell line that starts a worker which ignores a term, beside a
+   `lem serial` whose command is such a worker too, and reads after the limit that no process of
+   either is left.
    Criterion 4's case holds a place in the test's own process, so that the `lem fence` it starts
    is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
    board's queue duty makes, before and after the limit.
@@ -96,6 +104,14 @@ flowchart TD
   test-runs-do-not-wait-behind-landings), so a 30-minute limit there is the owner's call. A hung
   landing command also holds a place with no end: the report names it as an outside defect, and
   the landing's polish pass files it.
+
+- **The stop at the limit waits for the whole group, with a term's grace of `2 × GRACE + 1`
+  seconds (7 s, an unmeasured estimate).** The stop of today (`whole_group=False`) sends the kill
+  as soon as the command's first process ended; a nested `lem serial` is then still in its own
+  stop of its command's session, and the kill ends it before that stop's kill, so a worker there
+  that ignores a term runs on with the place free. Criterion 1 asks that Lem stops "every process
+  it started". The stop of an agent's term keeps today's form: this task does not change it.
+  Undo: the old arguments of one call.
 
 ## What it will not verify
 
