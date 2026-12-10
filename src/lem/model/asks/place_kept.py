@@ -5,10 +5,9 @@ of it comes from the record, never from a word in force now, which moves no ques
 A request or an order keeps its place on the owner's hold (`OwnerHold.place`), but for a hold
 whose question a moved ask the Inbox took carries (`moved.py`): that question waits in the Inbox
 now, while the hold keeps its place, so that no other message of the server's goes out for it.
-The interview and
-the criteria keep it on the ask that carries the wait (`Ask.place`): for the criteria, the ask
-bound to the wait's question; for the interview, the newest ask that waits; never a moved ask
-whose receipt has not moved its questions yet (`moved.py`). Only while no such
+The interview and the criteria keep it on the ask that carries the wait (`Ask.place`): for the
+criteria, the ask bound to the wait's question; for the interview, the newest ask that waits;
+never a moved ask whose receipt has not moved its questions yet (`moved.py`). Only while no such
 ask waits does the rule of the moment say where the question will go (`place.talk_on`).
 """
 

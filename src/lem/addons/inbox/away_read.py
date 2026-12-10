@@ -5,7 +5,7 @@ and 9).
 The read is made at most once for the pass, and only when a workspace has a task whose talk could
 move (`moves.py`), so a pass with no talk question runs no `ioreg`. A read that failed is no
 fact (`ports/mac.py`, `Unread`): it moves nothing and withdraws nothing, and the log has its line
-once for each change of its words (`move_said.py`).
+once for each change of its words (`move_step.py`, `Said`).
 """
 
 from dataclasses import dataclass
