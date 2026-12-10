@@ -94,8 +94,11 @@ is read from the response the stream builds, or from a run whose interval the te
      with a link that leads out of the task gives "not found", and a plain name below the task gives
      the file (`src/lem/board/taskfile_read.py:read`, through the route of `board/taskfiles.py`).
      `taskfile_read.py` is not changed (decision 2). Each input has its file outside the task
-     there, so a read that escapes gets 200. The red runs: for `..` and for the link, the
-     containment check of `inside` taken out (`if root not in found.parents: return None`); for
+     there, so a read that escapes gets 200. The red runs: for `..`, the check of a leading `.` in
+     `read` (`any(part.startswith(".") for part in parts)`) and the containment check of `inside`
+     (`if root not in found.parents: return None`) taken out together, since `read` refuses `..`
+     before `inside` runs (the gate's pick on question 3 of the talk); for the link, the
+     containment check alone; for
      the absolute path, which two lines guard, that check taken out and the path joined whole in
      `read` (`root.joinpath(path)` in the place of the empty parts dropped), in one run. The
      report claims the row's failure, "no file outside the task's folder is read by any of the
@@ -169,7 +172,10 @@ is read from the response the stream builds, or from a run whose interval the te
      request is `MERGEABLE`, in one tick of `src/lem/board/duties/conflict.py:tick`: the open task
      gets no wake, and the landed task gets its end wake as
      `test_a_merge_wakes_the_tasks_session_once_while_its_worktree_stays` sets it up, which shows
-     that the tick saw the merge. The three kept tests do not change. The red runs, in
+     that the tick saw the merge. The three kept tests do not change. The row's "head" is the head
+     of a proposal: only `src/lem/model/landing/propose.py` makes a new proposal with its tip and
+     its moment, and `conflicted` keys the wake on the proposal's moment; the report says so (the
+     gate's pick on question 6 of the talk). The red runs, in
      `conflict.py:conflicted`: the check `wakes.since(...)` taken out (the first test), that check
      read from no moment in the place of `proposed.at` (the second), and `forge.conflicts`
      answered True (the new case and the guard).
@@ -177,7 +183,11 @@ is read from the response the stream builds, or from a run whose interval the te
    X086), and helpers in `tests/unit/board/duties/world.py` when a case needs one.
 4. **The load line and the server's start.** The kept tests of C201, and tests of their own:
    - C201: held by kept tests, with no new case. The row's three parts and their tests: a full
-     slot waits, `tests/unit/landing/test_two_counts.py::test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs`;
+     slot waits,
+     `tests/unit/landing/test_two_counts.py::test_a_test_run_behind_a_queued_landing_with_both_test_places_held_waits_behind_no_run`
+     and `tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends`
+     (the gate's pick on question 2 of the talk: each fills a count of the run's own kind, which
+     the place check `room.held >= room.places` of `checks_line.py:look` reads);
      "a landing goes first", which commit `a12b4f431` replaced on `main` with a count of places for
      each kind and no kind first (`src/lem/model/landing/checks_line.py:ours`, its docstring: "a
      test run is never behind a landing, nor a landing behind a test run"), so the rule in force is
@@ -208,7 +218,10 @@ is read from the response the stream builds, or from a run whose interval the te
    - X094, in the same file: the server's start drops the variables of the session that started it
      (`src/lem/board/opening.py:detached`, its pattern `SESSION`): an environment with
      `AGTERM_SESSION_ID`, `AGT_SOCKET`, `LEM_TASK`, `LEM_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` and
-     `PATH` keeps only `PATH`. The candidate's case expects variables of another terminal, which this
+     `PATH` loses each of the six names and keeps `PATH` and every other name with its value (the
+     gate's pick on question 9 of the talk: `detached` removes only the names of `SESSION`, and the
+     test's environment holds more than the seven it sets). The candidate's case expects variables
+     of another terminal, which this
      branch does not have. The case runs the start itself, `src/lem/board/server.py:run`, on an
      environment it sets (`monkeypatch.setenv`), with `listening.sockets` a stand-in that gives
      one socket bound to port 0 of 127.0.0.1 with no listen, `served` a stand-in that returns at
