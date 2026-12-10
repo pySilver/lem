@@ -48,6 +48,7 @@ flowchart TD
   B -->|"yes"| D{"Does the link end at a file whose folder exists?"}
   D -->|"yes"| E["The target is written, the link stays"]
   D -->|"no: a broken link or a loop"| F["Refused, nothing is written"]
+  D -->|"yes, but it is the team's file"| F
 ```
 
 ## How it holds the load
@@ -70,7 +71,8 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
    - C128: the run of "How it works", first red on the base, then the fix of decision 1. Two more
      cases: a `default` that leaves only Lem's line in a linked file writes that text into the
      target and keeps the link (no unlink); a broken link and a link loop are each refused with a
-     code, and the target's folder and the link stay as they were.
+     code, and the target's folder and the link stay as they were; a local file linked to the
+     checkout's `.lem/settings.toml` is refused, and the team's file keeps its bytes.
    - C129: `lem.kernel.folders.home_marked` and `lem.store.guard.writable` on a folder with a file
      of his and no marker: each refuses with `old-state`, and the folder holds his one file with
      its bytes. Read the two functions first; when another call claims a folder (the first task of
@@ -111,7 +113,17 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
 1. **The set writes through a link to its target and never removes a link.** It reads
    `os.readlink` with `Path.resolve(strict=True)`, writes the target with the same whole write and
    lock, and refuses with its own code a link it cannot follow (a loop, or a target whose folder is
-   not there), before anything is written. The candidate of 2026-12-10 (efdbb8b1e) also made the
+   not there), before anything is written. It also refuses, before anything is written, a link
+   whose target resolves to the checkout's team file (`places.TEAM`): the module's own contract
+   says that nothing writes the team's file, and a write through such a link would replace it
+   (question 1 of the plan talk). The failure it prevents: a local set rewrites the team's
+   committed file. Its input: `.lem/settings.local.toml` linked to `.lem/settings.toml` that holds
+   only a valid `[seats]` table, which both scopes accept, so `loaded_with` passes it. Realistic
+   here: rarely, as an owner's mistake, but nothing else stops it. Without it, the set leaves the
+   team's file changed in the working tree for the next commit. It sits on this decision (the
+   write through a link), which rests on criterion 2, and reaches one comparison in the set and
+   one case of task 1. A link to the home or machine file is not refused: the read of the local
+   scope already refuses a table that only those files take. The candidate of 2026-12-10 (efdbb8b1e) also made the
    missing folder with `mkdir` and added a lock on the target's folder; both are left out: a
    `mkdir` in a folder of his is a write that nobody asked for, and the folder lock guards an input
    nobody showed (the read of 2026-12-10, D2 and D3). The fix of defect f of the task
