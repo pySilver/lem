@@ -26,7 +26,7 @@ Size: full, because it removes nine commands and words of the owner with their c
    3. He reads two lines, each with the task, what waits, and the session or Inbox thread where he answers it.
    4. With nothing that waits, he reads "Nothing waits for you."
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_waiting_say.py::test_two_tasks_that_wait_are_two_lines_with_the_task_what_waits_and_where tests/unit/owner/test_waiting_say.py::test_with_nothing_that_waits_he_reads_that_nothing_waits tests/unit/owner/test_waiting_say.py::test_a_breaker_and_a_fact_go_to_the_inbox_thread_and_an_interview_to_the_session tests/unit/owner/test_waiting_say.py::test_the_command_says_the_lines` in `tests/unit/owner/test_waiting_say.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_fewer_commands_texts.py::test_criterion_1_a_bare_lem_says_the_lines_of_lem_waiting_and_none_of_its_own` in `tests/unit/owner/test_fewer_commands_texts.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_fewer_commands_texts.py::test_criterion_1_a_bare_lem_says_the_lines_of_lem_waiting_and_none_of_its_own tests/unit/owner/test_fewer_commands_texts.py::test_criterion_1_the_fast_tracks_one_line_waits_on_record_so_a_bare_lem_lists_it` in `tests/unit/owner/test_fewer_commands_texts.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_fewer_commands_docs.py::test_criterion_1_a_bare_lem_is_one_line_for_each_thing_that_waits` in `tests/unit/guides/test_fewer_commands_docs.py`
 2. The first questions of an interview are careful, which means a talk on the plan before any code and the full review before the merge, and the stop after the plan for his read, each with Lem's guess shown, which one answer keeps; build is the default, and the pull request says his two answers.
    1. The owner types `/lem the export keeps the gift notes in their order`.
@@ -45,7 +45,6 @@ Size: full, because it removes nine commands and words of the owner with their c
    4. The change gets the full review.
    5. The pull request says his "not careful", and that the plan made the task careful for the topic of how a customer is charged.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_fewer_commands_texts.py::test_criterion_3_his_not_careful_takes_the_topics_off_and_the_plan_and_review_still_call` in `tests/unit/owner/test_fewer_commands_texts.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_read_stop.py::test_a_read_again_with_no_careful_takes_the_careful_topics_off` in `tests/unit/task/test_read_stop.py`
 4. A request that Lem reads as one plain change asks one line before its builder starts, with the fast track and not careful as Lem's prediction, and the owner may also answer "careful", which keeps the one builder, gives the change the full review and makes its pull request not green, so its merge is his; the pull request says the fast track and his answer.
    1. The owner types `/lem the README says receive, not recieve`.
    2. Lem says "I read this as one plain change, not careful: the fast track. Go? (y / n / careful)".
@@ -57,7 +56,6 @@ Size: full, because it removes nine commands and words of the owner with their c
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_fewer_commands_docs.py::test_criterion_4_the_fast_track_asks_its_one_line_before_the_builder` in `tests/unit/guides/test_fewer_commands_docs.py`
 5. An autonomous task asks none of these questions: it takes Lem's prediction for each, and logs each as a decision of Lem's that the pull request lists. A task opened with `/lem new the export keeps the gift notes in their order --auto` runs not careful and builds after its plan, and its pull request names both decisions.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_fewer_commands_texts.py::test_criterion_5_an_autonomous_task_takes_each_guess_and_logs_it_as_lems` in `tests/unit/owner/test_fewer_commands_texts.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_read_stop.py::test_a_task_that_runs_without_the_owner_is_refused_the_stop` in `tests/unit/task/test_read_stop.py`
 6. The first line of a task names no command and says that the owner's own words correct the read; in the session of gift-note-in-export, his "make it careful" makes the task careful until its merge, the session says so in one line, and the pull request says that he made it careful.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_fewer_commands_texts.py::test_criterion_6_the_first_line_names_no_command_and_his_words_make_it_careful` in `tests/unit/owner/test_fewer_commands_texts.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_first_words.py::test_the_first_line_names_no_command_and_says_his_words_correct_it` in `tests/unit/task/test_first_words.py`
@@ -69,7 +67,7 @@ Size: full, because it removes nine commands and words of the owner with their c
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_fewer_commands_texts.py::test_criterion_7_no_text_for_agents_names_a_command_he_no_longer_learns` in `tests/unit/owner/test_fewer_commands_texts.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_fewer_commands_docs.py::test_criterion_7_no_page_a_visitor_reads_names_a_command_that_went` in `tests/unit/guides/test_fewer_commands_docs.py`
 8. A task that the owner parked with a release before this one still reads, and `/lem resume` brings it back; when Lem stops a task for him with a document (its circuit breaker), it offers two answers: help it go on, or drop the task.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_parked_record.py::test_criterion_8_the_breaker_that_comes_back_asks_help_or_drop tests/unit/task/test_parked_record.py::test_criterion_8_no_line_of_a_breaker_offers_the_park` in `tests/unit/task/test_parked_record.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_parked_record.py::test_criterion_8_the_breaker_that_comes_back_asks_help_or_drop tests/unit/task/test_parked_record.py::test_criterion_8_no_line_of_a_breaker_offers_the_park` in `tests/unit/task/test_parked_record.py`, `tests/unit/task/old/task-of-lem-0.4.27-parked.json`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_fewer_commands_texts.py::test_criterion_8_a_parked_task_resumes_and_a_breaker_offers_help_and_drop` in `tests/unit/owner/test_fewer_commands_texts.py`
 9. Lem sets no number for a session's compaction: a task's session starts with no `CLAUDE_CODE_AUTO_COMPACT_WINDOW` on its launch line, and Claude Code compacts it at its own number. A `~/.config/lem/machine.toml` that still holds `[handoff]` loads, and `lem doctor` names that table as one that does nothing.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_harness.py::test_the_launch_line_holds_no_compaction_word_whatever_the_machine_says` in `tests/contract/test_harness.py`
@@ -181,10 +179,11 @@ says; a tester of a later release takes the marks as they are.
    board's address); `review` and `merge` at the pull request's address; `session` and `stopped`
    by the command of its entry (`lem session open SLUG --why dead` or `--why stopped`), and
    `after_dropped` and `blocked` by the words their entries carry today. The list says when it is
-   not whole: the line of `sessions.said` when `sessions.known` is false, and the line of
-   `forge.said` when it is there, each after the rows. "Nothing waits for you." is the `say` only
-   when `count` is 0 and both facts are known; with `count` 0 and either one unknown, the `say` is
-   "Nothing that Lem can see waits for you." and that fact's line. The read of the
+   not whole: the line of each task record that does not read, the line of `sessions.said` when
+   `sessions.known` is false, and the line of `forge.said` when it is there, each after the rows. "Nothing waits for you." is the `say` only
+   when `count` is 0, both facts are known and every task record reads; with `count` 0 and either
+   one unknown or a record that does not read, the `say` is "Nothing that Lem can see waits for
+   you." and those lines. The read of the
    request records his answer to the stop after the plan: `lem task read` takes `--plan-only` or
    `--build`, one Click flag pair (refused for an autonomous task, as `lem task open` refuses
    `--plan-only`). `--plan-only` sets `plan_only`; `--build` clears `plan_only` and
@@ -223,7 +222,10 @@ says; a tester of a later release takes the marks as they are.
    track", just before `spawn-builder`: every fast-track builder starts there (from step 8 of
    "The request" through "The fast track", step 2; from a queued task by `prompts/session.md`,
    "A queued task", step 3; from an investigation by `stages/investigate.md`, step 4, which goes on
-   with "The fast track"), so each path asks it once. It asks "I read this as one plain change,
+   with "The fast track"), so each path asks it once. It waits on record as the hold `owner:
+   request` of a read again with `--wait request`, while the task is still `shaping` or `queued`,
+   so that a bare `/lem` lists it and the guard of a stopped session does not watch it; a read
+   again with no `--wait` after his answer lifts it, and the move to `building` follows. It asks "I read this as one plain change,
    not careful: the fast track. Go? (y / n / careful)", unless the record already holds his
    answer to it (a decision of his on `whether the task is careful` in `lem decisions list
    SLUG`). With his careful word on record (his "make it careful" before the turn), the line is not
