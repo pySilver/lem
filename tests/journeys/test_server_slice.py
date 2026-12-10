@@ -1,7 +1,8 @@
 """The board server as a process of its own, in the test's own home folder of Lem, on a free
 port that is never the owner's: `lem serve run` serves the kanban and its stream and stops clean;
 `lem serve ensure` starts one server and keeps it, and another install replaces it only at a
-higher release, which `lem uninstall` of the first install leaves as it is and names to end;
+higher release, which `lem uninstall` of the first install leaves as it is and names to end,
+and once that server ended, the uninstall ends the first install's own server and frees its port;
 `lem serve restart` starts one where none runs and replaces one at the same address; the owner's
 two ports are refused before anything runs; and with a server of the release before this one in the home folder, every command leaves
 it and every file of the home folder as they are.
@@ -309,6 +310,18 @@ def test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when
     )
     assert listening(port)
     assert supervisor.running() == [replacing]
+
+    assert supervisor.same(replacing)
+    os.kill(replacing.pid, signal.SIGTERM)
+    assert supervisor.ended_within(WAIT)
+    mine = result(lem("serve", "ensure", cwd=repo, env=serving(env)))
+    assert mine["started"] is True
+    gone = result(lem("uninstall", "--yes", cwd=repo, env=serving(env)))
+    assert "the board server of this computer" in gone["removed"]
+    codes = [one["code"] for one in gone.get("failed", [])]
+    assert "uninstall-board" not in codes
+    assert not listening(port)
+    assert supervisor.ended_within(WAIT)
 
 
 def test_serve_restart_starts_a_new_server_at_the_same_address_and_one_where_none_runs(
