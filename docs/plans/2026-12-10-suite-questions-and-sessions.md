@@ -227,6 +227,81 @@ file (`tests/levels.py`, `case_files`).
    Files: `tests/journeys/test_real_inbox_and_terminal.py` (new), and the docstrings of the suite
    it uses.
 
+## Plan talk
+
+**Who argued the plan.** The reviewer: codex, GPT 6.2 Sol, effort high (its pane's status line),
+the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; one reviewer sat, with no stand-in. The
+defender: claude, Opus 5.5, effort high (its pane's status line). Two model families. Seven turns,
+in `talk-turns.md` of the task's folder; the bound is 62.
+
+**The list**, numbered as the reviewer gave it:
+
+1. The night journeys run in this task's own landing, against decision 1. Settled by a repair
+   (e7b29b865): decision 1 and "What it does not verify" say which landings run the journey file
+   (`tests/levels.py:chosen`, `case_files`). Settled by the two, not checked by the review.
+2. Where C183 gets its selected session, and what the red run does to his focus. A design choice.
+   The repair (e7b29b865) reads the selected session before the open, closes only the case's own
+   session with `when_unselected=False`, and selects back the session selected before when the
+   selection changed. Held a second time: the select back overrides his own click when he selects
+   another session during the case (`docs/rulings/rulings.md`, "A session that Lem opens never
+   takes the focus"; `adapters/terminal_agterm.py:AgtermTerminal.select`), and a failed decode in
+   `made_id` leaves the new session open with the case red. The defender refuted the second half
+   only. The two positions: the select back after any change (the plan as repaired), against a
+   select back only while the case's own session is the selected one. The ladder takes it after
+   the talk; decision 5 below is its pick.
+3. Why decision 3 refused the whole tree for every reader. Settled by a repair at the cause
+   (2627fcd74, `root`): decision 3 changed to a mark that may be unknown, which only the two closes
+   refuse. The reviewer's hold on the changed decision (the job close returns `closed=True` when
+   the adapter skips the close) was refuted: no realistic input reaches that race, and the
+   select-between-reads case is on `main` since 8cc7e5143 and 6381f086d, a defect outside this
+   task that the builder lists by rule 6 of `agents/lem-builder.md`. Closed, at the cause. Settled
+   by the two, not checked by the review.
+4. Which read Task 3's refusal covers (the adapter's second read faulted). Settled by the same
+   repair (2627fcd74, `root`): the adapter closes nothing while the mark is not `False`, and the
+   next look refuses. Closed, at the cause. Settled by the two, not checked by the review.
+5. C178 checked only the outbound request. Settled by a repair (e7b29b865): a real answer in the
+   case's own Inbox, read back with its `sent` state, answer and `sent_reply_id`. Settled by the
+   two, not checked by the review.
+6. C174 had no row for the server's own entries. Settled by a repair (fe6dd1ff7). Settled by the
+   two, not checked by the review.
+7. C171 could not tell a send from a message; the session refusal was not reached; X033's target.
+   Settled by a repair (fe6dd1ff7). Settled by the two, not checked by the review.
+8. C173 did not prove the retry. Settled by a repair (fe6dd1ff7). Settled by the two, not checked
+   by the review.
+9. C185 did not prove the look is inside the lock. Settled by a repair (fe6dd1ff7). Settled by the
+   two, not checked by the review.
+10. C182 counted removals, not close calls. Settled by a repair (fe6dd1ff7). Settled by the two,
+    not checked by the review.
+11. C175 had no ordinary wake that opens a session. Settled by a repair (fe6dd1ff7); the
+    reviewer's hold (`status` is the guard's wake) was refuted: the row's target is
+    `app/sessions/waking.py:stays`, which returns False for `status`. Settled by the two, not
+    checked by the review.
+12. C177's later Yes was text only. Settled by a repair (fe6dd1ff7). Settled by the two, not
+    checked by the review.
+13. C170 had no positive result, and `put_ask` refuses the alone result. Settled by a repair
+    (fe6dd1ff7). Settled by the two, not checked by the review.
+14. X081 could take its keys from the test. Settled by a repair (fe6dd1ff7). Settled by the two,
+    not checked by the review.
+15. X079 started with the ignore file there. Settled by a repair (fe6dd1ff7). Settled by the two,
+    not checked by the review.
+
+**Mechanisms a repair added.** The refusal of an unknown selected mark in the job's close
+(`app/sessions/closing_job.py:closed`), beside the task's close that criterion 2 names: it sits on
+decision 3 as changed by question 3, which rests on criterion 2; the reviewer's word: closed, at
+the cause.
+
+**Raised, not argued.** C182's server tick cannot reach the guard on a task with an owner hold:
+`board/duties/guard.py:tick` leaves out every held task before it calls the guard (place: task 3,
+C182).
+
+**Refused as unpriced.** None.
+
+**What changed in the plan.** Task 1: C170, C171 with X033, C177 and X081 (questions 7, 12, 13,
+14). Task 2: C173, C174, C175 and C185 (questions 6, 8, 9, 11). Task 3: C182, C184 with criterion
+2's case, X079, and its files (questions 3, 4, 10, 15). Task 4: C178 and C183 (questions 2, 5).
+The chart of "How it works" (questions 3, 4). Decision 1 and "What it does not verify" (question
+1). Decision 3 (questions 3, 4). Decision 5 (question 2, the ladder's pick).
+
 ## Decisions
 
 1. **The night rows are journeys.** C178, C179 and C183 say `night`. The contract level is one of
