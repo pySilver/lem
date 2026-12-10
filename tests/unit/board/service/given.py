@@ -1,5 +1,6 @@
-"""The board's app over one workspace, through Starlette's test client: the main listener, and the
-door on a port of its own when a case opens it. No server, no socket, no network."""
+"""The board's app over one workspace, through Starlette's test client or one ASGI call of the
+app (`asked`): the main listener, and the door on a port of its own when a case opens it. No
+server, no socket, no network."""
 
 import os
 from dataclasses import dataclass, field
