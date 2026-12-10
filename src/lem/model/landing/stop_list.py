@@ -14,13 +14,19 @@ as `propose` takes it. A later write of the same round's hold (`lem land stop`, 
 refused answer, `stop_answer.held_again`) keeps the first list, and a round with no list (one
 that a build of `main` before the list recorded) gets none later: his answer to it approves the
 must-fix only.
+
+Both places of his answer show the list in the same words (`said`): the Inbox message
+(`addons/inbox/stop_parts.py`) and the stop's one line in the session
+(`app/landing/review_stop.told`), so that a Merge typed in the session approves no reason the
+line did not show him.
 """
 
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import green, propose_careful, review_run
+from lem.model.landing import green, green_words, propose_careful, review_run
+from lem.records.decisions import Taken
 from lem.records.landing.record import Landing, Listed, StopList
 
 if TYPE_CHECKING:
@@ -72,3 +78,39 @@ def keys(landing: Landing, number: int) -> tuple[ReasonKey, ...] | None:
     if listed is None:
         return None
     return tuple(reason.key for reason in listed.reasons)
+
+
+def said(record: Record, listed: StopList | None) -> tuple[str, ...]:
+    """Each reason but the must-fix on the list `listed`, in its order, on one line: a decision
+    of Lem's as "decision N, taken by WHO: PICK", any other in its own words; none with no
+    list. The must-fix has its own words in each place, with its places in the code."""
+    reasons = () if listed is None else listed.reasons
+    return tuple(filter(None, (reason_of(record, one) for one in reasons)))
+
+
+def reason_of(record: Record, listed: Listed) -> str | None:
+    """One reason of the list on one line; None for the must-fix, and for a key whose words
+    another reason says."""
+    key = listed.key
+    if key.kind == "must-fix" or listed.text is None:
+        return None
+    decision = decided(record, key.subject) if key.kind == "decision" else None
+    if decision is None:
+        return one_line(listed.text)
+    taken = green_words.taken_by(decision)
+    return f"decision {decision.id}, taken by {taken}: {one_line(decision.chose)}"
+
+
+def decided(record: Record, subject: str | None) -> Taken | None:
+    """The decision of the record whose id a reason's key names as its subject."""
+    found = (
+        one
+        for one in record.task.decisions
+        if isinstance(one, Taken) and str(one.id) == subject
+    )
+    return next(found, None)
+
+
+def one_line(text: str) -> str:
+    """`text` on one line, its spaces and line breaks one space each."""
+    return " ".join(text.split())

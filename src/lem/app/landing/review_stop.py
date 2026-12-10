@@ -11,7 +11,9 @@ whose write made none gets none (`model/landing/stop_list.py`); with the hold
 of the stop's round already on the task it changes nothing; and it refuses when the rule does not
 stop the task, or when another hold comes first (`model/landing/review_stop.refused`). The
 hold's one place is the board's server's message in the owner's Inbox, so the command's `say` is
-the one line the session shows, as `checks_repair.py`'s: the stop in plain words, the commit the
+the one line the session shows, as `checks_repair.py`'s: the stop in plain words, each other reason
+the pull request is not green on the stop's list in the words of the Inbox message
+(`stop_list.said`), since his Merge typed in the session approves each of them, the commit the
 stop's round reviewed with the path of its diff in the task's folder, which both commands that
 write the hold write (`stop_diff.py`; `lem land stop` when the file is not there and the task's
 worktree is), the board's address of the task's thread (`link`, which the command line reads),
@@ -26,8 +28,9 @@ from lem.app.landing import say, stop_diff
 from lem.app.tasks import bases, ports, release, where
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope
-from lem.model.landing import phases, review_stop
+from lem.model.landing import phases, review_stop, stop_list
 from lem.model.owner import inbox_line
+from lem.records.landing.record import Landing
 from lem.store import places, steps, tasks
 
 if TYPE_CHECKING:
@@ -42,13 +45,24 @@ if TYPE_CHECKING:
 STEP = "land stop"
 
 
-def line(slug: str, why: str, link: str | None, diff: str | None = None) -> str:
-    """The one line of the stop's wait, whose hold says `why`, with the sentence `diff` that
-    names the commit he answers and its diff's path (`stop_diff.said`), and the board's
-    address `link` of its thread."""
-    what = f"The landing of {slug} waits for the owner: {why}"
+def line(
+    slug: str,
+    why: str,
+    link: str | None,
+    diff: str | None = None,
+    reasons: tuple[str, ...] = (),
+) -> str:
+    """The one line of the stop's wait, whose hold says `why`, with each other reason the pull
+    request is not green on the stop's list in the words of the Inbox message (`reasons`,
+    `stop_list.said`), the sentence `diff` that names the commit he answers and its diff's
+    path (`stop_diff.said`), and the board's address `link` of its thread."""
+    parts = [f"The landing of {slug} waits for the owner: {why}"]
+    if reasons:
+        listed = "; ".join(reasons)
+        parts.append(f"The other reasons the pull request is not green: {listed}")
     if diff is not None:
-        what = f"{inbox_line.sentence(what)} {diff}"
+        parts.append(diff)
+    what = " ".join(inbox_line.sentence(one) for one in parts)
     return inbox_line.line(what, slug, link)
 
 
@@ -64,7 +78,8 @@ def said(folder: Path, slug: str, at: Moment, link: str | None) -> str | None:
 
 
 def told(workspace: places.Workspace, record: Record, link: str | None) -> str | None:
-    """The stop's one line while its hold is on the task of `record`, with the commit he
+    """The stop's one line while its hold is on the task of `record`, with each other reason
+    on the stop's list, which his Merge typed in the session approves too, and the commit he
     answers and its diff's path when the diff is in the task's folder; None with no such
     hold."""
     hold = review_stop.waiting(record.task)
@@ -72,7 +87,8 @@ def told(workspace: places.Workspace, record: Record, link: str | None) -> str |
         return None
     slug = record.task.slug
     named = stop_diff.said(places.task_folder(workspace.state, slug), record)
-    return line(slug, hold.why, link, named)
+    listed = stop_list.current(record.landing or Landing())
+    return line(slug, hold.why, link, named, stop_list.said(record, listed))
 
 
 def diffed(context: frame.Context, record: Record) -> None:

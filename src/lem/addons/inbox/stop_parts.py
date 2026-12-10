@@ -24,9 +24,8 @@ from typing import TYPE_CHECKING
 
 from lem.addons.inbox import framed, review_hold, shown
 from lem.app.landing import review_files, stop_diff
-from lem.model.landing import green_words, review_run, review_stop, stop_list
+from lem.model.landing import review_run, review_stop, stop_list
 from lem.model.owner.verbs import capital
-from lem.records.decisions import Taken
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -35,7 +34,6 @@ if TYPE_CHECKING:
     from lem.addons.inbox.parts import Attached
     from lem.addons.inbox.source import RowFacts
     from lem.records.holds import Blocked
-    from lem.records.landing.record import Listed
     from lem.records.landing.review import Finding
     from lem.records.record import Record
 
@@ -122,40 +120,16 @@ def opened(number: int, landing: Landing, report: str | None) -> str:
 
 def others(record: Record, number: int) -> tuple[str, ...]:
     """The part of each reason but the must-fix on the list of round `number`, in the list's
-    order; none for a round with no list, or with no other reason."""
+    order and in the words of the session's line (`stop_list.said`); none for a round with no
+    list, or with no other reason."""
     listed = stop_list.of_round(record.landing or Landing(), number)
-    reasons = () if listed is None else listed.reasons
-    said = tuple(filter(None, (reason_of(record, one) for one in reasons)))
+    said = stop_list.said(record, listed)
     if not said:
         return ()
     shown_lines = "\n".join(f"- {one}" for one in said)
     return (
         f"The other reasons the pull request is not green at round {number}:\n\n{shown_lines}",
     )
-
-
-def reason_of(record: Record, listed: Listed) -> str | None:
-    """One reason of the list on one line: a decision of Lem's as "decision N, taken by WHO:
-    PICK", any other in its own words; None for the must-fix, which its own part gives, and
-    for a key whose words another reason says."""
-    key = listed.key
-    if key.kind == "must-fix" or listed.text is None:
-        return None
-    decision = decided(record, key.subject) if key.kind == "decision" else None
-    if decision is None:
-        return one_line(listed.text)
-    taken = green_words.taken_by(decision)
-    return f"decision {decision.id}, taken by {taken}: {one_line(decision.chose)}"
-
-
-def decided(record: Record, subject: str | None) -> Taken | None:
-    """The decision of the record whose id a reason's key names as its subject."""
-    found = (
-        one
-        for one in record.task.decisions
-        if isinstance(one, Taken) and str(one.id) == subject
-    )
-    return next(found, None)
 
 
 def change(record: Record, attached: Attached | None) -> tuple[str, ...]:

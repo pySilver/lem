@@ -288,8 +288,8 @@ must-fix count of each round: "3 rounds in a row: 11, 9, 2". Then it gives each 
 its place in the code. Then it gives each other reason why the pull request is not green, such as
 "decision 3, taken by the dialectic: keep the notes in the order of their dates". Last, it names the
 commit that the round reviewed, and attaches the diff of that commit against the base. The line of
-the stop in the session of the task gives the path of this diff too. When your Inbox refuses the
-file, the message says that it is missing. Lem recommends no option.
+the stop in the session of the task also gives each of these other reasons and the path of this
+diff. When your Inbox refuses the file, the message says that it is missing. Lem recommends no option.
 
 Answer in its thread in the Inbox, or type your answer in the session of the task:
 
