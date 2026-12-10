@@ -12,21 +12,21 @@ from lem.board.views.panel.shown import shown
 from lem.board.views.panel.waiting import waits_for
 
 if TYPE_CHECKING:
-    from lem.board.views.world import Seen
+    from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
     from lem.records.landing.record import Landing, Pull
 
 PULL = "code-pull-request"
 
 
-def key_line(seen: Seen, rows: Rows) -> KeyLine | None:
-    """The pull request with green or not green, else what the task waits for, else its
-    newest state's line."""
+def key_line(world: World, seen: Seen, rows: Rows) -> KeyLine | None:
+    """The pull request with green or not green, else what the task of `seen` in `world`
+    waits for, else its newest state's line."""
     record = seen.record
     pull = pull_of(record)
     if pull is not None:
         return pulled(pull, record.landing)
-    waiting = waits_for(seen, rows)
+    waiting = waits_for(world, seen, rows)
     if waiting is not None and waiting.yours:
         return KeyLine(look="you", icon="circle-question", text=waiting.text)
     if waiting is not None:

@@ -167,7 +167,8 @@ handoff --when-unselected` with `run-in-background`. NAME stays `queued`.
 
 ## The end
 
-When the last part ended, the board's server gives NAME its turn, `lem: NAME queue`, and its
+When the last part ended and no checks or test runs wait on this machine, the board's server gives
+NAME its turn, `lem: NAME queue`, and its
 session takes it as any queued task whose lead comes next: step 8 of "The request", the standard
 track from a complete request, and you are the lead of the end. A read keeps the parts in NAME's
 `after`, where its landing finds them, and lifts the queue only once each part landed or was

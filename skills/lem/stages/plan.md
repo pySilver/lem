@@ -22,7 +22,7 @@ Take `TYPE`, `WHY` and each `--careful` topic from `shape` in `lem task show SLU
 who wrote the request. Keep any other dependencies and the owner's `--order`. End the lead's span with `lem task span SLUG lead end`, then
 write `report.md` as `stages/build.md` gives it and `handoff.md`, and close this session as step 7
 of "The request" (`stages/new.md`) says. `lem task may-start` keeps the task in the queue until
-that task is landed or answered, and the board's server opens its session then, or wakes it when
+that task is landed or answered, and once no checks or test runs wait on this machine the board's server opens its session, or wakes it when
 it still runs; its lead finds the base with the other task's change in it. When that task is
 dropped, it stays queued for the owner's word (step 7 of "The request"). A dropped task is no task
 to queue behind again: what a task started past a dropped task still needs of it, its plan builds

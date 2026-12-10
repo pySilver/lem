@@ -134,6 +134,7 @@ def look_of(
         stop=sessions.stop_of(here, record, session),
         worktree=here.worktree(slug) is not None,
         conflict=forge.conflicts(seen, record),
+        turned=sessions.turned(here, record),
         basis=basis,
         read_after_refusal=read_order.after_refusal(record, basis.tree),
     )

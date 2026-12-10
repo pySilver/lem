@@ -26,7 +26,7 @@ def head(world: World, seen: Seen, rows: Rows, standing: Standing) -> TaskHead:
         back=shown.view_href(world.viewer.base, world.viewer.view),
         pill=pill(world, seen, standing),
         title=title,
-        key_line=keyline.key_line(seen, rows),
+        key_line=keyline.key_line(world, seen, rows),
         acts=acts.head_acts(world, seen),
         ask=ask,
         facts=facts.facts(world, seen, rows, standing),

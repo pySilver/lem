@@ -310,9 +310,10 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
 
    Write `handoff.md` (`prompts/session.md`, "A change of phase"), and close this session, `lem
    session close SLUG --why handoff --when-unselected` with `run-in-background`. When that task is
-   `landed` or `answered`, the board's server opens the task's session, or wakes it when it still
-   runs, and the session goes on where it stopped (`prompts/session.md`, "What comes next"), so it
-   builds on what the earlier one changed. When that task is dropped, the result it waited for
+   `landed` or `answered` and no checks or test runs wait on this machine, the board's server
+   opens the task's session, or wakes it when it still runs, and the session goes on where it
+   stopped (`prompts/session.md`, "What comes next"), so it builds on what the earlier one
+   changed. When that task is dropped, the result it waited for
    never comes: it stays `queued`, no session opens for it, and the owner says whether it starts
    without that result or is dropped too. Its row of "Waits for you" names his two words, "start
    SLUG now" and `/lem drop SLUG`, which he types in any Lem session of this repository. `lem

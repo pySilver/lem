@@ -7,7 +7,8 @@ unanswered. The list skips the row when it cannot tell if the session lives, and
 task. An open task needs its session to restore a review stop, start the merge agent's read, or
 run a new round (`relands` in `merging.py`: a read asked another round, the owner's merge stands on
 a moved base, his careful word came after the proposal, or a builder closes a gap the read names).
-A queued task needs one once all the tasks it waits for landed or were answered. A landed or
+A queued task needs one once the board's server gave it its turn (`turned`): before that, the step
+is the server's, which waits for the tasks before it and for an empty load line. A landed or
 dropped task needs one while its worktree is there, since its cleanup is the session's, unless the
 board's server takes it by the rule of who takes a due step (`model/owner/due.py`).
 """
@@ -22,7 +23,7 @@ from lem.model.owner.merging import RELANDS, merge_wait
 from lem.records.holds import Parked
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Iterable, Mapping
 
     from lem.model.owner.looks import Look, Rows, Stop
     from lem.records.base import Moment
@@ -36,9 +37,11 @@ DEAF: Need = "deaf"
 GRACE = timedelta(minutes=2)
 ENDED = frozenset(("landed", "answered", "dropped"))
 CLEANED = frozenset(("landed", "dropped"))
-DONE = frozenset(("landed", "answered"))
 # The waits of an open task's merge that its own session answers (`merging.merge_wait`).
 SESSION_WAITS = frozenset(("reads", RELANDS))
+# The why of the open or the wake by which the board's server gives a queued task its turn
+# (`TURN` of `board/duties/queue.py`, which the model does not import).
+QUEUE = "queue"
 
 
 def need(look: Look, tasks: Mapping[str, Task], now: Moment) -> Need | None:
@@ -73,11 +76,16 @@ def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
             merge_wait(look) in SESSION_WAITS
         )
     if task.status == "queued":
-        return bool(task.after) and all(
-            before is not None and before.status in DONE
-            for before in map(tasks.get, task.after)
-        )
+        return look.turned
     return True
+
+
+def turned(task: Task, reached: Iterable[tuple[str, Moment]]) -> bool:
+    """Whether the board's server gave the queued task its turn: a `queue` open or wake of
+    its session at `Task.since` or after, of `reached`, the why and the moment of each open and
+    wake of its sessions."""
+    given = (at for why, at in reached if why == QUEUE)
+    return any(at >= task.since for at in given)
 
 
 def session_rows(look: Look, tasks: Mapping[str, Task], now: Moment) -> Rows:

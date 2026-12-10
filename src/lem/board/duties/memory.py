@@ -23,8 +23,8 @@ if TYPE_CHECKING:
 
 # How long a duty that failed waits before its next try. A guess (2026-11-21): long beside a
 # tick, so a call to agterm that is refused or gets no answer for some minutes does not run a
-# command every tick, and short beside the owner's day; the board's "no session" row tells him
-# meanwhile.
+# command every tick, and short beside the owner's day. The board names a failed start when
+# the task is queued, or shows a "no session" row for a task that needs its session.
 RETRY_SECONDS = 300
 RETRY = timedelta(seconds=RETRY_SECONDS)
 # How often a failure that comes again writes its traceback to the server's log, in seconds. A

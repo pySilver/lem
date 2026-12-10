@@ -98,8 +98,9 @@ class World:
     folder, the place, each task, whether the terminal could say which sessions live (None when
     it could, else why not), the backlog's read, the Inbox's record, the
     look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
-    does not read (`unread`), whether the tasks are examples, and the owner's word on the
-    machine ("busy" or "back", None with none), whose "busy" the sidebar's head shows."""
+    does not read (`unread`), the failed queue turns by task, whether the tasks are examples, and
+    the owner's word on the machine ("busy" or "back", None with none), whose "busy" the
+    sidebar's head shows."""
 
     viewer: Viewer
     clock: Clock
@@ -112,6 +113,7 @@ class World:
     forge: Forge = field(default_factory=Forge)
     problems: tuple[str, ...] = ()
     unread: tuple[str, ...] = ()
+    queue_failures: dict[str, str] = field(default_factory=dict)
     running: frozenset[str] = frozenset()
     demo: bool = False
     busy: Busy | None = None

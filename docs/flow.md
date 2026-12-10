@@ -158,3 +158,11 @@ landing. When the lock and a place are free, it takes both before the landings t
 A command of a task's agent that starts with an entry of
 [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a test run's
 place. Other commands, and tests in your own sessions, start at once.
+
+The board starts a queued task only when no Lem checks or test runs wait on your Mac.
+This includes all projects. A run waits for a free place or for the load.
+A landing also waits for 60 seconds after the last landing starts.
+So a queued task can wait when a place is free and the load is low.
+Your own start of a task does not wait for these runs.
+Until the board starts the task, its panel says "It starts when no checks or test runs wait on this Mac".
+If the start fails, the panel shows the cause. If a hold stops the start, the panel shows that hold.

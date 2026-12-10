@@ -1,5 +1,15 @@
 """A duty of the board server: the turn of a task queued after others, once each of them landed
-or was answered (`open … queue` and `wake … queue` of `serve.duties` on `main`).
+or was answered (`open … queue` and `wake … queue` of `serve.duties` on `main`), and while no
+run waits in the machine's load line.
+
+A turn, an open or a wake alike, waits while a run of any repository, a landing's checks or a
+test run, waits in the load line (`checks_queue.waits`): the line is read again just before each
+turn, and a run that waits ends the tick's turns, so a run that joined during the open of one
+queued task holds the turn of the next. A run whose process ended is no entry, and a run that
+lives holds the turn with no time limit. The read waits for `load.lock` 5 seconds at most;
+then no turn comes on that tick, and the board shows the problem `queue-line` until a read
+finishes or no turn is owed. A failed open or wake shows its cause on the board until the task
+gets its turn or no longer waits for it.
 
 The queued task gets one wake for its wait: its live session (the one its ask was typed in,
 which the owner may keep selected, so that its close never comes) gets the line, and with none
@@ -7,20 +17,23 @@ alive a session opens. A wait begins when the task became queued (`Task.since`),
 queued again behind another task waits anew. Only a `queue` wake or open since then is its
 turn: a feature's `sync` wakes while it waits (`sync.py`) never stand for its end. Nothing
 happens while the terminal cannot say which sessions live, and a queued task behind a dropped
-one waits for the owner's word. A record that does not read holds only the turn of a task
+one waits for the owner's word, but for a dropped part that a part also in its `after` went on
+from (`behind.waited`). A record that does not read holds only the turn of a task
 queued after it; the workspace page names it (decision 30).
 """
 
 from typing import TYPE_CHECKING
 
+from lem.app.landing import checks_gate, checks_queue
 from lem.app.owner import releases
 from lem.app.sessions import waking
 from lem.board.duties import wakes
-from lem.model.task.behind import STARTED
+from lem.kernel.errors import Fault
+from lem.model.task.behind import waited
 from lem.store import survey
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
 
     from lem.board.duties.context import Duty
     from lem.records.record import Record
@@ -28,32 +41,81 @@ if TYPE_CHECKING:
 
 # The wakes and opens that give a queued task its turn.
 TURN = ("queue",)
+# The board's problem of a read of the load line that waited its bound for `load.lock`.
+LINE = "queue-line"
+START = "queue-start:"
+PATIENCE = checks_queue.Patience()
 
 
-def tick(duty: Duty) -> None:
-    """Give its turn to each queued task whose tasks before it ended."""
+def tick(duty: Duty, patience: checks_queue.Patience = PATIENCE) -> None:
+    """Give its turn to each queued task whose tasks before it ended, while no run waits in
+    the machine's load line. A tick that gives each turn it owes, or owes none, leaves no
+    problem `LINE` on the board."""
     records = releases.with_stops(survey.records(duty.state).readable)
-    statuses = {record.task.slug: record.task.status for record in records}
-    owed = [record for record in records if turn(record, statuses)]
-    if not owed or not wakes.known(duty):
+    owed = [record for record in records if turn(record, records)]
+    forgotten(duty, owed)
+    if owed and not wakes.known(duty):
         return
-    for record in owed:
-        given(duty, record.task)
+    if all(given(duty, record.task, patience) for record in owed):
+        duty.kept.problems.pop(LINE, None)
 
 
-def given(duty: Duty, task: Task) -> None:
-    """Wake the queued task's session for its turn, once for its wait: the wake is on record
-    at the moment the wait began when that is later than the tick's, so the next tick finds
-    it."""
-    if not wakes.since(duty, task.slug, task.since, TURN):
-        aim = waking.Aim(why="queue", since=task.since)
-        wakes.aimed(duty, task.slug, aim)
+def given(duty: Duty, task: Task, patience: checks_queue.Patience) -> bool:
+    """Wake the queued task's session for its turn, once for its wait, when no run waits in
+    the load line; whether the tick's turns go on. The wake is on record at the moment the
+    wait began when that is later than the tick's, so the next tick finds it."""
+    if wakes.since(duty, task.slug, task.since, TURN):
+        duty.kept.problems.pop(f"{START}{task.slug}", None)
+        return True
+    if not clear(duty, patience):
+        return False
+    aim = waking.Aim(why="queue", since=task.since)
+    wakes.aimed(duty, task.slug, aim, problem=f"{START}{task.slug}")
+    return True
 
 
-def turn(record: Record, statuses: Mapping[str, str]) -> bool:
+def failures(problems: Mapping[str, str]) -> dict[str, str]:
+    """The failed queue turns by task, from the board's problems."""
+    return {
+        key.removeprefix(START): line
+        for key, line in problems.items()
+        if key.startswith(START)
+    }
+
+
+def forgotten(duty: Duty, owed: Sequence[Record]) -> None:
+    """Clear a start failure when no turn is due or a session already got that turn."""
+    waiting = {record.task.slug: record.task.since for record in owed}
+    for slug in failures(duty.kept.problems):
+        since = waiting.get(slug)
+        if since is None or wakes.since(duty, slug, since, TURN):
+            duty.kept.problems.pop(f"{START}{slug}", None)
+
+
+def clear(duty: Duty, patience: checks_queue.Patience) -> bool:
+    """Whether no run waits in the load line of Lem's home folder now. A read that waited its
+    bound for `load.lock` shows the problem `LINE`, and any read that finishes clears it."""
+    home = duty.here.home
+    if home is None:
+        raise Fault(f"the duties of {duty.name} have no home folder of Lem")
+    lock = home / checks_gate.LOCK
+    found = checks_queue.waits(home / checks_gate.LINE, lock, patience)
+    if found is None:
+        duty.show(
+            LINE,
+            f"the board's read of the load line waited {patience.bound:g} seconds for "
+            f"{lock}, so no queued task gets its turn now; the next look reads it again",
+        )
+        return False
+    duty.kept.problems.pop(LINE, None)
+    return not found
+
+
+def turn(record: Record, every: tuple[Record, ...]) -> bool:
     """Whether the queued task's turn came: it has no hold, and each task it is queued after
-    landed or was answered by a record that reads."""
+    landed or was answered by a record that reads, but one that went on in a resumed part
+    (`behind.waited`, the one rule the panel reads too)."""
     task = record.task
     if task.status != "queued" or task.hold is not None or not task.after:
         return False
-    return all(statuses.get(after) in STARTED for after in task.after)
+    return not waited(task, every)

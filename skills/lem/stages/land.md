@@ -508,6 +508,7 @@ SLUG builder end --job "JOB"` with the same job. The polish pass is the one buil
 takes only the end: `lem land gap` marks its start, and when its builder committed, the end
 comes after `lem land start` (`stages/land-again.md`).
 
-A task queued `after` this one starts by itself when this one is `landed` or `answered`: the
-board's server opens its session, or wakes it when it still runs. When this one is dropped, it
+A task queued `after` this one starts by itself when this one is `landed` or `answered` and no
+checks or test runs wait on this machine: the board's server opens its session, or wakes it when
+it still runs. When this one is dropped, it
 waits for the owner's word.
