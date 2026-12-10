@@ -144,8 +144,27 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      register as a lead, and the child's hooks are off, so nothing registers it. The child runs no
      load-fence hook, so a test command that the worker runs without the fence is not denied: the
      rule alone holds it, which the trial reads in the fence's count.
+   - The two `lem` commands that run a command they are given, `lem fence -- COMMAND` and `lem
+     serial -- COMMAND`, take their place outside the sandbox as before, then run that command
+     inside the worker's own write profile with the network on for it alone, when a Codex worker
+     started them (the ladder's pick on the plan talk's questions 1 and 8, by the dialectic). So
+     `lem fence -- sh -c 'echo x > MAIN/README.md'` is refused as the worker's own write is
+     (criterion 5), and a test that needs the network passes. Both reach the command through
+     `checks_group.exited` (`src/lem/app/landing/fence_run.py:168`,
+     `src/lem/app/landing/checks_serial.py:123`), which wraps it in `codex sandbox` with the profile
+     on the command line, as `lem seat run` gives it, read from the worker's environment; Lem
+     writes no Codex settings file. A probe of `codex sandbox` 0.176.0 with a command-line profile
+     refused a write outside its roots and let the network through with
+     `permissions.NAME.network.enabled=true` (the dialectic's thesis, 2026-12-10, on plain folders,
+     not a git worktree). A test that writes outside the profile, such as a tool's cache in the
+     home folder, fails in a Codex worker and passes in the landing's checks: its refusal says the
+     sandbox and the path in one line, so the builder reports it and does not mend the test.
    - The profile's measurement of the first bullet also runs, in `codex exec`, one `lem --repo
-     WORKTREE task move` and one `lem fence -- true` through the `lem` rule, and both write.
+     WORKTREE task move` and one `lem fence -- true` through the `lem` rule, and both write; one
+     `lem fence -- sh -c 'echo x > MAIN/README.md'`, which is refused; one `lem fence -- curl -sI
+     https://pypi.org`, which answers; and one `lem serial -- lem fence -- true`, whose inner fence
+     runs inside the sandbox and must take no lock (`src/lem/app/landing/checks_place.py`,
+     "inside").
    - A Claude worker that a Codex lead starts runs `claude -p` with neither `--restricted` nor
      `--safe-mode`, so it keeps the project's and the developer's `CLAUDE.md`, skills, plugins
      and hooks (criterion 4.2).
@@ -428,8 +447,10 @@ of `stages/plan.md`, step 5, and its pick is written into the plan below.
    at all and the same reach. The lessons ask a new mechanism to name the act it prevents; a
    builder that moves another task's branch against its brief is not an act Lem does. Undo: a
    snapshot of `refs/heads` before and after each Codex worker in `lem seat run`.
-3. **One Codex rule for all of `lem`**, the reach of `Bash(lem *)` of a Claude lead today. Undo: a
-   rule for each command.
+3. **One Codex rule for all of `lem`**, the reach of `Bash(lem *)` of a Claude lead today, except
+   the command that `lem fence` and `lem serial` run for a Codex worker, which goes back into the
+   worker's write profile with the network on (the plan talk's questions 1 and 8, settled by the
+   dialectic). Undo: a rule for each command, or the fence's command outside the sandbox again.
 4. **A Claude Code row of `lem doctor` is required only where a seat names Claude.** Undo: the rows
    are required again.
 5. **A settings file that names a new key is refused by Lem 0.4.27**, with its "unknown field"
