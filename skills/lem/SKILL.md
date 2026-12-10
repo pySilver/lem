@@ -89,7 +89,8 @@ part of one; a worktree with changes of its own, or in use, stays, as the task's
 you", and the server tries again until it can); after that cleanup it wakes a live session of the
 task for its own part, and it wakes a task's session for a pull request that became conflicting, opens the session of a queued task when the
 task it waited for landed or was answered and no checks or test runs Lem started, of any
-repository, wait on this machine for a place or for the load (or wakes it, when it still runs),
+repository, wait on this machine, for a place, for the load or for the gap between landing starts
+(or wakes it, when it still runs),
 and shows a task whose
 session is gone as "no session" for the owner. It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
