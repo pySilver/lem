@@ -3,6 +3,7 @@
 The child runs the test entry's real browser lock context without starting Chromium. A
 socket pauses it at each wait and inside the context. The same test reaches the landing
 gate on a revision where the browser level blocks on the lock without lending a place.
+The full run keeps its landing's place while it holds its machine lock.
 """
 
 import os
@@ -43,7 +44,7 @@ def paused(channel, edge):
     if not channel.recv(1):
         sys.exit(0)
 
-source, fd = sys.argv[1:]
+source, fd, full_lock = sys.argv[1:]
 with socket.socket(fileno=int(fd)) as channel:
     # Give the gate's gauges a pause that ends when the parent answers.
     sleep = time.sleep
@@ -66,18 +67,42 @@ with socket.socket(fileno=int(fd)) as channel:
                 paused(channel, b"w")
 
     sys.addaudithook(observe)
-    with entry.Run(stop=entry.Stop(), snapshots=[]).held("browser"):
-        paused(channel, b"b")
+    if full_lock:
+        import levels
+
+        def browser_child(run, name, chosen):
+            paused(channel, b"b")
+            counts = dict.fromkeys(levels.COUNTED, 0) | {"collected": 1, "passed": 1}
+            return levels.Ended(name, 0, counts)
+
+        levels.FULL_LOCK = Path(full_lock)
+        levels.full_levels = lambda here: [("browser", [])]
+        entry.Run.child = browser_child
+        sys.exit(entry.run_full([]))
+    else:
+        with entry.Run(stop=entry.Stop(), snapshots=[]).held("browser"):
+            paused(channel, b"b")
 """
 
 
 @contextmanager
-def browser_level(repo: Path) -> Generator[socket.socket]:
+def browser_level(
+    repo: Path, *, full_lock: Path | None = None
+) -> Generator[socket.socket]:
     """Run the browser lock context in a child and stop the child when the test ends."""
     parent, child = socket.socketpair()
     with parent, child:
         fd = child.fileno()
-        command = [sys.executable, "-I", "-B", "-c", RUN_BROWSER, str(ENTRY), str(fd)]
+        command = [
+            sys.executable,
+            "-I",
+            "-B",
+            "-c",
+            RUN_BROWSER,
+            str(ENTRY),
+            str(fd),
+            str(full_lock) if full_lock else "",
+        ]
         with subprocess.Popen(command, cwd=repo, pass_fds=(fd,)) as process:
             child.close()
             parent.settimeout(REACH)
@@ -105,21 +130,28 @@ def gate(slug: str, repo: Path, now: float) -> checks_gate.Gate:
     )
 
 
-def test_browser_level_lends_its_landing_place_and_returns_first(
+def checkout(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
+) -> tuple[Path, Path, Path]:
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
     monkeypatch.setenv("LEM_LANDING", f"{LANDING_B} r1")
     home = folders.home_for_writing(os.environ)
-    (home / "machine.toml").write_text("[load]\nstart = 40\nslots = 2\n")
     repo = tmp_path / "shop"
     subprocess.run(["git", "init", "-q", str(repo)], check=True)
     (repo / ".lem").mkdir()
     state = places.state_of(repo)
     tasks.create(state, record(LANDING_B, status="landing"))
     serial = places.locks_folder(state) / checks_serial.LOCK
+    (home / "places").mkdir()
+    return home, repo, serial
+
+
+def test_browser_level_lends_its_landing_place_and_returns_first(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home, repo, serial = checkout(tmp_path, monkeypatch)
+    (home / "machine.toml").write_text("[load]\nstart = 40\nslots = 2\n")
     spots = home / "places"
-    spots.mkdir()
     landing_c = gate("receipt", repo, 1000.0)
     # D looks after the minute between landing starts.
     landing_d = gate("refund", repo, 1061.0)
@@ -159,3 +191,40 @@ def test_browser_level_lends_its_landing_place_and_returns_first(
                 assert held is None
             after = landing_d.looked(home)
             assert (after.reason, after.held) == ("place", 2)
+
+
+def test_a_full_run_keeps_its_place_while_it_waits_for_the_browser(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    home, repo, serial = checkout(tmp_path, monkeypatch)
+    (home / "machine.toml").write_text("[load]\nstart = 0\nslots = 1\n")
+    queued = gate("receipt", repo, 1000.0)
+    full_lock = repo / "full-run.lock"
+
+    with ExitStack() as cleanup:
+        cleanup.callback(queued.freed)
+        cleanup.callback(queued.left)
+        place = cleanup.enter_context(locks.held(home / "places" / "1.lock"))
+        place.write(str(os.getpid()))
+        place.flush()
+        browser = cleanup.enter_context(locks.held(serial))
+
+        with browser_level(repo, full_lock=full_lock) as run:
+            assert run.recv(1) == b"w"
+            with locks.tried(full_lock) as held:
+                assert held is None
+            blocked = queued.looked(home)
+            assert (blocked.reason, blocked.held) == ("place", 1), blocked
+
+            browser.close()
+            run.sendall(b"+")
+            assert run.recv(1) == b"b"
+            with locks.tried(serial) as held:
+                assert held is None
+            run.sendall(b"+")
+            assert run.recv(1) == b""
+
+        with locks.tried(full_lock) as held:
+            assert held is not None
+        place.close()
+        assert queued.looked(home).go

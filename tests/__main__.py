@@ -30,10 +30,10 @@ words.py; a table or a text that does not read leaves the note out and fails not
 run's browser level and the landing's browser case files take the `lem serial` lock in the main
 checkout (`lem.app.landing.checks_serial`), so that two such runs never go at the same time on
 one machine. `--level browser` alone takes no lock, so that `lem serial` running it does not
-wait for itself. Under a landing's checks (`LEM_LANDING`), the wait for the browser lock lends
-the landing's place and takes it back with the lock (`lem.app.landing.checks_lend`). A SIGTERM
-or SIGINT ends the level that runs or the wait for a lock, starts no later level, and the last
-line says where the run stopped.
+wait for itself. `--level landing` under a landing's checks (`LEM_LANDING`) lends the place
+while it waits and takes it back with the lock (`lem.app.landing.checks_lend`). A full run
+keeps its place while it holds the full-run lock. A SIGTERM or SIGINT ends the level that runs
+or the wait for a lock, starts no later level, and the last line says where the run stopped.
 
 The last line of a landing ends with one more note that fails nothing: each sentence over 25
 words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
@@ -220,12 +220,13 @@ def browser_lock() -> Path:
 @dataclass
 class Run:
     """The levels of a full run or a landing, one after the other: how each ended, and how long
-    the run waited for the browser lock."""
+    the run waited for the browser lock. A full run keeps the machine's full-run lock."""
 
     stop: Stop
     snapshots: list[str]
     ended: list[levels_module.Ended] = field(default_factory=list)
     waited: float = 0.0
+    full: bool = field(default=False, kw_only=True)
 
     def level(self, name: str, chosen: list[str]) -> bool:
         """Run one level in a child and print its line; the browser level under its lock.
@@ -260,8 +261,8 @@ class Run:
     @contextmanager
     def held(self, name: str) -> Generator[None]:
         """The browser lock around the browser level, nothing around another; under a
-        landing, the wait lends the landing's place. A stop ends the wait, as it ends the wait for
-        the full run's lock: a blocking wait would go on."""
+        landing, the wait lends the place unless this run holds the full-run lock. A stop ends
+        either lock wait: a blocking wait would go on."""
         from lem.app.landing import checks_lender, checks_serial
 
         with ExitStack() as stack:
@@ -270,7 +271,9 @@ class Run:
                 started = time.monotonic()
                 self.stop.raising = True
                 try:
-                    lender = checks_lender.of_entry(os.environ, ROOT)
+                    lender = (
+                        None if self.full else checks_lender.of_entry(os.environ, ROOT)
+                    )
                     held = checks_serial.holding(browser_lock(), shown, lender)
                     stack.enter_context(held)
                 finally:
@@ -283,7 +286,7 @@ def run_levels(stop: Stop, snapshots: list[str]) -> int:
     """Run each level of a full run, one after the other, under the lock the caller holds."""
     import levels
 
-    run = Run(stop, snapshots)
+    run = Run(stop, snapshots, full=True)
     for name, chosen in levels.full_levels(HERE):
         if chosen is None and not stop.came():
             print(f"level {name}: no folder, not run", flush=True)
