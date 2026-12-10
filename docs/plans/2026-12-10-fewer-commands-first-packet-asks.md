@@ -97,8 +97,17 @@ Size: full, because it removes nine commands and words of the owner with their c
    prints a `say`: one line for each thing that waits, in the board's order, the task's name, what
    waits, and the task's session or its Inbox thread where he answers (`src/lem/model/owner/inbox_line.py`
    names a thread), or "Nothing waits for you." when `count` is 0. The read of the
-   request records his answer to the stop after the plan: `lem task read` takes `--plan-only`
-   (refused for an autonomous task, as `lem task open` refuses it) and a read again with no
+   request records his answer to the stop after the plan: `lem task read` takes `--plan-only` or
+   `--build`, one Click flag pair (refused for an autonomous task, as `lem task open` refuses
+   `--plan-only`). `--plan-only` sets `plan_only`; `--build` clears `plan_only` and
+   `plan_only_word`, as `lem task build` does; a read with neither keeps the record's stop as it is,
+   so a read again for another reason does not clear a stop he chose. The packet's prediction for
+   the stop is "stop" when the record already holds `plan_only` (the open's "plan only" of his
+   ask), else "build"; his answer passes the flag of his choice. The flag pair answers question 2
+   of the talk: without `--build` his "build" after a "plan only" ask cannot clear the open's
+   stop, and `stages/plan.md`, step 3, stops at the plan he said to build. It sits on this task's
+   decision that the read records the stop, which rests on criterion 2 ("build is the default").
+   And a read again with no
    `--careful` takes the careful topics off, as today. The first line of a task
    (`src/lem/model/task/first_words.py`, `correction`) names no command: "Wrong read? Say so
    here." in the task's own session, and the task's name with it in another. The criteria's board
