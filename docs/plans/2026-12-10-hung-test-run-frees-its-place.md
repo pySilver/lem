@@ -51,10 +51,16 @@ flowchart TD
    `lem serial` or `lem fence` nested in the command (a term, `GRACE`, a kill, `GRACE`), one second
    more: so a nested wrapper, which holds its own command in a session of its own, ends that
    command's group before the outer kill can reach the wrapper (question 1 of the talk). `fence_run.ran` and
-   `checks_serial.ran` pass the limit unless the run is inside a run that holds a place
-   (`checks_place.inside`, which `Gate.passed` reads first and returns on), so a run on a Mac
-   with `load.slots = 0` gets the limit too (decision 5); a run inside a holder, such as a
-   landing's serial step, passes none (criterion 4). The limit is
+   `checks_serial.ran` pass the limit unless the run is one of Lem's own: a command that Lem
+   started itself, or one under it, carries a mark in its environment, which
+   `procs.start_group` writes into the environment it passes (that is the one start of every
+   command of Lem's own checks: `checks_output.grouped` for a landing's and a sync's commands and
+   their serial step, `checks_red_run.exit_of`, `rebuild_run.ended` and `app/tasks/setup.py`). A
+   run with the mark, or inside a run that holds a place (`checks_place.inside`, which
+   `Gate.passed` reads first and returns on), passes no limit (criterion 4), also on a Mac with
+   `load.slots = 0`, where no landing holds a place (question 2 of the talk). Any other run gets
+   the limit, on a Mac with `load.slots = 0` too (decision 5). An agent's session is no command
+   of `procs.start_group`, so its runs carry no mark. The limit is
    one module constant of 1800 seconds, which the tests' runner sets short as it sets
    `checks_gate.LOOK`. The free of the place stays the one it is (`Gate.freed` in the `finally`).
    Correct the docstrings that the limit makes false: `fence_run.py`, `checks_serial.py`,
@@ -68,8 +74,11 @@ flowchart TD
    Criterion 1's case fences a shell line that starts a worker which ignores a term, beside a
    `lem serial` whose command is such a worker too, and reads after the limit that no process of
    either is left.
-   Criterion 4's case holds a place in the test's own process, so that the `lem fence` it starts
-   is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
+   Criterion 4's case runs on a Mac with `load.slots = 0`: it starts `lem serial -- COMMAND` the
+   way a landing's serial step starts it (`checks_output.ended` with the argv of
+   `checks_run.serial_of`), with a command that runs past the short limit, and reads the
+   command's own exit and no time-limit line; a second case holds a place in the test's own
+   process, so that the `lem fence` it starts is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
    board's queue duty makes, before and after the limit.
    Files: `src/lem/app/landing/checks_group.py`, `fence_run.py`, `checks_serial.py`, the
    docstrings named above, `tests/unit/landing/test_test_run_limit.py`.
@@ -97,7 +106,11 @@ flowchart TD
   no place, and its time is the holder's: a limit there would cut a landing's serial step that is
   slow on a loaded Mac and make the landing red for no fault of the change. A run on a Mac with
   `load.slots = 0` holds no place either, and still gets the limit, so the criteria's words hold
-  there too.
+  there too. "Inside Lem's own checks" is read from the mark that `procs.start_group` writes,
+  beside the held place: with `load.slots = 0` no landing holds a place, so a held place alone
+  would give a landing's serial step the limit (question 2 of the talk). The mark is an
+  environment variable, which the builder names; `lem fence` keeps it in its command's
+  environment, unlike `LEM_LANDING`. Undo: the mark's one write and its one read.
 - **The landing's own checks get no limit in this task.** They run through another runner
   (`checks_output.py`), hold a landing's place and not a test place, and a landing's command of
   Lem's own repository takes about 17 minutes (median 1,035 s, `places.log`, the plan of
