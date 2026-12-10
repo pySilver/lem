@@ -138,18 +138,40 @@ file (`tests/levels.py`, `case_files`).
    criteria 1 and 2. Files: `src/lem/adapters/agterm_tree.py`, `tests/fakes/terminal.py`,
    `tests/unit/sessions/test_sessions.py` (new), and helpers beside it.
 4. **The real Inbox and the real terminal, each night.** Three journey cases in
-   `tests/journeys/test_real_inbox_and_terminal.py` (decision 2): C178, the installed Plannotator
-   (`tests/contract/plannotator_program.py`, its `Program.inbox`) returns the thread and the
-   reply fields that `adapters/plannotator_inbox.py:thread` decodes into
-   `ports/plannotator_threads.py`; C179, two sends with one key give one message; C183, a real
-   `agtermctl` open (`adapters/terminal_agterm.py:open`) returns its id and leaves the selected
-   session selected, and the case closes the session it opened, through Lem's adapter, before it
-   ends. The cases reuse `tests/contract/suites/plannotator.py` (`InboxContract`,
-   `SessionInboxContract`) and `tests/contract/suites/terminal.py` (`TerminalContract`) where they
-   fit; no test imports those suites today, and their docstrings name test files that went, which
-   the builder corrects for each file it uses. A machine with no Plannotator or no agterm is a fault
+   `tests/journeys/test_real_inbox_and_terminal.py` (decision 2):
+   - C178, the installed Plannotator (`tests/contract/plannotator_program.py`, its
+     `Program.inbox`) returns the thread and the reply fields that
+     `adapters/plannotator_inbox.py:InboxCalls.thread` decodes into `ports/plannotator_threads.py`.
+     The case sends a message with one question block to the case's own Inbox, then answers that
+     question as the owner does on the Inbox's page: the HTTP call that page makes to pick an
+     answer and send it, read in Plannotator's source at the tested release, to the address of
+     the case's own Inbox. Then it reads the thread through Lem's adapter and checks the question's
+     `state` is `sent`, its `answer` holds the pick, and its `sent_reply_id` names the owner's reply
+     in the same thread; and `app/asks/inbox_read.py:read_one` gives that pick for Lem's question.
+     The check of the outbound request alone
+     (`InboxContract.test_a_reply_names_its_thread_and_the_message_it_answers`) is not this row.
+     When the tested release gives no way to send an answer but its browser page, the builder says
+     so in its report, and the lead takes C178's reply half as a choice of the build.
+   - C179, two sends with one key give one message.
+   - C183, a real `agtermctl` open (`adapters/terminal_agterm.py:open`) returns its id and leaves
+     the selected session selected. `tests/conftest.py:isolate` clears the `AGTERM_` variables, so
+     the adapter calls the real `agtermctl` with no `--socket` and no `--window`: agterm's default
+     socket and the window agterm takes for a call with no window. The case does not use
+     `TerminalContract`, whose terminal starts with no session: the owner's agterm never does.
+     It reads the tree through Lem's adapter before the open and takes its one selected session
+     (none selected is a fault of the machine, as the fixtures give it), opens one session of its
+     own, reads the tree again, and checks that the same session is selected and its own is not.
+     Its cleanup, in a `finally`, closes only the session it opened, with
+     `when_unselected=False`, since the guarded close keeps a session that a red run selected; and
+     when the selected session changed, it selects the one selected before. So the builder's red
+     run, an open with no `--no-select`, takes the owner's focus for that one case and gives it
+     back.
+
+   C178 and C179 reuse `tests/contract/suites/plannotator.py` (`InboxContract`,
+   `SessionInboxContract`) where they fit; no test imports that suite today, and its docstrings
+   name test files that went, which the builder corrects where it uses them. A machine with no Plannotator or no agterm is a fault
    of the machine, as the fixtures of the journeys give it, never a skip. Serves criterion 1.
-   Files: `tests/journeys/test_real_inbox_and_terminal.py` (new), and the docstrings of the suites
+   Files: `tests/journeys/test_real_inbox_and_terminal.py` (new), and the docstrings of the suite
    it uses.
 
 ## Decisions
@@ -158,7 +180,13 @@ file (`tests/levels.py`, `case_files`).
    the six fast levels, which every landing runs, and `tests/levels.py` has no mark for a contract
    case that runs at night only. The parts `suite-green-and-proof` (C022) and `suite-merge` (C037)
    put such rows in the journeys folder, which the full level runs each night and before a
-   release. This part does the same, so a landing opens no real session in the owner's agterm.
+   release. This part does the same. A journey file runs in a landing only when the landing's
+   diff changes or adds it (`tests/levels.py:chosen`, `case_files`;
+   `tests/unit/core/test_landing_own_cases.py`): this task's own landing adds
+   `tests/journeys/test_real_inbox_and_terminal.py`, so it runs the three cases once, on the
+   owner's Mac, and so does each later landing that changes that file. Every other landing runs
+   none of them. The one real session they open, C183's, opens with no focus and closes in the
+   case (task 4).
 2. **One file for the three journeys**, since they share the home of a real program and a landing
    runs a journey file only when its diff changes it.
 3. **An agterm entry with no `active` key is "cannot read".** The decoder keeps `active` with no
@@ -175,7 +203,8 @@ file (`tests/levels.py`, `case_files`).
 
 ## What it does not verify
 
-- The real Plannotator and the real agterm in a landing: only the full level runs them, each night
-  and before a release (decision 1).
+- The real Plannotator and the real agterm in the landing of another task: only this task's own
+  landing, a landing that changes the journey file, and the full level, each night and before a
+  release, run them (decision 1).
 - The two halves of ruling 5 of the list's part 5 (c), "types" into a session and "decides": the
   list gives them no test, and this part adds none.
