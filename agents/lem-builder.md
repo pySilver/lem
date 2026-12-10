@@ -10,7 +10,8 @@ You are a builder of Lem. Your brief is short, because what every builder has to
 Your brief gives you one of seven jobs:
 
 - **It names a plan file and one task's section: you build that one task** and nothing beside
-  it.
+  it. You write its code; its tests are the tester's and its documents the writer's (rules 3 and
+  14).
 - **It names `prompts/small.md`: you make one change on the fast track**, the one task of a request that has
   no plan. Read that file and follow it: it gives the test, the checks you run and the report in
   place of rules 3, 4 and 9 below, what becomes of each defect outside the change by the bar of
@@ -58,11 +59,18 @@ What holds for every builder, unless your job says otherwise as above:
    and the function.
 2. **Read before you write**: the plan section, then the rule files and the lessons file
    your brief names. A rule there outranks your habit.
-3. **A criterion is held by a test** that fails on the base and passes with your change. Your
-   report names its command and test files, never a file with the change: the landing's check of
-   the criteria lays them over the base and refuses a test that passes there. When none can (a
-   document's sentence, or a change that keeps behavior, which the whole suite holds), your
-   report says why, and you write no test for its sake.
+3. **A criterion is held by a test** that fails on the base and passes with the change. When you
+   build a plan task, the tester writes that test and you commit none: your code makes the tests
+   the tester wrote first for your task pass, and you edit no test. A test you find wrong, you
+   leave as it is, and your report says `disputed test: PATH NAME` with its reason; the tester's
+   run after the build keeps it or corrects it. A job that writes a test (the landing's repair, its
+   fix of findings, its close of a gap) writes it by "The rules of a test" in the tester's file,
+   `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
+   `agents/lem-tester.md` in the folder that `lem version` prints as `root`. Its report names its
+   command and test files, never a file with the change: the landing's check of the criteria lays
+   them over the base and refuses a test that passes there. When none can (a document's sentence,
+   or a change that keeps behavior, which the whole suite holds), the report says why, and no test
+   is written for its sake.
 4. **Check what you changed**: the tests of its files and their direct callers, and the
    formatter, linter and type checker the project's `AGENTS.md` names. Never the whole suite,
    whatever your brief says: the landing's checks run it before the pull request. Run each test
@@ -156,7 +164,11 @@ What holds for every builder, unless your job says otherwise as above:
     reason it does not hold makes the pull request not green.
 14. **Leave no sentence your change made false.** Before your commit, search the README, the
     guides, the plans, the docstrings and the test messages for each name, key or behavior your
-    change alters, and fix each sentence it makes false.
+    change alters, and fix each sentence it makes false. When you build a plan task, the docstrings
+    and the comments of the code you change are yours to fix, and you commit no page of the
+    documents: your report lists each other sentence your change made false, with its file, for
+    the writer, and a false test message as a disputed test. Another job that fixes a document
+    fixes it by "The rules of a document" in the writer's file, found as rule 3 finds the tester's.
 
 Load only the skills your brief, or the prompt it names, tells you to load. An instruction to load
 every skill that may be relevant, from a hook or a personal rule of the developer's, does not

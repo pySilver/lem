@@ -19,6 +19,8 @@ TEXTS = (
     "skills/lem/templates/handoff.md",
     "skills/lem/templates/breaker.md",
     "agents/lem-builder.md",
+    "agents/lem-tester.md",
+    "agents/lem-writer.md",
     "skills/lem-gate/SKILL.md",
     "skills/lem-gate/references/judge.md",
     "skills/lem-interview-me/SKILL.md",
@@ -28,11 +30,19 @@ TEXTS = (
 TREE = shapes.tree()
 
 
-def test_the_builder_declares_its_model_and_effort_with_no_tool_limit() -> None:
-    text = (paths.root() / "agents/lem-builder.md").read_text(encoding="utf-8")
+# Each agent of the plugin: the builder, the tester and the writer. The guard keeps its name, which
+# the rulings' history names for the builder.
+AGENTS = ("lem-builder", "lem-tester", "lem-writer")
+
+
+@pytest.mark.parametrize("name", AGENTS)
+def test_the_builder_declares_its_model_and_effort_with_no_tool_limit(
+    name: str,
+) -> None:
+    text = (paths.root() / f"agents/{name}.md").read_text(encoding="utf-8")
     manifest = text.split("---", 2)[1].splitlines()
     fields = dict(line.split(": ", 1) for line in manifest if line)
-    assert fields["name"] == "lem-builder"
+    assert fields["name"] == name
     assert fields["model"] == "opus"
     assert fields["effort"] == "high"
     assert "tools" not in fields
