@@ -27,9 +27,15 @@ DROP = "Drop — the task ends, and nothing is merged"
 # of its choices, in small letters, is the answer word of `lem land answer`.
 STOP = "Repair, Merge or Drop?"
 REPAIR = "Repair — once more: one builder fixes the open must-fix, and one more review round runs"
+# What Merge does (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, criterion 4): the one
+# answer merges the pull request in his name with the reasons the message lists under the block
+# (`stop_parts.py`), also in an autonomous task, and a reason it did not list asks him again.
 FILED = (
     "Merge — with the findings filed: each open must-fix is written as an item in "
-    "docs/backlog/, and the change merges on the owner's word, not green"
+    "docs/backlog/, and this answer merges the pull request in the owner's name, not green, "
+    "with the reasons listed below, also in an autonomous task; a reason not listed below (a "
+    "new one after this answer, or a call of the merge agent) brings the merge question to "
+    "the owner"
 )
 # The choices of each question with a choice, each with what happens next (criteria 7 and 8 of
 # `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox

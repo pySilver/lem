@@ -21,7 +21,9 @@ release before proposed with the stop's round on record gets a new round first
 "Merge with the findings filed" (`app/landing/stop_merge.py`) is refused for a round the release
 before recorded with a count and no list of its must-fix (`unlisted`): such a round has nothing
 to file. Once each item is written, committed and pushed, the answer keeps the tip it pushed and
-the criteria's contract mark of that moment, which ends the stop and lifts its hold (`merged`);
+the criteria's contract mark of that moment, the key of each reason on the list of the round
+(`stop_list.py`) and the number of the owner's "who merges the task" decisions on record, which
+ends the stop and lifts its hold (`merged`); the list stays as the round's write made it;
 when a step fails, no answer is kept, the stop still holds, and its hold is written again with
 the refusal in its `why` and a new `since` (`held_again`), so that the owner's Inbox gets a new
 message. "Repair once more" after such a refusal keeps the items' commit on the branch, and the
@@ -35,7 +37,8 @@ from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.landing import review_run, review_stop, stop_merged
+from lem.model.decisions import marks
+from lem.model.landing import review_run, review_stop, stop_list, stop_merged
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
 
@@ -154,9 +157,11 @@ def must_ids(landing: Landing, number: int) -> frozenset[str]:
 
 def merged(record: Record, number: int, now: Moment, tip: Sha) -> Record:
     """The record with the owner's "merge with the findings filed" to the stop of round
-    `number` at `now`, with the tip it pushed, the criteria's contract mark of now and his word
-    of now that he reviews the task, and the stop's hold lifted; its caller filed, committed and
-    pushed each item first."""
+    `number` at `now`, with the tip it pushed, the criteria's contract mark of now, his word of
+    now that he reviews the task and the number of those words on record, the key of each reason
+    on the list of the round (`stop_list.keys`), and the stop's hold lifted; its caller filed,
+    committed and pushed each item first, and that push wrote Lem's own mark of a task that runs
+    without him (`propose_push.recorded`), so his answer has seen it."""
     answer = StopAnswer(
         round=number,
         answer="merge",
@@ -164,6 +169,8 @@ def merged(record: Record, number: int, now: Moment, tip: Sha) -> Record:
         tip=tip,
         contract=contract.mark(record.task),
         review_seen=record.task.owner_review,
+        listed=stop_list.keys(record.landing or Landing(), number),
+        review_count=marks.reviews(record.task),
     )
     return answered(record, answer, MERGED.format(number, tip[:9]))
 

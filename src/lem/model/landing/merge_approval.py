@@ -21,12 +21,16 @@ Three acts write it:
 
 Whether it stands now is one rule, `stands`, which every reader calls: the approval holds to
 the proposal on record, he did not say after it that he reviews this one (`Task.owner_review`),
-the criteria are the ones he approved, and each reason it is not green now is one he approved,
-compared by key (`merge_approval_keys.py`); an approval with no keys (granted by Lem 0.4.9 or
-before, or on a proposal of those) or with keys of the first form, which hold no facts (Lem
-0.4.10 to 0.4.12), by the digest of the reasons' words, as those releases judged it
-(`merge_texts.holds`). What the carry and the repair of a red run
-read is his approval on record, whether or not it stands now (`merge_approval_given.py`).
+the criteria are the ones he approved, each reason it is not green now is one he approved,
+compared by key (`merge_approval_keys.py`), and, for an approval that his answer to the review's
+stop granted, the merge agent's newest read of the proposed tip says merge and no earlier read
+of it called him (`merge_approval_keys.merge_read`): before the first read, and after a call, it
+does not stand, so the board's server merges it in his name only on a read that says merge, and
+a call asks him (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2). An approval
+with no keys (granted by Lem 0.4.9 or before, or on a proposal of those) or with keys of the
+first form, which hold no facts (Lem 0.4.10 to 0.4.12), is judged by the digest of the reasons'
+words, as those releases judged it (`merge_texts.holds`). What the carry and the repair of a red
+run read is his approval on record, whether or not it stands now (`merge_approval_given.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -52,17 +56,25 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
         merge_approval_keys.held(landing)
         or merge_approval_keys.heard(record)
         or merge_approval_keys.against(record, world)
+        or merge_approval_keys.merge_read(record)
     )
     return merge_approval_keys.Answer(approval=landing.standing, why=why)
 
 
 def granted(
-    proposed: Proposed, via: str, now: Moment, *, review_seen: Moment | None
+    proposed: Proposed,
+    via: str,
+    now: Moment,
+    *,
+    review_seen: Moment | None,
+    review_count: int | None = None,
 ) -> Standing:
     """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
     criteria of the proposal he saw: their digest, and the keys of the reasons beside it; and
     his word that he reviews the task as the record holds it now (`review_seen`, the task's
-    `owner_review`), which each carry to a new tip keeps."""
+    `owner_review`), which each carry to a new tip keeps; for his stop answer, also the number
+    of those words that it saw (`review_count`), which `merge_approval_keys.heard` reads in place
+    of the moment."""
     return Standing(
         tip=proposed.tip,
         reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
@@ -70,6 +82,7 @@ def granted(
         at=now,
         reason_keys=proposed.reason_keys,
         review_seen=review_seen,
+        review_count=review_count,
     )
 
 

@@ -137,7 +137,11 @@ class Standing(Frozen, frozen=True, kw_only=True):
     The rule of his approval compares the keys (`merge_approval.stands`); the digest judges an
     approval whose keys are none or of the first form (`merge_texts.holds`). `review_seen` is
     his word that he reviews the task (`Task.owner_review`) as the approval saw it when he gave
-    it: None where he had said none, or where a Lem before 0.4.15 wrote it."""
+    it: None where he had said none, or where a Lem before 0.4.15 wrote it. `review_count` is the
+    number of his "who merges the task" decisions on record that his stop answer saw
+    (`StopAnswer.review_count`), so that a word of his after it holds the approval also in the
+    same second (`merge_approval_keys.heard`): a key Lem 0.4.27 reads past, and None in an
+    approval of any other act, which `review_seen` judges."""
 
     tip: Sha
     reasons_digest: str
@@ -145,3 +149,4 @@ class Standing(Frozen, frozen=True, kw_only=True):
     at: Moment
     reason_keys: tuple[ReasonKey, ...] | None = None
     review_seen: Moment | None = None
+    review_count: int | None = None

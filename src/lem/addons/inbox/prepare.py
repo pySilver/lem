@@ -7,11 +7,12 @@ plan's (`plan-summary.md`, which `lem task plan-waits` checked and copied), whos
 entry's wait names as the message carried it, so that a file that changed after the look read it
 makes the next look replace the message (`summary.identity`); open the message of a breaker or a
 plan with the "Explainer:" line of the page its stop accepted, and attach that page
-(`stop_page.py`); and add the task's board link, with no link while the board's door is closed. A
-merge with no live session gets the same parts around its note, as the board server sends it
-either way. A part that does not go has its `Missing:` line with why (`shown.py`). The criteria
-that wait for his yes are the session's ask (`lem ask put --criteria`), not a message of the
-server's (`source.shaped`)."""
+(`stop_page.py`); attach to the review's stop the diff of the commit its round reviewed
+(`stop_parts.diff`); and add the task's board link, with no link while the board's door is
+closed. A merge with no live session gets the same parts around its note, as the board server
+sends it either way. A part that does not go has its `Missing:` line with why (`shown.py`). The
+criteria that wait for his yes are the session's ask (`lem ask put --criteria`), not a message of
+the server's (`source.shaped`)."""
 
 from typing import TYPE_CHECKING
 
@@ -27,6 +28,7 @@ from lem.addons.inbox import (
     stops,
     summary,
 )
+from lem.addons.inbox.stop_parts import diff as stopped_diff
 from lem.addons.inbox.stop_parts import report as stopped_report
 from lem.app.tasks import lineage, plans
 
@@ -74,6 +76,7 @@ def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
         if wait.kind == "breaker" and wait.session
         else None,
         stop_report=stopped_report(folder, found),
+        stop_diff=stopped_diff(folder, found),
     )
 
 

@@ -6,7 +6,10 @@ is green (its reasons read again now, `merge_texts.reasons_now`, as `owner_merge
 so that a proposal made before a reason stopped counting is judged by the reasons as they count
 now) and careful, who lands, why the owner merges, the task's gap round,
 the pictures, the filed items, the stand-ins, the two ways the owner tries the branch, the base
-it reads, what moved on it, and the load the owner approved (`load_part.py`).
+it reads, what moved on it, the load the owner approved (`load_part.py`), and the owner's
+answer "merge with the findings filed" to the review's stop when its approval is on record
+(`stop_answer`): the reasons the stop listed, which he approved, and each must-fix he accepted,
+with its backlog item.
 
 The gap round (`gap_round`) is the one way the agent has to it: `reviews` are the code reviews of
 `landing.reviews`, while the merge reads, the gap's among them, are in `landing.reads`, which no
@@ -24,17 +27,25 @@ from lem.app.landing import (
     merge_world,
     stand_ins,
 )
-from lem.model.landing import merge, merge_texts
+from lem.model.landing import (
+    merge,
+    merge_approval_given,
+    merge_approval_keys,
+    merge_texts,
+    stop_list,
+    stop_merged,
+)
 from lem.records.base import Frozen, Sha
 from lem.records.landing.propose import GapRound
-from lem.records.landing.record import Pull
+from lem.records.landing.record import Landing, Pull
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.landing.frame import Context
     from lem.records.landing.propose import Proposed
-    from lem.records.landing.record import Landing
+    from lem.records.landing.review import Finding, Reviewed
+    from lem.records.record import Record
 
 # The task's files the agent reads where they are, each by the key the standing text names.
 TASK_FILES = (
@@ -57,6 +68,27 @@ class Moved(Frozen, frozen=True, kw_only=True):
     commits: tuple[tuple[Sha, str], ...]
     files: tuple[str, ...]
     overlap: tuple[str, ...]
+
+
+class Accepted(Frozen, frozen=True, kw_only=True):
+    """A must-fix of the round the owner's stop answer names, which he accepted as a backlog
+    item: its id, place and title as the review gave them, and the item's path from the
+    repository's root (None when no item of it is on record)."""
+
+    finding: str
+    where: str
+    title: str
+    path: str | None
+
+
+class StopMerge(Frozen, frozen=True, kw_only=True):
+    """The owner's answer "merge with the findings filed" to the review's stop, whose approval
+    of the merge is on record: the round it names, the words of each reason the stop's question
+    listed, which he approved, and each must-fix of that round he accepted as an item."""
+
+    round: int
+    listed: tuple[str, ...]
+    must_fix: tuple[Accepted, ...]
 
 
 class Facts(msgspec.Struct, frozen=True, kw_only=True):
@@ -90,6 +122,7 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
     base: Sha
     moved: Moved | None
     load: str | None = None
+    stop_answer: StopMerge | None = None
 
 
 def texts_of(folder: Path, proposed: Proposed) -> dict[str, str]:
@@ -143,6 +176,57 @@ def facts_of(context: Context, landing: Landing, read: tuple[Pull, Proposed]) ->
         base=context.world.base,
         moved=moved_of(context, proposed.tip),
         load=merge_artifacts.load_of(task),
+        stop_answer=stop_answer_of(context.record),
+    )
+
+
+def stop_answer_of(record: Record) -> StopMerge | None:
+    """His answer "merge with the findings filed" to the review's stop, when the approval on
+    record is the one it granted (`merge_approval_given.given`, whether or not it stands now:
+    the merge agent's own read decides that), the answer still holds, and he did not say after
+    it that he reviews this one (`merge_approval_keys.heard`); else None."""
+    landing = record.landing or Landing()
+    approval = merge_approval_given.given(landing)
+    answer = stop_merged.merged(landing)
+    review = stop_merged.answered(landing)
+    if approval is None or approval.by_act != merge_approval_keys.STOP_ANSWER:
+        return None
+    if answer is None or review is None or merge_approval_keys.heard(record):
+        return None
+    return StopMerge(
+        round=answer.round,
+        listed=listed_of(landing, answer.round),
+        must_fix=accepted_of(landing, review),
+    )
+
+
+def listed_of(landing: Landing, number: int) -> tuple[str, ...]:
+    """The words of each reason on the stop's list of round `number`, as the owner read them;
+    none for a round with no list, whose answer approved the must-fix only."""
+    found = stop_list.of_round(landing, number)
+    reasons = found.reasons if found else ()
+    return tuple(one.text for one in reasons if one.text)
+
+
+def accepted_of(landing: Landing, review: Reviewed) -> tuple[Accepted, ...]:
+    """Each must-fix of `review`, the round his answer names, with the path of the backlog
+    item Lem filed it as (`stop_merged.filed` reads the same places)."""
+    paths = {
+        one.finding: one.path
+        for one in landing.filed
+        if one.disposition == "item" and one.path
+    }
+    return tuple(accepted(one, paths) for one in review.must)
+
+
+def accepted(finding: Finding, paths: dict[str, str]) -> Accepted:
+    """The must-fix `finding` he accepted, with the path of its item in `paths`, by the
+    finding's id."""
+    return Accepted(
+        finding=finding.id,
+        where=finding.where,
+        title=finding.title,
+        path=paths.get(finding.id),
     )
 
 

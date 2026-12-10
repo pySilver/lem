@@ -24,6 +24,7 @@ from lem.app.landing.pull_identity import seen
 from lem.app.tasks import where as places_of_tasks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
+from lem.model.decisions import log, marks
 from lem.model.landing import (
     checks,
     green,
@@ -42,7 +43,7 @@ from lem.model.landing.world import Held
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
-from lem.records.landing.propose import ReasonKey
+from lem.records.landing.propose import MergeRead, ReasonKey
 from lem.records.landing.record import Landing, StopAnswer
 from lem.records.landing.review import Filed, Finding
 from lem.records.work import Plan
@@ -57,7 +58,7 @@ from unit.landing.test_review_stop import (
     held,
     pr_242,
 )
-from unit.landing.worlds import BRANCH, CHECKED, RULES, world
+from unit.landing.worlds import BASE, BRANCH, CHECKED, RULES, TREE, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -233,6 +234,7 @@ def test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_t
             at=ANSWERED,
             tip=tip,
             contract=contract.mark(after.task),
+            review_count=0,
         ),
     )
     assert after.task.hold is None
@@ -434,10 +436,18 @@ def test_criterion_7_the_proposal_of_the_pushed_tip_gets_his_approval_from_the_a
         proposed.reason_keys,
     )
     landing = record.landing or Landing()
+    # his approval stands on the merge agent's read that says merge (`merge_read`)
+    read = MergeRead(tip=AFTER, base=BASE, base_tree=TREE, verdict="merge", at=at(20))
     opened = replace(
         record,
         task=replace(record.task, status="open"),
-        landing=replace(landing, phase="open", proposed=proposed, standing=standing),
+        landing=replace(
+            landing,
+            phase="open",
+            proposed=proposed,
+            standing=standing,
+            reads=(read,),
+        ),
     )
     assert merge_approval.stands(opened, now).standing == standing
 
@@ -446,12 +456,15 @@ def test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_ap
     None
 ):
     record = merged_record(TIP, AFTER)
-    record = replace(record, task=replace(record.task, owner_review=at(11)))
+    asked = log.Logged(
+        what=marks.REVIEW, chose=marks.REVIEWER, why="I review this one", by="owner"
+    )
+    record = log.logged(record, asked=asked, now=at(11))
     now = after_items()
     proposed = propose.made(record, now, ())
     standing = stop_grant.granted(record, now, proposed)
     assert standing is not None
-    assert standing.review_seen is None
+    assert (standing.review_seen, standing.review_count) == (None, 0)
     landing = record.landing or Landing()
     opened = replace(
         record, landing=replace(landing, proposed=proposed, standing=standing)

@@ -62,7 +62,10 @@ CHOICES = (
     "- [ ] Repair — once more: one builder fixes the open must-fix, and one more review "
     "round runs\n"
     "- [ ] Merge — with the findings filed: each open must-fix is written as an item in "
-    "docs/backlog/, and the change merges on the owner's word, not green\n"
+    "docs/backlog/, and this answer merges the pull request in the owner's name, not green, "
+    "with the reasons listed below, also in an autonomous task; a reason not listed below (a "
+    "new one after this answer, or a call of the merge agent) brings the merge question to "
+    "the owner\n"
     "- [ ] Drop — the task ends, and its pull request stays open for the owner to close"
 )
 QUESTION = f":::question\nRepair, Merge or Drop?\n\n{CHOICES}\n:::"
@@ -79,6 +82,13 @@ OPEN = (
     "his No resolve pictures from the wrong folder"
 )
 BOARD = f"[Open the task on the board]({LINK})"
+# The commit round 3 reviewed and the line of its diff, which a message the server prepares
+# with no diff in the task's folder names as missing.
+CHANGE = (
+    f"Round 3 reviewed commit {'1' * 40}: the change the owner answers.\n"
+    "Missing: the diff of that commit against the base, `stops/round-3.diff`, because it is "
+    "not in the task's folder."
+)
 
 
 def at(minute: int) -> Moment:
@@ -212,7 +222,8 @@ def test_criterion_5_a_round_of_the_release_before_reports_its_count_and_file(
     )
     assert said.endswith(
         "Round 3 left 2 must-fix, which the release of Lem before this one recorded with "
-        f"no place in the code. {path} The answer Merge cannot file them.\n\n{BOARD}"
+        f"no place in the code. {path} The answer Merge cannot file them.\n\n{CHANGE}\n\n"
+        f"{BOARD}"
     )
     assert said.startswith(f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n")
 

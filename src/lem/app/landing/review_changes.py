@@ -2,7 +2,9 @@
 review's span starts with its brief; its record ends the span, adds the attempt with its round
 in the journal, marks a resolution read, notes once that a review called careful a request
 whose plan did not, and puts the hold of the stop after review rounds that keep leaving a
-must-fix in the same write as the round that makes it (`model/landing/review_stop.py`).
+must-fix in the same write as the round that makes it (`model/landing/review_stop.py`), with
+the list of every reason the pull request is not green at that stop
+(`model/landing/stop_list.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -10,13 +12,15 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.landing import changes
-from lem.model.landing import review_due, review_stop
+from lem.model.landing import review_due, review_stop, stop_list
 from lem.records.journal.landing import CarefulMissed, ReviewRound
 from lem.records.journal.task import SpanMark
 from lem.records.landing.record import Landing
 from lem.records.work import Span
 
 if TYPE_CHECKING:
+    from lem.model.landing.careful import Edits
+    from lem.model.landing.world import World
     from lem.records.base import Moment
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
@@ -69,9 +73,10 @@ def missed(record: Record, review: Reviewed) -> Record:
     return changes.noted(record, entry)
 
 
-def recorded(record: Record, *, review: Reviewed) -> Record:
+def recorded(record: Record, *, review: Reviewed, world: World, edits: Edits) -> Record:
     """The record with the review attempt and everything it says, and the stop's hold when
-    the attempt makes the stop."""
+    the attempt makes the stop, with the list of reasons the pull request is not green then,
+    which the look `world` and the change's edits of Lem's settings `edits` give."""
     landing = record.landing or Landing()
     resolution = landing.resolution
     if review.of == "resolution" and resolution is not None and review.answered:
@@ -81,4 +86,5 @@ def recorded(record: Record, *, review: Reviewed) -> Record:
     )
     added = changes.noted(added, ReviewRound(at=review.at, review=review))
     added = ended(added, attempt=review.attempt, now=review.at)
-    return review_stop.blocked(missed(added, review), review.at)
+    listed = stop_list.kept(missed(added, review), world, edits)
+    return review_stop.blocked(listed, review.at)

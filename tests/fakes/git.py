@@ -158,6 +158,16 @@ def hunk_lines(before: list[bytes], start: int, end: int) -> Lines:
     return Lines(first=start + 1, last=end, function=function)
 
 
+def file_diff(path: str, before: bytes | None, after: bytes | None) -> str:
+    """One file of a range's diff: its header, as git writes it, and its unified hunks."""
+    was = (before or b"").decode(errors="replace").splitlines(keepends=True)
+    now = (after or b"").decode(errors="replace").splitlines(keepends=True)
+    old = "/dev/null" if before is None else f"a/{path}"
+    new = "/dev/null" if after is None else f"b/{path}"
+    hunks = difflib.unified_diff(was, now, old, new)
+    return f"diff --git a/{path} b/{path}\n" + "".join(hunks)
+
+
 def three_way(base: Tree, ours: Tree, theirs: Tree) -> tuple[Tree, tuple[str, ...]]:
     """The three-way merge of two trees over their base, path by path, and the paths both
     sides changed to different bytes, which keep our side in the tree."""
@@ -516,6 +526,20 @@ class ModelGit:
             hunk_lines(before, start, end)
             for tag, start, end, _, _ in matcher.get_opcodes()
             if tag != "equal"
+        )
+
+    def patch(self, where: Path, since: str, until: str) -> str:
+        # The form of git's diff in its file headers and hunks; the line of each file's blob
+        # ids (`index`) is left out.
+        before = self.objects[self.must(where, since)].tree
+        after = self.objects[self.must(where, until)].tree
+        changed = sorted(
+            path
+            for path in before.keys() | after.keys()
+            if before.get(path) != after.get(path)
+        )
+        return "".join(
+            file_diff(path, before.get(path), after.get(path)) for path in changed
         )
 
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:

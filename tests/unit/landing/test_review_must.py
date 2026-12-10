@@ -14,6 +14,7 @@ from msgspec.structs import replace
 from lem.app.landing import review_changes
 from lem.kernel.errors import Refusal
 from lem.model.landing import review, review_due, review_must
+from lem.model.landing.careful import Edits
 from lem.model.landing.review_must import Must
 from lem.model.landing.review_said import Named, Outside, Said
 from lem.records.base import Frozen
@@ -99,7 +100,7 @@ def test_each_must_fix_is_kept_with_its_id_place_title_and_what() -> None:
     )
     assert made.counts == Counts(must_fix=2)
     # the task's record keeps them beside the counts
-    kept = review_changes.recorded(fresh(), review=made)
+    kept = review_changes.recorded(fresh(), review=made, world=world(), edits=Edits())
     assert kept.landing is not None
     assert kept.landing.reviews[-1].must == made.must
 

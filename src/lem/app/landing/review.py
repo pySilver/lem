@@ -8,8 +8,11 @@ starts the review's span, and names next the command that takes the agent's reco
 (`model.landing.review_said.Said`), and records it for the attempt and the tip now, or refuses
 it with what is wrong. A feature's review follows `prompts/feature-review.md`, which its brief
 names. When that record makes the stop after review rounds that keep leaving a must-fix, its
-write holds the stop's hold too (`review_changes.recorded`), and the command's `say` is the
-stop's one line, with the board's address of the task's thread (`review_stop.line`).
+write holds the stop's hold too, with the list of every reason the pull request is not green
+then, from the world and the change's edits of Lem's settings this command read
+(`review_changes.recorded`); the command writes the diff of the reviewed commit against the
+base into the task's folder (`stop_diff.py`), and its `say` is the stop's one line, which names
+that diff, with the board's address of the task's thread (`review_stop.line`).
 """
 
 from functools import partial
@@ -41,6 +44,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.landing import frame
+    from lem.model.landing.careful import Edits
 
 
 class Briefed(Frozen, frozen=True, kw_only=True):
@@ -87,15 +91,30 @@ def briefed(context: frame.Context) -> Briefed:
 def taken(context: frame.Context, *, path: str) -> Reviewed:
     """Record the review of the file at `path`, or refuse it."""
     read, body = review_answer.active(context.folder, context.record.task.slug, path)
-    _, facts = known(context)
+    found, facts = known(context)
     attempt = review.decide(context.record, context.world, read, facts)
     if isinstance(attempt, Refusal):
         raise attempt
     attempt = msgspec.structs.replace(
         attempt, review=review_answer.published(context.folder, body)
     )
-    context.write(context.record, partial(review_changes.recorded, review=attempt))
+    kept(context, attempt, found.edits)
     return attempt
+
+
+def kept(context: frame.Context, attempt: Reviewed, edits: Edits) -> None:
+    """Write the record of `attempt`, with the change's settings `edits`, and the diff of the
+    stop's round when that write put the stop's hold (`review_stop.diffed`)."""
+    written = context.write(
+        context.record,
+        partial(
+            review_changes.recorded,
+            review=attempt,
+            world=context.world,
+            edits=edits,
+        ),
+    )
+    review_stop.diffed(context, written)
 
 
 def answering(slug: str, envelope: Envelope) -> Envelope:

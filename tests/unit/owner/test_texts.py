@@ -140,7 +140,9 @@ def test_the_rulings_state_the_one_contract_and_drop_the_five_words() -> None:
         "A question of a task has one place",
     )
     for head in changed:
-        assert bullet(rulings, head).endswith("2026-12-07)"), head
+        one_bullet = bullet(rulings, head)
+        assert one_bullet.endswith(")"), head
+        assert "2026-12-07" in one_bullet.rpartition("(")[2], head
     skill = text("SKILL.md")
     assert skill.count("only its open decides it") == 1
     assert "A task that ran without him is merged as any other" not in skill

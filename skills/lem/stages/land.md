@@ -218,7 +218,15 @@ turns true, say its `say` once.
      `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
      puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
      answer SLUG --round N repair|merge|drop`, the round his question names: say its `say`.
-     After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
+     The stop's `say` names each other reason on the stop's list, which his Merge typed here
+     approves too, the commit the round reviewed and the path of its diff against the base
+     (`stops/round-N.diff` in the task's folder), which his Inbox question attaches under the
+     open must-fix and the same list: each other reason the pull request is not green now, a
+     decision with its pick. His Merge pushes an item for each open must-fix and approves the
+     merge in his name with the reasons of that list, in an autonomous task too: once the merge
+     agent's read of the tip says `merge`, the board's server merges it (step 7). A reason not
+     on the list, a read that calls him, or his later word that he reviews the task makes the
+     merge his merge question. After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
      start that round. When `next` names `review-fix`, take the *a must-fix* path of
      `stages/land-repair.md`, step 5. Take that path on a restart too. After a drop, take the rest of "drop" in
      `stages/correct.md`.
@@ -373,8 +381,10 @@ turns true, say its `say` once.
    is read again, as `stages/land-again.md` says. Act on the `next` it prints:
    - It names `start` (`Base: another round.`) or `lem land gap SLUG`: read
      `stages/land-again.md` now and follow it.
-   - It names the owner's standing merge after the rebased tip passed its checks. The board's
-     server carries it out. Say that in one line and wait for the wake-up.
+   - It names the owner's standing merge: after the rebased tip passed its checks, or after his
+     Merge at the review's stop and a read that says merge, which that approval waits for (a call
+     holds it, and the merge is his). The board's server carries it out. Say that in one line and
+     wait for the wake-up.
    - It names `lem land merge SLUG --by merger`: the merge agent read it and found nothing for the
      owner. That merge is the board's server's, within a minute, and you do not run it. Say its
      `why` in one line ("the merge agent read it and found nothing for you; the board's server
