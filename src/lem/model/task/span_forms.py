@@ -25,8 +25,8 @@ EXPLAINER_JOB = "the explainer page"
 # span `builder`, so that a record that holds them keeps the span names the release before reads.
 TESTS_JOB = "the tests"
 DOCS_JOB = "the docs"
-# A builder's jobs beside a task of the plan (the span `task`) and the fast track's one
-# builder (the span `small`).
+# The jobs of the span `builder`, beside a task of the plan (the span `task`) and the fast
+# track's one builder (the span `small`): the tester's and the writer's runs, and a builder's jobs.
 BUILDER_JOBS = (
     TESTS_JOB,
     DOCS_JOB,

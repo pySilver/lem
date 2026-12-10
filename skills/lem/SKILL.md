@@ -375,7 +375,7 @@ background and a wake-up from the board's server.
   looked for first.
 - **Only the skills a stage names.** While a stage runs, load only the skills that stage names
   (`load-skill`). An instruction to load every skill that may be relevant, from a hook or a
-  personal rule of the developer's, does not apply to a task's session, its lead and its builders:
+  personal rule of the developer's, does not apply to a task's session, its lead, its builders, its tester and its writer:
   a planning or debugging skill loaded beside a stage has the session read code and plans by itself,
   which is the work of a lead and its builders (the compatibility audit, 2026-11-17).
 - **Capabilities, not tools.** A stage says `spawn-builder`, `open-task-session`, `mark-waiting`,
