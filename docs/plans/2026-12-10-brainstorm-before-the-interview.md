@@ -76,20 +76,17 @@ Size: full, because it adds a skill, a seat, a question of the interview and a s
    4. The task's panel on the board and the pull request each show the line "the brainstorm ran
       on claude/opus:high in place of claude/fable:high", or "no brainstorm ran" with its why.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_brainstorm_seat.py::test_the_brainstorm_has_no_fallback_when_none_of_claude_can_stand_in` in `tests/unit/sessions/test_brainstorm_seat.py`
-   - no test: the start on the fallback, its first line and the two decisions, which is text of a stage file and the skill; its test is a real task
 7. In a session that is no task's, `/lem brainstorm the export` starts the brainstorm by hand, and
    the plain words "let's brainstorm this" start it only once `/lem` was typed in that session; it
    ends with his pick and its record shown in the conversation, written to a file only where he
    says; "interview me about the export" still starts the interview helper.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_rulings_held.py::test_the_shipped_skills_start_only_for_lem` in `tests/unit/guides/test_rulings_held.py`
-   - no test: the record shown in the conversation, which is text of a stage file and the skill; its test is a real task
 8. Lem's texts say that the brainstorm is Lem's own step before the interview: the owner's rulings
    do not put a brainstorm skill out of scope and say that "lets brainstorm" starts it, the
    interview helper says the brainstorm comes before it, and the docs say what the brainstorm is,
    when Lem offers it, how to skip it, what it costs in sessions, model and time, the words that
    start it, and that in a task it writes no file into the repository.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_rulings_held.py::test_opinionated_no_shipped_skill_is_out_of_scope_and_the_set_is_the_ten` in `tests/unit/guides/test_rulings_held.py`
-   - no test: the other sentences of the rulings, the interview helper and the docs
 
 ## How it works
 
