@@ -4,7 +4,8 @@ and the asks a later session or Lem's server must send or read.
 An ask with no receipt whose place is the Inbox was written and never reached it (its session
 stopped, or the Inbox stopped between the write and the send); the next `lem ask show` sends it
 as the session that runs it, with its stored idempotency key (decision 2 of the plan's ladder),
-and the server sends it while the task has no live session. An ask of a talk waits in the
+and the server sends it while the task has no live session, and a moved ask also while its
+session lives (`addons/inbox/moves.py`). An ask of a talk waits in the
 session and has no receipt by design: nothing ever sends it. A receipt of a send the Inbox
 returned from before (`replayed`) leaves one already on record as it is: that one names the
 sender of the message. The first receipt keeps on the ask whether its wait counts past the

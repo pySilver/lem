@@ -12,9 +12,11 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.inbox import answering
+from fakes.mac import in_use
 from fakes.ports import fake_ports
 from lem.addons.inbox import prepare, replies, snapshot, source, store
 from lem.addons.inbox import workspace as inbox_workspace
+from lem.addons.inbox.away_read import Away
 from lem.addons.inbox.messages import Door
 from lem.addons.inbox.records import Record, Wait
 from lem.app.owner import forge
@@ -188,7 +190,11 @@ def deliver(
     monkeypatch.setattr(snapshot, "live_of", lambda *_: live)
     monkeypatch.setattr(replies, "wake", lambda _, __, slug: inbox.wake(slug))
     return inbox_workspace.looked(
-        called.where, at(10), BOARD, httpx.MockTransport(answering(inbox.handle))
+        called.where,
+        at(10),
+        BOARD,
+        httpx.MockTransport(answering(inbox.handle)),
+        away=Away(mac=in_use(), now=at(10)),
     )
 
 
