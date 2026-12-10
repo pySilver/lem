@@ -26,9 +26,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Claude Code and agterm first, and Codex for reviews.** The reviewer may be Codex or a second
   Claude, and the harness file for Codex comes after Claude Code works. (2026-11-14, 2026-11-20)
 - **Opinionated.** Out of scope: a peer-planning flow, a skill-activation hook, language-server
-  plugins, output styles, a brainstorm skill, clipboard helpers, a writing-style skill, a
-  decision-brief skill: the ladder's story, case and cause already do its work.
-  (2026-11-14, 2026-11-23, 2026-11-29)
+  plugins, output styles, clipboard helpers, a writing-style skill, a decision-brief skill: the
+  ladder's story, case and cause already do its work.
+  (2026-11-14, 2026-11-23, 2026-11-29, 2026-12-08)
 - **The rules of an existing project stay where they are.** Lem reads `.claude/rules` and never
   moves or links a file of it; a move of the rules is a new decision of his ("For now").
   (2026-11-15)
@@ -83,17 +83,19 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   type is a Conventional Commits type or `question`, from the ask's words alone (the form is the
   session's). (2026-11-16)
 - **The first line is where he corrects Lem's read of a request, and Lem asks early what is his,
-  with its guess.** "This careful can be asked in initial interview with prediction": an
-  interview first asks careful and the stop after the plan, build the default, and a fast read asks
-  its track and careful in one line; an autonomous task takes each guess. (2026-11-18, 2026-12-07)
+  with its guess.** "This careful can be asked in initial interview with prediction": an interview
+  first asks careful, the stop after the plan (build by default) and a brainstorm first; a fast read
+  asks its track and careful in one line; an autonomous task takes each guess, with no brainstorm.
+  (2026-11-18, 2026-12-07, 2026-12-08)
 - **The two tracks are the fast track and the standard track.** A text for a person says "the fast
   track" and "the standard track"; "size" means files and changed lines only, and "full" means the
   review only. The records keep their words: `Size: small|full`, `--small`, `prompts/small.md`.
   (2026-11-18)
 - **He learns nothing to use Lem: `/lem` and his own words reach each thing it does, and in doubt
   Lem asks once.** "Lem is unintrousive companion not my master." (2026-12-05)
-- **A helper starts from plain words.** "lets braindstorm" works as "interview-me" does, and a model
-  unsure which skill fits asks in the terminal with a suggestion. (2026-11-18)
+- **A helper starts from plain words.** "lets braindstorm" starts the brainstorm, "interview me" the
+  interview, and a model unsure which skill fits asks in the terminal with a suggestion.
+  (2026-11-18, 2026-12-08)
 - **A task order in his words stays.** A task also waits when his words put it after another task,
   as after X or when X lands; a lead never removes that order, and says so in its report when it
   sees no need for it. (2026-11-21)

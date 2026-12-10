@@ -70,8 +70,8 @@ def test_criterion_2_the_interview_asks_careful_and_the_stop_first_with_lems_gue
         '"Stop after the plan for your read, or build?" has the guess build, the default'
         in first
     )
-    assert "keeps both guesses" in first
-    assert "The pull request says your two answers." in first
+    assert "keeps the three guesses" in first
+    assert "The pull request says your three answers." in first
 
 
 def test_criterion_4_the_fast_track_asks_its_one_line_before_the_builder() -> None:

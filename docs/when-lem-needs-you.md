@@ -6,7 +6,8 @@ A task usually needs you at three points:
 
 1. **The shape**, on the standard track: an interview if needed, and your yes to the acceptance
    criteria when [the task needs it](flow.md#the-standard-track). The first questions of the
-   interview ask if the task is careful and if it stops after the plan, each with Lem's guess.
+   interview ask if the task is careful, if it stops after the plan, and if a
+   [brainstorm](flow.md#the-brainstorm) comes first, each with Lem's guess.
 2. **A stop**: a [circuit breaker](#the-circuit-breaker) stops a task and leaves a document for
    you, or [the review's stop](#the-reviews-stop) asks you how to continue.
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
