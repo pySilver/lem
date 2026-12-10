@@ -83,7 +83,14 @@ is read from the response the stream builds, or from a run whose interval the te
    - C191: a file request with `..`, with an absolute path that names a file outside the task, or
      with a link that leads out of the task gives "not found", and a plain name below the task gives
      the file (`src/lem/board/taskfile_read.py:read`, through the route of `board/taskfiles.py`).
-     `taskfile_read.py` is not changed (decision 2).
+     `taskfile_read.py` is not changed (decision 2). Each input has its file outside the task
+     there, so a read that escapes gets 200. The red runs: for `..` and for the link, the
+     containment check of `inside` taken out (`if root not in found.parents: return None`); for
+     the absolute path, which two lines guard, that check taken out and the path joined whole in
+     `read` (`root.joinpath(path)` in the place of the empty parts dropped), in one run. The
+     report claims the row's failure, "no file outside the task's folder is read by any of the
+     three spellings", and says that `/note.html` reads the task's own `note.html` today, which
+     reaches no file outside the task.
    Serves criterion 1. Files: `tests/unit/board/service/test_read_contract.py` (new),
    `src/lem/board/views/timeline/blocks.py` (the fix of decision 3), and helpers in
    `tests/unit/board/service/given.py` when a case needs one.
@@ -161,8 +168,8 @@ is read from the response the stream builds, or from a run whose interval the te
    reads the task's own `note.html`, and an absolute spelling of a file outside the task reads a
    path below the task, which is not there. The row's failure is "another task's file or his file
    reaches the phone", and no input of an absolute path reaches either. The case uses the absolute
-   path of a file outside the task; its red run joins the path whole onto the task's folder. Rests
-   on the shape's "no change of Lem's behavior".
+   path of a file outside the task; its red run is the one of task 1, C191, which takes out both
+   lines that guard it. Rests on decision 4: no input reaches the row's failure.
 3. **The Timeline of a record with no state entry draws no block.** A real record has such a
    journal: the resume of a task the release stop dropped publishes its new request as
    `Record(release=..., task=task)` with an empty journal (`app/tasks/goes_on.py:as_request`),
