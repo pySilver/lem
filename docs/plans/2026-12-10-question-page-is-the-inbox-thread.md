@@ -133,8 +133,14 @@ After:
    is not `at_mac`. First, measure in a throwaway agterm session of the builder's own, closed after:
    the thread at `tailnet_url` in an overlay on this Mac, with `urlHost` absent, and report its
    `state`. `lem doctor`'s Inbox row warns when the Inbox's `url` is an address agterm does not load,
-   with the fix in words ("remove `urlHost` from your Plannotator config"). Serves criteria 2, 3 and
-   8. Expected files: `src/lem/app/asks/page.py`, `page_start.py`, a new module for the thread's
+   with the fix in words ("remove `urlHost` from your Plannotator config"). Plannotator shows a
+   thread alone from its release 0.29.18 ("Open an Inbox thread in its own browser tab", its
+   release notes), and Lem's floor is 0.29.17 today (`TESTED` in
+   `src/lem/cli/doctor/plannotator_words.py`): the floor becomes the release the builder's own load
+   of the thread page runs on (0.29.27 on this Mac, `investigation.md`, "Later facts"), never
+   lower than 0.29.18, and `docs/install.md` says the same (task 5) (question 3 of the plan talk).
+   Serves criteria 2, 3 and 8. Expected files: `src/lem/cli/doctor/plannotator_words.py`,
+   `src/lem/app/asks/page.py`, `page_start.py`, a new module for the thread's
    page beside `page_made.py`, `page_shown.py`, `page_wait.py`, `src/lem/adapters/agterm_pages.py`,
    `src/lem/adapters/agterm_overlays.py`, `src/lem/ports/terminal.py`, the Inbox's port and adapter
    when `status` needs a field, `src/lem/cli/doctor/plannotator_rows.py`, and unit tests with the fake
