@@ -16,8 +16,8 @@ runs: a test that marks its start, a look that a run writes, a run's exit. On a 
 runs did not start two tests in the 60 seconds a case once gave them (a landing of 2026-12-08, in
 a trial where the load was 40 or more in 11% of the minutes). So a case fails at once, with the
 run's own words, when one of them ends before the case lets it, and gives an event that does not
-come `REACH` seconds, ten times that 60, before it fails: a code with one count of places starts
-no test run beside two landings, and the case must end red there, not wait without end.
+come `REACH` seconds, ten times that 60, before it fails. With one count of places, all three
+test runs wait beside two landings. The case fails as soon as all three report that wait.
 """
 
 import contextlib
@@ -257,11 +257,20 @@ def test_two_test_runs_start_while_two_landings_run_and_a_third_says_why_it_wait
         fcntl.flock(first, fcntl.LOCK_EX)
         fcntl.flock(second, fcntl.LOCK_EX)
         runs = {task: machine.fence(task) for task in ("one", "two", "three")}
+
+        def reached_start_or_wait() -> bool:
+            # With free test places and an empty queue, the first look admits a test run.
+            # If every run reports a wait and none reports admission, both places are shared.
+            return sum(map(machine.started, runs)) >= 2 or all(
+                "wait" in looks and "go" not in looks
+                for looks in map(machine.looks, runs)
+            )
+
         machine.reached(
-            lambda: sum(map(machine.started, ("one", "two", "three"))) >= 2,
-            "two started test runs beside two landings",
+            reached_start_or_wait,
+            "two started test runs or three waits beside two landings",
         )
-        going = [task for task in ("one", "two", "three") if machine.started(task)]
+        going = [task for task in runs if machine.started(task)]
         assert len(going) == 2
         waiting = next(task for task in ("one", "two", "three") if task not in going)
         machine.still(waiting)
