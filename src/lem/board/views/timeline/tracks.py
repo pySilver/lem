@@ -4,6 +4,11 @@ moments its tip spans; and on the legend how long the lane held the work and its
 
 Each id names its lane and the moment it begins (`ts-builders-1764061740000-1`), counted when
 two begin at one moment, so that a refresh keeps it.
+
+Stretches that overlap on one lane (two builders at one moment, the tester's last run beside the
+writer's) each take a band of the lane's height, so that none covers another for the mouse or for
+touch: a group is the stretches that overlap one after another, and each takes the lowest band
+free at its start.
 """
 
 from collections import Counter
@@ -19,6 +24,10 @@ if TYPE_CHECKING:
     from lem.board.views.timeline.frame import Drawn, Frame
 
 MILLI = 1000
+# A stretch's band among those it overlaps on its lane, and the count of bands of its group.
+type Placed = tuple[int, int]
+# A stretch with its place in the lane's order.
+type Spot = tuple[int, shapes.Held]
 
 
 def tracks(found: list[Drawn], scale: Axis, frame: Frame) -> tuple[Track, ...]:
@@ -34,9 +43,7 @@ def track(lane: shapes.Lane, found: list[Drawn], scale: Axis, frame: Frame) -> T
     """One lane: its stretches and moments, and its share on the legend."""
     ids: Counter[str] = Counter()
     mine = [each for each in found if each.lane == lane.key]
-    spells = tuple(
-        spell(lane, each, scale, ids) for each in mine if isinstance(each, shapes.Held)
-    )
+    spells = spells_of(lane, mine, scale, ids)
     shown = tuple(
         mark(lane, each, scale, ids) for each in mine if isinstance(each, shapes.Moment)
     )
@@ -46,27 +53,104 @@ def track(lane: shapes.Lane, found: list[Drawn], scale: Axis, frame: Frame) -> T
         label=lane.label,
         fill=lane.fill,
         spells=spells,
+        bands=max((each.bands for each in spells), default=1),
         marks=shown,
         held=legend[0],
         held_title=legend[1],
     )
 
 
+def spells_of(
+    lane: shapes.Lane, mine: list[Drawn], scale: Axis, ids: Counter[str]
+) -> tuple[Spell, ...]:
+    """The stretches the lane held, each in its band."""
+    held = [each for each in mine if isinstance(each, shapes.Held)]
+    placed = banded(held)
+    return tuple(
+        spell(lane, each, scale, ids, band)
+        for each, band in zip(held, placed, strict=True)
+    )
+
+
 def spell(
-    lane: shapes.Lane, each: shapes.Held, scale: Axis, ids: Counter[str]
+    lane: shapes.Lane,
+    each: shapes.Held,
+    scale: Axis,
+    ids: Counter[str],
+    placed: Placed,
 ) -> Spell:
-    """A stretch the lane held, with the moments its tip spans (to now while it runs)."""
+    """A stretch the lane held, in its band of those it overlaps, with the moments its tip spans
+    (to now while it runs)."""
     left = scale.place(each.start)
+    band, bands = placed
     return Spell(
         id=counted(ids, f"ts-{lane.key}-{milli(each.start)}"),
         left=left,
         width=round(scale.place(each.end) - left, 3),
+        band=band,
+        bands=bands,
         live=each.live,
         head=f"{lane.label} · {each.head}",
         sub=each.sub or None,
         start=each.start,
         end=None if each.live else each.end,
     )
+
+
+def banded(stretches: list[shapes.Held]) -> list[Placed]:
+    """Each stretch's band and the count of bands of its group, in the order given."""
+    placed: dict[int, Placed] = {}
+    for group in groups(stretches):
+        placed.update(closed(group_bands(group)))
+    return [placed[place] for place in range(len(stretches))]
+
+
+def groups(stretches: list[shapes.Held]) -> list[list[Spot]]:
+    """The stretches by their start, in groups: one joins the group while it begins before the
+    group's last end."""
+    found: list[list[Spot]] = []
+    reach: datetime | None = None
+    for spot in sorted(enumerate(stretches), key=by_time):
+        held = spot[1]
+        if reach is None or held.start >= reach:
+            found.append([])
+            reach = held.end
+        found[-1].append(spot)
+        reach = max(reach, held.end)
+    return found
+
+
+def by_time(spot: Spot) -> tuple[datetime, datetime]:
+    """A stretch's start, then its end."""
+    return spot[1].start, spot[1].end
+
+
+def group_bands(group: list[Spot]) -> dict[int, int]:
+    """Each stretch of a group, by its place in the lane, with the lowest band whose last
+    stretch ended by its start."""
+    ends: list[datetime] = []
+    taken: dict[int, int] = {}
+    for place, held in group:
+        band = free_band(ends, held.start)
+        if band == len(ends):
+            ends.append(held.end)
+        else:
+            ends[band] = held.end
+        taken[place] = band
+    return taken
+
+
+def closed(taken: dict[int, int]) -> dict[int, Placed]:
+    """A group's bands, each with the group's count of bands: the bands are taken in turn, so
+    the count is one more than the highest."""
+    count = max(taken.values()) + 1
+    return {spot: (band, count) for spot, band in taken.items()}
+
+
+def free_band(ends: list[datetime], start: datetime) -> int:
+    """The lowest band whose last stretch ended by `start`, else a new band."""
+    free = (band for band, end in enumerate(ends) if end <= start)
+    return next(free, len(ends))
 
 
 def mark(

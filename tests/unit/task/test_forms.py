@@ -1,6 +1,7 @@
 """The typed records of a task's investigation and plan talk, in the one form the landing and
 the board read (`InvestigationForm`, `TalkForm` and `TalkStartForm` of `main`): each rule refuses
-with the words of the real command, and the record ends its stage's span."""
+with the words of the real command, and the record ends its stage's span. The tester's and the
+writer's runs are jobs of the span `builder`, which the time card draws on the builders' lane."""
 
 from datetime import timedelta
 from pathlib import Path
@@ -12,6 +13,8 @@ from msgspec.structs import replace
 from fakes.command import lem
 from fakes.records import MOMENT, record
 from lem.app.tasks import investigated, talked
+from lem.app.tasks.spans import marked
+from lem.board.views.timeline import shapes, worked
 from lem.kernel.errors import Refusal
 from lem.model.task import investigation, spans, talk
 from lem.model.task.investigation import Findings
@@ -211,6 +214,25 @@ def test_the_investigator_keeps_the_root_cause_method() -> None:
     # of a stage text is no defect (AGENTS.md, "A change to a stage file has no test").
     assert "`lem-root-cause`" in brief
     assert (root / "skills/lem-root-cause/SKILL.md").is_file()
+
+
+def test_the_tester_and_the_writer_are_jobs_of_the_builders_span(
+    tmp_path: Path,
+) -> None:
+    where = spaces.workspace(tmp_path / "repo")
+    spaces.made(where, SLUG, status="building")
+    for job in ("the tests", "the docs"):
+        marked(where.state, SLUG, Given(name="builder", edge="start", job=job))
+    marked(where.state, SLUG, Given(name="builder", edge="end", job="the tests"))
+    task = spaces.read(where, SLUG).task
+    assert [(span.name, span.job, span.end is None) for span in task.spans] == [
+        ("builder", "the tests", False),
+        ("builder", "the docs", True),
+    ]
+    assert [worked.said_of(task, span) for span in task.spans] == [
+        (shapes.BUILDERS, "The tests", "the tester"),
+        (shapes.BUILDERS, "The docs", "the writer"),
+    ]
 
 
 def test_a_talk_in_its_form_and_a_talk_of_no_question() -> None:

@@ -1,6 +1,7 @@
 """The stretches of a task's spans, each on the lane of who held the work (the stages of
 `time_of` on `main` whose start is logged): the interview is yours, the scout, an investigation,
-a builder and the polish pass are the builders', and the checks and the review their own lanes.
+a builder, the tester, the writer and the polish pass are the builders', and the checks and the
+review their own lanes.
 The agent's span is none of these: a build's states say what the agent did (`blocks.py`).
 
 A plan talk is the review's, beside the work: it is no cover of a state's time.
@@ -13,6 +14,7 @@ from lem.board.views import words
 from lem.board.views.activity import talk
 from lem.board.views.activity.tell_work import FAST_JOB
 from lem.board.views.timeline import frame, shapes
+from lem.model.task.span_forms import DOCS_JOB, TESTS_JOB
 from lem.records.journal.criteria import CriteriaRun
 
 if TYPE_CHECKING:
@@ -46,6 +48,9 @@ SPANS = MappingProxyType(
     }
 )
 BUILT = frozenset(("task", "builder"))
+# Who holds a job of the span `builder` that is no builder's: the tester's runs and the writer's.
+WHO = MappingProxyType({TESTS_JOB: "the tester", DOCS_JOB: "the writer"})
+BUILDER = "a builder"
 RUN = "The tests of the criteria run"
 FIX = "an investigator reproduces the bug and finds its cause"
 QUESTION = "an investigator finds the answer"
@@ -85,7 +90,8 @@ def said_of(task: Task, span: Span) -> tuple[str, str, str] | None:
     """A span's lane, head and line; None for the agent's and the plan talk's."""
     if span.name in BUILT:
         job = "the change" if span.job == FAST_JOB else span.job or "a job"
-        return shapes.BUILDERS, words.capital(job), "a builder"
+        who = WHO.get(span.job or "", BUILDER)
+        return shapes.BUILDERS, words.capital(job), who
     if span.name == "investigation":
         found = task.investigation
         fix = found is not None and found.kind == "fix"

@@ -940,8 +940,11 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   font: 500 var(--text-sm) var(--sans); color: var(--dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app :is(.tt-label, .tt-day) { left: -4px; margin-left: -4px; padding-left: 4px; background: linear-gradient(to right, var(--tile) calc(100% - 8px), transparent 0); }
 .app .tt-label i { width: 8px; height: 8px; border-radius: var(--r-pill); flex: none; }
-.app .tt-track { grid-column: 2; position: relative; z-index: 1; height: 16px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--fg) 4%, transparent); }
-.app .tt-seg { position: absolute; top: 0; bottom: 0; border-radius: var(--r-sm); }
+/* stretches that overlap on a lane each take a band of its height (--seg-band of --seg-bands, which the
+   page sets), 1 px apart, so that none covers another for the mouse or for touch; a lane that holds
+   such stretches grows to 12 px for each band of its largest group (--tt-bands) */
+.app .tt-track { grid-column: 2; position: relative; z-index: 1; height: max(16px, var(--tt-bands, 1) * 12px); border-radius: var(--r-sm); background: color-mix(in srgb, var(--fg) 4%, transparent); }
+.app .tt-seg { position: absolute; top: calc(var(--seg-band, 0) * (100% + 1px) / var(--seg-bands, 1)); height: calc((100% + 1px) / var(--seg-bands, 1) - 1px); border-radius: var(--r-sm); }
 .app .tt-seg.live { animation: breathe 2s ease-in-out infinite; }
 .app .tt-mark { position: absolute; top: 50%; width: 10px; height: 10px; translate: -50% -50%; border-radius: var(--r-pill); box-shadow: 0 0 0 1px var(--tile); }
 .app :is(.tt-seg, .tt-mark, .tt-band):hover { filter: brightness(1.08); }
