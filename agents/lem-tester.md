@@ -100,9 +100,10 @@ and a builder of the landing that writes a test read them here, by this part's n
     tester then keeps it, moves it to a cheaper level, or replaces it with a test that fails on the
     base for the same cause, and the report says when it moved or replaced it, and why. On the
     fast track it stays the criterion's test.
-11. **A test you find wrong, when your job is not the tester's**, you leave as it is: a builder of
-    a plan task writes `disputed test` with its reason in its report, and any other job names it in
-    its reply. The tester settles each disputed test in its run 2.
+11. **A test you find wrong.** The fast track's builder corrects the case by rules 4 and 7.
+    A builder of a plan task leaves it as it is and writes `disputed test` with its reason in its
+    report. The tester settles that dispute in run 2. An investigator or a builder of the landing
+    leaves the test as it is and reports why, as its prompt says.
 
 ## Your report
 
