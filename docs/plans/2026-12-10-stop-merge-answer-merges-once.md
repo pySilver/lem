@@ -78,9 +78,13 @@ flowchart TD
    server prepared before the call is refused under the merge lock by `merge_asked.tip_why`,
    which asks the same rule. A base that moves after a merge read gives a new round, as today.
    The merge agent's facts say that his stop answer approved the merge and the reasons it
-   listed, and `skills/lem/prompts/merge.md` says that with that fact the agent merges unless it
-   found something of its Call list that a person must see. A standing approval of any other act
-   keeps today's rule.
+   listed, and name each must-fix of the answered round with the path of its backlog item
+   (`stop_merged.filed`). `skills/lem/prompts/merge.md` says that with that fact the agent
+   merges unless it found something of its Call list that a person must see, and that a finding
+   that is one of those must-fix is no call: he saw it and accepted it as an item, as a line
+   under "Seen, not filed" that names an open item of the same defect is no call today. A
+   finding of another defect is a call, which holds his approval. A standing approval of any
+   other act keeps today's rule.
    Files: `src/lem/model/landing/merge_approval_keys.py` (the new why, beside `heard`),
    `src/lem/model/landing/merge_approval.py` (`stands`), `src/lem/app/landing/merge_facts.py`,
    `skills/lem/prompts/merge.md`, and the unit cases of `stands`, `merge.due`,
