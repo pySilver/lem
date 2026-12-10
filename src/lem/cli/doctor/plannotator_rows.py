@@ -15,6 +15,7 @@ import msgspec
 
 from lem.adapters.claude_checkouts import main_checkout
 from lem.adapters.plannotator import PlannotatorCli, bind
+from lem.cli.doctor import codex
 from lem.cli.doctor import plannotator_words as words
 from lem.cli.doctor.plannotator_plugin import plugin_row
 from lem.kernel.errors import Fault, Refusal
@@ -99,7 +100,7 @@ def tailnet_row(status: InboxStatus | None) -> Row:
     )
 
 
-def plannotator_rows(look: Look) -> tuple[Row, ...]:
+def plannotator_rows(look: Look, session: str = "claude") -> tuple[Row, ...]:
     """The program, its Inbox, the tailnet address and the plugin. With no program, the
     Inbox's rows point to its row and name no fix of their own."""
     if look.which(words.PROGRAM.name) is None:
@@ -110,7 +111,7 @@ def plannotator_rows(look: Look) -> tuple[Row, ...]:
                 msgspec.structs.replace(row, **gone)
                 for row in (words.INBOX, words.TAILNET)
             ),
-            plugin_row(look),
+            *host_rows(look, session, running=False),
         )
     checkout = main_checkout(look.folder) or look.folder
     cli = bind(Place(checkout=checkout, home=look.home, environ=look.environ))
@@ -119,5 +120,13 @@ def plannotator_rows(look: Look) -> tuple[Row, ...]:
         program_row(cli),
         inbox,
         tailnet_row(status),
-        plugin_row(look),
+        *host_rows(look, session, running=inbox.found),
     )
+
+
+def host_rows(look: Look, session: str, *, running: bool) -> tuple[Row, ...]:
+    """The Inbox's connection to the agent of the task's session: Plannotator's plugin in
+    Claude Code, the Inbox's tools in Codex."""
+    if session == "codex":
+        return (codex.inbox(look, running=running),)
+    return (plugin_row(look),)

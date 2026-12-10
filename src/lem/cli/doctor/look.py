@@ -12,10 +12,12 @@ import shutil
 import subprocess
 import sys
 from dataclasses import dataclass, field
+from functools import cached_property
 from http.client import HTTPConnection, HTTPException
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.adapters import codex_inventory
 from lem.cli.doctor.peer_look import board_live
 
 if TYPE_CHECKING:
@@ -71,6 +73,11 @@ class Look:
     apps: Path = APPS
     status: Callable[[int], bool] = field(default=answers)
     peer_live: Callable[[str, int], tuple[bool | None, str]] = field(default=board_live)
+
+    @cached_property
+    def codex_skills(self) -> dict[str, str]:
+        """One inventory of Codex's skills for all the skill rows of this report."""
+        return codex_inventory.inventory(self.folder, self.environ)
 
     def which(self, name: str) -> Path | None:
         """The program `name` first on the environment's PATH."""
