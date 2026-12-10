@@ -1,0 +1,167 @@
+# The board's door, routes and duties have their tests
+
+careful: yes, because each new test of this plan can be one that cannot fail, which is the topic "A pull request says green when it should not: ... the bar went lower"; the rows guard the owner's ruling "A newer install replaces the server at once" (X091 with X093) and the ruling held by `tests/unit/board/duties/test_wakes.py::test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is` (C200), which is the topic "A change bends a ruling of the owner".
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 12 (C186 to C201 without C194 and C195, with the input X086, and X091 with its input X093, and X094) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a request to the board with the Host `evil.example` gets 403 before any page, and that test goes red when the door skips the Host.
+
+## How each row proves itself
+
+Each new row ends with one red run, as the part `suite-questions-and-sessions` did it. A red run
+is a temporary edit of the source line that holds the row's rule (a condition made false, a call
+removed, a check skipped), one run of the one case that holds the row, by its node id
+(`FILE::TEST`, and a table test's row by its id, `FILE::TEST[ROW]`), and `git -C WORKTREE checkout
+-- FILE` after it. No such edit is committed. The builder's report gives, for each row, the source
+line it broke, the node id, pytest's `FAILED` line for that node and its `E` line. A run of a whole
+file is no proof: the same edit can turn another case red. A row held by a kept test names that
+test and gets a red run all the same.
+
+## Where the rows go
+
+The rows are the merged list's part 2, "12 Board and server", without C194 and C195, which go to
+the browser part as BR2 and BR7; the input X086 of C196; and the singles X091 with its input X093,
+and X094, of part 3. Each row's behavior, failure and level are in the list; the designs' rows it
+names (`F BRD-04`, `O B01`, `S B02`, `A B01`) are in `fable-report.md`, `opus-report.md`,
+`sol-report.md` and `astra-report.md` beside it. A row whose "One test" column names a key (`door`,
+`routes`, `duties`) is one row of that table test; a row with `-` is a test of its own.
+
+A Codex session wrote a candidate for this part outside Lem, commit `5fb0e51a3` (the local tag
+`archive/portable-lem` keeps it on this Mac), with `tests/unit/board/service/test_read_contract.py`
+and `tests/unit/board/duties/test_server_contract.py`. It is a source to read (`git show
+5fb0e51a3:PATH`), not a commit to take: it was written on another base, its X094 case expects
+variables of another terminal, and four of its rows hold only a part of their rule (below). A
+builder takes from it what holds on this branch, and checks each case with its own red run. An old
+case of the same rule may be read at commit `2b0b24b0c`, the commit before the old suite went.
+
+| Task | Rows | Criterion |
+| --- | --- | --- |
+| 1 | C186, C187, C188, C189, C190, C191 | 1 |
+| 2 | C192, C193 | 1 |
+| 3 | C196 with X086, C197, C198, C199, C200 | 1 |
+| 4 | C201, X091 with X093, X094 | 1 |
+
+## How it holds the load
+
+The approval counts about 159 new test functions for the whole feature, and a landing's six fast
+levels may take 1 to 2 minutes more (the list's unmeasured estimate); the full run of the feature's
+last criterion measures the time. This part adds about 15 of them (unmeasured estimate: three
+table tests and about twelve tests of their own), all at the unit level, on a state folder in the
+test's own temporary folder, with the fakes of `tests/fakes/`. No case listens on a port, opens a
+real session or calls the forge or the Inbox. No case waits on a sleep of its own: a stream's ping
+is read from the response the stream builds, or from a run whose interval the test sets.
+
+## Tasks
+
+1. **The door, the routes and the task's files.** The table tests `door` and `routes`, and a test
+   of its own for C191, in `tests/unit/board/service/test_read_contract.py` (new), on
+   `tests/unit/board/service/given.py` (`Board`, `MAC`, `MAIN`, `OWNER`) and its conftest:
+   - C186: the door (`src/lem/board/shield.py`, the door's listener) passes his GET with his one
+     login and refuses a Funnel request, no login, two logins and another login, each with 403.
+   - C187: a missing, a repeated and a foreign Host get 403 from `shield.Shield` before any route:
+     the case wraps a route that records its call, and for each refused Host the route has no call.
+     The foreign Host is `evil.example`, the criterion's example, and its red run is the Shield with
+     its Host check skipped.
+   - C188: a session act (`POST .../tasks/SLUG/session`, `src/lem/board/acts/routes.py`) from a
+     foreign `Origin` or from a client that is not local gets 403, the act's function is not called,
+     and the task's record reads the same after it; the local page's act passes, as the control row.
+   - C189: each route of the board app answers GET and HEAD only, but for the named POST list, and
+     no template of `board/pages/render.ENV` holds a `<form`. The POST list is the one this branch
+     has: the builder reads it from the routes, and names in its report each POST that `main` has
+     not (decision 1).
+   - C190: each page and tab answers 200 for each task status (`records.task.Status`), the page
+     names its task, and a set of GETs leaves the workspace's files and the board's home as they
+     were (each path, its bytes and its modification time). Each record of the case gets a state
+     entry in its journal (`tests/fakes/records.py:noted`), as `lem task open` writes one; the
+     Timeline is not changed (decision 3).
+   - C191: a file request with `..`, with an absolute path that names a file outside the task, or
+     with a link that leads out of the task gives "not found", and a plain name below the task gives
+     the file (`src/lem/board/taskfile_read.py:read`, through the route of `board/taskfiles.py`).
+     `taskfile_read.py` is not changed (decision 2).
+   Serves criterion 1. Files: `tests/unit/board/service/test_read_contract.py` (new), and helpers
+   in `tests/unit/board/service/given.py` when a case needs one.
+2. **The waits and the stream.** Two tests of their own in
+   `tests/unit/board/service/test_waits_and_stream.py` (new):
+   - C192: each wait for him shows once on the waits view, with its links: two tasks that wait,
+     each wait one row, and each link of a row is the whole address of its task and its tab, read
+     as equal, not as a prefix. The candidate checks a prefix only (`startswith`), which a link to
+     another tab of the same task passes; the red run is a link to the wrong tab.
+   - C193: the stream (`src/lem/board/stream.py`) sends a `refresh` when the version changes, sends
+     the changed part (a Turbo Stream `replace`) to a stream whose open names its tab's address
+     (`at=`), and sends a ping on a quiet stream. The candidate checks only that a ping is set up;
+     this case reads a ping the stream sent, from a run of the response with an interval the test
+     sets, with no wait of its own over one second and no assertion on how long it took.
+   Serves criterion 1. Files: the new test file, and helpers beside it.
+3. **The server's duties.** The table test `duties`, and tests of their own, in
+   `tests/unit/board/duties/test_server_contract.py` (new), on `tests/unit/board/duties/world.py`
+   and `tests/unit/sessions/world.py:here_of`:
+   - C196: one failed duty does not stop the next one of the same tick
+     (`src/lem/board/duties/runner.py:ticked`), and the failure is kept as the duty's problem. Row
+     X086: one workspace's fault in the Inbox look leaves the next workspace's look
+     (`src/lem/addons/inbox/schedule.py:cycle`), and each workspace's report names its own result.
+   - C197: the server cleans no task with a hold, a ticket, a feature or a part of one, and no task
+     whose landing is not settled (`src/lem/board/duties/clean.py:tick`), one row for each, and one
+     control row that it cleans; and it cleans one task at a time.
+   - C198: a pull request merged on GitHub is booked once over two looks of the forge
+     (`src/lem/board/duties/forge.py:tick`, `forge_book.py`), with `tests/fakes/forge.py:LocalForge`.
+   - C199: one merge for each task and one cleanup for each workspace at a time
+     (`src/lem/board/duties/memory.py:Kept`, `start_merge`, `start_clean`): a second merge of the
+     same task is refused while the first runs, and a merge of another task starts; a cleanup of
+     any task is refused while one cleanup runs in the workspace, and starts once it ended.
+   - C200: held by the two kept tests of `tests/unit/board/duties/test_wakes.py`,
+     `test_a_conflict_wakes_the_session_once_for_each_head` and
+     `test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is`, the second a guard that
+     `docs/rulings/history.md` names. Neither changes; each gets its red run.
+   Serves criterion 1. Files: the new test file, and helpers in `tests/unit/board/duties/world.py`
+   when a case needs one.
+4. **The load line and the server's start.** Tests of their own:
+   - C201, in `tests/unit/landing/test_load_slots.py` (new), on
+     `src/lem/model/landing/checks_line.py:look` and `src/lem/app/landing/checks_place.py`: a run
+     waits for a place while every place of its kind is held; a landing is not behind a test run,
+     nor a test run behind a landing, since each kind has its own places, and within a kind the run
+     another open task waits for (`wanted`) goes first; and a place whose lock is free counts as
+     free although its file still names the old holder. The candidate's case holds the first and
+     the last half only. The builder reads the line as the branch has it at the start of the task
+     (decision 1).
+   - X091 with X093, in `tests/unit/board/test_server_start.py` (new): the same package with
+     changed code replaces a server, a lower release keeps it (`src/lem/board/install.py:replaces`),
+     and the hand-over starts one successor for each reason (`src/lem/board/handover.py:Handover`).
+     This guards the ruling "A newer install replaces the server at once" (2026-11-27).
+   - X094, in the same file: the server's start drops the variables of the session that started it
+     (`src/lem/board/opening.py:detached`, its pattern `SESSION`): an environment with
+     `AGTERM_SESSION_ID`, `AGT_SOCKET`, `LEM_TASK`, `LEM_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` and
+     `PATH` keeps only `PATH`. The candidate's case expects variables of another terminal, which this
+     branch does not have.
+   Serves criterion 1. Files: the two new test files.
+
+## Decisions
+
+1. **The part builds on the feature branch as it is, and takes in a sync that comes first.** The
+   feature branch lacks 11 commits of `main` (from `ec8142bb2` to `201139d78`), two of which change
+   code these rows read: `ec8142bb2` the queue and wake duties, `201139d78` the load line. The
+   sync of the feature (`lem task sync`) is the feature's own step. Before a builder starts, the
+   lead fetches origin; when origin's feature branch holds `main` by then, the lead rebases this
+   part's branch onto it first, so that the rows read the code that lands. Otherwise the rows read
+   the branch as it is, and the report names each case that reads code `main` changed (C189's POST
+   list, C200, C201), for the feature's sync to run against. Rests on `stages/feature.md`, "The
+   sync", and the lead's rule to change no other branch.
+2. **C191 needs no change of `taskfile_read.py`.** The candidate refuses a path that starts with
+   `/` (`taskfile_read.py:43` of `5fb0e51a3`). Today `read` drops the empty parts, so `/note.html`
+   reads the task's own `note.html`, and an absolute spelling of a file outside the task reads a
+   path below the task, which is not there. The row's failure is "another task's file or his file
+   reaches the phone", and no input of an absolute path reaches either. The case uses the absolute
+   path of a file outside the task; its red run joins the path whole onto the task's folder. Rests
+   on the shape's "no change of Lem's behavior".
+3. **The Timeline is not changed.** The candidate makes `views/timeline/blocks.py:blocks_of` return
+   no block for a journal with no state entry. Only a fake record has such a journal: each record
+   gets its first state entry when its task opens. The C190 case gives its records a state entry
+   instead. Rests on the shape's "no change of Lem's behavior".
+
+## What it does not verify
+
+- C194 and C195, a card that moves with no reload and a stream that drops and comes back: the
+  browser part (`suite-board-in-the-browser`) holds them as BR2 and BR7.
+- A real listener, a real tailnet and a real Funnel: the door's cases build the requests; the
+  journeys of `tests/journeys/test_server.py` start a real server each night.
