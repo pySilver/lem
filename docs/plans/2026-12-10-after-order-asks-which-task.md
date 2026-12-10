@@ -1,0 +1,131 @@
+# An autonomous request after a task Lem does not have asks which task it is
+
+careful: yes, because it reaches the topic "A decision that is the owner's is taken without him, or one taken for him is missing from the pull request he reads": today an autonomous task drops the order in his words when its task is no task of Lem's, and the change puts that order back in his hands; it also touches "A task's record is lost or wrong" (the order and its `after` on the record) and "A change bends a ruling of the owner" (it applies his answer of 2026-12-10 next to "A task order in his words stays").
+
+The owner's answer of 2026-12-10, in the Inbox thread "Check of the 10 PRs Codex merged", to "What
+should an autonomous task do with "after X" in your words, when X is no task in Lem?": "The task
+does not open, and the terminal asks you which task X is". It was option C of decision 24 of
+`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md` (part "The plan talk", question
+3), which that task left unsettled with "no order, logged".
+
+## Acceptance criteria
+
+Size: full, because the open of an autonomous request gets a question, the read of its order changes in the app and in the stage, and a document and a ruling change.
+
+1. An autonomous request whose words put it after a task that Lem does not have opens no task, and the session where the owner typed it asks him in one line which task that is.
+   1. The owner types `/lem new the export keeps the gift note, after export-notes lands --auto`.
+   2. `lem task list` has no task that fits "export-notes".
+   3. No task opens. The terminal asks: "Which task is export-notes? Name the task, or say no order."
+2. His answer that names a task opens the task autonomous and queued after that task, with his order in its record.
+   1. To the question of criterion 1, he answers "gift-note-in-export".
+   2. The task opens and runs without him; its record has `after: gift-note-in-export` and his order "after export-notes lands".
+   3. Its first line says that it waits for gift-note-in-export, and it starts when that task lands.
+3. When the owner answers "no order", the task starts at once, and its pull request quotes the order he gave ("after export-notes lands"), says that no task had that name, and says that he chose to drop the order.
+4. An autonomous task that is already open, and whose order names a task Lem does not have with no answer of his on record, keeps the order and waits for his answer in its thread of his Inbox; it builds nothing before his answer.
+   1. The task export-gift-note opened with `--auto` on Lem 0.4.27, before this change, with the words "after export-notes lands".
+   2. Its session reads the request after the update, and Lem has no task that fits "export-notes".
+   3. The task waits with "the order waits for the owner", and the question is in its thread of his Inbox.
+   4. His reply "gift-note-in-export" queues it after that task; his reply "no order" lets it go on with no wait.
+5. An autonomous request whose order fits one task or more opens with no question and waits for each task that fits, and its first line names each of those tasks.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["The owner types an autonomous request"] --> B{"Do his words put it after a task?"}
+  B -->|"no"| O["The task opens and runs without him"]
+  B -->|"yes"| C{"Does Lem have a task that fits?"}
+  C -->|"one or more"| Q["The task opens, queued after each task that fits"]
+  C -->|"none"| D["No task opens, and the terminal asks which task it is"]
+  D -->|"he names a task"| Q
+  D -->|"no order"| O
+```
+
+## Tasks
+
+1. **The read keeps an autonomous task's order that fits no task, as a hold for the owner.**
+   `lem task read SLUG --order "HIS WORDS"` with no `--after` on a task that runs without the
+   owner (`way.autonomous`) is refused today with the fix "read it with no --order when none
+   fits" (`src/lem/model/task/read_unasked.py`, `refusal`, the `order_held` branch). It now puts
+   the same hold that a task with the owner gets (`owner: order`, `ORDER_WAIT` of
+   `src/lem/model/task/read.py`), whose place is his Inbox (`model/asks/place.py`, `hold_place`:
+   no talk in a task that runs without him), and the board's server sends its question to the
+   task's thread as it does for an Inbox hold of the release before. The refusal of `--wait
+   request` stays. The builder checks, in the code of the server's Inbox duty, that an `owner:
+   order` hold with the place `inbox` on an autonomous task is sent and that his reply comes back
+   to the task's session (`lem ask show`), and says where in its report; when it is not sent, the
+   task sends it with the smallest change there. The docstrings of `read_unasked.py` and of
+   `tests/unit/owner/test_hold_place.py` say the new rule. Unit cases: in
+   `tests/unit/task/test_autonomous_queue.py`, an autonomous task's read with `--order` and no
+   `--after` puts `owner: order` with the place `inbox` and moves the task nowhere past
+   `shaping`; a read again with `--after` the task he named, and the same `--order`, queues it
+   and keeps the order; and the read with `--wait request` is still refused. The first line that
+   `lem task read` prints for a read with `--after` (`src/lem/model/task/first_line.py`) names
+   each task the task waits for, two or more too ("It waits for gift-note-in-export and
+   gift-note-on-invoice"): the builder reads it, changes it only where it names fewer, and adds a
+   unit case of a read after two tasks. The pull request's list of the owner's decisions
+   (`src/lem/model/landing/green_owner.py`, `green_words.py`) prints a decision `--by owner` with
+   its `what`, `chose`, `why` and his words: the builder checks it on a decision of the form task
+   2 logs, and says in its report where it shows. Serves criteria 3, 4 and 5.
+2. **The open of an autonomous request reads its order first, and the task's session takes his
+   answer.** In `skills/lem/stages/new.md`:
+   - "Open the task", step 3, the paragraph of `--auto`: before `lem task open`, the session where
+     he typed the line reads whether his words (or the ticket's text, for a ticket) put the task
+     after another task, the same read as step 1 of "The request" gives, against `lem task list`.
+     A task that landed or was answered fits too: it met the order, as step 1 says. One task or
+     more that fit: the open goes on as today, and the task's session queues it (criterion 5).
+     None that fits: it opens nothing and asks him in one line, which names the open tasks of
+     `lem task list` beside the question: "Which task is export-notes: gift-note-in-export,
+     report-dates-stay-whole, or no order?" (criterion 1). An answer that names no task Lem has
+     gets the same line once more, and nothing opens before an answer that names a task or says
+     no order. After his answer, the open with `--auto`, then `lem decisions log SLUG --by owner
+     --what "the order of the ask: HIS ORDER WORDS" --chose "after TASK"` (or `"no order"`)
+     `--why "no task of Lem had the name X; the owner named TASK"` (or `"...; the owner chose to
+     drop the order"`) `--words "HIS ANSWER"`, then the rest of the open (criterion 3). This is
+     the one read of the code-free open that looks at the words: it names no type and no track.
+   - "The request", step 1, the paragraph of an autonomous task: an order with his decision "the
+     order of the ask" on record (`lem decisions list SLUG`) takes that answer: `--after TASK
+     --order "HIS ORDER WORDS"` (criterion 2), or the read with no `--order` (criterion 3). One task
+     or more that fit: as today, `--after` once for each. None that fits and no answer of his on
+     record: the read with `--order` and no `--after`, which holds the task for him in his Inbox
+     (task 1, criterion 4); the sentence "when none fits, the read takes no order" goes. The line
+     "`--order` with no `--after` ... is for a task that runs with him only" goes too.
+   - Step 7, where it says how a hold on the order ends, and `prompts/session.md`, "What comes
+     next", the owner's hold on the order: for an autonomous task, his reply in the Inbox is the
+     answer (`lem ask show`, `lem ask took`), and the read again is as for a task with him. The
+     builder reads both places and changes only the words that say otherwise.
+   Serves criteria 1, 2, 3, 4 and 5. No test: a stage file's test is a real task (`AGENTS.md`,
+   "Checks").
+3. **The documents.** `docs/when-lem-needs-you.md`, "An autonomous task": the stops that still
+   wait for him get the order: at the open, when his words put the task after a task Lem does not
+   have, the terminal asks him which task it is, before the task opens; and a task opened before
+   that asks in his Inbox. The example list stays. `docs/rulings/rulings.md`: the bullet "A task
+   order in his words stays" gets his answer as one more sentence with its day: "An autonomous
+   request whose order names a task Lem does not have does not open, and the terminal asks him
+   which task it is." (2026-12-10). The page is checked on the built site at 375, 390 and 430, at a
+   tablet's width and at a desktop's. Serves no criterion: the change makes these documents false.
+
+## Decisions
+
+- **The open asks, not the task's session.** His words: "The task does not open, and the terminal
+  asks you which task X is". So the read of the order moves before `lem task open` for an
+  autonomous request, in the session where he typed it. A task that runs with him keeps its read in
+  its own session: it is open already and asks him there (out of scope, decision 1 of the task).
+- **His answer reaches the task as his decision, not as a new key.** `lem decisions log --by owner`
+  exists and the pull request lists it; a new key on `lem task open` or on the record would take
+  two releases (`AGENTS.md`, "A change of the form of a record"). `lem task open --after` exists,
+  but it moves the task to `queued` before any read, a path no stage takes for a request today.
+- **An open task with an order that fits no task holds for him in his Inbox (criterion 4).** The
+  case is real after the update: a task opened with `--auto` on 0.4.27 whose session reads its
+  request on the next release. The two choices are to drop the order, which breaks "A task order in
+  his words stays" and is what his answer replaced, or to wait for him. The wait is the existing
+  hold of a task with him, with its Inbox place; it asks him one question in a task that runs
+  without him, which criterion 2 of the plan of 2026-12-07 did not allow. His answer of 2026-12-10
+  chose a question over no order, and the personas' read of these criteria is where a doubt shows.
+- **More than one task that fits stays as today: queued after each.** His answer was about X that
+  is no task of Lem's; after each task that fits, his order is kept.
+
+## What it will not verify
+
+- The open's question in a live session: the open is a stage text, and its test is a real task.
+- The night's path: out of scope (decision 2 of the task).
