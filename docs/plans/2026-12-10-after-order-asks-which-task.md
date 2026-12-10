@@ -63,7 +63,13 @@ flowchart TD
    the send and the wake reach a hold on an autonomous task (no test of `way.autonomous` or
    `alone` on that path), adds a unit case of the server's message for that hold, and says where in
    its report; when one is not reached, the task makes the smallest change there. The docstrings of `read_unasked.py` and of
-   `tests/unit/owner/test_hold_place.py` say the new rule. Unit cases: in
+   `tests/unit/owner/test_hold_place.py` say the new rule. In that file,
+   `test_criterion_2_a_task_without_the_owner_puts_no_request_or_order_hold` expects the
+   `autonomous` refusal and no write for each way and each queue: its `order` cases of the ways
+   `auto` and `go-alone` now assert the hold `owner: order` with the place `inbox` and the
+   server's message (`message_of`), its `order` case of the way `night` keeps the refusal, and
+   its three `request` cases stay; `test_an_order_with_no_task_is_read_with_no_order_in_an_autonomous_task`
+   keeps its read with no order, which is still the read for "no order". Unit cases: in
    `tests/unit/task/test_autonomous_queue.py`, an autonomous task's read with `--order` and no
    `--after` puts `owner: order` with the place `inbox` and moves the task nowhere past
    `shaping`; a read again with `--after` the task he named, and the same `--order`, queues it
