@@ -153,3 +153,84 @@ flowchart TD
 - The 30 minutes themselves: each case sets the limit to a few seconds, and the constant's value
   is read in the review.
 - A real agent's Bash tool that reads the line: the case reads the run's standard error.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT 6.2 Sol high"), the
+  seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; another model family than the defender;
+- the defender: Claude Code, Opus 5.5 at high (its pane's status line: "Opus 5.5 high").
+
+Seven turns, under the bound of 30 (4 × 7 questions + 2). The turns are in the task's
+`talk-turns.md`.
+
+The reviewer's list, and how each question ended:
+
+1. **The stop at the limit reaches one process group.** Repaired (03f3a59ff): the stop at the
+   limit waits for the whole group, with a term's grace of 7 s, so a nested `lem serial` ends its
+   own command's session before the outer kill. The reviewer held it a second time: a fence
+   inside a fence inside a fence, or a worker that starts a session of its own (as
+   `tests/contract/plannotator_program.py`, `Program.inbox`, starts its server), is still out of
+   reach. My refutation: no hook or brief makes a doubly nested fence
+   (`skills/lem/harness/claude-code/task-session.md`: "A part that runs `lem` ... is none"), and a
+   process that leaves its group is outside every stop of Lem
+   (`checks_place.py` docstring: "the smaller failure of the two"). **A design choice**: a stop of
+   the command's group (the plan) against a stop that also reaches the groups the test starts.
+   Step 5 of the plan stage decides it.
+2. **A landing with no place gets the limit.** Repaired (199cee3ee): a mark that
+   `procs.start_group` writes into the environment of each command of Lem's own checks exempts a
+   run, beside the held place. The reviewer held it a second time: a checks command that starts
+   `env -i ... lem serial` drops the mark, and with `load.slots = 0` no place is held. My
+   refutation: `LEM_LANDING` already rests on the same inherited environment
+   (`checks_lender.py` docstring), and the input needs both a stripped environment and no places.
+   **A design choice**: the exemption rests on the inherited mark with `load.slots = 0` (the
+   plan) against a sign that a command cannot drop. Step 5 decides it.
+3. **A term during the stop cuts it short.** Repaired (8588f7840): a term that cuts the group's
+   stop runs it again, whole, before the error goes up, as `rebuild_run.ended` does. Closed by the
+   reviewer, settled by the two, not checked by the review.
+4. **A test that the hook lets run bare has no limit.** Refuted: out of the plan's scope as it
+   was read (the chart starts at "A test run of lem fence or lem serial starts";
+   `docs/settings.md`, `load.slots`: "A test that runs another way is not counted"). Closed,
+   settled by the two, not checked by the review.
+5. **"30 minutes at most" is not a bound.** Repaired (ca856c08c): Task 2's words name the stop's
+   seconds, the next looks of the line and of the board, and the load that still holds a run.
+   Closed, settled by the two, not checked by the review.
+6. **The line at the limit can delay the free.** Repaired (805c266c9): the run stops the command
+   before it writes the line, and the deny's reason of `hooks/load_fence.py` and the
+   `lem fence` paragraph of `task-session.md` name the limit. The reviewer held it a second time:
+   one write to a full pipe still keeps the place and the serial lock until its reader resumes.
+   My refutation: the gate already writes to that same stream while it waits
+   (`checks_tellers.Spoken.told`, `fence_run.GONE_LINE`), and the agent's Bash tool reads its
+   stream to the end. **A design choice**: the line written before the place is free (the plan)
+   against a free that no write can delay. Step 5 decides it.
+7. **Criterion 5's case races the limit.** Repaired (04f466a5a): the limit comes from each run's
+   environment, and the case adds A to `Machine.ending` only after it read B in the line. The
+   reviewer held it a second time: B's start still races A's short limit on a loaded Mac, a false
+   red (`test_places.py` records a start that missed a 60-second bound). My refutation: the
+   builder sets A's limit so that one start fits, and a red case is loud, never a false green.
+   **A design choice**: a case that rests on elapsed time (the plan) against one that holds the
+   order of its events. Step 5 decides it.
+
+Mechanisms the repairs added:
+
+- the whole-group stop at the limit with a grace of 7 s (question 1): it changes the decision
+  "stops the command's group as a stop does today", a choice of the planner on existing code;
+  the reviewer: held at the cause;
+- the mark of `procs.start_group` (question 2): it changes decision 3, whose ground is criterion 4;
+  the reviewer: held at the cause;
+- the second, whole stop after a term that cut the first (question 3): a layer over the stop of
+  `checks_group.started` (existing code), with `rebuild_run.ended` as its cite; the reviewer:
+  closed, a layer over that stop.
+
+Questions 1 and 3 both name the stop of `checks_group.started`.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan: Task 1 (questions 1, 2, 3, 6 and 7: the whole-group stop, the mark,
+the second stop, the line after the stop, the hook's reason, and the order of criterion 5's
+case), Task 2 (questions 5 and 6: the words of `docs/flow.md` and the harness paragraph), and
+the decisions (questions 1 and 2).
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim, not as a fact.
