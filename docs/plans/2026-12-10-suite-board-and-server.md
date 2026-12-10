@@ -60,10 +60,15 @@ is read from the response the stream builds, or from a run whose interval the te
    `tests/unit/board/service/given.py` (`Board`, `MAC`, `MAIN`, `OWNER`) and its conftest:
    - C186: the door (`src/lem/board/shield.py`, the door's listener) passes his GET with his one
      login and refuses a Funnel request, no login, two logins and another login, each with 403.
-   - C187: a missing, a repeated and a foreign Host get 403 from `shield.Shield` before any route:
-     the case wraps a route that records its call, and for each refused Host the route has no call.
-     The foreign Host is `evil.example`, the criterion's example, and its red run is the Shield with
-     its Host check skipped.
+   - C187: a missing, a repeated and a foreign Host get 403 before any page, on the board's own
+     app: `given.made(tmp_path, None).app`, the app of `src/lem/board/app.py:made` with the
+     middleware of `shield.shields`. The foreign Host `evil.example`, the criterion's example, goes
+     through `Board.main()` with that `Host` header; the missing and the repeated Host, which the
+     test client cannot send, go as one ASGI call each of that same app with the headers of the
+     scope as the case writes them. Each refused request gets 403 with the Shield's line
+     (`shield.host_refusal`), and the same request with the board's own Host gets the page, 200,
+     as the control row. Two red runs: the Host check skipped (`host_refusal` answers None), and
+     the Shield left out of `shields`; each turns the `evil.example` row red.
    - C188: a session act (`POST .../tasks/SLUG/session`, `src/lem/board/acts/routes.py`) from a
      foreign `Origin` or from a client that is not local gets 403, the act's function is not called,
      and the task's record reads the same after it; the local page's act passes, as the control row.
