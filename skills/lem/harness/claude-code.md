@@ -72,7 +72,7 @@ name, and with `subagent_type: "lem:lem-builder"` otherwise. Lem brings that age
 brief stays short and no builder misses one; its frontmatter sets the model and the effort,
 because a subagent on another model than the session's does not take the session's effort. There
 is no fallback to another agent type: when the session lists neither name, Lem's plugin is not
-installed here; say so, name `doctor.py`, and stop.
+installed here; say so, name `lem doctor`, and stop.
 
 The plugin `lem` brings the agent, and Claude Code puts the plugin's name before it,
 `lem:lem-builder`; the plain name then answers "Agent type 'lem-builder' not found" (Claude
