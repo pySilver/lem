@@ -86,15 +86,17 @@ flowchart TD
    way a landing's serial step starts it (`checks_output.ended` with the argv of
    `checks_run.serial_of`), with a command that runs past the short limit, and reads the
    command's own exit and no time-limit line; a second case holds a place in the test's own
-   process, so that the `lem fence` it starts is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
-   board's queue duty makes, before and after the limit. Its order is held, not hoped for
-   (question 7 of the talk): the runner takes the limit of each run from the run's own
-   environment, so task A's two runs get the short limit and task B's run a long one; the case
-   reads, while A's runs hold both places, that B is in the line and that `checks_queue.waits`
-   says a run waits; only then does it add A to `Machine.ending`. Before that, an end of A's runs
-   fails the case at once (`Machine.reached` fails on a run that ends and is not in `ending`),
-   so an A that expired before B joined the line is a red case, never a green one. After the
-   limit it reads A's two free lines, B's take, and `checks_queue.waits` empty.
+   process, so that the `lem fence` it starts is inside a holder.
+   Criterion 5's case reads `checks_queue.waits` of the line, the read the board's queue duty
+   makes, before and after the limit. The case holds the order of its events, and no start speed
+   decides it (question 7 of the talk, decision 10 of the gate): the runner takes the limit of each
+   run from the run's own environment (A's two runs short, B's long), and for a run whose
+   environment names a start file it wraps the limit's wait, as it already wraps `Gate.looked`,
+   so that the limit's clock starts only when that file exists. The case reads, while A's runs
+   hold both places, that B is in the line and that `checks_queue.waits` says a run waits; then it
+   writes A's start file and adds A to `Machine.ending`. Before that an end of A's runs fails the
+   case at once (`Machine.reached`). After the limit it reads A's two free lines with the exit 124,
+   B's take, and `checks_queue.waits` empty.
    Files: `src/lem/app/landing/checks_group.py`, `fence_run.py`, `checks_serial.py`,
    `src/lem/kernel/procs.py` (the mark, question 2), `src/lem/hooks/load_fence.py` (the
    reason's words), the docstrings named above, `tests/unit/landing/test_test_run_limit.py`.
@@ -177,7 +179,7 @@ The reviewer's list, and how each question ended:
    process that leaves its group is outside every stop of Lem
    (`checks_place.py` docstring: "the smaller failure of the two"). **A design choice**: a stop of
    the command's group (the plan) against a stop that also reaches the groups the test starts.
-   Step 5 of the plan stage decides it.
+   The ladder: decision 8, the gate (cheap): the plan stands, a stop of the command's group.
 2. **A landing with no place gets the limit.** Repaired (199cee3ee): a mark that
    `procs.start_group` writes into the environment of each command of Lem's own checks exempts a
    run, beside the held place. The reviewer held it a second time: a checks command that starts
@@ -185,7 +187,7 @@ The reviewer's list, and how each question ended:
    refutation: `LEM_LANDING` already rests on the same inherited environment
    (`checks_lender.py` docstring), and the input needs both a stripped environment and no places.
    **A design choice**: the exemption rests on the inherited mark with `load.slots = 0` (the
-   plan) against a sign that a command cannot drop. Step 5 decides it.
+   plan) against a sign that a command cannot drop. The ladder: decision 9, the gate (cheap): the plan stands, the inherited mark.
 3. **A term during the stop cuts it short.** Repaired (8588f7840): a term that cuts the group's
    stop runs it again, whole, before the error goes up, as `rebuild_run.ended` does. Closed by the
    reviewer, settled by the two, not checked by the review.
@@ -203,14 +205,14 @@ The reviewer's list, and how each question ended:
    My refutation: the gate already writes to that same stream while it waits
    (`checks_tellers.Spoken.told`, `fence_run.GONE_LINE`), and the agent's Bash tool reads its
    stream to the end. **A design choice**: the line written before the place is free (the plan)
-   against a free that no write can delay. Step 5 decides it.
+   against a free that no write can delay. The ladder: decision 7, the gate (cheap): the plan stands, the line before the free.
 7. **Criterion 5's case races the limit.** Repaired (04f466a5a): the limit comes from each run's
    environment, and the case adds A to `Machine.ending` only after it read B in the line. The
    reviewer held it a second time: B's start still races A's short limit on a loaded Mac, a false
    red (`test_places.py` records a start that missed a 60-second bound). My refutation: the
    builder sets A's limit so that one start fits, and a red case is loud, never a false green.
    **A design choice**: a case that rests on elapsed time (the plan) against one that holds the
-   order of its events. Step 5 decides it.
+   order of its events. The ladder: decision 10, the gate (checkable, by the ruling "A check of Lem's repository that fails is never run again in order to pass"): the case holds the order of its events; Task 1 says how.
 
 Mechanisms the repairs added:
 
