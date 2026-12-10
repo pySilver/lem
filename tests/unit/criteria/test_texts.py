@@ -24,6 +24,7 @@ TEXTS = (
     "skills/lem-gate/SKILL.md",
     "skills/lem-gate/references/judge.md",
     "skills/lem-interview-me/SKILL.md",
+    "skills/lem-brainstorm/SKILL.md",
     "skills/lem-dialectic/SKILL.md",
     "skills/lem-root-cause/SKILL.md",
 )

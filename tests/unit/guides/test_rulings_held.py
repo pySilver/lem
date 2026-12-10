@@ -14,6 +14,7 @@ SKILLS = ROOT / "skills"
 SHIPPED = {
     "lem",
     "lem-ask-expert",
+    "lem-brainstorm",
     "lem-dialectic",
     "lem-gate",
     "lem-github",
@@ -24,7 +25,7 @@ SHIPPED = {
 }
 # "Opinionated": what the owner put out of scope, and the core's leavers, as a skill's name.
 OUT_OF_SCOPE = re.compile(
-    r"peer-planning|activation|language-server|output-style|brainstorm|clipboard|writing-style"
+    r"peer-planning|activation|language-server|output-style|clipboard|writing-style"
     r"|release|last-tag|annotate|backlog"
 )
 # The names of the markup recipe that Lem neither requires, recommends nor calls.
