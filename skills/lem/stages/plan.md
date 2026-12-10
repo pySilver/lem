@@ -1,7 +1,8 @@
 # plan
 
 The lead's first stage. A plan here is short and written by the task's lead, which then gives
-each of its tasks to a fresh builder. It exists so the builder has thought before typing and so a reviewer can tell what was meant; it is not argued line
+each of its code tasks to a fresh builder, their tests to the tester and its documentation task to
+the writer (`stages/build.md`). It exists so the builder has thought before typing and so a reviewer can tell what was meant; it is not argued line
 by line before the build. Only a careful or large plan is talked through with the reviewer, over
 a list of questions that closes with the reviewer's first turn, by its defender and not by you
 (`stages/talk.md`).
@@ -155,18 +156,23 @@ with each of its lines and that one. Your report says the same. A task he named 
      alone and one builder can finish in a context of its own, with the criteria it serves and
      the files it expects to touch. The landing counts the numbered lines under that heading:
      a plan of more than three is large, gets a plan talk before any code (step 4) and a review
-     round at the least, and a plan with no such list is refused there;
+     round at the least, and a plan with no such list is refused there. Mark each code task
+     "tests first" or "tests after", with its reason in one line: tests first when its criteria's
+     tests can be written before its code and a red test tells its builder what to make, tests
+     after when the code's shape decides where its tests belong. The tester starts by these
+     marks, at most twice whatever the count of tasks (`stages/build.md`);
    - the documentation task, last, when the change makes a document false: a guide, the README,
      the agent document, the rules in `.claude/rules`, a page of help. Write it like any other task, with the
      documents it corrects by path and what in each one the change makes false; it serves no
-     criterion unless a criterion is about a document. The landing's polish pass checks that no
+     criterion unless a criterion is about a document, and it carries no mark of the tests. The
+     writer takes it, never a builder. The landing's polish pass checks that no
      document the change made false was missed; it is the check, not the place where documents are
      written;
    - the decisions the plan takes, each with the answer it assumes and what the answer rests on;
    - what it will not verify, and why;
    - `## The bar`, only when the change has to lower it (a comment that tells a checker to skip
      a line, a skipped or deleted test, a weaker assertion): one line for each such file,
-     `- PATH: REASON`. The review finds each lowered bar in the diff and judges its reason: when
+     `- PATH: REASON`; the tester adds one for each case it removes. The review finds each lowered bar in the diff and judges its reason: when
      it holds, the pull request stays green; when it does not, or no reason is given, the pull
      request is not green and the owner reads that line himself. So lower it only where the
      mark is right.
