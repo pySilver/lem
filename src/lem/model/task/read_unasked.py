@@ -3,7 +3,10 @@
 behind (`--order` with no `--after`), whose holds go to his Inbox. Such a task asks him nothing
 until its pull request (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`,
 criterion 2): the session decides the request, and an order that fits no task is read with no
-order; either way it logs what it took (decision 24 of that task)."""
+order; either way it logs what it took (decision 24 of that task). Its stop after the plan
+(`--plan-only`) is refused too, as `lem task open` refuses it with `--auto`: the stop waits for
+his read, and such a task takes the build
+(`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, criterion 5)."""
 
 from typing import TYPE_CHECKING
 
@@ -20,9 +23,7 @@ def refusal(task: Task, wait: str | None, *, order_held: bool) -> Refusal | None
     if not way.autonomous(task):
         return None
     slug = task.slug
-    log = (
-        f'lem decisions log {slug} --by lem --what QUESTION --chose CHOICE --why "WHY"'
-    )
+    log = log_of(slug)
     if wait == "request":
         return Refusal(
             "autonomous",
@@ -39,3 +40,24 @@ def refusal(task: Task, wait: str | None, *, order_held: bool) -> Refusal | None
             f"--order when none fits, and log what you took with his words: {log}",
         )
     return None
+
+
+def stop_refusal(task: Task, *, stop: bool | None) -> Refusal | None:
+    """Why the read may not stop a task that runs without the owner after its plan
+    (`--plan-only`); None when it may."""
+    if not stop or not way.autonomous(task):
+        return None
+    slug = task.slug
+    return Refusal(
+        "auto-plan-only",
+        f"{slug} runs without the owner to its pull request, and --plan-only would stop it "
+        "after its plan for the owner to read",
+        f"read it with no --plan-only, and log the build you took: {log_of(slug)}",
+    )
+
+
+def log_of(slug: str) -> str:
+    """The command that logs a choice Lem took for the owner on task `slug`."""
+    return (
+        f'lem decisions log {slug} --by lem --what QUESTION --chose CHOICE --why "WHY"'
+    )

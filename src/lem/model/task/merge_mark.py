@@ -1,4 +1,4 @@
-"""The owner's merge mark where a task runs without him: the decision of `/lem i-review` ("who
+"""The owner's merge mark where a task runs without him: the decision of `/lem hold-merge` ("who
 merges the task": "the owner", by the owner, `model/decisions/marks.py`). His "go alone" and his
 "busy" of Lem 0.4.26 wrote it in the same record write as the word
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, decision 4), and those marks stay.

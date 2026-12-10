@@ -1,6 +1,6 @@
 """The marks that a word of the owner's sets on a task, as `lem decisions log --by owner` writes
-it: careful until its merge (`/lem be-careful`, `Task.owner_careful`), which gives the change
-the project's full review, and that he reviews the task before its merge (`/lem i-review`,
+it: careful until its merge (his "make it careful", `Task.owner_careful`), which gives the change
+the project's full review, and that he reviews the task before its merge (`/lem hold-merge`,
 `Task.owner_review`), which makes the merge his.
 
 An agent writes a mark on his word, and the record keeps no proof of that word: a typed prompt

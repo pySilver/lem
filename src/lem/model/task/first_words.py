@@ -1,6 +1,8 @@
 """The first words of a task's first line: the task's name for another session, a careful
-topic, the type with his words, the branch, what the task waits for, and the commands that
-correct the read (`compose_opening_line` and `correction` on `main`)."""
+topic, the type with his words, the branch, what the task waits for, and the line that says his
+own words correct the read (`compose_opening_line` and `correction` on `main`): it names no
+command, since the owner learns none for a correction (`skills/lem/SKILL.md`, "What his plain
+words reach")."""
 
 from typing import TYPE_CHECKING
 
@@ -70,10 +72,9 @@ def named_tasks(slugs: tuple[str, ...]) -> str:
     return f"{head} and {last}"
 
 
-def correction(named: str | None, *, fast: bool) -> str:
-    """The commands that correct the read, the fast track's two or the standard track's one.
-    In the task's own session they need no task; in another session each names it."""
-    task = f" {named}" if named else ""
-    careful = f"/lem be-careful{task}"
-    listed = f"/lem standard-track{task}, {careful}" if fast else careful
-    return f"Wrong read? {listed}."
+def correction(named: str | None) -> str:
+    """The line that says the owner's own words correct the read: in the task's own session
+    they need no task; in another session they name it."""
+    if named:
+        return f"Wrong read? Say so, and name {named}."
+    return "Wrong read? Say so here."

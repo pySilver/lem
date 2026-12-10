@@ -62,7 +62,7 @@ def fast(line: Line, named: str | None) -> Words:
         if not approvals and task.status in BEFORE_BUILDER:
             nothing = YES_FIRST
     steps = FAST_STEPS.replace("Fast", "Then the fast", 1) if task.after else FAST_STEPS
-    return (steps, nothing, correction(named, fast=True))
+    return (steps, nothing, correction(named))
 
 
 def interview(line: Line, named: str | None) -> Words:
@@ -72,7 +72,7 @@ def interview(line: Line, named: str | None) -> Words:
     return (
         f"{standard(line)} an interview {here}{now}, then acceptance criteria for your yes.",
         after_that(line),
-        correction(named, fast=False),
+        correction(named),
     )
 
 
@@ -83,7 +83,7 @@ def lead(line: Line, named: str | None) -> Words:
     return (
         f"{track}, with no interview, since {line.stands_in} says what is wanted: {read}",
         after_that(line),
-        correction(named, fast=False),
+        correction(named),
     )
 
 

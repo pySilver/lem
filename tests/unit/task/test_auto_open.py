@@ -168,7 +168,7 @@ def test_the_standard_track_without_the_owner_names_no_interview_and_no_yes(
     task = shaped(opened(where, auto=True), then)
     line = said(task)
     assert f"Standard track: {WITHOUT_HIM}" in line
-    assert line.endswith(f"{AUTONOMOUS} Wrong read? /lem be-careful.")
+    assert line.endswith(f"{AUTONOMOUS} Wrong read? Say so here.")
     assert "interview" not in line
     assert "your yes" not in line
 

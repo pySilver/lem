@@ -372,6 +372,11 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--plan-only": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [

@@ -62,8 +62,8 @@ class Task(Frozen, frozen=True, kw_only=True):
     set too, with `plan_only_word` when that word set it (a record with no `plan_only_word`
     holds a stop of the open), which this release reads by no code and clears with `plan_only`
     at the owner's build (`model/task/build_word.py`); `owner_careful` is when the owner
-    said the task is careful until its merge (`/lem be-careful`); `owner_review` is when he last
-    said that he reviews it before its merge (`/lem i-review`), which makes the merge his;
+    said the task is careful until its merge (his "make it careful"); `owner_review` is when he last
+    said that he reviews it before its merge (`/lem hold-merge`), which makes the merge his;
     `questions` hold the owner's answer to a hold of his (the criteria's wait, a plan, a
     breaker), and the cards of the release before, which stay readable and are no longer
     written; `asks` are the questions Lem put to the owner as Markdown in the task's Inbox
