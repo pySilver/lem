@@ -1,0 +1,192 @@
+# Fewer commands; the first interview packet asks with a prediction
+
+careful: yes, because it reaches four topics of `flow.topics`: a task's record lost or wrong (a
+record can hold the `parked` hold and a breaker question with the option "park", which must still
+read when `park` goes), Lem reading a project's settings wrong (`[handoff]` goes from the code, and a
+`machine.toml` that holds it must still load), a change that bends a ruling (it changes bullets of
+`docs/rulings/rulings.md` and takes lines out of `docs/rulings/history.md`, from his words in the
+approved plan), and a decision that is the owner's taken without him (the first packet puts Lem's
+prediction on careful, the track and the stop after the plan, which are his).
+
+Part 2 of `.claude/reviews/2026-12-07/plan-one-contract.md`, which the owner approved on 2026-12-07
+about 14:25 CET; the inventory of what goes is `.claude/reviews/2026-12-07/contract-inventory.md`
+(main at 62120d6f5), read again on main at 1cdc1ce84 for this plan. His words: "we have to many
+commands ... Little QA session is more natural than remembering the commands." "This careful can be
+asked in initial interview with prediction." "just ask this with prediction in initial interview if
+thing is detected as `fast track`". "we can early ask a developer if he wants to stop after plan is
+done or go ahead with implementation which is default."
+
+## Acceptance criteria
+
+Size: full, because it removes nine commands and words of the owner with their code, their texts and their rulings, adds questions with a prediction to the start of a task, and changes what a bare `/lem` does.
+
+1. A bare `/lem` answers at once with what waits for the person at this computer: one line for each thing, with the task, what waits and the session or Inbox thread where he answers it, and the session writes no summary of its own.
+   1. Two tasks wait on this computer: the criteria of gift-note-in-export wait for his yes, and the merge of export-dates is his.
+   2. The owner types `/lem`.
+   3. He reads two lines, each with the task, what waits, and the session or Inbox thread where he answers it.
+   4. With nothing that waits, he reads "Nothing waits for you."
+2. The first questions of an interview are careful, which means a talk on the plan before any code and the full review before the merge, and the stop after the plan for his read, each with Lem's guess shown, which one answer keeps; build is the default, and the pull request says his two answers.
+   1. The owner types `/lem the export keeps the gift notes in their order`.
+   2. Lem reads it as the standard track, not careful.
+   3. The first questions he sees are "Careful (a talk on the plan before any code, and the full review before the merge)? Lem's guess: no" and "Stop after the plan for your read, or build? Lem's guess: build", before the questions on what the thing is.
+   4. He answers careful, and keeps build.
+   5. The task is careful until its merge, and its plan is built with no stop.
+   6. The pull request says both answers, and that he gave them.
+3. When the owner answers "not careful", Lem stops treating his request as careful, but the plan and the review of the change can still make the task careful when they find that it reaches one of the project's topics of what must never go wrong, and the pull request then says his answer and why the task became careful.
+   1. Lem reads `/lem the invoice shows the refund` as careful: it could reach how a customer is charged.
+   2. The owner answers "not careful", and the task's read names no careful topic.
+   3. The plan finds that a task changes the refund total, and calls the plan careful.
+   4. The change gets the full review.
+   5. The pull request says his "not careful", and that the plan made the task careful for the topic of how a customer is charged.
+4. A request that Lem reads as one plain change asks one line before its builder starts, with the fast track and not careful as Lem's prediction, and the owner may also answer "careful", which keeps the one builder, gives the change the full review and makes its pull request not green, so its merge is his; the pull request says the fast track and his answer.
+   1. The owner types `/lem the README says receive, not recieve`.
+   2. Lem says "I read this as one plain change, not careful: the fast track. Go? (y / n / careful)".
+   3. His "y" starts the one builder.
+   4. His "n" takes the standard track, with an interview whose first questions ask careful and the stop after the plan.
+   5. His "careful" starts the one builder; the change gets the full review, and its pull request is not green, so its merge is his.
+5. An autonomous task asks none of these questions: it takes Lem's prediction for each, and logs each as a decision of Lem's that the pull request lists. A task opened with `/lem new the export keeps the gift notes in their order --auto` runs not careful and builds after its plan, and its pull request names both decisions.
+6. The first line of a task names no command and says that the owner's own words correct the read; in the session of gift-note-in-export, his "make it careful" makes the task careful until its merge, the session says so in one line, and the pull request says that he made it careful.
+7. The owner has fewer commands to learn: `/lem status <task>`, `/lem park`, `/lem be-careful`, `/lem standard-track`, the chord of the task picker, and the words to see a ticket, to set a seat, to list the joined computers and to stop the board's server are gone from Lem's texts and docs, and `lem help` lists no `picker`, no `serve peers`, no `serve stop` and no `task park`. One task is seen on the board, a task he does not want is dropped with `/lem drop`, and a seat is set in the file that `docs/settings.md` names.
+   1. The owner presses the chord of the task picker that he added to agterm's keymap before.
+   2. agterm runs `lem picker`, and the app says that it has no such command.
+   3. He removes the line from `~/.config/agterm/keymap.conf`, and opens the board to see the tasks.
+8. A task that the owner parked with a release before this one still reads, and `/lem resume` brings it back; when Lem stops a task for him with a document (its circuit breaker), it offers two answers: help it go on, or drop the task.
+9. Lem sets no number for a session's compaction: a task's session starts with no `CLAUDE_CODE_AUTO_COMPACT_WINDOW` on its launch line, and Claude Code compacts it at its own number. A `~/.config/lem/machine.toml` that still holds `[handoff]` loads, and `lem doctor` names that table as one that does nothing.
+10. `lem doctor` has no row for agdoc.
+11. The word that keeps one task's merge for the owner to do himself is `/lem hold-merge`, a name nobody reads as "merge it now"; his plain words "I review this one" still reach it; `/lem i-review` still works for this release and names the new word when he uses it; a merge mark that an older release wrote still reads as his.
+12. The rulings say the new rules in the owner's words from the approved plan, and `docs/rulings/history.md` names no test and no place that no longer holds its rule.
+
+## Tasks
+
+1. **The commands that go from the app.** Serves criteria 7, 8 and 10. `lem task park`, the task
+   picker (`lem picker`, `src/lem/addons/picker/`, `Terminal.picker` and `PickRow` of
+   `src/lem/ports/terminal.py`, the agterm adapter's `picker` and `picked`, the `task picker` row
+   of `lem doctor`), `lem serve peers` with `src/lem/addons/peers/report.py`, `lem serve stop`, and
+   the agdoc row of `lem doctor` go. What stays: `stable_lem` moves from
+   `src/lem/cli/doctor/picker.py` to the board-server row's module; `src/lem/board/stopping.py`
+   stays for the uninstall and the restart; `lem board --task` stays (the guard of
+   `docs/rulings/history.md` "An address for each workspace and task" uses it). Each fix line that
+   names `lem serve stop` (`board/claim.py`, `board/own.py`, `board/vacant.py`,
+   `cli/doctor/board_rows.py`, `cli/uninstall/computer.py`, `board/facts.py`) and each that names
+   `lem serve peers` (`addons/peers/peer_said.py`, `addons/peers/table.py`,
+   `cli/doctor/peer_rows.py`) names a way that exists. A record of the release before reads:
+   `Parked` stays a member of `Hold` in `src/lem/records/holds.py`, a breaker question that holds
+   the option "park" reads, and `lem task resume` still brings a parked task back; the board still
+   shows a parked task. The breaker's options in `src/lem/model/task/breaker_question.py` and the
+   board's breaker lines (`board/views/panel/lines.py`, `answer.py`, `breaker_ways.py`) offer help
+   and drop only. `tests/unit/cli/tree.json` follows. Tests: a parked record of 0.4.27 reads and
+   resumes; a breaker question that holds "park" reads; the tree lists none of the four commands;
+   the doctor rows hold no agdoc and no task picker; each test of the list of the agent's
+   inventory that calls a removed command (`tests/journeys/test_server_slice.py` calls `serve
+   stop` four times, `tests/unit/settings/doctor/test_tools.py`,
+   `tests/unit/board/views/test_review_stop_words.py`) changes to the way that stays.
+2. **No compaction number.** Serves criterion 9. The launch line of a task's session
+   (`src/lem/adapters/claude_launch.py`, `src/lem/adapters/harness_claude.py`) carries no
+   `CLAUDE_CODE_AUTO_COMPACT_WINDOW` and reads no number. `Handoff` of
+   `src/lem/settings/machine.py` stays readable for one release in the form 1cdc1ce84 gave `[ask]`
+   and `[auto_pick]`: the class stays and nothing reads its value, and
+   `src/lem/cli/doctor/old_settings.py` names `handoff` among its tables that do nothing, with
+   "0.4.29 or later may drop them". `hooks/machine_yes.py` keeps `handoff` in `MACHINE_TABLES`. The
+   `handoff tokens` row of `lem doctor` and `lem settings set handoff.tokens` go. Tests: the launch
+   line holds no compaction word on a machine whose file sets `[handoff] tokens`; a machine file
+   with `[handoff]` loads and the doctor names the table; `tests/contract/test_harness.py`,
+   `tests/unit/settings/test_load.py` and `tests/unit/settings/test_set.py` drop their cases of
+   the number, and `test_with_no_file_every_value_is_lems_default`, the guard of "`branch.history`
+   is `"squash"` by default", stays.
+3. **The asks of the start, in the app.** Serves criteria 1, 3, 5, 6 and 11. `lem waiting`
+   prints a `say`: one line for each thing that waits, in the board's order, the task's name, what
+   waits, and the task's session or its Inbox thread where he answers (`src/lem/model/owner/inbox_line.py`
+   names a thread), or "Nothing waits for you." when `count` is 0. The read of the
+   request records his answer to the stop after the plan: `lem task read` takes `--plan-only`
+   (refused for an autonomous task, as `lem task open` refuses it) and a read again with no
+   `--careful` takes the careful topics off, as today. The first line of a task
+   (`src/lem/model/task/first_words.py`, `correction`) names no command: "Wrong read? Say so
+   here." in the task's own session, and the task's name with it in another. The criteria's board
+   line `STANDARD` (`src/lem/board/views/criteria/approved.py`) names no command. The texts of the
+   code that say `/lem i-review` say `/lem hold-merge`; the decision's words `who merges the task`
+   and `the owner` (`src/lem/model/decisions/marks.py`) stay, so an old mark reads. Tests: the
+   `say` of `lem waiting` for two tasks and for none; a read with `--plan-only` sets the stop and
+   an autonomous one is refused; a read again with no `--careful` leaves no topic; the first line
+   names no command; `tests/unit/task/test_auto_open.py` takes the new first line.
+4. **The stage texts.** Serves criteria 1 to 8 and 11. `skills/lem/stages/interview.md` step 2:
+   the first ask of the interview holds careful and the stop after the plan, each a question with
+   Lem's prediction as its `Recommended:` line, before the questions on what the thing is, and the
+   answers go into the read (`--careful`, `--plan-only`) and each into `lem decisions log --by
+   owner`: careful as `careful until its merge`, "not careful" with a `--chose` that does not start
+   with "careful" (`src/lem/model/decisions/marks.py` sets the careful mark for a choice that
+   starts with that word), and the stop or build; "Without him" takes each prediction and logs it
+   with `--by lem`.
+   `skills/lem/stages/new.md`: the fast track asks its one line before the builder (step 8 and
+   "The fast track"), with the answers y, n and careful (careful keeps the one builder and logs his
+   word as `be-careful` does today, `stages/correct.md`), "a clear read asks nothing" holds for the
+   standard track only, and the first line's examples change. `skills/lem/SKILL.md`: the table and "What his plain words reach" lose
+   the rows and paragraphs of criterion 7, `i-review` becomes `hold-merge`, the compaction line
+   goes, and its description's "and, by default, a person's merge" goes (a careful topic alone
+   does not call him: `docs/rulings/rulings.md`, "A fresh merge agent reads every proposed
+   task"). `skills/lem/stages/status.md`: a bare `/lem` runs `lem waiting` and says its `say`, and
+   nothing more; the part of one task's status goes. `skills/lem/stages/correct.md`: the
+   sections `be-careful` and `standard-track` go and his plain words reach the same acts, each
+   said back in one line; `i-review` becomes `hold-merge`, and `i-review` still works for this
+   release and names `hold-merge` when he uses it. `skills/lem/stages/park.md`
+   keeps the resume of a dropped task, the resume after the release stop and the resume of a task
+   parked before this release. The breaker's texts (`stages/breaker.md`, `templates/breaker.md`)
+   offer help and drop. `stages/init.md` and `harness/claude-code/owner-steps.md` lose the task
+   picker; `harness/claude-code/task-session.md` loses the compaction number;
+   `prompts/session.md`, `prompts/lead.md`, `harness/claude-code/ask-owner.md`,
+   `skills/lem-github/SKILL.md` and `skills/lem-linear/SKILL.md` lose each line of a removed
+   command. `tests/unit/owner/test_texts.py` and `tests/unit/texts/word_limits.toml` follow.
+5. **The rulings.** Serves criterion 12. In `docs/rulings/rulings.md`: "The first line is where he
+   corrects Lem's read of a request" (a fast read asks its one line, the first questions of an
+   interview ask careful and the stop); "The rows `plan`, `build`, `read`, `set`, `serve peers`
+   and `serve stop` leave his table" (with the rows of criterion 7 and "Little QA session is more
+   natural than remembering the commands"); agdoc leaves "agterm, the mailbox chat, revmux,
+   Plannotator ..." ("I cant see it in lem usage now"); "A session that Lem opens never takes the
+   focus" names no picker; "`branch.land` stays the switch" names `hold-merge` only if it names a
+   command. A new bullet: Lem sets no compaction number ("Lets not be smarter than model providers
+   here"). In `docs/rulings/history.md`: the lines "The commands of a task are `/lem be-careful
+   [task]` ...", "A chord opens a list of the tasks" and "Inside a phase a session compacts itself
+   at his number" go, since their places and their test go on his word in the approved plan; "What
+   waits for the owner is one list" keeps its places. `tests/unit/guides/test_rulings.py` stays
+   green.
+6. **The docs**, last. Serves criteria 1, 2, 4, 7, 9, 10 and 11. `docs/index.md` ("What you
+   type"), `docs/flow.md`, `docs/board.md`, `docs/merge.md`, `docs/settings.md` (the seats: which
+   file to edit; `[handoff]` and `handoff.tokens` go; `/lem i-review` becomes `/lem hold-merge`),
+   `docs/install.md` (the task picker and agdoc), `docs/tickets.md`, `docs/when-lem-needs-you.md`
+   (park; the first questions of an interview and the fast track's line), `docs/phone.md`, and
+   `AGENTS.md` (agdoc in the list of tools `lem doctor` checks). Each changed page is looked at on
+   the built site at 375, 390 and 430, a tablet and a desktop.
+
+## Decisions of the plan
+
+- **Careful is a question with a prediction, and his "not careful" takes the read's topics off.**
+  It rests on the rulings "an agent says whether a task is careful" and "in doubt the answer is
+  careful" (`skills/lem/SKILL.md`, "What must not go wrong takes the careful flow"): his word
+  replaces the first of the three reads, and the plan's call and the review's call stay. The other
+  answer, that a careful prediction is a fact he cannot answer, would keep a question he cannot
+  change.
+- **The track question is the fast track's one line, not a question of the interview.** A read
+  that is not fast has an interview, and an interview is the standard track; his words "if thing is
+  detected as `fast track`" ask it only for a fast read, and a fast read has no interview.
+- **A complete request (no interview) asks nothing new.** Its first line still says the read, and
+  his words correct it. The plan names no question for it.
+- **`lem waiting` composes the lines of the bare `/lem`**, so the session says them as they are and
+  takes no minute to write them (the plan: "the summary that took 1m10s goes").
+- **`/lem hold-merge` is the new name of `i-review`.** His words on it: "useful if one want to
+  prevent merge as dropping the task is waste of time", and "`i-merge` (bad naming for command)".
+  The newcomer read the first pick, `my-merge`, as "merge it now"; the dialectic found no break in
+  a name that holds the merge, and its thesis named `hold-merge`.
+- **The ladder settled the eight flagged criteria.** The dialectic for 1, 4, 6, 8 and 11; the
+  experts of two families for 2 (careful names the plan talk too), 3 (the topics stay the test)
+  and 7 (no old command word, by the ruling). `lem decisions list` holds each.
+- **A chord the owner added for the task picker is left to him.** He added the line to agterm's
+  keymap himself (`skills/lem/harness/claude-code/owner-steps.md`), and Lem keeps no old command
+  word (the ruling "No word of a Lem before is kept"): the chord meets Click's error, and the docs
+  name the board.
+- **The words to see a ticket go from the texts only.** The tracker's read stays, since `/lem new`
+  takes a ticket through it.
+
+## What this plan does not verify
+
+- The interview's first questions and the fast track's line in a live task: a stage text has no
+  test, and its test is a real task after the release.
+- A keymap that still calls `lem picker` on the owner's Mac: Lem does not read agterm's keymap.
