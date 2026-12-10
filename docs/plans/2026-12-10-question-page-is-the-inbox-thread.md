@@ -123,16 +123,23 @@ After:
    with no change (criterion 2). It reads agterm's tree every few seconds: an overlay whose `state`
    is `failed`, or whose `page` left the Inbox's address, ends the page with one line that says why
    (the error agterm gives, or the host it was redirected to), the thread's link and `lem doctor`;
-   so does an Inbox whose `url` host agterm does not load over plain http (a host other than
-   `localhost`, `.local` or an IP literal), before any overlay opens, and a presented session whose
-   Inbox has no `tailnet_url` (criteria 3 and 8). Nothing is sent again. The page ends when no
+   so does, before any overlay opens, a presented session whose Inbox has no `tailnet_url`, and an
+   address the page would open whose host agterm does not load over plain http (a host other than
+   `localhost`, `.local` or an IP literal). That check reads the address the page opens, chosen
+   first: `url` for this Mac, `tailnet_url` for a presented session, so a blocked `url` never
+   stops a page that opens on another Mac (criteria 3 and 8). Nothing is sent again. The page ends when no
    question of the ask waits on record: it closes its overlay, removes its small file, and reports
    `answered`. When he closes the overlay, the page ends `dismissed`, as today: the questions still
    wait in the thread, and `lem ask page SLUG ID --again` opens it again only on his word. A
    `--again` refused today for an Inbox ask (`ask-in-inbox`) stays refused for every Inbox ask that
-   is not `at_mac`. First, measure in a throwaway agterm session of the builder's own, closed after:
-   the thread at `tailnet_url` in an overlay on this Mac, with `urlHost` absent, and report its
-   `state`. `lem doctor`'s Inbox row warns when the Inbox's `url` is an address agterm does not load,
+   is not `at_mac`. Criterion 3 is shown by unit cases with the fake terminal: a presented session
+   opens `tailnet_url` with the thread's parameters, and one whose Inbox has no `tailnet_url` gets
+   the line of criterion 8. A load of `tailnet_url` on the Mac that runs the Inbox proves nothing
+   of another Mac's load, since the Inbox may redirect its own Mac to its local address
+   (Plannotator's `inboxCanonicalRedirect`), so no builder measures it; the load from a second Mac
+   stays under "Not verified", as the annotate page's `--tailscale` today (question 4 of the plan
+   talk). The builder measures the thread at `url` in an overlay of a throwaway agterm session of
+   its own, closed after, and reports its `state`. `lem doctor`'s Inbox row warns when the Inbox's `url` is an address agterm does not load,
    with the fix in words ("remove `urlHost` from your Plannotator config"). Plannotator shows a
    thread alone from its release 0.29.18 ("Open an Inbox thread in its own browser tab", its
    release notes), and Lem's floor is 0.29.17 today (`TESTED` in
@@ -229,8 +236,9 @@ After:
 
 - Whether the Inbox pushes a talk's page to his phone while he sits at the Mac: Plannotator's
   notifications are its own, and he accepted the cost with his Yes.
-- The thread at the tailnet address over a session that another Mac presents: task 2 measures the
-  load of `tailnet_url` on this Mac only; a presenting Mac reports its load state in the tree
-  (agterm's reference, "Remote sessions"), which the tests reach through the fake terminal.
+- The thread at the tailnet address over a session that another Mac presents: no task measures it,
+  since a load on the Mac that runs the Inbox may be redirected to its local address and proves
+  nothing of another Mac's; a presenting Mac reports its load state in the tree (agterm's
+  reference, "Remote sessions"), which the tests reach through the fake terminal.
 - How long his Inbox reply takes to reach the session: no number is on record, and the criteria set
   none.
