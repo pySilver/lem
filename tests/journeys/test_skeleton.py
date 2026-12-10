@@ -385,14 +385,14 @@ def review(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
 def explained(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     """The builder of the explainer page writes its drafts where `lem land explainer` names
     them, and the session keeps them with the `--made` command it names."""
-    told = lem(capsys, world.checkout, "land", "explainer", SLUG)
-    return lem(capsys, world.checkout, "land", "explainer", SLUG, *drafted(told))
+    told = lem(capsys, world.checkout, "land", "explainer", world.slug)
+    return lem(capsys, world.checkout, "land", "explainer", world.slug, *drafted(told))
 
 
 def proposal(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     """The pull request, with the agent's title and notes, after the step `explainer` when
     `lem land next` names it."""
-    before_proposal(functools.partial(lem, capsys, world.checkout), SLUG)
+    before_proposal(functools.partial(lem, capsys, world.checkout), world.slug)
     notes = world.written("notes.md", "none\n")
     title = ("--title", SUBJECT, "--notes", notes)
     return lem(capsys, world.checkout, "land", "propose", world.slug, *title)
