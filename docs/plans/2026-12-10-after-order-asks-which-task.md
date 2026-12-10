@@ -95,7 +95,10 @@ flowchart TD
      --ended`: with no `--ended` the list leaves out each task that landed, was answered or was
      dropped (`src/lem/app/tasks/listing.py`, `listed`; `model/task/claim.py`, `ENDED`). A task
      that landed or was answered fits too: it met the order, as step 1 says, and adds no wait; a
-     dropped one fits, and step 7 queues the task after it for his word, as today. The read
+     dropped one fits, and step 7 takes it as today: his word in a task that runs with him, and in
+     an autonomous task its session's own logged decision (`after-dropped-decide`,
+     `src/lem/model/task/decide_dropped.py`; decision 8 of the task, the gate's pick of question 3
+     of the talk). The read
      takes each task his order names on its own ("after gift-note-in-export and export-notes
      land" names two). Each name that fits one task or more: the task's session queues it after
      each of them (criterion 5). When every name fits, the open goes on as today. A name that fits
@@ -105,7 +108,7 @@ flowchart TD
      criterion 1 with that line, and left card 1a (the open tasks in the line) untaken (his "Yes"
      on the criteria's page of 2026-12-10, with no card's code). An answer that names no task Lem has
      gets the same line once more, and nothing opens before an answer that names a task or says
-     no order. After his answer, the open with `--auto`, then `lem decisions log SLUG --by owner
+     no order. After his answers, the open with `--auto`, then, once for each name he was asked about, `lem decisions log SLUG --by owner
      --what "the order of the ask" --chose "after TASK"` (or `"no order"`) `--why 'his order
      "HIS ORDER WORDS" named X, and no task of Lem had that name; the owner named TASK'` (or `'...;
      the owner chose to drop the order'`) `--words "HIS ANSWER"`, then the rest of the open. The
@@ -117,12 +120,16 @@ flowchart TD
      after it only when they differ from the choice ("drop it"; `after`, line 80): decision 6 of
      the task, the gate's pick of question 7 of the talk. This is
      the one read of the code-free open that looks at the words: it names no type and no track.
-   - "The request", step 1, the paragraph of an autonomous task: an order with his decision "the
-     order of the ask" on record (`lem decisions list SLUG`) takes that answer: `--after TASK
-     --order "HIS ORDER WORDS"` (criterion 2), or the read with no `--order` (criterion 3). One task
-     or more that fit: as today, `--after` once for each. Each name of the order is read on its
-     own, as at the open: a name that fits one task or more gives `--after` for each of them, and
-     one he answered for gives the task he named. A name that fits none with no answer of his on
+   - "The request", step 1, the paragraph of an autonomous task: an order with his decisions "the
+     order of the ask" on record (`lem decisions list SLUG`), one for each name he was asked
+     about, its name in `why`, takes his answers name by name (decision 7 of the task, the gate's
+     pick of question 2 of the talk, by the ruling "A task order in his words stays"): a name he
+     answered with a task gives `--after` that task (criterion 2); a name he answered with "no
+     order" is dropped alone, and gives nothing; each name that fits one task or more gives
+     `--after` for each of them. The read keeps `--order "HIS ORDER WORDS"` while any `--after`
+     is left, and with none left it is the read with no `--order`, and the task starts at once
+     (criterion 3). The chart's "no order" branch is that case: every name of the order dropped.
+     One task or more that fit: as today, `--after` once for each. A name that fits none with no answer of his on
      record: the read with `--order` and no `--after`, also when another name fits, since a read
      with `--after` puts no hold (`src/lem/model/task/read.py`, `read`); it holds the task for
      him in his Inbox (task 1, criterion 4), and his answer gives the read again with `--after`
@@ -192,6 +199,20 @@ task's folder):
 8. **The assertion of `tests/unit/owner/test_hold_place.py` that changes.** Settled by e7e10a2e9.
    Settled by the two, not checked by the review.
 
+The ladder's picks, after the talk (`stages/plan.md`, step 5), each settled at level 0, the gate,
+by a fresh judge, and written into the tasks above:
+
+- question 2, decision 7: **each answer applies to its own name**, by the ruling "A task order in
+  his words stays" (`docs/rulings/rulings.md`, "A request: its type, its track and its
+  commands"); a "no order" for one name drops that name alone, against the other option, one
+  answer for the whole order, which would drop the names that fit without his word.
+- question 3, decision 8: **a dropped task is taken by step 7 as today** (checkable:
+  `src/lem/model/task/behind.py`, `after-dropped-decide`), against an autonomous task that waits
+  for his word, a change of behavior out of this task.
+- question 7, decision 6: **the example line is the one the app prints** (checkable:
+  `src/lem/app/landing/pr_decisions.py`, `after`, line 80), against a change of `pr_decisions.py`
+  that no criterion asks for.
+
 Mechanisms a repair added: one, the condition of repair 5 that keeps the `order_held` refusal on
 the night's path. It sits on the plan's decision that task 1 lifts that refusal for an autonomous
 task, and it rests on decision 2 of the task's record (the night is out of scope). The reviewer
@@ -227,6 +248,9 @@ line is `pr_decisions.py`'s) and 8 (the test's cases); task 2 took 1 (the reply 
   names where one fits no task would otherwise open and start when the other lands, and drop the
   name that fits none: the case criterion 1 forbids. So criterion 5's "one task or more" is the
   tasks one name fits, and the chart's "one or more" branch is taken only when every name fits.
+  His answer for one name applies to that name alone: a "no order" for one name never drops a name
+  that fits, since nobody asked him about it ("A task order in his words stays"; decision 7 of the
+  task, the gate's pick of question 2 of the talk).
 
 ## What it will not verify
 
