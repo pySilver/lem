@@ -17,15 +17,24 @@ from lem.adapters import (
     codex_turns,
     harness_codex,
 )
+from lem.addons.scan import transcripts as scan_transcripts
+from lem.app import harnesses
 from lem.hooks import codex_transcript
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Seat, Transcript
 from lem.ports.place import Place
+from lem.store import places, sessions
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
 
 THREAD = "53063d76-cdb5-47dd-9539-fc713b60465e"
+# A Codex lead's rollout in the form of codex-cli 0.176.0, with made-up words and ids.
+ROLLOUT_FIXTURE = (
+    Path(__file__).resolve().parents[2]
+    / "fixtures/codex/rollout-typed-and-queued.jsonl"
+)
+FIXTURE_THREAD = "019b0d1e-5a00-7d81-b2f6-0000000000a1"
 STAMP = "2026-12-10T02:00:00Z"
 
 
@@ -220,3 +229,57 @@ def test_only_a_known_interactive_command_can_attest_the_first_turn(
     extra: list[str], *, expected: bool
 ) -> None:
     assert codex_start.without_prompt(["/opt/bin/codex", *extra]) is expected
+
+
+def test_a_session_line_of_the_release_before_reads_as_claude_codes_beside_a_codex_rollout(
+    tmp_path: Path,
+) -> None:
+    checkout = tmp_path / "repo"
+    (checkout / ".git").mkdir(parents=True)
+    places.state_of(checkout)
+    folder = checkout / places.STATE / "tasks" / "fix-it"
+    folder.mkdir(parents=True)
+    talk = tmp_path / "claude.jsonl"
+    launch = "Read /repo/.lem/state/tasks/fix-it/session.md and follow it."
+    talk.write_text(
+        json.dumps({"type": "user", "message": {"role": "user", "content": launch}})
+        + "\n"
+    )
+    rollout = ROLLOUT_FIXTURE
+    # the line as Lem 0.4.27 writes it, with no `agent`; then a Codex lead's line, logged under
+    # this task, whose rollout's launch line names another task
+    old = {
+        "v": 1,
+        "at": "2026-12-10T01:00:00Z",
+        "source": "startup",
+        "claude": "c-old",
+        "transcript": str(talk),
+        "pane": "P0",
+        "task": "fix-it",
+    }
+    codex = {
+        **old,
+        "claude": FIXTURE_THREAD,
+        "transcript": str(rollout),
+        "agent": "codex",
+    }
+    (folder / sessions.SESSIONS).write_text(f"{json.dumps(old)}\n{json.dumps(codex)}\n")
+    scanned = scan_transcripts.transcripts_of(checkout / places.STATE, None)
+    assert [(one.path, one.task, one.claude) for one in scanned] == [
+        (str(talk), "fix-it", "c-old"),
+        (str(rollout), "export-notes-in-order", FIXTURE_THREAD),
+    ]
+    agents = harnesses.Harnesses(Place(checkout=checkout, home=tmp_path, environ={}))
+    assert agents.transcripts("fix-it") == (
+        Transcript(path=str(talk), claude="c-old", agent="claude"),
+    )
+    (found,) = agents.transcripts("export-notes-in-order")
+    assert found == Transcript(path=str(rollout), claude=FIXTURE_THREAD, agent="codex")
+    usage = agents.tokens((found,))
+    # the rollout's newest total: 41000 in, 30000 of them from the cache, and 210 out
+    assert (usage.input, usage.cache_read, usage.output, usage.sessions) == (
+        11000,
+        30000,
+        210,
+        1,
+    )
