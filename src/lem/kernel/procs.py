@@ -4,7 +4,9 @@ Each command of a project's checks starts in a process group of its own, so that
 (a server a test put up, a worker) ends with it. The stop sends the group a term, waits, and
 sends a kill to what is left: a test that ignores a term must not run on with a lock free. Two
 waits are in use, and each caller keeps its own: the landing waits for the whole group to end
-(`whole_group`), the criteria's check and a serial run for the command's first process only.
+(`whole_group`), the criteria's check and a serial run for the command's first process only,
+but for the whole group when a run of `lem fence` or `lem serial` stops at its time limit
+(`checks_group.limited`).
 
 Each command that starts here is one of Lem's own (a landing's and a sync's commands and their
 serial step, the criteria's check, a rebuild, `checks.setup`), and carries `MARK` in its
