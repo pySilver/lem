@@ -461,8 +461,6 @@ def test_a_damaged_task_it_does_not_name_leaves_the_queued_turn_and_one_it_names
     assert wakes(here, "waits") == []
 
 
-# A read of the load line that tries `load.lock` once, so that no case waits for its bound.
-QUICK = checks_queue.Patience(bound=0.0, pause=0.0)
 DAY = timedelta(days=1)
 
 
@@ -485,8 +483,9 @@ def crashed(here: Here, pid: int) -> None:
 
 
 def ticked(here: Here, kept: Kept, at: datetime) -> None:
-    """One tick of the queue duty at `at`, with a read that never waits."""
-    queue.tick(duty_of(here, at, kept), QUICK)
+    """One tick of the queue duty at `at`, with its own read of the load line, which takes
+    `load.lock` at once, since no case that calls it holds the lock."""
+    queue.tick(duty_of(here, at, kept))
 
 
 def test_a_queued_task_opens_once_only_after_the_run_in_the_load_line_left(
@@ -562,8 +561,10 @@ def test_a_read_that_waits_its_bound_for_the_load_lock_gives_no_turn_until_the_l
     crashed(here, 105)
     lock = home_of(here) / checks_gate.LOCK
     kept = Kept()
+    # A read that tries `load.lock` once, so that the case does not wait for the bound.
+    quick = checks_queue.Patience(bound=0.0, pause=0.0)
     with locks.held(lock):
-        ticked(here, kept, HOUR)
+        queue.tick(duty_of(here, HOUR, kept), quick)
     assert wakes(here) == []
     assert kept.problems == {
         queue.LINE: "the board's read of the load line waited 0 seconds for "
