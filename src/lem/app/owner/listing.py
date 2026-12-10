@@ -3,8 +3,8 @@ here decides or writes (`project.cmd_waiting` on `main`).
 
 Its rows are the rows of the board's "Waits for you", so that the terminal and the phone list the
 same; each group holds the rows of one kind, `tasks` the same rows grouped by task as the board's
-stacks, and `count` the tasks that wait. With a task named, only that task's. `told` gives the
-lines of a bare `/lem` beside them (`said.py`).
+stacks, and `count` the tasks that wait. With a task named, only that task's. `told` gives them
+with the lines of a bare `/lem` beside them (`said.py`).
 """
 
 from datetime import timedelta
@@ -31,11 +31,6 @@ class Told(NamedTuple):
     say: str
 
 
-def listed(folder: Path, slug: str | None, now: datetime, today: date) -> Waiting:
-    """What waits for the owner in the workspace of `folder`, or for its task `slug`."""
-    return gathered(folder, slug, now, today)[0]
-
-
 def told(
     folder: Path,
     slug: str | None,
@@ -44,16 +39,18 @@ def told(
 ) -> Told:
     """What waits for the owner in the workspace of `folder`, or for its task `slug`, at the
     moment `now` and its local day, and its lines with each thread's address by `link` (with
-    none, a line names the thread by its task)."""
-    found, mine = gathered(folder, slug, now, now.astimezone().date())
-    unseen = said.unseen_of(found.sessions, found.forge)
-    return Told(waiting=found, say=said.said(mine, unseen, link))
+    none, a line names the thread by its task). A task record that does not read is a line of
+    what Lem cannot see, so that the `say` does not call the list whole."""
+    found, mine, unread = gathered(folder, slug, now, now.astimezone().date())
+    facts = said.unseen_of(found.sessions, found.forge)
+    return Told(waiting=found, say=said.said(mine, (*unread, *facts), link))
 
 
 def gathered(
     folder: Path, slug: str | None, now: datetime, today: date
-) -> tuple[Waiting, scope.Scope]:
-    """What waits for the owner, and the rows and looks it is made of."""
+) -> tuple[Waiting, scope.Scope, tuple[str, ...]]:
+    """What waits for the owner, the rows and looks it is made of, and the line of each task
+    record that does not read, which standard error says too."""
     here = session_here.bound(folder)
     loaded = settings_of(here.where.checkout, git=here.ports.git, home=here.home)
     if slug is not None:
@@ -61,7 +58,8 @@ def gathered(
     seen = looking.looked(here, now, loaded.settings.branch, own_land=loaded.own_land)
     task_reads.warned(seen.unread)
     mine = scope.scoped(seen, slug, now)
-    return waiting_of(mine, seen, night_report(here.where.state, today)), mine
+    found = waiting_of(mine, seen, night_report(here.where.state, today))
+    return found, mine, seen.unread
 
 
 def waiting_of(

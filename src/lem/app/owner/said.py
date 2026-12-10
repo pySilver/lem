@@ -10,8 +10,9 @@ where the write of their hold or ask kept the question (`model/asks/place_kept.p
 reads it): a wait of the shape in the task's session, a fact or any other question past his yes in
 the Inbox; a merge review and a merge at the pull request's address; a task with no session or
 a stopped one by the command that opens one; a task queued after dropped ones and a block by the
-words their entries carry. The lines of what Lem cannot see (the sessions, the forge) follow the
-rows, and with no row the first line says whether the list is whole.
+words their entries carry. The lines of what Lem cannot see (a task record that does not read,
+the sessions, the forge) follow the rows, and with no row the first line says whether the list is
+whole.
 """
 
 from typing import TYPE_CHECKING

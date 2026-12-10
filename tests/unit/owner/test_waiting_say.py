@@ -14,7 +14,7 @@ from lem.app.owner.listed import ForgeSeen, Known
 from lem.app.owner.scope import Scope
 from lem.model.owner import waiting
 from lem.records.holds import BreakerHold, OwnerHold
-from lem.store import tasks
+from lem.store import places, tasks
 from unit.owner.looked import gone, look, opened, seen
 from unit.task.spaces import said as said_line
 from unit.task.spaces import workspace
@@ -125,6 +125,21 @@ def test_lem_waiting_says_the_lines_beside_its_groups(tmp_path: Path) -> None:
     told = listing.told(tmp_path, None, NOW, None)
     assert told.say == f"{DATES}: Merge the pull request #44. At {PULL}."
     assert told.waiting.count == 1
+
+
+def test_a_task_record_that_does_not_read_is_named_and_the_list_is_not_whole(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path)
+    folder = places.task_folder(where.state, GIFT)
+    folder.mkdir(parents=True)
+    broken = folder / tasks.RECORD
+    broken.write_text("{", encoding="utf-8")
+    told = listing.told(tmp_path, None, NOW, None)
+    assert told.say.split("\n") == [
+        said.UNSEEN,
+        f"Lem omitted {broken}: the record does not read.",
+    ]
 
 
 def test_the_command_says_the_lines(tmp_path: Path) -> None:
