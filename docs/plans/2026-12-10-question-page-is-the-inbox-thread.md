@@ -280,3 +280,100 @@ After:
   reference, "Remote sessions"), which the tests reach through the fake terminal.
 - How long his Inbox reply takes to reach the session: no number is on record, and the criteria set
   none.
+
+## Plan talk
+
+Who argued the plan, 2026-12-11:
+
+- The reviewer: Codex, `gpt-6.2-sol` at `high` (its status line: "GPT 6.2 Sol high"), the seat
+  `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender's.
+- The defender: Claude Code, Opus 5.5 at `high` (its status line: "Opus 5.5 high").
+
+Seven turns, eleven questions; the turns are in the task directory's `talk-turns.md`.
+
+The list, as the reviewer numbered it:
+
+1. **Lem 0.4.27 writes back a task and drops `at_mac`.** A design choice. The reviewer: a server
+   of 0.4.27 that stays up after a failed handover (`v0.4.27:src/lem/board/handover.py`, `ended`)
+   writes the task's record (`v0.4.27:src/lem/store/tasks.py`, `update_held`) and drops the key;
+   the next partial answer can then close the overlay while a question waits, and the ask cannot be
+   opened again with `lem ask page`. The defender: the two-release rule of `AGENTS.md` asks only
+   that the release before reads the new form (`records/base.py`), every key added under it has the
+   same exposure (`place`, `explainer`, `change`, `moved_from`, `records/asks.py`), and the dropped
+   key leaves a plain Inbox ask whose questions wait in the thread. The decision of the ladder is
+   below.
+2. **The page's process decides who gets a reply.** A design choice, after a repair at the cause
+   (50a00da7f): the wake filter by the page's process went, and the wake reads the sender as today
+   (`woken.others`), with one line in step 4 of the brainstorm stage. The reviewer, on the repair:
+   after a restart of the brainstorm's companion, the owner's reply to the first companion's ask
+   goes to the first companion's Claude session, the task's session takes nothing for it by the new
+   line, and the new companion read `lem ask show` before the reply came
+   (`skills/lem/stages/brainstorm.md`, step 4.3; `skills/lem-brainstorm/SKILL.md`, section 1). The
+   defender had no refutation. The two positions: the stage line as it stands, against the plain
+   wake with no exception (the task's session takes the reply as for any ask, and a companion that
+   takes it later gets "answered before" with the answer on record, `ask-owner.md`). The decision of
+   the ladder is below.
+3. **Plannotator 0.29.17 shows no thread alone.** Settled by a repair (e8ce7594c): `lem doctor`'s
+   floor and `docs/install.md` go to the release the builder's load runs on, never below 0.29.18
+   (its release notes: "Open an Inbox thread in its own browser tab"). Settled by the two, not
+   checked by the review.
+4. **A load of `tailnet_url` on the Inbox's own Mac proves nothing of criterion 3.** Settled by a
+   repair (23e1bb2c5): the host check reads the address the page opens, criterion 3 is shown by unit
+   cases, and the second Mac's load stays under "Not verified" (Plannotator's
+   `inboxCanonicalRedirect`). Settled by the two, not checked by the review.
+5. **A typed answer while the Inbox is stopped.** Settled by a refutation: the take reads the thread
+   first by the rule of `inbox_first.py` (decision 13 of
+   `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`), and with no Inbox it refuses with
+   `plannotator-no-inbox` and the steps to start it (`adapters/plannotator_inbox.py`,
+   `InboxCalls.running`). Settled by the two, not checked by the review.
+6. **Which receipt makes an `at_mac` ask ready for the overlay.** A design choice, after a repair
+   (f598eaaeb): the thread page opens only for an ask whose receipt binds a key to each question.
+   The reviewer, `holds, layer over` the decision that an `at_mac` ask opens its Inbox thread: after
+   `ask-keys`, until the session runs that refusal's fix, a typed answer to Q1 withdraws the whole
+   message (`owed.supersedes_of`) while Q2 stays open on record. The defender: that decision rests
+   on criteria 1 and 2, the whole-message withdrawal is today's rule for every Inbox ask, and the
+   fix of `send.keys_differ` closes the whole ask. The decision of the ladder is below.
+7. **The page reports `answered` after a withdrawal.** Settled by a repair (26f920e90): the end is
+   reported by `page_cause.cause_of`. Settled by the two, not checked by the review.
+8. **The failures before any look at the tree.** Settled by a repair (c88eb6761): the slot-busy
+   refusal and the refusal outside agterm give the line of criterion 8, and `lem ask page` reads the
+   ask before it binds the Mac. Settled by the two, not checked by the review.
+9. **His click on "‹ Inbox" reads as a failed load.** Settled by a repair (dade217f2): a load fails
+   on `failed` or on another origin only. Settled by the two, not checked by the review.
+10. **The stored explainer link.** Settled by a repair at the cause (d3f187a7a): `explained.shown`
+    and the place read one rule, by the task and the ask's kind. Settled by the two, not checked by
+    the review.
+11. **Other texts of the old rule.** Settled by a repair (70d1b2f50): task 5 names eight more files
+    and asks the builder for a sweep with four spellings. Settled by the two, not checked by the
+    review.
+
+Mechanisms a repair added, each with the decision it sits on and the reviewer's word:
+
+- The receipt check of the thread page (question 6): it sits on the decision that an `at_mac` ask
+  opens its Inbox thread, which rests on criteria 1 and 2; the reviewer: a layer over that
+  decision. It stays.
+- Question 2's repair removed a mechanism (the wake filter) and changed its decision, at the cause.
+  Question 10's repair changed the rule of the stored link, at the cause.
+
+Raised, not argued (for the review before the pull request):
+
+- From the defender: `page_start.none_runs` reads a thread page's run with `page_stop.runs`, which
+  calls Plannotator's annotate reader; when the `lem ask page` of a thread page was killed with no
+  end on record, `adapters/plannotator_process.py`, `decision`, reads a missing answer file, a
+  `FileNotFoundError` that `runs` does not catch, so the next `lem ask page` of the task faults.
+  Place: task 2.
+
+No addition was refused as unpriced.
+
+What changed in the plan, by task:
+
+- Task 1: the stored explainer link reads the same place rule as the ask; `explained.py` and
+  `recorded.py` join its files (question 10).
+- Task 2: the receipt check (6); the end by `page_cause.cause_of` (7); the two early failures with
+  the line of criterion 8, and the ask read before the Mac is bound (8); a load fails on `failed` or
+  another origin only (9); the host check reads the address the page opens, criterion 3 by unit
+  cases, no same-Mac tailnet measurement (4); the Plannotator floor (3).
+- Task 3: the wake filter by the page's process is gone, and `woken.py` leaves its files (2).
+- Task 5: the brainstorm stage's line (2); `docs/install.md` (3); eight more texts and a sweep (11).
+- Decisions: "The wake reads the sender, never the page" (2). "Not verified": the second Mac's load
+  (4).
