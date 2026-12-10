@@ -13,14 +13,14 @@ the same key with another body is refused; so `messages` holds each message once
 holds each call of `send` as it came, one that returned the first message or was refused too,
 which is how a case tells a second send from a second message; each question block gets a key
 in its message, and `supersedes` makes a question `superseded` while it is open or picked, and
-leaves a sent one as it is. A thread gives each message's attachments by their paths, as `read_thread` does, and the
-moment the Inbox took each message (`created_at`): the fake's clock, a minute later for each
-message, or the moment the test gives the owner's reply. The owner's reply is `owner_reply`; his
-answers sent in a reply are `owner_answers`, which the thread then gives each question as the
-Inbox's record does (`state` `sent`, its `answer` and the reply that sent it), and his pick not
-yet sent is `owner_picks`. The list of the threads (`listed`) gives each thread by its name, the
-owner's last message in it, newest activity first, up to the limit asked, and keeps each limit
-asked (`lists`).
+leaves a sent one as it is. A thread gives each message's attachments by their paths, as
+`read_thread` does, and the moment the Inbox took each message (`created_at`): the fake's
+clock, a minute later for each message, or the moment the test gives the owner's reply. The
+owner's reply is `owner_reply`; his answers sent in a reply are `owner_answers`, which the thread
+then gives each question as the Inbox's record does (`state` `sent`, its `answer` and the reply
+that sent it), and his pick not yet sent is `owner_picks`. The list of the threads (`listed`)
+gives each thread by its name, the owner's last message in it, newest activity first, up to the
+limit asked, and keeps each limit asked (`lists`).
 
 It names the records that step 3 of the plan of 2026-12-03 adds to the port (`Asked`,
 `Attachment`, `ThreadAnswer`, `ThreadQuestion`) through their modules, so that a case of that
