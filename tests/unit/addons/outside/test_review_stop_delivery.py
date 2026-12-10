@@ -20,7 +20,10 @@ from lem.addons.inbox.records import Record, Wait
 from lem.app.owner import forge
 from lem.app.owner.looking import Looked
 from lem.app.sessions.here import Here
-from lem.model.owner.looks import Look, Session, Stop
+from lem.model.landing import merge_approval, review_stop
+from lem.model.owner import due, merging, waiting
+from lem.model.owner.looks import Look, MergeBasis, Session, Stop
+from lem.records.record import Record as TaskRecord
 from unit.addons.outside.test_review_stop_message import (
     COUNTS,
     OPEN,
@@ -28,8 +31,10 @@ from unit.addons.outside.test_review_stop_message import (
     SLUG,
     WHY,
     at,
+    attempt,
     stopped,
 )
+from unit.owner.looked import opened, proposed, read
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -85,6 +90,52 @@ def test_a_review_stop_asks_in_the_inbox_without_a_live_session_id(
         f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n{OPEN}\n\n"
         f"[Open the task on the board]({BOARD}/tasks/{SLUG})"
     )
+
+
+@pytest.mark.parametrize("must_fix", [2, 0], ids=["stop", "merge"])
+def test_an_open_task_shows_the_way_to_restore_its_review_stop_after_an_update(
+    tmp_path: Path, must_fix: int
+) -> None:
+    proposal = replace(
+        proposed(green=not must_fix, who="owner"),
+        reasons=("the review left 2 must-fix",) if must_fix else (),
+    )
+    merge_read = read("call")
+    look = opened(
+        SLUG,
+        proposed=proposal,
+        reads=(merge_read,),
+        standing=merge_approval.granted(proposal, "board", at(5), review_seen=None),
+        archived=(attempt(1, 11, 1), attempt(2, 9, 2)),
+        reviews=(replace(attempt(1, must_fix, 3), tip=proposal.tip),),
+    )
+    saved = msgspec.json.encode(replace(look.record, release="0.4.27"))
+    record = msgspec.json.decode(saved, type=TaskRecord)
+    closed = replace(
+        look,
+        record=record,
+        session=Session(live=False, since=at(0)),
+        basis=MergeBasis(base=proposal.base, tree=merge_read.base_tree),
+    )
+    assert merging.merge_wait(closed) == "merges"
+    step = due.due_of(closed)
+    assert step is not None
+    assert step.step == ("stop" if must_fix else "merge")
+    if not must_fix:
+        assert waiting.rows((closed,), now=at(10)) == ()
+        return
+
+    (row,) = waiting.rows((closed,), now=at(10))
+    assert (row.kind, row.task, row.deaf) == ("session", SLUG, False)
+
+    restored = replace(closed, record=review_stop.blocked(record, at(10)))
+    restored_step = due.due_of(restored)
+    assert restored_step is not None and restored_step.step == "wait"
+    seen = Looked(looks=(restored,), forge=forge.Look())
+    (found,) = source.facts(seen, {}, at(10), here_of(tmp_path).folder)
+    wait = source.wait_of(found)
+    assert wait is not None
+    assert (wait.kind, wait.stop_round, wait.asks) == ("blocked", 3, True)
 
 
 @dataclass
