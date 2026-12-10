@@ -91,8 +91,10 @@ flowchart TD
    `load.slots` ("A run holds its place until it ends"): a test run that an agent starts ends at
    30 minutes, counts as failed and frees its place; a run inside a landing's checks has no limit
    of its own. `docs/flow.md`, the part on test runs and the
-   queued task (lines 154 to 167): the same, in one or two sentences, and that a queued task
-   therefore waits behind a hung run 30 minutes at most. `docs/rulings/rulings.md`: the owner's
+   queued task (lines 154 to 167): the same, in one or two sentences, and that a hung run holds a queued task
+   for its 30 minutes, the few seconds of its stop, and the next look of the line and of the
+   board; never "30 minutes at most", since a load at or above `load.start` still holds the run
+   that waits behind it, as it does today (question 5 of the talk). `docs/rulings/rulings.md`: the owner's
    rule as one bullet under "The review, the pull request and the merge", right after the
    bullet on the places, with his words and the day 2026-12-10. `AGENTS.md` keeps its line that
    the test entry does not enforce the level's limit: that is the entry, not `lem fence`.
