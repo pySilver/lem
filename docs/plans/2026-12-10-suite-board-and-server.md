@@ -141,10 +141,23 @@ is read from the response the stream builds, or from a run whose interval the te
      `src/lem/app/landing/checks_place.py`), and the report says that the row's words "a landing
      goes first" are the rule before `a12b4f431`. A new case would repeat a check these make,
      which the review flags (AGENTS.md, "Checks").
-   - X091 with X093, in `tests/unit/board/test_server_start.py` (new): the same package with
-     changed code replaces a server, a lower release keeps it (`src/lem/board/install.py:replaces`),
-     and the hand-over starts one successor for each reason (`src/lem/board/handover.py:Handover`).
-     This guards the ruling "A newer install replaces the server at once" (2026-11-27).
+   - X091 with X093, in `tests/unit/board/test_server_start.py` (new). This guards the ruling "A
+     newer install replaces Lem's server at once" (2026-11-27), so the ruling's own case is a row:
+     - X091, a table of `src/lem/board/install.py:replaces`: another package at a higher release
+       replaces the server (the ruling), at the same or a lower release keeps it; the same package
+       with changed code (another `stamp` or `commit`) or other settings replaces it, and with
+       the same code and settings keeps it. The red runs: `release.newer` answered False (the
+       higher row goes red), and the same-package comparison answered False.
+     - X093, `src/lem/board/handover.py:Handover.look` over real folders: a Homebrew layout in the
+       test's temporary folder, `PREFIX/Cellar/lem/OLD/...` with its package folder and its
+       manifest, and `PREFIX/opt/lem` a link to that keg. The case moves `opt/lem` to a new keg
+       while the old keg stays, the update that `src/lem/board/replaced.py:moved` reads, and looks
+       three times: one successor starts, and the reason is the one `replaced.replaced` gave. Then
+       it moves `opt/lem` to a third keg, and one more successor starts. `replaced.replaced` and
+       `replaced.successor` run as they are; only `handover.launched` is a stand-in that records
+       its call and returns a child that ended, so no process starts. The red runs: `moved`
+       answered None (no successor starts), and the check `why in self.handed` taken out (a
+       second successor for the same reason).
    - X094, in the same file: the server's start drops the variables of the session that started it
      (`src/lem/board/opening.py:detached`, its pattern `SESSION`): an environment with
      `AGTERM_SESSION_ID`, `AGT_SOCKET`, `LEM_TASK`, `LEM_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` and
