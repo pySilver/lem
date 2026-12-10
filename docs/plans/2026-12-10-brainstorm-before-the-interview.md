@@ -123,9 +123,34 @@ flowchart TD
   goes on; neither file nor decision means it never started, and the first ask's answer still
   holds. A wait that ends with `gone` (the companion closed with no pick) is the second case.
 - **The fallback is no stand-in record.** `lem seat show SLUG brainstorm` prints the seat and its
-  `fallback`: the settings' `seats.fallback` when its agent is `claude`, else null. A brainstorm
-  that its seat cannot start opens once more on that fallback, and the task's session logs it with
-  `lem decisions log SLUG --by lem`; `lem seat failed` and `StandIn.seat` are not changed.
+  `fallback`: the settings' `seats.fallback` when its agent is `claude` and it is not the
+  brainstorm's own seat, else null, by the rule `took_seat` in `src/lem/app/sessions/seats.py`
+  keeps for the other roles (question 8). A brainstorm that its seat cannot start opens once more
+  on that fallback, and the task's session logs it with `lem decisions log SLUG --by lem` ("the
+  brainstorm ran on claude/opus:high in place of claude/fable:high"); a null fallback, or a
+  fallback that gives an error too, is the decision "no brainstorm ran" with the seat and the
+  error of each start, and the interview's questions on the thing start (criterion 6). No third
+  start. `lem seat failed` and `StandIn.seat` are not changed.
+- **The start is read on the companion's screen, once its first turn ended** (question 2). Claude
+  Code with a model it cannot use stays open and shows the error, so a live `claude` process is no
+  start. The harness part opens the companion with the brief as its first prompt, then waits for
+  that turn with agterm's own bounded wait on the companion's status (`agtermctl session wait
+  --until completed --until blocked --timeout 120`, a guess of 120 s, not measured), and reads
+  its screen with `agtermctl session text`: an error of the kinds of `second-opinion.md`
+  (`missing`, `login`, `tokens`, `usage-limit`, `model`) is a start that failed, which takes the
+  fallback above; no error is a start, also when the turn still runs at the bound (a slow agent
+  is no error). This sits on the decision "the brainstorm is a companion session", which rests on
+  the checked pattern of the plan talk's pair and on the two-release rule; without it, a Fable
+  that the account cannot use leaves the owner before an error and the interview never starts.
+- **The waiting mark is set by the task's session, once, after the companion's first turn**
+  (question 7). After the screen read finds a start, the task's session runs `mark-waiting` on
+  the companion's id (`--auto-reset`, so the mark holds until his visit), since the companion's
+  own turn-end hooks set it active again (`skills/lem/harness/claude-code.md`, "mark-waiting").
+  No turn of the companion runs before his answer, so nothing clears the mark before his click.
+  The open questions after that are lines in a talk he is in, which lose their mark at the turn's
+  end as every line of `ask-owner` does today; the ways page keeps it through the Stop hook
+  (`restore_open` in `src/lem/hooks/stop_agterm.py`), since `lem ask page` runs in the companion
+  and writes its marker under the companion's id (the ways page below).
 - **The effort is `high`**: the owner waits in the companion for the first message, which the
   skill wants within a few minutes, and `high` is the effort of Lem's other Fable seat, the first
   expert of `.lem/settings.toml`. A project sets another in `seats.brainstorm`.
@@ -143,7 +168,7 @@ flowchart TD
 1. **The seat `brainstorm`** (tests first: the refusal of a Codex seat and the fallback's null are
    new rules that fail on the base). `[seats] brainstorm` in the settings, default
    `claude/fable:high`, agent `claude` only, written whole; `lem seat show SLUG brainstorm` with
-   its `fallback`; the comment of the template of `lem init`. Serves criteria 5 and 6. Files:
+   its `fallback`, null when it is off, not `claude`, or the brainstorm's own seat; the comment of the template of `lem init`. Serves criteria 5 and 6. Files:
    `src/lem/settings/shared.py`, `src/lem/settings/seats.py`, `src/lem/app/sessions/seating.py`,
    `src/lem/app/sessions/seats.py`, `src/lem/cli/seat/show.py`, `src/lem/app/init/template.py`,
    and the settings' docs strings.
@@ -163,7 +188,8 @@ flowchart TD
    decision the brainstorm's agent logged as its last act, and nobody logs it again; the fallback
    that ran it, or the brainstorm that did not run, is a decision `--by lem`; `skills/lem/prompts/lead.md` names
    `brainstorm.md` among the task's files it reads. The harness part,
-   `skills/lem/harness/claude-code/brainstorm.md`, opens and closes the companion on the seat, and
+   `skills/lem/harness/claude-code/brainstorm.md`, opens the companion on the seat, reads its
+   start on its screen after the first turn, marks it waiting, and closes it, and
    `skills/lem/harness/claude-code.md` lists it. `skills/lem/SKILL.md`: the helper row takes
    `/lem brainstorm` and "let's brainstorm this"; the harness's contract
    (`skills/lem/harness/README.md`) lists the skill. Lines of `tests/unit/texts/word_limits.toml`
