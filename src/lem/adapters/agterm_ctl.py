@@ -21,7 +21,6 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
 TOOL = agterm_process.TOOL
-SOCKETS = agterm_process.SOCKETS
 # How long one call of agtermctl may take. A guess: it answers in milliseconds, and a stuck one
 # must not hold a command.
 TIMEOUT = 30
