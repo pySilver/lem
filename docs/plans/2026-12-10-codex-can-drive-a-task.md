@@ -1,0 +1,248 @@
+# Codex can drive a task
+
+careful: yes, because the Codex plugin and its hooks change what Lem's plugin brings (the topic "Lem as a plugin does not load, or brings a hook or a command he did not install"), a Codex builder gets write access to the shared git folders ("A builder or a lead works outside its brief"), new seat keys change how settings load ("Lem reads a project's settings wrong"), the session record gains an `agent` key ("A task's record is lost or wrong"), a Codex session needs its own reader of who typed a turn ("A developer's typed messages leave the machine without his yes"), and the ruling "Claude Code and agterm first, and Codex for reviews" changes ("A change bends a ruling of the owner").
+
+The owner's ask of 2026-12-10: "Making Codex being able to work with lem as main driver (so it's up
+to user whether to use Codex as main runner or Claude Code models)". The outcome, its story and the
+out-of-scope list are in the task's `task.md`; his directions are in `directions.md`. The start
+point is his pick: the four commits 03c89030f, 3abfcde57, 2718dd135 and b10d167b0 of the local
+branch `feat/herdr-and-codex`, on this branch from `main`, then what they lack.
+
+## Acceptance criteria
+
+Size: full, because the change reaches the settings, the session's launch, the workers' start, the plugin, `lem doctor`, the records and the public pages, and five careful topics.
+
+1. In my settings I can name Codex or Claude Code, with a model and an effort, for each job of a task (the agent that runs the task, the planner, the builder, the tester, the writer), a job I leave out keeps today's agent, and `lem seat show` shows what each job runs on.
+2. When the agent that runs a task is Codex, `lem session open` opens the task's agterm tab with Codex on model `gpt-6.2-sol` at effort `high`, and that agent starts on the task with Lem's rules.
+3. A project that names no Codex seat runs as on `main` today. This repository, with `session = "claude/opus:high"`, opens a task's session with the same `claude` launch line, and its lead starts each builder with Claude Code's Agent tool and `lem:lem-builder`, as on `main` at dd9f70f6d.
+4. Each seat runs on its own agent, also in a mix:
+   1. A Claude lead whose builder seat is Codex starts that builder with `lem seat run` in the task's worktree.
+   2. A Codex lead whose builder seat is Claude starts a Claude builder that keeps the developer's `CLAUDE.md`, skills, plugins and hooks: no builder starts with `--safe-mode`.
+5. A Codex builder commits in its own worktree by itself, through a write profile over that worktree and the shared `.git/` folders it needs, and writes no file of the main checkout or of another task's worktree. In the trial, the builder of `report-dates-stay-whole` runs `git commit` in `.lem/worktrees/report-dates-stay-whole`, the commit is on `feat/report-dates-stay-whole`, and its write to `README.md` of the main checkout is refused.
+6. When Codex is the main agent, Lem's messages (for example, "task merged") reach Codex through a separate channel, and Lem never types text into the box where I type.
+7. Lem records only the words that I type into a Codex session as my corrections, never the messages that Lem itself sends there.
+8. A Mac with only Codex runs Lem: with no `claude` program and every seat on Codex, `lem doctor` shows no missing Claude Code row, and a task goes from `/lem new` to its pull request. On the same Mac with no seat named, Lem picks no agent by itself: `lem doctor` says that the default seats name Claude Code, which is missing, and that the fix is a Codex seat in the settings.
+9. `lem doctor` shows one row for each part that Codex needs and does not have, each with a command that I can copy to install it, and Lem changes no Codex setting by itself.
+10. When I answer 'Yes' in the Inbox to a question from a task that Codex runs, the answer reaches that task, the task goes on, and the question closes in the Inbox, as it does with Claude Code.
+11. A record that this release writes is still readable by the previous release, and this release reads the previous release's records as Claude Code sessions.
+12. Lem writes no new seat key into a settings file by itself: `lem init` on a Mac with Codex writes no Codex seat, and a project's settings file that names no new key loads on Lem 0.4.27 as before.
+13. The proof runs before this task's own pull request: in `pySilver/lem-scratch`, a fast-track task and a standard-track task, each with every seat on Codex and no `claude` on the PATH of its session, reach a green pull request in agterm.
+14. The pages say that Codex can drive a task: `docs/install.md` gives the Codex install, `docs/settings.md` gives the seats with an example of each agent, and `README.md` and the landing page name Codex in one line beside Claude Code.
+15. The bullet "Claude Code and agterm first, and Codex for reviews" of `docs/rulings/rulings.md` says the owner's ruling of 2026-12-10: each seat can use its own agent and model, and agterm and Claude Code stay the default.
+
+## How it works
+
+Which agent a job of a task runs on, and how it starts, by the seat the settings name:
+
+```mermaid
+flowchart TD
+  A["A job of the task starts"] --> B{"Is it the task's session?"}
+  B -->|"yes"| C{"Session seat"}
+  C -->|"claude, or none named"| D["agterm tab with claude, the launch line of main today"]
+  C -->|"codex"| E["agterm tab with codex, Lem's Codex plugin, the brief as first prompt"]
+  B -->|"no, a worker or the planner"| F{"Lead and worker on the same agent, both Claude?"}
+  F -->|"yes"| G["Claude Code's Agent tool with lem:lem-builder, as on main"]
+  F -->|"no"| H["lem seat run SLUG ROLE --brief FILE"]
+  H --> I{"Worker seat"}
+  I -->|"codex"| J["codex exec with the write profile: the worktree and its git folders"]
+  I -->|"claude"| K["claude -p with the developer's CLAUDE.md, skills, plugins and hooks"]
+```
+
+How Lem's own lines reach a Codex lead (criterion 6): Lem sends each line as agterm pane mail
+(`agtermctl msg send`, as for a Claude lead today); the agterm mailbox recipe's `on message` hook
+hands it to the Codex thread with `codex queue`, so Codex starts a turn from it and the input box
+is never typed into. The Codex rollout marks that turn as queued, which is how the corrections
+reader of task 4 tells it from a turn the owner typed (criterion 7).
+
+## Tasks
+
+The installed Lem that runs this build (0.4.27) has no tester and no writer stage, which `main`
+added after it. Each builder below therefore writes the tests of its own task by "The rules of a
+test" in `agents/lem-tester.md` of this branch, and the builder of task 7 writes the pages by the
+rules in `agents/lem-writer.md`. No builder runs the whole suite.
+
+1. **The seats name an agent for each job, on today's `main`.** Criteria 1, 3, 11, 12.
+   - Put the four commits 03c89030f, 3abfcde57, 2718dd135 and b10d167b0 on the branch with
+     `git cherry-pick`, in that order, keeping their messages. Seven files conflict with `main`,
+     mostly with the brainstorm commit fbff48f95 (`skills/lem/harness/README.md`,
+     `src/lem/app/sessions/seating.py`, `src/lem/app/sessions/seats.py`,
+     `src/lem/cli/seat/show.py`, `tests/unit/cli/tree.json`, `tests/unit/settings/test_init.py`,
+     `tests/unit/settings/test_load.py`): keep `main`'s brainstorm seat as `main` has it, Claude
+     only.
+   - One copy of the seat rule: `src/lem/settings/seats.py` holds it and
+     `src/lem/app/sessions/seating.py` reads it. `session` and `planner` take `claude` or `codex`;
+     the keys `builder`, `tester` and `writer` are new; `brainstorm` stays Claude only.
+   - A worker seat the settings name wins over the model of a project's own
+     `.claude/agents/lem-builder.md`; a worker seat left out keeps today's start (the agent file
+     decides), so nothing changes for a project that names none (criteria 1 and 3).
+   - Drop `seat_host.codex_only()` and every caller: Lem never picks Codex because `claude` is
+     missing (criterion 8, second sentence).
+   - `lem init` writes no new seat key and no Codex seat for the session, the planner or a worker
+     (criterion 12; see decision 6 for the reviewer and the experts).
+   - The session line keeps its key `claude` and gains `agent` beside it; a line with no `agent`
+     reads as a Claude Code session. A stand-in recorded for a failed worker seat goes into a new
+     key beside the old seat field (`src/lem/records/work.py`). Each gets the two-release test of
+     `AGENTS.md`: it reads a record of the old form and finds each old key in one the new code
+     writes (criterion 11).
+   - `src/lem/cli/doctor/command.py` imports its rows statically again (the cut made it an
+     `importlib` import, which import-linter and pyrefly cannot follow).
+   - `lem seat show SLUG ROLE` shows each of the seven jobs with its agent, model, effort and
+     where it came from.
+   Files: `src/lem/settings/`, `src/lem/app/sessions/`, `src/lem/app/seat_host.py`,
+   `src/lem/app/init/`, `src/lem/records/sessions.py`, `src/lem/records/work.py`,
+   `src/lem/store/sessions.py`, `src/lem/cli/seat/`, `src/lem/cli/doctor/command.py`, their tests.
+   Gates and the unit level of the touched folders are green at the end.
+
+2. **A worker on any agent starts with `lem seat run`.** Criteria 4, 5.
+   - A Codex worker (builder, tester, writer) runs `codex exec` with a permission profile given on
+     the command line, as the reviewer's `lem_review` profile is today, so Lem writes no file of
+     the developer's Codex settings: read on the whole machine, write on the task's worktree, its
+     own folder under the common git folder (`worktrees/NAME`), and the common `objects`, `refs`
+     and `logs`, plus each file outside the worktree that the brief names as the job's output
+     (the explainer page of `skills/lem/prompts/landing.md`). Measure the profile first with
+     `codex sandbox` and then with `codex exec` (codex-cli 0.176.0 on this Mac) in a throwaway
+     repository with a linked worktree: `git add` and `git commit` pass in the worktree, and a
+     write to the main checkout's `README.md` and to a second worktree is refused. Keep the
+     narrowest profile that commits; if a narrower `refs` grant than the whole folder commits, take
+     it.
+   - The test run of a Codex worker waits for its place as a Claude builder's does: the load fence
+     of `src/lem/hooks/load_fence.py`, or `lem fence`, holds it. Measure which one reaches a
+     `codex exec` child, and keep the one that does.
+   - A Claude worker that a Codex lead starts runs `claude -p` with neither `--restricted` nor
+     `--safe-mode`, so it keeps the project's and the developer's `CLAUDE.md`, skills, plugins
+     and hooks (criterion 4.2).
+   - A role that reads before a worktree exists (the scout, the investigator) runs read-only in the
+     main checkout; every other role needs the task's worktree.
+   - `lem seat run` writes the worker's reply into the report file the brief names, since the
+     worker's profile does not reach the task directory.
+   - A worker's prompt is never taken for the owner's words: the child runs with no correction
+     hook, or the hook knows it for Lem's.
+   - Delete `skills/lem/harness/worker-commit.md` (the lead commits for nobody now) and the two
+     unit tests that fail on it at the cut's tip.
+   Files: `src/lem/adapters/seat_command.py`, `seat_process.py`, `seat_reply.py`,
+   `src/lem/cli/seat/run.py`, `src/lem/adapters/builder_definition.py`, the load fence's files,
+   their tests, and a contract case for the profile that runs only where `codex` is on the PATH.
+
+3. **A Codex lead runs a task in agterm.** Criteria 2, 3, 4, 6.
+   - `lem session open` launches `codex --no-daemon` with the session seat's model and effort and
+     the brief as the first prompt when the session seat is Codex; for a Claude seat the launch
+     line stays byte for byte that of `main` (a unit test compares the two lines).
+   - The Codex plugin: `.codex-plugin/plugin.json` (no `mcpServers`), `.agents/plugins/marketplace.json`,
+     `hooks/codex.json` and its packaging in `pyproject.toml`. Its hooks: SessionStart writes the
+     session line with `agent = "codex"`, says the version notice, and puts the record and
+     `handoff.md` back after a compaction; UserPromptSubmit runs the correction hook with task 4's
+     reader; the load fence where Codex has a hook before a shell command. No Herdr hook, no mail
+     server.
+   - `skills/lem/harness/codex.md`, rewritten for agterm from the cut's text: every capability of
+     `skills/lem/harness/README.md`, with no Herdr. Its `spawn-builder` is `lem seat run`;
+     `run-in-background` says that a Codex lead waits for the command in its turn; Lem's lines and
+     the plan talk's mail arrive through the agterm mailbox recipe, and the talk's mail stays
+     between the defender and the reviewer. It names the date and the Codex and agterm versions
+     of the trial of task 6, which writes them.
+   - `skills/lem/harness/claude-code.md`: a worker seat that is not Claude starts with `lem seat
+     run` in the background (criterion 4.1); a Claude worker keeps the Agent tool and
+     `lem:lem-builder`, as on `main`. `skills/lem/harness/claude-code/plan-talk.md`: a Codex
+     planner opens in the pair's companion.
+   - The persona panel (`skills/lem-panel/SKILL.md`): in a session whose agent is Codex, the
+     criteria read runs each persona on its Codex seats with `codex exec`, as the panel's Codex
+     seat already runs, and its moderator too; the read then names one model family.
+   Files: `src/lem/app/sessions/opening.py`, `src/lem/adapters/claude_launch.py` and a Codex
+   launch module beside it, `src/lem/app/harnesses.py`, `src/lem/app/wiring.py`, `src/lem/hooks/`,
+   `.codex-plugin/`, `.agents/plugins/`, `hooks/codex.json`, `pyproject.toml`,
+   `skills/lem/harness/`, `skills/lem-panel/SKILL.md`, `skills/lem/SKILL.md` (its line on the
+   harness file), their tests.
+
+4. **A Codex session's words, answers and tokens.** Criteria 7, 10, 11.
+   - The correction hook in a Codex session reads the turn's origin from the Codex rollout
+     (`src/lem/adapters/codex_turns.py`, without the Herdr cue lines): a turn that the mailbox
+     recipe queued is Lem's; only a turn typed in the terminal is the owner's; a turn whose origin
+     it cannot read is not sent (criterion 7).
+   - An Inbox reply to a question of a Codex task reaches its session by the identity
+     `codex:THREAD` (`src/lem/app/sessions/identity.py`, `src/lem/addons/inbox/live.py`,
+     `rpc.py`, `src/lem/cli/ask/put.py`), and the question closes as with Claude Code
+     (criterion 10).
+   - `lem session talk` and the token count read a Codex rollout (`codex_rollout.py`,
+     `codex_tokens.py`, `src/lem/addons/scan/transcripts.py`); a session line with no `agent`
+     still reads as Claude Code's transcript (criterion 11).
+   Files: `src/lem/addons/corrections/`, `src/lem/hooks/corrections.py`,
+   `src/lem/adapters/codex_*.py`, `src/lem/adapters/harness_codex.py`, the identity and Inbox
+   files above, `src/lem/cli/session/talk.py`, their tests. It may run beside task 5: the two
+   share no file.
+
+5. **`lem doctor` names what each seat needs.** Criteria 8, 9.
+   - A row for each part a Codex seat needs: the `codex` program, Lem's Codex plugin installed and
+     enabled, its hooks trusted, the rule that lets Codex run `lem` (`prefix_rule(pattern=["lem"],
+     decision="allow")` in the developer's Codex rules), and the Codex side of the mailbox recipe
+     with its hook trusted. Required when the session or a worker seat is Codex; recommended when
+     only the reviewer, the planner or the merger is, since their fallback stands in. Each missing
+     row carries one command to copy; Lem writes none of these files.
+   - A Claude Code row (the program, the plugin, its hooks, Lem's agents, the page explainer
+     skill) is required only when a seat names Claude.
+   - With no seat named and no `claude` program, the row says that the default seats name Claude
+     Code, which is missing, and that the fix is a Codex seat in the settings.
+   Files: `src/lem/cli/doctor/` (`active.py`, `codex.py`, `codex_mailbox.py`, `mailbox_hooks.py`,
+   `tool_parts.py`, `rows.py`), their tests.
+
+6. **The proof in `pySilver/lem-scratch`.** Criteria 13, and the trial parts of 2, 5, 6, 7, 8.
+   - Make a Mac state with this branch's Lem first on the PATH, Lem's Codex plugin from this
+     branch, every seat of `lem-scratch` on Codex, and no `claude` on the PATH of each task
+     session. Change no file of the owner's own Codex settings: where the trial needs one (the
+     plugin's install, its hooks' trust, the `lem` rule), stop and give the lead the exact
+     commands, which go to the owner as a step of his.
+   - Run a fast-track task and the standard-track task `report-dates-stay-whole` in agterm, each
+     to a green pull request. Record in the report, from the task's own records: the session's
+     launch line, the builder's commit on `feat/report-dates-stay-whole` and the refused write to
+     `README.md`, a Lem line that reached the Codex lead with no typing, and that the correction
+     queue holds none of Lem's lines.
+   - Run one fast-track task in a Claude Code project with no Codex seat to its pull request, and
+     compare its launch line and its builder's start with `main`'s.
+   - Each defect the trial finds goes back to the task that owns its file, as a new builder.
+     `skills/lem/harness/codex.md` gets the trial's date and versions.
+
+7. **The pages say that Codex can drive a task.** Criteria 14, 15.
+   - `docs/install.md`: the Codex install (the plugin, its hooks' trust, the `lem` rule, the
+     mailbox recipe), as the doctor rows give it.
+   - `docs/settings.md`: the seats, each job, with an example of a Claude seat and a Codex seat,
+     and that a team file with a new key needs this release on each Mac of the team.
+   - `README.md` and `landing/`: one line each that names Codex beside Claude Code.
+   - `docs/rulings/rulings.md`: the bullet "Claude Code and agterm first, and Codex for reviews"
+     takes his ruling of 2026-12-10 in its place, and its ledger row in `tests/ledger/rows.tsv`
+     follows.
+   - `AGENTS.md`: the release steps name the version in `.codex-plugin/plugin.json` too, and the
+     layout list names `.codex-plugin/` and `hooks/codex.json`.
+   - Each changed page is looked at on the built site at 375, 390 and 430, a tablet's width and a
+     desktop's.
+
+## Decisions
+
+1. **The builders write the tests.** The installed Lem 0.4.27 has no tester stage; each builder
+   writes its tests by the tester's rules. Undo: a later release's tester rewrites none of them.
+2. **No check after a Codex builder that only its branch moved.** The profile gives the common
+   `refs` folder, so a builder could move another branch; a Claude builder today has no sandbox
+   at all and the same reach. The lessons ask a new mechanism to name the act it prevents; a
+   builder that moves another task's branch against its brief is not an act Lem does. Undo: a
+   snapshot of `refs/heads` before and after each Codex worker in `lem seat run`.
+3. **One Codex rule for all of `lem`**, the reach of `Bash(lem *)` of a Claude lead today. Undo: a
+   rule for each command.
+4. **A Claude Code row of `lem doctor` is required only where a seat names Claude.** Undo: the rows
+   are required again.
+5. **A settings file that names a new key is refused by Lem 0.4.27**, with its "unknown field"
+   reason, and the docs say to update each Mac of a team first. Criterion 12 covers a file with
+   no new key. Undo: new keys only in `.lem/settings.local.toml`.
+6. **In doubt: what `lem init` writes for the reviewer and the experts.** It writes a Codex
+   reviewer and a Codex expert today (`tests/unit/settings/test_init.py`), and the rulings say
+   "Codex is highly recommended"; criterion 12 says "writes no Codex seat". This decision climbs
+   the ladder after the plan talk, and the build follows its pick.
+7. **The worker's output files outside the worktree are the ones its brief names.** The task
+   directory is Lem's state, which git ignores; the explainer page of the landing is written
+   there. Undo: `lem seat run` writes those files from the reply.
+
+## Not verified
+
+- A long `lem seat run` holds the Codex lead's turn until it ends; the trial shows whether a
+  standard-track task's lead still answers Lem's lines in time, and nothing measures it before.
+- A Codex worker has no network, so it cannot run `uv sync` or `npm ci`: Lem's `checks.setup`
+  ran them when the worktree was made. A project whose tests need the network in the worker is
+  not tried.
+- A Codex lead on the Mac mini, or with a planner seat of another lab in the plan talk, is not
+  tried.
