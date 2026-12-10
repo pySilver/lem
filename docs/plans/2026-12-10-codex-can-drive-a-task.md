@@ -268,6 +268,14 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      session. Change no file of the owner's own Codex settings: where the trial needs one (the
      plugin's install, its hooks' trust, the `lem` rule), stop and give the lead the exact
      commands, which go to the owner as a step of his.
+   - The PATH is read where each agent runs, never in the shell that started the trial: agterm
+     starts each pane in the owner's login shell (`src/lem/adapters/agterm_ctl.py:login_line`),
+     whose own setup can put `claude` back. In each task's session pane, in each plan talk
+     companion's panes, and in one `codex exec` worker (a brief that runs the two commands),
+     `command -v claude` prints nothing and `command -v lem` prints this branch's `.venv/bin/lem`;
+     the report quotes each output. Where a pane still finds `claude`, the trial stops, and the
+     step that takes it off that pane's PATH goes to the owner as a step of his; criterion 13 is
+     not shown until every pane passes.
    - Run a fast-track task and the standard-track task `report-dates-stay-whole` in agterm, each
      to a green pull request. Record in the report, from the task's own records: the session's
      launch line, the builder's commit on `feat/report-dates-stay-whole` and the refused write to
