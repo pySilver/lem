@@ -31,7 +31,7 @@ Area 8 of the merged list has fourteen rows and two inputs. The suite after the 
 | C137 | it keeps task data; with `--force` an open task's worktree, branch and state stay; a failed removal keeps the state | new, task 3, with the fix of a failed emptying of the worktrees folder |
 | C138 | a settings import keeps his newer choice and the old file until the new one is written | new, task 2 |
 | C139 | the cast setup refuses a `.lem/personas` that is not empty | kept: `tests/unit/addons/outside/test_cast.py::test_index_only_and_invalid_settings_are_refused` |
-| X047 | a filed backlog item never lands outside the backlog folder | new, task 4: a test of how the path is made |
+| X047 | a filed item with an absolute path or `..` is refused, and each item is written under the worktree (ACT-13) | new, task 4: the agent's path refused, the name's construction, and the folder checked once before the write (decision 3) |
 
 Criterion 2 as one run:
 
@@ -113,13 +113,20 @@ folder with no repository answers with nothing; every other case has no `git`. E
      green on the base and guard its check of `report.failed`; only the last is red on the base
      (`computer.emptied` fails after that check, and the state still goes), and the fix is
      decision 2 (question 5 of the plan talk).
-4. **The path of a filed item.** Serves criterion 1, row X047. File: a new
-   `tests/unit/landing/test_filing_names.py`. The test holds how the path is made: for defects
-   whose title and `where` hold `/`, `..`, an absolute path and a backslash, each name
-   `lem.model.landing.item_names.names_for` gives is one plain file name (no separator, not `.`
-   or `..`), and the `Write` that `filing_place.itemized` gives has the path
-   `docs/backlog/NAME.md` under `lem.app.landing.backlog.FOLDER`. A `names_for` that keeps the
-   title's `/` makes it red (decision 3).
+4. **The path of a filed item.** Serves criterion 1, row X047. Files: a new
+   `tests/unit/landing/test_filing_names.py`, `src/lem/app/landing/filing_commits.py`. Three
+   cases, one for each place where a path enters (decision 3):
+   - the agent's path: `filing_flags.same_of` with `--same r1.1=/etc/x.md`, `r1.1=../x.md` and
+     `r1.1=docs/backlog/../../x.md` refuses each with `same`, since none is a key of
+     `shelf.held()`; a `same_of` that takes any path makes it red;
+   - the name: for defects whose title and `where` hold `/`, `..`, an absolute path and a
+     backslash, each name `lem.model.landing.item_names.names_for` gives is one plain file name
+     (no separator, not `.` or `..`), and the `Write` that `filing_place.itemized` gives has the
+     path `docs/backlog/NAME.md` under `lem.app.landing.backlog.FOLDER`; a `names_for` that keeps
+     the title's `/` makes it red;
+   - the folder: a worktree whose `docs/backlog` is a link to a folder outside it: `wrote`
+     refuses with `backlog-path` before its first write, and the outside folder gets no file.
+     Red on the base, where the file is written and git then refuses its `add`.
 
 ## Decisions
 
@@ -148,11 +155,22 @@ folder with no repository answers with nothing; every other case has no `git`. E
    and is named as staying otherwise, as the candidate 098494282 does. Without it the state of
    the tasks goes while the worktrees folder still holds a file of his (question 5 of the plan
    talk).
-3. **X047 gets a test of the construction, not a new guard.** Every path a filing writes is
-   `FOLDER/` and a name from `names_for`, and the `--same` path of an agent only picks an item
-   that is already on the shelf (`filing_plan.place`, `shelf.held()`). A check of the path before
-   the write (the candidate's `filing_commits.destination`) guards paths that production never
-   makes. The test fails when the construction changes.
+3. **X047 is held where each path enters, and the write checks its folder once.** Every path a
+   filing writes is `FOLDER/` and a name from `names_for`, and the `--same` path of an agent
+   only picks an item that is already on the shelf (`filing_flags.same_of`, `shelf.held()`): a
+   test holds each of the two. The text of a path is not the whole rule: the row's source,
+   ACT-13 (`.claude/reviews/2026-12-08/minimal-suite/fable-report.md`, line 131), says each item
+   is written under the worktree, and a `docs/backlog` committed as a link to a folder outside
+   the worktree makes a plain name land outside it (question 3 of the plan talk). So
+   `filing_commits.wrote` resolves `worktree / FOLDER` once, before its first write, and refuses
+   with `backlog-path`, writing nothing, when it is not inside the resolved worktree. The
+   failure it prevents: an item file left outside the repository, which git then refuses with
+   "beyond a symbolic link". Its input: a project whose backlog folder is a committed link out
+   of the checkout. Realistic here: rarely; no project is known to do it (unmeasured). Without
+   it, a file stays in that outside folder and the round stops on git's words. It changes this
+   decision, which first said that production never makes such a path, and rests on ACT-13; it
+   reaches `wrote` and one case of task 4. The candidate's `destination` checked each path; one
+   check of the folder is enough, since the name test holds that each name is plain.
 4. **A row that a kept test holds gets no new test.** The table names it, and the report repeats
    it. The criterion allows it. C139 is one: the kept cast test gives `.lem/personas` a
    `README.md` of his, calls `setup.init`, checks the refusal and the file's bytes, and
