@@ -138,6 +138,11 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
      is refused with the key of the moved ask's question that carries it (`ask-moved`), so the
      session takes it there. The session takes the answer of a hold's question as it takes his
      typed answer to that hold, and its read clears the hold.
+   The build repairs the five cases the plan talk found in this design (question 1 of "## Plan
+   talk", a to e: a lost receipt before an unsent withdrawal, a page decision printed before the
+   receipt's write, the order hold a moved question carries, a receipt with too few keys, and a
+   moved ask that carries the criteria and other questions), each with a test that fails before
+   its repair (decision 12 of the task, the gate's pick).
    Keep every record form that release 0.4.27 reads: `moved_from` is a new key with a default, and
    no closed `Literal` gains a value. Serves criteria 1 to 6. Files: `src/lem/model/asks/`,
    `src/lem/model/task/read.py`, `src/lem/app/asks/`, unit tests.
@@ -161,7 +166,8 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    (`src/lem/addons/inbox/delivery.py:113-115`, `src/lem/board/pages/joined.py`); the log writes
    it once for each change of its words, as `shown` does (`src/lem/board/duties/context.py:58-67`),
    never once for each pass. A task the pass has no time left for is such a line too, and the next
-   pass reaches it. Write one line to `serve.log` for each move, with the task, the number of
+   pass tries it again in the same order (decision 14 of the task, the gate's pick: a call to the
+   local Inbox took 4.3 to 11.3 ms against the pass's 10 s). Write one line to `serve.log` for each move, with the task, the number of
    questions, the idle time and the lock (criterion 9). After each receipt, wake the task's session
    once with `lem: SLUG inbox` (`WakeWhy` `inbox`, a value that exists), whether a page ran or not,
    so that the session hears of the move when the page's stop failed or no page ran. Keep every
@@ -178,7 +184,10 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    records anything, and refuses (`inbox-answer-first`) when the Inbox holds his sent answer to
    that question, with the fix to take that answer first (`lem ask show SLUG`); today it reads no
    thread for typed words (`took_typed.thread_of`), so a typed answer could beat an earlier one
-   in the Inbox that no session read yet. A second answer to a moved question, after the first
+   in the Inbox that no session read yet. The criteria's typed yes or no reads the criteria ask's
+   thread first the same way (`src/lem/app/criteria/answer_yes.py`, `taken`, and the typed No of
+   `lem criteria change`), since a moved ask can carry the criteria's question (decision 13 of the
+   task, the gate's pick). A second answer to a moved question, after the first
    was taken, gets the line of criterion 5: which answer stands, and that he changes it by saying
    so in the session.
    The texts that a session follows say the new rule: `skills/lem/prompts/session.md` ("While the
@@ -226,8 +235,9 @@ The list, as the reviewer gave it, and how each question ended:
    whole down the criteria path (`took_inbox.one_ask`, `criteria_read.answer_of`). No refutation
    closed them. Kept: the moved ask, with the freeze, the receipt's write, the unsent withdrawal
    and the `ask-moved` refusal. Reversed: flip each open talk ask to the Inbox and send its open
-   questions at the send, with questions 1, 2, 4 and 6 against it. Step 5 of `stages/plan.md`
-   decides it.
+   questions at the send, with questions 1, 2, 4 and 6 against it. The gate took A, the kept
+   decision (decision 12 of the task: criterion 3 and the key contract), and the build repairs
+   a to e inside it (task 2).
 2. **An answer given during the send** (task 2). A design choice, under the decision of
    question 1.
 3. **The first answer after a move** (task 4). A design choice. The repair (7467a6b89): a typed
@@ -238,7 +248,8 @@ The list, as the reviewer gave it, and how each question ended:
    read happens when the command runs. Defender: both cases need two answers on two devices
    within the window before a live session takes the reply (`asks.wake_live`, a pass every 10 s).
    Reviewer: no rule bounds that window (`asks.acted` may stop before the wake, and agterm's
-   mail waits for the end of a turn). Step 5 decides it.
+   mail waits for the end of a turn). The gate took the guard widened to the criteria's typed
+   yes or no (decision 13 of the task: criterion 5, with the criteria a moved ask may carry; task 4).
 4. **The request's and the order's holds** (task 2). A design choice, under the decision of
    question 1; the moved ask's question carries the hold's words, and the order's line keeps its
    question's words.
@@ -248,7 +259,8 @@ The list, as the reviewer gave it, and how each question ended:
    the next (`effects.ordered` puts unreached delivery calls first, not moves), and several slow
    sends can spend the 10 s (`door.SECONDS`). Defender: a slow Inbox fails each move with its own
    line (criterion 8); no record shows a local send near 10 s. Reviewer: unmeasured either way.
-   Step 5 decides it.
+   The gate took the kept decision with the same order on the next pass (decision 14 of the
+   task: a local Inbox call took 4.3 to 11.3 ms in ten reads; a send was not timed).
 6. **One message for each open ask** (task 2). A design choice, under the decision of
    question 1.
 7. **The page's stop and the session's notice** (tasks 3 and 4). A design choice. The repair
@@ -257,7 +269,9 @@ The list, as the reviewer gave it, and how each question ended:
    wake that gets no reply in time is not recorded (`app/sessions/waking.py`, `sent`), and
    nothing tells the session again, while criterion 4 asks for the link there. Defender: Lem's
    `serve.log` holds 62 wake lines from 2026-12-09T01:54Z and no failed wake, and the owner's
-   word of 2026-12-02 is that agterm is never down. Step 5 decides it.
+   word of 2026-12-02 is that agterm is never down. The gate took the kept decision with no
+   resend of the wake (decision 15 of the task: criterion 4, the log, and the ruling that a new
+   mechanism names the act of Lem's that does harm without it).
 8. **The explainer of a moved page** (task 2). Settled by the repair (68d78fcb8): the moved ask
    attaches each explainer and the criteria's copy, as an Inbox ask does
    (`explaining.attached`, `criteria_ask.copy_of`). Settled by the two, not checked by the review.
