@@ -69,8 +69,11 @@ flowchart TD
    answered") and the row `queued` of the table of states, which say the turn comes when the task
    before it landed or was answered; both add that no checks or test runs wait on the machine.
    `docs/flow.md`, "Many tasks at once": one short paragraph in ASD-STE100 that says a queued task
-   starts only when no checks or test runs that Lem started wait for a place or for the load, of
-   any project on the Mac, and that its panel says so. Serves no criterion.
+   starts only when no checks or test runs that Lem started wait in the line, of any project on
+   the Mac, and that its panel says so. It names each wait of the line that the section already
+   tells: for a place, for the load, and, for a landing, for the 60 seconds after the last landing
+   start (`checks_spacing.turned`), so a reader who sees a free place and a low load still knows
+   why a queued task waits. Serves no criterion.
 
 ## Decisions
 
@@ -80,8 +83,9 @@ flowchart TD
   alone, idle, costs little next to that. One check in `tick`, before the turn is given, holds
   both, so the code has one rule. Undo: give `given` the check only where no session lives.
 - **Every live entry counts, of every repository and of both kinds.** The line is one for the
-  machine (`model/landing/checks_line.py`), and the ask names its live entries. A test run's
-  entry is in the line only while it waits for a place or for the load.
+  machine (`model/landing/checks_line.py`), and the ask names its live entries. An entry is in
+  the line only while its run waits: behind the first of its kind, for a place, for the load, or,
+  for a landing, for the gap after the last landing start.
 - **The server reads the line under `load.lock`, and waits for it.** A look takes the lock of an
   entry's file for a moment (`checks_queue.held`); a run that joins the line at that moment is
   refused (`checks_queue.joined`, the refusal `line`). Each look of the gate holds `load.lock` for
