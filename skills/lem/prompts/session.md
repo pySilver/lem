@@ -87,7 +87,9 @@ you to `SKILL_DIR/stages/feature.md` first.
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
   the order (`the order waits for the owner`): step 1 of "The request" for its one question on
-  the order, and on from there.
+  the order, and on from there. In an autonomous task that question waits in his Inbox, where the
+  board's server sent it: ask nothing, say in one line that it waits there, and take his reply in
+  the task's thread as step 1 says for an autonomous task.
 - **A queued task**: `queued`, whatever else its files hold. While the task its `after` names
   has not landed or been answered, it still waits: write `handoff.md` and close this session as step
   7 of "The request" says. When that task was dropped, it stays `queued` for his word, "start SLUG
@@ -226,8 +228,9 @@ withdraws it there (`ask-owner`). That holds while the task runs with him. An au
 runs without him to a pull request whose merge is his) decides each question from the project's
 settings and notes. Log each decision with `lem decisions log SLUG --by lem` (`ask-owner`).
 Its shape goes on as "Without him" of `SKILL_DIR/stages/interview.md`. A breaker, the review's stop,
-a plan he asked to read (only a task of the release before holds one), and a block still wait
-for him in his Inbox. A page he closes with no answer sends you back to the conversation: say so
+a plan he asked to read (only a task of the release before holds one), a block, and his order that
+names a task Lem does not have and that he has not answered (`SKILL_DIR/stages/new.md`, "The
+request", step 1) still wait for him in his Inbox. A page he closes with no answer sends you back to the conversation: say so
 in one line, go on there, and open that page again only on his word. Nothing needs a watch of
 yours. The board's server sends his Inbox its own things that wait (a breaker, the review's
 stop, a plan, a merge, a block, a fact), and each command that puts the task in such a wait prints

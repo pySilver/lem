@@ -2,9 +2,10 @@
 it asks for (the fixed lines `type:`, `then:`, `after:` and `the owner's order:` on `main`).
 
 `--after` queues the task behind others, a task each time it is given; `--order` keeps the
-owner's words, and with no task named the order waits for his answer (`owner: order`), which a
-task that runs without him may not put, nor his one question (`read_unasked.py`). A read
-again with no `--after` lifts a queue by a need that went, and one by his order once each task
+owner's words, and with no task named the order waits for his answer (`owner: order`), in his
+Inbox in a task that runs without him; a night's task may not put that wait, and no task that runs
+without him may put his one question (`read_unasked.py`). A read again with no `--after` lifts a
+queue by a need that went, and one by his order once each task
 it drops landed or was answered; before that, his order is lifted by his word alone (`lem task
 start`). In a task that runs without him, the read again lifts a task that was dropped too,
 since its session decides it (`decide_dropped.py`). A feature's parts stay in its `after`, and it
@@ -97,7 +98,8 @@ def refusal(
     parts: Parts,
 ) -> Refusal | None:
     """Why the read may not be written: the task is past its shape, it puts a wait of the
-    owner's on a task that runs without him (`read_unasked.py`), its queue names itself or no
+    owner's that a task that runs without him may not hold (`read_unasked.py`), its queue names
+    itself or no
     task, or it drops the queue of his order."""
     task = record.task
     slug = task.slug

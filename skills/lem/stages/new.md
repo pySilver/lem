@@ -62,6 +62,32 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    lem task open SLUG --ask "THE OWNER'S WORDS" --auto
    ```
 
+   Before that open, read his order here: whether his words (the ticket's text, for a ticket) put
+   the task after another task, the same read as step 1 of "The request" gives, against `lem task
+   list --ended`, which lists a task that landed, was answered or was dropped too. Take each task
+   his order names on its own: "after gift-note-in-export and export-notes land" names two. A name
+   that fits one task or more asks nothing: the task's session queues it after each of them. A
+   task that landed or was answered fits, and adds no wait; a dropped one fits, and step 7 of "The
+   request" takes it. When every name fits, or his words give no order, open as above. A name that
+   fits none opens nothing yet: ask him for it in one line, one line for each such name, with the
+   name in his words: "Which task is export-notes? Name the task, or say no order." The line lists
+   no task: he approved it with no list (2026-12-10). An answer that names no task Lem has gets the
+   same line once more, and nothing opens before an answer that names a task or says no order.
+   After his answers, open with `--auto`, then log each answer, once for each name he was asked
+   about, and then go on with the rest of the open:
+
+   ```bash
+   lem decisions log SLUG --by owner --what "the order of the ask" --chose "after TASK" --why 'his order "HIS ORDER WORDS" named NAME, and no task of Lem had that name; the owner named TASK.' --words "HIS ANSWER"
+   ```
+
+   For his "no order", `--chose "no order"`, and the `why` ends `the owner chose to drop the
+   order.` The `what` is the one step 1 of "The request" logs for his "no order" in a task with
+   him, so the task's session finds each of his answers by it. The pull request prints the
+   decision with his order quoted: `- the order of the ask: "no order", by the owner. his order
+   "after export-notes lands" named export-notes, and no task of Lem had that name; the owner chose
+   to drop the order.` This is the one read of the open that looks at his words, and it names no
+   type and no track.
+
    When the ask names the path of one item of `docs/backlog/`, alone or in his words, `lem task
    open` finds it, and the record holds the item: no other task takes it. `--item PATH` names an
    item the ask gives in another way. Whether the item leaves with the task is decided when its
@@ -157,8 +183,9 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    In the same look, read whether the owner's words put the whole task after another task: "after
    X", "when X lands", "once X is merged", with capital letters and a colon or without, whether or
    not the task needs anything of X. That is his order, and step 7 queues the task by it. X is a
-   task that `lem task list` lists, named by its slug or in his own words ("when the gift note
-   task lands"). Words with "after" that order no tasks are no order: "after a refund the invoice
+   task that `lem task list --ended` lists, named by its slug or in his own words ("when the gift
+   note task lands"): with no `--ended`, the list leaves out each task that landed, was answered
+   or was dropped. Words with "after" that order no tasks are no order: "after a refund the invoice
    shows 0" is a symptom; and an ask that only names a task ("the card of gift-note-in-export cuts
    its title") is about that task, not after it. A task that landed or was answered has met his
    order already: the order adds no wait, and step 7 still reads the need, as for an ask with no
@@ -197,12 +224,29 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    fast track asks nothing here either: its one line comes before its builder starts
    (`stages/start.md`, step 4). In an autonomous task (`autonomous` in `lem task
    show SLUG`), a night's too, ask nothing: take the standard track, and careful in doubt, and log
-   each other guess with `lem decisions log SLUG --by lem`. Its order asks and holds nothing
-   either: when more than one open task fits his words, the read queues it after each of them
-   (`--after` once for each), and when none fits, the read takes no order; either way log what you
-   took, `lem decisions log SLUG --by lem`, with his words. `--order` with no `--after`, below, is
-   for a task that runs with him only: in an autonomous task `lem task read` refuses it, and
-   `--wait request` too (`autonomous`).
+   each other guess with `lem decisions log SLUG --by lem`. Its order asks nothing either, and the
+   read takes each task his order names on its own. A name that fits one task or more gives
+   `--after` once for each of them; log what you took, `lem decisions log SLUG --by lem`, with his
+   words. A name that fits none was asked of him at the open (the paragraph of `--auto` in "Open
+   the task", step 3), and his answers are his decisions "the order of the ask" in `lem decisions
+   list SLUG`, one for each name he was asked about, the name in its `why`: a name he answered
+   with a task gives `--after` that task, with no `--fits`; a name he answered with "no order" is
+   dropped alone, and gives nothing. The read keeps `--order "HIS WORDS"` while any `--after` is
+   left, and with none left it is the read with no `--order`: no order holds the task, and step 7
+   still reads the need, as for an ask with no order. A name that
+   fits none with no answer of his on record (a task opened before the open asked) is read with
+   `--order` and no `--after`, below, also when another name fits, since a read with `--after`
+   puts no hold: the hold `owner: order` has its place in his Inbox, the board's server sends him
+   its question, and the task builds nothing before his answer. Ask nothing yourself: say in one
+   line that the question waits in his Inbox. His reply to the server's message is his answer:
+   read it in the task's thread, as `inbox-reply` says for his order (`lem ask show` lists no such
+   reply), and log it for each name it answers in the form the open logs, with `--words "HIS
+   REPLY"`. Then read the request again as above, with `--after` for each task that fits and the
+   one he named. A name his reply leaves open keeps the hold: say in the thread which name still
+   waits. A task of the night keeps its own path: when none fits, the read takes no order, and
+   you log what you took with his words; `--order` with no `--after`, below, is for a task that
+   runs with him, or one the key `--auto` opened, and `lem task read` refuses it for a night's
+   task, and `--wait request` for every autonomous task (`autonomous`).
    For the order, when exactly one open task fits his words, take that one: step 7 queues the task
    after it, with `--fits` on its read, and you log the read, `lem decisions log SLUG --by lem`, with the task you took and
    his words. When none fits, or more than one, read the request with his words and no task to
