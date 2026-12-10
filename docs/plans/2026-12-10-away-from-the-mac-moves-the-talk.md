@@ -15,42 +15,64 @@ Size: full, because the change reaches the board server's Inbox pass, the record
    1. The task gift-note-in-export waits in its interview: a page over its session holds three questions.
    2. Nobody touches the Mac's keyboard or mouse for 10 minutes.
    3. Within one pass of the board server (about 10 seconds), the page closes, and the thread gift-note-in-export in the Inbox holds one message with the three questions.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_away.py` in `tests/unit/owner/test_away.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_mac_read.py` in `tests/unit/owner/test_mac_read.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_ask.py` in `tests/unit/asks/test_moved_ask.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_away_move.py` in `tests/unit/addons/outside/test_away_move.py`, `tests/fakes/mac.py`
 2. When this Mac's screen stays locked for 1 minute, the open questions move the same way, even when the last key or mouse input came less than 10 minutes before.
    1. The owner answers the first of three questions of gift-note-in-export's interview.
    2. He locks the screen at 14:00.
    3. At 14:01 the screen is still locked.
    4. Within one pass, the two open questions are in the thread gift-note-in-export.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_away.py` in `tests/unit/owner/test_away.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_mac_read.py` in `tests/unit/owner/test_mac_read.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_ask.py` in `tests/unit/asks/test_moved_ask.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_away_move.py` in `tests/unit/addons/outside/test_away_move.py`, `tests/fakes/mac.py`
 3. One pass moves every task that waits in a talk, with one message for each task, never one message for each question.
    1. The task gift-note-in-export waits on a page of three questions; the task invoice-dates waits on one question in its terminal.
    2. The Mac becomes idle.
    3. The same pass sends two messages: three questions in the thread gift-note-in-export, one question in the thread invoice-dates.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_ask.py` in `tests/unit/asks/test_moved_ask.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_away_move.py` in `tests/unit/addons/outside/test_away_move.py`, `tests/fakes/mac.py`
 4. After a move, each question has one place, the Inbox: the page over the session is closed, and the session says one line with the thread's link and that the owner may type the answer there too.
    1. The questions of gift-note-in-export move to the Inbox.
    2. The line in the session of gift-note-in-export: "The questions moved to your Inbox while you were away: LINK. You may type your answer here too."
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_ask.py` in `tests/unit/asks/test_moved_ask.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_session.py` in `tests/unit/asks/test_moved_session.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_moved_ask_link.py` in `tests/unit/board/views/test_moved_ask_link.py`
 5. Lem takes the first answer the owner gives to a moved question, in the Inbox or in the session; when he answers it again in the other place, Lem says which answer stands and that he changes it by saying so in the session.
    1. The owner answers question 2 of gift-note-in-export on his phone at 14:20.
    2. The task takes that answer.
    3. At 14:40 he types another answer to question 2 in the session. Lem does not take it again, and says that the Inbox answer of 14:20 stands and that he changes it by saying so in the session.
    4. An answer typed in the session first closes the question in the Inbox, so it cannot be answered there.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_ask.py` in `tests/unit/asks/test_moved_ask.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_session.py` in `tests/unit/asks/test_moved_session.py`
 6. Nothing moves back when the owner is back: a moved question stays in the Inbox until he answers it, in the Inbox or in the session, and the talk asks nothing new while it waits.
    1. The questions of gift-note-in-export moved to the Inbox at 14:11.
    2. The owner unlocks the Mac at 15:00 and has not answered.
    3. The three questions stay in the Inbox, and the session asks no new question of the interview.
    4. He answers them in the session at 15:02.
    5. The next question of the interview, at 15:05, opens on a page over the session.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_ask.py` in `tests/unit/asks/test_moved_ask.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_session.py` in `tests/unit/asks/test_moved_session.py`
 7. The questions of a task whose session another Mac shows in a window do not move: the Mac the task runs on cannot tell whether the owner sits at the Mac that shows it.
    1. The task reports-export runs on the Mac mini, and the owner sees its session in a window on his MacBook.
    2. The Mac mini's screen is locked.
    3. The questions of reports-export stay in its session.
    4. The owner closes that window. At the next pass the Mac mini is still idle, and the questions move to the Mac mini's Inbox.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_away_move.py` in `tests/unit/addons/outside/test_away_move.py`, `tests/fakes/mac.py`
 8. A move that fails leaves each question where it was, the next pass tries again, and the failure shows once on the board and in the board server's log, not once for each pass.
    1. The Mac is idle, and the Inbox does not answer.
    2. The page over the session of gift-note-in-export stays open, and nothing of it is in the Inbox.
    3. The board shows "The questions of gift-note-in-export could not move to the Inbox: WHY", and the log has one line for it.
    4. The passes after it try again, and add no line while the failure stays the same.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_moved_ask.py` in `tests/unit/asks/test_moved_ask.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_away_move.py` in `tests/unit/addons/outside/test_away_move.py`, `tests/fakes/mac.py`
 9. The board server's log, `serve.log` in Lem's home folder, has one line for each move, with the task, the number of questions, the idle time it read and whether the screen was locked.
    1. `lem serve: shop: moved gift-note-in-export (3 questions) to the Inbox: no input for 612 s, screen not locked`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_away_move.py` in `tests/unit/addons/outside/test_away_move.py`, `tests/fakes/mac.py`
 10. The ruling "A question of a task has one place" says that the questions of a talk move once to the Inbox when the Mac the task runs on is idle and no other Mac shows its session, and that nothing moves back.
+   - no test: a sentence of docs/rulings/rulings.md, which no test can hold as a criterion; tests/unit/guides checks the list's form
 
 ## How it works
 
