@@ -189,7 +189,15 @@ The reviewer's list, as it came, and how each question ended:
    with that line before him. The reviewer: on the phone, with the attachment refused and the
    board's door closed, he has no diff to open from the question, which direction 7 asks for;
    the choice is to offer Merge with the `Missing:` line or to ask for the diff for that
-   approval. The ladder decides it after the talk (`stages/plan.md`, step 5).
+   approval. The ladder ran to its end and no level settled it (decision 9, `--by lead
+   --unsettled`, so the pull request is not green for it): the gate held it; the personas split
+   (the developer wanted the change as text in the message, with a second question when it does
+   not fit; the teammate wanted a second question); the dialectic confirmed that a second
+   question breaks criterion 1 ("no second merge question comes"), criterion 4 and directions 1,
+   2 and 13; the experts split (Fable: the kept decision; Astra: the full diff as text in the
+   same question). The kept decision stands: the `Missing:` line, and his Merge still merges,
+   as the merge question already goes out with a `Missing:` line (`addons/inbox/payload.py`,
+   `Material.named`).
 6. **Why `owner` as a fallback for `branch.one_lab`?** Settled: the fallback had no input; the
    list takes `world.rules.one_lab`, which the round's write has (8ab425822). Settled by the
    two, not checked by the review.
@@ -277,7 +285,9 @@ diff's path in the session's line (question 5); task 4, the paragraph of what th
 - **The change he answers is a diff file attached to the stop's message.** Rests on direction
   7. Before the first proposal, the branch need not be on GitHub, so a link to GitHub can be
   dead; the file in the task's folder is there at the stop, and the session's line names its
-  path, so both places of his answer show it (plan talk, question 5).
+  path, so both places of his answer show it (plan talk, question 5). When the Inbox refuses the
+  file, the message carries the `Missing:` line and the Merge choice stays (decision 9, which
+  no level of the ladder settled).
 
 ## Not verified
 
