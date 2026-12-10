@@ -132,6 +132,16 @@ is read from the response the stream builds, or from a run whose interval the te
      (`src/lem/board/duties/runner.py:ticked`), and the failure is kept as the duty's problem. Row
      X086: one workspace's fault in the Inbox look leaves the next workspace's look
      (`src/lem/addons/inbox/schedule.py:cycle`), and each workspace's report names its own result.
+     Its source row, ASK-17 of `fable-report.md`, names "also an error that nobody expects", and
+     the case has two rows: an `OSError` and a `RuntimeError` from the first workspace's
+     `workspace.tick`. Today `problem_of` catches only `Fault`, `Refusal` and `OSError`, so the
+     `RuntimeError` ends the cycle and the second workspace gets no look, at every interval while
+     it lasts. Task 3 fixes it in a commit of its own (decision 4, and decision 5 for what the fix
+     adds): `problem_of` turns any `Exception` of one workspace's look into that workspace's
+     problem line. The case replaces the owner's words step (`schedule.heard_of`, which runs
+     `words.steps` and its Inbox status command) with a stand-in, so no Inbox command runs. The
+     red runs: `problem_of`'s catch put back to the three kinds (the `RuntimeError` row), and the
+     catch taken out (the `OSError` row).
    - C197: the server cleans no task with a hold, a ticket, a feature or a part of one, and no task
      whose landing is not settled (`src/lem/board/duties/clean.py:tick`), one row for each, and one
      control row that it cleans; and it cleans one task at a time.
@@ -157,8 +167,8 @@ is read from the response the stream builds, or from a run whose interval the te
      `conflict.py:conflicted`: the check `wakes.since(...)` taken out (the first test), that check
      read from no moment in the place of `proposed.at` (the second), and `forge.conflicts`
      answered True (the new case and the guard).
-   Serves criterion 1. Files: the new test file, and helpers in `tests/unit/board/duties/world.py`
-   when a case needs one.
+   Serves criterion 1. Files: the new test file, `src/lem/addons/inbox/schedule.py` (the fix of
+   X086), and helpers in `tests/unit/board/duties/world.py` when a case needs one.
 4. **The load line and the server's start.** The kept tests of C201, and tests of their own:
    - C201: held by kept tests, with no new case. The row's three parts and their tests: a full
      slot waits, `tests/unit/landing/test_two_counts.py::test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs`;
@@ -219,8 +229,8 @@ is read from the response the stream builds, or from a run whose interval the te
    tests come with the sync as `main` has them), and `/api/busy`, which `1cdc1ce84` removes
    (C189's case does not require a route of its list to exist). `duties/conflict.py`,
    `duties/memory.py` but a comment, `shield.py`, `stream.py`, `install.py`, `handover.py`,
-   `replaced.py`, `opening.py`, `server.py` and `taskfile_read.py` are the same on both. Rests on `stages/feature.md`, "The
-   sync", and the lead's rule to change no other branch.
+   `replaced.py`, `opening.py`, `server.py` and `taskfile_read.py` are the same on both. Rests on
+   `stages/feature.md`, "The sync", and the lead's rule to change no other branch.
 2. **C191 needs no change of `taskfile_read.py`.** The candidate refuses a path that starts with
    `/` (`taskfile_read.py:43` of `5fb0e51a3`). Today `read` drops the empty parts, so `/note.html`
    reads the task's own `note.html`, and an absolute spelling of a file outside the task reads a
@@ -244,6 +254,18 @@ is read from the response the stream builds, or from a run whose interval the te
    such fix. A row whose words name more than its failure, where no input reaches the failure,
    gets no change (decision 2). Rests on the approved criterion and the careful topic of the
    shape.
+5. **One workspace's Inbox look turns any error into its problem line.** The fix of X086 in
+   `src/lem/addons/inbox/schedule.py:problem_of`: it catches `Exception`, as the duties' runner
+   does for each duty (`src/lem/board/duties/seams.py:attempt`), and reports the error's words as
+   that workspace's problem, where the board shows it. The failure it prevents: one workspace's
+   error that is not a `Fault`, a `Refusal` or an `OSError` ends the cycle, and every workspace
+   after it gets no Inbox look, so the owner's answers in their threads are not taken. The input:
+   such an error from one workspace's `workspace.tick`, a defect of Lem's code on one record of
+   one repository. Realistic here: ASK-17 names it, and the duties already catch it for the same
+   reason; how often it comes is not measured. Without it: while one workspace fails so, no other
+   workspace's Inbox is looked at, at every interval. What it sits on: the catch list of
+   `problem_of`, existing code that no ruling or criterion fixes; the fix changes that list and
+   adds no layer over it, and reaches that one function.
 
 ## What it does not verify
 
