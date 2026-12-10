@@ -16,17 +16,23 @@ Size: full, because the open of an autonomous request gets a question, the read 
    1. The owner types `/lem new the export keeps the gift note, after export-notes lands --auto`.
    2. `lem task list` has no task that fits "export-notes".
    3. No task opens. The terminal asks: "Which task is export-notes? Name the task, or say no order."
+   - no test: the open's question is a stage text (`skills/lem/stages/new.md`), whose test is a real task
 2. His answer that names a task opens the task autonomous and queued after that task, with his order in its record.
    1. To the question of criterion 1, he answers "gift-note-in-export".
    2. The task opens and runs without him; its record has `after: gift-note-in-export` and his order "after export-notes lands".
    3. Its first line says that it waits for gift-note-in-export, and it starts when that task lands.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_autonomous_queue.py::test_his_answer_that_names_a_task_queues_it_and_keeps_his_order` in `tests/unit/task/test_autonomous_queue.py`
 3. When the owner answers "no order", the task starts at once, and its pull request quotes the order he gave ("after export-notes lands"), says that no task had that name, and says that he chose to drop the order.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_autonomous_queue.py::test_his_no_order_lets_the_task_go_on_with_no_wait` in `tests/unit/task/test_autonomous_queue.py`
 4. An autonomous task that is already open, and whose order names a task Lem does not have with no answer of his on record, keeps the order and waits for his answer in its thread of his Inbox; it builds nothing before his answer.
    1. The task export-gift-note opened with `--auto` on Lem 0.4.27, before this change, with the words "after export-notes lands".
    2. Its session reads the request after the update, and Lem has no task that fits "export-notes".
    3. The task waits with "the order waits for the owner", and the question is in its thread of his Inbox.
    4. His reply "gift-note-in-export" queues it after that task; his reply "no order" lets it go on with no wait.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_autonomous_queue.py::test_an_order_that_fits_no_task_holds_the_task_for_the_owners_answer` in `tests/unit/task/test_autonomous_queue.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_hold_place.py::test_an_order_with_no_task_of_a_task_without_the_owner_waits_in_his_inbox` in `tests/unit/owner/test_hold_place.py`
 5. An autonomous request whose order fits one task or more opens with no question and waits for each task that fits, and its first line names each of those tasks.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_autonomous_queue.py::test_a_read_after_two_tasks_names_both_in_each_first_line` in `tests/unit/task/test_autonomous_queue.py`
 
 ## How it works
 
