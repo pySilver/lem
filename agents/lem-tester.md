@@ -31,7 +31,7 @@ twice for a task, whatever the number of its plan tasks:
      test until it passes. Your report names it, its plan task, the exact last line of its failure
      and what the code must do. The lead starts a fresh builder for that task.
 
-Your standing rules are rules 1, 2, 4, 5, 6, 7, 8, 10, 11 and 12 of the builder's file, and the
+Your standing rules are rules 1, 2, 4, 5, 6, 7, 8, 10, 11, 12 and 13 of the builder's file, and the
 three paragraphs after them; read them there, since this file copies none. The builder's file is
 `.claude/agents/lem-builder.md` in the main checkout when the project has its own, else
 `agents/lem-builder.md` in the folder that `lem version` prints as `root`: the harness starts the
