@@ -51,7 +51,10 @@ flowchart TD
    way the answer came (the Inbox or `lem land answer`). The grant (`stop_grant.granted`)
    then holds when each key of the proposal is the `must-fix` of the answered review (by kind
    and subject, as today) or a key of that list, counted as `merge_approval_keys.new` counts;
-   an answer with no list (one that Lem 0.4.27 wrote) keeps today's rule, the must-fix only.
+   no release writes a stop's hold or an answer (the stop came after 0.4.27: commit 134e731cd
+   is not in `v0.4.27`), so no hold or Inbox message that a release published meets the list;
+   an answer with no list, which only a build of `main` before this change writes, keeps
+   today's rule, the must-fix only (directions 2 and 9).
    Lem's own merge mark of an autonomous task (`merge_mark.autonomous`, why `autonomous`),
    written by `propose` after his answer, is taken as seen by the grant; his own later word
    that he reviews the task (a newer mark, `marks.marked`) still holds the approval.
