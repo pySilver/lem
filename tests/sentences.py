@@ -91,10 +91,17 @@ def first_words(sentence: str) -> str:
 
 
 def guides(root: Path) -> list[str]:
-    """The paths from `root` of the pages of the site's nav, then `README.md`."""
+    """The paths from `root` of the pages of the site's nav, then `README.md`.
+
+    An entry with no page table makes the nav unreadable for the note.
+    """
     config = tomllib.loads((root / CONFIG).read_text(encoding="utf-8"))
-    nav = [next(iter(entry.values())) for entry in config["project"]["nav"]]
-    return [*(f"{DOCS}/{name}" for name in nav), README]
+    pages = []
+    for entry in config["project"]["nav"]:
+        if not isinstance(entry, dict) or not entry:
+            raise ValueError(f"{CONFIG}: the entry {entry!r} needs a page table")
+        pages.append(f"{DOCS}/{next(iter(entry.values()))}")
+    return [*pages, README]
 
 
 def long_sentences(root: Path) -> list[Long]:

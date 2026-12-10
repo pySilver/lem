@@ -7,7 +7,17 @@ sentence parser of its own, and the guide cases still enforce the sentence limit
 import shutil
 from typing import TYPE_CHECKING
 
-from unit.core.scratch import TESTS, landing_scratch, run_entry, run_merged, scratch
+import pytest
+
+from unit.core.scratch import (
+    AT_NIGHT,
+    ONE,
+    TESTS,
+    landing_scratch,
+    run_entry,
+    run_merged,
+    scratch,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -30,6 +40,14 @@ def copy_sentence_parser(tests: Path) -> None:
     parser = TESTS / "sentences.py"
     if parser.is_file():
         shutil.copy(parser, tests / parser.name)
+
+
+def copy_guide_cases(tests: Path) -> None:
+    """Copy the guide cases and their reading helper from the checkout under test."""
+    for name in ("unit/guides/test_guides.py", "unit/cli/reading.py"):
+        target = tests / name
+        target.parent.mkdir()
+        shutil.copy(TESTS / name, target)
 
 
 def test_a_landing_that_adds_a_sentence_of_27_words_to_the_readme_passes_with_a_note(
@@ -60,13 +78,7 @@ def test_a_sentence_of_27_words_in_the_readme_fails_no_case_of_the_guides(
     # scratch whose README has a sentence of 27 words. Its other cases read files the scratch
     # does not hold and are not this criterion's concern; the case of the 25-word rule is.
     tests = scratch(tmp_path)
-    guides = tests / "unit" / "guides"
-    guides.mkdir()
-    shutil.copy(TESTS / "unit" / "guides" / "test_guides.py", guides / "test_guides.py")
-    (tests / "unit" / "cli").mkdir()
-    shutil.copy(
-        TESTS / "unit" / "cli" / "reading.py", tests / "unit" / "cli" / "reading.py"
-    )
+    copy_guide_cases(tests)
     copy_sentence_parser(tests)
     (tmp_path / "zensical.toml").write_text(NAV)
     (tmp_path / "docs").mkdir()
@@ -78,3 +90,23 @@ def test_a_sentence_of_27_words_in_the_readme_fails_no_case_of_the_guides(
     assert any(line.startswith(f"ok   {nav}") for line in said), ran.stdout + ran.stderr
     failed = [line for line in said if line.startswith("FAIL ")]
     assert [line for line in failed if RULE_CASE in line] == []
+
+
+@pytest.mark.parametrize("entry", ["{}", "7", '"index.md"'])
+def test_a_bad_guide_entry_keeps_the_landing_failure_summary(
+    tmp_path: Path, entry: str
+) -> None:
+    tests = landing_scratch(
+        tmp_path, {"zensical.toml": f"[project]\nnav = [{entry}]\n"}
+    )
+    copy_guide_cases(tests)
+    copy_sentence_parser(tests)
+    ran = run_merged(tmp_path, "--level", "landing")
+    assert ran.returncode == 1, ran.stdout
+    assert "collection failed: tests/unit/guides/test_guides.py" in ran.stdout
+    last = ran.stdout.splitlines()[-1]
+    assert last == (
+        "total: collected 2, passed 2, skipped 0, failed 0, not collected 1 (unit 1); "
+        f"ran gates ({ONE}), unit ({ONE}); "
+        f"did not run: model, histories, contract, hooks; {AT_NIGHT}; against origin/main"
+    ), ran.stdout
