@@ -68,10 +68,16 @@ flowchart TD
    `lem task read` prints for a read with `--after` (`src/lem/model/task/first_line.py`) names
    each task the task waits for, two or more too ("It waits for gift-note-in-export and
    gift-note-on-invoice"): the builder reads it, changes it only where it names fewer, and adds a
-   unit case of a read after two tasks. The pull request's list of the owner's decisions
+   unit case of a read after two tasks. That line is the task's own session's. The session where
+   he typed the request says the line of `lem session wait SLUG --first-line` ("Open the task",
+   step 5), which `src/lem/app/sessions/first_line.py` makes (`line_of`, `track_line`) from the
+   shape and the ask, with no word of the queue. It now names each task a queued task waits for,
+   in the words of `src/lem/model/task/first_words.py` (`named_tasks`, `needs`), after the
+   track's sentence; a unit case of a task queued after two tasks, and one with no queue whose
+   line stays as it is. The pull request's list of the owner's decisions
    (`src/lem/model/landing/green_owner.py`, `green_words.py`) prints a decision `--by owner` with
    its `what`, `chose`, `why` and his words: the builder checks it on a decision of the form task
-   2 logs, and says in its report where it shows. Serves criteria 3, 4 and 5.
+   2 logs, and says in its report where it shows. Serves criteria 2, 3, 4 and 5.
 2. **The open of an autonomous request reads its order first, and the task's session takes his
    answer.** In `skills/lem/stages/new.md`:
    - "Open the task", step 3, the paragraph of `--auto`: before `lem task open`, the session where
