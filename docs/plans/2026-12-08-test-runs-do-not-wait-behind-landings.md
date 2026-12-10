@@ -38,7 +38,7 @@ Size: full, because the machine's gate changes for landings and for test runs, a
       neither a place nor the browser.
    6. A ends; B takes the free place and the browser before any landing in the queue, and its
       browser tests run.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_lent_place.py::test_a_landing_that_waits_for_the_browser_lends_its_place_and_takes_one_back_first` in `tests/unit/landing/test_lent_place.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_browser_place.py::test_browser_level_lends_its_landing_place_and_returns_first` in `tests/unit/landing/test_browser_place.py`
 4. When several landings wait and the load is under its limit, each starts no sooner than 60
    seconds after the last landing started, the board shows each one that waits as "waits for its
    turn to start", and test runs start with no gap: with `load.start = 40`, three landings that
