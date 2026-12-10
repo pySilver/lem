@@ -16,12 +16,15 @@ Size: full, because the build gets a new run of the tester between the check of 
    3. The lead starts the tester's repair run, with the test, its criterion and the last line of the check.
    4. The tester changes the test, so that it fails on the base commit and passes on the branch.
    5. `lem criteria red` takes the test, and the task goes on to `ready` with no stop.
+   - no test: a stage text has no test (`AGENTS.md`, "Checks"); `skills/lem/stages/build-repair.md` holds it, and the first task whose tester's test is refused shows it.
 2. When `lem criteria red` refuses a test of the tester's again after the repair run, the lead trips the breaker with the cause `criteria`, and its document holds the test, its criterion and the last line of each of the two refusals.
    1. The repair run of criterion 1's case ends, and `test_report_keeps_whole_dates` still passes on the base commit.
    2. `lem criteria red` refuses it a second time.
    3. The lead starts no other agent for the test, and trips the breaker with the cause `criteria`.
    4. The owner reads the document with both refusals, and his help says who edits the test.
+   - no test: a stage text has no test (`AGENTS.md`, "Checks"); `skills/lem/stages/build-repair.md` holds it, and the first task whose tester's test is refused shows it.
 3. The owner's ruling in `docs/rulings/rulings.md` and every instruction Lem gives its agents say one rule: the tester runs at most twice for a task, plus one repair run for all the tests the check of the criteria refused, and when the check refuses a test after that repair run, the task stops.
+   - no test: a sentence of the rulings, the stages and the tester's file, and the words of the check's message, which rule 5 of "The rules of a test" keeps from a test; `tests/unit/guides` checks the form of the rulings' bullet.
 
 ## How it works
 
