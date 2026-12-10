@@ -51,10 +51,15 @@ flowchart TD
    `src/lem/model/task/read.py`), whose place is his Inbox (`model/asks/place.py`, `hold_place`:
    no talk in a task that runs without him), and the board's server sends its question to the
    task's thread as it does for an Inbox hold of the release before. The refusal of `--wait
-   request` stays. The builder checks, in the code of the server's Inbox duty, that an `owner:
-   order` hold with the place `inbox` on an autonomous task is sent and that his reply comes back
-   to the task's session (`lem ask show`), and says where in its report; when it is not sent, the
-   task sends it with the smallest change there. The docstrings of `read_unasked.py` and of
+   request` stays. No `Ask` carries that hold: the board's server sends its question as a message
+   of its own, "Which task should SLUG wait for?" (`src/lem/addons/inbox/body.py`, the `order`
+   branch; `src/lem/addons/inbox/source.py`, `shaped`, lets a hold with the place `inbox`
+   through), and wakes the task's live session with `lem: SLUG inbox` at his reply, which the
+   session reads in the task's thread (`harness/claude-code/ask-owner.md`, "His reply to a message
+   of the server"); `lem ask show` and `lem ask took` list no such reply. The builder checks that
+   the send and the wake reach a hold on an autonomous task (no test of `way.autonomous` or
+   `alone` on that path), adds a unit case of the server's message for that hold, and says where in
+   its report; when one is not reached, the task makes the smallest change there. The docstrings of `read_unasked.py` and of
    `tests/unit/owner/test_hold_place.py` say the new rule. Unit cases: in
    `tests/unit/task/test_autonomous_queue.py`, an autonomous task's read with `--order` and no
    `--after` puts `owner: order` with the place `inbox` and moves the task nowhere past
@@ -91,9 +96,13 @@ flowchart TD
      (task 1, criterion 4); the sentence "when none fits, the read takes no order" goes. The line
      "`--order` with no `--after` ... is for a task that runs with him only" goes too.
    - Step 7, where it says how a hold on the order ends, and `prompts/session.md`, "What comes
-     next", the owner's hold on the order: for an autonomous task, his reply in the Inbox is the
-     answer (`lem ask show`, `lem ask took`), and the read again is as for a task with him. The
-     builder reads both places and changes only the words that say otherwise.
+     next", the owner's hold on the order: an autonomous task asks nothing itself, and says in one
+     line that the question waits in his Inbox. His reply to the server's message is the answer,
+     which the session reads in the task's thread as `inbox-reply`, "His reply to a message of the
+     server", says for "his order" (not `lem ask show` and `lem ask took`, which list only the
+     replies to an ask); it logs his answer in the form of the first bullet, and reads the request
+     again as for a task with him. The builder reads both places and changes only the words that
+     say otherwise.
    Serves criteria 1, 2, 3, 4 and 5. No test: a stage file's test is a real task (`AGENTS.md`,
    "Checks").
 3. **The documents.** `docs/when-lem-needs-you.md`, "An autonomous task": the stops that still
