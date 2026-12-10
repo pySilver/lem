@@ -1,4 +1,10 @@
-"""A project's default Claude workers keep their instructions, model and effort."""
+"""A project's default Claude workers keep their instructions, model and effort.
+
+`lem seat run` starts a default Claude worker itself only for a Codex lead, and refuses an agent
+file with a field it cannot apply (`selection`). `lem seat show` names the model and the effort
+of the agent file Claude Code's Agent tool starts for a default worker (`definition`, `named`),
+and refuses nothing there, since that tool takes every field of the file.
+"""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -7,6 +13,7 @@ import frontmatter
 from msgspec.structs import replace
 
 from lem.adapters.claude_checkouts import roots
+from lem.kernel import paths
 from lem.kernel.errors import Refusal
 from lem.settings.places import DEFAULT
 
@@ -53,3 +60,21 @@ def selection(path: Path | None, seat: Seat) -> Seat:
             "the owner checks the agent definition",
         )
     return replace(seat, model=None if model == "inherit" else model, effort=effort)
+
+
+def definition(tree: Path, role: str) -> Path:
+    """The agent file Claude Code's Agent tool starts for a default worker of `role`: the
+    project's own `.claude/agents/lem-ROLE.md`, else the plugin's `agents/lem-ROLE.md`."""
+    found = own(tree, role, "claude", DEFAULT)
+    return found or paths.root() / "agents" / f"lem-{role}.md"
+
+
+def named(path: Path) -> tuple[str | None, str | None]:
+    """The model and the effort the agent file names, each None where the file names none as
+    text; every other field is the Agent tool's, and refused by none here."""
+    metadata = frontmatter.loads(path.read_text(encoding="utf-8")).metadata
+    model, effort = metadata.get("model"), metadata.get("effort")
+    return (
+        model if isinstance(model, str) else None,
+        effort if isinstance(effort, str) else None,
+    )

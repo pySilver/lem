@@ -2,7 +2,9 @@
 
 The reviewer, the planner, each expert, the fallback and the brainstorm are written whole (the
 owner, 2026-11-18: "explicitly `agent/model:effort` in all 3"); a part left out of the merge
-agent's or a task session's seat is the agent's own default. A model and an effort are not
+agent's, a task session's or a worker's seat (the builder's, the tester's, the writer's) is the
+agent's own default. This is the one copy of each seat's rule: `lem.app.sessions.seating` reads
+it too. A model and an effort are not
 checked against a list: their names change with each release of an agent, whose command refuses
 a wrong one when it starts. The agents of a seat are the ones its harness was checked with.
 """

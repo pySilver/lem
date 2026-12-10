@@ -112,8 +112,9 @@ experts = [$experts]
 # result. Only "claude", since the brainstorm runs in Claude Code only. Left out, it is
 # "claude/fable:high".
 # brainstorm = "claude/model:effort"
-# The seat that stands in for the reviewer, the planner or the merge agent when its agent gives
-# an error, so that the task goes on and the pull request says so; for an expert of the same lab
+# The seat that stands in for the reviewer, the planner, the merge agent, the builder, the
+# tester or the writer when its agent gives an error, so that the task goes on and the pull
+# request says so; for an expert of the same lab
 # that cannot start or fails in the grilling of the criteria; and for the brainstorm when its
 # seat cannot start, if its agent is "claude". false turns it off: a task whose seat failed then
 # waits for the owner, one expert grills alone, and a brainstorm whose seat cannot start does

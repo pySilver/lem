@@ -3068,7 +3068,10 @@
               "choices": [
                 "reviewer",
                 "planner",
-                "merger"
+                "merger",
+                "builder",
+                "tester",
+                "writer"
               ]
             }
           ]

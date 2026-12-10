@@ -101,6 +101,9 @@ class Task(Frozen, frozen=True, kw_only=True):
     talk: Talk | None = None
     spans: tuple[Span, ...] = ()
     stand_ins: tuple[StandIn, ...] = ()
+    # A worker's seat that failed (`work.WORKER_SEATS`), beside `stand_ins`, whose seat Lem
+    # 0.4.27 reads as only the reviewer, the planner or the merge agent.
+    worker_stand_ins: tuple[StandIn, ...] = ()
     criteria: Criteria = Criteria()
     decisions: tuple[Decision, ...] = ()
     questions: tuple[Question, ...] = ()

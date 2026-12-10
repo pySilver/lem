@@ -5,12 +5,13 @@ for each, from the first of three files that names it, else Lem's own (`project.
 The three files are this machine's own for the repository (`.lem/settings.local.toml`), the
 team's (`.lem/settings.toml`), and the developer's for all his repositories (`settings.toml` in
 Lem's home folder). The reviewer's, the planner's and the brainstorm's seat, and the fallback,
-are written whole; a part the merge agent's or the session's seat leaves out is that agent's own
-default. The fallback stands in for the reviewer, the planner or the merge agent whose agent
-gives an error and for an expert of the grilling (`lem.app.criteria.grill_seats`), and opens a
-brainstorm whose seat cannot start; `false` turns it off. The
-settings read the files and give each seat with its place (`lem.settings.load.settings_of`);
-this module reads a seat's line into the parts a stage opens.
+are written whole; a part the merge agent's, the session's or a worker's seat (the builder's,
+the tester's, the writer's) leaves out is that agent's own default. The fallback stands in for
+the reviewer, the planner, the merge agent or a worker whose agent gives an error and for an
+expert of the grilling (`lem.app.criteria.grill_seats`), and opens a brainstorm whose seat cannot
+start; `false` turns it off. The settings read the files and give each seat with its place
+(`lem.settings.load.settings_of`); this module reads a seat's line into the parts a stage opens,
+by the one rule of each seat in `lem.settings.seats`.
 """
 
 from typing import TYPE_CHECKING, Literal
