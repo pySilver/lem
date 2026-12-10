@@ -8,9 +8,10 @@ import pytest
 
 from fakes.repo import RealRepo, run_git
 from lem.kernel.errors import Refusal
-from lem.settings import described, load
+from lem.settings import described, landing, load
+from lem.settings.personal import OWN_LAND
 from lem.settings.team import Team
-from unit.settings.given import given, slug
+from unit.settings.given import committed, given, slug
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -113,6 +114,58 @@ def test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest(
     assert said in f"{found.why} {found.fix}"
 
 
+@pytest.mark.parametrize("place", ["local", "home"])
+@pytest.mark.parametrize(
+    "line",
+    ["land = 'agent'", "base = 'main'", "protected = ['main']"],
+    ids=slug,
+)
+def test_his_own_file_says_of_the_branch_only_that_the_merge_is_his(
+    tmp_path: Path, place: str, line: str
+) -> None:
+    found = refused(tmp_path, **{place: f"[branch]\n{line}\n"})
+    assert found.fix == OWN_LAND
+    assert found.why.startswith(LOCAL if place == "local" else HOME)
+
+
+BASE = "[branch]\nbase = 'main'\n"
+OWNER = "[branch]\nland = 'owner'\n"
+# The files of a case, who merges, the file that says so, and whether only his own files do.
+LAND_ROWS = (
+    ({"team": f"{BASE}land = 'agent'\n", "local": OWNER}, "owner", LOCAL, True),
+    ({"team": f"{BASE}land = 'agent'\n", "home": OWNER}, "owner", HOME, True),
+    ({"team": f"{BASE}land = 'owner'\n"}, "owner", TEAM, False),
+    ({"team": f"{BASE}land = 'owner'\n", "local": OWNER}, "owner", LOCAL, False),
+    ({"team": f"{BASE}land = 'agent'\n"}, "agent", TEAM, False),
+)
+
+
+@pytest.mark.parametrize(
+    ("files", "land", "source", "own"),
+    LAND_ROWS,
+    ids=("local", "home", "team", "team-and-local", "team-agent"),
+)
+def test_owner_in_any_file_that_may_say_it_wins_over_the_teams_agent(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    files: dict[str, str],
+    land: str,
+    source: str,
+    *,
+    own: bool,
+) -> None:
+    setup = given(tmp_path, **files)
+    committed(monkeypatch, {})
+    monkeypatch.setenv("HOME", setup.environ["HOME"])
+    monkeypatch.setenv("XDG_CONFIG_HOME", setup.environ["XDG_CONFIG_HOME"])
+    found = setup.loaded()
+    assert found.settings.branch.land == land
+    assert found.sources["branch.land"] == source
+    assert found.own_land is own
+    landed = landing.landing_of(setup.checkout)
+    assert (landed.land, landed.own_land) == (land, own)
+
+
 def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
     tmp_path: Path,
 ) -> None:
@@ -124,13 +177,14 @@ def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
     )
 
 
-def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path) -> None:
+@pytest.mark.parametrize("name", [LOCAL, TEAM], ids=("local", "team"))
+def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path, name: str) -> None:
     setup = given(tmp_path)
-    (setup.checkout / LOCAL).write_bytes(b"[naps]\non = false # \xff\n")
+    (setup.checkout / name).write_bytes(b"[naps]\non = false # \xff\n")
     with pytest.raises(Refusal) as caught:
         setup.loaded()
     assert "is not UTF-8" in caught.value.why
-    assert LOCAL in caught.value.why
+    assert caught.value.why.startswith(f"{name} ")
 
 
 @pytest.mark.parametrize(
@@ -202,6 +256,18 @@ def test_built_as_a_list_is_refused_with_what_the_table_takes(tmp_path: Path) ->
         ("[paths]\nplans = '/tmp/plans'\n", "is absolute"),
         ("[paths]\nplans = '../elsewhere'\n", "leaves the checkout"),
         ("[paths]\nplans = '.'\n", "is its root"),
+        (
+            "[paths]\nrulings = '/tmp/rulings.md'\n",
+            "paths.rulings = '/tmp/rulings.md' is absolute",
+        ),
+        (
+            "[paths]\nrulings = '../rulings.md'\n",
+            "paths.rulings = '../rulings.md' leaves the checkout",
+        ),
+        (
+            "[paths]\nrulings = 'docs/../../rulings.md'\n",
+            "paths.rulings = 'docs/../../rulings.md' leaves the checkout",
+        ),
         ("[paths]\nrulings = 'docs/rulings'\n", "no markdown file"),
         ("[paths]\nplan_file = 'YYYY-MM-DD.md'\n", "<slug> not once"),
         ("[paths]\nplan_file = 'plans/<slug>.md'\n", "holds a folder"),
@@ -212,8 +278,9 @@ def test_built_as_a_list_is_refused_with_what_the_table_takes(tmp_path: Path) ->
     ids=slug,
 )
 def test_a_value_its_type_takes_and_a_rule_does_not_is_refused(
-    tmp_path: Path, team: str, said: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, team: str, said: str
 ) -> None:
+    committed(monkeypatch, {})
     found = refused(tmp_path, team=team)
     assert said in found.why
 
@@ -435,8 +502,9 @@ def test_outside_a_repository_only_the_home_files_are_read(tmp_path: Path) -> No
 
 
 def test_team_of_reads_the_teams_file_and_base_of_names_the_base(
-    tmp_path: Path,
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
+    committed(monkeypatch, {})
     setup = given(tmp_path, team="[branch]\nbase = 'trunk'\n")
     assert load.base_of(load.team_of(setup.checkout)) == "trunk"
     with pytest.raises(Refusal) as caught:

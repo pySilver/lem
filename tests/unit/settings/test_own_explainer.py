@@ -21,7 +21,7 @@ from lem.store import places, tasks
 from unit.landing.merges import opened
 from unit.landing.worlds import READ, TIP
 from unit.settings.doctor.stage import Stage, named
-from unit.settings.given import given, slug
+from unit.settings.given import committed, given, slug
 from unit.settings.test_set import set_in
 from unit.task.spaces import workspace
 
@@ -35,7 +35,10 @@ OFF = "[branch]\nexplainer = false\n"
 SKILL = "plannotator-visual-explainer"
 
 
-def test_no_line_says_nothing_in_the_doctor(tmp_path: Path) -> None:
+def test_no_line_says_nothing_in_the_doctor(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    committed(monkeypatch, {})
     found = given(tmp_path, team="[branch]\nbase = 'main'\n").loaded()
     assert found.settings.branch.explainer is True
     assert found.sources["branch.explainer"] == DEFAULT
@@ -46,8 +49,9 @@ def test_no_line_says_nothing_in_the_doctor(tmp_path: Path) -> None:
     ("place", "named_file"), [("local", LOCAL_NAME), ("home", HOME)], ids=slug
 )
 def test_criterion_9_an_old_line_still_loads(
-    tmp_path: Path, place: str, named_file: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, place: str, named_file: str
 ) -> None:
+    committed(monkeypatch, {})
     found = given(tmp_path, team="[branch]\nbase = 'main'\n", **{place: OFF}).loaded()
     assert found.settings.branch.explainer is False
     assert found.sources["branch.explainer"] == named_file
@@ -141,8 +145,9 @@ def test_his_own_file_takes_only_false(tmp_path: Path, place: str) -> None:
     ("scope", "named_file"), [(Scope.home, HOME), (Scope.local, LOCAL_NAME)], ids=slug
 )
 def test_the_doctors_line_takes_it_out(
-    tmp_path: Path, scope: Scope, named_file: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scope: Scope, named_file: str
 ) -> None:
+    committed(monkeypatch, {})
     setup = given(tmp_path, team="[branch]\nbase = 'main'\n")
     path = (
         setup.home / "settings.toml" if scope == Scope.home else setup.checkout / LOCAL

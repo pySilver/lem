@@ -7,7 +7,7 @@ from os import fsdecode
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_names import listed
-from lem.adapters.git_cli_shell import GIT, Shell, last_words
+from lem.adapters.git_cli_shell import GIT, QUIET, Shell, last_words
 from lem.adapters.git_cli_stops import conflicted, rebase_folder, too_old
 from lem.ports.faults import Unanswered
 from lem.ports.git_facts import Commit, Conflict, DiffStat, RebaseState
@@ -87,8 +87,19 @@ class Places(Shell):
 
     def show(self, where: Path, rev: str, path: str) -> bytes | None:
         spec = f"{rev}:{path}"
-        if self.tried(where, "cat-file", "-e", spec).returncode:
+        named = self.tried(where, "rev-parse", "--verify", QUIET, spec)
+        # Exit 1 is a path or a rev that is not there, and also a commit object lost from the
+        # repository: a rev that resolves while its commit does not (git 2.55.0, 2026-12-09),
+        # which is a read that failed.
+        if named.returncode == 1 and self.commit_at(where, rev) is not None:
             return None
+        if (
+            named.returncode == 1
+            and self.tried(where, "rev-parse", "--verify", QUIET, rev).returncode
+        ):
+            return None
+        if named.returncode:
+            raise Unanswered(GIT, f"{spec} does not read: {last_words(named)}")
         return self.output(where, "cat-file", "blob", spec)
 
     def rebase_state(self, where: Path) -> RebaseState | None:

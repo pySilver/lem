@@ -1,6 +1,7 @@
 """`lem init`, `lem path` and `lem settings show` through the command, in a repository a test
 makes: the team's file init writes, what it refuses, the places Lem reads, and the settings
-where Lem is not set up."""
+where Lem is not set up. The order in which init takes the base is a call of its function
+(`setup.initialized`)."""
 
 import os
 import re
@@ -12,7 +13,7 @@ import pytest
 
 from fakes.command import lem
 from fakes.repo import RealRepo, run_git
-from lem.app.init import origin, template
+from lem.app.init import origin, setup, template
 from lem.settings import described
 from lem.settings.team import Team
 from unit.settings.given import refusal_of, slug
@@ -115,6 +116,27 @@ def test_init_refuses_a_checkout_whose_base_it_cannot_tell(tmp_path: Path) -> No
     ran = lem("init", cwd=repo.checkout)
     assert refusal_of(ran)["code"] == "no-base"
     assert "--base" in refusal_of(ran)["fix"]
+    assert not (repo.checkout / ".lem").exists()
+
+
+@pytest.mark.parametrize(
+    ("named", "base"),
+    [("release", "release"), (None, "trunk")],
+    ids=("base-named", "origin-head"),
+)
+def test_init_takes_the_base_named_then_origins_default_never_the_checkouts_branch(
+    tmp_path: Path, named: str | None, base: str
+) -> None:
+    checkout = tmp_path / "repo"
+    run_git(tmp_path, "init", "--quiet", "--initial-branch=main", str(checkout))
+    run_git(checkout, "remote", "add", "origin", GITHUB)
+    remotes = checkout / ".git" / "refs" / "remotes" / "origin"
+    remotes.mkdir(parents=True)
+    (remotes / "HEAD").write_text("ref: refs/remotes/origin/trunk\n")
+    made = setup.initialized(checkout, named, "yes", dict(os.environ))
+    assert made.base == base
+    written = tomllib.loads((checkout / ".lem" / "settings.toml").read_text())
+    assert written["branch"]["base"] == base
 
 
 def test_init_over_another_tools_cast_links_and_moves_nothing(tmp_path: Path) -> None:
@@ -184,6 +206,24 @@ def test_path_gives_one_absolute_path_from_any_folder_of_the_checkout(
     assert found == {
         "path": str((repo.checkout / relative).resolve()),
         "exists": (repo.checkout / relative).exists(),
+    }
+
+
+def test_path_of_the_rulings_from_a_tasks_worktree_is_the_main_checkouts(
+    tmp_path: Path,
+) -> None:
+    team = b"[branch]\nbase = 'main'\n[paths]\nrulings = 'notes/rulings.md'\n"
+    repo = RealRepo.init(tmp_path / "repo", {".lem/settings.toml": team})
+    worktree = tmp_path / "task"
+    run_git(repo.checkout, "worktree", "add", "--quiet", "-b", "lift", str(worktree))
+    (worktree / ".lem" / "settings.toml").write_text(
+        "[branch]\nbase = 'main'\n[paths]\nrulings = 'mine/rulings.md'\n"
+    )
+    run_git(worktree, "commit", "--quiet", "--all", "--message", "my own rulings")
+    found = lem("path", "rulings", cwd=worktree).result()
+    assert found == {
+        "path": str((repo.checkout / "notes" / "rulings.md").resolve()),
+        "exists": False,
     }
 
 

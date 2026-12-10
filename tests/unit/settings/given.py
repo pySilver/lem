@@ -1,19 +1,26 @@
 """A checkout and a home folder for the cases of the settings: the four files written as a case
-names them, and the environment that points at the home."""
+names them, the environment that points at the home, and the git that holds each base's team
+file (`Committed`)."""
 
 import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.kernel import folders
-from lem.settings import load
+from lem.settings import base, load
 from lem.settings.places import HOME, LOCAL, MACHINE, TEAM
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    import pytest
+
     from fakes.command import Ran
     from lem.settings.load import Loaded
+
+HEADS = "refs/heads/"
+# The commit each branch of `Committed` is on.
+TIP = "c0ffee0123456789"
 
 
 @dataclass(frozen=True, kw_only=True)
@@ -65,6 +72,32 @@ class Given:
     def loaded(self) -> Loaded:
         """The settings in force for the checkout."""
         return load.settings_of(self.checkout, self.environ)
+
+
+@dataclass(frozen=True, kw_only=True)
+class Committed:
+    """The git the reader of the team's file asks: the team's file each branch of `files`
+    holds in its newest commit, TIP; no other branch and no other file."""
+
+    files: dict[str, bytes]
+
+    def show(self, where: Path, rev: str, path: str) -> bytes | None:
+        """The bytes of `path` in the branch `rev` names, or None."""
+        if path != TEAM.as_posix():
+            return None
+        return self.files.get(rev.removeprefix(HEADS))
+
+    def tip(self, where: Path, ref: str) -> str | None:
+        """The commit of the branch `ref` names, or None."""
+        return TIP if ref.removeprefix(HEADS) in self.files else None
+
+
+def committed(monkeypatch: pytest.MonkeyPatch, files: dict[str, bytes]) -> None:
+    """Put `Committed` with `files` in the place of the git the reader of the team's file
+    makes when it gets none (`base.team_text`), which `load.team_of` and
+    `landing.landing_of` never give it."""
+    fake = Committed(files=files)
+    monkeypatch.setattr(base, "GitCli", lambda **_: fake)
 
 
 def given(root: Path, **files: str) -> Given:
