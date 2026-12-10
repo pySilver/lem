@@ -227,6 +227,7 @@ class World:
     forge: LocalForge
     acts: Acts
     folder: Path
+    slug: str = SLUG
     told: dict[str, str] = field(default_factory=dict)
 
     @property
@@ -235,11 +236,11 @@ class World:
 
     @property
     def worktree(self) -> Path:
-        return self.checkout / ".lem" / "worktrees" / SLUG
+        return self.checkout / ".lem" / "worktrees" / self.slug
 
     @property
     def task_folder(self) -> Path:
-        return self.checkout / ".lem" / "state" / "tasks" / SLUG
+        return self.checkout / ".lem" / "state" / "tasks" / self.slug
 
     def record(self) -> Envelope:
         return json.loads((self.task_folder / "task.json").read_text())
@@ -327,9 +328,9 @@ type Step = Callable[[pytest.CaptureFixture[str], World], Envelope]
 def command(*argv: str, inside: bool = False) -> Step:
     """`lem ARGV` with the task's slug for SLUG, run in the main checkout or, `inside`, in
     the task's worktree."""
-    words = [SLUG if word == "SLUG" else word for word in argv]
 
     def run(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
+        words = [world.slug if word == "SLUG" else word for word in argv]
         return lem(capsys, world.worktree if inside else world.checkout, *words)
 
     return run
@@ -359,7 +360,7 @@ def teammate(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
 def due_read(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     """What review is due; its attempt, its tip and the verdict on each test of its proof go
     to the review's record."""
-    envelope = lem(capsys, world.checkout, "land", "read", SLUG)
+    envelope = lem(capsys, world.checkout, "land", "read", world.slug)
     world.told.update(tip=envelope["result"]["tip"])
     world.told.update(attempt=str(envelope["result"]["attempt"]))
     world.told.update(proof=json.dumps(proven(envelope["result"]["brief"])))
@@ -378,7 +379,7 @@ def review(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     said = {**REVIEW, "attempt": int(world.told["attempt"]), "tip": world.told["tip"]}
     said["proof"] = json.loads(world.told.get("proof", "[]"))
     record = world.written("review.json", said)
-    return lem(capsys, world.checkout, "land", "read", SLUG, "--record", record)
+    return lem(capsys, world.checkout, "land", "read", world.slug, "--record", record)
 
 
 def explained(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
@@ -394,12 +395,12 @@ def proposal(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     before_proposal(functools.partial(lem, capsys, world.checkout), SLUG)
     notes = world.written("notes.md", "none\n")
     title = ("--title", SUBJECT, "--notes", notes)
-    return lem(capsys, world.checkout, "land", "propose", SLUG, *title)
+    return lem(capsys, world.checkout, "land", "propose", world.slug, *title)
 
 
 def brief(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     """The merge agent's brief; its tip, base and dispatch go to the reply."""
-    envelope = lem(capsys, world.checkout, "land", "merge-review", SLUG)
+    envelope = lem(capsys, world.checkout, "land", "merge-review", world.slug)
     result = envelope["result"]
     world.told.update(
         tip=result["tip"], base=result["base"], dispatch=str(result["dispatch"])
@@ -414,7 +415,7 @@ def reply(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     )
     pinned = ("--tip", world.told["tip"], "--base", world.told["base"])
     words = ("--file", said, *pinned, "--dispatch", world.told["dispatch"])
-    return lem(capsys, world.checkout, "land", "merge-review", SLUG, *words)
+    return lem(capsys, world.checkout, "land", "merge-review", world.slug, *words)
 
 
 # The journey, one command or one act of an agent at a time, each with the step `lem land
