@@ -110,8 +110,8 @@ flowchart TD
 - **The open and the wake of a live session both wait.** The ask left this to the design. The
   wake starts the same work as an open: a queued task's session, woken or opened, makes its
   worktree (`uv sync --locked` and `npm ci` here) and starts a lead and builders. The session
-  alone, idle, costs little next to that. One check in `tick`, before the turn is given, holds
-  both, so the code has one rule. Undo: give `given` the check only where no session lives.
+  alone, idle, costs little next to that. One check in `given`, just before each turn is given (Task
+  1), holds both, so the code has one rule. Undo: give `given` the check only where no session lives.
 - **Every live entry counts, of every repository and of both kinds.** The line is one for the
   machine (`model/landing/checks_line.py`), and the ask names its live entries. An entry is in
   the line only while its run waits: behind the first of its kind, for a place, for the load, or,
