@@ -88,7 +88,9 @@ landed task itself, one at a time, with no session (not for a task with a ticket
 part of one; a worktree with changes of its own, or in use, stays, as the task's row of "Waits for
 you", and the server tries again until it can); after that cleanup it wakes a live session of the
 task for its own part, and it wakes a task's session for a pull request that became conflicting, opens the session of a queued task when the
-task it waited for landed or was answered (or wakes it, when it still runs), and shows a task whose
+task it waited for landed or was answered and no checks or test runs Lem started, of any
+repository, wait on this machine for a place or for the load (or wakes it, when it still runs),
+and shows a task whose
 session is gone as "no session" for the owner. It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
 shell command, no event of the task): after 45 minutes it sends that session `lem: SLUG status`, 10
@@ -389,7 +391,7 @@ acts next and the phase of the task's session:
 
 | Status | Means | Who acts |
 | --- | --- | --- |
-| `queued` | the ask is written and nothing builds it: it needs the result of the task it is queued after, or the owner's words put it after that task | the board's server opens its session when that task is `landed` or `answered`, or wakes it when it still runs; the owner, when that task was dropped: the queued task's row of "Waits for you" names "start SLUG now" and `/lem drop SLUG` |
+| `queued` | the ask is written and nothing builds it: it needs the result of the task it is queued after, or the owner's words put it after that task | the board's server opens its session when that task is `landed` or `answered` and no checks or test runs wait on this machine, or wakes it when it still runs; the owner, when that task was dropped: the queued task's row of "Waits for you" names "start SLUG now" and `/lem drop SLUG` |
 | `shaping` | its session reads the request: an investigation, the interview, the criteria | the task's session |
 | `building` | a lead plans or builds, or the fast track's builder works | the task's session |
 | `planned` | the plan is committed and nothing builds it: the plan talk runs, or the owner reads the plan | the defender, or the owner |

@@ -11,7 +11,7 @@ session), his word to build a plan he read, and a task he resumed. The investiga
    still needs is planned inside it. Then `lem task may-start SLUG`. No count of tasks
    stops a start. On exit 1 for a task queued after a task that has not ended, it stays
    `queued`: write `handoff.md` and close this session as step 7 of "The request" says; the board's
-   server opens it again when that task is `landed` or `answered`, or wakes it when it still runs.
+   server opens it again when that task is `landed` or `answered` and no checks or test runs wait on this machine, or wakes it when it still runs.
    A task queued by the owner's order (`order` in `lem task show SLUG`) stays so until that task
    is landed or answered, or his word removes the order ("His word to build"). Behind a task that was
    dropped, the refusal names his word: tell him in one line that the task waits for it, "start

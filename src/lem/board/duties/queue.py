@@ -16,7 +16,8 @@ alive a session opens. A wait begins when the task became queued (`Task.since`),
 queued again behind another task waits anew. Only a `queue` wake or open since then is its
 turn: a feature's `sync` wakes while it waits (`sync.py`) never stand for its end. Nothing
 happens while the terminal cannot say which sessions live, and a queued task behind a dropped
-one waits for the owner's word. A record that does not read holds only the turn of a task
+one waits for the owner's word, but for a dropped part that a part also in its `after` went on
+from (`behind.waited`). A record that does not read holds only the turn of a task
 queued after it; the workspace page names it (decision 30).
 """
 
