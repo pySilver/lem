@@ -77,10 +77,10 @@ flowchart TD
    shape and the ask, with no word of the queue. It now names each task a queued task waits for,
    in the words of `src/lem/model/task/first_words.py` (`named_tasks`, `needs`), after the
    track's sentence; a unit case of a task queued after two tasks, and one with no queue whose
-   line stays as it is. The pull request's list of the owner's decisions
-   (`src/lem/model/landing/green_owner.py`, `green_words.py`) prints a decision `--by owner` with
-   its `what`, `chose`, `why` and his words: the builder checks it on a decision of the form task
-   2 logs, and says in its report where it shows. Serves criteria 2, 3, 4 and 5.
+   line stays as it is. The pull request's list of decisions (`src/lem/app/landing/pr_decisions.py`,
+   `line_of`) prints a decision `--by owner` as its `what`, its `chose` quoted, who, its `why`
+   and his words: the builder checks it on a decision of the form task 2 logs, with his order
+   quoted in `why`, and says in its report where it shows. Serves criteria 2, 3, 4 and 5.
 2. **The open of an autonomous request reads its order first, and the task's session takes his
    answer.** In `skills/lem/stages/new.md`:
    - "Open the task", step 3, the paragraph of `--auto`: before `lem task open`, the session where
@@ -100,9 +100,15 @@ flowchart TD
      on the criteria's page of 2026-12-10, with no card's code). An answer that names no task Lem has
      gets the same line once more, and nothing opens before an answer that names a task or says
      no order. After his answer, the open with `--auto`, then `lem decisions log SLUG --by owner
-     --what "the order of the ask: HIS ORDER WORDS" --chose "after TASK"` (or `"no order"`)
-     `--why "no task of Lem had the name X; the owner named TASK"` (or `"...; the owner chose to
-     drop the order"`) `--words "HIS ANSWER"`, then the rest of the open (criterion 3). This is
+     --what "the order of the ask" --chose "after TASK"` (or `"no order"`) `--why 'his order
+     "HIS ORDER WORDS" named X, and no task of Lem had that name; the owner named TASK'` (or `'...;
+     the owner chose to drop the order'`) `--words "HIS ANSWER"`, then the rest of the open. The
+     `what` is the exact text the with-owner path of step 1 logs already, so one reader finds both
+     by an exact match; his order goes quoted into `why`, which the pull request prints after the
+     choice (`src/lem/app/landing/pr_decisions.py`, `line_of` and `after`): `- the order of the
+     ask: "no order", by the owner. his order "after export-notes lands" named export-notes, and no
+     task of Lem had that name; the owner chose to drop the order. The owner's words: "no order"`
+     (criterion 3). This is
      the one read of the code-free open that looks at the words: it names no type and no track.
    - "The request", step 1, the paragraph of an autonomous task: an order with his decision "the
      order of the ask" on record (`lem decisions list SLUG`) takes that answer: `--after TASK
