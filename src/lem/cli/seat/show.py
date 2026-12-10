@@ -16,7 +16,16 @@ from lem.app.sessions import here, seating, seats
 from lem.cli import place
 from lem.cli.words import choice
 
-type Role = Literal["reviewer", "planner", "merger", "session", "brainstorm"]
+type Role = Literal[
+    "reviewer",
+    "planner",
+    "merger",
+    "session",
+    "builder",
+    "tester",
+    "writer",
+    "brainstorm",
+]
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -28,7 +37,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def run(call: Call) -> seating.Shown:
     """The seat in use for the task's role; the brainstorm's with its fallback."""
-    bound = here.bound(place.folder())
+    bound = here.local(place.folder())
     if call.role == "brainstorm":
         return seats.brainstorm_seat(bound, call.slug)
     return seats.shown(bound, call.slug, call.role)

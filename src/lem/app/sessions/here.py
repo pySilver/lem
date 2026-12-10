@@ -4,7 +4,7 @@ envelope it prints."""
 
 import os
 import threading
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -78,13 +78,18 @@ class Places:
 PLACES = Places()
 
 
-def bound(folder: Path) -> Here:
-    """The workspace of `folder`, with each port bound to its adapter."""
+def local(folder: Path) -> Here:
+    """Bind the ports without asking the terminal host for a caller."""
     where = places.workspace(folder)
     home = paths.home(os.environ)
     place = Place(checkout=where.checkout, home=home, environ=os.environ)
-    ports = wiring.bound(place)
-    return Here(where=where, ports=ports, caller=ports.terminal.here(), home=home)
+    return Here(where=where, ports=wiring.bound(place), home=home)
+
+
+def bound(folder: Path) -> Here:
+    """Bind the caller for operations on a terminal session."""
+    context = local(folder)
+    return replace(context, caller=context.ports.terminal.here())
 
 
 def enveloped(outcome: msgspec.Struct, say: str, then: str | None = None) -> Envelope:

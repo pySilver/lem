@@ -24,6 +24,7 @@ from msgspec.structs import replace
 from lem.app.sessions import seat_lines, seating
 from lem.kernel.errors import Refusal
 from lem.records.journal.task import StateNoted
+from lem.settings.seats import rule
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -57,7 +58,7 @@ def effective(
 ) -> seating.Shown:
     """The seat in use in this record, with the settings as its default."""
     held = standing(record, role)
-    if held is None:
+    if held is None or held.took is None:
         return seating.seat_of(role, checkout, home)
     return seating.parsed(
         held.took, role, f"the stand-in of {role}", seat_lines.STAND_IN
@@ -105,7 +106,7 @@ def standing_in(
 ) -> str | None:
     """The fallback's seat when it may stand in for `role`'s seat `failed_seat`, else None: it
     is off, it is that seat, or its agent may not sit in the role."""
-    agents, _, _ = seating.ROLES[role]
+    agents = rule(role).agents
     if fallback.seat is False or fallback.seat == failed_seat:
         return None
     allowed = fallback.agent is not None and fallback.agent in agents

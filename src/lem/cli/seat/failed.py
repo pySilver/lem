@@ -55,7 +55,7 @@ def run(call: Call) -> Envelope:
         at=clock.now(),
     )
     folder = place.folder()
-    decided = seats.failed(here.bound(folder), call.slug, failure)
+    decided = seats.failed(here.local(folder), call.slug, failure)
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(decided)),

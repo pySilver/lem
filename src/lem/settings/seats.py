@@ -47,9 +47,7 @@ RULES = (
         agents=BOTH,
         why="the agents that can sit in the reviewer's pane",
     ),
-    Rule(
-        name="planner", agents=CLAUDE, why="the harness was checked in Claude Code only"
-    ),
+    Rule(name="planner", agents=BOTH, why="the agents that can defend a plan"),
     Rule(
         name="merger",
         agents=BOTH,
@@ -58,10 +56,18 @@ RULES = (
     ),
     Rule(
         name="session",
-        agents=CLAUDE,
-        why="a task's session runs Claude Code only for now",
+        agents=BOTH,
+        why="the agents that can lead a task",
         whole=False,
     ),
+    Rule(
+        name="builder",
+        agents=BOTH,
+        why="the agents that can build in a task's worktree",
+        whole=False,
+    ),
+    Rule(name="tester", agents=BOTH, why="the agents that write tests", whole=False),
+    Rule(name="writer", agents=BOTH, why="the agents that write docs", whole=False),
     Rule(
         name="experts", agents=BOTH, why="the agents the harness starts an expert with"
     ),

@@ -50,7 +50,7 @@ def test_set_local_writes_a_whole_seat_and_says_where_it_comes_from(
         ("seats.reviewer", "codex", "names no model and no effort"),
         ("seats.reviewer", "gemini/pro:high", "names the agent 'gemini'"),
         ("seats.reviewer", "false", "Expected `str`"),
-        ("seats.planner", "codex/gpt-6.2-sol:high", "must be claude"),
+        ("seats.session", "gemini", "names the agent 'gemini'"),
         ("seats.experts", "claude/a:b,codex/c:d,claude/e:f", "length <= 2"),
         ("seats.reviwer", "codex/a:b", "did you mean reviewer?"),
         ("seats", "codex/a:b", "names no setting"),

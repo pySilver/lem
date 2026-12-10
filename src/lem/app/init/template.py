@@ -91,13 +91,18 @@ topics = []
 # The reviewer, on the agent "claude" or "codex", which talks the plan of a careful or large
 # task through with its defender.
 reviewer = "$reviewer"
-# The defender of a careful or large plan in its talk with the reviewer: only "claude" for now.
+# The defender of a careful or large plan in its talk with the reviewer: "claude" or "codex".
 planner = "claude/opus:high"
 # The merge agent, which reads each proposed task and merges it or calls the owner: "claude" or
 # "codex", read-only.
 # merger = "agent/model:effort"
-# The agent of each task's own session in agterm: "claude" only for now.
+# The agent of each task's own session: "claude" or "codex".
 # session = "agent/model:effort"
+# The builder, the tester and the writer of a task, each in its worktree: "claude" or "codex".
+# Left out, each is Lem's own agent in Claude Code, with its rules and its model.
+# builder = "agent/model:effort"
+# tester = "agent/model:effort"
+# writer = "agent/model:effort"
 # The experts, the last level of the ladder of a decision in doubt: two model families, so that
 # their agreement is worth more than two of one. Where the machine has one of their agents, that
 # expert answers alone.

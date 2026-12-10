@@ -42,6 +42,15 @@ class Seats(Table, frozen=True, kw_only=True):
         Words,
         msgspec.Meta(description='seats.planner: a whole seat, as "claude/opus:high"'),
     ] = SEAT
+    builder: Annotated[
+        Words, msgspec.Meta(description='seats.builder: a seat, as "codex/model:high"')
+    ] = SEAT
+    tester: Annotated[
+        Words, msgspec.Meta(description='seats.tester: a seat, as "codex/model:high"')
+    ] = SEAT
+    writer: Annotated[
+        Words, msgspec.Meta(description='seats.writer: a seat, as "claude/model:high"')
+    ] = SEAT
     merger: Annotated[
         Words, msgspec.Meta(description='seats.merger: a seat, as "claude:high"')
     ] = SEAT
