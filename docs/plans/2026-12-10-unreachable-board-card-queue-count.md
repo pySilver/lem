@@ -28,7 +28,6 @@ Size: full, because two changes reach the workspaces page, the workspace menu of
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_count.py::test_criterion_5_another_workspace_of_the_menu_counts_its_queued_tasks` in `tests/unit/board/pages/test_queued_count.py`
 7. The sidebar counts the queued tasks of its workspace when there are any, and leaves the part out when there are none: "7 build · 2 queued · 1 in checks and review" with 2 queued tasks, "7 build · 1 in checks and review" with none.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_sidebar_queued.py::test_criterion_7_the_sidebar_counts_2_queued_tasks_after_the_building_part` in `tests/unit/board/views/test_sidebar_queued.py`
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_sidebar_queued.py::test_criterion_7_the_sidebar_leaves_the_queued_part_out_with_none` in `tests/unit/board/views/test_sidebar_queued.py`
 8. A joined machine on an older Lem that sends no queued count shows its workspaces with no queued part, never a "0 queued" it did not send, and that machine still reads this machine's rows.
    1. The Mac mini runs Lem 0.4.27, which sends rows with no queued count.
    2. This board shows its workspace lem-scratch with "0 wait for you · 1 building · 0 in checks and review", with no queued part, never a "0 queued" it did not send.
