@@ -5,6 +5,7 @@ import os
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
+import anyio
 from starlette.testclient import TestClient
 
 from fakes.records import MOMENT
@@ -17,6 +18,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from starlette.applications import Starlette
+    from starlette.types import Message, Scope
 
     from lem.board.door import Door
 
@@ -46,6 +48,52 @@ class Board:
         return TestClient(
             self.app, base_url=f"http://127.0.0.1:{DOOR}", client=("127.0.0.1", 50001)
         )
+
+
+@dataclass
+class Answer:
+    """What the app answered one ASGI call: its status and its body."""
+
+    status: int
+    body: bytes = b""
+
+    @property
+    def text(self) -> str:
+        """The body as text."""
+        return self.body.decode()
+
+
+def asked(served: Starlette, path: str, headers: list[tuple[bytes, bytes]]) -> Answer:
+    """One GET of `path` from 127.0.0.1 to the main listener, with the headers as the case
+    writes them: none, one or two `Host` lines, which the test client cannot send, and a
+    path that the client would make plain (`..`, `//`)."""
+    answer = Answer(0)
+    scope: Scope = {
+        "type": "http",
+        "asgi": {"version": "3.0"},
+        "http_version": "1.1",
+        "method": "GET",
+        "scheme": "http",
+        "path": path,
+        "raw_path": path.encode(),
+        "root_path": "",
+        "query_string": b"",
+        "headers": headers,
+        "client": ("127.0.0.1", 50000),
+        "server": ("127.0.0.1", MAIN),
+    }
+
+    async def receive() -> Message:
+        return {"type": "http.request", "body": b"", "more_body": False}
+
+    async def send(message: Message) -> None:
+        if message["type"] == "http.response.start":
+            answer.status = message["status"]
+        elif message["type"] == "http.response.body":
+            answer.body += message.get("body", b"")
+
+    anyio.run(served, scope, receive, send)
+    return answer
 
 
 def workspace_at(folder: Path) -> Path:
