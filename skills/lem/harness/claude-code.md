@@ -89,6 +89,17 @@ brings both, `agents/lem-tester.md` and `agents/lem-writer.md`, and a project's 
 neither name of one of them, say so, name `lem doctor`, whose rows "lem-tester agent" and
 "lem-writer agent" give the fix, and stop.
 
+**A seat from the settings.** Before the first builder of a task, read `lem seat show SLUG
+builder`, and before the tester or the writer, `lem seat show SLUG tester` or `writer`. When its
+`source` is `Lem's default`, start the agent as above. When a file of the settings names the seat
+(another agent, model or effort), write the brief in the task directory and run `lem seat run SLUG
+ROLE --brief FILE` in the background instead. Lem starts that agent in the task's worktree with
+the role's standing rules before the brief, writes only there, and prints its last text as the
+reply. A seat on Codex cannot write the worktree's Git files: put "The brief" of
+`worker-commit.md` at the end of its brief, and when its report names that refusal, take the step
+of that file. A read before the task has a worktree (the scout, the investigator, a persona) stays
+on the `Agent` tool.
+
 The brief gives the task's worktree as an absolute path; do not pass `isolation: "worktree"`.
 Agents run in the background and you are told when one ends: never predict a builder's report,
 and never poll for it. A builder's end reaches you twice, as its message and then as a
