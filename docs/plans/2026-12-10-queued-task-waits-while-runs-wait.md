@@ -42,7 +42,9 @@ flowchart TD
    about to give (in `given`, after the check that the wait got no turn yet), never once for the
    whole tick: an open of a session takes seconds, and a run that joined the line during the open
    of one queued task holds the turn of the next. A live entry ends the tick's turns, and the next
-   tick reads again. A file whose process ended is no entry, as for each look of
+   tick reads again. The read is a look before an act, as each look of the gate is: a run that
+   joins the line during the wake's or the open's calls to the terminal waits beside the new
+   session as usual, and the duty holds no lock across those calls (the ladder's decision 12). A file whose process ended is no entry, as for each look of
    the gate (`checks_queue.held`). The read lists `load.line/*.json` first: with no file there, or
    no folder, the line is empty, and it takes no lock and makes no folder; only a file in the line
    makes it take `load.lock` and look at each file. The lock guards the look at a file (a look
@@ -127,24 +129,28 @@ The list, as the reviewer numbered it:
    a free of a place (`Gate.freed`) can hold the lock past the bound while only a crashed run's
    file is in the line, which misses criterion 3's "next check", and `queue-line` is never
    cleared when the next read takes the empty path. **A design choice**: the read with a bound
-   (this plan) against the read that waits with no bound (the plan before the talk). Step 5's
-   ladder takes it: decision below.
+   (this plan) against the read that waits with no bound (the plan before the talk). The
+   ladder's decision 11: the gate, `cheap`, kept the bound; its pick also clears `queue-line` on
+   any read that finishes, the empty path too (Decisions, the read under `load.lock`).
 2. **One empty line read can give a start while a run waits.** Repaired, 323f037f0: the line is
    read again just before each open or wake, in `given`; 396f5395b aligned the Decisions words,
    which the reviewer counted as the same repair. It held: `waking.sent` asks the terminal for
    its sessions before it tells, and a run can join during that call. Refuted with
    `Gate.looked` and `queue.tick` (`wakes.known`), each of which acts after its look; it held a
    second time, since criterion 2 names the signal. **A design choice**: the look just before
-   the turn (this plan) against a look under `load.lock` held across `waking.sent`. Step 5's
-   ladder takes it: decision below.
+   the turn (this plan) against a look under `load.lock` held across `waking.sent`. The ladder's
+   decision 12: the personas (developer and newcomer, both for the look just before the turn)
+   kept it, since the hold would stop every check and test run on the Mac for the wake's agterm
+   calls, up to 30 seconds each, and the new session's setup starts after them anyway.
 3. **The panel can say "No session runs this task" throughout the load wait.** Repaired,
    f2e15d6f8, at the cause: a queued task lacks its session only once the server gave its turn
    (`model/owner/need.py`, `needs_agent`). It held: the panel builds its owner's look in
    `board/views/owed.py`, `look_of`, from `Seen` (with `merge_look.look`), never through
    `app/owner/looking.py`, `look_of`, the one place the repair named; and
    `app/owner/sessions.py`, `stop_of`, returns before it reads the acts of a queued task. No
-   refutation. **A design choice** on where the fact of the turn is filled. Step 5's ladder
-   takes it: decision below.
+   refutation. **A design choice** on where the fact of the turn is filled. The ladder's
+   decision 10: the gate, `checkable` (criterion 1 and `waiting.waits_for`), kept the rule and
+   fills the fact in both builders of the owner's look (Task 2).
 4. **The panel and the queue can disagree about a resumed part.** Repaired, 8be3fc08c: `turn`
    takes the one queue rule of `behind.waited`. Closed, at the cause. Settled by the two, not
    checked by the review.
