@@ -23,7 +23,13 @@ if TYPE_CHECKING:
 
     from lem.cli.doctor.look import Look
 
-ROLES = tuple(role for role in get_args(seating.Role.__value__) if role != "fallback")
+# Each role on Lem's one seat by default; the brainstorm's default is Fable, which
+# `test_with_no_file_every_value_is_lems_default` of the settings holds.
+ROLES = tuple(
+    role
+    for role in get_args(seating.Role.__value__)
+    if role not in {"fallback", "brainstorm"}
+)
 
 
 def checkout_of(tmp_path: Path) -> Path:

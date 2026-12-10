@@ -228,6 +228,8 @@ def test_a_codex_session_line_names_its_agent_and_an_older_release_reads_it() ->
     assert encoded is not None
     wire = json.loads(encoded)
     assert (wire["claude"], wire["pane"]) == ("thread", "pane-1")
+    old_keys = {"v", "at", "source", "claude", "transcript", "pane", "task"}
+    assert old_keys <= set(wire)
     line = sessions.decoded(json.dumps(wire).encode())
     assert line is not None
     assert (line.agent, line.session_id) == ("codex", "thread")

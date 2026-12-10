@@ -427,13 +427,25 @@ SEAT_LINES = (
     ("session", "claude:{0}"),
     ("fallback", "claude/f-{0}:high"),
     ("brainstorm", "claude/b-{0}:high"),
+    ("session", "codex/s-{0}:high"),
+    ("planner", "codex/p-{0}:high"),
+    ("builder", "codex/b-{0}:high"),
+    ("tester", "claude/t-{0}:low"),
+    ("writer", "codex:{0}"),
+)
+# One name for each case of SEAT_LINES: the seat's, and its agent's where a seat comes twice.
+SEAT_IDS = (
+    *(seat for seat, _ in SEAT_LINES[:6]),
+    "session-codex",
+    "planner-codex",
+    "builder",
+    "tester",
+    "writer",
 )
 PLACES = (("local", LOCAL), ("team", TEAM), ("home", HOME))
 
 
-@pytest.mark.parametrize(
-    ("seat", "line"), SEAT_LINES, ids=[one for one, _ in SEAT_LINES]
-)
+@pytest.mark.parametrize(("seat", "line"), SEAT_LINES, ids=SEAT_IDS)
 def test_each_seat_from_each_of_the_four_places(
     tmp_path: Path, seat: str, line: str
 ) -> None:

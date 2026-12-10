@@ -119,6 +119,10 @@ def test_the_file_init_writes_holds_every_key_of_the_teams_file() -> None:
     assert "one_lab" in held
     assert "brainstorm" in held
     assert "brainstorm" not in tables["seats"]
+    workers = {"builder", "tester", "writer"}
+    assert workers <= set(held)
+    assert not (workers | {"session"}) & set(tables["seats"])
+    assert tables["seats"]["planner"] == "claude/opus:high"
     assert set(tables["checks"]) == {"commands", "setup", "serial"}
     assert "tests" in held
     assert "built" not in tables
