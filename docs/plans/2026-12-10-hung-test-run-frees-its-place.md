@@ -1,0 +1,104 @@
+# A hung test run ends at its time limit and frees its place
+
+careful: yes, because a test run that Lem stops at its limit must count as failed: "A pull request says green when it should not: a check failed" (the read of the request named this topic; the plan keeps it, since task 1 changes the exit of `lem fence` and `lem serial`).
+
+The rule is the owner's answer of 2026-12-10 in the Inbox thread "Check of the 10 PRs Codex
+merged": "A test run gets a time limit (for example 30 minutes, as a test level), then it ends and
+frees its place". It replaces the part of criterion 3 of
+`docs/plans/2026-12-10-queued-task-waits-while-runs-wait.md` that says a run with a live process
+holds a queued task "with no time limit".
+
+## Acceptance criteria
+
+Size: full, because the runs of `lem fence` and `lem serial` get a time limit, a new exit and a new line for the agent, and the docs and the rulings change with them.
+
+1. When a test run of an agent runs past 30 minutes, Lem stops it and every process it started, and the next test run on that Mac can start.
+   1. Task A runs `lem fence -- uv run pytest tests/slow`, and the run takes test place 1.
+   2. A test waits for an answer that never comes, and a worker process it started waits too.
+   3. At 30 minutes, Lem stops the test and the worker.
+   4. Test place 1 is free, and `places.log` has its free line.
+2. A test run that Lem stopped at its time limit counts as failed: its agent reads "lem fence: the test ran past its time limit of 30 minutes, so Lem stopped it" on standard error, and the run exits with 124, never with 0.
+3. `lem serial -- COMMAND`, when my agent starts it alone and not inside the landing's checks, has the same 30-minute limit, prints the same line with the name `lem serial`, and exits with 124.
+4. A test run inside the landing's own checks, such as its serial step, does not get the 30-minute limit, so a step of 40 minutes there runs to its end and gives its own exit code.
+5. A queued task waits behind hung test runs no longer than their limit.
+   1. Two test runs of task A hang and hold both test places of the Mac.
+   2. A test run of task B waits in the line for a place.
+   3. Task C is queued, and the board starts it only when no checks or test runs wait on the Mac.
+   4. At 30 minutes, Lem stops the two runs of task A, and their places are free.
+   5. The run of task B takes a place and leaves the line, so no run waits, and the board starts task C at its next look.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["A test run of lem fence or lem serial starts"] --> B{"Does it run inside the landing's checks or another Lem run?"}
+  B -->|"yes"| C["It runs to its end, with no limit of its own"]
+  B -->|"no, an agent started it"| D{"Does it end within 30 minutes?"}
+  D -->|"yes"| E["It gives the test's own exit and frees its place"]
+  D -->|"no"| F["Lem stops it and every process it started"]
+  F --> G["The agent reads the time-limit line, the exit is 124"]
+  G --> H["The place is free, and the next run in the line takes it"]
+```
+
+## Tasks
+
+1. **The time limit of a test run that an agent starts** (criteria 1 to 5). `checks_group`
+   gets a wait with a limit: past it, the run writes its line on standard error (criterion 2's
+   words, with `lem serial` in place of `lem fence` for a serial run), stops the command's group
+   as a stop does today (a term, 3 s, a kill, 3 s), and gives the exit 124. `fence_run.ran` and
+   `checks_serial.ran` pass the limit unless the run is inside a run that holds a place
+   (`checks_place.inside`, which `Gate.passed` reads first and returns on), so a run on a Mac
+   with `load.slots = 0` gets the limit too (decision 5); a run inside a holder, such as a
+   landing's serial step, passes none (criterion 4). The limit is
+   one module constant of 1800 seconds, which the tests' runner sets short as it sets
+   `checks_gate.LOOK`. The free of the place stays the one it is (`Gate.freed` in the `finally`).
+   Correct the docstrings that the limit makes false: `fence_run.py`, `checks_serial.py`,
+   `checks_group.py`, `checks_place.py` ("holds it for the run's whole life"),
+   `model/landing/checks_line.py` ("A run holds its place until it ends") and
+   `board/duties/queue.py` ("holds the turn with no time limit").
+   Tests first, in a new `tests/unit/landing/test_test_run_limit.py`, with the real `lem` processes
+   and the runner of `tests/unit/landing/test_places.py` (import its `Machine` and fixtures or
+   share them through a small helper module; no copy of the runner): one case for each criterion,
+   each with a limit of a few seconds, never under one second, and the `REACH` bound for each event.
+   Criterion 4's case holds a place in the test's own process, so that the `lem fence` it starts
+   is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
+   board's queue duty makes, before and after the limit.
+   Files: `src/lem/app/landing/checks_group.py`, `fence_run.py`, `checks_serial.py`, the
+   docstrings named above, `tests/unit/landing/test_test_run_limit.py`.
+2. **The documents** (no criterion: the change makes them false). `docs/settings.md`, the row of
+   `load.slots` ("A run holds its place until it ends"): a test run that an agent starts ends at
+   30 minutes, counts as failed and frees its place; a run inside a landing's checks has no limit
+   of its own. `docs/flow.md`, the part on test runs and the
+   queued task (lines 154 to 167): the same, in one or two sentences, and that a queued task
+   therefore waits behind a hung run 30 minutes at most. `docs/rulings/rulings.md`: the owner's
+   rule as one bullet under "The review, the pull request and the merge", right after the
+   bullet on the places, with his words and the day 2026-12-10. `AGENTS.md` keeps its line that
+   the test entry does not enforce the level's limit: that is the entry, not `lem fence`.
+   Files: `docs/settings.md`, `docs/flow.md`, `docs/rulings/rulings.md`.
+
+## Decisions
+
+- **The limit is a constant of 30 minutes, with no key of the settings.** The owner's words give
+  30 minutes "as a test level", the limit `AGENTS.md` names for a level. A key adds a part to Lem
+  that every developer can meet; a project whose single test run needs more than 30 minutes runs
+  a smaller part of its suite. Undo: one constant.
+- **The exit is 124.** It is the exit of coreutils `timeout`, which a shell, a CI log and an agent
+  read as a time-out, and it is never 0. Undo: one constant.
+- **Each run that is not inside a landing's checks or another run has the limit** (decisions 3
+  and 5). A `lem serial` or `lem fence` inside a landing's checks, or inside another run, holds
+  no place, and its time is the holder's: a limit there would cut a landing's serial step that is
+  slow on a loaded Mac and make the landing red for no fault of the change. A run on a Mac with
+  `load.slots = 0` holds no place either, and still gets the limit, so the criteria's words hold
+  there too.
+- **The landing's own checks get no limit in this task.** They run through another runner
+  (`checks_output.py`), hold a landing's place and not a test place, and a landing's command of
+  Lem's own repository takes about 17 minutes (median 1,035 s, `places.log`, the plan of
+  test-runs-do-not-wait-behind-landings), so a 30-minute limit there is the owner's call. A hung
+  landing command also holds a place with no end: the report names it as an outside defect, and
+  the landing's polish pass files it.
+
+## What it will not verify
+
+- The 30 minutes themselves: each case sets the limit to a few seconds, and the constant's value
+  is read in the review.
+- A real agent's Bash tool that reads the line: the case reads the run's standard error.
