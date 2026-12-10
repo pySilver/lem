@@ -44,13 +44,14 @@ flowchart TD
 1. **The list at the stop, and the grant that takes it** (criteria 1, 3, 5). When the stop's
    hold is first written for a round, the same record write keeps the list of every reason the
    pull request is not green at that moment, each with its key and its words, as `green.found`
-   gives them (for `careful`, each careful reason that the record holds, as the proposal
-   gives it: a new `propose_careful.recorded(record)`, the owner's word, the shape's topics,
-   the plan's call and the review's call in `why`'s order, which `why` then reuses, so that the
-   `fast` reason of a careful task on the fast track is on the list with the proposal's key; a
-   reason that only the proposal's look at git shows, an edit of Lem's settings or a careful
-   part of a feature, is not on it, and when it changes the `fast` key the merge question
-   comes, as for any reason not listed; and the `branch.one_lab` of the
+   gives them (for `careful`, each careful reason the proposal would give, in
+   `propose_careful.why`'s order: the owner's word, the shape's topics, the plan's call, the
+   edits of Lem's settings files, the review's call and the careful parts of a feature. The
+   write of the round has the edits and the feature already (`review_facts.gathered` reads
+   the edits as `careful.Edits`, and the context's `world.feature`), so `propose_careful`
+   gets one function of the reasons from the record, those edits and the feature, which `why`
+   and the list both call; the `fast` reason of a careful task on the fast track is then on the
+   list with the proposal's key (decision 7, by the gate); and the `branch.one_lab` of the
    settings, `context.world.rules.one_lab`, which the write of the round has, as `propose`
    takes it). A later write of the same round's hold (`lem land stop`, a
    refused answer's `held_again`) keeps the first list. The owner's merge answer
@@ -65,13 +66,22 @@ flowchart TD
    Lem's own merge mark of an autonomous task needs no rule of its own: his merge answer
    pushes through `propose_push.pushed`, whose write (`recorded`) puts the mark
    (`merge_mark.autonomous`) before `stop_answer.merged` keeps `review_seen`
-   (`app/landing/stop_merge.py`, `pushed`), so his answer has seen the mark, and `heard`
-   lets the approval stand; his own later word that he reviews the task (a newer mark,
-   `marks.marked`) still holds it. A unit case holds that order: after his merge answer in an
-   autonomous task with no mark, the answer's `review_seen` is the task's `owner_review`.
+   (`app/landing/stop_merge.py`, `pushed`), so his answer has seen the mark. His own later
+   word that he reviews the task holds the approval also when it is logged in the same UTC
+   second as the mark (decision 8, by the gate, on criterion 5): the answer keeps, beside
+   `review_seen`, the number of the "who merges the task: the owner" decisions on record
+   (`marks.REVIEW`, by the owner, Lem's own mark among them), the grant gives that number to
+   the approval as a new key of `Standing` beside `review_seen` (the two-release rule), and
+   `merge_approval_keys.heard` holds an approval that has the number when the record has more
+   such decisions now; an approval with no number keeps today's comparison of moments. Unit
+   cases: after his merge answer in an autonomous task with no mark, the approval stands; with
+   his word logged in the mark's second (a frozen clock), it does not; a `Standing` of the old
+   form, with no number, is judged by its moment.
    Files: `src/lem/records/landing/record.py`, `src/lem/model/landing/review_stop.py` or a
-   new module beside it for the list, `src/lem/model/landing/propose_careful.py`
-   (`recorded`), `src/lem/app/landing/review.py`, `src/lem/app/landing/review_changes.py`,
+   new module beside it for the list, `src/lem/model/landing/propose_careful.py`,
+   `src/lem/records/landing/propose.py` (`Standing`), `src/lem/model/landing/merge_approval.py`
+   (`granted`), `src/lem/model/landing/merge_approval_keys.py` (`heard`),
+   `src/lem/app/landing/review.py`, `src/lem/app/landing/review_changes.py`,
    `src/lem/app/landing/review_stop.py`, `src/lem/model/landing/stop_answer.py`,
    `src/lem/model/landing/stop_grant.py`, and the unit
    cases in `tests/unit/landing/` (`test_stop_merge.py`, `test_stop_answer.py`,
@@ -191,7 +201,9 @@ The reviewer's list, as it came, and how each question ended:
    reason that applied at the stop; the choice is the record alone with the extra question, or
    the change's facts that the stop already read. The defender conceded the fact: the plan's
    words "a reason that only the proposal's look at git shows" are wrong for the settings edit
-   and the feature. The ladder decides it after the talk.
+   and the feature. The ladder's gate settled it as checkable by criteria 1 and 2: the list
+   takes the change's facts that the stop already read (decision 7, `--by gate`), written into
+   task 1.
 8. **What input needs the exception for Lem's autonomous mark?** A design choice. Kept
    decision 4 as the talk left it: no exception; the answer's own push writes the mark before
    `review_seen` is kept (`app/landing/stop_merge.py`, `pushed`), and one unit case holds that
@@ -201,7 +213,9 @@ The reviewer's list, as it came, and how each question ended:
    recorded word that holds this approval in the same second too. The defender: the mark's
    moment is the start of `lem land answer` (`app/landing/stop_answer.py`, `clock.now()` before
    the fetch and the push), and his word is logged by an agent after it reads his text. The
-   ladder decides it after the talk.
+   ladder's gate settled it as checkable by criterion 5, which sets no limit of time: the
+   approval of his stop answer counts his "who merges the task" decisions (decision 8, `--by
+   gate`), written into task 1.
 9. **Which task changes the journey?** Settled: task 2 changes
    `test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main`
    (7f578c6cb). Settled by the two, not checked by the review.
@@ -216,8 +230,9 @@ Mechanisms a repair added, with the decision each sits on and the reviewer's wor
   (question 3): a layer over decision 5, cite directions 8 and 13;
 - the diff file's path in the session's line (question 5): a layer over decision 6, cite
   direction 7; it held as a design choice;
-- `propose_careful.recorded` (question 7): on decision 1, cite directions 1, 2 and 10; it held
-  as a design choice.
+- the record's careful reasons in the list (question 7): on decision 1, cite directions 1, 2
+  and 10; it held as a design choice, and the gate replaced it with the reasons of the
+  record and the change's facts (decision 7).
 
 Raised, not argued: none. Refused as unpriced: none.
 
@@ -249,9 +264,10 @@ diff's path in the session's line (question 5); task 4, the paragraph of what th
   Rests on direction 4 ("the merge takes Lem's own autonomous mark ... as seen"): the merge
   answer's own push writes the mark before the answer keeps `review_seen`
   (`app/landing/stop_merge.py`, `pushed`; `app/landing/propose_push.py`, `recorded`), so the
-  direction holds with no new rule, and a unit case keeps the order. His own "I review this
-  one" after his answer writes a newer moment and still holds the merge (criterion 5) (plan
-  talk, question 8).
+  direction holds with no exception for the mark. His own "I review this one" after his answer
+  holds the merge (criterion 5), also in the mark's second: the approval of his stop answer
+  counts his "who merges the task" decisions instead of comparing their moments (plan talk,
+  question 8; decision 8, by the gate).
 - **A call of the merge agent holds an approval of his stop answer, in every task, in the one
   rule of whether an approval stands.** Rests on directions 8 and 13. The rule is
   `merge_approval.stands`, which the merge step, the owner's rows, the merge line and the merge
