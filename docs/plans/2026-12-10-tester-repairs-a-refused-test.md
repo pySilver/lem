@@ -113,6 +113,65 @@ flowchart TD
    Tests after: the change is the words of a message, which rule 5 of "The rules of a test" keeps
    from a test; the tester's run 2 writes its line. Files: `src/lem/model/landing/checks_red.py`.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, model GPT 6.2 Sol at effort high (its pane's status
+line; seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`, another family than the
+defender's); the defender, Claude Code, Opus 5.5 at effort high (its pane's status line). Seven
+turns, within the bound of 34. The turns are in `talk-turns.md` of the task directory.
+
+The reviewer's list, as it came, and how each question ended:
+
+1. **The lead does not find every refused test**: the refusal names its first test only
+   (`failed` in `src/lem/model/landing/checks_red.py`). Repaired in 9ecd910c0: `build-repair.md`
+   reads every test from `task.criteria.red` in `task.json`. It held against the repair: a branch
+   failure of another criterion can hide a base refusal, and the ladder of step 5 can trip the
+   breaker on that other test first. Refuted with `build.md` line 216 ("Repair what the check
+   names before the task is `ready`"): the hidden refusal comes up at the next check. It held a
+   second time. **A design choice**: the plan's position (the read of the whole record sits in
+   `build-repair.md`, entered by the first refusal the command names) against the reviewer's (the
+   lead reads the whole record at every refusal, before it picks a path). The ladder decides it
+   (`stages/plan.md`, step 5); its decision is below.
+2. **The first refusal's lines are gone at the breaker**: `with_red` and `End.write` replace the
+   record and the output files. Repaired in 9ecd910c0: the repair report keeps the check's
+   `problem` word for word, and the breaker's document says when the first check took a test.
+   Settled, settled by the two, not checked by the review.
+3. **No return from step 5 to the check after the repair run**. Repaired in 9ecd910c0: a branch
+   failure goes the way of step 5 or `checks.setup`. It held: step 5's new commit has no written
+   return to the check. Refuted with `build.md` line 216 and `can_take` in
+   `src/lem/app/landing/checks_plan.py`. It held a second time: `can_take` guards the landing, and
+   the move `building` to `ready` in `MOVES` (`src/lem/model/task/table.py`) has no such guard.
+   **A design choice**: the plan's position (line 216 asks for a passed last line, and the landing
+   refuses a stale one) against the reviewer's (the stage says that the lead runs the check again
+   after step 5's commit). The ladder decides it; its decision is below.
+4. **Which line a moved test replaces**. Repaired in 9ecd910c0: the repair report gives each
+   test's old line and new line; the lead replaces the old one and keeps every other line.
+   Settled, settled by the two, not checked by the review.
+5. **Step 5 says no agent edits a test after run 2**. Repaired in 9ecd910c0: step 5 says the
+   tester's last run, and the repair run takes only a test the check refuses. Settled, settled by
+   the two, not checked by the review.
+6. **The check's `fix` says that a builder repairs the test**. Repaired in 9ecd910c0: task 3
+   changes `failed`'s `fix` and docstring; the plan's decision "No tester run" became "The tester
+   runs once, for task 3". Closed at the cause. Settled, settled by the two, not checked by the
+   review.
+7. **A project's own tester does not know the repair run**. Refuted first with
+   `skills/lem/harness/README.md` line 14; it held; repaired in 93237a166: the repair run's brief
+   says its job in one sentence. Settled, settled by the two, not checked by the review.
+8. **The repair procedure sits in the common text of "The report"**. Repaired in 9ecd910c0: it
+   moves to `skills/lem/stages/build-repair.md`, which only a refusal reads. Settled, settled by
+   the two, not checked by the review.
+
+Mechanisms a repair added: none. Each repair is a read of a record the check writes already, a
+line of a report or a brief, or a sentence of a stage. The change of task 3 is at the cause, in
+the reviewer's word.
+
+Raised after the first turn, not argued: none. Additions refused as unpriced: none.
+
+What changed in the plan: task 1 gained `skills/lem/stages/build-repair.md` (questions 1, 2, 3,
+4, 7 and 8), the change of step 5's sentence (question 5), and the tester's report of each old
+and new line (questions 2 and 4); task 3 is new (question 6); the decisions on step 5 and on the
+tester's run changed with it (questions 5 and 6). Task 2 did not change.
+
 ## Decisions
 
 - **Both reasons of the refusal take the repair run.** His question named a test that passes on
