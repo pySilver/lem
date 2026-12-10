@@ -1,0 +1,220 @@
+# At the Mac, a talk's page of questions is the task's Inbox thread
+
+careful: yes, because the change moves a talk's page from the session to the task's Inbox thread, which rewrites the owner's ruling "A question of a task has one place, and the moment decides it" (the topic "A change bends a ruling of the owner", which criterion 12 changes in his approved words), and it adds a key to the ask's record and changes when a page's stop is written (the topic "A task's record is lost or wrong").
+
+The owner's pick of 2026-12-10 in question-page-ux-evaluation: "Show the Inbox thread alone over
+the session". His interview answers: "Pages only" and "Keep it". His note with his Yes to the
+criteria: "The main downside of it is that questions goes to plannotator while I'm here in front
+of terminal. Response on Inbox is not instant (but still fast). On a positive side - this
+question stays in Inbox and if I suddently need to go somewhere, I can answer from Inbox (which
+anyway happens when I am away)".
+
+## Acceptance criteria
+
+Size: full, because the place of a talk's page changes in the record, the page at the Mac, the away move, a ruling and the docs.
+
+1. A talk's ask of kind page goes to the task's thread in the owner's Inbox when it is put, and the put prints the thread's link.
+   1. The interview of task `export-notes-in-order` puts one ask with two `:::question` blocks.
+   2. Lem sends it as one message to the thread `export-notes-in-order`.
+   3. The ask's record says it waits in the Inbox, and the put's line names the thread's link.
+2. The page at the Mac for that ask is the thread alone in the session's overlay, at the address that `plannotator inbox status` prints, with `?thread-tab=ID#thread=ID`, and it takes no focus and marks the session as waiting.
+   1. The Inbox status prints `http://localhost:50026/`, and the thread's id is `msg_01ABC`.
+   2. The overlay of the task's session opens `http://localhost:50026/?thread-tab=msg_01ABC#thread=msg_01ABC`.
+   3. The owner stays in the session he types in, and the task's session shows its waiting mark.
+3. When another Mac presents the task's session, the overlay opens the thread at the Inbox's tailnet address, as the annotate page uses the tailnet today.
+4. When I answer the thread, from the page on my Mac or from my phone, the task gets each of my picks and the page over the session closes.
+   1. He picks "Queued tasks" on question 1 and "Keep it" on question 2, and sends.
+   2. The reply comes to the session that sent the ask.
+   3. The record holds both picks from the Inbox, and the overlay of the thread is gone.
+5. When I type an answer in the task's session, the task takes it for the question it answers, that question leaves my Inbox, and the page closes when no question waits.
+6. A one-line question of a talk stays a line in the terminal, and the criteria for his yes keep their annotate page over the session: neither goes to the Inbox while the task runs with him.
+7. A talk's page has one place: no annotate page opens for it, and it is never also a line in the terminal.
+8. When the page cannot show, Lem says so in one line with the reason, the thread's link and `lem doctor`, and the question still waits in the thread.
+   1. The owner's Plannotator config has `urlHost: "plannotator.localhost"`, so the Inbox redirects the overlay's address to a host that agterm blocks.
+   2. Lem reads that the overlay did not load.
+   3. Its line says that the page did not open because the address was redirected, gives the thread's link, and names `lem doctor`; nothing is sent twice.
+9. When my Inbox does not run, Lem sends nothing, tells me in one line that the Inbox is off and how to start it, and the task waits.
+10. The move of a talk's open questions to the Inbox when the Mac is idle moves only what still waits in the session (lines and the criteria): a page that is in the Inbox already is not sent again.
+11. A record of Lem 0.4.27 with a talk's page that waits in the session, its annotate page open or not, still reads, and his answer to it is taken as before.
+12. The ruling "A question of a task has one place, and the moment decides it" in `docs/rulings/rulings.md` says that a talk's several questions with context are the task's Inbox thread shown alone over that session, and that a line and the criteria stay in the session; the docs pages that name the talk's question page say the same.
+
+## How it works
+
+A talk's question takes one of three ways, by its kind. Only the page changes its place.
+
+```mermaid
+flowchart TD
+  A["A talk has a question for him"] --> B{"A line, the criteria or a page?"}
+  B -->|"a line"| C["One line in the terminal"]
+  B -->|"the criteria"| D["The annotate page over the session"]
+  B -->|"a page"| E["Sent to the task's Inbox thread"]
+  E --> F{"Does the thread load in the overlay?"}
+  F -->|"yes"| G["The thread alone over the session"]
+  F -->|"no"| H["One line: why, the thread's link, lem doctor"]
+  G --> I["He answers there, or types in the session"]
+  H --> I
+```
+
+The page over the session lives as long as a question of its ask waits:
+
+```mermaid
+stateDiagram-v2
+  state "The thread shows over the session" as S
+  state "The page ends, and its overlay closes" as E
+  state "One line: the page did not open" as F
+  state "The questions still wait in the thread" as W
+  [*] --> S: "lem ask page"
+  [*] --> F: "the address does not load"
+  S --> S: "he answers one of two questions"
+  S --> E: "no question of the ask waits"
+  S --> W: "he closes the overlay"
+  W --> S: "lem ask page --again, on his word"
+  F --> [*]
+  E --> [*]
+```
+
+## Today and after
+
+Today:
+
+1. The interview of task `export-notes-in-order` puts one ask with two `:::question` blocks.
+2. `lem ask put` records it with `place="session"` and sends nothing (`model/asks/place.py`,
+   `placed`).
+3. `lem ask page` starts `plannotator annotate` of the ask's file and shows it over the session
+   (`app/asks/page_made.py`, `page_shown.py`).
+4. He picks on each card and clicks Send Feedback; Lem reads his picks from the page's end.
+
+After:
+
+1. The same interview puts the same ask.
+2. `lem ask put` records it with `place="inbox"` and `at_mac: true`, and sends it as the session to
+   the thread `export-notes-in-order`. Its line names the thread's link and the page's command.
+3. `lem ask page` opens `http://localhost:50026/?thread-tab=msg_01ABC#thread=msg_01ABC` in the
+   session's overlay, marks the session as waiting, and waits.
+4. He picks on each card and sends. Plannotator brings his reply into the session, and `lem ask took
+   SLUG --inbox REPLY` records both picks. No question waits, so the page ends and its overlay
+   closes.
+
+## Tasks
+
+1. **A talk's page goes to the Inbox when it is put.** The place rule reads the ask's kind beside
+   the talk: in a talk, an ask of kind `page` is placed in the Inbox and marked with a new key of
+   the ask, `at_mac: true` (default false, so each ask of 0.4.27 reads as before, and 0.4.27 reads
+   past the key). A line and the criteria's ask keep their place in the session. The put checks that
+   the Inbox runs before anything is written, and sends the ask as the session that runs the
+   command, as for every Inbox ask (`send.sent`). With no Inbox that runs, it refuses with
+   `plannotator-no-inbox`; for an ask of a talk, the refusal's why says that the Inbox is off and its
+   fix says how the owner starts it (the words of `lem doctor`'s Inbox row) (criterion 9). The put's
+   `say` for an `at_mac` ask is one line with the thread's link and the page's command, `lem ask
+   page SLUG ID`, and none of the questions, so he does not read them twice (criterion 7). Its
+   explainer link is the Inbox's, the board's tailnet address, as for every Inbox ask. The text of
+   an `at_mac` ask needs none of the parts an ask past his yes needs (`Agreed:`, `Holds up:`): it is
+   still a talk's. Serves criteria 1, 6, 7 and 9. Expected files: `src/lem/model/asks/place.py`,
+   `src/lem/model/asks/placed.py`, `src/lem/app/asks/put.py`, `src/lem/app/asks/inbox.py`,
+   `src/lem/records/asks.py`, the check of the parts past his yes (`src/lem/app/asks/checked.py`
+   or the model it calls), and their unit tests under `tests/unit/asks/`.
+2. **The thread alone over the session.** `lem ask page SLUG ID` for an `at_mac` ask opens no
+   annotate page: it reads `plannotator inbox status`, takes `url` (or `tailnet_url` when another Mac
+   presents the session), and opens `URL?thread-tab=ID#thread=ID` in the session's overlay with no
+   focus taken (`--persistent --js`, as today), ID the receipt's `thread_id`. It writes a page into
+   the ask with the fields of 0.4.27's `Page` (`pid` the pid of the `lem ask page` process itself,
+   `address` the thread's address, `path` the ask's stored file), marks the session as waiting, and
+   writes the small file of `hooks/page_mark.py` with its own pid, so the Stop hook keeps the mark
+   with no change (criterion 2). It reads agterm's tree every few seconds: an overlay whose `state`
+   is `failed`, or whose `page` left the Inbox's address, ends the page with one line that says why
+   (the error agterm gives, or the host it was redirected to), the thread's link and `lem doctor`;
+   so does an Inbox whose `url` host agterm does not load over plain http (a host other than
+   `localhost`, `.local` or an IP literal), before any overlay opens, and a presented session whose
+   Inbox has no `tailnet_url` (criteria 3 and 8). Nothing is sent again. The page ends when no
+   question of the ask waits on record: it closes its overlay, removes its small file, and reports
+   `answered`. When he closes the overlay, the page ends `dismissed`, as today: the questions still
+   wait in the thread, and `lem ask page SLUG ID --again` opens it again only on his word. A
+   `--again` refused today for an Inbox ask (`ask-in-inbox`) stays refused for every Inbox ask that
+   is not `at_mac`. First, measure in a throwaway agterm session of the builder's own, closed after:
+   the thread at `tailnet_url` in an overlay on this Mac, with `urlHost` absent, and report its
+   `state`. `lem doctor`'s Inbox row warns when the Inbox's `url` is an address agterm does not load,
+   with the fix in words ("remove `urlHost` from your Plannotator config"). Serves criteria 2, 3 and
+   8. Expected files: `src/lem/app/asks/page.py`, `page_start.py`, a new module for the thread's
+   page beside `page_made.py`, `page_shown.py`, `page_wait.py`, `src/lem/adapters/agterm_pages.py`,
+   `src/lem/adapters/agterm_overlays.py`, `src/lem/ports/terminal.py`, the Inbox's port and adapter
+   when `status` needs a field, `src/lem/cli/doctor/plannotator_rows.py`, and unit tests with the fake
+   terminal and the fake Plannotator.
+3. **His answer ends the page.** His Inbox reply (`lem ask took --inbox`) and his typed words
+   (`lem ask took --typed`) record his answer as today. For an `at_mac` ask, the stop of its page is
+   written only when no question of the ask waits after that write, and a page of an `at_mac` ask is
+   stopped by its end on record alone: the effect of its stop sends no signal to its pid, which is
+   the page's own `lem ask page` (task 2 reads that end and closes the overlay). His typed words
+   withdraw the questions they answered in the Inbox, as for any Inbox ask (criterion 5). The board
+   server's wake (`app/asks/woken.py`) wakes no session for a reply to an `at_mac` ask whose page
+   still runs: Plannotator brings that reply into the session that sent it, a brainstorm's companion
+   among them, and a second wake of the task's session would take one answer twice. Serves criteria
+   4 and 5. Expected files: `src/lem/model/asks/answer_owes.py`, `src/lem/model/asks/owed.py`,
+   `src/lem/app/asks/due.py`, `src/lem/app/asks/woken.py`, and their unit tests.
+4. **The move and the records of 0.4.27.** The away move carries only the questions placed in the
+   session (`model/asks/moved.py`, `of_asks`), so an `at_mac` ask is never carried; a test holds it
+   (criterion 10). An ask of 0.4.27 with `place="session"` and kind `page`, with an annotate page
+   open or not, still opens its annotate page, is answered from that page or by typed words, and
+   is moved while he is away, as before; a test reads a record of 0.4.27's form and finds each of its
+   keys in the record the new code writes (criterion 11). Serves criteria 10 and 11. Expected files:
+   tests under `tests/unit/asks/`, a fixture of a 0.4.27 record, and code only where a test fails.
+5. **The ruling, the docs and the stage texts.** The ruling's bullet in `docs/rulings/rulings.md`
+   says the new place in the owner's words of criterion 12 and keeps its quotes; its day list adds
+   2026-12-10. The docs pages say the same and that the Inbox must run for a talk's page:
+   `docs/when-lem-needs-you.md` ("How a task asks you", "When you leave the Mac", the close of a
+   page), `docs/flow.md` (the brainstorm's ways, line 121). The texts the agents read say it:
+   `skills/lem/harness/claude-code/ask-owner.md` ("Its one place", "A line or a page", "The page at
+   the Mac"), `skills/lem/prompts/session.md` ("While the owner is needed"), `skills/lem/SKILL.md`
+   ("Each question has one place"), `skills/lem/stages/brainstorm.md` and
+   `skills/lem-brainstorm/SKILL.md` (the ways page goes to the task's thread and shows over the
+   companion), `skills/lem/harness/claude-code/brainstorm.md` (step 4, the mark), and the docstrings
+   that say a talk's page waits in the session (`model/asks/place.py`, `placed.py`,
+   `app/asks/put.py`, `page.py`). Each changed docs page is built and looked at at the phone widths
+   375, 390 and 430, a tablet's and a desktop's. Serves criterion 12.
+
+## Decisions of the plan
+
+- **A new key `at_mac` on the ask, not a third place.** A third value of `Ask.place` would make
+  each ask of 0.4.27's reader fail on a record the new code writes; a key with a default false is
+  read past by 0.4.27 (msgspec, `Frozen` forbids no unknown field) and keeps each place check of
+  the Inbox (send, withdrawal, wake, `inbox_first`) working for the new page with no change. It
+  rests on the two-release rule of `AGENTS.md`.
+- **The page's own process is the page's pid.** The Stop hook keeps the waiting mark only while the
+  pid of the small file runs (`hooks/stop_agterm.py`), so `lem ask page` stays alive until no
+  question waits, as the card's O3a read. It rests on the hook as it is: no hook changes.
+- **A thread page is stopped by its end on record, never by a signal.** Today the stop effect stops
+  the page's program by its pid (`app/asks/due.py`, `run`); for a thread page that pid is `lem ask
+  page`, whose end closes the overlay and removes the small file, so a signal would leave both
+  behind.
+- **The page closes only when no question of the ask waits** (criterion 5; card O7a). Today every
+  recorded answer stops each page of its ask (`owed.stopped` from `answer_owes.owes`). The change
+  holds for `at_mac` asks only: an annotate page of 0.4.27 still ends at the first answer, as
+  criterion 11 asks.
+- **A blocked address is told from the Inbox's status before any overlay.** While `urlHost` was
+  set, `plannotator inbox status` printed the `plannotator.localhost` address, and with it gone it
+  prints `http://localhost:50026/` (`investigation.md`, "Later facts"). So Lem reads no file of
+  Plannotator's (the ruling "Another program's settings stay where that program keeps them"), and
+  `lem doctor` names the fix in words (card 8b, Lem's read).
+- **The overlay's load is read from agterm's tree** (`htmlOverlays[].state`, `loading`, `loaded` or
+  `failed`, with `error` and `page`; agterm's reference, read 2026-12-11), never from the page id,
+  which agterm gives also for a load that fails (card O8a).
+- **No fallback to an annotate page** when the Inbox is off or the thread does not load (card O4a;
+  his rule of 2026-12-05, no "in case" fallbacks). The question waits in the thread, and he can type
+  his answer in the session.
+- **The brainstorm's ways page follows the same rule** (card O2a): it goes to the task's thread,
+  shows over the companion that put it, and its reply comes back there.
+- **The explainer's link is the Inbox's** (card O5a): the board's tailnet address, as for every
+  Inbox ask, so it opens on each of his machines.
+- **The fast track's one criterion stays a line** (card O10a): criterion 6 keeps the criteria
+  where they are today.
+- **A move still refuses a new ask of the talk while a moved ask waits** (`moved-waits`). It keeps
+  one moved message for the task; an `at_mac` page put meanwhile waits for his answers there.
+
+## Not verified
+
+- Whether the Inbox pushes a talk's page to his phone while he sits at the Mac: Plannotator's
+  notifications are its own, and he accepted the cost with his Yes.
+- The thread at the tailnet address over a session that another Mac presents: task 2 measures the
+  load of `tailnet_url` on this Mac only; a presenting Mac reports its load state in the tree
+  (agterm's reference, "Remote sessions"), which the tests reach through the fake terminal.
+- How long his Inbox reply takes to reach the session: no number is on record, and the criteria set
+  none.
