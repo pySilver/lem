@@ -116,10 +116,24 @@ Size: full, because it removes nine commands and words of the owner with their c
    with "careful" (`src/lem/model/decisions/marks.py` sets the careful mark for a choice that
    starts with that word), and the stop or build; "Without him" takes each prediction and logs it
    with `--by lem`.
-   `skills/lem/stages/new.md`: the fast track asks its one line before the builder (step 8 and
-   "The fast track"), with the answers y, n and careful (careful keeps the one builder and logs his
-   word as `be-careful` does today, `stages/correct.md`), "a clear read asks nothing" holds for the
-   standard track only, and the first line's examples change. `skills/lem/SKILL.md`: the table and "What his plain words reach" lose
+   The fast track's one line has one place, `skills/lem/stages/start.md`, step 4, "The fast
+   track", just before `spawn-builder`: every fast-track builder starts there (from step 8 of
+   "The request" through "The fast track", step 2; from a queued task by `prompts/session.md`,
+   "A queued task", step 3; from an investigation by `stages/investigate.md`, step 4, which goes on
+   with "The fast track"), so each path asks it once. It asks "I read this as one plain change,
+   not careful: the fast track. Go? (y / n / careful)", unless the record already holds his
+   answer to it (a decision of his on `whether the task is careful` in `lem decisions list
+   SLUG`). Each answer is logged with `lem decisions log --by owner`, so the pull request's fold of
+   his decisions (`src/lem/app/landing/pr_folds.py:blocks`, `found.by == "owner"`) lists it: "y"
+   as the track `fast track` and careful `not careful`; "careful" as `careful until its merge`
+   (the one builder stays); "n" takes the standard track as `/lem standard-track` does today,
+   whose interview asks careful and the stop. For a ticket or an item somebody else wrote, the
+   criterion's approval line of "The fast track", step 1, takes the same answers in the same line
+   ("Approve the criterion of SLUG, fast track, not careful? (y / n / careful)"), and step 4 then
+   asks nothing. An autonomous task asks nothing there: it takes `fast track` and `not careful`
+   and logs each with `--by lem`. `skills/lem/stages/new.md`: step 8's fast-track line and "The
+   fast track" point to that one place; "a clear read asks nothing" holds for the standard track
+   only, and the first line's examples change. `skills/lem/SKILL.md`: the table and "What his plain words reach" lose
    the rows and paragraphs of criterion 7, `i-review` becomes `hold-merge`, the compaction line
    goes, and its description's "and, by default, a person's merge" goes (a careful topic alone
    does not call him: `docs/rulings/rulings.md`, "A fresh merge agent reads every proposed
