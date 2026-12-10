@@ -105,6 +105,82 @@ flowchart TD
    start (`checks_spacing.turned`), so a reader who sees a free place and a low load still knows
    why a queued task waits. Serves no criterion.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT
+6.2 Sol high"; seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`), the one reviewer that
+sat; the defender, Claude Code, Opus 5.5 at `high` (its pane's status line). Two model families.
+Seven turns, within the bound of 4 × 7 + 2 = 30. The turns are in the task directory,
+`talk-turns.md`.
+
+The list, as the reviewer numbered it:
+
+1. **The load lock can stop duties for every workspace** (`checks_wanted.wanted` reads every
+   repository in the line under `load.lock`; `runner.ticked` runs every workspace in one loop).
+   First a refutation (the duty already waits on task locks in `log.reached`); it held, since
+   the wait reaches across workspaces. Then the repair, cf8cbf302: the read waits for the lock
+   5 seconds at most and shows the problem `queue-line` at the bound. It held a second time:
+   a free of a place (`Gate.freed`) can hold the lock past the bound while only a crashed run's
+   file is in the line, which misses criterion 3's "next check", and `queue-line` is never
+   cleared when the next read takes the empty path. **A design choice**: the read with a bound
+   (this plan) against the read that waits with no bound (the plan before the talk). Step 5's
+   ladder takes it: decision below.
+2. **One empty line read can give a start while a run waits.** Repaired, 323f037f0: the line is
+   read again just before each open or wake, in `given`; 396f5395b aligned the Decisions words,
+   which the reviewer counted as the same repair. It held: `waking.sent` asks the terminal for
+   its sessions before it tells, and a run can join during that call. Refuted with
+   `Gate.looked` and `queue.tick` (`wakes.known`), each of which acts after its look; it held a
+   second time, since criterion 2 names the signal. **A design choice**: the look just before
+   the turn (this plan) against a look under `load.lock` held across `waking.sent`. Step 5's
+   ladder takes it: decision below.
+3. **The panel can say "No session runs this task" throughout the load wait.** Repaired,
+   f2e15d6f8, at the cause: a queued task lacks its session only once the server gave its turn
+   (`model/owner/need.py`, `needs_agent`). It held: the panel builds its owner's look in
+   `board/views/owed.py`, `look_of`, from `Seen` (with `merge_look.look`), never through
+   `app/owner/looking.py`, `look_of`, the one place the repair named; and
+   `app/owner/sessions.py`, `stop_of`, returns before it reads the acts of a queued task. No
+   refutation. **A design choice** on where the fact of the turn is filled. Step 5's ladder
+   takes it: decision below.
+4. **The panel and the queue can disagree about a resumed part.** Repaired, 8be3fc08c: `turn`
+   takes the one queue rule of `behind.waited`. Closed, at the cause. Settled by the two, not
+   checked by the review.
+5. **The flow guide leaves out a wait that blocks the queue** (the gap between landing starts).
+   Repaired, f7eea4091. Closed. Settled by the two, not checked by the review.
+6. **The empty line cases of the test world have no home folder.** Repaired, 7c649b1f9: with no
+   file in the line the read takes no lock and makes no folder. It held (a list before the lock
+   could miss a run that joined after it); refuted with Task 1's first sentence, the entries are
+   read under the lock, as `checks_queue.live` lists them there. Closed, at the cause. Settled by
+   the two, not checked by the review.
+7. **The crash case does not prove that a live wait has no time limit.** Repaired, 608021b22: a
+   live entry a day old still holds the turn. Closed. Settled by the two, not checked by the
+   review.
+
+Mechanisms the repairs added:
+
+- The bound on the wait for `load.lock`, with the problem `queue-line` (question 1): a layer over
+  the decision "the server reads the line under `load.lock`, and waits for it", which rests on
+  the dialectic's pick for criterion 3 (`dialectic/c3-antithesis.md`, point 1). The reviewer:
+  holds, a second time; it went to the ladder.
+- The read of the line just before each turn (question 2), at the cause, by the reviewer's word;
+  its gap during `waking.sent` went to the ladder.
+- The fact of the server's turn on the owner's look, which the need rule of a queued task reads
+  (question 3), at the cause, by the reviewer's word; where it is filled went to the ladder.
+- The list of the line before the lock (question 6), at the cause, by the reviewer's word.
+
+Raised, not argued: a parked queued task can show the new words "It starts when no checks or
+test runs wait on this Mac" after the task before it lands, though the park still holds its turn
+(`model/task/holds.py`, `parked`; `board/duties/queue.py`, `turn`). The review before the pull
+request checks it as a claim.
+
+No addition was refused as unpriced.
+
+What changed in the plan, by task: Task 1 (questions 1, 2, 4, 6, 7), Task 2 (question 3), Task 3
+(question 5), and the Decisions on the wake, the live entries, the read under `load.lock` and
+the panel (questions 1, 2, 3, 5).
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim, not as a fact.
+
 ## Decisions
 
 - **The open and the wake of a live session both wait.** The ask left this to the design. The
