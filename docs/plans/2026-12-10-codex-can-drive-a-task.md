@@ -130,8 +130,13 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    - A Claude worker that a Codex lead starts runs `claude -p` with neither `--restricted` nor
      `--safe-mode`, so it keeps the project's and the developer's `CLAUDE.md`, skills, plugins
      and hooks (criterion 4.2).
-   - A role that reads before a worktree exists (the scout, the investigator) runs read-only in the
-     main checkout; every other role needs the task's worktree.
+   - `lem seat run` takes two more roles, both on the builder's seat, since each is a builder
+     (`skills/lem/harness/claude-code.md`, "spawn-builder"): `investigator`, a worker with the
+     worker's profile in the task's worktree, which `skills/lem/stages/investigate.md` makes
+     (step 1) before the investigator starts (step 2), and in which it commits its failing test
+     (`skills/lem/prompts/investigator.md`, "A bug"); and `scout`, which reads before any
+     worktree exists, read-only, in the main checkout. Every other role needs the task's
+     worktree.
    - `lem seat run` writes the worker's reply into the task directory's report file as well, for a
      worker that ends without writing it.
    - A worker's prompt is never taken for the owner's words: the child runs with no correction
