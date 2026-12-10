@@ -69,7 +69,18 @@ Size: full, because it removes nine commands and words of the owner with their c
    names `lem serve stop` (`board/claim.py`, `board/own.py`, `board/vacant.py`,
    `cli/doctor/board_rows.py`, `cli/uninstall/computer.py`, `board/facts.py`) and each that names
    `lem serve peers` (`addons/peers/peer_said.py`, `addons/peers/table.py`,
-   `cli/doctor/peer_rows.py`) names a way that exists. A record of the release before reads:
+   `cli/doctor/peer_rows.py`) names a way that exists. For the uninstall while another install
+   serves (`src/lem/cli/uninstall/computer.py:stopped`, the refusal `uninstall-board`), that way is
+   the end of that server's process: the fix names the pid and the install that
+   `src/lem/board/stopping.py:left` already gives (`said.pid`, the release and its package), "the
+   owner ends the board server of release X from PATH (`kill PID`), then runs lem uninstall
+   again"; the server's own stop is "the same SIGTERM a `kill` sends"
+   (`src/lem/board/server.py`, its docstring), and `src/lem/board/halt.py:stopped` already gives
+   the fix "end it with kill PID". In
+   `tests/journeys/test_server_slice.py` the two-install case keeps its check that a server of
+   another install is left as it is, through that refusal: `lem uninstall` of the first install
+   while the newer one serves is refused with `uninstall-board`, its fix names the newer pid, and
+   the newer server still listens. A record of the release before reads:
    `Parked` stays a member of `Hold` in `src/lem/records/holds.py`, a breaker question that holds
    the option "park" reads, and `lem task resume` still brings a parked task back; the board still
    shows a parked task. Every text of the app that offers park, to a breaker or as a command,
