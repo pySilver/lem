@@ -8,6 +8,7 @@ key, reads and files as before."""
 from typing import TYPE_CHECKING
 
 import msgspec
+import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import pr_outside, pr_words
@@ -142,6 +143,24 @@ def test_file_gives_the_should_an_item_worth_later_seen_in_the_change() -> None:
         "2 findings to file wait for their place: defects outside the change, or shoulds "
         "of the change over the bar"
     )
+
+
+@pytest.mark.parametrize("still_open", [False, True])
+def test_file_takes_shoulds_from_the_latest_answered_change_review(
+    *, still_open: bool
+) -> None:
+    first = reviewed(with_should())
+    carried = replace(first.findings[1], id="r2.1")
+    findings = (carried,) if still_open else ()
+    latest = replace(
+        first,
+        attempt=2,
+        findings=findings,
+        to_file=tuple(finding.id for finding in findings),
+    )
+    silent = replace(latest, attempt=3, answered=(), findings=(), to_file=())
+    waiting = filing.waiting(Landing(reviews=(first, latest, silent)))
+    assert tuple(finding for _, finding in waiting) == (first.findings[0], *findings)
 
 
 def test_the_pull_request_names_the_should_s_item_and_never_lists_it_as_seen() -> None:
