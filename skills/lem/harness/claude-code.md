@@ -94,10 +94,8 @@ builder`, and before the tester or the writer, `lem seat show SLUG tester` or `w
 `source` is `Lem's default`, start the agent as above. When a file of the settings names the seat
 (another agent, model or effort), write the brief in the task directory and run `lem seat run SLUG
 ROLE --brief FILE` in the background instead. Lem starts that agent in the task's worktree with
-the role's standing rules before the brief, writes only there, and prints its last text as the
-reply. A seat on Codex cannot write the worktree's Git files: put "The brief" of
-`worker-commit.md` at the end of its brief, and when its report names that refusal, take the step
-of that file. A read before the task has a worktree (the scout, the investigator, a persona) stays
+the role's standing rules before the brief, writes only there and in the task directory, commits
+there by itself, and prints its last text as the reply. A read before the task has a worktree (the scout, the investigator, a persona) stays
 on the `Agent` tool.
 
 The brief gives the task's worktree as an absolute path; do not pass `isolation: "worktree"`.

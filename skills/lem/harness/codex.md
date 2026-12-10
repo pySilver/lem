@@ -47,15 +47,13 @@ used a local model fixture.
 - **spawn-builder.** Put the assigned step and the absolute path to the task's worktree
   in the brief. Run `lem seat run SLUG builder --brief FILE`. Lem puts the standing rules of
   `agents/lem-builder.md` before the brief, or the project's own `.claude/agents/lem-builder.md`
-  when the seat is Lem's default. For a Codex builder, put "The brief" of `worker-commit.md` at
-  the end of its brief. Take the agent's final text from the response. If it names a Git
-  metadata refusal, take the step in `worker-commit.md`. Check its commit in the task's
-  worktree. Give a builder only its own step.
+  when the seat is Lem's default. A Codex builder commits in the task's worktree by itself.
+  Take the agent's final text from the response. Check its commit in the task's worktree. Give
+  a builder only its own step.
 - **The tester and the writer.** Write the role's brief in the task directory. Run
   `lem seat run SLUG tester --brief FILE` or `lem seat run SLUG writer --brief FILE`.
   Each command reads that role's standing rules from the plugin, uses its configured seat
-  and returns its report. The lead checks the commit in the task worktree. A Codex worker
-  takes `worker-commit.md` as the builder does.
+  and returns its report. The lead checks the commit in the task worktree.
 - **open-task-session.** Run `lem session open SLUG` for the task. Lem chooses its
   configured session seat. A Codex lead uses the installed Codex plugin and its
   reviewed SessionStart hook. Codex receives the task's model and effort when the seat
