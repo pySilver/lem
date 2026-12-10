@@ -85,9 +85,9 @@ and `lem doctor` tells you what to do.
 
 ### When you leave the Mac
 
-Every 10 seconds, the board server reads two facts of the Mac: the time since the last input of
-the keyboard or the mouse, and if the screen is locked. Lem reads nothing else of the keyboard or
-the screen. When it cannot read the two facts, no question moves.
+While a task waits for you in a talk, the board server reads two facts of the Mac every 10
+seconds: the time since the last input of the keyboard or the mouse, and if the screen is locked.
+Lem reads nothing else of the keyboard or the screen. When it cannot read the two facts, no question moves.
 
 When the Mac had no input for 10 minutes, or its screen stays locked for 1 minute, the talks
 move to your Inbox:
