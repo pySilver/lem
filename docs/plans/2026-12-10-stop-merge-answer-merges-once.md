@@ -148,6 +148,86 @@ flowchart TD
 Task 1 comes first; tasks 2 and 3 touch no common file and run after it, at one moment; task 4
 comes last.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex `gpt-6.2-sol` at effort `high` (its pane's status
+line: "GPT 6.2 Sol high"; the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, no stand-in;
+another family than the defender's); the defender, Claude Code, Opus 5.5 at effort `high` (its
+pane's status line: "Opus 5.5 high"). Seven turns, within the bound of 42. The turns are in the
+task folder's `talk-turns.md`.
+
+The reviewer's list, as it came, and how each question ended:
+
+1. **Does task 2 stop the merge command too?** `merge_step.allowed` takes a due `merge` step,
+   and `merge.decide` takes a `--standing` merge with no look at the read's verdict. Settled:
+   the call rule moves into the one rule `merge_approval.stands` (74899c43a), and the merge
+   agent's brief reads the approval on record (`merge_approval_given.given`), not `stands`.
+   Settled by the two, not checked by the review.
+2. **Does task 2 give up the front of the merge line on a call?** Settled by the same repair:
+   `merge_front.waits`, `holds`, `approved` and `resumes` ask `stands`. Settled by the two, not
+   checked by the review.
+3. **What does the merge agent do with a must-fix the owner accepted?** Settled: its facts
+   name each accepted must-fix with its item, and a finding that is one of them is no call
+   (1bc56c265). Settled by the two, not checked by the review.
+4. **A hold that 0.4.27 published?** Settled: no release has the stop (`git merge-base
+   --is-ancestor 134e731cd v0.4.27` exits 1); the plan's false words "one that Lem 0.4.27
+   wrote" are corrected (2b876890c). Settled by the two, not checked by the review.
+5. **Can the owner see the diff before his answer grants a merge?** A design choice. Kept
+   decision 6 as the talk left it: the diff file is attached to the Inbox message, and the
+   session's line names its path (9875e1822); when the Inbox refuses the attachment, the message
+   goes with a `Missing:` line (`addons/inbox/refused.py`, `without`), and his Merge is his own
+   with that line before him. The reviewer: on the phone, with the attachment refused and the
+   board's door closed, he has no diff to open from the question, which direction 7 asks for;
+   the choice is to offer Merge with the `Missing:` line or to ask for the diff for that
+   approval. The ladder decides it after the talk (`stages/plan.md`, step 5).
+6. **Why `owner` as a fallback for `branch.one_lab`?** Settled: the fallback had no input; the
+   list takes `world.rules.one_lab`, which the round's write has (8ab425822). Settled by the
+   two, not checked by the review.
+7. **How does the list get the proposal's careful reasons?** A design choice. Kept: the list's
+   careful reasons are the record's part of `propose_careful.why` (a new `recorded`,
+   450c7d8a0), and a `fast` key that differs at the proposal brings the merge question. The
+   reviewer: at the stop, `review_facts.facts` already reads the settings edit and the feature
+   (`careful.reasons`), so a fast-track task with a settings edit gets a second question for a
+   reason that applied at the stop; the choice is the record alone with the extra question, or
+   the change's facts that the stop already read. The defender conceded the fact: the plan's
+   words "a reason that only the proposal's look at git shows" are wrong for the settings edit
+   and the feature. The ladder decides it after the talk.
+8. **What input needs the exception for Lem's autonomous mark?** A design choice. Kept
+   decision 4 as the talk left it: no exception; the answer's own push writes the mark before
+   `review_seen` is kept (`app/landing/stop_merge.py`, `pushed`), and one unit case holds that
+   order (abc354da1). The reviewer: a word of the owner's logged after his answer in the same
+   UTC second leaves the approval standing (`merge_approval_keys.heard`), so a later "I review
+   this one" may not hold the merge; the choice is today's comparison of moments, or a later
+   recorded word that holds this approval in the same second too. The defender: the mark's
+   moment is the start of `lem land answer` (`app/landing/stop_answer.py`, `clock.now()` before
+   the fetch and the push), and his word is logged by an agent after it reads his text. The
+   ladder decides it after the talk.
+9. **Which task changes the journey?** Settled: task 2 changes
+   `test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main`
+   (7f578c6cb). Settled by the two, not checked by the review.
+10. **Does task 4 change what the docs say the message gives?** Settled: it changes that
+    paragraph too (8f25388c4). Settled by the two, not checked by the review.
+
+Mechanisms a repair added, with the decision each sits on and the reviewer's word:
+
+- the call's why in `merge_approval.stands` (question 1): on decision 5, cite directions 8 and
+  13; closed, at the cause;
+- the accepted must-fix in the merge agent's facts and the no-call rule of `merge.md`
+  (question 3): a layer over decision 5, cite directions 8 and 13;
+- the diff file's path in the session's line (question 5): a layer over decision 6, cite
+  direction 7; it held as a design choice;
+- `propose_careful.recorded` (question 7): on decision 1, cite directions 1, 2 and 10; it held
+  as a design choice.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan, by task: task 1, the careful reasons and `branch.one_lab` of the list
+(questions 6, 7), no rule for Lem's mark (question 8), and the corrected words on old answers
+(question 4); task 2, the call's rule in `merge_approval.stands` (questions 1, 2), the accepted
+must-fix in the merge agent's facts (question 3), and the journey (question 9); task 3, the
+diff's path in the session's line (question 5); task 4, the paragraph of what the message gives
+(question 10); the decisions on `branch.one_lab`, the mark and the call, and the diff file.
+
 ## Decisions
 
 - **The list lives in the landing's record, one for each stopped round, and the answer keeps
