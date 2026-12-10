@@ -28,7 +28,7 @@ Area 8 of the merged list has fourteen rows and two inputs. The suite after the 
 | C134 | `lem uninstall` refuses while a task is open, unless `--force` | new, task 3 |
 | C135 | after his No, or with no terminal, it removes nothing | new, task 3 |
 | C136 | it refuses when a task started after the preview | new, task 3, with the fix of a task opened after the recheck (decision 7) |
-| C137 | it keeps task data; with `--force` an open task's worktree, branch and state stay; a failed removal keeps the state | new, task 3, with the fix of a failed removal |
+| C137 | it keeps task data; with `--force` an open task's worktree, branch and state stay; a failed removal keeps the state | new, task 3, with the fix of a failed emptying of the worktrees folder |
 | C138 | a settings import keeps his newer choice and the old file until the new one is written | new, task 2 |
 | C139 | the cast setup refuses a `.lem/personas` that is not empty | new, task 2 |
 | X047 | a filed backlog item never lands outside the backlog folder | new, task 4: a test of how the path is made |
@@ -105,9 +105,11 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
      repository's state and names it as staying. The second case is red on the base; the fix is
      decision 7.
    - C137: `repos.cleaned` keeps the task's state in four cases: no removal asked, an open task
-     under `--force`, a worktree removal git refuses, and a file of his that appears in the
-     worktrees folder during the removal. No branch is deleted in any case. The last two are red
-     on the base; the fix is decision 2.
+     under `--force`, a worktree removal git refuses, and a file of his that is in the worktrees
+     folder when `computer.emptied` runs. No branch is deleted in any case. The first three are
+     green on the base and guard its check of `report.failed`; only the last is red on the base
+     (`computer.emptied` fails after that check, and the state still goes), and the fix is
+     decision 2 (question 5 of the plan talk).
 4. **The path of a filed item.** Serves criterion 1, row X047. File: a new
    `tests/unit/landing/test_filing_names.py`. The test holds how the path is made: for defects
    whose title and `where` hold `/`, `..`, an absolute path and a backslash, each name
@@ -136,10 +138,13 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
    `mkdir` in a folder of his is a write that nobody asked for, and the folder lock guards an input
    nobody showed (the read of 2026-12-10, D2 and D3). The fix of defect f of the task
    `owners-settings-files-kept-whole` is this one; the first of the two tasks to land carries it.
-2. **A failed removal of a worktree keeps the repository's state.** `repos.cleaned` removes the
-   state only when no step of its repository failed, and names the state as staying otherwise,
-   as the candidate 098494282 does. Without it the state of a task goes while its worktree is
-   still on disk.
+2. **A failed emptying of the worktrees folder keeps the repository's state.** `repos.cleaned`
+   already keeps the state when `git worktree remove` or the prune failed (its check of
+   `report.failed`); it then runs `computer.emptied`, and removes the state even when that step
+   failed. It counts that step too: the state goes only when no step of its repository failed,
+   and is named as staying otherwise, as the candidate 098494282 does. Without it the state of
+   the tasks goes while the worktrees folder still holds a file of his (question 5 of the plan
+   talk).
 3. **X047 gets a test of the construction, not a new guard.** Every path a filing writes is
    `FOLDER/` and a name from `names_for`, and the `--same` path of an agent only picks an item
    that is already on the shelf (`filing_plan.place`, `shelf.held()`). A check of the path before
