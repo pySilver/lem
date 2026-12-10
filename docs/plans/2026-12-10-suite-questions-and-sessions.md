@@ -71,13 +71,24 @@ file (`tests/levels.py`, `case_files`).
    `show_asks`, `answer`, `feedback`) and `tests/fakes/plannotator.py` (`FakePlannotator`):
    - C170: the place of a question by the task and the machine's word, as
      `model/asks/place.py:placed` gives it (session in a talk, the Inbox otherwise, Lem's pick for a
-     task that goes alone), and one `put_ask` per place that checks `FakePlannotator.messages`: a
-     session question sends nothing, an Inbox question sends one message.
-   - C171: an Inbox question is sent once with its key `lem-SLUG-ID` (`model/asks/made.py`); a
-     second `show_asks` sends nothing more; a session question is never sent by any path
-     (`model/asks/place.py:sendable`). Row X033: his answer typed in the session
-     (`app/asks/took_typed.py:took`) withdraws the Inbox question: one more message with
-     `supersedes` of the first's receipt.
+     task that goes alone), and one put per place, each with its sends counted (C171) and its
+     positive result: a session question sends nothing and is on record in the session's place,
+     where `show_asks` of that session gives it as waiting; an Inbox question sends one message;
+     a question of a task that goes alone sends nothing, and `app/asks/put.py:put` returns a
+     `put_alone.Took` with the recommended option on record as Lem's pick. `world.put_ask` asserts
+     a `put.Put`, so the alone row calls `put.put` itself, or a helper beside `put_ask` that takes
+     either result.
+   - C171: an Inbox question is sent once with its key `lem-SLUG-ID` (`model/asks/made.py`).
+     `FakePlannotator.send` gives back the first receipt for a second send of the same key, so
+     `messages` cannot tell a send from a message: the fake counts each call of `send` (a list
+     of the calls beside `messages`), and a second `show_asks` makes no call. A session question
+     is never sent by any path: put and show leave a session ask out before
+     `app/asks/send.py:sent`, so one row calls `send.sent` with a session ask itself and checks
+     the refusal of `model/asks/place.py:sendable` and no call. Row X033: his answer typed in the
+     session (`app/asks/took_typed.py:took`) withdraws the Inbox question: an ask of two questions,
+     his typed answer to question 1, and one more message whose `supersedes` is
+     `MESSAGE/KEY` of question 1 alone (`model/asks/owed.py:supersedes_of`), not the bare message
+     id, which would withdraw question 2 too; question 2 stays open.
    - C172: an answered question keeps its first answer and its source; a later reply from the Inbox
      records nothing (`model/asks/answering.py:answered_one`).
    Tests of their own in the same file: C176, a stopped Inbox gives a refusal before any command
@@ -85,30 +96,59 @@ file (`tests/levels.py`, `case_files`).
    holds `inbox status` and no `inbox call`, and `lem ask put` with `FakePlannotator(inbox_runs=False)`
    writes nothing; C177, a note, a dismissed page and a page Lem cannot read are never a Yes
    (`model/asks/criteria_rule.py:reading`, `app/asks/criteria_read.py`), and one Inbox case with
-   two replies, a note then a bare Yes, approves nothing and keeps the note. The row says
+   two replies, a note (`FakePlannotator.owner_reply`) then a sent Yes on the criteria's question
+   (`FakePlannotator.owner_answers`, whose question is then `sent` with its answer, as
+   `app/asks/inbox_read.py:sent` reads it), approves nothing and keeps the note. A control row
+   with the sent Yes alone approves, so the note is what stops the first; the old
+   `test_a_scope_note_in_one_reply_is_read_before_a_yes_in_a_later_one_can_approve` of
+   `tests/unit/asks/test_criteria_answer.py` at `2b0b24b0c` pairs them this way. The row says
    "partial": when the second half does not hold today, the builder says so in its report and the
    lead takes it as a choice of the build. X081, a page opened again with only the open questions
-   maps "Q1" to that question's own key (`model/asks/page_read.py:question_at`), and a prompt that
-   is not that question's is unread. Serves criterion 1. Files: `tests/unit/asks/test_questions.py`
+   maps "Q1" to that question's own key: an ask of two questions, an answer to question 1, then a
+   page opened again through `model/asks/page_open.py:made`, which records the keys of the
+   questions that wait; its feedback "Q1" with question 2's prompt, read through
+   `app/asks/page_took.py:questions`, answers question 2. The test gives no key to
+   `model/asks/page_read.py:question_at` itself, so a page writer that records both keys turns it
+   red. A prompt that is not that question's is unread. Serves criterion 1. Files: `tests/unit/asks/test_questions.py`
    (new), and helpers in `tests/unit/asks/world.py` when a case needs one.
 2. **His reply, the wakes and the guard.** The table test `inbox` in
    `tests/unit/asks/test_inbox_wakes.py`:
-   - C173: a send whose receipt is lost keeps the ask, its payload and its key: a subclass of
-     `FakePlannotator` that posts the message and then raises, then `show_asks` again, gives one
-     message on the Inbox and the same key. One more row holds the server's own entries
-     (`addons/inbox/delivery.py:Delivery.send`) with `tests/fakes/inbox.py`: a failed send keeps the
-     payload and the key for the next look.
-   - C174: his reply wakes only the task of its question, once, in its newest live session
-     (`app/asks/woken.py:woken`, `addons/inbox/live.py:claude_of`): two tasks, two sessions of the
-     task, two looks; `FakeTerminal.told` holds one line, to the newest session of that task.
+   - C173: a send whose receipt is lost keeps the ask, its payload and its key, and the next look
+     sends again: a subclass of `FakePlannotator` that posts the message and then raises, then
+     `show_asks` again. Its calls of `send` (counted as in C171) are two, with the same key and
+     the same payload; the Inbox holds one message; and the ask has its receipt after the second
+     look (`app/asks/show.py:sent_now`). One more row holds the server's own entries
+     (`addons/inbox/delivery.py:Delivery.send`) with `tests/fakes/inbox.py`, whose handler counts
+     each `send_message` call: the first call fails, the entry keeps its payload and key, and the
+     next run of the delivery (`addons/inbox/effects.py:ordered`, its retry) makes one more call
+     with the same key and payload and keeps the receipt.
+   - C174: his reply wakes only the task of its question, once, in its newest live session. Two
+     paths, one row each:
+     - the task's ask (`app/asks/woken.py:woken`): two tasks, two sessions of the task, two looks;
+       `FakeTerminal.told` holds one line, to the newest session of that task;
+     - the server's own entries (`addons/inbox/replies.py:reply` through `Delivery.run`, as
+       decision 4 says): two tasks, a sent entry of the first whose question went as one Claude
+       Code session, and its newest live session, whose Claude Code id (`addons/inbox/live.py:claude_of`,
+       a hook record after the newest open) is another one; the thread holds one reply of the
+       owner after the question. Two runs: `FakeTerminal.told` holds one `lem: SLUG inbox` line,
+       to that task's newest session. A second case of the row gives the live session the
+       question's own Claude Code id, and nothing is told, so `claude_of` decides whether the
+       wake is due.
    - C175: a wake with no live session opens one, but an Inbox wake opens none and leaves the
-     reply for the next session (`app/sessions/waking.py:stays`): `FakeTerminal.openings` is empty
-     and the reply is still unread by Lem after the wake.
+     reply for the next session (`app/sessions/waking.py:stays`). Two rows, both through
+     `app/sessions/waking.py:wake`, since `addons/inbox/asks.py:one` never wakes a task with no
+     live session: an ordinary wake (`status`) of a task with no live session gives one entry in
+     `FakeTerminal.openings`; an Inbox wake (`inbox`) of the same task gives none, and the reply
+     is still unread by Lem after it.
    And C185, a test of its own in `tests/unit/board/duties/test_guard_newest.py`, on
    `tests/unit/board/duties/world.py`: the guard's step looks again under the task's lock and acts
-   only on the newest session (`app/sessions/guard_steps.py:stepped`, `guard_acts.py:refusal`): a
-   newer open written after the guard's look and before its step makes the step refuse as `gone`,
-   and nothing is told or opened. The row says "partial", as C177. Serves criterion 1. Files: the
+   only on the newest session (`app/sessions/guard_steps.py:stepped`, `guard_acts.py:refusal`).
+   The case wraps the lock that `stepped` takes (`locks.held` on the task's `opening.LOCK`) so that
+   it writes a newer open of the task just after the lock is taken, and keeps the order of
+   events: the lock taken, the step's look, its act, the lock let go. The step refuses as `gone`,
+   and nothing is told or opened; a look moved before the lock misses that open and acts, which
+   turns the case red. A second case, with no newer open, checks that the step's look and its
+   `tell` come between the lock's take and its release. The row says "partial", as C177. Serves criterion 1. Files: the
    two new test files, and helpers beside them.
 3. **The sessions: the hand-over, one session, no focus, no close of his session.** The table test
    `sessions` in `tests/unit/sessions/test_sessions.py`, on `tests/unit/sessions/world.py`
@@ -119,9 +159,11 @@ file (`tests/levels.py`, `case_files`).
    - C181: two opens give one session while it lives (`app/sessions/opening.py:already`), and the
      board's act opens one only when none carries the task (`board/acts/going.py:gone_to`).
    - C182: Lem opens each session with no focus, and the server never selects or closes one. The
-     fake records each `select` and `close`: add a list of `select` calls to `FakeTerminal`, which
-     has `closed` already. One tick of the server's duties over a task that waits, that is woken
-     and that is guarded leaves both lists empty. The flag itself is the adapter's: one case runs
+     fake records each call of `select` and of `close` as it comes, before any check of the pane:
+     add both lists to `FakeTerminal`, whose `closed` holds only the panes a close removed, so a
+     close of a selected pane with `when_unselected=True` leaves `closed` empty. One tick of the
+     server's duties over a task that waits, that is woken and that is guarded, with one of its
+     sessions selected, leaves both lists of calls empty. The flag itself is the adapter's: one case runs
      `adapters/terminal_agterm.py:open` against the stand-in `tests/contract/agterm_standin.py` and
      finds `--no-select` in its call.
    - C184: a close of a session that Lem did not open for the task is refused as `not-the-tasks`
@@ -140,7 +182,10 @@ file (`tests/levels.py`, `case_files`).
      reads. One more row: the same tree under `app/sessions/closing_job.py:closed` refuses the same
      way.
    A test of its own: X079, the copied talk writes only `talk.md` in the state folder, whose
-   ignore file holds `*` (`app/sessions/talking.py:written`, `store/guard.py:writable`). Serves
+   ignore file holds `*` (`app/sessions/talking.py:written`, `store/guard.py:writable`). The
+   world's setup makes the ignore file (`store/places.py:state_of`), so the case removes it before
+   the write, as Fable's SES-08 names: after the write, the ignore file is there again with `*`,
+   and the state folder holds no new file but `talk.md` and that ignore file. Serves
    criteria 1 and 2. Files: `src/lem/adapters/agterm_tree.py`, `src/lem/ports/terminal.py`
    (`Pane.selected`), `src/lem/app/sessions/seen.py`, `closing.py`, `closing_job.py`,
    `src/lem/adapters/agterm_sessions.py`, `tests/fakes/terminal.py`,
