@@ -281,3 +281,90 @@ says; a tester of a later release takes the marks as they are.
 - The interview's first questions and the fast track's line in a live task: a stage text has no
   test, and its test is a real task after the release.
 - A keymap that still calls `lem picker` on the owner's Mac: Lem does not read agterm's keymap.
+
+## Plan talk
+
+**Who argued the plan.** The reviewer: codex, gpt-6.2-sol at high (its pane's status line: "GPT 6.2
+Sol high"), the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; one reviewer sat, with no
+stand-in. The defender: claude, Opus 5.5 at high (its pane's status line: "Opus 5.5 high"). Two
+families. The talk took 7 turns (the bound for 10 questions is 42); its turns are in the task
+directory's `talk-turns.md`.
+
+**The list**, numbered as the reviewer gave it:
+
+1. *Can every fast-track task get the owner's answer before its builder starts?* (a queued fast
+   task and an investigation's fast path skip step 8; where the plain "y" enters the pull
+   request). Repaired in 71f2afa07: one place for the line, `stages/start.md` step 4, logged with
+   `--by owner`, which the owner's fold of the pull request lists. The reviewer: holds, at the
+   cause, since the repair skips the line when his careful word is on record. The defender
+   refuted with criterion 4, case step 5 ("careful" is one of the line's three answers and keeps
+   the one builder). The reviewer: holds a second time, since `be-careful` sets the review mark
+   only and also applies to a standard-track task, so it does not answer the track. **A design
+   choice**: the kept decision (his careful word on record answers the line, and the line is
+   skipped) against the reversed one (the line is asked anyway, with his careful word shown as
+   its prediction). `stages/plan.md`, step 5, takes it; see "The ladder's picks" below.
+2. *How does Build override an earlier plan-only request?* Repaired in 0b6c9ef1f: `lem task read`
+   takes `--plan-only` or `--build`, and neither keeps the stop. Settled, closed as a layer over
+   task 3's decision that the read records the stop, which cites criterion 2. Settled by the two,
+   not checked by the review.
+3. *Which answer governs when the owner already said "make it careful"?* Repaired in ec4dacdd4:
+   with `owner_careful` on record the packet asks no careful question
+   (`src/lem/model/decisions/marks.py:marked` never clears a mark). Settled by the two, not
+   checked by the review.
+4. *Where does a complete autonomous request log its answers?* Refuted: the plan's decision "A
+   complete request (no interview) asks nothing new", and criteria 2 and 4 put the questions in an
+   interview and a fast read. Settled by the two, not checked by the review.
+5. *How does the bare command report a wait it cannot locate?* Repaired in f99b69066: the `say`
+   keeps each thing's verb, names where he acts by the thing's kind, and says when the list is
+   not whole. The reviewer: holds, since a `held` row can be `owner: fact`
+   (`skills/lem/stages/investigate.md` step 4, "not reproduced", puts it in the Inbox;
+   `src/lem/model/owner/held.py:kind_of`), and the repair sends every `held` row to the session.
+   The defender had no refutation. **A design choice**: the kept map by kind (`held` to the
+   session) against a map that takes a `held` row's place from its hold (`fact` to the Inbox
+   thread, the shape's holds to the session). See "The ladder's picks" below.
+6. *Which breaker views stop offering Park?* Repaired in af357a61d: a sweep of `src/lem` for
+   "park" with a floor list; an old breaker document keeps its words. The reviewer: holds, since
+   `src/lem/addons/inbox/breaker_ask.py:asked` puts an old document's callout ("/lem park") above
+   the current question in a new Inbox message of a resumed breaker. The defender refuted with
+   `SKILL.md`, "What his plain words reach" (an old command typed from habit reads as plain words).
+   The reviewer: holds a second time, since the point is the new message. **A design choice**: the
+   kept decision (an old document's callout is copied as it is) against the reversed one (the new
+   message leaves out a removed command of an old callout). See "The ladder's picks" below.
+7. *How will `[handoff]` load without remaining a setting the owner can write?* Repaired in
+   d562e01ae: the doctor reads `[handoff]` in `machine.toml`, the floor check goes, no text names
+   the set command. The reviewer: holds, at the cause (`tokens = -1` still fails by
+   `Meta(ge=0)`); the defender refuted with the two-release rule (0.4.27 refused it too); closed.
+   Settled by the two, not checked by the review.
+8. *What recovery does Task 1 name when another install owns the board server?* Repaired in
+   e65279763: the uninstall's refusal names the other server's pid to end. The reviewer: holds
+   (the outer refusal is `uninstall-incomplete`); the defender refuted (`uninstall-board` is the
+   failed step in the result, `src/lem/cli/uninstall/report.py:ended`); closed. Settled by the
+   two, not checked by the review.
+9. *Which code tasks get tests first?* Repaired in fa97d7782: marks on tasks 1 to 3 with
+   reasons. The reviewer: holds, since task 1's reason calls the parked-record case red, and it is
+   green on the base by design. The defender refuted (the mark is the task's; that case is the
+   two-release guard). The reviewer: holds a second time. **A design choice**: the kept reason as
+   written against a reason that names the parked-record case as a guard that passes before and
+   after. See "The ladder's picks" below.
+10. *Where does the landing stage find the renamed owner-merge rule?* Repaired in d487fe82b: the
+    section of `stages/correct.md` becomes `hold-merge`, and a sweep for "i-review" with
+    `land-owner.md` step 7 in its floor list. Settled by the two, not checked by the review.
+
+**Mechanisms the repairs added.** Question 2: the flag `--build` beside `--plan-only`, a layer over
+task 3's decision that the read records the stop, which cites criterion 2 (the reviewer: closed,
+layer over that decision). Question 1: the one place of the fast track's line, at the cause (the
+reviewer's word). Question 7: the floor check goes, at the cause (the reviewer's word).
+
+**Raised, not argued**: none. **Additions refused as unpriced**: none; the defender priced and
+declined a refusal of `lem settings set handoff.tokens` (question 7), and the reviewer closed it.
+
+**What changed in the plan, by task.** Task 1: the sweep for "park" and its floor list, an old
+breaker document's words, the uninstall's fix with the pid and its journey case, its mark of the
+tests. Task 2: `[handoff]` stays in `places.TABLES`, the floor check goes, the doctor reads
+`machine.toml`, no text names the set command, its mark. Task 3: `--plan-only` or `--build`, the
+`say` of `lem waiting` with its places and the lines of what Lem cannot see, its mark. Task 4:
+the fast track's one line in `stages/start.md` step 4, the careful word on record, the
+`hold-merge` section and the sweep for "i-review", no mark. Task 5: no mark.
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim, not as a fact.
