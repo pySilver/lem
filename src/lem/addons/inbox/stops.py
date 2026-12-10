@@ -2,6 +2,7 @@
 
 from typing import TYPE_CHECKING, TypeIs
 
+from lem.addons.inbox import review_hold
 from lem.records.decisions import Breaker
 from lem.records.holds import BreakerHold, OwnerHold
 
@@ -58,3 +59,9 @@ def matches(decision: object, hold: BreakerHold) -> TypeIs[Breaker]:
 def block(slug: str, hold: Blocked) -> str:
     """The block and its next step, including the owner's drop command."""
     return f"{hold.why} {hold.fix} The owner can also run /lem drop {slug}."
+
+
+def kind_of(found: RowFacts) -> str:
+    """The kind of the row's question: `stop` for the block of the review's stop
+    (`review_hold.review`), else the row's kind."""
+    return found.row.kind if review_hold.review(found) is None else "stop"

@@ -4,13 +4,12 @@
 `gone`: the task's phase needs an agent and its newest session is gone from the terminal, two
 minutes after that session or the task opened. `deaf`: its session lives and left a wake-up
 unanswered. The list skips the row when it cannot tell if the session lives, and for a parked
-task. An open task needs its session only while its merge waits for that session: while the
-merge agent reads it, which the session starts, and while it waits for a new round, which the
-session runs (`relands` in `merging.py`: a read asked another round, the owner's merge stands on a
-moved base, his careful word came after the proposal, or a builder closes a gap the read names). A
-queued task needs one once all the tasks it waits for landed or were answered. A landed or dropped
-task needs one while its worktree is there, since its cleanup is the session's, unless the board's
-server takes it by the rule of who takes a due step (`model/owner/due.py`).
+task. An open task needs its session to restore a review stop, start the merge agent's read, or
+run a new round (`relands` in `merging.py`: a read asked another round, the owner's merge stands on
+a moved base, his careful word came after the proposal, or a builder closes a gap the read names).
+A queued task needs one once all the tasks it waits for landed or were answered. A landed or
+dropped task needs one while its worktree is there, since its cleanup is the session's, unless the
+board's server takes it by the rule of who takes a due step (`model/owner/due.py`).
 """
 
 from datetime import timedelta
@@ -69,7 +68,10 @@ def needs_agent(look: Look, tasks: Mapping[str, Task]) -> bool:
         cleaned = task.status in CLEANED and look.worktree
         return cleaned and due.actor_of(look, tasks.values()) != taker.SERVER
     if task.status == "open":
-        return merge_wait(look) in SESSION_WAITS
+        step = due.due_of(look)
+        return (step is not None and step.step == "stop") or (
+            merge_wait(look) in SESSION_WAITS
+        )
     if task.status == "queued":
         return bool(task.after) and all(
             before is not None and before.status in DONE

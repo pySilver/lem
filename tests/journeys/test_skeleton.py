@@ -84,6 +84,7 @@ REVIEW = {
     "silent": [],
     "bar": [],
     "must_fix": 0,
+    "must": [],
     "should": 0,
     "nit": 0,
     "outside": [

@@ -14,7 +14,9 @@ moment, which only another clock writes, goes at once too.
 A question whose session no longer runs the task is kept until a live session runs: its row
 stays behind a note (no session of the task runs, or one is still opening), or its wait names no
 session that could take a reply. So the look reads its thread and wakes that session before the
-question is replaced (`replies.py`).
+question is replaced (`replies.py`). A review stop keeps the question of its round through
+session changes, including when it went with no session. The look can read a reply that comes
+after a new session opens, while the same question still waits.
 
 A note of the release before for the interview's or the criteria's hold, which this release no
 longer sends, is kept until a session of its task read it (`old.act`): only then is it
@@ -25,11 +27,14 @@ withdrawn and the new one sent. A pending plan message whose wait changed is not
 the Inbox may hold it with its receipt lost: it is sent again with its first payload and key,
 which gives the first message when the Inbox took it, that message is withdrawn and the new wait
 sent (`Act.recover`; criterion 5 of `docs/plans/2026-12-07-change-ask-five-gaps.md`, decision 11
-of its task). A pending message of any other kind whose wait changed is forgotten.
+of its task). A review stop question takes the same recovery path if the wait changed or ended.
+A pending message of any other kind whose wait changed is forgotten.
 """
 
 from datetime import timedelta
 from functools import partial
+
+from msgspec.structs import replace
 
 from lem.addons.inbox import old
 from lem.addons.inbox.records import Act, Actions, Entry, Look, Wait
@@ -89,7 +94,7 @@ def action(look: Look, entry: Entry) -> Act:
         return pending(look, entry, wait)
     if same(look, entry, wait):
         return Act.keep
-    if not entry.wait.session:
+    if not entry.wait.session and entry.wait.stop_round is None:
         return Act.forget
     return Act.withdraw if look.door.running else Act.keep
 
@@ -100,10 +105,10 @@ def same(look: Look, entry: Entry, wait: Wait | None) -> bool:
     (the new wait names none): so a question of a session that ended stays until a live
     session runs, and the look reads its thread before it replaces it (`replies.py`)."""
     saved = entry.wait
-    if saved == wait:
-        return True
     if wait is None:
         return saved.key in look.behind
+    if matches(saved, wait):
+        return True
     if can_send(look) and wait.session is not None:
         return False
     return (
@@ -112,22 +117,33 @@ def same(look: Look, entry: Entry, wait: Wait | None) -> bool:
         saved.since,
         saved.review_digest,
         saved.summary_digest,
+        saved.stop_round,
     ) == (
         wait.asks,
         wait.tip,
         wait.since,
         wait.review_digest,
         wait.summary_digest,
+        wait.stop_round,
     )
 
 
+def matches(saved: Wait, wait: Wait) -> bool:
+    """A session change alone does not replace a review stop question or its pending send."""
+    if saved.stop_round is not None:
+        wait = replace(wait, session=saved.session)
+    return saved == wait
+
+
 def pending(look: Look, entry: Entry, wait: Wait | None) -> Act:
-    """A lost reply is retried with its original payload and key; of a plan whose wait changed,
-    it is recovered and withdrawn while the Inbox runs."""
-    if entry.payload is None or wait is None:
+    """Retry a lost receipt with its original payload and key. Recover changed plans and
+    changed or ended review stops, then withdraw them while the Inbox runs."""
+    if entry.payload is None:
         return Act.forget
-    if entry.wait == wait:
+    if wait is not None and matches(entry.wait, wait):
         return Act.retry if can_send(look) else Act.keep
-    if entry.wait.kind != "plan":
-        return Act.forget
-    return Act.recover if can_send(look) else Act.keep
+    if entry.wait.stop_round is not None or (
+        wait is not None and entry.wait.kind == "plan"
+    ):
+        return Act.recover if can_send(look) else Act.keep
+    return Act.forget

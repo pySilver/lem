@@ -79,9 +79,9 @@ def resolution_held(landing: Landing) -> Held | None:
 def gone_on(
     landing: Landing, left: tuple[str, ...], *, floor: review_said.Kind | None = None
 ) -> Held | None:
-    """The request goes on to the owner, not green: two rounds were used (after the gap round,
-    `review_due.counted`), or two attempts in a row were silent. None while another review is
-    due."""
+    """The request goes on to the owner, not green: two rounds were used (after the gap round
+    and the owner's newest repair at the stop, `review_due.counted`), or two attempts in a row
+    were silent. None while another review is due."""
     if floor is not None and not any(
         one.kind == floor for one in review_due.rounds(landing)
     ):

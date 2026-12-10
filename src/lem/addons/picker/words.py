@@ -6,6 +6,7 @@ import datetime as dt
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.model.landing import review_stop
 from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
 
 if TYPE_CHECKING:
@@ -29,6 +30,7 @@ STATUS = MappingProxyType(
 )
 TRACKS = MappingProxyType({"small": "fast track", "full": "standard track"})
 INVESTIGATING = "Investigating"
+WAITS = "Waits for you"
 # The longest label, in characters, before it ends in an ellipsis.
 LABEL_WIDTH = 100
 MINUTE = dt.timedelta(minutes=1)
@@ -62,9 +64,9 @@ def state_words(task: Task) -> str:
     if isinstance(hold, Parked):
         return "Parked"
     if isinstance(hold, Blocked | ReleaseHold):
-        return "Blocked"
+        return "Blocked" if review_stop.waiting(task) is None else WAITS
     if isinstance(hold, OwnerHold | BreakerHold):
-        return "Waits for you"
+        return WAITS
     then = task.shape.then if task.shape else None
     if task.status == "building" and then == "investigation" and task.lead is None:
         return INVESTIGATING

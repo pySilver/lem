@@ -52,7 +52,7 @@ lem land next SLUG
 lem land STEP SLUG
 ```
 
-Each step is one command. It prints one JSON document: `ok`, its `result`, a `say` for the owner
+Each command prints one JSON document: `ok`, its `result`, a `say` for the owner
 when it has one, and `next`, the command to run, the agent to start, or the wait and its `why`.
 When it may not run it exits 1 with a `refusal`: a `code`, the `why` and the `fix`.
 `lem land next SLUG` names the step that is due and why, from the task's record and from what
@@ -203,13 +203,21 @@ turns true, say its `say` once.
      task directory), which writes the review down. The step refuses a record under the floor
      (`under-floor`), one with no careful call (`no-careful-call`), a careful call with less than
      the full set (`careful-not-full`), one whose `attempt` is not the number the brief gave
-     (`attempt`; a record that is sent twice counts once), an answered one that does not give
-     one verdict for each test of the proof (`proof`), and one whose `tip` is not the
+     (`attempt`; a record that is sent twice counts once), an answered one with no `bar`, `must`
+     or verdict for each test of the proof (`bar`, `must`, `proof`), and one whose `tip` is not the
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
      due. A careful call the plan did not make is written down as a `careful-missed` entry of the
      task's record, for the retro.
 
    What the record says decides the next step, which `next` names:
+   - *the review's stop*, at the third round in a row with a must-fix across start-overs: say the
+     `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
+     puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
+     answer SLUG --round N repair|merge|drop`, the round his question names: say its `say`.
+     After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
+     start that round. When `next` names `review-fix`, take the *a must-fix* path of
+     `stages/land-repair.md`, step 5. Take that path on a restart too. After a drop, take the rest of "drop" in
+     `stages/correct.md`.
    - *a must-fix*, *nobody answered*, or a refusal `jev-over` of the read: read
      `stages/land-repair.md` now and follow it.
    - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
@@ -472,7 +480,7 @@ read it then, and at no other time.
 Every way out of this stage leaves the task in another status than `landing`, or holds it: `open`,
 `landed`, `dropped` for a pull request the owner closed, `planned` for a missed plan talk, `shaping`
 for a task on the fast track that a track change moved to the standard track, whose interview
-starts with it, or `blocked` by `start` for want of checks.
+starts with it, or `blocked`, by `start` for want of checks or by the review's stop.
 
 
 The brief for each builder of this stage is these lines and nothing more. Its standing text is

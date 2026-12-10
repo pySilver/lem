@@ -27,11 +27,14 @@ def reviewed(
     landing: Landing, paths: set[str], elsewhere: frozenset[str]
 ) -> list[Filing]:
     """Each item a review's finding was filed as that is not among `paths` (an item of the
-    base that holds the same defect), with the finding's title and the item's worth, and the
+    base that holds the same defect), a must-fix the owner chose to merge with filed too, with
+    the finding's title and the item's worth, and the
     task whose branch adds it while that branch still adds it, by its key in `elsewhere`: once
     that task landed the item, the record still names it, and the base holds the item."""
     titles = {
-        one.id: one.title for review in landing.reviews for one in review.findings
+        one.id: one.title
+        for review in landing.reviews
+        for one in (*review.findings, *review.must)
     }
     found = []
     for filed in landing.filed:

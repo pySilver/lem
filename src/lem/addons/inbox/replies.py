@@ -1,7 +1,7 @@
 """His reply in the Inbox to a question whose session no longer runs the task.
 
 Plannotator brings a reply into the session the question went as. When that session no longer
-runs the task, the look reads the question's thread before it replaces or drops the question,
+runs the task, or a review stop question went with no session, the look reads the thread
 and wakes the live session once with `lem: SLUG inbox`, which reads the thread itself. The wake
 names the session it went to (`Entry.woke_to`): when that session stops before it acts, the next
 live session is woken once more, also after the question was replaced (`Delivery.carried`).
@@ -35,9 +35,10 @@ def replies(delivery: Delivery, live: dict[str, str]) -> None:
 
 
 def gone(entry: Entry, current: str) -> bool:
-    """Whether a sent question asked as a session other than the live one."""
+    """Whether a sent question needs the live session to read its replies."""
     asked = entry.wait.session
-    return entry.sent is not None and asked is not None and asked != current
+    question = asked is not None or entry.wait.stop_round is not None
+    return entry.sent is not None and question and asked != current
 
 
 def reply(delivery: Delivery, current: str, entry: Entry) -> None:

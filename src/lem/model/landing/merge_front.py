@@ -8,10 +8,12 @@ out until its builder's fix is proposed (`merge_recheck.repair`), its newest run
 the owner's approval stands by the one rule (`merge_approval.stands`, which a refusal of its
 proposed tip but Lem's own for a moved base ends; while its recheck runs, stopped or not, the
 proposal's reasons stand in). It holds the front (`holds`) while, beside that, no hold stops
-the task (a park, a block, a breaker, a release two back, a question to the owner), GitHub does
-not hold its merge in its queue, and the newest run of its round did not end stopped with no
-run begun after it: a stopped run keeps the task's place in the line by the moment of the
-approval, and gives the front to the next approval until a run begins again.
+the task (a park, a block, a breaker, a release two back, a question to the owner), the
+review's stop does not wait for the owner's answer (`review_run.stop`, also with no hold on the
+task, as after an update), GitHub does not hold its merge in its queue, and the newest run of
+its round did not end stopped with no run begun after it: a stopped run keeps the task's place
+in the line by the moment of the approval, and gives the front to the next approval until a run
+begins again.
 Of the tasks that hold it, one in its run on the moved base comes first
 (`merge_recheck.rechecks`): a task in its `landing`, or open after the round that its approval
 began on a moved base ended green, so that the run keeps the front until the task merges or
@@ -30,7 +32,7 @@ once.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_approval, merge_recheck
+from lem.model.landing import merge_approval, merge_recheck, review_run
 from lem.model.landing.world import Due
 from lem.records.journal.landing import CheckEnd
 
@@ -82,9 +84,12 @@ def stopped(record: Record) -> bool:
 
 
 def holds(record: Record) -> bool:
-    """Whether this task's approval may hold the front of the merge line."""
+    """Whether this task's approval may hold the front of the merge line: never while a hold
+    or the review's stop waits on the task."""
     landing = record.landing
     if landing is None or record.task.hold is not None:
+        return False
+    if review_run.stop(landing) is not None:
         return False
     return landing.accepted is None and waits(record) and not stopped(record)
 

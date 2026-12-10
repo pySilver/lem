@@ -6,6 +6,10 @@ its floor at the least; or once two rounds were used, or two attempts in a row w
 then the request goes on to the owner, not green. It covers the tip it read, and the commits
 `file` made after it, which only add the backlog items of its defects (`Checked.items_after`).
 The carry over a clean rebase is `model/landing/carry.py`'s, which the step `land-base` builds.
+The stop after review rounds that keep leaving a must-fix comes before this row and before the
+limit of two rounds (`review_stop.py`, `phases.preparing`); after the owner's answer "merge with
+the findings filed", the round it names holds the row, not green, while it covers the tip and
+meets the review floor (`stop_merged.chosen`).
 """
 
 from functools import partial
@@ -21,6 +25,10 @@ from lem.model.landing import (
     review_outside,
     review_said,
 )
+from lem.model.landing.review_must import findings as must_findings
+from lem.model.landing.review_must import refused as must_refused
+from lem.model.landing.stop_merged import answered as merge_answered
+from lem.model.landing.stop_merged import chosen
 from lem.model.landing.world import Due, Held, World
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
@@ -57,6 +65,7 @@ def unmet(record: Record, review: Reviewed | None, world: World) -> tuple[str, .
     least = review_due.floor(
         record,
         careful.reasons(record, careful.Edits(), world.feature),
+        accepted=review if merge_answered(landing) == review else None,
     )
     left = (
         f"the last one left {must_fix(review)} must-fix" if must_fix(review) else None,
@@ -74,8 +83,14 @@ def holds(record: Record, world: World) -> Held | Due:
     left = unmet(record, newest(landing), world)
     if not left:
         return Held(why="the newest review covers this change, with no must-fix")
+    merged = chosen(record, world)
+    if merged is not None:
+        # The answer covers the must-fix of this round. The review floor still holds.
+        if len(left) == 1:
+            return merged
+        return Due(step=STEP, why=left[-1])
     floor = "full" if careful_words.after_proposal(record) else None
-    gone = review_cover.gone_on(landing, left, floor=floor)
+    gone = review_cover.gone_on(review_due.after_merge(landing), left, floor=floor)
     return gone or Due(step=STEP, why=left[0])
 
 
@@ -106,6 +121,7 @@ def refused(
         ),
         partial(review_form.bar_refused, said, slug),
         partial(green_proof.refused, said, record),
+        partial(must_refused, said),
     )
     return next(filter(None, (check() for check in checks)), None)
 
@@ -135,6 +151,7 @@ def decide(
         left_out=review_said.kept(said.left_out),
         findings=outside,
         counts=review_said.counts(said),
+        must=must_findings(said),
         to_file=tuple(finding.id for finding in outside),
         lowered=review_said.kept(said.lowered),
         bar_listed=bool(said.answered) and said.lowered is not None,

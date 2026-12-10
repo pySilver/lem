@@ -23,11 +23,18 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.landing import called_line, clean_taken, following, frame, step_release
+from lem.app.landing import (
+    called_line,
+    clean_taken,
+    following,
+    frame,
+    review_repair,
+    step_release,
+)
 from lem.app.landing.world import gather
 from lem.kernel import clock
 from lem.kernel.envelope import Envelope, Next
-from lem.model.landing import feature, phases, taker, typed_tip
+from lem.model.landing import feature, phases, review_fix, taker, typed_tip
 from lem.model.landing.world import Due
 from lem.records.landing.record import Landing
 from lem.store import places
@@ -73,8 +80,12 @@ def due_now(folder: Path, slug: str, inbox_tip: str | None = None) -> Envelope:
     record = step_release.observed(workspace.state, slug)
     due, squash = due_with(workspace, record)
     step_release.reportable(record, due)
-    then = parked(record, due) or following.following(slug, due, squash=squash)
-    return asked_of(record, due, inbox_tip, then)
+    then = parked(record, due)
+    if then is None and due.step == review_fix.STEP:
+        then = review_repair.following(workspace.state, record)
+    return asked_of(
+        record, due, inbox_tip, then or following.following(slug, due, squash=squash)
+    )
 
 
 def asked_of(record: Record, due: Due, inbox_tip: str | None, then: Next) -> Envelope:

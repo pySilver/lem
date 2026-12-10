@@ -4,7 +4,10 @@ plan only or his "go alone, plan only" sets) stays `planned` with his hold on th
 place is the board's server's message in his Inbox, with the plan and the choices Build and Drop
 (`model/owner/held.py`, `kind_of`; `addons/inbox/body.py`). His build (`lem task build`) or his
 drop (`lem task move SLUG dropped`) moves the task, and the move clears the hold (`holds.left`).
-The hold names the explainer page of the plan it accepted (`stop_pages.py`).
+The hold names the explainer page of the plan it accepted (`stop_pages.py`). While the stop
+after review rounds that keep leaving a must-fix holds the task, the build waits for his answer
+to it, and `lem land stop` puts the stop's hold in this one's place
+(`model/landing/other_hold.first`).
 """
 
 from typing import TYPE_CHECKING

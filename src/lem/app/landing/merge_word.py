@@ -59,9 +59,9 @@ def unchecked(asked: Asked) -> None:
 
 
 def heard(context: Context, record: Record, intent: MergeIntent) -> Record:
-    """Note the owner's word and retire the checked intent if a careful round is due."""
+    """Note the owner's word and retire the checked intent if a new proposal is due."""
     stopped = new_call_refusal(record)
-    if stopped is not None and stopped.code != "careful-review":
+    if stopped is not None and stopped.code not in {"careful-review", "review-answer"}:
         raise stopped
     pull = context.world.pull
     shown = f"{pull.state} at {pull.head}" if pull else "no pull request"

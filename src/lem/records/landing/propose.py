@@ -129,7 +129,10 @@ class GapRound(Frozen, frozen=True, kw_only=True):
 class Standing(Frozen, frozen=True, kw_only=True):
     """The owner's merge, refused for the base, that the server carries out once the task is
     rebased and its checks pass on the new base (`merge_wakes.stands`; a safe read never covers
-    it, `merge_recheck.refusal`): the tip, the digest of the reasons it was not green, his act,
+    it, `merge_recheck.refusal`), or that his answer "merge with the findings filed" at the stop
+    after review rounds that keep leaving a must-fix gives the proposal of the change he
+    answered (`model/landing/stop_grant.py`, act `stop-answer`): the tip, the digest of the
+    reasons it was not green, his act,
     and the keys of the reasons he saw (`reason_keys`; None where the proposal he saw had none).
     The rule of his approval compares the keys (`merge_approval.stands`); the digest judges an
     approval whose keys are none or of the first form (`merge_texts.holds`). `review_seen` is

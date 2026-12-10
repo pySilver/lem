@@ -58,8 +58,8 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   closed fold at the end. It has one line for each agent, then the agents' own words. The message attaches
   the explainer page and `criteria.md`. Put a note on a line of this file to change a criterion or to ask about it.
   [One rule](when-lem-needs-you.md#your-yes-to-the-criteria) reads your answer.
-- The board server sends the other things that wait for you. These are a breaker, a plan to read,
-  a block, a fact for an investigation and a step of yours. It also sends your order when the task did not
+- The board server sends the other things that wait for you. These are a breaker, the review's
+  stop, a plan to read, a block, a fact for an investigation and a step of yours. It also sends your order when the task did not
   run with you. The message of a breaker or a plan to read opens with the line of its explainer
   page, and attaches the page. The server sends each 10 to 20 seconds after it starts to wait. An answer
   in the session before then sends nothing to your phone. The note of a task with no session can

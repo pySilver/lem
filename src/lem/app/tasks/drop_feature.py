@@ -15,8 +15,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.app.tasks import release
-from lem.app.tasks.drop import DROPPED, dropped, merged_refusal
+from lem.app.tasks import drop, release
 from lem.kernel.envelope import Envelope
 from lem.kernel.errors import Refusal
 from lem.model.task import claim, feature_drop, feature_parts, table
@@ -24,6 +23,8 @@ from lem.store import places, task_file, tasks
 
 if TYPE_CHECKING:
     from lem.app.wiring import Ports
+    from lem.records.base import Moment
+    from lem.records.record import Record
     from lem.records.task import Task
 
 
@@ -52,7 +53,7 @@ def part_dropped(
     given: Ports | None,
 ) -> feature_drop.PartDropped:
     """Drop one part, under its own step lock."""
-    moved = dropped(where, part, reason, given)
+    moved = drop.dropped(where, part, reason, given)
     return feature_drop.PartDropped(slug=part, was=moved.was, pull=pull_of(where, part))
 
 
@@ -107,12 +108,24 @@ def feature_dropped(
 ) -> table.Moved | Envelope:
     """Drop the task `slug`; a feature with each of its parts that has not ended first."""
     before = release.checked(where.state, slug, ends=True)
-    refused = table.refusal(before.task, DROPPED, None)
-    if refused is not None:
-        raise refused
+    drop.checked(before)
     found = parts_named(where, before.task)
     if not found:
-        return dropped(where, slug, line, given)
-    merged_refusal(given, where, before)
+        return drop.dropped(where, slug, line, given)
+    drop.merged_refusal(given, where, before)
     parts = parts_dropped(where, slug, found, line, given)
-    return enveloped(where, before.task, dropped(where, slug, line, given), parts)
+    return enveloped(where, before.task, drop.dropped(where, slug, line, given), parts)
+
+
+def locked(
+    where: places.Workspace, record: Record, line: str, given: Ports | None, now: Moment
+) -> table.Moved | Envelope:
+    """Drop the task under the step lock its caller holds, with its parts first."""
+    drop.checked(record)
+    found = parts_named(where, record.task)
+    if not found:
+        return drop.locked(where, record, line, given, now)
+    drop.merged_refusal(given, where, record)
+    parts = parts_dropped(where, record.task.slug, found, line, given)
+    moved = drop.locked(where, record, line, given, now)
+    return enveloped(where, record.task, moved, parts)

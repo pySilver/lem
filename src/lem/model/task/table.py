@@ -4,14 +4,19 @@ it may not.
 The landing's own statuses (`landing`, `open`, `landed`) are entered by `lem land` alone. A
 task with its landing takes no lead's state (a lead that woke late), but for `ready` with a
 start over, which only the landing's refusal names, `shaping` (the owner's standard track) and
-the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, and a
-seat's block by the owner's go on (`lem seat again`) or a drop.
+the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, a
+seat's block by the owner's go on (`lem seat again`) or a drop, and the stop after review rounds
+that keep leaving a must-fix, with its hold, with none after an update or under another hold, by
+the owner's answer or a drop. Each move of `lem task move`, of his word that starts a queued task
+and of `lem task build`, the three ways into a build, is written through `move_write.moved`, the
+one place that checks the holds and the stop for it, under the record's lock.
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
+from lem.model.landing import other_hold, review_run, review_stop
 from lem.model.task import queue
 from lem.records.base import Frozen
 from lem.records.holds import Blocked, Parked
@@ -52,7 +57,8 @@ WAKE = "a reply or a message about it that comes now is a stale wake-up: nothing
 
 
 def held_refusal(task: Task, status: Status) -> Refusal | None:
-    """Why the task's hold refuses `status`: a park, or a seat that failed."""
+    """Why the task's hold refuses `status`: a park, a seat that failed, or the stop after
+    review rounds that keep leaving a must-fix, which waits for the owner's answer."""
     hold, slug = task.hold, task.slug
     if isinstance(hold, Parked) and status != DROPPED:
         return Refusal(
@@ -67,7 +73,42 @@ def held_refusal(task: Task, status: Status) -> Refusal | None:
             "lifts that block",
             f"lem seat again {slug} on his word; a drop ends it",
         )
+    stopped = review_stop.waiting(task)
+    if stopped is not None and status != DROPPED:
+        return stop_refusal(slug, stopped.why, stopped.fix)
     return None
+
+
+def stop_refusal(slug: str, why: str, fix: str) -> Refusal:
+    """The refusal of a move while the stop after review rounds that keep leaving a must-fix
+    waits for the owner: the stop's `why`, and the way on `fix` before a drop."""
+    return Refusal(
+        "review-stop",
+        f"{slug} waits for the owner: {why}, and only his answer lifts that stop",
+        f"{fix}; a drop ends it",
+    )
+
+
+def unheld_stop(record: Record, status: Status) -> Refusal | None:
+    """The stop's refusal of every move but a drop while the rule stops the task and its hold
+    is not on it, also for a task a move took out of its landing: with no hold after an update
+    across the third round, or with the owner's wait for his read of the plan, until
+    `lem land stop` puts the stop's hold on, which the way on names; and with another hold
+    that comes first (`other_hold.first`) and that the move does not refuse itself, as a red
+    base's block, which `lem land next` names. A move to the status the task is in passes under
+    that other hold: it lifts the hold, the way on of a red base's block, and starts nothing."""
+    task = record.task
+    found = review_run.stop(record.landing) if record.landing else None
+    if found is None or status == DROPPED or held_refusal(task, status) is not None:
+        return None
+    slug = task.slug
+    other = other_hold.first(task, review_stop.waiting(task))
+    if other and status == task.status:
+        return None
+    fix = f"lem land stop {slug} puts the stop's hold back for the owner's answer"
+    if other:
+        fix = f"lem land next {slug} names the way on of the hold that comes first"
+    return stop_refusal(slug, review_stop.hold_of(slug, found, task.since).why, fix)
 
 
 def landing_refusal(
@@ -129,7 +170,8 @@ def refusal(task: Task, status: Status, start_over: str | None) -> Refusal | Non
 def gate(record: Record, status: Status, every: tuple[Record, ...]) -> Refusal | None:
     """The refusals that read past the task: a queue a move may not go around (the owner's
     word or the end of the task it waits for lifts it), and a track that no longer changes
-    once the task's pull request exists."""
+    once the task's pull request exists. The stop with no hold on the task is
+    `move_write.moved`'s."""
     task = record.task
     if task.status == "queued" and status in {"shaping", "building"}:
         return queue.behind(task, every)

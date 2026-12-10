@@ -80,7 +80,7 @@ def ordered(delivery: Delivery, steps: Actions, look: Look) -> list[Call]:
 
 
 def recovered(delivery: Delivery, look: Look, entry: Entry) -> None:
-    """Send the pending plan message `entry` again with its first payload and key, which
+    """Send the pending message `entry` again with its first payload and key, which
     gives the first message when the Inbox took it, then withdraw the message of that receipt;
     a send that fails keeps the entry for the next look (`rules.pending`)."""
     delivery.send(entry)

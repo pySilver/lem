@@ -36,6 +36,7 @@ from lem.model.landing import (
     review_said,
 )
 from lem.model.landing.bar import Found
+from lem.model.landing.review_must import Must
 from lem.model.landing.review_said import Judged, Named, Outside, Said
 from lem.model.landing.world import Due, Held
 from lem.records.journal.landing import CarefulMissed, ReviewRound
@@ -77,6 +78,12 @@ OUT = Outside(
     why="a reader of the code meets it",
 )
 DEFECT = {"where": "a.py:f", "title": "f drops a line", "what": "f(2) gives 1"}
+# The must-fix of a lowered bar whose reason does not hold.
+SKIP = Must(
+    where="tests/test_login.py",
+    title="the test of the expired token is skipped",
+    what="the skip has no reason, and the expired token still reaches the login",
+)
 
 
 def said(**fields: object) -> Said:
@@ -88,6 +95,7 @@ def said(**fields: object) -> Said:
         kind="read",
         answered=("claude",),
         lowered=(),
+        must=(),
         careful=False,
         careful_why="it reaches no topic",
     )
@@ -144,6 +152,7 @@ def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> Non
         "answered",
         "silent",
         "must_fix",
+        "must",
         "should",
         "nit",
         "outside",
@@ -155,6 +164,8 @@ def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> Non
     } == keys
     assert outside == {"where", "title", "what", "bar", "why", "open"}
     assert outside - {"bar"} <= told | {"where", "title", "what"}
+    must = {field.encode_name for field in msgspec.structs.fields(Must)}
+    assert must == {"where", "title", "what"} <= told
     judged = {field.encode_name for field in msgspec.structs.fields(Judged)}
     assert judged == {"evidence", "shows", "why"} <= told
     bar = {field.encode_name for field in msgspec.structs.fields(Found)}
@@ -868,7 +879,14 @@ def test_the_review_s_list_of_lowered_bars_is_decoded_and_kept() -> None:
         "why": "attic/old.py tests a module the change deletes",
     }
     # the reason that does not hold is the review's one must-fix
-    worded = decoded({**form, "bar": [WEAKER, moved], "must_fix": 1})
+    worded = decoded(
+        {
+            **form,
+            "bar": [WEAKER, moved],
+            "must_fix": 1,
+            "must": [msgspec.to_builtins(SKIP)],
+        }
+    )
     made = review.decide(fresh(), world(), worded, FACTS)
     assert not isinstance(made, Refusal)
     assert made.bar_listed
@@ -942,10 +960,12 @@ def test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused()
         (
             "bar",
             "the record does not hold the reason of 1 lowered bar(s) and counts 0 must-fix: each reason that does not hold is a must-fix",
-            "count each lowered bar whose reason does not hold in `must_fix`, and name it in review-N.md as a must-fix with its file and line",
+            "count each lowered bar whose reason does not hold in `must_fix`, list it in `must`, and name it in review-N.md as a must-fix with its file and line",
         )
     )
-    counted = review.decide(fresh(), world(), said(lowered=(found,), must_fix=1), FACTS)
+    counted = review.decide(
+        fresh(), world(), said(lowered=(found,), must_fix=1, must=(SKIP,)), FACTS
+    )
     assert isinstance(counted, Reviewed)
     reasoned = said(
         lowered=(replace(found, holds=True, reason="the gateway tests it"),)
@@ -959,7 +979,9 @@ def test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decid
     # the review does not hold a skip and counts it a must-fix; then the base conflicts in
     # another file and a builder resolves it
     found = msgspec.convert(WEAKER, Found)
-    first = review.decide(fresh(), world(), said(lowered=(found,), must_fix=1), FACTS)
+    first = review.decide(
+        fresh(), world(), said(lowered=(found,), must_fix=1, must=(SKIP,)), FACTS
+    )
     assert isinstance(first, Reviewed)
     resolution = Resolution(files=("a.py",), before=TIP, after=OTHER, base=BASE)
     record = task(**{**PREPARED, "reviews": (first,), "resolution": resolution})
@@ -1286,7 +1308,9 @@ def test_a_review_with_findings_cannot_be_recorded_as_silent(
 def test_a_round_keeps_the_profiles_and_finding_counts_it_reported() -> None:
     ran = Named(name="security", why="the change reads a token")
     left = Named(name="docs", why="the change has no prose")
-    form = said(kind="round", ran=(ran,), left_out=(left,), must_fix=1, should=2)
+    form = said(
+        kind="round", ran=(ran,), left_out=(left,), must_fix=1, must=(SKIP,), should=2
+    )
     made = review.decide(fresh(), world(), form, FACTS)
     assert not isinstance(made, Refusal)
     assert [(one.name, one.why) for one in made.ran] == [
