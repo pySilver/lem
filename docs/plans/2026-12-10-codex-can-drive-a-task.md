@@ -169,7 +169,16 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      server.
    - `skills/lem/harness/codex.md`, rewritten for agterm from the cut's text: every capability of
      `skills/lem/harness/README.md`, with no Herdr. Its `spawn-builder` is `lem seat run`;
-     `run-in-background` says that a Codex lead waits for the command in its turn; Lem's lines and
+     `run-in-background` says that a Codex lead runs the command as a background process of its
+     shell tool (`unified_exec`, stable and on in codex-cli 0.176.0, `codex features list`) and
+     looks at it again while its turn goes on, never in one call that blocks until the command
+     ends. Each look returns to the model, and a message the owner types while the turn runs
+     joins the turn there (`steer`, on in the same list). So while `lem ask page` waits, his
+     typed answer reaches the lead at its next look; the lead runs `lem ask took`, which closes
+     the page, and the page command ends (`skills/lem/harness/claude-code/ask-owner.md`, "The
+     page at the Mac"). This rests on the two flags and is not run yet: task 6 types one answer
+     in the terminal while a page of the Codex lead is open, and records that it was taken.
+     Lem's lines and
      the plan talk's mail arrive through the agterm mailbox recipe, and the talk's mail stays
      between the defender and the reviewer. It names the date and the Codex and agterm versions
      of the trial of task 6, which writes them.
