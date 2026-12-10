@@ -197,7 +197,9 @@ says; a tester of a later release takes the marks as they are.
    with "The fast track"), so each path asks it once. It asks "I read this as one plain change,
    not careful: the fast track. Go? (y / n / careful)", unless the record already holds his
    answer to it (a decision of his on `whether the task is careful` in `lem decisions list
-   SLUG`). Each answer is logged with `lem decisions log --by owner`, so the pull request's fold of
+   SLUG`). With his careful word on record (his "make it careful" before the turn), the line is not
+   asked: the session says one line, "SLUG: careful by your word. One agent, the full review, then
+   your merge.", and the builder starts (decision 19, question 1 of the talk). Each answer is logged with `lem decisions log --by owner`, so the pull request's fold of
    his decisions (`src/lem/app/landing/pr_folds.py:blocks`, `found.by == "owner"`) lists it: "y"
    as the track `fast track` and careful `not careful`; "careful" as `careful until its merge`
    (the one builder stays); "n" takes the standard track as `/lem standard-track` does today,
