@@ -101,9 +101,10 @@ says; a tester of a later release takes the marks as they are.
    `src/lem/board/inputs/ways.py`. `skills/lem/templates/breaker.md`'s callout offers help and
    drop (task 4). A breaker document written by the release before keeps its words: it is that
    breaker's record, and `src/lem/addons/inbox/breaker_parts.py:opening` copies its callout as
-   it is. The Inbox question beside it offers help and drop by `body.py`, and his "park" to such
-   a breaker gets one line in the task's session that the two answers are help and drop
-   (`stages/breaker.md`, task 4). A parked task with a breaker that `lem task resume` brings back
+   it is (decision 20, question 6 of the talk). The Inbox question under it offers the document's
+   options and Drop (`src/lem/addons/inbox/breaker_ask.py:question`; Help and Drop only for a
+   document with no options, `body.py`), and his "park" to such a breaker gets one line in the
+   task's session that the answers are the options and drop (`stages/breaker.md`, task 4). A parked task with a breaker that `lem task resume` brings back
    (`src/lem/app/tasks/park.py:brought_back` gives back the `held` breaker) shows that breaker
    with the new texts. `tests/unit/cli/tree.json` follows. Tests: a parked record of 0.4.27 reads and
    resumes; a breaker question that holds "park" reads; the tree lists none of the four commands;
@@ -374,3 +375,37 @@ the fast track's one line in `stages/start.md` step 4, the careful word on recor
 
 Agreement carries no authority: the review before the pull request reads each settled position
 as a claim, not as a fact.
+
+### The ladder's picks
+
+Each design choice of the talk climbed the ladder after the talk (`stages/plan.md`, step 5), with
+the plan as the talk left it as the pick of level 1. `lem decisions list` holds each, with each
+level's answer.
+
+- **Question 9, decision 17, by the gate (checkable).** Reversed: task 1's mark names the tree and
+  doctor cases as the red ones, and the parked-record case as the two-release guard, green before
+  and after (`src/lem/app/tasks/resume.py:resumed`, `src/lem/app/tasks/park.py:brought_back`
+  already resume it on the base). Written into task 1.
+- **Question 5, decision 18, by the gate (checkable).** Reversed: a `held` row of `lem waiting`
+  takes its place from its hold, `owner: fact` (and any question past his yes) in the task's Inbox
+  thread, the shape's holds in the task's session (`docs/rulings/rulings.md`, "The board and the
+  pages for him": "A question of a task has one place, and the moment decides it."). Written into
+  task 3.
+- **Question 1, decision 19, by the personas** (developer and newcomer on Opus, both A, sure).
+  Kept: his careful word on record answers the fast track's line, which is not asked; the session
+  says one line, "SLUG: careful by your word. One agent, the full review, then your merge." The
+  gate's judge added option C (his word takes the standard track), which both personas put last.
+  Written into task 4.
+- **Question 6, decision 20, unsettled: the lead's pick stands.** Kept: a resumed 0.4.27 breaker's
+  new Inbox message copies the old document's first paragraph as written, `/lem park` in it. The
+  personas chose D (the paragraph and a line that says `/lem park` is gone); the dialectic found two
+  confirmed breaks of D (criterion 7, and the ruling "No word of a Lem before is kept"); the
+  experts split, Fable A and Astra C. The pull request is not green for this decision. Task 1's
+  line on the Inbox question is corrected with it: the question offers the document's options and
+  Drop.
+
+Found by the ladder's brief checks, for the review before the pull request, not argued in the
+talk: `/lem park SLUG` typed from habit in a session that is not the task's matches no row of
+`SKILL.md`'s table after the change, and its row "anything else" reads it as a new request
+(`skills/lem/SKILL.md`, the table's last row); and a task that began two releases back and was
+parked meets the release stop on `/lem resume`, not its breaker (`src/lem/model/task/release.py`).
