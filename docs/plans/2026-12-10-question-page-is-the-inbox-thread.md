@@ -205,15 +205,27 @@ After:
    says the new place in the owner's words of criterion 12 and keeps its quotes; its day list adds
    2026-12-10. The docs pages say the same and that the Inbox must run for a talk's page:
    `docs/when-lem-needs-you.md` ("How a task asks you", "When you leave the Mac", the close of a
-   page), `docs/flow.md` (the brainstorm's ways, line 121). The texts the agents read say it:
+   page), `docs/flow.md` (the brainstorm's ways, line 121), `docs/board.md` and `docs/phone.md`
+   (a talk's row has an Inbox link once its page is sent, which the board takes from the receipt
+   already, `board/views/panel/inbox_sent.py`, `received`), `docs/update.md` (a talk's page no
+   longer moves later), and `docs/install.md` (the Plannotator floor of task 2, and its words on a
+   talk's questions). The texts the agents read say it:
    `skills/lem/harness/claude-code/ask-owner.md` ("Its one place", "A line or a page", "The page at
-   the Mac"), `skills/lem/prompts/session.md` ("While the owner is needed"), `skills/lem/SKILL.md`
-   ("Each question has one place"), `skills/lem/stages/brainstorm.md` and
+   the Mac"), `skills/lem/harness/README.md` (the rows `ask-owner` and `inbox-reply`),
+   `skills/lem/prompts/session.md` ("While the owner is needed"), `skills/lem/SKILL.md`
+   ("Each question has one place"), `skills/lem/stages/init.md`, `skills/lem/stages/interview.md`
+   and `skills/lem/stages/new.md` (where each says a talk's question waits in the session),
+   `skills/lem/stages/brainstorm.md` and
    `skills/lem-brainstorm/SKILL.md` (the ways page goes to the task's thread and shows over the
    companion; in step 4 of the stage, a wake of the task's session for the ways page's reply while
    the companion runs is the companion's, and the task's session takes nothing for it), `skills/lem/harness/claude-code/brainstorm.md` (step 4, the mark), and the docstrings
    that say a talk's page waits in the session (`model/asks/place.py`, `placed.py`,
-   `app/asks/put.py`, `page.py`). Each changed docs page is built and looked at at the phone widths
+   `app/asks/put.py`, `page.py`, `records/asks.py`, `model/asks/kept.py`, `app/asks/inbox_first.py`).
+   The list is the defender's sweep of 2026-12-11; before its last commit the builder sweeps
+   `docs/`, `skills/`, `README.md`, `landing/` and `src/lem/` again with at least three spellings
+   ("waits in the session alone", "nothing goes to his Inbox", "a question of a talk", "of a
+   talk") and brings each text it finds under the new rule, `docs/plans/`, `docs/backlog/` and
+   `docs/rulings/history.md` aside (question 11 of the plan talk). Each changed docs page is built and looked at at the phone widths
    375, 390 and 430, a tablet's and a desktop's. Serves criterion 12.
 
 ## Decisions of the plan
