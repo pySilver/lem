@@ -216,9 +216,10 @@ file (`tests/levels.py`, `case_files`).
      own, reads the tree again, and checks that the same session is selected and its own is not.
      Its cleanup, in a `finally`, closes only the session it opened, with
      `when_unselected=False`, since the guarded close keeps a session that a red run selected; and
-     when the selected session changed, it selects the one selected before. So the builder's red
-     run, an open with no `--no-select`, takes the owner's focus for that one case and gives it
-     back.
+     only while the case's own session is the selected one, it first selects the one selected
+     before (decision 5). So the builder's red run, an open with no `--no-select`, takes the
+     owner's focus for that one case and gives it back, and a session he clicked himself during
+     the case stays his pick.
 
    C178 and C179 reuse `tests/contract/suites/plannotator.py` (`InboxContract`,
    `SessionInboxContract`) where they fit; no test imports that suite today, and its docstrings
@@ -344,6 +345,14 @@ The chart of "How it works" (questions 3, 4). Decision 1 and "What it does not v
 4. **C173 and C174 test the task's ask and the server's own entries.** Both send to his phone by
    two paths (`app/asks/send.py` and `addons/inbox/delivery.py`); a row on one path alone leaves
    the other free to send twice.
+
+5. **C183's cleanup gives back only a focus the case took.** It selects the session selected
+   before the open only while the case's own session is the selected one, never over a session
+   the owner clicked during the case. The plan talk's question 2 closed as a design choice
+   between this and a select back after any change of the selection; the question gate settled
+   it by `docs/rulings/rulings.md`, "A task's session, and whether he is there": "A session that
+   Lem opens never takes the focus, also when it asks him a question." Its lines after say "Only
+   his own act selects a session", which the select back after any change would override.
 
 ## What it does not verify
 
