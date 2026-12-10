@@ -7,11 +7,11 @@ from datetime import timedelta
 
 from fakes.records import MOMENT, record
 from lem.app.sessions.acts import Open, Wake
-from lem.board.views import owed
-from lem.board.views.panel import keyline
+from lem.board.views import owed, standing
+from lem.board.views.panel import head
 from lem.board.views.world import Seen
 from lem.model.task import holds
-from unit.board.views.small import gone, world
+from unit.board.views.small import gone, live, world
 
 QUEUED = "export-notes-in-order"
 BEFORE = "gift-note-in-export"
@@ -36,10 +36,12 @@ def opened(why: str) -> Open:
 
 
 def key_text(*tasks: Seen) -> str | None:
-    """The key line of the queued task in the world of `tasks`, with its rows."""
+    """The key line of the header of the queued task's panel in the world of `tasks`, with its
+    rows."""
     seen = world(*tasks)
     task = owed.seen(seen, QUEUED)
-    line = keyline.key_line(seen, task, owed.of_task(seen, QUEUED))
+    rows = owed.of_task(seen, QUEUED)
+    line = head.head(seen, task, rows, standing.standing(task, rows)).key_line
     return None if line is None else line.text
 
 
@@ -83,3 +85,12 @@ def test_criterion_1_no_session_row_until_the_server_gave_its_turn() -> None:
 def test_a_queue_wake_before_the_task_was_queued_again_is_no_turn() -> None:
     old = Wake(at=MOMENT - timedelta(minutes=1), session="S1", why="queue")
     assert owed.of_task(world(before("landed"), queued(old)), QUEUED) == ()
+
+
+def test_the_panel_names_no_runs_wait_once_the_server_gave_its_turn() -> None:
+    """The task stays queued while its session, opened for its turn, starts it."""
+    task = record(QUEUED, status="queued", after=(BEFORE,))
+    started = Seen(record=task, session=live(), acts=(opened("queue"),))
+    assert key_text(before("landed"), started) != (
+        "It starts when no checks or test runs wait on this Mac"
+    )

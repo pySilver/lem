@@ -2,11 +2,13 @@
 does in it with where he answers, else what its landing waits for, else, for a queued task,
 the task it starts after, or, once each task before it landed or was answered and no hold holds
 it, the runs that wait on the Mac, since the board's server gives it its turn only when no
-checks or test runs wait in the load line and it has no hold (`board/duties/queue.py`); the
-header's fact "Waits for" and its key line say it."""
+checks or test runs wait in the load line and it has no hold (`board/duties/queue.py`); nothing
+once the server gave that turn, while its session starts it. The header's fact "Waits for" and
+its key line say it."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
+from lem.app.owner import sessions
 from lem.board.inputs.names import title_of
 from lem.board.views import telling, words
 from lem.board.views.panel import pulls
@@ -46,7 +48,13 @@ def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
     if landing is not None:
         return Waiting(text=landing, yours=False)
     task = record.task
-    if task.status != "queued" or not task.after:
+    # A queued task whose turn the server gave waits for nothing: it stays queued until its
+    # session moves it.
+    if (
+        task.status != "queued"
+        or not task.after
+        or sessions.turned_of(record, seen.acts)
+    ):
         return None
     if after_ended(world, seen):
         # The server gives no turn to a task with a hold, so its park or block says it.
