@@ -1,10 +1,11 @@
 """`lem session close`: put the close of a task's session on record, then close it.
 
-Never a session the owner has selected: refused, or with `when_unselected` waited for until he
-has left it. With a session named, only one that Lem opened for the task, an older one too, since
-a handoff closes the one before it. The record comes first, since a session that closes itself
-ends with this command; a session the terminal no longer has is put on record as closed and given
-as not closed by Lem. A close that waits ends with no close and no record when the session is
+Never a session the owner has selected: refused, or with `when_unselected` waited for until he has
+left it. Never a session the terminal gives no selected mark for: refused, before any record
+(`seen.Unmarked`). With a session named, only one that Lem opened for the task, an older one too,
+since a handoff closes the one before it. The record comes first, since a session that closes
+itself ends with this command; a session the terminal no longer has is put on record as closed and
+given as not closed by Lem. A close that waits ends with no close and no record when the session is
 woken while it waits (a queued task's `lem: SLUG queue`): it has work again, and the close of its
 next change of phase or of its end is the one that closes it. A close for a handoff is refused,
 before any record, while no session of the task opened after the one it closes and the task does
@@ -102,7 +103,8 @@ def once(
 ) -> bool | None:
     """One look and, when nobody looks at the session, its close: whether Lem closed it, False
     when the terminal had it no more, None when the owner looks at it and the close waits."""
-    pane = seen.listed(here).get(session.upper())
+    listed = seen.listed(here).get(session.upper())
+    pane = seen.marked(listed, session)
     if pane is not None and pane.selected:
         closing.refuse_or_wait(session, pane.name, pause)
         return None

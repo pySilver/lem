@@ -6,8 +6,11 @@ A session's `foreground` is the argv of its main pane's program, left out while 
 pane; `realized` is false while agterm has not drawn the pane; `surfaces` name its panes, the left
 one a message reaches. A session attached from another Mac names that Mac's ssh destination in
 `remoteHost` and its id there in `remoteSessionID` (the second is in no reference: read in the
-strings of agterm's app on 2026-11-27, beside `remoteHost` in the node's keys). The pages in a
-session's overlay slots are `htmlOverlays`, each with its page id (`id`); a session another Mac
+strings of agterm's app on 2026-11-27, beside `remoteHost` in the node's keys). A session with no
+`active` key has no selected mark (`None`), never "not selected": agterm gave `active` on 70 of 70
+sessions (`agtermctl tree --json`, read 2026-12-10), and the stand-in of the tests writes none on
+`session new`; each close refuses such a session (`app/sessions/seen.py`, `Unmarked`). The pages in
+a session's overlay slots are `htmlOverlays`, each with its page id (`id`); a session another Mac
 presents names it in `presenters` (`presenter: true`), and a page opened over it there is listed
 here with `remote: true` (agterm's reference, "tree" and "Remote sessions"; read on the Mac mini's
 tree on 2026-12-04). Keys Lem does not read are read past.
@@ -34,7 +37,7 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
     id: str
     name: str | None = None
     cwd: str | None = None
-    active: bool = False
+    active: bool | None = None
     foreground: tuple[str, ...] | None = None
     realized: bool | None = None
     surfaces: tuple[Surface, ...] = ()

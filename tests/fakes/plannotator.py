@@ -7,18 +7,21 @@ the port's rules that need no program: the heading of its own, and no Inbox call
 does not run, with the adapter's code.
 
 Its Inbox holds the rules a run of Plannotator 0.29.18 showed on 2026-12-04, in a data folder of
-its own (`tests/contract/test_plannotator.py`): a message is filed under the session the shell
-names (`session`), a second send with the same idempotency key returns the first message, and
-the same key with another body is refused; each question block gets a key in its message, and
-`supersedes` makes a question `superseded` while it is open or picked, and leaves a sent one as it
-is. A thread gives each message's attachments by their paths, as `read_thread` does, and the
-moment the Inbox took each message (`created_at`): the fake's clock, a minute later for each
-message, or the moment the test gives the owner's reply. The owner's reply is `owner_reply`; his
-answers sent in a reply are `owner_answers`, which the thread then gives each question as the
-Inbox's record does (`state` `sent`, its `answer` and the reply that sent it), and his pick not
-yet sent is `owner_picks`. The list of the threads (`listed`) gives each thread by its name, the
-owner's last message in it, newest activity first, up to the limit asked, and keeps each limit
-asked (`lists`).
+its own (`tests/contract/test_plannotator.py`, read at 2b0b24b0c; of those rules, only row C179
+of `tests/journeys/test_real_inbox_and_terminal.py` runs the second send now): a message is
+filed under the session the shell names (`session`), a second send with the same idempotency key
+returns the first message, and the same key with another body is refused; so `messages` holds
+each message once, and `sends` holds each call of `send` as it came, one that returned the first
+message or was refused too, which is how a case tells a second send from a second message; each
+question block gets a key in its message, and `supersedes` makes a question `superseded` while
+it is open or picked, and leaves a sent one as it is. A thread gives each message's attachments
+by their paths, as `read_thread` does, and the moment the Inbox took each message
+(`created_at`): the fake's clock, a minute later for each message, or the moment the test gives
+the owner's reply. The owner's reply is `owner_reply`; his answers sent in a reply are
+`owner_answers`, which the thread then gives each question as the Inbox's record does (`state`
+`sent`, its `answer` and the reply that sent it), and his pick not yet sent is `owner_picks`.
+The list of the threads (`listed`) gives each thread by its name, the owner's last message in
+it, newest activity first, up to the limit asked, and keeps each limit asked (`lists`).
 
 It names the records that step 3 of the plan of 2026-12-03 adds to the port (`Asked`,
 `Attachment`, `ThreadAnswer`, `ThreadQuestion`) through their modules, so that a case of that
@@ -66,6 +69,7 @@ class FakePlannotator:
     pages: list[tuple[Page, str, bool]] = field(default_factory=list)
     stopped: list[Page] = field(default_factory=list)
     messages: list[tuple[Sent, Message]] = field(default_factory=list)
+    sends: list[Message] = field(default_factory=list)
     session: str | None = None
     tailnet: str | None = None
     posts: list[tuple[str, ThreadMessage]] = field(default_factory=list)
@@ -128,6 +132,7 @@ class FakePlannotator:
             )
 
     def send(self, message: Message) -> Sent:
+        self.sends.append(message)
         self.running()
         key = message.idempotency_key
         first = next(

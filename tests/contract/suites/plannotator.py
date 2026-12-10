@@ -4,12 +4,10 @@ thread gives, what a send from a shell that names a session gives
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, task 3), and what every call does when no
 Inbox runs.
 
-The fake passes it (`tests/contract/test_fakes.py`). The adapter passes it in
-`tests/contract/test_plannotator.py`: its pages with the installed `plannotator`, its Inbox that
-runs with the stand-in program of `tests/unit/plannotator/stand_in.py`, a send from a shell that
-names a session with an Inbox of the installed program in the case's own data folder (no case
-sends to the owner's Inbox, decision 6), and no Inbox with both the stand-in and the installed
-program.
+One case of `SessionInboxContract`, a second send with the same key, runs on the adapter with an
+Inbox of the installed program in the case's own data folder (no case sends to the owner's Inbox,
+decision 6): row C179 of `tests/journeys/test_real_inbox_and_terminal.py`, each night and before a
+release. No other test runs this suite.
 
 The owner's act on a page is what the page posts to its own endpoint (Plannotator's
 `packages/server/shared-handlers.ts`): `/api/approve`, `/api/feedback` with his note, and

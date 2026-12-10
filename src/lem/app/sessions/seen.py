@@ -59,6 +59,29 @@ class Unlisted(Refusal):
         self.said = said
 
 
+class Unmarked(Refusal):
+    """agterm listed the session `session` with no selected mark, so Lem cannot tell whether
+    the owner looks at it: a close refuses it before any record and any close."""
+
+    def __init__(self, session: str) -> None:
+        """Name the session, and the refusal of a close."""
+        super().__init__(
+            "terminal",
+            f"agterm gave no selected mark for the session {session}, so Lem cannot tell "
+            "whether the owner looks at it, and it stays open",
+            "the owner closes the session himself once he is done with it",
+        )
+        self.session = session
+
+
+def marked(pane: Pane | None, session: str) -> Pane | None:
+    """The pane of `session` as the terminal listed it, None when it did not; refused when
+    the terminal gave no selected mark for it."""
+    if pane is not None and pane.selected is None:
+        raise Unmarked(session)
+    return pane
+
+
 def panes_of(terminal: Terminal) -> dict[str, Pane]:
     """The sessions of `terminal` by id in capitals; refused when the terminal cannot say."""
     panes = terminal.sessions()

@@ -56,7 +56,9 @@ message, and `prompts/session.md` reads the state before anything else, so it go
 `lem session close SLUG [--session ID] --why ...` logs the close and then runs `agtermctl session
 close --target ID --undoable`. An `ID` is refused unless Lem opened it for that task (an older session of the
 task counts). With `--why handoff` it refuses (`no-next-session`) while no session of the task
-opened after the one it closes and the task is not `queued`. It refuses a session the owner has selected; with
+opened after the one it closes and the task is not `queued`. Before any record, it refuses
+(`terminal`) a session that `agtermctl tree --json` lists with no `active` key, since Lem cannot
+tell then whether the owner looks at it. It refuses a session the owner has selected; with
 `--when-unselected` it looks every 5 seconds (a guess) and closes it once he left it, so it runs in
 the background; a wake of that session meanwhile ends the wait with no close (`closed: false`,
 `woken: true`). `lem session list` gives each task's newest session: whether it lives, runs an
@@ -69,7 +71,8 @@ the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be 
 `ended`, the time that turn ended (null while it runs or when it cannot be told).
 
 `lem session close-job [--session ID]` closes the session of a scheduled night, retro or scan,
-which no task owns, with the same wait and the same `--undoable`. In a repository it refuses the id of a task's session,
+which no task owns, with the same wait, the same refusal of a session with no `active` key and
+the same `--undoable`. In a repository it refuses the id of a task's session,
 with the `lem session close` line; in any folder it refuses a session whose `foreground` in
 `agtermctl tree --json` is not an agent's command with `/lem night`, `/lem night N`, `/lem retro`
 or `/lem scan` as its last word: the job's script starts the agent with the prompt as its last argument, so an agent the owner
