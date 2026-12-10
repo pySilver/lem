@@ -11,9 +11,9 @@ its own (`tests/contract/test_plannotator.py`): a message is filed under the ses
 names (`session`), a second send with the same idempotency key returns the first message, and
 the same key with another body is refused; so `messages` holds each message once, and `sends`
 holds each call of `send` as it came, one that returned the first message or was refused too,
-which is how a case tells a second send from a second message; each question block gets a key in its message, and
-`supersedes` makes a question `superseded` while it is open or picked, and leaves a sent one as it
-is. A thread gives each message's attachments by their paths, as `read_thread` does, and the
+which is how a case tells a second send from a second message; each question block gets a key
+in its message, and `supersedes` makes a question `superseded` while it is open or picked, and
+leaves a sent one as it is. A thread gives each message's attachments by their paths, as `read_thread` does, and the
 moment the Inbox took each message (`created_at`): the fake's clock, a minute later for each
 message, or the moment the test gives the owner's reply. The owner's reply is `owner_reply`; his
 answers sent in a reply are `owner_answers`, which the thread then gives each question as the
