@@ -127,10 +127,22 @@ is read from the response the stream builds, or from a run whose interval the te
      (`src/lem/board/duties/memory.py:Kept`, `start_merge`, `start_clean`): a second merge of the
      same task is refused while the first runs, and a merge of another task starts; a cleanup of
      any task is refused while one cleanup runs in the workspace, and starts once it ended.
-   - C200: held by the two kept tests of `tests/unit/board/duties/test_wakes.py`,
-     `test_a_conflict_wakes_the_session_once_for_each_head` and
-     `test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is`, the second a guard that
-     `docs/rulings/history.md` names. Neither changes; each gets its red run.
+   - C200, both parts of the rule. "A wake goes once for each head" is held by two kept tests of
+     `tests/unit/board/duties/test_wakes.py`: `test_a_conflict_wakes_the_session_once_for_each_head`
+     (one wake over two ticks of the same head) and
+     `test_a_new_proposal_after_a_conflict_is_woken_again_and_another_head_never` (a new proposal
+     after the wake is woken again, so the first wake does not hold back the later ones). "After a
+     merge, an open task with no conflict gets no wake" is the ruling that
+     `test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is` guards
+     (`docs/rulings/history.md`); that test shows the code no merge, so a new case in
+     `test_server_contract.py` does: one task `landed` by a merge and one task `open` whose pull
+     request is `MERGEABLE`, in one tick of `src/lem/board/duties/conflict.py:tick`: the open task
+     gets no wake, and the landed task gets its end wake as
+     `test_a_merge_wakes_the_tasks_session_once_while_its_worktree_stays` sets it up, which shows
+     that the tick saw the merge. The three kept tests do not change. The red runs, in
+     `conflict.py:conflicted`: the check `wakes.since(...)` taken out (the first test), that check
+     read from no moment in the place of `proposed.at` (the second), and `forge.conflicts`
+     answered True (the new case and the guard).
    Serves criterion 1. Files: the new test file, and helpers in `tests/unit/board/duties/world.py`
    when a case needs one.
 4. **The load line and the server's start.** The kept tests of C201, and tests of their own:
