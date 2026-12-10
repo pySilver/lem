@@ -1,0 +1,60 @@
+# build-repair
+
+Read this part when `lem criteria red` refuses a test of the tester's because it passes on the base
+commit too or does not start there ("The report" of `stages/build.md`), and at no other time. The
+tester gets one run more to repair such tests, for the whole task: "The tester gets one more run to
+repair it, then the stop" (the owner, 2026-12-10). After it, go back to "The report".
+
+## Which tests
+
+The refusal names its first test with a problem only. Read every test of the run, each with its
+`problem`, from `task.criteria.red.tests` in the task's `task.json`
+(`.lem/state/tasks/SLUG/task.json`), and take each test of the tester's whose problem is that it
+passes on the base commit too or does not start there. A test whose problem names files the branch
+changed that were laid over the base is a fault of its line, which you correct first, as "The
+report" says; take it only when the check refuses it again with its line corrected.
+
+A test that fails on the branch is no test of the repair run: its problem stops at the branch, so
+the check never read it on the base. It goes the way of step 5 of `stages/build.md`, or, when it
+passes in the task's worktree only, it needs `checks.setup`, as "The report" says. A base refusal
+that such a failure hid comes up at the check after its repair: act on one refusal at a time, so
+that the repair run takes each test only once it passes on the branch.
+
+## The repair run
+
+One run, at the check whose refusal names such a test, for every such test of that check's
+record. The task had its repair run when `reports/tests-repair.md` is in the task directory: then
+go to "After the repair run".
+
+Start the tester (`lem-tester`) through `spawn-builder`. Its brief has the lines of the tester's
+briefs of `stages/build.md`, with the report file `reports/tests-repair.md`, and adds:
+
+- the line `the repair run`;
+- each refused test with its criterion, its line in the plan and the check's `problem` word for
+  word;
+- the refusal's line as the check printed it;
+- the run's `run_without`, when it names a file;
+- the job in one sentence, so that a project's own tester that knows only runs 1 and 2 can do it:
+  make each refused test fail on the base commit for its criterion's reason (rule 1 of "The rules
+  of a test"), change no file of the application, and report each test's old line and new line.
+
+As it starts, run `lem --repo WORKTREE task span SLUG builder start --job "the tests"`, and when it
+replies, the same with `end`.
+
+## When it replies
+
+Read `reports/tests-repair.md`. Replace each refused test's line under its criterion in the plan
+with the new line the report gives for it, and keep every other line. Commit that, and run
+`lem criteria record SLUG` and then `lem criteria red SLUG` again.
+
+## After the repair run
+
+A test of the tester's that the check refuses because it passes on the base commit too or does
+not start there, a repaired one or any other, gets no other agent: trip the breaker with the cause
+`criteria` (`stages/breaker.md`). The second check replaced the record and the output files of the
+first, so its document holds each refused test with its criterion, the first check's `problem`
+and refusal's line from `reports/tests-repair.md`, and the second check's `problem` from the
+record and refusal's line as the check printed it. For a test that was not in the repair run, it
+says so in place of the first check's lines. The owner's help says who edits the test.
+
+A test that fails on the branch after the repair run goes the way of step 5 of `stages/build.md`.
