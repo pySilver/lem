@@ -10,21 +10,26 @@ repair it, then the stop" (the owner, 2026-12-10). After it, go back to "The rep
 The refusal names its first test with a problem only. Read every test of the run, each with its
 `problem`, from `task.criteria.red.tests` in the task's `task.json`
 (`.lem/state/tasks/SLUG/task.json`), and take each test of the tester's whose problem is that it
-passes on the base commit too or does not start there. A test whose problem names files the branch
-changed that were laid over the base is a fault of its line, which you correct first, as "The
-report" says; take it only when the check refuses it again with its line corrected.
+passes on the base commit too or does not start there. When it passes on the base too, its problem
+names each file of its line that the branch changed, and a test file of the tester's is always
+among them: that alone is no fault of the line. The line is at fault only when a file it names
+carries the change and not the test, or when it lacks a file of the run's `run_without` that the
+test needs. You correct such a line first, as "The report" says, and take the test only when the
+check refuses it again with its line corrected. A test whose line has no such fault takes the
+repair run at once.
 
-A test that fails on the branch is no test of the repair run: its problem stops at the branch, so
-the check never read it on the base. It goes the way of step 5 of `stages/build.md`, or, when it
-passes in the task's worktree only, it needs `checks.setup`, as "The report" says. A base refusal
-that such a failure hid comes up at the check after its repair: act on one refusal at a time, so
-that the repair run takes each test only once it passes on the branch.
+A test that fails on the branch is no test of the repair run: its `problem` names the branch
+failure only, though the record keeps its exit on the base (`on_base`). It goes the way of step 5
+of `stages/build.md`, or, when it passes in the task's worktree only, it needs `checks.setup`, as
+"The report" says. When such a test of the tester's has an `on_base` of 0, or of 126 or 127, its
+repair brings it to the same refusal: repair it first, and start the repair run at the check after
+that repair, so that the repair run takes each test only once it passes on the branch.
 
 ## The repair run
 
-One run, at the check whose refusal names such a test, for every such test of that check's
-record. The task had its repair run when `reports/tests-repair.md` is in the task directory: then
-go to "After the repair run".
+One run, at the first check whose record has such a test and no repair that "Which tests" puts
+first, for every such test of that check's record. The task had its repair run when
+`reports/tests-repair.md` is in the task directory: then go to "After the repair run".
 
 Start the tester (`lem-tester`) through `spawn-builder`. Its brief has the lines of the tester's
 briefs of `stages/build.md`, with the report file `reports/tests-repair.md`, and adds:
@@ -50,7 +55,8 @@ with the new line the report gives for it, and keep every other line. Commit tha
 ## After the repair run
 
 A test of the tester's that the check refuses because it passes on the base commit too or does
-not start there, a repaired one or any other, gets no other agent: trip the breaker with the cause
+not start there, a repaired one or any other, gets no other agent once its line holds no fault of
+"Which tests" (a fault of its line you correct first, as there): trip the breaker with the cause
 `criteria` (`stages/breaker.md`). The second check replaced the record and the output files of the
 first, so its document holds each refused test with its criterion, the first check's `problem`
 and refusal's line from `reports/tests-repair.md`, and the second check's `problem` from the
