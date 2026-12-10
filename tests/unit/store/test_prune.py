@@ -18,7 +18,7 @@ from msgspec.structs import replace
 from fakes.records import MOMENT, record
 from lem.kernel.errors import Refusal
 from lem.records.journal.task import StateNoted, Summary
-from lem.store import tasks
+from lem.store import guard, tasks
 from lem.store.retention.run import pruned
 
 if TYPE_CHECKING:
@@ -200,9 +200,9 @@ def row_c091_a_live_tasks_experts_and_dated_panels_stay_and_an_ended_tasks_panel
     ]
 
 
-def row_c091_a_live_task_of_a_newer_release_keeps_its_panel(tmp_path: Path) -> None:
+def row_c091_an_ended_task_of_a_newer_release_keeps_its_panel(tmp_path: Path) -> None:
     state = state_of(tmp_path)
-    made = record(LIVE, status="building", since=MOMENT)
+    made = record(LIVE, status="landed", since=MOMENT)
     tasks.create(state, replace(made, release="99.0.0"))
     panel(state, f"{DAY}-{LIVE}")
 
@@ -227,7 +227,7 @@ ROWS: tuple[Callable[[Path], None], ...] = (
     row_c090_a_state_folder_that_is_a_link_is_refused_and_its_target_stays,
     row_c090_a_link_to_a_path_outside_the_state_folder_stays_with_its_target,
     row_c091_a_live_tasks_experts_and_dated_panels_stay_and_an_ended_tasks_panel_goes,
-    row_c091_a_live_task_of_a_newer_release_keeps_its_panel,
+    row_c091_an_ended_task_of_a_newer_release_keeps_its_panel,
     row_c091_a_task_whose_record_does_not_read_keeps_its_panel,
 )
 
@@ -237,3 +237,34 @@ ROWS: tuple[Callable[[Path], None], ...] = (
 )
 def test_prune(row: Callable[[Path], None], tmp_path: Path) -> None:
     row(tmp_path)
+
+
+@pytest.mark.parametrize(
+    "link_at", ("tasks", f"tasks/{LIVE}", f"tasks/{LIVE}/task.json")
+)
+def test_prune_keeps_panels_when_the_task_record_is_behind_a_link(
+    link_at: str, tmp_path: Path
+) -> None:
+    state = state_of(tmp_path)
+    guard.writable(state)
+    outside = tmp_path / "outside"
+    landed(outside, LIVE)
+    link = state / link_at
+    link.parent.mkdir(parents=True, exist_ok=True)
+    link.symlink_to(outside / link_at)
+    kept = panel(state, f"{DAY}-{LIVE}")
+    unrelated = panel(state, f"{DAY}-another-task")
+    expert = written(
+        state / "experts" / f"{DAY}-101500-which-format" / "brief.md", "brief\n"
+    )
+    aged(tmp_path)
+    before = tree_of(outside)
+
+    swept = pruned(state, KEEP, ".lem/settings.toml", NOW, dry=False)
+
+    assert (kept / "answers.md").is_file()
+    assert unrelated.exists() == (link_at == "tasks")
+    assert not expert.exists()
+    assert link.is_symlink()
+    assert link_at in {one.path for one in swept.skipped}
+    assert tree_of(outside) == before

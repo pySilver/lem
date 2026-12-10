@@ -6,7 +6,8 @@ only when its record reads, this Lem may write it, and it says landed, answered 
 task folder whose record does not read, or that a newer release or another form wrote, may be
 live, so its panels stay until a Lem that reads it says it ended. This is why the set is taken
 from the folder names under `tasks/` and not from `old.records_of`, which leaves those tasks
-out. A shorter slug that is live keeps the panels of a longer one too: in doubt a panel stays.
+out. A linked task folder counts as live, and a linked `tasks/` folder leaves all panels in place.
+A shorter slug that is live keeps the panels of a longer one too: in doubt a panel stays.
 """
 
 from typing import TYPE_CHECKING
@@ -30,6 +31,8 @@ def unowned(top: Path, entries: list[Path]) -> list[Path]:
     """The panel folders of `entries` that no task of the state folder `top` that has not
     ended owns."""
     slugs = live(top)
+    if slugs is None:
+        return []
     return [entry for entry in entries if not owned(entry.name[DAY:], slugs)]
 
 
@@ -39,13 +42,19 @@ def owned(rest: str, slugs: frozenset[str]) -> bool:
     return any(named.startswith(f"{slug}-") for slug in slugs)
 
 
-def live(top: Path) -> frozenset[str]:
-    """The names of the task folders of `top` whose record does not read as ended."""
+def live(top: Path) -> frozenset[str] | None:
+    """The names of the task folders whose record does not read as ended, or None when
+    `tasks/` is a link and even the names are unknown."""
     folder = top / TASKS
+    if folder.is_symlink():
+        return None
     if not folder.is_dir():
         return frozenset()
-    names = [one.name for one in folder.iterdir() if one.is_dir()]
-    return frozenset(name for name in names if not ended(top, name))
+    return frozenset(
+        one.name
+        for one in folder.iterdir()
+        if one.is_symlink() or (one.is_dir() and not ended(top, one.name))
+    )
 
 
 def ended(top: Path, name: str) -> bool:
