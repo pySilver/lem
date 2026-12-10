@@ -76,8 +76,11 @@ flowchart TD
    answer.** In `skills/lem/stages/new.md`:
    - "Open the task", step 3, the paragraph of `--auto`: before `lem task open`, the session where
      he typed the line reads whether his words (or the ticket's text, for a ticket) put the task
-     after another task, the same read as step 1 of "The request" gives, against `lem task list`.
-     A task that landed or was answered fits too: it met the order, as step 1 says. The read
+     after another task, the same read as step 1 of "The request" gives, against `lem task list
+     --ended`: with no `--ended` the list leaves out each task that landed, was answered or was
+     dropped (`src/lem/app/tasks/listing.py`, `listed`; `model/task/claim.py`, `ENDED`). A task
+     that landed or was answered fits too: it met the order, as step 1 says, and adds no wait; a
+     dropped one fits, and step 7 queues the task after it for his word, as today. The read
      takes each task his order names on its own ("after gift-note-in-export and export-notes
      land" names two). Each name that fits one task or more: the task's session queues it after
      each of them (criterion 5). When every name fits, the open goes on as today. A name that fits
@@ -100,7 +103,11 @@ flowchart TD
      with `--after` puts no hold (`src/lem/model/task/read.py`, `read`); it holds the task for
      him in his Inbox (task 1, criterion 4), and his answer gives the read again with `--after`
      for each task that fits and the one he named; the sentence "when none fits, the read takes no order" goes. The line
-     "`--order` with no `--after` ... is for a task that runs with him only" goes too.
+     "`--order` with no `--after` ... is for a task that runs with him only" goes too. Step 1's
+     sentence "X is a task that `lem task list` lists" says `lem task list --ended`, for both
+     ways a task runs: the same step already counts a task that landed or was answered as a fit,
+     and the list it names hides those, so the session's read and the open's read find the same
+     tasks.
    - Step 7, where it says how a hold on the order ends, and `prompts/session.md`, "What comes
      next", the owner's hold on the order: an autonomous task asks nothing itself, and says in one
      line that the question waits in his Inbox. His reply to the server's message is the answer,
