@@ -1,0 +1,172 @@
+# A talk moves to the Inbox when the owner is away from the Mac
+
+careful: yes, because the change moves a question of the owner to another place by itself (the topic "A decision that is the owner's is taken without him": an answer lost or taken twice) and rewrites his ruling that a question has one place and none moves by itself (the topic "A change bends a ruling of the owner"), which Part 6 of his plan of 2026-12-07 changes in his words.
+
+Part 6 of `.claude/reviews/2026-12-07/plan-one-contract.md`, which the owner approved on 2026-12-07.
+His words: "Being away from computer and away from agterm are two different things. We want to
+move disucssion to inbox when I am away from computer." And: "Ok, we can battle test it and adjust
+when needed."
+
+## Acceptance criteria
+
+Size: full, because the change reaches the board server's Inbox pass, the record of the owner's questions, the page over a session, the session's texts and a ruling.
+
+1. When nobody used this Mac's keyboard or mouse for 10 minutes, Lem moves the open questions of each task that waits for the owner in its session to that task's thread in this Mac's Plannotator Inbox, which he reads on his phone, and closes the page over the session.
+   1. The task gift-note-in-export waits in its interview: a page over its session holds three questions.
+   2. Nobody touches the Mac's keyboard or mouse for 10 minutes.
+   3. Within one pass of the board server (about 10 seconds), the page closes, and the thread gift-note-in-export in the Inbox holds one message with the three questions.
+2. When this Mac's screen stays locked for 1 minute, the open questions move the same way, even when the last key or mouse input came less than 10 minutes before.
+   1. The owner answers the first of three questions of gift-note-in-export's interview.
+   2. He locks the screen at 14:00.
+   3. At 14:01 the screen is still locked.
+   4. Within one pass, the two open questions are in the thread gift-note-in-export.
+3. One pass moves every task that waits in a talk, with one message for each task, never one message for each question.
+   1. The task gift-note-in-export waits on a page of three questions; the task invoice-dates waits on one question in its terminal.
+   2. The Mac becomes idle.
+   3. The same pass sends two messages: three questions in the thread gift-note-in-export, one question in the thread invoice-dates.
+4. After a move, each question has one place, the Inbox: the page over the session is closed, and the session says one line with the thread's link and that the owner may type the answer there too.
+   1. The questions of gift-note-in-export move to the Inbox.
+   2. The line in the session of gift-note-in-export: "The questions moved to your Inbox while you were away: LINK. You may type your answer here too."
+5. Lem takes the first answer the owner gives to a moved question, in the Inbox or in the session; when he answers it again in the other place, Lem says which answer stands and that he changes it by saying so in the session.
+   1. The owner answers question 2 of gift-note-in-export on his phone at 14:20.
+   2. The task takes that answer.
+   3. At 14:40 he types another answer to question 2 in the session. Lem does not take it again, and says that the Inbox answer of 14:20 stands and that he changes it by saying so in the session.
+   4. An answer typed in the session first closes the question in the Inbox, so it cannot be answered there.
+6. Nothing moves back when the owner is back: a moved question stays in the Inbox until he answers it, in the Inbox or in the session, and the talk asks nothing new while it waits.
+   1. The questions of gift-note-in-export moved to the Inbox at 14:11.
+   2. The owner unlocks the Mac at 15:00 and has not answered.
+   3. The three questions stay in the Inbox, and the session asks no new question of the interview.
+   4. He answers them in the session at 15:02.
+   5. The next question of the interview, at 15:05, opens on a page over the session.
+7. The questions of a task whose session another Mac shows in a window do not move: the Mac the task runs on cannot tell whether the owner sits at the Mac that shows it.
+   1. The task reports-export runs on the Mac mini, and the owner sees its session in a window on his MacBook.
+   2. The Mac mini's screen is locked.
+   3. The questions of reports-export stay in its session.
+   4. The owner closes that window. At the next pass the Mac mini is still idle, and the questions move to the Mac mini's Inbox.
+8. A move that fails leaves each question where it was, the next pass tries again, and the failure shows once on the board and in the board server's log, not once for each pass.
+   1. The Mac is idle, and the Inbox does not answer.
+   2. The page over the session of gift-note-in-export stays open, and nothing of it is in the Inbox.
+   3. The board shows "The questions of gift-note-in-export could not move to the Inbox: WHY", and the log has one line for it.
+   4. The passes after it try again, and add no line while the failure stays the same.
+9. The board server's log, `serve.log` in Lem's home folder, has one line for each move, with the task, the number of questions, the idle time it read and whether the screen was locked.
+   1. `lem serve: shop: moved gift-note-in-export (3 questions) to the Inbox: no input for 612 s, screen not locked`
+10. The ruling "A question of a task has one place" says that the questions of a talk move once to the Inbox when the Mac the task runs on is idle and no other Mac shows its session, and that nothing moves back.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["A pass of the board server, every 10 seconds"] --> B{"No input for 10 minutes, or the screen locked for 1 minute?"}
+  B -->|"no"| Z["Nothing moves"]
+  B -->|"yes"| C{"A task waits in a talk, in a session this Mac shows?"}
+  C -->|"no"| Z
+  C -->|"yes"| D["Its questions go to its thread: one message for the task"]
+  D --> E{"The Inbox took it?"}
+  E -->|"no"| F["The questions stay in the session, and the board shows the failure once"]
+  E -->|"yes"| G["The page closes, and the session says the thread's link"]
+  G --> H["The first answer counts: in the Inbox or typed in the session"]
+```
+
+## What the code has today
+
+Read in the worktree at 1cdc1ce84 on 2026-12-10:
+
+- A question's place is set once, when it is written: `src/lem/model/asks/place.py` (`TALK`,
+  `talk_on`, `hold_place_of`), applied by `src/lem/model/asks/placed.py`. Two fields carry it:
+  `Ask.place` (`src/lem/records/asks.py:148`, `"session"|"inbox"`) for the interview's and the
+  criteria's asks, and `OwnerHold.place` (`src/lem/records/holds.py`) for the request and the order,
+  which have no ask record: the session asks those in its terminal.
+- An ask with `place == "inbox"` and no receipt is sent by `kept.unsent`
+  (`src/lem/model/asks/kept.py:41-49`). The board server sends such asks only for a task with no
+  live session (`src/lem/addons/inbox/asks.py:78-88`, `src/lem/app/asks/carried.py`).
+- A request or order hold whose place is `inbox` gets the server's own wait message
+  (`src/lem/addons/inbox/source.py:105-113`, `shaped`).
+- A running page ends from another process only by a kill of its Plannotator program:
+  `Due(effect="stop")` (`src/lem/model/asks/owed.py:64-79`), run by `src/lem/app/asks/due.py:55-62`.
+  The `lem ask page` process sees `stopped` on record and closes its own overlay
+  (`src/lem/app/asks/page_wait.py`, `page.py:111-119`).
+- An answer is recorded only while the question is `open` (`src/lem/model/asks/answering.py:76-92`);
+  a typed answer of an Inbox ask owes a withdrawal (`src/lem/model/asks/answer_owes.py`).
+- The Inbox turn of the board server runs every 10 seconds (`src/lem/addons/inbox/schedule.py:21`,
+  `src/lem/cli/serve/inbox.py:47-59`, `src/lem/addons/inbox/workspace.py`).
+- A session another Mac presents is known by `terminal.presented`
+  (`src/lem/adapters/agterm_pages.py:78-81`).
+- Nothing reads the Mac's idle time or its lock today: no `ioreg`, `HIDIdle`, `CGSession` or
+  `ScreenIsLocked` in `src/`, `skills/`, `docs/` or `tests/`.
+- On this Mac, `ioreg -c IOHIDSystem -d 4` gives `HIDIdleTime` in nanoseconds, and
+  `ioreg -n Root -d1 -a` gives `IOConsoleUsers` with `CGSSessionScreenIsLocked` and
+  `CGSSessionScreenLockedTime` (read 2026-12-10).
+
+## Tasks
+
+1. **The away rule and the Mac's read.** A pure rule in the model, `away(idle, locked_since, now)`,
+   with the two limits as constants that name their source (the owner's plan of 2026-12-07, Slack's
+   defaults, "a first try"): 10 minutes with no input, or 1 minute locked. An adapter behind a port
+   reads `HIDIdleTime` and the console user's lock from `ioreg`; an `ioreg` that fails or gives no
+   value is a read that failed, which the caller logs, and never an idle Mac. Serves criteria 1 and 2.
+   Files: `src/lem/model/` (a module for the rule), `src/lem/ports/`, `src/lem/adapters/`, unit tests.
+2. **The move in the board server's Inbox pass.** Before the delivery of each pass, read away once
+   for the pass. When away, for each workspace and each task that runs with the owner, has a live
+   session that this Mac shows (not `presented`), and waits in a talk: flip the place of each open
+   talk ask to `inbox` (with the criteria copy attached, as `placed.criteria_kept` does for the
+   Inbox), owe a stop of each running page, and send the ask from the server, which records its
+   receipt; flip a request or an order hold to `inbox`, so that the server's own wait message
+   carries it. The message holds only the questions still open (criterion 2): today a send puts the
+   whole stored ask in the message (`src/lem/app/asks/send.py:51-62`), and the Inbox's receipt must
+   name a key for each question it holds, so the moved message and its receipt cover the open
+   questions alone. A send that fails leaves the place as it was (no flip without a receipt), and
+   the next pass tries again. The failure is a problem of the Inbox pass, which the board shows
+   already (`src/lem/addons/inbox/delivery.py:113-115`, `src/lem/board/pages/joined.py`), and it
+   writes its log line once for each change of its words, as `shown` does
+   (`src/lem/board/duties/context.py:58-67`), never once for each pass. Write one line to
+   `serve.log` for each move, with the task, the number of questions, the idle time and the lock
+   (criterion 9). Wake the session with one line when no page of the task was running,
+   so that it says the link (a page's own end says it, task 3). Keep every record form that release
+   0.4.27 reads: a new value of a closed `Literal` in a record the old release reads is a change of
+   form; check `WakeWhy` and the page's `Ended` before you add one, and use a value that exists when
+   it says the same thing. Serves criteria 1, 2, 3, 5, 7, 8 and 9. Files: `src/lem/addons/inbox/`,
+   `src/lem/app/asks/`, `src/lem/model/asks/`, `src/lem/cli/serve/inbox.py`, unit tests.
+3. **The session's side.** `lem ask page` that ends because its ask moved prints, as its `say`, the
+   line of criterion 4 with the thread's link; `lem ask show` lists a moved ask with that line, so
+   a session the server woke says it once; a page refused with `ask-in-inbox` says the same line.
+   A second answer to a moved question, typed after the Inbox answer was taken, gets the line of
+   criterion 5: which answer stands, and that he changes it by saying so in the session.
+   The texts that a session follows say the new rule: `skills/lem/prompts/session.md` ("While the
+   owner is needed", and the wake the task 2 sends), `skills/lem/harness/claude-code/ask-owner.md`,
+   `skills/lem/stages/interview.md`, `skills/lem/stages/new.md` and `skills/lem/SKILL.md`, where
+   each says that nothing of a talk goes to the Inbox when he leaves the Mac. Serves criteria 4, 5
+   and 6. Files: `src/lem/app/asks/`, `src/lem/cli/ask/`, the stage texts named, unit tests.
+4. **The ruling and the documents.** Change the bullet "A question of a task has one place" of
+   `docs/rulings/rulings.md` to the rule of criterion 10, from his words in Part 6, with the day
+   2026-12-07 kept and none added. Correct each docs page that says a talk never leaves the session:
+   `docs/when-lem-needs-you.md` (lines 48, 61-62, 159), `docs/phone.md` (23-26, 68), `docs/board.md`
+   (89-91), `docs/update.md` (60-61). The page about questions says that the board server reads
+   the Mac's idle time and its lock, and nothing else of the keyboard or the screen (the newcomer's
+   point in the personas' read). Build the site and look at each changed page at 375, 390 and
+   430 px, a tablet's width and a desktop's. Serves criterion 10.
+
+## Decisions of the plan
+
+- **The move is the board server's, not the session's.** The server already runs the Inbox pass
+  every 10 seconds and sends asks; a session that waits for his typing has no turn to run a timer.
+- **A session that another Mac shows does not move; one that no Mac shows moves.** This Mac's idle
+  time says nothing of the owner at another Mac; Lem knows no machines (his ruling of 2026-12-05),
+  and `presented` is the only fact agterm gives, at the moment of the pass. A session that no
+  window shows is in front of nobody, so its questions move. Undo: drop the check in task 2.
+- **No switch to turn the move off.** One persona asked for one; the Inbox binds 127.0.0.1, so
+  the questions do not leave the Mac, and a switch is a key for every developer to learn
+  (decision 10 of the task's record).
+- **One message for each task is one message for each open ask.** The stages keep one open talk
+  ask for a task at a time (an interview packet, or the criteria), and one ask holds all its
+  questions; so the plan adds no code that joins asks. A request or an order is one question.
+- **The limits are constants, not settings.** The plan calls them a first try, and the log gives
+  the count that a later change reads; a setting is a key for every developer to learn. Undo: a
+  settings key in a later task.
+- **No push-less send.** `plannotator inbox --help` (read 2026-12-10) shows no option on
+  `send_message` that sends with no push; only a `steps` update "notifies no one". Each message of
+  a pass may push. The report says so.
+
+## Not verified
+
+- A real lock and a real idle Mac against a live Inbox: the tests give the idle time and the lock
+  as facts. The landing's journeys may run none of it.
