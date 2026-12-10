@@ -80,8 +80,17 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    - `lem init` writes no new seat key and no Codex seat for the session, the planner or a worker
      (criterion 12; see decision 6 for the reviewer and the experts).
    - The session line keeps its key `claude` and gains `agent` beside it; a line with no `agent`
-     reads as a Claude Code session. A stand-in recorded for a failed worker seat goes into a new
-     key beside the old seat field (`src/lem/records/work.py`). Each gets the two-release test of
+     reads as a Claude Code session. A failed worker seat (builder, tester, writer, and the
+     investigator and scout on the builder's seat) goes through `lem seat failed SLUG ROLE`, whose
+     roles gain those names, and takes the fallback or blocks as a failed reviewer does today
+     (`src/lem/app/sessions/seats.py:standing_in`, `with_failure`). Its `StandIn` goes into a new
+     list `worker_stand_ins` of the task, beside `stand_ins`, never into `stand_ins`: Lem 0.4.27
+     reads `StandIn.seat` as only `reviewer`, `planner` or `merger` and would refuse the whole
+     record, and it reads a record with a key it does not know (`Frozen` has no
+     `forbid_unknown_fields`, `src/lem/records/base.py`). The hold `blocked` and its journal line
+     go into the fields 0.4.27 reads, so the old board shows the block; the new board's
+     `tell_seats.SEATS` names the worker roles, and `seats_again.waiting_seats` reads both lists,
+     so `lem seat again SLUG` clears a worker's block too. Each gets the two-release test of
      `AGENTS.md`: it reads a record of the old form and finds each old key in one the new code
      writes (criterion 11).
    - `src/lem/cli/doctor/command.py` imports its rows statically again (the cut made it an
