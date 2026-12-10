@@ -88,12 +88,16 @@ flowchart TD
    the server gave it its turn, a `queue` open or wake of its session at `Task.since` or after
    (the acts `board/duties/wakes.since` reads with `TURN`). Before that the step is the
    server's, not a session's, as for a cleanup the server takes (`due.actor_of`). The owner's
-   look (`model/owner/looks.py`, `Look`) gets that fact as a field, which
-   `app/owner/looking.py`, `look_of`, fills from the task's session acts that it already reads
-   for the guard's stop (`sessions.stop_of`); a `Look` is built at each read and never written,
-   which the builder confirms before it adds the field. A unit case of `need`: no row while the
-   turn is not given, and the row `gone` once a `queue` open is on record and the session is
-   gone past `GRACE`. Serves criterion 1.
+   look (`model/owner/looks.py`, `Look`) gets that fact as a field, `turned: bool = False`, and
+   one function of the model computes it from a task's session acts and `Task.since`. Each
+   builder of the owner's look fills it with that function (the ladder's decision 10, the gate,
+   `checkable`): the board's, `board/views/owed.py`, `look_of`, from `Seen.acts`
+   (`board/views/gather.py`, `seen_of`, reads them), and the app's, `app/owner/looking.py`,
+   `look_of`, from the task's acts read with `app/sessions/log.py`, `read` (`sessions.stop_of`
+   returns before it reads them for a queued task, so it is no source). A `Look` is built at
+   each read and never written, which the builder confirms before it adds the field. Unit cases
+   on each of the two paths: no row while the turn is not given, and the row `gone` once a
+   `queue` open is on record and the session is gone past `GRACE`. Serves criterion 1.
 3. **The documents say when a queued task starts.** `skills/lem/SKILL.md`: the paragraph of the
    board's server ("opens the session of a queued task when the task it waited for landed or was
    answered") and the row `queued` of the table of states, which say the turn comes when the task
@@ -206,9 +210,11 @@ as a claim, not as a fact.
   workspace after it. The read tries the lock (`locks.tried`) again every 0.1 seconds for up to
   5 seconds (an unmeasured estimate: several looks of the gate, which each read records of a few
   repositories). At the bound it gives no turn on that tick and shows the board's problem
-  `queue-line` (`duty.show`, one line in the server's log), which the next read that gets the
-  lock clears, as `wakes.known` does for the sessions. The tick after it reads again, so a
-  crashed run's file still leaves at the first read that gets the lock (criterion 3).
+  `queue-line` (`duty.show`, one line in the server's log), which the next read that finishes
+  clears, the read under the lock and the read of an empty line alike, as `wakes.known` does for
+  the sessions. The tick after it reads again, so a crashed run's file still leaves at the first
+  read that gets the lock (criterion 3). The ladder's decision 11 (the gate, `cheap`) kept this
+  bound against a wait with no bound.
 - **The panel says why the task waits; the board shows nothing else new, and drops one row.** The
   row "No session runs this task" of a queued task waits for the server's turn (Task 2), since
   before it the step is the server's. A file whose process
