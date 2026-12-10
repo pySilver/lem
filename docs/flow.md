@@ -109,7 +109,7 @@ more reviewers for a larger change. A reviewer marks each finding as a must-fix,
 The pull request says green or not green. Green means that nothing blocks the merge. It does not
 mean that the review found nothing.
 
-A confirmed secret always blocks the merge, in every review round.
+A reviewer marks a confirmed secret as a must-fix in every round.
 
 In the first round, each other finding is a must-fix only when one of these is true:
 
