@@ -99,15 +99,16 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
 
 ## Tasks
 
-1. **The away rule and the Mac's read.** A pure rule in the model, `away(idle, locked_since, now)`,
+1. **The away rule and the Mac's read.** Tests first: the rule is a function of the idle time, the lock and the moment, and a red case of each limit tells the builder what to make. A pure rule in the model, `away(idle, locked_since, now)`,
    with the two limits as constants that name their source (the owner's plan of 2026-12-07, Slack's
    defaults, "a first try"): 10 minutes with no input, or 1 minute locked. An adapter behind a port
    reads `HIDIdleTime` and the console user's lock from `ioreg`; an `ioreg` that fails or gives no
    value is a read that failed, which the caller logs, and never an idle Mac. Serves criteria 1 and 2.
    Files: `src/lem/model/` (a module for the rule), `src/lem/ports/`, `src/lem/adapters/`, unit tests.
 2. **The moved ask: one message for each task, kept before its send, settled by its receipt.**
-   A move is two writes of the task's record, each under the task's lock, with the send between
-   them (decision "A move is a moved ask").
+   Tests first: the freeze, the receipt's write and the refusals are functions of a record, and a
+   red case of each tells the builder what to make. A move is two writes of the task's record, each
+   under the task's lock, with the send between them (decision "A move is a moved ask").
    - **The freeze** puts one new ask in the Inbox place, the moved ask. Its questions are, in their
      order, each open question of each open ask of the task placed in the session, and the
      question of a request or an order hold of a talk, in the words of the hold's line. Its text
@@ -140,7 +141,7 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    Keep every record form that release 0.4.27 reads: `moved_from` is a new key with a default, and
    no closed `Literal` gains a value. Serves criteria 1 to 6. Files: `src/lem/model/asks/`,
    `src/lem/model/task/read.py`, `src/lem/app/asks/`, unit tests.
-3. **The move, a step of its own in the board server's Inbox pass.** It runs at each pass of
+3. **The move, a step of its own in the board server's Inbox pass.** Tests after: where the step sits in the workspace's turn decides where its tests belong, beside the cases of `addons/inbox`. It runs at each pass of
    each workspace's Inbox turn, first, before the calls of `Delivery.run`, so that no earlier call
    spends the time it needs (`effects.due`); and whether or not the Inbox runs, so that neither
    `rules.can_send` nor the `look.door.running` gate before the asks' step hides a failed move. It
@@ -168,7 +169,7 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    release reads is a change of form; check `WakeWhy` and the page's `Ended` before you add one, and
    use a value that exists when it says the same thing. Serves criteria 1, 2, 3, 7, 8 and 9. Files:
    `src/lem/addons/inbox/`, `src/lem/app/asks/`, `src/lem/cli/serve/inbox.py`, unit tests.
-4. **The session's side.** `lem ask page` that ends because its ask moved prints, as its `say`, the
+4. **The session's side.** Tests first: each line and refusal is a command's output from a record, and a red case of each tells the builder what to make. `lem ask page` that ends because its ask moved prints, as its `say`, the
    line of criterion 4 with the thread's link; `lem ask show` lists a moved ask with that line, so
    a session the server woke says it; the session says that line once, whether the page's end or
    the wake brought it; a page refused with `ask-in-inbox` says the same line.
@@ -187,7 +188,7 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    `skills/lem/assets/handover.html`, where each says that nothing of a talk goes to the Inbox
    when he leaves the Mac. Serves criteria 4, 5
    and 6. Files: `src/lem/app/asks/`, `src/lem/cli/ask/`, the stage texts named, unit tests.
-5. **The board links the thread of a moved ask.** A row that waits links to its thread in the
+5. **The board links the thread of a moved ask.** Tests first: `inbox_of` is a function of the record and the rows, and a red case of an ask with a receipt and no delivery entry tells the builder what to make. A row that waits links to its thread in the
    Inbox on the phone (the ruling "Lem's board is the monitor, and it is a view"), and today the
    task's panel finds the thread only in the server's delivery entries
    (`src/lem/board/views/panel/inbox.py`, `inbox_of`; `inbox_sent.py`, `sent_of`), which hold no
