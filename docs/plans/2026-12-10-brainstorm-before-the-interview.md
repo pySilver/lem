@@ -147,7 +147,10 @@ flowchart TD
   the checked pattern of the plan talk's pair and on the two-release rule; without it, a Fable
   that the account cannot use leaves the owner before an error and the interview never starts.
 - **The waiting mark is set by the task's session, once, after the companion's first turn**
-  (question 7). After the screen read finds a start, the task's session runs `mark-waiting` on
+  (question 7). After the screen read finds a start, and only once the companion's first turn
+  ended (when it still runs at the bound, one more `agtermctl session wait --target ID --until
+  completed --until blocked`, with no bound, comes first; Lem's decision 16, by the gate, after
+  the plan talk's question 2), the task's session runs `mark-waiting` on
   the companion's id (`--auto-reset`, so the mark holds until his visit), since the companion's
   own turn-end hooks set it active again (`skills/lem/harness/claude-code.md`, "mark-waiting").
   No turn of the companion runs before his answer, so nothing clears the mark before his click.
@@ -181,6 +184,15 @@ flowchart TD
   pick says? (y/n)": his yes is his `/lem drop SLUG` (`skills/lem/stages/correct.md`, "drop", with
   his pick as its reason), and nothing is built; his no asks, in one line, which way he wants, and
   the interview goes on with that way as his pick. No branch with no commit reaches the landing.
+  His no and his way are one more decision of his, `lem decisions log SLUG --by owner --what
+  "the brainstorm's pick, after his no to the drop" --chose "HIS WAY" --words "HIS WORDS"`, and
+  "do nothing" is logged as a way he refused, so the pull request names the way the plan follows
+  as his pick, as criterion 4 asks; the first line "the brainstorm's pick: do nothing" stays
+  above it (Lem's decision 14, by the gate, after the plan talk's question 5).
+- **The first ask with the guess "Interview" stays as today** (Lem's decision 15, by the gate,
+  after the plan talk's question 4): when he picks "Brainstorm first" against that guess, the
+  ready questions on the thing were on that page already, and his answers to them stay in
+  `interview-notes.md`, which the brainstorm reads.
 - **By hand, the brainstorm runs on the session's own model** (question 10). `/lem brainstorm` in
   a session of no task loads `lem-brainstorm` there (`load-skill`), as `/lem interview-me` loads
   its skill; no task means no `lem seat show SLUG`, and a companion for a session of no task is a
