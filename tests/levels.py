@@ -74,10 +74,13 @@ AT_NIGHT = "journeys and browser run each night and before a release"
 AGENT_TEXTS = ("skills/lem", "agents")
 # A landing's wait for the browser lock shorter than this is no wait to name.
 WAIT_SECONDS = 1
-# Use four pytest-xdist workers for unit and journeys. On the owner's Mac (2026-11-25),
+# Use four pytest-xdist workers for unit, model and journeys. On the owner's Mac (2026-11-25),
 # 72 core unit cases took 19.1 s in one process and 9.5 s on four (load average 6 to 8).
 # The journeys builder measured 1,155 s in one process (load average 9 to 20). The trial in
 # the fast-journeys brief passed all 277 cases in 368 s on four. Use the tested count.
+# On 2026-12-10, all 59 model cases passed in 58.432, 57.316 and 61.368 s in one process
+# (one-minute loads 11.06, 11.51 and 11.51). On four workers they passed in 16.072, 17.402,
+# 15.736, 15.964 and 17.556 s (loads 9.87, 9.54, 19.99, 17.31 and 15.39).
 WORKERS = 4
 # One full run at a time on a machine: two at once took the load average over 400 and slowed
 # every time-bound check (the design's part 8). A fixed path, read before the entry sets TMPDIR.
@@ -176,8 +179,8 @@ def full_run_lock(path: Path) -> Generator[None]:
 
 
 def parallel(level: str, *, snapshots: bool) -> list[str]:
-    """xdist's workers for unit and journeys. Inline-snapshot writes in one process."""
-    if level not in {"unit", "journeys"} or snapshots:
+    """xdist's workers for unit, model and journeys. Inline-snapshot writes in one process."""
+    if level not in {"unit", "model", "journeys"} or snapshots:
         return []
     return ["-p", "xdist", "--numprocesses", str(WORKERS)]
 
