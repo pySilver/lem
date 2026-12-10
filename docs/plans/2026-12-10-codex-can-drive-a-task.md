@@ -308,6 +308,107 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    - Each changed page is looked at on the built site at 375, 390 and 430, a tablet's width and a
      desktop's.
 
+## Plan talk
+
+Who argued the plan, 2026-12-10, 22:11 to about 23:05 UTC:
+
+- the reviewer: Codex, `gpt-6.2-sol` at `high` as its pane's status line showed ("GPT 6.2 Sol
+  high"), the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; the one reviewer that sat;
+- the defender: Claude Code, Opus 5.5 at `high` as its pane's status line showed.
+- Two families: not the same family.
+
+The turns are in the task directory's `talk-turns.md`: 7 turns, the reviewer's list of 13
+questions in its first turn, and no question after it.
+
+The list, as the reviewer numbered it, and how each ended:
+
+1. **The fast-track worker must move the task.** Open, a design choice on decision 3, which
+   question 8 names too. The repair (3f79d2655) runs each `lem` command of a Codex worker through
+   the developer's `lem` rule, outside its sandbox. Reviewer: `holds, layer over D3`: `lem fence
+   -- COMMAND` then runs a worker's test outside the write profile, and the reach of a Claude
+   builder's `Bash(lem *)` does not establish criterion 5 for a Codex worker
+   (`src/lem/app/landing/fence_run.py`). The defender had no refutation. Positions: keep
+   decision 3 (every `lem` command, the fence's command too, outside the sandbox), against the
+   fence running a Codex worker's command inside that worker's write profile. `stages/plan.md`,
+   step 5, takes it.
+2. **The Codex planner must receive the first message of the plan talk.** Settled, at the cause:
+   one function builds every interactive Codex line with `--no-daemon` (b92a4945c); cite
+   `is_codex_daemon` of the installed `mailbox-chat.py`. Settled by the two, not checked by the
+   review.
+3. **A wait can stop the answer that ends it.** Settled, at the cause: a Codex lead runs a
+   waiting command as a background process of its shell tool and looks at it within its turn, so
+   a typed answer joins the turn (be28f3330, 82787df49); cite `codex features list` on codex-cli
+   0.176.0 (`unified_exec`, `steer`), not run: task 6 checks it. Settled by the two, not checked
+   by the review.
+4. **The brief alone gives too much write access.** Open, a design choice on decision 7, held
+   twice. The repair (5eec5886c) makes the task's directory, taken from the record, the one write
+   root outside the worktree and its git folders. Reviewer: `holds, at the cause`: that grant
+   covers `task.json`, which `skills/lem/prompts/session.md`, "The task directory", reserves for
+   Lem and `src/lem/store/tasks.py:update` writes under its lock and revision. Defender's
+   refutation: a Claude builder writes that directory today with no sandbox
+   (`skills/lem/stages/build.md`, 33-36; `skills/lem/harness/claude-code.md`, "spawn-builder"),
+   and criterion 5 names files of the checkout and other worktrees. Reviewer: still holds.
+   Positions: the task directory whole, against only the report and page paths of the job, which
+   Lem takes from its record, never `task.json`. `stages/plan.md`, step 5, takes it.
+5. **The criteria read still selects Claude in the caller.** Open, a design choice. The repair
+   (1c537f719): the read runs on the session's own family, a persona with no seat of it on the
+   session's seat, and `cast/person.py:named` checks `claude`. Reviewer: `holds, at the cause`:
+   `lem seat show SLUG session` reads the current settings (`seats.effective`), so a live Codex
+   lead after the owner's change of the session seat to Claude picks Claude. No refutation.
+   Positions: the session's seat as `lem seat show` prints it, against the session's family from
+   the task's newest session line, its new `agent` key.
+6. **A Claude seat can show one model and start another.** Open, a design choice. The repair
+   (84178d432): the seat's `source` decides the start, and `builder_definition.selection` gives
+   the display and the launch. Reviewer: `holds, at the cause`: the chart of "How it works" still
+   sends a Claude pair to the Agent tool, and `selection` at b10d167b0 refuses a project agent
+   file with a `tools` field, which the Agent tool takes today. No refutation. Positions: the
+   source rule with `selection` for the display, against a display of a default seat that reads
+   only `model` and `effort` and refuses nothing, with the chart drawn by the source rule.
+7. **The investigator needs the worktree for a fix.** Settled, at the cause: `investigator` is a
+   worker role in the task's worktree, `scout` reads in the main checkout (3b9489e64); cite
+   `skills/lem/stages/investigate.md`, steps 1 and 2. Settled by the two, not checked by the
+   review.
+8. **The worker cannot enter the machine's test gate with the stated profile.** Open, a design
+   choice on decision 3, the same decision as question 1 (3f79d2655: the fence through the `lem`
+   rule, the worker keeps `LEM_TASK`). The reviewer closed it as a design choice with question 1.
+9. **The Inbox address must reach the actual send.** Settled: the unit case reads the caller of
+   `InboxCalls.send`, and task 6 proves the reply's wake (08c9b0751, 82787df49); cite
+   `src/lem/adapters/plannotator_inbox.py:CALLER`. Settled by the two, not checked by the review.
+10. **The new worker failure must go through the full record path.** Open, a design choice. The
+    repair (edfc38873): `lem seat failed` takes the worker roles, and their stand-ins go into
+    `worker_stand_ins` beside `stand_ins`. Reviewer: `holds, layer over` the two-release
+    decision of task 1: `seats.standing`, `seats_again.with_again` and the board's
+    `happenings.by_seat` read `stand_ins` alone, so a worker's fallback has no effect on its next
+    start. No refutation. Positions: the new list as written, against the new list read by every
+    reader of `stand_ins`.
+11. **The doctor rule depends on the role and its available fallback.** Open, a design choice.
+    The repair (53773e770): rows by the path that starts each seat, required by
+    `seats.standing_in`. Reviewer: `holds, at the cause`: `standing_in` checks the fallback's
+    agent against the role, not that its program is on the machine. No refutation. Positions:
+    required by `standing_in` alone, against required unless the stand-in's own program answers.
+12. **An empty correction queue can pass the proposed trial.** Settled: the trial types a
+    correction first in a lead with `collect = true` and the hook trusted, then reads that a Lem
+    line adds none (f5a8c1a4b). Settled by the two, not checked by the review.
+13. **The trial's shell can restore Claude to its PATH.** Settled: `command -v` inside each task
+    pane, companion and worker (9b9cb4f6e). Settled by the two, not checked by the review.
+
+Mechanisms the repairs added, each with the decision it sits on and the reviewer's word:
+
+- each `lem` command of a Codex worker through the developer's `lem` rule (questions 1 and 8):
+  a layer over decision 3, whose cite, the reach of `Bash(lem *)` of a Claude builder, the
+  reviewer did not accept for criterion 5; a design choice.
+- `worker_stand_ins`, a new key of the task's record (question 10): a layer over the two-release
+  rule of `AGENTS.md` and criterion 11; a design choice, for the readers it left out.
+- the extra write root of a worker (question 4): it changed decision 7, at the cause; a design
+  choice.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by task: task 1 (questions 6, 10), task 2 (questions 1, 4, 7, 8),
+task 3 (questions 2, 3, 5, 6), task 4 (question 9), task 5 (questions 11, 12), task 6
+(questions 3, 9, 12, 13), decision 7 (question 4). Each design choice above goes to the ladder
+of `stages/plan.md`, step 5, and its pick is written into the plan below.
+
 ## Decisions
 
 1. **The builders write the tests.** The installed Lem 0.4.27 has no tester stage; each builder
