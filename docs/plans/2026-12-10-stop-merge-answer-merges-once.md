@@ -44,8 +44,9 @@ flowchart TD
 1. **The list at the stop, and the grant that takes it** (criteria 1, 3, 5). When the stop's
    hold is first written for a round, the same record write keeps the list of every reason the
    pull request is not green at that moment, each with its key and its words, as `green.found`
-   gives them (`careful_words.owner_says` for `careful`, and `branch.one_lab` from the settings
-   where the writer has them). A later write of the same round's hold (`lem land stop`, a
+   gives them (`careful_words.owner_says` for `careful`, and the `branch.one_lab` of the
+   settings, `context.world.rules.one_lab`, which the write of the round has, as `propose`
+   takes it). A later write of the same round's hold (`lem land stop`, a
    refused answer's `held_again`) keeps the first list. The owner's merge answer
    (`stop_answer.merged`) copies the keys of the list of its round into the answer, whichever
    way the answer came (the Inbox or `lem land answer`). The grant (`stop_grant.granted`)
@@ -136,10 +137,13 @@ comes last.
   must-fix reason's words change after his answer (`stop_merged.words`), and its subject names
   the review; every other key keeps its facts, so a changed fact is a new reason, which asks
   him.
-- **The list takes `branch.one_lab` from the settings where its writer has them, and `owner`
-  where it has none.** With `owner`, the list holds each decision of experts of one lab too, so
-  it holds at least the decisions the proposal names (direction 3: a reason only the proposal
-  finds asks him again).
+- **The list takes `branch.one_lab` from the settings, as the proposal does.** The list is
+  written in the write of the round (`app/landing/review.py`, `review_changes.recorded`), whose
+  context has the world and its `rules.one_lab` (`app/landing/world.py`, `rules`), the value
+  `propose` takes (`model/landing/propose.py`), so the list holds the decisions that make the
+  pull request not green at the stop and no other (direction 12). When the setting changes
+  between the stop and the proposal, a decision it makes not green is not on the list, and the
+  merge question comes (direction 3, criterion 3) (plan talk, question 6).
 - **Only Lem's `autonomous` mark is taken as seen.** Rests on direction 4: the mark is Lem's,
   written by `propose` after his answer; his own "I review this one" writes a newer moment and
   still holds the merge (criterion 5).
