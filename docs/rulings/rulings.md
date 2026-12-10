@@ -213,10 +213,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   Its reason line is optional. Cheap is only text that does not run and a check's finding its
   rerun shows fixed, which an agent at work on the branch fixes in a commit that names it; a
   refactor or a removal of unused code outside the task is an item. (2026-11-22, 2026-11-23)
-- **The third review round in a row that leaves a must-fix, across the landing's start-overs, stops
-  the task until the owner answers: repair once more, merge with the findings filed, or drop.**
-  Nothing answers for him, also in an autonomous task. A merge files each open must-fix as a
-  backlog item and is not green; a drop leaves the pull request open for him to close. (2026-12-07)
+- **The third review round in a row that leaves a must-fix, across the landing's start-overs (the
+  form is the session's), stops the task until the owner answers: repair once more, merge with the
+  findings filed, or drop.** Nothing answers for him, also in an autonomous task (the form is the
+  session's). A merge files each open must-fix as a backlog item and is not green (the form is the
+  session's); a drop leaves the pull request open for him to close (the form is the session's).
+  (2026-12-07)
 - **The review is routed by an agent that knows what each profile is for.** It picks the profiles
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
   list of words routes, and `land.py` holds only the floor. (2026-11-16)
