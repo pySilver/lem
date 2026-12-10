@@ -104,7 +104,12 @@ flowchart TD
    `src/lem/model/landing/merge_approval.py` (`stands`), `src/lem/app/landing/merge_facts.py`,
    `skills/lem/prompts/merge.md`, and the unit cases of `stands`, `merge.due`,
    `merging.proposed_wait`, `merge_front.front` and `merge_asked.tip_why`, each with a read that
-   calls and a read that says merge.
+   calls and a read that says merge. The journey `tests/journeys/landing/test_review_stop.py`
+   (`test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main`)
+   asserts today that the server's standing merge is due after a read that calls; this task
+   changes that case so that the merge agent's read says merge before the standing merge is
+   due, and the landing runs it, since the task changes it. The call that holds the approval is
+   held by the unit cases above, not by a second journey.
 3. **The stop's question shows each reason and the change he answers** (criteria 2, 4). Under
    the open must-fix, the stop's Inbox message lists each other reason of the list of task 1:
    a decision as "decision N, taken by WHO: PICK" (`green_words.taken_by`, the decision's
@@ -176,7 +181,7 @@ comes last.
 ## Not verified
 
 - A real autonomous task through GitHub to its merge: the unit cases hold each rule, and the
-  journey `tests/journeys/landing/test_review_stop.py` runs at the landing when a task changes
-  it.
+  journey `tests/journeys/landing/test_review_stop.py`, which task 2 changes, runs at the
+  landing.
 - The merge agent's verdict in a real read with the new fact: a prompt's effect shows only in a
   real task.
