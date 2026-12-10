@@ -242,12 +242,13 @@ question prints the approval on record and records no second one.
 Inbox files the message under the Claude Code session whose shell runs it, and his reply comes back
 here. Lem's board server sends an Inbox ask only for a task with no live session, from the ask's
 stored text with its own key, so it is never a second copy; an ask of a talk it never sends. The
-server sends its own message, as the task's session, for a breaker, a plan, a merge, a blocked
-task, a fact or a step of his, and his order or the one question on a request when the task did
-not run with him as it was put (the hold's place, which the moment decides as an ask's), and
-withdraws it when it no longer waits. Such a thing has its one place there. The command that puts
-the task in that wait prints its one line as its `say` (`lem decisions breaker`, `lem task
-plan-waits`, `lem land merge-review` when the merge waits for him, `lem seat failed` or `lem land
+server sends its own message, as the task's session, for a breaker, the review's stop, a plan,
+a merge, a blocked task, a fact or a step of his, and his order or the one question on a request
+when the task did not run with him as it was put (the hold's place, which the moment decides as an
+ask's). It withdraws the message when it no longer waits. Such a thing has its one place there.
+The command that puts the task in that wait prints its one line as its `say` (`lem decisions
+breaker`, `lem land stop SLUG`, `lem task plan-waits`, `lem land merge-review` when the merge
+waits for him, `lem seat failed` or `lem land
 checks --repair-limit` that blocks the task, `lem task investigated --call not-reproduced`): what
 waits in plain words, the thread's link, and "or type your answer here". Say it as it is, and ask
 nothing more. His words typed here for it are the one exception: take them by the stage that

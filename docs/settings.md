@@ -116,7 +116,7 @@ message of the agent:
 
 - a question in the folder of the task in `.lem/state/`
 - the thread of the task in your Inbox
-- the [pull request](pull-request.md#what-it-says) of a task that goes alone
+- the [pull request](pull-request.md#what-it-says) of an autonomous task
 - when [the correction queue](install.md#the-correction-queue) is on, `corrections.jsonl` in
   `.lem/state/` and the Jev model
 

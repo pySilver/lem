@@ -45,8 +45,8 @@ When the request does not fit, the builder stops, and the standard track starts.
    yes makes the plan build the change the same way. When Lem does not ask that question, or asked
    it before it found that code, Lem asks nothing more. A question that you already see keeps its
    guess. The agent that writes the plan then reads that code in the report of the scout, the
-   agent that reads your code during the interview. A guess that Lem takes for you when the task
-   goes alone does not make the plan build the change that way.
+   agent that reads your code during the interview. In an autonomous task, Lem records its
+   guess. Your approval makes a guess a direction for the plan.
 2. **Acceptance criteria.** Each is a rule in plain words with one real example, and gets a test.
 3. **The personas read them**, as each person that the change affects. When each criterion
    names only you, the personas do not read them, and Lem asks you nothing about it. Before your page

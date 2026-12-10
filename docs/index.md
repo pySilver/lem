@@ -63,15 +63,16 @@ you  yes
 ## What you can rely on
 
 - Nothing merges before your tests pass and an agent that did not build the change reviews it.
-- After an interview, nothing builds before your yes to the acceptance criteria, unless the task
-  runs at night.
+- After an interview, a task that runs with you waits for your approval of the acceptance
+  criteria before it builds.
 - Every reviewer reads a change that can affect what you said must never go wrong. Such a change
   is **careful**, and it gets the full review.
 - A step that nobody can undo stops the task, and waits for you.
 - Lem never pushes over a commit that it did not push.
 
-The first line of each pull request says green or not green. [The pull request](pull-request.md)
-lists the reasons for "not green". Green usually lets you merge without your own read.
+Each pull request says green or not green. An autonomous task's pull request gives its merge
+notice first. [The pull request](pull-request.md) lists the reasons for "not green".
+Green usually lets you merge without your own read.
 A call from the merge agent still needs your read.
 Lem merges a safe green change, and you merge the others.
 [The merge](merge.md#the-merge-review) tells which change is safe.

@@ -211,7 +211,7 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   refactor or a removal of unused code outside the task is an item. (2026-11-22, 2026-11-23)
 - **The third review round in a row that leaves a must-fix, across the landing's start-overs, stops
   the task until the owner answers: repair once more, merge with the findings filed, or drop.**
-  Nothing answers for him, also in a task he sent alone. A merge files each open must-fix as a
+  Nothing answers for him, also in an autonomous task. A merge files each open must-fix as a
   backlog item and is not green; a drop leaves the pull request open for him to close. (2026-12-07)
 - **The review is routed by an agent that knows what each profile is for.** It picks the profiles
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
@@ -257,8 +257,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 - **A task runs with him, or autonomously from its open, and no word in its middle moves it.**
   Only the exact key `--auto` on `/lem new` makes a task autonomous, and a night's task is one:
-  "Not "in the middle of execution" not at any point." It asks him nothing until its pull request,
-  which is marked: "for night task we expect user to do a PR review manually". (2026-12-07)
+  "Not "in the middle of execution" not at any point." Its session decides ordinary questions.
+  "for night task we expect user to do a PR review manually". (2026-12-07)
 - **Each task lives in a session of its own, from its shape to its merge, and there is no Lem
   session.** `/lem` and an idea in any session opens it; a fresh agent takes each phase from
   `handoff.md`, the first with the talk copied in by `lem session talk`. (2026-11-19, 2026-11-20,

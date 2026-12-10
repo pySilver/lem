@@ -317,7 +317,8 @@ turns true, say its `say` once.
    why a test is not worth it now, or an item.
 
    The step writes the text of the pull request (its `result.text`, a file of the task directory):
-   the first line says green or not green, after an autonomous task's line, and each reason it is not green stands before everything else; then the request in the owner's words, the criteria with their tests, each
+   an autonomous task's line comes first when it has one. Then come green or not green and each
+   reason it is not green, the request in the owner's words, the criteria with their tests, each
    check with what it returned, each decision of the record (`lem decisions list SLUG`) with who
    took it and why, and your notes. Green means seven things, the seven the step checks: the
    checks passed with the bar where it was, or lowered only where the review holds the reason;
@@ -327,8 +328,8 @@ turns true, say its `say` once.
    (two families, or one lab, one expert alone too, where it says `agent`), or by no level
    (`stages/ladder.md`), and no criteria were approved without him;
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
-   task on the fast track is not careful. A green request, careful or not, needs no read from
-   the owner: the merge agent reads it for him (step 7). A careful request says
+   task on the fast track is not careful. The merge agent reads a green request. Step 7 names
+   when it calls the owner. A careful request says
    so in the line after green or not green, with each reason, and its checks hold the careful call
    with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,

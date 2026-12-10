@@ -21,14 +21,15 @@ the bar. The machine
 checks and one read review it. It has no polish pass, and the merge agent reads it and merges it. Every other request takes the standard track, and the flow asks for his attention at
 three touches: the shape, an interview while a scout reads the code around his ask, which ends
 with the criteria that the personas read and agents grill against the code before he does and
-that he approves, so that they are the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
-which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
+that he approves, so that they are the contract in plain language and become the tests; a stop,
+from a circuit breaker during the build or a third review round in a row with a must-fix;
+and the merge, which is his only when a fresh merge agent, which
 reads every proposed task, calls him with its review: for a request that is not green, for what
 it found, for a task he said he reviews ("I review this one") or an autonomous one (opened
 with `--auto`, or a night's), or in every task where the settings say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
 reads afterwards, on its panel of the board, which shows the merge agent's review.
 Each question has one place, which the moment decides: the shape, while the task runs with him,
-in the task's own session; a breaker and each question past his yes in its thread in his Inbox,
+in the task's own session; a stop and each question past his yes in its thread in his Inbox,
 where his words typed in that session answer too. The
 board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
