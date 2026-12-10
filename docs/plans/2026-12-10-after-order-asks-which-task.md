@@ -113,8 +113,9 @@ flowchart TD
      by an exact match; his order goes quoted into `why`, which the pull request prints after the
      choice (`src/lem/app/landing/pr_decisions.py`, `line_of` and `after`): `- the order of the
      ask: "no order", by the owner. his order "after export-notes lands" named export-notes, and no
-     task of Lem had that name; the owner chose to drop the order. The owner's words: "no order"`
-     (criterion 3). This is
+     task of Lem had that name; the owner chose to drop the order.` (criterion 3). His words show
+     after it only when they differ from the choice ("drop it"; `after`, line 80): decision 6 of
+     the task, the gate's pick of question 7 of the talk. This is
      the one read of the code-free open that looks at the words: it names no type and no track.
    - "The request", step 1, the paragraph of an autonomous task: an order with his decision "the
      order of the ask" on record (`lem decisions list SLUG`) takes that answer: `--after TASK
