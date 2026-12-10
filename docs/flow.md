@@ -109,7 +109,9 @@ more reviewers for a larger change. A reviewer marks each finding as a must-fix,
 The pull request says green or not green. Green means that nothing blocks the merge. It does not
 mean that the review found nothing.
 
-In the first round, a finding is a must-fix only when one of these is true:
+A confirmed secret always blocks the merge, in every review round.
+
+In the first round, each other finding is a must-fix only when one of these is true:
 
 - it breaks an acceptance criterion that you approved;
 - it can affect a topic of your list of what must never go wrong,
@@ -120,7 +122,7 @@ In the first round, a finding is a must-fix only when one of these is true:
 - the test of a criterion does not prove its criterion.
 
 After a builder's fix, the next round reads the lines that the fix changed with the same rules. In
-the other lines, a new finding is a must-fix only when one of these is true:
+the other lines, a new finding also blocks when one of these is true:
 
 - it stops the fix;
 - it breaks a criterion, or it can affect a topic of your list;
