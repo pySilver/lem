@@ -14,7 +14,9 @@ its own (`model/asks/change_ask.py`): the task's session when he typed that help
 task's thread in his Inbox, also while the task runs without him, since the change is his own; it
 is `hold_place_of` with his typed help as the talk. The place is kept on the ask (`Ask.place`) and
 on an owner's hold of a request or an order (`OwnerHold.place`) in the write that records them,
-and no later word moves it.
+and no later word moves it. While the owner is away from the Mac, a move carries the open
+questions of a talk to his Inbox in one new ask placed there (`moved.py`), and the place kept on
+each ask and hold stays as it was.
 """
 
 from typing import TYPE_CHECKING, Literal

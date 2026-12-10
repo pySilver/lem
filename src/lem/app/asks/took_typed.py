@@ -18,9 +18,12 @@ or withdrawn before records nothing and its answer on record is said, with where
 which the session says in the thread; with `--reply`, the question keeps that reply as read, so
 no later read gives his words in it again, but only when the Inbox's record of the question
 holds his words from that reply: a reply named by mistake is kept by nothing. The criteria's
-question is answered by `lem criteria approve` or `change --typed` with `--question`. The question
-of the ask of a change of his takes a bare Yes or No while it waits: other words are refused
-(`model/asks/bare_answer.py`).
+question is answered by `lem criteria approve` or `change --typed` with `--question`, also where a
+moved ask carries it beside others (`model/asks/moved.py`), whose other questions take his words.
+The question of the ask of a change of his takes a bare Yes or No while it waits: other words are
+refused (`model/asks/bare_answer.py`). A question of the session that a move took to his Inbox is
+refused with the key of the moved ask's question that carries it (`ask-moved`), so the session
+takes his words there and the first answer, wherever he gave it, is the one that stands.
 """
 
 from typing import TYPE_CHECKING
@@ -30,7 +33,14 @@ from lem.app.asks.took_out import Took, Typed
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import bare_answer, page_end, picked, typed_reply
+from lem.model.asks import (
+    bare_answer,
+    moved,
+    moved_criteria,
+    page_end,
+    picked,
+    typed_reply,
+)
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -39,6 +49,7 @@ if TYPE_CHECKING:
     from lem.ports.plannotator import Plannotator
     from lem.ports.plannotator_threads import Thread
     from lem.records.asks import Ask, Question
+    from lem.records.task import Task
 
 
 def question_of(ask: Ask, number: str, slug: str) -> Question:
@@ -64,6 +75,24 @@ def criteria_refused(ask: Ask, slug: str) -> Refusal:
         f"his yes: lem criteria approve {slug} --shown MARK --question {question} --source "
         f'typed; his No: lem criteria change {slug} --typed --words "HIS NOTE" --question '
         f"{question} --source typed",
+    )
+
+
+def moved_refusal(task: Task, key: str) -> Refusal | None:
+    """The refusal of his words for the question `key` (`ASK/N`) of the session, when a move
+    took it to the Inbox: the key of the moved ask's question that carries it; None when no
+    move took it."""
+    found = moved.carrier(task, key)
+    carried = moved.question_at(task, key)
+    if found is None or carried is None or carried.state == "open":
+        return None
+    ask, question = found
+    named = f"{ask.id}/{question.number}"
+    return Refusal(
+        "ask-moved",
+        f"the question {key} of {task.slug} moved to the owner's Inbox while he was away from "
+        f"the Mac, where the question {named} carries it",
+        f'take his words there: lem ask took {task.slug} --typed "HIS WORDS" --question {named}',
     )
 
 
@@ -116,20 +145,37 @@ def carried_of(ask: Ask, typed: Typed, thread: Thread | None) -> tuple[int, ...]
     return inbox_read.carried(ask, typed.reply, thread)
 
 
+def refused(task: Task, ask: Ask, typed: Typed) -> None:
+    """Refuse his words for a question a move took to the Inbox, or for the question the
+    criteria's wait answers."""
+    refusal = moved_refusal(task, typed.question)
+    if refusal is not None:
+        raise refusal
+    if ask.criteria is None:
+        return
+    criteria = moved_criteria.criteria_numbers(task, ask)
+    if typed.number in map(str, criteria):
+        raise criteria_refused(ask, task.slug)
+
+
 def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Took:
     """Take his words `typed` as the answer to the question they name."""
     state = places.workspace(folder).state
-    ask = taking.found(release.checked(state, slug), typed.ask)
-    if ask.criteria is not None:
-        raise criteria_refused(ask, slug)
+    record = release.checked(state, slug)
+    ask = taking.found(record, typed.ask)
+    refused(record.task, ask, typed)
     if ask.change is not None:
         bare_answer.checked(slug, ask, typed.question, typed.words, typed.reply)
     step = step_of(ask, typed, slug, thread_of(ask, typed, plannotator))
     done = taking.wrote(state, slug, ask.id, step)
-    said = Took(
-        task=slug,
-        recorded=done.recorded,
-        before=done.before,
-        waiting=page_end.waiting(done.ask),
+    return taking.settled(
+        state,
+        slug,
+        plannotator,
+        Took(
+            task=slug,
+            recorded=done.recorded,
+            before=done.before,
+            waiting=page_end.waiting(done.ask),
+        ),
     )
-    return taking.settled(state, slug, plannotator, said)

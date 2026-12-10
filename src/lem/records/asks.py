@@ -123,7 +123,12 @@ class Ask(Frozen, frozen=True, kw_only=True):
     after that No asks (`model/asks/change_follow.py`); none for every other ask and for each
     ask of the release before; and the explainer page it carries (`explainer`), the file's name
     in the task's `explainer/` folder (`model/asks/explaining.py`), none for an ask that carries
-    none and for each ask of the release before."""
+    none and for each ask of the release before; and, for the moved ask that carries the open
+    questions of a talk to the Inbox while the owner is away from the Mac
+    (`model/asks/moved.py`), the question each of its questions carries, in their order
+    (`moved_from`): the key `ASK/N` of a question of the session, or the `on` of the owner's hold
+    of a request or an order; empty for every other ask and for each ask of the release
+    before."""
 
     id: str
     kind: Kind
@@ -148,3 +153,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     place: Place = "inbox"
     change: int | None = None
     explainer: str | None = None
+    moved_from: tuple[str, ...] = ()
