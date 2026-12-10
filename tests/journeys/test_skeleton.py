@@ -220,8 +220,8 @@ class Counted:
 
 @dataclass
 class World:
-    """The test's repository, its forge, the acts, its folder, and what one step tells the
-    next (the brief's tip and base)."""
+    """The test's repository, its forge, the acts, its folder, the task's slug, and what one
+    step tells the next (the brief's tip and base)."""
 
     repo: RealRepo
     forge: LocalForge
