@@ -240,12 +240,21 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    share no file.
 
 5. **`lem doctor` names what each seat needs.** Criteria 8, 9.
-   - A row for each part a Codex seat needs: the `codex` program, Lem's Codex plugin installed and
-     enabled, its hooks trusted, the rule that lets Codex run `lem` (`prefix_rule(pattern=["lem"],
-     decision="allow")` in the developer's Codex rules), and the Codex side of the mailbox recipe
-     with its hook trusted. Required when the session or a worker seat is Codex; recommended when
-     only the reviewer, the planner or the merger is, since their fallback stands in. Each missing
-     row carries one command to copy; Lem writes none of these files.
+   - A row for each part a Codex seat needs, by the path that starts that seat:
+     - the `codex` program, for every Codex seat;
+     - the rule that lets Codex run `lem` (`prefix_rule(pattern=["lem"], decision="allow")` in the
+       developer's Codex rules), for a Codex session, planner or worker, each of which runs `lem`;
+     - Lem's Codex plugin installed and enabled, and each of its hooks trusted by name
+       (SessionStart, UserPromptSubmit and the one before a shell command), and the Codex side of
+       the mailbox recipe with its hook trusted, for a Codex session or planner, which run in an
+       agterm pane with the plugin; the mailbox recipe also for a Codex reviewer, which gets the
+       talk's mail;
+     - none of the plugin and mailbox rows for a Codex worker, merger or expert alone: `codex
+       exec` starts them with plugins and hooks off.
+     A row is required when its seat has no stand-in, and recommended when one stands in: the
+     doctor asks `seats.standing_in` (`src/lem/app/sessions/seats.py`), the function that decides
+     the stand-in at the seat's failure, so `fallback = false` makes a Codex planner's rows
+     required. Each missing row carries one command to copy; Lem writes none of these files.
    - A Claude Code row (the program, the plugin, its hooks, Lem's agents, the page explainer
      skill) is required only when a seat names Claude.
    - With no seat named and no `claude` program, the row says that the default seats name Claude
