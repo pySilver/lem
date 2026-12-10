@@ -15,8 +15,12 @@ Size: full, because the board server's turn of a queued task gets a second condi
    3. Lem opens no session of export-notes-in-order, and its panel says "It starts when no checks or test runs wait on this Mac".
    4. The checks of the other task start.
    5. Lem then opens the session of export-notes-in-order, and it opens no second one later.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_wakes.py` in `tests/unit/board/duties/test_wakes.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_queued_wait.py tests/unit/owner/test_queued_turn.py` in `tests/unit/board/views/test_queued_wait.py`, `tests/unit/owner/test_queued_turn.py`
 2. If the queued task already has an open session that waits, Lem gives that session the start signal under the same rule: one time, and only when none of the checks or test runs that Lem started on this Mac is still in line.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_wakes.py` in `tests/unit/board/duties/test_wakes.py`
 3. If a check or test run stopped because its process crashed, Lem ignores it and starts the queued task at its next check of the queue; a run that still has a live process keeps the queued task waiting with no time limit, and the task's panel says so.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_wakes.py` in `tests/unit/board/duties/test_wakes.py`
 
 ## How it works
 
