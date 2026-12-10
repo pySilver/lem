@@ -72,7 +72,8 @@ not change where the next retro starts.
 ## What leaves this computer
 
 - The one message of each run to your Inbox. It holds the filed proposals with their verdicts,
-  and no other finding. A note on its file does not go to the item.
+  the path of each repository that the scan cannot read with the reason, and no other finding.
+  A note on its file does not go to the item.
 - The text of a finding, in the address of an issue link, when you open the link. The link
   holds the text as the agent of the scan wrote it, and not the paths of the sessions. The agent
   must not write a path of your computer in it, but no code checks this. Read the text before

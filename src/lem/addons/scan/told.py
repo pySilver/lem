@@ -5,9 +5,10 @@ receipt `scan/told/RUN.json`, written after the Inbox took it (the plan of 2026-
 
 `RUN` is the run's moment, `20261208T030000Z`, and so are the message's key and thread: a send
 again of a file whose receipt was lost is the same message under the same key, and the Inbox
-gives back the first one. The file holds each repository with the proposals the run filed
-there, each with its texts quoted, the reviewer's verdict and its item, and no finding the run
-did not file.
+gives back the first one. The file names first each repository the run could not read, or not
+whole, with why, also one where it filed no proposal (`not_read.py`); then each repository with
+the proposals the run filed there, each with its texts quoted, the reviewer's verdict and its
+item, and no finding the run did not file.
 """
 
 from pathlib import Path
@@ -16,6 +17,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.addons.proposals import days, names, told_plan, told_text
+from lem.addons.scan import not_read
 from lem.kernel import clock, files
 from lem.ports.plannotator_inbox import Message
 from lem.records.scan_runs import Receipt
@@ -27,6 +29,13 @@ if TYPE_CHECKING:
     from lem.records.scan_runs import Run
 
 FOLDER = "told"
+# The told file's first part, under its title.
+INTRO = (
+    "Each repository the scan could not read, with why, and each proposal the scan filed, in "
+    "the repository that owns its cause, with the reviewer's verdict and the Backlog item it "
+    "became, or why its repository does not read. A finding the scan did not file is in its "
+    "report only."
+)
 
 
 def path_of(folder: Path, run: Run) -> Path:
@@ -76,12 +85,11 @@ def section_of(checkout: str, name: str, unread: str | None = None) -> str:
 
 def text_of(run: Run) -> str:
     """The told file of `run`, each of whose proposals has a verdict or a checkout that does
-    not read."""
+    not read: first each repository the run could not read, then each proposal."""
     head = (
-        f"# The scan's proposals of {clock.minute(run.at)}\n\n"
-        "Each proposal the scan filed, in the repository that owns its cause, with the "
-        "reviewer's verdict and the Backlog item it became, or why its repository does not "
-        "read. A finding the scan did not file is in its report only."
+        f"# The scan's proposals of {clock.minute(run.at)}",
+        INTRO,
+        *not_read.part_of(run),
     )
     unread = {
         (one.checkout, one.proposal): one.text
@@ -93,7 +101,7 @@ def text_of(run: Run) -> str:
         for checkout, listed in filed_of(run).items()
         for name in listed
     )
-    return "".join(("\n\n".join((head, *sections)), "\n"))
+    return "".join(("\n\n".join((*head, *sections)), "\n"))
 
 
 def written(folder: Path, run: Run) -> Path:

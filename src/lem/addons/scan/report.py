@@ -23,8 +23,9 @@ HEAD = (
     "cause, a folder that git ignores, on this Mac only. A run of the scan writes this report "
     "and the record beside it in Lem's home folder, its told files in `told/` there, and one "
     "such entry for each proposal it files. The one message of `lem scan tell` goes to the "
-    "owner's Inbox with the filed proposals and their verdicts, and no other finding. An issue "
-    "link sends its finding's text to GitHub in its address when the owner opens it."
+    "owner's Inbox with the filed proposals and their verdicts, the path of each repository "
+    "the scan could not read with why, and no other finding. An issue link sends its "
+    "finding's text to GitHub in its address when the owner opens it."
 )
 
 
