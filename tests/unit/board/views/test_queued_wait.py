@@ -10,6 +10,7 @@ from lem.app.sessions.acts import Open, Wake
 from lem.board.views import owed
 from lem.board.views.panel import keyline
 from lem.board.views.world import Seen
+from lem.model.task import holds
 from unit.board.views.small import gone, world
 
 QUEUED = "export-notes-in-order"
@@ -49,6 +50,18 @@ def test_criterion_1_the_panel_says_it_starts_when_no_runs_wait_on_this_mac() ->
     assert key_text(before("answered"), queued()) == (
         "It starts when no checks or test runs wait on this Mac"
     )
+
+
+def test_a_parked_queued_task_says_its_park_not_the_runs_wait() -> None:
+    """The server gives no turn to a task with a hold (`board/duties/queue.py`, `turn`): once
+    the task before it landed, the key line of a parked one is the park's words."""
+    task = holds.parked(
+        record(QUEUED, status="queued", after=(BEFORE,)),
+        words="wait for the export redesign",
+        now=MOMENT,
+    )
+    parked = Seen(record=task, session=gone())
+    assert key_text(before("landed"), parked) == "Wait for the export redesign"
 
 
 def test_the_panel_names_the_task_before_it_while_that_one_runs() -> None:

@@ -1,9 +1,9 @@
 """What a task waits for, in words (`board_model.waits_for` on `main`): each thing the owner
 does in it with where he answers, else what its landing waits for, else, for a queued task,
-the task it starts after, or, once each task before it landed or was answered, the runs that
-wait on the Mac, since the board's server gives it its turn only when no checks or test runs
-wait in the load line (`board/duties/queue.py`); the header's fact "Waits for" and its key
-line say it."""
+the task it starts after, or, once each task before it landed or was answered and no hold holds
+it, the runs that wait on the Mac, since the board's server gives it its turn only when no
+checks or test runs wait in the load line and it has no hold (`board/duties/queue.py`); the
+header's fact "Waits for" and its key line say it."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
@@ -29,7 +29,8 @@ class Waiting(NamedTuple):
     where: str | None = None
 
 
-# What a queued task waits for once each task before it ended (`board/duties/queue.py`).
+# What a queued task with no hold waits for once each task before it ended
+# (`board/duties/queue.py`).
 RUNS_WAIT = "It starts when no checks or test runs wait on this Mac"
 
 
@@ -48,7 +49,8 @@ def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
     if task.status != "queued" or not task.after:
         return None
     if after_ended(world, seen):
-        return Waiting(text=RUNS_WAIT, yours=False)
+        # The server gives no turn to a task with a hold, so its park or block says it.
+        return Waiting(text=RUNS_WAIT, yours=False) if task.hold is None else None
     named = title_of(task.after[0])
     return Waiting(text=words.capital(f"it starts after “{named}” ends"), yours=False)
 
