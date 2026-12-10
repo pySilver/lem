@@ -1,0 +1,45 @@
+{
+  "schema": 1,
+  "release": "0.4.27",
+  "revision": 2,
+  "task": {
+    "slug": "gift-note-in-export",
+    "ask": "the export keeps the gift notes in their order",
+    "opened": "2026-12-09T09:00:00Z",
+    "status": "building",
+    "since": "2026-12-09T10:00:00Z",
+    "hold": {
+      "kind": "parked",
+      "since": "2026-12-09T11:30:00Z",
+      "words": "wait for the export redesign",
+      "held": {
+        "kind": "breaker",
+        "number": 1,
+        "since": "2026-12-09T11:00:00Z"
+      }
+    },
+    "questions": [
+      {
+        "id": "breaker:gift-note-in-export:1:20261209T110000Z",
+        "topic": "breaker",
+        "question": "Breaker 1 of gift-note-in-export: help, park or drop the task?",
+        "options": [
+          "help",
+          "park",
+          "drop"
+        ],
+        "asked": "2026-12-09T11:00:00Z"
+      }
+    ]
+  },
+  "landing": null,
+  "journal": [
+    {
+      "kind": "state",
+      "at": "2026-12-09T11:30:00Z",
+      "status": "building",
+      "hold": "parked",
+      "line": "wait for the export redesign"
+    }
+  ]
+}

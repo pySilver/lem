@@ -40,8 +40,7 @@ WAITING = (
             "The gift note has no place in the export that keeps criterion 1 and the "
             "export's readers\n"
             "Where you answer: Read its document, first on the task’s Overview. Then help in "
-            f"the task’s session. Or type /lem park {GIFT} to put the task aside, or /lem drop "
-            f"{GIFT} to end it."
+            f"the task’s session. Or type /lem drop {GIFT} to end it."
         ),
     ),
     Waiting(

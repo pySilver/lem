@@ -126,7 +126,7 @@ def test_agterm_without_its_skill_fails_and_says_outside_a_session(
 ) -> None:
     stage.tool("agtermctl", "agterm 2.4")
     rows = agents.agterm_rows(stage.look())
-    assert names(rows) == ["agterm", "agterm skill", "task picker"]
+    assert names(rows) == ["agterm", "agterm skill"]
     assert (rows[0].found, rows[0].in_session) == (True, False)
     assert (rows[1].need, rows[1].found) == ("required", False)
     inside = agents.agterm_rows(stage.look(AGTERM_SESSION_ID="s1"))
@@ -290,19 +290,25 @@ def test_the_python_row_names_the_apps_own_interpreter(stage: Stage) -> None:
     assert str(stage.app / "bin" / "python") in row.detail
 
 
-def test_the_backlog_is_required_and_agdoc_recommended_each_with_a_guide_and_webrev_has_no_row(
+def test_the_backlog_is_required_with_a_guide_and_webrev_has_no_row(
     stage: Stage,
 ) -> None:
     look = stage.look()
     assert not [row for row in gathered(look) if "webrev" in row.name]
-    for skill, need in (
-        (skill_words.BACKLOG, "required"),
-        (skill_words.AGDOC, "recommended"),
-    ):
-        row = skill_row(look, skill)
-        assert (row.need, row.found) == (need, False), skill.name
-        assert row.guide is not None
-        assert row.guide.startswith(tool_words.COOKBOOK)
+    row = skill_row(look, skill_words.BACKLOG)
+    assert (row.need, row.found) == ("required", False)
+    assert row.guide is not None
+    assert row.guide.startswith(tool_words.COOKBOOK)
+
+
+def test_criterion_10_no_row_for_agdoc_nor_the_task_picker_on_a_machine_that_has_both(
+    stage: Stage,
+) -> None:
+    """agdoc's skill is in the home and agterm is on PATH: `lem doctor` names neither agdoc nor
+    a task picker."""
+    rows = names(gathered(furnished(stage).look()))
+    assert "agterm skill" in rows
+    assert [name for name in rows if "agdoc" in name or "picker" in name] == []
 
 
 def test_a_skill_counts_in_a_skills_folder_of_the_user_or_of_the_repository(
@@ -315,8 +321,8 @@ def test_a_skill_counts_in_a_skills_folder_of_the_user_or_of_the_repository(
         True,
         str(checkout.resolve() / ".claude" / "skills" / "backlog"),
     )
-    stage.write("home/.codex/skills/agdoc/SKILL.md", "x")
-    assert skill_row(stage.look(), skill_words.AGDOC).found
+    stage.write("home/.codex/skills/mailbox-chat/SKILL.md", "x")
+    assert skill_row(stage.look(), skill_words.MAILBOX).found
 
 
 def test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_another(
@@ -327,7 +333,7 @@ def test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_anothe
         {
             "version": 2,
             "plugins": {
-                "agdoc@cookbook": [
+                "revmux@revmux": [
                     {"scope": "user", "installPath": str(stage.root / "x")}
                 ],
                 "tracking@cookbook": [{"scope": "user", "installPath": str(carried)}],
@@ -335,7 +341,7 @@ def test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_anothe
         }
     )
     look = stage.look()
-    assert skill_row(look, skill_words.AGDOC).detail == "the plugin agdoc@cookbook"
+    assert skill_row(look, skill_words.REVMUX).detail == "the plugin revmux@revmux"
     assert skill_row(look, skill_words.BACKLOG).detail == "the skill tracking:backlog"
 
 
@@ -351,8 +357,8 @@ def test_a_plugin_list_of_another_shape_is_no_answer_and_the_cache_counts(
         "home/.claude/plugins/cache/cookbook/backlog/1.0/skills/backlog/SKILL.md", "x"
     )
     assert skill_row(look, skill_words.BACKLOG).found
-    stage.plugins({"plugins": {"agdoc@x": [{"installPath": str(stage.root / "x")}]}})
-    assert not skill_row(look, skill_words.AGDOC).found
+    stage.plugins({"plugins": {"revmux@x": [{"installPath": str(stage.root / "x")}]}})
+    assert not skill_row(look, skill_words.REVMUX).found
 
 
 def test_without_claude_code_the_check_fails_and_there_is_no_builder_row(

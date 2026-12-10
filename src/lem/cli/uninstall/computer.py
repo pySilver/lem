@@ -1,5 +1,8 @@
-"""This computer's board server, stopped as `lem serve stop` stops it, its tailnet door, closed
+"""This computer's board server, stopped as `lem serve restart` stops it, its tailnet door, closed
 as `lem serve door off` closes it with no new start of the server, and Lem's folders.
+
+A board server of another install is left as it is: the refusal `uninstall-board` names its
+process and its install, and the owner ends it with `kill`, the SIGTERM its own stop takes.
 """
 
 import os
@@ -20,7 +23,9 @@ IGNORE = ".gitignore"
 
 def stopped(report: Report) -> bool:
     """Stop the board server of this install; whether none runs now."""
-    with report.step("the board server", "the owner runs lem serve stop"):
+    with report.step(
+        "the board server", "the owner ends the board server's process with kill"
+    ):
         said = stopping.stop(os.environ)
         if said.stopped:
             report.gone("the board server of this computer")
@@ -28,7 +33,7 @@ def stopped(report: Report) -> bool:
             raise Refusal(
                 "uninstall-board",
                 f"the board server still runs: {said.said}",
-                "the owner runs lem serve stop of the install that serves",
+                f"the owner ends the board server of release {said.version} (kill {said.pid})",
             )
         return True
     return False

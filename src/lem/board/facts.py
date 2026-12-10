@@ -65,7 +65,8 @@ class Shown(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
 
 
 class Stopped(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """What `lem serve stop` prints: whether a server ended, which, or why none did."""
+    """What the stop of the board server says (`board/stopping.py`, for `lem serve restart` and
+    `lem uninstall`): whether a server ended, which, or why none did."""
 
     stopped: bool
     pid: int | None = None

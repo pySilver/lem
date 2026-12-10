@@ -41,11 +41,11 @@ def facts_now(state: State) -> Facts:
 def stop_refusal(request: Request) -> str | None:
     """None when the request may stop the server, else the line its 403 says."""
     if not listener.from_here(request):
-        return "Only a program on this machine stops the server: lem serve stop there."
-    if "origin" in request.headers or "sec-fetch-site" in request.headers:
         return (
-            "A web page does not stop the server: lem serve stop on this machine does."
+            "Only a program on this machine stops the server: lem serve restart there."
         )
+    if "origin" in request.headers or "sec-fetch-site" in request.headers:
+        return "A web page does not stop the server: lem serve restart on this machine does."
     return None
 
 

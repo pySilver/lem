@@ -23,22 +23,18 @@ if TYPE_CHECKING:
 TOOL = agterm_process.TOOL
 SOCKETS = agterm_process.SOCKETS
 # How long one call of agtermctl may take. A guess: it answers in milliseconds, and a stuck one
-# must not hold a command; the picker waits for the owner, and takes no limit.
+# must not hold a command.
 TIMEOUT = 30
 
 
 def ctl(
-    environ: Mapping[str, str],
-    *words: str,
-    window: bool = True,
-    stdin: str | None = None,
+    environ: Mapping[str, str], *words: str, window: bool = True
 ) -> subprocess.CompletedProcess[str]:
     """Run `agtermctl WORDS` with the place's socket and window; `Unanswered` when it is not on
     the place's PATH or does not end in time. The caller reads its exit."""
-    waits = None if stdin else TIMEOUT
     try:
         return agterm_process.run(
-            environ, words, window=window, stdin=stdin, timeout=waits
+            environ, words, window=window, stdin=None, timeout=TIMEOUT
         )
     except FileNotFoundError:
         raise Unanswered(TOOL, "not on the PATH: agterm's command line tool") from None

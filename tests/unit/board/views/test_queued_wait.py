@@ -5,12 +5,15 @@ Mac, and no row says that no session runs it until the server gave its turn."""
 
 from datetime import timedelta
 
+from msgspec.structs import replace
+
 from fakes.records import MOMENT, record
 from lem.app.sessions.acts import Open, Wake
 from lem.board.views import owed, standing
 from lem.board.views.panel import head
 from lem.board.views.world import Seen
-from lem.model.task import holds
+from lem.records.holds import Parked
+from lem.records.journal.task import StateNoted
 from unit.board.views.small import gone, live, world
 
 QUEUED = "export-notes-in-order"
@@ -57,10 +60,15 @@ def test_criterion_1_the_panel_says_it_starts_when_no_runs_wait_on_this_mac() ->
 def test_a_parked_queued_task_says_its_park_not_the_runs_wait() -> None:
     """The server gives no turn to a task with a hold (`board/duties/queue.py`, `turn`): once
     the task before it landed, the key line of a parked one is the park's words."""
-    task = holds.parked(
-        record(QUEUED, status="queued", after=(BEFORE,)),
-        words="wait for the export redesign",
-        now=MOMENT,
+    words = "wait for the export redesign"
+    task = replace(
+        record(
+            QUEUED,
+            status="queued",
+            after=(BEFORE,),
+            hold=Parked(since=MOMENT, words=words),
+        ),
+        journal=(StateNoted(at=MOMENT, status="queued", hold="parked", line=words),),
     )
     parked = Seen(record=task, session=gone())
     assert key_text(before("landed"), parked) == "Wait for the export redesign"

@@ -8,24 +8,21 @@ session's making and its record. Its command
 runs in the owner's login shell, so that his PATH finds the agent. A workspace not named is
 agterm's own choice: the use case names one (`app/sessions/placing.py`). A page is shown as a
 companion of the session or in its overlay, never by selecting it; only the owner's own act
-selects a session; a page the owner answers in the overlay is `agterm_pages`'s. The picker waits for
-the owner's answer and gives the row he chose.
+selects a session; a page the owner answers in the overlay is `agterm_pages`'s.
 """
 
 import json
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-import msgspec
-
-from lem.adapters.agterm_ctl import SOCKETS, TOOL, ctl, login_line, said
+from lem.adapters.agterm_ctl import TOOL, login_line, said
 from lem.adapters.agterm_pages import AgtermPages
 from lem.adapters.agterm_sessions import SESSION, TARGET
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
     from lem.ports.place import Place
-    from lem.ports.terminal import Opening, PickRow, ShowMode
+    from lem.ports.terminal import Opening, ShowMode
 
 # The flags of `session overlay open` for each way the port shows a page: a page companion
 # beside the session, its overlay, or an overlay whose page may leave the site it opened.
@@ -38,8 +35,6 @@ SHOWN = (
 # http or https address only (`--url must be an absolute http or https URL`, lem.log of
 # 2026-11-27).
 LOCAL_SCHEME = "file:"
-# The exit of `agtermctl pick` when the owner closes the picker (`picker.CLOSED` on `main`).
-CLOSED = 2
 # The session a command runs in, as agterm names it in each pane's environment: its own name,
 # then its older one.
 CALLERS = ("AGTERM_SESSION_ID", "AGT_SESSION_ID")
@@ -103,26 +98,6 @@ class AgtermTerminal(AgtermPages):
         named = (self.environ.get(name, "") for name in CALLERS)
         return next((one for one in named if one), None)
 
-    def picker(self, rows: tuple[PickRow, ...], cwd: Path) -> str | None:
-        """The id the owner picked in agterm's picker, or None when he closed it."""
-        callers = (self.environ.get(name, "").strip() for name in CALLERS)
-        sockets = (self.environ.get(name) for name in SOCKETS)
-        if not any(callers) or not any(sockets):
-            raise Unanswered(TOOL, "the owner opens the picker from an agterm session")
-        ran = ctl(
-            self.environ,
-            "pick",
-            "--prompt",
-            "Open the board of a task",
-            stdin=msgspec.json.encode(rows).decode(),
-        )
-        if ran.returncode == CLOSED:
-            return None
-        if ran.returncode:
-            told = (ran.stderr or ran.stdout).strip() or f"exit {ran.returncode}"
-            raise Unanswered(TOOL, told)
-        return picked(ran.stdout, rows)
-
 
 def page_words(url: str) -> tuple[str, ...]:
     """The words of `session overlay open` that name the page at `url`: a local file by its
@@ -141,21 +116,6 @@ def made_id(printed: str, call: str) -> str:
         return str(json.loads(printed)["result"]["id"])
     except (ValueError, KeyError, TypeError) as error:
         raise Unanswered(TOOL, f"{call} printed no session id ({error})") from error
-
-
-def picked(printed: str, rows: tuple[PickRow, ...]) -> str | None:
-    """The row of the picker's answer, None for any answer but a pick; `Unanswered` for an
-    answer that is no JSON or names no row."""
-    try:
-        answer = json.loads(printed)
-    except ValueError as error:
-        raise Unanswered(TOOL, f"pick printed no JSON ({error})") from error
-    if not isinstance(answer, dict) or answer.get("result") != "picked":
-        return None
-    chosen = str(answer.get("id", ""))
-    if not any(row.row_id == chosen for row in rows):
-        raise Unanswered(TOOL, f"pick answered a row it was not given: {chosen!r}")
-    return chosen
 
 
 def bind(place: Place) -> AgtermTerminal:

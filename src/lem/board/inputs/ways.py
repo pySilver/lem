@@ -18,7 +18,7 @@ class Go(Input, frozen=True, kw_only=True):
 
 
 class Typed(Input, frozen=True, kw_only=True):
-    """A line the owner can type in any session instead (`/lem park SLUG`), and what it does."""
+    """A line the owner can type in any session instead (`/lem drop SLUG`), and what it does."""
 
     command: Plain
     does: Plain

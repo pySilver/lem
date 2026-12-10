@@ -4,7 +4,6 @@ from lem.cli.group import LazyGroup
 
 VERBS = (
     ("ensure", "lem.cli.serve.ensure"),
-    ("stop", "lem.cli.serve.stop"),
     ("restart", "lem.cli.serve.restart"),
     ("run", "lem.cli.serve.run"),
     ("door", "lem.cli.serve.door"),
@@ -13,7 +12,6 @@ VERBS = (
     ("list", "lem.cli.serve.list"),
     ("join", "lem.cli.serve.join"),
     ("leave", "lem.cli.serve.leave"),
-    ("peers", "lem.cli.serve.peers"),
 )
 
 COMMAND = LazyGroup(

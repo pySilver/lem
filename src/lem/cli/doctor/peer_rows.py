@@ -62,7 +62,7 @@ def live_refusal(look: Look, name: str, port: int) -> Refusal | None:
         return Refusal(
             "peer-board",
             f"the board of {name} did not say whether its agterm runs Live sessions: {why}",
-            f"the owner checks that the board of {name} answers, with lem serve peers, "
+            f"the owner checks that the board of {name} runs (lem serve ensure on {name}) "
             "and runs this Lem release",
         )
     return None if live else agterm_said.not_live(name)

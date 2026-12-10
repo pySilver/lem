@@ -4,7 +4,7 @@ agterm's sessions in a file, records each call, and answers as agterm does (`agt
 
 Its parser is as strict as agterm's own: each subcommand takes the options its `--help` names
 (agtermctl 2026-11-25: `session new`, `close`, `rename`, `status`, `select`, `overlay open`,
-`overlay close`, `msg send`, `msg read`, `pick`, `tree`; and from agterm's reference, 2026-11-27, `zmx tree`,
+`overlay close`, `msg send`, `msg read`, `tree`; and from agterm's reference, 2026-11-27, `zmx tree`,
 `zmx attach` and `restore mode`), the number of arguments it names, and refuses the pairs
 it names as exclusive (`--workspace` with `--workspace-name`, `--after` or `--before`, whose
 anchor carries its own workspace; `--after` with `--before`; `--parent` with either; `--url`
@@ -74,9 +74,6 @@ SPEC = {
     ("session", "overlay", "close"): (WS | {"--target", "--pane"}, {"--json"}, 0, 0),
     ("msg", "send"): ({"--socket", "--to", "--workspace", "--as"}, {"--stdin", "--all", "--json"}, 1, 1),
     ("msg", "read"): ({"--socket", "--timeout", "--as"}, {"--ack", "--wait", "--json"}, 0, 0),
-    ("pick",): (
-        WS | {"--prompt", "--query", "--select", "--timeout", "--session"},
-        {"--allow-custom", "--follow", "--no-block", "--json"}, 0, 0),
     ("zmx", "tree"): ({"--socket"}, {"--json"}, 0, 1),
     ("zmx", "attach"): (WS, {"--companions", "--json"}, 2, 2),
     ("restore", "mode"): ({"--socket"}, {"--json"}, 0, 1),
@@ -382,12 +379,6 @@ elif args[:2] == ["zmx", "tree"]:
     print(json.dumps({"result": {"remote": {"host": args[2], "sessions": offered(far)}}}))
 elif args[:2] == ["zmx", "attach"]:
     attach(args[2], args[3])
-elif args[:1] == ["pick"]:
-    rows = sys.stdin.read().splitlines()
-    answer = tree.get("pick")
-    if answer is None:
-        sys.exit(2)
-    print(json.dumps({"result": "picked", "id": answer, "label": answer}))
 else:
     sys.exit("the stand-in does not know " + " ".join(args))
 """

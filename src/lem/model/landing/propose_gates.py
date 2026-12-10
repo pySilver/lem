@@ -100,7 +100,7 @@ def waiting(record: Record) -> Refusal | None:
         f"breaker {first.id} of {task.slug} waits for the owner ({first.what}): its build "
         "stopped there, and a request is never proposed over it",
         f"the owner reads its document and helps (lem decisions log {task.slug} --by owner "
-        f"--breaker {first.id} ...), parks the task or drops it",
+        f"--breaker {first.id} ...) or drops the task",
     )
 
 

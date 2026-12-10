@@ -21,7 +21,7 @@ def held(home: Path) -> Generator[None]:
             raise Refusal(
                 "running",
                 "the board server of this home folder runs or is at its start",
-                "wait for it to start, then lem serve stop ends it",
+                "wait for it to start: it serves then, and lem serve restart starts it anew",
             )
         yield
 

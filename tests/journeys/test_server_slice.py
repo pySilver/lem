@@ -1,9 +1,9 @@
 """The board server as a process of its own, in the test's own home folder of Lem, on a free
 port that is never the owner's: `lem serve run` serves the kanban and its stream and stops clean;
 `lem serve ensure` starts one server and keeps it, and another install replaces it only at a
-higher release; `lem serve stop` ends it; `lem serve restart` starts one where none runs and
-replaces one at the same address; the owner's two ports are refused before anything
-runs; and with a server of the release before this one in the home folder, every command leaves
+higher release, which `lem uninstall` of the first install leaves as it is and names to end;
+`lem serve restart` starts one where none runs and replaces one at the same address; the owner's
+two ports are refused before anything runs; and with a server of the release before this one in the home folder, every command leaves
 it and every file of the home folder as they are.
 
 Each case holds the servers it starts: the foreground one by its `Popen`, a detached one by a
@@ -297,24 +297,18 @@ def test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when
     [replacing] = supervisor.running()
     assert replacing.pid == newer["pid"] != one.pid
 
-    left = result(lem("serve", "stop", cwd=repo, env=serving(env)))
-    assert left["stopped"] is False
-    assert "another install of Lem serves: release 99.0.0" in left["said"]
-    stopped = subprocess.run(
-        [sys.executable, "-B", "-P", "-s", "-m", "lem", "serve", "stop"],
-        cwd=repo,
-        env={**serving(env), "PYTHONPATH": str(package.parent)},
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
+    left = lem("uninstall", "--yes", cwd=repo, env=serving(env))
+    assert left.code == 1
+    failed = cast("dict[str, Any]", left.result())["failed"]
+    [board] = [one for one in failed if one["code"] == "uninstall-board"]
+    assert (
+        f"another install of Lem serves: release 99.0.0 from {package}" in board["why"]
     )
-    said = json.loads(stopped.stdout)["result"]
-    assert said == {"stopped": True, "pid": newer["pid"], "version": "99.0.0"}
-    assert not listening(port)
-    assert supervisor.ended_within(WAIT)
-    none = result(lem("serve", "stop", cwd=repo, env=serving(env)))
-    assert none["stopped"] is False
+    assert board["fix"] == (
+        f"the owner ends the board server of release 99.0.0 (kill {newer['pid']})"
+    )
+    assert listening(port)
+    assert supervisor.running() == [replacing]
 
 
 def test_serve_restart_starts_a_new_server_at_the_same_address_and_one_where_none_runs(
@@ -357,7 +351,7 @@ def test_the_owners_ports_are_refused_before_anything_runs(
     ran = lem("serve", "run", "--port", str(port), cwd=tmp_path, env=env)
     assert (ran.code, refusal_code(ran)) == (1, "owner-port")
     (lem_home(env) / "machine.toml").write_text(f"[serve]\nport = {port}\n")
-    for words in (("serve", "ensure"), ("serve", "stop"), ("serve", "restart")):
+    for words in (("serve", "ensure"), ("serve", "restart")):
         refused = lem(*words, cwd=tmp_path, env=serving(env))
         assert (refused.code, refusal_code(refused)) == (1, "owner-port")
 
@@ -443,8 +437,6 @@ def test_a_server_of_the_release_before_keeps_its_port_and_every_file_of_its_hom
     calls = (
         (("serve", "ensure"), serving(env), None),
         (("serve", "ensure"), env, None),
-        (("serve", "stop"), serving(env), None),
-        (("serve", "stop"), env, None),
         (("serve", "restart"), serving(env), None),
         (("serve", "restart"), env, None),
         (("serve", "run"), env, "other-install"),
@@ -461,7 +453,6 @@ def test_a_server_of_the_release_before_keeps_its_port_and_every_file_of_its_hom
                 said = result(ran)
                 assert "release " + release.running() in said["said"], words
                 assert said.get("started", False) is False
-                assert said.get("stopped", False) is False
             else:
                 assert (ran.code, refusal_code(ran)) == (1, refused), words
             assert files_of(home, repo) == kept, words
@@ -504,9 +495,6 @@ def test_a_home_of_lem_0_3_with_nothing_serving_is_refused_and_kept_as_it_is(
         ran = lem(*words, cwd=repo, env=serving(env))
         assert (ran.code, refusal_code(ran)) == (1, "old-state"), words
         assert files_of(home, repo) == kept, words
-    stop = result(lem("serve", "stop", cwd=repo, env=serving(env)))
-    assert stop == {"stopped": False, "said": f"no board server runs on port {port}"}
-    assert files_of(home, repo) == kept
     assert not listening(port)
     assert not listening(other)
     assert supervisor.running() == []

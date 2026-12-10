@@ -8,8 +8,9 @@ recommendation.
 
 The owner's pick of an option is his help: the Inbox gives back the bare label (`body.CHOICES`),
 and the task's session records it as his decision (`skills/lem/stages/breaker.md`, "After it").
-Park leaves the card; `/lem park SLUG` stays a command, which the document's callout names. The
-stored question of the breaker keeps its options, which the record reads
+A breaker offers help and drop only. A document of the release before keeps its words, and its
+callout, which `breaker_parts.opening` copies as it is, may still name `/lem park`. The stored
+question of the breaker keeps its options, which the record reads
 (`model/task/breaker_question.py`).
 """
 

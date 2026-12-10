@@ -1,4 +1,4 @@
-"""Join, leave, and report peers from the command line."""
+"""Join and leave peers from the command line."""
 
 import asyncio
 import os

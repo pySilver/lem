@@ -5,7 +5,7 @@ The next step cannot be reversed by a later "no" (`irreversible`: it destroys or
 outside the worktree, writes to a system outside the repository beyond what the settings allow,
 sends something to a person, or spends money; the lead says which, no code can tell), or no
 option of the ladder keeps the outcome the owner approved (`criteria`). The record keeps the
-breaker's document under its number, and the breaker holds the task until his help, park or
+breaker's document under its number, and the breaker holds the task until his help or his
 drop. One breaker holds a task at a time, and none stops a landing.
 """
 

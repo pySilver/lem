@@ -16,7 +16,7 @@ def unreachable(peer: str, said: str) -> Refusal:
     return Refusal(
         "peer-unreachable",
         f"the board of {peer} did not answer: {said}",
-        f"the owner checks that the board of {peer} answers, with lem serve peers",
+        f"the owner checks that the board of {peer} answers, with lem doctor",
     )
 
 
