@@ -11,11 +11,13 @@ import struct
 import zlib
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
 from playwright.sync_api import expect
 
 from browser.board_ui import RECEIPT, STREAM_WAIT, WAIT, visit
 from browser.chromium import DESKTOP, PHONE
-from browser.test_keys import move, panel
+from fixtures.board.moments import NOW
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -24,6 +26,7 @@ if TYPE_CHECKING:
 
     from browser.conftest import OpenWindow
     from browser.server import Board
+    from lem.records.task import Status
 
 # The before-and-after pair `media/form-before.png` and `media/form-after.png` in "What we are
 # building", and the Images card of the pictures no pair holds.
@@ -87,6 +90,24 @@ def shows(page: Page, name: str) -> None:
 
 def closed(page: Page) -> None:
     expect(page.locator(VIEWER)).to_have_count(0)
+
+
+def panel(page: Page, slug: str) -> None:
+    """The side panel shows the task `slug`."""
+    expect(page.locator("#panel")).to_have_attribute("data-task", slug)
+
+
+def move(board: Board, slug: str, status: Status) -> None:
+    """The task `slug` takes `status` in its record, as a step of Lem would write it."""
+    before = board.record(slug)
+    tasks.update(
+        board.state,
+        slug,
+        lambda older: replace(
+            older, task=replace(older.task, status=status, since=NOW, hold=None)
+        ),
+        before.revision,
+    )
 
 
 def scroller(part: Locator) -> Locator:
