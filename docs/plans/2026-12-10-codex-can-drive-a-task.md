@@ -285,6 +285,10 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      plugin's UserPromptSubmit hook trusted (its doctor row of task 5): first type one correction
      in its terminal and find it in the queue, then let a Lem line reach the same session and
      find no new entry. An empty queue with no typed correction before it proves nothing.
+   - In the standard-track task, while a question page of the Codex lead is open, type the
+     answer in its terminal, and record that the lead took it and the page closed (task 3,
+     `run-in-background`). Answer one question of the Codex lead Yes in the Inbox, and record the
+     wake, the task's next state and the closed question (task 4, criterion 10).
    - Run one fast-track task in a Claude Code project with no Codex seat to its pull request, and
      compare its launch line and its builder's start with `main`'s.
    - Each defect the trial finds goes back to the task that owns its file, as a new builder.
