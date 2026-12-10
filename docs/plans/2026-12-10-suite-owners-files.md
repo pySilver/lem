@@ -93,8 +93,9 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
      go, the rest stays equal.
    - C134: through `found.gathered`, the read that `command.run` makes before its question, with
      Lem's home in `tmp_path` listing one repository that holds an open task and a stub of git:
-     without `force` it refuses `uninstall-open-tasks` before any question, and with `force` it
-     gives the repository with the open task named. A `gathered` that no longer calls
+     without `force` it refuses `uninstall-open-tasks` before any question; `repos.guarded` with
+     `force` passes the same repository (the rest of `gathered` reads Claude Code's and cronn's
+     files, which a unit case does not reach). A `gathered` that no longer calls
      `repos.guarded` makes it red (question 4 of the plan talk).
    - C135: with no terminal, and after his "no", the run refuses and the removal is never called.
    - C136: two windows. A task that opens between the preview and the owner's answer: `run`
