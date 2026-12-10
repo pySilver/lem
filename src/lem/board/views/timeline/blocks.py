@@ -32,9 +32,11 @@ class Block(NamedTuple):
 
 def blocks_of(record: Record, drawn: frame.Frame) -> list[Block]:
     """The task's states, each up to the next move, the last to the drawing's end while the task
-    runs."""
+    runs; none for a journal with no state entry, as a resumed task's new request has."""
     noted = [entry for entry in record.journal if isinstance(entry, StateNoted)]
-    ends = [*(entry.at for entry in noted[1:]), None]
+    if not noted:
+        return []
+    ends =[*(entry.at for entry in noted[1:]), None]
     pairs = zip(noted, ends, strict=True)
     return [block_of(entry, end, drawn) for entry, end in pairs]
 
