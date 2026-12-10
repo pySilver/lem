@@ -131,6 +131,11 @@ flowchart TD
    `src/lem/app/landing/review_stop.py`), the session's line (`review_stop.line`), and the unit
    cases in `tests/unit/addons/` and `tests/unit/landing/`.
 4. **The documents say what the code does** (criterion 4). `docs/when-lem-needs-you.md`: the
+   paragraph of "The review's stop" that tells what the message gives (today it ends "Last, it
+   gives each open must-fix with its place in the code") says that after the open must-fix it
+   gives each other reason the pull request is not green, each decision of Lem's with its pick,
+   and the commit the round reviewed with its diff attached, which the session's line names
+   too (task 3); the
    Merge part of "The review's stop" says that his answer merges the pull request in his name,
    also in an autonomous task, with the reasons the question listed, and when a merge question
    still follows; the part on autonomous tasks (its line "No agent merges it: the merge agent
