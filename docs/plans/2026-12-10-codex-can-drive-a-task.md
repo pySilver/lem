@@ -40,9 +40,9 @@ flowchart TD
   B -->|"yes"| C{"Session seat"}
   C -->|"claude, or none named"| D["agterm tab with claude, the launch line of main today"]
   C -->|"codex"| E["agterm tab with codex, Lem's Codex plugin, the brief as first prompt"]
-  B -->|"no, a worker or the planner"| F{"Lead and worker on the same agent, both Claude?"}
+  B -->|"no, a worker or the planner"| F{"A Claude lead, and the seat at Lem's default?"}
   F -->|"yes"| G["Claude Code's Agent tool with lem:lem-builder, as on main"]
-  F -->|"no"| H["lem seat run SLUG ROLE --brief FILE"]
+  F -->|"no: a seat a settings file names, or a Codex lead"| H["lem seat run SLUG ROLE --brief FILE"]
   H --> I{"Worker seat"}
   I -->|"codex"| J["codex exec with the write profile: the worktree and its git folders"]
   I -->|"claude"| K["claude -p with the developer's CLAUDE.md, skills, plugins and hooks"]
@@ -89,8 +89,12 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      record, and it reads a record with a key it does not know (`Frozen` has no
      `forbid_unknown_fields`, `src/lem/records/base.py`). The hold `blocked` and its journal line
      go into the fields 0.4.27 reads, so the old board shows the block; the new board's
-     `tell_seats.SEATS` names the worker roles, and `seats_again.waiting_seats` reads both lists,
-     so `lem seat again SLUG` clears a worker's block too. Each gets the two-release test of
+     `tell_seats.SEATS` names the worker roles, and every reader of `stand_ins` reads
+     `worker_stand_ins` too: `seats.standing`, so the fallback is the seat in use at the worker's
+     next start; `seats_again.with_again` and `waiting_seats`, so `lem seat again SLUG` clears a
+     worker's block and ends its stand-ins; and the board's `happenings.by_seat`. A unit case
+     writes a builder's `StandIn` into `worker_stand_ins` and finds the fallback in
+     `seats.standing` (the ladder's pick on question 10). Each gets the two-release test of
      `AGENTS.md`: it reads a record of the old form and finds each old key in one the new code
      writes (criterion 11).
    - `src/lem/cli/doctor/command.py` imports its rows statically again (the cut made it an
@@ -98,9 +102,11 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    - `lem seat show SLUG ROLE` shows each of the seven jobs with its agent, model, effort and
      where it came from. For a worker seat at Lem's default it shows the model and effort of the
      agent file the Agent tool starts: the project's own `.claude/agents/lem-ROLE.md` when there,
-     else the plugin's `agents/lem-ROLE.md`. One function, `builder_definition.selection`, gives
-     that answer to `lem seat show` and to `lem seat run`, and a unit case checks both against a
-     project file that says `sonnet` and `low`.
+     else the plugin's `agents/lem-ROLE.md`. The display reads only `model` and `effort` of that
+     file and refuses nothing, since the Agent tool takes every field of it today; `lem seat run`
+     keeps the cut's refusal of another field for a default Claude seat it starts itself (a
+     Codex lead's), where it cannot apply that field. A unit case checks the display against a
+     project file that says `sonnet`, `low` and `tools` (the ladder's pick on question 6).
    Files: `src/lem/settings/`, `src/lem/app/sessions/`, `src/lem/app/seat_host.py`,
    `src/lem/app/init/`, `src/lem/records/sessions.py`, `src/lem/records/work.py`,
    `src/lem/store/sessions.py`, `src/lem/cli/seat/`, `src/lem/cli/doctor/command.py`, their tests.
@@ -199,9 +205,12 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      planner opens in the pair's companion.
    - The criteria read runs on one family, the session's own: the Claude seats in a Claude
      session, as today, and the Codex seats in a Codex session, with `codex exec` as the panel's
-     Codex seat already runs, and its moderator too. A persona that names no seat of the
-     session's family answers on the session's own seat (`lem seat show SLUG session`), so a cast
-     that names only Claude seats still gets its answers on a Mac with only Codex. Both texts
+     Codex seat already runs, and its moderator too. The session's family is the `agent` of the
+     task's newest session line (task 1's new key; a line with none is Claude), the agent that
+     runs now, never the settings' seat, which the owner may change while it runs. A persona that
+     names no seat of that family answers on that agent with the model of that line's seat, so a
+     cast that names only Claude seats still gets its answers on a Mac with only Codex; the
+     session line carries its seat beside `agent` for this (the ladder's pick on question 5). Both texts
      that say "the Claude seats only" change to this: `skills/lem/stages/interview.md`, step 5,
      and `skills/lem-panel/SKILL.md`, the "Criteria read" steps.
    - `src/lem/addons/cast/person.py:named` marks a `claude` seat present only when the `claude`
@@ -251,10 +260,11 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
        talk's mail;
      - none of the plugin and mailbox rows for a Codex worker, merger or expert alone: `codex
        exec` starts them with plugins and hooks off.
-     A row is required when its seat has no stand-in, and recommended when one stands in: the
-     doctor asks `seats.standing_in` (`src/lem/app/sessions/seats.py`), the function that decides
-     the stand-in at the seat's failure, so `fallback = false` makes a Codex planner's rows
-     required. Each missing row carries one command to copy; Lem writes none of these files.
+     A row is required unless a stand-in can start: `seats.standing_in`
+     (`src/lem/app/sessions/seats.py`), the function that decides the stand-in at the seat's
+     failure, names one, and that stand-in's own program is on the machine. So `fallback = false`
+     makes a Codex planner's rows required, and so does a Codex fallback on a Mac with no `codex`
+     (the ladder's pick on question 11). Each missing row carries one command to copy; Lem writes none of these files.
    - A Claude Code row (the program, the plugin, its hooks, Lem's agents, the page explainer
      skill) is required only when a seat names Claude.
    - With no seat named and no `claude` program, the row says that the default seats name Claude
