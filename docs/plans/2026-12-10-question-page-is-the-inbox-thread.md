@@ -135,7 +135,10 @@ After:
    first: `url` for this Mac, `tailnet_url` for a presented session, so a blocked `url` never
    stops a page that opens on another Mac (criteria 3 and 8). Nothing is sent again. The page ends when no
    question of the ask waits on record: it closes its overlay, removes its small file, and reports
-   `answered`. When he closes the overlay, the page ends `dismissed`, as today: the questions still
+   its end by the rule of today's pages, `page_cause.cause_of`: `answered` when a question it shows
+   has an answer, `withdrawn` when none has one (`lem ask close` of a dropped or parked task, an ask
+   put again), so the session acts on no answer that is not there (question 7 of the plan talk).
+   When he closes the overlay, the page ends `dismissed`, as today: the questions still
    wait in the thread, and `lem ask page SLUG ID --again` opens it again only on his word. A
    `--again` refused today for an Inbox ask (`ask-in-inbox`) stays refused for every Inbox ask that
    is not `at_mac`. Criterion 3 is shown by unit cases with the fake terminal: a presented session
