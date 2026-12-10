@@ -94,8 +94,12 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
    - C134: `repos.guarded` with an open task refuses `uninstall-open-tasks`, and passes with
      `force`.
    - C135: with no terminal, and after his "no", the run refuses and the removal is never called.
-   - C136: the task list changes between the preview and the removal: refused with
-     `uninstall-changed`, nothing removed.
+   - C136: two windows. A task that opens between the preview and the owner's answer: `run`
+     refuses with `uninstall-changed`, nothing removed. A task that opens after that recheck,
+     while the board, the plugin and the allow rules go (a record written into the state between
+     `found.unchanged` and `repos.cleaned`, with the answer `all`): `cleaned` keeps that
+     repository's state and names it as staying. The second case is red on the base; the fix is
+     decision 7.
    - C137: `repos.cleaned` keeps the task's state in four cases: no removal asked, an open task
      under `--force`, a worktree removal git refuses, and a file of his that appears in the
      worktrees folder during the removal. No branch is deleted in any case. The last two are red
@@ -145,6 +149,19 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
    do the guard `test_set.py::test_set_local_writes_a_whole_seat_and_says_where_it_comes_from`.
 6. **The candidate's code is read, not copied whole.** A builder takes a test of 098494282 only
    where it holds its row and fails on a break of its rule, and writes it into the area's file.
+7. **The removal of a repository's state reads its open tasks again, just before.** `repos.cleaned`
+   reads the open tasks of `repo.state` (`tasks.every`, as `repos.read` does) right before
+   `computer.removed(repo.state, ...)`, and keeps the state, named as staying, when they differ
+   from the preview's `repo.open` (question 2 of the plan talk). The failure it prevents: the
+   owner's `all` was given for the tasks he read, and a task opened after the recheck of
+   `command.run` loses its record and handoff with the state. Its input: a `lem new` in another
+   session, or a scheduled night through cronn (the uninstall names the cronn jobs and does not
+   remove them, `cronn.left`), while the uninstall stops the board and removes the plugin.
+   Realistic here: rarely, but the scheduled night is a real job of this machine. Without it, a
+   task's record goes with no consent for it. It sits on existing code, the one recheck of
+   `command.run` before `removed`, not on a decision of this plan, and reaches `cleaned` and one
+   case of task 3. It narrows the window to the read and the removal; a task that opens between
+   those two is outside this plan.
 
 ## What it will not verify
 
