@@ -87,7 +87,11 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
    - `src/lem/cli/doctor/command.py` imports its rows statically again (the cut made it an
      `importlib` import, which import-linter and pyrefly cannot follow).
    - `lem seat show SLUG ROLE` shows each of the seven jobs with its agent, model, effort and
-     where it came from.
+     where it came from. For a worker seat at Lem's default it shows the model and effort of the
+     agent file the Agent tool starts: the project's own `.claude/agents/lem-ROLE.md` when there,
+     else the plugin's `agents/lem-ROLE.md`. One function, `builder_definition.selection`, gives
+     that answer to `lem seat show` and to `lem seat run`, and a unit case checks both against a
+     project file that says `sonnet` and `low`.
    Files: `src/lem/settings/`, `src/lem/app/sessions/`, `src/lem/app/seat_host.py`,
    `src/lem/app/init/`, `src/lem/records/sessions.py`, `src/lem/records/work.py`,
    `src/lem/store/sessions.py`, `src/lem/cli/seat/`, `src/lem/cli/doctor/command.py`, their tests.
@@ -163,9 +167,11 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      the plan talk's mail arrive through the agterm mailbox recipe, and the talk's mail stays
      between the defender and the reviewer. It names the date and the Codex and agterm versions
      of the trial of task 6, which writes them.
-   - `skills/lem/harness/claude-code.md`: a worker seat that is not Claude starts with `lem seat
-     run` in the background (criterion 4.1); a Claude worker keeps the Agent tool and
-     `lem:lem-builder`, as on `main`. `skills/lem/harness/claude-code/plan-talk.md`: a Codex
+   - `skills/lem/harness/claude-code.md`: the seat's `source` in `lem seat show SLUG ROLE`
+     decides the start, as the cut's text does. A worker seat that a file of the settings names,
+     on any agent and so also `claude/sonnet:low`, starts with `lem seat run` in the background,
+     with its own model and effort (criterion 4.1); a worker seat at Lem's default keeps the
+     Agent tool and `lem:lem-builder`, as on `main` (criterion 3). `skills/lem/harness/claude-code/plan-talk.md`: a Codex
      planner opens in the pair's companion.
    - The persona panel (`skills/lem-panel/SKILL.md`): in a session whose agent is Codex, the
      criteria read runs each persona on its Codex seats with `codex exec`, as the panel's Codex
