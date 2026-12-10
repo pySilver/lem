@@ -108,10 +108,11 @@ experts = [$experts]
 # "claude/fable:high".
 # brainstorm = "claude/model:effort"
 # The seat that stands in for the reviewer, the planner or the merge agent when its agent gives
-# an error, so that the task goes on and the pull request says so, and that opens the
-# brainstorm when its seat cannot start, if its agent is "claude". false turns it off: a task
-# whose seat failed then waits for the owner, and a brainstorm whose seat cannot start does not
-# run. Left out, it is "claude/opus:high".
+# an error, so that the task goes on and the pull request says so; for an expert of the same lab
+# that cannot start or fails in the grilling of the criteria; and for the brainstorm when its
+# seat cannot start, if its agent is "claude". false turns it off: a task whose seat failed then
+# waits for the owner, one expert grills alone, and a brainstorm whose seat cannot start does
+# not run. Left out, it is "claude/opus:high".
 # fallback = "agent/model:effort"
 
 # The tracker a task's ask may come from: "linear" or "github". Leave it out when the project

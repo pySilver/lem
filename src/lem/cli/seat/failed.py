@@ -2,8 +2,9 @@
 
     lem seat failed SLUG ROLE --seat SEAT --error KIND [--said LINE]
 
-Only the reviewer, the planner and the merge agent have a fallback.
-The fallback stands in from then on, or the task is blocked with the seat named
+This command takes the reviewer, the planner and the merge agent; the brainstorm's fallback is
+in `lem seat show SLUG brainstorm`, and an expert's in the grilling. The fallback stands in from
+then on, or the task is blocked with the seat named
 (`app/sessions/seats.py`). A block's one place is the board's server's message in the owner's
 Inbox: then the command's `say` is the one line the session shows, with the board's address of
 the task's thread and that he may type his answer in the session.
