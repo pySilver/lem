@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: tools/board-kit/controllers/tip.js
 added: 2026-12-10
 ---
@@ -9,4 +9,4 @@ On the time card of a task whose stages begin minutes apart (stage T1 at 09:50 a
 
 Seen by the builders of task a-tester-writes-the-tests (2026-12-10) in the picture of its time card; the base commit has it.
 
-Decided against: the tip of each band names its stage in full, and only stages that begin minutes apart meet it
+The owner reads the time card on the board, and a garbled label such as "TT2" names no stage; the landing of a-tester-writes-the-tests called it over the bar for that reason.
