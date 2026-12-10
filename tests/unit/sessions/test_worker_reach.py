@@ -1,12 +1,14 @@
 """A worker may commit in a linked worktree. A push reaches outside its task."""
 
+import os
 import subprocess
 from typing import TYPE_CHECKING
 
 import pytest
 
 from fakes.repo import RealRepo, run_git
-from lem.adapters import builder_definition, seat_process
+from lem.adapters import builder_definition, seat_process, seat_profile
+from lem.adapters.seat_command import Access
 from lem.ports.harness import Seat
 from lem.settings.places import DEFAULT
 
@@ -18,7 +20,7 @@ def test_a_worker_cannot_push_to_a_local_origin(tmp_path: Path) -> None:
     repo = RealRepo.init(tmp_path / "repo", {"file.txt": b"base"})
     work = tmp_path / "task"
     run_git(repo.checkout, "worktree", "add", "-b", "task", str(work))
-    env = seat_process.environment("codex")
+    env = seat_process.environment("codex", "task", Access())
     ran = subprocess.run(
         ("git", "push", "origin", "HEAD:refs/heads/task"),
         cwd=work,
@@ -28,6 +30,27 @@ def test_a_worker_cannot_push_to_a_local_origin(tmp_path: Path) -> None:
     )
     assert ran.returncode != 0
     assert repo.head_of("task") is None
+
+
+def test_a_codex_worker_keeps_its_task_and_its_profile_and_a_claude_child_neither(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The fence counts a Codex worker's test run for its task and runs it in the worker's
+    profile; a Claude child runs its hooks, and with `LEM_TASK` it would write the task's
+    session line."""
+    monkeypatch.setenv("LEM_TASK", "lead-task")
+    monkeypatch.setenv(seat_profile.SANDBOX, "seatbelt")
+    repo = RealRepo.init(tmp_path / "repo", {"file.txt": b"base"})
+    work = repo.checkout / ".lem/worktrees/task"
+    run_git(repo.checkout, "worktree", "add", "-b", "feat/task", str(work))
+    reach = seat_profile.reach_of(work, tmp_path / "task", os.environ)
+    worker = seat_process.environment("codex", "task", Access(reach=reach))
+    assert worker["LEM_TASK"] == "task"
+    assert worker[seat_profile.ENV] == seat_profile.filesystem(reach)
+    assert seat_profile.SANDBOX not in worker
+    child = seat_process.environment("claude", "task", Access(reach=reach))
+    assert "LEM_TASK" not in child
+    assert seat_profile.ENV not in child
 
 
 @pytest.mark.parametrize("role", ["builder", "tester", "writer"])

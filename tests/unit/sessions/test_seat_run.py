@@ -1,11 +1,12 @@
 """One child seat, its task brief, its native reply and its restricted tools."""
 
+import tomllib
 from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
-from lem.adapters import seat_command, seat_process, seat_reply
+from lem.adapters import seat_command, seat_process, seat_profile, seat_reply
 from lem.cli.seat import run as seat_cli
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Seat
@@ -15,6 +16,13 @@ if TYPE_CHECKING:
 
 THREAD = "054deba1-34dd-48d3-961f-be9d5a74a49c"
 CODEX = Seat(agent="codex", model="chosen-model", effort="high")
+REACH = seat_profile.Reach(
+    worktree="/repo/.lem/worktrees/one",
+    git_dir="/repo/.git/worktrees/one",
+    common="/repo/.git",
+    ref="refs/heads/feat/one",
+    task="/repo/.lem/state/tasks/one",
+)
 
 
 def stream(*events: dict[str, object]) -> bytes:
@@ -81,9 +89,32 @@ def test_a_partial_answer_cannot_complete_a_turn(event: str) -> None:
         seat_reply.codex(partial)
 
 
-def test_builder_gets_a_worktree_and_reviewers_only_read() -> None:
-    builder = seat_command.codex(CODEX, seat_command.Access(write=True), ())
-    assert builder[builder.index("--sandbox") + 1] == "workspace-write"
+def test_a_codex_builder_writes_its_reach_and_keeps_the_rules_and_reviewers_only_read() -> (
+    None
+):
+    """Criterion 5: the builder's profile writes the worktree, its git folders and the task's
+    folder, and the developer's rules stay on, so that the `lem` rule runs its `lem` outside."""
+    builder = seat_command.codex(CODEX, seat_command.Access(reach=REACH), ())
+    granted = builder[builder.index('default_permissions="lem_worker"') + 2]
+    table = tomllib.loads(f"t = {granted.partition('=')[2]}")["t"]
+    assert {path for path, mode in table.items() if mode == "write"} == {
+        ":tmpdir",
+        REACH.worktree,
+        REACH.git_dir,
+        REACH.task,
+        "/repo/.git/objects",
+        "/repo/.git/refs/heads/feat/one",
+        "/repo/.git/refs/heads/feat/one.lock",
+        "/repo/.git/logs/refs/heads/feat/one",
+        "/repo/.git/packed-refs",
+        "/repo/.git/packed-refs.lock",
+    }
+    assert table[":root"] == "read"
+    assert "--ignore-rules" not in builder
+    assert "--sandbox" not in builder
+    reader = seat_command.codex(CODEX, seat_command.Access(), ())
+    assert reader[reader.index("--sandbox") + 1] == "read-only"
+    assert "--ignore-rules" in reader
     reviewer = seat_command.claude(Seat(agent="claude"), seat_command.Access())
     assert reviewer[reviewer.index("--tools") + 1] == "Read,Glob,Grep"
     assert "--strict-mcp-config" in reviewer
@@ -102,16 +133,17 @@ def test_a_brief_symlink_cannot_send_another_tasks_words(tmp_path: Path) -> None
 
 
 def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> None:
-    """No `--safe-mode`: it turns off CLAUDE.md, skills, plugins and hooks. Each flag is one
-    that `claude --help` of Claude Code 2.1.341 lists (read 2026-12-10)."""
+    """Criterion 4.2: no `--safe-mode`, which turns off CLAUDE.md, skills, plugins and hooks, and
+    no `--restricted`, which ignores the user's, the project's and the local settings, where the
+    developer's plugins and hooks are on. Each flag is one that `claude --help` of Claude Code
+    2.1.345 lists (read 2026-12-11)."""
     seat = Seat(agent="claude", model="opus", effort="high")
-    builder = seat_command.claude(seat, seat_command.Access(write=True))
+    builder = seat_command.claude(seat, seat_command.Access(reach=REACH))
     assert builder == [
         "claude",
         "--print",
         "--output-format",
         "json",
-        "--restricted",
         "--strict-mcp-config",
         "--permission-prompts",
         "none",
@@ -121,6 +153,8 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> N
         "acceptEdits",
         "--settings",
         seat_command.CLAUDE_SANDBOX,
+        "--add-dir",
+        REACH.task,
         "--model",
         "opus",
         "--effort",
