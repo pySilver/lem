@@ -123,7 +123,12 @@ Size: full, because it removes nine commands and words of the owner with their c
    answers go into the read (`--careful`, `--plan-only`) and each into `lem decisions log --by
    owner`: careful as `careful until its merge`, "not careful" with a `--chose` that does not start
    with "careful" (`src/lem/model/decisions/marks.py` sets the careful mark for a choice that
-   starts with that word), and the stop or build; "Without him" takes each prediction and logs it
+   starts with that word), and the stop or build. When the record already holds his careful word
+   (`owner_careful` in `lem task show SLUG`: his words in the ask, step 6 of "The request" in
+   `stages/new.md`, or his "make it careful" after the first line), the packet asks no careful
+   question: it says in one line that the task is careful by his word, and logs nothing new, since
+   `src/lem/model/decisions/marks.py:marked` never clears a mark and a "not careful" against it
+   would be a pull-request line that did not take effect. "Without him" takes each prediction and logs it
    with `--by lem`.
    The fast track's one line has one place, `skills/lem/stages/start.md`, step 4, "The fast
    track", just before `spawn-builder`: every fast-track builder starts there (from step 8 of
