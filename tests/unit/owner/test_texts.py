@@ -78,13 +78,15 @@ def test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer(
     }
     assert worded <= NAMES_A_WORD
     assert not (SKILL / "stages" / "away.md").exists()
-    corrections = row("SKILL.md", "`be-careful`, `standard-track`, `drop`")
+    corrections = row("SKILL.md", "`drop`, `hold-merge`")
     assert "`stages/correct.md`" in corrections
     assert not [line for line in rows("SKILL.md") if "`go-alone`" in line]
     assert not [line for line in rows("SKILL.md") if line.startswith("| `busy`")]
     correct = text("stages/correct.md")
     word = correct[
-        correct.index("## A word to go alone") : correct.index("## standard-track")
+        correct.index("## A word to go alone") : correct.index(
+            "## His word for the standard track"
+        )
     ]
     assert (
         "a task is autonomous only from its open, with /lem new WORDS --auto." in word
@@ -144,17 +146,6 @@ def test_the_rulings_state_the_one_contract_and_drop_the_five_words() -> None:
     assert "A task that ran without him is merged as any other" not in skill
 
 
-def test_his_words_to_see_a_ticket_open_no_task_and_write_nothing_to_it() -> None:
-    """His words that ask to see one ticket take the tracker's "read" in place of a row of
-    their own (`docs/plans/2026-12-05-fewer-lem-commands.md`, criterion 4)."""
-    skill = text("SKILL.md")
-    seen = skill[skill.index("**A ticket to see.**") : skill.index("**A seat.**")]
-    assert '"show me MBZ-12"' in seen
-    assert "open no task" in seen
-    assert "nothing is written to the ticket" in seen
-    assert 'its "read"' in seen
-
-
 def test_a_correction_that_names_no_task_outside_its_session_asks_first() -> None:
     """Outside a task's session, `/lem drop` after a talk about one task gets the one question
     with that task as the guess, and nothing runs before his answer
@@ -167,19 +158,6 @@ def test_a_correction_that_names_no_task_outside_its_session_asks_first() -> Non
     assert "the one question" in which
     assert '"Drop gift-note-in-export? (y/n)"' in which
     assert "Nothing runs before his answer" in which
-
-
-def test_this_machine_alone_gets_the_seats_question_and_writes_no_home_file() -> None:
-    """His "this machine" fits both places of a seat, so it gets the one question with this
-    repository as the guess; only words of every repository write the home file
-    (`docs/plans/2026-12-05-fewer-lem-commands.md`, criteria 4 and 5)."""
-    skill = text("SKILL.md")
-    seat = skill[skill.index("**A seat.**") : skill.index("**The joined computers.**")]
-    home_words = seat.index("VALUE --local`")
-    home = seat[home_words : seat.index("seats.NAME VALUE --home")]
-    assert '"every repository"' in home
-    assert '"this machine"' not in home
-    assert '"this machine" alone' in seat
 
 
 def test_a_helper_starts_from_plain_words() -> None:

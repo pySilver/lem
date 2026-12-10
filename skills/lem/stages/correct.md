@@ -1,11 +1,13 @@
-# `be-careful`, `standard-track`, `drop`, `i-review`
+# `drop`, `hold-merge`, and his words that correct a task
 
-Read when the owner corrects a task: `/lem be-careful [task]`, `/lem standard-track [task]`,
-`/lem drop [task]`, `/lem i-review [task]`, or a sentence that plainly says the same ("be careful
-with this one", "drop the footer task", "I review this one", "let me merge this one"); and when
-his words would send a task on without him, or bring it back ("A word to go alone"). Lem's first
-line for a request ends with these words, so that his next message can correct its read. A sentence that
-says who wrote the request ("I wrote that ticket") is "Who wrote it", below.
+Read when the owner corrects a task: `/lem drop [task]`, `/lem hold-merge [task]`, or a sentence
+that plainly says the same or makes the task careful or takes the standard track ("make it
+careful", "be careful with this one", "take the standard track", "drop the footer task", "I review
+this one", "let me merge this one"); and when his words would send a task on without him, or bring
+it back ("A word to go alone"). Lem's first line for a request ends with "Wrong read? Say so here.",
+so that his next message, in his own words, can correct its read. Each correction is said back to
+him in one line. A sentence that says who wrote the request ("I wrote that ticket") is "Who wrote
+it", below.
 
 **Which task.** The one he names. With none named, in a task's session, that session's task. In
 another session, the one question of `SKILL.md`, "When his words could mean two things", with the
@@ -18,20 +20,23 @@ whichever session he typed it. A step of the task's work (its landing again, its
 the task's own session: typed elsewhere, `lem session open SLUG --why owner` opens it, or prints
 the one that runs, and its session takes the step at his word.
 
-**A task in `landing`.** Before `standard-track` does anything to it, `lem land checks SLUG
+**A task in `landing`.** Before his word for the standard track does anything to it, `lem land checks SLUG
 --stop`: it stops the task's checks when they run, and does nothing when they do not. A drop stops
 them itself.
 
-## be-careful
+## His careful word
 
-Careful at any time before the merge, whatever its lead called it. Log his words with
+Careful at any time before the merge, whatever its lead called it: his "make it careful", his
+"careful" to the fast track's one line (`stages/start.md`, step 4), or his answer to the
+interview's careful question (`stages/interview.md`, step 2). Log his words with
 `lem decisions log SLUG --by owner --what "whether the task is careful" --chose
 "careful until its merge" --why "HIS WORDS, AS HE TYPED THEM"`. This sets `owner_careful`
 on the task's record, which the lead reads with `lem task show SLUG`. The change gets the
 project's full review set, and its notes say whether it holds a migration (`stages/land.md`).
 The word does not make the merge his: whoever merges in the project merges it, as any task,
-except that a careful task on the fast track is not green, and so his. Tell him so in one line:
-the task gets the full review, and "I review this one" makes its merge his (`i-review`, below).
+except that a careful task on the fast track is not green, and so his. Tell him so in one line,
+`SLUG: careful until its merge, by your word. It gets the full review; /lem hold-merge makes its
+merge yours.` (`hold-merge`, below); the pull request says that he made it careful.
 What follows depends on where the task is:
 
 - it still builds, or it is `ready`: it finishes and goes to the landing like any other; nothing
@@ -48,18 +53,24 @@ the lead read wrong, is a lesson about that judgment (`stages/learn.md`). Someth
 may be a rule for later tasks or a wish for this one task: only he knows, and only his yes puts a
 topic into the settings.
 
-## i-review
+His "not careful" sets no mark, and nothing clears one he set before. In the shape it takes the
+read's careful topics off (`stages/interview.md`, step 2); after it, the plan's call and the
+review's call stand as they are.
+
+## hold-merge
 
 The owner merges this task himself, after the merge agent's read, at any time before its merge,
-whatever `branch.land` says. "Careful with this one" is `be-careful`, the other mark: the full
-review, not his merge. With no task
+whatever `branch.land` says: `/lem hold-merge`, or his "I review this one". `/lem i-review`, its
+old name, still works in this release, the same way: take it as `hold-merge`, and say in the same
+line that its name is `/lem hold-merge` now. "Careful with this one" is his careful word, the
+other mark: the full review, not his merge. With no task
 named and no task of this session, ask for its name in one line. Log his words once with `lem
 decisions log SLUG --by owner --what "who merges the task" --chose "the owner" --why "HIS WORDS,
 AS HE TYPED THEM"`, and only when it succeeded say its `say` line, not your own: it says that the
 merge is his, or that a merge call is already on its way. When you cannot tell whether it was
 written, read `lem decisions list SLUG` before you run it again: each new log of the word holds
 an approval he gave since. The word sets `owner_review`, which the merge rule reads when it
-decides, so the server never merges the task. Unlike `be-careful` it starts nothing: no new
+decides, so the server never merges the task. Unlike his careful word it starts nothing: no new
 landing, no other review, no careful. Nothing clears it.
 
 ## A word to go alone
@@ -74,9 +85,13 @@ Typed in an autonomous task's session, say "SLUG runs without you to its pull re
 merge is yours: /lem drop SLUG and a new /lem new WORDS run it with you." Replied in its thread of
 his Inbox, it is a reply like any other (`ask-owner`).
 
-## standard-track
+## His word for the standard track
 
-A task on the fast track takes the standard track with an interview, until its pull request exists:
+His "take the standard track", his "standard", or his "n" to the fast track's one line
+(`stages/start.md`, step 4): a task on the fast track takes the standard track with an interview,
+until its pull request exists. Say so back in one line, "SLUG takes the standard track: an
+interview here first.", and log it, `lem decisions log SLUG --by owner --what "the track" --chose
+"standard track" --why "HIS WORDS, AS HE TYPED THEM"`. It is:
 the interview (`stages/interview.md`), the personas' read, and his approval, which replaces the
 fast track's. A builder that runs then finishes, and its commits stay on the branch for the lead;
 wait for its stop (its reply wakes you), since its last state would stand over yours. Then move
@@ -112,7 +127,7 @@ line again to match.
 
 ## drop
 
-A task that is not wanted, at any point before its landing, and one of his three answers to a
+A task that is not wanted, at any point before its landing, and one of his two answers to a
 breaker. A task the release stop blocked (its first `lem` command printed the message that it began
 two releases back) drops at any status, `open` too: the line that tells him it is dropped names its
 pull request, which stays open on GitHub for him to close. Drop it with his reason in one line:

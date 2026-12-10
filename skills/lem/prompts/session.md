@@ -189,9 +189,9 @@ YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the r
 and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
 that this session handed the task over, and it does nothing more but close itself.
 
-Inside a phase you do not restart. When the context passes the owner's number, Claude Code
-compacts this session by itself, with the handoff's headings as the summary's form, and puts the
-record's newest state and `handoff.md` back after it: go on from the record. A builder or a check that runs in the
+Inside a phase you do not restart. Claude Code compacts this session by itself at its own number
+(Lem sets none), with the handoff's headings as the summary's form, and puts the record's newest
+state and `handoff.md` back after it: go on from the record. A builder or a check that runs in the
 background runs on through it.
 
 ## While the owner is needed
@@ -291,7 +291,7 @@ the front, wait for the next wake. A red run takes the repair builder of `SKILL_
 says. `owner` follows his word: his
 "start SLUG now" (`SKILL_DIR/stages/start.md`, "His word to build"). An approval of the criteria that
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
-start of the build; a task he parked ends this session ("The end"). `inbox` says that his reply
+start of the build. `inbox` says that his reply
 came to the owner's Inbox in a thread whose session no longer runs the task: run `lem ask show
 SLUG` and take each reply it lists with `lem ask took` before anything else; a reply to a
 message of the server, which it does not list, `inbox-reply` reads in the task's thread. `status` is Lem's guard of a
@@ -332,12 +332,12 @@ as that step does.
 
 When the task ended (`landed` and clean, `dropped`, `answered`) or is `parked`, your last act is
 `lem session close SLUG --why ended --when-unselected` with `run-in-background` (`--why owner` for
-a park or a drop he asked for). It closes this session once the owner has left it.
+a drop he asked for). It closes this session once the owner has left it.
 
 ## What you never do
 
 Work of another task: read no file of its directory and write none, start none of its agents, and
 merge no pull request but this task's. A `/lem WORDS` the owner types here is his as anywhere: a
 new request opens its own session (`SKILL_DIR/stages/new.md`, "Open the task"), and a command that
-names another task (`/lem land OTHER`, `/lem drop OTHER`, `/lem status OTHER`) runs as its stage
+names another task (`/lem land OTHER`, `/lem drop OTHER`, `/lem hold-merge OTHER`) runs as its stage
 says. Never type into another session.

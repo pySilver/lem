@@ -38,7 +38,33 @@ session), his word to build a plan he read, and a task he resumed. The investiga
    a move prints no `say` of its own. For a task that came from a ticket, the tracker then marks
    the ticket as started (its "start"), unless the ticket is there already.
 4. **Who builds.**
-   - *The fast track*: `spawn-builder` with one line, `Read TASK_DIRECTORY/brief.md and follow
+   - *The fast track*: first its one line, here, the one place where every fast-track builder
+     starts (from "The request", from a queued task, from an investigation), so that each path
+     asks it once. In this session, in the terminal, with this session marked as waiting for him
+     (`mark-waiting`):
+
+     "I read this as one plain change, not careful: the fast track. Go? (y / n / careful)"
+
+     Ask nothing when the record holds his answer already: a decision of his on `whether the task
+     is careful` in `lem decisions list SLUG` (his answer to this line before, or to the approval
+     line of "The fast track", step 1, in `stages/new.md`). With his careful word on record
+     before the line (`owner_careful` in `lem task show SLUG`, his "make it careful" after the
+     first line), ask nothing either: say in one line "SLUG: careful by your word. One agent, the
+     full review, then your merge.", and start the builder. Each answer is logged as his, so that
+     the pull request lists it with his decisions:
+     - "y": `lem decisions log SLUG --by owner --what "the track" --chose "fast track" --why "HIS
+       ANSWER"`, and `--what "whether the task is careful" --chose "not careful"` the same way;
+       then the builder starts;
+     - "careful": the track as for "y", and `--what "whether the task is careful" --chose "careful
+       until its merge"`, which marks the task careful until its merge (`stages/correct.md`, "His
+       careful word"): the one builder stays, the change gets the full review, and its pull
+       request is not green, so its merge is his. Say so in one line; then the builder starts;
+     - "n": the standard track, as `stages/correct.md`, "His word for the standard track", says,
+       with no builder: its interview asks careful and the stop after the plan first.
+     An autonomous task asks nothing here: it takes the fast track and not careful, each logged
+     with `--by lem` in place of `--by owner`, and its builder starts.
+
+     The builder: `spawn-builder` with one line, `Read TASK_DIRECTORY/brief.md and follow
      it.`, and as it starts, `lem task span SLUG small start`. Its reply wakes this session
      ("The fast track" of
      `stages/new.md`, step 3).
