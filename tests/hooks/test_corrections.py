@@ -347,7 +347,7 @@ def test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read(
     assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
     (call,) = worker_calls(calls_of(calls, 1))
     written = json.loads(Path(call.rpartition(" ")[2]).read_bytes())
-    turn_keys = {key: written[key] for key in ("agent", "transcript", "prompt_id")}
+    turn_keys = {key: written.get(key) for key in ("agent", "transcript", "prompt_id")}
     assert turn_keys == {
         "agent": "codex",
         "transcript": str(rollout),
