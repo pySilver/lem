@@ -20,9 +20,11 @@ Size: full, because it adds a skill, a seat, a question of the interview and a s
    2. The first ask shows the question with "Brainstorm first" as Lem's guess.
    3. The owner types `/lem add the column gift_note after notes in orders.csv` in another task.
    4. Its first ask shows the question with "Interview" as Lem's guess.
+   - no test: the first ask's question and Lem's guess, which is text of a stage file and the skill; its test is a real task
 2. A task that Lem gives to one builder (the fast track) and a task that runs without the owner
    get no brainstorm question and no brainstorm: `/lem the README says recieve` goes to its one
    builder as before.
+   - no test: the fast track and an autonomous task skip the question, which is text of a stage file and the skill; its test is a real task
 3. When the owner keeps "Brainstorm first", the task's session names the brainstorm's session in
    one line and says that the task waits for him there; a fresh agent talks with him, shows two to
    four ways from the cheapest to the largest with "as you asked", "do nothing" and at least one
@@ -39,6 +41,7 @@ Size: full, because it adds a skill, a seat, a question of the interview and a s
       repository, holds the ways, his pick in his words and each way he refused with his why.
    6. The brainstorm's session ends, and the interview's next question waits in the task's
       session.
+   - no test: the companion, the ways and the pick, which is text of a stage file and the skill; its test is a real task
 4. After a brainstorm, the interview asks nothing that `brainstorm.md` answers, the owner's pick is
    a direction that his criteria page shows and the plan follows, and the pull request names his
    pick and each way he refused, one line each.
@@ -49,6 +52,7 @@ Size: full, because it adds a skill, a seat, a question of the interview and a s
       directions, and the lead's plan follows it.
    4. The pull request says "the brainstorm's pick: the note on the packing slip", and one line
       for each way he refused, with his why.
+   - no test: the interview's reading of `brainstorm.md` and the pull request's lines, which is text of a stage file and the skill; its test is a real task
 5. The brainstorm seat is `claude/fable:high` unless one of Lem's settings files names another,
    and the first file that names it wins: this machine's `.lem/settings.local.toml` for the
    repository, then the repository's shared `.lem/settings.toml`, then the developer's own
@@ -56,6 +60,10 @@ Size: full, because it adds a skill, a seat, a question of the interview and a s
    that reads the file that names it, also inside a running task, with the reason that the
    brainstorm runs in Claude Code only: `seats.brainstorm = "codex/gpt-6.2-astra:high"` is
    refused, and it says that only the agent `claude` may sit there.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_load.py::test_a_brainstorm_seat_of_another_agent_is_refused_in_each_file` in `tests/unit/settings/test_load.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_brainstorm_seat.py::test_a_brainstorm_seat_of_codex_is_refused_inside_a_task` in `tests/unit/sessions/test_brainstorm_seat.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_brainstorm_seat.py::test_the_brainstorm_sits_on_fable_with_opus_as_its_fallback_by_default` in `tests/unit/sessions/test_brainstorm_seat.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_brainstorm_seat.py::test_the_brainstorm_takes_the_seat_and_the_fallback_the_files_name` in `tests/unit/sessions/test_brainstorm_seat.py`
 6. When the brainstorm's agent gives an error as it starts, the brainstorm runs on the fallback
    seat when that is a Claude seat, and says so; with no Claude fallback, the interview goes on
    with no brainstorm; each of the two ends is a decision of Lem's, which the board's task panel
@@ -67,15 +75,21 @@ Size: full, because it adds a skill, a seat, a question of the interview and a s
       that no brainstorm can run and why, and the interview's questions on the thing start.
    4. The task's panel on the board and the pull request each show the line "the brainstorm ran
       on claude/opus:high in place of claude/fable:high", or "no brainstorm ran" with its why.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_brainstorm_seat.py::test_the_brainstorm_has_no_fallback_when_none_of_claude_can_stand_in` in `tests/unit/sessions/test_brainstorm_seat.py`
+   - no test: the start on the fallback, its first line and the two decisions, which is text of a stage file and the skill; its test is a real task
 7. In a session that is no task's, `/lem brainstorm the export` starts the brainstorm by hand, and
    the plain words "let's brainstorm this" start it only once `/lem` was typed in that session; it
    ends with his pick and its record shown in the conversation, written to a file only where he
    says; "interview me about the export" still starts the interview helper.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_rulings_held.py::test_the_shipped_skills_start_only_for_lem` in `tests/unit/guides/test_rulings_held.py`
+   - no test: the record shown in the conversation, which is text of a stage file and the skill; its test is a real task
 8. Lem's texts say that the brainstorm is Lem's own step before the interview: the owner's rulings
    do not put a brainstorm skill out of scope and say that "lets brainstorm" starts it, the
    interview helper says the brainstorm comes before it, and the docs say what the brainstorm is,
    when Lem offers it, how to skip it, what it costs in sessions, model and time, the words that
    start it, and that in a task it writes no file into the repository.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_rulings_held.py::test_opinionated_no_shipped_skill_is_out_of_scope_and_the_set_is_the_ten` in `tests/unit/guides/test_rulings_held.py`
+   - no test: the other sentences of the rulings, the interview helper and the docs
 
 ## How it works
 
