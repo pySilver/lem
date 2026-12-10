@@ -62,8 +62,6 @@ bullet.
   `skills/lem/prompts/small.md` (the fast-track builder). (decided 2026-11-16, 2026-11-17)
 - **A night task always runs without him.**
   `tests/unit/owner/test_waiting.py::test_criteria_that_wait_for_his_yes_are_his_and_a_nights_go_on_without_him`. (2026-11-19)
-- **Inside a phase a session compacts itself at his number, for all his repositories.**
-  `tests/contract/test_harness.py::test_the_compaction_number_is_the_machines_and_zero_leaves_it_out`. (2026-11-21)
 - **The backlog is a part of Lem, and its view is a tab of the board.**
   `tests/unit/board/views/test_backlog_view.py::test_the_filter_of_the_address_turns_its_chip_on_and_a_second_press_off`. (2026-11-15)
 - **An address for each workspace and task, and two machines under one.**
@@ -116,9 +114,8 @@ bullet.
   `skills/lem/stages/start.md` ("His word to build"). (decided 2026-11-14 and 2026-11-15)
 - **The size of a change decides its path.** `skills/lem/SKILL.md` (its opening, the fast track);
   `skills/lem/prompts/small.md`. (decided 2026-11-17)
-- **The commands of a task are `/lem be-careful [task]`, `/lem standard-track [task]` and `/lem
-  drop [task]`.** `skills/lem/SKILL.md` ("Subcommands", the row `be-careful`, `standard-track`,
-  `drop`). (2026-11-18)
+- **`/lem drop [task]` stays a command of a task.** `skills/lem/SKILL.md` ("Subcommands", the row
+  `drop`). (2026-11-18, 2026-12-07)
 - **The investigation of a bug keeps its method.** `skills/lem/prompts/investigator.md` (step 2,
   "Find the cause", the `lem-root-cause` method). (2026-11-18)
 - **A full change has one approval and no ceremony that nobody asked for.**
@@ -166,8 +163,6 @@ bullet.
   `src/lem/model/task/spans.py` (the start and end of a span); `src/lem/board/views/timeline/` (the time card). (2026-11-17)
 - **What waits for the owner is one list, with a decision for each item.** `skills/lem/SKILL.md`
   ("Subcommands", the row bare `/lem`, `status`); `skills/lem/stages/status.md`. (2026-11-17)
-- **A chord opens a list of the tasks.** `src/lem/addons/picker/picking.py` (its module docstring).
-  (2026-11-18)
 - **A page to read opens as a companion.**
   `src/lem/cli/board/command.py` (the call of the board); `skills/lem/harness/claude-code/show-page.md` (a page to read). (2026-11-18)
 - **No stale pull request, and a folded header on a phone.**
