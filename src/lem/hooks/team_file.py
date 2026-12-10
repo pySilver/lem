@@ -12,7 +12,9 @@ merged.
 The base's file is read with git (`git_files`), in at most two runs: one for the bases, one for
 the base a file names when it is another. A file of git that does not read, a git that fails or
 takes too long, and a base named with no file of its own raise an `OSError` or a `LookupError`,
-which the hook takes as no fence.
+which the hook takes as no fence. One read differs from the app's: a blob of the base's file
+lost from the repository reads here as no file, so the working file counts, where
+`settings.base.team_text` raises `Unanswered`.
 """
 
 from lem.hooks import git_files, raw
