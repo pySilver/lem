@@ -21,8 +21,8 @@ if TYPE_CHECKING:
 # How old a joined computer's last answer may be before its rows say so, in seconds: the
 # peers' look interval (5 s, `addons/peers/look.py`, `LIST_FRESH`), the limit of one look (4 s,
 # `LIST_TIMEOUT`) and the watch's tick (1 s, `pages/observations.py`), so that a computer that
-# answers each look never shows the sign; `tests/unit/board/pages/test_peer_rows.py` holds
-# the sum.
+# answers each look never shows the sign. No test holds the sum: a change of one of the three
+# numbers checks it here.
 OLD_AFTER = 10
 
 
