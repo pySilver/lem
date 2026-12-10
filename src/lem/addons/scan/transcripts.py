@@ -1,12 +1,14 @@
 """The transcripts of a checkout's task sessions that the scan reads: each path of every task's
-`sessions.jsonl` once, with the task it counts for, as the harness on Claude Code keeps them
-(`adapters/harness_claude.py`, `transcripts`): by its first prompt, else by the line's task.
+`sessions.jsonl` once, with the task it counts for, as the harness of the line's agent keeps
+them (`adapters/harness_claude.py` and `harness_codex.py`, `transcripts`): by its first
+prompt, else by the line's task. A line of the release before names no agent, and is
+Claude Code's.
 
 A transcript counts when its file changed at or after the checkout's `since`, or always for the
 first scan of a checkout; a file that is not there is passed over, since nothing of it can be
-read. A path logged twice, by a resume or a fork, is listed once, with its first line's Claude
-Code id. The owner's own session that shaped a task here is listed once for each task it
-shaped, by that task, with the part of it the scan reads (`windows.py`).
+read. A path logged twice, by a resume or a fork, is listed once, with its first line's session
+id. The owner's own session that shaped a task here is listed once for each task it shaped, by
+that task, with the part of it the scan reads (`windows.py`).
 """
 
 from pathlib import Path

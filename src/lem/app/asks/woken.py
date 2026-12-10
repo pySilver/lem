@@ -3,12 +3,13 @@ look of Lem's board server (`docs/plans/2026-12-04-questions-on-plannotator.md`,
 the session that asked is gone").
 
 The server reads the thread of each sent ask that the live session did not send (a session that
-is gone, or the server), told by the sender's Claude Code id the ask keeps against the live
-session's, once for each thread, and wakes the live session once for the owner's replies after
-the ask's message that no session was woken for and that no `lem ask took` handled; the ask keeps
-their ids (`Ask.woken`). For an ask none of whose questions waits, only his late answer to it
-wakes the session, by the rule of `lem ask show` (`late_listed.owed`), never a plain note
-(`docs/plans/2026-12-04-answered-reply-clears.md`, question 5 of the plan talk). An ask the live
+is gone, or the server), told by the sender's name the ask keeps (a Claude Code id, or a
+Codex thread's) against the live session's, once for each thread, and wakes the live session
+once for the owner's replies after the ask's message that no session was woken for and that
+no `lem ask took` handled; the ask keeps their ids (`Ask.woken`). For an ask none of whose
+questions waits, only his late answer to it wakes the session, by the rule of `lem ask show`
+(`late_listed.owed`), never a plain note (`docs/plans/2026-12-04-answered-reply-clears.md`,
+question 5 of the plan talk). An ask the live
 session sent costs no call: Plannotator brings his reply into that session. The wake only tells
 the session to run `lem ask show`, which lists his replies; the server records no answer.
 """

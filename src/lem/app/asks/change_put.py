@@ -27,9 +27,9 @@ if TYPE_CHECKING:
 
 
 class Asking(Frozen, frozen=True, kw_only=True):
-    """Whether the owner typed his help in the task's session, the Claude Code id of the
-    session that runs the command, which sends the ask to his Inbox, and the explainer page the
-    session made for an ask that is a page."""
+    """Whether the owner typed his help in the task's session, the name of the session that
+    runs the command (`app/sessions/identity.py`), which sends the ask to his Inbox, and the
+    explainer page the session made for an ask that is a page."""
 
     typed: bool = False
     claude: str | None = None

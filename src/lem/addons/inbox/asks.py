@@ -63,7 +63,7 @@ def acted(delivery: Delivery, *, port: Effects, looks: Looks, live: Live) -> Non
 
 def one(delivery: Delivery, port: Effects, look: Look, live: Live) -> None:
     """With no live session: the effects due, then the send of each ask with no receipt, as
-    the server. With one whose Claude Code id is known: the wake for the owner's replies to
+    the server. With one whose name is known (`live.py`): the wake for the owner's replies to
     the asks it did not send."""
     session = look.session
     ended = look.record.task.status in ENDED

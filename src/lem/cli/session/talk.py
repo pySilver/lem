@@ -2,8 +2,8 @@
 
     lem session talk SLUG --from WORDS [--leave WORDS]...
 
-It copies the turns of the Claude Code session it runs in, from the owner's turn that the words
-of `--from` start, into the task's `talk.md` (`app/sessions/talking.py`).
+It copies the turns of the Claude Code session or the Codex thread it runs in, from the owner's
+turn that the words of `--from` start, into the task's `talk.md` (`app/sessions/talking.py`).
 """
 
 import os

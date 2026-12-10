@@ -18,8 +18,9 @@ owner's Inbox only, sent as the session that runs it: the Inbox must run, the as
 and its idempotency key go on record before the send, and the receipt after it, so an ask whose send
 did not happen is sent by the next `lem ask show`; the session says one line with the questions, the
 thread's link and that the owner may type his answer there. The sender is the session that runs the
-command, with its Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compares
-with the live session's.
+command, by the name its shell gives it (`app/sessions/identity.py`: Claude Code's
+`CLAUDE_CODE_SESSION_ID`, or `codex:` and Codex's `CODEX_THREAD_ID`), which the server
+compares with the live session's.
 
 The place is read again in the write that records the ask (`recorded.py`). A task that runs
 without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its

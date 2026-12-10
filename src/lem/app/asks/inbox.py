@@ -13,7 +13,8 @@ The send names no session (`plannotator inbox call send_message -` with no `--se
 Inbox files the message under the session the shell names: the Claude Code session whose Bash
 tool runs `lem`, by `PLANNOTATOR_SESSION_TAG`, which Plannotator's plugin sets in each process
 that session starts (Plannotator's `apps/hook/server/inbox-call-command.ts`, `inboxCallerOf`, at
-the tag `v0.29.17`).
+the tag `v0.29.17`), or the Codex thread whose shell tool runs it, by `CODEX_THREAD_ID`, which
+Codex sets in each command (`adapters/plannotator_inbox.py`, `CALLER`).
 """
 
 from typing import TYPE_CHECKING, cast
