@@ -10,7 +10,8 @@ another Mac presents. `panes` are the sessions of the command's window; `elsewhe
 programs of the sessions of this Mac's other windows, which only `everywhere` reads.
 `select_calls` and `close_calls` hold each call of `select` and of `close` as it comes, before any
 check of its session, while `closed` holds only the sessions a close removed: a close of a
-selected session with `when_unselected` is a call and no removal.
+selected session with `when_unselected` is a call and no removal, and so is one of a session
+with no selected mark (`selected=None`), as the agterm adapter keeps it.
 """
 
 from dataclasses import dataclass, field
@@ -74,7 +75,7 @@ class FakeTerminal:
     def close(self, session: str, *, when_unselected: bool) -> None:
         self.close_calls.append((session, when_unselected))
         pane = self.known(session)
-        if when_unselected and pane.selected:
+        if when_unselected and pane.selected is not False:
             return
         del self.panes[session]
         self.closed.append(session)
