@@ -42,7 +42,13 @@ flowchart TD
    whole tick: an open of a session takes seconds, and a run that joined the line during the open
    of one queued task holds the turn of the next. A live entry ends the tick's turns, and the next
    tick reads again. A file whose process ended is no entry, as for each look of
-   the gate (`checks_queue.held`). The read goes beside the line's own code
+   the gate (`checks_queue.held`). The read lists `load.line/*.json` first: with no file there, or
+   no folder, the line is empty, and it takes no lock and makes no folder; only a file in the line
+   makes it take `load.lock` and look at each file. The lock guards the look at a file (a look
+   takes the file's lock for a moment, and a run that joins at that moment is refused), so a list
+   with no file needs none: a run that joins just after it is the same as one that joins just
+   after a read under the lock. The test world (`here_of`) names a home folder it does not make,
+   so the cases of today with no line stay on this path unchanged. The read goes beside the line's own code
    (`src/lem/app/landing/checks_queue.py`; `LINE` and `LOCK` are in `checks_gate.py`) and the duty
    calls it (`src/lem/board/duties/queue.py`, `tick`); `turn` stays as it is, since the feature's
    sync duty (`sync.py`) reads it for another purpose. The docstring of `queue.py` says the new
