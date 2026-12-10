@@ -231,14 +231,17 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   Landings start a minute apart with `[load] start` above 0 (the form is the session's).
   (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
 - **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
-  one that is not green calls him, and a careful topic alone does not.**
+  one that is not green calls him, unless his Merge at the review's stop approved each of its
+  reasons, and a careful topic alone does not.**
   A careful change keeps the full review and calls him only for his eye, a criterion to change or a
-  change he never asked for; a builder closes a gap; he reads what merged. `seats.merger` comes from
-  the repository, else `~/.config/lem/settings.toml`. (2026-11-20, 2026-11-30, 2026-12-01)
+  change he never asked for; a builder closes a gap; he reads what merged. `seats.merger` comes
+  from the repository, else `~/.config/lem/settings.toml`. (2026-11-20, 2026-11-30, 2026-12-01,
+  2026-12-10)
 - **`branch.land` stays the switch: `"owner"` in the project's file or in a developer's own makes
   each merge his, and his word "I review this one" makes one task's merge his.** (2026-12-01)
-- **An autonomous task is never merged by an agent: he reviews its pull request.** (2026-12-01,
-  2026-12-03, 2026-12-07)
+- **An autonomous task is never merged by an agent: he reviews its pull request.** His one
+  exception is his "Merge with the findings filed" at the review's stop, which merges it in his
+  name, as the merge agent's bullet above says. (2026-12-01, 2026-12-03, 2026-12-07, 2026-12-10)
 - **GitHub pull requests are the one way to land.** The button on GitHub and `/lem land` are the
   same merge, a task's branch is never merged by hand, and a merge asks no prompt. (2026-11-17,
   2026-11-18, 2026-11-20)
