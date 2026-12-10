@@ -87,7 +87,14 @@ flowchart TD
    `checks_run.serial_of`), with a command that runs past the short limit, and reads the
    command's own exit and no time-limit line; a second case holds a place in the test's own
    process, so that the `lem fence` it starts is inside a holder. Criterion 5's case reads `checks_queue.waits` of the line, the read the
-   board's queue duty makes, before and after the limit.
+   board's queue duty makes, before and after the limit. Its order is held, not hoped for
+   (question 7 of the talk): the runner takes the limit of each run from the run's own
+   environment, so task A's two runs get the short limit and task B's run a long one; the case
+   reads, while A's runs hold both places, that B is in the line and that `checks_queue.waits`
+   says a run waits; only then does it add A to `Machine.ending`. Before that, an end of A's runs
+   fails the case at once (`Machine.reached` fails on a run that ends and is not in `ending`),
+   so an A that expired before B joined the line is a red case, never a green one. After the
+   limit it reads A's two free lines, B's take, and `checks_queue.waits` empty.
    Files: `src/lem/app/landing/checks_group.py`, `fence_run.py`, `checks_serial.py`,
    `src/lem/kernel/procs.py` (the mark, question 2), `src/lem/hooks/load_fence.py` (the
    reason's words), the docstrings named above, `tests/unit/landing/test_test_run_limit.py`.
