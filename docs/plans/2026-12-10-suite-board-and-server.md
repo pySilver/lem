@@ -193,7 +193,12 @@ is read from the response the stream builds, or from a run whose interval the te
      (`src/lem/board/opening.py:detached`, its pattern `SESSION`): an environment with
      `AGTERM_SESSION_ID`, `AGT_SOCKET`, `LEM_TASK`, `LEM_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` and
      `PATH` keeps only `PATH`. The candidate's case expects variables of another terminal, which this
-     branch does not have.
+     branch does not have. The case runs the start itself, `src/lem/board/server.py:run`, on an
+     environment it sets (`monkeypatch.setenv`), with `listening.sockets` a stand-in that gives
+     one socket bound to port 0 of 127.0.0.1 with no listen, `served` a stand-in that returns at
+     once, and `bind` a stand-in that keeps the app; it reads the environment the app keeps
+     (`app.state.environ`, `serving.SHARED`). The red runs: the call `opening.detached(os.environ)`
+     taken out of `run`, and `LEM_TASK` taken out of the pattern `SESSION`.
    Serves criterion 1. Files: `tests/unit/board/test_server_start.py` (new).
 
 ## Decisions
