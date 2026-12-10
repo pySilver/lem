@@ -1,7 +1,8 @@
 # A brainstorm before the interview
 
-careful: yes, because it reaches four of the owner's topics: it changes two bullets of his rulings
-(a brainstorm skill leaves "out of scope", and "lets brainstorm" starts it), it adds the seat
+careful: yes, because it reaches four of the owner's topics: it changes three bullets of his rulings
+(a brainstorm skill leaves "out of scope", "lets brainstorm" starts it, and the interview's first
+questions ask "a brainstorm first"), it adds the seat
 `brainstorm` to the settings, the interview's first ask puts Lem's guess on a choice that is his,
 and it ships a new skill in the plugin.
 
@@ -86,7 +87,7 @@ Size: full, because it adds a skill, a seat, a question of the interview and a s
    interview helper says the brainstorm comes before it, and the docs say what the brainstorm is,
    when Lem offers it, how to skip it, what it costs in sessions, model and time, the words that
    start it, and that in a task it writes no file into the repository.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_rulings_held.py::test_opinionated_no_shipped_skill_is_out_of_scope_and_the_set_is_the_ten` in `tests/unit/guides/test_rulings_held.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/guides/test_rulings_held.py::test_the_brainstorm_is_lems_own_step_before_the_interview` in `tests/unit/guides/test_rulings_held.py`
 
 ## How it works
 
@@ -257,7 +258,9 @@ flowchart TD
    for the two new texts at their counts. Serves criteria 1 to 4, 6 and 7.
 4. **The rulings and the documents** (the writer, last). `docs/rulings/rulings.md`: the bullet
    "Opinionated" loses "a brainstorm skill", and "A helper starts from plain words" says that
-   "lets brainstorm" starts the brainstorm, both from his words of 2026-12-08;
+   "lets brainstorm" starts the brainstorm, both from his words of 2026-12-08, and "The first line
+   is where he corrects Lem's read" says that an interview first asks a brainstorm first, from item
+   1 of the form he said yes to on 2026-12-08;
    `skills/lem-interview-me/SKILL.md` (lines 15 and 185, "a brainstorm ... downstream") says that
    Lem's brainstorm comes before the interview; `docs/index.md` (line 133, "Let's brainstorm this"
    starts `interview-me`), `docs/flow.md` for the step before the interview, and
