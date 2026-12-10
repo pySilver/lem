@@ -105,9 +105,24 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      write to the main checkout's `README.md` and to a second worktree is refused. Keep the
      narrowest profile that commits; if a narrower `refs` grant than the whole folder commits, take
      it.
-   - The test run of a Codex worker waits for its place as a Claude builder's does: the load fence
-     of `src/lem/hooks/load_fence.py`, or `lem fence`, holds it. Measure which one reaches a
-     `codex exec` child, and keep the one that does.
+   - A worker's `lem` commands write Lem's state outside that profile: the fast track's builder
+     runs `lem task move SLUG ready` and `lem criteria record` (`skills/lem/prompts/small.md`,
+     steps 4 to the end), every builder runs its tests as `lem fence -- COMMAND`
+     (`agents/lem-builder.md`, rule 4), and the fence takes `load.lock` in Lem's home folder. So
+     the Codex worker runs without the cut's `--ignore-rules`: the developer's rule that lets
+     Codex run `lem` (decision 3, the doctor row of task 5) then runs each `lem` command outside
+     the worker's sandbox, as that rule runs the reviewer's mailbox send today
+     (`skills/lem/harness/claude-code/second-opinion.md`, the Codex line). The worker's reach
+     through `lem` is a Claude builder's through `Bash(lem *)`, and decision 2 holds for it.
+   - The test run of a Codex worker takes its place in the machine's count through `lem fence --
+     COMMAND`, by rule 4 of the builder's standing rules. The worker keeps `LEM_TASK` in its
+     environment, as a Claude builder inside its session does, so the fence counts the run for
+     its task (`src/lem/app/landing/fence_run.py`); the cut removed it so that the child could not
+     register as a lead, and the child's hooks are off, so nothing registers it. The child runs no
+     load-fence hook, so a test command that the worker runs without the fence is not denied: the
+     rule alone holds it, which the trial reads in the fence's count.
+   - The profile's measurement of the first bullet also runs, in `codex exec`, one `lem --repo
+     WORKTREE task move` and one `lem fence -- true` through the `lem` rule, and both write.
    - A Claude worker that a Codex lead starts runs `claude -p` with neither `--restricted` nor
      `--safe-mode`, so it keeps the project's and the developer's `CLAUDE.md`, skills, plugins
      and hooks (criterion 4.2).
