@@ -101,11 +101,27 @@ flowchart TD
   the planner's seat (`skills/lem/harness/claude-code/plan-talk.md`). The task stays `shaping`
   with its hold `owner: interview`: no new status, hold, phase, span name or stand-in value is
   written, so a record of this release is one that 0.4.27 reads (the two-release rule of
-  `AGENTS.md`). The span is the existing `interview` span with `--job brainstorm`. The task's
-  session waits for the companion with `lem session wait SLUG --companion ID`; after his pick the
-  brainstorm's agent writes its last line, and its companion closes (the harness part says by whom
-  and how), which ends that wait; the interview's next question then waits in the task's session,
-  and he goes there by his own click.
+  `AGENTS.md`). No span is added or changed: the `interview` span, which step 1 of the interview
+  opens before the first ask and which takes no field (`FORMS` in
+  `src/lem/model/task/span_forms.py`), stays open across the brainstorm, so the time card counts
+  the brainstorm's minutes as the interview's (question 9).
+- **The brainstorm ends with one record: the decision of his pick** (questions 1 and 3). The
+  brainstorm's agent writes `brainstorm.md` whole, then logs, as its last act, `lem decisions log
+  SLUG --by owner --what "the brainstorm's pick" --chose "HIS PICK" --words "HIS WORDS" --why
+  ...`; when he ends it early ("just build it"), the same line with `--chose "no pick: the owner
+  ended the brainstorm"`. The task's session waits with `lem session wait SLUG --event decision
+  --companion ID` (a `kind` of the journal, `DecisionNoted` in `src/lem/records/journal/task.py`;
+  `--companion` alone is refused by `exactly_one` in `src/lem/cli/session/wait.py`, and `--until
+  held` ends at once under the interview's own hold). The task's session writes no decision
+  while it waits, and it logs the fallback's decision before the wait starts, so the first new
+  decision is the pick. Then it closes the companion (the harness part), and the interview's next
+  question waits in the task's session, where he goes by his own click. A fresh task session
+  (after a compaction or a dead session) tells the three cases apart from the record and the file:
+  a decision "the brainstorm's pick" in `lem decisions list SLUG` means the brainstorm ended, and
+  the interview goes on; none, with `brainstorm.md` in the task directory, means it stopped in the
+  talk, and the session opens the companion again, whose fresh agent reads `brainstorm.md` and
+  goes on; neither file nor decision means it never started, and the first ask's answer still
+  holds. A wait that ends with `gone` (the companion closed with no pick) is the second case.
 - **The fallback is no stand-in record.** `lem seat show SLUG brainstorm` prints the seat and its
   `fallback`: the settings' `seats.fallback` when its agent is `claude`, else null. A brainstorm
   that its seat cannot start opens once more on that fallback, and the task's session logs it with
@@ -142,9 +158,10 @@ flowchart TD
    and on "Brainstorm first" names `skills/lem/stages/brainstorm.md` in one line; that new file
    opens the companion, waits for its end, takes the fallback of criterion 6, and gives the
    interview `brainstorm.md`; step 2 and 3 of the interview read `brainstorm.md`, ask nothing it
-   answers and write his pick into `directions.md`, and log his pick and each way he refused as his
-decisions (`lem decisions log SLUG --by owner`, one line each in the pull request); the fallback
-that ran it, or the brainstorm that did not run, is a decision `--by lem`; `skills/lem/prompts/lead.md` names
+   answers and write his pick into `directions.md`, and log each way he refused as his decision
+   (`lem decisions log SLUG --by owner`, one line each in the pull request); his pick is the
+   decision the brainstorm's agent logged as its last act, and nobody logs it again; the fallback
+   that ran it, or the brainstorm that did not run, is a decision `--by lem`; `skills/lem/prompts/lead.md` names
    `brainstorm.md` among the task's files it reads. The harness part,
    `skills/lem/harness/claude-code/brainstorm.md`, opens and closes the companion on the seat, and
    `skills/lem/harness/claude-code.md` lists it. `skills/lem/SKILL.md`: the helper row takes
