@@ -73,14 +73,18 @@ is read from the response the stream builds, or from a run whose interval the te
      not (decision 1).
    - C190: each page and tab answers 200 for each task status (`records.task.Status`), the page
      names its task, and a set of GETs leaves the workspace's files and the board's home as they
-     were (each path, its bytes and its modification time). Each record of the case gets a state
-     entry in its journal (`tests/fakes/records.py:noted`), as `lem task open` writes one; the
-     Timeline is not changed (decision 3).
+     were (each path, its bytes and its modification time). The states include a `shaping`
+     record with an empty journal, the form that `src/lem/app/tasks/goes_on.py:as_request`
+     publishes for the resume of a task the release stop dropped; every other record gets a
+     state entry (`tests/fakes/records.py:noted`), as `lem task open` writes one. The Timeline
+     tab of that resumed record raises `ValueError` today (`views/timeline/blocks.py:blocks_of`
+     pairs an empty list with one end), so the task fixes it in a commit of its own (decision 3);
+     the red run takes the fix out.
    - C191: a file request with `..`, with an absolute path that names a file outside the task, or
      with a link that leads out of the task gives "not found", and a plain name below the task gives
      the file (`src/lem/board/taskfile_read.py:read`, through the route of `board/taskfiles.py`).
      `taskfile_read.py` is not changed (decision 2).
-   Serves criterion 1. Files: `tests/unit/board/service/test_read_contract.py` (new), and helpers
+   Serves criterion 1. Files: `tests/unit/board/service/test_read_contract.py` (new), `src/lem/board/views/timeline/blocks.py` (the fix of decision 3), and helpers
    in `tests/unit/board/service/given.py` when a case needs one.
 2. **The waits and the stream.** Two tests of their own in
    `tests/unit/board/service/test_waits_and_stream.py` (new):
@@ -154,10 +158,22 @@ is read from the response the stream builds, or from a run whose interval the te
    reaches the phone", and no input of an absolute path reaches either. The case uses the absolute
    path of a file outside the task; its red run joins the path whole onto the task's folder. Rests
    on the shape's "no change of Lem's behavior".
-3. **The Timeline is not changed.** The candidate makes `views/timeline/blocks.py:blocks_of` return
-   no block for a journal with no state entry. Only a fake record has such a journal: each record
-   gets its first state entry when its task opens. The C190 case gives its records a state entry
-   instead. Rests on the shape's "no change of Lem's behavior".
+3. **The Timeline of a record with no state entry draws no block.** A real record has such a
+   journal: the resume of a task the release stop dropped publishes its new request as
+   `Record(release=..., task=task)` with an empty journal (`app/tasks/goes_on.py:as_request`),
+   and its Timeline tab raises `ValueError` in `views/timeline/blocks.py:blocks_of`. That is the
+   failure of row C190, "a page that fails on one state", on a real input. So task 1 takes the
+   candidate's two lines (`if not noted: return []`, `blocks.py:37` of `5fb0e51a3`) in a commit
+   `fix(board): ...` of its own, and the C190 case holds it. Rests on decision 4.
+4. **A row whose failure a real input reaches today gets its fix in a commit of its own.** The
+   shape says "no change of Lem's behavior", but the criterion asks for a test that fails when the
+   row's rule breaks, and a case that leaves out a real input on which the rule breaks today says
+   green over a broken rule, which is the careful topic "the bar went lower". So a row whose
+   failure (the merged list's "Failure it prevents") a real input reaches today gets the fix in a
+   `fix` commit of its own, in the task of that row, and its case holds it; the report names each
+   such fix. A row whose words name more than its failure, where no input reaches the failure,
+   gets no change (decision 2). Rests on the approved criterion and the careful topic of the
+   shape.
 
 ## What it does not verify
 
