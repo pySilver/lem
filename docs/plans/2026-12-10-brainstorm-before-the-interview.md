@@ -170,7 +170,14 @@ flowchart TD
   session the command runs in, so the page opens over the companion, where he talks; the task's
   hold `owner: interview` makes it a talk's ask (`talk` in `src/lem/model/asks/place.py`), so it
   stays in the session and never reaches the Inbox, as the ruling on one place for a question
-  says; and its answer comes back with `lem ask took`. No `show-page`.
+  says; and its answer comes back with `lem ask took`. No `show-page`. The ways, from the cheapest
+  to the largest, each with its story, what it touches and whether it can be taken back, are the
+  ask's own Markdown text above its question block, so they show on the page where he picks
+  (`shown` in `src/lem/model/asks/page_text.py` keeps the text outside the blocks); past 300 words
+  outside folds (`checked` in `src/lem/app/asks/checked.py`) each story goes into a closed
+  `<details>` fold and its name and one line stay open. The block below lists the same names,
+  bare, with the pick first, as `guess_first` in `src/lem/model/asks/checks.py` asks of every
+  question of Lem (Lem's decision 17, by the experts, after the plan talk's question 6).
 - **The first ask holds only the first questions when Lem's guess is "Brainstorm first"**
   (question 4). Step 2 of the interview puts the questions on the thing that are ready into the
   first ask; with the guess "Brainstorm first", it puts none: the first ask is the three first
@@ -215,8 +222,8 @@ flowchart TD
 2. **The skill `lem-brainstorm`** (tests after: the guard tests of the shipped skills list it).
    `skills/lem-brainstorm/SKILL.md` from the approved draft, with each change for the wiring named
    in the task's report (among them the line on the seat by hand, the ways page as `ask-owner`
-   from the companion, the decision of his pick as its last act, and `interview-notes.md` among
-   what it reads); `NOTICE` credits obra/superpowers; `SHIPPED` and `OUT_OF_SCOPE` of
+   from the companion with the ways' stories as its text above the block (Lem's decision 17), the
+   decision of his pick as its last act, and `interview-notes.md` among what it reads); `NOTICE` credits obra/superpowers; `SHIPPED` and `OUT_OF_SCOPE` of
    `tests/unit/guides/test_rulings_held.py`, and the list of texts of
    `tests/unit/criteria/test_texts.py`. Serves criteria 3 and 7.
 3. **The interview's brainstorm question and the brainstorm's part of the stage** (no test of its
@@ -261,13 +268,17 @@ addition refused. Each settled position is settled by the two, not checked by th
    session waits with `lem session wait SLUG --event decision --companion ID`. Held twice: a
    careful word from another session logs a `DecisionNoted` too and ends the wait before a pick
    (`entry_of` in `src/lem/app/sessions/waiting.py`; `skills/lem/stages/correct.md`, "His
-   careful word"). **A design choice**: the ladder takes it (below).
+   careful word"). **A design choice**, decided by the gate (Lem's decision 13, checkable): on each
+   end the task's session looks for the pick in `lem decisions list` and waits again while there
+   is none.
 2. **How a start error is seen while Claude Code stays open.** Repaired as a layer over D1, "the
    brainstorm is a companion session" (cited: the pair of `harness/claude-code/plan-talk.md`, the
    two-release rule of `AGENTS.md`): a bounded agterm wait on the companion's first turn, then a
    screen read (4cb437654). Held twice: at the bound the turn may still run, and the mark the
    task's session sets then is cleared by the turn-end hook (`mark-waiting` in
-   `skills/lem/harness/claude-code.md`). **A design choice**: the ladder takes it.
+   `skills/lem/harness/claude-code.md`). **A design choice**, decided by the gate (Lem's decision
+   16, checkable, on the ruling that a waiting session shows its mark): the mark is set only
+   after the first turn ended.
 3. **What record tells a fresh session that the brainstorm ended.** Closed, same decision as 1
    (cd74c71ba): the pick decision, `brainstorm.md`, or neither. Settled by the two, not checked by
    the review.
@@ -277,18 +288,22 @@ addition refused. Each settled position is settled by the two, not checked by th
    the first page when he picks "Brainstorm first" against it, and criterion 1 says "before the
    questions". Defender's refutation: step 2 of `skills/lem/stages/interview.md` puts ready
    questions there for the guess "Interview", and an answer he gives is his word in
-   `interview-notes.md`. **A design choice**: the ladder takes it.
+   `interview-notes.md`. **A design choice**, decided by the gate (Lem's decision 15, cheap): the
+   first ask with the guess "Interview" stays as today.
 5. **Where the task goes after "do nothing".** Repaired at the cause (3b5a35f2a): one line, "Drop
    SLUG, as your pick says? (y/n)". Held twice: after his "no" and another way, the recorded pick
    stays "do nothing", and `line_of` in `src/lem/app/landing/pr_decisions.py` prints it in the
-   pull request. The defender did not refute it. **A design choice**: the ladder takes it.
+   pull request. The defender did not refute it. **A design choice**, decided by the gate (Lem's
+   decision 14, checkable on criterion 4): his no and his way are one more decision of his.
 6. **Why the ways page used `show-page`.** Repaired at the cause (3b5a35f2a): the ways page is
    `ask-owner` as a page from the companion (`bound` in `src/lem/app/asks/at_mac.py` takes
    `terminal.here()`). Held twice: `guess_first` in `src/lem/model/asks/checks.py` puts the
    recommended option first, against criterion 3's cheapest-to-largest order; the explainer that
    holds the ways in order is a link under the page's title (`shown_in` in
-   `src/lem/app/asks/explained.py`), not the page where he picks. **A design choice**: the ladder
-   takes it.
+   `src/lem/app/asks/explained.py`), not the page where he picks. **A design choice**, decided by
+   the experts (Lem's decision 17: the gate held it, the personas split 2 to 2, the dialectic
+   found no break in either; Fable and Astra both picked it): the ways in order with their
+   stories are the ask's own text above the block, and the block keeps the pick first.
 7. **What keeps the brainstorm's waiting mark.** Closed, a layer over D1 (4cb437654): the task's
    session runs `mark-waiting` on the companion after its first turn; the ways page keeps the mark
    through `restore_open` in `src/lem/hooks/stop_agterm.py`. Settled by the two, not checked by
