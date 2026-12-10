@@ -9,11 +9,16 @@ that seat until the task ends or the owner's go on, and the pull request says so
 fallback is off, is the seat that failed, or may not sit there, the task is blocked with the
 seat named. `lem seat again` clears that block and ends each stand-in of its seat, so that the
 seat the settings name opens again.
+
+The brainstorm has no stand-in record: `lem seat show SLUG brainstorm` gives its seat with the
+fallback that may open it in its place by the same rule, or none, and the stage that opens it
+logs which seat ran as a decision of Lem's.
 """
 
 from functools import partial
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Literal
 
+import msgspec
 from msgspec.structs import replace
 
 from lem.app.sessions import seat_lines, seating
@@ -59,6 +64,24 @@ def effective(
     )
 
 
+class WithFallback(seating.Shown, frozen=True, kw_only=True, omit_defaults=False):
+    """A seat in use, and the fallback that may open in its place when its agent gives an
+    error; None when none may."""
+
+    fallback: str | None
+
+
+def brainstorm_seat(here: Here, slug: str) -> WithFallback:
+    """The brainstorm's seat in the task, and its fallback: the settings' fallback when its
+    agent may sit there and it is not the brainstorm's own seat."""
+    seat = shown(here, slug, "brainstorm")
+    fallback = seating.seat_of("fallback", here.where.checkout, here.home)
+    return WithFallback(
+        **msgspec.structs.asdict(seat),
+        fallback=standing_in("brainstorm", seat.seat, fallback),
+    )
+
+
 def failed(here: Here, slug: str, failure: StandIn) -> seat_lines.Decision:
     """Put a seat's error on the task's record: the fallback stands in, or the task is
     blocked; the decision, with its line for the owner."""
@@ -73,10 +96,17 @@ def failed(here: Here, slug: str, failure: StandIn) -> seat_lines.Decision:
 
 
 def took_seat(failure: StandIn, fallback: seating.Shown) -> str | None:
-    """The fallback's seat when it may stand in, else None: it is off, it is the seat that
-    failed, or its agent may not sit in the seat."""
-    agents, _, _ = seating.ROLES[failure.seat]
-    if fallback.seat is False or fallback.seat == failure.failed:
+    """The fallback's seat when it may stand in for the seat that failed, else None."""
+    return standing_in(failure.seat, failure.failed, fallback)
+
+
+def standing_in(
+    role: seating.Role, failed_seat: str | Literal[False], fallback: seating.Shown
+) -> str | None:
+    """The fallback's seat when it may stand in for `role`'s seat `failed_seat`, else None: it
+    is off, it is that seat, or its agent may not sit in the role."""
+    agents, _, _ = seating.ROLES[role]
+    if fallback.seat is False or fallback.seat == failed_seat:
         return None
     allowed = fallback.agent is not None and fallback.agent in agents
     return fallback.seat if allowed else None

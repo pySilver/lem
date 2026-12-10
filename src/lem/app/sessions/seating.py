@@ -4,11 +4,12 @@ for each, from the first of three files that names it, else Lem's own (`project.
 
 The three files are this machine's own for the repository (`.lem/settings.local.toml`), the
 team's (`.lem/settings.toml`), and the developer's for all his repositories (`settings.toml` in
-Lem's home folder). The reviewer's and the planner's seat, and the fallback, are written whole;
-a part the merge agent's or the session's seat leaves out is that agent's own default. The
-fallback stands in for the reviewer, the planner or the merge agent whose agent gives an error;
-`false` turns it off. The settings read the files and give each seat with its place
-(`lem.settings.load.settings_of`); this module reads a seat's line into the parts a stage opens.
+Lem's home folder). The reviewer's, the planner's and the brainstorm's seat, and the fallback,
+are written whole; a part the merge agent's or the session's seat leaves out is that agent's own
+default. The fallback stands in for the reviewer, the planner or the merge agent whose agent
+gives an error, and opens a brainstorm whose seat cannot start; `false` turns it off. The
+settings read the files and give each seat with its place (`lem.settings.load.settings_of`);
+this module reads a seat's line into the parts a stage opens.
 """
 
 import re
@@ -22,7 +23,9 @@ from lem.settings.load import settings_of
 if TYPE_CHECKING:
     from pathlib import Path
 
-type Role = Literal["reviewer", "planner", "merger", "session", "fallback"]
+type Role = Literal[
+    "reviewer", "planner", "merger", "session", "fallback", "brainstorm"
+]
 
 # Each role: the agents that may sit in it, whether its seat is written whole, and why.
 BOTH = ("claude", "codex")
@@ -34,6 +37,7 @@ ROLES = MappingProxyType(
         "merger": (BOTH, False, "the agents a merge agent starts with, read-only"),
         "session": (CLAUDE, False, "a task's session runs Claude Code only for now"),
         "fallback": (BOTH, True, "the agents Lem can start in a seat's place"),
+        "brainstorm": (CLAUDE, True, "the brainstorm runs in Claude Code only"),
     }
 )
 FORM = '"agent/model:effort", or "agent:effort" or "agent"'

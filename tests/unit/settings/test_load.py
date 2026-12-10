@@ -42,6 +42,7 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert found.settings.paths.rulings == "docs/rulings.md"
     assert found.settings.seats.reviewer == "claude/opus:high"
     assert found.settings.seats.fallback == "claude/opus:high"
+    assert found.settings.seats.brainstorm == "claude/fable:high"
     assert found.settings.seats.experts == (
         "claude/fable:high",
         "codex/gpt-6.2-astra:high",
@@ -53,9 +54,9 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert set(found.sources.values()) == {DEFAULT}
 
 
-def test_the_teams_file_holds_23_keys() -> None:
+def test_the_teams_file_holds_24_keys() -> None:
     tables = [field.name for field in msgspec.structs.fields(Team)]
-    assert sum(len(described.keys_of(Team, table)) for table in tables) == 23
+    assert sum(len(described.keys_of(Team, table)) for table in tables) == 24
 
 
 def test_the_teams_file_holds_the_built_files_a_table_with_no_fixed_keys() -> None:
@@ -237,6 +238,8 @@ def test_the_rulings_file_may_not_be_a_folder(tmp_path: Path) -> None:
         ("session = 'codex:high'", "must be claude"),
         ("experts = ['claude/fable']", "names no effort"),
         ("fallback = 'claude'", "names no model and no effort"),
+        ("brainstorm = 'claude/fable'", "names no effort"),
+        ("brainstorm = 'claude'", "names no model and no effort"),
     ],
     ids=slug,
 )
@@ -275,6 +278,17 @@ def test_the_merger_and_the_session_may_leave_out_a_part_and_the_fallback_may_be
     found = given(tmp_path, team=team).loaded()
     assert found.settings.seats.merger == "codex"
     assert found.settings.seats.fallback is False
+
+
+@pytest.mark.parametrize("place", ["local", "team", "home"])
+def test_a_brainstorm_seat_of_another_agent_is_refused_in_each_file(
+    tmp_path: Path, place: str
+) -> None:
+    files = {place: "[seats]\nbrainstorm = 'codex/gpt-6.2-astra:high'\n"}
+    found = refused(tmp_path, **files)
+    assert found.code == "settings"
+    assert "seats.brainstorm = 'codex/gpt-6.2-astra:high'" in found.why
+    assert "it must be claude: the brainstorm runs in Claude Code only" in found.why
 
 
 def test_a_wrong_seat_in_a_farther_file_is_refused_too(tmp_path: Path) -> None:
@@ -536,6 +550,7 @@ SEAT_LINES = (
     ("merger", "codex:{0}"),
     ("session", "claude:{0}"),
     ("fallback", "claude/f-{0}:high"),
+    ("brainstorm", "claude/b-{0}:high"),
 )
 PLACES = (("local", LOCAL), ("team", TEAM), ("home", HOME))
 

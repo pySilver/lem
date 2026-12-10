@@ -83,11 +83,11 @@ serial = []
 topics = []
 
 [seats]
-# Who sits where, each as "agent/model:effort". The reviewer, the planner, each expert and the
-# fallback are written whole. A part left out of the merger or the session ("claude",
-# "claude:high") takes that agent's own default. Each seat comes from the first file that names
-# it: .lem/settings.local.toml, this file, ~/.config/lem/settings.toml, then Lem's own,
-# "claude/opus:high" for each seat but the experts.
+# Who sits where, each as "agent/model:effort". The reviewer, the planner, each expert, the
+# brainstorm and the fallback are written whole. A part left out of the merger or the session
+# ("claude", "claude:high") takes that agent's own default. Each seat comes from the first file
+# that names it: .lem/settings.local.toml, this file, ~/.config/lem/settings.toml, then Lem's
+# own, "claude/opus:high" for each seat but the experts and the brainstorm.
 # The reviewer, on the agent "claude" or "codex", which talks the plan of a careful or large
 # task through with its defender.
 reviewer = "$reviewer"
@@ -102,9 +102,16 @@ planner = "claude/opus:high"
 # their agreement is worth more than two of one. Where the machine has one of their agents, that
 # expert answers alone.
 experts = [$experts]
+# The agent of the brainstorm, which the owner may take before the interview of a task: a fresh
+# session beside the task's, which looks wide at the ask and shows the owner the ways to its
+# result. Only "claude", since the brainstorm runs in Claude Code only. Left out, it is
+# "claude/fable:high".
+# brainstorm = "claude/model:effort"
 # The seat that stands in for the reviewer, the planner or the merge agent when its agent gives
-# an error, so that the task goes on and the pull request says so. false turns it off: the task
-# then waits for the owner. Left out, it is "claude/opus:high".
+# an error, so that the task goes on and the pull request says so, and that opens the
+# brainstorm when its seat cannot start, if its agent is "claude". false turns it off: a task
+# whose seat failed then waits for the owner, and a brainstorm whose seat cannot start does not
+# run. Left out, it is "claude/opus:high".
 # fallback = "agent/model:effort"
 
 # The tracker a task's ask may come from: "linear" or "github". Leave it out when the project
