@@ -34,10 +34,14 @@ flowchart TD
 ## Tasks
 
 1. **The turn waits for an empty load line.** The queue duty reads the live entries of the
-   machine's load line (Lem's home folder, `duty.here.home`, its `load.line/`) once a tick, under
-   the hold of `load.lock`, which it waits for as each look of the gate does, and gives no queued
-   task its turn (no open, no wake) while one entry is live, of any repository and of either kind
-   (a landing's checks or a test run). A file whose process ended is no entry, as for each look of
+   machine's load line (Lem's home folder, `duty.here.home`, its `load.line/`) under the hold of
+   `load.lock`, which it waits for as each look of the gate does, and gives no queued task its
+   turn (no open, no wake) while one entry is live, of any repository and of either kind (a
+   landing's checks or a test run). It reads the line again just before each open or wake it is
+   about to give (in `given`, after the check that the wait got no turn yet), never once for the
+   whole tick: an open of a session takes seconds, and a run that joined the line during the open
+   of one queued task holds the turn of the next. A live entry ends the tick's turns, and the next
+   tick reads again. A file whose process ended is no entry, as for each look of
    the gate (`checks_queue.held`). The read goes beside the line's own code
    (`src/lem/app/landing/checks_queue.py`; `LINE` and `LOCK` are in `checks_gate.py`) and the duty
    calls it (`src/lem/board/duties/queue.py`, `tick`); `turn` stays as it is, since the feature's
