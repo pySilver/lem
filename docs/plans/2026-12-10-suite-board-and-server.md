@@ -84,8 +84,9 @@ is read from the response the stream builds, or from a run whose interval the te
      with a link that leads out of the task gives "not found", and a plain name below the task gives
      the file (`src/lem/board/taskfile_read.py:read`, through the route of `board/taskfiles.py`).
      `taskfile_read.py` is not changed (decision 2).
-   Serves criterion 1. Files: `tests/unit/board/service/test_read_contract.py` (new), `src/lem/board/views/timeline/blocks.py` (the fix of decision 3), and helpers
-   in `tests/unit/board/service/given.py` when a case needs one.
+   Serves criterion 1. Files: `tests/unit/board/service/test_read_contract.py` (new),
+   `src/lem/board/views/timeline/blocks.py` (the fix of decision 3), and helpers in
+   `tests/unit/board/service/given.py` when a case needs one.
 2. **The waits and the stream.** Two tests of their own in
    `tests/unit/board/service/test_waits_and_stream.py` (new):
    - C192: each wait for him shows once on the waits view, with its links: two tasks that wait,
@@ -120,15 +121,19 @@ is read from the response the stream builds, or from a run whose interval the te
      `docs/rulings/history.md` names. Neither changes; each gets its red run.
    Serves criterion 1. Files: the new test file, and helpers in `tests/unit/board/duties/world.py`
    when a case needs one.
-4. **The load line and the server's start.** Tests of their own:
-   - C201, in `tests/unit/landing/test_load_slots.py` (new), on
-     `src/lem/model/landing/checks_line.py:look` and `src/lem/app/landing/checks_place.py`: a run
-     waits for a place while every place of its kind is held; a landing is not behind a test run,
-     nor a test run behind a landing, since each kind has its own places, and within a kind the run
-     another open task waits for (`wanted`) goes first; and a place whose lock is free counts as
-     free although its file still names the old holder. The candidate's case holds the first and
-     the last half only. The builder reads the line as the branch has it at the start of the task
-     (decision 1).
+4. **The load line and the server's start.** The kept tests of C201, and tests of their own:
+   - C201: held by kept tests, with no new case. The row's three parts and their tests: a full
+     slot waits, `tests/unit/landing/test_two_counts.py::test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs`;
+     "a landing goes first", which commit `a12b4f431` replaced on `main` with a count of places for
+     each kind and no kind first (`src/lem/model/landing/checks_line.py:ours`, its docstring: "a
+     test run is never behind a landing, nor a landing behind a test run"), so the rule in force is
+     held by `test_two_counts.py::test_the_order_puts_no_kind_first_and_each_kind_looks_at_its_own_first`;
+     a dead holder frees its place,
+     `tests/unit/landing/test_places.py::test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on`.
+     Each gets its red run on the source line that holds its part (`checks_line.py:look`, `ours`,
+     `src/lem/app/landing/checks_place.py`), and the report says that the row's words "a landing
+     goes first" are the rule before `a12b4f431`. A new case would repeat a check these make,
+     which the review flags (AGENTS.md, "Checks").
    - X091 with X093, in `tests/unit/board/test_server_start.py` (new): the same package with
      changed code replaces a server, a lower release keeps it (`src/lem/board/install.py:replaces`),
      and the hand-over starts one successor for each reason (`src/lem/board/handover.py:Handover`).
@@ -138,7 +143,7 @@ is read from the response the stream builds, or from a run whose interval the te
      `AGTERM_SESSION_ID`, `AGT_SOCKET`, `LEM_TASK`, `LEM_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` and
      `PATH` keeps only `PATH`. The candidate's case expects variables of another terminal, which this
      branch does not have.
-   Serves criterion 1. Files: the two new test files.
+   Serves criterion 1. Files: `tests/unit/board/test_server_start.py` (new).
 
 ## Decisions
 
