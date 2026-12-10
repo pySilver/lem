@@ -96,12 +96,22 @@ Size: full, because it removes nine commands and words of the owner with their c
    (`src/lem/adapters/claude_launch.py`, `src/lem/adapters/harness_claude.py`) carries no
    `CLAUDE_CODE_AUTO_COMPACT_WINDOW` and reads no number. `Handoff` of
    `src/lem/settings/machine.py` stays readable for one release in the form 1cdc1ce84 gave `[ask]`
-   and `[auto_pick]`: the class stays and nothing reads its value, and
-   `src/lem/cli/doctor/old_settings.py` names `handoff` among its tables that do nothing, with
-   "0.4.29 or later may drop them". `hooks/machine_yes.py` keeps `handoff` in `MACHINE_TABLES`. The
-   `handoff tokens` row of `lem doctor` and `lem settings set handoff.tokens` go. Tests: the launch
-   line holds no compaction word on a machine whose file sets `[handoff] tokens`; a machine file
-   with `[handoff]` loads and the doctor names the table; `tests/contract/test_harness.py`,
+   and `[auto_pick]`: the class stays, `("handoff", MACHINE_ONLY)` stays in
+   `src/lem/settings/places.py:TABLES` so the file loads, and nothing reads its value. The floor
+   check goes (`checked.handoff` in `src/lem/settings/reading.py:check`, with `HANDOFF_FLOOR`), so
+   no value of a table that does nothing stops a load. The doctor's note reads the file that holds
+   the table: `src/lem/cli/doctor/old_settings.py:parked_rows` reads each table in its own file,
+   `[ask]` and `[auto_pick]` in the home `settings.toml` and `[handoff]` in `machine.toml`
+   (`places.MACHINE`), and names `handoff` among its tables that do nothing, with "0.4.29 or
+   later may drop them". `src/lem/hooks/machine_yes.py` keeps `handoff` in `MACHINE_TABLES`. The
+   `handoff tokens` row of `lem doctor` (`src/lem/cli/doctor/machine_rows.py:handoff_row`,
+   `HANDOFF_LINE`) goes, and no text names `lem settings set handoff.tokens`: the description of
+   `Handoff.tokens` loses it. A `lem settings set handoff.tokens N --machine` typed from habit
+   still writes the key, as `ask.*` and `auto_pick.*` do after 1cdc1ce84, and the doctor's note
+   then names the table: no refusal is added, since a key that does nothing harms nothing.
+   Tests: the launch line holds no compaction word on a machine whose file sets `[handoff]
+   tokens`; a `machine.toml` with `[handoff] tokens = 5` (under the old floor) loads, and the
+   doctor's note names `[handoff]` in that file; `tests/contract/test_harness.py`,
    `tests/unit/settings/test_load.py` and `tests/unit/settings/test_set.py` drop their cases of
    the number, and `test_with_no_file_every_value_is_lems_default`, the guard of "`branch.history`
    is `"squash"` by default", stays.
