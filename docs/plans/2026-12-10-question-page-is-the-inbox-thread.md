@@ -116,7 +116,13 @@ After:
 2. **The thread alone over the session.** `lem ask page SLUG ID` for an `at_mac` ask opens no
    annotate page: it reads `plannotator inbox status`, takes `url` (or `tailnet_url` when another Mac
    presents the session), and opens `URL?thread-tab=ID#thread=ID` in the session's overlay with no
-   focus taken (`--persistent --js`, as today), ID the receipt's `thread_id`. It writes a page into
+   focus taken (`--persistent --js`, as today), ID the receipt's `thread_id`. It opens only for an
+   `at_mac` ask whose receipt is on record and whose every question holds its key in the message
+   (`made.received`): an ask with no receipt (a send that failed after the write) is refused with
+   `lem ask show SLUG`, which sends it again, as its fix; an ask whose keys the Inbox counted
+   otherwise (`ask-keys`, `send.keys_differ`) is refused with that refusal's own fix, `lem ask close`
+   and a new put, so no page shows a thread whose answers Lem cannot bind (question 6 of the plan
+   talk). It writes a page into
    the ask with the fields of 0.4.27's `Page` (`pid` the pid of the `lem ask page` process itself,
    `address` the thread's address, `path` the ask's stored file), marks the session as waiting, and
    writes the small file of `hooks/page_mark.py` with its own pid, so the Stop hook keeps the mark
