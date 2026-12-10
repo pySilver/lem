@@ -51,7 +51,10 @@ flowchart TD
    `src/lem/model/task/read.py`), whose place is his Inbox (`model/asks/place.py`, `hold_place`:
    no talk in a task that runs without him), and the board's server sends its question to the
    task's thread as it does for an Inbox hold of the release before. The refusal of `--wait
-   request` stays. No `Ask` carries that hold: the board's server sends its question as a message
+   request` stays. A task of the night keeps today's path: the `order_held` refusal stays for a
+   task on the night's path (`src/lem/model/owner/alone.py`, `night_path`), since `--night` makes
+   a task autonomous too (`src/lem/app/tasks/opening.py`, `autonomous_of`) and the night is out
+   of scope (decision 2 of the task); the stage's night sentence stays with it (task 2). No `Ask` carries that hold: the board's server sends its question as a message
    of its own, "Which task should SLUG wait for?" (`src/lem/addons/inbox/body.py`, the `order`
    branch; `src/lem/addons/inbox/source.py`, `shaped`, lets a hold with the place `inbox`
    through), and wakes the task's live session with `lem: SLUG inbox` at his reply, which the
@@ -108,8 +111,9 @@ flowchart TD
      record: the read with `--order` and no `--after`, also when another name fits, since a read
      with `--after` puts no hold (`src/lem/model/task/read.py`, `read`); it holds the task for
      him in his Inbox (task 1, criterion 4), and his answer gives the read again with `--after`
-     for each task that fits and the one he named; the sentence "when none fits, the read takes no order" goes. The line
-     "`--order` with no `--after` ... is for a task that runs with him only" goes too. Step 1's
+     for each task that fits and the one he named. The sentence "when none fits, the read takes
+     no order" and the line "`--order` with no `--after` ... is for a task that runs with him
+     only" stay for a task of the night alone, whose read keeps today's path (task 1). Step 1's
      sentence "X is a task that `lem task list` lists" says `lem task list --ended`, for both
      ways a task runs: the same step already counts a task that landed or was answered as a fit,
      and the list it names hides those, so the session's read and the open's read find the same
