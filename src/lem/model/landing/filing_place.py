@@ -1,5 +1,6 @@
-"""The place of one defect a review saw outside the change, by the review's call on it
-(`land.cmd_file` on `main`; rule 6 of the builder's standing rules).
+"""The place of one defect a review saw outside the change, or of one should of the change it
+called over the bar, by the review's call on it (`land.cmd_file` on `main`; rule 6 of the
+builder's standing rules).
 
 Over the bar it is an item with `worth: later`, under it one with `worth: no` that ends with the
 review's reason, cheap a line of the pull request. One that an open item holds, of the tip or
@@ -16,14 +17,18 @@ from msgspec.structs import replace
 from lem.model.landing import items
 from lem.model.landing.elsewhere import Elsewhere, keys, shown
 from lem.model.landing.holders import Holders
-from lem.model.landing.item_names import Written, body, names_for
+from lem.model.landing.item_names import NOW_OVER, Written, body, names_for
 from lem.records.base import Frozen
 from lem.records.landing.review import Filed
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
+
     from lem.records.landing.review import Finding
 
 type Worth = Literal["later", "no"]
+LATER = "later"
+REJECTED = "no"
 
 
 class Shelf(Frozen, frozen=True, kw_only=True):
@@ -63,7 +68,7 @@ class Shelf(Frozen, frozen=True, kw_only=True):
     def said_no(self, key: str | None) -> bool:
         """Whether the item that holds `key` now says `worth: no`."""
         found = self.now(key)
-        return found is not None and items.worth_of(self.every(), found) == "no"
+        return found is not None and items.worth_of(self.every(), found) == REJECTED
 
     def every(self) -> tuple[items.BacklogItem, ...]:
         """Each item that can hold a defect, under its key."""
@@ -91,23 +96,43 @@ class Write(Frozen, frozen=True, kw_only=True):
 
     def later(self) -> Write:
         """The same item with `worth: later`, which gives no `Decided against:` line."""
-        return replace(self, written=replace(self.written, worth="later"))
+        return replace(self, written=replace(self.written, worth=LATER))
 
 
 class Seen(Frozen, frozen=True, kw_only=True):
     """Where a defect was seen: the review's round, the task, the day of the review, and the
-    day of the filing."""
+    day of the filing; `must` for a must-fix of the change that the owner chose to merge open
+    at the stop after review rounds that keep leaving one (`app/landing/stop_merge.py`), which
+    the base commit does not have."""
 
     round: int
     slug: str
     day: str
     today: str
+    must: bool = False
 
     def line(self) -> str:
         """The item's line of where the defect was seen."""
+        if self.must:
+            return (
+                f"A must-fix of the change of task {self.slug}, which review round "
+                f"{self.round} found ({self.day}); the owner chose to merge the change with "
+                "it open, filed as this item."
+            )
         return (
             f"Seen outside the change by review round {self.round} of task {self.slug} "
             f"({self.day}); the base commit has it."
+        )
+
+    def line_of(self, finding: Finding) -> str:
+        """The item's line of where its finding was seen: outside the change for a defect the
+        base commit has, or in the change for a should over the bar, which the base never
+        has."""
+        if finding.level != "should":
+            return self.line()
+        return (
+            f"Seen in the change by review round {self.round} of task {self.slug} "
+            f"({self.day}), as a should over the bar."
         )
 
 
@@ -128,41 +153,75 @@ def seen_line(finding: Finding, held: str | None = None) -> str:
     return line
 
 
-def named(shelf: Shelf, defect: items.Defect, old: str | None) -> tuple[str, bool]:
-    """The first name that holds the defect or is free, and whether it holds the defect.
+def cited(found: items.BacklogItem, old: str | None, *, must: bool) -> str | None:
+    """Keep the citation of a must-fix item when its text names the rejected item."""
+    if must and old is not None and NOW_OVER.format(old) in found.paragraphs:
+        return old
+    return None
 
-    The old item a new one goes beside cannot hold it, and its path is not free, also when
-    the old item is of another open task's branch. `names_for` never runs out.
-    """
+
+def candidates(
+    shelf: Shelf, defect: items.Defect, old: str | None
+) -> Iterator[tuple[str, items.BacklogItem | None]]:
+    """Each generated name that is free or holds this defect, past the old item's path."""
     indexed = {one.path: one for one in shelf.shelved}
     occupied = shelf.occupied(old)
-    paths = map(f"{shelf.folder}/{{0}}".format, names_for(defect))
+    for path in map(f"{shelf.folder}/{{0}}".format, names_for(defect)):
+        found = indexed.get(path)
+        if path != old and items.holds(found, defect):
+            yield path, found
+        elif path not in occupied:
+            yield path, None
+
+
+def named(
+    shelf: Shelf, defect: items.Defect, old: str | None, *, must: bool
+) -> tuple[str, bool, str | None]:
+    """The first eligible name, whether it holds the defect, and the item it cites.
+
+    A must-fix needs a `worth: later` item. Skip matching rejected items and cite the
+    first. An item named in `old` already takes its path, even on another task's branch.
+    """
+    paths = candidates(shelf, defect, old)
     while True:
-        path = next(paths)
-        held = path != old and items.holds(indexed.get(path), defect)
-        if held or path not in occupied:
-            return path, held
+        path, found = next(paths)
+        if found is None:
+            return path, False, old
+        if not must or found.worth == LATER:
+            return path, True, cited(found, old, must=must)
+        if found.worth == REJECTED:
+            old = old or path
 
 
 def itemized(
     finding: Finding, shelf: Shelf, seen: Seen, old: str | None
 ) -> tuple[Filed, Write | None]:
     """The item of a defect over or under the bar, and its file to write unless one holds it."""
-    worth: Worth = "later" if finding.against == "over" else "no"
-    path, there = named(shelf, defect_of(finding), old)
-    if there:
+    defect = defect_of(finding)
+    path, held, cites = named(shelf, defect, old, must=seen.must)
+    if held:
         return Filed(
             finding=finding.id,
             disposition="item",
             path=path,
             worth=items.worth_of(shelf.shelved, path),
+            cites=cites,
         ), None
-    filed = Filed(
-        finding=finding.id, disposition="item", path=path, worth=worth, cites=old
-    )
-    written = Written(
-        worth=worth, added=seen.today, seen=seen.line(), why=finding.why, cites=old
-    )
-    return filed, Write(
-        path=path, defect=defect_of(finding), written=written, round=seen.round
+    worth: Worth = LATER if seen.must or finding.against == "over" else REJECTED
+    return (
+        Filed(
+            finding=finding.id, disposition="item", path=path, worth=worth, cites=cites
+        ),
+        Write(
+            path=path,
+            defect=defect,
+            written=Written(
+                worth=worth,
+                added=seen.today,
+                seen=seen.line_of(finding),
+                why=finding.why,
+                cites=cites,
+            ),
+            round=seen.round,
+        ),
     )

@@ -37,14 +37,19 @@ def not_green(entry: NotGreen) -> Told:
 
 
 def check_wait(entry: CheckWait) -> Told:
-    """A wait of the checks: behind another run, for a place, a minute after a run, or for the
-    load."""
+    """A wait of the checks: for the tests that run one at a time, behind another run, for a
+    place, for their turn to start, or for the load; or the end of the wait for the tests that
+    run one at a time."""
+    if entry.serial == "end":
+        said = "for the tests that run one at a time, and run them"
+        return Told(QUIET, CLOCK, "The checks waited", said)
     return Told(QUIET, CLOCK, "The checks wait", waits_for(entry))
 
 
 def waits_for(entry: CheckWait) -> str:
-    """What the checks wait for, in the words after "The checks wait"; a wait a minute after a
-    run is one the release before wrote."""
+    """What the checks wait for, in the words after "The checks wait"."""
+    if entry.serial == "wait":
+        return "for the tests that run one at a time"
     if entry.held is not None:
         return f"for a place: {entry.held} of {entry.places} are held"
     if entry.behind:
@@ -53,8 +58,12 @@ def waits_for(entry: CheckWait) -> str:
         why = BEHIND[entry.why or "first"]
         return f"behind {name}, {why}"
     if entry.after:
-        run = "a test run" if entry.test else "the checks"
-        return f"a minute after {run} of {entry.after} started"
+        left = (
+            ""
+            if entry.starts_in is None
+            else f"; the next start in {entry.starts_in} s"
+        )
+        return f"for their turn to start{left}"
     return f"for the load: {entry.load}, they start below {entry.start_below}"
 
 

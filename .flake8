@@ -1,7 +1,12 @@
-# wemake-python-styleguide over src/lem, with its own limits (7 members a module, 12 imports,
-# 5 locals, cognitive complexity 12) and none of ours. flake8 runs it alone: ruff holds the
-# rules that flake8's other plugins would. tests/ has ruff and pyrefly only.
+# wemake-python-styleguide over src/lem. The owner's ruling of 2026-12-08 took away wemake's
+# limits of 7 members a module and 12 imports a module: the bound is 15 and 20, since a module of 7
+# members held 15.9 lines a member at the median (src/lem, 2026-12-08), so 15 such members are about
+# 240 lines, under the largest module of the day (280), and 20 imports is a guess that keeps pace.
+# The rest are wemake's own limits (5 locals, cognitive complexity 12). flake8 runs it alone: ruff
+# holds the rules that flake8's other plugins would. tests/ has ruff and pyrefly only.
 #
 #     .venv/bin/flake8 src/lem
 [flake8]
 select = WPS
+max-module-members = 15
+max-imports = 20

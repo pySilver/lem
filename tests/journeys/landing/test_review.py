@@ -55,6 +55,12 @@ OVER = {
     "what": "README.md ends after one sentence; a reader finds no licence",
     "bar": "over",
 }
+# A must-fix of the change, as the record lists it under `must`.
+MUST = {
+    "where": "README.md",
+    "title": "the README still says recieve",
+    "what": "README.md says recieve after the fix of its one word",
+}
 UNDER = {
     "where": "NOTES.md",
     "title": "the notes have no date",
@@ -795,7 +801,7 @@ def test_a_resolution_after_a_must_fix_is_reviewed_whole(
 ) -> None:
     world = made(tmp_path, monkeypatch)
     upto_review(capsys, world)
-    reviewed(capsys, world, must_fix=1)
+    reviewed(capsys, world, must_fix=1, must=[MUST])
     before = world.told["tip"]
     changed(
         capsys, world, {"NOTES.md": "resolved\n"}, "fix: the conflict and the must-fix"
@@ -995,11 +1001,16 @@ def test_filing_keeps_dispositions_and_leaves_checks_due_after_a_code_commit(
     checked = world.record()["landing"]["checked"]["tip"]
     commit = filing_commits.commit_round
 
-    def intervened(context: Context, writes: tuple[Write, ...], number: int) -> None:
+    def intervened(
+        context: Context,
+        writes: tuple[Write, ...],
+        number: int,
+        words: filing_commits.Words,
+    ) -> None:
         (world.worktree / "login.py").write_text("enabled = False\n", encoding="utf-8")
         run_git(world.worktree, "add", "--", "login.py")
         run_git(world.worktree, "commit", "--quiet", "--message", "change login")
-        commit(context, writes, number)
+        commit(context, writes, number, words)
 
     monkeypatch.setattr(filing_commits, "commit_round", intervened)
     assert file_step()(capsys, world)["ok"] is True

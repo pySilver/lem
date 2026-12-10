@@ -103,14 +103,58 @@ says if the test ran on the branch, and if it failed on the old code because the
 absent. The reviewer also finds each place where your tests got less
 strict, in any language, and says if the builder's reason holds. The review is as large as the change: one read on the fast track,
 more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
-(a small point). A builder fixes each must-fix, in two rounds at most. Then Lem opens
-[the pull request](pull-request.md).
+(a small point). A builder fixes the must-fix findings. A landing usually allows two review rounds. Then Lem opens
+[the pull request](pull-request.md). When three rounds in a row find a must-fix, also across a new
+start of the landing, the task [stops for your answer](when-lem-needs-you.md#the-reviews-stop).
+Each Repair answer permits one more fix and review round.
+
+The pull request says green or not green. Green means that nothing blocks the merge. It does not
+mean that the review found nothing.
+
+A reviewer marks a confirmed secret as a must-fix in every round.
+
+In the first round, each other finding is a must-fix only when one of these is true:
+
+- it breaks an acceptance criterion that you approved;
+- it can affect a topic of your list of what must never go wrong,
+  [`flow.topics`](settings.md#flow);
+- a person meets the defect in the normal use of the change. For example, the board cuts its
+  cards at the width of a phone;
+- a test got less strict, and the builder's reason does not hold;
+- the test of a criterion does not prove its criterion.
+
+After a builder's fix, the next round reads the lines that the fix changed with the same rules. In
+the other lines, a new finding also blocks when one of these is true:
+
+- it stops the fix;
+- it breaks a criterion, or it can affect a topic of your list;
+- it is a test that got less strict with no good reason, or a test that proves nothing.
+
+Each other finding is a should or a nit:
+
+- A should is worth a fix, but it never blocks. It is a line in the pull request that you read,
+  green or not green. When it is [over the bar](pull-request.md#what-lem-saw-outside-the-task),
+  the line names its item in the backlog. A defect that occurs only when a person clicks two
+  times in the same second is a should.
+- A nit is a small point. The pull request only counts the nits.
+
+The reviewer decides what the normal use is and if a reason is good. Its review file names the
+case of each must-fix. The fix and the next round run without you. When a must-fix stays open
+after the last round, the pull request is not green.
 
 ## Many tasks at once
 
-Many tasks build and land at the same time, and Lem merges one at a time. Your computer has a
-number of places for the test runs that Lem counts, [`load.slots`](settings.md#configlemmachinetoml),
-2 by default. The checks of a landing start in a free place while the load is below `load.start`.
-They hold the place until they end. A command of a task's agent that starts with an
-entry of [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a place
-after the landings. Other commands, and tests in your own sessions, start at once.
+Many tasks build and land at the same time, and Lem merges one at a time. Your computer has
+places for the checks of the landings. It has other places for the test runs of the tasks'
+agents. Each count is [`load.slots`](settings.md#configlemmachinetoml), 2 by default. A run
+starts in a free place of its kind. If `load.start` is greater than zero, a run starts below
+that load. Lem also waits at least 60 seconds between landing starts. With `load.start` set to
+zero, Lem removes the load limit and the gap between starts.
+
+A run holds its place until it ends. A test run and a landing can wait for the same serial
+lock. If a landing holds a place when it waits for that lock, it lends the place to the next
+landing. When the lock and a place are free, it takes both before the landings that wait.
+
+A command of a task's agent that starts with an entry of
+[`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a test run's
+place. Other commands, and tests in your own sessions, start at once.

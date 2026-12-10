@@ -27,11 +27,14 @@ def reviewed(
     landing: Landing, paths: set[str], elsewhere: frozenset[str]
 ) -> list[Filing]:
     """Each item a review's finding was filed as that is not among `paths` (an item of the
-    base that holds the same defect), with the finding's title and the item's worth, and the
+    base that holds the same defect), a must-fix the owner chose to merge with filed too, with
+    the finding's title and the item's worth, and the
     task whose branch adds it while that branch still adds it, by its key in `elsewhere`: once
     that task landed the item, the record still names it, and the base holds the item."""
     titles = {
-        one.id: one.title for review in landing.reviews for one in review.findings
+        one.id: one.title
+        for review in landing.reviews
+        for one in (*review.findings, *review.must)
     }
     found = []
     for filed in landing.filed:
@@ -82,8 +85,8 @@ def seen_line(found: Finding) -> str:
 
 
 def seen(landing: Landing, fixed: str) -> Lines:
-    """Each defect a review saw that has no item and that a builder did not fix on the
-    way."""
+    """Each defect a review saw outside the change that has no item and that a builder did
+    not fix on the way; a should of the change over the bar is filed, never seen."""
     places = {found.finding: found for found in landing.filed}
     filed = {found.finding for found in landing.filed if found.path}
     left = (found for found in defects_of(landing) if found.id not in filed)

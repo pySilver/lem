@@ -6,7 +6,7 @@ remembers what the last step did: a step cut off after its effect and before its
 again, and finds its effect in the world.
 """
 
-from collections.abc import Callable
+from typing import TYPE_CHECKING
 
 from lem.model.landing import (
     base,
@@ -23,19 +23,22 @@ from lem.model.landing.merge_evidence import hold_refusal
 from lem.model.landing.merge_front import resumes
 from lem.model.landing.mergeread import another_round, latest
 from lem.model.landing.moved_base import conflict_due, round_due
-from lem.model.landing.repair_limit import due as repair_due
+from lem.model.landing.review_fix import holds as repair_holds
+from lem.model.landing.review_stop import ahead, stopped
 from lem.model.landing.setup_due import holds as setup_holds
-from lem.model.landing.world import Due, Held, World
+from lem.model.landing.world import Due, Rule, World
 from lem.records.landing.record import Landing
-from lem.records.record import Record
 
-type Rule = Callable[[Record, World], Held | Due]
+if TYPE_CHECKING:
+    from lem.records.record import Record
+
 # The rows of `preparing`, in their order (`landing.md` C). `propose.holds` names the step
 # `explainer` first (`explainer_row.py`), until the page and the picture of the tip are made.
 PREPARING: tuple[Rule, ...] = (
     start.holds,
     base.holds,
     setup_holds,
+    repair_holds,
     checks.polished,
     checks.holds,
     review.holds,
@@ -53,13 +56,15 @@ def preparing(record: Record, world: World) -> Due:
     record that the forge merged meanwhile (the owner's merge on GitHub while a new round runs
     its checks, `main:land.cmd_merged`), whose bookkeeping comes before any row. A request
     closed meanwhile is refused by `propose`, which names `merged`, taken beside it
-    (`app/landing/merged.py: admits`)."""
+    (`app/landing/merged.py: admits`). Then the repair limit, then the stop after review
+    rounds that keep leaving a must-fix (`review_stop.ahead`): no fix, round, start or
+    proposal is due before the owner's answer."""
     pull = world.pull
     if (record.landing or Landing()).pull and pull and pull.state == MERGED:
         return Due(step=MERGED, why="the forge shows the pull request merged")
-    repair = repair_due(record.task)
-    if repair is not None:
-        return repair
+    waits = ahead(record)
+    if waits is not None:
+        return waits
     for rule in PREPARING:
         found = rule(record, world)
         if isinstance(found, Due):
@@ -72,18 +77,25 @@ def preparing(record: Record, world: World) -> Due:
 
 
 def pending(record: Record, world: World, landing: Landing) -> Due | None:
-    """Settle the forge's answer first, then honor the park or seat block; last, a new round
-    onto the base after GitHub refused the merge agent's merge of the proposed tip for a
-    conflict, which nobody merges again (`moved_base.conflict_due`), the recheck of a standing
-    approval on a moved base, or its wait behind the front of the merge line, and a new round
-    for a pull request that GitHub shows behind its base, before any merge is tried
-    (`moved_base.round_due`)."""
+    """Settle a known forge answer first, then the stop after review rounds that keep leaving
+    a must-fix, before any retry of an intent. Settle that intent before starting a new round
+    for an answered stop. Then honor the park or seat block; last, a new round onto the base
+    after GitHub refused the merge agent's merge of the proposed tip for a conflict
+    (`moved_base.conflict_due`), the recheck of a standing approval on a moved base, or its
+    wait behind the front of the merge line, and a new round for a pull request that GitHub
+    shows behind its base, before any merge is tried (`moved_base.round_due`)."""
     left = reconcile.pending(landing, world)
-    if left is not None and (left.step != "merge" or landing.intent is not None):
+    found = stopped(record)
+    retry = found is None or found.step == start.STEP
+    if left is not None and (
+        left.step != merge.STEP or (landing.intent is not None and retry)
+    ):
         return left
     refused = hold_refusal(record)
-    if refused is not None:
-        return Due(step="wait", why=f"{refused.why}; {refused.fix}")
+    if found is None and refused is not None:
+        found = Due(step="wait", why=f"{refused.why}; {refused.fix}")
+    if found is not None:
+        return found
     if after_proposal(record):
         return Due(
             step=start.STEP, why="the owner called the request careful: a new round"
@@ -125,13 +137,18 @@ def opened(record: Record, world: World) -> Due:
 def settled(record: Record) -> Due | None:
     """The due step that the record alone decides, with no look at git or the forge: a task
     not ready to land, one that ended, a landing after the forge's merge; None while the
-    landing prepares or its pull request is open, which the world decides."""
+    landing prepares or its pull request is open, which the world decides. A task not ready to
+    land that a move of the release before took out of its landing after the stop's round
+    gets the stop after review rounds that keep leaving a must-fix (`review_stop.stopped`)
+    while its rule holds; else nothing until it is ready."""
     landing = record.landing or Landing()
     status = record.task.status
     if status in ENDS:
         return ended(landing)
     if status not in LANDS:
-        return Due(step="none", why=f"the task is {status}: it lands once it is ready")
+        return stopped(record, out=True) or Due(
+            step="none", why=f"the task is {status}: it lands once it is ready"
+        )
     if landing.phase in {"merged", "ended"}:
         return after(record)
     return None

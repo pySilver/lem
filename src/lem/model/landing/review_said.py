@@ -3,9 +3,12 @@
 kind or a call by the bar it does not list, or a name with no why is refused by the decoder,
 which names the key (`land.cmd_read` and `land.defects_of` on `main`).
 
-The record counts the change's findings (`must_fix`, `should`, `nit`) and lists the defects the
-review saw outside the change (`outside`). The counts go in the review's record. Each defect
-outside the change gets a finding `rA.N`, which `file` places.
+The record counts the change's findings (`must_fix`, `should`, `nit`), lists each must-fix it
+counts (`must`), and lists the defects outside the change (`outside`) and the shoulds of the
+change it called over the bar (`should_items`). The counts go in the review's record. Each
+defect outside the change and each should over the bar gets a finding `rA.N`, which `file`
+places. Each must-fix gets a finding `mA.N` (`review_must.number`), a letter of its own, so that
+no id of one meets an id of the other.
 """
 
 from typing import Annotated, Literal
@@ -13,13 +16,12 @@ from typing import Annotated, Literal
 import msgspec
 
 from lem.model.landing.bar import Found, Line
+from lem.model.landing.review_must import Must, Text
 from lem.records.base import Frozen
 from lem.records.landing import review as records
 from lem.records.landing.review import BarPlace
 
 type Kind = Literal["read", "round", "full"]
-# A text with a word in it: a run (`what`) may hold several lines, and one line is `bar.Line`.
-type Text = Annotated[str, msgspec.Meta(pattern=r"\S")]
 type Count = Annotated[int, msgspec.Meta(ge=0)]
 
 
@@ -31,8 +33,9 @@ class Named(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
 
 
 class Outside(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
-    """A defect the base commit has too: where, its title, the run that shows it, the
-    review's call by the bar, why, and the item of the base that holds it."""
+    """A defect the base commit has too, or a should of the change over the bar: where, its
+    title, the run that shows it, the review's call by the bar, why, and the open item that
+    holds it."""
 
     where: Line
     title: Line
@@ -56,7 +59,8 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """`review-N.json` as the review agent writes it. `outside` is a list; 0 says none, as
     `main` took it. `bar` lists each lowered bar the review found (`bar.Found`), `[]` for none;
     an answered record with no `bar` (None) is refused when it is recorded
-    (`review_form.bar_refused`).
+    (`review_form.bar_refused`), and so is one with no `must`, or a `must` that does not hold
+    one entry for each must-fix `must_fix` counts (`review_must.refused`).
     `proof` holds one verdict for each test of the proof the brief gave."""
 
     attempt: int
@@ -69,11 +73,16 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     lowered: tuple[Found, ...] | None = msgspec.field(default=None, name="bar")
     proof: tuple[Judged, ...] = ()
     must_fix: Count = 0
+    must: tuple[Must, ...] | None = None
     should: Count = 0
     nit: Count = 0
     outside: tuple[Outside, ...] | Literal[0] = ()
     careful: bool | None = None
     careful_why: Line | None = None
+    # The shoulds of the change that pass the bar, each in the form of a defect of `outside`
+    # and numbered on after them (`review_outside.entries`), so that `file` gives each its
+    # item as it does those defects. A record of the release before has no such key: none.
+    should_items: tuple[Outside, ...] = ()
 
 
 def kept(

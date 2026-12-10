@@ -1,11 +1,12 @@
 """`lem land start`: a round of the landing begins, and the task is `landing`. It has no effect
 outside the record: a task whose project names no command of the checks is blocked, and an
 open task whose pull request the forge calls conflicting starts its new round with
-`--conflicting` whatever step was due. A wake with `--conflicting` after the forge stopped
-calling the pull request conflicting starts the round the due step names, which is a conflict
-round only when GitHub's refusal of a merge for a conflict is kept (`conflict_kept.asks_round`);
-the round's line follows its flag (`begin.line_of`). `--conflicting` on a task that is not open
-is refused."""
+`--conflicting` unless a merge call needs reconciliation or a start is refused
+(`model/landing/start.py:entry`, including the review's stop). A wake with `--conflicting`
+after the forge stopped calling the pull request conflicting starts the round the due step names.
+It is a conflict round only when GitHub's refusal of a merge for a conflict is kept
+(`conflict_kept.asks_round`). The round's line follows its flag (`begin.line_of`).
+`--conflicting` on a task that is not open is refused."""
 
 from functools import partial
 from typing import TYPE_CHECKING

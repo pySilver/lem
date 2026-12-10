@@ -52,7 +52,9 @@ def plan_of(workspace: Workspace, record: Record, words: Plan) -> Plan:
 def planned(workspace: Workspace, slug: str, words: Plan) -> Plan:
     """Record the plan of `slug` (`words` without its path), and move it to `planned`."""
     record = release.checked(workspace.state, slug)
-    refused = table.refusal(record.task, "planned", None)
+    refused = table.refusal(record.task, "planned", None) or table.unheld_stop(
+        record, "planned"
+    )
     if refused is not None:
         raise refused
     plan = plan_of(workspace, record, words)

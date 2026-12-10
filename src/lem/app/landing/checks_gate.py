@@ -1,11 +1,15 @@
 """The gate before a counted test run: the first command of a landing's checks, the polish pass's
-check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`
-(`land.wait_for_load` and `gate_look` on `main`).
+check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`.
 
-A run waits until it is first in the machine's one line of the runs that wait
-(`model/landing/checks_line.py`), a place of the machine is free (`load.slots`), and the
-machine's load average is under this machine's start number (`load.start`), of any repository.
-It then takes its place (`checks_place.py`) and holds it until the run ends (`freed`). It is in
+A run waits until it is first of its kind in the machine's one line of the runs that wait
+(`model/landing/checks_line.py`), a place of its kind is free (`load.slots` for the landings, and
+as many again for the test runs), and the machine's load average is under this machine's start
+number (`load.start`), of any repository. With a nonzero start number, a landing also waits
+until a minute after the last landing started (`model/landing/checks_spacing.py`, the moment
+in `load.last`, `checks_started.py`). A landing behind a first that waits for its turn alone
+waits for its turn too; a test run is not spaced. A test run never waits behind a landing at
+the gate. A run takes its place (`checks_place.py`) and holds it until the run ends (`freed`),
+except while it lends the place during a wait for the serial lock (`checks_lend.py`). It is in
 the line from its first look to its start, by its own locked file (`checks_queue.py`), and leaves
 it in a `finally` when its wait ends in any other way. The numbers are read again at each look,
 so that a run that waits takes the developer's new numbers, or starts at once when he took both
@@ -21,9 +25,15 @@ import os
 import time
 from typing import TYPE_CHECKING
 
-from lem.app.landing import checks_place, checks_queue, checks_tellers, checks_wanted
+from lem.app.landing import (
+    checks_place,
+    checks_queue,
+    checks_started,
+    checks_tellers,
+    checks_wanted,
+)
 from lem.kernel import clock, folders, locks
-from lem.model.landing import checks_line, checks_said
+from lem.model.landing import checks_line, checks_said, checks_spacing
 from lem.settings.load import machine_of
 
 if TYPE_CHECKING:
@@ -33,7 +43,7 @@ if TYPE_CHECKING:
     from lem.store import places
 
 # How often a run that waits looks again, and after how long the same wait is told again, in
-# seconds (`LOAD_LOOK` and `LOAD_SAY` on `main`).
+# seconds.
 LOOK = 15.0
 SAY = 300.0
 LINE = "load.line"
@@ -56,8 +66,8 @@ class Gauges:
 
 
 def levels_of(home: Path) -> tuple[float, int]:
-    """This machine's start number and its places, `[load] start` and `slots` of its settings
-    (`settings/machine.py`, Lem's 40 and 2 when it sets none); 0 takes each away."""
+    """This machine's start number and the places of each kind, `[load] start` and `slots` of
+    its settings (`settings/machine.py`, Lem's 40 and 2 when it sets none); 0 takes each away."""
     load = machine_of(home, os.environ).load
     return load.start, load.slots
 
@@ -108,22 +118,22 @@ class Gate:
 
     def looked(self, home: Path) -> checks_line.Look:
         """One look under the hold of `load.lock`, with the numbers in force at that moment,
-        where a start takes its place; a wait is told, and paused. With no count and no start
-        number the run starts at once."""
+        where a start takes its place; a wait is told, and paused until the next look, or until
+        the turn of a landing that waits for it. With no count and no start number the run
+        starts at once."""
         with locks.held(home / LOCK):
             start, slots = levels_of(home)
             if not (start or slots):
                 return checks_line.Look(go=True)
             levels = (self.gauges.load(), start)
-            room = checks_place.room(home, slots)
-            found = checks_wanted.seen(home / LINE, self.joined(home), levels, room)
+            found = seen(self, home, levels, slots)
             if found.look.go:
-                self.place = checks_place.taken(home, slots, taking(self, slots))
+                self.place = started(self, home, slots)
         if found.look.go:
             found.admitted()
         else:
-            self.tell(waiting(found, levels, slots), found.position)
-            self.gauges.sleep(LOOK)
+            self.tell(found.wait(levels, slots), found.position)
+            self.gauges.sleep(checks_spacing.pause(found.look, LOOK))
         return found.look
 
     def joined(self, home: Path) -> checks_queue.Own:
@@ -156,11 +166,25 @@ class Gate:
         self.teller.told(wait, position, now)
 
 
-def taking(gate: Gate, slots: int) -> checks_place.Logged:
-    """The line of the log for the take of a place by the run of `gate`, before its place is
-    known."""
-    return checks_place.Logged(
-        at=clock.of_seconds(gate.gauges.clock()),
+def seen(
+    gate: Gate, home: Path, levels: checks_line.Levels, slots: int
+) -> checks_wanted.Seen:
+    """One look of the run of `gate` under the hold of `load.lock`: the line, the places of its
+    kind and, for a landing under a start number, the gap since the last landing started."""
+    room = checks_place.room(home, slots, test=gate.test)
+    gap = None
+    if levels[1] and not gate.test:
+        gap = checks_started.gap_of(home, gate.gauges.clock())
+    return checks_wanted.seen(home / LINE, gate.joined(home), levels, room, gap)
+
+
+def started(gate: Gate, home: Path, slots: int) -> checks_place.Held | None:
+    """The start of the run of `gate` under the hold of `load.lock`: it takes its place, when the
+    machine counts them, and a landing writes the moment of its start (`checks_started.py`), also
+    when the machine counts no places."""
+    now = gate.gauges.clock()
+    line = checks_place.Logged(
+        at=clock.of_seconds(now),
         act="take",
         place=0,
         held=0,
@@ -170,27 +194,15 @@ def taking(gate: Gate, slots: int) -> checks_place.Logged:
         repo=str(gate.repo),
         pid=os.getpid(),
     )
+    held = checks_place.taken(home, slots, line)
+    if not gate.test:
+        repo = str(gate.repo)
+        last = checks_spacing.LastStart(at=now, task=gate.slug, repo=repo)
+        checks_started.wrote(home, last)
+    return held
 
 
 def landing(slug: str, workspace: places.Workspace, run: str | None = None) -> Gate:
     """The wait of a landing's checks, told in the task's journal and tied to its run."""
     teller = checks_tellers.Journal(state=workspace.state, slug=slug, run=run)
     return Gate(slug=slug, repo=workspace.checkout, teller=teller)
-
-
-def waiting(
-    found: checks_wanted.Seen, levels: tuple[float, float], slots: int
-) -> checks_said.Wait:
-    """Why a run waits, from its look; the places when the machine counts them."""
-    load, start = levels
-    look = found.look
-    return checks_said.Wait(
-        load=load,
-        start=start,
-        places=slots or None,
-        held=look.held,
-        behind=look.behind,
-        behind_repo=look.behind_repo,
-        why=look.why,
-        unread=found.unread,
-    )

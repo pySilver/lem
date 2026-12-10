@@ -91,7 +91,8 @@ def newest_state(journal: tuple[Entry, ...]) -> StateNoted | None:
 
 def waiting(record: Record) -> str | None:
     """What a landing or an open task waits for now, when its newest checks' or merge's entry
-    is a wait; else None."""
+    is a wait; else None, also after the end of the checks' wait for the tests that run one at a
+    time."""
     if record.task.status not in WAITING:
         return None
     entries = filter(wait_mark, reversed(record.journal))
@@ -102,7 +103,7 @@ def waiting(record: Record) -> str | None:
             return None
         behind = newest.behind or "another task"
         return f"Waits for the merge of {behind}"
-    if isinstance(newest, CheckWait):
+    if isinstance(newest, CheckWait) and newest.serial != "end":
         return checks_wait(newest)
     return None
 
@@ -117,8 +118,11 @@ def wait_mark(entry: Entry) -> bool:
 
 
 def checks_wait(wait: CheckWait) -> str:
-    """The words of a wait of the checks: behind another run, for a place, a minute after a
-    run (as the release before wrote it), or for the load."""
+    """The words of a wait of the checks: for the tests that run one at a time, for a place,
+    behind another run, for its turn to start a minute after the last landing started, or for
+    the load."""
+    if wait.serial == "wait":
+        return "Its checks wait for the tests that run one at a time"
     if wait.held is not None:
         return f"Its checks wait for a place: {wait.held} of {wait.places} are held"
     if wait.behind:
@@ -127,6 +131,8 @@ def checks_wait(wait: CheckWait) -> str:
         why = BEHIND[wait.why or "first"]
         return f"Its checks wait behind {name}, {why}"
     if wait.after:
-        run = "a test run" if wait.test else "the checks"
-        return f"Its checks wait a minute after {run} of {wait.after} started"
+        left = (
+            "" if wait.starts_in is None else f"; the next start in {wait.starts_in} s"
+        )
+        return f"Waits for its turn to start{left}"
     return f"Waits for the load: {wait.load}, starts below {wait.start_below}"

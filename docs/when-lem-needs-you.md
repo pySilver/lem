@@ -6,7 +6,8 @@ A task usually needs you at three points:
 
 1. **The shape**, on the standard track: an interview if needed, and your yes to the acceptance
    criteria when [the task needs it](flow.md#the-standard-track).
-2. **A circuit breaker**: a task stops, and leaves a document for you.
+2. **A stop**: a [circuit breaker](#the-circuit-breaker) stops a task and leaves a document for
+   you, or [the review's stop](#the-reviews-stop) asks you how to continue.
 3. **A pull request that the merge agent calls you for**: you read its review, and merge.
 
 [How a task asks you](#how-a-task-asks-you) gives the place of each question, and the
@@ -68,7 +69,7 @@ Each other question goes only to the thread of the task in
 
 - a question after your yes;
 - a fact for an investigation, or a choice that the report of an investigation gives you;
-- a circuit breaker, a plan to read, a merge that is yours, or a blocked task.
+- a circuit breaker, the review's stop, a plan to read, a merge that is yours, or a blocked task.
 
 The session shows one line: the question, the link to the thread, and "or type your answer
 here". When you type your answer in the session, Lem records it and takes the question out
@@ -85,6 +86,19 @@ Each page, and each question in your Inbox that is more than a line, comes with 
 A breaker, a plan to read and a pull request also come with one. The explainer page is a short HTML
 page: the decision first, one case in steps, charts, and the reasons in closed folds. The task makes
 it with the plannotator-visual-explainer skill before it asks you.
+
+When you can see the result of the criteria, their explainer page shows a sketch of it. Such a
+result is a page, a layout, or the text that a command shows. A sketch shows data that is not
+real: a drawing of the page, or example lines of the text of the command. It has the words "Sketch,
+not the product" on it. When the criteria do not set the
+layout, the page shows two sketches, "Sketch A" and "Sketch B". To select one, write its letter,
+such as "B", in your note. When you select none, Lem selects one, and the pull request gives
+its reason.
+
+A sketch is never proof that the change works. The proof is the tests of the criteria and the
+pictures of the real product. When the task cannot make a picture, the pull request tells why, and
+that line proves nothing. Some criteria need a check that the evidence cannot do, such as a look at
+a page on a phone. The merge agent then names that check and who can do it.
 
 Under its title, the question shows one line: "Explainer:", the link to the page on the board, and
 the path of the file. At the Mac, the link opens the board on this computer. In the Inbox, the link
@@ -186,7 +200,8 @@ Type the word in the session of the task. Or reply with only the word in the thr
 in your Inbox. In any session, type `/lem go-alone <task>`, `/lem with-me <task>`, `/lem busy` or
 `/lem back`. A reply of "busy" or "back" in the thread of any task acts on all tasks.
 
-A circuit breaker, a plan to read and a merge that is yours still come to your Inbox. When the
+A circuit breaker, the review's stop, a plan to read and a merge that is yours still come to your
+Inbox. When the
 criteria were approved without you, the pull request is not green. After a merge of the task
 started, "go alone" changes nothing. A task that ended can leave a choice in your Inbox.
 "go alone" and "busy" take no option of it, and the choice waits for your pick.
@@ -254,6 +269,30 @@ example: "Before: The row shows the owner. After: The row shows the owner's name
 Only a bare Yes or No answers it. With No, the criterion gets its text before again, and Lem asks
 you what it must say. "go alone" and "busy" do not close these questions. Until you answer, only
 the work that needs that criterion waits.
+
+## The review's stop
+
+An agent reviews each change before its pull request. When three review rounds in a row each find a
+must-fix, the task stops at the third round. A new start of the landing does not reset this count.
+Only a round with no must-fix ends it. No builder and no review round starts before your answer,
+also in a task that goes alone.
+
+The board server sends the question to the thread of the task in
+[your Inbox](phone.md#answer-from-the-inbox), and the board shows the task in **Waits for you**. The
+message starts with "Repair, Merge or Drop?". Then it tells why the task stopped, and gives the
+must-fix count of each round: "3 rounds in a row: 11, 9, 2". Last, it gives each open must-fix with
+its place in the code. Lem recommends no option.
+
+Answer in its thread in the Inbox, or type your answer in the session of the task:
+
+- **Repair**: a builder fixes the open must-fix, and one more review round starts. When that round
+  finds a must-fix, the task stops again and asks you again.
+- **Merge**: Lem writes each open must-fix as an item in `docs/backlog/` and pushes the items to
+  the branch. The pull request is not green and names each item. Your answer approves its merge
+  while the change stays the one that you answered. When Lem cannot write or push an item, nothing
+  merges, and a new message tells you why.
+- **Drop**: the task ends, as with `/lem drop <task>`. Its pull request stays open for you to
+  close.
 
 ## A plan to read
 
@@ -336,6 +375,7 @@ thing. Click a row to go to the session of its task.
 - **Breaker**: the circuit breaker. It stops one task and asks you how to continue.
 - **Help**, **Park**, **Drop**: your answers to [a breaker](#the-circuit-breaker), with each
   option of its document.
+- **Repair**, **Merge**, **Drop**: your three answers to [the review's stop](#the-reviews-stop).
 - **Build**: builders start on the branch of the task.
 - **go alone**: your word that lets one task go on without you, up to a pull request.
 - **busy**: your word that lets each task go on without you, until you say "back".

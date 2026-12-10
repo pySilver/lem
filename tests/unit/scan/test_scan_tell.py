@@ -167,6 +167,44 @@ def test_a_run_with_no_proposal_sends_nothing(tmp_path: Path) -> None:
     assert record.runs[0].verdicts == ()
 
 
+def test_the_file_names_a_repository_the_scan_could_not_read_with_no_proposal(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path)
+    mac.checkout("alpha")
+    beta = mac.checkout("beta")
+    gamma = mac.checkout("gamma")
+    shutil.rmtree(beta)
+    refund = mac.session(gamma, "refund-total", AT)
+    export = mac.session(gamma, "export-order", AT)
+    mac.begin(SCAN)
+    mac.end(run_of(finding(gamma, [(gamma, refund), (gamma, export)])), SCAN)
+    judge(
+        gamma / places.STATE,
+        [{"proposal": "scan of 2026-12-08 #1", "passed": "checks"}],
+        {"checks": "The checks run in the worktree"},
+        today=JUDGED,
+    )
+    told = mac.tell(TOLD)
+    assert [one.run for one in told.sent] == [SCAN]
+    text = (mac.folder / "told" / "20261208T030000Z.md").read_text(encoding="utf-8")
+    assert f"- `{beta}`: its folder is gone." in text
+    assert text.index(f"`{beta}`") < text.index("## scan of 2026-12-08 #1")
+
+
+def test_a_run_with_no_proposal_and_a_repository_it_could_not_read_sends_nothing(
+    tmp_path: Path,
+) -> None:
+    mac = Mac(tmp_path, inbox=FakePlannotator(inbox_runs=False))
+    mac.checkout("alpha")
+    shutil.rmtree(mac.checkout("beta"))
+    mac.begin(SCAN)
+    mac.end(run_of(), SCAN)
+    told = mac.tell(TOLD)
+    assert (told.sent, told.held, told.failed) == ((), (), ())
+    assert not (mac.folder / "told").exists()
+
+
 def test_a_run_whose_repository_went_away_goes_with_why(tmp_path: Path) -> None:
     mac = Mac(tmp_path)
     lem, mybaze = two_repositories(mac)

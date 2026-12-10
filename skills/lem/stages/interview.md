@@ -241,6 +241,21 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
        where a criterion needs them.
      A card has 80 words at most, the other text 150 (unmeasured estimates, 2026-12-06);
      move detail into a closed fold, and close each fold.
+
+     **The sketch.** When the outcome is something a person sees (a page, a layout, the text a
+     command prints), your explainer shows a sketch of it beside its criterion: made-up data
+     ("Task A", "Task B"), with the words "Sketch, not the product" on it; for printed text, a
+     block of made-up output. Two, each marked ("Sketch A: a list", "Sketch B: cards"), when the
+     criteria leave the layout open; none when no person sees the outcome. The fast track's one
+     criterion is a line, with no explainer and no sketch. His note that picks one is a
+     direction: write his words with the label and what it showed (`"B": Sketch B, cards`), since
+     a later page may reorder them. At his yes, check his note and `directions.md` for a pick
+     that still applies. When the approved page showed two sketches for a layout still open and
+     he has no pick for it, write a `Layout open` line into `directions.md` with that page's labels
+     and what they showed (`Layout open: Sketch A, a list; Sketch B, cards; no pick of the owner's`).
+     The lead's pick is then a decision by the opening rule of `stages/ladder.md`, logged with its
+     reason. A sketch is never evidence (`prompts/writing.md`, "A sketch").
+
    He approves, or changes a criterion, the load, a direction or the set. One rule reads his
    answer, on the page, typed here or in his Inbox (`ask-owner`): his Approve or Yes with no note
    is his yes (step 7); a note that names a criterion or the set's scope is his No, also in doubt; a

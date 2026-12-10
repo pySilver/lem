@@ -6,7 +6,10 @@ the tip; before the proposal, the step `explainer` makes the pull request's expl
 its picture (`explainer_row.py`). The push is recorded before the forge's call, so a run cut off
 after it finds the push as its own; an open pull request on the branch is the task's only when its
 head is a commit Lem pushed, and the one on record is edited in a new round. Before any of it, the
-request passes the gates of the build and of its notes, each a refusal that names the way on.
+request passes the gates of the build and of its notes, each a refusal that names the way on. The
+owner's answer "merge with the findings filed" at the stop after review rounds that keep leaving a
+must-fix becomes his approval of the proposal that is the change he answered
+(`proposal_carry.approval`, `stop_grant.granted`).
 """
 
 from typing import TYPE_CHECKING

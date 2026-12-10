@@ -146,9 +146,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   one reviewer and a closed list, "Not task by task", in a companion of the task's session; the
   ladder decides its choices, and it stops a task only by the circuit breaker. (2026-11-16,
   2026-11-17 and 2026-11-18)
-- **The full level runs on `main` each night, on his Mac, and he gets its last line.** A landing
-  runs a slow level only when its diff reaches it, so this run finds a break of the others between
-  two releases; a red night names the commits since the last green one. (2026-11-30)
+- **A landing runs the fast levels and the task's own journey and browser case files; the full
+  level runs on `main` each night, on his Mac, and he gets its last line.** So the night finds a
+  break of the journeys and the browser cases between two releases, and a red night names the
+  commits since the last green one. (2026-11-30, 2026-12-08)
 - **GitHub runs the landing level on each pull request of Lem's repository as a measure and blocks
   nothing, no workflow subscribes to GitHub's `push` event, and the Mac's run stays the check of a
   landing.** "Shadow CI now, as a measure only": no rule of a branch requires the run, and a push
@@ -163,6 +164,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   at the case's place, and the commit that deletes the case names it too. A run that only
   reproduces the failure, or follows a repair of the machine the failure names, is no such rerun.
   (2026-12-07)
+- **wemake stays: "The limit of 7 members and of 12 imports for a module goes. All other rules
+  stay."** `.flake8` holds the bound that replaces them, the session's pick, within his limit:
+  "Typically in python projects its not expected to have thousands of small files as well as its
+  not expected to have long large files that are hard to digest by human or by AI Agent."
+  (2026-12-08)
 
 ## A decision without him: the ladder, the experts and the breaker
 
@@ -179,10 +185,11 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   with its story and is not green unless experts of two model families chose it, or of one lab, one
   alone too, where `branch.one_lab` allows it: "It should be configurable". (2026-11-16, 2026-11-20,
   2026-12-01, 2026-12-02)
-- **Only a circuit breaker stops a task, with a document.** Its two causes: a next step a later "no"
-  cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
+- **A circuit breaker stops a task, with a document, and the review's stop after three rounds in a
+  row with a must-fix is the one other stop of a task.** A breaker's two causes: a next step a later
+  "no" cannot reverse, or no option that keeps the rule of an approved criterion; "An overrun stops
   nothing". A breaker writes `held`; a machine failure is `blocked` (`docs/rulings/history.md`).
-  (2026-11-20)
+  (2026-11-20, 2026-12-07)
 
 ## The review, the pull request and the merge
 
@@ -194,13 +201,17 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   Its reason line is optional. Cheap is only text that does not run and a check's finding its
   rerun shows fixed, which an agent at work on the branch fixes in a commit that names it; a
   refactor or a removal of unused code outside the task is an item. (2026-11-22, 2026-11-23)
+- **The third review round in a row that leaves a must-fix, across the landing's start-overs, stops
+  the task until the owner answers: repair once more, merge with the findings filed, or drop.**
+  Nothing answers for him, also in a task he sent alone. A merge files each open must-fix as a
+  backlog item and is not green; a drop leaves the pull request open for him to close. (2026-12-07)
 - **The review is routed by an agent that knows what each profile is for.** It picks the profiles
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
   list of words routes, and `land.py` holds only the floor. (2026-11-16)
 - **Landings run in parallel, and a counted place decides when checks and a task's test runs start,
-  with the load as a second condition.** A landing's or a sync's checks, the polish pass's check,
-  `lem fence` and `lem serial` (a task's `[checks] tests`) take a place of `[load] slots` below
-  `[load] start`, a landing first; merges go one at a time (the form is the session's).
+  with the load as a second condition.** Landing, sync and polish checks share one `[load] slots`
+  count. `[checks] tests` (`lem fence`, `lem serial`) have their own. Merges go one at a time.
+  Landings start a minute apart with `[load] start` above 0 (the form is the session's).
   (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
 - **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
   one that is not green calls him, and a careful topic alone does not.**
@@ -227,6 +238,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
   feature flags and no other machinery: one pull request takes the branch to the base at the end, so
   that "throw away whole thing easily if we decide we don't like it" holds. (2026-11-25)
+- **A review finding blocks the pull request only as a must-fix: it breaks an approved criterion,
+  reaches one of the project's topics, or is a defect a person meets in the normal use of the
+  change.** "Only what a person meets", "yes, thats must-fix". A weaker test with no reason that
+  holds, one that does not prove its criterion, or a confirmed secret is a must-fix in every round.
+  Outside the repair, only the fix, a criterion, a topic, such a test or a secret blocks.
+  (2026-12-08, 2026-12-10)
 
 ## A task's session, and whether he is there
 
@@ -294,6 +311,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-12-05, 2026-12-06, 2026-12-07)
 - **Stories, flowcharts and pictures, early.** Rich media and step-by-step stories in markdown,
   produced early, "for example after acceptance crierions are settled". (2026-11-20)
+- **A page that asks his yes to the criteria of an outcome a person sees shows a sketch of it with
+  made-up data, marked as a sketch, two when the layout is still open, and a sketch is never
+  evidence of the change.** His word: "A rule now". (2026-12-07)
 - **A newer install replaces Lem's server at once, with no note of its own:** the report of the
   session that made the release tells him. (2026-11-27, 2026-12-03)
 

@@ -13,8 +13,8 @@ it holds one only while the load average of the last minute, rounded as the load
 
 A held call does not start: the hook prints Claude Code's deny, and its reason reaches the agent
 as the call's result: one line, its own with `lem fence -- ` before each test part, which waits
-for a place in the gate's line, behind the landings that wait. In every other case, and on any
-failure, it prints nothing, and the command runs.
+for a place of the test runs in the gate's line, behind no landing. In every other case, and on
+any failure, it prints nothing, and the command runs.
 """
 
 import os
@@ -122,7 +122,7 @@ def denied(load: float, start: float, slots: int, offer: str) -> str:
         waits = f"until the load is below {start:g}"
     reason = (
         f"{held}, so a test run of a task's agent goes through `lem fence -- `: run "
-        f"`{offer}`. It waits {waits}, after the landings that wait, then gives the test's own "
+        f"`{offer}`. It waits {waits}, behind no landing, then gives the test's own "
         "output and exit code. When it may wait, run it as a background command and work on "
         "meanwhile; a stop of the background command ends the wait."
     )

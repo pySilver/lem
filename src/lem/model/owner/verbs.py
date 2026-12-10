@@ -8,6 +8,7 @@ board's views'.
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.model.landing import review_stop
 from lem.model.owner import merging
 from lem.records.holds import OwnerHold
 from lem.records.landing.record import Landing
@@ -17,6 +18,10 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 OLDER_RELEASE = "It began on an older release of Lem"
+# The verb of the review's stop (`model/landing/review_stop.py`): a wait for the owner's answer.
+REVIEW_STOP = (
+    "Answer the review's stop: repair once more, merge with the findings filed, or drop"
+)
 # The verbs that follow from the kind alone.
 PLAIN = MappingProxyType(
     {
@@ -40,6 +45,8 @@ def verb(row: Row, task: Task, landing: Landing | None) -> str:
     plain = PLAIN.get(row.kind)
     if row.kind == "blocked" and row.why is not None:
         plain = capital(row.why)
+    if row.kind == "blocked" and review_stop.waiting(task) is not None:
+        plain = REVIEW_STOP
     if row.say is not None:
         return OLDER_RELEASE
     if plain is not None:

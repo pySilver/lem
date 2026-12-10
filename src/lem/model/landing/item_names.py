@@ -1,6 +1,6 @@
-"""The file of the item `file` writes for a defect a review saw outside the change: its name in
-the backlog folder, and its text in the item format of rule 6 (`land.names_for` and
-`land.item_body` on `main`)."""
+"""The file of the item `file` writes for a defect a review saw outside the change, or for a
+should of the change over the bar: its name in the backlog folder, and its text in the item
+format of rule 6 (`land.names_for` and `land.item_body` on `main`)."""
 
 import itertools
 import re

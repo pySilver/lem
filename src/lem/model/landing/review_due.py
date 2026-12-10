@@ -8,6 +8,9 @@ is read from the diff and from what each profile is for, by an agent: no code de
 
 from typing import TYPE_CHECKING, Literal
 
+from msgspec.structs import replace
+
+from lem.model.landing import review_run
 from lem.model.landing.review_said import Kind
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
@@ -59,11 +62,30 @@ def rounds(landing: Landing) -> tuple[Reviewed, ...]:
 def counted(landing: Landing) -> tuple[Reviewed, ...]:
     """The rounds that the limit of `ROUNDS` counts: those after the task's gap round, so
     that the fix of a gap the merge agent named gets a review of its own
-    (`model/landing/merge_gap.py`)."""
+    (`model/landing/merge_gap.py`), and those after the owner's newest "repair once more" at
+    the stop after review rounds that keep leaving a must-fix, so that the fix he asked for
+    gets one more round (`model/landing/stop_answer.py`)."""
     gap = landing.gap_round
-    if gap is None:
+    marks = [answer.at for answer in landing.answers if answer.answer == "repair"]
+    if gap is not None:
+        marks.append(gap.at)
+    if not marks:
         return rounds(landing)
-    return tuple(one for one in rounds(landing) if one.at > gap.at)
+    since = max(marks)
+    return tuple(one for one in rounds(landing) if one.at > since)
+
+
+def after_merge(landing: Landing) -> Landing:
+    """The attempts that count toward the limit when Merge left a new review due.
+
+    For example, a builder's commit after a hook refusal needs its own review.
+    """
+    if not landing.answers or landing.answers[-1].answer != "merge":
+        return landing
+    since = landing.answers[-1].at
+    return replace(
+        landing, reviews=tuple(one for one in landing.reviews if one.at > since)
+    )
 
 
 def silent_run(landing: Landing) -> int:
@@ -96,9 +118,15 @@ def resolution_due(landing: Landing, world: World) -> Resolution | None:
 
 
 def floor(
-    record: Record, careful: tuple[str, ...], *, resolution: bool = False
+    record: Record,
+    careful: tuple[str, ...],
+    *,
+    resolution: bool = False,
+    accepted: Reviewed | None = None,
 ) -> Floor:
-    """The least review the change gets now, and why."""
+    """The least review the change gets now, and why. A review whose findings the owner
+    chose to file cannot raise its own floor. A new review after Repair gets a round,
+    also when the stopped review is in the archive."""
     if resolution:
         kind: Literal["read", "full"] = "full" if careful else "read"
         return Floor(kind=kind, why="a builder resolved a conflict with the base")
@@ -109,8 +137,12 @@ def floor(
     if tasks is not None and tasks > LARGE_AFTER:
         return Floor(kind="round", why=f"the plan has {tasks} tasks, more than three")
     landing = record.landing or Landing()
-    answered = (review for review in landing.reviews if review.answered)
-    if any(review.counts.must_fix for review in answered):
+    answered = (
+        review for review in landing.reviews if review.answered and review != accepted
+    )
+    if any(review.counts.must_fix for review in answered) or review_run.repairing(
+        landing
+    ):
         return Floor(
             kind="round",
             why="an earlier review found a must-fix: after its fix a round reviews the change",

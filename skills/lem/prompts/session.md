@@ -118,20 +118,21 @@ you to `SKILL_DIR/stages/feature.md` first.
 - **The fast track**: the phase `fast`, a task whose shape has the track `small`: "The fast
   track" of `SKILL_DIR/stages/new.md`. It stays one session up to the merge: its builder is a
   subagent, and the landing runs here, step by step as `lem land next SLUG` gives it.
-- **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat,
-  which is the landing's, below), or a breaker's hold: read `brief.md` in the task directory and
+- **The build**: `building` or `planned`, a block of the task (but for one of the merger's seat or
+  the review's stop, both the landing's, below), or a breaker's hold: read `brief.md` in the task directory and
   follow it; it names `prompts/lead.md`, and you are the task's lead. A task whose `shape.then` is
   `investigation` takes `SKILL_DIR/stages/investigate.md`, from its step 3 when its
   report is there. A block with `the base is red`: step 4 of `SKILL_DIR/stages/land-repair.md`, its wait
   for that task. A block of the reviewer's or the planner's seat: a seat of the plan talk gave an
   error and no fallback stood in for it; as the lead, take `SKILL_DIR/stages/plan.md`, step 4, at
   its wait, which waits for the owner's "go on".
-- **The landing**: `ready`, `landing`, `open`, or a task that ended and whose worktree is still
-  there: `SKILL_DIR/stages/land.md`, for this task only. A block of the merger's seat is the
-  landing's too: the merge agent's seat gave an error, no fallback stood in for it, and its pull
-  request stays open. Mark this session as waiting for the owner (`mark-waiting`) first, then say
-  the block's `why` in one line, the last text of your turn, and on his "go on" run `lem seat again
-  SLUG`, then take step 7 of `SKILL_DIR/stages/land.md`.
+- **The landing**: `ready`, `landing`, `open`, the review's stop in any status, or a task that
+  ended and whose worktree is still there: `SKILL_DIR/stages/land.md`, for this task only. A
+  block of the merger's seat is the landing's too: the merge agent's seat gave an error, no
+  fallback stood in for it, and its pull request stays open. Mark this session as waiting for the
+  owner (`mark-waiting`) first, then say the block's `why` in one line, the last text of your
+  turn, and on his "go on" run `lem seat again SLUG`, then take step 7 of
+  `SKILL_DIR/stages/land.md`.
 - **Nothing to do**: parked, or an ended task with its worktree gone. Say so in one line, and
   close this session (below).
 
@@ -215,9 +216,9 @@ answer. You judge it for each question: name the work that waits for the answer 
 up:`), or say why nothing can go on (its `Stopped:`), and go on with the rest. When all that is
 left needs the answer, the line is the last text of your turn, and the task waits. These waits
 keep their own stop: the interview and his yes to the criteria (nothing is built before his
-yes), a breaker (it stops its task, as `SKILL_DIR/stages/breaker.md` says), a plan he asked to
-read (the build waits for his "build"), and a block of the machine (`blocked`: a seat or a
-builder that cannot start, which waits for his "go on" where its stage says). A step that is his
+yes), a breaker (it stops its task, as `SKILL_DIR/stages/breaker.md` says), the review's stop, a
+plan he asked to read (the build waits for his "build"), and a block of the machine (`blocked`: a
+seat or a builder that cannot start, which waits for his "go on" where its stage says). A step that is his
 to do stops only what needs it.
 When his answer makes a piece of work that went on wrong, put it right yourself, and say so in
 one line of your report. Nobody answers for him: a question waits for his own answer in its one

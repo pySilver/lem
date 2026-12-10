@@ -52,7 +52,7 @@ lem land next SLUG
 lem land STEP SLUG
 ```
 
-Each step is one command. It prints one JSON document: `ok`, its `result`, a `say` for the owner
+Each command prints one JSON document: `ok`, its `result`, a `say` for the owner
 when it has one, and `next`, the command to run, the agent to start, or the wait and its `why`.
 When it may not run it exits 1 with a `refusal`: a `code`, the `why` and the `fix`.
 `lem land next SLUG` names the step that is due and why, from the task's record and from what
@@ -142,8 +142,12 @@ turns true, say its `say` once.
      criteria file that is not there). The refusal is the run's end, and the recheck of an approved
      task counts a `criteria-differ` as a red run (`stages/land-owner.md`).
    - Before the first command, the gate: the run waits for a place of the machine's count of
-     test runs (`load.slots`, Lem's 2) while its load average is under `load.start` (Lem's 40),
-     in one line of every repository on the machine. The board shows each wait in the task's
+     landings (`load.slots`, Lem's 2; the agents' test runs have a count of their own) while its
+     load average is under `load.start` (Lem's 40), in one line of every repository on the
+     machine. If `load.start` is above zero, the gate waits at least 60 seconds after the last
+     landing started (a guess from the one-minute load average, 2026-12-08, not a measurement).
+     While a serial command waits for the lock, the run lends its place to the next landing,
+     and takes the lock and a place back before the line. The board shows each wait in the task's
      card, and `--status` gives it as `waits`: say nothing of it.
    - In its place and before the suite, the preflight checks each criterion's tests, as the
      second bullet after this one says, only to refuse; its refusal ends the run before the
@@ -203,25 +207,37 @@ turns true, say its `say` once.
      task directory), which writes the review down. The step refuses a record under the floor
      (`under-floor`), one with no careful call (`no-careful-call`), a careful call with less than
      the full set (`careful-not-full`), one whose `attempt` is not the number the brief gave
-     (`attempt`; a record that is sent twice counts once), an answered one that does not give
-     one verdict for each test of the proof (`proof`), and one whose `tip` is not the
+     (`attempt`; a record that is sent twice counts once), an answered one with no `bar`, `must`
+     or verdict for each test of the proof (`bar`, `must`, `proof`), and one whose `tip` is not the
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
      due. A careful call the plan did not make is written down as a `careful-missed` entry of the
      task's record, for the retro.
 
    What the record says decides the next step, which `next` names:
+   - *the review's stop*, at the third round in a row with a must-fix across start-overs: say the
+     `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
+     puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
+     answer SLUG --round N repair|merge|drop`, the round his question names: say its `say`.
+     After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
+     start that round. When `next` names `review-fix`, take the *a must-fix* path of
+     `stages/land-repair.md`, step 5. Take that path on a restart too. After a drop, take the rest of "drop" in
+     `stages/correct.md`.
    - *a must-fix*, *nobody answered*, or a refusal `jev-over` of the read: read
      `stages/land-repair.md` now and follow it.
-   - *no must-fix*: step 6, once the defects outside the change have their place (below). The
-     should findings stay open and go into the notes: a fix now would be a change nobody reviewed.
-   - *defects outside the change*: When `next` names `file`, file the recorded defects outside the
-     change. The review saw defects the base already has, and called each one by the bar of rule 6
-     of the builder's standing rules. `lem land file SLUG` writes one item in the backlog folder for
-     each one over the bar and each one under it whose `open` item neither the tip holds nor another
-     open task's branch adds, `worth: later` or `worth: no` as rule 6 gives, and commits them on the
-     task's branch; it writes nothing for the others, which the pull request names on a line each
-     under "Seen, not filed" by itself. An over defect whose `open` item says `worth: no` gets a new
-     item, `worth: later`, that names the old one, which stays as it is. Before it writes anything,
+   - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
+     have their place (below). The should findings stay open and go into the notes: a fix now
+     would be a change nobody reviewed.
+   - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
+     recorded ones. The review saw defects the base already has, and called each one by the bar of
+     rule 6 of the builder's standing rules; it called each should of the change by the same bar,
+     and its record lists those over it beside the base's defects. `lem land file SLUG` writes one
+     item in the backlog folder for each one over the bar and each one under it whose `open` item
+     neither the tip holds nor another open task's branch adds, `worth: later` or `worth: no` as
+     rule 6 gives, and commits them on the task's branch; it writes nothing for the others. The
+     pull request names each other defect of the base on a line under "Seen, not filed" by
+     itself, and a should of the change goes under "Left open" with the path of its item, never
+     under "Seen, not filed". An over defect whose `open` item says `worth: no` gets a new item,
+     `worth: later`, that names the old one, which stays as it is. Before it writes anything,
      the step asks the Jev model whether each other defect is one an item of the backlog folder, or
      an item another open task's branch adds, holds already; when Jev names an item for any of them,
      it writes nothing and refuses (`jev-same`) with each such defect and its items. Read each item
@@ -251,7 +267,10 @@ turns true, say its `say` once.
    Then `propose`, with `--title` and `--notes`. The title is the report's commit subject. The
    notes are a file you write in the task directory, `notes.md`. Pass its full path with
    `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's full path. Write it from
-   `report.md` and the last review's file. The fast track's notes are the should findings the review left, one line each
+   `report.md` and the file of the newest review of the change that a source answered (its
+   `review-N.json` names one in `answered`), never a silent attempt's: it carries each should of
+   the rounds before it that is still left. Add the shoulds of a read of a resolution after it.
+   The fast track's notes are the should findings the review left, one line each
    with its file and its bar call, or the one word `none`, `## Fixed on the way` and `## Seen, not filed` from the
    builder's reply when it gave those lists, `## Worth a look` with its line on where its change
    meets another open task's when it gave one, and `## Migration` when it is careful. That line
@@ -266,7 +285,8 @@ turns true, say its `say` once.
      came up, what was chosen, and why in a few words. The lead's call on whether the task is
      careful, with its sentence of why, is one of them. Do not copy the record: the step puts
      each of its decisions into the text by itself.
-   - `## Left open`: each should finding the review left, with its file and its bar call.
+   - `## Left open`: each should finding the review left, with its file and its bar call, or
+     the path of its item when the review called it over the bar.
    - `## Worth a look`: up to three places a person's eye is worth, and why each, and the
      report's lines on other open tasks: each task a builder's brief named, the files in common
      and where the changes meet.
@@ -464,7 +484,7 @@ read it then, and at no other time.
 Every way out of this stage leaves the task in another status than `landing`, or holds it: `open`,
 `landed`, `dropped` for a pull request the owner closed, `planned` for a missed plan talk, `shaping`
 for a task on the fast track that a track change moved to the standard track, whose interview
-starts with it, or `blocked` by `start` for want of checks.
+starts with it, or `blocked`, by `start` for want of checks or by the review's stop.
 
 
 The brief for each builder of this stage is these lines and nothing more. Its standing text is

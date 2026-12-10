@@ -24,6 +24,8 @@ from lem.records.landing.review import Filed, JevRead, Reviewed
 from lem.records.landing.start import Based, Polished, Rebuilt, Resolution, Started
 
 type Phase = Literal["preparing", "open", "merged", "ended"]
+# The owner's three answers to the stop after review rounds that keep leaving a must-fix.
+type StopWord = Literal["repair", "merge", "drop"]
 
 
 class Pull(Frozen, frozen=True, kw_only=True):
@@ -32,6 +34,27 @@ class Pull(Frozen, frozen=True, kw_only=True):
     number: int
     url: str
     title: str
+
+
+class StopAnswer(Frozen, frozen=True, kw_only=True):
+    """The owner's answer to the stop after review rounds that keep leaving a must-fix
+    (`model/landing/review_run.py`): the round it names, numbered across the task's landings,
+    his answer, and its moment; for "merge with the findings filed", the tip it pushed with the
+    items of the round's must-fix (`tip`) and the criteria's contract mark of that moment
+    (`contract`), which the grant of his approval at the proposal compares
+    (`model/landing/stop_grant.py`), and his word that he reviews the task as it stood at his
+    answer (`review_seen`, the task's `owner_review`), which the grant gives the approval, so
+    that a word after his answer holds it. Each is a key Lem 0.4.27 reads past, and none is in
+    another answer. A repair keeps the paths of items a refused merge answer filed, so
+    the fix builder can remove them after a restart."""
+
+    round: int
+    answer: StopWord
+    at: Moment
+    tip: Sha | None = None
+    contract: str | None = None
+    review_seen: Moment | None = None
+    kept_paths: tuple[str, ...] = ()
 
 
 class Landing(Frozen, frozen=True, kw_only=True):
@@ -52,7 +75,10 @@ class Landing(Frozen, frozen=True, kw_only=True):
     of the base in (for a feature, also from before its sync or a part's merge moves its
     worktree) until a setup after it passes: while it is set, `base` is due and runs
     the setup (Lem 0.4.5 ran it only when the base changed a dependency file since); `unclean`
-    is the board server's cleanup that refused, the owner's or the session's to finish."""
+    is the board server's cleanup that refused, the owner's or the session's to finish;
+    `answers` keeps the owner's answers to the stop after review rounds that keep leaving a
+    must-fix, each against the round it names, which no new round and no start over clears (a
+    key Lem 0.4.27 reads past; none in a record of that release)."""
 
     round: int = 1
     relands: int = 0
@@ -84,3 +110,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     seen: Moment | None = None
     setup_due: Sha | None = None
     unclean: Unclean | None = None
+    answers: tuple[StopAnswer, ...] = ()

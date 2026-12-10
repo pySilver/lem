@@ -9,7 +9,7 @@ from typing import TYPE_CHECKING
 from lem.board.views import merge_state, rule, telling
 from lem.board.views.panel import held_head, landing_head
 from lem.board.views.panel.leads import lead_of
-from lem.model.landing import careful_words
+from lem.model.landing import careful_words, review_stop
 from lem.model.owner import merging
 from lem.records.holds import Blocked, Parked, ReleaseHold
 
@@ -56,9 +56,15 @@ def now_head(seen: Seen, after: tuple[str, ...] = ()) -> str:
 
 
 def blocked(hold: Blocked) -> str:
-    """A block: the base a task of its own repairs, or a session that stopped."""
+    """A block: the base a task of its own repairs, the review's stop that waits for the
+    owner's answer, or a session that stopped."""
     if hold.after is not None:
         return "It waits for the base: a task of its own repairs the check that fails there"
+    if hold.why.startswith(review_stop.STOPPED):
+        return (
+            "The review stopped it after rounds that kept leaving a must-fix: it waits for "
+            "your answer"
+        )
     return "Its session stopped: it waits for your word"
 
 

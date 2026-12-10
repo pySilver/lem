@@ -28,7 +28,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> Envelope:
-    """Give each defect outside the change its place."""
+    """Give each defect outside the change, and each should over the bar, its place."""
     flags = Flags(again=call.again, same=call.same, new=call.new)
     return filing_step.run(place.folder(), call.slug, flags)
 

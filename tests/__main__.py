@@ -12,21 +12,33 @@ After the child ended, a trip of the fence that no case took (`lem.kernel.fence`
 each runs are in levels.py.
 
 `--level full` holds the machine's lock and runs one child for each level, one after the
-other, each as that level runs alone; it prints a line after each level and ends with one
-`total:` line, read from the counts each child writes into its own root. `--level landing` runs
-the levels levels.py chooses from the task's diff the same way, without the machine's lock, and
-of the browser level only the part the diff reaches: the site's cases, the board's, or the whole
-level. Its last line says which levels ran, with the part of the browser level when only one
-ran, which slow levels and which part the diff did not reach, and why each slow level ran, and
-it ends with a note that names each text for agents the diff changes that is over its soft word
-limit, and the sum of the texts when it is over the total and the diff changes a text for
-agents, each with its ceiling; of a diff it cannot read, it names every text over its soft word
-limit and the sum over the total (`levels.soft_named`, read through words.py; a table or a text
-that does not read leaves the note out and fails nothing). Both run the browser level under the
-lock file of `lem serial` in the main checkout (`lem.app.landing.checks_serial`), so that two
-runs of it never go at the same time on one machine; `--level browser` alone takes no lock, so
-that `lem serial` running it does not wait for itself. A SIGTERM or SIGINT ends the level that
-runs or the wait for a lock, starts no later level, and the last line says where the run stopped.
+other, each as that level runs alone, but the release level, which neither it nor a landing runs
+(`levels.RELEASE`); it prints a line after each level and ends with one
+`total:` line, read from the counts each child writes into its own root; a level that fails does
+not stop it. `--level landing` runs the six fast levels the same way, without the machine's
+lock, then the task's own case files of journeys and browser, those its diff changes or adds, in
+one child for each of the two levels; it runs no whole slow level, which the full level runs each
+night on `main` and before a release. It stops at the first level that fails or has no result.
+Its last line says which levels ran, each with its counts and a slow one with its case files, each
+failed case by its name, each level with no result and why, each level that did not run after the
+stop, that journeys and browser run each night and before a release, and why no slow case file
+ran when the diff did not read, and it ends with a note that names each text for agents the diff
+changes that is over its soft word limit, and the sum of the texts when it is over the total and
+the diff changes a text for agents, each with its ceiling; of a diff it cannot read, it names
+every text over its soft word limit and the sum over the total (`levels.soft_named`, read through
+words.py; a table or a text that does not read leaves the note out and fails nothing). The full
+run's browser level and the landing's browser case files take the `lem serial` lock in the main
+checkout (`lem.app.landing.checks_serial`), so that two such runs never go at the same time on
+one machine. `--level browser` alone takes no lock, so that `lem serial` running it does not
+wait for itself. `--level landing` under a landing's checks (`LEM_LANDING`) lends the place
+while it waits and takes it back with the lock (`lem.app.landing.checks_lend`). A full run
+keeps its place while it holds the full-run lock. A SIGTERM or SIGINT ends the level that runs
+or the wait for a lock, starts no later level, and the last line says where the run stopped.
+
+The last line of a landing ends with one more note that fails nothing: each sentence over 25
+words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
+sentence (`levels.sentences_named`, found through sentences.py; a guide that does not read leaves
+the note out).
 """
 
 import argparse
@@ -46,6 +58,7 @@ if TYPE_CHECKING:
     from types import FrameType
 
     import levels as levels_module
+    import sentences as sentences_module
     import words as words_module
 
 HERE = Path(__file__).resolve().parent
@@ -207,12 +220,13 @@ def browser_lock() -> Path:
 @dataclass
 class Run:
     """The levels of a full run or a landing, one after the other: how each ended, and how long
-    the run waited for the browser lock."""
+    the run waited for the browser lock. A full run keeps the machine's full-run lock."""
 
     stop: Stop
     snapshots: list[str]
     ended: list[levels_module.Ended] = field(default_factory=list)
     waited: float = 0.0
+    full: bool = field(default=False, kw_only=True)
 
     def level(self, name: str, chosen: list[str]) -> bool:
         """Run one level in a child and print its line; the browser level under its lock.
@@ -246,9 +260,10 @@ class Run:
 
     @contextmanager
     def held(self, name: str) -> Generator[None]:
-        """The browser lock around the browser level, nothing around another. A stop ends the
-        wait, as it ends the wait for the full run's lock: a blocking wait would go on."""
-        from lem.app.landing import checks_serial
+        """The browser lock around the browser level, nothing around another; under a
+        landing, the wait lends the place unless this run holds the full-run lock. A stop ends
+        either lock wait: a blocking wait would go on."""
+        from lem.app.landing import checks_lender, checks_serial
 
         with ExitStack() as stack:
             if name == "browser":
@@ -256,7 +271,11 @@ class Run:
                 started = time.monotonic()
                 self.stop.raising = True
                 try:
-                    stack.enter_context(checks_serial.holding(browser_lock(), shown))
+                    lender = (
+                        None if self.full else checks_lender.of_entry(os.environ, ROOT)
+                    )
+                    held = checks_serial.holding(browser_lock(), shown, lender)
+                    stack.enter_context(held)
                 finally:
                     self.stop.raising = False
                 self.waited = time.monotonic() - started
@@ -267,7 +286,7 @@ def run_levels(stop: Stop, snapshots: list[str]) -> int:
     """Run each level of a full run, one after the other, under the lock the caller holds."""
     import levels
 
-    run = Run(stop, snapshots)
+    run = Run(stop, snapshots, full=True)
     for name, chosen in levels.full_levels(HERE):
         if chosen is None and not stop.came():
             print(f"level {name}: no folder, not run", flush=True)
@@ -294,28 +313,31 @@ def run_full(snapshots: list[str]) -> int:
 
 
 def run_landing(snapshots: list[str]) -> int:
-    """Run the levels the task's diff reaches, of the browser level the part it reaches, and end
-    with the line that says what ran. A chosen level with no folder, or a part with no case file,
-    has no result and fails the run: the diff reached it."""
+    """Run the fast levels, then the task's own case files of each slow level, up to the first
+    level that fails, and end with the line that says what ran, what failed and what did not run.
+    A fast level with no folder has no result and fails the run."""
     import levels
 
     diff = levels.diff_of(ROOT)
-    choice = levels.chosen(diff, levels.site_of(ROOT))
+    choice = levels.chosen(diff, ROOT)
     over = soft_band(diff)
     selections = dict(levels.full_levels(HERE))
-    selections["browser"] = levels.browser_part(HERE, choice.part)
+    for name, files in choice.files:
+        selections[name] = [str(ROOT / path) for path in files]
     with Stop().handling() as stop:
         run = Run(stop, snapshots)
         for name in choice.names:
             chosen = selections[name]
             if chosen is None and not stop.came():
-                why = levels.unselected(HERE, name)
-                run.ended.append(levels.Ended(name, 1, why=why))
-                print(f"level {name}: {why}, no result", flush=True)
-                continue
+                run.ended.append(levels.Ended(name, 1, why="no folder"))
+                print(f"level {name}: no folder, no result", flush=True)
+                break
             if not run.level(name, chosen or []):
                 return stop.status()
-    print(levels.landing_line(run.ended, choice, run.waited, over), flush=True)
+            if run.ended[-1].failed:
+                break
+    long = long_sentences(diff)
+    print(levels.landing_line(run.ended, choice, run.waited, over, long), flush=True)
     return int(any(one.failed for one in run.ended))
 
 
@@ -333,6 +355,22 @@ def soft_band(diff: levels_module.Diff) -> words_module.Band | None:
     except ImportError, OSError, ValueError, KeyError, TypeError:
         return None
     return levels.soft_named(band, diff)
+
+
+def long_sentences(diff: levels_module.Diff) -> tuple[sentences_module.Long, ...]:
+    """The sentences over 25 words that the landing's last line names
+    (`levels.sentences_named`), found by sentences.py in the guides and `README.md`. The tuple
+    is empty when there is no long sentence to name or when sentences.py, the site's nav or a
+    guide does not read. A scratch entry may have none of them. The note fails no run."""
+    import levels
+
+    try:
+        import sentences
+
+        found = sentences.long_sentences(ROOT)
+    except ImportError, OSError, ValueError, KeyError, TypeError:
+        return ()
+    return levels.sentences_named(found, diff)
 
 
 def untaken(root: Path) -> bool:

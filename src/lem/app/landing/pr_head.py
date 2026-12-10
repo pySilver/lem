@@ -1,5 +1,6 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
-(`main:land.head_lines`): green, or not green with each reason; the document of each pick by
+(`main:land.head_lines`): green, or not green with each reason, the owner's choice to merge with
+the must-fix filed first; the document of each pick by
 time, folded (`pr_events.py`); the time the task ran without
 him; why it is careful, which makes no one merge it by itself; that the owner
 reviews it before the merge, by his word (`Task.owner_review`; a word said after the text
@@ -12,7 +13,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_events, pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
-from lem.model.landing import green, runs_said
+from lem.model.landing import green, runs_said, stop_merged
 from lem.model.landing.green_words import reason
 from lem.model.task import went_alone
 
@@ -31,11 +32,14 @@ OWN_MERGES = (
 
 
 def verdict(proposal: Proposal) -> Block:
-    """Green, or not green with each reason first."""
+    """Green, or not green with each reason first; the owner's choice to merge with the
+    must-fix filed at the stop after review rounds that keep leaving one is the first reason
+    (`stop_merged.CHOSE`)."""
     reasons = proposal.proposed.reasons
     if not reasons:
         return Block(lines=(GREEN,))
-    return Block(lines=("**Not green.**", "", *(f"- {why}" for why in reasons)))
+    ordered = sorted(reasons, key=lambda why: not why.startswith(stop_merged.CHOSE))
+    return Block(lines=("**Not green.**", "", *(f"- {why}" for why in ordered)))
 
 
 def alone(record: Record) -> tuple[str, ...]:

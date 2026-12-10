@@ -18,6 +18,8 @@ from lem.model.landing import (
     destination,
     merge_recheck,
     mergeread,
+    review_run,
+    review_stop,
 )
 from lem.model.landing.invariants import protected
 from lem.model.landing.world import Due, World
@@ -39,8 +41,30 @@ def hold_refusal(record: Record) -> Refusal | None:
 
 
 def new_call_refusal(record: Record) -> Refusal | None:
-    """Check the task's hold and latest careful call before a new call to the forge."""
-    return guard(record) or hold_refusal(record) or careful_refusal(record)
+    """Check the task's hold, review stop and careful call before a new call to the forge."""
+    return (
+        guard(record)
+        or hold_refusal(record)
+        or review_refusal(record)
+        or careful_refusal(record)
+    )
+
+
+def review_refusal(record: Record) -> Refusal | None:
+    """A review stop needs the owner's answer, and an answer needs a fresh proposal."""
+    landing = record.landing or Landing()
+    unanswered = review_stop.unanswered(record, landing)
+    if unanswered is not None:
+        return unanswered
+    start = review_run.answered_after_proposal(landing)
+    if start is None:
+        return None
+    slug = record.task.slug
+    return Refusal(
+        "review-answer",
+        start.why,
+        f"lem land start {slug} starts the round for the new proposal",
+    )
 
 
 def careful_refusal(record: Record) -> Refusal | None:

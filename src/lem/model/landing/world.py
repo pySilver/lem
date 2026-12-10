@@ -10,7 +10,8 @@ onto origin's base, which carries his approval over a clean rebase, is no fact o
 `propose` alone reads it, and asks git for it itself (`app/landing/propose_onto.py`).
 """
 
-from typing import Literal
+from collections.abc import Callable
+from typing import TYPE_CHECKING, Literal
 
 import msgspec
 
@@ -18,6 +19,9 @@ from lem.model.decisions.experts import OneLab
 from lem.model.landing.feature_seen import Feature
 from lem.model.landing.queue_evidence import Event
 from lem.records.base import Frozen, Moment, Sha, Slug
+
+if TYPE_CHECKING:
+    from lem.records.record import Record
 
 type Verb = Literal[
     "start",
@@ -33,10 +37,13 @@ type Verb = Literal[
     "merge",
     "merged",
     "clean",
+    "stop",
 ]
 # No step is due: the task waits (for the owner, a builder, the forge), it ended, or it is not
 # ready to land.
 type Rest = Literal["wait", "done", "none"]
+# A builder job, taken by the session rather than by a command.
+type Builder = Literal["review-fix"]
 type Merger = Literal["owner", "merger"]
 # Who takes a due step (`taker.py`): the board's server, the task's session, or the owner.
 type Actor = Literal["server", "session", "owner"]
@@ -122,6 +129,7 @@ class World(Frozen, frozen=True, kw_only=True):
     item_chain: tuple[Sha, ...] = ()
     proposal_items_from: Sha | None = None
     own_item_removed_from: Sha | None = None
+    repair_same: bool = False
     dequeued: str | None = None
     front: Slug | None = None
     feature: Feature | None = None
@@ -146,8 +154,12 @@ class Due(Frozen, frozen=True, kw_only=True):
     that it is the owner's merge that stands, which the board's server carries out, and `actor`
     who takes the step, once `taker.taken` read it (none for a rest or a parked task)."""
 
-    step: Verb | Rest
+    step: Verb | Rest | Builder
     why: str
     by: Merger | None = None
     standing: bool = False
     actor: Actor | None = None
+
+
+# A row of a phase: what a stage says of the record and the world now (`phases.PREPARING`).
+type Rule = Callable[[Record, World], Held | Due]

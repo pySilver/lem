@@ -15,7 +15,7 @@ from msgspec.structs import replace
 from lem.app import task_reads
 from lem.app.tasks import parts, release
 from lem.kernel import clock, errors
-from lem.model.task import holds, queue, table
+from lem.model.task import move_write, queue, table
 from lem.store import places, task_file, tasks
 
 if TYPE_CHECKING:
@@ -23,7 +23,7 @@ if TYPE_CHECKING:
 
     from lem.records.base import Moment
     from lem.records.record import Record
-    from lem.records.task import Status, Task
+    from lem.records.task import Status
 
 
 def may(folder: Path, slug: str) -> queue.May:
@@ -51,13 +51,15 @@ def started(
     landing finds them; a task that is no longer queued waits for none of them."""
     unqueued = replace(record, task=replace(record.task, after=kept, order=None))
     line = f'the owner\'s word: "{words}"'
-    return holds.moved(unqueued, status=status, line=line, now=now)
+    return move_write.moved(unqueued, status=status, line=line, now=now)
 
 
-def startable(task: Task) -> None:
-    """Refuse his word over a task that is not queued, or that a park or a seat's block
-    holds."""
-    held = table.held_refusal(task, "building")
+def startable(record: Record) -> None:
+    """Refuse his word over a task that is not queued, or that a hold refuses
+    (`table.held_refusal`): a park, a seat's block or the stop's hold. The write
+    (`move_write.moved`) refuses the stop with no hold on the task too."""
+    task = record.task
+    held = table.held_refusal(task, queue.started_in(task))
     if held is not None:
         raise held
     if task.status != "queued":
@@ -78,7 +80,7 @@ def start(folder: Path, slug: str, words: str) -> table.Moved:
     """His "start SLUG now": the queued task starts."""
     state = places.workspace(folder).state
     record = release.checked(state, slug)
-    startable(record.task)
+    startable(record)
     status = queue.started_in(record.task)
     change = change_of(state, record, status, words)
     tasks.update(state, slug, change, record.revision)
