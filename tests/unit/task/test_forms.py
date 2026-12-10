@@ -207,7 +207,9 @@ def test_the_command_writes_the_findings_with_the_report(tmp_path: Path) -> None
 def test_the_investigator_keeps_the_root_cause_method() -> None:
     root = Path(__file__).resolve().parents[3]
     brief = (root / "skills/lem/prompts/investigator.md").read_text(encoding="utf-8")
-    assert "**Find the cause** with the method of the `lem-root-cause` skill" in brief
+    # The skill's name alone: the pin of the sentence around it went, since a change of a word
+    # of a stage text is no defect (AGENTS.md, "A change to a stage file has no test").
+    assert "`lem-root-cause`" in brief
     assert (root / "skills/lem-root-cause/SKILL.md").is_file()
 
 

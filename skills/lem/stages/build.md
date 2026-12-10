@@ -28,7 +28,11 @@ what the owner must do in one line. Wait for his word.
    - the plan file and the task's section, with the acceptance criteria the task serves: the builder
      writes at least one test for each, one that fails without its change, except for a criterion
      whose change keeps behavior (a rename, a bump, a refactor), which the whole suite holds at
-     the checks;
+     the checks. The test is the cheapest one that fails without its change: a criterion about a
+     rule (a function that takes facts and returns a result) gets a unit test of that rule, or an
+     edit of the unit test that holds it already, and no new end-to-end test; a new end-to-end or
+     browser test is only for an effect no faster test can show. One test proves two criteria
+     only when each has a check of its own that fails on the code before the change;
    - the load, when `load` in `lem criteria approved SLUG` gives numbers: that text in one line,
      which the task's code must hold;
    - what the change is for, in the forms it was settled in: the `## Outcome` of `task.md` (its

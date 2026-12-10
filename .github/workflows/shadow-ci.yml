@@ -91,16 +91,11 @@ jobs:
           bash "$RUNNER_TEMP/plannotator-install.sh" --version v0.29.17 --minimal
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
           "$HOME/.local/bin/plannotator" --version
-      # Claude Code at the version that the notes of tests/journeys/test_plugin_validate.py name,
-      # from its native installer, so that the runner runs the journeys' cases of
-      # `claude plugin validate` the Mac runs: with no Claude Code at ~/.local/bin/claude or on the
-      # PATH, those cases fail as a fault of the machine, as on run 48024851916 of PR 260
-      # (2026-12-08). The check needs no login and no secret, and this step gives it neither. The
-      # pin moves in the same change that moves the version those notes name
-      # (tests/unit/core/test_repository.py holds the two equal). The script goes to a file
-      # first, as Plannotator's does. A failed install stops the job here with the installer's own
-      # error, and the summary then says that the landing level did not start; the last line
-      # fails the step when the installer put another version in place.
+      # Use the pinned Claude Code version from the native installer for tests that need it.
+      # A landing only runs journey case files the task changes or adds. This step gives the
+      # program no login or secret. The script goes to a file first, as Plannotator's does.
+      # A failed install stops the job with the installer's error. The last line checks the
+      # installed version. If either fails, the summary says that the landing level did not start.
       - name: Claude Code
         run: |
           curl -fsSL -o "$RUNNER_TEMP/claude-install.sh" https://claude.ai/install.sh
@@ -118,8 +113,7 @@ jobs:
             echo "BASE_SHA=$(git rev-parse "origin/$base")"
             echo "FORK_SHA=$(git merge-base "origin/$base" HEAD)"
           } >> "$GITHUB_ENV"
-      # The one command of a landing, checks.commands of .lem/settings.toml: the six fast levels,
-      # which stop at the first that fails. CI and
+      # The one command of a landing, checks.commands of .lem/settings.toml. CI and
       # GITHUB_ACTIONS go, since the Mac has neither: inline-snapshot reads either as a CI run and
       # prints a note after pytest's last line, which failed 18 cases of
       # tests/unit/core/test_runner.py on both runners of CI's run 46324858500 (2026-11-29);
@@ -132,7 +126,7 @@ jobs:
           log="$RUNNER_TEMP/landing.log"
           started=$(date +%s)
           set +e
-          env -u CI -u GITHUB_ACTIONS sh -c '.venv/bin/python -I -B tests --level gates && .venv/bin/python -I -B tests --level unit && .venv/bin/python -I -B tests --level model && .venv/bin/python -I -B tests --level histories && .venv/bin/python -I -B tests --level contract && .venv/bin/python -I -B tests --level hooks' 2>&1 | tee "$log"
+          env -u CI -u GITHUB_ACTIONS .venv/bin/python -I -B tests --level landing 2>&1 | tee "$log"
           statuses=("${PIPESTATUS[@]}")
           set -e
           {

@@ -87,11 +87,14 @@ A release is one commit on `main` and its tag, on the owner's word: `version` in
 release before. The entry's source is the HTTPS clone URL, so an update needs no SSH key for
 GitHub. The session that makes the release takes each step, in this order:
 
-1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green. A
-   landing runs only the slow levels its diff reaches, so this run is the one that runs journeys
-   and browser on every change since the release before.
+1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green.
+   A landing runs the fast levels and the task's own case files of journeys and browser. This
+   run and the night's run those two levels whole on every change since the release before.
 2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
-   `NUMBER` too.
+   `NUMBER` too. Then run `.venv/bin/python -I -B tests --level release`, which checks that the
+   installed package and the running release say the plugin's version and that the marketplace
+   entry clones its tag, and go on only when it is green. Neither a landing nor a full run runs
+   this level.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
    `git push --atomic origin main vNUMBER`.
 4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`: its `url`, its
@@ -129,13 +132,16 @@ uv sync --locked                                     # .venv: Lem from this chec
 npm ci                                               # ESLint and neostandard, for the gate of the JavaScript
 .venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint
 .venv/bin/python -I -B tests --level unit [PATHS]    # the unit level, or the files of it named
+.venv/bin/python -I -B tests --level release         # the version checks of step 2 of "A release" only
 .venv/bin/zensical build --clean                     # the docs into _site/docs/, which git ignores
 ```
 
 `tests/__main__.py` is the one entry. Its docstring, `tests/levels.py`, `tests/conftest.py` and
 the comment of `[checks]` in `.lem/settings.toml` say what each level runs, what a landing adds
-and what a run counts. A level that reaches its 30-minute time limit fails. The test entry does
-not enforce that limit.
+and what a run counts. A landing runs the six fast levels, then the task's own case files of
+journeys and browser, those its diff changes or adds. It stops at the first failed level.
+Journeys and browser run whole in the full level each night on `main` and before a release.
+A level that reaches its 30-minute time limit fails. The test entry does not enforce that limit.
 
 The loop: the unit level of the files a change touches after each edit; the levels of the folders
 it touches once at its end; `--level landing` once before `main` moves, which the landing's check
@@ -146,7 +152,11 @@ gates, the guard tests that `docs/rulings/history.md` names with the files they 
 model and histories levels. The task new-suite-from-the-merged-list writes the new suite area by
 area from `.claude/reviews/2026-12-08/minimal-suite/merged-list.md`; an old case is read at
 2b0b24b0c, the commit before the deletion. A new test proves one criterion at the cheapest level
-that can show its failure.
+that can show its failure: a criterion about a rule of `tests/levels.py` gets a unit case of that
+rule, or an edit of the unit case that holds it already, and no new journey; a new journey or
+browser case is only for an effect no faster level can show; one case proves two criteria only
+when the review names the check of each and shows that each fails on the code before the change;
+and the review flags a new case that repeats a check a faster case already makes.
 Run one journey for the path. Test its other inputs at a lower level.
 A rule that takes facts and returns a result is a unit
 case, a call of its function; a fact only git can show is a contract or journey case, in a
