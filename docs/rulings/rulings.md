@@ -232,6 +232,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   count. `[checks] tests` (`lem fence`, `lem serial`) have their own. Merges go one at a time.
   Landings start a minute apart with `[load] start` above 0 (the form is the session's).
   (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
+- **A test run that an agent starts gets a time limit of 30 minutes, "as a test level", then it
+  ends, counts as failed and frees its place.** Lem stops each process the run started; a run
+  inside Lem's own checks has no limit of its own. (2026-12-10)
 - **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
   one that is not green calls him, unless his Merge at the review's stop approved each of its
   reasons, and a careful topic alone does not.**

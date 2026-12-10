@@ -213,7 +213,10 @@ starts in a free place of its kind. If `load.start` is greater than zero, a run 
 that load. Lem also waits at least 60 seconds between landing starts. With `load.start` set to
 zero, Lem removes the load limit and the gap between starts.
 
-A run holds its place until it ends. A test run and a landing can wait for the same serial
+A landing holds its place until its checks end. A test run that an agent starts holds its
+place until it ends or until its time limit of 30 minutes. At the limit, Lem stops the run and
+each process that it started. The run fails with exit 124, and its place is free. A test run in
+Lem's own checks has no limit of its own. A test run and a landing can wait for the same serial
 lock. If a landing holds a place when it waits for that lock, it lends the place to the next
 landing. When the lock and a place are free, it takes both before the landings that wait.
 
@@ -225,6 +228,10 @@ The board starts a queued task only when no Lem checks or test runs wait on your
 This includes all projects. A run waits for a free place or for the load.
 A landing also waits for 60 seconds after the last landing starts.
 So a queued task can wait when a place is free and the load is low.
+If test runs that do not end hold all the places, a run behind them waits, and so does a queued task.
+At 30 minutes, Lem stops each of these runs, and a stop takes some seconds.
+The run that waits takes the free place at its next check, and the board starts the queued task at its next check.
+If the load stays at or above `load.start`, the run continues to wait, and so does the queued task.
 Your own start of a task does not wait for these runs.
 Until the board starts the task, its panel says "It starts when no checks or test runs wait on this Mac".
 If the start fails, the panel shows the cause. If a hold stops the start, the panel shows that hold.

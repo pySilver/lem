@@ -130,8 +130,11 @@ the briefs say so. `lem fence -- COMMAND` waits in the gate's line, behind the t
 before it and no landing, for a free place of the test runs and a load below the number; it writes
 one line on standard error with what it waits for and the runs before it, when that changes and
 again every 5 minutes; then it takes the place, runs the command, whose output and exit are its
-own, ends what the command left in its process group, and frees the place. When a place is free it
-starts at once, in the foreground. When it may wait, the agent runs it as a background command and
+own, ends what the command left in its process group, and frees the place. Past 30 minutes it
+stops the command's group, writes "lem fence: the test ran past its time limit of 30 minutes, so
+Lem stopped it" (`lem serial` the same, under its name) and exits 124; a run inside Lem's own
+checks has no limit. When a place is free it starts at once, in the foreground. When it may
+wait, the agent runs it as a background command and
 goes on with the rest of its task; a foreground call that waits longer than the tool's limit ends
 before the test runs. A stop of the background command, a term or the end of any process above the
 fence, ends the wait and takes it out of the line. At the end of a process above, it writes one

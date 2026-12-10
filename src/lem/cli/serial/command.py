@@ -4,8 +4,10 @@ runs when the machine counts them (`app/landing/checks_serial.py`).
     lem serial -- COMMAND...
 
 The command's own output is the output, and its exit status is the exit, with no envelope, as a
-test runner's caller expects (`project.cmd_serial` on `main`); a refusal before the command
-starts prints its envelope with exit 1. The step `land-checks` owns it.
+test runner's caller expects (`project.cmd_serial` on `main`); past its time limit of 30
+minutes, when an agent started it, Lem stops the command and the exit is 124
+(`app/landing/checks_group.py`). A refusal before the command starts prints its envelope with
+exit 1. The step `land-checks` owns it.
 """
 
 from typing import NoReturn
