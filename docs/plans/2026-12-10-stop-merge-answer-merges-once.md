@@ -152,8 +152,10 @@ flowchart TD
    writes its review and calls you") names the stop's Merge as the one answer that merges one.
    `skills/lem/stages/land.md`, the stop's part (step 5, "the review's stop"), and
    `skills/lem/stages/land-owner.md`, its opening list, where it says an autonomous task always
-   calls him "whatever the agent found": the same exception. The page is looked at
-   on the built site at 375, 390 and 430 pixels, a tablet's width and a desktop's.
+   calls him "whatever the agent found": the same exception. `docs/merge.md`, its chart ("Is
+   it green?" no → "You read the review and merge") and its line "You also merge each autonomous
+   task", which task 2 made false (task 2's report): the same exception, in his name. Each page
+   is looked at on the built site at 375, 390 and 430 pixels, a tablet's width and a desktop's.
 
 Task 1 comes first; tasks 2 and 3 touch no common file and run after it, at one moment; task 4
 comes last.
