@@ -72,9 +72,21 @@ Size: full, because it removes nine commands and words of the owner with their c
    `cli/doctor/peer_rows.py`) names a way that exists. A record of the release before reads:
    `Parked` stays a member of `Hold` in `src/lem/records/holds.py`, a breaker question that holds
    the option "park" reads, and `lem task resume` still brings a parked task back; the board still
-   shows a parked task. The breaker's options in `src/lem/model/task/breaker_question.py` and the
-   board's breaker lines (`board/views/panel/lines.py`, `answer.py`, `breaker_ways.py`) offer help
-   and drop only. `tests/unit/cli/tree.json` follows. Tests: a parked record of 0.4.27 reads and
+   shows a parked task. Every text of the app that offers park, to a breaker or as a command,
+   offers help and drop only, found by a sweep of `src/lem` for "park" (not by this list alone),
+   which holds at least: the options of `src/lem/model/task/breaker_question.py:OPTIONS`; the
+   board's breaker lines (`board/views/panel/lines.py`, `answer.py`, `breaker_ways.py`) and the
+   line `NOW` of `board/views/panel/now.py`; the fix of `src/lem/model/landing/propose_gates.py:waiting`;
+   the Inbox's breaker texts (`src/lem/addons/inbox/body.py`, `breaker_ask.py`); the refusal lines
+   of `src/lem/model/task/holds.py` ("park it once it stops"); and the typed line of
+   `src/lem/board/inputs/ways.py`. `skills/lem/templates/breaker.md`'s callout offers help and
+   drop (task 4). A breaker document written by the release before keeps its words: it is that
+   breaker's record, and `src/lem/addons/inbox/breaker_parts.py:opening` copies its callout as
+   it is. The Inbox question beside it offers help and drop by `body.py`, and his "park" to such
+   a breaker gets one line in the task's session that the two answers are help and drop
+   (`stages/breaker.md`, task 4). A parked task with a breaker that `lem task resume` brings back
+   (`src/lem/app/tasks/park.py:brought_back` gives back the `held` breaker) shows that breaker
+   with the new texts. `tests/unit/cli/tree.json` follows. Tests: a parked record of 0.4.27 reads and
    resumes; a breaker question that holds "park" reads; the tree lists none of the four commands;
    the doctor rows hold no agdoc and no task picker; each test of the list of the agent's
    inventory that calls a removed command (`tests/journeys/test_server_slice.py` calls `serve
