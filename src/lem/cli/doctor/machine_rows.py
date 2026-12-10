@@ -1,5 +1,5 @@
-"""The rows of this machine's settings: the gate of the counted test runs (their places and the
-load number), and the tokens past which a task's session compacts.
+"""The row of this machine's settings: the gate of the counted test runs (their places and the
+load number).
 
 The values are the settings in force (`settings.load.settings_of`); a file that does not read is
 the row's detail, with what stops until it reads.
@@ -18,16 +18,11 @@ if TYPE_CHECKING:
     from lem.settings.load import Loaded
 
 LOAD_LINE = "lem settings set load.start N --machine"
-HANDOFF_LINE = "lem settings set handoff.tokens N --machine"
 LOAD_USED_FOR = (
     "a counted test run (a landing's checks, the polish pass's check of the criteria, a sync's "
     "checks, `lem fence`, `lem serial`) starts only in a free place of its kind (load.slots "
     "landings, and as many test runs) and while its load average is below the number set for "
     "this machine"
-)
-HANDOFF_USED_FOR = (
-    "each task's session compacts itself past this number of tokens, with the handoff's "
-    "form as its summary"
 )
 
 
@@ -93,27 +88,4 @@ def load_row(look: Look) -> Row:
         used_for=LOAD_USED_FOR,
         without_it=without,
         line=LOAD_LINE,
-    )
-
-
-def handoff_row(look: Look) -> Row:
-    """Past how many tokens a task's session compacts itself, on this machine."""
-    loaded = settled(look)
-    tokens = loaded.settings.handoff.tokens
-    written = loaded.sources["handoff.tokens"] != places.DEFAULT
-    source = f"set in {machine_file(look)}" if written else "default"
-    detail = f"handoff tokens: {tokens} ({source})"
-    if not tokens:
-        detail = (
-            "handoff tokens: 0, so Lem sets nothing and Claude Code compacts at its own "
-            "trigger"
-        )
-    return Row(
-        name="handoff tokens",
-        need=OPTIONAL,
-        found=True,
-        detail=detail,
-        used_for=HANDOFF_USED_FOR,
-        without_it=None,
-        line=HANDOFF_LINE,
     )

@@ -47,7 +47,6 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
         "codex/gpt-6.2-astra:high",
     )
     assert found.settings.load.start == 40
-    assert found.settings.handoff.tokens == 600_000
     assert found.settings.corrections.collect is False
     assert found.settings.tracker is None
     assert found.settings.built == {}
@@ -397,7 +396,6 @@ def test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team(
     ("machine", "said"),
     [
         ("[load]\nstart = -1\n", "load.start"),
-        ("[handoff]\ntokens = 50000\n", "is under 100000"),
         ("[corrections]\ncollect = 'yes'\n", "corrections.collect"),
         ("[serve]\nport = 70000\n", "serve.port"),
         ("[peers]\nMac = 4537\n", "peers"),
@@ -415,12 +413,10 @@ def test_a_wrong_value_of_the_machines_file_is_refused_with_its_fix(
 
 def test_the_machines_values_hold_with_their_source(tmp_path: Path) -> None:
     machine = (
-        "[load]\nstart = 0\n[handoff]\ntokens = 0\n[corrections]\ncollect = true\n"
-        "[peers]\nstudio = 4537\n"
+        "[load]\nstart = 0\n[corrections]\ncollect = true\n[peers]\nstudio = 4537\n"
     )
     found = given(tmp_path, machine=machine).loaded()
     assert found.settings.load.start == 0
-    assert found.settings.handoff.tokens == 0
     assert found.settings.corrections.collect is True
     assert found.settings.peers == {"studio": 4537}
     assert found.sources["corrections.collect"] == MACHINE

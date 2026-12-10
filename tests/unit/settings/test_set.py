@@ -126,8 +126,6 @@ def test_the_experts_are_written_as_a_list_and_false_turns_the_fallback_off(
         ("load.start", "12.5", 12.5),
         ("load.slots", "none", 0),
         ("load.slots", "1", 1),
-        ("handoff.tokens", "0", 0),
-        ("handoff.tokens", "200000", 200000),
         ("corrections.collect", "yes", True),
         ("corrections.collect", "no", False),
         ("serve.port", "5101", 5101),
@@ -198,21 +196,12 @@ def test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may(
 def test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays(
     tmp_path: Path,
 ) -> None:
-    setup = given(tmp_path, machine="# mine\n[handoff]\ntokens = 5\n")
-    with pytest.raises(Refusal, match="is under 100000"):
+    setup = given(tmp_path, machine="# mine\n[corrections]\ncollect = 'yes'\n")
+    with pytest.raises(Refusal, match=r"corrections\.collect"):
         set_in(setup, "load.start", "9", Scope.machine)
     assert (
         setup.home / "machine.toml"
-    ).read_text() == "# mine\n[handoff]\ntokens = 5\n"
-
-
-def test_a_handoff_under_the_floor_is_refused_and_writes_nothing(
-    tmp_path: Path,
-) -> None:
-    setup = given(tmp_path)
-    with pytest.raises(Refusal, match="is under 100000"):
-        set_in(setup, "handoff.tokens", "50000", Scope.machine)
-    assert not (setup.home / "machine.toml").exists()
+    ).read_text() == "# mine\n[corrections]\ncollect = 'yes'\n"
 
 
 @pytest.mark.parametrize(

@@ -7,10 +7,10 @@ an agent in its main pane, or opened under a minute ago), that one is given with
 session whose agent ended leaves a shell, and the new one opens beside it. Otherwise the brief
 (`session.md`) is written, and the session opens in the main checkout, whose Claude Code setup
 (the plugin, the folder's trust, its settings) is the developer's: the agent works in the task's
-worktree by its path. Its seat is `seats.session`; the harness writes the launch line, with the
-compaction number and `--plugin-dir` where the project has no install of the plugin. The open is
-put on record at once: the session exists from then on. A queued task opens only once its turn
-came (`queued.behind`), but a feature for its sync: it takes in its base while it waits.
+worktree by its path. Its seat is `seats.session`; the harness writes the launch line, with
+`--plugin-dir` where the project has no install of the plugin. The open is put on record at once:
+the session exists from then on. A queued task opens only once its turn came (`queued.behind`),
+but a feature for its sync: it takes in its base while it waits.
 """
 
 from typing import TYPE_CHECKING

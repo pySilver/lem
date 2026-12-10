@@ -11,7 +11,7 @@ from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.settings import base, checked, files, places, seated
-from lem.settings.machine import HANDOFF_FLOOR, Machine
+from lem.settings.machine import Machine
 from lem.settings.personal import Home, Local
 from lem.settings.team import Team
 
@@ -65,10 +65,8 @@ def check(tables: files.Tables, scope: places.Scope, name: str, where: Where) ->
     if isinstance(found, Team) and where.checkout is not None:
         checked.paths(where.checkout, found.paths, name)
         checked.branch(found.branch, name)
-    if isinstance(found, Machine):
-        checked.handoff(found.handoff, name, HANDOFF_FLOOR)
-        if found.serve.tailscale:
-            checked.serve_ports(found.serve.port, found.serve.tailscale_port)
+    if isinstance(found, Machine) and found.serve.tailscale:
+        checked.serve_ports(found.serve.port, found.serve.tailscale_port)
 
 
 def source(scope: places.Scope, where: Where) -> Named:
