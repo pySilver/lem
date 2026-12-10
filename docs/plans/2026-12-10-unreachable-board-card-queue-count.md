@@ -11,16 +11,31 @@ Size: full, because two changes reach the workspaces page, the workspace menu of
    2. Its last answer came 34 hours ago, with the workspace two-mac-trial at /private/tmp/lem-two-mac/two-mac-trial.
    3. The workspaces page shows "silvers-mac-mini does not answer · last answer 34h 00m ago" once, over its rows.
    4. two-mac-trial is a dimmed row: its name on one line, its path on one line, and no counts.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_machine_silent.py::test_criterion_1_one_line_over_the_rows_dimmed_with_no_counts` in `tests/unit/board/pages/test_machine_silent.py`
 2. The line of a machine that does not answer holds no text of the HTTP library and no outside link: a 502, a timeout and a refused connection all give "silvers-mac-mini does not answer · last answer 34h 00m ago", never "Server error '502 Bad Gateway' for url …" or a link to developer.mozilla.org.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_machine_silent.py::test_criterion_2_the_line_holds_no_text_of_the_http_library` in `tests/unit/board/pages/test_machine_silent.py`
 3. A joined machine that never answered says "silvers-mac-mini has not answered yet", and shows no rows, since Lem knows none of its workspaces.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_machine_silent.py::test_criterion_3_a_machine_that_never_answered_says_so_with_no_rows` in `tests/unit/board/pages/test_machine_silent.py`
 4. On the workspaces page, the name and the path of every workspace read on whole lines, never one letter per line, at the phone widths 375, 390 and 430, at a tablet's width of 768 and at a desktop's of 1280, with silvers-mac-mini down as in criterion 1.
+   - test: `.venv/bin/python -I -B tests --level browser tests/browser/test_workspaces.py::test_criterion_4_each_name_and_path_takes_whole_lines_with_a_machine_down` in `tests/browser/test_workspaces.py`
 5. Each workspace's stats line counts its tasks in the state queued: the lem workspace with 16 waits, 7 building tasks, 2 queued tasks and none in checks and review says "16 wait for you · 7 building · 2 queued · 0 in checks and review"; with no queued task it says "0 queued", as the line says "0" for its other counts.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_count.py::test_criterion_5_the_line_counts_the_queued_tasks_between_building_and_checks` in `tests/unit/board/pages/test_queued_count.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_count.py::test_criterion_5_a_workspace_with_no_queued_task_says_0_queued` in `tests/unit/board/pages/test_queued_count.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_count.py::test_criterion_5_the_open_page_counts_each_queued_task_also_one_under_waits` in `tests/unit/board/pages/test_queued_count.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_count.py::test_criterion_5_the_open_page_with_no_queued_task_says_0_queued` in `tests/unit/board/pages/test_queued_count.py`
 6. The workspace menu on every board page shows the stats line of criterion 5 for a workspace that answers, and "silvers-mac-mini does not answer · last answer 34h 00m ago" for a workspace on that machine, never "Not reachable: …".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_machine_silent.py::test_criterion_6_the_menu_says_the_line_for_a_workspace_of_a_machine_down` in `tests/unit/board/pages/test_machine_silent.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_count.py::test_criterion_5_another_workspace_of_the_menu_counts_its_queued_tasks` in `tests/unit/board/pages/test_queued_count.py`
 7. The sidebar counts the queued tasks of its workspace when there are any, and leaves the part out when there are none: "7 build · 2 queued · 1 in checks and review" with 2 queued tasks, "7 build · 1 in checks and review" with none.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_sidebar_queued.py::test_criterion_7_the_sidebar_counts_2_queued_tasks_after_the_building_part` in `tests/unit/board/views/test_sidebar_queued.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/views/test_sidebar_queued.py::test_criterion_7_the_sidebar_leaves_the_queued_part_out_with_none` in `tests/unit/board/views/test_sidebar_queued.py`
 8. A joined machine on an older Lem that sends no queued count shows its workspaces with no queued part, never a "0 queued" it did not send, and that machine still reads this machine's rows.
    1. The Mac mini runs Lem 0.4.27, which sends rows with no queued count.
    2. This board shows its workspace lem-scratch with "0 wait for you · 1 building · 0 in checks and review", with no queued part, never a "0 queued" it did not send.
    3. The Mac mini still reads this machine's rows, now with the queued count beside the old counts.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_row_forms.py::test_criterion_8_an_older_lems_row_says_no_queued_part_where_this_lems_says_0` in `tests/unit/board/pages/test_queued_row_forms.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_row_forms.py::test_criterion_8_an_older_lem_reads_this_lems_rows_with_each_old_key` in `tests/unit/board/pages/test_queued_row_forms.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/pages/test_queued_row_forms.py::test_criterion_8_the_spaces_header_carries_the_queued_count_beside_the_old_keys` in `tests/unit/board/pages/test_queued_row_forms.py`
 
 ## How it works
 
