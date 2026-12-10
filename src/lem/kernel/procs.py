@@ -5,6 +5,11 @@ Each command of a project's checks starts in a process group of its own, so that
 sends a kill to what is left: a test that ignores a term must not run on with a lock free. Two
 waits are in use, and each caller keeps its own: the landing waits for the whole group to end
 (`whole_group`), the criteria's check and a serial run for the command's first process only.
+
+Each command that starts here is one of Lem's own (a landing's and a sync's commands and their
+serial step, the criteria's check, a rebuild, `checks.setup`), and carries `MARK` in its
+environment, which what it starts inherits: a `lem fence` or a `lem serial` under it takes no
+time limit of its own (`checks_group.LIMIT`), since its time is the time of Lem's run above it.
 """
 
 import contextlib
@@ -23,18 +28,21 @@ type Output = IO[bytes] | int | None
 
 # How often the wait for a whole group looks whether a process of it is left, in seconds.
 POLL = 0.05
+# The variable of the environment that marks a command of Lem's own, and what it holds.
+MARK = "LEM_OWN_RUN"
+MARKED = "1"
 
 
 def start_group(
     argv: list[str], cwd: Path, env: Environment, output: Output
 ) -> subprocess.Popen[bytes]:
     """Start `argv` in `cwd` as the leader of a new process group, its output and errors both
-    to `output` (a file, a `subprocess` constant, or None for the caller's), and nothing on its
-    standard input."""
+    to `output` (a file, a `subprocess` constant, or None for the caller's), nothing on its
+    standard input, and `MARK` added to `env`."""
     return subprocess.Popen(
         argv,
         cwd=cwd,
-        env=env,
+        env={**env, MARK: MARKED},
         stdin=subprocess.DEVNULL,
         stdout=output,
         stderr=None if output is None else subprocess.STDOUT,

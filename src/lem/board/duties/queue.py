@@ -6,10 +6,12 @@ A turn, an open or a wake alike, waits while a run of any repository, a landing'
 test run, waits in the load line (`checks_queue.waits`): the line is read again just before each
 turn, and a run that waits ends the tick's turns, so a run that joined during the open of one
 queued task holds the turn of the next. A run whose process ended is no entry, and a run that
-lives holds the turn with no time limit. The read waits for `load.lock` 5 seconds at most;
-then no turn comes on that tick, and the board shows the problem `queue-line` until a read
-finishes or no turn is owed. A failed open or wake shows its cause on the board until the task
-gets its turn or no longer waits for it.
+lives holds the turn; a test run that an agent started ends at its time limit of 30 minutes
+(`checks_group.LIMIT`) and frees its place, so a run that waits behind hung test runs takes a
+place and leaves the line once their limit stopped them. The read waits for `load.lock` 5
+seconds at most; then no turn comes on that tick, and the board shows the problem `queue-line`
+until a read finishes or no turn is owed. A failed open or wake shows its cause on the board
+until the task gets its turn or no longer waits for it.
 
 The queued task gets one wake for its wait: its live session (the one its ask was typed in,
 which the owner may keep selected, so that its close never comes) gets the line, and with none

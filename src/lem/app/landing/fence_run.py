@@ -8,8 +8,12 @@ tells its wait on standard error (`checks_tellers.Spoken`). First of the test ru
 with a place of the test runs free and the load below the number, it takes the place, runs the
 command in a group of its own with every descriptor its shell passed and the place's
 (`checks_group.exited` with `keep_fds`), and frees the place when the command ends; its exit is
-the command's. Inside a run that holds a place (`lem serial --
-lem fence -- TEST`) it runs at once and takes no second place. Its command runs without the
+the command's. Past its time limit of 30 minutes (`checks_group.LIMIT`) the run stops the
+command and every process of its group, says so on standard error and exits with
+`checks_group.LIMITED`, so the test counts as failed and its place is free. Inside a run that
+holds a place (`lem serial -- lem fence -- TEST`) it runs at once and takes no second place, and
+its time is the holder's: it has no limit of its own, nor under a command of Lem's own checks
+(`procs.MARK`), also on a machine that counts no places (`limit_of`). Its command runs without the
 mark of a landing's commands (`checks_lender.MARK`), so that a `lem serial` or a test entry
 under a fence lends no place while it waits for the serial lock (`checks_lend.py`).
 
@@ -32,7 +36,14 @@ from typing import TYPE_CHECKING
 
 import psutil
 
-from lem.app.landing import checks_gate, checks_group, checks_lender, checks_tellers
+from lem.app.landing import (
+    checks_gate,
+    checks_group,
+    checks_lender,
+    checks_place,
+    checks_tellers,
+)
+from lem.kernel import folders, procs
 from lem.kernel.errors import Refusal
 from lem.store import places
 
@@ -109,6 +120,17 @@ def watched(
     return dataclasses.replace(gauges, sleep=pause)
 
 
+def limit_of(environ: Mapping[str, str]) -> float | None:
+    """The time limit of a run's command, `checks_group.LIMIT`; None, no limit, for a command
+    under one of Lem's own checks (`procs.MARK`) or inside a run that holds a place."""
+    if environ.get(procs.MARK):
+        return None
+    home = folders.home_for_writing(environ)
+    if checks_place.inside(home, home / checks_gate.LOCK):
+        return None
+    return checks_group.LIMIT
+
+
 def stopped(gate: checks_gate.Gate) -> int | None:
     """Wait at the gate; None when the run may start, else the exit of what stopped it."""
     with checks_group.trapped():
@@ -127,7 +149,8 @@ def ran(
     above: tuple[psutil.Process, ...] | None = None,
 ) -> int:
     """Wait in the line for the repository `folder` is in, then run the command and give its
-    exit; the exit of a stop when the wait stopped."""
+    exit, `checks_group.LIMITED` past its limit (`limit_of`); the exit of a stop when the wait
+    stopped."""
     command = words_of(words)
     gate = checks_gate.Gate(
         slug=slug_of(environ),
@@ -142,5 +165,5 @@ def ran(
         if stop is not None:
             return stop
         os.environ.pop(checks_lender.MARK, None)
-        code = checks_group.exited(command, keep_fds=True)
+        code = checks_group.exited(command, keep_fds=True, limit=limit_of(os.environ))
     return code if code >= 0 else checks_group.SIGNALLED - code

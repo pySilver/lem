@@ -7,9 +7,12 @@ dead process blocks nothing. The command runs in a process group of its own
 (`checks_group.py`). The run first goes through the gate as `lem fence` does: first of the test
 runs in the machine's line, a free place of the test runs (`load.slots`) and a load under
 `load.start`, and holds its place to its end but for a lend (below); inside a run that holds one
-(a landing's serial command, a fence's command) it neither waits nor takes one. The gate comes
-before the lock, as in a landing, so no run waits for a place or the load while it holds the lock
-that a landing which holds a place waits for.
+(a landing's serial command, a fence's command) it neither waits nor takes one. Its command has
+the time limit of `lem fence` (`fence_run.limit_of`): past 30 minutes the run stops it, says so
+with the name `lem serial` and exits with `checks_group.LIMITED`; a run under Lem's own checks,
+such as a landing's serial step, or inside a run that holds a place, has no limit of its own.
+The gate comes before the lock, as in a landing, so no run waits for a place or the load while
+it holds the lock that a landing which holds a place waits for.
 
 A wait for the lock that may lend its place lends it while it waits, and takes the lock and its
 place back at one moment (`checks_lend.py`): a `lem serial` that holds its own place, one that a
@@ -102,7 +105,7 @@ def named(stream: IO[str], line: str) -> None:
 
 def ran(folder: Path, words: Sequence[str]) -> int:
     """Run the command under the lock of the repository `folder` is in, after the gate
-    (`gated`), and give its exit."""
+    (`gated`), and give its exit, `checks_group.LIMITED` past its limit."""
     command = words_of(words)
     workspace = places.workspace(folder)
     guard.writable(workspace.state)
@@ -117,7 +120,9 @@ def ran(folder: Path, words: Sequence[str]) -> int:
                 os.environ, workspace, fence_run.slug_of(os.environ)
             ),
         ):
-            code = checks_group.exited(command)
+            code = checks_group.exited(
+                command, limit=fence_run.limit_of(os.environ), name="lem serial"
+            )
     return code if code >= 0 else checks_group.SIGNALLED - code
 
 

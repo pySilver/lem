@@ -123,7 +123,8 @@ def denied(load: float, start: float, slots: int, offer: str) -> str:
     reason = (
         f"{held}, so a test run of a task's agent goes through `lem fence -- `: run "
         f"`{offer}`. It waits {waits}, behind no landing, then gives the test's own "
-        "output and exit code. When it may wait, run it as a background command and work on "
+        "output and exit code; past 30 minutes Lem stops the test, and the exit is 124. "
+        "When it may wait, run it as a background command and work on "
         "meanwhile; a stop of the background command ends the wait."
     )
     decision = {

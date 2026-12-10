@@ -9,9 +9,10 @@ whose wait began first, then by the task and the repository, so that every run r
 first. A run starts when it is first of its kind, a place of its kind is free, and the load is
 under the start number. With a nonzero start number, a landing also waits until a minute after the
 last landing started (`checks_spacing.py`). A run holds its place until it ends or lends it while
-it waits for the serial lock (`app/landing/checks_lend.py`). If the wait is killed, the returned
-place can put the count over its limit. The gate admits no new run while the count is at or above
-its limit.
+it waits for the serial lock (`app/landing/checks_lend.py`); a test run that an agent started
+ends at its time limit of 30 minutes (`app/landing/checks_group.py`). If the wait is killed,
+the returned place can put the count over its limit. The gate admits no new run while the count
+is at or above its limit.
 """
 
 from typing import Literal
