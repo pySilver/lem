@@ -6,11 +6,10 @@ The wait finds the place it lends, its own or that of its nearest ancestor that 
 under the hold of `load.lock`, holds the file `lent/N.lock` in the folder of that place's count
 for its wait, with the lend in it. A line of `places.log` says the lend (`act` "free", `lend`
 "lend"), and a landing's journal says the wait (`serial` "wait"), which the board says as a wait
-for the tests that run one at a time. The wait looks every `LOOK` seconds under the same hold:
-when the serial lock is free and the places that the others hold are fewer than the count, it
-takes the lock with a try and ends its lend at that one moment, with no look at the load, which
-it passed at its start (`act` "take", `lend` "return"; the journal's `serial` "end"). With no
-place to lend, the wait blocks on the lock, as before.
+for the tests that run one at a time. The wait looks every `LOOK` seconds under the same hold.
+When it can return, it takes the lock with a try and ends its lend at that one moment, with no
+look at the load, which it passed at its start (`act` "take", `lend` "return"; the journal's
+`serial` "end"). With no place to lend, the wait blocks on the lock, as before.
 
 The lend's `flock` goes with its process, so a stop or a kill of the wait ends the lend, and the
 holder's place counts as held again, also while another run holds the file it took: the machine
@@ -61,7 +60,7 @@ class Lend:
             at=clock.of_seconds(self.lender.gauges.clock()),
             act="free",
             place=self.lent.place,
-            held=checks_lent.counted(self.folder)[0],
+            held=checks_lent.counted(self.folder, slots).held,
             places=slots,
             kind="test" if self.folder.name == checks_place.TESTS else "landing",
             task=self.lender.task,
@@ -74,13 +73,11 @@ class Lend:
         return self
 
     def back(self, serial: TextIOWrapper) -> bool:
-        """One look under the hold of `load.lock`: when the others hold fewer places than the
-        count and the serial lock is free, take the lock with a try and end the lend at that one
-        moment; whether it did."""
+        """One look under the hold of `load.lock`: when the count admits the return, try to
+        take the serial lock and end the lend at that one moment; whether it did."""
         with locks.held(self.home / checks_gate.LOCK):
             slots = checks_gate.levels_of(self.home)[1]
-            others = checks_lent.counted(self.folder, self.lent)[0]
-            if slots and others >= slots:
+            if not checks_lent.counted(self.folder, slots).admits(self.lent):
                 return False
             if not locks.taken(serial):
                 return False
@@ -106,7 +103,7 @@ class Lend:
             held.line,
             at=clock.of_seconds(self.lender.gauges.clock()),
             act="take",
-            held=checks_lent.counted(self.folder)[0],
+            held=checks_lent.counted(self.folder, slots).held,
             places=slots,
             lend="return",
         )

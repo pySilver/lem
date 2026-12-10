@@ -8,7 +8,8 @@ import fcntl
 import json
 import os
 import subprocess
-from dataclasses import dataclass, field
+from contextlib import ExitStack
+from dataclasses import dataclass, field, replace
 from datetime import UTC, datetime
 from typing import IO, TYPE_CHECKING
 
@@ -291,9 +292,51 @@ def test_of_two_lends_on_one_lock_only_the_oldest_reserves_its_place(
     second = checks_lent.Lent(
         pid=2, place=2, holder=PID_B, lock=str(machine.lock), since=2.0
     )
-    assert checks_lent.reserved((second, first)) == frozenset({1})
+    assert checks_lent.reserved((second, first), 2) == frozenset({1})
     machine.hold("browser", machine.lock)
-    assert checks_lent.reserved((second, first)) == frozenset()
+    assert checks_lent.reserved((second, first), 2) == frozenset()
+
+
+@pytest.mark.parametrize(("waits", "slots"), [(3, 2), (2, 1)])
+def test_returns_on_different_free_locks_share_only_the_available_places(
+    machine: Machine, waits: int, slots: int
+) -> None:
+    queued = machine.gate(LANDING_D)
+    with ExitStack() as cleanup:
+        cleanup.callback(queued.left)
+        pending = []
+        for number in range(1, waits + 1):
+            name = f"serial-{number}"
+            lock = machine.repo / f"repo-{number}" / checks_serial.LOCK
+            assert machine.room() == checks_line.Room(places=2, held=0)
+            machine.place(f"landing-{number}", number, PID_A + number)
+            machine.hold(name, lock)
+            lender = machine.lender(PID_A + number, [])
+            gauges = replace(lender.gauges, clock=lambda number=number: SINCE + number)
+            lend = checks_lend.lent(machine.home, lock, replace(lender, gauges=gauges))
+            assert lend is not None
+            cleanup.callback(lend.ended)
+            serial = cleanup.enter_context(lock.open("a+", encoding="utf-8"))
+            pending.append((lend, serial))
+
+        (machine.home / "machine.toml").write_text(
+            f"[load]\nstart = 40\nslots = {slots}\n"
+        )
+        for number in range(1, waits + 1):
+            machine.free(f"serial-{number}")
+        assert queued.looked(machine.home).reason == "place"
+        last_lend, last_serial = pending[-1]
+        assert not last_lend.back(last_serial)
+        last_lock = machine.repo / f"repo-{waits}" / checks_serial.LOCK
+        with locks.tried(last_lock) as probe:
+            assert probe is not None
+
+        for number, (lend, serial) in enumerate(pending, start=1):
+            assert lend.back(serial), f"return {number} has a free lock and a place"
+            serial.close()
+            machine.free(f"landing-{number}")
+        assert queued.looked(machine.home).go
+        queued.freed()
 
 
 # A wait that ends another way: the lend goes with its process, and the place counts as held
@@ -345,6 +388,12 @@ def test_a_lend_whose_landing_was_killed_counts_for_nothing(machine: Machine) ->
         assert landing_c.place is not None
         assert landing_c.place.line.place == 2
         assert machine.room() == checks_line.Room(places=2, held=2)
+        machine.free("browser")
+        with machine.lock.open("a+", encoding="utf-8") as serial:
+            assert not lend.back(serial)
+            assert machine.browser_free()
+            landing_c.freed()
+            assert lend.back(serial)
     finally:
         landing_c.freed()
         lend.ended()

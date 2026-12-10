@@ -141,20 +141,17 @@ flowchart TD
      decision 14). The release before globs
      `places/*.lock` only, so it sees no lend and counts the place as held: it waits longer and
      never passes its count.
-   - **The count** (question 1). `room` counts a place as held when its file is held and no live
-     lend names it. A take takes the first free file of `1 … places + live lends`: a number is a
-     file's name, and the count is the rule. So landing C takes the file `places/3.lock` while
-     B's landing still holds `places/2.lock` and B's wait lends it.
-   - **The return reserves its place** (question 3, decision 14). Of the lends that name one
-     serial lock, only the oldest (by the moment its lend began) reserves: at each look of
-     another run, under the hold of `load.lock`, that lend counts as held while its serial lock
-     is free (the look tries that lock as `holders` tries a place), so a place that frees while
-     B's lock is free goes to B: D reads "2 of 2 are held" and waits. The other lends on that
-     lock reserve nothing, so no two lends wait for each other. B's wait looks every `LOOK`
-     seconds under the same hold: when the serial lock is free and the places held by the others
-     (B's own not counted) are fewer than `places`, it takes the serial lock with a try and ends
-     its lend at that one moment, with no look at the load (it passed the load gate at its
-     start). In criterion 3, step 6, A ends while C runs: the others hold 1 of 2, and B goes on.
+   - **The count** (question 1). A place is active when its file is held and no live lend names
+     it. `room` counts active places and reservations for returns. A take takes the first free
+     file of `1 … places + live lends`: a number is a file's name, and the count is the rule.
+     So landing C takes `places/3.lock` while B's landing holds `places/2.lock` and B's wait
+     lends it.
+   - **The return reserves its place** (question 3, decision 14). Under `load.lock`, the oldest
+     live lend on each free serial lock can reserve a place. Those lends get the places that
+     active runs leave free, oldest first. So when A ends while C runs, B gets the free place:
+     D reads "2 of 2 are held" and waits. B's wait looks every `LOOK` seconds under the same
+     hold. With a reservation it takes the serial lock with a try and ends its lend at that one
+     moment, with no look at the load (it passed the load gate at its start).
    - **A wait that ends another way** (question 1). The lend's `flock` goes with its process, so a
      stop or a kill of the wait ends the lend, and the holder's place counts as held again, also
      while C holds the file it took: the machine counts 3 held of 2 until a run ends, and no run

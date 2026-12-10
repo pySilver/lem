@@ -9,13 +9,14 @@ goes free, the lend counts for nothing, and the run that takes the file is count
 a kind is each held place file that no live lend gives away; a take takes the first free file of
 `1 ... places + live lends`, so a number is a file's name, and the count is the rule.
 
-Of the live lends on one serial lock, the oldest reserves its place while that lock is free: it
-counts as held, so a place that frees then goes back to the run that lent it before any run in
-the line. The others on that lock reserve nothing, so no two lends wait for each other. The
-release before globs `places/*.lock` only, so it sees no lend, and counts a lent place as held:
-it waits longer, and never passes its count.
+Only the oldest live lend on each free serial lock can reserve a place. Those lends reserve
+in order of age, up to the number of places that active runs leave free. Their reservations
+count as held before a run in the line can start. The release before globs `places/*.lock`
+only, so it sees no lend, and counts a lent place as held: it waits longer, and never passes
+its count.
 """
 
+from itertools import islice
 from operator import attrgetter
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -30,8 +31,8 @@ if TYPE_CHECKING:
 
 FOLDER = "lent"
 LOCK = ".lock"
-# The order of the lends on one lock: the lend that began first, then the lower process id.
-BEGAN = attrgetter("since", "pid")
+# The lend that began first, then the lower process id and place number.
+BEGAN = attrgetter("since", "pid", "place")
 
 
 class Lent(Frozen, frozen=True, kw_only=True):
@@ -44,6 +45,29 @@ class Lent(Frozen, frozen=True, kw_only=True):
     holder: int
     lock: str
     since: float
+
+
+class Count(Frozen, frozen=True, kw_only=True):
+    """The limit, active places, live lends, and reservations of one kind at a look."""
+
+    slots: int
+    active: int
+    lends: tuple[Lent, ...]
+    reservations: frozenset[int]
+
+    @property
+    def held(self) -> int:
+        """The places that a run in the line cannot take."""
+        return self.active + len(self.reservations)
+
+    def admits(self, lent: Lent) -> bool:
+        """A live lend needs a reservation. A wait whose holder died can still finish when
+        a place remains free after the live returns reserve theirs."""
+        if not self.slots:
+            return True
+        if lent in self.lends:
+            return lent.place in self.reservations
+        return self.held < self.slots
 
 
 def numbered(folder: Path) -> dict[int, int]:
@@ -85,26 +109,29 @@ def free(lock: Path) -> bool:
         return False
 
 
-def reserved(lends: Iterable[Lent]) -> frozenset[int]:
-    """The places that the oldest live lend on each serial lock reserves, while that lock is
-    free."""
+def reserved(lends: Iterable[Lent], capacity: int) -> frozenset[int]:
+    """The oldest live lend on each free lock, up to the capacity, in order of age."""
     oldest: dict[str, Lent] = {}
     for lent in sorted(lends, key=BEGAN):
         oldest.setdefault(lent.lock, lent)
     firsts = oldest.values()
-    return frozenset(first.place for first in firsts if free(Path(first.lock)))
+    eligible = (first.place for first in firsts if free(Path(first.lock)))
+    return frozenset(islice(eligible, capacity))
 
 
-def counted(folder: Path, mine: Lent | None = None) -> tuple[int, int]:
-    """The places of `folder` held now, and its live lends: each held place file that no live
-    lend gives away, but the place of `mine`, a live lend of the caller's, which the caller
-    does not count."""
+def counted(folder: Path, slots: int) -> Count:
+    """Count active places and reserve room for returns, under `load.lock`. With no limit
+    every eligible return has room."""
     files = numbered(folder)
     lends = live(folder, files)
-    given = {lent.place for lent in lends}.difference(reserved(lends))
-    own = mine.place if mine is not None and mine in lends else None
-    held = [number for number in files if number not in given and number != own]
-    return len(held), len(lends)
+    active = len(files) - len({lent.place for lent in lends})
+    capacity = max(slots - active, 0) if slots else len(lends)
+    return Count(
+        slots=slots,
+        active=active,
+        lends=lends,
+        reservations=reserved(lends, capacity),
+    )
 
 
 def placed(

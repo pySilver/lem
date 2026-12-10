@@ -14,8 +14,8 @@ place free: the smaller failure of the two. The release before reads `places/*.l
 the test runs' places are out of its sight, and it counts the landings' places as it did.
 
 A run that waits for the repository's serial lock may lend its place for that wait
-(`checks_lend.py`): the count of a kind is its held place files that no live lend gives away,
-and a take takes the first free file of `1 ... places + live lends` (`checks_lent.py`).
+(`checks_lend.py`): the count of a kind includes active runs and reservations for returns.
+A take takes the first free file of `1 ... places + live lends` (`checks_lent.py`).
 
 A call is inside a run that holds a place when one of the processes above it holds one of
 either count (`inside`): a landing's `lem serial`, a fence's `lem serial`, a worker two levels
@@ -90,7 +90,7 @@ class Held:
         self.stream.truncate()
         self.stream.write(str(os.getpid()))
         self.stream.flush()
-        held, _ = checks_lent.counted(folder)
+        held = checks_lent.counted(folder, self.line.places).held
         every = holders(home / FOLDER, home / FOLDER / TESTS)
         outside = checks_outside.counted(Path(self.line.repo), every)
         self.line = msgspec.structs.replace(
@@ -104,7 +104,7 @@ class Held:
         of its kind held after it."""
         self.stream.close()
         test = self.line.kind == "test"
-        held, _ = checks_lent.counted(folder_of(home, test=test))
+        held = checks_lent.counted(folder_of(home, test=test), places).held
         free = msgspec.structs.replace(self.line, at=at, act="free", places=places)
         self.logged(home, msgspec.structs.replace(free, held=held, outside=0))
 
@@ -137,11 +137,11 @@ def holders(*folders: Path) -> tuple[int, ...]:
 
 def room(home: Path, places: int, *, test: bool) -> checks_line.Room | None:
     """The places of one kind (`test`, the test runs'; else the landings') and how many are
-    held now, each held file that no live lend gives away (`checks_lent.counted`), under the
-    hold of `load.lock`; None when the machine counts none."""
+    held or reserved for returns (`checks_lent.counted`), under the hold of `load.lock`;
+    None when the machine counts none."""
     if not places:
         return None
-    held, _ = checks_lent.counted(folder_of(home, test=test))
+    held = checks_lent.counted(folder_of(home, test=test), places).held
     return checks_line.Room(places=places, held=held)
 
 
@@ -154,7 +154,7 @@ def taken(home: Path, places: int, line: Logged) -> Held | None:
         return None
     folder = folder_of(home, test=line.kind == "test")
     folder.mkdir(parents=True, exist_ok=True)
-    _, lent = checks_lent.counted(folder)
+    lent = len(checks_lent.counted(folder, places).lends)
     for number in range(1, places + lent + 1):
         path = folder / f"{number}{LOCK}"
         fence.inside_test_root(path)
