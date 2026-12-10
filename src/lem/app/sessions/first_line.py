@@ -46,16 +46,32 @@ class FirstLine(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 def ended(task: Task) -> FirstLine | None:
     """How the wait ends by the task's record now, or None while it waits."""
     slug = task.slug
-    if isinstance(task.hold, OwnerHold) and task.hold.on == "request":
-        why = (
-            f"{slug} waits for the owner's answer to the one question of its read; its first "
-            "line comes with his answer, in its own session"
-        )
-        return FirstLine(task=slug, say=None, why=why)
+    held = owner_why(task)
+    if held is not None:
+        return FirstLine(task=slug, say=None, why=held)
     if task.shape is not None and task.night is None:
         return FirstLine(task=slug, say=line_of(task))
     why = ended_why(task)
     return None if why is None else FirstLine(task=slug, say=None, why=why)
+
+
+def owner_why(task: Task) -> str | None:
+    """Why no line comes while the read waits for the owner, or None when it does not: the
+    read writes its shape and the hold in one write, so a held task has a shape already."""
+    slug = task.slug
+    if not isinstance(task.hold, OwnerHold):
+        return None
+    if task.hold.on == "request":
+        return (
+            f"{slug} waits for the owner's answer to the one question of its read; its first "
+            "line comes with his answer, in its own session"
+        )
+    if task.hold.on == "order":
+        return (
+            f"{slug} waits for the owner's order, since his words name no open task Lem can "
+            "tell; its first line comes with his answer, in its own session"
+        )
+    return None
 
 
 def ended_why(task: Task) -> str | None:
@@ -67,11 +83,6 @@ def ended_why(task: Task) -> str | None:
     if parked or task.status in ENDED:
         state = "parked" if parked else task.status
         return f"{slug} is {state} before its first line, so there is no line to say"
-    if isinstance(task.hold, OwnerHold) and task.hold.on == "order":
-        return (
-            f"{slug} waits for the owner's order, since his words name no open task Lem can "
-            "tell; its first line comes with his answer, in its own session"
-        )
     return None
 
 

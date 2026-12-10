@@ -174,12 +174,51 @@ def test_an_order_that_fits_no_task_holds_the_task_for_the_owners_answer(
     assert (task.status, task.after, task.order) == ("shaping", (), ORDER)
 
 
+def test_the_session_he_typed_in_says_no_line_while_the_order_waits_for_him(
+    tmp_path: Path,
+) -> None:
+    """Criterion 4: while the order waits for the owner, the session where he typed the request
+    says no first line, and says why."""
+    where = workspace(tmp_path)
+    made(where, SLUG, status="shaping", **AUTONOMOUS)
+    shape.shaped(where.checkout, SLUG, SHAPE, Queue(order=ORDER))
+    found = other_session.ended(read(where, SLUG).task)
+    assert found is not None
+    assert found.say is None
+    assert found.why is not None
+    assert "waits for the owner's order" in found.why
+
+
+def test_his_answer_at_the_open_queues_the_task_after_the_task_he_named(
+    tmp_path: Path,
+) -> None:
+    """Criterion 2: the task's read with `--after` the task he named at the open, and his
+    order, queues it after that task and keeps his order, and each first line names that
+    task."""
+    where = workspace(tmp_path)
+    made(where, BEFORE, status="building")
+    made(where, SLUG, status="shaping", **AUTONOMOUS)
+    shape.shaped(where.checkout, SLUG, SHAPE, Queue(after=(BEFORE,), order=ORDER))
+    task = read(where, SLUG).task
+    assert (task.status, task.after, task.order, task.hold) == (
+        "queued",
+        (BEFORE,),
+        ORDER,
+        None,
+    )
+    assert task.shape is not None
+    assert task.shape.first_line is not None
+    assert f"It waits for {BEFORE}" in task.shape.first_line
+    line = other_session.line_of(task)
+    assert f"It waits for {BEFORE}, and starts when that task lands" in line
+
+
 def test_his_answer_that_names_a_task_queues_it_and_keeps_his_order(
     tmp_path: Path,
 ) -> None:
-    """Criteria 2 and 4: the read again with `--after` the task he named, and the same
-    `--order`, lifts the hold, queues the task after that task and keeps his order; his first
-    line in the session where he typed the request names that task."""
+    """Criterion 4, his reply that names a task: the read again with `--after` the task he
+    named, and the same `--order`, lifts the hold, queues the task after that task and keeps
+    his order; his first line in the session where he typed the request names that task."""
     where = workspace(tmp_path)
     made(where, BEFORE, status="building")
     made(where, SLUG, status="shaping", **AUTONOMOUS)
@@ -197,7 +236,8 @@ def test_his_answer_that_names_a_task_queues_it_and_keeps_his_order(
 
 
 def test_his_no_order_lets_the_task_go_on_with_no_wait(tmp_path: Path) -> None:
-    """Criterion 4: his "no order" is the read again with no `--order`, which lifts the hold."""
+    """Criterion 4, his reply "no order": the read again with no `--order`, which lifts the
+    hold."""
     where = workspace(tmp_path)
     made(where, SLUG, status="shaping", **AUTONOMOUS)
     shape.shaped(where.checkout, SLUG, SHAPE, Queue(order=ORDER))
