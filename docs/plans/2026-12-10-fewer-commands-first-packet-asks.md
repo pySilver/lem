@@ -95,8 +95,19 @@ Size: full, because it removes nine commands and words of the owner with their c
    is `"squash"` by default", stays.
 3. **The asks of the start, in the app.** Serves criteria 1, 3, 5, 6 and 11. `lem waiting`
    prints a `say`: one line for each thing that waits, in the board's order, the task's name, what
-   waits, and the task's session or its Inbox thread where he answers (`src/lem/model/owner/inbox_line.py`
-   names a thread), or "Nothing waits for you." when `count` is 0. The read of the
+   waits (the thing's `verb` as `src/lem/app/owner/stacks.py:thing_of` gives it, unchanged, so
+   "Check the pull request on GitHub" of `src/lem/model/owner/verbs.py:merge_verb` stays as it
+   is), and where he acts, by the thing's `kind` and the rule of `SKILL.md` that each question
+   has one place: `criteria`, `held` and an interview in the task's session, named by the task;
+   `breaker` and `plan` in the task's Inbox thread, by the link of
+   `src/lem/model/owner/inbox_line.py` (`BOARD/inbox/SLUG`, or "the thread of SLUG" with no
+   board's address); `review` and `merge` at the pull request's address; `session` and `stopped`
+   by the command of its entry (`lem session open SLUG --why dead` or `--why stopped`), and
+   `after_dropped` and `blocked` by the words their entries carry today. The list says when it is
+   not whole: the line of `sessions.said` when `sessions.known` is false, and the line of
+   `forge.said` when it is there, each after the rows. "Nothing waits for you." is the `say` only
+   when `count` is 0 and both facts are known; with `count` 0 and either one unknown, the `say` is
+   "Nothing that Lem can see waits for you." and that fact's line. The read of the
    request records his answer to the stop after the plan: `lem task read` takes `--plan-only` or
    `--build`, one Click flag pair (refused for an autonomous task, as `lem task open` refuses
    `--plan-only`). `--plan-only` sets `plan_only`; `--build` clears `plan_only` and
