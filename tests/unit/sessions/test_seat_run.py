@@ -8,6 +8,7 @@ import pytest
 
 from lem.adapters import seat_command, seat_process, seat_profile, seat_reply
 from lem.cli.seat import run as seat_cli
+from lem.hooks import corrections
 from lem.kernel.errors import Refusal
 from lem.ports.harness import Seat
 
@@ -163,3 +164,36 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> N
     ]
     reader = seat_command.claude(seat, seat_command.Access())
     assert "--safe-mode" not in reader
+
+
+def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The child runs Lem's correction hook, which reads its prompt as a turn; the brief opens
+    with the builder's rules, which that hook alone would send as typed words."""
+    brief = "---\nname: lem-builder\n---\nBuild the task."
+    assert corrections.typed(brief)
+    sent: list[str] = []
+
+    def called(
+        words: list[str], cwd: Path, environ: dict[str, str], prompt: str
+    ) -> bytes:
+        sent.append(prompt)
+        return msgspec.json.encode(
+            {
+                "type": "result",
+                "subtype": "success",
+                "is_error": False,
+                "session_id": THREAD,
+                "result": "built",
+            }
+        )
+
+    monkeypatch.setattr(seat_process, "call", called)
+    seat = Seat(agent="claude", model="opus", effort="high")
+    reply = seat_process.run(
+        seat, tmp_path, brief, access=seat_command.Access(reach=REACH)
+    )
+    assert reply.text == "built"
+    assert brief in sent[0]
+    assert not corrections.typed(sent[0])

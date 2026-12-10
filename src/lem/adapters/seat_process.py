@@ -18,6 +18,8 @@ if TYPE_CHECKING:
 
 
 type Environment = dict[str, str]
+# The tag around the prompt of a Claude child (`lems`).
+TAG = "lem-brief"
 
 
 class Server(Frozen, frozen=True, kw_only=True):
@@ -102,6 +104,14 @@ def run(
         return execute(seat, cwd, prompt, access, environ)
 
 
+def lems(prompt: str) -> str:
+    """A Claude child's prompt, in a tag of Lem's. Its hooks run, Lem's correction hook too,
+    and that hook sends no prompt that opens with `<`, the form of a text an agent's machinery
+    puts into a user turn (`hooks/corrections.INJECTED`): so a worker's brief is never taken
+    for the owner's words. A Codex child runs with its hooks off."""
+    return f"<{TAG}>\n{prompt}\n</{TAG}>"
+
+
 def execute(
     seat: Seat, cwd: Path, prompt: str, access: Access, environ: Environment
 ) -> seat_reply.Reply:
@@ -112,7 +122,7 @@ def execute(
             reply = seat_reply.codex(call(words, cwd, environ, prompt))
         elif seat.agent == "claude":
             words = claude(seat, access)
-            reply = seat_reply.claude(call(words, cwd, environ, prompt))
+            reply = seat_reply.claude(call(words, cwd, environ, lems(prompt)))
         else:
             raise seat_reply.refused(f"there is no harness for {seat.agent!r}")
     except msgspec.DecodeError as error:
