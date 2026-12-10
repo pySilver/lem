@@ -1,11 +1,12 @@
 """The merge after the owner's stop answer waits for the merge agent's read
-(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2; criteria 1, 3 and 5): the
+(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2; criteria 1 and 3): the
 approval that his answer "merge with the findings filed" granted stands only while the merge
 agent's newest settled read of the proposed tip says merge and no earlier read of it called him
 (`merge_approval_keys.merge_read`), and every reader of an approval asks that one rule: the
 board's server merges it in his name on a read that says merge, and a read that calls him holds
 it, so the merge question comes to him, the merge line passes the task by and a moved base sends
-it to no new round. An approval of any other act keeps today's rule. The merge agent's facts
+it to no new round, in a task that runs with the owner too. An approval of any other act keeps
+today's rule. The merge agent's facts
 name his answer, the reasons it listed and each must-fix he accepted with its item."""
 
 from typing import TYPE_CHECKING
@@ -27,9 +28,7 @@ from lem.model.task import merge_mark
 from lem.records.landing.record import Landing
 from unit.landing.merges import BY_MERGER, MOVED
 from unit.landing.merges import opened as open_task
-from unit.landing.test_review_stop import SLUG, at
-from unit.landing.test_review_stop_front import approved, named
-from unit.landing.test_stop_list import (
+from unit.landing.notes_in_order import (
     DECIDED,
     MUST_FIX,
     UNAPPROVED,
@@ -39,6 +38,8 @@ from unit.landing.test_stop_list import (
     opened,
     stopped_alone,
 )
+from unit.landing.test_review_stop import SLUG, at
+from unit.landing.test_review_stop_front import approved, named
 from unit.landing.test_stop_merge import (
     AFTER,
     ANSWERED,
@@ -69,6 +70,15 @@ def approved_alone() -> Record:
     standing = (proposal.landing or Landing()).standing
     assert standing is not None
     assert standing.by_act == merge_approval_keys.STOP_ANSWER
+    return proposal
+
+
+def owner_answered() -> Record:
+    """The task of PR 242, run with the owner, stopped at round 3, merged on his answer and
+    proposed: his approval from the answer is on record, and no merge agent read the proposed
+    tip yet."""
+    proposal = opened(answered(stopped(TIP)), after_items())
+    assert (proposal.landing or Landing()).standing is not None
     return proposal
 
 
@@ -103,11 +113,19 @@ def test_criterion_1_his_stop_answer_s_approval_stands_once_the_merge_agent_s_re
 
 
 def test_criterion_3_a_read_that_calls_him_holds_his_stop_answer_s_approval() -> None:
+    record = owner_answered()
+    now = facing()
+    assert merge_approval.stands(merge_read(record, "call"), now).standing is None
+    # a later read that says merge does not undo an earlier read's call of the same tip
+    again = merge_read(merge_read(record, "call"), "merge", minute=21)
+    assert merge_approval.stands(again, now).standing is None
+
+
+def test_a_read_that_calls_him_holds_the_approval_with_its_why() -> None:
     record = approved_alone()
     now = facing()
     called = merge_approval.stands(merge_read(record, "call"), now)
     assert (called.standing, called.why) == (None, merge_approval_keys.CALLED)
-    # a later read that says merge does not undo an earlier read's call of the same tip
     again = merge_read(merge_read(record, "call"), "merge", minute=21)
     assert merge_approval.stands(again, now).why == merge_approval_keys.CALLED
 
@@ -125,10 +143,8 @@ def test_an_approval_of_another_act_stands_with_no_read_and_on_a_call() -> None:
     assert merge_approval.stands(merge_read(board, "call"), now).standing is not None
 
 
-def test_criterion_5_with_the_owner_a_merge_read_stands_and_his_later_word_holds_it() -> (
-    None
-):
-    record = merge_read(opened(answered(stopped(TIP)), after_items()), "merge")
+def test_with_the_owner_a_merge_read_stands_and_his_later_word_holds_it() -> None:
+    record = merge_read(owner_answered(), "merge")
     now = facing()
     assert merge_approval.stands(record, now).standing is not None
     heard = his_word(record, at(30))
@@ -145,7 +161,7 @@ def test_criterion_1_the_board_s_server_merges_it_in_his_name_on_a_merge_read() 
 
 
 def test_criterion_3_a_call_gives_the_merge_to_the_owner_on_his_word() -> None:
-    due = merge.due(merge_read(approved_alone(), "call"), facing())
+    due = merge.due(merge_read(owner_answered(), "call"), facing())
     assert (due.step, due.by, due.standing) == ("merge", "owner", False)
     assert "--standing" not in due.why
     assert due.why.startswith("the owner merges it: ")

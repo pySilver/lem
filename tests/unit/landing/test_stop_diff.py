@@ -1,5 +1,5 @@
 """The change the owner answers at the review's stop
-(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 3; criterion 2): the command
+(`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 3): the command
 that writes the stop's hold writes the diff of the commit its round reviewed against the base
 into the task's folder, `lem land stop` when it is not there, and the stop's one line in the
 session names that commit and the diff's path, so that an answer typed in the session has the
@@ -45,7 +45,7 @@ def line_of(tip: str, path: Path) -> str:
     )
 
 
-def test_criterion_2_the_record_of_the_round_that_stops_writes_the_diff_its_line_names(
+def test_the_diff_of_the_stop_s_round_is_written_and_the_stop_s_line_names_it(
     tmp_path: Path,
 ) -> None:
     git, made = landed(tmp_path)
@@ -66,7 +66,7 @@ def test_criterion_2_the_record_of_the_round_that_stops_writes_the_diff_its_line
     assert said == line_of(made.tip, path)
 
 
-def test_criterion_2_lem_land_stop_writes_the_diff_that_is_not_there_and_names_it(
+def test_lem_land_stop_writes_the_diff_that_is_not_there_and_names_it(
     tmp_path: Path,
 ) -> None:
     git, made = landed(tmp_path)
