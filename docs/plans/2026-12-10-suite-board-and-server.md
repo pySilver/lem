@@ -279,3 +279,68 @@ is read from the response the stream builds, or from a run whose interval the te
   browser part (`suite-board-in-the-browser`) holds them as BR2 and BR7.
 - A real listener, a real tailnet and a real Funnel: the door's cases build the requests; the
   journeys of `tests/journeys/test_server.py` start a real server each night.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex `gpt-6.2-sol` at `high` (its status line: "GPT 6.2 Sol
+high"), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, one reviewer, no stand-in; the
+defender, Claude Opus 5.5 at `high` (its status line: "Opus 5.5 high"). Two families. Seven turns,
+eleven questions, all in the reviewer's first list; none raised after it. The turns are in the task
+directory's `talk-turns.md`.
+
+The list, as the reviewer numbered it, and how each ended:
+
+1. **C190 and decision 3: a resumed task's empty journal.** Repaired (`b0474fb03`, a root repair:
+   decision 3 reversed, decision 4 added). Held twice, so it closes as a design choice. The plan:
+   the fix of `blocks_of` is inside the criterion, since a C190 case without the resumed record
+   does not prove its criterion (`docs/rulings/rulings.md`, "The review, the pull request and the
+   merge": "a weaker test ... one that does not prove its criterion" is a must-fix, 2026-12-08,
+   2026-12-10). The reviewer: the shape says the part asks for no change of behavior, and that
+   ruling does not say which task repairs a defect of the product; the choice is this part's fix
+   or a separate fix before C190 is claimed. Step 5 of `stages/plan.md` takes it.
+2. **C201: which load rule the part covers.** Repaired (`56e4fe355`: kept tests, no new case).
+   Held: `test_two_counts.py:141` never fills a count of its own kind; `:158` does. No second
+   repair, so it closes as a design choice; step 5 takes it.
+3. **C191 and decision 2: the red runs.** Repaired (`6725a4031`). Held: `read` refuses `..` by its
+   check of a leading `.` before `inside` runs, so the red run of `..` stays green; and decision 2
+   keeps `/note.html` as a known exception to the row's words. A design choice; step 5 takes it.
+4. **X091 with X093: a real update.** Repaired (`f4842d824`). Closed; settled by the two, not
+   checked by the review.
+5. **C187: the Shield's wire.** Repaired (`c39d8287a`). Closed; settled by the two, not checked by
+   the review.
+6. **C200: both parts of the wake rule.** Repaired (`e00ab9c80`); held; refuted with
+   `conflict.py:103` (the wake is keyed on `proposed.at`); held again: the kept test at
+   `test_wakes.py:177` proves once per proposal, and the row says once per head. A design choice:
+   C200 follows the code's rule of one wake for each proposal, or keeps the head as the unit. Step
+   5 takes it.
+7. **C189 and decision 1: the route test across the sync.** Repaired (`0e8b29b07`). Held: after
+   the sync the table still allows POST at `/api/busy`, so a write route put back there passes. A
+   design choice; step 5 takes it.
+8. **C193: a red run that hangs.** Repaired (`0bb7b4a32`). Closed, a layer over task 2's C193
+   case: the bound of 10 seconds ends a case whose event never comes. Settled by the two, not
+   checked by the review.
+9. **X094: the server's start.** Repaired (`49bf24370`). Held: `monkeypatch.setenv` leaves `HOME`,
+   `LEM_SERVE` and the rest of the environment, so "keeps only `PATH`" is false as written. A
+   design choice; step 5 takes it.
+10. **X086: which Inbox fault.** Repaired (`f294847b9`, decision 5, at the cause). Held: a
+    `RuntimeError` with no message gives an empty line, which `pages/joined.py:with_addons` drops,
+    and the catch loses the traceback that `turns.kept_up` logs today; `seams.attempt` records the
+    error's type and logs its traceback. A design choice; step 5 takes it.
+11. **C192: the Inbox thread's link.** Repaired (`29e610fc6`). Closed; settled by the two, not
+    checked by the review.
+
+Mechanisms a repair added: decision 5, the catch of any `Exception` in
+`addons/inbox/schedule.py:problem_of`, which sits on that function's catch list (existing code, no
+ruling or criterion); the reviewer's word: at the cause, and held for its line and its log
+(question 10). The bound of 10 seconds of C193's stream reads, which sits on task 2's C193 case;
+the reviewer's word: a layer over that case, which stayed (question 8). No addition was refused as
+unpriced.
+
+What changed in the plan, by task: task 1, C187 on the board's own app (5), C189's table that
+does not require a route to exist (7), C190 with the resumed record and the Timeline's fix (1),
+C191's red runs for each input (3); task 2, C192's Inbox link (11), C193's reads under a bound
+(8); task 3, X086's two faults and the fix of `problem_of` (10), C200's kept test of a new
+proposal and a new case after a merge (6); task 4, C201 on kept tests with no new file (2), X091's
+row of the ruling and X093 over a real moved keg (4), X094 through `server.run` (9). Decisions:
+1 names main's changes row by row (7), 2 rests on decision 4 (3), 3 reversed (1), 4 and 5 new
+(1, 10).
