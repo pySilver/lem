@@ -112,9 +112,13 @@ flowchart TD
   ended the brainstorm"`. The task's session waits with `lem session wait SLUG --event decision
   --companion ID` (a `kind` of the journal, `DecisionNoted` in `src/lem/records/journal/task.py`;
   `--companion` alone is refused by `exactly_one` in `src/lem/cli/session/wait.py`, and `--until
-  held` ends at once under the interview's own hold). The task's session writes no decision
-  while it waits, and it logs the fallback's decision before the wait starts, so the first new
-  decision is the pick. Then it closes the companion (the harness part), and the interview's next
+  held` ends at once under the interview's own hold). The task's session logs the fallback's
+  decision before the wait starts. A new decision need not be the pick: the owner's careful word,
+  typed in another session, logs one too (`skills/lem/stages/correct.md`). So on each end of the
+  wait the task's session looks for the decision "the brainstorm's pick" in `lem decisions list
+  SLUG`: while there is none and the companion is there, it runs the same wait again (Lem's
+  decision 13, by the gate, after the plan talk's question 1). With the pick there, it closes the
+  companion (the harness part), and the interview's next
   question waits in the task's session, where he goes by his own click. A fresh task session
   (after a compaction or a dead session) tells the three cases apart from the record and the file:
   a decision "the brainstorm's pick" in `lem decisions list SLUG` means the brainstorm ended, and
