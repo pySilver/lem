@@ -182,10 +182,19 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    so in the session.
    The texts that a session follows say the new rule: `skills/lem/prompts/session.md` ("While the
    owner is needed", and the wake the task 3 sends), `skills/lem/harness/claude-code/ask-owner.md`,
-   `skills/lem/stages/interview.md`, `skills/lem/stages/new.md` and `skills/lem/SKILL.md`, where
-   each says that nothing of a talk goes to the Inbox when he leaves the Mac. Serves criteria 4, 5
+   `skills/lem/stages/interview.md`, `skills/lem/stages/new.md`, `skills/lem/SKILL.md`, and what
+   onboarding tells a new owner, `skills/lem/stages/init.md` ("The assumptions") and
+   `skills/lem/assets/handover.html`, where each says that nothing of a talk goes to the Inbox
+   when he leaves the Mac. Serves criteria 4, 5
    and 6. Files: `src/lem/app/asks/`, `src/lem/cli/ask/`, the stage texts named, unit tests.
-5. **The ruling and the documents.** Change the bullet "A question of a task has one place" of
+5. **The board links the thread of a moved ask.** A row that waits links to its thread in the
+   Inbox on the phone (the ruling "Lem's board is the monitor, and it is a view"), and today the
+   task's panel finds the thread only in the server's delivery entries
+   (`src/lem/board/views/panel/inbox.py`, `inbox_of`; `inbox_sent.py`, `sent_of`), which hold no
+   ask: so `inbox_of` also takes the thread of the receipt of the task's open Inbox ask when no
+   delivery entry names one. Serves criterion 4 on the board. Files: `src/lem/board/views/panel/`,
+   unit tests.
+6. **The ruling and the documents.** Change the bullet "A question of a task has one place" of
    `docs/rulings/rulings.md` to the rule of criterion 10, from his words in Part 6, with the day
    2026-12-07 kept and none added. Correct each docs page that says a talk never leaves the session:
    `docs/when-lem-needs-you.md` (lines 48, 61-62, 159), `docs/phone.md` (23-26, 68), `docs/board.md`
