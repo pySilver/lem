@@ -55,8 +55,9 @@ flowchart TD
    condition. Unit cases in `tests/unit/board/duties/test_wakes.py`, on the world of that file
    (`here.home` is Lem's home folder of the test): an open held while a live entry waits and given
    once on the tick after it leaves (criterion 1), a live session's wake held and sent once the
-   same way (criterion 2), and a file in the line whose lock no process holds, which holds no turn
-   (criterion 3). Serves criteria 1, 2 and 3.
+   same way (criterion 2), and for criterion 3 two inputs in one case: a file in the line whose lock
+   no process holds, which holds no turn, and a live entry whose `since` is a day before the tick's
+   moment, whose lock the test holds, which still holds the turn (an age limit fails it). Serves criteria 1, 2 and 3.
 2. **The panel says why a queued task waits.** On a queued task's panel, the line that says what
    it waits for (`src/lem/board/views/panel/waiting.py`, today "It starts after “TITLE” ends" for
    every queued task with an `after`) says "It starts when no checks or test runs wait on this
