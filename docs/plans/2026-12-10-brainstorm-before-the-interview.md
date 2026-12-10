@@ -1,0 +1,200 @@
+# A brainstorm before the interview
+
+careful: yes, because it reaches four of the owner's topics: it changes two bullets of his rulings
+(a brainstorm skill leaves "out of scope", and "lets brainstorm" starts it), it adds the seat
+`brainstorm` to the settings, the interview's first ask puts Lem's guess on a choice that is his,
+and it ships a new skill in the plugin.
+
+## Acceptance criteria
+
+Size: full, because it adds a skill, a seat, a question of the interview and a stage part, and changes two of the owner's rulings.
+
+1. In a task that runs with the owner, the first questions of the interview (Lem's questions on
+   the change before the acceptance criteria) add one, "Brainstorm first, or the interview?", with
+   Lem's guess first and one line on what each costs: "Brainstorm first" opens one more session
+   beside the task's, on the brainstorm's seat (Fable by default), for some minutes of talk before
+   the questions; "Interview" asks the questions on the thing as he typed it, in the task's
+   session. The guess is "Brainstorm first" when the ask names a result and no way to it, or a way
+   where several are possible, and "Interview" when it names the thing to build.
+   1. The owner types `/lem the export should show the gift notes`.
+   2. The first ask shows the question with "Brainstorm first" as Lem's guess.
+   3. The owner types `/lem add the column gift_note after notes in orders.csv` in another task.
+   4. Its first ask shows the question with "Interview" as Lem's guess.
+2. A task that Lem gives to one builder (the fast track) and a task that runs without the owner
+   get no brainstorm question and no brainstorm: `/lem the README says recieve` goes to its one
+   builder as before.
+3. When the owner keeps "Brainstorm first", the task's session names the brainstorm's session in
+   one line and says that the task waits for him there; a fresh agent talks with him, shows two to
+   four ways from the cheapest to the largest with "as you asked", "do nothing" and at least one
+   way of another kind among them, and he picks one; then the brainstorm's session ends, and the
+   interview's next question waits for him in the task's session.
+   1. The owner keeps "Brainstorm first" for the gift notes.
+   2. The task's session says in one line that the task waits for him in the session
+      `gift-notes-in-export · brainstorm`, which agterm's sidebar marks as waiting.
+   3. There, an agent on the brainstorm's seat reads the export code and asks what a person does
+      with the note.
+   4. It shows three ways: do nothing; the note printed on the packing slip, with no change to the
+      export; the note in each row of the export, as he asked.
+   5. He picks the packing slip, and `brainstorm.md` in the task directory, outside the
+      repository, holds the ways, his pick in his words and each way he refused with his why.
+   6. The brainstorm's session ends, and the interview's next question waits in the task's
+      session.
+4. After a brainstorm, the interview asks nothing that `brainstorm.md` answers, the owner's pick is
+   a direction that his criteria page shows and the plan follows, and the pull request names his
+   pick and each way he refused, one line each.
+   1. `brainstorm.md` says his result ("the packer reads the note when he packs the order") and
+      his pick ("the note on the packing slip").
+   2. The interview asks no question on why the notes are needed or for whom.
+   3. `directions.md` holds his pick in his words, his criteria page shows it among his
+      directions, and the lead's plan follows it.
+   4. The pull request says "the brainstorm's pick: the note on the packing slip", and one line
+      for each way he refused, with his why.
+5. The brainstorm seat is `claude/fable:high` unless one of Lem's settings files names another,
+   and the first file that names it wins: this machine's `.lem/settings.local.toml` for the
+   repository, then the repository's shared `.lem/settings.toml`, then the developer's own
+   `~/.config/lem/settings.toml`. A seat with another agent than Claude is refused by each command
+   that reads the file that names it, also inside a running task, with the reason that the
+   brainstorm runs in Claude Code only: `seats.brainstorm = "codex/gpt-6.2-astra:high"` is
+   refused, and it says that only the agent `claude` may sit there.
+6. When the brainstorm's agent gives an error as it starts, the brainstorm runs on the fallback
+   seat when that is a Claude seat, and says so; with no Claude fallback, the interview goes on
+   with no brainstorm; each of the two ends is a decision of Lem's, which the board's task panel
+   and the pull request show.
+   1. Fable answers "model not available" as the brainstorm starts.
+   2. The brainstorm starts again on `claude/opus:high`, the fallback, and its first line says
+      that Opus runs it in place of Fable.
+   3. In a project whose fallback is `false` or a Codex seat, the task's session says in one line
+      that no brainstorm can run and why, and the interview's questions on the thing start.
+   4. The task's panel on the board and the pull request each show the line "the brainstorm ran
+      on claude/opus:high in place of claude/fable:high", or "no brainstorm ran" with its why.
+7. In a session that is no task's, `/lem brainstorm the export` starts the brainstorm by hand, and
+   the plain words "let's brainstorm this" start it only once `/lem` was typed in that session; it
+   ends with his pick and its record shown in the conversation, written to a file only where he
+   says; "interview me about the export" still starts the interview helper.
+8. Lem's texts say that the brainstorm is Lem's own step before the interview: the owner's rulings
+   do not put a brainstorm skill out of scope and say that "lets brainstorm" starts it, the
+   interview helper says the brainstorm comes before it, and the docs say what the brainstorm is,
+   when Lem offers it, how to skip it, what it costs in sessions, model and time, the words that
+   start it, and that in a task it writes no file into the repository.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["A request on the standard track, with the owner"] --> B{"First ask: brainstorm first?"}
+  B -->|"Interview"| F["The questions on the thing"]
+  B -->|"Brainstorm first"| C{"The brainstorm seat starts?"}
+  C -->|"yes"| D["He talks with the brainstorm agent and picks a way"]
+  C -->|"error, a Claude fallback"| E["The fallback runs it, and says so"]
+  C -->|"error, no Claude fallback"| G["One line: no brainstorm, and why"]
+  E --> D
+  D --> H["brainstorm.md in the task directory"]
+  H --> F
+  G --> F
+  F --> I["The criteria for his yes, with his pick as a direction"]
+```
+
+## The design
+
+- **The brainstorm is a companion session of the task's session**, `SLUG · brainstorm`, opened on
+  the seat `brainstorm` with a brief that loads `lem-brainstorm`, as the plan talk's pair opens on
+  the planner's seat (`skills/lem/harness/claude-code/plan-talk.md`). The task stays `shaping`
+  with its hold `owner: interview`: no new status, hold, phase, span name or stand-in value is
+  written, so a record of this release is one that 0.4.27 reads (the two-release rule of
+  `AGENTS.md`). The span is the existing `interview` span with `--job brainstorm`. The task's
+  session waits for the companion with `lem session wait SLUG --companion ID`; after his pick the
+  brainstorm's agent writes its last line, and its companion closes (the harness part says by whom
+  and how), which ends that wait; the interview's next question then waits in the task's session,
+  and he goes there by his own click.
+- **The fallback is no stand-in record.** `lem seat show SLUG brainstorm` prints the seat and its
+  `fallback`: the settings' `seats.fallback` when its agent is `claude`, else null. A brainstorm
+  that its seat cannot start opens once more on that fallback, and the task's session logs it with
+  `lem decisions log SLUG --by lem`; `lem seat failed` and `StandIn.seat` are not changed.
+- **The effort is `high`**: the owner waits in the companion for the first message, which the
+  skill wants within a few minutes, and `high` is the effort of Lem's other Fable seat, the first
+  expert of `.lem/settings.toml`. A project sets another in `seats.brainstorm`.
+- **The skill is the approved draft** (`approved-lem-brainstorm-SKILL.md` in the task directory).
+  It changes only where the wiring needs it, and the pull request names each change.
+- **The ways page**: the skill shows the ways as one page in a task "where the stage that loaded
+  you says". `lem ask page` shows a page over the task's own session only, so the brainstorm agent
+  shows its page over its own companion with `show-page`, and his pick is typed in the companion.
+  His pick is no Inbox question: it is a talk he is in.
+- **The guess of criterion 1 is a guess**, not measured: the owner's words of 2026-12-08 give the
+  rule, and he corrects it with his answer.
+
+## Tasks
+
+1. **The seat `brainstorm`** (tests first: the refusal of a Codex seat and the fallback's null are
+   new rules that fail on the base). `[seats] brainstorm` in the settings, default
+   `claude/fable:high`, agent `claude` only, written whole; `lem seat show SLUG brainstorm` with
+   its `fallback`; the comment of the template of `lem init`. Serves criteria 5 and 6. Files:
+   `src/lem/settings/shared.py`, `src/lem/settings/seats.py`, `src/lem/app/sessions/seating.py`,
+   `src/lem/app/sessions/seats.py`, `src/lem/cli/seat/show.py`, `src/lem/app/init/template.py`,
+   and the settings' docs strings.
+2. **The skill `lem-brainstorm`** (tests after: the guard tests of the shipped skills list it).
+   `skills/lem-brainstorm/SKILL.md` from the approved draft, with each change for the wiring named
+   in the task's report; `NOTICE` credits obra/superpowers; `SHIPPED` and `OUT_OF_SCOPE` of
+   `tests/unit/guides/test_rulings_held.py`, and the list of texts of
+   `tests/unit/criteria/test_texts.py`. Serves criteria 3 and 7.
+3. **The interview's brainstorm question and the brainstorm's part of the stage** (no test of its
+   own: a stage text's test is a real task). Step 2 of `skills/lem/stages/interview.md` asks the
+   third question by criterion 1, only in a task that runs with the owner, logs his answer as his,
+   and on "Brainstorm first" names `skills/lem/stages/brainstorm.md` in one line; that new file
+   opens the companion, waits for its end, takes the fallback of criterion 6, and gives the
+   interview `brainstorm.md`; step 2 and 3 of the interview read `brainstorm.md`, ask nothing it
+   answers and write his pick into `directions.md`, and log his pick and each way he refused as his
+decisions (`lem decisions log SLUG --by owner`, one line each in the pull request); the fallback
+that ran it, or the brainstorm that did not run, is a decision `--by lem`; `skills/lem/prompts/lead.md` names
+   `brainstorm.md` among the task's files it reads. The harness part,
+   `skills/lem/harness/claude-code/brainstorm.md`, opens and closes the companion on the seat, and
+   `skills/lem/harness/claude-code.md` lists it. `skills/lem/SKILL.md`: the helper row takes
+   `/lem brainstorm` and "let's brainstorm this"; the harness's contract
+   (`skills/lem/harness/README.md`) lists the skill. Lines of `tests/unit/texts/word_limits.toml`
+   for the two new texts at their counts. Serves criteria 1 to 4, 6 and 7.
+4. **The rulings and the documents** (the writer, last). `docs/rulings/rulings.md`: the bullet
+   "Opinionated" loses "a brainstorm skill", and "A helper starts from plain words" says that
+   "lets brainstorm" starts the brainstorm, both from his words of 2026-12-08;
+   `skills/lem-interview-me/SKILL.md` (lines 15 and 185, "a brainstorm ... downstream") says that
+   Lem's brainstorm comes before the interview; `docs/index.md` (line 133, "Let's brainstorm this"
+   starts `interview-me`), `docs/flow.md` for the step before the interview, and
+   `docs/settings.md` for the seat. Serves criterion 8.
+
+## Decisions of the plan
+
+- No interview for this task: the owner approved the form and the skill's text (Lem's decision 2).
+- The companion, not a phase of the record: a phase would add a value to the phase, the hold and
+  the span name, each a form 0.4.27 does not read; the companion is a pattern the harness checked
+  already (the plan talk's pair).
+- The fallback by a decision line, not `lem seat failed`: `StandIn.seat` is a closed set that
+  0.4.27 reads.
+- No brainstorm in a task without the owner: the approved skill says "Only while he is there",
+  and the ruling "A task runs with him, or autonomously from its open" keeps an autonomous task
+  free of questions.
+
+## Notes for the builders and the writer
+
+From the personas' three reads and the experts' answers (the task directory's `criteria-read.md`
+and `experts/`); none changes a criterion.
+
+- The cost line of criterion 1 shows the seat that `lem seat show SLUG brainstorm` prints when a
+  project sets its own, since "Fable by default" alone does not tell that owner what runs; it
+  gives the time as a guess, labeled as one, until a run measures it.
+- The brainstorm writes `brainstorm.md` as it goes (the approved skill, section 5), so a failure
+  after some minutes of talk loses nothing; a fresh brainstorm agent reads the file and goes on.
+- His "just build it", or a pick in the first minute, ends the brainstorm at once (the approved
+  skill, "When").
+- A wrong `seats.brainstorm` in the shared file refuses each command that reads that file, as a
+  wrong seat of any role does today; the docs say so where they name the seat.
+- The criteria and the pull request name the pick in words a reader of the pull request knows
+  ("the owner picked ... before the work started"); the task's name stays as the ask named it.
+- The docs (task 4) say where the task directory is (`.lem/state/tasks/SLUG/`, which git
+  ignores), what a project's `seats.brainstorm` does for each person of the repository, what
+  happens when the account cannot use the brainstorm's model (criterion 6), and that plain words
+  start a brainstorm by hand only after `/lem` in that session.
+
+## What it will not verify
+
+- Whether the brainstorm finds better ways than the interview alone: no task ran it yet, and its
+  test is the first real task with "Brainstorm first".
+- Fable's answer to an error on another machine: the fallback's case is tested with the seat
+  command and the stage text, not with a real failure of Fable.
