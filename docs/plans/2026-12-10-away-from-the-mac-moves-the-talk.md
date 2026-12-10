@@ -204,6 +204,96 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    point in the personas' read). Build the site and look at each changed page at 375, 390 and
    430 px, a tablet's width and a desktop's. Serves criterion 10.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`
+(its pane's status line: "GPT 6.2 Sol high"), the one reviewer that sat; and the defender,
+Claude Code (its pane's status line: "Opus 5.5 high"). Six turns over ten questions; the turns
+are in the task directory's `talk-turns.md`.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **A retry after a lost receipt sends another body under the same key** (task 2). A design
+   choice. The defender's repair (68d78fcb8) changed the decision: one moved ask for each task,
+   frozen before its send, settled by its receipt (decision "A move is a moved ask"); the reviewer
+   called it at the cause, then found five issues in its new text, each confirmed in the code:
+   (a) a moved ask withdrawn unsent after a lost receipt leaves an open message in the Inbox
+   (`kept.unsent`); (b) a page decision printed before the receipt's write is discarded once the
+   record says `stopped` (`page_wait.program_ended`); (c) the receipt step cannot tell which
+   order hold the moved question carried, or its answer (`model/task/read.py`); (d) a receipt with
+   too few keys is written before `send.sent` refuses it, after the originals were withdrawn
+   (`made.received`); (e) a moved ask that carries the criteria and an interview question goes
+   whole down the criteria path (`took_inbox.one_ask`, `criteria_read.answer_of`). No refutation
+   closed them. Kept: the moved ask, with the freeze, the receipt's write, the unsent withdrawal
+   and the `ask-moved` refusal. Reversed: flip each open talk ask to the Inbox and send its open
+   questions at the send, with questions 1, 2, 4 and 6 against it. Step 5 of `stages/plan.md`
+   decides it.
+2. **An answer given during the send** (task 2). A design choice, under the decision of
+   question 1.
+3. **The first answer after a move** (task 4). A design choice. The repair (7467a6b89): a typed
+   answer on an ask with a receipt reads its thread first and refuses while the Inbox holds his
+   sent answer; the reviewer: a layer over "the first write wins" (`answering.answered_one`).
+   It held: the criteria's yes path (`app/criteria/answer_yes.py`, `taken`) has no such read, so a
+   No on the phone can lose to a later typed Yes while the reply waits for its session; and the
+   read happens when the command runs. Defender: both cases need two answers on two devices
+   within the window before a live session takes the reply (`asks.wake_live`, a pass every 10 s).
+   Reviewer: no rule bounds that window (`asks.acted` may stop before the wake, and agterm's
+   mail waits for the end of a turn). Step 5 decides it.
+4. **The request's and the order's holds** (task 2). A design choice, under the decision of
+   question 1; the moved ask's question carries the hold's words, and the order's line keeps its
+   question's words.
+5. **The move's place in the server's pass** (task 3). A design choice. The repair (02f501539):
+   the move is the pass's first step, with no gate of the Inbox's door and no hold age; the
+   reviewer: at the cause. It held: a task the first pass made no call for has no turn promised on
+   the next (`effects.ordered` puts unreached delivery calls first, not moves), and several slow
+   sends can spend the 10 s (`door.SECONDS`). Defender: a slow Inbox fails each move with its own
+   line (criterion 8); no record shows a local send near 10 s. Reviewer: unmeasured either way.
+   Step 5 decides it.
+6. **One message for each open ask** (task 2). A design choice, under the decision of
+   question 1.
+7. **The page's stop and the session's notice** (tasks 3 and 4). A design choice. The repair
+   (02f501539): due stops and withdrawals run for a live session too, and a wake follows each
+   receipt; the reviewer: a layer over the split of `addons/inbox/asks.py` (`one`). It held: a
+   wake that gets no reply in time is not recorded (`app/sessions/waking.py`, `sent`), and
+   nothing tells the session again, while criterion 4 asks for the link there. Defender: Lem's
+   `serve.log` holds 62 wake lines from 2026-12-09T01:54Z and no failed wake, and the owner's
+   word of 2026-12-02 is that agterm is never down. Step 5 decides it.
+8. **The explainer of a moved page** (task 2). Settled by the repair (68d78fcb8): the moved ask
+   attaches each explainer and the criteria's copy, as an Inbox ask does
+   (`explaining.attached`, `criteria_ask.copy_of`). Settled by the two, not checked by the review.
+9. **The board's link and onboarding's texts** (tasks 4 and 5). Settled by the repair
+   (c39c1acb6): task 5 makes the panel take the thread of an open Inbox ask's receipt, and task 4
+   corrects `skills/lem/stages/init.md` and `skills/lem/assets/handover.html`. Settled by the two,
+   not checked by the review.
+10. **The marks of the tests** (tasks 1 to 5). Settled by the repair (fc25b9267). Settled by the
+    two, not checked by the review.
+
+Mechanisms the repairs added, with the decision each sits on and the reviewer's word:
+
+- the moved ask (freeze, receipt's write, unsent withdrawal, `ask-moved`): it replaced the
+  decision to flip each ask; at the cause, with the five issues of question 1 open;
+- the move as the pass's first step with no door gate: it replaced the planner's choice of
+  "before the delivery"; at the cause, question 5 open;
+- the Inbox read before a typed answer: a layer over "the first write wins"
+  (`answering.answered_one`), question 3 open;
+- the due stops for a live session and the wake after each receipt: a layer over the split of
+  `addons/inbox/asks.py` (`one`), question 7 open;
+- the panel's fallback to an ask's receipt: a layer over the delivery lookup of
+  `board/views/panel/inbox.py` (`inbox_of`), cited by the ruling "Lem's board is the monitor";
+  it stays.
+
+Refused as unpriced: none from the reviewer. The defender refused one of its own: reading a page
+decision printed between the receipt's write and the program's kill (question 2), whose input
+is his first input after ten idle minutes landing in that window.
+
+Raised, not argued: none.
+
+What changed in the plan, by task: task 2 became the moved ask (questions 1, 2, 4, 6 and 8);
+task 3, the pass's own step, took the rest of the old task 2 (questions 5 and 7); task 4 took the
+Inbox read before a typed answer and the onboarding texts (questions 3 and 9); task 5, the board's
+link, is new (question 9); each code task got its mark of the tests (question 10); the old task 4
+is task 6.
+
 ## Decisions of the plan
 
 - **The move is the board server's, not the session's.** The server already runs the Inbox pass
