@@ -1,7 +1,6 @@
 """The lines of the checks for the owner and the board: the end of a run, a run that goes on
-too long, the end a session that did not start the run reads, a run that waits (`land.
-checks_say`, `overdue_say`, `resumed_line` and `wait_say` on `main`), and the line of a test run
-that waits, which its agent reads on standard error. None asks a question."""
+too long, the end a session that did not start the run reads, a run that waits, and the line
+of a test run that waits, which its agent reads on standard error. None asks a question."""
 
 from pathlib import Path
 from types import MappingProxyType

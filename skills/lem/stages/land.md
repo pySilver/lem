@@ -144,11 +144,11 @@ turns true, say its `say` once.
    - Before the first command, the gate: the run waits for a place of the machine's count of
      landings (`load.slots`, Lem's 2; the agents' test runs have a count of their own) while its
      load average is under `load.start` (Lem's 40), in one line of every repository on the
-     machine, and no sooner than 60 seconds after the last landing started (a guess from the
-     one-minute load average, 2026-12-08, not a measurement). While a serial command waits for
-     the lock, the run lends its place to the next landing, and takes the lock and a place back
-     before the line. The board shows each wait in the task's card, and `--status` gives it as
-     `waits`: say nothing of it.
+     machine. If `load.start` is above zero, the gate waits at least 60 seconds after the last
+     landing started (a guess from the one-minute load average, 2026-12-08, not a measurement).
+     While a serial command waits for the lock, the run lends its place to the next landing,
+     and takes the lock and a place back before the line. The board shows each wait in the task's
+     card, and `--status` gives it as `waits`: say nothing of it.
    - In its place and before the suite, the preflight checks each criterion's tests, as the
      second bullet after this one says, only to refuse; its refusal ends the run before the
      suite.

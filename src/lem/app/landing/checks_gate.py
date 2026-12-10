@@ -1,17 +1,15 @@
 """The gate before a counted test run: the first command of a landing's checks, the polish pass's
-check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`
-(`land.wait_for_load` and `gate_look` on `main`).
+check of the criteria, a sync's checks, and the command of `lem fence` or `lem serial`.
 
 A run waits until it is first of its kind in the machine's one line of the runs that wait
 (`model/landing/checks_line.py`), a place of its kind is free (`load.slots` for the landings, and
 as many again for the test runs), and the machine's load average is under this machine's start
-number (`load.start`), of any repository. A landing also waits for its turn to start: no sooner
-than a minute after the last landing started (`model/landing/checks_spacing.py`, the moment in
-`load.last`, `checks_started.py`), and a landing behind a first that waits for its turn alone
-waits for its turn too; a test run is not spaced. A test run never waits behind a landing, nor
-for a landing's place. It then takes its place (`checks_place.py`) and holds it until the run ends
-(`freed`), but while a wait of the run for the serial lock lends it (`checks_lend.py`), which
-takes it back before any run in the line. It is in
+number (`load.start`), of any repository. With a nonzero start number, a landing also waits
+until a minute after the last landing started (`model/landing/checks_spacing.py`, the moment
+in `load.last`, `checks_started.py`). A landing behind a first that waits for its turn alone
+waits for its turn too; a test run is not spaced. A test run never waits behind a landing at
+the gate. A run takes its place (`checks_place.py`) and holds it until the run ends (`freed`),
+except while it lends the place during a wait for the serial lock (`checks_lend.py`). It is in
 the line from its first look to its start, by its own locked file (`checks_queue.py`), and leaves
 it in a `finally` when its wait ends in any other way. The numbers are read again at each look,
 so that a run that waits takes the developer's new numbers, or starts at once when he took both
@@ -45,7 +43,7 @@ if TYPE_CHECKING:
     from lem.store import places
 
 # How often a run that waits looks again, and after how long the same wait is told again, in
-# seconds (`LOAD_LOOK` and `LOAD_SAY` on `main`).
+# seconds.
 LOOK = 15.0
 SAY = 300.0
 LINE = "load.line"

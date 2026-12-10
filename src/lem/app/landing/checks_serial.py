@@ -1,6 +1,5 @@
 """`lem serial -- COMMAND...`: one command under the repository's one lock for the tests that two
-tasks cannot run at the same time (`checks.serial`), with its exit status given back
-(`project.cmd_serial` on `main`).
+tasks cannot run at the same time (`checks.serial`), with its exit status given back.
 
 Another run that holds the lock is waited for, and the wait says on standard error who holds it.
 The lock is the kernel's, so it goes with its process however that ends: a stale lock file of a

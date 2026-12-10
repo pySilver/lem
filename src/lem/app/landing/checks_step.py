@@ -1,5 +1,4 @@
-"""The step `lem land checks`, from its refusals before the first command to its record (`land.
-cmd_checks` and `checks_run` on `main`).
+"""The step `lem land checks`, from its refusals before the first command to its record.
 
 Before anything runs: a command to run, the criteria file taken into the record
 (`checks_take.py`), the polish pass in the tip, and the gate (`checks_ready.py`); the rest

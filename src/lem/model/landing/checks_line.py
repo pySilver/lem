@@ -1,5 +1,4 @@
-"""The machine's one line of the heavy test runs that wait for a place, and one look of a run in it
-(`land.line_order`, `line_why` and `gate_look` on `main`).
+"""The machine's one line of the heavy test runs that wait for a place, and one look of a run in it.
 
 The line is one for every repository on the machine, and it holds two kinds of run: the checks
 of a landing, and a test run of a task's agent (`test`), which `lem fence` and `lem serial` put
@@ -8,11 +7,11 @@ the runs of its own kind (`ours`), so a test run is never behind a landing, nor 
 a test run. Within a kind, a run another open task waits for (`wanted`) goes first, then the run
 whose wait began first, then by the task and the repository, so that every run reads the same
 first. A run starts when it is first of its kind, a place of its kind is free, and the load is
-under the start number; a landing also waits for its turn to start, a minute after the last
-landing started (`checks_spacing.py`). The run holds its place for its whole life, but for a wait
-for the serial lock that lends it to the next run and takes it back before the line
-(`app/landing/checks_lend.py`), so the runs that go at one time never pass the places, whatever the
-load average of the last minute, which shows a run only a minute after it started, says.
+under the start number. With a nonzero start number, a landing also waits until a minute after the
+last landing started (`checks_spacing.py`). A run holds its place until it ends or lends it while
+it waits for the serial lock (`app/landing/checks_lend.py`). If the wait is killed, the returned
+place can put the count over its limit. The gate admits no new run while the count is at or above
+its limit.
 """
 
 from typing import Literal

@@ -104,9 +104,10 @@ The plugin's third hook of a task's session is `PreToolUse` with the matcher `Ba
 load-fence` through `hooks/run`: each test run of a task's agent goes through `lem fence`, which
 takes a place of the machine's count of test runs, `[load] slots` of `~/.config/lem/machine.toml`
 (2 when the file names none; 0 is no count); the landings have a count of their own of the same
-number, so a test run never waits for a landing. It acts only with `LEM_TASK`, which the launch
-line above sets and every builder and subagent of the session inherits; without it `hooks/run`
-exits before any Python starts, so the owner's own sessions run every command as typed.
+number, so a test run does not wait for a landing at the gate. It acts only with `LEM_TASK`,
+which the launch line above sets and every builder and subagent of the session inherits;
+without it `hooks/run` exits before any Python starts, so the owner's own sessions run every
+command as typed.
 
 It reads `[checks] tests` from the team's file that counts for the main checkout, never the
 task's branch, splits the Bash line into its parts at each unquoted `&&`, `||`, `;`, `&`, `|`,

@@ -147,10 +147,14 @@ after the last round, the pull request is not green.
 Many tasks build and land at the same time, and Lem merges one at a time. Your computer has
 places for the checks of the landings. It has other places for the test runs of the tasks'
 agents. Each count is [`load.slots`](settings.md#configlemmachinetoml), 2 by default. A run
-starts in a free place of its kind while the load is below `load.start`, so a test run never
-waits for a landing. A landing also starts 60 seconds or more after the last landing started.
-A run holds its place until it ends. But a landing that waits for the tests that run one at a
-time gives its place to the next landing. When those tests are free, it takes them and a place
-again before the landings that wait. A command of a task's agent that starts with an entry of
+starts in a free place of its kind. If `load.start` is greater than zero, a run starts below
+that load. Lem also waits at least 60 seconds between landing starts. With `load.start` set to
+zero, Lem removes the load limit and the gap between starts.
+
+A run holds its place until it ends. A test run and a landing can wait for the same serial
+lock. If a landing holds a place when it waits for that lock, it lends the place to the next
+landing. When the lock and a place are free, it takes both before the landings that wait.
+
+A command of a task's agent that starts with an entry of
 [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a test run's
 place. Other commands, and tests in your own sessions, start at once.

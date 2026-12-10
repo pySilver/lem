@@ -211,7 +211,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **Landings run in parallel, and a counted place decides when checks and a task's test runs start,
   with the load as a second condition.** Checks of a landing, a sync or the polish pass, and the
   `[checks] tests` (`lem fence`, `lem serial`) have two counts of `[load] slots` below `[load]
-  start`; landings start a minute apart; merges go one at a time (the form is the session's).
+  start`; landings start a minute apart when `[load] start` is above zero; merges go one at a time
+  (the form is the session's).
   (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
 - **A fresh merge agent reads every proposed task, the fast track too, and merges it or calls him:
   one that is not green calls him, and a careful topic alone does not.**

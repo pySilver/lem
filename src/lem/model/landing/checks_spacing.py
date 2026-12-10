@@ -1,5 +1,5 @@
-"""The spacing of the landings' starts on one machine (`LOAD_SPACING` on `main`): a landing that is
-first of the landings in the line, with a place free and the load under the start number, starts
+"""The spacing of the landings' starts on one machine with a nonzero start number. A landing that
+is first of the landings in the line, with a place free and the load below the start number, starts
 no sooner than SPACING seconds after the last landing started, of any repository, and each
 landing behind a first that waits for that gap alone waits for its turn too. The load average of
 one minute needs about that long to show a run that started, so that a burst of landings does not
