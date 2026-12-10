@@ -210,8 +210,14 @@ says; a tester of a later release takes the marks as they are.
    task"). `skills/lem/stages/status.md`: a bare `/lem` runs `lem waiting` and says its `say`, and
    nothing more; the part of one task's status goes. `skills/lem/stages/correct.md`: the
    sections `be-careful` and `standard-track` go and his plain words reach the same acts, each
-   said back in one line; `i-review` becomes `hold-merge`, and `i-review` still works for this
-   release and names `hold-merge` when he uses it. `skills/lem/stages/park.md`
+   said back in one line; the section `i-review` becomes the section `hold-merge`, which says that
+   `i-review` still works for this release and names `hold-merge` when he uses it, so the section
+   outlives the old word. Every reference to the old section and word in `skills/` and `src/lem`
+   names `hold-merge`, found by a sweep for "i-review" (not by this list alone), which holds at
+   least `skills/lem/stages/land-owner.md`, step 7 ("`stages/correct.md`, \"i-review\""), the rows
+   and lines of `skills/lem/SKILL.md` (the table, "When his words could mean two things", "One
+   merge"), and the docstrings of `src/lem/model/decisions/marks.py` and
+   `src/lem/model/task/merge_mark.py`. `skills/lem/stages/park.md`
    keeps the resume of a dropped task, the resume after the release stop and the resume of a task
    parked before this release. The breaker's texts (`stages/breaker.md`, `templates/breaker.md`)
    offer help and drop. `stages/init.md` and `harness/claude-code/owner-steps.md` lose the task
