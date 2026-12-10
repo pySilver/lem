@@ -40,7 +40,7 @@ from unit.sessions.terminal import LookingTerminal, with_caller
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
-    from collections.abc import Callable
+    from collections.abc import Callable, Mapping
     from pathlib import Path
 
     from lem.app.sessions.here import Here
@@ -307,11 +307,11 @@ def row_x100(_tmp_path: Path) -> None:
     assert nodes_of('{"result": {"tree": {"workspaces": []}}}') == ()
 
 
-def unmarked(tmp_path: Path, **node: object) -> tuple[Standin, Here]:
-    """A workspace on the stand-in, with the owner's own selected session and one more session
-    `node` that agterm gives with no `active` key."""
+def unmarked(tmp_path: Path, *nodes: Mapping[str, object]) -> tuple[Standin, Here]:
+    """A workspace on the stand-in, with the owner's own selected session and `nodes`, which
+    agterm gives with no `active` key."""
     here = here_of(tmp_path / "repo")
-    standin = install(tmp_path / "agterm", [OWNER, {"workspace": "W-1", **node}])
+    standin = install(tmp_path / "agterm", [OWNER, *nodes])
     ports = dataclasses.replace(here.ports, terminal=agterm_of(standin))
     return standin, dataclasses.replace(here, ports=ports)
 
@@ -324,11 +324,14 @@ def unclosed(standin: Standin, session: str) -> None:
 
 
 def row_c2_task(tmp_path: Path) -> None:
-    """A guarded close of the session of export-notes, which agterm lists with no selected
-    mark, is refused, with no close and no record."""
-    standin, here = unmarked(tmp_path, id="S-1", name=EXPORT)
+    """A guarded close of the session of export-notes, which the stand-in's `session new`
+    made with no `active` key, is refused, with no close and no record."""
+    standin, here = unmarked(tmp_path)
     made(here, EXPORT, status="building")
-    noted = acts.Open(at=MOMENT, session="S-1", name=EXPORT, phase="build", why="new")
+    news = Opening(name=EXPORT, cwd=str(tmp_path), command=("claude",))
+    session = here.ports.terminal.open(news)
+    assert session == "S-1"
+    noted = acts.Open(at=MOMENT, session=session, name=EXPORT, phase="build", why="new")
     log.append(here.folder(EXPORT), noted)
     asked = closing.Closing(slug=EXPORT, why="ended", when_unselected=True, every=5.0)
     with pytest.raises(Refusal) as refused:
@@ -344,7 +347,8 @@ def row_c2_job(tmp_path: Path) -> None:
     """The close of a scheduled job's session that agterm lists with no selected mark is
     refused the same way, with no close."""
     night = ["/usr/local/bin/claude", "/lem night"]
-    standin, here = unmarked(tmp_path, id="S-JOB", name="night", foreground=night)
+    job = {"id": "S-JOB", "name": "night", "workspace": "W-1", "foreground": night}
+    standin, here = unmarked(tmp_path, job)
     with pytest.raises(Refusal) as refused:
         closing_job.closed(here.ports.terminal, "S-JOB", 5.0, never_waits)
     assert refused.value.code == "terminal"
