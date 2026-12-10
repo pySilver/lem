@@ -55,8 +55,10 @@ flowchart TD
 
 The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
 of a landing in their time on main plus 1 to 2 minutes. This part adds about 15 functions
-(unmeasured estimate), all at the unit level in `tmp_path`, with no `git`, Claude Code, `gh` or
-agterm, and no `sleep`. Each builder reports the time of the files it runs.
+(unmeasured estimate), all at the unit level in `tmp_path`, with no Claude Code, `gh` or agterm,
+and no `sleep`. The one process of git is in the cases of task 2: `setup.initialized_in` reads
+origin with one `git config --local --get remote.origin.url` (`origin.origin_url`), which a
+folder with no repository answers with nothing; every other case has no `git`. Each builder reports the time of the files it runs.
 
 ## Tasks
 
@@ -78,7 +80,10 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
      its bytes. Read the two functions first; when another call claims a folder (the first task of
      a state folder, the first write of a home), it takes a row too.
 2. **The init and the import.** Serves criterion 1, rows C131 and C138. File:
-   `tests/unit/settings/test_init.py`.
+   `tests/unit/settings/test_init.py`. Both rows go through `setup.initialized_in` with a named
+   `base`, the step that `lem init` runs under its lock, never through `setup.ignored` alone: an
+   init that skips `ignored`, or that removes the old file before it writes the new one in
+   `written`, makes them red (question 7 of the plan talk).
    - C131: `.lem/.gitignore` holds his comment and his own line beside one of Lem's lines;
      `lem init` keeps his lines in their order and adds only Lem's missing lines, each once.
    - C138: the old team file (`places.LEGACY_TEAM`) and a new team file with his newer choice:
