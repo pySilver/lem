@@ -17,8 +17,10 @@ Criterion 2, a close that waits until the owner leaves the session (`--when-unse
 
 ```mermaid
 flowchart TD
-  A["Lem closes the session of export-notes when he is not in it"] --> B{"Does agterm's list read, with a selected mark for each session?"}
-  B -->|"no"| C["Refused: Lem cannot read the list, and the session stays open"]
+  A["Lem closes the session of export-notes when he is not in it"] --> L{"Does agterm's list read?"}
+  L -->|"no"| C["Refused: Lem cannot read the list, and the session stays open"]
+  L -->|"yes"| B{"Does that session have a selected mark?"}
+  B -->|"no"| M["Refused: agterm gave no selected mark, and the session stays open"]
   B -->|"yes"| D{"Is the owner in that session?"}
   D -->|"yes"| E["The close waits: the session stays open"]
   D -->|"no"| F["The session closes"]
@@ -127,15 +129,21 @@ file (`tests/levels.py`, `case_files`).
      `adapters/agterm_sessions.py:close`). Row X100: a tree with no `result` is "cannot read", never
      "no sessions" (`adapters/agterm_tree.py:nodes_of`). And one more row, criterion 2, which fails
      today: `Node.active` has the default `False` (`agterm_tree.py:37`), so an entry with no
-     `active` key reads as "not selected" and the guarded close would close it. Take the default
-     away, so that such a tree is "cannot read" as X100's is, and the close is refused with the
-     code `terminal` (`app/sessions/seen.py:panes_of`, `Unlisted`) before any close (decision 3).
-     The case of criterion 2 checks that nothing reaches the terminal's close, that the session is
-     still listed after the refusal, and that the refusal's `why` says that agterm gave no list of
-     its sessions, which is what the owner reads.
+     `active` key reads as "not selected" and the guarded close would close it. The default becomes
+     `None`, and both closes refuse an unknown mark with the code `terminal` before any record and
+     any close (decision 3). The case of criterion 2 runs the agterm adapter against the stand-in
+     `tests/contract/agterm_standin.py`, whose `session new` writes no `active`, so the decode is
+     the one Lem runs: the task export-notes has that session on record, and a guarded close
+     (`--when-unselected`) of it is refused. It checks that no `session close` reached the
+     stand-in, that the session is still listed, that no `Close` is on record, and that the
+     refusal's why says agterm gave no selected mark for that session, which is what the owner
+     reads. One more row: the same tree under `app/sessions/closing_job.py:closed` refuses the same
+     way.
    A test of its own: X079, the copied talk writes only `talk.md` in the state folder, whose
    ignore file holds `*` (`app/sessions/talking.py:written`, `store/guard.py:writable`). Serves
-   criteria 1 and 2. Files: `src/lem/adapters/agterm_tree.py`, `tests/fakes/terminal.py`,
+   criteria 1 and 2. Files: `src/lem/adapters/agterm_tree.py`, `src/lem/ports/terminal.py`
+   (`Pane.selected`), `src/lem/app/sessions/seen.py`, `closing.py`, `closing_job.py`,
+   `src/lem/adapters/agterm_sessions.py`, `tests/fakes/terminal.py`,
    `tests/unit/sessions/test_sessions.py` (new), and helpers beside it.
 4. **The real Inbox and the real terminal, each night.** Three journey cases in
    `tests/journeys/test_real_inbox_and_terminal.py` (decision 2):
@@ -189,14 +197,30 @@ file (`tests/levels.py`, `case_files`).
    case (task 4).
 2. **One file for the three journeys**, since they share the home of a real program and a landing
    runs a journey file only when its diff changes it.
-3. **An agterm entry with no `active` key is "cannot read".** The decoder keeps `active` with no
-   default. Rests on: the owner's default "Correct by construction where possible; otherwise fail
-   loudly", and on today's agterm, whose `tree --json` gave `active` on 69 of 69 sessions
-   (`agtermctl tree --json`, read 2026-12-10), so the change refuses nothing today. A Node is no
-   record of Lem's: it decodes agterm's answer, and no older release reads it, so the rule of two
-   releases does not apply. The other way, `active: bool | None` with a refusal of the close only,
-   keeps the other reads going on such a tree; it was left out because a tree that lacks the mark
-   is a changed agterm, which every read of it should name.
+3. **An agterm entry with no `active` key has no selected mark, and each close refuses it.**
+   `Node.active` becomes `bool | None` with the default `None`, and the port's `Pane.selected`
+   becomes `bool | None`: `None` says that agterm gave no mark. The two closes that read the mark
+   refuse it, before any record and any close, with the code `terminal` and a why that says agterm
+   gave no selected mark for that session (a refusal of `app/sessions/seen.py`, beside
+   `Unlisted`): `app/sessions/closing.py:once`, the close of a task's session, and
+   `app/sessions/closing_job.py:closed`, the close of a job's session, which shares the cause, a
+   `selected` that reads an unknown mark as `False`. `adapters/agterm_sessions.py:AgtermSessions.close`
+   closes nothing with `when_unselected` while the mark is not `False`, so a mark that goes
+   between the two reads of `once` leaves the session open; then `once` finds it still listed,
+   and the next look refuses. That race leaves a `Close` on record for a session that stays open,
+   as a close does today when he selects the session between the two reads; an agterm that lacks
+   the mark lacks it in every read, so the race is not a realistic input. Every other reader of
+   the tree (`tell`, `mark`, the pages, `everywhere`, the remote attach, and the listing's
+   `selected`, which shows `None` as not selected) reads such a tree as it does today. Rests on
+   criterion 2 and the owner's default "Correct by construction where possible; otherwise fail
+   loudly". The whole tree is not refused: `tests/contract/agterm_standin.py` writes no `active`
+   on `session new` and on a remote companion, so a refusal of the whole tree would turn those
+   inputs into faults of every read, `tell` too. Today's agterm gave `active` on 70 of 70
+   sessions (`agtermctl tree --json`, read 2026-12-10), so the change refuses nothing today. A
+   Node and a Pane are no record of Lem's on disk, so the rule of two releases does not apply.
+   The job's close is the one addition, priced: it prevents the end of a scheduled job closing the
+   session he looks at; the input is an entry with no `active`, not seen today; without it, the
+   job's close keeps the defect criterion 2 repairs for a task's close.
 4. **C173 and C174 test the task's ask and the server's own entries.** Both send to his phone by
    two paths (`app/asks/send.py` and `addons/inbox/delivery.py`); a row on one path alone leaves
    the other free to send twice.
