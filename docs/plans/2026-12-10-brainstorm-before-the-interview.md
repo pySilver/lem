@@ -229,6 +229,74 @@ flowchart TD
    starts `interview-me`), `docs/flow.md` for the step before the interview, and
    `docs/settings.md` for the seat. Serves criterion 8.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `codex/gpt-6.2-sol:high` (status line: GPT 6.2 Sol, high), the seat
+  `reviewer` of `.lem/settings.toml`. Another family than the defender's.
+- Defender: Claude Code, Opus 5.5, high (status line).
+
+Seven turns, ten questions in the reviewer's first list; no question raised after it, and no
+addition refused. Each settled position is settled by the two, not checked by the review.
+
+1. **What ends the task's session's wait.** Repaired at the cause (cd74c71ba): the brainstorm
+   ends with the decision of his pick, logged by its agent as its last act, and the task's
+   session waits with `lem session wait SLUG --event decision --companion ID`. Held twice: a
+   careful word from another session logs a `DecisionNoted` too and ends the wait before a pick
+   (`entry_of` in `src/lem/app/sessions/waiting.py`; `skills/lem/stages/correct.md`, "His
+   careful word"). **A design choice**: the ladder takes it (below).
+2. **How a start error is seen while Claude Code stays open.** Repaired as a layer over D1, "the
+   brainstorm is a companion session" (cited: the pair of `harness/claude-code/plan-talk.md`, the
+   two-release rule of `AGENTS.md`): a bounded agterm wait on the companion's first turn, then a
+   screen read (4cb437654). Held twice: at the bound the turn may still run, and the mark the
+   task's session sets then is cleared by the turn-end hook (`mark-waiting` in
+   `skills/lem/harness/claude-code.md`). **A design choice**: the ladder takes it.
+3. **What record tells a fresh session that the brainstorm ended.** Closed, same decision as 1
+   (cd74c71ba): the pick decision, `brainstorm.md`, or neither. Settled by the two, not checked by
+   the review.
+4. **Which questions go in the first ask before the brainstorm choice.** Repaired at the cause
+   (3b5a35f2a): with the guess "Brainstorm first" the first ask holds only the three first
+   questions. Held twice: with the guess "Interview" the ready questions on the thing are still on
+   the first page when he picks "Brainstorm first" against it, and criterion 1 says "before the
+   questions". Defender's refutation: step 2 of `skills/lem/stages/interview.md` puts ready
+   questions there for the guess "Interview", and an answer he gives is his word in
+   `interview-notes.md`. **A design choice**: the ladder takes it.
+5. **Where the task goes after "do nothing".** Repaired at the cause (3b5a35f2a): one line, "Drop
+   SLUG, as your pick says? (y/n)". Held twice: after his "no" and another way, the recorded pick
+   stays "do nothing", and `line_of` in `src/lem/app/landing/pr_decisions.py` prints it in the
+   pull request. The defender did not refute it. **A design choice**: the ladder takes it.
+6. **Why the ways page used `show-page`.** Repaired at the cause (3b5a35f2a): the ways page is
+   `ask-owner` as a page from the companion (`bound` in `src/lem/app/asks/at_mac.py` takes
+   `terminal.here()`). Held twice: `guess_first` in `src/lem/model/asks/checks.py` puts the
+   recommended option first, against criterion 3's cheapest-to-largest order; the explainer that
+   holds the ways in order is a link under the page's title (`shown_in` in
+   `src/lem/app/asks/explained.py`), not the page where he picks. **A design choice**: the ladder
+   takes it.
+7. **What keeps the brainstorm's waiting mark.** Closed, a layer over D1 (4cb437654): the task's
+   session runs `mark-waiting` on the companion after its first turn; the ways page keeps the mark
+   through `restore_open` in `src/lem/hooks/stop_agterm.py`. Settled by the two, not checked by
+   the review.
+8. **A fallback that is the failed seat, or fails too.** Closed at the cause (4cb437654): the
+   fallback is null when it is the brainstorm's own seat, as `took_seat` rules; a second failure
+   is the decision "no brainstorm ran". Settled by the two, not checked by the review.
+9. **The span of the brainstorm.** Closed at the cause (cd74c71ba): no `--job`; the `interview`
+   span stays open across the brainstorm (`FORMS` in `src/lem/model/task/span_forms.py`).
+   Settled by the two, not checked by the review.
+10. **The model of a brainstorm by hand.** Closed at the cause (3b5a35f2a): by hand it runs on
+    the session's model, and its first line names it; the skill's seat line changes for it.
+    Settled by the two, not checked by the review.
+
+Mechanisms the repairs added: the bounded wait and screen read of the start (question 2) and the
+task's session's waiting mark on the companion (question 7), each a layer over D1, which cites the
+plan talk's pair and the two-release rule. Decisions two questions named: the end of the wait
+(1 and 3) and D1 (2 and 7).
+
+What changed, by task: task 1, the fallback's null for the brainstorm's own seat; task 2, the
+skill's wiring changes (the seat by hand, the ways page, the pick decision, `interview-notes.md`);
+task 3, the end by the pick decision, the start read, the mark, the first ask under the guess
+"Brainstorm first", and the drop after "do nothing"; task 4, none.
+
 ## Decisions of the plan
 
 - No interview for this task: the owner approved the form and the skill's text (Lem's decision 2).
