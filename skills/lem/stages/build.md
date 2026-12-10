@@ -214,7 +214,13 @@ owner reads.
   the base too; the refusal names each file of the lines that the branch changed. The `run_without` of
   `lem criteria red` lists the files of the branch that the base run lacked: a file of the test in
   that list belongs on its line, or the test fails on the base without it.
-  Repair what the check names before the task is `ready`, and give its last line here. A project
+  Repair what the check names before the task is `ready`, and give its last line here. A test line
+  that names a file of the change, or lacks a file of `run_without`, is yours to correct, since you
+  write the lines. A test of the tester's that the check refuses (it passes on the base commit too,
+  or does not start there) goes the way of a test that is wrong in step 5: no agent of the build
+  edits a test after the tester's last run, so trip the breaker with the cause `criteria`
+  (`stages/breaker.md`), its document holding the test, its criterion and the check's last line.
+  The owner's help says who edits the test. A project
   whose tests need more than a fresh worktree has says what in the settings' `checks.setup`, which
   `lem task worktree` runs in each worktree it makes and Lem runs again after each rebase,
   merge or sync that brings commits of the base in; when that is missing, it is an outside
