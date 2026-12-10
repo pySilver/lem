@@ -189,9 +189,11 @@ After:
    since Plannotator brings the reply into it; one the server sent (`carried.unsent`), or one a
    session that is gone sent, wakes the live session, which takes the reply. The page's process
    plays no part in who gets a reply. The brainstorm's ways page, which its companion sends, can
-   wake the task's session too: the brainstorm stage says that the task's session takes nothing
-   for it while the companion runs (task 5), and a second take of the same reply records nothing
-   (`took_inbox.py`, an answer to a question answered before). Serves criteria 4 and 5. Expected
+   wake the task's session too, which takes that reply as for any ask and then waits on for the
+   pick (task 5; decision 3 of the task's log, the gate's pick). The companion that takes the same
+   reply later records nothing and gets the answer on record ("answered before", `took_inbox.py`),
+   and a page of that ask ends `answered`; so a reply that went to a companion that is gone still
+   reaches the companion that replaced it. Serves criteria 4 and 5. Expected
    files: `src/lem/model/asks/answer_owes.py`, `src/lem/model/asks/owed.py`,
    `src/lem/app/asks/due.py`, and their unit tests.
 4. **The move and the records of 0.4.27.** The away move carries only the questions placed in the
@@ -217,8 +219,10 @@ After:
    and `skills/lem/stages/new.md` (where each says a talk's question waits in the session),
    `skills/lem/stages/brainstorm.md` and
    `skills/lem-brainstorm/SKILL.md` (the ways page goes to the task's thread and shows over the
-   companion; in step 4 of the stage, a wake of the task's session for the ways page's reply while
-   the companion runs is the companion's, and the task's session takes nothing for it), `skills/lem/harness/claude-code/brainstorm.md` (step 4, the mark), and the docstrings
+   companion; in step 4 of the stage, a wake of the task's session for the ways page's reply is
+   taken there as for any ask, and the task's session then waits on for the pick, which the
+   companion still logs; a companion that meets "answered before" goes on with the answer on
+   record), `skills/lem/harness/claude-code/brainstorm.md` (step 4, the mark), and the docstrings
    that say a talk's page waits in the session (`model/asks/place.py`, `placed.py`,
    `app/asks/put.py`, `page.py`, `records/asks.py`, `model/asks/kept.py`, `app/asks/inbox_first.py`).
    The list is the defender's sweep of 2026-12-11; before its last commit the builder sweeps
@@ -262,7 +266,9 @@ After:
 - **The wake reads the sender, never the page** (question 2 of the plan talk). Who gets a reply
   is Plannotator's delivery to the session that sent the ask, and the server's wake for an ask
   the live session did not send (`woken.others`), both as they are. A wake of the task's session
-  for the companion's ask costs one turn there and records nothing twice.
+  for the companion's ask is taken there as for any ask, and records nothing twice (decision 3 of
+  the task's log, the gate's pick after the talk: a stage line that let the task's session take
+  nothing lost the reply after a restart of the companion).
 - **The explainer's link is the Inbox's** (card O5a): the board's tailnet address, as for every
   Inbox ask, so it opens on each of his machines.
 - **The fast track's one criterion stays a line** (card O10a): criterion 6 keeps the criteria
@@ -300,8 +306,9 @@ The list, as the reviewer numbered it:
    opened again with `lem ask page`. The defender: the two-release rule of `AGENTS.md` asks only
    that the release before reads the new form (`records/base.py`), every key added under it has the
    same exposure (`place`, `explainer`, `change`, `moved_from`, `records/asks.py`), and the dropped
-   key leaves a plain Inbox ask whose questions wait in the thread. The decision of the ladder is
-   below.
+   key leaves a plain Inbox ask whose questions wait in the thread. The ladder: decision 1 of the
+   task's log, by the gate (`checkable`): the two-release rule of `AGENTS.md` prescribes the new key
+   and forbids a third value of `place`, which 0.4.27 cannot decode. The key stays.
 2. **The page's process decides who gets a reply.** A design choice, after a repair at the cause
    (50a00da7f): the wake filter by the page's process went, and the wake reads the sender as today
    (`woken.others`), with one line in step 4 of the brainstorm stage. The reviewer, on the repair:
@@ -311,8 +318,12 @@ The list, as the reviewer numbered it:
    (`skills/lem/stages/brainstorm.md`, step 4.3; `skills/lem-brainstorm/SKILL.md`, section 1). The
    defender had no refutation. The two positions: the stage line as it stands, against the plain
    wake with no exception (the task's session takes the reply as for any ask, and a companion that
-   takes it later gets "answered before" with the answer on record, `ask-owner.md`). The decision of
-   the ladder is below.
+   takes it later gets "answered before" with the answer on record, `ask-owner.md`). The ladder:
+   decision 3 of the task's log, by the gate (`checkable`, a trace of the restart case through
+   `woken.py`, `took_inbox.py` and step 4 of the stage): under the stage line nobody takes the reply
+   and the pick never comes; under the plain wake the task's session records the picks, the new
+   companion's page ends `answered`, and the companion logs the pick. The plain wake is taken, and
+   tasks 3 and 5 and the decision "The wake reads the sender, never the page" say it.
 3. **Plannotator 0.29.17 shows no thread alone.** Settled by a repair (e8ce7594c): `lem doctor`'s
    floor and `docs/install.md` go to the release the builder's load runs on, never below 0.29.18
    (its release notes: "Open an Inbox thread in its own browser tab"). Settled by the two, not
@@ -332,7 +343,11 @@ The list, as the reviewer numbered it:
    `ask-keys`, until the session runs that refusal's fix, a typed answer to Q1 withdraws the whole
    message (`owed.supersedes_of`) while Q2 stays open on record. The defender: that decision rests
    on criteria 1 and 2, the whole-message withdrawal is today's rule for every Inbox ask, and the
-   fix of `send.keys_differ` closes the whole ask. The decision of the ladder is below.
+   fix of `send.keys_differ` closes the whole ask. The ladder: decision 2 of the task's log, by the
+   gate (`cheap`): the case lives only between the `ask-keys` refusal and its fix, no page opens for
+   such an ask, and a refusal of a typed take on an unbound ask can come later as one small task.
+   The plan stays as the talk left it; the option that reverses the decision would change approved
+   criteria 1 and 2.
 7. **The page reports `answered` after a withdrawal.** Settled by a repair (26f920e90): the end is
    reported by `page_cause.cause_of`. Settled by the two, not checked by the review.
 8. **The failures before any look at the tree.** Settled by a repair (c88eb6761): the slot-busy
@@ -373,7 +388,9 @@ What changed in the plan, by task:
   the line of criterion 8, and the ask read before the Mac is bound (8); a load fails on `failed` or
   another origin only (9); the host check reads the address the page opens, criterion 3 by unit
   cases, no same-Mac tailnet measurement (4); the Plannotator floor (3).
-- Task 3: the wake filter by the page's process is gone, and `woken.py` leaves its files (2).
-- Task 5: the brainstorm stage's line (2); `docs/install.md` (3); eight more texts and a sweep (11).
+- Task 3: the wake filter by the page's process is gone, and `woken.py` leaves its files (2); the
+  task's session takes a reply to the companion's ask as for any ask (2, the gate's decision 3).
+- Task 5: the brainstorm stage's line of step 4, which now says that the task's session takes that
+  reply and waits on for the pick (2, the gate's decision 3); `docs/install.md` (3); eight more texts and a sweep (11).
 - Decisions: "The wake reads the sender, never the page" (2). "Not verified": the second Mac's load
   (4).
