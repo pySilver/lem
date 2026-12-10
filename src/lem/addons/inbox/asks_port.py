@@ -5,8 +5,8 @@
 The call names no session (`rpc.call`), so the Inbox files a message the server sends under no
 session, as Lem's own; it is bounded by the time the look has left, and a send goes only to a
 port whose tools are the Inbox's (`client.Inbox.trusted`). A send of an ask with the idempotency
-key a session used before returns that session's message (a run of 0.29.18 on 2026-12-04,
-`tests/contract/test_plannotator.py`).
+key a session used before returns that session's message (a run of 0.29.18 on 2026-12-04, by
+the case of `tests/contract/test_plannotator.py` read at 2b0b24b0c, which no test runs now).
 """
 
 import os
