@@ -12,19 +12,25 @@ Size: full, because the change has five rules in four places: the test entry, th
    3. The levels model, histories, contract and hooks, and the task's own journey case file, do not start.
    4. The last line gives the counts of gates and unit, the failed case by its name, and "did not run: model, histories, contract, hooks, journeys (tests/journeys/landing/test_merge.py)".
    5. A run whose levels all pass runs every level it chose, as today, and `--level full` still runs every level after a failure.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_stops.py` in `tests/unit/core/test_landing_stops.py` and `tests/unit/core/scratch.py`
 2. A task's landing no longer compares the version of the installed app with the plugin's version, so a worktree whose install still says 0.4.27 after `main` moved to 0.4.28 does not fail its landing for that; step 2 of "A release" in `AGENTS.md` runs the comparison after the version changes and stops the release on a mismatch, and the same step checks that the marketplace entry points to the release's tag.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_release_level.py::test_the_release_level_runs_alone_and_neither_a_full_run_nor_a_landing_runs_it` in `tests/unit/core/test_release_level.py` and `tests/unit/core/scratch.py`
 3. A change to the words of a stage text or a guide no longer fails a landing, and a sentence over 25 words in a guide or the README shows as a note on the landing's last line, which the pull request shows with each check; a landing still fails when a text breaks a ruling's guard (a test of `tests/unit/guides/test_rulings*.py`, or a test that `docs/rulings/history.md` names) or passes the hard word ceiling of two times a text's soft limit.
    1. A builder rewrites the sentence "Before you start another builder for the same failure" of `skills/lem/stages/land-repair.md`, and no case of the landing fails for it.
    2. A builder writes a sentence of 27 words into `README.md`: the landing passes, and its last line names `README.md` and the sentence's 27 words as a note over the 25-word rule.
    3. A builder adds 15,000 words to `skills/lem/stages/land.md`, which takes it past its ceiling of two times its soft limit: the unit level fails, as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_sentence_note.py` in `tests/unit/core/test_sentence_note.py`, `tests/unit/core/scratch.py` and `tests/sentences.py`
 4. The model level takes less wall time in a landing than today, with the same cases collected and passed: it runs on parallel workers of its own, and three timed runs on the owner's Mac show it faster than in one process; the comment in `tests/levels.py` and the pull request give the times before and after; five runs on parallel workers look for a case that shares a port, a lock or a file, and such a case is repaired at its cause.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_model_workers.py` in `tests/unit/core/test_model_workers.py`
 5. The builder's and the review's texts make each criterion's proof the cheapest test that fails without its change: a criterion about a rule of `tests/levels.py` gets a unit test of that rule, or an edit of the unit test that holds it already, and no new end-to-end journey; one test may prove two criteria only when the review names the check of each and shows that each fails on the code before the change; a new journey or browser test is only for an effect no faster test can show; the review flags a new test that repeats a check a faster test already makes.
+   - no test: The criterion changes the builder and review instructions. A task that uses the revised instructions can show their effect.
 6. A landing runs the six fast levels and the task's own journey and browser case files, and no whole slow level: journeys and the whole browser level run in the full level each night on `main` and before a release, and the landing's last line says so.
    1. A branch changes `src/lem/board/views/cards.py` and `tests/fixtures/board.py`, and changes or adds no case file of `tests/journeys/` or `tests/browser/`.
    2. `.venv/bin/python -I -B tests --level landing` runs gates, unit, model, histories, contract and hooks, and no journey or browser case.
    3. A second branch changes the case file `tests/browser/test_close_refresh.py`: its landing also runs that file, under the browser lock.
    4. The last line names the levels that ran, and says that journeys and browser run each night and before a release.
    5. Each criterion's own test still runs on the branch and on the base, whatever its level, as `lem criteria red` runs it today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_landing_own_cases.py` in `tests/unit/core/test_landing_own_cases.py` and `tests/unit/core/scratch.py`
 
 ## How it works
 
