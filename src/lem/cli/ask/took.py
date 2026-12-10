@@ -16,12 +16,15 @@ answer to the question ASK/N, typed in the terminal or written in a reply with n
 names that reply, handled once no other question of the ask holds words of it that no take read).
 Any text of the owner's is a reply like any other, "go alone" or "with me" too.
 
-The first answer of each question is recorded with the withdrawal of the questions it answered
-in the Inbox and the stop of each other page of the ask; an effect that fails stays due, and the
+The first answer of each question is recorded with the withdrawal of the questions it answered in
+the Inbox and the stop of each other page of the ask; an effect that fails stays due, and the
 command exits 1 with the answers on record. A question answered before records nothing, and its
-answer on record is printed with where it came from. The criteria's ask records his yes with no
-note through `lem criteria approve`, his No with no note through `lem criteria change --typed`,
-and prints a note for the session's read.
+answer on record is printed with where it came from; for a question a move took to the Inbox, with
+the line the session says of the answer that stands (`stands`). His words typed for a question of an
+ask the Inbox took read its thread first, and are refused (`inbox-answer-first`) while the Inbox
+holds his earlier answer to it, which the session takes first. The criteria's ask records his yes
+with no note through `lem criteria approve`, his No with no note through `lem criteria change
+--typed`, and prints a note for the session's read.
 """
 
 import os

@@ -11,7 +11,9 @@ disk when he closed the overlay after it, is read as `lem ask took --page N` rea
 again until he asks for it (`--again`). Lem's stop reads nothing, and the command reports its
 cause (`model/asks/page_cause.py`): `answered` after his answer typed in the terminal (or, for an
 ask of Lem 0.4.23, sent from the Inbox), `withdrawn` after any other close
-(`docs/plans/2026-12-05-one-question-one-place.md`, task 2). Whatever ended it, the page's file
+(`docs/plans/2026-12-05-one-question-one-place.md`, task 2). A stop of a move of its questions to
+the Inbox while he was away from the Mac is `withdrawn` too, and the line the session says is the
+move's, with the thread's link (`model/asks/moved_line.py`). Whatever ended it, the page's file
 goes, its overlay closes, and its program stops.
 """
 
@@ -29,7 +31,7 @@ from lem.app.asks import (
 )
 from lem.app.asks.page_where import where_of
 from lem.app.asks.took_out import PageEnd, Took
-from lem.model.asks import page_cause, page_end
+from lem.model.asks import moved_line, moved_page, page_cause, page_end
 from lem.ports.plannotator_pages import Dismissed
 from lem.records.base import Frozen
 from lem.store import tasks
@@ -39,6 +41,8 @@ if TYPE_CHECKING:
 
     from lem.app.asks.at_mac import Mac
     from lem.app.asks.page_where import Started, Where
+    from lem.records.asks import Ask
+    from lem.records.task import Task
 
 CLOSED = (
     "The owner closed the page with no answer. Go on in the chat: its questions still wait, "
@@ -71,10 +75,20 @@ class Paged(Frozen, frozen=True, kw_only=True):
 
 
 def by_lem(where: Where, started: Started) -> tuple[page_cause.Report, None, str]:
-    """Lem's stop of the page, by its cause on record, and the line the session says."""
-    ask = taking.found(tasks.read(where.state, where.slug), started.ask)
+    """Lem's stop of the page, by its cause on record, and the line the session says: of a
+    move of its questions to the Inbox, the move's line with the thread's link."""
+    record = tasks.read(where.state, where.slug)
+    ask = taking.found(record, started.ask)
     cause = page_cause.cause_of(ask, started.page.number)
-    return cause, None, dict(BY_LEM)[cause]
+    said = moved_said(record.task, ask, started)
+    return cause, None, said or dict(BY_LEM)[cause]
+
+
+def moved_said(task: Task, ask: Ask, started: Started) -> str | None:
+    """The line of the move that took the questions of the page `started` names to the Inbox,
+    or None when no move took them."""
+    moved = moved_page.took_page(task, ask, started.page.number)
+    return None if moved is None else moved_line.line_of(moved)
 
 
 def read_end(

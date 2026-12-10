@@ -42,8 +42,8 @@ it in the write that records the ask, and no later word moves it.
 
 - **A talk.** The task runs with him (`autonomous` is false in `lem task show SLUG`) while his
   request, his order, its interview or its criteria wait for his answer. The ask waits in this session alone: one line in the terminal or one page over the
-  session (below). Nothing goes to his Inbox, now or later, and no Inbox has to run. When he leaves
-  the Mac, the question waits here for him.
+  session (below). Nothing goes to his Inbox until he is away from the Mac ("A move", below), and
+  no Inbox has to run.
 - **Every other ask**: past his yes, a fact or a step of his. It goes to the
   task's thread in his Inbox alone, as this session, and no page opens at the Mac (`lem ask page`
   refuses it, `ask-in-inbox`). Its `say` is one line: the questions, the thread's link, and "or type your answer
@@ -58,6 +58,18 @@ it in the write that records the ask, and no later word moves it.
   its fix, `lem ask close SLUG ASK --why "asked again"`, and put a fixed ask.
 - **The one exception**: his words typed in this session answer an Inbox question of the task, as
   "His answer" below says, and the command withdraws the question in the Inbox.
+- **A move.** When the Mac had no input for 10 minutes, or its screen stayed locked for 1 minute
+  (the owner's plan of 2026-12-07, Slack's defaults, a first try), and no other Mac shows this
+  session, Lem's board server moves the talk's open questions once to the task's thread in his
+  Inbox: one moved ask, one message for the task. Its receipt withdraws them here, closes the page
+  over this session, and wakes you with `lem: SLUG inbox`. The page's `say`, and the moved ask's
+  `say` in `lem ask show`, is one line: "The questions moved to your Inbox while you were away:
+  LINK. You may type your answer here too." Say it once, whichever of the two brings it first.
+  Nothing moves back: `lem ask page` refuses the moved ask and each ask whose questions it took
+  (`ask-in-inbox`, with the line in its fix), and `lem ask put` refuses a new question of the talk
+  while the moved ones wait (`moved-waits`): wait for his answers, then put it. His answers go as
+  for an Inbox ask, with the moved ask's keys; words typed for a question it took are refused
+  `ask-moved`, whose fix names the key that carries it.
 
 **In an autonomous task** (`autonomous` is true in `lem task show SLUG`: the key `--auto` or the
 scheduled night opened it, and it runs without him to a pull request whose merge is his), ask him
@@ -113,7 +125,8 @@ tailnet. A task shows one page at a time (`page-open`). Its `result.ended`:
   the questions still wait in this session, and no page of that ask opens again by itself. Run
   `lem ask page SLUG ID --again` only on his word.
 - `withdrawn`: Lem withdrew the questions and closed the page: `lem ask close` of a parked or
-  dropped task, or the criteria asked again over the page.
+  dropped task, the criteria asked again over the page, or a move of its questions to his Inbox,
+  whose line is then its `say` ("A move", above).
 
 A page where Lem could not read only his words ends `answered`: its picks are recorded, each
 question with his words still waits, and `took.unread` holds each one with the line that takes it
@@ -134,6 +147,12 @@ question of an Inbox ask it answered, and closes a page of the ask that still ru
   each question that waits (for an Inbox ask of more than one question, the number he names);
 - in the Inbox, for an Inbox ask: `lem ask took SLUG --inbox REPLY_ID`. Lem reads each pick from
   the Inbox's own record of the question.
+
+Lem takes his first answer, wherever he gave it. His words typed here for a question of an ask
+the Inbox took (a moved ask too) read its thread first: when he sent an answer there before, the
+command is refused with `inbox-answer-first`, whose fix holds the line that takes that answer
+(`lem ask took SLUG --inbox REPLY_ID`). Run it, act on that answer, then run the typed line again:
+it records nothing, as below.
 
 **His words that Lem could not read.** His words for a `:::question` or a `:::question-multi`,
 with no pick, under "Other" or beside his pick on a changed criterion's Yes or No, record
@@ -173,7 +192,10 @@ Act on his pick as on his typed word, by the stage that waits for it. A later an
 answered or withdrawn before (his pick, or the line of `unread` for his words) records nothing,
 and the first answer stays: `took` gives that
 question in `before`, with its answer on record and where it came from, or with no answer when it
-was withdrawn. A take of his Inbox reply keeps the reply as read for that question, so no later
+was withdrawn. For a question a move took to his Inbox, `took.stands` holds one line for each:
+which answer stands, where and when he gave it, and that he changes it by saying so here. Say it
+as it is; his word to change it is a new word of his for the stage that waits. A take of his Inbox
+reply keeps the reply as read for that question, so no later
 take gives it again: act on the answer on record, and say once in its thread, in one line, which
 answer was taken and where, or that the question is no longer asked. The questions that still
 wait (`waiting`) stay in the ask's place: in this session for a talk, where `lem ask page` opens a
@@ -231,7 +253,10 @@ in the Inbox:
 His yes typed here is `lem criteria approve SLUG --shown MARK --question ID --source typed`, and his
 No typed here `lem criteria change SLUG --typed --words "HIS WORDS" --question ID --source typed`.
 Each records his answer, its wait and the change of the criteria in one write, closes the
-criteria's page that runs, and withdraws the criteria's question of an Inbox ask. The forms with no
+criteria's page that runs, and withdraws the criteria's question of an Inbox ask. Each first reads
+the thread of each criteria's ask the Inbox took, a moved ask that carries the criteria's question
+too, and is refused with `inbox-answer-first` when he answered there before: take that answer
+first, with the line of its fix. The forms with no
 `--question` do the same for each criteria's ask of the wait: his yes as `lem criteria approve SLUG
 --file FILE [--shown MARK]`, and his No as `lem criteria change SLUG --typed --words "HIS WORDS"`.
 A form with `--question` refuses an ID that is not the wait that stands (`older-text`): he
@@ -240,8 +265,9 @@ question prints the approval on record and records no second one.
 
 **Who sends.** This session sends its own ask, as itself: `lem ask put` names no session, so the
 Inbox files the message under the Claude Code session whose shell runs it, and his reply comes back
-here. Lem's board server sends an Inbox ask only for a task with no live session, from the ask's
-stored text with its own key, so it is never a second copy; an ask of a talk it never sends. The
+here. Lem's board server sends an Inbox ask of a session only for a task with no live session, from
+the ask's stored text with its own key, so it is never a second copy. Of a talk it sends only the
+moved ask ("A move", above), for a live session too. The
 server sends its own message, as the task's session, for a breaker, the review's stop, a plan,
 a merge, a blocked task, a fact or a step of his, and his order or the one question on a request
 when the task did not run with him as it was put (the hold's place, which the moment decides as an
@@ -259,8 +285,8 @@ does not add a message in a task's session: the ask is that message.
 
 **`lem ask show SLUG`** runs at the start of every session of the task and on a wake `lem: SLUG
 inbox`. It sends each Inbox ask of the task that has no receipt, as this session, never an ask of
-a talk, and lists each ask with
-the key `ASK/N` of each question that still waits, his replies that no `took` handled (`replies`,
+a talk (a moved ask is an Inbox ask), and lists each ask with
+the key `ASK/N` of each question that still waits, a moved ask with the line of "A move" (`say`), his replies that no `took` handled (`replies`,
 each by its `id`, with his words; a later answer to an ask that no longer waits only while the
 Inbox runs), the waits that no ask carries (`waits`), and each note of the
 release before that the server keeps in the task's thread (`old`), with his replies to it. Before

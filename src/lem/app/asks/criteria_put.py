@@ -24,7 +24,8 @@ criteria's ask owes runs after it.
 
 In a task that runs without the owner, the ask is refused before the criteria are read or a
 question is written. Its criteria take `lem criteria approve --alone`, with the approval rule
-of its path (`model/criteria/approvers.py`).
+of its path (`model/criteria/approvers.py`). In a talk whose questions a move took to his Inbox,
+it is refused the same way while they wait there (`model/asks/moved_line.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -34,7 +35,7 @@ from lem.app.asks import inbox as inboxes
 from lem.app.asks.put import Put, said
 from lem.app.criteria import texts, where
 from lem.kernel import clock, locks
-from lem.model.asks import made, place
+from lem.model.asks import made, moved_line, place
 from lem.model.criteria import alone_approval
 from lem.model.owner import alone
 
@@ -45,9 +46,13 @@ if TYPE_CHECKING:
 
 
 def asked_of_him(here: where.Here) -> None:
-    """Refuse the criteria's ask in a task that runs without the owner."""
+    """Refuse the criteria's ask in a task that runs without the owner, and in a talk whose
+    questions a move took to his Inbox while they wait there (`moved_line.asked_anew`), before
+    any file is stored."""
     task = here.read().task
     refusal = alone_approval.asked_of_him(task, alone.alone(task))
+    if refusal is None and place.talk(task):
+        refusal = moved_line.asked_anew(task)
     if refusal is not None:
         raise refusal
 

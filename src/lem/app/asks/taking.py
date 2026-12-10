@@ -10,7 +10,9 @@ answers on record, each answer Lem could not read and his own words the take gav
 so his words still reach the session though the take kept his reply as handled. A
 second answer records nothing and says the first, with where it came from, once: its reply is
 kept as read in the same write, so a refusal says the first answer too
-(`docs/plans/2026-12-04-answered-reply-clears.md`, question 2 of the plan talk).
+(`docs/plans/2026-12-04-answered-reply-clears.md`, question 2 of the plan talk). For a question
+a move took to the Inbox, the take adds the line the session says of the answer that stands
+(`moved_said.py`).
 
 The owner's No on a criterion his help on a breaker changed records the change back in the same
 write as his answer, whatever its source (`model/asks/change_back.py`), with Lem's question of
@@ -21,9 +23,12 @@ what the criterion should say instead, whose file is stored first under the task
 from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.app.asks import change_follow, due
+from msgspec.structs import replace
+
+from lem.app.asks import change_follow, due, moved_said
 from lem.kernel.errors import Refusal
 from lem.model.asks import answer_owes, answering, change_back
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -97,6 +102,15 @@ def unread_of(took: Took) -> str:
     return f"; Lem could not read these answers, which wait: {listed}"
 
 
+def stood(state: Path, slug: str, took: Took) -> Took:
+    """`took` with the line of each answer given before to a moved question, which stands
+    (`moved_said.py`)."""
+    if not took.before:
+        return took
+    lines = moved_said.stands(tasks.read(state, slug).task, took.before)
+    return replace(took, stands=lines) if lines else took
+
+
 def settled(state: Path, slug: str, plannotator: Plannotator, took: Took) -> Took:
     """Run what the task's asks owe; refused, with the answers on record, the answers on
     record a late answer met, the answers Lem could not read and the owner's notes, when one
@@ -104,7 +118,7 @@ def settled(state: Path, slug: str, plannotator: Plannotator, took: Took) -> Too
     place that says them."""
     failed = due.ran(state, slug, plannotator)
     if not failed:
-        return took
+        return stood(state, slug, took)
     listed = "; ".join(one.line() for one in took.recorded)
     on_record = (
         f"the answers are on record ({listed})"

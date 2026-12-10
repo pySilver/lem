@@ -23,12 +23,14 @@ moved ask carries it beside others (`model/asks/moved.py`), whose other question
 The question of the ask of a change of his takes a bare Yes or No while it waits: other words are
 refused (`model/asks/bare_answer.py`). A question of the session that a move took to his Inbox is
 refused with the key of the moved ask's question that carries it (`ask-moved`), so the session
-takes his words there and the first answer, wherever he gave it, is the one that stands.
+takes his words there and the first answer, wherever he gave it, is the one that stands. So his
+words typed in the session for a question of an ask the Inbox took read its thread once first,
+and are refused while the Inbox holds his sent answer to it (`inbox_first.py`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import inbox_read, taking
+from lem.app.asks import inbox_first, inbox_read, taking
 from lem.app.asks.took_out import Took, Typed
 from lem.app.tasks import release
 from lem.kernel import clock
@@ -158,12 +160,23 @@ def refused(task: Task, ask: Ask, typed: Typed) -> None:
         raise criteria_refused(ask, task.slug)
 
 
+def answered_first(
+    task: Task, ask: Ask, typed: Typed, plannotator: Plannotator
+) -> None:
+    """Refuse his words typed in the session while the Inbox holds his earlier answer to their
+    question (`inbox_first.py`); words from an Inbox reply read no thread for it."""
+    if typed.reply is None:
+        question = question_of(ask, typed.number, task.slug)
+        inbox_first.checked(task, ask, question, plannotator)
+
+
 def took(folder: Path, slug: str, typed: Typed, plannotator: Plannotator) -> Took:
     """Take his words `typed` as the answer to the question they name."""
     state = places.workspace(folder).state
     record = release.checked(state, slug)
     ask = taking.found(record, typed.ask)
     refused(record.task, ask, typed)
+    answered_first(record.task, ask, typed, plannotator)
     if ask.change is not None:
         bare_answer.checked(slug, ask, typed.question, typed.words, typed.reply)
     step = step_of(ask, typed, slug, thread_of(ask, typed, plannotator))

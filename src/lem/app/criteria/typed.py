@@ -16,6 +16,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.app.asks import inbox_first
 from lem.app.criteria import answer_asks, stopped, texts, where
 from lem.app.decisions.writing import Change, written
 from lem.kernel import clock, errors
@@ -90,8 +91,9 @@ def answering(
 def typed(
     folder: Path, slug: str, words: str, plannotator: Plannotator | None = None
 ) -> Answered:
-    """`lem criteria change SLUG --typed --words NOTE`; with `plannotator`, what the criteria's
-    asks owe (the stop of their page) runs after the write, and else stays due."""
+    """`lem criteria change SLUG --typed --words NOTE`; with `plannotator`, his No waits for
+    his earlier answer in the Inbox (`app/asks/inbox_first.py`), and what the criteria's asks
+    owe (the stop of their page) runs after the write, and else stays due."""
     note = " ".join(words.split())
     if not note:
         raise errors.Refusal(
@@ -100,6 +102,8 @@ def typed(
             "--words: his note, what the criteria say",
         )
     here = where.acting_of(folder, slug)
+    if plannotator is not None:
+        inbox_first.criteria_checked(here.read().task, None, plannotator)
     with here.held():
         made = partial(answering, here, note, bound=True)
         said = written(here.workspace.state, slug, made)

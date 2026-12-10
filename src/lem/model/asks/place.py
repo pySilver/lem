@@ -16,7 +16,8 @@ is `hold_place_of` with his typed help as the talk. The place is kept on the ask
 on an owner's hold of a request or an order (`OwnerHold.place`) in the write that records them,
 and no later word moves it. While the owner is away from the Mac, a move carries the open
 questions of a talk to his Inbox in one new ask placed there (`moved.py`), and the place kept on
-each ask and hold stays as it was.
+each ask and hold stays as it was; while that ask waits there, the talk puts no new question
+(`moved_line.py`).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -24,6 +25,7 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
+from lem.model.asks import moved_line
 from lem.model.owner import alone
 from lem.records.holds import HoldPlace, OwnerHold
 
@@ -60,11 +62,16 @@ def talk(task: Task) -> bool:
 def placed(task: Task) -> Placed:
     """Where a question of the task goes now: the session in a talk, his Inbox otherwise;
     refused in a task that runs without the owner, a night's too, which asks him nothing
-    (`alone.unasked`)."""
+    (`alone.unasked`), and in a talk whose questions a move took to his Inbox while they wait
+    there (`moved_line.asked_anew`)."""
     refusal = alone.unasked(task)
     if refusal is not None:
         raise refusal
-    return hold_place_of(talk=talk(task))
+    in_talk = talk(task)
+    moved_away = moved_line.asked_anew(task) if in_talk else None
+    if moved_away is not None:
+        raise moved_away
+    return hold_place_of(talk=in_talk)
 
 
 def hold_place(task: Task, on: OwnerWait) -> HoldPlace:
