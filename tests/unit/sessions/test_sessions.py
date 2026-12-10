@@ -299,6 +299,15 @@ def row_c184_adapter(tmp_path: Path) -> None:
     assert [node["id"] for node in standin.sessions()] == ["S-MINE"]
 
 
+def row_c184_unmarked(tmp_path: Path) -> None:
+    """The adapter's close with `when_unselected` of a session that agterm lists with no
+    `active` key sends no `session close`: an unknown mark is never read as not selected."""
+    job = {"id": "S-JOB", "name": "night", "workspace": "W-1"}
+    standin = install(tmp_path / "agterm", [OWNER, job])
+    agterm_of(standin).close("S-JOB", when_unselected=True)
+    unclosed(standin, "S-JOB")
+
+
 def row_x100(_tmp_path: Path) -> None:
     """agterm's answer with no `result` is "cannot read", never a tree of no sessions; an
     answer with an empty tree is no sessions."""
@@ -307,12 +316,25 @@ def row_x100(_tmp_path: Path) -> None:
     assert nodes_of('{"result": {"tree": {"workspaces": []}}}') == ()
 
 
+class BoundedAgterm(terminal_agterm.AgtermTerminal):
+    """The agterm adapter that fails the case at the 20th read of its list, as `Bounded`
+    does: a guarded close that closes nothing and looks again never ends otherwise."""
+
+    reads: int = 0
+
+    def sessions(self) -> tuple[Pane, ...] | Unreadable:
+        self.reads += 1
+        assert self.reads < 20, "the close looked 20 times and never ended"
+        return super().sessions()
+
+
 def unmarked(tmp_path: Path, *nodes: Mapping[str, object]) -> tuple[Standin, Here]:
     """A workspace on the stand-in, with the owner's own selected session and `nodes`, which
-    agterm gives with no `active` key."""
+    agterm gives with no `active` key; the adapter reads its list 19 times at most."""
     here = here_of(tmp_path / "repo")
     standin = install(tmp_path / "agterm", [OWNER, *nodes])
-    ports = dataclasses.replace(here.ports, terminal=agterm_of(standin))
+    bounded = BoundedAgterm(agterm_of(standin).environ)
+    ports = dataclasses.replace(here.ports, terminal=bounded)
     return standin, dataclasses.replace(here, ports=ports)
 
 
@@ -368,6 +390,7 @@ ROWS: dict[str, Callable[[Path], None]] = {
     "C184-not-the-tasks": row_c184_not_the_tasks,
     "C184-selected": row_c184_selected,
     "C184-adapter": row_c184_adapter,
+    "C184-unmarked": row_c184_unmarked,
     "X100": row_x100,
     "C2-task": row_c2_task,
     "C2-job": row_c2_job,
