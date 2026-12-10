@@ -85,7 +85,8 @@ is read from the response the stream builds, or from a run whose interval the te
      names its task, and a set of GETs leaves the workspace's files and the board's home as they
      were (each path, its bytes and its modification time). The states include a `shaping`
      record with an empty journal, the form that `src/lem/app/tasks/goes_on.py:as_request`
-     publishes for the resume of a task the release stop dropped; every other record gets a
+     publishes for the resume of a task the release stop dropped, and `as_breaker` publishes for a
+     task that goes on from a breaker (`carry_activity.eligible` copies no state entry); every other record gets a
      state entry (`tests/fakes/records.py:noted`), as `lem task open` writes one. The Timeline
      tab of that resumed record raises `ValueError` today (`views/timeline/blocks.py:blocks_of`
      pairs an empty list with one end), so the task fixes it in a commit of its own (decision 3);
@@ -270,12 +271,19 @@ is read from the response the stream builds, or from a run whose interval the te
    green over a broken rule, which is the careful topic "the bar went lower". So a row whose
    failure (the merged list's "Failure it prevents") a real input reaches today gets the fix in a
    `fix` commit of its own, in the task of that row, and its case holds it; the report names each
-   such fix. A row whose words name more than its failure, where no input reaches the failure,
+   such fix; the part's pull request, and the feature's last pull request and its squashed
+   commit, name each fix on a line of its own, with the file and what was wrong (the experts' pick
+   on question 1 of the talk, decision 9 of the record, which both experts and the developer
+   persona tied to that line). A row whose words name more than its failure, where no input reaches the failure,
    gets no change (decision 2). Rests on the approved criterion and the careful topic of the
    shape.
 5. **One workspace's Inbox look turns any error into its problem line.** The fix of X086 in
    `src/lem/addons/inbox/schedule.py:problem_of`: it catches `Exception`, as the duties' runner
-   does for each duty (`src/lem/board/duties/seams.py:attempt`), and reports the error's words as
+   does for each duty (`src/lem/board/duties/seams.py:attempt`), logs its traceback as `attempt`
+   does, and words the line as `seams.said_of` does, the error's kind and words, never empty (the
+   gate's pick on question 10 of the talk: `str(error)` of an error with no message is an empty
+   line, which `src/lem/board/pages/joined.py:with_addons` drops, and today `turns.kept_up` shows
+   that error and logs its traceback). It reports that line as
    that workspace's problem, where the board shows it. The failure it prevents: one workspace's
    error that is not a `Fault`, a `Refusal` or an `OSError` ends the cycle, and every workspace
    after it gets no Inbox look, so the owner's answers in their threads are not taken. The input:
