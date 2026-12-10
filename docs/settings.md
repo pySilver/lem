@@ -12,7 +12,7 @@ stops Lem, and the message names the fix.
 | `.lem/settings.toml` | the team's, for this repository | yes | the rules that guard a change, and the team's seats. `/lem init` writes it |
 | `.lem/settings.local.toml` | yours, for this repository | no | your seats, a no to the [naps](#naps), the days of the old files on this computer, and whether you merge every task |
 | `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, and whether you merge every task |
-| `~/.config/lem/machine.toml` | this computer's | no | what is true for the whole computer: the load limit, the board server, the other computers, the compaction and the correction queue |
+| `~/.config/lem/machine.toml` | this computer's | no | what is true for the whole computer: the load limit, the board server, the other computers and the correction queue |
 
 ## Which file wins
 
@@ -46,8 +46,10 @@ Edit and commit `.lem/settings.toml` yourself. For the other three files,
 `TABLE.KEY`, as in the tables below, such as `load.start`. VALUE `default` removes the line. The
 other lines and the comments of the file stay. Lem checks all the settings with the new line
 before it writes it. A wrong value in any file stops the command, and the file stays as it was.
-For a seat, you can also tell Lem in your words: "use codex/gpt-6.2-sol:high as the reviewer
-here". Lem writes the line, and tells you the seat and the file.
+To set a [seat](#seats) for this repository on this computer, write its line under `[seats]` in
+`.lem/settings.local.toml`. For every repository on this computer, write it in
+`~/.config/lem/settings.toml`. `lem settings set seats.reviewer codex/gpt-6.2-sol:high --local`
+writes the same line.
 
 ## Where each table is valid
 
@@ -83,7 +85,7 @@ Paths are relative to the root of the repository.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `branch.base` | `/lem init` writes the default branch | the branch that a task starts from and lands on |
-| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request. Your own file can also say `"owner"` ([Which file wins](#which-file-wins)). For one task, `/lem i-review` gives the merge to you |
+| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request. Your own file can also say `"owner"` ([Which file wins](#which-file-wins)). For one task, `/lem hold-merge` gives the merge to you |
 | `branch.one_lab` | `"agent"` | who merges when experts of one model family, and no second family, settled a [decision in doubt](when-lem-needs-you.md#a-decision-in-doubt). This is one expert alone, as on a computer with no Codex, or two seats of one lab. With `"agent"`, the pull request stays green and says that one lab settled it. With `"owner"`, it is not green, and you merge it. `branch.land = "owner"` still makes each merge yours. A change of the value counts from the next proposal of a pull request. Lem does not check that the experts use other models than the builder |
 | `branch.history` | `"squash"` | what lands. `"squash"`: one commit. `"keep"`: the commits of the branch |
 | `branch.protected` | `[]` | the branches where Lem lands, pushes and deletes nothing, also a task's own branch that you add later |
@@ -272,7 +274,7 @@ The settings of this computer, for every repository on it.
 | `serve.tailscale` | `false` | `true` opens the door: a second port of the board server, which only your Tailscale login reaches. `lem serve door on` and `lem serve door off` set it |
 | `serve.tailscale_port` | `4537` | the port of that door |
 | `peers.HOST` | none | the door port of another computer of the board, by its Tailscale name. `lem serve join HOST` and `lem serve leave HOST` write it |
-| `handoff.tokens` | `600000` | the tokens at which the session of a task compacts. `0` lets Claude Code compact at its own limit |
+| `handoff.tokens` | `600000` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. Claude Code compacts the session of a task at its own limit, and no other setting takes the place of this table. You can remove it |
 | `corrections.collect` | `false` | `true` turns on [the correction queue](install.md#the-correction-queue) in every repository on this computer |
 
 ## Other files of Lem
