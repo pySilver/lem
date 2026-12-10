@@ -480,16 +480,9 @@ def test_the_refusal_of_a_task_behind_two_names_each_that_it_waits_for(
     tmp_path: Path,
 ) -> None:
     where = workspace(tmp_path)
-    made(where, "first", status="landed")
+    made(where, "first", status="open")
     made(where, "second", status="building")
     made(where, SLUG, status="queued", after=("first", "second"))
-    with pytest.raises(Refusal) as one:
-        start.may(tmp_path, SLUG)
-    assert one.value.why == (
-        f"{SLUG} is queued after second, which is building: it starts when second is "
-        "landed or answered"
-    )
-    moved_to(where, "first", "open")
     with pytest.raises(Refusal) as both:
         start.may(tmp_path, SLUG)
     assert both.value.why == (
@@ -497,6 +490,13 @@ def test_the_refusal_of_a_task_behind_two_names_each_that_it_waits_for(
         "it starts when each of first and second is landed or answered"
     )
     assert "the result of first and second" in both.value.fix
+    moved_to(where, "first", "landed")
+    with pytest.raises(Refusal) as one:
+        start.may(tmp_path, SLUG)
+    assert one.value.why == (
+        f"{SLUG} is queued after second, which is building: it starts when second is "
+        "landed or answered"
+    )
 
 
 def test_after_given_twice_queues_the_read_behind_both(tmp_path: Path) -> None:

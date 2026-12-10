@@ -1,0 +1,227 @@
+"""The release pair, one row of the table for each rule. This release reads a rich record that
+`BEFORE` wrote, and its write keeps each key path of it (C084). A record of `BEFORE` with the
+keys of the features that leave now, `mode: "alone"`, a `Parked` hold and `went_on`, still
+decodes (X024 checks that read alone). The record types keep each key, tag and default of the
+types of `BEFORE` (C085), so that `BEFORE` reads what this release writes (AGENTS.md, "a change
+of the form of a record takes two releases").
+
+The three files of `records/` are `BEFORE`'s, made with the types and the code of its tag, never
+with this release's, and each names the release it was made at:
+
+- `before-rich.json` and `before-leaving.json` are records that `store/tasks.py:encode` of the tag
+  wrote. The rich one fills every key of the record types, one journal entry of each kind; the
+  other holds the keys of the features that leave now. When a release moves `BEFORE`, take each
+  again: decode it with `records/record.py:Record` of the new tag and set `release` and `went_on`
+  to `BEFORE`, to model a task begun and carried on in the same release. Write it with that
+  tag's `encode`.
+- `before-shape.json` is `release_shape.py:shape` of the tag's `Record`, one key path on a line:
+  extract the tag's `src` (`git archive vBEFORE src`), put it and this folder first on
+  `sys.path`, and write `{"release": BEFORE, "shape": ...}`.
+
+A tag or a literal value that this release reads and `BEFORE` does not passes C085 only through
+`READ_NOW`, with the line of the change that reads it: `BEFORE`'s reader refuses a tag or a value
+it does not know (a closed union of msgspec, as `records/journal/entry.py:Entry`), so this release
+may read it but writes it only from the next release on. Each entry must be absent from the
+snapshot, so the list empties when `BEFORE` moves past it.
+"""
+
+import json
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+import pytest
+
+from lem.model.task.release import BEFORE
+from lem.records.record import Record
+from lem.store import guard, tasks
+from unit.store.release_shape import shape
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Iterator
+
+    from unit.store.release_shape import Shape
+
+SLUG = "export-notes"
+RECORDS = Path(__file__).resolve().parent / "records"
+# Each tag or literal value this release reads and writes only from the next release: its key
+# path, its atom as `release_shape.py` writes it, and the line of the change that reads it.
+READ_NOW: tuple[tuple[str, str, str], ...] = ()
+# A key path of a JSON value: its keys and its indexes.
+type KeyPath = tuple[str | int, ...]
+
+
+def state_of(tmp_path: Path) -> Path:
+    """A state folder of this Lem's form, with no task."""
+    state = tmp_path / "checkout" / ".lem" / "state"
+    state.mkdir(parents=True)
+    guard.writable(state)
+    return state
+
+
+def leaves(value: object, path: KeyPath = ()) -> Iterator[tuple[KeyPath, object]]:
+    """Each leaf of a JSON value with its key path; an empty object or array is a leaf."""
+    if isinstance(value, dict) and value:
+        for key, inner in cast("dict[str, object]", value).items():
+            yield from leaves(inner, (*path, key))
+    elif isinstance(value, list) and value:
+        for index, inner in enumerate(cast("list[object]", value)):
+            yield from leaves(inner, (*path, index))
+    else:
+        yield path, value
+
+
+def at(value: object, path: KeyPath) -> object:
+    """The value at `path`, or the text `missing` when the path is not there."""
+    for step in path:
+        if isinstance(value, dict) and step in value:
+            value = cast("dict[str, object]", value)[cast("str", step)]
+        elif isinstance(value, list) and isinstance(step, int) and step < len(value):
+            value = cast("list[object]", value)[step]
+        else:
+            return "missing"
+    return value
+
+
+def placed(tmp_path: Path, name: str) -> Path:
+    """A state folder whose task export-notes is the record `name` of `BEFORE`; fails when the
+    file is a record of another release."""
+    body = (RECORDS / name).read_bytes()
+    release = json.loads(body)["release"]
+    assert release == BEFORE, (
+        f"records/{name} is a record of {release}, and BEFORE is {BEFORE}: "
+        "take it again from the tag of BEFORE"
+    )
+    state = state_of(tmp_path)
+    folder = state / "tasks" / SLUG
+    folder.mkdir(parents=True)
+    (folder / "task.json").write_bytes(body)
+    return state
+
+
+def kept_on_a_write(tmp_path: Path, name: str) -> None:
+    """The record `name` of `BEFORE` reads, and a write of it by this release keeps each key
+    path with its value; only its revision moves on."""
+    state = placed(tmp_path, name)
+    before = json.loads((RECORDS / name).read_bytes())
+    read = tasks.read(state, SLUG)
+    tasks.update(state, SLUG, lambda record: record, read.revision)
+    written = json.loads((state / "tasks" / SLUG / "task.json").read_bytes())
+    assert written["revision"] == before["revision"] + 1
+    lost = {
+        path: (value, at(written, path))
+        for path, value in leaves(before)
+        if path != ("revision",) and at(written, path) != value
+    }
+    assert lost == {}
+
+
+def row_c084_a_rich_record_of_before_reads_and_a_write_keeps_each_key_path(
+    tmp_path: Path,
+) -> None:
+    kept_on_a_write(tmp_path, "before-rich.json")
+
+
+def row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_still_decodes(
+    tmp_path: Path,
+) -> None:
+    before = json.loads((RECORDS / "before-leaving.json").read_bytes())
+    assert (before["task"]["mode"], before["task"]["hold"]["kind"]) == (
+        "alone",
+        "parked",
+    )
+    assert before["went_on"] == BEFORE
+    state = placed(tmp_path, "before-leaving.json")
+    read = tasks.read(state, SLUG)
+    assert (read.task.slug, read.release, read.revision) == (
+        SLUG,
+        BEFORE,
+        before["revision"],
+    )
+
+
+def snapshot() -> Shape:
+    """The shape of the record types at `BEFORE`; fails when the file was taken at another
+    release."""
+    taken = json.loads((RECORDS / "before-shape.json").read_bytes())
+    assert taken["release"] == BEFORE, (
+        f"records/before-shape.json was taken at {taken['release']}, and BEFORE is {BEFORE}: "
+        "take it again from the tag of BEFORE"
+    )
+    return cast("Shape", taken["shape"])
+
+
+def atoms(entry: dict[str, object]) -> set[str]:
+    """The atoms of a key's type."""
+    return set(cast("list[str]", entry["type"]))
+
+
+def changed(
+    path: str, was: dict[str, object], now: dict[str, object] | None
+) -> list[str]:
+    """What `BEFORE`'s key at `path` lost or changed now: the key itself, whether it is
+    required, its default, an atom of its type, or one more atom that `READ_NOW` does not name."""
+    if now is None:
+        return [f"{path}: removed"]
+    found = [
+        f"{path}: {part} was {was.get(part)}, is {now.get(part)}"
+        for part in ("required", "default")
+        if was.get(part) != now.get(part)
+    ]
+    found.extend(f"{path}: {atom} removed" for atom in sorted(atoms(was) - atoms(now)))
+    listed = {atom for at_path, atom, _ in READ_NOW if at_path == path}
+    found.extend(
+        f"{path}: {atom} added, which BEFORE does not read"
+        for atom in sorted(atoms(now) - atoms(was) - listed)
+    )
+    return found
+
+
+def required_new(before: Shape, now: Shape) -> list[str]:
+    """Each key now required in a struct that `BEFORE` had: its record has no such key."""
+    found: list[str] = []
+    for path, entry in now.items():
+        if path in before or not entry.get("required"):
+            continue
+        parent = path.rpartition(".")[0]
+        if not parent or any(one.startswith(f"{parent}.") for one in before):
+            found.append(f"{path}: a new key with no default")
+    return found
+
+
+def row_c085_the_record_types_keep_each_key_tag_and_default_of_before(
+    tmp_path: Path,
+) -> None:
+    before, now = snapshot(), shape(Record)
+    broken = [
+        line
+        for path, was in before.items()
+        for line in changed(path, was, now.get(path))
+    ]
+    broken.extend(required_new(before, now))
+    assert broken == []
+
+
+def row_c085_each_tag_read_now_is_new_since_before_and_read_now(tmp_path: Path) -> None:
+    before, now = snapshot(), shape(Record)
+    stale = [
+        (path, atom, line)
+        for path, atom, line in READ_NOW
+        if atom in atoms(before.get(path, {"type": []}))
+        or atom not in atoms(now.get(path, {"type": []}))
+    ]
+    assert stale == []
+
+
+ROWS: tuple[Callable[[Path], None], ...] = (
+    row_c084_a_rich_record_of_before_reads_and_a_write_keeps_each_key_path,
+    row_x024_a_record_of_before_with_the_keys_of_the_features_that_leave_now_still_decodes,
+    row_c085_the_record_types_keep_each_key_tag_and_default_of_before,
+    row_c085_each_tag_read_now_is_new_since_before_and_read_now,
+)
+
+
+@pytest.mark.parametrize(
+    "row", ROWS, ids=[one.__name__.removeprefix("row_") for one in ROWS]
+)
+def test_release_pair(row: Callable[[Path], None], tmp_path: Path) -> None:
+    row(tmp_path)

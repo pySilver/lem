@@ -4,7 +4,9 @@ write").
 `update` holds the record lock over its read, the check of the revision the caller read, the
 pure change, and the write, and over nothing else: an effect never runs under it. A stale
 revision is refused, so that of two writers that read the same record the second learns of the
-first instead of writing over it.
+first instead of writing over it. A change that gives an ended task another status is refused
+here too, whichever command made it: an ended task stays ended, also for a command that never
+asked the table of statuses (`model/task/table.py`).
 """
 
 from collections.abc import Callable
@@ -22,6 +24,8 @@ if TYPE_CHECKING:
 
 RECORD = task_file.RECORD
 LOCK = "task.lock"
+# The statuses of an ended task, which the write keeps: the store may not import the table.
+ENDED = frozenset(("landed", "answered", "dropped"))
 
 type Change = Callable[[Record], Record]
 
@@ -114,8 +118,18 @@ def update(state: Path, slug: str, change: Change, expect: int) -> Record:
 def update_held(folder: Path, record: Record, change: Change) -> Record:
     """Write the next revision after the caller checked the record under its task lock, then
     the count's line of each decision the change added without the owner (`count.py`), which
-    never fails the write."""
+    never fails the write; refused, with nothing written, when the change gives an ended task
+    another status."""
     changed = msgspec.structs.replace(change(record), revision=record.revision + 1)
+    task, after = record.task, changed.task.status
+    slug, status = task.slug, task.status
+    if status in ENDED and after != status:
+        raise Refusal(
+            "ended",
+            f"{slug} is {status}, and an ended task stays ended: the write that makes it "
+            f"{after} is refused, and nothing is written",
+            "new work for it is a new ask (/lem new), with a slug of its own",
+        )
     files.write_whole(folder / RECORD, encode(changed))
     count.noted(folder.parents[1], record, changed)
     return changed
