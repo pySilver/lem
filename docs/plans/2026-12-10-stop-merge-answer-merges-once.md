@@ -98,13 +98,21 @@ flowchart TD
    a decision as "decision N, taken by WHO: PICK" (`green_words.taken_by`, the decision's
    `chose`), every other reason in its own words. It names the commit the stop's round
    reviewed and attaches its diff against the base, a file that Lem writes into the task's
-   folder at the stop. The Merge choice (`FILED` in `src/lem/addons/inbox/body.py`) says that
+   folder at the stop, in the command that writes the stop's hold (`lem land read --record`,
+   and `lem land stop` when the file is not there). The stop's one line in the session
+   (`app/landing/review_stop.line`, the `say` of both commands) names that file by its path
+   too, so that an answer typed in the session has the diff before it, as an answer in the
+   Inbox does. When the Inbox refuses the attachment, the message goes again with the file
+   named as missing (`refused.without`), and the file is still in the task's folder by the
+   path the session's line names. The Merge choice (`FILED` in `src/lem/addons/inbox/body.py`) says that
    his answer files each open must-fix and merges the pull request in his name, not green,
    with the reasons listed above, also in an autonomous task, and that a reason not listed
    (a new one after his answer, or a call of the merge agent) brings the merge question.
    Files: `src/lem/addons/inbox/stop_parts.py`, `src/lem/addons/inbox/body.py`, the Inbox's
    attachment of the diff (`src/lem/addons/inbox/payload.py` or `prepare.py`), the app's write
-   of the diff file at the stop, and the unit cases in `tests/unit/addons/`.
+   of the diff file at the stop (`src/lem/app/landing/review.py`,
+   `src/lem/app/landing/review_stop.py`), the session's line (`review_stop.line`), and the unit
+   cases in `tests/unit/addons/` and `tests/unit/landing/`.
 4. **The documents say what the code does** (criterion 4). `docs/when-lem-needs-you.md`: the
    Merge part of "The review's stop" says that his answer merges the pull request in his name,
    also in an autonomous task, with the reasons the question listed, and when a merge question
@@ -143,7 +151,8 @@ comes last.
   the stop answer it still does.
 - **The change he answers is a diff file attached to the stop's message.** Rests on direction
   7. Before the first proposal, the branch need not be on GitHub, so a link to GitHub can be
-  dead; the file in the task's folder is there at the stop.
+  dead; the file in the task's folder is there at the stop, and the session's line names its
+  path, so both places of his answer show it (plan talk, question 5).
 
 ## Not verified
 
