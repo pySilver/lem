@@ -39,10 +39,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    report: write it word for word into `scout.md` in the task directory, and log `lem task span
    SLUG scout end`, its end. It is the one place where knowledge of the code comes up to you, and
    only as facts for the criteria: you still read no diff and write no code.
-2. **The interview.** **Its first questions: careful, and the stop after the plan.** Its first
-   ask opens with two questions, each with Lem's guess as its `Recommended:` line and the guess's
-   option first, before any question on what the thing is; the questions of the next paragraph
-   that are ready go into the same ask, after them:
+2. **The interview.** **Its first questions: careful, the stop after the plan, and a brainstorm
+   first.** Its first ask opens with three questions, each with Lem's guess as its `Recommended:`
+   line and the guess's option first, before any question on what the thing is; the questions of
+   the next paragraph that are ready go into the same ask, after them, unless the guess is
+   "Brainstorm first" (below):
 
    ```
    :::question
@@ -60,13 +61,21 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    Recommended: Build
    Why: you did not ask for the plan only
    :::
+
+   :::question
+   Brainstorm first, or the interview? Lem's guess: brainstorm first
+   - [ ] Brainstorm first — one more session beside this one, on claude/fable:high, for some minutes of talk on the ways to your result before the questions (a guess, not measured)
+   - [ ] Interview — the questions on the thing as you typed it, here
+   Recommended: Brainstorm first
+   Why: the ask names a result and no way to it
+   :::
    ```
 
    The careful guess is the read's: "Careful", with its topic in the `Why:` line, when the read
    named one (`shape.careful` in `lem task show SLUG`), else "Not careful". The stop's guess is
    "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), else
    "Build", the default. One answer of his that keeps the guesses ("yes", "ok", Approve) keeps
-   both; he changes one in the same answer ("careful, and build"). When the record already holds
+   each; he changes one in the same answer ("careful, and build"). When the record already holds
    his careful word (`owner_careful` in `lem task show SLUG`: his words in the ask, or his "make it
    careful" after the first line), ask no careful question: say in one line "SLUG is careful by
    your word.", and log nothing new for it, since nothing clears his mark and a "not careful"
@@ -87,6 +96,27 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    topics (`stages/plan.md`, step 2), and the review reads the diff against them: when either finds
    a topic in reach, the task is careful again, and the pull request says his answer and why it
    became careful. The pull request lists his two answers as his decisions.
+
+   **The brainstorm question.** A brainstorm is a fresh agent that looks wide at the ask before
+   the interview narrows it, shows him the ways to his result, and ends at his pick
+   (`lem-brainstorm`). Lem's guess is "Brainstorm first" when the ask names a result and no way to
+   it ("the export should show the gift notes"), or a way where several are possible, and
+   "Interview" when it names the thing to build ("add the column gift_note after notes in
+   orders.csv"). The rule is a guess from his words of 2026-12-08, not measured: his answer
+   corrects it. The `Why:` line names what in the ask made the guess. The cost line of "Brainstorm
+   first" names the `seat` that `lem seat show SLUG brainstorm` prints, which a project may set to
+   another than Fable, and keeps its time labeled as a guess. Under the guess "Brainstorm first"
+   the first ask holds the first questions alone, and no question on the thing: those come after
+   his answer. Under the guess "Interview" the ready questions on the thing go into the ask as
+   above, and when he picks "Brainstorm first" against it, his answers to them stay in
+   `interview-notes.md`, which the brainstorm reads. Log his answer as his, `lem decisions log SLUG
+   --by owner --what "brainstorm first, or the interview" --chose "brainstorm first"` or `--chose
+   "interview"`, `--why "HIS ANSWER"`, which the pull request lists with the two above. On
+   "Interview", the questions on the thing start. On "Brainstorm first", read
+   `stages/brainstorm.md` and follow it; the questions on the thing wait for its end. A session
+   after his answer finds it in `lem decisions list SLUG`, and on "brainstorm first" reads that
+   file, which tells where the brainstorm stands. A task on the fast track never reaches this ask,
+   and one without him neither asks it nor brainstorms ("Without him").
 
    **The questions on the thing.** The interview is a meeting on six things: what the thing is,
    whether it is needed, why (and why now), for whom, what it affects, and the load it must hold. Each question carries
@@ -125,11 +155,15 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    text, a rename, a page for one person) asks nothing: its load is `No load: REASON`. Each
    answer of his that sets the outcome goes into `interview-notes.md` in the task directory as
    it comes, one line each, the question in a few words and his answer as he gave it; a question
-   that his ask, that file or `directions.md` already answers is not asked again. Ask only about
-   a gap that can change the work.
+   that his ask, that file, `brainstorm.md` or `directions.md` already answers is not asked again.
+   After a brainstorm, read `brainstorm.md` in the task directory before the first question on the
+   thing: its result, his pick and what he did not know answer what the thing is, whether it is
+   needed, why and for whom as far as they go, and its `## Open` is what is left to ask. Ask only
+   about a gap that can change the work.
 3. **The directions.** What he names in the interview, a technology, a library, an approach, an
    option he picked between two, is a direction, and so is one he named in the talk that led to
-   the ask (`talk.md`). Write each into `directions.md` in the task directory as he names it, one
+   the ask (`talk.md`), and his pick of a brainstorm, which `stages/brainstorm.md` writes there
+   from `brainstorm.md`. Write each into `directions.md` in the task directory as he names it, one
    line each, with his words. His yes to the guess of the nearest code (step 2) is a direction
    too: write it into `directions.md` with his yes. A guess nobody confirmed is no direction and
    stays out of `directions.md`, and its decision of Lem's names the file and the symbol of the
@@ -407,7 +441,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    with `--chose "not careful"`, or with `--chose "careful: TOPIC"` when the read named one, and
    the read stays as it is; the stop takes build, logged as `--what "the stop after the plan"
    --chose "build"`, since an autonomous task never stops at its plan. The pull request lists both
-   as decisions of Lem's. Then end the questions as step 3 says.
+   as decisions of Lem's. The third, the brainstorm, is not asked and logs nothing: a brainstorm
+   needs his reactions, so a task without him has none. Then end the questions as step 3 says.
 
    **His note on the criteria**, when a reply of his in the criteria's open question carries one
    (a task that went on without him in its middle, on the release before), is listed by `lem ask
