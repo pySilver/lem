@@ -62,17 +62,30 @@ flowchart TD
    cases in `tests/unit/landing/` (`test_stop_merge.py`, `test_stop_answer.py`,
    `test_review_stop_records.py`), with one case that reads a landing and an answer of the old
    form.
-2. **The merge after his answer waits for the merge agent's read** (criteria 1, 3, 5). While
-   an approval that his stop answer granted stands (`Standing.by_act` is `stop-answer`), the
-   board's server merges with `lem land merge SLUG --by owner --via server --standing` only on a
-   read of the tip whose verdict is merge; a read that calls him gives the owner's merge
-   question, which names the call. The merge agent's facts say that his stop answer approved
-   the merge and the reasons it listed, and `skills/lem/prompts/merge.md` says that with that
-   fact the agent merges unless it found something of its Call list that a person must see. A
-   standing approval of any other act keeps today's rule.
-   Files: `src/lem/model/landing/merge.py` (`due`), `src/lem/model/owner/merging.py`
-   (`proposed_wait`), `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, and
-   their unit cases.
+2. **The merge after his answer waits for the merge agent's read** (criteria 1, 3, 5). The one
+   rule of whether an approval stands (`merge_approval.stands`) gets one more why, for an
+   approval that his stop answer granted (`Standing.by_act` is `stop-answer`) only: it stands
+   while the newest settled read of the proposed tip (`mergeread.latest`, of any base) says
+   merge and no earlier read of that tip called him (`kept_read.called`); before the first read,
+   and after a read that calls him, it does not stand. The why reads no world, only the reads on
+   record, as `heard` does. Every reader of an approval asks that rule, so each agrees with no
+   rule of its own: `merge.due` names the board's server's merge (`lem land merge SLUG --by
+   owner --via server --standing`) only on a read whose verdict is merge, and the owner's merge
+   on a call; `merging.proposed_wait` gives the merge agent's read first and the owner's row on a
+   call; the merge line (`merge_front.waits`, `holds`, `approved`) takes no approval that a call
+   holds, so the next task merges; a moved base sends no such task to a new round
+   (`proposed_wait`'s `restands`, `merge_front.resumes`); and a `--standing` merge that the
+   server prepared before the call is refused under the merge lock by `merge_asked.tip_why`,
+   which asks the same rule. A base that moves after a merge read gives a new round, as today.
+   The merge agent's facts say that his stop answer approved the merge and the reasons it
+   listed, and `skills/lem/prompts/merge.md` says that with that fact the agent merges unless it
+   found something of its Call list that a person must see. A standing approval of any other act
+   keeps today's rule.
+   Files: `src/lem/model/landing/merge_approval_keys.py` (the new why, beside `heard`),
+   `src/lem/model/landing/merge_approval.py` (`stands`), `src/lem/app/landing/merge_facts.py`,
+   `skills/lem/prompts/merge.md`, and the unit cases of `stands`, `merge.due`,
+   `merging.proposed_wait`, `merge_front.front` and `merge_asked.tip_why`, each with a read that
+   calls and a read that says merge.
 3. **The stop's question shows each reason and the change he answers** (criteria 2, 4). Under
    the open must-fix, the stop's Inbox message lists each other reason of the list of task 1:
    a decision as "decision N, taken by WHO: PICK" (`green_words.taken_by`, the decision's
@@ -115,9 +128,12 @@ comes last.
 - **Only Lem's `autonomous` mark is taken as seen.** Rests on direction 4: the mark is Lem's,
   written by `propose` after his answer; his own "I review this one" writes a newer moment and
   still holds the merge (criterion 5).
-- **A call of the merge agent holds an approval of his stop answer, in every task.** Rests on
-  directions 8 and 13. Today a standing approval merges whatever the read says; for any act
-  but the stop answer it still does.
+- **A call of the merge agent holds an approval of his stop answer, in every task, in the one
+  rule of whether an approval stands.** Rests on directions 8 and 13. The rule is
+  `merge_approval.stands`, which the merge step, the owner's rows, the merge line and the merge
+  under its lock all ask, so no reader can merge or hold the front on a call (plan talk,
+  questions 1 and 2). Today a standing approval merges whatever the read says; for any act but
+  the stop answer it still does.
 - **The change he answers is a diff file attached to the stop's message.** Rests on direction
   7. Before the first proposal, the branch need not be on GitHub, so a link to GitHub can be
   dead; the file in the task's folder is there at the stop.
