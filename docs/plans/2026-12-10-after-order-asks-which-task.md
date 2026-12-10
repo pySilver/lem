@@ -77,10 +77,12 @@ flowchart TD
    - "Open the task", step 3, the paragraph of `--auto`: before `lem task open`, the session where
      he typed the line reads whether his words (or the ticket's text, for a ticket) put the task
      after another task, the same read as step 1 of "The request" gives, against `lem task list`.
-     A task that landed or was answered fits too: it met the order, as step 1 says. One task or
-     more that fit: the open goes on as today, and the task's session queues it (criterion 5).
-     None that fits: it opens nothing and asks him in one line, which names the open tasks of
-     `lem task list` beside the question: "Which task is export-notes: gift-note-in-export,
+     A task that landed or was answered fits too: it met the order, as step 1 says. The read
+     takes each task his order names on its own ("after gift-note-in-export and export-notes
+     land" names two). Each name that fits one task or more: the task's session queues it after
+     each of them (criterion 5). When every name fits, the open goes on as today. A name that fits
+     none: it opens nothing and asks him in one line for that name, one line for each such name,
+     before the open. The line names the open tasks of `lem task list` beside the question: "Which task is export-notes: gift-note-in-export,
      report-dates-stay-whole, or no order?" (criterion 1). An answer that names no task Lem has
      gets the same line once more, and nothing opens before an answer that names a task or says
      no order. After his answer, the open with `--auto`, then `lem decisions log SLUG --by owner
@@ -91,9 +93,13 @@ flowchart TD
    - "The request", step 1, the paragraph of an autonomous task: an order with his decision "the
      order of the ask" on record (`lem decisions list SLUG`) takes that answer: `--after TASK
      --order "HIS ORDER WORDS"` (criterion 2), or the read with no `--order` (criterion 3). One task
-     or more that fit: as today, `--after` once for each. None that fits and no answer of his on
-     record: the read with `--order` and no `--after`, which holds the task for him in his Inbox
-     (task 1, criterion 4); the sentence "when none fits, the read takes no order" goes. The line
+     or more that fit: as today, `--after` once for each. Each name of the order is read on its
+     own, as at the open: a name that fits one task or more gives `--after` for each of them, and
+     one he answered for gives the task he named. A name that fits none with no answer of his on
+     record: the read with `--order` and no `--after`, also when another name fits, since a read
+     with `--after` puts no hold (`src/lem/model/task/read.py`, `read`); it holds the task for
+     him in his Inbox (task 1, criterion 4), and his answer gives the read again with `--after`
+     for each task that fits and the one he named; the sentence "when none fits, the read takes no order" goes. The line
      "`--order` with no `--after` ... is for a task that runs with him only" goes too.
    - Step 7, where it says how a hold on the order ends, and `prompts/session.md`, "What comes
      next", the owner's hold on the order: an autonomous task asks nothing itself, and says in one
@@ -133,6 +139,10 @@ flowchart TD
   chose a question over no order, and the personas' read of these criteria is where a doubt shows.
 - **More than one task that fits stays as today: queued after each.** His answer was about X that
   is no task of Lem's; after each task that fits, his order is kept.
+- **"Fits" is read for each name of the order, not for the order as a whole.** An order of two
+  names where one fits no task would otherwise open and start when the other lands, and drop the
+  name that fits none: the case criterion 1 forbids. So criterion 5's "one task or more" is the
+  tasks one name fits, and the chart's "one or more" branch is taken only when every name fits.
 
 ## What it will not verify
 
