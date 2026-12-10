@@ -53,10 +53,13 @@ def said(scope: Scope, unseen: tuple[str, ...], link: Link | None) -> str:
     return "\n".join((*lines, *unseen))
 
 
-def unseen_of(sessions: Known, forge: ForgeSeen) -> tuple[str, ...]:
-    """The lines of what the list could not read: the sessions, then the forge."""
+def unseen_of(
+    sessions: Known, forge: ForgeSeen, unread: tuple[str, ...] = ()
+) -> tuple[str, ...]:
+    """The lines of what the list could not read: each task record that does not read
+    (`unread`, the lines standard error says too), the sessions, then the forge."""
     lines = (None if sessions.known else sessions.said, forge.said)
-    return tuple(line for line in lines if line)
+    return (*unread, *(line for line in lines if line))
 
 
 def line_of(row: Row, look: Look, link: Link | None) -> str:

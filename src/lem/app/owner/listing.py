@@ -41,9 +41,10 @@ def told(
     moment `now` and its local day, and its lines with each thread's address by `link` (with
     none, a line names the thread by its task). A task record that does not read is a line of
     what Lem cannot see, so that the `say` does not call the list whole."""
-    found, mine, unread = gathered(folder, slug, now, now.astimezone().date())
-    facts = said.unseen_of(found.sessions, found.forge)
-    return Told(waiting=found, say=said.said(mine, (*unread, *facts), link))
+    today = now.astimezone().date()
+    found, mine, unread = gathered(folder, slug, now, today)
+    unseen = said.unseen_of(found.sessions, found.forge, unread)
+    return Told(waiting=found, say=said.said(mine, unseen, link))
 
 
 def gathered(
