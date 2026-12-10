@@ -43,7 +43,7 @@ from lem.model.landing.world import Held
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
-from lem.records.landing.propose import ReasonKey
+from lem.records.landing.propose import MergeRead, ReasonKey
 from lem.records.landing.record import Landing, StopAnswer
 from lem.records.landing.review import Filed, Finding
 from lem.records.work import Plan
@@ -58,7 +58,7 @@ from unit.landing.test_review_stop import (
     held,
     pr_242,
 )
-from unit.landing.worlds import BRANCH, CHECKED, RULES, world
+from unit.landing.worlds import BASE, BRANCH, CHECKED, RULES, TREE, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -436,10 +436,18 @@ def test_criterion_7_the_proposal_of_the_pushed_tip_gets_his_approval_from_the_a
         proposed.reason_keys,
     )
     landing = record.landing or Landing()
+    # his approval stands on the merge agent's read that says merge (`merge_read`)
+    read = MergeRead(tip=AFTER, base=BASE, base_tree=TREE, verdict="merge", at=at(20))
     opened = replace(
         record,
         task=replace(record.task, status="open"),
-        landing=replace(landing, phase="open", proposed=proposed, standing=standing),
+        landing=replace(
+            landing,
+            phase="open",
+            proposed=proposed,
+            standing=standing,
+            reads=(read,),
+        ),
     )
     assert merge_approval.stands(opened, now).standing == standing
 

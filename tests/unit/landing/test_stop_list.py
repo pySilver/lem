@@ -29,6 +29,7 @@ from lem.model.landing import stop_answer as answer_rule
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.model.task import merge_mark
 from lem.records.decisions import Taken
+from lem.records.landing.propose import MergeRead
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Filed
 from lem.store import tasks
@@ -46,7 +47,7 @@ from unit.landing.test_stop_merge import (
     ports_of,
     stopped,
 )
-from unit.landing.worlds import BRANCH, CHECKED, world
+from unit.landing.worlds import BASE, BRANCH, CHECKED, TREE, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -54,6 +55,7 @@ if TYPE_CHECKING:
 
     import pytest
 
+    from lem.model.landing.merge_said import Verdict
     from lem.model.landing.world import World
     from lem.records.base import Moment
     from lem.records.record import Record
@@ -146,6 +148,24 @@ def opened(record: Record, now: World) -> Record:
     )
 
 
+def merge_read(record: Record, verdict: Verdict, minute: int = 20) -> Record:
+    """The record with the merge agent's read of the proposed tip on origin's base at minute
+    `minute`, whose verdict is `verdict`: his approval stands only on a read that says merge
+    (task 2, `merge_approval_keys.merge_read`)."""
+    landing = record.landing or Landing()
+    proposed = landing.proposed
+    assert proposed is not None
+    read = MergeRead(
+        tip=proposed.tip,
+        base=BASE,
+        base_tree=TREE,
+        verdict=verdict,
+        why=f"Verdict: {verdict}.",
+        at=at(minute),
+    )
+    return replace(record, landing=replace(landing, reads=(*landing.reads, read)))
+
+
 def his_word(record: Record, now: Moment) -> Record:
     """The record with the owner's word that he reviews the task, logged at `now`."""
     asked = log.Logged(
@@ -234,7 +254,7 @@ def test_criterion_1_his_merge_answer_merges_an_autonomous_task_with_no_second_q
     # the answer's own push wrote Lem's mark of a task that runs without him, before his answer
     assert (after.task.owner_review, kept.review_count) == (ANSWERED, 1)
     now = after_items(tip=pushed, item_chain=(tip, pushed), now=at(30))
-    proposal = opened(after, now)
+    proposal = merge_read(opened(after, now), "merge")
     proposed = (proposal.landing or Landing()).proposed
     assert proposed is not None
     assert not proposed.green
@@ -279,7 +299,7 @@ def test_criterion_5_his_word_logged_in_the_second_of_lem_s_mark_holds_his_appro
     record = merge_mark.autonomous(stopped_alone(), ANSWERED)
     record = answered(record, ANSWERED)
     now = after_items()
-    proposal = opened(record, now)
+    proposal = merge_read(opened(record, now), "merge")
     assert merge_approval.stands(proposal, now).standing is not None
 
     heard = his_word(proposal, ANSWERED)
@@ -293,7 +313,7 @@ def test_criterion_5_with_the_owner_his_answer_merges_and_his_later_word_holds_i
 ):
     record = answered(stopped(TIP))
     now = after_items()
-    proposal = opened(record, now)
+    proposal = merge_read(opened(record, now), "merge")
     assert merge_approval.stands(proposal, now).standing is not None
     heard = his_word(proposal, at(11))
     assert merge_approval.stands(heard, now).why == merge_approval_keys.REVIEWS

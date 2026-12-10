@@ -373,8 +373,10 @@ turns true, say its `say` once.
    is read again, as `stages/land-again.md` says. Act on the `next` it prints:
    - It names `start` (`Base: another round.`) or `lem land gap SLUG`: read
      `stages/land-again.md` now and follow it.
-   - It names the owner's standing merge after the rebased tip passed its checks. The board's
-     server carries it out. Say that in one line and wait for the wake-up.
+   - It names the owner's standing merge: after the rebased tip passed its checks, or after his
+     Merge at the review's stop and a read that says merge, which that approval waits for (a call
+     holds it, and the merge is his). The board's server carries it out. Say that in one line and
+     wait for the wake-up.
    - It names `lem land merge SLUG --by merger`: the merge agent read it and found nothing for the
      owner. That merge is the board's server's, within a minute, and you do not run it. Say its
      `why` in one line ("the merge agent read it and found nothing for you; the board's server

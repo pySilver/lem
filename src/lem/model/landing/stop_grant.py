@@ -25,7 +25,9 @@ The approval keeps the number of his "who merges the task" decisions that his an
 of Lem's own mark (`merge_approval_keys.heard`).
 
 Any other proposal gets no approval from his answer: the merge agent reads it and calls him, as
-for any request that is not green, with his answer on the record.
+for any request that is not green, with his answer on the record. The approval it gives stands
+only once the merge agent's read of the proposed tip says merge, and a read that calls him holds
+it (`merge_approval_keys.merge_read`).
 """
 
 from typing import TYPE_CHECKING
@@ -45,7 +47,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # His act, as the approval names it: his answer to the stop.
-VIA = "stop-answer"
+VIA = merge_approval_keys.STOP_ANSWER
 
 
 def seen(answer: StopAnswer, world: World) -> bool:

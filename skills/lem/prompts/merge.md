@@ -31,8 +31,12 @@ the task's `media/` folder by paths relative to `task_directory`, `filed`, the p
 item the branch adds to the backlog folder, relative to the repository root, `stand_ins`, each
 seat that stood in for another in this task (the reviewer, the
 planner or the merger) and what took its place, `try`, the two ways the owner gets the branch to
-try it himself (`worktree` and `checkout`), the `base` your read is against, and `moved`, what
-moved on that base since the checks ran, or null when nothing did. A brief that also gives
+try it himself (`worktree` and `checkout`), the `base` your read is against, `moved`, what
+moved on that base since the checks ran, or null when nothing did, and `stop_answer`, the
+owner's answer "merge with the findings filed" to the review's stop, or null when he gave none:
+the review `round` it answers, the words of each reason the stop's question `listed`, and each
+`must_fix` of that round he accepted as a backlog item (its `finding`, `where` and `title`, and
+the `path` of its item from the repository's root). A brief that also gives
 `time` and `tokens` says how long the task took against what was expected, and what its
 sessions used.
 
@@ -133,8 +137,15 @@ nothing, as your verdict does.
 
 ## Decide
 
-- **Call** when `owner_merges` is not null: a request that is not green for any reason, a
-  project whose settings say the owner merges every task (`land` is `owner`), the owner's word
+- **Merge** when `stop_answer` is not null and you found nothing that a person must see by the
+  calls below: the owner's answer to the review's stop approved the merge, not green, with the
+  reasons its question listed, also in an autonomous task, so `owner_merges` is no reason to call
+  then. The board's server merges it in his name. A finding that is one of `stop_answer.must_fix`
+  is no call: he saw it and accepted it as its item, as a line under "Seen, not filed" that names
+  an open item of the same defect is no call. A finding of another defect is a call, and his
+  approval waits for him.
+- **Call** when `owner_merges` is not null and `stop_answer` is null: a request that is not
+  green for any reason, a project whose settings say the owner merges every task (`land` is `owner`), the owner's word
   that he reviews this task, an autonomous task (opened with `--auto`, or a night's), or no
   careful call from
   the review. Then the merge is his whatever

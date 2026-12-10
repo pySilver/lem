@@ -1,6 +1,7 @@
 """The parts of the one rule that says if the owner's approval of a merge stands now
-(`merge_approval.stands`): its answer, what holds the approval to the proposal on record, and
-the reasons of now, by their keys, against the ones he approved.
+(`merge_approval.stands`): its answer, what holds the approval to the proposal on record, the
+reasons of now, by their keys, against the ones he approved, and, for an approval of his answer
+to the review's stop, the merge agent's reads of the proposed tip (`merge_read`).
 
 The reasons are compared by key (`green_reason.py`), never by their words: each key of now must
 be one he approved, as many times as he approved it. A key holds every fact its reason's words
@@ -29,8 +30,11 @@ from lem.model.landing import (
     careful_words,
     green,
     green_reason,
+    kept_read,
+    merge_careful,
     merge_recheck,
     merge_texts,
+    mergeread,
 )
 from lem.records.base import Frozen
 from lem.records.landing.propose import ReasonKey, Standing
@@ -60,6 +64,13 @@ ROUND = frozenset(
 CRITERIA = "the criteria changed since the owner approved the merge"
 # Why his approval does not stand: his word that he reviews this one came after it.
 REVIEWS = "the owner said after his approval that he reviews this one"
+# His act that grants the approval whose standing waits for the merge agent's read: his answer
+# "merge with the findings filed" to the review's stop (`stop_grant.py`).
+STOP_ANSWER = "stop-answer"
+# Why an approval of his stop answer does not stand: the merge agent has not read the proposed
+# tip yet, or its read of that tip calls him.
+UNREAD = "the merge agent has not read this change since the owner's answer to the review's stop"
+CALLED = "the merge agent's read of this change calls the owner"
 # Why an approval with no keys, or keys of the first form, does not stand by the digest of the
 # reasons' words.
 WORDS = "the reasons it is not green or the criteria changed since the owner approved the merge"
@@ -117,6 +128,26 @@ def heard(record: Record) -> str | None:
     if record.task.owner_review == approval.review_seen:
         return None
     return REVIEWS
+
+
+def merge_read(record: Record) -> str | None:
+    """Why an approval that his answer to the review's stop granted (`Standing.by_act` is
+    `stop-answer`) does not stand for the merge agent's reads on record: no settled read of the
+    proposed tip yet (`mergeread.latest`, of any base), the newest one does not say merge, or an
+    earlier read of that tip called him (`kept_read.called`). His answer saw the reasons the
+    stop listed, never the change as the merge agent reads it, so a call holds his approval and
+    asks him, as for any request that is not green. It reads no world, only the reads on
+    record, as `heard` does. An approval of any other act: None."""
+    landing = record.landing or Landing()
+    approval = landing.standing
+    if approval is None or approval.by_act != STOP_ANSWER:
+        return None
+    newest = mergeread.latest(landing)
+    if newest is None:
+        return UNREAD
+    careful = merge_careful.without_word(record)
+    earlier = kept_read.called(landing, careful=careful)
+    return CALLED if newest.verdict != "merge" or earlier is not None else None
 
 
 def against(record: Record, world: World | None) -> str | None:
