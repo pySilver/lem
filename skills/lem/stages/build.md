@@ -20,8 +20,9 @@ of one, write the refusal in `report.md`, mark this session as waiting (`mark-wa
 what the owner must do in one line. Wait for his word.
 
 A builder writes the code of one code task and nothing else. The tests of the code tasks are the
-tester's (`lem-tester`), in at most two runs for a task whatever the count of its tasks, and the
-documentation task is the writer's (`lem-writer`), in one run. `spawn-builder` starts each with
+tester's (`lem-tester`), in at most two runs for a task whatever the count of its tasks, plus one
+repair run when the check of the criteria refuses a test of its own (`stages/build-repair.md`).
+The documentation task is the writer's (`lem-writer`), in one run. `spawn-builder` starts each with
 the agent named, holding its own standing rules, as the harness file says. The plan marks each
 code task "tests first" or "tests after" (`stages/plan.md`, step 1); a code task with no mark is
 "tests after", as in a plan the release before committed. The tester's and the writer's briefs
@@ -119,7 +120,8 @@ lines of red by design and the report file, and add what their step says.
    same test again, that is a decision in doubt: `stages/ladder.md`, with the builder's and the
    tester's positions as its facts. A pick that keeps the test goes to one more fresh builder,
    with the pick and its why in its brief. A pick that the test is wrong is no pick to build, since
-   no agent of the build edits a test after the tester's run 2: trip the breaker with the cause
+   no agent of the build edits a test after the tester's last run, and the repair run takes only
+   a test that the check of the criteria refuses: trip the breaker with the cause
    `criteria` (`stages/breaker.md`), its document holding the test, the criterion, both positions
    and each level's answer. The owner's help says who edits the test.
 6. **A builder that stops**, or the tester or the writer, reports why in its file. Where it goes
@@ -135,7 +137,9 @@ lines of red by design and the report file, and add what their step says.
      the reviewer, and not for the owner.
    A builder's report also lists the decisions it took that the plan did not. Write each one into
    the record, as the next section says, before the next builder starts.
-7. **Go on to "The report"** when every task and each run of the tester has its report.
+7. **Go on to "The report"** when every task and each run of the tester has its report. The
+   repair run of `stages/build-repair.md` is one of the tester's runs, and its report one of the
+   tester's reports.
 
 ## A choice in the build
 
@@ -215,19 +219,17 @@ owner reads.
   that list belongs on its line, or the test fails on the base without it.
   Repair what the check names before the task is `ready`, and give its last line here. A test line
   that names a file of the change, or lacks a file of `run_without`, is yours to correct, since you
-  write the lines. A test of the tester's that the check refuses (it passes on the base commit too,
-  or does not start there) goes the way of a test that is wrong in step 5: no agent of the build
-  edits a test after the tester's last run, so trip the breaker with the cause `criteria`
-  (`stages/breaker.md`), its document holding the test, its criterion and the check's last line.
-  The owner's help says who edits the test. A project
+  write the lines. A test of the tester's that the check refuses because it passes on the base
+  commit too or does not start there takes `stages/build-repair.md`, read only then. A project
   whose tests need more than a fresh worktree has says what in the settings' `checks.setup`, which
   `lem task worktree` runs in each worktree it makes and Lem runs again after each rebase,
   merge or sync that brings commits of the base in; when that is missing, it is an outside
   defect for your report, not yours to set;
 - **the tests**, from the tester's reports: each task "tests first" with the plan's reason; each
   disputed test with the builder's reason and what the tester did, or that it is still open; each
-  removed case with the reason the tester wrote under `## The bar`; and an investigator's test the
-  tester moved or replaced, and why. Leave the heading out when there is none;
+  removed case with the reason the tester wrote under `## The bar`; an investigator's test the
+  tester moved or replaced, and why; and each test the repair run repaired, and why. Leave the
+  heading out when there is none;
 - **not verified**: what you could not or did not check;
 - **decisions**: each one taken without the owner, with why and what it would take to undo, by
   its number in `lem decisions list SLUG`. Each is in that record before the report: the pull

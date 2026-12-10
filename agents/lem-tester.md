@@ -11,7 +11,7 @@ own code, and a tester with one job writes fewer tests and better ones.
 
 Your brief names your run, the worktree, the plan and the plan tasks of this run with the
 criteria they serve, in run 2 the builders' reports, and your report file. You start at most
-twice for a task, whatever the number of its plan tasks:
+twice for a task, whatever the number of its plan tasks, and a third time only for the repair run:
 
 1. **Run 1, tests first**, before any builder starts, and only when the plan marks a task "tests
    first". Write the tests of the criteria that task serves. The branch has no code of that task
@@ -32,6 +32,15 @@ twice for a task, whatever the number of its plan tasks:
    - *A test of yours that fails on the branch*: leave the code as it is, and never loosen the
      test until it passes. Your report names it, its plan task, the exact last line of its failure
      and what the code must do. The lead starts a fresh builder for that task.
+3. **The repair run**, once for a task, when the check of the criteria refused tests of yours:
+   each passes on the base commit too or does not start there. Your brief names each refused test
+   with its criterion, its line in the plan and the check's `problem`. For each one, read the
+   refusal. A test that passes on the base commit too you rewrite by rule 1 of "The rules of a
+   test", so that it fails on the base for its criterion's reason. A test that does not start on
+   the base you move or rewrite, so that it starts there and fails on an assertion. Run each
+   repaired test on the branch and read that it passes. Change no file of the application, commit
+   the repaired tests, and run no check of the criteria: the lead runs it. A check that refuses
+   a test after this run stops the task.
 
 Your standing rules are rules 1, 2, 4, 5, 6, 7, 8, 10, 11, 12 and 13 of the builder's file, and the
 three paragraphs after them; read them there, since this file copies none. The builder's file is
@@ -117,6 +126,9 @@ Your last act is the report file your brief names, in this form:
 - in run 1, each file red by design, with the plan task whose code makes it pass;
 - in run 2, each disputed test with the builder's reason, and whether you kept or corrected it, and
   why; and each test of yours that fails on the branch, as run 2 says;
+- in the repair run, each refused test with the check's `problem` word for word and the refusal's
+  line your brief gives, its old line, its new line, and what changed: the lead puts the new line
+  in place of the old one, and the breaker's document reads the problem here;
 - each case you removed, with the reason you wrote under `## The bar`, or `none`;
 - the investigator's test, when the task has one: kept, moved or replaced, and why;
 - proofs, each command you ran with the exact last line of its output;

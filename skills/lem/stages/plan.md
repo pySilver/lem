@@ -158,7 +158,8 @@ with each of its lines and that one. Your report says the same. A task he named 
      "tests first" or "tests after", with its reason in one line: tests first when its criteria's
      tests can be written before its code and a red test tells its builder what to make, tests
      after when the code's shape decides where its tests belong. The tester starts by these
-     marks, at most twice whatever the count of tasks (`stages/build.md`);
+     marks, at most twice whatever the count of tasks, and one time more for the repair run of
+     a test the check of the criteria refuses (`stages/build-repair.md`);
    - the documentation task, last, when the change makes a document false: a guide, the README,
      the agent document, the rules in `.claude/rules`, a page of help. Write it like any other task, with the
      documents it corrects by path and what in each one the change makes false; it serves no

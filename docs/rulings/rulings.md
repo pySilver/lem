@@ -149,9 +149,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 
 - **Each task of a plan gets a fresh builder.** No threshold decides it. (2026-11-14)
 - **On the standard track a tester, `lem-tester`, writes the tests, and a builder writes code
-  only.** "Standard track only": the fast track's one builder writes its test by the tester's
-  rules. The lead's plan marks each code task "tests first" or "tests after", with its reason, and
-  the tester starts at most twice for a task. (2026-12-08)
+  only.** "Standard track only": the fast track's one builder writes its test by the tester's rules.
+  The plan marks each code task "tests first" or "tests after", with its reason. The tester starts
+  at most twice a task; in the build a refused test gets "one more run to repair it, then the stop".
+  (2026-12-08, 2026-12-10)
 - **On the standard track a writer, `lem-writer`, writes the documents, and a builder writes
   none.** "a writer on the standard track when the change reaches the docs": the plan's
   documentation task, last, goes to it, by the project's own docs rules; the fast track's one
