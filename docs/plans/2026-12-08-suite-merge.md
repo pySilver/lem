@@ -11,6 +11,7 @@ without his word".
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each kept row of area 2 (C027 to C046, with the input of C034, and X002) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: with `branch.land = "owner"` in `.lem/settings.local.toml`, the merge agent's merge of task export-notes is refused and no call reaches GitHub, and that test goes red when the merge reads only the team's file.
+   - no test: every test of this part checks behavior the base commit has already, so each passes on the base too (decision 1); the proof of each row is a mutation run of one node that goes red when the row's rule breaks, named in the five builders' reports and in the task's report, with the C028 control case `tests/unit/landing/test_merge_authority.py` in the suite
 
 ## How it works
 
