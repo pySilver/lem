@@ -91,8 +91,11 @@ agterm, and no `sleep`. Each builder reports the time of the files it runs.
    - C133: a settings file with Lem's two allow rules, near misses of his (`Bash(lem helper *)`,
      another `Read` under the plugin), a `deny` list and a key of his: only Lem's two exact rules
      go, the rest stays equal.
-   - C134: `repos.guarded` with an open task refuses `uninstall-open-tasks`, and passes with
-     `force`.
+   - C134: through `found.gathered`, the read that `command.run` makes before its question, with
+     Lem's home in `tmp_path` listing one repository that holds an open task and a stub of git:
+     without `force` it refuses `uninstall-open-tasks` before any question, and with `force` it
+     gives the repository with the open task named. A `gathered` that no longer calls
+     `repos.guarded` makes it red (question 4 of the plan talk).
    - C135: with no terminal, and after his "no", the run refuses and the removal is never called.
    - C136: two windows. A task that opens between the preview and the owner's answer: `run`
      refuses with `uninstall-changed`, nothing removed. A task that opens after that recheck,
