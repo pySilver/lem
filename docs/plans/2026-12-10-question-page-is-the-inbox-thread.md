@@ -127,9 +127,12 @@ After:
    `address` the thread's address, `path` the ask's stored file), marks the session as waiting, and
    writes the small file of `hooks/page_mark.py` with its own pid, so the Stop hook keeps the mark
    with no change (criterion 2). It reads agterm's tree every few seconds: an overlay whose `state`
-   is `failed`, or whose `page` left the Inbox's address, ends the page with one line that says why
-   (the error agterm gives, or the host it was redirected to), the thread's link and `lem doctor`;
-   so does, before any overlay opens, a presented session whose Inbox has no `tailnet_url`, and an
+   is `failed`, or whose `page` is on another origin (scheme, host and port) than the address it
+   opened, ends the page with one line that says why. A page on the same origin with another path
+   or query, as after his click on "‹ Inbox", which drops `thread-tab`, is no failure, and the page
+   waits on (question 9 of the plan talk). The line gives why (the error agterm gives, or the host
+   it was redirected to), the thread's link and `lem doctor`. The same line ends the page before
+   any overlay opens for a presented session whose Inbox has no `tailnet_url`, and for an
    address the page would open whose host agterm does not load over plain http (a host other than
    `localhost`, `.local` or an IP literal). That check reads the address the page opens, chosen
    first: `url` for this Mac, `tailnet_url` for a presented session, so a blocked `url` never
