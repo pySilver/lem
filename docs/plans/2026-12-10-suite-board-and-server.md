@@ -109,7 +109,13 @@ is read from the response the stream builds, or from a run whose interval the te
    - C192: each wait for him shows once on the waits view, with its links: two tasks that wait,
      each wait one row, and each link of a row is the whole address of its task and its tab, read
      as equal, not as a prefix. The candidate checks a prefix only (`startswith`), which a link to
-     another tab of the same task passes; the red run is a link to the wrong tab.
+     another tab of the same task passes; the red run is a link to the wrong tab. A row's links
+     include its thread in the Inbox: one of the two waits has a message of its row in the
+     server's Inbox record with a thread (`src/lem/board/views/waits/rows.py:wait`, `inbox=` from
+     `ways.inbox_link`), and its row shows that thread's address once, read as equal; the other
+     wait has none, and its row shows no Inbox link. The red runs: the Inbox link taken out of
+     `templates/waits.html:wait_row` (`{% if wait.inbox %}`), and `inbox_link` answered with
+     another task's thread.
    - C193: the stream (`src/lem/board/stream.py`) sends a `refresh` when the version changes, sends
      the changed part (a Turbo Stream `replace`) to a stream whose open names its tab's address
      (`at=`), and sends a ping on a quiet stream. The candidate checks only that a ping is set up;
