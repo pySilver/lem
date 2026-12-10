@@ -46,8 +46,8 @@ def stage(tmp_path: Path) -> Stage:
 
 
 def furnished(stage: Stage) -> Stage:
-    """Every tool, Plannotator with its Inbox, every skill in the home, and Lem's builder from
-    a plugin for the user."""
+    """Every tool, Plannotator with its Inbox, every skill in the home, and Lem's builder,
+    tester and writer from a plugin for the user."""
     for name in TOOLS:
         stage.tool(name)
     stage.plannotator()
@@ -58,7 +58,7 @@ def furnished(stage: Stage) -> Stage:
     stage.plugins(
         {
             "plugins": {
-                "lem@lem": [{"scope": "user", "installPath": str(stage.root / "x")}]
+                "lem@lem": [{"scope": "user", "installPath": str(stage.lem_plugin())}]
             }
         }
     )
@@ -384,18 +384,57 @@ def test_the_builder_comes_from_lems_plugin_for_the_user_or_this_repository(
     stage.tool("claude")
     checkout = stage.repository()
     other = stage.repository("other")
+    folder = str(stage.lem_plugin(("lem-builder",)))
     stage.plugins(
-        {"plugins": {"lem@lem": [{"scope": "project", "projectPath": str(other)}]}}
+        {
+            "plugins": {
+                "lem@lem": [
+                    {
+                        "scope": "project",
+                        "projectPath": str(other),
+                        "installPath": folder,
+                    }
+                ]
+            }
+        }
     )
     assert not agents.claude_rows(stage.look(checkout))[1].found
-    stage.plugins({"plugins": {"lem@lem": [{"scope": "local"}]}})
+    stage.plugins({"plugins": {"lem@lem": [{"scope": "local", "installPath": folder}]}})
     assert not agents.claude_rows(stage.look(checkout))[1].found
     stage.plugins(
-        {"plugins": {"lem@lem": [{"scope": "project", "projectPath": str(checkout)}]}}
+        {
+            "plugins": {
+                "lem@lem": [
+                    {
+                        "scope": "project",
+                        "projectPath": str(checkout),
+                        "installPath": folder,
+                    }
+                ]
+            }
+        }
     )
-    row = agents.claude_rows(stage.look(checkout))[1]
-    assert (row.found, row.detail) == (True, "lem:lem-builder, from the plugin lem@lem")
+    rows = agents.claude_rows(stage.look(checkout))
+    assert names(rows) == [
+        "claude",
+        "lem-builder agent",
+        "lem-tester agent",
+        "lem-writer agent",
+    ]
+    assert (rows[1].found, rows[1].detail) == (
+        True,
+        "lem:lem-builder, from the plugin lem@lem",
+    )
+    for row, agent in zip(rows[2:], ("lem-tester", "lem-writer"), strict=True):
+        assert (row.need, row.found, row.detail) == ("required", False, None)
+        said = row.without_it or ""
+        assert f"no agent {agent}" in said
+        assert f"lem:{agent}" in said
+        assert "claude plugin install lem@lem --scope project" in said
+        assert "claude plugin update lem@lem --scope project" in said
     stage.plugins({"plugins": {"lem@lem": [{"scope": "user"}]}})
+    assert not agents.claude_rows(stage.look())[1].found
+    stage.plugins({"plugins": {"lem@lem": [{"scope": "user", "installPath": folder}]}})
     assert agents.claude_rows(stage.look())[1].found
 
 

@@ -2,6 +2,7 @@
 requires and on one that lacks git."""
 
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -12,6 +13,7 @@ import pytest
 from fakes.command import lem
 from lem.cli.doctor.browser import CHROME
 from lem.cli.doctor.rows import gathered
+from lem.kernel import paths
 from unit.settings.doctor.stage import Stage, script
 
 if TYPE_CHECKING:
@@ -43,8 +45,9 @@ OWN = ("CRONN_", "JEV_", "AGTERM_", "CLAUDE_", "LEM_PLUGIN_ROOT", "LEM_HOOK_BIN"
 
 
 def furnished(stage: Stage) -> Stage:
-    """Every tool, Plannotator with its Inbox, every skill in the home, Lem's builder from a
-    plugin for the user, and Plannotator's plugin."""
+    """Every tool, Plannotator with its Inbox, every skill in the home, Lem's plugin for the user
+    (its manifest and its hooks, as the app has them, and its builder, tester and writer), and
+    Plannotator's plugin."""
     for name in TOOLS:
         stage.tool(name)
     stage.plannotator()
@@ -52,10 +55,13 @@ def furnished(stage: Stage) -> Stage:
         stage.write(f"home/.claude/skills/{name}/SKILL.md", "x")
     script(stage.apps / CHROME, "Google Chrome 157.0.8103.51")
     stage.mailbox_settings()
+    plugin = stage.lem_plugin()
+    for part in (".claude-plugin", "hooks"):
+        shutil.copytree(paths.root() / part, plugin / part)
     stage.plugins(
         {
             "plugins": {
-                "lem@lem": [{"scope": "user", "installPath": str(stage.root / "x")}],
+                "lem@lem": [{"scope": "user", "installPath": str(plugin)}],
                 "plannotator@plannotator": [
                     {"scope": "user", "installPath": str(stage.root / "y")}
                 ],

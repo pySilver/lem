@@ -13,9 +13,9 @@ from unit.settings.doctor.stage import Stage
 if TYPE_CHECKING:
     from pathlib import Path
 
-# The rows that come with Lem itself: the app's own Python and the plugin's builder. The guide
-# lists only what a developer installs.
-WITH_LEM = {"python3", "lem-builder agent"}
+# The rows that come with Lem itself: the app's own Python and the plugin's builder, tester and
+# writer. The guide lists only what a developer installs.
+WITH_LEM = {"python3", "lem-builder agent", "lem-tester agent", "lem-writer agent"}
 ROW_NAMES = {
     "Claude Code": "claude",
     "Codex": "codex",
