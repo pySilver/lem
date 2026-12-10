@@ -97,6 +97,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A task order in his words stays.** A task also waits when his words put it after another task,
   as after X or when X lands; a lead never removes that order, and says so in its report when it
   sees no need for it. (2026-11-21)
+- **An autonomous request whose order names a task Lem does not have does not open, and the
+  terminal asks him which task it is.** (2026-12-10)
 - **The rows `plan`, `build`, `read`, `set`, `status <task>`, `park`, `be-careful` and
   `standard-track` leave his table of `/lem`, and so do the task picker and the words to see a
   ticket, set a seat, list the joined computers and stop the board's server.**

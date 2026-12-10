@@ -246,7 +246,8 @@ before his yes), a breaker or the review's stop (each stops its task), a plan he
 and a block of the machine, which waits for his "go on". An autonomous task (`autonomous` in
 `lem task show SLUG`) takes the night's path for its interview and criteria
 (`stages/interview.md`, "Without him"). A breaker, the review's stop, a plan he asked to read
-(only a task of the release before holds one), and a block still wait for him.
+(only a task of the release before holds one), a block, and his order that names a task Lem does
+not have and that he has not answered (`stages/new.md`, "The request", step 1) still wait for him.
 While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.
 

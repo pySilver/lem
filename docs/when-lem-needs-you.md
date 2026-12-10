@@ -183,10 +183,23 @@ These stops still wait for you.
   criteria. Its document comes to your Inbox.
 - The computer cannot go on, for example when a tool is missing. The task is blocked.
 - [The review's stop](#the-reviews-stop) asks you what to do after three rounds with a must-fix.
+- Your words put the task after a task that Lem does not have, such as "after export-notes
+  lands". Then no task opens, and the terminal where you typed `/lem new` asks you: "Which task is
+  export-notes? Name the task, or say no order."
 
-Its pull request has the GitHub label `autonomous`. The line "Autonomous: it ran without the owner
-from its start; the merge is the owner's." comes first, above green or not green. Lem approved the criteria without you, so the pull request is not green. No agent merges it: the merge
-agent writes its review and calls you.
+Lem asks one line for each name that fits no task, and each answer applies only to its name.
+Name a task, and the task waits until that task lands. Say "no order", and Lem drops the order of
+that name. When no order stays, the task starts at once, and its pull request quotes your order
+and tells that you dropped it. A name that fits one task or more asks nothing. The task waits for
+each of those tasks that is still open, and its first line names them. An autonomous task that was
+open at an [update](update.md#a-live-task-at-an-update) asks this question in its thread in your
+Inbox, and builds nothing before your answer. A task of the night asks nothing: when no task fits,
+it starts with no order.
+
+The pull request of an autonomous task has the GitHub label `autonomous`. The line
+"Autonomous: it ran without the owner from its start; the merge is the owner's." comes first, above
+green or not green. Lem approved the criteria without you, so the pull request is not green. No
+agent merges it: the merge agent writes its review and calls you.
 
 No word changes the way a task runs after its open. When you type "go alone" in a task that runs
 with you, the task stays with you, and its question still waits. "with me", "busy" and "back" also
