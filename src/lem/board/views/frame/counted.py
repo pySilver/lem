@@ -29,6 +29,13 @@ class Counted(NamedTuple):
         """How many things the owner does, in those tasks."""
         return sum(len(group) for group in self.stacks)
 
+    @property
+    def queued(self) -> int:
+        """How many tasks are queued, wherever the board stands them: one queued behind a
+        dropped task stands under what waits for the owner (`model/owner/held.py`)."""
+        tasks = (seen.record.task for seen, _ in self.placed)
+        return sum(task.status == "queued" for task in tasks)
+
     def count(self, column: str, status: str | None = None) -> int:
         """How many tasks stand in `column`, of `status` when it is named."""
         return sum(

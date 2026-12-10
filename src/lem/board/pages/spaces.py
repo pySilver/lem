@@ -27,13 +27,15 @@ OLD_AFTER = 10
 
 
 def says(row: Row) -> str:
-    """The workspace's counts, or the reason they could not be read."""
+    """The workspace's counts, or the reason they could not be read; the queued part only
+    when the row carries it, which a row of an older Lem does not."""
     if row.reachable is False:
         return f"Not reachable: {row.said}"
     if row.problem and row.waits is None:
         return row.problem
+    queued = "" if row.queued is None else f" · {row.queued} queued"
     counts = (
-        f"{row.waits} wait for you · {row.building} building"
+        f"{row.waits} wait for you · {row.building} building{queued}"
         f" · {row.checks} in checks and review"
     )
     return f"{counts} · {row.problem}" if row.problem else counts
@@ -138,6 +140,7 @@ def current(world: World) -> Row:
         url=f"{viewer.base}/",
         waits=found.waits,
         building=building,
+        queued=found.queued,
         checks=checks,
         running=building + checks,
     )

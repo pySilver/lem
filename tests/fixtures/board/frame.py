@@ -152,7 +152,7 @@ SIDEBAR = Sidebar(
     flags=(Flag(kind="demo", title=f"Demo data: {DEMO[0].lower()}{DEMO[1:]}"),),
     switcher=Switcher(
         name="shop",
-        title="shop: 4 wait for you · 2 build · 1 in checks and review\n/work/shop",
+        title="shop: 4 wait for you · 2 build · 1 queued · 1 in checks and review\n/work/shop",
     ),
 )
 

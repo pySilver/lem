@@ -1,6 +1,6 @@
 """The workspaces of the machine's list as `GET /api/workspaces` gives them: each one's name, path
-and address, how many tasks wait for the owner, how many build and how many are in their checks
-and review (`Workspace.count` and `Machine.listing` on `main`).
+and address, how many tasks wait for the owner, how many build, how many are queued and how many
+are in their checks and review (`Workspace.count` and `Machine.listing` on `main`).
 
 What waits is the board's "Waits for you", its rows grouped by task (`waiting.stacks`). A
 workspace's counts are read again at most once in FRESH seconds, but the one a page shows, which
@@ -34,11 +34,12 @@ FAILED = (errors.Refusal, errors.Fault, OSError, ValueError)
 
 
 class Count(msgspec.Struct, frozen=True, kw_only=True, omit_defaults=True):
-    """How many tasks of a workspace wait for the owner, build, are in their checks, and
-    run (the two together); or why none is known."""
+    """How many tasks of a workspace wait for the owner, build, are queued, are in their
+    checks, and run (those that build and those in their checks); or why none is known."""
 
     waits: int | None = None
     building: int | None = None
+    queued: int | None = None
     checks: int | None = None
     running: int | None = None
     problem: str | None = None
@@ -62,6 +63,7 @@ def count_of(seen: Looked) -> Count:
     return Count(
         waits=len(waiting.stacks(rows)),
         building=building,
+        queued=statuses.count("queued"),
         checks=checks,
         running=building + checks,
         problem=" ".join(seen.unread) or None,
