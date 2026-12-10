@@ -140,25 +140,38 @@ Read in the worktree at 1cdc1ce84 on 2026-12-10:
    Keep every record form that release 0.4.27 reads: `moved_from` is a new key with a default, and
    no closed `Literal` gains a value. Serves criteria 1 to 6. Files: `src/lem/model/asks/`,
    `src/lem/model/task/read.py`, `src/lem/app/asks/`, unit tests.
-3. **The move in the board server's Inbox pass.** Before the delivery of each pass, read away once
-   for the pass. When away, for each workspace and each task that runs with the owner, has a live
-   session that this Mac shows (not `presented`), and waits in a talk with a question open in the
-   session: freeze its moved ask when it has none (task 2), send it as the server, and write its
-   receipt. A send that fails leaves the moved ask on record with no receipt and every question in
-   the session, and the next pass sends it again with its key. The failure is a problem of the Inbox pass, which the board shows
-   already (`src/lem/addons/inbox/delivery.py:113-115`, `src/lem/board/pages/joined.py`), and it
-   writes its log line once for each change of its words, as `shown` does
-   (`src/lem/board/duties/context.py:58-67`), never once for each pass. Write one line to
-   `serve.log` for each move, with the task, the number of questions, the idle time and the lock
-   (criterion 9). Wake the session with one line when no page of the task was running,
-   so that it says the link (a page's own end says it, task 4). Keep every record form that release
-   0.4.27 reads: a new value of a closed `Literal` in a record the old release reads is a change of
-   form; check `WakeWhy` and the page's `Ended` before you add one, and use a value that exists when
-   it says the same thing. Serves criteria 1, 2, 3, 7, 8 and 9. Files: `src/lem/addons/inbox/`,
-   `src/lem/app/asks/`, `src/lem/cli/serve/inbox.py`, unit tests.
+3. **The move, a step of its own in the board server's Inbox pass.** It runs at each pass of
+   each workspace's Inbox turn, first, before the calls of `Delivery.run`, so that no earlier call
+   spends the time it needs (`effects.due`); and whether or not the Inbox runs, so that neither
+   `rules.can_send` nor the `look.door.running` gate before the asks' step hides a failed move. It
+   reads away once for the pass (task 1). When away, for each task that runs with the owner, has a
+   live session that this Mac shows (not `presented`), and waits in a talk with a question open in
+   the session (an ask placed there, or a request or an order hold), with no move to wait for (the
+   hold's own age, `rules.grown`, does not apply): when the Inbox does not run, the move fails with
+   that why; else it freezes the task's moved ask when it has none (task 2), sends it as the
+   server, and writes its receipt. A task whose moved ask has its receipt gets, at each pass while
+   one is due, the run of the stops and withdrawals its asks owe (`due.ran`), also with a live
+   session, since the asks' step runs them only for a task with no live session
+   (`addons/inbox/asks.py`, `one`); so a stop that failed is run again until the page is gone.
+   When the Mac is not away, a moved ask with no receipt is withdrawn unsent (task 2). A send that
+   fails leaves the moved ask on record with no receipt and every question in the session, and the
+   next pass sends it again with its key. Each failed move is one problem line of the pass, "The
+   questions of SLUG could not move to the Inbox: WHY", one for each task, which the board shows
+   (`src/lem/addons/inbox/delivery.py:113-115`, `src/lem/board/pages/joined.py`); the log writes
+   it once for each change of its words, as `shown` does (`src/lem/board/duties/context.py:58-67`),
+   never once for each pass. A task the pass has no time left for is such a line too, and the next
+   pass reaches it. Write one line to `serve.log` for each move, with the task, the number of
+   questions, the idle time and the lock (criterion 9). After each receipt, wake the task's session
+   once with `lem: SLUG inbox` (`WakeWhy` `inbox`, a value that exists), whether a page ran or not,
+   so that the session hears of the move when the page's stop failed or no page ran. Keep every
+   record form that release 0.4.27 reads: a new value of a closed `Literal` in a record the old
+   release reads is a change of form; check `WakeWhy` and the page's `Ended` before you add one, and
+   use a value that exists when it says the same thing. Serves criteria 1, 2, 3, 7, 8 and 9. Files:
+   `src/lem/addons/inbox/`, `src/lem/app/asks/`, `src/lem/cli/serve/inbox.py`, unit tests.
 4. **The session's side.** `lem ask page` that ends because its ask moved prints, as its `say`, the
    line of criterion 4 with the thread's link; `lem ask show` lists a moved ask with that line, so
-   a session the server woke says it once; a page refused with `ask-in-inbox` says the same line.
+   a session the server woke says it; the session says that line once, whether the page's end or
+   the wake brought it; a page refused with `ask-in-inbox` says the same line.
    A second answer to a moved question, typed after the Inbox answer was taken, gets the line of
    criterion 5: which answer stands, and that he changes it by saying so in the session.
    The texts that a session follows say the new rule: `skills/lem/prompts/session.md` ("While the
