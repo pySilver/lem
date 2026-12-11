@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/board/views/artifacts/listing.py:entry_of
 added: 2026-12-11
 ---
@@ -13,4 +13,3 @@ path that equals `Proposed.text`. The details file goes through `scratch.place`,
 and `scratch.loose` lists it among the working files at the top of the folder. The owner who
 looks for the whole text the merge agent read (the request, the criteria, the checks, the notes
 and each decision's story) finds it under the working files, not beside the body.
-Decided against: the file is on the tab with its name, and the board's own tabs show the criteria, the checks and the decisions
