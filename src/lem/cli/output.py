@@ -19,11 +19,29 @@ REFUSED = 1
 FAILED = 3
 
 
-def done(outcome: object) -> int:
-    """Print the envelope of a command that succeeded: its own, or one around its outcome."""
-    if isinstance(outcome, Envelope):
-        printed(outcome)
+def exit_code(envelope: Envelope) -> int:
+    """The exit of an envelope a leaf returned: 0 when it says ok, 3 for a fault, 1 for a refusal.
+
+    One that says "not ok" with neither is a fault of Lem: the error, raised before anything is
+    printed, reaches `lazy.main` as a fault, so the call prints one envelope, Lem's own, and logs
+    its traceback.
+    """
+    if envelope.ok:
         return DONE
+    if envelope.fault is not None:
+        return FAILED
+    if envelope.refusal is not None:
+        return REFUSED
+    raise ValueError("the command returned ok=false with no fault and no refusal")
+
+
+def done(outcome: object) -> int:
+    """Print the envelope a command returned, with the exit of what it holds, or one around its
+    outcome, with exit 0."""
+    if isinstance(outcome, Envelope):
+        status = exit_code(outcome)
+        printed(outcome)
+        return status
     if outcome is None:
         printed(Envelope(ok=True))
         return DONE
