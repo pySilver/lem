@@ -55,14 +55,13 @@ def by_personas(votes: Said, chose: str) -> Refusal | None:
     is one persona in one model family, counted once however often it was typed."""
     voters = {voter(name) for name, _ in votes}
     other = {voter(name): name for name, option in votes if option != chose}
-    voted = len(voters)
-    if voted >= FEWEST_VOTES and not other:
+    if len(voters) >= FEWEST_VOTES and not other:
         return None
     against = ", ".join(other.values()) or "nobody"
     return Refusal(
         "not-settled",
         f"the personas settle a decision with two votes or more, all for {chose!r}; here "
-        f"{voted} voted, and {against} voted otherwise",
+        f"{len(voters)} voted, and {against} voted otherwise",
         "the ladder goes on to the dialectic (stages/ladder.md)",
     )
 
