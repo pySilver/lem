@@ -73,8 +73,29 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 
    The careful guess is the read's: "Careful", with its topic in the `Why:` line, when the read
    named one (`shape.careful` in `lem task show SLUG`), else "Not careful". The stop's guess is
-   "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), else
-   "Build", the default. One answer of his that keeps the guesses ("yes", "ok", Approve) keeps
+   "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), or when
+   the request sets a design: it adds product code that later code will copy, a new data model, a
+   new interface, or a first pattern such as a first service layer or a first use of a library in
+   the product (the pattern test of `stages/plan.md`, step 2). A test, a check, a script for the
+   developer alone, or a new column in an export that exists sets none. Else it is "Build". Read
+   the request from his words in the ask, and from the scout's facts only when they came before
+   the first ask, which does not wait for the scout (step 1): a first use of a library is then a
+   guess from his words, and his answer corrects it. The rule is his of 2026-12-11, and nobody
+   measured how often it guesses right on real requests. The `Why:` line names what the request
+   sets, or his "plan only", or for "Build" that the request sets no design and did not ask for
+   the plan only. "keep each customer's addresses in a table of their own" gets
+
+   ```
+   :::question
+   Stop after the plan for your read, or build? Lem's guess: stop after the plan
+   - [ ] Stop after the plan — the lead stops at the committed plan for your read
+   - [ ] Build — the lead builds after the plan, with no stop
+   Recommended: Stop after the plan
+   Why: the request sets a new data model, a table of addresses
+   :::
+   ```
+
+   One answer of his that keeps the guesses ("yes", "ok", Approve) keeps
    each; he changes one in the same answer ("careful, and build"). When the record already holds
    his careful word (`owner_careful` in `lem task show SLUG`: his words in the ask, or his "make it
    careful" after the first line), ask no careful question: say in one line "SLUG is careful by
@@ -443,7 +464,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    questions: careful takes the read's guess, logged as `--what "whether the task is careful"`
    with `--chose "not careful"`, or with `--chose "careful: TOPIC"` when the read named one, and
    the read stays as it is; the stop takes build, logged as `--what "the stop after the plan"
-   --chose "build"`, since an autonomous task never stops at its plan. The pull request lists both
+   --chose "build"`, whatever step 2 would guess, also for a request that sets a design: it is the
+   one guess such a task does not take, since an autonomous task never stops at its plan (his
+   answer of 2026-12-11). The pull request lists both
    as decisions of Lem's. The third, the brainstorm, is not asked and logs nothing: a brainstorm
    needs his reactions, so a task without him has none. Then end the questions as step 3 says.
 
