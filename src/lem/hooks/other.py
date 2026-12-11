@@ -5,7 +5,9 @@ whose hook runs (an old install, a checkout's), the session's `lem` lines reach 
 version; `session-start` says so to the owner, with the folder that must come first: the folder
 of the search path that holds the app's own `lem`, else the folder an installer links `lem` into
 (Homebrew's `bin` of the prefix that holds the app's keg, uv's `~/.local/bin`), never the app's
-own `bin`, which holds its Python and changes its name with each Homebrew update.
+own `bin`, which holds its Python and changes its name with each Homebrew update. The search path
+judged is the one the session's agent searches: in Codex, `session-start` gives the environment
+of the agent's shell (`codex_path`), not the hook's.
 
 In Lem's own build of `main` (`switch.py`), the first `lem` on the PATH is the installed app's,
 whose launcher (`lem.launch`) sent the command to the build: that `lem` counts as the build's own,
