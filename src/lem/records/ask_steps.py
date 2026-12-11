@@ -29,6 +29,18 @@ class PageAnswer(Frozen, frozen=True, kw_only=True):
     approved: bool = False
 
 
+class PageWords(Frozen, frozen=True, kw_only=True):
+    """His own words for one question on a page of Lem's, which `lem ask page` read in Lem's
+    own process and could not take as an answer by itself (his words under `Other:`, or with no
+    pick), kept on the question for the session's take, and when Lem read them. They are the
+    proof of his word that `lem ask took --typed WORDS --question ASK/N --from-page` reads
+    (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3; decisions 40
+    and 42): his words in the session's transcript are not there to find."""
+
+    words: str
+    at: Moment
+
+
 class Page(Frozen, frozen=True, kw_only=True):
     """A page the ask opened at the Mac: its number in the ask, the keys of the questions it
     shows in their order (each a question's `number`, as text), its process, its address and

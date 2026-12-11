@@ -60,9 +60,13 @@ def written(where: Where, given: Given) -> tuple[Applied, page_read.PageRead]:
 
 def step_of(target: Ask, asked: PageEnd, read: page_read.PageRead) -> taking.Step:
     """The step that writes the answers `read` of the page `asked` names on the questions of
-    the moved ask `target` that carry the page's, from the page at the Mac."""
+    the moved ask `target` that carry the page's, from the page at the Mac, with his words it
+    left for the session kept on those questions (`Question.page_words`)."""
     picks = moved_page.redirected(target, asked.ask, read.picks)
-    return taking.answered(picks, ("page", clock.now(), None), ())
+    worded = moved_page.redirected(target, asked.ask, read.worded)
+    now = clock.now()
+    step = taking.answered(picks, ("page", now, None), ())
+    return partial(page_end.words_kept, worded, now, step)
 
 
 def unread_of(slug: str, given: Given, read: page_read.PageRead) -> tuple[str, ...]:
@@ -71,7 +75,7 @@ def unread_of(slug: str, given: Given, read: page_read.PageRead) -> tuple[str, .
     the page's."""
     target, asked, _ = given
     worded = moved_page.redirected(target, asked.ask, read.worded)
-    return tuple(one.told(slug, target.id) for one in worded)
+    return tuple(one.told(slug, target.id, paged=True) for one in worded)
 
 
 def took(folder: Path, slug: str, given: Given, plannotator: Plannotator) -> Took:

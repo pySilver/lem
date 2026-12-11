@@ -25,7 +25,7 @@ from lem.model.asks import moved_criteria, place
 from lem.model.asks import waits as ask_waits
 from lem.model.criteria import answered, waits
 from lem.ports.plannotator_messages import Put
-from lem.records.ask_steps import Page
+from lem.records.ask_steps import Page, PageWords
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -42,13 +42,15 @@ APPROVE = "Yes"
 
 class Asked(Frozen, frozen=True, kw_only=True):
     """The act an ask put to the owner, the question Lem sent for it in his Inbox (None for an
-    ask of the session), the mark of the bytes a criteria's ask showed, and the newest page of
-    a criteria's ask that ended with his answer (`Page.said`)."""
+    ask of the session), the mark of the bytes a criteria's ask showed, the newest page of a
+    criteria's ask that ended with his answer (`Page.said`), and his own words that a page of
+    Lem's left on a question of a talk (`Question.page_words`)."""
 
     act: Act
     put: Put | None = None
     shown: str | None = None
     page: Page | None = None
+    words: PageWords | None = None
 
     def paged(self, quote: str | None) -> Paged:
         """The page's proof of his word for this act: his answer on the newest page, with the
@@ -154,13 +156,18 @@ def question(task: Task, ask: Ask, number: str) -> Asked:
             "reached him",
         )
     numbered = {str(one.number): one for one in ask.questions}
+    asked = numbered.get(number)
     act = Act(
         task=task.slug,
         kind="question",
         since=moment,
         what=f"the owner's answer to the question {key} of {task.slug}",
     )
-    return Asked(act=act, put=put_of(ask, numbered.get(number)))
+    return Asked(
+        act=act,
+        put=put_of(ask, asked),
+        words=asked.page_words if asked else None,
+    )
 
 
 def question_of(folder: Path, slug: str, typed: Typed) -> Asked:

@@ -1529,6 +1529,11 @@
               "aliases": [],
               "value": true,
               "required": false
+            },
+            "--from-page": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [

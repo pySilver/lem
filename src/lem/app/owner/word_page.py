@@ -9,13 +9,20 @@ his pick of Yes on it, or his Approve with no pick; his No takes the note of `--
 whole sentence of a note he wrote on it, by the sentence rule of the typed proof
 (`model/owner/sentences.py`). The page's own files (`answer.json`) are never read: only what Lem
 wrote on the task's record, which no edit tool of a task's session may change (criterion 12.3).
+
+His answer to a question of a talk on Lem's page takes the same proof for his own words, which
+Lem could not take as an answer by itself and left for the session (decision 42): the words that
+`lem ask page` kept on the question (`Question.page_words`). Their moment is not compared with
+the ask's: Lem keeps them only from a page that showed the question, which opens after its ask,
+or from one whose questions the move of its ask to the Inbox carried, whose moved ask reached
+him later than the page.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
 from lem.model.owner.sentences import folded, sentence_of
-from lem.records.ask_steps import Page
+from lem.records.ask_steps import Page, PageWords
 from lem.records.base import Frozen
 from lem.records.owner_word import OwnerWord, shown
 
@@ -35,15 +42,20 @@ FIX = (
 class Paged(Frozen, frozen=True, kw_only=True):
     """The page's proof a call gives: the newest page of the criteria's ask that ended with
     his answer (None when no page did), and the note of his No that the call quotes (None for
-    his yes)."""
+    his yes); for his answer to a question of a talk, his own words that a page of Lem's left
+    on it (None when none did)."""
 
     page: Page | None = None
     quote: str | None = None
+    words: PageWords | None = None
 
 
 def page_word(act: Act, paged: Paged) -> OwnerWord:
     """His word that his answer on Lem's page proves for `act`: his yes when the act carries
-    the option Yes, else his No with the note `paged.quote`."""
+    the option Yes, else his No with the note `paged.quote`; for a question of a talk, his own
+    words that the page left on it."""
+    if act.kind == "question":
+        return worded(act, paged.words)
     page = paged.page
     said = page.said if page else None
     at = page.ended_at if page else None
@@ -96,6 +108,21 @@ def noted(act: Act, given: tuple[str, PageAnswer], at: Moment) -> OwnerWord:
         f"no note the owner wrote on Lem's page holds the sentence {quote!r} whole "
         f"({len(said.notes)} of his notes searched)",
     )
+
+
+def worded(act: Act, words: PageWords | None) -> OwnerWord:
+    """His answer to a question of a talk: his own words that a page of Lem's left on it."""
+    if words is None:
+        raise Refusal(
+            "owner-word-page",
+            f"no page of Lem's left the owner's own words on {act.what}, so the page proves no "
+            "word of his for it",
+            "give his word another way: with no --from-page, his words in --typed are one "
+            f"whole sentence of a message the owner typed in this session after "
+            f"{shown(act.since)}; or name his reply in the Inbox thread of {act.task} with "
+            "--reply ID; with neither, ask the owner and wait for his answer",
+        )
+    return OwnerWord(source="page", quote=words.words, message=words.words, at=words.at)
 
 
 def refused(act: Act, why: str) -> Refusal:
