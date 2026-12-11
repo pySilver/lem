@@ -237,7 +237,7 @@ with each of its lines and that one. Your report says the same. A task he named 
    the build, `lem --repo WORKTREE decisions log SLUG --by lem --what "the stop after the plan"
    --chose "build" --why "an autonomous task never stops at its plan"`, so that its pull request
    lists it as Lem's decision; it asks nothing and stops nothing. One whose `plan_only` is true
-   went alone with "go alone, plan only" on Lem 0.4.26, since `lem task open` now refuses
+   went alone with the plan only on Lem 0.4.26, since `lem task open` now refuses
    `--plan-only` with `--auto` or a night: it logs nothing and keeps its stop. A task that runs
    with the owner and had no interview logs nothing here.
    When `plan_only` is true, take the plan's decisions through step 5 first, then
