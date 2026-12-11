@@ -81,8 +81,11 @@ tester writes both tasks in one run, and no builder starts (decision 6 of the re
      `test_the_fast_track_checks_its_criterion_once_and_lands`, both forms (card O6a: nine cases
      in all): `1. CRITERION` and the `sh TEST` line in the details; the `with-item` form finds
      `## Filed in the backlog` in the details with the item's path and title two lines under it
-     (card O5a); the `clean` form keeps its check of the body's first fold at 20 lines or fewer, and
-     the check that no line names the polish stays where it reads today.
+     (card O5a); the `clean` form keeps its check of the body's first fold at 20 lines or fewer. The
+     check that no line names the polish stays on the body, and in both forms it also reads the
+     details: no line there starts with `- the polish pass` (the line of
+     `pr_tests.polish_line`), since the checks fold that held that line before 50490429e is now
+     in the details.
 
 Each task's report names, for each changed check, the fact taken out by hand (in the code or in
 the details file the case reads), the case's run with it out and its exact last line, and the
