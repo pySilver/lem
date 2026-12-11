@@ -111,7 +111,11 @@ level do today; a measure of their time is the full run's, not this part's (deci
      takes it out. What the owner sees changes with each press: after the first, each item of
      another worth is hidden (`data-js-out`, set by `filter` of
      `tools/board-kit/controllers/backlog.js`, and not visible) and each item of the chip's worth
-     is visible; after the second, every item is visible again. The afternoon's items have two
+     is visible (`filter` opens each group with a hit); after the second, no item has
+     `data-js-out`, each group's fold is the one it had before the first press (`filter` sets it
+     back to `kept(group)`, and on a fresh browser the Later group opens folded, `opened` of
+     `src/lem/board/views/backlog/folds.py`), and each item of an open group is visible. The
+     afternoon's items have two
      worths (`later` and `no`, `tests/fixtures/board/beside.py`), so each press has an item to
      hide. The chip and the address alone are the unit guard's (decision 3); the hidden items are
      what only the page's script does. Two red runs: the worth's test taken out of `filter`'s
