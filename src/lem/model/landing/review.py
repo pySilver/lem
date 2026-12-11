@@ -4,7 +4,8 @@
 The review holds while the newest answered attempt covers the tip, left no must-fix, and was of
 its floor at the least; or once two rounds were used, or two attempts in a row were silent:
 then the request goes on to the owner, not green. It covers the tip it read, and the commits
-`file` made after it, which only add the backlog items of its defects (`Checked.items_after`).
+`file` made after it, which only add the backlog items of its defects (`Checked.items_after`,
+or `Landing.filed` after a new run of the checks: `review_cover.filed_since`).
 The carry over a clean rebase is `model/landing/carry.py`'s, which the step `land-base` builds.
 The stop after review rounds that keep leaving a must-fix comes before this row and before the
 limit of two rounds (`review_stop.py`, `phases.preparing`); after the owner's answer "merge with
