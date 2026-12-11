@@ -199,10 +199,19 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      `pytest.fail` and the install line as a fault of the machine (AGENTS.md, "A release"), never
      a skip and never a bare assert.
    - X105: run Lem's own readers on the real transcript, in place of the candidate's asserts of
-     keys Lem does not read (`sessionId`): the first prompt of the transcript is the case's
-     prompt by `lem.adapters.claude_transcript`, and the assistant's reply is counted once, with
-     its usage, by `lem.adapters.claude_tokens`. Red when Claude Code renames a key either
-     reader needs, and when the plugin's hooks do not fire.
+     keys Lem does not read (`sessionId`), each reader on the real transcript:
+     - the first prompt of the transcript is the case's prompt by
+       `lem.adapters.claude_transcript`;
+     - the end of the turn: `claude_turns.turn_of` on the transcript's entries, newest first,
+       gives `ended` with a moment that reads, which needs the assistant record's
+       `message.stop_reason` (`claude_turns.assistant_turn`) and its `timestamp`;
+     - counted once: the model on loopback replies with two text blocks in one message, so
+       that Claude Code writes two assistant records with one `message.id` and one `usage`
+       (`claude_tokens`' docstring, read on 2.1.327), and `claude_tokens.tokens_of` gives the
+       fixture's usage once. A renamed `message.id` then falls back to each record's `uuid`
+       and counts the reply twice.
+     Red when Claude Code renames a key one of the three readers needs (`stop_reason` and
+     `message.id` among them), and when the plugin's hooks do not fire.
 
 ## Decisions of the plan
 
