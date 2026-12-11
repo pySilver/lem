@@ -3,8 +3,7 @@
 The port's parts are classes of seven methods or fewer (`git_cli_facts.py`,
 `git_cli_changes.py`, `git_cli_refs.py`, `git_cli_acts.py`, `git_cli_resolve.py`), joined here
 as the port joins them; how git runs, a stopped rebase and the names of files are modules of
-their own. The step `land-base` built it; it passes the port's whole contract on real git
-(`tests/contract/test_git.py`).
+their own. The step `land-base` built it.
 """
 
 from typing import TYPE_CHECKING

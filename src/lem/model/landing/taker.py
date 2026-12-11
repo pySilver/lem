@@ -14,9 +14,7 @@ kept still) has its due step, and nobody takes it until his resume. The step com
 with the world for `lem land next`, or from the record and the last look for the board
 (`model/owner/due.py`), which reads no git; a landing that prepares has a step there that only the
 world names, and each such step is the session's. `lem land next`, the board's rows, the server's
-merge and cleanup and the wake of a cleanup read this rule;
-`tests/unit/board/duties/test_takers.py` holds each step it gives the server to a duty that takes
-it.
+merge and cleanup and the wake of a cleanup read this rule.
 """
 
 from typing import TYPE_CHECKING
