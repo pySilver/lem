@@ -17,9 +17,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   review. (2026-11-16)
 - **One Lem for one repository; across the repositories of the Mac, only the scan and the wait
   for the plan limit.** "lem should work per project and I want it also run a global
-  cross-project (singleton) scan too". The server's wait for the plan limit holds the opens of
-  every repository on the Mac, and reads the time and the model of the newest replies in Claude
-  Code's transcripts on it, outside Lem's repositories too, and nothing else of them.
+  cross-project (singleton) scan too". The server's wait holds the opens of every repository on the
+  Mac, and reads only the time and the model of the newest replies in all Claude Code transcripts.
   (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07, 2026-12-11)
 - **Lem knows no machines: a task runs on the machine of the session that opened it, and he opens
   another machine as a remote window of agterm.** "work happens where it start; and we start it
