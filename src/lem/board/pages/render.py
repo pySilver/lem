@@ -65,11 +65,13 @@ def page(
 
 
 def workspaces(board: Workspaces) -> Response:
-    """Take the owner straight to the only workspace when it has an address."""
-    if len(board.boxes) == 1:
-        href = board.boxes[0].href
-        if href:
-            return RedirectResponse(
-                printing.address(href), status_code=HTTPStatus.FOUND
-            )
+    """Take the owner straight to the only workspace when it has an address and is all the
+    page holds: a joined machine keeps the list, also one that shows only its line, and the
+    workspace of a machine that does not answer has no address."""
+    boxes = [box for machine in board.machines for box in machine.boxes]
+    lone = len(board.machines) == 1 and len(boxes) == 1
+    if lone and boxes[0].href:
+        return RedirectResponse(
+            printing.address(boxes[0].href), status_code=HTTPStatus.FOUND
+        )
     return HTMLResponse(section("workspaces.html", board), headers=HEADERS)

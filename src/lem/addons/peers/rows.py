@@ -32,6 +32,7 @@ def gray(row: Row, answered: int | None, said: str) -> Row:
         said=said,
         waits=None,
         building=None,
+        queued=None,
         checks=None,
         running=None,
     )

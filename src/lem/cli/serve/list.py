@@ -3,8 +3,8 @@
     lem serve list
 
 Each workspace of the machine's list whose checkout still has Lem set up, with its name in the
-board's addresses, its address, and how many tasks wait for the owner, build and are in their
-checks (`GET /api/workspaces` gives the same).
+board's addresses, its address, and how many tasks wait for the owner, build, are queued and
+are in their checks (`GET /api/workspaces` gives the same).
 """
 
 import os

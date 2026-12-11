@@ -3,12 +3,13 @@
 <!doctype html>
 <html lang="en"><head>{{ head('Workspaces · Lem', '/assets') }}</head>
 <body class="app plain" data-controller="clock"><main class="page doc index">{{ plain_top('Workspaces', board.host, board.ask, '/assets') }}
-<div class="workspace-list">{% for host in board.boxes | map(attribute='host') | unique(case_sensitive=true) %}
-<section class="machine"{% if host %} aria-label="{{ host }}"{% endif %}>{% if host %}<h2>{{ host }}{% if host == board.host %} <em>this machine</em>{% endif %}</h2>{% endif %}
-{% for box in board.boxes if box.host == host %}
+<div class="workspace-list">{% for machine in board.machines %}
+<section class="machine"{% if machine.host %} aria-label="{{ machine.host }}"{% endif %}>{% if machine.host %}<h2>{{ machine.host }}{% if machine.host == board.host %} <em>this machine</em>{% endif %}</h2>{% endif %}
+{% if machine.silent %}<p class="machine-silent">{{ p.silent(machine.silent) }}</p>{% endif %}
+{% for box in machine.boxes %}
 <article class="workspace box{% if box.waits %} you{% endif %}{% if not box.href %} off{% endif %}" id="{{ box.id }}"{% if box.title %} title="{{ box.title }}"{% endif %}>
 {% if box.href %}<a href="{{ box.href | address }}">{{ box.name }}</a>{% else %}<b>{{ box.name }}</b>{% endif %}
-<small>{{ box.path }}</small><span class="workspace-tags">{% for chip in box.chips %}{{ p.chip(chip, false) }}{% endfor %}{% if box.answer %}{{ p.answered(box.answer, 'tag answered') }}{% endif %}</span>
+<small>{{ box.path }}</small>{% if box.chips or box.answer %}<span class="workspace-tags">{% for chip in box.chips %}{{ p.chip(chip, false) }}{% endfor %}{% if box.answer %}{{ p.answered(box.answer, 'tag answered') }}{% endif %}</span>{% endif %}
 </article>
 {% endfor %}</section>
 {% else %}
