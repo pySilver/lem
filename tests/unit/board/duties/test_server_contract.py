@@ -68,11 +68,16 @@ def a_failed_duty_leaves_the_next_its_turn(
 
 
 def one_inbox_fault_leaves_the_next_look(
-    error: Exception, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    error: Exception,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    *,
+    raised: bool,
 ) -> None:
     """X086: the first workspace's look at the Inbox raises `error`, the second workspace is
-    still looked at, and each workspace's report names its own result. The owner's words step
-    is a stand-in, so that no Inbox command runs."""
+    still looked at, and each workspace's report names its own result; then the cycle raises
+    that same `error` when `raised`, for the server's loop to log its traceback, and nothing
+    otherwise. The owner's words step is a stand-in, so that no Inbox command runs."""
     listed = tuple(
         schedule.Target(
             where=here_of(tmp_path / name).where, url=None, host="studio", name=name
@@ -83,7 +88,15 @@ def one_inbox_fault_leaves_the_next_look(
     monkeypatch.setattr(schedule.workspace, "tick", looks)
     monkeypatch.setattr(schedule, "heard_of", lambda found, _now: (None,) * len(found))
     reports: list[tuple[str, str | None]] = []
-    schedule.cycle(lambda: listed, lambda name, line: reports.append((name, line)))
+    looked_at_all = partial(
+        schedule.cycle, lambda: listed, lambda name, line: reports.append((name, line))
+    )
+    if raised:
+        with pytest.raises(type(error)) as caught:
+            looked_at_all()
+        assert caught.value is error
+    else:
+        looked_at_all()
     assert [call.args[0] for call in looks.call_args_list] == [
         target.where for target in listed
     ]
@@ -204,10 +217,14 @@ def no_wake_after_a_merge_without_a_conflict(
 ROWS: dict[str, Row] = {
     "C196": a_failed_duty_leaves_the_next_its_turn,
     "X086-oserror": partial(
-        one_inbox_fault_leaves_the_next_look, OSError("the first look failed")
+        one_inbox_fault_leaves_the_next_look,
+        OSError("the first look failed"),
+        raised=False,
     ),
     "X086-runtimeerror": partial(
-        one_inbox_fault_leaves_the_next_look, RuntimeError("the first look failed")
+        one_inbox_fault_leaves_the_next_look,
+        RuntimeError("the first look failed"),
+        raised=True,
     ),
     "C197-cleans": partial(cleaned_only_when_taken, {}),
     "C197-hold": partial(
