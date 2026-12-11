@@ -28,6 +28,7 @@ from journeys.test_skeleton import (
     parses,
     proposal,
     proven,
+    under,
     upto,
 )
 from journeys.test_skeleton import brief as merge_brief
@@ -697,7 +698,9 @@ def test_jev_checks_the_contents_of_an_item_and_requires_its_reason_on_retry(
     reviewed(capsys, world, outside=[])
     assert proposal(capsys, world)["ok"]
     assert [defect.what for defect in judge.asked] == expected
-    assert "Jev: 0.85" in world.forge.bodies[1]
+    not_worth = under(world.details(), "## Filed as not worth it")
+    [line] = [line for line in not_worth if line.startswith(f"- `{HELD}`")]
+    assert line.endswith("Jev: 0.85")
 
 
 def test_the_read_asks_jev_about_a_builder_s_item_before_the_review_reads_the_tip(
@@ -786,14 +789,16 @@ def test_the_review_sees_the_builders_item_and_files_a_different_defect_at_its_p
 
     proposed = proposal(capsys, world)
     assert proposed["result"]["green"] is True
-    assert all(
-        f"`{path}`" in world.forge.bodies[1] for path in (HELD, same_place, other_place)
-    )
+    assert world.forge.bodies[1].startswith("**Green.**")
+    details = world.details()
+    assert all(f"`{path}`" in details for path in (HELD, same_place, other_place))
     shown = merge_brief(capsys, world)
     assert shown["ok"] is True, shown
     body = world.task_folder.joinpath(shown["result"]["brief"]).read_text()
     facts = json.loads(body.split("```json\n", 1)[1].split("\n```", 1)[0])
     assert facts["filed"] == sorted((HELD, same_place, other_place))
+    named = world.record()["landing"]["proposed"]["details"]
+    assert facts["files"]["pull_request_details"] == str(world.task_folder / named)
 
 
 def test_a_resolution_after_a_must_fix_is_reviewed_whole(
@@ -1066,11 +1071,10 @@ def test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip
     proposed = proposal(capsys, world)
     assert proposed["ok"] is True, proposed
     assert proposed["result"]["green"] is True
-    body = world.forge.bodies[1]
-    assert body.startswith("**Green.**")
+    assert world.forge.bodies[1].startswith("**Green.**")
     stale = next(
         line
-        for line in body.splitlines()
+        for line in world.details().splitlines()
         if line.startswith("- `docs/backlog/the-notes-keep-a-stale-link.md`")
     )
     assert stale.endswith("Jev: 0.30")

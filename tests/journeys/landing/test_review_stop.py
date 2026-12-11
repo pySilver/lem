@@ -21,7 +21,16 @@ import pytest
 from fakes.repo import run_git
 from journeys.agent import ok, refused
 from journeys.board import Board
-from journeys.test_skeleton import BRANCH, REVIEW, SLUG, SUBJECT, explained, made, upto
+from journeys.test_skeleton import (
+    BRANCH,
+    REVIEW,
+    SLUG,
+    SUBJECT,
+    explained,
+    made,
+    under,
+    upto,
+)
 
 if TYPE_CHECKING:
     from journeys.test_skeleton import Envelope, World
@@ -198,11 +207,9 @@ def test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_ite
         f"as a backlog item: `{ITEMS[0]}`, `{ITEMS[1]}`"
     )
     assert (proposal["green"], proposal["reasons"]) == (False, [chose])
-    body = world.forge.bodies[1]
-    assert body.startswith(f"**Not green.**\n\n- {chose}\n")
-    assert all(
-        f"`{path}`" in body.split("## Filed in the backlog")[1] for path in ITEMS
-    )
+    assert world.forge.bodies[1].startswith(f"**Not green.**\n\n- {chose}\n")
+    filed = under(world.details(), "## Filed in the backlog")
+    assert all(any(f"`{path}`" in line for line in filed) for path in ITEMS)
     standing = world.record()["landing"]["standing"]
     assert (standing["tip"], standing["by_act"]) == (pushed, "stop-answer")
     # his approval waits for the merge agent's read, whose brief names his answer and items
