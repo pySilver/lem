@@ -8,7 +8,8 @@ own rows win). Its due step is its live session's by the rule
 of who takes it (`model/owner/due.py`), and that session's signs read and show no work for the
 guard's time, QUIET_SECONDS: no turn that runs, no shell command, no sign of the session, no
 event of the task but the owner's acts, and no open of a session. Signs that do not read are
-unknown, and unknown gives no row. Its row is the stop's kind with no stop logged, and names the
+unknown, and unknown gives no row, as does a session that waits for the plan limit (the card's chip
+says that wait). Its row is the stop's kind with no stop logged, and names the
 step; it goes when the step moves or a sign of work shows. Lem sends nothing for it and opens
 nothing: the row is all. The owner's number, 2026-11-22: "lets try 45min".
 """
@@ -56,13 +57,14 @@ def stalled(look: Look, tasks: Mapping[str, Task], now: Moment) -> Moment | None
 
 def watched(look: Look, session: Session) -> bool:
     """Whether the row may show for the task: open, or landed with its worktree, with no hold,
-    and its session lives, its signs read, and no turn and no shell command of it runs."""
+    and its session lives, its signs read, no turn and no shell command of it runs, and it does
+    not wait for the plan limit."""
     task = look.record.task
     if task.hold is not None or task.status not in UNGUARDED:
         return False
     if task.status == "landed" and not look.worktree:
         return False
-    readable = session.live and session.signs
+    readable = session.live and session.signs and session.waits is None
     return readable and not session.working and not session.shell
 
 

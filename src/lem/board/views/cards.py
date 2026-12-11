@@ -39,7 +39,7 @@ def card(world: World, seen: Seen, where: Standing, title: str, rows: Rows) -> T
         since=time_of(world, seen, where),
         progress=progress_of(seen, where),
         chips=(
-            *chips.chips(seen, owed.mine(rows, task.slug)),
+            *chips.chips(seen, owed.mine(rows, task.slug), world.clock),
             *filter(None, (newest.commit_chip(seen, where.column, world.clock.now),)),
         ),
         selected=task.slug == world.viewer.task,

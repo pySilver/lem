@@ -8,6 +8,13 @@ A session that no longer carries its task (gone, or a shell its agent left) has 
 its moment and the model its words name) null, `shell`, `signs` and `api_error` (an API error
 ended its newest turn, the limit's or another) false. The terminal is asked
 only when a task has a session on record.
+
+`waits` is since when the session waits for the plan limit, and `next_try` the next try of that
+wait, null when it does not wait. The record of the wait (`store/plan_limit.py`) decides it for a
+session it lists: the 429 its pane entered the wait with, which a try that meets the 429 again
+does not move, also while the turn of a try runs. A session it does not list yet waits when its
+newest turn is the plan limit, with the next try that the board's server sets at its next look
+(`waits_of`).
 """
 
 from typing import TYPE_CHECKING
@@ -19,8 +26,10 @@ from lem.app.sessions import agents, log, seen, signs
 from lem.app.sessions.acts import Close
 from lem.app.sessions.phase import Phase
 from lem.app.sessions.unheard import Unheard, unheard_of
+from lem.model.owner import limit_record
 from lem.ports.harness import Limit
 from lem.records.base import Frozen, Moment
+from lem.store import plan_limit
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -56,6 +65,8 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     ended: Moment | None
     limit: Limit | None
     api_error: bool = False
+    waits: Moment | None = None
+    next_try: Moment | None = None
 
 
 def list_sessions(
@@ -69,7 +80,42 @@ def list_sessions(
         return ()
     shown = seen.look(here)
     entries = (entry(here, shown, *pair, now) for pair in opened)
-    return tuple(entries)
+    return waited(here, tuple(entries))
+
+
+def waited(here: Here, entries: tuple[Listed, ...]) -> tuple[Listed, ...]:
+    """`entries` with since when each session waits for the plan limit and the next try."""
+    wait = wait_of(here)
+    checkout = str(here.where.checkout)
+    return tuple(waits_of(one, checkout, wait) for one in entries)
+
+
+def wait_of(here: Here) -> plan_limit.Wait:
+    """The record of the wait for the plan limit in Lem's home folder; no wait for a command
+    that knows no home. Refused when it does not read, as every reader of it is."""
+    return plan_limit.Wait() if here.home is None else plan_limit.read(here.home)
+
+
+def waits_of(listed: Listed, checkout: str, wait: plan_limit.Wait) -> Listed:
+    """`listed`, of the workspace whose main checkout is `checkout`, with since when its
+    session waits for the plan limit and the next try: by the record of the wait `wait` when it
+    lists the session, else by its newest turn when that is the plan limit."""
+    panes = {limit_record.key_of(one): one for one in wait.panes}
+    kept = panes.get((checkout, listed.task, listed.session.upper()))
+    if kept is not None:
+        return msgspec.structs.replace(listed, waits=kept.limit, next_try=wait.next)
+    limit = listed.limit
+    if limit is None or limit.at is None:
+        return listed
+    pane = plan_limit.Waiting(
+        checkout=checkout,
+        task=listed.task,
+        session=listed.session,
+        limit=limit.at,
+        model=limit.model,
+    )
+    tries = limit_record.next_of((*wait.panes, pane), wait.tried)
+    return msgspec.structs.replace(listed, waits=limit.at, next_try=tries)
 
 
 def opened_tasks(here: Here, records: tuple[Record, ...]) -> list[Opened]:

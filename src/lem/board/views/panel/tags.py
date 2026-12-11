@@ -1,6 +1,7 @@
 """The chips of a task's header (`board_task.tags` on `main`): each says something a developer
-acts on. The breaker that stopped it, a session it lacks, who works on it, the task of the plan
-that is built now, its criteria, its checks, its newest review, and green or not green."""
+acts on. The breaker that stopped it, a session it lacks, a session that waits for the plan limit,
+who works on it, the task of the plan that is built now, its criteria, its checks, its newest
+review, and green or not green."""
 
 from typing import TYPE_CHECKING
 
@@ -10,7 +11,7 @@ from lem.board.views.panel.stopped import stopped
 from lem.records.holds import BreakerHold, Parked
 
 if TYPE_CHECKING:
-    from lem.board.views.world import Seen
+    from lem.board.views.world import Clock, Seen
     from lem.model.owner.looks import Rows
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
@@ -18,12 +19,13 @@ if TYPE_CHECKING:
 CHECK = "check"
 
 
-def tags(seen: Seen, rows: Rows) -> tuple[Chip, ...]:
-    """The header's chips, in their order."""
+def tags(seen: Seen, rows: Rows, at: Clock) -> tuple[Chip, ...]:
+    """The header's chips, in their order, with the times of the board's clock `at`."""
     record = seen.record
     found = (
         breaker_chip(record),
         marks.session(rows),
+        marks.limit(seen.session, at),
         chips.lead_chip(record.task),
         plan_chip(seen),
         criteria_chip(record),
