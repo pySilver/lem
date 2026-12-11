@@ -3,7 +3,9 @@
 `launch` gives the line a login shell runs to start a task's session (`claude_launch`), with
 `--plugin-dir` only where the project loads no installed plugin of Lem (`plugin_folder`,
 `claude_plugin`), and `plugin_release` the release of the plugin that session loads. BRIEF is
-the task's `session.md`, whose folder names the task.
+the task's `session.md`, whose folder names the task. The line names the file of the standing
+texts of the running Lem's root in Lem's home folder (`claude_texts`), which the launch writes
+when it is not there.
 
 A transcript counts for a task by the rule of the design's part 3: read across every task's
 `sessions.jsonl`, each path once, by its first prompt, and by the line's task when the prompt
@@ -24,10 +26,12 @@ from lem.adapters import (
     claude_processes,
     claude_signs,
     claude_tail,
+    claude_texts,
     claude_tokens,
     claude_transcript,
 )
 from lem.hooks import versions
+from lem.kernel import paths
 from lem.ports.harness import Missing, Seat, Signs, Tokens, Transcript
 from lem.store import places, sessions
 
@@ -49,7 +53,8 @@ class ClaudeHarness:
     def launch(self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None) -> str:
         """The line a login shell runs to start the seat's agent on `brief`, in `cwd`."""
         plugin = self.plugin_folder(plugin_dir) if plugin_dir else None
-        words = claude_launch.launch_words(seat, Path(brief), plugin)
+        texts = claude_texts.file_of(paths.root(), self.place.home)
+        words = claude_launch.launch_words(seat, Path(brief), plugin, texts)
         return " ".join(claude_launch.shell_word(word) for word in words)
 
     def plugin_folder(self, plugin_dir: Path) -> Path | None:

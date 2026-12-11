@@ -10,6 +10,14 @@ nothing those read inside them, so that the usual line stays readable in agterm'
 The line sets no number for the session's compaction, and Claude Code compacts it at its own
 (the owner, 2026-12-07: "Lets not be smarter than model providers here"). A `[handoff]` table that
 a machine's file still holds loads and does nothing (`settings/machine.py:Handoff`).
+
+Before the first prompt come the file of the standing texts, which Claude Code puts at the end of
+the session's system prompt (`--append-system-prompt-file`, `claude_texts`), and
+`--exclude-dynamic-system-prompt-sections`, which moves the folder, the environment, the memory
+paths and the git status out of the system prompt into the first message, so that a commit
+between two launches does not change the prefix the cache keeps. The first prompt stays the
+transcript's first `user` record whole (Claude Code 2.1.346, the probe of the task
+standing-texts-in-the-system-prompt, 2026-12-11), so `claude_transcript.LAUNCH` still reads it.
 """
 
 import re
@@ -34,6 +42,11 @@ UNSET = ("LEM_PLUGIN_ROOT=", "CLAUDE_PLUGIN_ROOT=")
 UNQUOTABLE = re.compile(r"[\\\n]")
 # What sh, zsh and fish read inside double quotes.
 DOUBLE_QUOTED = re.compile(r"[\"$`\\]")
+# The flag that names the file of the standing texts, and the one that keeps the per-machine
+# sections out of the system prompt; Claude Code 2.1.346 takes both (the task's probe,
+# 2026-12-11).
+TEXTS = "--append-system-prompt-file"
+DYNAMIC = "--exclude-dynamic-system-prompt-sections"
 
 
 def shell_word(word: str) -> str:
@@ -50,8 +63,11 @@ def shell_word(word: str) -> str:
     return shlex.quote(word) if DOUBLE_QUOTED.search(word) else f'"{word}"'
 
 
-def launch_words(seat: Seat, brief: Path, plugin: Path | None) -> list[str]:
-    """The words of the launch line, before their quotes."""
+def launch_words(
+    seat: Seat, brief: Path, plugin: Path | None, texts: Path
+) -> list[str]:
+    """The words of the launch line, before their quotes; `texts` is the file of the
+    standing texts."""
     slug = brief.parent.name
     words = [*UNSET, f"LEM_TASK={slug}", AGENT]
     if seat.model:
@@ -60,5 +76,6 @@ def launch_words(seat: Seat, brief: Path, plugin: Path | None) -> list[str]:
         words.extend(("--effort", seat.effort))
     if plugin is not None:
         words.extend(("--plugin-dir", str(plugin)))
+    words.extend((TEXTS, str(texts), DYNAMIC))
     words.append(f"Read {brief} and follow it.")
     return words
