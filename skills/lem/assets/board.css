@@ -228,6 +228,10 @@ details.notice { display: block; padding: 0; }
 .tc-line.live i { animation: ping 2s ease-out infinite; color: var(--actor); }
 .tc-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .tc-chips:empty { display: none; }
+/* a card cuts no text: a chip wider than the card (the wait for the plan limit) breaks to a second line,
+   and one line keeps a chip's 20 px (22 px on a phone, below) */
+.tc-chips .tag { height: auto; min-height: 20px; line-height: 18px; white-space: normal; overflow-wrap: anywhere; }
+.tc-chips .tag span { overflow: visible; }
 .more { padding: 0 4px; font-size: var(--text-sm); color: var(--faint); text-align: center; }
 /* the page of the older tasks: a row as "Waits for you" draws it, its time at the right */
 .app #older .rows { gap: 8px; }
@@ -619,6 +623,7 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
   .ibtn { width: 40px; height: 40px; }
   .ibtn .ic { font-size: var(--text-xl); }
   .tag { height: 22px; }
+  .tc-chips .tag { min-height: 22px; }
   .ktabs:not([hidden]) { display: flex; gap: 4px; padding: 8px 12px; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; border-bottom: 1px solid var(--line); scrollbar-width: none; }
   .ktabs::-webkit-scrollbar { display: none; }
   .ktab { appearance: none; cursor: pointer; flex: none; display: inline-flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; border-radius: var(--r-pill);
