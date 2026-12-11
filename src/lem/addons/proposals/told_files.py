@@ -9,6 +9,11 @@ every text of a proposal or of the reviewer goes in as a quote, `> ` before each
 proposal of a line is the nearest Lem heading at or above it (the plan of 2026-12-05, decision
 10): a note on a heading is a note on its proposal, and a note on the title's lines is on none.
 
+A retro's file may carry, above its first proposal, the line of builder decisions of one run of
+the retro, `The count of the retro's run at MOMENT: builder decisions the plan did not take: ...`
+(the plan of 2026-12-11, task 2). The run's moment says which run's line is told, so each one goes
+once; a file that holds that line only names no proposal, and so reads in the release before.
+
 The folder is apart from `night/`, `retros/` and `scans/`, whose every `*.json` `days.every`
 reads as a day's record (the release before reads no `scans/`).
 """
@@ -27,6 +32,9 @@ if TYPE_CHECKING:
 # The folder of the told sends in the state folder.
 FOLDER = "told"
 STEM = re.compile(r"(night|retro)-(\d{4}-\d{2}-\d{2})-([1-9]\d*)")
+# The fixed words that open the retro's line of builder decisions in its run's read.
+WORDS = "builder decisions the plan did not take:"
+COUNTED = re.compile(rf"The count of the retro's run at (\S+): ({re.escape(WORDS)}.*)")
 
 
 class Stem(Frozen, frozen=True, kw_only=True):
@@ -93,3 +101,29 @@ def proposal_at(text: str, line: int) -> str | None:
         if each.startswith("#"):
             found = named_by(each)
     return found
+
+
+def line_of(read: str) -> str | None:
+    """The line of builder decisions of a run's `read`: from the last of its fixed words to the
+    end of their line; None for a read with no such line, as one of a run before it."""
+    start = read.rfind(WORDS)
+    if start < 0:
+        return None
+    return read[start:].partition("\n")[0].strip()
+
+
+def counted_of(at: dt.datetime, line: str) -> str:
+    """The told file's line that carries the line of builder decisions of the run at `at`."""
+    return f"The count of the retro's run at {at.isoformat()}: {line}"
+
+
+def counted_in(text: str) -> tuple[tuple[dt.datetime, str], ...]:
+    """The moment of each run whose line of builder decisions a told file carries, with the
+    line, in their order."""
+    found = filter(None, map(COUNTED.fullmatch, text.splitlines()))
+    return tuple(map(moment_and_line, found))
+
+
+def moment_and_line(found: re.Match[str]) -> tuple[dt.datetime, str]:
+    """The run's moment and the line of builder decisions of one matched line."""
+    return dt.datetime.fromisoformat(found[1]), found[2]

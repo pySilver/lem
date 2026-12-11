@@ -1,6 +1,7 @@
-"""The Markdown of one told send (`told_files.py`): a title, then for each proposal its Lem
-heading, its area, its move, body, source and place, the reviewer's verdict, and the Backlog item
-it became.
+"""The Markdown of one told send (`told_files.py`): a title, then, in a retro's file, the line of
+builder decisions of its newest run when no told file carries it yet, then for each proposal its
+Lem heading, its area, its move, body, source and place, the reviewer's verdict, and the Backlog
+item it became. A retro's file with no proposal left to tell holds that line only.
 
 Each text that a run or the reviewer wrote is quoted, `> ` before each of its lines and a blank
 line after it, so that no heading, list or fence of its Markdown is one of the file, and no line
@@ -18,6 +19,17 @@ if TYPE_CHECKING:
 WHOSE: MappingProxyType[Kind, str] = MappingProxyType(
     {"night": "The night's", "retro": "The retro's"}
 )
+# The first part of a file with proposals, under its title.
+HEAD = (
+    "Each proposal with the reviewer's verdict and the Backlog item it became. The owner's "
+    "note on the lines of a proposal comes back to that proposal's item; it starts no task and "
+    "drops no item."
+)
+# The first part of a retro's file with its line of builder decisions only, under its title.
+ALONE = (
+    "The retro holds no proposal to tell. The line below is its count of the decisions that "
+    "the agents of the build took and the plan did not, from their reports."
+)
 
 
 def quoted(text: str) -> str:
@@ -26,10 +38,12 @@ def quoted(text: str) -> str:
     return "\n".join(f"> {line}".rstrip() for line in lines)
 
 
-def title_of(stem: told_files.Stem) -> str:
-    """The title of the told file: whose proposals, their day, and the send after the first."""
+def title_of(stem: told_files.Stem, *, proposals: bool = True) -> str:
+    """The title of the told file: whose proposals, or the retro's count of builder decisions
+    for a file with no proposal, their day, and the send after the first."""
     whose = WHOSE[stem.kind]
-    title = f"{whose} proposals of {stem.day}"
+    what = "proposals" if proposals else "count of builder decisions"
+    title = f"{whose} {what} of {stem.day}"
     return title if stem.send == 1 else f"{title}, part {stem.send}"
 
 
@@ -81,16 +95,16 @@ def text_of(
     record: DayRecord,
     numbers: tuple[int, ...],
     refuted_items: dict[str, str],
+    counted: str | None,
 ) -> str:
-    """The told file of the proposals `numbers` of `record`, each of which has a verdict;
-    `refuted_items` gives the path of each refuted proposal's item by its name."""
-    title = title_of(stem)
-    head = (
-        f"# {title}\n\n"
-        "Each proposal with the reviewer's verdict and the Backlog item it became. The "
-        "owner's note on the lines of a proposal comes back to that proposal's item; it "
-        "starts no task and drops no item."
-    )
+    """The told file of the proposals `numbers` of `record`, each of which has a verdict, with
+    the line `counted` of builder decisions above them when there is one; `refuted_items` gives
+    the path of each refuted proposal's item by its name."""
+    title = title_of(stem, proposals=bool(numbers))
+    intro = HEAD if numbers else ALONE
+    parts = [f"# {title}\n\n{intro}"]
+    if counted is not None:
+        parts.append(counted)
     shown = (one for one in record.proposals if one.number in numbers)
-    sections = (section_of(record, one, refuted_items) for one in shown)
-    return "".join(("\n\n".join((head, *sections)), "\n"))
+    parts.extend(section_of(record, one, refuted_items) for one in shown)
+    return "".join(("\n\n".join(parts), "\n"))

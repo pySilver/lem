@@ -66,7 +66,10 @@ COMMAND = click.Command(
             ["--questions"],
             required=True,
             type=click.INT,
-            help="the questions the reviewer asked",
+            help=(
+                "the questions of the closed list, the defender's question 1 on a "
+                "wrong say-back among them"
+            ),
         ),
         click.Option(
             ["--settled"], required=True, type=click.INT, help="the questions settled"

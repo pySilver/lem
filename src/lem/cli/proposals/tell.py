@@ -4,8 +4,9 @@
 
 It takes no day: each record of any day whose proposals all have a verdict, with the proposals
 no told file names yet, goes as one message with `told/KIND-DAY-N.md` attached; a told file with
-no receipt goes again as it is (`addons/proposals/telling.py`). The retro's session runs it after
-its reviewer.
+no receipt goes again as it is (`addons/proposals/telling.py`). The retro's line of builder
+decisions goes with it, or alone when the newest retro has nothing else to tell. The retro's
+session runs it after its reviewer.
 """
 
 import os
@@ -38,6 +39,7 @@ COMMAND = click.Command(
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
         "Send the owner's Inbox each judged proposal of the night and the retro not told yet, "
-        "one message for each day's record with its file attached."
+        "one message for each day's record with its file attached, and the retro's line of "
+        "builder decisions, also from a retro with no proposal."
     ),
 )

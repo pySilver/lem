@@ -1,6 +1,6 @@
 """The plan talk's counts, which the landing reads and the pull request shows, in their one
 form (`project.talk_form` on `main`): who argued the plan with its defender, its turns, the
-questions of the reviewer's first list, how many it settled and left open, how many the lead
+questions of the closed list, how many it settled and left open, how many the lead
 repaired, the open ones that are a design choice, the questions not argued, and Fable's three
 counts of a layer of patches (2026-11-16). Its record ends the talk's span."""
 
@@ -60,7 +60,7 @@ def turns(talk: Talk) -> str | None:
         )
     if talk.settled + talk.open != talk.questions:
         return (
-            "each question of the reviewer's first list ends settled or left open, so "
+            "each question of the closed list ends settled or left open, so "
             "settled and open add up to questions"
         )
     return None

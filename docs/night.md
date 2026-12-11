@@ -21,11 +21,13 @@ first in it. The merge waits for you.
 `/lem retro` reads the tasks since the last retro and the transcripts of their sessions. It also
 reads your words from each channel: your messages, your notes in Plannotator, your replies in the
 Inbox and your answers on question pages. In the transcripts, it only searches for some words, such
-as the words of a correction. It changes no file. It writes each thing that it finds as a
-**proposal**: a change that it suggests, such as a lesson, a ruling or a topic. A thing that came
-back in two tasks or in two channels is one proposal. When the retro cannot read a channel, that
-channel is a proposal too, so its message to your Inbox tells you. When your `AGENTS.md` asks for
-it, a night also writes proposals.
+as the words of a correction. For each task of the [standard track](flow.md#the-standard-track),
+it counts the decisions that the agents of the build took and the plan did not. It reads these
+decisions in the reports of the agents. It changes no file that git tracks. It writes each thing
+that it finds as a **proposal**: a change that it suggests, such as a lesson, a ruling or a topic.
+A thing that came back in two tasks or in two channels is one proposal. When the retro cannot read
+a channel, that channel is a proposal too, so its message to your Inbox tells you. When your
+`AGENTS.md` asks for it, a night also writes proposals.
 
 After each retro, a reviewer agent reads the new proposals. It writes one item for each area of the
 proposals that pass. Each refuted proposal becomes an item with `worth: no` and its reason.
@@ -42,9 +44,15 @@ These items wait in the board's [**Backlog**](board.md#the-reviewers-items). Git
 
 Then the retro sends one message to [your Inbox](phone.md#answer-from-the-inbox) for each night
 and retro whose proposals all have a verdict. The message attaches a file with each proposal, its
-verdict and its item. Put a note on a line of the file. The board server takes the note, also
-when the session of the retro is closed. The item on the Backlog shows it under "The owner's
-notes", and the next retro reads it. A note starts no task and drops no item.
+verdict and its item. The message of a retro also gives the count of the retro in one line:
+
+> builder decisions the plan did not take: 23 in 9 tasks (gift-note-in-export 3, ...)
+
+A task whose reports Lem removed shows "reports gone" in place of its number, and a task with no
+reports shows "no build". A retro with no new proposal sends a message with this line only. Put a
+note on the lines of a proposal in the file. The board server takes the note, also when the
+session of the retro is closed. The item on the Backlog shows it under "The owner's notes", and the
+next retro reads it. A note starts no task and drops no item.
 
 ## When they run
 
