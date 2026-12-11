@@ -140,6 +140,14 @@ plugin names the link, not a build); older ones go at the next move.
      every plugin a session of this Mac loaded is then of `main` or of the release, and criterion 4
      says no `lem` command refuses it with `version`, also at a release commit. Everywhere else
      the guard stays as it is.
+   - In a build of `main`, the release's `lem` is the build's own command for the check of
+     another `lem` first on the PATH (`src/lem/hooks/other.py:own_command, other_lem`, and the
+     doctor's `src/lem/cli/doctor/app_rows.py:lem_row`, which uses the same compare): the first
+     `lem` on the PATH is the launcher that sent the command to the build, so the session-start
+     line and the doctor's row say nothing for it. They never tell the owner to put a build's
+     `.venv/bin` first, which would pin that build and miss the way back; a `lem` first on the
+     PATH that is neither the release's nor the build's still gets the line of today (question 9
+     of the plan talk).
    - `use` joins the commands that answer whatever the versions (`src/lem/__main__.py:UNCHECKED`),
      and `lem use` starts the board of the install it names in its own process, by the function
      `lem serve ensure` calls (`src/lem/board/ensure.py:ensure`), never as a second `lem` command
@@ -162,7 +170,7 @@ plugin names the link, not a build); older ones go at the next move.
      - `lem use main`, from the release to `main`: no `version` refusal, as for a merge.
    - Files: a new launcher module, `pyproject.toml`, `hooks/run`, `src/lem/__main__.py`,
      `src/lem/hooks/main.py`, `src/lem/app/sessions/hand_checks.py`,
-     `src/lem/cli/doctor/app_rows.py`, `src/lem/cli/lazy.py`.
+     `src/lem/cli/doctor/app_rows.py`, `src/lem/cli/lazy.py`, `src/lem/hooks/other.py`.
 3. **A merge of Lem moves Lem's own build.** Tests after: where the step hooks into
    `lem land merged` decides where its case goes. Serves criteria 1 and 5.
    - After `followed()` in `src/lem/app/landing/merged.py`, when the switch says `main`, the
