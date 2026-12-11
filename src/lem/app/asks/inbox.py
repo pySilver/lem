@@ -3,9 +3,11 @@ the command's environment, and the one check before a send that it runs.
 
 An ask whose place is the Inbox goes only to the Inbox of this Mac, and nothing moves it to a
 page or a line (`model/asks/place.py`): with no Inbox that runs the command is refused with the
-fix of `lem doctor`, whose row of the Inbox says how the owner starts it. An ask of a talk waits
-in the task's session and needs no Inbox. An Inbox with no tailnet address takes the
-ask all the same; `lem doctor` warns that the owner's phone cannot reach it.
+fix of `lem doctor`, whose row of the Inbox says how the owner starts it. A line of a talk waits
+in the task's session and needs no Inbox; a page of a talk goes to the Inbox too, and its refusal
+says that the Inbox is off and how the owner starts it, in the words of `lem doctor`'s row
+(`cli/doctor/plannotator_words.py`, `INBOX`), since he sits at the Mac. An Inbox with no tailnet
+address takes the ask all the same; `lem doctor` warns that the owner's phone cannot reach it.
 
 The send names no session (`plannotator inbox call send_message -` with no `--session`), so the
 Inbox files the message under the session the shell names: the Claude Code session whose Bash
@@ -34,6 +36,11 @@ DOCTOR = (
     "run lem doctor: its row of the Plannotator Inbox says how the owner starts it; then run "
     "this again"
 )
+# How the owner starts his Inbox, in the words of `lem doctor`'s row of it.
+START = (
+    "the owner starts it with `plannotator inbox`, which opens its window and turns it on; "
+    "then run this again"
+)
 
 
 def place_of(folder: Path, environ: Mapping[str, str]) -> Place:
@@ -50,11 +57,19 @@ def bound(folder: Path, environ: Mapping[str, str]) -> Plannotator:
     return cast("Plannotator", wiring.adapter(ADAPTER, place_of(folder, environ)))
 
 
-def running(inbox: Inbox) -> None:
-    """Refuse when the Inbox does not run: the owner's question has no other place."""
+def running(inbox: Inbox, *, talk: bool = False) -> None:
+    """Refuse when the Inbox does not run: the owner's question has no other place. For a
+    page of a talk (`talk`), the refusal says that the Inbox is off and how he starts it."""
     status = inbox.status()
     if status.running:
         return
+    if talk:
+        raise Refusal(
+            NO_INBOX,
+            f"the Plannotator Inbox is off (its state is {status.state}), and a talk's page "
+            "goes to the task's thread there: nothing was sent or written, and the task waits",
+            START,
+        )
     raise Refusal(
         NO_INBOX,
         f"the Plannotator Inbox does not run (its state is {status.state}), and this question "

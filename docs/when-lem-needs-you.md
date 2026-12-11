@@ -49,24 +49,36 @@ question. Then it asks for your yes to the same criteria.
 
 ## How a task asks you
 
-Each question of a task has one place, and the moment when the task asks decides it. Only a
-question of a talk moves, one time, [when you leave the Mac](#when-you-leave-the-mac).
+Each question of a task has one place, and the moment when the task asks decides it. Only a line
+or the criteria of a talk move, one time, [when you leave the Mac](#when-you-leave-the-mac).
 
 In a **talk**, a task runs with you and waits for your answer on its request, its order, its
 interview or its criteria. A task runs with you, but an [autonomous task](#an-autonomous-task)
 and a task of the [night](night.md) run without you. In a talk, the question shows at the Mac,
-in one of two forms:
+in one of three forms:
 
 - **A line** in the terminal of the session: a yes or no to the guess of the task, or a value that
   you type. The question of the fast track is a line too.
-- **A page** of Plannotator over the session of the task: options, a picture, a chart, the
-  acceptance criteria, or more than one question. The page does not take the focus, and the
-  sidebar of agterm shows that the session waits for you.
+- **The criteria** for [your yes](#your-yes-to-the-criteria): one page of Plannotator over the
+  session of the task.
+- **A page** of questions: options, a picture, a chart, or more than one question. The task sends
+  it to its thread in [your Inbox](phone.md#answer-from-the-inbox), and shows that thread alone
+  over the session. The session shows one line with the link to the thread.
 
-When you close a page with no answer, the question waits in the session.
+A page over the session does not take the focus, and the sidebar of agterm shows that the session
+waits for you. Answer a page of questions in the thread, at the Mac or on your phone, or type your
+answer in the session. When you answer one of its questions, the thread stays over the session.
+When no question waits, it closes. When you close the thread, its questions wait in the Inbox, and
+it opens again only when you tell the session. When you close the criteria with no answer, they
+wait in the session.
+
+A page of questions needs the Inbox. When the Inbox does not run, the task sends nothing, and the
+session tells you in one line how to start it. When the thread cannot show over the session, the
+session tells you why in one line, with the link to the thread and `lem doctor`. The questions
+still wait in the thread.
 
 Each other question goes only to the thread of the task in
-[your Inbox](phone.md#answer-from-the-inbox):
+[your Inbox](phone.md#answer-from-the-inbox), and nothing shows over the session:
 
 - a question after your yes;
 - a fact for an investigation, or a choice that the report of an investigation gives you;
@@ -92,10 +104,11 @@ Lem reads nothing else of the keyboard or the screen. When it cannot read the tw
 When the Mac had no input for 10 minutes, or its screen stays locked for 1 minute, the talks
 move to your Inbox:
 
-1. The open questions of each task that waits for you in a talk go to the thread of the task, as
-   one message for each task. Its criteria can be one of them, and you answer them there by the
-   [same rule](#your-yes-to-the-criteria).
-2. The page over the session closes.
+1. The lines and the criteria that wait in the session of each task go to the thread of the
+   task, as one message for each task. You answer the criteria there by the
+   [same rule](#your-yes-to-the-criteria). A page of questions is in the thread already, and does
+   not go again.
+2. The page of the criteria over the session closes.
 3. The session shows one line: "The questions moved to your Inbox while you were away: LINK. You
    may type your answer here too." The row of the task on the board links to the thread.
 
@@ -108,7 +121,8 @@ answer. When you type it in the session first, Lem takes the question out of the
 answer again in the other place, Lem tells you which answer it keeps. To change that answer, tell
 the session.
 
-When the Inbox does not run or does not take the message, the questions stay in the session.
+When the Inbox does not run or does not take the message, the lines and the criteria stay in the
+session.
 The server tries again at each pass. The footer of the board shows the error one time, as "The
 questions of gift-note could not move to the Inbox", with the reason. The log of the server,
 `serve.log` in Lem's home folder, has one line for each move: the task, the number of
@@ -136,8 +150,8 @@ that line proves nothing. Some criteria need a check that the evidence cannot do
 a page on a phone. The merge agent then names that check and who can do it.
 
 Under its title, the question shows one line: "Explainer:", the link to the page on the board, and
-the path of the file. At the Mac, the link opens the board on this computer. In the Inbox, the link
-uses the [Tailscale address](phone.md#set-it-up-one-time) of the board, and the message attaches
+the path of the file. On the criteria at the Mac, the link opens the board on this computer. In
+the Inbox, also for a page of a talk, the link uses the [Tailscale address](phone.md#set-it-up-one-time) of the board, and the message attaches
 the page. While the door of the board is closed, the line shows only the path.
 
 At its end, the page has a Markdown copy for agents in a closed fold. Lem keeps each page in the
@@ -196,8 +210,8 @@ not wait for your answer, and repairs a part that your answer makes wrong.
 ## When you do not answer
 
 While a task runs with you, Lem takes no option for you. A question waits in its one place until
-you answer it, and only the work that needs the answer waits with it. A question of a talk
-changes its place only one time, [when you leave the Mac](#when-you-leave-the-mac). An
+you answer it, and only the work that needs the answer waits with it. A line or the criteria of
+a talk change their place only one time, [when you leave the Mac](#when-you-leave-the-mac). An
 [autonomous task](#an-autonomous-task) and a [night task](night.md) approve their own criteria
 without you.
 

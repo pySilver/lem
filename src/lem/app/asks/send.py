@@ -11,8 +11,9 @@ record as it is: that one names the sender of the message. The receipt keeps whe
 the owner's Inbox, where the weekly digest's count of his waits starts each wait
 (`addons/inbox/waited.py`).
 
-An ask of a talk waits in the task's session alone (`model/asks/place.py`), and no path sends
-it: its send is refused before anything reaches the Inbox.
+A line or the criteria of a talk wait in the task's session alone (`model/asks/place.py`), and
+no path sends them: their send is refused before anything reaches the Inbox. A talk's page
+(`Ask.at_mac`) is an ask of the Inbox, sent here as any other.
 
 Before the send, the stored text is read as the Inbox reads it (`model/asks/inbox_blocks.py`):
 an ask whose question block the Inbox would open or end on another line than Lem is not sent,

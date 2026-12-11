@@ -10,8 +10,9 @@ and 0.29.18's, read from its source at the tags `v0.29.17` and `v0.29.18` and fr
 program on 2026-12-03 and 2026-12-04.
 
 A page is one run of `plannotator annotate`, which ends when the owner answers: every page Lem
-opens is an annotate page (the owner's "obvious choice A1" of 2026-12-03). `Page` names it by its
-process and its file, so the end can be read after the open returned.
+opens through this port is an annotate page (the owner's "obvious choice A1" of 2026-12-03); a
+talk's page is the Inbox's own thread, which agterm shows (`app/asks/thread_page.py`). `Page`
+names it by its process and its file, so the end can be read after the open returned.
 """
 
 from typing import TYPE_CHECKING, Literal, Protocol

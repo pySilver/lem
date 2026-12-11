@@ -55,8 +55,11 @@ def where(checkout: Path) -> tuple[Path, str]:
 
 
 def asked(checkout: Path, fake: FakePlannotator, tmp_path: Path, text: str) -> Ask:
-    """An ask of the talk the session put: it waits in the session."""
+    """An ask of the talk that waits in the session: a line the session put, or a talk's page
+    as Lem 0.4.27 put it (`world.session_page`)."""
     path = world.ask_file(tmp_path / "session", text, f"ask-{len(fake.pages)}.md")
+    if world.is_page(path):
+        return world.session_page(checkout, path)
     world.put_ask(checkout, fake, path)
     return world.ask_of(checkout)
 

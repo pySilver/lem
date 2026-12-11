@@ -97,12 +97,12 @@ def locked(now: Moment, seconds: int, idle_seconds: int = 30) -> FakeMac:
 
 
 def paged(checkout: Path, fake: FakePlannotator, tmp_path: Path) -> Ask:
-    """The task in its interview, with a page of its three questions over its session."""
+    """The task in its interview, with a page of its three questions over its session, as Lem
+    0.4.27 put a talk's page (`world.session_page`)."""
     world.task(checkout)
     path = world.ask_file(tmp_path / "session", world.INTERVIEW_ASK, "ask-0.md")
-    world.put_ask(checkout, fake, path)
-    ask = world.ask_of(checkout)
-    assert ask.place == "session"
+    ask = world.session_page(checkout, path)
+    assert (ask.place, fake.messages) == ("session", [])
     world.opened(checkout, ask)
     return world.ask_of(checkout)
 

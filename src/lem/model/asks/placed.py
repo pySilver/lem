@@ -2,9 +2,10 @@
 (`docs/plans/2026-12-05-one-question-one-place.md`, task 1; `place.py`).
 
 The place is read inside the write that records the ask, from the record it changes at that moment,
-never before it. In a talk the ask waits in the session, and nothing sends it (a move carries its
+never before it. In a talk a line waits in the session, and nothing sends it (a move carries its
 open questions to the Inbox in a moved ask of their own, `moved.py`, and while that one waits the
-talk puts no new ask, `moved_line.py`); otherwise in the Inbox, where its send follows the write. A
+talk puts no new ask, `moved_line.py`); a page of a talk goes to the Inbox, marked as a talk's page
+(`Ask.at_mac`), and so does every ask of a task that is no talk; its send follows the write. A
 task that runs without the owner, a night's too, puts no ask: the place refuses it before the write
 and in it (`place.placed`).
 
@@ -37,11 +38,14 @@ class Placed(Frozen, frozen=True, kw_only=True):
 
 
 def placed(record: Record, ask: Ask, *, found: bool) -> tuple[Record, Placed]:
-    """The record with `ask` kept in its place as the task stands in this write: the session in
-    a talk, the Inbox otherwise, with its explainer attached there. Refused when it lacks its
-    explainer, or names one whose file is not there (`found` False; `explaining.py`)."""
-    where = place.placed(record.task)
-    ask = explaining.placed_in(ask, record.task.slug, where, found=found)
+    """The record with `ask` kept in its place as the task stands in this write: the session
+    for a line of a talk, the Inbox otherwise, with its explainer attached there, and marked as
+    a talk's page (`at_mac`) for a page of a talk. Refused when it lacks its explainer, or names
+    one whose file is not there (`found` False; `explaining.py`)."""
+    task = record.task
+    where = place.placed(task, ask.kind)
+    ask = explaining.placed_in(ask, task.slug, where, found=found)
+    ask = replace(ask, at_mac=place.at_mac(task, ask.kind))
     return kept.kept(record, ask), Placed(ask=ask)
 
 

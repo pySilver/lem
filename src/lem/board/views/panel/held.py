@@ -1,8 +1,9 @@
 """Where the owner answers his own wait (`board_model.answer_of` on `main`, its branches of the
 interview and the criteria), in its one place, as the write of its ask or its hold kept it
 (`model/asks/place_kept.py`; `docs/plans/2026-12-05-one-question-one-place.md`): in a talk, the
-task's session alone; else the task's thread in his Inbox, where his words typed in the session
-are the one exception. A word of his said after that write moves nothing."""
+task's session alone for a line or the criteria; else the task's thread in his Inbox, a talk's page
+too, where his words typed in the session are the one exception. A word of his said after that
+write moves nothing."""
 
 from typing import TYPE_CHECKING
 
@@ -34,7 +35,8 @@ FAST = (
 
 def where_of(task: Task) -> str:
     """The one place of the wait's question, as a sentence ends with it: the task's session
-    in a talk, else the task's thread in his Inbox, with his words typed in the session."""
+    for a line or the criteria of a talk, else the task's thread in his Inbox, with his words
+    typed in the session."""
     return IN_SESSION if place_kept.in_session(task) else IN_INBOX
 
 

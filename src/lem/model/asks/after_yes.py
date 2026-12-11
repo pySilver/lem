@@ -2,7 +2,10 @@
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, task 6, decision 13 of the task).
 
 It counts when the ask reached his Inbox after an approval of his own (`by` `owner`) and is no
-criteria's ask, so a question written before his yes and first delivered after it counts. The
+criteria's ask, so a question written before his yes and first delivered after it counts. A
+talk's page (`Ask.at_mac`) never counts: it waits in his Inbox, but it is a question of a talk
+with him at the Mac, as it was while it waited in the session, where it had no receipt
+(`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, decision 7 of the task). The
 fact is taken at the receipt's write, when it is true, and kept on the ask (`Ask.after_yes`):
 the prune that clears an old task's criteria keeps its asks (`store/retention/rules.py`
 `cleared`), so it takes nothing from the count.
@@ -39,7 +42,8 @@ def after_yes(
     record: Record, ask: Ask, *, replayed: bool, at: Moment | None = None
 ) -> bool:
     """Whether `ask`, as it is when the Inbox's receipt of it is written, waits on the owner
-    after his own yes to the criteria of `record`; with `at`, the moment it reached his Inbox,
-    only after a yes made by then."""
+    after his own yes to the criteria of `record`, and is no criteria's ask and no talk's page;
+    with `at`, the moment it reached his Inbox, only after a yes made by then."""
     waited = replayed or made.waiting(ask)
-    return ask.criteria is None and waited and his_yes(record, at)
+    asked_far = ask.criteria is None and not ask.at_mac
+    return asked_far and waited and his_yes(record, at)

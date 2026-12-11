@@ -3,8 +3,10 @@ session it is shown over (`docs/plans/2026-12-04-questions-on-plannotator.md`, "
 mark"): `lem ask page` writes it when the page opens and removes it when the page ends, and the
 Stop hook reads it with the standard library alone.
 
-It holds the process id of the page's program. While that process runs, the session waits for the
-owner; a file whose process is gone (a `lem ask page` that was killed) marks nothing.
+It holds the process id of the page's program: Plannotator's for an annotate page, and for a
+talk's page, which is the task's Inbox thread and has no program of its own, the `lem ask page`
+that shows it. While that process runs, the session waits for the owner; a file whose process is
+gone (a `lem ask page` that was killed) marks nothing.
 """
 
 import json
@@ -60,8 +62,11 @@ def pid_of(marker: Path) -> int | None:
 def running(marker: Path) -> bool:
     """Whether the file `marker` is there and the page's process still runs."""
     pid = pid_of(marker)
-    if pid is None:
-        return False
+    return pid is not None and alive(pid)
+
+
+def alive(pid: int) -> bool:
+    """Whether the process `pid` still runs."""
     try:
         os.kill(pid, 0)
     except ProcessLookupError:

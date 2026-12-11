@@ -4,7 +4,8 @@ and task 6; decisions 5, 10 and 13 of the task): how many, the length of each wa
 the longest, and how many waited past 30 minutes, the wait of the parked pick by time.
 
 A wait is one ask of a task (`Task.asks`), one message in his Inbox with its questions, whose
-receipt found it after his yes and no criteria's ask (`Ask.after_yes`, `model/asks/after_yes.py`).
+receipt found it after his yes, no criteria's ask and no talk's page (`Ask.after_yes`,
+`model/asks/after_yes.py`).
 The server's own messages (a breaker, a plan to read, a merge call) are no ask, so no wait. It
 runs from the moment the message reached his Inbox (`Receipt.at`) to the end of its last
 question: his answer as the Inbox dates the reply that sent it (`Answer.sent_at`), Lem's moment

@@ -1,7 +1,7 @@
 """A page of a web address in a session's overlay, for the `Terminal` port on agterm
-(`terminal_agterm`): its open, the pages the session's overlays show, its close, and whether
-another Mac presents the session (agterm's reference, `session overlay open --url`, `session
-overlay close` and "Remote sessions").
+(`terminal_agterm`): its open, the pages the session's overlays show and the load of one, its
+close, and whether another Mac presents the session (agterm's reference, `session overlay open
+--url`, `session overlay close` and "Remote sessions").
 
 The open names no `--follow`, so agterm opens the page in the background and the owner's selected
 session stays selected (`session overlay open` "opens in the background without switching the
@@ -14,11 +14,15 @@ so the tree is read first: the overlay closes only while it still shows that pag
 """
 
 import json
+from typing import TYPE_CHECKING
 
 from lem.adapters.agterm_ctl import TOOL, said
 from lem.adapters.agterm_sessions import SESSION, TARGET, AgtermLooks
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Unreadable
+
+if TYPE_CHECKING:
+    from lem.ports.terminal_pages import Load
 
 OVERLAY = "overlay"
 # The key of the reply that names the page: its `id` is the session's (agterm 0.44.1, read on
@@ -67,6 +71,17 @@ class AgtermPages(AgtermLooks):
         except Unanswered as unanswered:
             return Unreadable(why=unanswered.said)
         return tuple(one.id for one in node.pages or ())
+
+    def load(self, session: str, page: str) -> Load | Unreadable | None:
+        """The load of the page `page` in the session's overlay, None once no overlay shows it,
+        or why the tree could not be read."""
+        try:
+            node = self.node(session)
+        except Unanswered as unanswered:
+            return Unreadable(why=unanswered.said)
+        shown = {one.id: one for one in node.pages or ()}
+        found = shown.get(page)
+        return None if found is None else found.load()
 
     def close_overlay(self, session: str, page: str) -> None:
         """Close the session's overlay while it still shows the page `page`."""

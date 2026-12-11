@@ -3,8 +3,11 @@ criterion`, the name `lem task explainer` printed), in the ask's stored question
 (`model/asks/explaining.py`).
 
 Its line goes under the question's title before the ask is stored, with the link of the place
-the task stands in then (decision 19 of `docs/plans/2026-12-07-explainer-at-each-approval.md`),
-or, for the ask of a change of a criterion, of the place his help decides (`shown_in`). The write
+the ask takes then (decision 19 of `docs/plans/2026-12-07-explainer-at-each-approval.md`): for
+an ask of `lem ask put`, the place its write reads, by the task and the ask's kind
+(`model/asks/place.py`, `in_inbox`), so a talk's page stores the Inbox's link (`ask_shown`); for
+the criteria's ask, the place the task stands in (`shown`); and for the ask of a change of a
+criterion, the place his help decides (`shown_in`). The write
 that places the ask checks the page, and a write it refuses leaves no stored question behind
 (`explainer_checks.py`; the ask of a change of a criterion is checked before its file is stored,
 `change_ask.py`), so the session puts the ask again once the page is made.
@@ -52,9 +55,18 @@ def found(folder: Path, name: str | None) -> bool:
 
 
 def shown(text: str, record: Record, folder: Path, named: Named) -> str:
-    """The ask `text` of the task `record` holds, with the line of its explainer under its title
-    and the link of the place the task stands in now; as it is when it names none."""
+    """The criteria's ask `text` of the task `record` holds, with the line of its explainer
+    under its title and the link of the place the task stands in now: the session in a talk;
+    as it is when it names none."""
     inbox = not place.talk(record.task)
+    return shown_in(text, (record.task.slug, folder), named, inbox=inbox)
+
+
+def ask_shown(text: str, record: Record, ask: Ask, folder: Path, named: Named) -> str:
+    """The ask `text`, the ask `ask` of the task `record` holds, with the line of its explainer
+    under its title and the link of the place its write reads now, by the task and the ask's
+    kind (`place.in_inbox`); as it is when it names none."""
+    inbox = place.in_inbox(record.task, ask.kind)
     return shown_in(text, (record.task.slug, folder), named, inbox=inbox)
 
 

@@ -114,7 +114,7 @@ class Stage:
         """The stand-in of a joined machine's board: whether its agterm runs Live sessions."""
         return self.boards.get(name, (None, f"no board answers at {name}:{port}"))
 
-    def plannotator(self, version: str = "0.29.17", state: str = "running") -> StandIn:
+    def plannotator(self, version: str = "0.29.27", state: str = "running") -> StandIn:
         """A stand-in `plannotator` on the PATH: its version, and its Inbox's status as
         `inbox status --json` prints it (exit 0 when it runs, else 1). It writes each call it
         got beside it."""

@@ -7,7 +7,9 @@ A withdrawal is one message in the ask's thread with each `MESSAGE/KEY` in `supe
 call for each question. Its idempotency key names the ask and the answer, and its words are kept
 with it, so a second send of it, after a failure, is the same message and changes nothing
 (`plannotator inbox --help`, `idempotency_key`). A page Lem stops is marked `stopped` before its
-process ends, so the wait on that page reads no decision and no fault. A withdrawal of an ask the
+process ends, so the wait on that page reads no decision and no fault. A talk's page in the
+Inbox (`Ask.at_mac`) is stopped only once no question of its ask waits, and by that mark alone,
+which its own `lem ask page` reads (`app/asks/due.py`, `run`). A withdrawal of an ask the
 Inbox has not taken yet waits for its receipt (`held.py`).
 """
 
@@ -63,7 +65,12 @@ def withdrawal(
 
 def stopped(ask: Ask, now: Moment, but: int | None = None) -> Ask:
     """`ask` with each page that still runs, but the page `but`, marked `stopped` and its stop
-    due."""
+    due. A talk's page in the Inbox (`at_mac`) shows every question of its ask in the thread,
+    so its page ends only when no question of the ask waits after this write
+    (`docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, task 3); an annotate page
+    ends at the first answer."""
+    if ask.at_mac and any(one.state == "open" for one in ask.questions):
+        return ask
     ended = {page.number for page in ask.pages if page.ended is not None}
     running = {page.number for page in ask.pages} - ended - {but}
     pages = tuple(
@@ -106,8 +113,8 @@ def settled(
     the stop of each page that runs. A question withdrawn keeps the moment `now`, which ends its
     wait in the weekly digest's count. An ask of the Inbox that the Inbox has not taken yet keeps
     the withdrawal's words instead (`held_withdrawal`): its send may be under way, and its receipt
-    puts the withdrawal due with the keys it gives (`model/asks/held.py`). An ask of a talk
-    (`place` `session`) is never sent, so it owes no withdrawal at all
+    puts the withdrawal due with the keys it gives (`model/asks/held.py`). A line or the criteria
+    of a talk (`place` `session`) are never sent, so they owe no withdrawal at all
     (`docs/plans/2026-12-05-one-question-one-place.md`, task 2). The questions `keep` stay as
     they are, and an ask with no other question that waits is as it was."""
     numbers = tuple(

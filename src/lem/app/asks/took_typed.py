@@ -5,7 +5,8 @@ reply with no pick, which the session read as that answer
 
 Words that are an option's label, its spaces and its case aside, record that pick. The first
 answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
-each page of the ask that runs; `--reply` names the reply his words came from, which the answer
+each page of the ask that runs (of a talk's page in the Inbox, once no question of its ask
+waits); `--reply` names the reply his words came from, which the answer
 keeps, so a later read of the thread does not give his words in that reply again, and which is
 then handled, but while another question of the ask, open, answered or withdrawn, holds words
 that reply carried and no take read, as the Inbox's record of the ask's message gives them: the

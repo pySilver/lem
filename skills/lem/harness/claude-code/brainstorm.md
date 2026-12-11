@@ -51,8 +51,9 @@ talks with it there.
 
    It is `mark-waiting` of `../claude-code.md` on the companion's id: the companion's own turn-end
    hooks set it active again, so the mark comes after its turn, and no turn of the companion runs
-   before his answer. The ways page keeps the mark through the plugin's Stop hook, since `lem ask
-   page` runs in the companion and writes its file under the companion's id.
+   before his answer. The ways page, the task's Inbox thread over the companion, keeps the mark
+   through the plugin's Stop hook, since `lem ask page` runs in the companion and writes its file,
+   with its own process, under the companion's id.
 5. **Close it** once the stage has the pick, when no start came, and when the task is dropped:
    `agtermctl session close --target ID --socket "$AGTERM_SOCKET"`, the id from step 1 or 2. One
    that is gone from the tree needs no close.

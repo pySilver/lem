@@ -12,8 +12,9 @@ then a second answer, which records nothing and says which one stands (`moved_sa
 criteria's typed yes or No reads the thread of each criteria's ask of the wait the Inbox took the
 same way, a moved ask that carries the criteria's question too (`model/asks/moved_criteria.py`).
 
-An ask of a talk that no move took has no receipt, so his typed words there read no thread and
-need no Inbox that runs.
+A line or the criteria of a talk that no move took have no receipt, so his typed words there read
+no thread and need no Inbox that runs; a talk's page has its receipt (`Ask.at_mac`), so his words
+for it read its thread first, as for any ask the Inbox took.
 """
 
 from typing import TYPE_CHECKING

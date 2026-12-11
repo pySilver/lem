@@ -1,5 +1,6 @@
-"""The move of a talk's open questions to the task's thread in the owner's Inbox while he is away
-from the Mac: one moved ask for the task, kept on record before its send, settled by its receipt
+"""The move of a talk's open questions in the session (its lines and its criteria; a talk's page
+waits in the Inbox already) to the task's thread in the owner's Inbox while he is away from the
+Mac: one moved ask for the task, kept on record before its send, settled by its receipt
 (`model/asks/moved.py`; `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2, and
 its decision "A move is a moved ask").
 
