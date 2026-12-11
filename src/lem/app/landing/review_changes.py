@@ -79,7 +79,8 @@ def recorded(record: Record, *, review: Reviewed, world: World, edits: Edits) ->
     which the look `world` and the change's edits of Lem's settings `edits` give."""
     landing = record.landing or Landing()
     resolution = landing.resolution
-    if review.of == "resolution" and resolution is not None and review.answered:
+    read = review.of == "resolution" and review.later_run is None
+    if read and resolution is not None and review.answered:
         resolution = replace(resolution, read=review.attempt)
     added = changes.landing(
         record, reviews=(*landing.reviews, review), resolution=resolution

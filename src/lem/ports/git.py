@@ -76,15 +76,16 @@ class GitRewrite(GitResolve, Protocol):
 
 
 class GitBranches(Protocol):
-    """The acts on worktrees and branches: add and remove a worktree, add a branch with no
-    worktree, move a worktree's branch back to a commit and delete a branch, each only at the
-    commit named, and fast-forward a checkout; and the worktree git still registers for a task
-    (at its path, or any, the main checkout too, that holds its branch), which the cleanup reads
-    before it deletes anything."""
+    """The acts on worktrees and branches: add and remove a worktree (with a `start`, on a new
+    branch cut from it, refused when the branch is there; with None, on the branch as it is),
+    add a branch with no worktree, move a worktree's branch back to a commit and delete a
+    branch, each only at the commit named, and fast-forward a checkout; and the worktree git
+    still registers for a task (at its path, or any, the main checkout too, that holds its
+    branch), which the cleanup reads before it deletes anything."""
 
     def worktree_add(
-        self, checkout: Path, path: Path, branch: str, start: str
-    ) -> None: ...
+        self, checkout: Path, path: Path, branch: str, start: str | None
+    ) -> GitRefused | None: ...
     def worktree_remove(self, checkout: Path, path: Path) -> None: ...
     def branch_add(
         self, checkout: Path, branch: str, start: str

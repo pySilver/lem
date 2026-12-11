@@ -47,8 +47,9 @@ class Opened(Frozen, frozen=True, kw_only=True):
 
 def opened(folder: Path, asked: Asked) -> Opened:
     """Open the task `asked` names, from the folder of the call, with the owner's pictures in
-    its `media/` folder: a file that is no picture and a branch origin has are refused before
-    anything is written; a new task's pictures are in its folder before its record."""
+    its `media/` folder: a file that is no picture and a branch that is taken (`taken.py`) are
+    refused before anything is written; a new task's pictures are in its folder before its
+    record."""
     asked = pictures.with_pictures(asked)
     made = recorded(folder, asked)
     note = None if made.made else pictures_saved.saved(made.folder, asked.pictures)
@@ -81,32 +82,34 @@ def recorded(folder: Path, asked: Asked) -> Opened:
 
 
 def published(found: places.Workspace, asked: Asked, kind: Tracker | None) -> Opened:
-    """Check origin for the new task's branch, then claim and write its record."""
-    said = taken.checked(found, asked.slug, asked.branch)
+    """Fetch origin for the new task's branch, then claim and write its record."""
+    seen = taken.seen(found, asked.slug, asked.branch)
     branch = feature.fetched(found, asked)
     with locks.held(places.locks_folder(found.state) / workspace.LOCK):
-        return created(found, asked, kind, (said, branch))
+        return created(found, asked, kind, (seen, branch))
 
 
 def created(
     found: places.Workspace,
     asked: Asked,
     kind: Tracker | None,
-    seen: tuple[str | None, str | None],
+    seen: tuple[taken.Seen, str | None],
 ) -> Opened:
-    """Under the claim lock, return a prior start or check the item, join a part's feature,
-    and publish; `seen` is the line of origin's check and the feature's branch on origin."""
+    """Under the claim lock, return a prior start, or refuse a branch that is taken, check the
+    item, join a part's feature, and publish; `seen` is what origin's fetch saw and the
+    feature's branch on origin."""
     every = tasks.every(found.state)
     retry = open_again.existing(every, asked, kind)
     if retry is not None:
         feature.joined(found, retry, asked, seen[1])
         return made_by(found.state, retry, made=False)
+    taken.refused(found, (asked.slug, asked.branch), every, seen[0])
     opening = fresh(found, asked, kind, clock.now())
     record = claim.claimed(opening, every, kind)
     pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
     feature.joined(found, record.task, asked, seen[1])
     written = workspace.published(found.state, record)
-    return made_by(found.state, written.task, said=seen[0])
+    return made_by(found.state, written.task, said=seen[0].said)
 
 
 def made_by(

@@ -1,0 +1,236 @@
+"""After a run of the criteria's tests failed on the tip the checks passed on, a later run on the
+same tip that passes makes the pull request green again only through a short read of what that
+run printed on the branch (criterion 3, step 4, of
+`docs/plans/2026-12-11-small-landing-defects-from-the-suite-designs.md`, and its decision 10):
+the verdicts given before the failure bind no later run on that tip, the read is kept apart from
+the rounds, and the records it writes are read by the release before."""
+
+from datetime import datetime, timedelta
+from typing import TYPE_CHECKING, Literal
+
+import msgspec
+from msgspec.structs import replace
+
+from lem.app.landing import checks_criteria
+from lem.model.landing import green, green_proof, review, review_due
+from lem.model.landing.review_said import Judged, Said
+from lem.model.landing.world import Due, Held
+from lem.records.criteria import Criteria
+from lem.records.landing.record import Landing
+from lem.records.landing.review import Reviewed
+from lem.records.red import Failed, Proved, Red, RedTest
+from unit.landing.proposals import full, with_landing
+from unit.landing.test_failed_proof_run import FIRST, ITEMS, SECOND, run
+from unit.landing.worlds import MOMENT, REVIEWED, TIP, world
+
+if TYPE_CHECKING:
+    from lem.records.record import Record
+
+# The failed run is written an hour after the review, and the short read an hour after that.
+FAILED_AT = MOMENT + timedelta(hours=1)
+READ_AT = MOMENT + timedelta(hours=2)
+FACTS = review_due.Facts()
+SKIPPED = "the test was skipped on the branch"
+
+
+def verdict(
+    test: RedTest, *, shows: bool = True, why: str = "it fails on it"
+) -> Proved:
+    """A review's verdict on `test`, by its evidence."""
+    return Proved(evidence=green_proof.evidence(test), shows=shows, why=why)
+
+
+def reviewed(*, failed: bool) -> Record:
+    """A task on the standard track whose review on `TIP` said that both tests prove their
+    criteria, whose run on record on `TIP` holds, and, when `failed`, an earlier run on the
+    same tip that failed after that review."""
+    first = replace(REVIEWED, proof=(verdict(FIRST), verdict(SECOND)))
+    made = with_landing(full(), reviews=(first,))
+    criteria = replace(
+        made.task.criteria,
+        red=run(ok=True),
+        failed=Failed(tip=TIP, at=FAILED_AT) if failed else None,
+    )
+    return replace(made, task=replace(made.task, criteria=criteria))
+
+
+def reviews_of(record: Record) -> tuple[Reviewed, ...]:
+    """The review attempts on record."""
+    return (record.landing or Landing()).reviews
+
+
+def short_read(*, second: bool = True) -> Reviewed:
+    """The short read of the later run on `TIP`: it says that the test of criterion 2 ran,
+    or that it was skipped on the branch."""
+    return replace(
+        REVIEWED,
+        attempt=2,
+        of="resolution",
+        scope="resolution",
+        later_run=MOMENT,
+        proof=(
+            verdict(FIRST),
+            verdict(SECOND, shows=second, why="it ran" if second else SKIPPED),
+        ),
+        at=READ_AT,
+    )
+
+
+def said(**fields: object) -> Said:
+    """The record of the short read as its agent writes it: attempt 2 on `TIP`, one read that
+    says each test ran."""
+    made = Said(
+        attempt=2,
+        tip=TIP,
+        kind="read",
+        answered=("claude",),
+        lowered=(),
+        must=(),
+        careful=False,
+        careful_why="the careful call of round 1 stands",
+        proof=tuple(
+            Judged(evidence=green_proof.evidence(one), shows=True, why="it ran")
+            for one in (FIRST, SECOND)
+        ),
+    )
+    return replace(made, **fields)
+
+
+def test_a_later_passing_run_is_not_green_until_a_short_read_of_what_it_printed() -> (
+    None
+):
+    assert green.reasons(reviewed(failed=False), ()) == ()
+    unread = green.reasons(reviewed(failed=True), ())
+    assert unread == tuple(
+        f"criterion {one.criterion}: no review said whether its test `{one.command}` failed "
+        "on the base because the change is absent"
+        for one in (FIRST, SECOND)
+    )
+
+
+def test_a_later_run_on_a_tip_that_only_adds_items_waits_for_the_short_read() -> None:
+    """The run failed on the checked tip `TIP`, and the later run that holds ran on `ITEMS`,
+    which only adds the review's items: the verdicts given before the failure bind it no more
+    than a later run on `TIP`, and the short read is due."""
+    before = reviewed(failed=True)
+    criteria = replace(before.task.criteria, red=run(ok=True, tip=ITEMS))
+    record = replace(before, task=replace(before.task, criteria=criteria))
+    assert green.reasons(record, ()) == tuple(
+        f"criterion {one.criterion}: no review said whether its test `{one.command}` failed "
+        "on the base because the change is absent"
+        for one in (FIRST, SECOND)
+    )
+    filed = world(tip=ITEMS, item_chain=(TIP, ITEMS), now=READ_AT)
+    assert review.holds(record, filed) == Due(step="read", why=review.LATER_RUN)
+
+
+def test_the_short_read_that_says_each_test_ran_makes_it_green_again() -> None:
+    before = reviewed(failed=True)
+    record = with_landing(before, reviews=(*reviews_of(before), short_read()))
+    assert green.reasons(record, ()) == ()
+
+
+def test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it() -> (
+    None
+):
+    before = reviewed(failed=True)
+    record = with_landing(
+        before, reviews=(*reviews_of(before), short_read(second=False))
+    )
+    assert green.reasons(record, ()) == (
+        f"criterion 2: no proof, {SKIPPED} (`sh tests/line.sh`)",
+    )
+
+
+def test_the_short_read_is_due_once_and_uses_up_no_round() -> None:
+    record, now = reviewed(failed=True), world(now=READ_AT)
+    assert review.holds(reviewed(failed=False), now) == Held(
+        why="the newest review covers this change, with no must-fix"
+    )
+    assert review.holds(record, now) == Due(step="read", why=review.LATER_RUN)
+    assert review.floor_of(record, now, FACTS) == review_due.Floor(
+        kind="read", why=review.LATER_RUN
+    )
+    made = review.decide(record, now, said(), FACTS)
+    assert isinstance(made, Reviewed), made
+    assert (made.of, made.scope, made.floor, made.later_run) == (
+        "resolution",
+        "resolution",
+        "read",
+        MOMENT,
+    )
+    after = with_landing(record, reviews=(*reviews_of(record), made))
+    assert review_due.rounds(after.landing or Landing()) == reviews_of(record)
+    assert review.holds(after, now) == Held(
+        why="the newest review covers this change, with no must-fix"
+    )
+    assert green.reasons(after, ()) == ()
+
+
+def test_a_careful_request_takes_one_read_of_the_later_run() -> None:
+    record, now = reviewed(failed=True), world(now=READ_AT)
+    careful = said(careful=True, careful_why="it reaches the money topic")
+    made = review.decide(record, now, careful, FACTS)
+    assert isinstance(made, Reviewed), made
+    assert made.kind == "read"
+
+
+def test_the_record_keeps_the_newest_failed_run_past_a_later_one_that_holds() -> None:
+    record = reviewed(failed=False)
+    failed = checks_criteria.with_red(
+        record, made=run(ok=False), ran=record, now=FAILED_AT
+    )
+    assert failed.task.criteria.failed == Failed(tip=TIP, at=FAILED_AT)
+    later = checks_criteria.with_red(failed, made=run(ok=True), ran=failed, now=READ_AT)
+    assert later.task.criteria.failed == Failed(tip=TIP, at=FAILED_AT)
+    assert later.task.criteria.red == run(ok=True)
+
+
+# The forms of the release before (0.4.27): a review whose `of` is one of its two values, and
+# the criteria with their run, each with no key this release adds.
+
+
+class ReviewedBefore(msgspec.Struct, kw_only=True):
+    """The keys of a review that the release before requires, with their values."""
+
+    attempt: int
+    tip: str
+    of: Literal["change", "resolution"]
+    scope: Literal["resolution", "whole"]
+    floor: Literal["read", "round", "full"]
+    kind: Literal["read", "round", "full"]
+    proof: tuple[Proved, ...] = ()
+    at: datetime
+
+
+class CriteriaBefore(msgspec.Struct, kw_only=True):
+    """The run of the criteria as the release before reads it."""
+
+    red: Red | None = None
+
+
+def test_the_release_before_reads_the_short_read_and_the_failed_run() -> None:
+    record, now = reviewed(failed=True), world(now=READ_AT)
+    made = review.decide(record, now, said(), FACTS)
+    assert isinstance(made, Reviewed), made
+    written = msgspec.json.encode(made)
+    old = msgspec.json.decode(written, type=ReviewedBefore)
+    assert (old.of, old.scope, old.kind, old.proof) == (
+        "resolution",
+        "resolution",
+        "read",
+        made.proof,
+    )
+    criteria = msgspec.json.encode(record.task.criteria)
+    assert msgspec.json.decode(criteria, type=CriteriaBefore).red == run(ok=True)
+
+
+def test_this_release_reads_a_review_and_criteria_of_the_release_before() -> None:
+    old_review = msgspec.json.decode(msgspec.json.encode(REVIEWED), type=dict)
+    assert "later_run" not in old_review
+    assert (
+        msgspec.json.decode(msgspec.json.encode(old_review), type=Reviewed) == REVIEWED
+    )
+    old_criteria = {"red": msgspec.to_builtins(run(ok=True))}
+    read = msgspec.json.decode(msgspec.json.encode(old_criteria), type=Criteria)
+    assert (read.red, read.failed) == (run(ok=True), None)

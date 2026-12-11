@@ -84,7 +84,7 @@ def proof_lines(record: Record, criterion: Criterion) -> Lines:
     """Each test of one criterion with what the check gave, and under it the review's verdict
     on why it failed on the base."""
     gave = PROVED if proved(record, criterion.number) else "not checked"
-    said = green_proof.verdicts(record.landing or Landing())
+    said = green_proof.verdicts(record)
     return tuple(
         line
         for test in criterion.tests

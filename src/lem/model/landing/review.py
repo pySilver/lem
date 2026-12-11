@@ -10,6 +10,13 @@ The stop after review rounds that keep leaving a must-fix comes before this row 
 limit of two rounds (`review_stop.py`, `phases.preparing`); after the owner's answer "merge with
 the findings filed", the round it names holds the row, not green, while it covers the tip and
 meets the review floor (`stop_merged.chosen`).
+
+After a run of the criteria's tests failed on the tip, or on the checked tip that this one only
+adds items to, a later run on this tip that holds gets one short read of what it printed on the
+branch (`later_run`): the review on record covered the change, and its verdicts bind no run after
+the failure (`green_proof.fenced`). That read is kept apart from the rounds as the read of a
+resolution is, and is one read in a careful request too, since it reads no diff. An open pull
+request gets a new round for it (`phases.pending`).
 """
 
 from functools import partial
@@ -37,11 +44,16 @@ from lem.records.red import Proved
 if TYPE_CHECKING:
     from lem.kernel.errors import Refusal
     from lem.records.record import Record
+    from lem.records.red import Red
 
 STEP = "read"
 RESOLVED = "a builder resolved a conflict with the base: one read of what it changed"
 # The requirement a review of an older tip leaves open (`unmet`).
 STALE = "nobody reviewed what changed after it"
+LATER_RUN = (
+    "a run of the criteria's tests failed on this tip after the review, and a later run "
+    "passed: one read of what each test printed on the branch in it"
+)
 
 
 def newest(landing: Landing) -> Reviewed | None:
@@ -75,11 +87,55 @@ def unmet(record: Record, review: Reviewed | None, world: World) -> tuple[str, .
     return tuple(reason for reason in left if reason)
 
 
+def later_run(record: Record, world: World) -> Red | None:
+    """The later run of the criteria's tests whose short read is due: it holds on this tip,
+    after a run failed on it or on the checked tip after the newest answered review
+    (`green_proof.fenced`), and that review leaves the change nothing else (`unmet`), so that
+    no round is due in its place. None otherwise."""
+    since = green_proof.fenced(record)
+    red = record.task.criteria.red
+    if since is None or red is None or red.inputs.tip != world.tip:
+        return None
+    answered = [one for one in (record.landing or Landing()).reviews if one.answered]
+    if not answered:
+        return None
+    last = answered[-1]
+    if last.at > since or unmet(record, last, world):
+        return None
+    return red
+
+
+def renewal(record: Record, world: World) -> bool:
+    """Whether an open pull request owes a new round for the short read of a later run
+    (`later_run`): its proposal came before the failed run (`green_proof.fenced`), so no round
+    gave that read yet. A proposal after the failure came from a round that asked for it, and
+    owes none, so that a read nobody answers is not asked round after round."""
+    since, landing = green_proof.fenced(record), record.landing
+    proposed = landing.proposed if landing else None
+    if since is None or proposed is None or proposed.at > since:
+        return False
+    return later_run(record, world) is not None
+
+
 def holds(record: Record, world: World) -> Held | Due:
     """Whether a review covers the change as it is now, or the request goes on without one."""
     landing = record.landing or Landing()
+    return kept_apart(record, landing, world) or rounds(record, landing, world)
+
+
+def kept_apart(record: Record, landing: Landing, world: World) -> Held | Due | None:
+    """The read kept apart from the rounds, when one is due: of a conflict's resolution, or the
+    short read of a later run's output (`later_run`). None when neither is."""
     if review_due.resolution_due(landing, world) is not None:
         return review_cover.resolution_held(landing) or Due(step=STEP, why=RESOLVED)
+    if later_run(record, world) is not None:
+        return review_cover.later_held(landing) or Due(step=STEP, why=LATER_RUN)
+    return None
+
+
+def rounds(record: Record, landing: Landing, world: World) -> Held | Due:
+    """Whether the newest answered round covers the change as it is now, or the request goes
+    on without one."""
     left = unmet(record, newest(landing), world)
     if not left:
         return Held(why="the newest review covers this change, with no must-fix")
@@ -95,10 +151,22 @@ def holds(record: Record, world: World) -> Held | Due:
 
 
 def floor_of(record: Record, world: World, facts: review_due.Facts) -> review_due.Floor:
-    """The floor of the review that is due, a conflict's resolution or the change."""
+    """The floor of the review that is due: a conflict's resolution, the short read of a
+    later run's output, which is one read, or the change."""
+    if short(record, world) is not None:
+        return review_due.Floor(kind="read", why=LATER_RUN)
     landing = record.landing or Landing()
     resolution = review_due.resolution_due(landing, world) is not None
     return review_due.floor(record, facts.careful, resolution=resolution)
+
+
+def short(record: Record, world: World) -> Red | None:
+    """The later run whose short read the review that is due is; None for the read of a
+    resolution and for a review of the change."""
+    landing = record.landing or Landing()
+    if review_due.resolution_due(landing, world) is not None:
+        return None
+    return later_run(record, world)
 
 
 def refused(
@@ -114,7 +182,12 @@ def refused(
         partial(review_form.attempt_refused, said, len(recorded) + 1, recorded),
         partial(review_form.tip_refused, said.tip, tip, slug),
         partial(review_form.under_floor, said, least, slug),
-        partial(review_form.call_refused, said, slug),
+        partial(
+            review_form.call_refused,
+            said,
+            slug,
+            short=short(record, world) is not None,
+        ),
         partial(review_form.names_refused, said),
         partial(
             review_outside.refused, said, facts.folder, facts.at_base | facts.elsewhere
@@ -134,13 +207,14 @@ def decide(
     if found is not None:
         return found
     landing = record.landing or Landing()
-    resolution = review_due.resolution_due(landing, world) is not None
+    later = short(record, world)
+    apart = later is not None or review_due.resolution_due(landing, world) is not None
     outside = review_outside.findings(said)
     return Reviewed(
         attempt=said.attempt,
         tip=said.tip,
-        of="resolution" if resolution else "change",
-        scope="resolution" if resolution else "whole",
+        of="resolution" if apart else "change",
+        scope="resolution" if apart else "whole",
         floor=floor_of(record, world, facts).kind,
         kind=said.kind,
         careful=said.careful,
@@ -159,5 +233,6 @@ def decide(
             Proved(evidence=one.evidence, shows=one.shows, why=one.why)
             for one in said.proof
         ),
+        later_run=later.at if later else None,
         at=world.now,
     )

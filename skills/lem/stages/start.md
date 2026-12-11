@@ -26,7 +26,8 @@ session), his word to build a plan he read, and a task he resumed. The investiga
    when `AGENTS.md` names one, since it sets up what a plain worktree lacks (a test database, an
    environment), and give it the base as origin has it after `git fetch origin BASE`; otherwise
    `lem task worktree SLUG --branch BRANCH`, which takes a branch that exists as
-   it is and starts a new one from origin's base branch after a fetch, not from the local base
+   it is when the task's record names it, refuses one that the record does not name (the owner's
+   own work), and starts a new one from origin's base branch after a fetch, not from the local base
    branch, which may be days old; when origin does not answer, it starts from the local one and
    says so in one line. It runs the settings' `checks.setup` in a new worktree (Lem runs it
    again after each rebase, merge or sync that brings commits of the base in), and the folder for

@@ -5,13 +5,14 @@ The causes come in the order of the approved chart
 (`docs/plans/2026-12-07-new-round-line-names-its-cause.md`, "How it works"): a new commit on the
 tip, the one the gap's builder made while its span is open or any other; a run of the checks that
 holds no more on the same tip, its criteria's tests before its definitions, though `checks.holds`
-tests the definitions first; and last a base that moved. Each is read from the record and the
-world the start gathered, and no key is added to a record for it.
+tests the definitions first; a later run of the criteria's tests that waits for the short read of
+what it printed (`review.renewal`); and last a base that moved. Each is read from the record and
+the world the start gathered, and no key is added to a record for it.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import checks, merge_gap
+from lem.model.landing import checks, merge_gap, review
 from lem.model.landing.world import Due
 from lem.model.task import spans
 
@@ -31,8 +32,9 @@ MOVED = f"the base moved{AGAIN}"
 
 def cause_of(record: Record, landing: Landing, world: World) -> str:
     """The line of the new round of the open task's `landing` in `world`: a new commit on the
-    tip, a run of the checks that holds no more on the same tip, else a base that moved; with no
-    proposal on record, neither a new commit nor a moved base is known."""
+    tip, a run of the checks that holds no more on the same tip, a later run that waits for its
+    short read, else a base that moved; with no proposal on record, neither a new commit nor a
+    moved base is known."""
     proposed = landing.proposed
     if proposed is None:
         return NO_PROPOSAL
@@ -43,7 +45,7 @@ def cause_of(record: Record, landing: Landing, world: World) -> str:
     due = checks.holds(record, world)
     if isinstance(due, Due):
         return checks_line(record, landing, world, due)
-    return MOVED
+    return review.LATER_RUN if review.renewal(record, world) else MOVED
 
 
 def gap_closed(record: Record, landing: Landing) -> bool:
