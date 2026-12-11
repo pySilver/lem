@@ -4,9 +4,9 @@ fresh-lem-after-each-merge, "How it holds the load").
 A whole build stays for 48 hours after its mark was written, and the three newest whole builds
 stay whatever their age: a process that still runs from one, the board server before its
 hand-over or a long check, keeps its files, while a session's plugin names the link `current`,
-never a build. Both numbers are guesses. A folder with no mark is left by a move that a stop
-cut, under the move's lock nothing else makes one, so it goes at once. The build `current` names
-never goes. A removal that fails is said and left for the next move.
+never a build. Both numbers are guesses. A folder with no mark is one that a stopped move left,
+since under the move's lock nothing else makes one, so it goes at once. The build `current`
+names never goes. A removal that fails is said and left for the next move.
 """
 
 import time

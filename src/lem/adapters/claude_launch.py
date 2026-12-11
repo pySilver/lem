@@ -1,8 +1,8 @@
 """The launch line of a task's session on Claude Code, for the `Harness` port on Claude Code
 (`harness_claude`).
 
-The line is the plugin's folder of the session it came from, emptied, on a Mac that runs Lem's own
-build of `main` `LEM_PLUGIN_COMMIT=COMMIT`, the build the session starts on, then `LEM_TASK=SLUG`,
+The line is the plugin's folder of the session it came from, emptied; on a Mac that runs Lem's own
+build of `main`, `LEM_PLUGIN_COMMIT=COMMIT`, the build the session starts on; then `LEM_TASK=SLUG`,
 which the `session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir`
 when the project loads no installed plugin or the Mac runs `main`, the file of the standing texts
 with its two flags (below), and the first prompt, `Read BRIEF and follow it.`. Each word is

@@ -7,11 +7,12 @@ Every LOOK seconds the server looks at its install. When an update replaced it, 
 answer to `GET /api/server` says why. When it is replaced, or not the install the switch names,
 the server waits for its own merges to end, then starts `lem serve ensure` of the installed Lem
 once for each reason, as the serve hook does, with its output in the server's log; for a build of
-`main` that is Homebrew's `lem`, whose launcher sends it to the install the switch names
-(`replaced.successor`). That `ensure` stops this server and starts its own. A stop that this
-server refused while a merge of it started after the look (`memory.Gate`) is tried again at the
-first look after its merges end. With no installed Lem, or when that `ensure` leaves this server
-as it is for another reason, the server says why in its log and keeps serving what it can.
+`main` that is the first installed app's `lem` on its search path, whose launcher sends it to the
+install the switch names (`replaced.successor`). That `ensure` stops this server and starts its
+own. A stop that this server refused while a merge of it started after the look (`memory.Gate`)
+is tried again at the first look after its merges end. With no installed Lem, or when that
+`ensure` leaves this server as it is for another reason, the server says why in its log and keeps
+serving what it can.
 
 The look at the start (the plan fresh-lem-after-each-merge, task 4, decision 16 of its log): the
 server asks once, as it starts and before its loops run, whether it is the install the switch

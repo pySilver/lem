@@ -12,9 +12,10 @@ checkout, never starts itself again. When the switch says `main` and the build's
 there or does not run, `lem` refuses with the way back, and `lem-hook` runs the release's own
 hook, since a hook never fails a session.
 
-It runs before every command and every hook, so it imports `os`, `sys` and `lem.hooks.switch`
-alone (no `typing` and no `json`, about 3 ms each on the owner's Mac, `python -X importtime`,
-2026-12-11), and the app's own modules only once it knows that they run here.
+It runs before every command and every hook, so it imports `os`, `sys` and the modules of
+`lem.hooks` it needs (`switch`, `raw`, `where`), which use the standard library only, alone (no
+`typing` and no `json`, about 3 ms each on the owner's Mac, `python -X importtime`, 2026-12-11),
+and the app's own modules only once it knows that they run here.
 """
 
 import os
