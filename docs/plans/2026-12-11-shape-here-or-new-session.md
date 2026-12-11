@@ -62,7 +62,7 @@ later close of the same session follows carries nothing. The newest open on reco
    where it ran. `lem session close` of a here session
    puts the close on record at once and never closes the terminal, whatever its `--why` and
    `--when-unselected` (`closing.py`, `once`), and its outcome says that the session stays
-   (`kept`). Lem renames no here session: the two places that rename a task's old session,
+   (`kept`), and removes the file `here/AGTERM_SESSION_ID` of task 4. Lem renames no here session: the two places that rename a task's old session,
    `handing.handed` (`SLUG · handed off`) and `guard_steps.tell_replaced` (`SLUG · replaced`,
    when the guard restarts a stopped task, for example a here investigation in `building`), take
    one helper that skips the rename for a here open. `tell_replaced` still sends `lem: SLUG
@@ -99,7 +99,8 @@ later close of the same session follows carries nothing. The newest open on reco
    `session.md` with `opened because: here` (`brief.py`), and puts on record, in this order and
    at one moment, a line of `sessions.jsonl` for the caller's Claude Code session (its id, its
    transcript path, source `startup`, the agterm id) and the open act of task 1 (the caller's
-   agterm id, its name, phase `shape`, its workspace, its pane). The line at the open's moment
+   agterm id, its name, phase `shape`, its workspace, its pane), then the file
+   `here/AGTERM_SESSION_ID` of task 4. The line at the open's moment
    is what the Inbox takes for a reply (`addons/inbox/live.py`, `claude_of`, a line at or after
    the newest open). A stop between the two writes leaves a line with no open, which nothing
    reads as the task's session, and the same command again writes both (plan talk, question
