@@ -42,8 +42,12 @@ tester writes both tasks in one run, and no builder starts (decision 6 of the re
      `src/lem/app/landing/merge_facts.py` resolves `pull_request_details`). It fails loudly when the
      record names no details file.
    - `tests/journeys/landing/test_review.py`:
-     - `test_jev_checks_the_contents_of_an_item_and_requires_its_reason_on_retry`, both forms:
-       `Jev: 0.85` in the details (line 700 today reads `forge.bodies[1]`).
+     - `test_jev_checks_the_contents_of_an_item_and_requires_its_reason_on_retry`, both forms
+       (line 700 today reads `Jev: 0.85` anywhere in `forge.bodies[1]`): in the details, among
+       the lines of `## Filed as not worth it` up to the next heading, the one line that starts
+       with ``- `docs/backlog/the-readme-names-no-licence.md` `` ends with `Jev: 0.85`
+       (`propose_marks.titled` puts the score on that item's own line), so a score on another
+       line, or the item under another heading, fails the case.
      - `test_the_review_sees_the_builders_item_and_files_a_different_defect_at_its_place`: the
        body on the forge (`world.forge.bodies[1]`) starts with `**Green.**` (criterion 4), beside
        the result's `green`, which a wrong head would leave true; the
