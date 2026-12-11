@@ -1,5 +1,5 @@
 """The tab Overview of a task (`board_task.overview_tab` on `main`): its cards in their order. A
-task whose journal became one summary opens with that summary and draws no progress, whose
+task whose journal became one summary shows that summary and draws no progress, whose
 checks, review and decisions went with its events and would read as none. The task's explainer
 pages stand first, for a pruned task too, whose folder keeps them: only a merge review that calls
 the owner and a breaker that waits for him stand above them, since they wait for him. The images

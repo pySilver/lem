@@ -1,7 +1,7 @@
 /* The board as one app that fills the window: a sidebar, the views, a task panel docked at the
-   right, and a status line. Nothing scrolls but a column, the sidebar's list, a tab of the panel and
-   the two halves of the artifacts. The look is lem.css's, on Lem's own palette in light and in dark,
-   or in the colors of agterm's theme on a page agterm opens. Color says who acts and is never alone:
+   right, and a status line. Nothing scrolls but a column, the sidebar's list, a tab of the panel,
+   the task's page on the tab Artifacts and the two halves of its list. The look is lem.css's, on
+   Lem's own palette in light and in dark, or in the colors of agterm's theme on a page agterm opens. Color says who acts and is never alone:
    each mark has its word.
 
    The board keeps lem.css's scale and spends its room in the manner of Linear: the 13 px body (14 px
@@ -588,8 +588,8 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 /* ---- a phone ---- */
 /* Under 700 px the sidebar is a drawer behind a bar at the top, whose count opens it on "Waits for
    you", and a sidebar folded to its rail is the rail there, with the arrow that unfolds it; the kanban shows one column at a time, which a strip of tabs above it names and a swipe
-   changes; a task's panel takes the whole screen with a back control; the artifacts are a list,
-   then the file. Nothing here applies to a wider page. */
+   changes; a task's panel takes the whole screen with a back control; the artifacts are the task's
+   page, then the list, then the file. Nothing here applies to a wider page. */
 .mbar, .ktabs, .scrim, .av-back { display: none; }
 @media (max-width: 700px) {
   .shell, .shell.railed { grid-template-columns: minmax(0, 1fr); height: 100vh; height: 100dvh; }

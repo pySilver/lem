@@ -169,12 +169,13 @@ class Page(Input, frozen=True, kw_only=True):
 
 
 class Artifacts(Input, frozen=True, kw_only=True):
-    """The tab: the task's page, which the tab with no file named shows in the place of the map;
-    or the map: the sections, the working files and their count, the line under the map
-    (`9 documents, read 16:00`, or what did not read), the file shown or the words in its place,
-    whether a file is chosen in the address, and whether it is an HTML page the whole width
-    shows. The address of the list of all the task's files (`All 153 files` on the page, `The
-    files` over a file shown), and of the page (the map's way back to it)."""
+    """The tab: the task's page, which the tab shows in the place of the map when its address
+    names no file and asks for no list; or the map: the sections, the working files and their
+    count, the line under the map (`9 documents, read 16:00`, or what did not read), the file
+    shown or the words in its place, whether a file is chosen in the address, and whether it is
+    an HTML page the whole width shows. The address of the list of all the task's files (`All
+    153 files` on the page, `The files` over a file shown), and of the page (the map's way back
+    to it)."""
 
     page: Page | None = None
     sections: tuple[Section, ...] = ()
