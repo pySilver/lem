@@ -219,9 +219,9 @@ def signing(here: Here, harness: SigningHarness, slug: str) -> None:
 
 
 def row_c182_tick(tmp_path: Path) -> None:
-    """One tick of the server's duties over a task that waits for its turn in the queue, one
-    whose wake the terminal missed, and one the guard restarts beside its stopped session,
-    which the owner has selected: the tick opens and tells, and never selects or closes."""
+    """One tick of the server's duties over a task that waits for its turn in the queue, and
+    one the guard restarts beside its stopped session, which the owner has selected: the tick
+    opens and tells, and never selects or closes."""
     terminal, harness = with_caller(), SigningHarness()
     here = here_of(tmp_path, terminal, harness)
     made(here, EXPORT, status="landing", lead="small")
@@ -229,18 +229,13 @@ def row_c182_tick(tmp_path: Path) -> None:
     signing(here, harness, EXPORT)
     status = acts.Wake(at=QUIET, session="session-1", why="status")
     log.reached(here.folder(EXPORT), status)
-    made(here, "missed-task", status="shaping")
-    missed = opening.open_session(here, "missed-task", "new", None, QUIET).session
-    said = acts.Missed(at=QUIET, session=missed, why="owner", said="no answer")
-    log.append(here.folder("missed-task"), said)
     made(here, "first-task", status="landed")
     made(here, "queued-task", status="queued", after=("first-task",))
     owner_selects(terminal, "session-1")
     runner.ticked(duty_of(here, QUIET + timedelta(minutes=10), Kept()))
     assert (terminal.select_calls, terminal.close_calls) == ([], [])
     assert ("session-1", f"lem: {EXPORT} replaced") in terminal.told
-    assert (missed, "lem: missed-task owner") in terminal.told
-    assert sorted(one.name for one in terminal.openings[2:]) == [EXPORT, "queued-task"]
+    assert sorted(one.name for one in terminal.openings[1:]) == [EXPORT, "queued-task"]
 
 
 def row_c184_not_the_tasks(tmp_path: Path) -> None:

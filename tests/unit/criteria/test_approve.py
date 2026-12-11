@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.model.criteria.note import Shown
+    from lem.ports.plannotator_threads import Thread
     from lem.records.approvals import ApprovedBy
     from lem.records.record import Record
 
@@ -300,21 +301,33 @@ def test_criteria_approve(
     assert case(checkout) == expected
 
 
+class StopsAfterARead(FakePlannotator):
+    """An Inbox that stops right after the first read of a thread: his typed Yes reads the
+    criteria's thread for an earlier answer of his (`app/asks/inbox_first.py`), and the
+    withdrawal after the approval meets the Inbox down."""
+
+    def thread(self, thread_id: str) -> Thread:
+        found = super().thread(thread_id)
+        self.inbox_runs = False
+        return found
+
+
 def failed_withdrawal(checkout: Path, by: ApprovedBy) -> tuple[object, ...]:
-    """C110: the criteria's ask in his Inbox, the Inbox down, then the approval by `by`: his
-    Yes typed in the session, or the approval without him."""
+    """C110: the criteria's ask in his Inbox, then the approval by `by` with the Inbox down
+    at the withdrawal: his Yes typed in the session, whose read of the thread comes first, or
+    the approval without him, with the Inbox down from the start."""
     world.task(checkout, hold=world.WAITS, shape=THEIRS, night=NIGHT)
     path = world.sheet(checkout, world.SMALL)
-    inbox = FakePlannotator()
+    inbox = StopsAfterARead()
     criteria_put.put(checkout, world.SLUG, SESSION, inbox)
     bound = world.read(checkout).task.asks[-1].criteria
     assert bound is not None
-    inbox.inbox_runs = False
     if by == "owner":
         asked = approve.Asked(by="owner", shown=bound.shown)
         given = (bound.question, "typed")
         call = partial(answer_yes.taken, checkout, world.SLUG, asked, given, inbox)
     else:
+        inbox.inbox_runs = False
         call = partial(approve_alone.approved, checkout, world.SLUG, path, inbox)
     code = outcome(call)
     task = world.read(checkout).task

@@ -4,13 +4,11 @@ C171 with X033, C172, C176, C177 and X081 of the merged list's area "11 Question
 
 The table test `questions` holds one row of each rule of a question's place and its send: in a
 talk it waits in the task's session and nothing sends it; otherwise it goes to the task's Inbox
-thread once, by its key; in a task that goes alone Lem takes its recommended option; his answer
-typed in the session withdraws that one question in the Inbox; and his first answer stays. The
+thread once, by its key; his answer typed in the session withdraws that one question in the
+Inbox; and his first answer stays. The
 fake counts each call of its `send` (`FakePlannotator.sends`), since a second send of the same
 key gives back the first message and `messages` alone cannot tell the two apart."""
 
-import os
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import pytest
@@ -19,7 +17,6 @@ from fakes.plannotator import FakePlannotator
 from lem.app.asks import (
     page_made,
     put,
-    put_alone,
     recorded,
     send,
     took_inbox,
@@ -28,15 +25,12 @@ from lem.app.asks import (
 )
 from lem.app.asks.page_where import Where
 from lem.app.asks.took_out import PageEnd, Typed
-from lem.kernel import clock, paths
+from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.asks import made
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_pages import Annotated, AnnotateEnd, Approved, Dismissed
 from lem.ports.plannotator_threads import ThreadAnswer
-from lem.records.busy import Busy
-from lem.records.decisions import Taken
-from lem.store import busy as busy_file
 from lem.store import places
 from unit.asks import world
 from unit.criteria.world import FULL
@@ -54,7 +48,6 @@ LINE = "Keep the empty cell for a missing note?"
 CRITERIA = f"Approve the criteria of {world.SLUG}?"
 # The owner's note on the criteria that names a criterion: his No, by the session's read.
 SCOPE = "criterion 2 must also cover empty rows"
-EIGHT = datetime(2026, 12, 5, 8, 0, tzinfo=UTC)
 # The receipt `inbox call send_message` prints, so that a call made in spite of a stopped Inbox
 # reads as a send, not as a fault of its output.
 RECEIPT = (
@@ -102,28 +95,6 @@ def in_the_inbox(tmp_path: Path, fake: FakePlannotator) -> None:
     assert ask.receipt is not None
     assert [message.thread for message in fake.sends] == [world.SLUG]
     assert len(fake.messages) == 1
-
-
-def alone(tmp_path: Path, fake: FakePlannotator) -> None:
-    """C170: under the owner's "busy" on the machine the task goes alone: nothing is sent, and
-    the question's recommended option is on record as Lem's pick."""
-    checkout = world.workspace(tmp_path / "shop")
-    world.task(checkout)
-    said = Busy(word="busy", at=EIGHT, machine="macbook")
-    busy_file.said(paths.home(os.environ), said)
-    path = world.ask_file(tmp_path / "session", world.LINE_ASK)
-    done = put.put(
-        checkout,
-        world.SLUG,
-        recorded.Asked(path=path, claude=world.SESSION),
-        fake,
-    )
-    assert isinstance(done, put_alone.Took)
-    assert [(one.prompt, one.chose) for one in done.picks] == [(LINE, "Yes")]
-    decisions = world.read(checkout).task.decisions
-    picks = [one for one in decisions if isinstance(one, Taken) and one.by == "lem"]
-    assert [one.chose for one in picks] == ["Yes"]
-    assert fake.sends == []
 
 
 def sent_once(tmp_path: Path, fake: FakePlannotator) -> None:
@@ -184,7 +155,6 @@ def first_answer_stays(tmp_path: Path, fake: FakePlannotator) -> None:
 ROWS: tuple[tuple[str, Callable[[Path, FakePlannotator], None]], ...] = (
     ("C170-session", in_a_talk),
     ("C170-inbox", in_the_inbox),
-    ("C170-alone", alone),
     ("C171-sent-once", sent_once),
     ("C171-session-never-sent", never_sent),
     ("X033-typed-withdraws", typed_withdraws),
@@ -302,9 +272,9 @@ def test_a_note_in_one_reply_is_not_dropped_by_a_yes_sent_in_a_later_one(
     """C177, partial: in the Inbox, his note in a reply, then his Yes sent on the criteria's
     question, approves nothing and keeps the note; the same Yes alone approves."""
     checkout = world.workspace(tmp_path / "shop")
-    world.inbox_criteria_task(checkout, FULL)
+    world.criteria_task(checkout, FULL, shape=world.SOMEONE)
     fake = FakePlannotator(session=world.SESSION)
-    world.put_criteria(checkout, world.SLUG, world.SESSION, fake)
+    world.past_criteria_ask(checkout, fake, world.criteria_named(checkout))
     first = fake.owner_reply("msg_1", note) if note else None
     yes = {"msg_1/q-1": ThreadAnswer(selected=("Yes",))}
     second = fake.owner_answers("msg_1", yes, "Answered 1 question.")
