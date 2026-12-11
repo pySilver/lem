@@ -180,6 +180,24 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
      of the plan talk). `mutants.md` lists the two kinds apart, with their counts.
    - The branch half of `measures.md`, by the method of task 1, while no other builder runs.
 
+The landing writes the pull request's notes from `report.md` and the review
+(`stages/land.md`, step 6), and reads no file of the record by itself (question 11 of the plan
+talk). So the lead's `report.md`, after task 7, carries what the criteria ask the pull request to
+give:
+
+- under "what the owner gets": the record's folder by its path (criterion 1), the table of
+  `measures.md`, base and branch, each line with its command (criterion 10), and the list of
+  `breaks.md`, each break with its topic and part, its file and line, and the test that failed,
+  then each part and screen named as not guarded (criteria 7 and 8, cards O1a and O19a);
+- under "the criteria": each criterion's `- no test:` line with the file that holds it;
+- under "not verified": the counts of `mutants.md`, survived and no tests, with its path, and the
+  plan's "What it will not verify";
+- under "worth a look", for the cleanup of card O15a: at the review's stop, the owner's merge
+  with the findings filed commits one backlog item for each open must-fix
+  (`src/lem/app/landing/stop_files.py`), and those items are the ones the branch adds under
+  `docs/backlog/` beyond the item of criterion 11, which the pull request lists under
+  `## Filed in the backlog` by itself. The line names them as the ones a later commit removes.
+
 Tasks 2 to 6 run at one moment: each touches only its own folders and its own record file.
 Each runs ruff and pyrefly on its own paths only, since another's half-done cut may break a run
 over the whole checkout; task 7 runs the gates whole.
