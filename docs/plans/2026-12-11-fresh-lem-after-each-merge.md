@@ -146,19 +146,31 @@ process or a session that still runs from one keeps its files); older ones go at
    - Files: `src/lem/app/landing/merged.py` and the move's module of task 1.
 4. **The board server runs the install the switch names.** Tests first for the replace rule, a
    rule of facts; tests after for the hand-over. Serves criterion 2.
-   - `src/lem/board/install.py:replaces`: another install replaces the running server when it is
-     the install the switch names now (the build `current` names, or the release) and the server's
-     is not; else the rule of today, a higher release. So the build of `main` and the release, at
-     the same version, do not take turns: the switch decides.
+   - `src/lem/board/install.py:replaces`: on a Mac with a switch file, the switch alone decides.
+     The install the switch names now (the build `current` names, or the release) replaces a
+     running server of another install, and an install the switch does not name replaces none,
+     whatever its release: so a `serve ensure` of `main` 0.4.30 that started before `lem use
+     release` does not take the board back from the release 0.4.29 (question 2 of the plan
+     talk). With no switch file, the rule of today, a higher release.
+   - The stop waits for the server's merges, at the one place every stop passes: the server's
+     stop route (`src/lem/board/own.py:stop`). While a merge thread of its own runs
+     (`src/lem/board/duties/merge_run.py:started`, `memory.start_merge`), it refuses the stop
+     with a line that says a merge runs; once it accepts a stop, it starts no merge. The two take
+     one lock in the server's memory, so no merge starts between the check and the stop. A
+     `serve ensure` whose stop is refused leaves that server as it is and says so in `serve.log`
+     (`src/lem/board/halt.py:stopped`, `ensure.managed`); the server's own look hands over once
+     its merges end. So a session's hook, `lem use` and the server's own look all wait the same
+     way, and `lem serve restart` of the owner too: its refusal names the merge and says to run it
+     again when the merge ends.
    - `src/lem/board/replaced.py` and `src/lem/board/handover.py`: the server's own look (every 5
      seconds) also finds that it is not the install the switch names (`current` moved, or the
      switch changed), and hands over to Homebrew's `lem serve ensure`, which the launcher sends to
-     the named install. It hands over only while no merge runs in its process
-     (`src/lem/board/duties/merge_run.py`), so a merge of another repository is never cut.
+     the named install. A refused stop is tried again at the next look.
      `successor` for a build of `main` is Homebrew's `lem`, not the `lem` beside the build's own
      Python, which would be the old build's.
-   - Files: `src/lem/board/install.py`, `src/lem/board/replaced.py`, `src/lem/board/handover.py`,
-     and what the merge threads' state needs to be read.
+   - Files: `src/lem/board/install.py`, `src/lem/board/own.py`, `src/lem/board/halt.py`,
+     `src/lem/board/ensure.py`, `src/lem/board/duties/memory.py`, `src/lem/board/replaced.py`,
+     `src/lem/board/handover.py`.
 5. **Each new task session loads the plugin of `main`.** Tests after: the launch line's shape
    decides the case. Serves criteria 3 and 4.
    - `src/lem/adapters/harness_claude.py:plugin_folder`, and through it `lem session open`, `lem
@@ -227,7 +239,9 @@ process or a session that still runs from one keeps its files); older ones go at
    need the record key above. `lem use release` says it in its `say`: the open tasks may lose a key
    that `main` added, and the backlog item names the gap.
 8. **The switch decides which install serves the board** (obstacles 8 and 9, in place of a
-   compare of commits), and a hand-over waits for the server's merges (obstacle 10, O10a).
+   compare of commits), and every stop of the server waits for its merges (obstacle 10, O10a),
+   at the stop route that each stop passes, not in one caller of it (question 2 of the plan
+   talk).
 9. **The main checkout keeps following `origin/main`** (obstacle 7, O7a), as his direction "a
    checkout of its own" asks.
 
