@@ -158,7 +158,12 @@ later close of the same session follows carries nothing. The newest open on reco
    change in a here session: a complete request's read hands over to a lead in a new session with
    `lem session next` in place of "This session is the lead" (`new.md` step 8, `start.md`), and
    the fast track hands over after its one line (`start.md` step 4) to a session of the phase
-   `fast`. `skills/lem/stages/learn.md`, "retro", step 2: a transcript of a here session is
+   `fast`: after his answer is logged and the read again lifted the hold, before the move of step
+   3 and the builder. The new session goes in where a queued fast task goes in ("A queued task",
+   step 3, of `prompts/session.md`): `prompts/session.md`, "The fast track", sends a session of
+   the phase `fast` that opened by a hand-over from the shape to `stages/start.md`, whose step 4
+   finds his answer on record, asks nothing, and starts the one builder; never the fast track's
+   step 1 or step 7 of `new.md` again (plan talk, question 10). `skills/lem/stages/learn.md`, "retro", step 2: a transcript of a here session is
    searched only within the shape, as task 2 says for the scan (plan talk, question 7).
    Criteria 1 to 7. Files: `skills/lem/stages/new.md`, `start.md`, `investigate.md`,
    `night.md`, `correct.md`, `learn.md`, `skills/lem/prompts/session.md`, and
