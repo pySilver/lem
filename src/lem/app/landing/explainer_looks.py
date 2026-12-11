@@ -42,6 +42,16 @@ def kept(folder: Path) -> tuple[last_look.Kept, ...]:
     )
 
 
+def one(folder: Path, name: str) -> Look | None:
+    """The look whose folder is `name` in the task's folder `folder`; None when no such look is
+    on record, or its record does not read."""
+    record = looks_folder(folder) / name / last_look.LOOK
+    try:
+        return msgspec.json.decode(record.read_bytes(), type=Look)
+    except OSError, msgspec.DecodeError:
+        return None
+
+
 def written(folder: Path, look: Look, page: Path) -> Path | None:
     """Write the look `look` in the task's folder `folder`, with a copy of the page `page` he
     got beside it, and give the record's path; None when a look of that moment is on record."""

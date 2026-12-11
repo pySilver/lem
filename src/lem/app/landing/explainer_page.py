@@ -45,14 +45,19 @@ class Ended(Frozen, frozen=True, kw_only=True):
     drafts: explainer_made.Drafts | None = None
     why: str | None = None
 
-    def record(self, at: Moment, landing_round: int | None) -> Page:
-        """The end on record, written `at` in the landing's round `landing_round`."""
+    def record(
+        self, at: Moment, landing_round: int | None, since: str | None = None
+    ) -> Page:
+        """The end on record, written `at` in the landing's round `landing_round`, with the
+        owner's last look the page opens with (`since`, the name of its folder), which a page
+        not made never has."""
         return Page(
             tip=self.tip,
             made=self.drafts is not None,
             why=self.why,
             at=at,
             round=landing_round,
+            since=None if self.drafts is None else since,
         )
 
 

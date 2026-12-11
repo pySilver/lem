@@ -46,7 +46,9 @@ class Material(Frozen, frozen=True, kw_only=True):
     Lem's own lines from the task's record, unblocked too (`alone_plan.py`). The explainer page
     of a breaker's or a plan's stop is `page`, attached, and `opening` the lines that open the
     message: its "Explainer:" line, and its `Missing:` line when the page does not go
-    (`stop_page.py`). The review's stop's message attaches the diff of the commit its round
+    (`stop_page.py`); of a merge, the line that says its attached page opens with what changed
+    since his last look, and the line that says his earlier merge did not go through
+    (`second_look.py`). The review's stop's message attaches the diff of the commit its round
     reviewed (`stop_diff`), whose line stands under its question (`stop_parts.py`)."""
 
     plan: str | None = None
@@ -100,7 +102,8 @@ def message(
 
 
 def words_of(wait: Wait, found: RowFacts, written: Material) -> str:
-    """The lines that open it (the explainer page of a breaker or a plan), then the question
+    """The lines that open it (the explainer page of a breaker or a plan, the second look of a
+    merge), then the question
     with its text in the order of `asked` (around it for a breaker and a plan, above it for any
     other) and the pictures in and under it, or the note where no session answers, with the
     same parts around it; each chart of a fold at the top level, before its outermost fold,
@@ -122,7 +125,9 @@ def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, .
     under it the rest, then in a task that went alone the options Lem took for the owner, and
     the criteria and the other decisions folded (`alone_plan.py`). The review's stop's
     question comes first, and under it why it stopped, the run's counts, the open must-fix, the
-    other reasons of its list and the line of the diff of its commit (`stop_parts.py`). Any
+    other reasons of its list and the line of the diff of its commit (`stop_parts.py`). A merge
+    question follows the line of each file, and under it the options Lem took for the owner,
+    then the criteria and the other decisions taken for him folded (`alone_plan.merged`); any
     other question follows the line of each file."""
     places = framed.places(written.pictures)
     if wait.kind == "breaker":
@@ -134,6 +139,8 @@ def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, .
     if wait.kind == "plan":
         first, rest = summary.shown(written.summary)
         return (first, said, rest, *alone_plan.parts(found))
+    if wait.kind == "merge":
+        return (*written.named(), said, *alone_plan.merged(found))
     return (*written.named(), said)
 
 
