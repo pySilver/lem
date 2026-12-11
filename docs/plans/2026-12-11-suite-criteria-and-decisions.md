@@ -169,8 +169,11 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    for C103 and C104, through `src/lem/app/decisions/breaker.py::tripped` and
    `src/lem/app/decisions/log.py::logged`: a breaker keeps its document under its number and
    puts one hold on the task; a second breaker while one waits is refused; a breaker, a decision
-   and a help on a dropped or landed task are refused; while the breaker holds,
-   `src/lem/model/landing/propose_gates.py::waiting` keeps the proposal waiting; a decision of
+   and a help on a dropped or landed task are refused; while the breaker holds, the proposal is
+   refused `breaker`, through `src/lem/model/landing/propose.py::decide` (which calls
+   `propose_gates.gates`, which calls `propose_gates.waiting`) with a record, a world and facts
+   that pass every other gate (the fixtures of `tests/unit/landing/worlds.py`), and the same
+   inputs after his help give no `breaker` refusal; a decision of
    the lead that names the breaker is refused; the owner's help ends the hold and the wait, once,
    and a second help on the same breaker is refused. One table test `ladder` for C106, C107 and
    C108: C106 over `src/lem/model/decisions/ladder.py::by_personas` (one vote and a split each
