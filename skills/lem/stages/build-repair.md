@@ -29,7 +29,8 @@ that repair, so that the repair run takes each test only once it passes on the b
 
 One run, at the first check whose record has such a test and no repair that "Which tests" puts
 first, for every such test of that check's record. The task had its repair run when
-`reports/tests-repair.md` is in the task directory: then go to "After the repair run".
+`reports/tests-repair.md` is in the task directory, also when the run only deleted tests: then go
+to "After the repair run".
 
 Start the tester (`lem-tester`) through `spawn-builder`. Its brief has the lines of the tester's
 briefs of `stages/build.md`, with the report file `reports/tests-repair.md`, and adds:
@@ -40,8 +41,10 @@ briefs of `stages/build.md`, with the report file `reports/tests-repair.md`, and
 - the refusal's line as the check printed it;
 - the run's `run_without`, when it names a file;
 - the job in one sentence, so that a project's own tester that knows only runs 1 and 2 can do it:
-  make each refused test fail on the base commit for its criterion's reason (rule 1 of "The rules
-  of a test"), change no file of the application, and report each test's old line and new line.
+  delete each refused test whose criterion reaches no topic and no compatibility rule (rule 2 of
+  "The rules of a test") and give it the line `- no test: REASON`, make each other one fail on the
+  base commit for its criterion's reason (rule 1), change no file of the application, and report
+  each test's old line and new line.
 
 As it starts, run `lem --repo WORKTREE task span SLUG builder start --job "the tests"`, and when it
 replies, the same with `end`.

@@ -16,8 +16,9 @@ beside it.
    project's own test layout and style (`AGENTS.md`, and `lem --repo WORKTREE rules FILE` for the
    rule files that cover it), and run it: it fails now, and it would
    pass once the bug is fixed. A test of the project you find wrong, you leave as it is, and the
-   report names it with why. Commit it on the task's branch, alone, as `test(scope): ...`; it can
-   become the test of the task's acceptance criterion. When no test can show the bug (it needs a
+   report names it with why. Commit it on the task's branch, alone, as `test(scope): ...`: it is
+   the proof of the cause, and it stays the criterion's test only when the fix reaches a topic or
+   a compatibility rule (rule 10 there). When no test can show the bug (it needs a
    service the project has no stand-in for, or a person's eye), reproduce it another way, write down
    how, and commit nothing.
 2. **Find the cause** with the method of the `lem-root-cause` skill: read

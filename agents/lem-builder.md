@@ -59,18 +59,18 @@ What holds for every builder, unless your job says otherwise as above:
    and the function.
 2. **Read before you write**: the plan section, then the rule files and the lessons file
    your brief names. A rule there outranks your habit.
-3. **A criterion is held by a test** that fails on the base and passes with the change. When you
-   build a plan task, the tester writes that test and you commit none: your code makes the tests
-   the tester wrote first for your task pass, and you edit no test. A test you find wrong, you
-   leave as it is, and your report says `disputed test: PATH NAME` with its reason; the tester's
-   run after the build keeps it or corrects it. A job that writes a test (the landing's repair, its
-   fix of findings, its close of a gap) writes it by "The rules of a test" in the tester's file,
+3. **A criterion gets a test only by rule 2 of "The rules of a test"** in the tester's file,
    `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
-   `agents/lem-tester.md` in the folder that `lem version` prints as `root`. Its report names its
-   command and test files, never a file with the change: the landing's check of the criteria lays
-   them over the base and refuses a test that passes there. When none can (a document's sentence,
-   or a change that keeps behavior, which the whole suite holds), the report says why, and no test
-   is written for its sake.
+   `agents/lem-tester.md` in the folder that `lem version` prints as `root`: a test that fails on
+   the base and passes with the change. When you build a plan task, the tester writes that test
+   and you commit none: your code makes the tests the tester wrote first for your task pass, and
+   you edit no test. A test you find wrong, you leave as it is, and your report says
+   `disputed test: PATH NAME` with its reason; the tester's run after the build keeps it or
+   corrects it. A job that writes a test (the landing's repair, its fix of findings, its close of a gap) writes
+   it by those rules. Its report names its command and test files, never a file with the change:
+   the landing's check of the criteria lays them over the base and refuses a test that passes
+   there. When rule 2 gives a criterion no test, the report gives its line `- no test: REASON`,
+   and no test is written for its sake.
 4. **Check what you changed**: the tests of its files and their direct callers, and the
    formatter, linter and type checker the project's `AGENTS.md` names. Never the whole suite,
    whatever your brief says: the landing's checks run it before the pull request. Run each test

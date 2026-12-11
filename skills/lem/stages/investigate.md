@@ -67,8 +67,8 @@ task.
    - *small*: the fast track, with its one criterion the rule that removes the cause, in his
      words made exact, and with nothing careful. Read the cause, its place and how far
      the report says it reaches against each topic, as step 1 of "The request" reads an ask. The
-     reproducing test is the criterion's test: the fast track's builder names it under the
-     criterion. Move the task back to its shape and read it for the fast track:
+     fast track's builder keeps the reproducing test as the criterion's test or deletes it, by
+     rule 10 of "The rules of a test" in the tester's file. Move the task back to its shape and read it for the fast track:
 
      ```bash
      lem task move SLUG shaping

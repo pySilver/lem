@@ -184,8 +184,9 @@ dropped part holds NAME no more.
 - One task, "tests first": the tester's run 1 writes the tests of the whole-feature criteria, and
   then one builder builds what they show is missing, code only (`stages/build.md`). `feature/NAME`
   holds every part already, so the tester's brief says that a test may pass on the branch: each
-  test must still fail on the base, and its report names those that fail on the branch. When none
-  fails there, no builder starts. A criterion the build must change takes `lem decisions criterion`, as in every build.
+  test must still fail on the base, and its report names those that fail on the branch and each
+  criterion with `- no test` that the branch does not do yet. Either starts the builder; when the
+  report names none, no builder starts. A criterion the build must change takes `lem decisions criterion`, as in every build.
 
 The landing is `stages/land.md`, with these differences:
 
