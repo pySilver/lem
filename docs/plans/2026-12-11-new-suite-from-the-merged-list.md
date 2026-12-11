@@ -1,0 +1,126 @@
+# The new suite from the merged list: the end of the feature
+
+careful: yes, because the end may delete old tests (criterion 21) and move a guard of `docs/rulings/history.md` to a new test, which reaches topic 1 ("A pull request says green when it should not: ... the bar went lower"), topic 6 ("A change bends a ruling of the owner") and topic 8 ("A criterion's test is taken as its proof when it is not").
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+### suite-green-and-proof: the green verdict and the proof of the criteria have their tests, rows C001 to C026 and X014 of the list with the inputs X011 and X013 (independent)
+
+1. Each rule of the green verdict has a test that fails when the rule breaks: a task whose unit check failed never reads green, and the test goes red when the verdict skips the checks.
+   - no test: the change is the tests themselves, and the base commit already holds the rules they test, so each new test passes on the base too and `lem criteria red` cannot show it; each builder shows instead that each new test fails when its rule breaks (a one-line break of the rule in the code, the test's run, the code put back), with each command and the exact last line of its output in its report
+
+### suite-criteria-and-decisions: the approval of the criteria, the breaker and the decisions have their tests, rows C092 to C110 (without the two-votes input of C106), X004, X063, X064 and X065 of the list
+
+2. Each rule of the criteria approval and the decisions has a test: when the criteria text changed after my page showed it, my Yes approves nothing, and the test goes red when the approval does not compare the text.
+   - no test: every new test passes on the base, which holds the rules already, so `lem criteria red` cannot show it; the tester broke the rule of each case in the code (77 breaks), ran that one case by its node id, saw it red on its own assertion and put the code back, each listed in its reports (tests-first.md and tests-after.md of the task)
+
+### suite-command-line: the command line and the texts have their tests
+
+3. Each kept row of area 13 (C202 to C205, and X038) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `lem version` prints JSON with no envelope, and that test goes red when it prints `{"ok": true, ...}`.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_commands.py::test_cli[C203-returned-refusal]" "tests/unit/cli/test_commands.py::test_cli[C203-returned-fault]" "tests/unit/cli/test_commands.py::test_cli[C203-returned-not-ok]"` in `tests/unit/cli/test_commands.py`
+
+### suite-merge: the merge's authority and evidence have their tests (independent)
+
+4. Each kept row of area 2 (C027 to C046, with the input of C034, and X002) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: with `branch.land = "owner"` in `.lem/settings.local.toml`, the merge agent's merge of task export-notes is refused and no call reaches GitHub, and that test goes red when the merge reads only the team's file.
+   - no test: every test of this part checks behavior the base commit has already, so each passes on the base too (decision 1); the proof of each row is a mutation run of one node that goes red when the row's rule breaks, named in the five builders' reports and in the task's report, with the C028 control case `tests/unit/landing/test_merge_authority.py` in the suite
+
+### suite-git-acts-and-cleanup: the acts on git and the cleanup have their tests
+
+5. Each kept row of area 3 (C047 to C062, and X057) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a real push with a lease is refused when origin moved, and origin keeps the other commit, and that test goes red when the push drops its lease.
+   - no test: most tests of this part check behavior the base commit has already, so they pass on the base too (decision 1); the proof of each row is a mutation run of one node that goes red when the row's rule breaks, named in the builders' reports and in the task's report
+6. Every push of Lem, including the push of a feature sync and of a feature split, obeys the protected-branch list, and a push to a protected branch pushes nothing and says why.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_protected_feature_push.py::test_a_protected_branch_receives_no_push` in `tests/contract/test_protected_feature_push.py`
+
+### suite-task-start: the start of a task has its tests
+
+7. Each kept row of area 4 (C063 to C072, without C068, and X020) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a task whose branch would be `main` is refused at its open and leaves no record, and that test goes red when the open skips the check of the base.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_open.py::test_a_branch_that_is_the_base_or_protected_is_refused_at_the_open_with_no_record` in `tests/unit/task/test_open.py`
+
+### suite-task-record: the task's record and the store have their tests, rows C073 to C091 and X062 of the list with the inputs X021, X022 and X024 (independent)
+
+8. Each rule of the task record has a test: when two writers write the record of task export-notes at once, the store refuses the older write and the file keeps its contents.
+   - no test: the change of this criterion is the tests themselves, of rules that hold today, so no test can fail before it, and it keeps behavior; the landing's unit level runs them: `tests/unit/store/test_store.py` (C077 to C083), `tests/unit/store/test_locks.py` (C088), `tests/unit/store/test_release_pair.py` (C084, X024, C085), `tests/unit/store/test_release_before.py` (C087, X022) and `tests/unit/task/test_moves.py` (C073, C074, X021, C075); each builder broke each row once in a throwaway copy and saw it fail (decision 18)
+9. No command can move a finished task (landed, answered or dropped) back to an earlier state, so a write of export-notes from `landed` to `building` is refused, and the file stays unchanged.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_ended_write.py` in `tests/unit/store/test_ended_write.py`
+10. `lem prune` deletes nothing of a task that has not ended: task export-notes in building keeps all its dated folders after `lem prune`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/store/test_prune.py` in `tests/unit/store/test_prune.py`
+
+### suite-questions-and-sessions: the questions to the owner and the sessions have their tests
+
+11. Each kept row of area 11 (C170 to C185, with the inputs X033 and X100, and X079 and X081) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a question of task export-notes put while its interview runs with the owner waits in its session and is never sent to his Inbox, and that test goes red when the ask sends it.
+   - no test: the change of this criterion is the tests themselves, of rules that hold today, so no test can fail before it, and it keeps behavior; the landing's unit level runs them, and the full level runs the three night rows: `tests/unit/asks/test_questions.py` (C170, C171 with X033, C172, C176, C177, X081), `tests/unit/asks/test_inbox_wakes.py` (C173, C174, C175), `tests/unit/sessions/test_sessions.py` (C180, C181, C182, C184 with X100, X079), `tests/unit/board/duties/test_guard_newest.py` (C185) and `tests/journeys/test_real_inbox_and_terminal.py` (C178, C179, C183); each builder broke each row once in a throwaway edit and saw its case fail
+12. When agterm's tree gives a session no `active` key, Lem does not take that session as unselected: a guarded close of the session of task export-notes closes nothing (the half of Fable's JNT-01 that fails on main today); X100 stays an input of criterion 11, as a rule main keeps.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/sessions/test_sessions.py::test_sessions[C2-task]" "tests/unit/sessions/test_sessions.py::test_sessions[C2-job]"` in `tests/unit/sessions/test_sessions.py`, `tests/fakes/terminal.py`
+
+### suite-board-and-server: the board's door, routes and duties have their tests
+
+13. Each kept row of area 12 (C186 to C201 without C194 and C195, with the input X086, and X091 with its input X093, and X094) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a request to the board with the Host `evil.example` gets 403 before any page, and that test goes red when the door skips the Host.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/board/service/test_read_contract.py::test_routes_only_read_and_each_page_opens_on_each_state[pages-resumed]" "tests/unit/board/duties/test_server_contract.py::test_duties[X086-runtimeerror]" "tests/unit/board/duties/test_server_contract.py::test_duties[X086-oserror]"` in `tests/unit/board/service/test_read_contract.py`, `tests/unit/board/service/given.py`, `tests/unit/board/duties/test_server_contract.py`, `tests/unit/board/duties/world.py`
+
+### suite-board-in-the-browser: the ten main screens of the board have their browser tests
+
+14. Each of the ten screens BR1 to BR10 of the list (the workspaces index, the board with its columns, the Waits, Backlog, Activity and Done views, the task panel's Overview tab, its Criteria tab, its Checks and Timeline tabs, and its Artifacts tab with one file; with C194, C195, X035 and X097) has one browser test that checks its main parts by their role or data attribute, never by a sentence or a size: a record write moves task export-notes from its column to the next with no reload, and its open panel stays on it.
+   - no test: the ten screens' tests are `tests/browser/test_board_screens.py` (BR1 to BR6) and `tests/browser/test_panel_screens.py` (BR7 to BR10); they hold behavior the base has already, so each passes on the base commit too (decision 1), and their proof is the 28 red runs of the tester's run 2, each a temporary edit of the one place that draws one part, restored at once, and each failing at that part's assertion.
+
+### suite-settings-source: the source of the settings has its tests (independent)
+
+15. Each kept row of area 7 (C111 to C125 without C120, and X027) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a branch that adds a topic to `flow.topics` in its `.lem/settings.toml` does not change the topics its landing reads, and that test goes red when the landing reads the branch's file.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused` in `tests/contract/test_settings_source.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read` in `tests/contract/test_settings_source.py`
+
+### suite-owners-files: the owner's files have their tests
+
+16. Each kept row of area 8 (C126 to C139, with the input X029, and X047) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `lem settings set seats.reviewer codex/gpt-6.2-sol:high --local` keeps the owner's comments and his other keys in `.lem/settings.local.toml`, and that test goes red when the set writes the file anew.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_uninstall_guards.py::test_a_task_opened_after_the_recheck_keeps_its_state_and_lems_home` in `tests/unit/cli/test_uninstall_guards.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_names.py::test_a_backlog_folder_that_leads_out_of_the_worktree_gets_no_item` in `tests/unit/landing/test_filing_names.py`
+17. When `.lem/settings.local.toml` is a link to `~/dotfiles/lem.toml`, a `lem settings set` call changes `~/dotfiles/lem.toml` and keeps the link.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_set.py::test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link` in `tests/unit/settings/test_set.py`
+
+### suite-hooks-and-load-fence: the correction hook and the load fence have their tests, rows C140 to C158 of the list with the input X072
+
+18. Each rule of the correction hook and the load fence has a test that fails when the rule breaks: only `collect = true`, the boolean, in `machine.toml` lets Lem collect the owner's typed words; `collect = "yes"` collects none, and the test goes red when a value that is not the boolean true counts as his yes.
+   - no test: the change of this criterion is the tests themselves, of rules that hold on the base, so no test of them can fail before it; the landing's unit and hooks levels run them. The collect rule is the `collect = "yes"` assert of `tests/unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem`, which went red (`assert True is False`) when the tester broke `corrections.machine_says_yes` to take the text "yes" for a yes; each other row's case went red on its own one-line break (28 breaks, in the tester's report `.lem/state/tasks/suite-hooks-and-load-fence/reports/tests-first.md`). The one code change, the load fence on a `load` that is no table (d9b3659aa), is a rule of the load fence, not of collect: `tests/hooks/test_load_fence.py::test_a_machine_file_the_app_refuses_holds_no_call[load-no-table]` holds it, and it is red on the base
+
+### suite-plugin-and-versions: the plugin and its versions have their tests
+
+19. Each kept row of area 10 (C159 to C169, with the input X105) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `hooks.json` registers each selector of the app once, on its event, and that test goes red when one selector is registered twice.
+   - no test: the change of this criterion is the tests themselves, of rules that hold on the base, so no test of them can fail before it; the landing's levels run them. The doubled selector is the new assert of `tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags`, red when the tester registered the `session-start` group twice in `hooks/hooks.json` and when it added a selector to `lem.hooks.main.SELECTORS` alone; each other row's case went red on its own one-line break of the code (27 breaks, B01 to B27, in the tester's report `.lem/state/tasks/suite-plugin-and-versions/reports/tests-first.md`), and C166 stays held by the kept `tests/release/test_version.py::test_the_marketplace_clones_the_release_tag_over_https` and `::test_the_package_and_the_running_release_are_the_plugins_version`. The task changes no code of the app.
+
+### The whole feature
+
+20. Each of the thirteen review topics has at least one test that the task showed red once on a deliberate break of its rule, for example the `collect` test, red when `"yes"` counted as true.
+21. An old test that guards none of the kept rules is deleted, and each guard test that the rulings history names still exists or is replaced in the same commit, so `tests/unit/guides/test_rulings.py` passes on the branch.
+22. No new test waits a fixed time, or pins a sentence, a layout detail or a version number: the test of C087 compares `BEFORE` with the plugin's version and holds no number such as `0.4.27`.
+23. The six fast levels of a landing and one full run pass on the feature branch before its merge, and the fast levels take at most 2 minutes longer than on main today.
+
+## How it holds the load
+
+The load is about 159 new test functions for 258 behaviors, and the six fast levels of a landing within 1 to 2 minutes of main (the list's unmeasured estimates). The fourteen parts wrote those tests; the end adds a test only for a topic of criterion 20 that has none, and it deletes the old tests that criterion 21 names, so the count can only stay or fall. Criterion 23 bounds the time, and the lead measures it, never estimates it:
+
+1. After task 1, the lead runs `.venv/bin/python -I -B tests --level landing` on `origin/main`'s tip, in a throwaway clone in the task directory (`main-tip/`, made with `uv sync --locked` and `npm ci`, removed after), and then on the branch, one after the other, so that both run on the same machine at about the same load.
+2. Then `.venv/bin/python -I -B tests --level full` on the branch, once.
+3. The report gives each level line of the three runs as printed, with its seconds, and the difference of the two landing runs. The landing's own fast levels, after its `base` merge, are the second measure on the merged code.
+
+## Tasks
+
+1. **The whole feature's criteria 20, 21 and 22 hold on the branch.** Tests first: these criteria are about the suite itself, so the tester's run 1 does the work; a builder starts only for a test that the run shows red on the branch because code is missing, and writes code only.
+   - Criterion 20: for each of the thirteen topics of `flow.topics` (`lem --repo WORKTREE settings show`), the tester names one test of the branch that holds it, breaks that topic's rule once in the code by hand, shows the test red with its node id and the exact last line, and puts the code back. A topic with no such test gets one, which fails on its break.
+   - Criterion 21: the tester reads each test function of the 32 old files that no part changed (the files of `tests/` at 57b1fc8cc that `git diff --name-only 57b1fc8cc HEAD -- tests` does not list) against the kept rows of `merged-list.md` (parts 2 to 5) and the guards that `docs/rulings/history.md` names. A function that holds none of them is deleted, with a line under `## The bar`. A guard that moves to a new test has its history line changed in the same commit. `tests/unit/guides/test_rulings.py` passes on the branch.
+   - Criterion 22: the tester reads each test the fourteen parts added (`git diff --diff-filter=A --name-only 9b4791661 HEAD -- tests`, and the functions the parts added to files that changed) for a fixed wait (`time.sleep`, `wait_for_timeout`, a timer with no poll of a value), a pinned sentence, a layout detail (a size, a pixel, a color) and a version number. Each one is repaired to poll for the value, or to check a role, a data attribute or a key; the test of C087 compares `BEFORE` with the plugin's version.
+   - Serves criteria 20, 21 and 22. Files: the test files the audit names under `tests/`, and `docs/rulings/history.md` only where a guard moves.
+
+## Decisions of the plan
+
+1. **The proof of criterion 20 is a break made again on the branch**, not a copy of the parts' reports: each part's reports are files of another task, and a break made now proves the test as the branch has it after every later part. It rests on decision 11 of this task (break and show).
+2. **The deletion of criterion 21 covers the 32 old files that no part read.** Each part already decided its own area (decision 12, counts or goes). The owner's lens ("a test only for a break worth catching") is not applied here: he queued `suite-tests-read-by-the-lens` after this feature for that read (his pick of 2026-12-11 01:58 UTC, in that task's ask).
+3. **Main's newer commits come in at the landing's `base` step**, not before: a lead merges no branch, and `lem task sync` runs only while the feature waits `queued`. So the full run of criterion 23 is on the branch as task 1 leaves it, and the landing's fast levels after its merge are the run on the merged code. A part's test line can then pass on the new base, since main repaired some of the same rules since 9b4791661 (`5a5637d4d` the settings' source, criterion 15; `f3bf096b7` the write through a settings link, criterion 17): the landing's check of the criteria names each such line, and it becomes a `- no test:` line that names the main commit that holds the rule.
+4. **The test lines of criteria 1 to 19 are the parts' own**, copied from each part's plan on the branch (`stages/feature.md`, "The end").
+
+## What it will not verify
+
+- The night's mutation run, which this task left out (decision 9).
+- Each part's own proof again: each part's landing checked its criteria; the end runs their test lines once more in `lem criteria red`, and the full run runs every test.
+- The journeys on another machine: the full run is on this Mac only.
+- The parts' break counts (77, 28, 27 and the others in criteria 2, 18 and 19): they stay the parts' records, and the end shows one break for each topic.
