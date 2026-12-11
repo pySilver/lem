@@ -3,9 +3,9 @@ one row of the table for each rule of the merged list: a stale revision is refus
 keeps its bytes, and the read, the check of the revision, the change and the write sit under one
 hold of the task lock (C077); a second create of one slug is refused (C078); a failed replace keeps
 the old bytes, and a folder with only a lock and a temporary file is no task (C079); an artifact
-keeps its first bytes (C080); a corrupt record is a fault for its task and stops a read of every
-task (C081); a record that would not read back is never written (C082); a record of a newer release
-or another form is refused for writes (C083).
+keeps its first bytes (C080); a corrupt record is refused as `record-unread` for its task and stops
+a read of every task (C081); a record that would not read back is never written (C082); a record of
+a newer release or another form is refused for writes (C083).
 
 Each row runs on a state folder in the case's own temporary folder, with no thread and no wait:
 `flock` refuses a second open of the lock file in the same thread, which is how the spies of C077
@@ -171,7 +171,7 @@ def row_c080_an_artifact_keeps_its_first_bytes_and_the_same_bytes_again_pass(
     assert sorted(one.name for one in path.parent.iterdir()) == ["review-1.md"]
 
 
-def row_c081_a_corrupt_record_is_a_fault_for_its_task_and_every_refuses(
+def row_c081_a_corrupt_record_is_refused_as_unread_and_every_refuses(
     state: Path,
 ) -> None:
     tasks.create(state, record(OTHER))
@@ -179,8 +179,10 @@ def row_c081_a_corrupt_record_is_a_fault_for_its_task_and_every_refuses(
     whole = record_path(state).read_bytes()
     record_path(state).write_bytes(whole[: len(whole) // 2])
 
-    with pytest.raises(Fault, match=re.escape(str(record_path(state)))):
+    with pytest.raises(Refusal) as unread:
         tasks.read(state, SLUG)
+    assert unread.value.code == "record-unread"
+    assert str(record_path(state)) in unread.value.why
     assert tasks.read(state, OTHER).task.slug == OTHER
     with pytest.raises(Refusal) as refused:
         tasks.every(state)
@@ -259,7 +261,7 @@ ROWS: tuple[Callable[[Path, pytest.MonkeyPatch], None], ...] = (
     row_c079_a_failed_replace_keeps_the_old_bytes_and_leaves_no_temporary_file,
     plain(row_c079_a_folder_with_only_a_lock_and_a_temporary_file_is_no_task),
     plain(row_c080_an_artifact_keeps_its_first_bytes_and_the_same_bytes_again_pass),
-    plain(row_c081_a_corrupt_record_is_a_fault_for_its_task_and_every_refuses),
+    plain(row_c081_a_corrupt_record_is_refused_as_unread_and_every_refuses),
     plain(row_c082_a_short_commit_id_is_a_fault_and_the_record_keeps_its_bytes),
     plain(row_c082_a_naive_time_is_a_fault_and_no_record_is_written),
     plain(row_c083_a_record_of_another_form_is_refused_for_writes_and_keeps_its_bytes),
