@@ -126,8 +126,9 @@ rules:
     layer it replaced: the changed decision may bring issues of its own. Each issue the reviewer
     finds in the changed decision is a hold of the same question, never a new question, since it
     is a flaw in the repair's own new text. Your one answer to it is a refutation with a cite,
-    never a second repair; when the question held before the repair, or the refutation does not
-    close it, it has held a second time and closes as a design choice. The owner asked about this
+    never a second repair (on question 1, its one more repair, as "One repair per question"
+    says); when the question held before the repair, or that answer does not close it, it has
+    held a second time and closes as a design choice. The owner asked about this
     case on 2026-11-16: "whether it will catch an issue where fix should be applied at root
     level (whatever it calls) and that change would trigger number of other issues (sign that
     such change is probably not the best solution)";

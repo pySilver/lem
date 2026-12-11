@@ -59,9 +59,10 @@ last repair raised does not end.
   on its own.
 - A repair that changed a decision (`at the cause`) can bring issues of its own. Each issue you
   find in the changed decision is a `holds` on the same question, with the issue as the why,
-  never a new question. The defender answers it with a refutation, never a second repair, so
-  a question that holds again closes as a design choice: the kept decision with its mechanisms
-  against the changed one with each issue you raised.
+  never a new question. The defender answers it with a refutation, never a second repair (on
+  question 1, with its one more repair), so a question that holds again closes as a design
+  choice: the kept decision with its mechanisms against the changed one with each issue you
+  raised.
 - A question you see after the first turn goes at the end as one line, marked "raised, not
   argued", with its mechanism and place. It is not argued in this talk: the review before the
   pull request checks it.
