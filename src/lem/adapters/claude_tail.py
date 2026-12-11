@@ -3,9 +3,9 @@
 
 The newest records are at a transcript's end, and a long session's transcript runs to many
 megabytes, so the signs read it from its end, a block at a time, and stop at the first record
-that answers (`claude_turns`). The newest turn and the moment it ended come from the one record
-that decides the turn, in one read. A file that does not read gives no sign, no turn and no
-moment.
+that answers (`claude_turns`). The newest turn, the moment it ended and the plan limit that
+ended it come from the one record that decides the turn, in one read. A file that does not read
+gives no sign, no turn, no moment and no limit.
 """
 
 from contextlib import closing, contextmanager
@@ -18,17 +18,20 @@ if TYPE_CHECKING:
     from datetime import datetime
     from pathlib import Path
 
+    from lem.ports.harness import Limit
+
 # How much of a file is read at a time from its end, in bytes (`signs.BLOCK` on `main`, a guess).
 BLOCK = 65536
 
 
 class Newest(NamedTuple):
-    """The session's newest turn: whether it runs or ended, None when no record decides; and
-    the moment it ended, None while it runs, when no record decides, or when the time of the
-    record that ended it does not read."""
+    """The session's newest turn: whether it runs or ended, None when no record decides; the
+    moment it ended, None while it runs, when no record decides, or when the time of the record
+    that ended it does not read; and the plan limit that ended it, None for any other end."""
 
     turn: claude_turns.Turn | None = None
     ended: datetime | None = None
+    limit: Limit | None = None
 
 
 def tail_lines(path: Path, block: int = BLOCK) -> Generator[bytes]:
@@ -65,8 +68,8 @@ def file_sign(path: Path) -> datetime | None:
 
 
 def file_turn(path: Path) -> Newest:
-    """Whether the newest turn of the transcript at `path` runs, and the moment it ended; neither
-    when the file does not read."""
+    """Whether the newest turn of the transcript at `path` runs, the moment it ended and the
+    plan limit that ended it; none of them when the file does not read."""
     try:
         with newest_first(path) as records:
             return newest_turn(records)
@@ -75,10 +78,10 @@ def file_turn(path: Path) -> Newest:
 
 
 def newest_turn(records: Iterable[claude_transcript.Entry]) -> Newest:
-    """The newest turn of `records`, newest first, and the moment of the record that decides it
-    when that record says the turn ended."""
+    """The newest turn of `records`, newest first, the moment of the record that decides it
+    when that record says the turn ended, and the plan limit that record stands for."""
     found = claude_turns.turn_of(records)
     if found is None:
         return Newest()
-    turn, at = found
-    return Newest(turn=turn, ended=at if turn == "ended" else None)
+    ended = found.at if found.turn == "ended" else None
+    return Newest(turn=found.turn, ended=ended, limit=found.limit)

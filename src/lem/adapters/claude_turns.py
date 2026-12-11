@@ -15,6 +15,16 @@ any other (a prompt, a tool's result, a task notification, a skill's text) runs.
 with the moment of the record that decides it, so that the one read of the transcript's end gives
 the moment an ended turn ended (`claude_tail.newest_turn`); a subagent's record never gives it.
 
+A turn that ended on the plan's usage limit ended on a reply Claude Code wrote in place of the
+model's: an `assistant` record with `isApiErrorMessage` true whose `error` is `rate_limit` or
+whose `apiErrorStatus` is 429, of the model `<synthetic>` and with the stop `stop_sequence`
+(transcript `0170f481-…`, 2026-12-09T01:49:22Z; on the owner's Mac, 2026-12-11, all 189 records
+with the `error` `rate_limit` held the status 429 and the model `<synthetic>`, and all 230 API
+error records the stop `stop_sequence`). Its words name the model whose limit it met (`All
+credentials for model claude-opus-5-5 are cooling down`), or none (`You've hit your session limit
+· resets 1:30am`, 2026-10-16). Such a record ends the turn, also when it has no stop, and the
+turn comes with that limit.
+
 Three probes of 2026-11-23 over the 300 newest transcripts on the owner's Mac, Claude Code
 2.1.294 to 2.1.330 (`signs.py` on `main`): the main thread's assistant records stopped 53,528
 times on `tool_use`, 5,411 on `end_turn`, 29 on `stop_sequence`, 3 on null and 1 on `refusal`;
@@ -23,8 +33,11 @@ mark of an end; and Claude Code's own `status` in `sessions/PID.json` read `busy
 sessions whose transcript had ended on `end_turn`, so it is no mark of a running turn.
 """
 
+import re
 from datetime import UTC, datetime
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, NamedTuple
+
+from lem.ports.harness import Limit
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -48,6 +61,19 @@ LOCAL = (
     "<bash-stderr>",
 )
 INTERRUPT = "[Request interrupted"
+# The marks of a reply that stands for the plan limit's 429, and the words that name its model.
+LIMITED = "rate_limit"
+TOO_MANY = 429
+COOLING = re.compile(r"\bfor model (?P<model>\S+) are cooling down")
+
+
+class Decided(NamedTuple):
+    """The newest turn: whether it runs or ended, the moment of the record that decides it (None
+    when its time does not read), and the plan limit that ended it (None for any other end)."""
+
+    turn: Turn
+    at: datetime | None
+    limit: Limit | None = None
 
 
 def newest_sign(records: Iterable[Entry]) -> datetime | None:
@@ -68,23 +94,41 @@ def moment(stamp: str | None) -> datetime | None:
     return zoned.astimezone(UTC).replace(microsecond=0)
 
 
-def turn_of(records: Iterable[Entry]) -> tuple[Turn, datetime | None] | None:
+def turn_of(records: Iterable[Entry]) -> Decided | None:
     """Whether the session's newest turn runs or ended, by its newest decisive record of
-    `records`, newest first, with the moment of that record (None when its time does not read);
+    `records`, newest first, with the moment of that record and the plan limit it stands for;
     None when no record decides."""
     own = (each for each in records if not each.sidechain)
     for entry in own:
         turn = assistant_turn(entry) or user_turn(entry)
         if turn:
-            return turn, moment(entry.timestamp)
+            at = moment(entry.timestamp)
+            return Decided(turn=turn, at=at, limit=limit_of(entry, at))
     return None
+
+
+def is_limit(entry: Entry) -> bool:
+    """Whether a record is the reply Claude Code wrote for the plan limit's 429."""
+    marked = entry.error == LIMITED or entry.status == TOO_MANY
+    return entry.kind == "assistant" and entry.api_error is True and marked
+
+
+def limit_of(entry: Entry, at: datetime | None) -> Limit | None:
+    """The plan limit a record stands for, at the moment `at`, with the model its words name;
+    None for a record that is no such reply."""
+    if not is_limit(entry):
+        return None
+    named = (COOLING.search(text) for text in texts_of(entry))
+    found = next((each for each in named if each), None)
+    return Limit(at=at, model=found["model"] if found else None)
 
 
 def assistant_turn(entry: Entry) -> Turn | None:
     """What an `assistant` record says: it runs while it stopped on a tool but the question
-    widget, and ended on any other stop; None for another record, or one with no stop."""
+    widget, and ended on any other stop; the plan limit's reply ended it also with no stop; None
+    for another record, or another with no stop."""
     reason = entry.message.stop_reason if entry.message else None
-    if entry.kind != "assistant" or not reason:
+    if entry.kind != "assistant" or not (reason or is_limit(entry)):
         return None
     body = entry.message.body if entry.message else None
     parts = body if isinstance(body, tuple) else ()

@@ -4,8 +4,9 @@ looks at it, whether its newest wake went unanswered, and its signs of work (`se
 on `main`).
 
 A session that no longer carries its task (gone, or a shell its agent left) has no signs: `sign`,
-`turn` and `ended` (the moment its newest turn ended) null, `shell` and `signs` false. The
-terminal is asked only when a task has a session on record.
+`turn`, `ended` (the moment its newest turn ended) and `limit` (the plan limit that ended it, with
+its moment and the model its words name) null, `shell` and `signs` false. The terminal is asked
+only when a task has a session on record.
 """
 
 from typing import TYPE_CHECKING
@@ -17,6 +18,7 @@ from lem.app.sessions import agents, log, seen, signs
 from lem.app.sessions.acts import Close
 from lem.app.sessions.phase import Phase
 from lem.app.sessions.unheard import Unheard, unheard_of
+from lem.ports.harness import Limit
 from lem.records.base import Frozen, Moment
 
 if TYPE_CHECKING:
@@ -51,6 +53,7 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     signs: bool
     turn: str | None
     ended: Moment | None
+    limit: Limit | None
 
 
 def list_sessions(
