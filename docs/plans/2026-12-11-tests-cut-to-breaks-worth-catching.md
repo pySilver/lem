@@ -175,7 +175,9 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
      fails: the part is named in `breaks.md` as not guarded, with the base's run as its proof,
      and gets no new test.
    - One mutation run of `src/lem/model/landing` with `mutmut` as `pyproject.toml` sets it, and
-     each mutant that lives written into `mutants.md` (card O6a).
+     each mutant that lives written into `mutants.md` (card O6a): each one mutmut calls
+     `survived`, and each one it calls `no tests`, which no kept test reaches at all (question 10
+     of the plan talk). `mutants.md` lists the two kinds apart, with their counts.
    - The branch half of `measures.md`, by the method of task 1, while no other builder runs.
 
 Tasks 2 to 6 run at one moment: each touches only its own folders and its own record file.
