@@ -58,11 +58,10 @@ class Stamp(msgspec.Struct, frozen=True, kw_only=True):
 
 
 class Reply(NamedTuple):
-    """A model's reply: its moment, its model, and the transcript that holds it."""
+    """A model's reply: its moment and its model."""
 
     at: datetime
     model: str
-    path: Path
 
 
 def home_of(environ: Mapping[str, str]) -> Path:
@@ -132,7 +131,7 @@ def file_reply(
     lines = claude_tail.tail_lines(path)
     try:
         with closing(lines):
-            return reply_in(stamps(lines), models, since, path)
+            return reply_in(stamps(lines), models, since)
     except OSError:
         return None
 
@@ -152,7 +151,7 @@ def stamp_of(line: bytes) -> Stamp | None:
 
 
 def reply_in(
-    records: Iterable[Stamp], models: frozenset[str | None], since: datetime, path: Path
+    records: Iterable[Stamp], models: frozenset[str | None], since: datetime
 ) -> Reply | None:
     """The first reply of a model of `models` in `records`, newest first, that is newer than
     `since`; None once a record older than `since` comes first. A record whose time does not
@@ -165,7 +164,7 @@ def reply_in(
             return None
         model = model_of(record, models)
         if model and at > since:
-            return Reply(at=at, model=model, path=path)
+            return Reply(at=at, model=model)
     return None
 
 

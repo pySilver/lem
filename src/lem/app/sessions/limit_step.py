@@ -75,13 +75,7 @@ def replied(ground: Ground, done: limit_tries.Merged) -> limit_tries.Replied | N
     since = done.since()
     if since is None:
         return None
-    try:
-        found = claude_projects.newest_reply(ground.claude, done.models(), since)
-    except OSError as error:
-        ground.say(
-            f"the transcripts of Claude Code under {ground.claude} do not list: {error}"
-        )
-        return None
+    found = claude_projects.newest_reply(ground.claude, done.models(), since)
     if found is None:
         return None
     return limit_tries.Replied(at=found.at, model=found.model)
