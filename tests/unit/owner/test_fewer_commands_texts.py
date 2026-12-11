@@ -199,7 +199,9 @@ def test_criterion_7_no_text_for_agents_names_a_command_he_no_longer_learns() ->
 def test_criterion_8_a_parked_task_resumes_and_a_breaker_offers_help_and_drop() -> None:
     park = text("stages/park.md")
     assert "**A parked task**, parked with a release before this one" in park
-    assert "A parked task begun two or more releases back comes back the same way" in park
+    assert (
+        "A parked task begun two or more releases back comes back the same way" in park
+    )
     breaker = text("stages/breaker.md")
     assert "one of two ways: he helps" in breaker
     assert '"The answers to breaker N are its options and drop."' in breaker
