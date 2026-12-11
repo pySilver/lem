@@ -46,11 +46,14 @@ Size: full, because the change touches the body of every pull request on both tr
    the issue and the pull request that `docs/tickets.md` promises at the open, and
    `propose_push.asked` sends no other. The fold of each pick by time's event (`pr_events.blocks`,
    which `pr_head.blocks` puts after the verdict) stays in the head as today: it is a part of
-   the reason that names the pick (`pr_events.py`), criterion 1 keeps each reason, and
-   `pr_decisions.after` still says the event is "below". A record of Lem 0.4.19 can hold one and
-   still propose, since an open task runs on through a release (`d83fde470`,
-   `store/task_file.py::read`); the refusal measures the folds with the head, by its part name,
-   so a frame that one passes the limit is refused, never sent. The results' line on the lowered bars says no more that each reason is "under the
+   the reason that names the pick (`pr_events.py`), and criterion 1 keeps each reason. A record
+   of Lem 0.4.19 can hold one and still propose, since an open task runs on through a release
+   (`d83fde470`, `store/task_file.py::read`); the refusal measures the folds with the head, by
+   its part name, so a frame that one passes the limit is refused, never sent. The decision's
+   line keeps its words (decision 25): its "its event is event-N.md, below" sits after the event
+   on main today too, and a changed line would go again into a body the release before wrote
+   (`merge_picks.missing` compares whole lines); this task files that word as a backlog item
+   outside the change. The results' line on the lowered bars says no more that each reason is "under the
    checks" (`pr_results.py`): each one the review does not hold is at the head already. Lem still
    composes today's whole text, and publishes it in the task's folder as the details of the
    proposal beside the body, for the merge agent (task 2). `merge_fold.placed` puts a later
@@ -66,16 +69,25 @@ Size: full, because the change touches the body of every pull request on both tr
    lacks a line as many times as the record gives it more often than the body holds it, so a
    later pick whose line is the same as an earlier one's (Yes, No, then Yes again for the same
    reason) gets its own line after the No. The line's form stays (`pr_decisions.line_of`), so a
-   body the release before wrote still holds each earlier line once and gets none again. The refusal of a body over 65,536
+   body the release before wrote still holds each earlier line once and gets none again. The
+   count is taken once (decision 23): `merge_notes.body_of` finds the lines the body lacks, and
+   `merge_picks.placed` puts exactly those lines and does not call `missing` again on the whole
+   body, where an earlier equal line would use the count up. The refusal of a body over 65,536
    characters (`pr_size.refusal`, `propose.written`) stays, measured on the frame alone, with
    its part names where it still names a part of the body; each name, function and module only
    the old folds used goes. The edit's refusal of a body over the limit (`merge_text.fits`) says
    what to cut, as criterion 4 asks, and not "the same reply again" of
    `merge_notes.edit_refusal`, which gives the same body and the same refusal: when its larger
    part is the text on GitHub, the owner's own words there, or a body the release before wrote,
-   which the next `lem land propose` replaces with the frame; when it is the merge's lines, a
-   defect of Lem for the owner. The text stays waiting on record (`text_waits`, as today), so
-   the merge agent's call waits with it (`model/owner/merge_calls.py::calling`).
+   which, before the merge, the next `lem land propose` replaces with the frame, and, after the
+   merge (`phases.after` selects `merged`, and `step.allowed` refuses a proposal), the owner
+   shortens on GitHub before `lem land merged` tries the edit again; when it is the merge's
+   lines, a defect of Lem for the owner (decision 26). The cut goes into the refusal's `why`,
+   which `text_now.edited` passes on to the session after a later decision. The text stays
+   waiting on record (`text_waits`, as today), so the merge agent's call waits with it
+   (`model/owner/merge_calls.py::calling`). This is the whole work of the backlog item
+   `docs/backlog/a-merge-edit-over-github-s-limit-is-refused-with-a-fix-that-repeats-the-same-refusal.md`,
+   which this task removes in its branch.
    Files: `src/lem/app/landing/pr_text.py`, `pr_folds.py`, `pr_standard.py`, `pr_fast.py`,
    `pr_results.py`, `pr_size.py`, `propose.py`, `merge_fold.py`, `merge_text.py`,
    `merge_notes.py`, and the modules the removal
@@ -104,19 +116,25 @@ Size: full, because the change touches the body of every pull request on both tr
    `Proposed` and passes the key it does not know). Only `propose.opened` writes it:
    `merge_text.confirmed` replaces `text` with the body GitHub gave back and leaves `details`
    as the proposal wrote it, since an edit adds lines to the frame and changes no evidence.
+   `store/retention/rules.py::cleared_landing` clears `details` with `notes_path`, `text` and
+   `text_waits` (decision 22), by its rule that the landing of an old ended task keeps only what
+   cites no file of the task's folder, whose files `store/retention/old.py::files_of` removes.
    `merge_facts.texts_of` gives `pull_request_details` from that key, and gives none for a
    proposal with no `details`. The prompt says, in its list of files, that a brief with no
    `pull_request_details` (a proposal of the release before, whose body is the whole text, or a
    brief `merge_brief.published` wrote before the update and keeps for a repeated dispatch,
    which `merge_brief.FOLLOW` sends to the current prompt) has every one of those parts in
    `pull_request_text`, as before. Files:
-   `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, `propose.py` and
-   `src/lem/records/landing/propose.py`. Tests after: they follow task 1's details. This task's
-   tests own the handoff between the two tasks (criterion 3, and the topic "A pull request says
-   green when it should not"): a proposal from a record with a decision's story, a lowered bar
-   the review does not hold and a `## Seen, not filed` line in its notes gives a merge brief
-   whose `files.pull_request_details` names a file that holds all three, while its
-   `pull_request_text` holds none of them; and a `Proposed` of the old form, with no `details`,
+   `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, `propose.py`,
+   `src/lem/records/landing/propose.py` and `src/lem/store/retention/rules.py`. Tests after:
+   they follow task 1's details. This task's tests own the handoff between the two tasks
+   (criterion 3, and the topic "A pull request says green when it should not"): a proposal from
+   a record with a decision's story, a lowered bar the review holds (which only the fold of the
+   checks shows today) and a `## Seen, not filed` line in its notes gives a merge brief whose
+   `files.pull_request_details` names a file that holds all three, while its
+   `pull_request_text` holds no fold of the checks, no story and no line of the notes (decision
+   24); a lowered bar the review does not hold keeps its reason in the head, as criterion 1
+   says (`bar.file_words`, `pr_head.verdict`); and a `Proposed` of the old form, with no `details`,
    gives a brief with no `pull_request_details` (the two-release rule).
 3. **The documents** (the writer). `skills/lem/stages/land-repair.md`, the paragraph "Last, it
    refuses a body of the pull request over GitHub's limit" (from line 186): the notes and the
