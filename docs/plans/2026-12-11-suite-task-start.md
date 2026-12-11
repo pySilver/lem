@@ -73,7 +73,7 @@ The rows that kept tests may hold, each to be proven by its mutation run:
 | --- | --- | --- |
 | C064 | `tests/unit/task/test_open.py::test_a_branch_origin_has_is_refused_before_the_task_is_written` | nothing named; the mutation of `taken.checked` shows it |
 | C069 | `tests/unit/task/test_open.py`: `test_an_open_task_holds_its_ticket`, `test_a_ticket_given_back_goes_to_the_new_task`, `test_a_landed_task_keeps_its_ticket_and_the_refusal_names_it`, `test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused` | an ended task that held a backlog item frees it |
-| C071 | `tests/unit/task/test_queue.py`: `test_a_task_queued_behind_another_waits_for_its_end_or_his_word`, `test_a_task_queued_behind_two_waits_for_each_and_a_dropped_one_for_his_word`, `test_a_task_behind_one_that_landed_may_start_and_names_the_running_ones` | each input its mutation run leaves green |
+| C071 | `tests/unit/task/test_queue.py`: `test_a_task_queued_behind_another_waits_for_its_end_or_his_word`, `test_a_task_queued_behind_two_waits_for_each_and_a_dropped_one_for_his_word`, `test_a_task_behind_one_that_landed_may_start_and_names_the_running_ones`, `test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only` | each input its mutation run leaves green |
 | X020 | `tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_the_brief` | nothing named; it compares the whole word list |
 
 1. **The open refuses the base and a protected branch** (criterion 1, C063). Tests after, because
@@ -139,14 +139,17 @@ The rows that kept tests may hold, each to be proven by its mutation run:
      `tests/unit/task/test_git_environment.py`. Mutation runs: each name taken out of `AIMED`
      alone (four runs, each turns red the two rows of its variable), and `own(...)` in
      `Shell.raw` replaced by the environment as it came (the four rows of `Shell.output` go red).
-   - **C071**: the kept cases of the table above. The owner's order and a need wait the same way:
-     both are names in `Task.after`, and `src/lem/model/task/behind.py` reads only their
-     statuses. Mutation runs, one for each source line of that rule: `STARTED` takes `open` too
-     (a task behind an open one starts), `STARTED` takes `dropped` too (a task behind a dropped
-     one starts with no word of his), the dropped branch of `behind` removed (a dropped
-     dependency reads as `queued`, not `after-dropped`), and `waited` gives no wait for a name no
-     record has. An input that a run leaves green gets a row of the existing table, never a new
-     file.
+   - **C071**: the kept cases of the table above. At the start the owner's order and a need wait
+     the same way: both are names in `Task.after`, and `src/lem/model/task/behind.py` reads only
+     their statuses. A read again is where they part: it lifts a need, and only his word lifts his
+     order (`src/lem/model/task/read.py: removal_refusal`). Mutation runs, one for each source
+     line of the two rules: `STARTED` takes `open` too (a task behind an open one starts),
+     `STARTED` takes `dropped` too (a task behind a dropped one starts with no word of his), the
+     dropped branch of `behind` removed (a dropped dependency reads as `queued`, not
+     `after-dropped`), `waited` gives no wait for a name no record has, and the `order` refusal
+     of `removal_refusal` removed (a read again with no `--after` lifts his order while `first`
+     builds; `test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only` goes
+     red). An input that a run leaves green gets a row of the existing table, never a new file.
    - **X020**: the kept case. Two mutation runs in `src/lem/adapters/claude_launch.py`: the
      `LEM_TASK=` word dropped, and the word `--dangerously-skip-permissions` added after
      `claude`.
