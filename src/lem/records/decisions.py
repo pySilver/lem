@@ -5,6 +5,7 @@ numbers."""
 from typing import Literal
 
 from lem.records.base import Frozen, Moment, Tagged, TaskPath
+from lem.records.owner_word import OwnerWord
 
 # The level of the ladder that took a decision.
 type Level = Literal["lead", "gate", "personas", "dialectic", "experts", "owner", "lem"]
@@ -30,12 +31,14 @@ class Answered(Frozen, frozen=True, kw_only=True):
 
 class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     """A decision: what was asked, what was chosen and why, by which level, and what each
-    level and persona said. A pick by time is one by `lem`: the recommended option of a card
-    that waited `waited` minutes with no answer of the owner, which makes the pull request his,
-    with its event's document `event-ID.md`; the pick by time is parked, and only a record of
-    Lem 0.4.19 holds one (the two-release rule). A decision of the experts keeps each expert's
-    answer with its model family (`answered`) and the folder of the experts' question that fed
-    it (`brief`); one with no answers settles nothing by either value of `branch.one_lab`."""
+    level and persona said. A decision of the owner keeps his word, checked when it was
+    logged (`proof`, a key beside the old ones: the two-release rule). A pick by time is one by
+    `lem`: the recommended option of a card that waited `waited` minutes with no answer of the
+    owner, which makes the pull request his, with its event's document `event-ID.md`; the pick
+    by time is parked, and only a record of Lem 0.4.19 holds one (the two-release rule). A
+    decision of the experts keeps each expert's answer with its model family (`answered`) and
+    the folder of the experts' question that fed it (`brief`); one with no answers settles
+    nothing by either value of `branch.one_lab`."""
 
     id: int
     at: Moment
@@ -57,6 +60,7 @@ class Taken(Tagged, tag="taken", frozen=True, kw_only=True):
     waited: int | None = None
     answered: tuple[Answered, ...] = ()
     brief: str | None = None
+    proof: OwnerWord | None = None
 
 
 class CriterionChanged(Tagged, tag="criterion", frozen=True, kw_only=True):

@@ -1,0 +1,119 @@
+"""The reply proof of the owner's word: his reply in the task's thread of the Inbox that picks the
+act's option on the question Lem sent for this very act
+(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 1; criterion 4,
+decisions 4 and 30).
+
+The reply is read back from the Inbox (`plannotator_messages.Replies`), in the thread of Lem's
+question (`Put`): it is a message of the person's (`author.kind == "person"`), it sent the answer
+of a question block of Lem's message (state `sent`, `sent_reply_id` equal to it, as
+`ports/plannotator_threads.py` reads them), that answer picks the act's option, and the Inbox
+took it after the moment Lem put the act to him. A reply to another tip, round, act or task is
+in another thread or answers another message, and its refusal names which.
+"""
+
+from typing import TYPE_CHECKING, TypeGuard
+
+from lem.kernel.errors import Refusal
+from lem.model.owner.sentences import folded
+from lem.records.owner_word import OwnerWord, shown
+
+if TYPE_CHECKING:
+    from lem.app.owner.word import Act
+    from lem.ports.plannotator_messages import Put, Replies
+    from lem.ports.plannotator_threads import ThreadAnswer, ThreadMessage
+
+
+def replied_word(act: Act, reply: str, put: Put | None, port: Replies) -> OwnerWord:
+    """His word that the reply `reply` proves for `act`, on Lem's question `put`."""
+    if put is None:
+        raise refused(
+            act, f"Lem's record holds no question it sent the owner for {act.what}"
+        )
+    messages = {one.id: one for one in port.thread(put.thread_id).messages}
+    said = his_reply(act, reply, messages.get(reply))
+    sent = answers(put, messages.get(put.message_id), reply)
+    picked = choice(act, reply, sent)
+    return OwnerWord(
+        source="reply",
+        quote=picked,
+        message=said.body.strip() or picked,
+        at=said.created_at,
+        thread=put.thread_id,
+        reply=reply,
+    )
+
+
+def his_reply(act: Act, reply: str, said: ThreadMessage | None) -> ThreadMessage:
+    """The message `said` of the thread of Lem's question, when it is the owner's own and came
+    after Lem put the act to him."""
+    if said is None:
+        raise refused(
+            act,
+            f"{reply} is no message of the Inbox thread where Lem asked the owner about "
+            f"{act.what}: a reply in another task's thread proves nothing here",
+        )
+    if said.author.kind != "person":
+        raise refused(act, f"{reply} is an agent's message, not the owner's reply")
+    if said.created_at <= act.since:
+        raise refused(
+            act,
+            f"the owner's reply {reply} came at {shown(said.created_at)}, before Lem put "
+            f"{act.what} to him at {shown(act.since)}",
+        )
+    return said
+
+
+def answers(
+    put: Put, asked: ThreadMessage | None, reply: str
+) -> tuple[ThreadAnswer, ...]:
+    """The answers of his that the reply `reply` sent on the question blocks of Lem's message
+    `asked` (the block `put.key` alone, when it names one)."""
+    blocks = () if asked is None else asked.questions
+    sent = (
+        block
+        for block in blocks
+        if block.state == "sent" and block.sent_reply_id == reply
+    )
+    return tuple(
+        block.answer
+        for block in sent
+        if put.key in {None, block.key} and taken(block.answer)
+    )
+
+
+def taken(answer: ThreadAnswer | None) -> TypeGuard[ThreadAnswer]:
+    """Whether `answer` is one he gave and did not skip."""
+    return answer is not None and not answer.skipped
+
+
+def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
+    """The option his answers `sent` pick that the act carries out: the act's own option, or
+    with none named, his one answer."""
+    if not sent:
+        raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
+    picks = tuple(pick for answer in sent for pick in picks_of(answer))
+    wanted = act.pick
+    if wanted is None:
+        return "; ".join(picks)
+    found = [pick for pick in picks if folded(pick) == folded(wanted)]
+    if found:
+        return found[0]
+    listed = "; ".join(picks)
+    raise refused(act, f"the owner's reply {reply} picks {listed!r}, not {wanted!r}")
+
+
+def picks_of(answer: ThreadAnswer) -> tuple[str, ...]:
+    """What one answer of his picks or says: the labels he picked, and his own words."""
+    said = (*answer.selected, answer.other, answer.text)
+    return tuple(words for words in said if words)
+
+
+def refused(act: Act, why: str) -> Refusal:
+    """The refusal of a reply that proves no word of his for `act`."""
+    return Refusal(
+        "owner-word-reply",
+        why,
+        f"give the id of the owner's reply that answers Lem's question on {act.what} in the "
+        f"Inbox thread of {act.task} with --reply, or a sentence he typed in this session with "
+        "--typed; with neither, ask the owner and wait for his answer",
+    )

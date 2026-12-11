@@ -1,0 +1,105 @@
+"""The proof of the owner's word on a command in his name: does this proof hold for this act of
+this task, since this moment (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`,
+task 1; criteria 2 to 5, decisions 4, 5, 24, 28 and 30).
+
+A command that acts in his name (his merge, his answer to the review's stop, his decision on a
+breaker, his yes or No to the criteria, his answer to a question of the talk) gives one of two
+proofs, and the call names the act (`Act`): its task, its kind, the moment Lem put it to him, the
+option it carries out, and the act in a refusal's words.
+
+- `--typed SENTENCE`: one whole sentence of a message he typed in the Claude Code session that
+  runs the command (`word_typed.py`).
+- `--reply ID`: his reply in the task's thread of the Inbox that picks the act's option on the
+  question Lem sent for this very act (`word_reply.py`); the command line finds that question
+  (`Given.put`), from the board's record of the Inbox for a merge, the review's stop and a
+  breaker (`addons/inbox/asked_for.py`), and from the receipt of the ask for the criteria and a
+  talk's question.
+
+The check returns his word to keep (`records.owner_word.OwnerWord`), or refuses with what it
+searched. A call with no proof is refused with both proofs named, and the session asks him when
+it has neither (criterion 1).
+"""
+
+from typing import TYPE_CHECKING, Literal
+
+from lem.app.asks import inbox
+from lem.app.owner import word_reply, word_typed
+from lem.kernel.errors import Refusal
+from lem.ports.plannotator_messages import Put
+from lem.records.base import Frozen, Moment, Slug
+from lem.records.owner_word import shown
+from lem.store import places
+
+if TYPE_CHECKING:
+    from collections.abc import Mapping
+    from pathlib import Path
+
+    from lem.ports.plannotator_messages import Replies
+    from lem.records.owner_word import OwnerWord
+
+# The acts in his name: his merge, his answer to the review's stop, his decision on a breaker,
+# his yes or No to the criteria, and his answer to a question of the talk. Only a merge takes a
+# standing word, typed in a session that holds no task (criterion 5, decision 5).
+type Kind = Literal["merge", "stop", "breaker", "criteria", "question"]
+
+
+class Act(Frozen, frozen=True, kw_only=True):
+    """One act in the owner's name: its task, its kind, the moment Lem put it to him (the
+    proposal or a later refusal or intent of a merge, the stop, the breaker, the newest ask),
+    the act in a refusal's words (`the merge of fix-the-login at 4f2a91c`), and the option of
+    Lem's question that the act carries out (`Merge`; None where any answer of his is the
+    act's, as for a talk's question)."""
+
+    task: Slug
+    kind: Kind
+    since: Moment
+    what: str
+    pick: str | None = None
+
+
+class Given(Frozen, frozen=True, kw_only=True):
+    """The proof a call gives: a sentence he typed, or the id of his reply; with a reply, the
+    question Lem sent for the act, None when it sent none."""
+
+    typed: str | None = None
+    reply: str | None = None
+    put: Put | None = None
+
+
+def heard(
+    act: Act,
+    given: Given,
+    *,
+    folder: Path,
+    environ: Mapping[str, str],
+    replies: Replies | None = None,
+) -> OwnerWord:
+    """The owner's word that `given` proves for `act`, read from the workspace `folder` is in;
+    `replies` is the Inbox to read his reply from, the workspace's own by default. Refused when
+    the call gives no proof, both, or one that does not hold."""
+    if given.typed is not None and given.reply is not None:
+        raise Refusal(
+            "owner-word-two",
+            f"{act.what} gives two proofs of the owner's word, --typed and --reply",
+            "give one: the sentence he typed with --typed, or the id of his reply with --reply",
+        )
+    if given.typed is not None:
+        state = places.workspace(folder).state
+        return word_typed.typed_word(act, given.typed, state=state, environ=environ)
+    if given.reply is not None:
+        port = replies or inbox.bound(folder, environ)
+        return word_reply.replied_word(act, given.reply, given.put, port)
+    raise missing(act)
+
+
+def missing(act: Act) -> Refusal:
+    """The refusal of a call in his name that gives no proof of his word."""
+    return Refusal(
+        "owner-word-missing",
+        f"{act.what} acts in the owner's name and gives no proof of his word: it needs a "
+        "sentence he typed or his reply",
+        f"give one whole sentence of a message the owner typed in this session after "
+        f"{shown(act.since)} with --typed SENTENCE, or the id of his reply on Lem's question "
+        f"in the Inbox thread of {act.task} with --reply ID; with neither, ask the owner and "
+        "wait for his answer",
+    )
