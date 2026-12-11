@@ -14,8 +14,10 @@ if TYPE_CHECKING:
 
 
 def answered_yes(task: Task, shown: str | None, now: datetime) -> Task:
-    """The task whose wait for his yes is answered Yes, on its open question, or on one asked
-    now when none was; a task whose criteria wait for nothing stays as it is."""
+    """The task whose wait for his yes is answered Yes, on its open question, or on the wait's
+    own question when none was recorded (`waits.pending`: the repair's question, for a block
+    whose criteria lost their approval); a task whose criteria wait for nothing stays as it
+    is."""
     question = waits.pending(task, shown)
     if question is None:
         return task

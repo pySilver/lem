@@ -2,7 +2,8 @@
 `owners_no` and `new_wait` on `main`).
 
 The criteria wait for his yes while the task's hold is the owner's, on the interview or on the
-criteria. The wait is one question of the task, of the topic `criterion`, "Approve the
+criteria, and while the block of a repair holds criteria that lost their approval
+(`pending`). The wait is one question of the task, of the topic `criterion`, "Approve the
 criteria?": asked when the wait began, or when a change of the criteria asked again, and answered
 once, on the board or typed in the task's session; the first answer counts. A question asked
 again is a new one, with an id of its own, so his No to the text before never answers the text

@@ -5,7 +5,8 @@ task's session changes only the task's own branch, no tag and no worktree.
 A branch is changed by `branch` with `-d`, `-D`, `-f`, `-m`, `-M`, `-c`, `-C` or `-u`, or with a
 name and no option that lists (a new branch); by `checkout -b`, `-B` or `--orphan`, and `switch -c`
 or `-C`; by a `switch` to a branch, and a `checkout` of a branch of the repository (a local one,
-or a remote's that git makes a local one of), since the worktree's next commit moves that branch;
+or a remote's that git makes a local one of, as `--track` does), since the worktree's next commit
+moves that branch;
 a `checkout` or `switch` that detaches, and a `checkout` of files or of a commit, change none; by
 `update-ref`; by the branch a `rebase` names after its base; and by a `fetch` whose
 refspec writes a local ref (`main:main`). A plain `fetch` writes only origin's copies and goes
@@ -207,8 +208,9 @@ def switched(
     sub: str, args: Args, valued: frozenset[str], task: Task
 ) -> list[str] | None:
     """The branch a `checkout` or a `switch` with `args` puts the worktree on, whose next commit
-    moves it: the name a `switch` gives, `-`, or a branch of the repository that a `checkout`
-    names; None when it detaches or checks out files or a commit."""
+    moves it: the name a `switch` gives, `-`, a branch of the repository that a `checkout`
+    names, or the branch that `--track` makes of a remote's; None when it detaches, names no
+    branch or more than one word, or checks out files or a commit."""
     valued = valued | {"--conflict", "--pathspec-from-file"}
     flags = reach_words.named(args, valued)
     operands = reach_words.plain(args, valued)

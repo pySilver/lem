@@ -7,8 +7,11 @@ The reply is read back from the Inbox (`plannotator_messages.Replies`), in the t
 question (`Put`): it is a message of the person's (`author.kind == "person"`), it sent the answer
 of a question block of Lem's message (state `sent`, `sent_reply_id` equal to it, as
 `ports/plannotator_threads.py` reads them), that answer picks the act's option, and the Inbox
-took it after the moment Lem put the act to him. A reply to another tip, round, act or task is
-in another thread or answers another message, and its refusal names which.
+took it after the moment Lem put the act to him. For his No to the criteria with a note
+(`Act.note`), the reply proves the note in place of a pick: a note of his answer, or his reply's
+own text, holds it as a sentence, or his bare No picks No (`criteria_note`). A reply to another
+tip, round, act or task is in another thread or answers another message, and its refusal names
+which.
 """
 
 from typing import TYPE_CHECKING, TypeGuard

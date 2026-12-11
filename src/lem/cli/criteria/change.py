@@ -27,11 +27,11 @@ as his yes is.
 His No takes the proof of his word, as his yes does (`cli/owner_word.py`;
 `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 9): the
 note of `--words` is one whole sentence of a message he typed in this session, or `--reply ID`
-names his reply on Lem's question in the Inbox, given after the newest ask of the criteria reached
-him (`app/owner/asked.py`). `--typed` stays the flag of the form, his No; its typed proof is the
-sentence of `--words`. With `--source page` and no `--reply`, the note of `--words` is one whole
-sentence of a note he wrote on Lem's page of the criteria, which `lem ask page` kept
-(`app/owner/word_page.py`).
+names his reply on Lem's question in the Inbox that gives that note, or his bare No, given after
+the newest ask of the criteria reached him (`app/owner/asked.py`). `--typed` stays the flag of
+the form, his No; its typed proof is the sentence of `--words`. With `--source page` and no
+`--reply`, the note of `--words` is one whole sentence of a note he wrote on Lem's page of the
+criteria, which `lem ask page` kept (`app/owner/word_page.py`).
 """
 
 import os
@@ -74,8 +74,9 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def heard(folder: Path, call: Call, words: str) -> None:
     """Refuse his No unless the proof of his word the call carries holds since the newest ask
-    of the criteria reached him: his reply; else, with `--source page`, the note `words` as a
-    sentence of a note he wrote on Lem's page; else the note `words` as a sentence he typed."""
+    of the criteria reached him: his reply that gives the note `words`; else, with `--source
+    page`, the note `words` as a sentence of a note he wrote on Lem's page; else the note
+    `words` as a sentence he typed."""
     found = owner_asked.criteria_of(folder, call.slug, approves=False)
     if call.reply is not None:
         owner_word.hear(folder, (None, call.reply), found.put)(
