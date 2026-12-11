@@ -71,7 +71,7 @@ The rows that kept tests may hold, each to be proven by its mutation run:
 
 | Row | Kept test that may hold it | What may still be missing |
 | --- | --- | --- |
-| C064 | `tests/unit/task/test_open.py::test_a_branch_origin_has_is_refused_before_the_task_is_written` | nothing named; the mutation of `taken.checked` shows it |
+| C064 | `tests/unit/task/test_open.py::test_a_branch_origin_has_is_refused_before_the_task_is_written` | for `--branch`, the refusal's code and the absence of the record of `other` |
 | C069 | `tests/unit/task/test_open.py`: `test_an_open_task_holds_its_ticket`, `test_a_ticket_given_back_goes_to_the_new_task`, `test_a_landed_task_keeps_its_ticket_and_the_refusal_names_it`, `test_an_ended_task_that_still_owes_holds_the_ticket_and_the_refusal_names_the_step`, `test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused` | an ended task that held a backlog item frees it |
 | C071 | `tests/unit/task/test_queue.py`: `test_a_task_queued_behind_another_waits_for_its_end_or_his_word`, `test_a_task_queued_behind_two_waits_for_each_and_a_dropped_one_for_his_word`, `test_a_task_behind_one_that_landed_may_start_and_names_the_running_ones`, `test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only` | each input its mutation run leaves green |
 | X020 | `tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_the_brief` | nothing named; it compares the whole word list |
@@ -166,7 +166,13 @@ The rows that kept tests may hold, each to be proven by its mutation run:
    - **X020**: the kept case. Two mutation runs in `src/lem/adapters/claude_launch.py`: the
      `LEM_TASK=` word dropped, and the word `--dangerously-skip-permissions` added after
      `claude`.
-   - **C064**: the kept case. Mutation run: `taken.checked` returns None before its refusal.
+   - **C064**: an edit of the kept case. Its open with `--branch fix/gift-note` checks the code
+     `branch-taken`, as the open by its slug does, and one assertion after both opens checks that
+     neither `tasks/gift-note` nor `tasks/other` is there. Mutation runs: `taken.checked` returns
+     None before its refusal (both opens go through); `taken.names` gives the TYPE/SLUG names
+     although `--branch` names one (the `--branch` open goes through); and in `open.published`
+     the check of origin moves after the record's write (both opens still refuse, and the
+     folder assertion goes red).
    - **C072**, the journey `tests/journeys/test_skeleton.py::test_a_fast_track_task_lands_and_each_step_is_the_due_one`:
      the owner's own session is a pane of the fake terminal, selected, and the session's caller;
      after the open the journey runs `lem session open SLUG --why new`, and one session opens.
