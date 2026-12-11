@@ -56,7 +56,11 @@ Size: full, because the change touches the body of every pull request on both tr
    rebuilds nothing: a pull request whose body the release before wrote keeps its folds until
    its next proposal, as a body of Lem 0.4.26 keeps the rule of its heading
    (`tests/unit/landing/test_short_body.py`, its criterion 10 case), and a later decision's line
-   goes into its old fold with no story. The refusal of a body over 65,536
+   goes into its old fold with no story. `merge_picks.missing` counts each line: the body
+   lacks a line as many times as the record gives it more often than the body holds it, so a
+   later pick whose line is the same as an earlier one's (Yes, No, then Yes again for the same
+   reason) gets its own line after the No. The line's form stays (`pr_decisions.line_of`), so a
+   body the release before wrote still holds each earlier line once and gets none again. The refusal of a body over 65,536
    characters (`pr_size.refusal`, `propose.written`) stays, measured on the frame alone, with
    its part names where it still names a part of the body; each name, function and module only
    the old folds used goes. The edit's refusal of a body over the limit (`merge_text.fits`) says
