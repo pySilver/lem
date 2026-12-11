@@ -209,6 +209,17 @@ it. Lem changes no file of your Codex settings. Each step below is yours.
    for a Codex session, planner or reviewer: its `SessionStart` hook in Codex, trusted in
    `/hooks`, its rule that sends a reply, and the `on message` hook of agterm. `lem doctor` gives
    the line of each part, with the path of `mailbox-chat.py` on your computer.
+6. Install the skills of a Codex session: the revmux skill, the backlog skill, the mailbox-chat
+   skill and the plannotator-visual-explainer skill. The first line installs the plugin of revmux
+   for Codex. The other lines put each skill in `~/.agents/skills`, where Codex reads it.
+   `lem doctor` gives only the lines of the skills that are absent:
+
+    ```bash
+    codex plugin marketplace add umputun/revmux && codex plugin add revmux@revmux
+    mkdir -p ~/.agents/skills/backlog && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/backlog-picker/SKILL.md -o ~/.agents/skills/backlog/SKILL.md
+    mkdir -p ~/.agents/skills/mailbox-chat && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/two-agent-mailbox-chat/SKILL-codex.md -o ~/.agents/skills/mailbox-chat/SKILL.md
+    npx skills add backnotprop/plannotator/apps/skills/extra --global --agent codex --skill plannotator-visual-explainer --yes
+    ```
 
 Lem sends its messages to a Codex session through the mailbox recipe, and types nothing into the
 box where you type. A Codex builder, tester or writer starts with `codex exec`, with no plugin and
