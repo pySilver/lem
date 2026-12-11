@@ -5,11 +5,20 @@ step.
 
 ## One session at a time
 
-`/lem` and a request opens the task in an agterm session of its own. A picture that you paste
-with the request goes to the task too, in `.lem/state/tasks/<task>/media/`. A task has one session
-of its own at a time. On the standard track, Lem opens a new session for each phase: the shape
-with you, the build, the landing. The fast track is one session to its merge. Say "hand off" for a
-fresh session at any time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
+`/lem` and a request opens the task, and Lem asks one line in your session, for example "Shape
+footer-says-terms here or in a new session? (here/new)". On `here`, the shape runs in the session where you typed the request. On `new`, the shape runs in
+an agterm session of its own. When the model of your session is not the model of the seat
+`seats.session`, the line tells you to switch with `/model` first. Lem asks no line for `--auto`,
+for the night, or in the session of a task: the task opens in a new session. A picture that you
+paste with the request goes to the task too, in `.lem/state/tasks/<task>/media/`.
+
+A task has one session at a time. On the standard track, Lem opens a new session for each phase:
+the shape with you, the build, the landing. After a shape `here`, the next phase opens in a new
+session, and your session keeps its name and stays open. If you close your session before the
+shape ends, the task has no session: click its row on the board, and Lem opens a new session that
+continues from the task's files. The fast track is one session to its merge; after a shape `here`,
+its builder and its landing run in one new session. Say "hand off" for a fresh session at any
+time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
 
 ## The first line
 

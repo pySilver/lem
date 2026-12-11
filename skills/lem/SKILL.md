@@ -1,6 +1,6 @@
 ---
 name: lem
-description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro`, `scan` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"lem scan\", \"ask Lem\" or \"tell Lem\"."
+description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro`, `scan` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own from its build to its merge, and its shape with the owner runs there too or, by his answer to one line, in the session he typed `/lem new` in, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"lem scan\", \"ask Lem\" or \"tell Lem\"."
 ---
 
 # Lem
@@ -30,7 +30,7 @@ it found, for a task he said he reviews ("I review this one") or an autonomous o
 with `--auto`, or a night's), or in every task where the settings say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
 reads afterwards, on its panel of the board, which shows the merge agent's review.
 Each question has one place, which the moment decides: the shape, while the task runs with him,
-a line or the criteria in the task's own session, until he is away from the Mac, when Lem's board
+a line or the criteria in the task's session, until he is away from the Mac, when Lem's board
 server moves them once to the task's thread in his Inbox and nothing moves back, and a page of
 questions in the task's thread in his Inbox, shown alone over that session; a stop and each question
 past his yes in its thread in his Inbox, where his words typed in that session answer too. The
@@ -62,16 +62,19 @@ its reason.
 
 **A task's session** is an agterm session of its own, named for the task, which `lem session open`
 starts (`open-task-session`) with no focus: the owner stays where he is, and the session never
-takes the focus, also when it has a question only he can answer (`prompts/session.md`). It carries the task from its shape to its merge, and no session holds
-two tasks: a session that holds many tasks fills with their code and loses them. Its phases are the
+takes the focus, also when it has a question only he can answer (`prompts/session.md`). It carries the task from its build to its merge, and from its shape too, unless the
+owner answers `here` to the one line of `/lem new` (`stages/new.md`, "Open the task"): then the
+shape runs in the session he typed it in, which is the task's session until the shape ends and
+which Lem neither renames nor closes. No session holds two tasks: a session that holds many tasks fills with their code and loses them. Its phases are the
 shape (the request read, an investigation, the interview and the criteria, with the owner), the
 build (the lead, its builders, the tester and the writer), and the landing (the checks, the review, the pull request, the
 merge agent, the cleanup). A fresh agent takes over at each change of phase: the one that leaves
 writes `handoff.md` and runs `lem session next`, which opens the next session and closes the old
-one once the owner left it. A live session that meets Lem's version guard after an update hands
+one once the owner left it, but never the owner's own session of a `here` shape. A live session that meets Lem's version guard after an update hands
 its task over the same way inside its phase, with `lem session next SLUG --update`, once its
 builders and checks ended; the guard's refusal gives the steps (`prompts/session.md`, "An
-update"). The fast track is one session from the request to the merge, since a
+update"). The fast track is one session from the request to the merge, or after a `here` shape
+one session from the owner's answer to its line to the merge, since a
 fresh session starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20).
 Its standing brief is `prompts/session.md`.
 
@@ -202,7 +205,7 @@ background and a wake-up from the board's server.
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   stop, and the pull request when the merge agent calls him; a task on the fast track needs him
   at its pull request and the review's stop only. He answers each question in its one place (`ask-owner`): in the
-  task's own session while its shape waits for him in a task that runs with him (a line or the
+  task's session while its shape waits for him in a task that runs with him (a line or the
   criteria, until he is away from the Mac and they move once to his inbox; a page of questions in
   its thread in his inbox, shown alone over that session), else in its
   thread in his inbox (`inbox-reply`), where his words typed in the session answer too. A question
