@@ -210,9 +210,13 @@ any other.
    test that is red on the branch. Rests on `stages/build.md` (a builder writes code only) and on
    the ask, which changes no behavior.
 2. The new cases of the hooks go in `tests/hooks`, where the area's tests are, and not in
-   `tests/unit` as the merged list names the level. The level `hooks` runs in every landing in
-   one process (`tests/levels.py`, `FOLDERS` and `FAST`), so the cost is the same, and one area
-   stays in one folder.
+   `tests/unit` as the merged list names the level, so one area stays in one folder. Both
+   levels run in every landing (`tests/levels.py`, `FAST`). The cost is not the same: `unit`
+   runs on four xdist workers and `hooks` in one process (`tests/levels.py`, `parallel`), so the
+   new cases there run one after the other. They are in-process cases of milliseconds, but the
+   C150 case, about 0.6 seconds (unmeasured estimate). So the level `hooks` gets about one
+   second more in all, against a part of that on the unit level's workers. The tester reports
+   the measured time of `tests/hooks` before and after its run.
 3. C147 claims no case for `O_NOFOLLOW`: no test can tell it apart while `O_EXCL` is there. The
    report names it under what is not verified.
 4. The rows C152 and C157 take no case of 3c6f30c58: the candidate's cases check again what
