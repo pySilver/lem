@@ -126,9 +126,11 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    `src/lem/app/criteria/answer_yes.py::taken`, as two cases of the table: a Yes to a question
    that is not the wait that stands records no approval, and a Yes repeated to the same question
    gives the receipt of the one approval and writes no second one. A test of its own for C110,
-   through `src/lem/app/criteria/approve_alone.py::approved` with a Plannotator fake whose
-   withdrawal fails: the approval is on record, the withdrawal stays due, and the command is
-   refused. Held on the branch already, to check by a break: C092 in
+   with a Plannotator fake whose withdrawal fails, and two inputs: his Yes through
+   `src/lem/app/criteria/answer_yes.py::taken` (the failure the row names, "an Inbox fault loses
+   his Yes": his Yes on its question and the approval are on record) and the approval without him
+   through `src/lem/app/criteria/approve_alone.py::approved` (the approval is on record). In both
+   the withdrawal stays due, and the command is refused `ask-effect-due`. Held on the branch already, to check by a break: C092 in
    `tests/unit/task/test_queue.py::test_the_first_read_of_a_resumed_request_keeps_who_wrote_it`,
    and X065 in `tests/unit/criteria/test_show.py::test_a_lead_that_starts_before_the_skip_and_its_approval_needs_a_read`
    and `::test_a_task_of_the_night_takes_no_skip`.
