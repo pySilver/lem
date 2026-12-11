@@ -182,12 +182,15 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    vote of two personas that agree is logged); C107 over
    `src/lem/model/decisions/experts.py::settled` and `::refused` (two known families settle, one
    family settles only where `one_lab` allows it, a disagreement stays unsettled); C108 through
-   `log.logged` (a second answer of one expert, an unknown expert, a pick that is no option of the
-   brief and a brief used a second time are each refused). Held on the branch already, to check by
-   a break: the green side of C107 in
+   `log.logged`, one input only: a brief used a second time is refused
+   (`model/decisions/log.py::logged` calls `experts.unused`). Held on the branch already, to check
+   by a break: the green side of C107 in
    `tests/unit/landing/test_green.py::test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not`,
-   and the brief of C108 in the guard
-   `tests/unit/addons/outside/test_experts.py::test_brief_and_shared_pick`, which stays. Tests of
+   and the first three inputs of C108 (a second answer of one expert, an unknown expert, a pick
+   that is no option of the brief), which `src/lem/addons/experts/record.py::record` refuses in
+   `add` and `parsed` before `log.logged` gets the answers, in the guard
+   `tests/unit/addons/outside/test_experts.py::test_brief_and_shared_pick`, which stays; each of
+   the three is broken in `record.py` on its own. Tests of
    their own for C109 (two decision writes at one moment, in two threads, through
    `log.logged`, get numbers 1 and 2, and both stay on record). The conflict is made, not hoped
    for: the test wraps `lem.store.tasks.update` with a two-party `threading.Barrier` (with a time
