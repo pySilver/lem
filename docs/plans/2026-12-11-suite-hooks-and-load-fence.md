@@ -7,7 +7,7 @@ careful: yes, because the tests hold topic 3 ("A developer's typed messages leav
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each rule of the correction hook and the load fence has a test that fails when the rule breaks: only `collect = true`, the boolean, in `machine.toml` lets Lem collect the owner's typed words; `collect = "yes"` collects none, and the test goes red when a value that is not the boolean true counts as his yes.
-   - test: `.venv/bin/python -I -B tests --level hooks "tests/hooks/test_load_fence.py::test_a_machine_file_the_app_refuses_holds_no_call[load-no-table]"` in `tests/hooks/test_load_fence.py`
+   - no test: the change of this criterion is the tests themselves, of rules that hold on the base, so no test of them can fail before it; the landing's unit and hooks levels run them. The collect rule is the `collect = "yes"` assert of `tests/unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem`, which went red (`assert True is False`) when the tester broke `corrections.machine_says_yes` to take the text "yes" for a yes; each other row's case went red on its own one-line break (28 breaks, in the tester's report `.lem/state/tasks/suite-hooks-and-load-fence/reports/tests-first.md`). The one code change, the load fence on a `load` that is no table (d9b3659aa), is a rule of the load fence, not of collect: `tests/hooks/test_load_fence.py::test_a_machine_file_the_app_refuses_holds_no_call[load-no-table]` holds it, and it is red on the base
 
 ## How it works
 
