@@ -142,9 +142,14 @@ The rules of every task:
      (`test_a_text_at_two_times_its_limit_passes`,
      `test_a_text_one_word_past_two_times_its_limit_names_the_file_its_count_and_its_ceiling`,
      `test_texts_at_two_times_the_total_pass`,
-     `test_texts_one_word_past_two_times_the_total_name_the_sum_and_its_ceiling`): break the
-     ceiling of `tests/words.py` from two times to one time, run those tests, and name the ones
-     that go red.
+     `test_texts_one_word_past_two_times_the_total_name_the_sum_and_its_ceiling`): two breaks of
+     `tests/words.py::TIMES`, one for each side of the ceiling. `TIMES = 1` turns the two "at two
+     times passes" tests red, since their counts now fail: the side where a count at the ceiling
+     passes. `TIMES = 3` turns the two "one word past" tests red, since their counts (833 against
+     ceilings of 1,248) now pass and the check finds nothing: the side where a count past the
+     ceiling fails. Under `TIMES = 1` the two "one word past" tests go red only on the words of
+     their message, which proves nothing of that side, so the report names each test under the
+     break that turns it red on its finding.
    Serves criterion 1. Files: `tests/unit/cli/test_commands.py` (new),
    `tests/unit/cli/test_agent_commands.py` (new).
 2. **A returned envelope that says "not ok" never exits 0.** Code, tests first: the three cases of
