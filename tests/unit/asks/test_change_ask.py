@@ -41,7 +41,7 @@ def test_a_change_of_his_help_and_its_one_yes_or_no_are_one_write(
         how="changed",
         number=2,
         was=was,
-        now="An order with no gift note has an empty cell.",
+        now="An order with no gift note shows a dash in its cell.",
         why="the owner's help on breaker 1",
         decision=world.HELP,
     )
@@ -60,5 +60,14 @@ def test_a_change_of_his_help_and_its_one_yes_or_no_are_one_write(
     stored = (places.task_folder(state, world.SLUG) / ask.path).read_text(
         encoding="utf-8"
     )
-    assert change_ask.flat(change.was) in stored
-    assert change_ask.flat(change.now) in stored
+    where = [
+        stored.find(part)
+        for part in (
+            "Before: ",
+            change_ask.flat(change.was),
+            "After: ",
+            change_ask.flat(change.now),
+        )
+    ]
+    assert -1 not in where
+    assert where == sorted(where)
