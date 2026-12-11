@@ -311,6 +311,19 @@ def test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused(
     assert (held.value.code, gone.value.code) == ("item-held", "item-gone")
 
 
+@pytest.mark.parametrize("ended", ["landed", "dropped", "answered"])
+def test_a_backlog_item_an_ended_task_started_from_is_claimed_by_the_new_task(
+    tmp_path: Path, ended: str
+) -> None:
+    where = workspace(tmp_path)
+    item = "docs/backlog/a.md"
+    (tmp_path / item).parent.mkdir(parents=True)
+    (tmp_path / item).write_text("# A\n", encoding="utf-8")
+    made(where, "first", status=ended, backlog_item=item)
+    assert opened(where, backlog_item=item) == "shaping"
+    assert read(where, "gift-note").task.backlog_item == item
+
+
 def test_a_tracked_backlog_link_cannot_claim_its_target(tmp_path: Path) -> None:
     repo = RealRepo.init(tmp_path / "repo", {"README.md": b"# Read me\n"})
     where = workspace(repo.checkout)
@@ -437,10 +450,24 @@ def test_a_branch_origin_has_is_refused_before_the_task_is_written(
     with pytest.raises(Refusal) as refused:
         opened(where)
     assert refused.value.code == "branch-taken"
-    with pytest.raises(Refusal):
+    with pytest.raises(Refusal) as named:
         opened(where, "other", branch="fix/gift-note")
+    assert named.value.code == "branch-taken"
     assert not (where.state / "tasks" / "gift-note").exists()
+    assert not (where.state / "tasks" / "other").exists()
     assert opened(where, "gift-card") == "shaping"
+
+
+@pytest.mark.parametrize("branch", ["main", "release"])
+def test_a_branch_that_is_the_base_or_protected_is_refused_at_the_open_with_no_record(
+    tmp_path: Path, branch: str
+) -> None:
+    """Criterion 1 (C063): with no origin, so that origin's check cannot refuse it first."""
+    where = workspace(tmp_path, f'{SETTINGS}protected = ["release"]\n')
+    with pytest.raises(Refusal) as refused:
+        opened(where, branch=branch)
+    assert refused.value.code == "protected"
+    assert not (where.state / "tasks" / "gift-note").exists()
 
 
 def test_no_origin_is_said_with_the_fix_and_the_task_opens(tmp_path: Path) -> None:
