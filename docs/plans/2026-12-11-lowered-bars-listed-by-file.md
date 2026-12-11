@@ -77,11 +77,16 @@ flowchart TD
    propose step run on a made-up record of 1,667 lowered bars in 168 files with a fake forge,
    which shows the body under the limit reach `open_pull`, so that a gate that refuses every
    body fails it (plan talk, question 4); criterion 6 is the same run with a body over the
-   limit, which shows the refusal and no call of the fake forge's sends. Find the
-   one place where the propose step hands the body to the forge
-   (`src/lem/adapters/forge_gh_pulls.py` is the adapter; the call is in `src/lem/app/landing/`),
-   and refuse there, with the body's size, the limit and the part of the body with the most
-   characters, before any send. When the text of task 1 does not bring the sample of criterion 5
+   limit, which shows the refusal, no push and no call of the fake forge's sends. The check
+   refuses in `src/lem/app/landing/propose.py` (`written`), right after `pr_text.body` builds the
+   body: that function is the gate "before anything is written or pushed", so the refusal
+   comes before `opened` publishes the text, pushes the tip (`propose_push.pushed`) and sends the
+   body (`propose_push.asked`); the reads of the world before it stay, since criterion 6 is about
+   the body's send (plan talk, question 5). The body has a second send, the merge's edit of the
+   text (`merge_text.sent`, `update_pull`), which adds the merge's lines to the body the forge
+   holds: the same check refuses there before the edit, by the refusal of that step
+   (`merge_notes.edit_refusal`). The refusal gives the body's size, the limit and the part of
+   the body with the most characters. When the text of task 1 does not bring the sample of criterion 5
    under the limit, shorten the head's reason for a lowered bar (the body holds the sentences),
    and say so in the report.
 3. **The review's prompt asks one must-fix for each file** (criterion 4). No tests: a stage file
