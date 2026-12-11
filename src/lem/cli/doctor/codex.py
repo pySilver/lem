@@ -6,7 +6,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.adapters import codex_inventory
-from lem.cli.doctor import brew, plannotator_words, tool_words
+from lem.cli.doctor import brew, plannotator_words, skill_words, tool_words
 from lem.cli.doctor.row import REQUIRED, Need, Row
 from lem.cli.doctor.tools import tool_row
 from lem.kernel.errors import Refusal
@@ -60,8 +60,10 @@ def inbox(look: Look, *, running: bool) -> Row:
 
 
 def skill(look: Look, name: str, need: Need) -> Row:
-    """Only Codex's own enabled inventory can prove that the configured lead can load a skill."""
-    folder = look.codex_skills.get(name)
+    """Only Codex's own enabled inventory can prove that the configured lead can load a skill:
+    one of that name, or one a plugin of Codex carries. A skill that is missing gets the line
+    that installs it in Codex, where Lem knows one."""
+    folder = codex_inventory.folder_of(look.codex_skills, name)
     if name == plannotator_words.SKILL_NAME:
         return msgspec.structs.replace(
             plannotator_words.EXPLAINER,
@@ -70,11 +72,24 @@ def skill(look: Look, name: str, need: Need) -> Row:
             without_it="the owner installs or enables the explainer skill in Codex",
             line=None,
         )
-    return Row(
+    words = skill_words.BY_NAME.get(name)
+    line = words.codex_line if words else None
+    row = Row(
         name=f"{name} skill",
         need=need,
         found=folder is not None,
         detail=folder,
         used_for=f"load the {name} instructions in the Codex session",
         without_it=f"the owner installs or enables the {name} skill in Codex",
+        guide=words.codex_guide if words else None,
+    )
+    if folder is not None or line is None:
+        return row
+    return msgspec.structs.replace(
+        row,
+        without_it=(
+            f"the owner installs the {name} skill in Codex with the line of this row, or "
+            "turns it on in Codex where it is installed and off"
+        ),
+        line=line,
     )

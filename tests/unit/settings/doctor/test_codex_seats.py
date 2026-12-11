@@ -2,9 +2,9 @@
 with the line that gets it, and a part a stand-in covers (criteria 8 and 9 of the plan
 `2026-12-10-codex-can-drive-a-task`).
 
-Each machine is a test's own: a stand-in `codex` that answers `--version` and `plugin list
---json`, a stand-in for Codex's list of its hooks, and a home of the test's own. No case reads
-or writes the owner's Codex."""
+Each machine is a test's own: a stand-in `codex` that answers `--version`, `plugin list
+--json` and, for the skill rows, its app-server's `skills/list`, a stand-in for Codex's list of
+its hooks, and a home of the test's own. No case reads or writes the owner's Codex."""
 
 import json
 import subprocess
@@ -238,3 +238,51 @@ def test_a_codex_builder_needs_the_rule_always_and_the_program_unless_a_stand_in
     assert (needs["codex"], needs["lem rule for Codex"]) == (need, "required")
     assert {"Lem for Codex", "Lem for Codex hooks"}.isdisjoint(needs)
     assert [row.name for row in gathered(look) if row.name.startswith("Codex")] == []
+
+
+def codex_listing(stage: Stage, skills: Mapping[str, str]) -> None:
+    """A stand-in `codex` whose app-server answers `skills/list` with `skills`, each name and
+    the folder of its SKILL.md, all on; it lists no plugin and prints its release otherwise."""
+    listed = [
+        {"name": name, "path": f"{folder}/SKILL.md", "enabled": True}
+        for name, folder in skills.items()
+    ]
+    answer = json.dumps({"id": 2, "result": {"data": [{"skills": listed}]}})
+    path = stage.bin / "codex"
+    path.write_text(
+        '#!/bin/sh\nif [ "$1" = app-server ]; then\n'
+        "  read -r first\n  printf '%s\\n' '{\"id\": 1, \"result\": {}}'\n"
+        f"  read -r second\n  printf '%s\\n' '{answer}'\n  exit 0\nfi\n"
+        "if [ \"$1\" = plugin ]; then\n  printf '%s\\n' '{\"installed\": []}'\n"
+        "  exit 0\nfi\necho 'codex-cli 0.177.1'\n",
+        encoding="utf-8",
+    )
+    path.chmod(EXECUTABLE)
+
+
+def test_a_codex_session_finds_a_skill_a_codex_plugin_carries(tmp_path: Path) -> None:
+    stage = Stage(tmp_path)
+    folder = "/home/.codex/plugins/cache/revmux/revmux/0.6.0/skills/revmux"
+    codex_listing(stage, {"revmux:revmux": folder})
+    checkout = seated(stage, {"session": CODEX_SEAT})
+    row = named(gathered(looking(stage, checkout, hooks())), "revmux skill")
+    assert (row.found, row.detail, row.line) == (True, folder, None)
+
+
+def test_a_skill_a_codex_session_lacks_has_codex_install_line_and_no_claude_line(
+    tmp_path: Path,
+) -> None:
+    stage = Stage(tmp_path)
+    codex_listing(stage, {})
+    checkout = seated(stage, {"session": CODEX_SEAT})
+    rows = gathered(looking(stage, checkout, hooks()))
+    revmux = named(rows, "revmux skill")
+    backlog = named(rows, "backlog skill")
+    assert revmux.line is not None
+    assert backlog.line is not None
+    assert "codex plugin marketplace add umputun/revmux" in revmux.line
+    assert "codex plugin add revmux@revmux" in revmux.line
+    assert "~/.agents/skills/backlog/SKILL.md" in backlog.line
+    for row in (revmux, backlog):
+        assert not row.found
+        assert "claude" not in f"{row.line} {row.without_it}".lower()

@@ -47,7 +47,9 @@ class Servers(Frozen, frozen=True, kw_only=True):
 
 
 def inventory(cwd: Path, environ: Mapping[str, str]) -> dict[str, str]:
-    """The effective skills of the target directory, including enabled plugin skills."""
+    """The effective skills of the target directory, including enabled plugin skills, each
+    by the name Codex gives it. A skill of a plugin that is off, or a skill turned off, is not
+    in it: Codex does not load it."""
     try:
         listed = skills_at(cwd, environ)
     except (OSError, msgspec.DecodeError) as error:
@@ -62,6 +64,15 @@ def inventory(cwd: Path, environ: Mapping[str, str]) -> dict[str, str]:
         for entry in folder.skills
         if entry.enabled
     }
+
+
+def folder_of(skills: Mapping[str, str], name: str) -> str | None:
+    """The folder of the skill `name` in `skills`: one of that name, else one that a plugin
+    carries, which Codex names `PLUGIN:NAME` (`revmux:revmux` of the plugin `revmux@revmux`,
+    codex-cli 0.177.1, read on 2026-12-11)."""
+    carried = sorted(key for key in skills if key.endswith(f":{name}"))
+    named = (name, *carried)
+    return next((skills[key] for key in named if key in skills), None)
 
 
 def inbox(cwd: Path, environ: Mapping[str, str]) -> bool:
