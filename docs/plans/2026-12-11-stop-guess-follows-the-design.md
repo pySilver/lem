@@ -42,6 +42,26 @@ flowchart TD
    - `docs/index.md:60`: the sample asks for a gift note in an export that exists, which sets no design, so its guess "build" stays true; check it and change nothing when it holds.
    - Any other page of `docs/` that the change makes false. Each changed page follows `AGENTS.md`, "Documentation describes the current state" (ASD-STE100, and a look at the built site at the phone widths 375, 390 and 430, a tablet's and a desktop's).
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`, status line "GPT 6.2 Sol high"; the one reviewer that sat;
+- the defender: claude, status line "Opus 5.5 high". Not the same family.
+
+Seven turns, four questions in the reviewer's list, no question after it. The turns are in `talk-turns.md` in the task directory.
+
+1. **Criterion 3's rename on the fast track: a design choice.** The reviewer: the plain rename "rename the board's Done column" takes the fast track, and when the owner answers "y" at its line (`skills/lem/stages/start.md`, step 4) the builder starts with no stop question, so no build guess is shown, while criterion 3 promises one; the interview's "build" guess answers a question about a plan. The defender: the rename gets "build" on both paths: on "n" the interview's stop question gives "build" (`start.md`, step 4, "n"), and on "y" the fast track's own line "Go? (y / n / careful)" is its build guess, where no plan exists to stop at (`skills/lem/stages/new.md`, "a plan is never on the fast track"). It held twice and goes to step 5 of `stages/plan.md` as a decision in doubt.
+2. **The night's stop decision on an old "go alone, plan only" task: a design choice, a layer over the decision "Criterion 4 as approved: a night's task logs the stop".** The reviewer: a task of Lem 0.4.26 with `mode` `alone` and `plan_only` is autonomous (`src/lem/model/owner/way.py`, `autonomous`), so task 1's line would log "build" for a task that keeps its stop. Repaired in b4f45216f: the line runs only when `plan_only` is false. It held: after his build, `src/lem/model/task/build_word.py` (`built`) clears `plan_only`, a fresh lead takes step 3 again, and the line logs "build" with Lem as the actor (`src/lem/app/landing/pr_decisions.py`, `line_of`, `after`) though the owner released the plan. The defender: the layer sits on a cited decision (approved criterion 4), and the input is not realistic here: on the owner's Mac, 5 open tasks have `mode` `alone` and none holds `plan_only` (a scan of each `task.json` in the repositories `lem serve list` names, 2026-12-11; the reviewer's own read agreed). It held twice and goes to step 5 as a decision in doubt.
+3. **The pin of `docs/flow.md`: settled.** `tests/unit/guides/test_fewer_commands_docs.py` pins the old sentence, and task 2's edit made it fail. Repaired in e5c9b27c0: task 1 gives the pin to the tester (`agents/lem-writer.md`: the writer changes no test), with task 2's exact words. Settled by the two, not checked by the review.
+4. **`docs/flow.md` on the autonomous paths: settled.** The night's task has no interview, so it logs only the stop, not careful. Repaired in 15047b978: task 2 tells an autonomous task with an interview (both logged, `interview.md`, "Without him", step 1) from one with none (the plan's careful call, `stages/plan.md`, step 2, and the stop line of task 1). Settled by the two, not checked by the review.
+
+Mechanisms a repair added: the condition "`plan_only` is false" on task 1's decision line (question 2). It sits on the decision "Criterion 4 as approved: a night's task logs the stop", which rests on the approved criterion 4; the reviewer's word: holds, layer over that decision. Questions 2 and 4 named the same decision.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan: task 1 got the condition on its `plan.md` line (question 2) and the tester's pin of `docs/flow.md` (question 3); task 2 got the note that the tester's pin reads its exact words (question 3) and the two autonomous paths in `docs/flow.md` (question 4).
+
 ## Decisions of the plan
 
 - **Text only, no record field and no code of the app.** The owner's kept guess writes `plan_only` through `lem task read --plan-only`, as today (`src/lem/model/task/read.py`, `stopped`), and the lead stops by that record (`stages/plan.md`, step 3). Rests on Lem's decision 2 in `lem decisions list stop-guess-follows-the-design`.
