@@ -227,3 +227,81 @@ any other.
 
 - `O_NOFOLLOW` of the hand-off write (decision 3).
 - The real Claude Code's stdin: C150 uses an OS pipe, which is what Claude Code writes to.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its status line
+  showed "GPT 6.2 Sol high". It sat alone, and it is another model family than the defender's.
+- the defender: Claude Code, Opus 5.5 at effort high (its status line).
+
+Seven turns, thirteen questions, within the bound of 4 × 13 + 2. Each "settled" line was settled
+by the two, not checked by the review.
+
+1. C140: the hook's own read (`corrections.machine_says_yes`) was never checked on
+   `collect = "yes"`. Repaired (ca01bd42d): an assert in task 1. Settled by the two, not checked
+   by the review.
+2. C153: a key-set check lets a local path inside the question's `criteria` go out. Repaired
+   (f2214c6de): the whole body equals a value the test writes. Settled by the two, not checked by
+   the review.
+3. C146: without `is_symlink` the worker still refuses (`correction-form`) after it reads the
+   target and removes the link. Repaired (fd6e03c9d): the case asserts `not-waiting` and the link.
+   Settled by the two, not checked by the review.
+4. C152, decision 4: the kept long case is 41,108 bytes, so a moved limit stays green. Repaired
+   (e5c586a97): a boundary case at 32,000 and 32,001 bytes; decision 4 changed. Settled by the
+   two, not checked by the review.
+5. C156: a `load` that is no table gives the defaults and a deny. Repaired (d05885c41): the case
+   is red on the branch, and a builder of task 3 makes `levels_of` refuse it. Its change sits on
+   no decision of the plan: on the row's rule "nothing on a bad machine file", the app's refusal
+   of the file (`settings.machine.Load`) and the module's docstring. The reviewer: closed, at the
+   cause. Settled by the two, not checked by the review.
+6. C150: the deadline guard of `raw.next_chunk`. Repaired once (327fd9fb6: the real clock, a join
+   bound, three inputs); the reviewer held the third input: a gap between writes can span the
+   deadline, and without the guard 4 of 5 of its probe runs still returned `{}`. The defender had
+   no refutation. A design choice: the plan as the talk left it (input 3 kept, with its claim)
+   against input 3 and its claim taken out, input 2 holding "no event at the deadline". It goes
+   to `stages/plan.md`, step 5.
+7. C157, decision 4: every kept assert calls `serve.wanted`, so `answer` may pass another
+   environment. Repaired (bedb59b5b, 309f0c596): a case of `serve.answer` in task 2; decision 4
+   changed. Settled by the two, not checked by the review.
+8. C151: the candidate's case calls `started` alone. Repaired (332c5b7e5): the case goes through
+   `handoff.handed`. Settled by the two, not checked by the review.
+9. C156: no row reaches the load threshold with `slots = 0`. Repaired (12a1fe946): three rows with
+   `load_now` stood in. Settled by the two, not checked by the review.
+10. C158: an `importlib.import_module("msgspec")` passes the AST check. Repaired (e17564239): the
+    walk takes `import_module` calls with a literal, and the modules of `main.SELECTORS`, and
+    each must be under `lem.hooks`. The reviewer held: that refuses a literal of the standard
+    library, which C158 allows. The defender refuted: the one call is `main.py:65`, with a
+    variable. The reviewer held again: a rule for future code that C158 does not state. A design
+    choice: the repaired check against the check without the literal rule (SELECTORS only). It
+    goes to `stages/plan.md`, step 5.
+11. X072: `uv run` is no wrapper of the fence. Repaired (db01c3e6c): the rows take `env A=1`,
+    `timeout 900` and `time -p`, with the entry `pytest`. Settled by the two, not checked by the
+    review.
+12. Decision 1: the reviewer read the worktree's older `stages/build.md`; the defender refuted
+    with the installed one (lines 22-24: the tests are the tester's). The reviewer held: step 2
+    gives each code task a builder and does not make a red test its condition; decision 1
+    supplies it. The defender refuted with step 1's marks and step 2's brief ("its code makes
+    pass each test the tester wrote first"). The reviewer held again. A design choice: decision
+    1 as it stands against a builder for each task whatever its tests show. It goes to
+    `stages/plan.md`, step 5.
+13. Decision 2: "the cost is the same" was false (`unit` on four workers, `hooks` in one
+    process). Repaired (4fd0ba0c4): decision 2 states the cost, about 1 second (unmeasured
+    estimate), and the tester reports the time. Settled by the two, not checked by the review.
+
+Mechanisms a repair added: one, the change of `levels_of` (question 5), at the cause by the
+reviewer's word. The other repairs add test cases, not mechanisms.
+
+Raised, not argued (turn 4): the new C140 assert passes on the base with the same hook code, so as
+its own test line `lem criteria red` refuses it there (task 1, C140;
+`src/lem/model/landing/checks_red.py::problem_of`). The same holds for most cases of this plan,
+which add tests to code that does not change. The review before the pull request checks it.
+
+No addition was refused as unpriced.
+
+What changed in the plan: task 1 takes C140 and checks C146 by its code and the link, and C151
+through `handed`; task 2 takes C157's wiring, the real clock of C150 and the literal imports of
+C158; task 3 takes the bad `load`, the load threshold and the fence's own wrappers; task 4 takes
+C152's boundary and the whole body of C153; decisions 2 and 4 changed; e60bb6a16 corrects the
+counts of the rows.
