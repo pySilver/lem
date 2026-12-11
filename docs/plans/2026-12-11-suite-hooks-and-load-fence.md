@@ -131,8 +131,17 @@ any other.
      the reason holding the line with `lem fence -- ` before the test. The same event with no
      `LEM_TASK`: nothing. A command that is no test run: nothing. A `machine.toml` whose
      `[load] slots` is `"two"`: nothing from `main`, on that same Bash event of a test run, never
-     on an empty event (the flaw of the case of 3c6f30c58). Red when the check of the task's name
-     goes, when the deny goes, and when `levels_of` falls back to the defaults on a bad file.
+     on an empty event (the flaw of the case of 3c6f30c58). The same for a `machine.toml` whose
+     `load` is no table at all (`load = "two"`): nothing from `main`. The app refuses both files
+     (`settings.machine.Load`), and the row's rule is "nothing on a bad machine file". Red when
+     the check of the task's name goes, when the deny goes, and when `levels_of` falls back to
+     the defaults on a bad file.
+     The case of `load = "two"` is red on the branch today: `levels_of` takes a `load` that is
+     no table for an empty one and gives the defaults (40.0, 2), so the fence denies (the
+     defender's probe of 2026-12-11 printed `(40.0, 2)`). That is a defect of the code, so by
+     decision 1 a builder starts for task 3. Its change: `levels_of` raises TypeError for a
+     `load` that is no table, as it does for `slots = "two"`, and the module's docstring ("on
+     any failure, it prints nothing") then holds.
    - X072: a table of shell lines and the line the fence offers, one row each (ids for each row):
      a plain test run, `A=1` before it, a wrapper before it (`uv run`, `env`), two test runs
      joined by `&&`, a test run after a pipe, and a line with no test run (None). Take the rows of
