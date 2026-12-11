@@ -121,7 +121,16 @@ none of them is a kept test (decision 4).
    `git-delete` (C056: a local branch and origin's branch, each deleted only at the expected
    commit, through `git_cli_acts` and `forge_gh_pulls.Refs.delete_ref`; C057: the removal of a
    dirty worktree fails and its files stay), and C060: the reset refuses a dirty worktree, a moved
-   head and an ignored path that the reset would write, and keeps the bytes of each. The
+   head and an ignored path that the reset would write, and keeps the bytes of each. The moved
+   head moves after the reset's first read of it, never before the call: the case
+   `test_a_reset_preserves_a_commit_made_after_its_tip_check` of `tests/contract/suites/git.py`,
+   with the hook of its old runner (`after_reset_tip_check` of `tests/contract/test_git.py` at
+   2b0b24b0c, which wraps `git_cli_acts.clean` to make the commit), asserts that HEAD is the new
+   commit and its bytes and the earlier ones are there. Its mutation run drops the expected value
+   from the ref transaction of `git_cli_ref.reset_prepared` (`update HEAD {target} {expect}`
+   without `{expect}`), the check a commit made after the first read meets. A moved head before
+   the call (the candidate's form) stops at the first check of `Branches.reset` and may be a
+   second row. The
    candidate's `tests/contract/test_git_actions.py` has these cases; its C052 case patches
    `git_cli_acts.Rewrite.on_origin`, which the builder checks still names the read of the lease on
    this base. Files: `tests/contract/test_git_acts.py`.
