@@ -1,7 +1,7 @@
-"""The closed folds of the pull request's text, under its decision, its results and its
+"""The closed folds of the proposal's details, under its decision, its results and its
 explainers (`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5 and task 5): the
 request, the criteria, the checks and the notes each in a `<details>` fold the forge draws closed,
-and the decisions in two of them.
+and the decisions in two of them, which the body of the pull request holds too.
 
 "Decided without a person" holds every decision of the record that the owner did not take, each
 by its line (`pr_decisions.line_of`), then the decisions of the build's notes; with none, its

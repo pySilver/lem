@@ -1,4 +1,4 @@
-"""The last lines of the pull request's checks (`main:land.untalked`,
+"""The last lines of the checks of the proposal's details (`main:land.untalked`,
 `stand_in_line`, `careful_line`): the plan talk, or why a careful request had none; each seat
 that stood in for another, a fact and no reason of not green; and the careful call."""
 

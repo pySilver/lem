@@ -2,8 +2,8 @@
 (`merge_text.edited`): the moved base's, each final line of a stand-in of the merge agent, the
 owner's word that he reviews the task when he said it after the text was written, and each option
 Lem took for him after it was written (`merge_picks.py`), which the command that took it edits in
-at once (`text_now.py`). The proposal writes the text whole (`pr_text.py`); these steps bring it
-to the rule of now."""
+at once (`text_now.py`). The proposal writes the body, its short frame (`pr_text.body`); these
+steps bring it to the rule of now."""
 
 from typing import TYPE_CHECKING
 

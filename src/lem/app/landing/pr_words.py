@@ -1,4 +1,4 @@
-"""What one review saw outside the change, in its line of the pull request's checks
+"""What one review saw outside the change, in its line of the checks of the proposal's details
 (`main:land.outside_words`): how many defects, the items they were filed as, how many a builder
 fixed on the way (a cheap defect the notes' `## Fixed on the way` names by its number), and how
 many are seen and not filed; then how many shoulds of the change it called over the bar, and the

@@ -14,9 +14,10 @@ seen outside the change.
 
 Each text is a function of the record, the facts of the branch and the notes, so a proposal cut
 off and made again writes the same bytes. Each body is published at a path of its own,
-`pr-ROUND-DIGEST.md`, which the record cites. The template only prints its blocks. A body over
-GitHub's limit is refused before its send (`pr_size.py`), with its largest part by the names of
-`parts`.
+`pr-ROUND-DIGEST.md`, and each details at `pr-details-ROUND-DIGEST.md`
+(`propose.details_published`), which the record cites. The template only prints its blocks. A
+body over GitHub's limit is refused before its send (`pr_size.py`), with its largest part by the
+names of `parts`.
 """
 
 from typing import TYPE_CHECKING

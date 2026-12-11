@@ -1,5 +1,5 @@
-"""The personas' read of the criteria and the owner's approval, as one line of the pull
-request's checks (`main:land.read_line`, `approval_said`), on the standard track."""
+"""The personas' read of the criteria and the owner's approval, as one line of the checks of
+the proposal's details (`main:land.read_line`, `approval_said`), on the standard track."""
 
 from typing import TYPE_CHECKING
 

@@ -1,7 +1,8 @@
-"""The reviews in the pull request's checks (`main:land.pr_text`, `resolution_line`): each
-attempt with its kind, who answered and who did not (the short read of a later run's output
-and the read of a resolution in their own words), what it found in the change and what it
-saw outside it, and on the standard track why each profile ran or was left out."""
+"""The reviews in the checks of the proposal's details (`main:land.pr_text`,
+`resolution_line`): each attempt with its kind, who answered and who did not (the short read of
+a later run's output and the read of a resolution in their own words), what it found in the
+change and what it saw outside it, and on the standard track why each profile ran or was left
+out."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING

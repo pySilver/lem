@@ -1,5 +1,5 @@
-"""The plan talk as one line of the pull request's checks (`main:land.talked`): who argued
-the plan with its defender, its turns and positions, then each other count of the talk."""
+"""The plan talk as one line of the checks of the proposal's details (`main:land.talked`): who
+argued the plan with its defender, its turns and positions, then each other count of the talk."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
