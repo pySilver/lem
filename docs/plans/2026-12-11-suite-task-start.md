@@ -76,8 +76,11 @@ The rows that kept tests may hold, each to be proven by its mutation run:
 | C071 | `tests/unit/task/test_queue.py`: `test_a_task_queued_behind_another_waits_for_its_end_or_his_word`, `test_a_task_queued_behind_two_waits_for_each_and_a_dropped_one_for_his_word`, `test_a_task_behind_one_that_landed_may_start_and_names_the_running_ones` | each input its mutation run leaves green |
 | X020 | `tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_the_brief` | nothing named; it compares the whole word list |
 
-1. **The open refuses the base and a protected branch** (criterion 1, C063). Tests first: the
-   tester's case of criterion 1's story is red on the base commit, and the code makes it pass.
+1. **The open refuses the base and a protected branch** (criterion 1, C063). Tests after, because
+   two of the source lines the mutation runs break (the call in `open.recorded` and the checks of
+   `where.own_branch`) exist only once the builder made them, and the plan gives the builder its
+   change line by line: the tester's run 2 writes the case of criterion 1's story after the
+   builder, and shows it red on the base commit.
    `src/lem/app/tasks/where.py`: the check of `named` (the chosen branch is the base or in
    `branch.protected`, refused with the code `protected`) becomes a function of its own,
    `own_branch(chosen, rules)`, which `named` calls. `src/lem/app/tasks/open.py: recorded`
@@ -88,15 +91,18 @@ The rows that kept tests may hold, each to be proven by its mutation run:
    candidate's two hunks are this change. It goes in a `fix(task)` commit of its own (decision 2).
    Files: `src/lem/app/tasks/where.py`, `src/lem/app/tasks/open.py`.
 
-   The tester's run 1 writes every test of criterion 1, the rows of the kept tests above
+   The tester's run 2 writes every test of criterion 1, the rows of the kept tests above
    included, since criterion 1 holds them all:
    - **C063**, at the open: one table test in `tests/unit/task/test_open.py`, beside
      `test_a_branch_origin_has_is_refused_before_the_task_is_written`, with the rows `main` (the
      base) and `release` (protected), each refused with the code `protected` and no folder
      `tasks/gift-note` after it. The workspace has no origin, so that origin's check cannot
-     refuse it first. Red on the base commit. Two mutation runs: the call in `open.recorded`
-     removed (the `main` row goes red), and the protected part of `own_branch` removed (the
-     `release` row goes red). The worktree's own refusal of the base (`where.named`) is the row
+     refuse it first. Red on the base commit: the first run takes `open.py` and `where.py`
+     back from the commit before the builder's `fix(task)` commit (`git -C WORKTREE checkout
+     BASE -- src/lem/app/tasks/open.py src/lem/app/tasks/where.py`), both rows go red, and
+     `git -C WORKTREE checkout HEAD -- FILE` puts each back. Two mutation runs on the builder's
+     code: the call in `open.recorded` removed (the `main` row goes red), and the protected part
+     of `own_branch` removed (the `release` row goes red). The worktree's own refusal of the base (`where.named`) is the row
      `main` of C065 below.
    - **C065, C066, C067**, the worktree, in a new file `tests/unit/task/test_worktree.py` over
      `lem.app.tasks.worktree.worktree` on a real repository (`tests/fakes/repo.py: RealRepo`),
@@ -154,8 +160,9 @@ The rows that kept tests may hold, each to be proven by its mutation run:
      mutation or the case until it goes red there.
 
    The tester writes no file of the application: a mutation run is a temporary edit that `git
-   checkout -- FILE` takes back before the next run, never a commit. The builder of task 1 runs
-   after the tester, so no mutation run meets its edit.
+   checkout -- FILE` takes back before the next run, never a commit. The tester's run 2 starts
+   after the builder of task 1 ended, so each mutation run breaks the code as it will land, and
+   no run meets an edit in progress.
 
 ## How it holds the load
 
