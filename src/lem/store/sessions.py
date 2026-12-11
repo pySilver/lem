@@ -51,7 +51,8 @@ def append(folder: Path, line: SessionLine) -> None:
 
 
 def logged(state: Path, agent: str | None = None) -> list[SessionLine]:
-    """Every session line of every task of the workspace, by the time each started."""
+    """Every session line of every task of the workspace, by the time each started; only the
+    lines of the agent `agent` when one is given."""
     folder = state / "tasks"
     if not folder.is_dir():
         return []

@@ -66,8 +66,9 @@ def written(folder: Path, page: Page) -> Path:
 
 
 def skill_found(checkout: Path) -> bool:
-    """Whether Claude Code, started with this process's environment, loads the skill
-    `plannotator-visual-explainer` in the repository of `checkout` (`adapters/claude_skill.py`,
-    the rule of `lem doctor`'s row)."""
+    """Whether the agent of the task's session, started with this process's environment, loads
+    the skill `plannotator-visual-explainer` in the repository of `checkout`: Claude Code by
+    `adapters/claude_skill.py`, the rule of `lem doctor`'s row, and Codex by its own inventory
+    (`app/skill_folder.py`)."""
     home = Path(os.environ.get("HOME") or Path.home())
     return skill_folder.found(os.environ, home, checkout).place is not None

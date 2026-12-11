@@ -1,8 +1,9 @@
 """The developer's Codex rule that lets Codex run `lem`.
 
 A Codex lead, planner or worker runs `lem` outside its sandbox only through this rule: a
-worker's `lem fence` inside the sandbox is refused as `worker-sandbox` with the same line
-(`lem.adapters.seat_profile`). The check reads the rule files of Codex's home without running
+worker's `lem fence` inside the sandbox is refused as `worker-sandbox`, whose fix names a plain
+`lem` call first, which the rule matches, and then this rule (`lem.adapters.seat_profile`). The
+check reads the rule files of Codex's home without running
 them, and Lem writes none of them: the row gives the line that adds the rule.
 """
 

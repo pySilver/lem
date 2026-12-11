@@ -67,14 +67,15 @@ the task until he answers it.
 Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills and three hooks
 (`hooks/codex.json`), each run by Lem's app:
 
-- **SessionStart**: puts the session on the task's record (`sessions.jsonl`, with `agent` codex
-  and the line's seat), says the one line when the plugin and the app are two versions, and after
-  a compaction gives the task's record and its `handoff.md` back. A subagent of the session puts
-no line there (the trial below).
+- **SessionStart**: starts the board server, puts the session on the task's record
+  (`sessions.jsonl`, with `agent` codex and the line's seat), says the one line when the plugin
+  and the app are two versions, and after a compaction gives the task's record and its
+  `handoff.md` back. A subagent of the session puts no line there (the trial below).
 - **UserPromptSubmit**: the correction hook (`claude-code/correction-hook.md`). In Codex it reads
   the turn's origin in the rollout: a turn the mailbox recipe queued is Lem's, and only a turn
   typed in the terminal is the owner's.
-- **PreToolUse** on the shell: the load fence (`claude-code/task-session.md`).
+- **PreToolUse** on the shell: the reach rule and the load fence (`claude-code/task-session.md`,
+  "The load fence").
 
 The plugin has no server and no hook that types into a pane. `lem session open` refuses a
 Codex seat while Codex lists no trusted SessionStart hook of `lem@lem` (`codex-plugin-missing`,
@@ -231,16 +232,8 @@ The criteria read of `lem-panel` runs on this session's family: `lem cast run-di
 
 ## Install the Codex plugin
 
-From a folder that holds a release of Lem and nothing else (its `.agents/plugins/marketplace.json`
-names it whole):
-
-```sh
-codex plugin marketplace add .
-codex plugin add lem@lem
-codex plugin list --marketplace lem --json
-```
-
-Then open `/hooks` in the Codex CLI and trust Lem's hooks there: an install grants no trust. Add
+Run the line of `lem doctor`'s row `Lem for Codex`: the marketplace at the tag of the release
+that `lem version` names, then `codex plugin add lem@lem`. Then open `/hooks` in the Codex CLI and trust Lem's hooks there: an install grants no trust. Add
 the `lem` rule above to his Codex rules, and the mailbox recipe's Codex side. `lem doctor` names
 each part that is missing.
 

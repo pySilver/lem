@@ -47,7 +47,8 @@ type Arguments = dict[str, object]
 def query(
     cwd: Path, environ: Mapping[str, str], method: str, arguments: Arguments
 ) -> bytes:
-    """The effective hook list. A stuck app-server must not hold the task lock."""
+    """The answer to one request `method` of a private app-server in `cwd`, after its
+    `initialize`. A stuck app-server must not hold the task lock."""
     with (
         subprocess.Popen(
             ("codex", "app-server", "--stdio"),

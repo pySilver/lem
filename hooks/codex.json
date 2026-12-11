@@ -39,7 +39,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "LEM_AGENT=codex /bin/sh \"$PLUGIN_ROOT/hooks/run\" load-fence",
+            "command": "LEM_AGENT=codex /bin/sh \"$PLUGIN_ROOT/hooks/run\" reach",
             "timeout": 5
           }
         ]
