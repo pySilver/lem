@@ -39,6 +39,10 @@ The last line of a landing ends with one more note that fails nothing: each sent
 words of a guide or `README.md` that the diff changes, and of a diff it cannot read every such
 sentence (`levels.sentences_named`, found through sentences.py; a guide that does not read leaves
 the note out).
+
+The entry times each level's child. A level's line ends with its time against its budget
+(`levels.BUDGETS`), a run of one level prints that after its child's `total:` line, and the last
+line of a full run or a landing names each level over its budget; that fails nothing.
 """
 
 import argparse
@@ -180,24 +184,29 @@ def run_in_child(name: str, args: list[str], stop: Stop) -> levels_module.Ended:
             for variable, value in os.environ.items()
             if not levels.secret_name(variable)
         }
+        started = time.monotonic()
         with subprocess.Popen(command, env=env) as child:
             stop.child = child
             # A stop that came while Popen started found no child to pass it on to.
             if stop.signum and not stop.passed:
                 stop.pass_on(child)
             code = child.wait()
+        seconds = time.monotonic() - started
         stop.child = None
-        return replace(levels.ended_of(name, root, code), untaken=untaken(root))
+        ended = levels.ended_of(name, root, code)
+        return replace(ended, untaken=untaken(root), seconds=seconds)
 
 
 def run_level(level: str, args: list[str]) -> int:
-    """Run one level that is not `full`; its child prints its own `total:` line."""
+    """Run one level that is not `full`; its child prints its own `total:` line, and the entry
+    prints the level's time against its budget after it, which fails nothing."""
     import levels
 
     with Stop().handling() as stop:
         ended = run_in_child(level, args, stop)
     if stop.signum:
         return stop.status()
+    print(levels.time_line(ended), flush=True)
     if ended.why == levels.NO_MARK and not ended.code:
         print("the test process exited before pytest returned", file=sys.stderr)
         return 1
