@@ -1,0 +1,136 @@
+"""The load fence reads the team's file by the rules of `lem settings show`, and fails open
+(`docs/plans/2026-12-11-team-settings-read-from-the-base-or-refused.md`, task 3; criterion 3).
+
+The hook runs as Claude Code runs it, the manifest's line through `hooks/run`, with a Bash event
+of a task's agent, on a machine that counts its test runs (`[load] slots = 1`), in a real
+repository whose main checkout is on `fix/x`, a branch whose own file lists `ls` as a test run.
+Where Lem refuses the read (no default of origin while `main` holds the file, or a blob of
+`main`'s file that git cannot read), the hook holds nothing: `ls -la` runs at once. Where the
+read is sound, the list of the newer copy of `main` holds a test run with its `lem fence -- `
+line; where the main checkout is on `main` and the developer deleted its file and did not commit
+the deletion, Lem is not set up there, and the hook holds nothing either.
+"""
+
+import json
+import sys
+from typing import TYPE_CHECKING
+
+from fakes.repo import RealRepo, run_git, write
+from hooks.claude_code import hooked
+from lem.kernel import folders
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+TEAM = ".lem/settings.toml"
+TEST = ".venv/bin/python -I -B tests"
+RUN = f"{TEST} --level unit"
+MAIN = '[branch]\nbase = "main"\n'
+LISTED = f'{MAIN}\n[checks]\ntests = ["{TEST}"]\n'
+# The file of `fix/x`: itself as the base, no topic, and `ls` as a test run.
+OWN = '[branch]\nbase = "fix/x"\n\n[flow]\ntopics = []\n\n[checks]\ntests = ["ls"]\n'
+LISTING = "ls -la"
+
+
+def loaded(folder: Path) -> Path:
+    """A `lem-hook` in `folder` that runs this checkout's hooks on a machine whose load average
+    of the last minute is low: the fence holds a call for the count of its places alone."""
+    folder.mkdir(parents=True, exist_ok=True)
+    hook = folder / "lem-hook"
+    code = (
+        "import os; os.getloadavg = lambda: (0.4, 0.0, 0.0); "
+        "from lem.hooks import main; main.main()"
+    )
+    hook.write_text(f"#!/bin/sh\nexec '{sys.executable}' -I -B -c '{code}' \"$@\"\n")
+    hook.chmod(0o755)
+    return hook
+
+
+def repository(folder: Path, team: str) -> RealRepo:
+    """A repository that uses this Lem, with the team's file `team` on `main`, pushed; origin
+    names no default branch, as after `git init`, `git remote add origin` and a push."""
+    repo = RealRepo.init(folder, {TEAM: team.encode()})
+    run_git(repo.checkout, "remote", "set-head", "origin", "--delete")
+    (repo.checkout / ".lem" / "state").mkdir(parents=True)
+    (repo.checkout / ".lem" / "state" / folders.MARKER).write_bytes(folders.FORM)
+    return repo
+
+
+def on_fix(repo: RealRepo, team: str) -> None:
+    """The main checkout on a new branch `fix/x` whose team's file is `team`, committed and in
+    the working tree."""
+    run_git(repo.checkout, "checkout", "--quiet", "-b", "fix/x")
+    write(repo.checkout, {TEAM: team.encode()})
+    run_git(repo.checkout, "commit", "--quiet", "--all", "--message", "fix: x")
+
+
+def bash(folder: Path, command: str) -> bytes:
+    """A PreToolUse event of a Bash call in `folder`."""
+    event = {
+        "session_id": "c0ffee",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": command, "description": "run it"},
+        "cwd": str(folder),
+        "agent_id": "a1",
+        "agent_type": "lem:lem-builder",
+    }
+    return json.dumps(event).encode()
+
+
+def fenced(tmp_path: Path, folder: Path, command: str) -> bytes:
+    """What the hook prints for `command` in `folder`, from a session of the task
+    `fix-the-login`, on a machine of one place for its test runs."""
+    home = tmp_path / "config" / "lem"
+    home.mkdir(parents=True, exist_ok=True)
+    (home / folders.MARKER).write_bytes(folders.FORM)
+    (home / "machine.toml").write_text("[load]\nslots = 1\n")
+    ran = hooked(
+        "load-fence",
+        bash(folder, command),
+        LEM_HOOK_BIN=str(loaded(tmp_path / "bin")),
+        XDG_CONFIG_HOME=str(tmp_path / "config"),
+    )
+    assert (ran.returncode, ran.stderr) == (0, b"")
+    return ran.stdout
+
+
+def test_with_no_default_of_origin_the_branchs_own_list_holds_no_call(
+    tmp_path: Path,
+) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    on_fix(repo, OWN)
+    assert fenced(tmp_path, repo.checkout, LISTING) == b""
+
+
+def test_a_blob_of_mains_file_that_git_cannot_read_holds_no_call(
+    tmp_path: Path,
+) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
+    blob = run_git(repo.checkout, "rev-parse", f"main:{TEAM}")
+    on_fix(repo, OWN)
+    (repo.checkout / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    assert fenced(tmp_path, repo.checkout, LISTING) == b""
+
+
+def test_the_list_of_the_newer_copy_of_main_holds_a_test_run(tmp_path: Path) -> None:
+    repo = repository(tmp_path / "repo", MAIN)
+    run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
+    repo.outside_commit("main", {TEAM: LISTED.encode()})
+    run_git(repo.checkout, "fetch", "--quiet", "origin")
+    on_fix(repo, OWN)
+    said = fenced(tmp_path, repo.checkout, RUN)
+    assert said, "the hook let the test run start"
+    decision = json.loads(said)["hookSpecificOutput"]
+    assert decision["permissionDecision"] == "deny"
+    assert f"`lem fence -- {RUN}`" in decision["permissionDecisionReason"]
+
+
+def test_a_deletion_of_the_file_on_main_not_committed_holds_no_call(
+    tmp_path: Path,
+) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
+    (repo.checkout / TEAM).unlink()
+    assert fenced(tmp_path, repo.checkout, RUN) == b""

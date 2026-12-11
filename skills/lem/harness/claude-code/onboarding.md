@@ -30,8 +30,11 @@ with `-R`, since the session may stand in another folder. Run each line alone:
 
 1. `git -C ROOT ls-remote --exit-code --heads origin BASE`. Exit 2 is an origin with no such branch
    (a new repository): `git -C ROOT push origin BASE`, once, and the answer says so.
-2. `git -C ROOT fetch origin BASE`; when origin's base moved since the branch was made, `git -C
-   ROOT rebase origin/BASE chore/lem-onboarding`.
+2. `git -C ROOT fetch origin`, with no branch named: a plain fetch records origin's default
+   branch (`refs/remotes/origin/HEAD`), which a repository made with `git init` and a push lacks,
+   and with no record of it every `lem` command refuses while `chore/lem-onboarding` holds the
+   team's file; `git fetch origin BASE` records none (git 2.55.0, 2026-12-11). When origin's base
+   moved since the branch was made, `git -C ROOT rebase origin/BASE chore/lem-onboarding`.
 3. `git -C ROOT push -u origin chore/lem-onboarding`.
 4. `gh pr create -R OWNER/NAME --base BASE --head chore/lem-onboarding --title "chore: set up Lem"
    --body-file FILE`, with FILE a short body in the onboarding's directory: the root, what was

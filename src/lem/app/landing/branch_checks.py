@@ -7,6 +7,8 @@ import msgspec
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
+from lem.ports.faults import Unanswered
+from lem.settings import base
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -49,11 +51,21 @@ def commands(git: Git, where: Path, tip: str) -> tuple[str, ...]:
     return parsed.checks.commands
 
 
+def based(git: Git, where: Path, world: World) -> tuple[str, ...]:
+    """The commands of origin's base; refused as the settings are when git cannot read its
+    team's file, so that no branch's commands run in the place of the base's."""
+    try:
+        return commands(git, where, world.base)
+    except Unanswered as failed:
+        named = world.rules.base
+        raise base.unread(f"origin/{named}", failed.said) from failed
+
+
 def gathered(git: Git, where: Path, world: World) -> World:
     """Use branch commands only when the checkout and the base both name no commands."""
     if world.rules.commands or world.tip is None:
         return world
     own = commands(git, where, world.tip)
-    if not own or commands(git, where, world.base):
+    if not own or based(git, where, world):
         return world
     return replace(world, rules=replace(world.rules, commands=own, own_checks=True))

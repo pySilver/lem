@@ -335,8 +335,8 @@ background and a wake-up from the board's server.
   at the least. The lead writes its call and the one sentence of why into the plan, its state and
   its report, and the owner may overrule a "no" at any time before the landing. The `[flow]`
   table is read from the main checkout's settings, also in a task's worktree (as the base branch's
-  commit has them while another branch is checked out there), so a branch cannot lift what guards
-  it, and a change that edits `.lem/settings.toml` at all, or puts the
+  newer commit, local or origin's, has them, unless the main checkout is on the base with an edit
+  not yet committed), so a branch cannot lift what guards it, and a change that edits `.lem/settings.toml` at all, or puts the
   machine's own `.lem/settings.local.toml` into git, is careful by the landing's own rule: the file is Lem's, it says who merges and where a task lands as well
   as what is careful and what the checks run, and a task rarely edits it.
 - **A task's backlog item leaves only with the item's whole work.** A task that holds an item

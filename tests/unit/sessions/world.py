@@ -7,6 +7,7 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from fakes.records import record
+from fakes.repo import run_git
 from lem.app.sessions.here import Here
 from lem.store import places, tasks
 from unit.sessions.terminal import CALLER, LookingTerminal, with_caller
@@ -25,8 +26,11 @@ def here_of(
     terminal: LookingTerminal | None = None,
     harness: FakeHarness | None = None,
 ) -> Here:
-    """A workspace in `checkout` with Lem set up, its home folder beside it."""
-    (checkout / ".git").mkdir(parents=True, exist_ok=True)
+    """A workspace in `checkout` with Lem set up, its home folder beside it; the checkout is an
+    empty repository on `main`, which git opens when the reader of the team's file asks it."""
+    if not (checkout / ".git").exists():
+        checkout.mkdir(parents=True, exist_ok=True)
+        run_git(checkout, "init", "--quiet", "--initial-branch=main")
     (checkout / ".lem").mkdir(exist_ok=True)
     places.state_of(checkout)
     git = ModelGit(checkout=checkout)

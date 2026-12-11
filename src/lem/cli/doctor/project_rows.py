@@ -20,7 +20,7 @@ from lem.adapters import claude_installs
 from lem.adapters.claude_checkouts import files_of, main_checkout, roots, table_of
 from lem.cli.doctor.mode_words import MEETS, SILENT, TO_AUTO, UNKNOWN
 from lem.cli.doctor.row import PROJECT, Row
-from lem.settings.load import settings_of
+from lem.settings.load import onboarded, settings_of
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
@@ -120,7 +120,7 @@ def fence_rows(look: Look) -> tuple[Row, ...]:
     """In a repository where Lem is set up: the starts of the test commands the load fence
     holds, or that the project names none; no row in another place."""
     root = main_checkout(look.folder)
-    if root is None or not (root / TEAM).is_file():
+    if root is None or not onboarded(root):
         return ()
     tests = settings_of(root, look.environ).settings.checks.tests
     listed = ", ".join(f"`{entry}`" for entry in tests)

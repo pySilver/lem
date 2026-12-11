@@ -5,6 +5,7 @@ import re
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from fakes.repo import run_git
 from lem.kernel import folders
 from lem.settings import load
 from lem.settings.places import HOME, LOCAL, MACHINE, TEAM
@@ -18,7 +19,9 @@ if TYPE_CHECKING:
 
 @dataclass(frozen=True, kw_only=True)
 class Given:
-    """A main checkout on `main` (its `.git` as git keeps it), and Lem's home folder."""
+    """A main checkout on `main`, a real repository with no commit, and Lem's home folder:
+    the reader of the team's file asks git for the base's committed file, and only a
+    repository git can open answers "not there", so that the working file counts."""
 
     root: Path
 
@@ -48,9 +51,9 @@ class Given:
         """Write each file the case names; `team` "" is an empty team's file."""
         if home is not None or machine is not None:
             folders.home_marked(self.home)
-        git = self.checkout / ".git"
-        git.mkdir(parents=True, exist_ok=True)
-        (git / "HEAD").write_text("ref: refs/heads/main\n")
+        if not (self.checkout / ".git").exists():
+            self.checkout.mkdir(parents=True, exist_ok=True)
+            run_git(self.checkout, "init", "--quiet", "--initial-branch=main")
         for path, text in (
             (self.checkout / TEAM, team),
             (self.checkout / LOCAL, local),

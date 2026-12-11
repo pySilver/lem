@@ -1,9 +1,9 @@
 """The `Git` port's first adapter: real `git`, one process for each call (the design's part 4).
 
-The port's seven parts are seven classes of seven methods or fewer (`git_cli_facts.py`,
-`git_cli_changes.py`, `git_cli_acts.py`, `git_cli_resolve.py`), joined here as the port joins
-them; how git runs, a stopped rebase and the names of files are modules of their own. The step
-`land-base` built it; it passes the port's whole contract on real git
+The port's parts are classes of seven methods or fewer (`git_cli_facts.py`,
+`git_cli_changes.py`, `git_cli_refs.py`, `git_cli_acts.py`, `git_cli_resolve.py`), joined here
+as the port joins them; how git runs, a stopped rebase and the names of files are modules of
+their own. The step `land-base` built it; it passes the port's whole contract on real git
 (`tests/contract/test_git.py`).
 """
 
@@ -12,13 +12,18 @@ from typing import TYPE_CHECKING
 from lem.adapters.git_cli_acts import Branches, Rewrite
 from lem.adapters.git_cli_changes import Changes
 from lem.adapters.git_cli_facts import History, Places
+from lem.adapters.git_cli_refs import Refs
 from lem.adapters.git_cli_resolve import Resolve
 
 if TYPE_CHECKING:
     from lem.ports.place import Place
 
 
-class Facts(History, Places, Changes):
+class Checkouts(Places, Refs):
+    """The facts of the checkouts, and of their refs."""
+
+
+class Facts(History, Checkouts, Changes):
     """Every fact."""
 
 

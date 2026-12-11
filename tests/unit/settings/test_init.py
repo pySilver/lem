@@ -35,10 +35,8 @@ def repository(
         run_git(repo.checkout, "remote", "remove", "origin")
     else:
         run_git(repo.checkout, "remote", "set-url", "origin", url)
-    if head and url is not None:
-        remotes = repo.checkout / ".git" / "refs" / "remotes" / "origin"
-        remotes.mkdir(parents=True, exist_ok=True)
-        (remotes / "HEAD").write_text("ref: refs/remotes/origin/main\n")
+    if not head and url is not None:
+        run_git(repo.checkout, "remote", "set-head", "origin", "--delete")
     return repo
 
 

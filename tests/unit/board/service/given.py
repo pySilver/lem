@@ -8,6 +8,7 @@ from typing import TYPE_CHECKING
 from starlette.testclient import TestClient
 
 from fakes.records import MOMENT
+from fakes.repo import run_git
 from lem.board import app, install, workspaces
 from lem.board.facts import Facts
 from lem.board.serving import Serving
@@ -49,8 +50,10 @@ class Board:
 
 
 def workspace_at(folder: Path) -> Path:
-    """A main checkout where Lem is set up."""
-    (folder / ".git").mkdir(parents=True)
+    """A main checkout where Lem is set up: an empty repository on `main`, which git opens
+    when the reader of the team's file asks it."""
+    folder.mkdir(parents=True)
+    run_git(folder, "init", "--quiet", "--initial-branch=main")
     (folder / ".lem").mkdir()
     return folder
 
