@@ -11,6 +11,8 @@ Size: full, because it changes the merge, the owner's decisions and his approval
    2. Its session runs `lem land merge gift-note-in-export --by owner --tip 4f2a91c`, with no proof.
    3. Lem refuses it: the refusal says that the merge needs his typed words or his reply, and that the session asks him when it has neither.
    4. The pull request stays open, no approval of his is kept, and the merge waits for him as before.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_refused.py::test_criterion_1_his_merge_with_no_proof_of_his_word_merges_nothing` in `tests/unit/landing/test_owner_word_refused.py` `tests/unit/landing/owner_word.py`
+   - test: `.venv/bin/python -I -B tests --level model tests/model/test_merge.py::test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word` in `tests/model/test_merge.py`
 2. One whole sentence that the owner typed in the session proves a merge in his name, and the merged pull request shows his whole message.
    1. The pull request of gift-note-in-export was proposed at 10:00.
    2. At 10:20 the owner types "ok, merge it please" in the task's session.
@@ -18,6 +20,7 @@ Size: full, because it changes the merge, the owner's decisions and his approval
    4. Lem merges it; the task's record, the merged pull request's text and the merge commit say that the owner typed "ok, merge it please" at 10:20.
    5. A part of a sentence does not count: `--typed "merge it"` from "ok, merge it please", or from "please don't merge it yet", is refused.
    6. Lem does not read what a sentence means, so the quote and his whole message show on the pull request, where a wrong quote is plain to see.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_shows` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 3. In a task's session, a merge in the owner's name needs words from a message he typed after the pull request was proposed; a word he gave before it does not count.
    1. The owner opened gift-note-in-export at 9:00 with "merge it when it is green".
    2. The owner typed "yes" at 9:40, to a question about the criteria.
@@ -25,42 +28,57 @@ Size: full, because it changes the merge, the owner's decisions and his approval
    4. The session runs the merge with `--typed "yes"`, then with `--typed "merge it when it is green"`.
    5. Lem refuses both: the why says that no message of his after 10:00 holds those words, and nothing is merged.
    6. The merge waits for his word as in criterion 1, and the question to him says that his earlier word came before the pull request; it costs him one more answer.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_3_words_he_typed_before_the_proposal_do_not_count` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 4. The owner's reply to Lem's merge question in the task's Inbox thread proves a merge in his name only when it picks Merge, and the merged pull request shows his reply and its time; a reply that picks another option, an agent's message, or a reply in another thread does not.
    1. Lem asked the owner in the thread of gift-note-in-export whether to merge it.
    2. He replied "Merge" from his phone at 10:30, as message msg_01.
    3. The session runs the merge with `--reply msg_01`; Lem merges it, and the pull request says that the owner replied "Merge" at 10:30.
    4. The same command with the id of his reply "Wait", of an agent's message in that thread, or of his reply in the thread of another task, is refused.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_shows` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/plannotator.py` `tests/fakes/owner_turns.py`
 5. In a session that holds no task, which is where the owner gives standing orders, a standing word that he typed there proves each later merge in his name from that session until it ends, and each merge shows that word as a standing word.
    1. At 22:45 the owner types in the maintaining session "You are in charge now. Monitor the board for merges and approve in my name."
    2. At 23:35 that session runs `lem land merge suite-settings-source --by owner --tip 50040a6 --typed "Monitor the board for merges and approve in my name"`.
    3. Lem merges it; the record, the merged pull request's text and the merge commit show his whole message of 22:45 as the standing word it merged on.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 6. When the review stops a pull request and asks the owner, his "merge anyway" counts only when he typed it or replied with it after the stop.
    1. The review's stop of gift-note-in-export waits for the owner's answer.
    2. `lem land answer gift-note-in-export --round 3 merge` with no proof, or with words he typed before the stop, is refused, and nothing is merged.
    3. With his typed or replied word it merges with the review's findings filed, as today, and the pull request shows his words.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_refused.py::test_criterion_6_his_merge_anyway_with_no_proof_keeps_no_answer` in `tests/unit/landing/test_owner_word_refused.py` `tests/unit/landing/owner_word.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_proof.py::test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop` in `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 7. When Lem stops a task for the owner's decision, the stop ends only with his words given after it, and the decision keeps those words.
    1. Lem's circuit breaker 1 stopped gift-note-in-export at 11:00 and waits for the owner's decision.
    2. The session runs `lem decisions log gift-note-in-export --by owner --breaker 1 --what "the export's column" --chose "drop the column"` with no proof: Lem refuses it, and the task stays stopped.
    3. The owner types "drop the column" at 11:10; the same command with `--typed "drop the column"` ends the stop, and the decision, in the pull request's list too, shows it as the owner's with his words.
    4. With words he typed at 10:50, before the stop, it is refused.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions.py::test_criterion_7_his_decision_on_a_breaker_with_no_proof_ends_no_stop` in `tests/unit/owner/test_owner_word_decisions.py` `tests/unit/owner/word_world.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_decision` in `tests/unit/owner/test_owner_word_decisions_proof.py` `tests/unit/owner/test_owner_word_decisions.py` `tests/unit/owner/word_world.py` `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 8. The owner's yes to a task's criteria counts only when Lem asked him for it and he answered after it asked.
    1. Lem asked the owner at 12:00 to approve the criteria of gift-note-in-export.
    2. `lem criteria approve gift-note-in-export --file PLAN` with no proof is refused.
    3. He types "yes" at 12:05; the approval with `--typed "yes"` goes through.
    4. When Lem did not ask him, an approval in his name is refused whatever proof it gives, and the fix is to ask him first.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions.py::test_criterion_8_his_yes_to_the_criteria_with_no_proof_approves_nothing` in `tests/unit/owner/test_owner_word_decisions.py` `tests/unit/owner/word_world.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_8_his_yes_counts_only_after_lem_asked_him` in `tests/unit/owner/test_owner_word_decisions_proof.py` `tests/unit/owner/test_owner_word_decisions.py` `tests/unit/owner/word_world.py` `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 9. My No to the criteria, and my answer to any question of the task, need the same proof as my yes: with no proof Lem refuses them, and with my typed or replied word Lem records them.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions.py::test_criterion_9_his_no_and_his_answers_need_his_typed_words_or_record_nothing` in `tests/unit/owner/test_owner_word_decisions.py` `tests/unit/owner/word_world.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision` in `tests/unit/owner/test_owner_word_decisions_proof.py` `tests/unit/owner/test_owner_word_decisions.py` `tests/unit/owner/word_world.py` `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions_proof.py::test_criterion_9_lems_line_for_his_own_words_on_a_page_takes_them` in `tests/unit/owner/test_owner_word_decisions_proof.py` `tests/unit/owner/test_owner_word_decisions.py` `tests/unit/owner/word_world.py` `tests/unit/landing/test_owner_word_proof.py` `tests/unit/landing/owner_word.py` `tests/fakes/owner_turns.py`
 10. Merges and approvals that Lem makes by its own rules need no proof of the owner's word and ask him nothing new, and a merged pull request and its merge commit say in plain words which rule merged it.
    1. The merge agent's merge, the server's merge of an approval the owner gave earlier, a merge Lem tries again after a first try whose answer from GitHub was lost, on the owner's word that stands, and the approvals Lem makes itself (after the personas' read, for a task that goes alone, and on the fast track) work as before, where the repository's settings let Lem merge.
    2. The merged pull request of such a task says, for example, "merged by Lem: the merge agent's read says merge", or "merged by Lem on the owner's approval: 'ok, merge it please', typed at 10:20 UTC".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_word_refused.py::test_criterion_10_a_merge_by_lems_own_rule_needs_no_proof_and_names_its_rule` in `tests/unit/landing/test_owner_word_refused.py` `tests/unit/landing/owner_word.py`
 11. In a task's session, no agent can push or merge on GitHub by itself, and Lem pushes the task's branch itself.
    1. A builder's or the lead's `git -C /repo/.lem/worktrees/gift-note-in-export push origin fix/gift-note`, `gh pr merge 412` or a `gh api` call that writes (a method `POST`, `PUT`, `PATCH` or `DELETE`, also the `POST` that `gh` takes for a REST call with a field, or a GraphQL `mutation`) is refused with a reason that names the act and says that Lem pushes and merges the task's branch itself; a read such as `gh api graphql -f query='query { viewer { login } }'` goes through.
    2. `lem land propose` still pushes the task's branch, also the commits of a repair after the review.
    3. The owner's own push from his own terminal, outside the agents of a task's session, is not checked.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_criterion_11_no_agent_pushes_or_merges_on_github_and_a_read_goes_through` in `tests/unit/hooks/test_reach.py` `tests/unit/hooks/reach_world.py`
 12. In a task's session, no agent edits a file of the main checkout or of another task's worktree with an edit tool.
    1. The task gift-note-in-export has the worktree `/repo/.lem/worktrees/gift-note-in-export` and the task directory `/repo/.lem/state/tasks/gift-note-in-export`.
    2. An edit of `/repo/src/shop/export.py`, or of `/repo/.lem/worktrees/invoice-dates/a.py`, by Edit, Write, MultiEdit or NotebookEdit, is refused with a reason that names the file and the task's worktree.
    3. An edit of a file in its own worktree, in its own task directory, or outside the repository goes through, but for Lem's own records in the task directory: an edit of `/repo/.lem/state/tasks/gift-note-in-export/task.json`, of a `.jsonl` journal or of a `.lock` file there is refused, since only `lem` writes them.
    4. A file that a shell command writes (`sed -i`, `cat >`) is not checked, and the docs say so.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records` in `tests/unit/hooks/test_reach.py` `tests/unit/hooks/reach_world.py`
 13. In a task's session, a git command that changes a repository runs only in the task's own worktree and only on the task's own branch, tag and worktree.
    1. A bare `git commit -m x` in the main checkout `/repo`, and `git -C /repo/.lem/worktrees/invoice-dates checkout main`, are refused.
    2. In the task's own worktree, `git -C /repo/.lem/worktrees/gift-note-in-export branch -D my-feature`, `branch -f main HEAD`, `tag -d v1.2` and `worktree remove /repo/.lem/worktrees/invoice-dates` are refused, since branches, tags and worktrees are shared with the main checkout.
@@ -68,14 +86,22 @@ Size: full, because it changes the merge, the owner's decisions and his approval
    4. `git -C /repo/.lem/worktrees/gift-note-in-export commit -m x`, `cd /repo/.lem/worktrees/gift-note-in-export && git commit -m x`, a bare `git commit -m x` when the shell already stands in that worktree, and `git -C /repo status` go through.
    5. `git -C /repo/.lem/worktrees/gift-note-in-export fetch origin` and `git -C /repo/.lem/worktrees/gift-note-in-export rebase origin/main`, which change only origin's copies and the task's own branch, go through.
    6. `git stash` in any form is refused, since every worktree shares one stash and a `stash pop` can take another task's changes; the refusal names a commit on the task's branch in its place.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs` in `tests/unit/hooks/test_reach.py` `tests/unit/hooks/reach_world.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_update_refs.py::test_criterion_13_the_hook_refuses_a_rebase_or_pull_that_moves_a_second_branch` in `tests/contract/test_update_refs.py` `tests/unit/hooks/reach_world.py`
 14. A builder can never merge or decide in the owner's name, even when it gives his words as proof, and also when the guard has an error of its own; the one case it cannot cover is Claude Code's time limit of criterion 15: a builder's `lem land merge gift-note-in-export --by owner --tip 4f2a91c --typed "ok, merge it please"` is refused.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py::test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name` in `tests/unit/hooks/test_reach.py` `tests/unit/hooks/reach_world.py`
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_reach_faults.py::test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_fails` in `tests/hooks/test_reach_faults.py` `tests/hooks/test_manifest.py` `tests/hooks/claude_code.py`
 15. When nothing needs a check, the owner sees no change, and when the guard itself fails, a call that is not a builder's command in the owner's name goes through and Lem shows a warning.
    1. A Bash call in a task's session starts one hook process, as today, and a session that holds no task starts none.
    2. The reach check of a builder's call fails with an error of its own.
    3. The call runs, and the owner and the agent see a warning that the guard did not run.
    4. When Claude Code stops the hook at its time limit, no warning shows, since Claude Code ends the hook before it can answer; that is the one case where a builder's command in the owner's name is not refused, and the docs say so.
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_reach_faults.py::test_criterion_15_when_the_guard_fails_another_call_runs_with_a_warning` in `tests/hooks/test_reach_faults.py` `tests/hooks/test_manifest.py` `tests/hooks/claude_code.py`
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags` in `tests/hooks/test_manifest.py`
 16. A hook of Lem imports only the standard library and Lem's hook package, and a check fails when one imports more.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_hooks_imports.py` in `tests/unit/core/test_hooks_imports.py`
 17. The stage texts and the builder's rules tell each agent which proof a command in the owner's name takes and what the hook refuses, and each refusal says in plain words what was refused and what to do next.
+   - no test: a sentence of the stage texts, the builder's rules and the docs, which plan task 5 wrote; each refusal's code and fix are asserted in the tests of criteria 1, 3, 4, 7, 8, 9 and 14
 
 ## How it works
 
