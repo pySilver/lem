@@ -139,7 +139,8 @@ WHOLE = MappingProxyType({WORKTREE: WORKTREES, TAG: TAGS})
 
 
 def changes(sub: str, args: Args) -> bool:
-    """Whether `git branch`, `git tag` or `git worktree` with `args` changes something."""
+    """Whether `git branch`, `git fetch`, `git tag` or `git worktree` with `args` changes
+    something: a `fetch` only with a refspec that writes a local ref."""
     if sub == BRANCH:
         return branch_names(args) is not None
     if sub == FETCH:

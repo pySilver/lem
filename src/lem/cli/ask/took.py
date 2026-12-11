@@ -171,5 +171,8 @@ COMMAND = click.Command(
         ),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
-    help="Take the owner's answer to a task's ask: from a page, the Inbox, or his typed words.",
+    help=(
+        "Take the owner's answer to a task's ask: from the Inbox, or his words, typed or kept "
+        "from a page."
+    ),
 )

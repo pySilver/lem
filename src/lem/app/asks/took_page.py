@@ -1,6 +1,7 @@
-"""`lem ask took SLUG --ask ID --page N --end FILE`: the end of the page `N` an ask opened, which
-`lem ask page` gives when its page ends with a decision
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
+"""The end of the page `N` an ask opened, which `lem ask page` reads in Lem's own process when
+its page ends with a decision (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer,
+wherever it comes from"); `lem ask took --page N --end FILE`, an end from a file the caller
+names, is refused (`cli/ask/took.py`).
 
 A page of questions is read by its own list of keys (`page_took.py`); the criteria's page by the
 criteria's rule (`criteria_took.py`), with his pick and his note kept on the page in the write of

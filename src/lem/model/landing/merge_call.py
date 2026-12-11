@@ -89,10 +89,11 @@ def squash_body(record: Record, world: World, intent: MergeIntent) -> str:
 
 
 def merging(record: Record, world: World, asked: Asked, tip: Sha) -> Merging:
-    """The call `asked` for of the proposed `tip`: its intent, and a squash with the
-    report's subject and a body that lists the task's decisions and names the task, with the
-    line of a merge on a base a safe read covered between, and a feature's parts; or a rebase
-    that keeps the branch's commits."""
+    """The call `asked` for of the proposed `tip`: its intent, with the owner's word it goes
+    on (`word_of`), and a squash with the report's subject and a body that lists the task's
+    decisions and the line of who gave the merge its word and names the task, with the line of
+    a merge on a base a safe read covered between, and a feature's parts; or a rebase that
+    keeps the branch's commits."""
     # The merge requires an open pull request before it builds the call.
     event = world.pull.queue_event if world.pull else None  # pragma: no mutate
     before = event.id if event else ""

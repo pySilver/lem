@@ -10,7 +10,8 @@
                      may reach, and the load fence of its test runs, in one process
 
 `hooks/run` starts it with the hook's event on stdin, and passes its output on only when it
-exited 0: a hook that fails says nothing and never fails the session. A selector's module is
+exited 0: a hook that fails never fails the session, and says nothing but for `reach`, whose
+fault `hooks/run` answers with its own text match and warning. A selector's module is
 imported only when it runs. When the plugin Claude Code loaded (`CLAUDE_PLUGIN_ROOT`) and this app
 are two versions, every selector but `session-start` and `reach` does nothing and says nothing,
 `session-start` says the one line that names the half behind, and `reach` answers as it answers a

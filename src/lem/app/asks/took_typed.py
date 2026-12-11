@@ -1,7 +1,8 @@
-"""`lem ask took SLUG --typed "HIS WORDS" --question ASK/N [--reply REPLY_ID]`: the owner's words
-as the answer to the question `N` of the ask `ASK`, typed in the terminal, or written in an Inbox
-reply with no pick, which the session read as that answer
-(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
+"""`lem ask took SLUG --typed "HIS WORDS" --question ASK/N [--reply REPLY_ID | --from-page]`: the
+owner's words as the answer to the question `N` of the ask `ASK`, typed in the terminal, written
+in an Inbox reply with no pick, or left on a page of Lem's, which the session read as that answer
+(`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from"). The
+command line checks the proof of his word before this take (`cli/ask/took.py`).
 
 Words that are an option's label, its spaces and its case aside, record that pick. The first
 answer is recorded with what it owes: the withdrawal of the question in the Inbox and the stop of
