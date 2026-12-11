@@ -65,8 +65,12 @@ agent and is selected, the phase its task is in now (`phase`) and the one it ope
 followed when its signs read (never the guard's status message), and for a live session its signs of work from Claude Code's own files
 (the harness's reader, `adapters/claude_signs.py`): `sign`, the time of the newest turn of its main thread or a subagent, `shell`,
 whether a shell command of it runs, `signs`, whether the two could be read, `turn`, whether
-the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be told (null), and
-`ended`, the time that turn ended (null while it runs or when it cannot be told).
+the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be told (null),
+`ended`, the time that turn ended (null while it runs or when it cannot be told), `limit`, the
+plan's usage limit that ended that turn (Claude Code's 429 record: its moment, and the model its
+words name or null; null for any other turn), `api_error`, whether an API error ended that turn,
+the limit's or another, and `waits` and `next_try`, since when the session waits for the plan
+limit and the next try of that wait (null when it does not wait).
 
 `lem session close-job [--session ID]` closes the session of a scheduled night, retro or scan,
 which no task owns, with the same wait and the same `--undoable`. In a repository it refuses the id of a task's session,
@@ -174,9 +178,16 @@ idle agent took a turn within 15 s each time, five sends in two sessions, two of
 two minutes idle, with no `--socket` too (`agtermctl` finds the app's socket itself), and `ID:left`
 reached a session with no split. The line arrived as `[agterm mailbox, not a peer chat message]
 from outside agterm:` and its body, marked "NOT user input". So the session reads the files and
-never the line. A wake reaches an agent only through the mailbox chat's waiter, a hook of the
+never the line. `lem: SLUG limit` the server's wait for the plan limit sends itself, with the same
+`msg send` to `ID:left`, to a session in any window of this Mac's own sessions. A wake reaches an agent only through the mailbox chat's waiter, a hook of the
 owner's home settings (`mailbox-chat.py claude-hook`): the mailbox chat is a required tool of Lem,
-and `lem doctor`'s row for it says so. A line reaches the agent only when its turn ends, since the
+and `lem doctor`'s row for it says so. A turn that ended on an API error, the 429 of the plan
+limit too, runs Claude Code's `StopFailure` hooks instead of its `Stop` hooks, so the waiter wakes
+such a pane only with a `StopFailure` entry of `mailbox-chat.py claude-hook` in the owner's
+settings: with it, two mails woke a pane after a 429 within a second each (the probe of
+2026-12-11, Claude Code 2.1.345, task plan-limit-waits-and-wakes-in-place). Lem never writes that
+entry; `lem doctor`'s row names it when it is missing, with the block to add, and fails until it
+is there. Without it the mail waits in the pane's mailbox and the pane does not wake. A line reaches the agent only when its turn ends, since the
 waiter keeps mail while a turn is busy (`mailbox-chat.py`, `Waiter.loop`, read 2026-11-22): a
 `replaced` line ends no turn that runs, and the old pane closes itself when that turn ends. Mail is kept in memory only,
 so a pane that was restarted has lost it; a wake nobody took shows on the board after 10 minutes,

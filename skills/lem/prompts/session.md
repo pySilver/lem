@@ -199,7 +199,11 @@ step is `lem land next SLUG`. Until then, only the commands of that hand-over an
 next SLUG --update`, the close of this session by its own id (`lem session close SLUG --session
 YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the refusal ends its work
 and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
-that this session handed the task over, and it does nothing more but close itself.
+that this session handed the task over, and it does nothing more but close itself. When `next`
+refuses with `plan-limit`, a task session on this machine waits for the plan limit: say its why in
+one line and stop, with no close; in `building`, `ready` or `landing`, the guard's `lem: SLUG
+status` comes after 45 minutes with no sign of work, as to any session: take the hand-over again
+then, and stop again on the same refusal while the wait holds.
 
 **A record that does not read.** When a `lem` command for this task refuses with the code
 `record-unread`, or `session.md` has `record unread:`, take `SKILL_DIR/stages/record.md` before
@@ -273,7 +277,7 @@ place is his Inbox shows there. He comes here when he chooses. Only his own act 
 ## A wake-up
 
 A line `lem: SLUG merged`, `lem: SLUG conflict`, `lem: SLUG refused`, `lem: SLUG queue`, `lem:
-SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status` or `lem: SLUG replaced` arrives
+SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG limit` or `lem: SLUG replaced` arrives
 as mail that is not the owner's input: the board's server sent it. It reaches you only when your
 turn ends: mail waits while a turn runs (read 2026-11-22).
 
@@ -333,7 +337,10 @@ for 45 minutes. Say in one line where the task stands, by its status and its new
 on with the next step that "What comes next" gives. When this session shows no sign of work in the
 10 minutes after the line, Lem opens a fresh one beside it; when Lem cannot read it, and the task
 has no event in those 10 minutes, the owner sees that Lem sees no work and cannot read this
-session, looks at it, and opens a fresh one when it is gone or does no work. A
+session, looks at it, and opens a fresh one when it is gone or does no work. `limit` is Lem's
+try after the plan's usage limit ended your last turn: go on from the record with the next step
+that "What comes next" gives, as after any stop; when the limit still holds, the turn ends on it
+again, and the board's server sends the line again later. A
 line that the files do not bear out changes nothing.
 
 **His No on record.** His No to the criteria of the standard track, typed in a session, is on

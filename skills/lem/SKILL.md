@@ -95,7 +95,7 @@ task for its own part. It also wakes a task's session for a pull request that be
 It gives a queued task its turn when the tasks it waits for landed or were answered, or in an
 autonomous task were dropped. It opens or wakes the queued task's session only when no checks or
 test runs Lem started, of any repository, wait on this machine for a place, for the load or for
-the gap between landing starts. It shows a task whose session is gone as "no session" for the owner.
+the gap between landing starts, and no task session waits for the plan limit (below). It shows a task whose session is gone as "no session" for the owner.
 It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
 shell command, no event of the task): after 45 minutes it sends that session `lem: SLUG status`, 10
@@ -107,7 +107,20 @@ it sends the same line, and 10 minutes later with still no event it logs the sto
 you" shows as a `stopped` row that says Lem sees no work and cannot read the session, never that
 the session stopped: it may still work. It opens no fresh session for it; the owner looks at the
 session first, and his click on the row opens one (his answer, 2026-11-22). While a logged stop stands, it restarts
-nothing. It never types into a session, decides, or closes one.
+nothing.
+A task session whose newest turn ended on the plan's usage limit waits in its own pane, in any
+status of its task, and the guard sends it nothing and opens no fresh session for it. While such a
+pane waits in any window of this machine (the record `plan-limit.json` in Lem's home folder, which
+the server writes at each look), every open that Lem starts by itself waits, for any task of any
+repository: the queue's turn, a wake of a task with no live session, the guard's fresh session
+(the first look after the wait takes it), the hand-over after a release of Lem and the night's
+opens; `lem session open` refuses the whys `queue`, `merged`, `conflict`, `refused`, `sync`,
+`night` and `update` with the code `plan-limit`, and the owner's opens and a hand-over's pass. Every 15 minutes,
+or at once when a session on this machine gets a reply from the model a pane waits for, the server
+sends the line `lem: SLUG limit` as mail to one waiting pane, the one whose own last try, or else
+its limit, is oldest; when the turn that line began ends with no limit and no API error, it sends
+the line to each other pane that waits for that model, and their wait ends (the owner's criteria,
+2026-12-11). It never types into a session, decides, or closes one.
 
 Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the
 board's server takes `merged`, the merge for a read that says merge or the owner's merge that
@@ -177,7 +190,7 @@ named means that session's task, as "When his words could mean two things" below
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
 | `init` | onboarding: checks the machine, examines the project, interviews the owner, writes the settings and the draft profiles | `stages/init.md` |
 | `night` | unattended: opens the smallest backlog item, or N one after another (`/lem night N`), each in its own session that runs it without the owner to its pull request, and opens nothing while another task builds; never an item of the reviewer's that the owner did not start. Where the project's `AGENTS.md` says its night proposes, it writes proposals for the morning's reviewer. Its session closes itself at its end | `stages/night.md` |
-| `scan` | Lem's one read across repositories, unattended or by hand, in any folder: one scan at a time on this Mac reads the task sessions of every repository Lem knows here since its last scan, and files what came back as one proposal for its cause in the repository that owns it; a fresh reviewer refutes the weak ones and files the rest as items, the owner gets one message, and the rest stays in the scan's report in Lem's home folder. Its session closes itself at its end | `stages/scan.md` |
+| `scan` | Lem's read across repositories, unattended or by hand, in any folder: one scan at a time on this Mac reads the task sessions of every repository Lem knows here since its last scan, and files what came back as one proposal for its cause in the repository that owns it; a fresh reviewer refutes the weak ones and files the rest as items, the owner gets one message, and the rest stays in the scan's report in Lem's home folder. Its session closes itself at its end | `stages/scan.md` |
 | bare `/lem`, `status` | the one list of what waits for the owner, at once: `lem waiting` writes one line for each thing that waits, in the board's order, with the task, what waits and the session, the Inbox thread or the pull request where he answers it, and a line when the sessions or the forge are not known; the session says those lines as they are and writes nothing of its own. `status` says the same lines, then what builds and what ended today | `stages/status.md` |
 | a reviewer's item, his word to drop it | `lem proposals drop PATH` drops it from the backlog for good; `/lem new PATH` starts a task from it instead | `stages/status.md`, "A reviewer's item" |
 | `serve` | the board's server: `lem serve ensure` starts it when none runs, and you say where the board is, its `url`, and its `tailscale` address when the door is open | `stages/status.md`, "The board's server" |
@@ -384,7 +397,7 @@ acts next and the phase of the task's session:
 
 | Status | Means | Who acts |
 | --- | --- | --- |
-| `queued` | the ask is written and nothing builds it: it needs the result of the task it is queued after, or the owner's words put it after that task | the board's server opens or wakes its session when its dependencies end and no checks or test runs wait on this machine; for a dropped dependency, "Waits for you" names "start SLUG now" and `/lem drop SLUG`, or the autonomous task's session decides after its turn |
+| `queued` | the ask is written and nothing builds it: it needs the result of the task it is queued after, or the owner's words put it after that task | the board's server opens or wakes its session when its dependencies end, no checks or test runs wait on this machine and no task session waits for the plan limit; for a dropped dependency, "Waits for you" names "start SLUG now" and `/lem drop SLUG`, or the autonomous task's session decides after its turn |
 | `shaping` | its session reads the request: an investigation, the interview, the criteria | the task's session |
 | `building` | a lead plans or builds, or the fast track's builder works | the task's session |
 | `planned` | the plan is committed and nothing builds it: the plan talk runs, or the owner reads the plan | the defender, or the owner |
