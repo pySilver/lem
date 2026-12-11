@@ -1,0 +1,159 @@
+# The correction hook and the load fence have their tests
+
+careful: yes, because the tests hold topic 3 ("A developer's typed messages leave the machine without his yes") and topic 11 ("The correction hook breaks the developer's session"), and a new test that cannot fail lowers the bar of topic 1 ("A pull request says green when it should not").
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each rule of the correction hook and the load fence has a test that fails when the rule breaks: only `collect = true`, the boolean, in `machine.toml` lets Lem collect the owner's typed words; `collect = "yes"` collects none, and the test goes red when a value that is not the boolean true counts as his yes.
+
+## How it works
+
+Area 9 of the merged list has nineteen rows, C140 to C158, and the input X072. The feature
+branch at 91630d727 holds ten of them whole. The other ten get a new test, or a new case in a test
+that is there. Each "kept" test was read against a one-line break of its rule, and goes red on it
+(the read of 2026-12-11, in the task directory as the lead's map; one break run, the others read
+from the code).
+
+| Row | The rule | Held by |
+| --- | --- | --- |
+| C140 | only `collect = true`, the boolean, says yes | kept: `tests/hooks/test_machine_yes.py::test_the_hook_and_the_app_say_yes_to_the_same_machine_files` (its row `collect = 'yes'` gives no), `tests/unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem` (`collect = 1`) |
+| C141 | consent only from `machine.toml` in a marked home | kept: `tests/hooks/test_corrections.py::test_nothing_is_handed_on_without_the_machines_yes_or_where_lem_0_3_keeps_its_files`, `::test_the_repositorys_team_and_local_yes_do_not_start_the_hook_worker`, `::test_a_machine_file_main_would_refuse_says_no` |
+| C142 | the worker reads the consent again | kept: `tests/unit/addons/flow/test_corrections.py::test_with_no_yes_of_the_machine_nothing_is_sent_and_the_words_leave_no_file` |
+| C143 | the worker sends nothing when the worktree left the repository | partial: the kept cases remove only the team file; new case, task 1 |
+| C144 | an empty, slash or machine prompt is not handed on | kept: `tests/unit/sessions/test_hook_rules.py::test_a_correction_is_words_the_owner_typed` |
+| C145 | a turn of machine origin is never sent | kept: `tests/unit/addons/flow/test_corrections_turn.py::test_a_prompt_no_person_typed_goes_nowhere` |
+| C146 | the worker refuses an arbitrary or linked hand-off path | partial: no case puts a link in the real waiting folder; new case, task 1 |
+| C147 | the hand-off file is exclusive, mode 0600, no link followed | partial: only the mode is checked; new case, task 1 |
+| C148 | a failed worker start removes the file and frees the claim | kept: `tests/hooks/test_corrections.py::test_a_worker_that_cannot_start_leaves_no_words_and_no_claim` |
+| C149 | one message is claimed once | kept: `tests/hooks/test_corrections.py::test_a_hook_registered_twice_judges_each_message_once` (a guard of `docs/rulings/history.md`), `::test_a_claim_older_than_its_time_gives_way`, `::test_claims_distinguish_the_session_and_prompt_and_skip_an_unknown_session` |
+| C150 | stdin: a whole event needs no end of file; no event at the deadline | none; new, task 2 |
+| C151 | the hook returns at once; the worker is detached | none that can fail; new, task 1 |
+| C152 | no key, or a request over 32,000 bytes, makes no HTTP call | kept: `tests/unit/addons/flow/test_corrections.py::test_a_low_score_queues_nothing_and_a_message_too_long_for_jev_is_queued_unjudged`, `::test_a_failure_of_jev_is_a_line_of_the_log_and_the_list_counts_it_first` |
+| C153 | only the agreed fields go out; a 500 or a time-out is a log line | partial: the `state` is checked, the top-level and `questions` keys and a time-out are not; new, task 4 |
+| C154 | the real `hooks/run` exits 0 and passes output only after exit 0 | kept: `tests/hooks/test_manifest.py::test_the_output_is_passed_on_only_when_the_app_exited_0` |
+| C155 | a raised failure, an unknown selector or an absent app: exit 0, no output | partial: only a missing binary is checked; new, task 2 |
+| C156 | the load fence | none; new, task 3 |
+| C157 | the serve hook starts nothing when off, with no team file, or with an old state | kept: `tests/unit/sessions/test_hook_rules.py::test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_it_is_off` |
+| C158 | each hook imports only the standard library and `lem.hooks` | partial: `lem.*` imports are checked, an outside package is not; new, task 2 |
+| X072 | the load fence's parse table of shell lines | none; new rows of C156, task 3 |
+
+The load fence, the rule of C156 and X072:
+
+```mermaid
+flowchart TD
+  A["An agent runs a Bash command"] --> B{"In a task's session?"}
+  B -->|"no"| R["The command runs"]
+  B -->|"yes"| C{"machine.toml reads?"}
+  C -->|"no: a value of the wrong kind"| R
+  C -->|"yes"| D{"Test runs counted, or the load at or above start?"}
+  D -->|"no"| R
+  D -->|"yes"| E{"A part of the line starts with an entry of the team's checks.tests?"}
+  E -->|"no"| R
+  E -->|"yes"| F["Denied: the reason gives the line with lem fence -- before each test part"]
+```
+
+## How it holds the load
+
+The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
+of a landing in their time on main plus 1 to 2 minutes. This part adds about 10 functions
+(unmeasured estimate), in `tmp_path`, with no Claude Code, `gh`, agterm or network. No case waits
+on a clock: the stdin case of C150 sets `raw.WAIT` small and asserts the result, never a time, and
+the detached start of C151 is checked on the arguments of `subprocess.Popen`, with no worker run.
+Each case runs in-process but those of the real `hooks/run`, which are there already. The tester
+reports the time of the files it runs.
+
+## Tasks
+
+Each task is tests only. The tester writes them all in its run 1 ("tests first": the task is its
+tests). A builder starts for a task only when one of its tests is red on the branch, which is a
+defect of the code (decision 1). Each new case comes with its break in the tester's report: the
+one-line change of the code that holds the rule, run once, the case red on it, and the code put
+back. The candidate commit 3c6f30c58 (the local tag `archive/portable-lem`; the read of it in
+`.claude/reviews/2026-12-10/codex-extraction/verdicts-suite-and-building.md` of the main checkout)
+may be taken case by case where this list says so, and each case taken is checked by its break as
+any other.
+
+1. **The hand-off and the worker.** Serves criterion 1, rows C143, C146, C147 and C151. Tests
+   first. Files: `tests/hooks/test_corrections.py`, `tests/unit/addons/flow/test_corrections.py`.
+   - C143: the correction's `cwd` is a worktree of another repository that has its own
+     `.lem/settings.toml`: the worker sends nothing (`switch.repository_uses_lem` compares
+     `common_dir(...).parent` with the checkout). The case goes red when that comparison is taken
+     out; the kept cases do not, since they only remove the team file.
+   - C146: a link in the workspace's own waiting folder that points at a file of the owner's: the
+     worker refuses it (`worker.state_of`, `given.is_symlink()`), and the link's target keeps its
+     bytes. Red when the `is_symlink` check is taken out.
+   - C147: the hand-off write (`handoff.py`, `O_CREAT | O_EXCL`) on a path where a file is already
+     there, and on a path that is a link to a file of the owner's: each refused, and the file or
+     the link's target keeps its bytes; the mode 0600 is checked already. Take the case of
+     3c6f30c58 (`test_handoff_file_is_private_exclusive_and_never_follows_a_link`). Red when
+     `O_EXCL` is taken out. `O_NOFOLLOW` beside `O_EXCL` shows nothing a test can see: with
+     `O_CREAT | O_EXCL` a link at the path fails with `EEXIST` whatever the flag (POSIX `open`),
+     so no case claims it (decision 3).
+   - C151: `handoff.started` is checked on the arguments `subprocess.Popen` gets, with a stand-in
+     for it: `stdin`, `stdout` and `stderr` each `DEVNULL`, `start_new_session=True`, and no
+     `wait`, `communicate` or `run`. Take the case of 3c6f30c58
+     (`test_hook_starts_a_detached_worker_without_pipe_or_wait`). Red when the start inherits a
+     stream or waits for the worker.
+2. **The hook's entry and its event.** Serves criterion 1, rows C150, C155 and C158. Tests first.
+   Files: a new `tests/hooks/test_entry.py`, and `tests/unit/addons/flow/test_corrections.py` for
+   C158.
+   - C150: `raw.event` on a pipe that stays open: a whole JSON object with no end of file comes
+     back as the event; half an object gives `{}` once `raw.WAIT` (set small in the case) has
+     passed. Take the case of 3c6f30c58
+     (`test_stdin_returns_one_whole_event_or_stops_at_deadline`). Red when the parse waits for
+     the end of the file, and when the deadline guard is taken out.
+   - C155: `main.main` in-process, with `sys.argv` and `os._exit` stood in: a selector whose
+     `answer` raises one of `FAILURES` exits 0 with no output; with `versions.app_root` giving
+     None, a selector that would print says nothing. The case of 3c6f30c58 for the absent app uses
+     `stop`, which says nothing anyway: use a selector that prints on that event. An unknown
+     selector gives `""` from `run` itself; its case asserts `run`, since `main` hides any fault.
+     Red when the `try` of `main` is taken out, and when the check of `app is None` is.
+   - C158: the import check that is there (`::test_the_hooks_reach_no_writer_of_lems_home`)
+     takes one more assert: each top-level module a file of `src/lem/hooks/` imports is in
+     `sys.stdlib_module_names` or is `lem.hooks`. Fold the check of 3c6f30c58 into it, with no
+     second walk of the files. Red when a hook imports `msgspec`.
+3. **The load fence.** Serves criterion 1, row C156 and the input X072. Tests first. File: a new
+   `tests/hooks/test_load_fence.py`.
+   - C156: `load_fence.answer` on a `PreToolUse` event of Bash whose command is an entry of the
+     team's `[checks] tests`, with `[load] slots = 1` in the marked home's `machine.toml`: denied,
+     the reason holding the line with `lem fence -- ` before the test. The same event with no
+     `LEM_TASK`: nothing. A command that is no test run: nothing. A `machine.toml` whose
+     `[load] slots` is `"two"`: nothing from `main`, on that same Bash event of a test run, never
+     on an empty event (the flaw of the case of 3c6f30c58). Red when the check of the task's name
+     goes, when the deny goes, and when `levels_of` falls back to the defaults on a bad file.
+   - X072: a table of shell lines and the line the fence offers, one row each (ids for each row):
+     a plain test run, `A=1` before it, a wrapper before it (`uv run`, `env`), two test runs
+     joined by `&&`, a test run after a pipe, and a line with no test run (None). Take the rows of
+     3c6f30c58 (`test_load_fence_inserts_one_prefix_at_each_test`) and add the rest. Red when
+     `fenced` puts the prefix once only, and when `test_start` drops the walk past the wrapper.
+4. **The request to Jev.** Serves criterion 1, row C153. Tests first. File:
+   `tests/unit/addons/flow/test_corrections.py`.
+   - The request the worker sends holds exactly the agreed keys: the top level `model`, `state`
+     and `questions`, and the one question's name (`question.request_of`); the kept case checks the
+     `state` alone. Red when a key is added to the request.
+   - A time-out of the call is one line of the correction log, the message queued nothing, and
+     the worker ends with no fault. Take the time-out part of the case of 3c6f30c58
+     (`test_only_agreed_request_fields_reach_the_judge_and_failure_is_logged`), not its 500 part,
+     which the kept cases hold. Red when the worker lets the time-out through. No case imports
+     from another test module (a flaw of 3c6f30c58's `test_correction_request.py`).
+
+## Decisions of the plan
+
+1. A task of this plan is tests only, so the tester writes it, and a builder starts only for a
+   test that is red on the branch. Rests on `stages/build.md` (a builder writes code only) and on
+   the ask, which changes no behavior.
+2. The new cases of the hooks go in `tests/hooks`, where the area's tests are, and not in
+   `tests/unit` as the merged list names the level. The level `hooks` runs in every landing in
+   one process (`tests/levels.py`, `FOLDERS` and `FAST`), so the cost is the same, and one area
+   stays in one folder.
+3. C147 claims no case for `O_NOFOLLOW`: no test can tell it apart while `O_EXCL` is there. The
+   report names it under what is not verified.
+4. The kept rows C152 and C157 take no case of 3c6f30c58: the read of 2026-12-11 found that each
+   kept test goes red when its rule breaks, and the candidate's cases check the same thing again.
+
+## What it will not verify
+
+- `O_NOFOLLOW` of the hand-off write (decision 3).
+- The real Claude Code's stdin: C150 uses an OS pipe, which is what Claude Code writes to.
