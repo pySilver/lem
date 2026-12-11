@@ -208,13 +208,20 @@ def switched(
     """The branch a `checkout` or a `switch` with `args` puts the worktree on, whose next commit
     moves it: the name a `switch` gives, `-`, or a branch of the repository that a `checkout`
     names; None when it detaches or checks out files or a commit."""
-    if reach_words.named(args, valued) & DETACHES:
+    valued = valued | {"--conflict", "--pathspec-from-file"}
+    flags = reach_words.named(args, valued)
+    operands = reach_words.plain(args, valued)
+    if flags & DETACHES or len(operands) != 1:
         return None
-    if sub == "checkout" and "--" in args:
+    if sub == "checkout" and (
+        "--" in args and args[-1] != "--" or "--pathspec-from-file" in flags
+    ):
         return None
-    name = "".join(reach_words.plain(args, valued)[:1])
-    if not name:
-        return None
+    name = operands[0]
+    if flags & {"-t", "--track"}:
+        # Git uses the branch below the remote name, including any folders in that branch.
+        remote = name.removeprefix(f"{REMOTES}/")
+        return [remote.partition("/")[2] or name]
     if sub == "switch" or name == PREVIOUS or is_branch(task, name):
         return [name]
     return None
@@ -248,7 +255,8 @@ def names(ref: str, name: str) -> bool:
     """Whether the ref `ref` is the branch `name`, local or a remote's."""
     if ref == f"{HEADS}{name}":
         return True
-    return ref.startswith(f"{REMOTES}/") and ref.endswith(f"/{name}")
+    remote, slash, branch = ref.removeprefix(f"{REMOTES}/").partition("/")
+    return ref.startswith(f"{REMOTES}/") and bool(remote and slash) and branch == name
 
 
 def made(args: Args, makes: frozenset[str]) -> list[str] | None:

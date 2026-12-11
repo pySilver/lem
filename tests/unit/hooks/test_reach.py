@@ -126,6 +126,12 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
     made = session(tmp_path, monkeypatch)
     tree, main_checkout, other = made.worktree, made.main, made.other
     (main_checkout / ".git" / "refs" / "heads" / "personal-work").write_text("1" * 40)
+    remote = main_checkout / ".git" / "refs" / "remotes" / "origin"
+    remote.mkdir(parents=True)
+    (remote / "personal-work").write_text("1" * 40)
+    (main_checkout / ".git" / "packed-refs").write_text(
+        f"{'1' * 40} refs/remotes/origin/main\n"
+    )
     message = "git commit -m \"$(cat <<'EOF'\nfix: the gift note\nEOF\n)\""
     refused = (
         ("git commit -m x", main_checkout),
@@ -134,6 +140,9 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         (f'cd {main_checkout} && echo "$(git commit -m x)"', tree),
         (f"git -C {tree} switch personal-work", main_checkout),
         (f"git -C {tree} checkout personal-work", main_checkout),
+        (f"git -C {tree} checkout --track origin/personal-work", main_checkout),
+        (f"git -C {tree} checkout -t origin/personal-work", main_checkout),
+        (f"git -C {tree} checkout main", main_checkout),
         (f"git -C {other} checkout main", tree),
         (f"git -C {tree} branch -D my-feature", main_checkout),
         (f"git -C {tree} branch -f main HEAD", main_checkout),
@@ -162,6 +171,8 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         (f"git -C {tree} add -- src/export.py", main_checkout),
         (f"git -C {tree} checkout -- src/export.py", main_checkout),
         (f"git -C {tree} checkout src/export.py", main_checkout),
+        (f"git -C {tree} checkout main src/export.py", main_checkout),
+        (f"git -C {tree} checkout origin/main", main_checkout),
         (f"git -C {tree} switch fix/gift-note", main_checkout),
         (f"git -C {tree} switch --detach HEAD", main_checkout),
     )
