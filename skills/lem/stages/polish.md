@@ -32,7 +32,7 @@ the pass started at (`rewritten`), a change of a criterion's test file or of the
 and tests of the criteria that no longer pass on the branch and fail on the base commit
 (`criteria`); a refusal goes back to a builder with the same job and the refusal's `why` and
 `fix`. Otherwise it keeps the pass on the task's record, with its run of the criteria's tests, which `checks` takes in place of its own while that run's
-inputs stay the same (step 4 of `stages/land.md`), and the pull request's checks say how many
+inputs stay the same (step 4 of `stages/land.md`), and the checks of the pull request's details say how many
 commits it made and how many items it filed. The pass
 runs once for a task, here, and never after each task of a plan; a builder of a later job of this
 landing has the same list in its brief. So when the landing comes back from a later step,

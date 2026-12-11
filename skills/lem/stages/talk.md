@@ -165,10 +165,10 @@ The rules keep a talk within 4 × questions + 2 turns: the list, two answers of 
 question, and the close. That bound is derived from these rules in a Fable second opinion
 (2026-11-16), not measured, and it is yours to keep. A talk that went over it, or in which a
 second question on a decision did not close as a design choice, is still a fact: write it down
-as it ran. The command prints the bound as `bound`, and the pull
-request's line of the talk and the board say that the talk went over. A record the script
+as it ran. The command prints the bound as `bound`, and the line of the talk in the checks of the
+pull request's details and the board say that the talk went over. A record the script
 refused would leave the pair open and the request unproposed for ever. The landing refuses a request whose plan says `careful: yes` or has more than three
-tasks with no talk on the task record, and the pull request's checks show the talk. A task that becomes
+tasks with no talk on the task record, and the checks of the pull request's details show the talk. A task that becomes
 careful after its plan, by the owner's word, by the review's call or by an edit of
 `.lem/settings.toml`, gets no talk afterwards: the landing's full review reads the code that
 exists. A one-shot read of a careful

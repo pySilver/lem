@@ -1,15 +1,18 @@
 """The size of the pull request's body before each send of it (criteria 5 and 6 of
-`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, task 2).
+`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, task 2), and the details the merge agent
+reads beside the short body (criteria 3 and 4 of
+`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`).
 
 `lem land propose` (`app/landing/propose.py:act`, with the facts only git shows given as the
 gates read them) runs on a made-up record whose review lists 1,667 lowered bars in 168 files, the
 counts of `main` at 2c698fcc4 from the plan of tests-cut-to-breaks-worth-catching, once with
 every reason held and once with none held (each file at the head, not green; decision 4 of the
 task's log): its body reaches the forge under GitHub's limit of 65,536 characters, and the pull
-request opens. A body
-over the limit is refused before the push and the forge's call, at the proposal and at the merge's
-edit of the text (`app/landing/merge_text.py:edited`), and the refusal gives the body's size, the
-limit and its largest part.
+request opens. With every reason held, each file, a decision's story and a line the notes saw
+are out of the body and in the details, which the merge agent's files name. A body over the
+limit is refused before the push and the forge's call, at the proposal and at the merge's edit
+of the text (`app/landing/merge_text.py:edited`), and the refusal gives the body's size, the
+limit and its largest part, and at the edit what to cut.
 
 The sizes of the made-up record: the length of a test's name (63.5 characters on average, 1,674
 functions) and of a test file's path (36.8 characters on average, 162 files) were measured with
@@ -19,31 +22,53 @@ each review's sentence is an unmeasured estimate.
 
 import re
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+import msgspec
 import pytest
 from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.app.landing import frame, merge_text, pr_text, propose_onto, propose_seen
+from lem.app.landing import (
+    frame,
+    merge_facts,
+    merge_text,
+    pr_folds,
+    pr_size,
+    pr_stories,
+    pr_text,
+    propose_onto,
+    propose_seen,
+)
 from lem.app.landing import propose as land_propose
 from lem.app.landing.propose_picture import Picture
 from lem.app.landing.pull_identity import seen
 from lem.kernel.errors import Refusal
 from lem.model.landing.propose_facts import Facts
 from lem.model.task import merge_mark
+from lem.records.landing.propose import Proposed
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Finding, Named
 from lem.store import tasks
 from unit.landing.merges import facing, opened
-from unit.landing.worlds import BRANCH, MOMENT, PREPARED, REVIEWED, TIP, task, world
+from unit.landing.proposals import picked, taken
+from unit.landing.worlds import (
+    BRANCH,
+    MERGED,
+    MOMENT,
+    PREPARED,
+    REVIEWED,
+    SEEN,
+    TIP,
+    task,
+    world,
+)
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from lem.model.landing import propose
     from lem.records.record import Record
 
@@ -53,6 +78,10 @@ TITLE = "test: the suite cut to the breaks worth catching"
 REASON = "the owner ruled the suite cut to the breaks worth catching."
 WHY = "the case guards no topic and no two-release rule, so it may go"
 WHY_NOT = "the case guards a topic of the owner's, and nothing else checks it"
+SEEN_LINE = (
+    "- src/lem/app/landing/pr_text.py: a docstring names a path it no longer writes; "
+    "cheap: a sentence of a docstring"
+)
 
 
 def lowered(files: int, bars: int, *, holds: bool = True) -> tuple[Named, ...]:
@@ -113,18 +142,21 @@ class Proposing:
 
 
 def proposing(
-    tmp_path: Path, made: Record, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
+    made: Record,
+    monkeypatch: pytest.MonkeyPatch,
+    notes: str = "none\n",
 ) -> Proposing:
     """`lem land propose` of the record `made`, its tip on origin, with the facts only git
-    shows given as the gates read them, the picture of its explainer page made, and each body
-    of the pull request it builds kept."""
+    shows given as the gates read them and the build's `notes`, the picture of its explainer
+    page made, and each body of the pull request it builds kept."""
     git = ModelGit.init(tmp_path, {"README.md": b"readme\n"})
     git.remote[BRANCH] = TIP
     forge = LocalForge(remote=git)
     space = workspace(tmp_path)
     record = tasks.create(space.state, made)
     monkeypatch.setattr(
-        propose_seen, "gathered", lambda _context, _notes: Facts(notes="none\n")
+        propose_seen, "gathered", lambda _context, _notes: Facts(notes=notes)
     )
     monkeypatch.setattr(propose_onto, "seen", lambda _context: False)
     path = tmp_path / "explainer.png"
@@ -154,17 +186,44 @@ def numbers(said: str) -> set[int]:
     return {int(one.replace(",", "")) for one in re.findall(r"\d[\d,]*\d|\d", said)}
 
 
-def test_a_body_of_1667_lowered_bars_in_168_files_is_under_the_limit_and_opens(
+def test_a_body_of_1667_held_bars_opens_and_the_merge_agent_reads_each_file_in_the_details(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    run = proposing(tmp_path, cut(168, 1667), monkeypatch)
+    made = cut(168, 1667)
+    story = picked(1, "Where the word goes", "the first line")
+    made = replace(made, task=replace(made.task, decisions=(story,)))
+    notes = f"none\n\n## Seen, not filed\n\n{SEEN_LINE}\n"
+    run = proposing(tmp_path, made, monkeypatch, notes)
     land_propose.act(run.context, title=TITLE, notes="notes.md")
     (pull,) = run.forge.pulls.values()
     assert len(pull.body) < LIMIT
-    # each file with a removed test is named in the body
+    # the merge agent's files: the body, and the details beside it
+    kept = tasks.read(run.context.workspace.state, run.context.record.task.slug)
+    proposed = (kept.landing or Landing()).proposed
+    assert proposed is not None
+    files = merge_facts.texts_of(run.context.folder, proposed)
+    assert Path(files["pull_request_text"]).read_text() == pull.body
+    assert "pull_request_details" in files
+    details = Path(files["pull_request_details"]).read_text()
+    # each file with a removed test, the fold of the checks, the decision's story and the
+    # line the notes saw: in the details, and out of the body
     names = {one.name for one in lowered(168, 1667)}
     assert len(names) == 168
-    assert all(name in pull.body for name in names)
+    told = (
+        *sorted(names),
+        pr_folds.opening(pr_folds.CHECKS),
+        pr_stories.story_lines(story)[1],
+        SEEN_LINE,
+    )
+    assert [one for one in told if one not in details] == []
+    assert [one for one in told if one in pull.body] == []
+    # a proposal of the release before, with no details: the brief names its text alone
+    old = msgspec.json.decode(msgspec.json.encode(proposed))
+    del old["details"]
+    before = msgspec.json.decode(msgspec.json.encode(old), type=Proposed)
+    assert set(merge_facts.texts_of(run.context.folder, before)) == set(files) - {
+        "pull_request_details"
+    }
 
 
 def test_a_body_of_1667_bars_in_168_files_none_held_opens_not_green_with_each_file(
@@ -188,15 +247,28 @@ def test_a_body_of_1667_bars_in_168_files_none_held_opens_not_green_with_each_fi
 def test_a_body_over_the_limit_is_refused_before_the_push_and_the_send(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    run = proposing(tmp_path, cut(300, 300), monkeypatch)
+    # far more decisions than any task had (54 at most, in the plan of
+    # pull-request-text-fits-github-limit), each a line of the body
+    decisions = tuple(
+        taken(
+            number,
+            f"Which module holds rule {number:04d} of the export, and which case guards it",
+            "a module of its own beside the export",
+            "lead",
+        )
+        for number in range(1, 701)
+    )
+    made = cut(300, 300)
+    made = replace(made, task=replace(made.task, decisions=decisions))
+    run = proposing(tmp_path, made, monkeypatch)
     for _ in range(2):
         with pytest.raises(Refusal) as refused:
             land_propose.act(run.context, title=TITLE, notes="notes.md")
-        # the body's size, the limit, and its largest part: the bar
+        # the body's size, the limit, and its largest part: the decisions' fold
         size = len(run.bodies[-1])
         assert size > LIMIT
         assert {size, LIMIT} <= numbers(refused.value.why)
-        assert "the bar" in refused.value.why
+        assert pr_folds.WITHOUT in refused.value.why
         # nothing went to GitHub, and the push was not recorded
         assert (run.forge.pulls, run.forge.bodies) == ({}, {})
         kept = tasks.read(run.context.workspace.state, run.context.record.task.slug)
@@ -270,3 +342,47 @@ def test_the_merge_s_edit_refused_over_the_limit_leaves_its_text_waiting(
     assert kept.proposed is not None
     assert kept.proposed.text_waits is not None
     assert forge.edits == []
+
+
+def test_the_merge_s_edit_over_the_limit_says_what_to_cut_before_and_after_the_merge() -> (
+    None
+):
+    # the text on GitHub, the owner's lines or a body an earlier release wrote, over the limit
+    long = "\n".join(
+        f"- a line the owner wrote on the pull request, number {one:05d}"
+        for one in range(1300)
+    )
+    short = "**Green.**\n"
+    lines = "\n- a line of the merge" * 4000
+    open_task, merged_task = opened(), opened(merged=MERGED)
+    slug = open_task.task.slug
+    # (the record, the text on GitHub, the edit's body, who cuts in the why, the next step);
+    # before the merge too the owner cuts on GitHub: no proposal is due on an open pull request
+    rows = (
+        (
+            open_task,
+            long,
+            f"{long}\n- a line",
+            "the owner shortens the text on GitHub",
+            f"lem land next {slug}",
+        ),
+        (
+            merged_task,
+            long,
+            f"{long}\n- a line",
+            "the owner",
+            f"lem land merged {slug}",
+        ),
+        (open_task, short, f"{short}{lines}", pr_size.MERGE, "the owner"),
+    )
+    for record, given, body, why_names, fix_names in rows:
+        with pytest.raises(Refusal) as refused:
+            merge_text.fits(record, (replace(SEEN, body=given), body))
+        assert refused.value.code == "text"
+        assert {len(body), LIMIT} <= numbers(refused.value.why)
+        assert why_names in refused.value.why
+        assert fix_names in refused.value.fix
+        # never the same reply again, which gives the same body and the same refusal, nor a
+        # proposal, which is not due while the pull request is open or after its merge
+        assert "merge-review" not in refused.value.fix
+        assert "lem land propose" not in refused.value.fix

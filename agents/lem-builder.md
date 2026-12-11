@@ -110,13 +110,13 @@ What holds for every builder, unless your job says otherwise as above:
      builder, or a builder that fixes a must-fix of the same review), that agent fixes it in a
      commit of its own whose message names it, as `fixed on the way: FILE, what was wrong` in the
      project's form of a message, so that a squash that lists the commits names it too; and the
-     pull request names it on one line under "Fixed on the way": the file, the commit and what was
+     pull request's details name it on one line under "Fixed on the way": the file, the commit and what was
      wrong. A cheap defect alone never starts a builder or a new run of the checks: with no agent
      at work, it is one line under "Seen, not filed".
-   - *Over the bar?* One item with `worth: later`, which the pull request lists under "Filed in
-     the backlog".
-   - *Under the bar?* One item with `worth: no`, which the pull request lists under "Filed as not
-     worth it", so that the next agent who sees the defect finds it decided and does not raise it
+   - *Over the bar?* One item with `worth: later`, which the pull request's details list under
+     "Filed in the backlog".
+   - *Under the bar?* One item with `worth: no`, which the pull request's details list under
+     "Filed as not worth it", so that the next agent who sees the defect finds it decided and does not raise it
      again. Its reason is optional: when you give one, it is the item's last line, as
      `Decided against: only a reader of the code meets it`.
 

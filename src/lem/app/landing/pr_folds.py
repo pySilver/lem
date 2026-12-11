@@ -1,14 +1,16 @@
-"""The closed folds of the pull request's text, under its decision, its results and its
+"""The closed folds of the proposal's details, under its decision, its results and its
 explainers (`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5 and task 5): the
 request, the criteria, the checks and the notes each in a `<details>` fold the forge draws closed,
-and the decisions in two of them.
+and the decisions in two of them, which the body of the pull request holds too.
 
 "Decided without a person" holds every decision of the record that the owner did not take, each
-by its line (`pr_decisions.line_of`) and after it its story where one is stored
-(`pr_stories.story_lines`), then the decisions of the build's notes; with none, its `none`, so a
-decision Lem takes after the proposal finds it (`merge_fold.py`). "Decided with the owner" holds
-each stop of the breaker and each decision he took, with its story. So no decision the text
-listed before the folds leaves it.
+by its line (`pr_decisions.line_of`), then the decisions of the build's notes; with none, its
+`none`, so a decision Lem takes after the proposal finds it (`merge_fold.py`). "Decided with the
+owner" holds each stop of the breaker and each decision he took. So no decision the text listed
+before the folds leaves it. The body of the pull request holds the two folds with each decision's
+line alone (`lined`); the details of the proposal, its whole text, hold each line with its story
+after it where one is stored (`told`, `pr_stories.story_lines`)
+(`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1).
 """
 
 from typing import TYPE_CHECKING
@@ -21,6 +23,8 @@ from lem.model.landing.propose_notes import lines_of
 from lem.records.decisions import Breaker, Taken
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.app.landing.pr_inputs import Lines
     from lem.model.decisions.experts import OneLab
     from lem.model.landing.propose_notes import Notes
@@ -38,6 +42,10 @@ SUMMARY = ("<details><summary>", "</summary>")
 # the fold of the decisions taken without a person.
 NOTED = "## Decisions"
 FROM_NOTES = "From the notes of the build:"
+
+# How a fold of the decisions tells one decision: its line alone (`lined`), or with its story
+# (`told`).
+type Teller = Callable[[Taken, OneLab], Lines]
 
 
 def opening(summary: str) -> str:
@@ -66,6 +74,11 @@ def fold(summary: str, lines: Lines) -> Block:
     return Block(lines=(opening(summary), "", *inside, "", CLOSE))
 
 
+def lined(decision: Taken, one_lab: OneLab) -> Lines:
+    """One decision's line, with no story: as the body of the pull request holds it."""
+    return (pr_decisions.line_of(decision, one_lab),)
+
+
 def told(decision: Taken, one_lab: OneLab) -> Lines:
     """One decision's line, and its story folded after it where one is stored, with a blank
     line after the story so a line after it is Markdown again."""
@@ -75,14 +88,14 @@ def told(decision: Taken, one_lab: OneLab) -> Lines:
     return (line, *pr_stories.story_lines(decision), "")
 
 
-def without(record: Record, one_lab: OneLab, noted: Lines) -> Block:
-    """The fold of each decision no person took, the record's then the notes' (`noted`), or
-    its `none`."""
+def without(record: Record, one_lab: OneLab, noted: Lines, tell: Teller) -> Block:
+    """The fold of each decision no person took, each as `tell` gives it, the record's then
+    the notes' (`noted`), or its `none`."""
     taken = tuple(
         line
         for found in record.task.decisions
         if isinstance(found, Taken) and found.by != "owner"
-        for line in told(found, one_lab)
+        for line in tell(found, one_lab)
     )
     notes = ("", FROM_NOTES, "", *noted) if noted else ()
     return fold(WITHOUT, (*(taken or (NONE,)), *notes))
@@ -109,9 +122,11 @@ def flat(blocks: tuple[Block, ...]) -> Lines:
     return tuple(printed)
 
 
-def blocks(record: Record, one_lab: OneLab, noted: Lines) -> tuple[Block, ...]:
-    """The two folds of the decisions: the one without a person always, the owner's when it
-    holds a line."""
+def blocks(
+    record: Record, one_lab: OneLab, noted: Lines, tell: Teller = told
+) -> tuple[Block, ...]:
+    """The two folds of the decisions, each decision as `tell` gives it: the one without a
+    person always, the owner's when it holds a line."""
     task = record.task
     stops = tuple(
         pr_decisions.breaker_line(task, found)
@@ -122,8 +137,8 @@ def blocks(record: Record, one_lab: OneLab, noted: Lines) -> tuple[Block, ...]:
         line
         for found in task.decisions
         if isinstance(found, Taken) and found.by == "owner"
-        for line in told(found, one_lab)
+        for line in tell(found, one_lab)
     )
     both = (*stops, *his)
     owners = (fold(WITH, both),) if both else ()
-    return (without(record, one_lab, noted), *owners)
+    return (without(record, one_lab, noted, tell), *owners)

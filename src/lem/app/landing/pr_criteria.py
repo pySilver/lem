@@ -1,8 +1,9 @@
-"""The request and the criteria in the pull request's text (`main:land.pr_text`,
-`criteria_lines`, `change_line`, `issue_line`): the owner's words, the issue it came from, the
-track and why, each criterion with its case, what its tests gave and why the newest answered
-review took each test's failure on the base as its proof or not, and each change of a criterion
-during the build."""
+"""The request and the criteria in the proposal's details (`pr_text.details`,
+`main:land.pr_text`, `criteria_lines`, `change_line`, `issue_line`): the owner's words, the issue
+it came from, the track and why, each criterion with its case, what its tests gave and why the
+newest answered review took each test's failure on the base as its proof or not, and each change
+of a criterion during the build. The line of the issue is in the body of the pull request too
+(`pr_text.issued`)."""
 
 from typing import TYPE_CHECKING
 
@@ -34,15 +35,22 @@ NO_PROOF = "     - the review: no, its failure on the base is no proof. {0}."
 UNJUDGED = "     - the review: no review said why it fails on the base"
 
 
+def issue(record: Record) -> Lines:
+    """The line `Issue: #42` of a task from an issue of GitHub, which links the two both ways
+    and is no word that closes it; none for another task."""
+    ticket = record.task.ticket
+    if ticket is not None and ticket.tracker == "github" and ticket.id.startswith("#"):
+        return (f"Issue: {ticket.id}",)
+    return ()
+
+
 def request(record: Record) -> Block:
-    """The fold of the request in the owner's words, and the line `Issue: #42` under it for
-    a task from an issue of GitHub, which links the two both ways; no word that closes it."""
+    """The fold of the request in the owner's words, and the line of its issue under it
+    (`issue`)."""
     words = record.task.ask.strip() or UNKEPT
     quoted = tuple(f"> {line}" for line in words.splitlines())
-    ticket = record.task.ticket
-    shown: Lines = ()
-    if ticket is not None and ticket.tracker == "github" and ticket.id.startswith("#"):
-        shown = ("", f"Issue: {ticket.id}")
+    linked = issue(record)
+    shown: Lines = ("", *linked) if linked else ()
     return pr_folds.fold(REQUEST, (*quoted, *shown))
 
 

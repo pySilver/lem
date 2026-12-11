@@ -1,10 +1,13 @@
 """The short body of the pull request and of the merge review
 (`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5, and criterion 10's part on a
 body that Lem 0.4.26 wrote): the decision first, then at most five lines of results, then the
-paths of the explainer pages from the repository's root, then the closed folds, with every
-decision that no person took in the fold "Decided without a person", with its story, and none
-dropped; a decision Lem takes after the proposal goes into that fold, and into a text of 0.4.26
-under its heading, as before."""
+paths of the explainer pages from the repository's root, then the closed folds of the decisions,
+with every decision that no person took in the fold "Decided without a person", by its line, and
+none dropped; a decision Lem takes after the proposal goes into that fold by its line, also one
+whose line an earlier decision has, and into a text of 0.4.26 under its heading, as before. The
+body is a short frame (`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, criteria
+1 and 2): the request, the criteria, the checks, the notes and each decision's story are in the
+details the merge agent reads, under the same head, and in no fold of the body."""
 
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
@@ -54,18 +57,27 @@ NOTES = FULL_NOTES.replace(
 NOTED = "- The lead's careful call: careful, because the note reaches the export."
 
 
-def body_of(record: Record, facts: Facts) -> str:
-    """The pull request's text of a proposal of `record`."""
+def proposal_of(record: Record, facts: Facts) -> propose.Proposal:
+    """A proposal of `record`."""
     careful = propose_careful.why(record, facts)
     notes = propose_notes.parsed(facts.notes)
     assert not isinstance(notes, Refusal)
-    proposal = propose.Proposal(
+    return propose.Proposal(
         push=False,
         proposed=propose.made(record, world(), careful),
         careful=careful,
         notes=notes,
     )
-    return pr_text.body(record, proposal, facts)
+
+
+def body_of(record: Record, facts: Facts) -> str:
+    """The pull request's body of a proposal of `record`."""
+    return pr_text.body(record, proposal_of(record, facts), facts)
+
+
+def details_of(record: Record, facts: Facts) -> str:
+    """The details of a proposal of `record`, which the merge agent reads beside the body."""
+    return pr_text.details(record, proposal_of(record, facts), facts)
 
 
 def fold_of(lines: list[str], opening: str) -> list[str]:
@@ -116,25 +128,33 @@ def test_criterion_5_a_not_green_body_opens_with_the_decision_then_results_then_
         f"- this pull request: `.lem/state/tasks/{slug}/explainer/{TIP}/explainer.html`",
     ]
     assert not any(line.startswith("## ") for line in lines[:first_fold])
+    # the frame: the one fold of the decisions, each by its line with no story, and nothing
+    # after it; the request, the criteria, the checks, the notes and the story are in the
+    # details, under the same head
     summaries = [line for line in lines if line.startswith("<details><summary>")]
-    assert [line for line in summaries if "its story" not in line] == [
-        "<details><summary>The request</summary>",
-        "<details><summary>Acceptance criteria</summary>",
-        "<details><summary>Checks</summary>",
-        WITHOUT,
-        "<details><summary>Notes of the build</summary>",
-    ]
+    assert summaries == [WITHOUT]
     inside = fold_of(lines, WITHOUT)
     (where,) = record.task.decisions
     assert isinstance(where, Taken)
     assert inside[0] == pr_decisions.line_of(where, "agent")
-    assert (
-        "<details><summary>Decision 1, its story: Where the word goes</summary>"
-        in inside
+    assert inside[-1] == NOTED
+    assert "**Why it could happen:** a split" not in lines
+    assert lines[first_fold + len(inside) + 3 :] == ["</details>"]
+    details = details_of(record, facts).splitlines()
+    assert details[:does] == lines[:does]
+    assert [line for line in details if line.startswith("<details><summary>")] == [
+        "<details><summary>The request</summary>",
+        "<details><summary>Acceptance criteria</summary>",
+        "<details><summary>Checks</summary>",
+        WITHOUT,
+        "<details><summary>Decision 1, its story: Where the word goes</summary>",
+        "<details><summary>Notes of the build</summary>",
+    ]
+    assert "**Why it could happen:** a split" in fold_of(details, WITHOUT)
+    assert NOTED in fold_of(details, WITHOUT)
+    assert NOTED not in fold_of(
+        details, "<details><summary>Notes of the build</summary>"
     )
-    assert "**Why it could happen:** a split" in inside
-    assert NOTED in inside
-    assert NOTED not in fold_of(lines, "<details><summary>Notes of the build</summary>")
 
 
 def mixed() -> tuple[Breaker | Taken, ...]:
@@ -159,6 +179,7 @@ def test_no_decision_leaves_the_body_on_either_track_and_each_sits_in_its_fold()
         (small(decisions=mixed()), "none\n"),
     ):
         lines = body_of(record, Facts(notes=notes)).splitlines()
+        details = details_of(record, Facts(notes=notes)).splitlines()
         without, owners = fold_of(lines, WITHOUT), fold_of(lines, WITH)
         for found in record.task.decisions:
             if isinstance(found, Breaker):
@@ -168,8 +189,10 @@ def test_no_decision_leaves_the_body_on_either_track_and_each_sits_in_its_fold()
             line = pr_decisions.line_of(found, "agent")
             assert line in (owners if found.by == "owner" else without), line
             assert lines.count(line) == 1, line
+            # its story is out of the body, and in the details where one is stored
             story = pr_stories.story_lines(found)[1]
-            assert (story in lines) == (found.story is not None), story
+            assert story not in lines, story
+            assert (story in details) == (found.story is not None), story
         assert "none" not in without
 
 
@@ -204,7 +227,7 @@ def lem_pick(number: int, what: str = "Keep the empty cell?") -> Taken:
     return picked(number, what, "Yes", "lem")
 
 
-def test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_with_its_story() -> (
+def test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_as_its_line() -> (
     None
 ):
     before = full()
@@ -217,10 +240,9 @@ def test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_with_its_s
     (line,) = merge_picks.lines(after)
     assert inside[0] == line
     assert "none" not in inside
-    assert (
-        "<details><summary>Decision 1, its story: Keep the empty cell?</summary>"
-        in inside
-    )
+    # its line alone: the story stays in the record, where the merge agent reads it
+    assert "its story" not in edited
+    assert "**Why it could happen:**" not in edited
     assert inside.index(line) < inside.index(NOTED)
     later = full(decisions=(lem_pick(1), lem_pick(2, "Sort the export by date?")))
     again = merge_notes.body_of(edited, later, None)
@@ -228,9 +250,20 @@ def test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_with_its_s
     inside = fold_of(again.splitlines(), WITHOUT)
     second = merge_picks.lines(later)[1]
     assert inside.index(second) > inside.index(NOTED)
-    assert inside[-1] == "</details>"
-    assert again.count("Decision 2, its story") == 1
+    assert "its story" not in again
     assert merge_notes.body_of(again, later, None) is None
+    # Yes, No, then Yes again for the same reason: the second Yes gets a line of its own,
+    # after the No (decision 23)
+    no = picked(3, "Keep the empty cell?", "No", "lem")
+    turned = full(decisions=(*later.task.decisions, no, lem_pick(4)))
+    yes, _, said_no, yes_again = merge_picks.lines(turned)
+    assert yes_again == yes
+    last = merge_notes.body_of(again, turned, None)
+    assert last is not None
+    inside = fold_of(last.splitlines(), WITHOUT)
+    assert inside.count(yes) == 2
+    assert inside.index(said_no) < len(inside) - 1 - inside[::-1].index(yes)
+    assert merge_notes.body_of(last, turned, None) is None
 
 
 def test_criterion_10_a_body_of_0_4_26_keeps_the_rule_of_its_heading_until_its_next_proposal() -> (

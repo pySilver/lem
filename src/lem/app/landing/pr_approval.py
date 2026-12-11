@@ -1,4 +1,4 @@
-"""The criteria's approval and the wait it ended, in the pull request's checks."""
+"""The criteria's approval and the wait it ended, in the checks of the proposal's details."""
 
 from typing import TYPE_CHECKING
 

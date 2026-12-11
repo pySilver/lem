@@ -1,7 +1,8 @@
-"""The standard track's part of the pull request's text after the request
-(`main:land.pr_text`), each in a closed fold (`pr_folds.py`): the criteria and their changes,
-the checks from each command to the careful call, the decisions taken without a person and the
-owner's, each with its story, and the notes with what was seen outside the change."""
+"""The standard track's part of the proposal's details after the request (`pr_text.details`,
+`main:land.pr_text`), which the body of the pull request does not hold, each in a closed fold
+(`pr_folds.py`): the criteria and their changes, the checks from each command to the careful
+call, the decisions taken without a person and the owner's, each with its story, and the notes
+with what was seen outside the change."""
 
 from typing import TYPE_CHECKING
 

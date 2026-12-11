@@ -1,5 +1,5 @@
 """What the end of a feature says (`feature.py`): the refusals of the merge of origin's base into
-its branch, and each part as a line of the pull request's text and of the squash's body, with
+its branch, and each part as a line of the proposal's details and of the squash's body, with
 its pull request, its status and its review."""
 
 import shlex
@@ -61,7 +61,7 @@ def verdict(part: PartSeen) -> str:
 
 
 def part_line(part: PartSeen) -> str:
-    """One part as the pull request's text and the squash's body list it: its slug, its pull
+    """One part as the proposal's details and the squash's body list it: its slug, its pull
     request, its status and its review."""
     pull = part.pull
     shown = "no pull request" if pull is None else f"#{pull.number} ({pull.url})"

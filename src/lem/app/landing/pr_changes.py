@@ -1,4 +1,4 @@
-"""A change of a criterion during the build, as one line of the pull request's text
+"""A change of a criterion during the build, as one line of the proposal's details
 (`main:land.change_line`): what it was and is, why and the decision that led to it, who, and
 the approval of the owner's that took it over.
 

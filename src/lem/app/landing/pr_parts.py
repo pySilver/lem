@@ -1,4 +1,4 @@
-"""The parts of the standard track's notes as the pull request's text rewrites them: a part
+"""The parts of the standard track's notes as the proposal's details rewrite them: a part
 put in place of the one there, or after the last heading that comes before it, and the notes
 written out again (`main:land.with_outside`)."""
 
