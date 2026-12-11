@@ -62,9 +62,9 @@ def named_of(record: Record, body: str) -> str:
 def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record:
     """Publish the newer text (`edit`: the pull request and its newer body), note that it
     waits, and send the body alone to the forge; the body it gives back is the text
-    confirmed. A body over GitHub's limit is refused before anything is published or sent
-    (`pr_size.py`), as a failed edit, or a body given back without a line the edit was for, is
-    refused, and the step stays due."""
+    confirmed. A body over GitHub's limit is refused by the refusal of a failed edit, before
+    anything is published or sent (`pr_size.py`); a failed edit, or a body given back without a
+    line the edit was for, is refused too, and the step stays due."""
     pull, body = edit
     fits(record, edit)
     named = named_of(record, body)
