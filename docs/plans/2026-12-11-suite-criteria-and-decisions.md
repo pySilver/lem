@@ -176,8 +176,10 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    inputs after his help give no `breaker` refusal; a decision of
    the lead that names the breaker is refused; the owner's help ends the hold and the wait, once,
    and a second help on the same breaker is refused. One table test `ladder` for C106, C107 and
-   C108: C106 over `src/lem/model/decisions/ladder.py::by_personas` (one vote and a split each
-   give a refusal, asserted by its code; a vote of two personas that agree gives none); C107 over
+   C108: C106 through `src/lem/app/decisions/log.py::logged` with `--by personas`, the caller
+   whose `model/decisions/log.py::checked` calls `src/lem/model/decisions/ladder.py::by_personas`
+   (one vote and a split each give a refusal, asserted by its code, and no decision on record; a
+   vote of two personas that agree is logged); C107 over
    `src/lem/model/decisions/experts.py::settled` and `::refused` (two known families settle, one
    family settles only where `one_lab` allows it, a disagreement stays unsettled); C108 through
    `log.logged` (a second answer of one expert, an unknown expert, a pick that is no option of the
