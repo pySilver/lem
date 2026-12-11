@@ -1,5 +1,5 @@
 """The sessions of agterm for the `Terminal` port on agterm (`terminal_agterm`): the list, a close,
-a line, a mark, a name, and what the tree says of each session's main pane and mailbox. Each reads
+a line, a mark, a name, and what the tree says of each session's panes and mailbox. Each reads
 the window of the command, but `everywhere`, which reads every open window of this Mac's own
 sessions (agterm's `window list --json` and `tree --json --window ID`), and a line and the read of
 a mailbox (`tell`, `waiting`), which find a session the command's window does not hold in every
@@ -38,7 +38,7 @@ GLYPHS = (
 
 
 class AgtermSessions:
-    """The sessions: list, close, its mark."""
+    """The sessions: list, close, its mark, its name."""
 
     def __init__(self, environ: Mapping[str, str]) -> None:
         """Keep the environment the command started with: its PATH, socket and window."""
@@ -78,11 +78,16 @@ class AgtermSessions:
         glyph = dict(GLYPHS)[status]
         said(self.environ, SESSION, "status", glyph, TARGET, target)
 
+    def rename(self, session: str, name: str) -> None:
+        """Name the session `name` in agterm's sidebar."""
+        target = self.node(session).id
+        said(self.environ, SESSION, "rename", name, TARGET, target)
+
 
 class AgtermLooks(AgtermSessions):
     """What the tree says of each session beside the port's list: the program in a pane of it
-    (the main one unless named), a line to a pane of it and a line still in a pane's mailbox,
-    found in any window, and its name."""
+    (the main one unless named), the pane that holds a stable token now, a line to a pane of it
+    and a line still in a pane's mailbox, found in any window."""
 
     def foregrounds(self, side: Side = "left") -> dict[str, Foreground]:
         """Each session's foreground: the words of the program in its pane `side`, empty for
@@ -133,6 +138,14 @@ class AgtermLooks(AgtermSessions):
         pane = f"{target}:{side}"
         said(self.environ, "msg", "send", line, "--to", pane, window=False)
 
+    def slot(self, session: str, pane: str) -> Side | None:
+        """The pane of the session `session` that holds the stable token `pane` now; None
+        when none of its panes does, and for a session agterm does not list."""
+        wanted = session.upper()
+        found = (node for node in self.nodes() if node.id.upper() == wanted)
+        node = next(found, None)
+        return None if node is None else node.slot(pane)
+
     def waiting(self, session: str, line: str, side: Side = "left") -> bool:
         """Whether `line` still waits in the mailbox of the session's pane `side`, in any
         window: `msg read`, which removes nothing."""
@@ -142,8 +155,3 @@ class AgtermLooks(AgtermSessions):
             self.environ, "msg", "read", "--as", pane, "--json", window=False
         )
         return line in printed
-
-    def rename(self, session: str, name: str) -> None:
-        """Name the session `name` in agterm's sidebar."""
-        target = self.node(session).id
-        said(self.environ, SESSION, "rename", name, TARGET, target)

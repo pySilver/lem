@@ -22,7 +22,10 @@ import msgspec
 from lem.adapters.agterm_ctl import TOOL
 from lem.adapters.agterm_overlays import Presenters, Shown
 from lem.ports.faults import Unanswered
-from lem.ports.terminal import Foreground, Pane, Side
+from lem.ports.terminal import LEFT, Foreground, Pane, Side
+
+# The panes of a session a task's agent runs in; agterm's scratch pane and overlays are none.
+SIDES: tuple[Side, ...] = (LEFT, "right")
 
 
 class Surface(msgspec.Struct, frozen=True, kw_only=True):
@@ -79,6 +82,13 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
         """The id of the pane `side`, whose mailbox a message reaches, else the side's name."""
         found = [one.pane for one in self.surfaces if one.kind == side]
         return next((pane for pane in found if pane), side)
+
+    def slot(self, pane: str) -> Side | None:
+        """The pane, left or right, whose stable token (`paneID`) is `pane` now: the token
+        follows its terminal through a swap and a promotion, the side does not (agterm's
+        reference, "tree", read on 2026-12-11); None when no left or right pane holds it."""
+        held = {one.kind for one in self.surfaces if one.pane == pane}
+        return next((side for side in SIDES if side in held), None)
 
 
 class Space(msgspec.Struct, frozen=True, kw_only=True):

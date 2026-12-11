@@ -27,8 +27,6 @@ if TYPE_CHECKING:
     from collections.abc import Iterable
     from pathlib import Path
 
-    from lem.ports.terminal import Side
-
 ACTS = "session-acts.jsonl"
 
 
@@ -103,11 +101,11 @@ def opened_here(acts: tuple[Act, ...], session: str) -> bool:
     )
 
 
-def side_of(acts: tuple[Act, ...], session: str) -> Side:
-    """The pane of the session `session` that the task's agent runs in, as its newest open
-    names it; the left pane for a session no open names."""
+def open_of(acts: tuple[Act, ...], session: str) -> Open | None:
+    """The newest open of the session `session`, which names the pane of it the task's agent
+    runs in; None for a session no open names."""
     opens = [act for act in of_session(acts, session) if isinstance(act, Open)]
-    return opens[-1].pane if opens else "left"
+    return opens[-1] if opens else None
 
 
 def newest_in(folders: Iterable[Path]) -> Open | None:

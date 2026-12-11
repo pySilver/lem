@@ -170,7 +170,7 @@ def entry(
         since=opened.at,
         workspace=opened.workspace,
         live=pane is not None,
-        agent=agents.agent_runs(shown.ground(opened.session, opened.pane))
+        agent=agents.agent_runs(shown.ground(opened.session, shown.side(opened)))
         if pane
         else False,
         selected=bool(pane and pane.selected),

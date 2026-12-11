@@ -12,7 +12,7 @@ the restart or the stop.
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.app.sessions import log
+from lem.app.sessions import log, seen
 from lem.app.sessions.acts import Wake
 from lem.records.base import Frozen
 
@@ -49,7 +49,8 @@ def unheard_of(
     if (now - wake.at).total_seconds() < UNANSWERED_AFTER:
         return None
     line = f"lem: {slug} {wake.why}"
-    side = log.side_of(log.read(here.folder(slug)), session)
+    opened = log.open_of(log.read(here.folder(slug)), session)
+    side = seen.side_of(here.ports.terminal, opened)
     if here.ports.terminal.waiting(session, line, side):
         return Unheard(why=wake.why, line="waits")
     return taken(wake, signs)

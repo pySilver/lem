@@ -96,11 +96,13 @@ message, and `prompts/session.md` reads the state before anything else, so it go
 A shape the owner runs in his own session (his `here` to the line of `stages/new.md`, "Open the
 task") has no session of its own: `lem session open SLUG --why here` launches nothing, renames
 nothing and moves nothing. It writes `session.md` and puts the session it runs in on record as the
-task's for the shape: its agterm id, its name as agterm gives it, its workspace and its pane
-(`AGTERM_PANE`), with a line of `sessions.jsonl` for its Claude Code session. That session has no
-`LEM_TASK` and runs on its own model, not on `seats.session`. Every read and send of it goes to the
-pane the open names: agterm's tree gives `foreground` for the left pane and `splitForeground` for
-the right one. Its close puts the close on record at once, runs no `agtermctl session close`,
+task's for the shape: its agterm id, its name as agterm gives it, its workspace, its pane
+(`AGTERM_PANE`) and that pane's stable token (`AGTERM_PANE_ID`), with a line of `sessions.jsonl`
+for its Claude Code session. That session has no `LEM_TASK` and runs on its own model, not on
+`seats.session`. Every read and send of it goes to the pane that holds the token now, as the tree's
+`surfaces[].paneID` gives it, else to the pane the open names: agterm moves a terminal from the
+right pane to the left one when the left one's shell exits, and both ways at a swap. agterm's tree
+gives `foreground` for the left pane and `splitForeground` for the right one. Its close puts the close on record at once, runs no `agtermctl session close`,
 whatever its `--why` and `--when-unselected`, and its result says `kept`; from then on the session
 carries the task no more, and the next phase opens a session of its own as above.
 

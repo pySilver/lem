@@ -2,14 +2,16 @@
 in capitals, the program in its main pane, and whether a session still carries its task (an
 agent runs in the pane its open names, the terminal does not know yet, or it opened under a
 minute ago: `agents.live`). The programs of the split panes on the right are read only when an
-open names that pane, as only the owner's own session of a here shape can."""
+open names that pane, as only the owner's own session of a here shape can. The pane an open names
+is the one its stable token is in now (`side_of`): agterm moves a terminal from the right to the
+left when the left one's shell exits, and both ways at a swap."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import agents
 from lem.kernel.errors import Refusal
-from lem.ports.terminal import Pane, Unreadable
+from lem.ports.terminal import LEFT, Pane, Unreadable
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -40,12 +42,16 @@ class Seen:
             return None
         return grounds_of(self.terminal, side).get(session.upper())
 
+    def side(self, opened: Open) -> Side:
+        """The pane of the session `opened` its task's agent runs in now (`side_of`)."""
+        return opened.pane if self.terminal is None else side_of(self.terminal, opened)
+
     def carries(self, opened: Open | None, now: datetime) -> Pane | None:
         """The pane of the session `opened` while it still carries its task, else None."""
         pane = self.pane(opened.session) if opened else None
         if opened is None or pane is None:
             return None
-        ground = self.ground(opened.session, opened.pane)
+        ground = self.ground(opened.session, self.side(opened))
         alive = agents.live(ground, listed=True, opened=opened.at, now=now)
         return pane if alive else None
 
@@ -72,6 +78,18 @@ def panes_of(terminal: Terminal) -> dict[str, Pane]:
     if isinstance(panes, Unreadable):
         raise Unlisted(panes.why)
     return {pane.id.upper(): pane for pane in panes}
+
+
+def side_of(terminal: Terminal, opened: Open | None) -> Side:
+    """The pane of the session `opened` that its task's agent runs in now: the pane that holds
+    the open's stable token, when the open names one and a pane of the session holds it, else
+    the pane the open names; the left pane for no open."""
+    if opened is None:
+        return LEFT
+    if opened.pane_id is None:
+        return opened.pane
+    found = terminal.slot(opened.session, opened.pane_id)
+    return opened.pane if found is None else found
 
 
 def listed(here: Here) -> dict[str, Pane]:

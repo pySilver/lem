@@ -44,7 +44,7 @@ def looked(here: Here, slug: str, now: datetime) -> Looked:
         line=timeline(record, acts),
         facts=facts_of(here, record, newest, now),
         session=newest.session if newest else None,
-        pane=newest.pane if newest else "left",
+        pane=seen.side_of(here.ports.terminal, newest),
     )
 
 
@@ -57,7 +57,7 @@ def facts_of(here: Here, record: Record, newest: Open | None, now: datetime) -> 
     pane = shown.carries(newest, now)
     if newest is None or pane is None:
         return Facts(guarded=guarded, alive=False)
-    if not agents.agent_runs(shown.ground(pane.id, newest.pane)):
+    if not agents.agent_runs(shown.ground(pane.id, shown.side(newest))):
         return Facts(guarded=guarded, alive=False)
     read = signs.read_signs(here, task.slug, pane.id)
     return Facts(

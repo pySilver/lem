@@ -4,7 +4,7 @@ worked` and `lem session open --why stopped`."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import guard_look, guard_stop, log, opening, renames
+from lem.app.sessions import guard_look, guard_stop, log, opening, renames, seen
 from lem.app.sessions.acts import Wake, Worked
 from lem.app.sessions.guard_acts import Acted, refusal, refused
 from lem.app.tasks import release
@@ -105,7 +105,8 @@ def tell_replaced(here: Here, slug: str, old: str) -> None:
     """Name the old session `SLUG · replaced`, but the owner's own, and send `lem: SLUG
     replaced` to the pane its open names."""
     renames.renamed(here, slug, old, f"{slug} · replaced")
-    side = log.side_of(log.read(here.folder(slug)), old)
+    opened = log.open_of(log.read(here.folder(slug)), old)
+    side = seen.side_of(here.ports.terminal, opened)
     here.ports.terminal.tell(old, f"lem: {slug} replaced", side)
 
 

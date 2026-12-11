@@ -10,7 +10,9 @@ folder's `session-acts.jsonl` (`app/sessions/log.py`). Each names the agterm ses
 
 An open with the `why` HERE names the owner's own session, where he typed `/lem new` and answered
 `here`: the task's session while its shape runs, and his again after it. Its `pane` names the pane
-the shape runs in; Lem 0.4.29 reads past that key, and an open with none runs in the left pane.
+the shape runs in, and its `pane_id` that pane's stable token (agterm's `AGTERM_PANE_ID`), which
+follows the terminal when agterm promotes a split or swaps the panes; Lem 0.4.29 reads past both
+keys, and an open with no pane runs in the left pane.
 """
 
 from typing import Literal
@@ -52,6 +54,7 @@ class Open(Tagged, tag="open", frozen=True, kw_only=True):
     workspace: str | None = None
     after_end: bool = False
     pane: Side = "left"
+    pane_id: str | None = None
 
 
 class Close(Tagged, tag="close", frozen=True, kw_only=True):

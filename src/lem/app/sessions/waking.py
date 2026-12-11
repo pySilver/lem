@@ -93,7 +93,8 @@ def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     if newest is None or pane is None:
         return opened(here, slug, aim, now)
     line = f"lem: {slug} {why}"
-    here.ports.terminal.tell(newest.session, line, newest.pane)
+    side = seen.side_of(here.ports.terminal, newest)
+    here.ports.terminal.tell(newest.session, line, side)
     log.reached(here.folder(slug), aim.act(newest.session, now))
     return Woken(
         task=slug,

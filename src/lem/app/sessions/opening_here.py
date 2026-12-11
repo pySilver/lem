@@ -5,7 +5,8 @@ It is refused when the caller runs in no session of agterm, when it is a task's 
 (`LEM_TASK`, or the session that carries a task that has not ended, as the owner's session does
 during a here shape), when the task already has an open on record, and when the task is past its
 shape. It reads all that the records need before it writes any: the caller's agterm id, its name
-and workspace as agterm lists them, its pane (`AGTERM_PANE`), its Claude Code session
+and workspace as agterm lists them, its pane (`AGTERM_PANE`) and that pane's stable token
+(`AGTERM_PANE_ID`, none when agterm gives none), its Claude Code session
 (`CLAUDE_CODE_SESSION_ID`) and that session's transcript (`claude_talk.own_transcript`), and Lem's
 home; one that does not read refuses the open before any write, and the stage opens the task in a
 session of its own.
@@ -14,7 +15,8 @@ Then, under the task's lock and at one moment, it writes the brief (`session.md`
 here`), the empty file `here/AGTERM_SESSION_ID` in Lem's home that lets the hooks look for the
 task (the close that lets the session go removes it, `closing.py`), a line of `sessions.jsonl` for
 the caller's Claude Code session with source `startup` (the Inbox takes it for a reply, as a line at
-the open's moment), and last the open act (`acts.HERE`, phase `shape`, the caller's pane). A stop
+the open's moment), and last the open act (`acts.HERE`, phase `shape`, the caller's pane and its
+token, by which each read finds the pane after agterm promotes or swaps it). A stop
 between them leaves a file and a line with no open: no open is on record, so the same command
 again writes all three. It launches nothing and renames nothing.
 """
@@ -55,12 +57,14 @@ NEW = "the task opens in a session of its own: lem session open {slug} --why new
 
 class Caller(Frozen, frozen=True, kw_only=True):
     """The owner's session that takes the task's shape: its agterm id, its name and workspace as
-    agterm lists them, its pane, and its Claude Code id and transcript."""
+    agterm lists them, its pane and that pane's stable token, and its Claude Code id and
+    transcript."""
 
     session: str
     name: str
     workspace: str | None = None
     pane: Side
+    pane_id: str | None = None
     claude: str
     transcript: str
 
@@ -136,6 +140,7 @@ def caller_of(here: Here, slug: str, environ: Mapping[str, str]) -> Caller:
         name=pane.name,
         workspace=pane.workspace,
         pane=side_of(slug, environ),
+        pane_id=environ.get("AGTERM_PANE_ID", "").strip() or None,
         claude=claude,
         transcript=str(transcript),
     )
@@ -252,6 +257,7 @@ def put_on_record(
         why=HERE,
         workspace=caller.workspace,
         pane=caller.pane,
+        pane_id=caller.pane_id,
     )
     log.reached(folder, act)
 
