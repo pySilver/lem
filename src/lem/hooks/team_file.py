@@ -17,7 +17,15 @@ not set up yet); else Lem refuses, and here a `LookupError` is raised. The reads
 `git_files`' and its order of runs. A read that git cannot answer, an object that does not
 read, a read past `git_files.GIT_WAIT` and a base named with no file of its own raise an
 `OSError` or a `LookupError`, which the load fence takes as no fence: the call runs, and the
-next `lem` command refuses with the fault.
+next `lem` command that reads the team's settings refuses with the fault.
+
+The scan of the branches asks git for every tip in its one batch, the checked-out branch's local
+one and origin's copy too, as the app's `holding` reads every branch before it leaves out the
+checked-out one: a file of the checked-out branch whose object does not read makes the app
+refuse, so here it raises the `OSError` and is no fence, never the working file. Only a branch
+other than the checked-out one, by its name and not by its commit, raises the `LookupError` when
+it holds the file; an object of another type at the file's path (a tree) is no file in the scan,
+as the app's `holds` reads it.
 """
 
 from lem.hooks import git_files, raw
@@ -110,14 +118,24 @@ def answered(
 
 def scanned(repo: git_files.Repo, found: git_files.Refs) -> None:
     """Nothing while no branch but the checked-out one, local or origin's copy, holds a
-    committed team's file; LookupError when one does."""
-    tips = others(found)
+    committed team's file; LookupError when one does. Every tip is asked, the checked-out
+    branch's too, and an answer of "missing" in any of them goes to `absent`, which raises an
+    OSError for an object that does not read."""
+    tips = every(found)
     if not tips:
         return
-    if any(git_files.batch(repo, tips)):
+    asked = git_files.batch(repo, tips)
+    answers = dict(zip(tips, asked, strict=True))
+    if any(isinstance(answers[tip], tuple) for tip in others(found)):
         raise LookupError(held(found.default))
-    for tip in tips:
-        git_files.absent(repo, tip)
+    for tip, answer in answers.items():
+        if answer is None:
+            git_files.absent(repo, tip)
+
+
+def every(found: git_files.Refs) -> list[str]:
+    """The tips of every branch, local and origin's, the checked-out one's too, each once."""
+    return sorted({*found.local.values(), *found.origin.values()})
 
 
 def others(found: git_files.Refs) -> list[str]:

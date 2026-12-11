@@ -122,10 +122,24 @@ a test run only while the load average of the last minute is at or above `[load]
 the file names none; 0 is no fence). With no list, any other line or any failure, it prints
 nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
 name goes past the hook; each take of a place counts such runs in `places.log` (`outside`).
-Each Bash call of a task's agent pays the hook's read of the team's file, two runs of git that
-start together, and on the base a third only when the working file differs
-from the committed one: off the base 87 and 142 ms against 44 and 77 ms with no count, on the
-base 164 and 171 ms against 89 and 89 ms, each a median of 30 runs of `hooks/run` with the app's
+Each Bash call of a task's agent pays the hook's read of the team's file, usually two runs of git
+that start together, `for-each-ref` and `cat-file --batch`. These cases start more, each after
+the one before (`src/lem/hooks/git_files.py`): a `merge-base` for each branch it reads, origin's
+default or the base its file names, whose local tip and origin's differ, to find the newer copy
+(the one that contains the other, the local one when they diverge); a second `cat-file --batch`,
+a scan of every branch's tip, when the newer copy of origin's default holds no team's file (with
+no default named, the scan takes the first batch); an `ls-tree` for each commit in which git
+answers that the file is missing, one a commit in each read, which the read of the default or the
+base starts for an object of another type at the file's path too, and the scan only while no
+branch but the checked-out one holds the file; the reads once more for a base that the default's
+file names; and a `hash-object` when the checkout is on the base and its working file's bytes
+differ from the newer copy's committed file, after an edit or with a local base older than
+origin's, and none for a deletion. One more run adds about 10 ms from Python at a load of 42 on the owner's Mac
+with 10 cores, and more at a higher load (2026-12-11, the docstring of `git_files.py`); all the
+runs of one read have 2 s together, `GIT_WAIT`, past which the read gives up and the hook holds
+nothing. The medians come from a throwaway repository with origin's default recorded, which meets
+none of these cases: off the base 87 and 142 ms against 44 and 77 ms with no count, on the base
+164 and 171 ms against 89 and 89 ms, each a median of 30 runs of `hooks/run` with the app's
 bytecode compiled, as an install has it, at a load of 40 to 50 on the owner's Mac (2026-12-11);
 Lem 0.4.28, whose read is at most two runs, took 68 and 124 ms against 41 and 75 ms off the base
 and 144 and 161 ms against 80 and 94 ms on the base, in the same sets.

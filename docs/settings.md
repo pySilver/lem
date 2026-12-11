@@ -87,7 +87,8 @@ again.
   get back a commit that you did not push. `git fsck --full` shows what is lost.
 
 The [load fence](#checks) reads `checks.tests` from the same file. When Lem cannot read the file,
-the fence lets each command run, and the next `lem` command stops with the message.
+the fence lets each command run, and the next `lem` command that reads the file stops with the
+message.
 
 ## Change a setting
 
