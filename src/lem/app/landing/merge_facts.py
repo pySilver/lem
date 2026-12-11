@@ -127,14 +127,18 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
 
 
 def texts_of(folder: Path, proposed: Proposed) -> dict[str, str]:
-    """The task's files the agent reads, by their keys: the pull request's text, the request,
-    the criteria, the report, the notes, an investigation."""
+    """The task's files the agent reads, by their keys: the pull request's text, the
+    proposal's details beside it (the whole text, with the request, the criteria, the checks,
+    the notes and each decision's story; none for a proposal of the release before, whose text
+    is the whole text), the request, the criteria, the report, the notes, an investigation."""
     texts: dict[str, str] = {}
     for key, name in TASK_FILES:
         if (folder / name).is_file():
             texts[key] = str(folder / name)
     if proposed.text:
         texts["pull_request_text"] = str(folder / proposed.text)
+    if proposed.details:
+        texts["pull_request_details"] = str(folder / proposed.details)
     return texts
 
 

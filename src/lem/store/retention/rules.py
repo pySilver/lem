@@ -97,7 +97,9 @@ def cleared_landing(landing: Landing) -> Landing:
     """The landing with only what cites no file of the task's folder."""
     proposed = landing.proposed
     if proposed is not None:
-        proposed = replace(proposed, notes_path=None, text=None, text_waits=None)
+        proposed = replace(
+            proposed, notes_path=None, text=None, text_waits=None, details=None
+        )
     polished = landing.polished
     if polished is not None:
         polished = replace(polished, filed=(), report=None)

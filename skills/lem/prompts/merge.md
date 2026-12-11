@@ -14,12 +14,17 @@ this file's.
 
 The brief that named this file holds the facts of the task as JSON: its slug (`task`), the
 owner's words as he gave them (`ask`; a brief that Lem 0.4.1 wrote has none, and his words are
-then in the pull request's text, `files.pull_request_text`), its `worktree`, its `task_directory`, the `pull_request` (its `number`, `url` and `title`), the
+then in the request of the pull request's text, `files.pull_request_text`), its `worktree`, its `task_directory`, the `pull_request` (its `number`, `url` and `title`), the
 proposed `tip` your read is of, the `range` of its commits from the base the checks ran on, `diff`, the command that
 shows that range, `changed`, the files it changes, its `track` (`fast` or `standard`), `files`
 (each of the task's files by its whole path, where the task has it: `pull_request_text`, the
-text the owner reads on GitHub; `request`; `criteria`, the fast track's
-criterion; `report`; `notes`; `investigation`), `load`, the load the owner approved, or null,
+text the owner reads on GitHub, a short frame; `pull_request_details`, the proposal's whole
+text, which holds what the frame leaves out: the request, the criteria with their tests, the
+checks with each lowered bar, the notes of the build and each decision's story (a brief with no
+`pull_request_details`, of a proposal Lem 0.4.28 or before made, or written before the update and
+kept for a repeated start, has each of these parts in `pull_request_text`, the whole text then:
+read them there wherever a step below names the details); `request`; `criteria`, the fast
+track's criterion; `report`; `notes`; `investigation`), `load`, the load the owner approved, or null,
 the `reviews`, the command that lists its
 `decisions`, whether it is `green` and each reason it is not (`not_green`), whether it is
 `careful`, `land` (the settings' `branch.land`: `owner` when the project's file or the
@@ -49,8 +54,10 @@ is that file.
 
 1. The pull request's text first (`files.pull_request_text`): it opens with green or not green,
    each reason and what the owner does, after the line of a task that ran without the owner from
-   its start, then the results and the explainer pages, then closed folds: the request, the
-   criteria with their tests, the checks, every decision. Read each explainer page it names by
+   its start, then the results and the explainer pages, then closed folds with one line for each
+   decision. Then the details (`files.pull_request_details`), whose closed folds hold what the
+   text leaves out: the request, the criteria with their tests, the checks with each lowered bar,
+   every decision with its story, and the notes of the build. Read each explainer page they name by
    its Markdown version: `lem task explainer SLUG --read NAME`, NAME the page's path after
    `explainer/` (`criteria-1.html`, `TIP/explainer.html`), prints it word for word; a page it
    refuses for having none, read as it is. Then the owner's words and the criteria: what he asked
@@ -65,8 +72,8 @@ is that file.
    that no longer runs, a weaker assertion) and that the review's `bar` list does not name is a
    reason to call. A sketch in a criteria explainer page ("Sketch, not the product") is what the
    owner saw before the build, never a picture of the change.
-3. Each criterion's evidence. For each approved criterion with a test, open the test the pull
-   request's text cites for it and check that the test holds the assertion the criterion requires: the outcome
+3. Each criterion's evidence. For each approved criterion with a test, open the test the
+   details cite for it and check that the test holds the assertion the criterion requires: the outcome
    its sentence names, with its values, asserted where the change makes it. A test that runs the
    code and asserts less (that it does not fail, that a value is there but not what it is, a
    neighbor of the outcome) proves less than its criterion says. For a criterion with
@@ -78,8 +85,11 @@ is that file.
    observation the evidence cannot settle (how a page looks on a phone, a run against a service
    the tests stand in for), name that observation and who can make it: the owner on the branch
    (`try`), or a person the request names.
-4. The decisions taken without him (`lem decisions list SLUG`, and the lines of the pull request's
-   text): for each one, is its pick sound in the code as it is now?
+4. The decisions taken without him: their lines in the pull request's text, and each one whole
+   with its story in `lem decisions list SLUG`, which also gives a decision logged after the
+   proposal, whose line alone the text gets and which the details do not hold; the decisions of
+   the build's notes, with their story, are in the details. For each one, is its pick sound in
+   the code as it is now?
 5. The task's time, when the brief gives it: `time.seconds` against `time.expected`, with
    `time.from`, which says where the expectation comes from. A task that took far longer than expected (three hours where one was
    expected) is worth a look at why: the report and the decisions usually say. An overrun is no
@@ -89,9 +99,9 @@ is that file.
    faster than the checks run.
 6. What the task saw outside its change. Read rule 6 of the bar file. Open each item the branch
    adds (`filed`) at the proposed `tip`. Read the items under both `## Filed in the backlog` and
-   `## Filed as not worth it` in the pull request's text. Check each item's `worth` against the
+   `## Filed as not worth it` in the details' notes of the build. Check each item's `worth` against the
    bar of rule 6: `later` only over it, `no` only under it. Read `## Fixed on the way` and
-   `## Seen, not filed`. For each line under "Seen, not filed",
+   `## Seen, not filed` there too. For each line under "Seen, not filed",
    is its defect under that bar, or held by the open item the line names?
 7. When `moved` is not null: what moved, below.
 
@@ -194,7 +204,7 @@ nothing, as your verdict does.
   say, with nothing you would show him, is merged at once, careful or not. That is the point of
   you: his attention goes only where something waits for it.
 
-A seat that stood in (`stand_ins`, and its line under the pull request's checks) is a fact of the
+A seat that stood in (`stand_ins`, and its line under the checks of the details) is a fact of the
 request, and no reason to call him: the plan talk ran, or the read was made, by the seat it names.
 
 ## Write

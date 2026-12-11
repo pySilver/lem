@@ -38,12 +38,15 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     """`propose`: the tip and the base its checks ran on, the criteria's contract mark it
     proposed under, green or the reasons it is not, the careful call and whether it includes
     the owner's word, the notes, the pull request's text the forge confirmed and the body that
-    waits, whether a merge read carried, the owner's standing merge, who acts on the merge, and
-    the `branch.one_lab` it took (`one_lab`; a proposal of Lem 0.4.8 or before has none, and
-    reads as `owner`, the rule of those releases), and the key of each cause it is not green
-    (`reason_keys`; None in a proposal of Lem 0.4.9 or before), which are not one for each
-    reason: a cause that another reason's words say has a key of its own. The rule of the
-    owner's approval reads the keys (`merge_approval.stands`)."""
+    waits, the details the merge agent reads beside that text (`details`: the whole text of the
+    proposal, which only the proposal writes and an edit of the body leaves as it is; a key
+    that the release before reads past, and None in a proposal of Lem 0.4.28 or before, whose
+    `text` is the whole text), whether a merge read carried, the owner's standing merge, who
+    acts on the merge, and the `branch.one_lab` it took (`one_lab`; a proposal of Lem 0.4.8
+    or before has none, and reads as `owner`, the rule of those releases), and the key of each
+    cause it is not green (`reason_keys`; None in a proposal of Lem 0.4.9 or before), which are
+    not one for each reason: a cause that another reason's words say has a key of its own. The
+    rule of the owner's approval reads the keys (`merge_approval.stands`)."""
 
     tip: Sha
     base: Sha
@@ -55,6 +58,7 @@ class Proposed(Frozen, frozen=True, kw_only=True):
     notes_path: TaskPath | None = None
     text: TaskPath | None = None
     text_waits: TaskPath | None = None
+    details: TaskPath | None = None
     merge_review: Literal["carried"] | None = None
     merge_review_why: str | None = None
     owner_merge: OwnerMerge | None = None
