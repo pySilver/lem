@@ -12,6 +12,7 @@ from dataclasses import dataclass, field, replace
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from fakes.repo import run_git
 from lem.cli.doctor.look import Look, looked
 from unit.plannotator.stand_in import StandIn, status_of
 
@@ -188,9 +189,12 @@ class Stage:
         )
 
     def repository(self, name: str = "repo", *, lem: bool = True) -> Path:
-        """A main checkout: a `.git` folder, and Lem set up when `lem`."""
+        """A main checkout: an empty repository on `main`, which git opens when the reader of
+        the team's file asks it, and Lem set up when `lem`."""
         checkout = self.root / name
-        (checkout / ".git").mkdir(parents=True, exist_ok=True)
+        if not (checkout / ".git").exists():
+            checkout.mkdir(parents=True, exist_ok=True)
+            run_git(checkout, "init", "--quiet", "--initial-branch=main")
         if lem:
             (checkout / ".lem").mkdir(exist_ok=True)
             (checkout / ".lem" / "settings.toml").write_text("", encoding="utf-8")

@@ -76,7 +76,9 @@ class Board:
 
 def afternoon(folder: Path, lay: Callable[[Path], Path] = beside.lay) -> Path:
     """Put the demo's files, or those `lay` writes, in a real repository for the acts that need
-    Git."""
+    Git, with `main` pushed to an origin beside it whose default branch the checkout records:
+    the reader of the team's file refuses a repository with no such record where another
+    branch (the refund line's) holds the file."""
     checkout = lay(folder)
     beside.write(checkout / ".gitignore", ".lem/state/\n.lem/worktrees/\n")
     beside.write(
@@ -89,6 +91,11 @@ def afternoon(folder: Path, lay: Callable[[Path], Path] = beside.lay) -> Path:
     run_git(checkout, "init", "--quiet", "--initial-branch=main")
     run_git(checkout, "add", "--all")
     run_git(checkout, "commit", "--quiet", "--message", "the demo afternoon")
+    origin = folder / "origin.git"
+    run_git(folder, "init", "--quiet", "--bare", "--initial-branch=main", str(origin))
+    run_git(checkout, "remote", "add", "origin", str(origin))
+    run_git(checkout, "push", "--quiet", "origin", "main")
+    run_git(checkout, "remote", "set-head", "origin", "--auto")
     proposed_on_a_real_branch(checkout)
     return checkout
 

@@ -16,7 +16,7 @@ from starlette.routing import Route
 
 from fakes.peers import looked
 from fakes.records import record
-from fakes.repo import RealRepo
+from fakes.repo import RealRepo, run_git
 from lem.addons.peers import registry, requests, routes, rows, table
 from lem.board import app, counts, facts, serving
 from lem.board import workspaces as board_workspaces
@@ -141,7 +141,8 @@ def test_a_forwarded_page_omits_the_local_peer_tables_last_error(
         table.change(home, "beta", PORT)
         (home / "machine.toml").write_text("[peers]\nbeta = -1\n")
         shop = tmp_path / "shop"
-        (shop / ".git").mkdir(parents=True)
+        shop.mkdir(parents=True)
+        run_git(shop, "init", "--quiet", "--initial-branch=main")
         tasks.create(shop / ".lem/state", record("repair-export"))
         (shop / ".lem/state/demo").touch()
         alpha = board(
@@ -174,7 +175,8 @@ def test_peer_pages_assets_union_and_loop_guard(tmp_path: Path) -> None:
         table.change(alpha_home, "beta", PORT)
         table.change(beta_home, "gamma", 19038)
         shop = tmp_path / "shop"
-        (shop / ".git").mkdir(parents=True)
+        shop.mkdir(parents=True)
+        run_git(shop, "init", "--quiet", "--initial-branch=main")
         tasks.create(shop / ".lem/state", record("repair-export"))
         (shop / ".lem/state/demo").touch()
         (beta_home / board_workspaces.WORKSPACES).write_text(json.dumps([str(shop)]))

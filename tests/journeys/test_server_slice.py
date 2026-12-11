@@ -32,6 +32,7 @@ import pytest
 
 from fakes.command import LEM, Ran, lem
 from fakes.records import record
+from fakes.repo import run_git
 from lem.board import machine, stream, watched
 from lem.kernel import folders, release
 from lem.store import places, tasks
@@ -146,7 +147,10 @@ def serving(env: dict[str, str]) -> dict[str, str]:
 
 
 def workspace_at(folder: Path) -> Path:
-    (folder / ".git").mkdir(parents=True)
+    """A main checkout where Lem is set up: an empty repository on `main`, which git opens
+    when the reader of the team's file asks it."""
+    folder.mkdir(parents=True)
+    run_git(folder, "init", "--quiet", "--initial-branch=main")
     (folder / ".lem").mkdir()
     return folder
 
