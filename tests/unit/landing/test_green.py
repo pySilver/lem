@@ -21,7 +21,6 @@ from lem.model.landing import (
 from lem.model.landing.propose_facts import Facts, Settings
 from lem.records.approvals import Silent
 from lem.records.decisions import Answered
-from lem.records.landing.checks import CriterionCheck
 from lem.records.landing.propose import Proposed, Standing
 from lem.records.task import Shape
 from lem.records.work import Plan
@@ -37,7 +36,7 @@ from unit.landing.proposals import (
     taken,
     with_landing,
 )
-from unit.landing.worlds import CHECKED, MOMENT, REVIEWED, RULES, world
+from unit.landing.worlds import MOMENT, REVIEWED, RULES, world
 
 if TYPE_CHECKING:
     from lem.model.decisions.experts import OneLab
@@ -275,13 +274,6 @@ def test_criteria_approved_without_him_say_how() -> None:
     assert green.reasons(bare, ()) == ("nobody approved the criteria",)
 
 
-def test_a_criterion_whose_test_nobody_saw_fail_on_the_base_is_not_green() -> None:
-    record = with_landing(full(), checked=CHECKED)
-    assert green.reasons(record, ()) == (
-        "criterion 1's test was not seen to fail on the base and pass on the tip",
-    )
-
-
 def test_a_careful_task_on_the_fast_track_is_not_green_and_on_the_standard_track_is() -> (
     None
 ):
@@ -329,15 +321,6 @@ def test_the_careful_call_names_the_shape_the_plan_the_settings_and_the_review()
     )
     broken = Facts(changed=(".lem/settings.toml",), settings=Settings(after="[x\n"))
     assert "does not read as TOML" in propose_careful.why(full(), broken)[0]
-
-
-def test_the_criteria_check_must_show_both_a_red_base_and_a_green_tip() -> None:
-    for red, passed in ((True, False), (False, True), (False, False)):
-        tried = CriterionCheck(criterion=1, red_on_base=red, green_on_tip=passed)
-        record = with_landing(full(), checked=replace(CHECKED, criteria=(tried,)))
-        assert green.reasons(record, ()) == (
-            "criterion 1's test was not seen to fail on the base and pass on the tip",
-        )
 
 
 def test_a_newer_silent_persona_read_is_the_one_named_in_the_pull_request() -> None:

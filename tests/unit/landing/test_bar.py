@@ -27,12 +27,6 @@ SKIPPED = Named(
     holds=False,
     why="the login still reads the token, so the test has work to do",
 )
-# The words of that bar as a reason the pull request is not green.
-SKIPPED_WORDS = (
-    "the bar is lower in `tests/test_login.py` (a test of the expired token is marked to "
-    "skip). The builder: the token check moved to the gateway. The review: the login still "
-    "reads the token, so the test has work to do"
-)
 
 
 def reviewed(record: Record, *lowered: Named, **fields: object) -> Record:

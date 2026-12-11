@@ -37,7 +37,9 @@ with facts and start no process and no git, so they add a fraction of a second e
 estimate). The contract tests (C010, the git read of C023, X014) each make one throwaway
 repository with real git and run in every landing, a few seconds each (unmeasured estimate).
 C022, the two-worktree proof run, is a journey: its row says `night`, and the journeys level runs
-in the full level only, each night and before a release, never in a landing. The old unit tests
+whole in the full level, each night and before a release; a landing runs only the journey case
+files its diff changes or adds (`tests/levels.py`, `chosen`), so this task's landing runs
+`tests/journeys/landing/test_proof_run.py`, 4.87 s alone (task 5's report). The old unit tests
 that go (task 6) take time out of the unit level. Each builder gives the time of the level of its
 files, as the test entry prints it; the full run of the feature's last criterion measures the
 whole.
@@ -340,9 +342,10 @@ Decisions.
   test that is not red on the base cannot be written (`checks_red.problem_of`, `Red.ok`,
   `checks_judge.criteria_refusal`), so the difference between `green_checks.shown` (any run) and
   `pr_criteria.proved` (all runs) reaches no pull request, and no case builds that record.
-- C022 is a journey, run each night and before a release, as its row says (`night`); the other
-  git cases (C010, C023's read, X014) are contract cases, run in every landing. C023's rule is a
-  unit case of `plan.against`; only its read of the plan at the tip needs git.
+- C022 is a journey, run each night and before a release, as its row says (`night`), and in the
+  landing of a task whose diff changes or adds its case file (`tests/levels.py`, `chosen`); the
+  other git cases (C010, C023's read, X014) are contract cases, run in every landing. C023's rule
+  is a unit case of `plan.against`; only its read of the plan at the tip needs git.
 - The tasks run one after the other: each builder breaks files of `src/` for a moment, in one
   worktree.
 - The model and histories levels stay whole: the owner's word of 2026-12-08 keeps them
