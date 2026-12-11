@@ -10,7 +10,7 @@ him in one line. A sentence that says who wrote the request ("I wrote that ticke
 it", below.
 
 **Which task.** The one he names. With none named, in a task's session, that session's task. In
-another session, the one question of `SKILL.md`, "When his words could mean two things", with the
+another session, the one question of `commands.md`, "When his words could mean two things", with the
 task this conversation is about as the guess when exactly one fits: "Drop gift-note-in-export?
 (y/n)". Nothing runs before his answer. When more than one could be meant, ask once in the
 terminal, in one line, with the open tasks named. Never guess between two tasks.

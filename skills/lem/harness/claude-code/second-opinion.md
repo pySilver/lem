@@ -15,7 +15,7 @@ its `.lem/settings.toml`, or `~/.config/lem/settings.toml`), or `Lem's default`,
 talk, which is the one thing this pane opens for. Keep the `seat` you opened: a failure names it.
 
 The owner sets the seat in his own words ("use AGENT/MODEL:EFFORT as the reviewer here"), for
-one repository on this machine or for each repository on it that names none (`SKILL.md`, "What
+one repository on this machine or for each repository on it that names none (`commands.md`, "What
 his plain words reach"). Never change the seat by yourself, and never write a file of the
 settings.
 

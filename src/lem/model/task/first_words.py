@@ -1,8 +1,8 @@
 """The first words of a task's first line: the task's name for another session, a careful
 topic, the type with his words, the branch, what the task waits for, and the line that says his
 own words correct the read (`compose_opening_line` and `correction` on `main`): it names no
-command, since the owner learns none for a correction (`skills/lem/SKILL.md`, "What his plain
-words reach")."""
+command, since the owner learns none for a correction (`skills/lem/commands.md`, "What his
+plain words reach")."""
 
 from typing import TYPE_CHECKING
 
