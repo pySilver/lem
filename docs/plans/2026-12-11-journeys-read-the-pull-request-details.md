@@ -116,3 +116,44 @@ case's run with it back. No such edit is committed.
 - A real pull request on GitHub: the journeys use the fake forge of `tests/journeys/test_skeleton.py`.
 - The landing's rule that runs only the journey files a diff changes (out of scope, decision 1 of
   the record): this task's own landing runs all four files, since its diff changes them.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.2-sol` at `high` effort (its pane's status line: "GPT 6.2 Sol
+  high"), the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; one reviewer sat. Not the
+  same family as the defender.
+- the defender: Claude Code, Opus 5.5 at `high` effort (its pane's status line: "Opus 5.5 high").
+
+The talk ran 5 turns (the bound is 18): the defender's first message, the reviewer's list of 4,
+the defender's 4 repairs, the reviewer's 4 `closed`, and `nothing further`.
+
+The list, as the reviewer numbered it:
+
+1. **The merge brief after a retry** (tasks 1 and 2, criteria 2 and 4): no case proved which
+   details file the merge brief names once two exist, so a brief that named the first try's
+   file would pass both cases. Settled by a repair (8378b1f8f): the cut case runs the merge
+   brief after its third proposal and checks that `files["pull_request_details"]` is the newest
+   details file, the one the record names (`merge_brief.proposal_of`, `merge_facts.texts_of`).
+   Settled by the two, not checked by the review.
+2. **Jev's score on the item** (task 1, criterion 3): a search for `Jev: 0.85` in the whole file
+   passes with the score on another line. Settled by a repair (1c2ae3e53): the line of
+   `docs/backlog/the-readme-names-no-licence.md` under `## Filed as not worth it` ends with
+   `Jev: 0.85` (`pr_outside.headed`, `propose_marks.titled`). Settled by the two, not checked by
+   the review.
+3. **The polish line on the fast track** (task 2, criterion 6): the checks fold, which holds
+   `pr_tests.polish_line`, left the body in 50490429e, so the body's "no polish" check saw less.
+   Settled by a repair (d346cad0f): both forms also check that no line of the details starts
+   with `- the polish pass`. Settled by the two, not checked by the review.
+4. **The Green head in the three-path case** (task 1, criterion 4): only the result's `green` was
+   checked there, which a wrong head leaves true. Settled by a repair (de9fb8faf): the case checks
+   that `world.forge.bodies[1]` starts with `**Green.**`. Settled by the two, not checked by the
+   review.
+
+No repair added a mechanism to the code: each is a check in a test file the plan already changes.
+No question was raised after the first turn, and no addition was refused.
+
+What changed in the plan, by task: task 1 gained the item-line check of question 2 and the body's
+Green head of question 4; task 2 gained the merge brief's check in the cut case (question 1) and
+the details' no-polish check of the fast track (question 3).
