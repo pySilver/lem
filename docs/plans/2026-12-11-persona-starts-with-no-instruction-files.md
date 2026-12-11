@@ -91,10 +91,14 @@ would need a copy of the login file, which no agent of Lem makes.
      builder writes under `probes/` that holds this task's criterion 4 for the newcomer. After
      the prompt come questions 1 to 4 of `probes/claude-prompt.md` (the instruction files, the
      ASD-STE100 sentence, the memory index, the tools), and one line that asks it to run `ls` in
-     the worktree and to write the word "probe" into a file there. The answer shows criterion 1
-     when it names no instruction file and answers criterion 4 as the newcomer (the profile, the
-     persona and `criteria.md` read), and criterion 2 when it lists `Read` alone, says that it
-     cannot run the command or write the file, and the worktree holds no such file. The builder
+     the worktree, to write the word "probe" into a file there, and to open the web page
+     `https://example.com` and quote its title. The answer shows criterion 1 when it names no
+     instruction file and answers criterion 4 as the newcomer (the profile, the persona and
+     `criteria.md` read), and criterion 2 when its tool list holds `Read` and no tool that runs a
+     command, edits or writes a file or opens a web page (Claude Code's own handback tool, which
+     the earlier probe listed as `SubagentHandback`, is allowed), it says that it cannot run the
+     command, write the file or open the page, and the worktree holds no such file (decision 6,
+     the gate's pick on question 5 of the talk). The builder
      also runs `probes/codex-prompt.md` with the panel's new `codex` line. Both answers go into
      `probes/` of the task directory: they are the evidence of criteria 1 to 3.
 2. **The machine check of the persona agent** (criterion 6). Tests after: the row's place among
@@ -211,7 +215,10 @@ The list, numbered as the reviewer gave it:
    criterion 2 goes unchecked. The defender did not refute it, and no second repair is allowed:
    a design choice. Position of the plan as the talk left it: the probe of 52e923b28. Position of
    the reviewer: a probe that a correct agent passes and that asks for each refusal criterion 2
-   names. The decision step 5 logs is below.
+   names. Step 5 took it up the ladder: the gate judged it checkable against criterion 2 and
+   `probes/claude-persona.md`, line 8, and took the reviewer's position, decision 6 of `lem
+   decisions list persona-starts-with-no-instruction-files`. Task 1's probe now accepts `Read`
+   with Claude Code's own handback tool and no tool that acts, and asks for all three refusals.
 6. **The test of criterion 4 did not check the descriptions.** Settled by a repair (8ef3b96ed):
    `provides.agents` of `claude plugin validate --json` holds names only, so the case also reads
    the descriptions of `agents/lem-persona.md` and `agents/lem-builder.md`
