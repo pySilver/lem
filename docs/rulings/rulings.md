@@ -45,7 +45,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   (2026-11-17, 2026-11-23)
 - **The app ships as a Homebrew program from his own tap, built with uv from the release's lock
   file, and the plugin keeps its own update.** "maybe a homebrew with uv?". When the two versions
-  differ, Lem stops with one line that names the one that is behind. (2026-11-23, 2026-11-24)
+  differ, Lem stops with one line that names the one that is behind; on a Mac that runs `main`,
+  the two versions never stop a command. (2026-11-23, 2026-11-24, 2026-12-11)
 - **Lem is his way of work in a repository, and its core is the path from a request to a merged
   pull request; he answers in Plannotator and looks at Lem's board.** A helper stays in the core
   when a step of the path uses it, and he can then call that step by hand. (2026-11-17 and
@@ -358,8 +359,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **A page that asks his yes to the criteria of an outcome a person sees shows a sketch of it with
   made-up data, marked as a sketch, two when the layout is still open, and a sketch is never
   evidence of the change.** His word: "A rule now". (2026-12-07)
-- **A newer install replaces Lem's server at once, with no note of its own:** the report of the
-  session that made the release tells him. (2026-11-27, 2026-12-03)
+- **A newer install replaces Lem's server, and on a Mac with a switch the install the switch
+  names replaces it, once the server's merges end, with no note of its own:** the report of the
+  session that made the release tells him. (2026-11-27, 2026-12-03, 2026-12-11)
 
 ## The settings, the seats and the tracker
 

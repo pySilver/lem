@@ -200,11 +200,15 @@ step is `lem land next SLUG`. Until then, only the commands of that hand-over an
 next SLUG --update`, the close of this session by its own id (`lem session close SLUG --session
 YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the refusal ends its work
 and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
-that this session handed the task over, and it does nothing more but close itself. When `next`
-refuses with `plan-limit`, a task session on this machine waits for the plan limit: say its why in
-one line and stop, with no close; in `building`, `ready` or `landing`, the guard's `lem: SLUG
-status` comes after 45 minutes with no sign of work, as to any session: take the hand-over again
-then, and stop again on the same refusal while the wait holds.
+that this session handed the task over, and it does nothing more but close itself. On a Mac that
+runs Lem's own build of `main`, no command refuses with `version`: each `lem` command runs the
+newest build. A command or an option that a merge removed since this session started ends with
+the command line's usage error (exit 2) and one more line that names this session's older commit
+and gives the same steps: take them as above. When `next` refuses with `plan-limit`, a task
+session on this machine waits for the plan limit: say its why in one line and stop, with no close;
+in `building`, `ready` or `landing`, the guard's `lem: SLUG status` comes after 45 minutes with no
+sign of work, as to any session: take the hand-over again then, and stop again on the same refusal
+while the wait holds.
 
 **A record that does not read.** When a `lem` command for this task refuses with the code
 `record-unread`, or `session.md` has `record unread:`, take `SKILL_DIR/stages/record.md` before

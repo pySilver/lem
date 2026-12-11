@@ -45,6 +45,7 @@ nav = [
   { "Two computers" = "two-computers.md" },
   { "Install" = "install.md" },
   { "Update and remove" = "update.md" },
+  { "Run main" = "main.md" },
   { "Settings" = "settings.md" },
   { "Start from a ticket" = "tickets.md" },
 ]
