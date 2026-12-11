@@ -195,6 +195,59 @@ The rows that kept tests may hold, each to be proven by its mutation run:
    after the builder of task 1 ended, so each mutation run breaks the code as it will land, and
    no run meets an edit in progress.
 
+## Plan talk
+
+Who argued the plan, 2026-12-11:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them, on
+  the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`. It sat alone, and it is another family
+  than the defender's.
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The talk had 7 turns and the reviewer's list 7 questions; all 7 ended settled, each by a repair of
+this plan. Each position below is settled by the two, not checked by the review.
+
+1. **The mutation runs of the new branch guard need the builder's code** (task 1, the order of
+   tester and builder). Settled at the cause: the decision "tests first" of task 1, the planner's
+   choice with no criterion or ruling behind it, became "tests after"; the case of C063 still
+   shows red on the base by its first run, with `open.py` and `where.py` taken back from the commit
+   before the builder's `fix(task)` commit. The reviewer: "closed, at the cause". Settled by the
+   two, not checked by the review.
+2. **C070 read one variable on one path** (decision 4, `git_cli_shell.Shell.tried`, `Shell.raw`,
+   `own`). Settled: a table of the four variables, each with the read git changes for it (checked
+   by hand on git 2.55.0), through `Shell.said` and `Shell.output`, and a mutation run for each
+   name of `AIMED` and for `own` in `Shell.raw`. Settled by the two, not checked by the review.
+3. **C071 had no run on a read again that lifts his order** (`read.removal_refusal`). Settled: the
+   kept case `test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only` joins
+   C071, with a mutation run that removes the `order` refusal. Settled by the two, not checked by
+   the review.
+4. **C069 named no run for a live item claim or an owed ticket** (`claim.claimed`,
+   `claim.released`). Settled: a mutation run and its case for each source line of the claims,
+   and `test_an_ended_task_that_still_owes_holds_the_ticket_and_the_refusal_names_the_step` in
+   the table. Settled by the two, not checked by the review.
+5. **C072's checkout mutation could not reach its assertion** (a plain checkout of a branch that
+   a linked worktree holds fails). Settled: a detached checkout moves the main checkout's `HEAD`,
+   and a fourth run writes an untracked file for the status assertion. Settled by the two, not
+   checked by the review.
+6. **C067 could not tell origin's base from the local base, nor see a fetch**
+   (`RealRepo.init`, `worktree.start_of`). Settled by a repair (origin's `main` one commit ahead,
+   a run on `start_of`, `refs/remotes/origin/main` in the refs compared) and, on the reviewer's
+   hold, a refutation: the case makes its record with `tests/unit/task/spaces.py: made`
+   (`tasks.create`, no git) and runs no open, and the fresh row and the plain-folder row each run
+   on their own `RealRepo`, so nothing fetches before the worktree call. Settled by the two, not
+   checked by the review.
+7. **C064 checked no code and no record for an open with `--branch`**
+   (`test_a_branch_origin_has_is_refused_before_the_task_is_written`). Settled: an edit of the
+   kept case checks `branch-taken` and the absence of both records, with runs on `taken.checked`,
+   `taken.names` and the order in `open.published`. Settled by the two, not checked by the review.
+
+No repair added a mechanism (a guard, a job, a cache, a flag, a retry): each added a case, a row
+or a mutation run. No question was raised after the list, and no addition was refused.
+
+What changed in the plan, all in task 1: its mark (tests after, question 1), and the cases and
+mutation runs of C063 (1), C070 and decision 4 (2), C071 (3), C069 (4), C072 (5), C067 (6) and
+C064 (7).
+
 ## How it holds the load
 
 The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
