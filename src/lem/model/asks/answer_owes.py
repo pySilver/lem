@@ -2,8 +2,9 @@
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from"):
 the withdrawal of the questions they answered in the Inbox, in one message, but for answers that
 came from the Inbox, where he sent them himself; the stop of each other page of the ask that
-still runs; and the owner's replies Lem handled. A take that records no answer owes nothing, and
-hands only the replies whose late answers it kept as read.
+still runs, for a talk's page in the Inbox only once no question of its ask waits
+(`owed.stopped`); and the owner's replies Lem handled. A take that records no answer owes
+nothing, and hands only the replies whose late answers it kept as read.
 """
 
 from types import MappingProxyType

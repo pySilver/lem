@@ -17,7 +17,8 @@ names that reply, handled once no other question of the ask holds words of it th
 Any text of the owner's is a reply like any other, "go alone" or "with me" too.
 
 The first answer of each question is recorded with the withdrawal of the questions it answered in
-the Inbox and the stop of each other page of the ask; an effect that fails stays due, and the
+the Inbox and the stop of each other page of the ask (of a talk's page in the Inbox, once no
+question of its ask waits); an effect that fails stays due, and the
 command exits 1 with the answers on record. A question answered before records nothing, and its
 answer on record is printed with where it came from; for a question a move took to the Inbox, with
 the line the session says of the answer that stands (`stands`). His words typed for a question of an

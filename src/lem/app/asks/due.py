@@ -54,9 +54,13 @@ def page_of(folder: Path, ask: Ask, number: int | None) -> Page | None:
 
 
 def run(plannotator: Effects, folder: Path, ask: Ask, due: Due) -> None:
-    """Run one effect: send the withdrawal, or stop the page."""
+    """Run one effect: send the withdrawal, or stop the page. A talk's page in the Inbox
+    (`at_mac`) is stopped by its end on record alone: its pid is its own `lem ask page`, which
+    reads that end, closes its overlay and removes its mark, so no signal goes to it."""
     if due.effect == "withdraw":
         plannotator.send(message_of(ask, due))
+        return
+    if ask.at_mac:
         return
     page = page_of(folder, ask, due.page)
     if page is not None:
