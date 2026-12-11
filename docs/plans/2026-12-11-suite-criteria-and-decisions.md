@@ -186,8 +186,14 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    `tests/unit/landing/test_green.py::test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not`,
    and the brief of C108 in the guard
    `tests/unit/addons/outside/test_experts.py::test_brief_and_shared_pick`, which stays. Tests of
-   their own for C109 (two decision writes at one moment, in two threads, get numbers 1 and 2,
-   and both stay on record).
+   their own for C109 (two decision writes at one moment, in two threads, through
+   `log.logged`, get numbers 1 and 2, and both stay on record). The conflict is made, not hoped
+   for: the test wraps `lem.store.tasks.update` with a two-party `threading.Barrier` (with a time
+   limit) at each thread's first call, so both threads have read the record of one revision in
+   `src/lem/app/decisions/writing.py::tried` before either writes, and one write is refused
+   `stale` and made again. The two decisions have their own `what` and `chose`, and the test
+   finds each one's values under its own number; it also counts three calls of the update (the
+   stale one made again). A `committed` that stops after one try goes red.
    Serves criterion 1. Files: `tests/unit/criteria/test_decisions.py` (new).
 
 ## Decisions
