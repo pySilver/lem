@@ -155,6 +155,13 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   The plan marks each code task "tests first" or "tests after", with its reason. The tester starts
   at most twice a task; in the build a refused test gets "one more run to repair it, then the stop".
   (2026-12-08, 2026-12-10)
+- **"A test only for a break worth catching": in every project, a criterion gets a test only when
+  its change reaches one of the project's topics or a compatibility rule its `AGENTS.md` names (in
+  Lem, the two-release rule), and each other criterion says `- no test: REASON`.** "This should be
+  a rule from now on". A fix keeps the test of its bug by the same rule; the review reads each
+  reason against the topics; a new test out of reach is a finding the repair deletes, still green.
+  Each level of Lem's own suite reports its time against a budget, and one over it fails nothing.
+  (2026-12-11)
 - **On the standard track a writer, `lem-writer`, writes the documents, and a builder writes
   none.** "a writer on the standard track when the change reaches the docs": the plan's
   documentation task, last, goes to it, by the project's own docs rules; the fast track's one
