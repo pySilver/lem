@@ -174,3 +174,7 @@ The decisions 4 to 21 of `lem decisions list owner-word-and-builder-reach-held-i
 ## Where it meets other work
 
 The feature branch `feature/new-suite-from-the-merged-list` has `tests/journeys/landing/test_merge_line.py` and `tests/unit/landing/test_merge_calls.py`, which run a merge in the owner's name with no proof; whichever lands second takes the rebase. The suite parts `suite-criteria-and-decisions` and `suite-hooks-and-load-fence` (queued) write tests of the same commands and of the load fence.
+
+## The bar
+
+- tests/hooks/test_manifest.py: `test_with_no_app_every_selector_says_nothing_and_exits_0` leaves out the selector `reach`, because criterion 15 asks that a fault of the reach guard, the missing app too, lets the call through with a warning and not in silence; `test_criterion_15_when_the_guard_fails_another_call_runs_with_a_warning` of `tests/hooks/test_reach_faults.py` holds that line, and every other selector keeps the case.

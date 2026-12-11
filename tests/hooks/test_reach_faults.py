@@ -1,0 +1,121 @@
+"""The reach hook's line of the plugin, `hooks/run reach`, as Claude Code runs it before a tool's
+call (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 4; criteria 14
+and 15), when the guard itself fails: an app that exits with an error, one that prints no JSON
+object, and no app at all. A builder's command in the owner's name is still refused, whatever
+the JSON's spacing; every other call goes through, with a warning to the person
+(`systemMessage`) and to the agent (`additionalContext`). In a session that holds no task, the
+line starts no app and says nothing."""
+
+import json
+import subprocess
+import tempfile
+from typing import TYPE_CHECKING, Any
+
+from hooks.claude_code import claude_environ
+from hooks.test_manifest import LINE, app
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+# The selector of the plugin's one `PreToolUse` entry once task 4 is built.
+REACH = "reach"
+SLUG = "gift-note-in-export"
+TIP = "4f2a91c" + "0" * 33
+
+
+def faulty(tmp_path: Path) -> dict[str, str]:
+    """Each way the guard fails, by its name: the `LEM_HOOK_BIN` of an app that exits 3, of
+    one that prints no JSON object, and of no app."""
+    return {
+        "exits": str(app(tmp_path / "exits", "echo half; exit 3")),
+        "no json": str(app(tmp_path / "garbled", "echo 'not json'")),
+        "missing": str(tmp_path / "missing" / "lem-hook"),
+    }
+
+
+def called(command: str, agent: str | None, *, spaced: bool = False) -> bytes:
+    """The `PreToolUse` event of a Bash call in the task's worktree, by the subagent `agent`;
+    `spaced` writes its JSON with other spacing, as another Claude Code may."""
+    found: dict[str, Any] = {
+        "session_id": "5f0c1e9a",
+        "cwd": f"/repo/.lem/worktrees/{SLUG}",
+        "hook_event_name": "PreToolUse",
+        "tool_name": "Bash",
+        "tool_input": {"command": command},
+    }
+    if agent is not None:
+        found.update(agent_id="a1b2c3", agent_type=agent)
+    if spaced:
+        return json.dumps(found, indent=2, separators=(" , ", " : ")).encode()
+    return json.dumps(found).encode()
+
+
+def ran(stdin: bytes, **environ: str) -> subprocess.CompletedProcess[bytes]:
+    """The manifest's reach line of a task's session, run as Claude Code runs it."""
+    return subprocess.run(
+        ["/bin/sh", "-c", LINE.format(REACH)],
+        input=stdin,
+        env=claude_environ(environ),
+        cwd=tempfile.gettempdir(),
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+
+
+def shown_of(done: subprocess.CompletedProcess[bytes]) -> dict[str, Any]:
+    """The one JSON object the line printed, exit 0; an empty one for no output."""
+    assert done.returncode == 0, done
+    if not done.stdout.strip():
+        return {}
+    found = json.loads(done.stdout)
+    assert isinstance(found, dict), done
+    return found
+
+
+def decision(shown: dict[str, Any]) -> str | None:
+    """The deny, or None."""
+    return (shown.get("hookSpecificOutput") or {}).get("permissionDecision")
+
+
+def test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_fails(
+    tmp_path: Path,
+) -> None:
+    in_his_name = (
+        f'lem land merge {SLUG} --by owner --tip {TIP} --typed "ok, merge it please"',
+        f"lem decisions log {SLUG} --by owner --breaker 1 --what W --chose C --why Y",
+        f"lem ask took {SLUG} --inbox msg_2",
+    )
+    for name, hook in faulty(tmp_path).items():
+        for command in in_his_name:
+            for agent in ("lem:lem-builder", "lem-builder"):
+                for spaced in (False, True):
+                    stdin = called(command, agent, spaced=spaced)
+                    shown = shown_of(ran(stdin, LEM_HOOK_BIN=hook))
+                    assert decision(shown) == "deny", (name, command, agent, shown)
+
+
+def test_criterion_15_when_the_guard_fails_another_call_runs_with_a_warning(
+    tmp_path: Path,
+) -> None:
+    calls = (
+        ("ls src", "lem:lem-builder"),
+        (f"git -C /repo/.lem/worktrees/{SLUG} status", None),
+        (
+            f'lem land merge {SLUG} --by owner --tip {TIP} --typed "ok, merge it please"',
+            None,
+        ),
+    )
+    for name, hook in faulty(tmp_path).items():
+        for command, agent in calls:
+            shown = shown_of(ran(called(command, agent), LEM_HOOK_BIN=hook))
+            assert decision(shown) != "deny", (name, command, shown)
+            assert shown.get("systemMessage"), (name, command, shown)
+            specific = shown.get("hookSpecificOutput") or {}
+            assert specific.get("additionalContext"), (name, command, shown)
+    mark = tmp_path / "started"
+    marking = app(tmp_path / "marking", f"touch '{mark}'; echo '{{}}'")
+    stdin = called("git push origin main", "lem:lem-builder")
+    done = ran(stdin, LEM_HOOK_BIN=str(marking), LEM_TASK="")
+    assert (done.returncode, done.stdout, done.stderr) == (0, b"", b"")
+    assert not mark.exists()
