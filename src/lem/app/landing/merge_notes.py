@@ -53,9 +53,9 @@ def wanted(record: Record, moved: str | None) -> tuple[str, ...]:
     its word."""
     fallback = stand_ins.finals(record.task.stand_ins, "merger")
     taken = merge_fold.lines(record, merge_picks.one_lab_of(record))
-    review = (*autonomous.reviews(record.task), *taken)
+    for_him = (*autonomous.reviews(record.task), *taken)
     based = () if moved is None else (moved,)
-    return (*based, *fallback, *review, *said(record))
+    return (*based, *fallback, *for_him, *said(record))
 
 
 def wanted_of(context: Context, record: Record) -> tuple[str, ...]:
