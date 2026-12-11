@@ -1,45 +1,35 @@
-"""The Codex program, its trusted Lem plugin, and its connection to Plannotator."""
+"""The Codex program as a seat, its skills, and its connection to Plannotator. Lem's plugin in
+Codex is `codex_plugin.py`."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import codex_inventory, codex_plugins
-from lem.cli.doctor import plannotator_words, tool_words
+from lem.adapters import codex_inventory
+from lem.cli.doctor import brew, plannotator_words, tool_words
 from lem.cli.doctor.row import REQUIRED, Need, Row
 from lem.cli.doctor.tools import tool_row
-from lem.hooks import versions
-from lem.kernel import paths
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
+# The line that installs Codex, by its cask.
+INSTALL = f"{brew.CASKS} codex"
 
-def program(look: Look) -> Row:
+
+def program(look: Look, need: Need = REQUIRED) -> Row:
     """Codex as a configured seat."""
     row = tool_row(look, tool_words.CODEX)
     return msgspec.structs.replace(
         row,
-        need=REQUIRED,
+        need=need,
         used_for="the Codex seats of this project",
-        without_it="the owner installs Codex or chooses an available agent for each seat",
-    )
-
-
-def plugin(look: Look) -> Row:
-    """Whether the session can launch the trusted plugin."""
-    try:
-        detail, fix = release_status(look)
-    except Refusal as refused:
-        detail, fix = refused.why, refused.fix
-    return Row(
-        name="Lem for Codex",
-        need=REQUIRED,
-        found=fix is None,
-        detail=detail,
-        used_for="record the native thread of each task",
-        without_it=fix,
+        without_it=(
+            "a Codex seat cannot start: the owner installs Codex with the line of this row, "
+            "or names another agent for each Codex seat in the settings"
+        ),
+        line=None if row.found else INSTALL,
     )
 
 
@@ -88,17 +78,3 @@ def skill(look: Look, name: str, need: Need) -> Row:
         used_for=f"load the {name} instructions in the Codex session",
         without_it=f"the owner installs or enables the {name} skill in Codex",
     )
-
-
-def release_status(look: Look) -> tuple[str, str | None]:
-    """An enabled plugin of another release still prevents the task from starting."""
-    folder = codex_plugins.installed(look.folder, look.environ)
-    release = codex_plugins.version(folder)
-    detail = f"{folder}, Lem {release}"
-    expected = versions.version_of(str(paths.root()))
-    fix = (
-        None
-        if release == expected
-        else f"the owner installs lem@lem {expected} for this app"
-    )
-    return detail, fix

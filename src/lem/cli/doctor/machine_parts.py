@@ -14,7 +14,7 @@ from lem.cli.doctor import (
     project_rows,
 )
 from lem.cli.doctor.codex_mailbox import NAME as CODEX_MAILBOX
-from lem.cli.doctor.codex_mailbox import mailbox_rows
+from lem.cli.doctor.codex_mailbox import unneeded
 from lem.cli.doctor.correction_hook import correction_hook_rows
 from lem.cli.doctor.installed import installed_rows
 from lem.cli.doctor.old_forms import old_forms_row
@@ -37,7 +37,7 @@ MACHINE_PARTS: tuple[Part, ...] = (
     (old_settings.NAME, PROJECT, old_settings.settings_rows),
     ("project personas", PROJECT, personas.persona_rows),
     ("test commands", PROJECT, project_rows.fence_rows),
-    (CODEX_MAILBOX, REQUIRED, mailbox_rows),
+    (CODEX_MAILBOX, REQUIRED, unneeded),
     ("correction hook", PROJECT, correction_hook_rows),
     ("hook modules", REQUIRED, hook_bin.hooks_row),
     ("hooks/run finds lem-hook", REQUIRED, hook_bin.lem_hook_row),

@@ -1,25 +1,40 @@
-"""The hooks and send rule a Codex reviewer needs for the plan talk's mailbox."""
+"""The Codex side of the mailbox recipe, for a Codex lead, planner or reviewer, which get
+agterm's pane mail: Lem's lines to a lead, and the plan talk's messages.
 
+Each declaration the recipe asks of Codex and agterm is a row of its own with the line that adds
+it: Codex's SessionStart hook that registers the pane's thread, trusted in Codex's `/hooks` view
+(a step only Codex's interface takes), the send rule in Codex's rules, and agterm's `on message`
+hook. Codex says which hooks it runs and their trust (`Look.codex_hooks`), wherever the owner
+declared them. Lem writes none of these files.
+"""
+
+import shlex
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.adapters.claude_checkouts import main_checkout
+import msgspec
+
 from lem.cli.doctor import mailbox_hooks, mailbox_rules, tool_words
-from lem.cli.doctor.row import REQUIRED, Row
-from lem.settings.load import onboarded, settings_of
+from lem.cli.doctor.row import Need, Row
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
-NAME = "Codex reviewer mailbox"
-FIX = (
-    "The owner adds `mailbox-chat.py codex-hook` to Codex's SessionStart hooks and trusts it "
-    "in Codex's `/hooks` dialog. The owner adds the recipe's `host_executable` and "
-    "`prefix_rule` for `mailbox-chat.py say --file` to the Codex rules. The owner adds "
-    "`on message '/full/path/to/mailbox-chat.py' agterm-hook --codex '/full/path/to/codex'` "
-    "to agterm's hooks.conf and runs `agtermctl hooks reload`. The owner needs `--codex` "
-    "only when agterm's PATH cannot run the owner's Codex, as for an npm or nvm install, and "
-    'then names the native binary that `ps -o comm= -p "$(pgrep -nx codex)"` prints.'
+NAME = "Codex mailbox"
+USED_FOR = (
+    "a Codex lead hears Lem's lines with no typing into its box, and a Codex planner or "
+    "reviewer gets the plan talk's messages and sends its replies"
+)
+WITHOUT = (
+    "Lem's mail does not reach the Codex pane: the owner runs the line of this row"
+)
+RUNS = frozenset(("trusted", "managed"))
+# When agterm's PATH cannot run the owner's Codex (an npm or nvm install), the message hook
+# names the native binary with `--codex PATH`, as the recipe says.
+NATIVE = (
+    " Where agterm's PATH cannot run the owner's Codex, as for an npm or nvm install, the "
+    "owner adds `--codex PATH` to that hook, with the native binary that "
+    '`ps -o comm= -p "$(pgrep -nx codex)"` prints.'
 )
 
 
@@ -29,44 +44,112 @@ def codex_home(look: Look) -> Path:
     return Path(named) if named else look.home / ".codex"
 
 
-def gaps(codex: Path, agterm: Path, program: Path) -> tuple[str, ...]:
-    """The recipe's files that are missing a declaration."""
-    config, rules = codex / "config.toml", codex / "rules"
-    checks = (
-        (mailbox_hooks.start_hook(config, program), f"SessionStart hook in {config}"),
-        (
-            mailbox_rules.configured(rules, program),
-            f"send rule in {rules}/default.rules",
-        ),
-        (mailbox_hooks.message_hook(agterm, program), f"on message hook in {agterm}"),
-    )
-    return tuple(said for found, said in checks if not found)
+def appended(path: Path, *lines: str) -> str:
+    """The line that appends `lines` to the file `path`, its folder made first."""
+    folder = shlex.quote(str(path.parent))
+    target = shlex.quote(str(path))
+    said = " ".join(map(shlex.quote, lines))
+    return f"mkdir -p {folder} && printf '%s\\n' {said} >> {target}"
 
 
-def mailbox_rows(look: Look) -> tuple[Row, ...]:
-    """Check the mailbox recipe for a repository whose plan reviewer is Codex."""
-    root = main_checkout(look.folder)
-    if root is None or not onboarded(root):
-        return ()
-    if not settings_of(root, look.environ).settings.seats.reviewer.startswith("codex/"):
-        return ()
+def unneeded(look: Look) -> tuple[Row, ...]:
+    """No row while no Codex seat gets pane mail: `active.py` puts `mailbox_rows` in this
+    part's place for one that does."""
+    return ()
+
+
+def mailbox_rows(look: Look, need: Need) -> tuple[Row, ...]:
+    """The program, then each declaration the recipe needs of Codex and agterm."""
     program = look.which(mailbox_rules.PROGRAM)
-    agterm = look.home / ".config" / "agterm" / "hooks.conf"
-    missing = (
-        gaps(codex_home(look), agterm, program.absolute())
-        if program
-        else ("mailbox-chat.py on PATH",)
+    row = Row(
+        name=NAME,
+        need=need,
+        found=False,
+        detail=None,
+        used_for=USED_FOR,
+        without_it=WITHOUT,
+        guide=tool_words.MAILBOX.guide,
+        recipe=tool_words.MAILBOX.recipe,
     )
-    details = ", ".join(missing)
+    if program is None:
+        return (
+            msgspec.structs.replace(
+                row,
+                detail=f"{mailbox_rules.PROGRAM} is not on PATH",
+                without_it="the owner installs agterm's two-agent mailbox chat recipe",
+            ),
+        )
+    program = program.absolute()
     return (
-        Row(
-            name=NAME,
-            need=REQUIRED,
-            found=not missing,
-            detail=f"missing: {details}" if missing else "recipe files are in place",
-            used_for="a Codex reviewer receives the plan talk and sends its replies",
-            without_it=FIX,
-            guide=tool_words.MAILBOX.guide,
-            recipe=tool_words.MAILBOX.recipe,
+        start_row(look, row, program),
+        rule_row(look, row, program),
+        message_row(look, row, program),
+    )
+
+
+def start_row(look: Look, row: Row, program: Path) -> Row:
+    """Codex runs the recipe's SessionStart hook, trusted and on."""
+    row = msgspec.structs.replace(row, name=f"{NAME}: SessionStart hook")
+    hooks = [
+        hook
+        for hook in look.codex_hooks
+        if hook.event_name == "sessionStart"
+        and mailbox_hooks.matches(
+            hook.command, "codex-hook", {program.name, str(program)}
+        )
+    ]
+    if not hooks:
+        config = codex_home(look) / "config.toml"
+        declared = (
+            "[[hooks.SessionStart]]",
+            "[[hooks.SessionStart.hooks]]",
+            'type = "command"',
+            f'command = "{mailbox_rules.PROGRAM} codex-hook"',
+        )
+        return msgspec.structs.replace(
+            row,
+            detail=f"Codex runs no `{mailbox_rules.PROGRAM} codex-hook` at SessionStart",
+            line=appended(config, *declared),
+            without_it=f"{WITHOUT}, then trusts the hook in Codex's /hooks view",
+        )
+    if any(hook.enabled and hook.trust_status in RUNS for hook in hooks):
+        return msgspec.structs.replace(row, found=True, detail=hooks[0].source_path)
+    return msgspec.structs.replace(
+        row,
+        detail=f"{hooks[0].source_path}, {hooks[0].trust_status}",
+        without_it=(
+            "Codex skips the hook: the owner opens /hooks in Codex, and trusts and turns on "
+            f"the `{mailbox_rules.PROGRAM} codex-hook` SessionStart hook there"
         ),
+    )
+
+
+def rule_row(look: Look, row: Row, program: Path) -> Row:
+    """Codex's rules pin the recipe's program and let it send a reply."""
+    rules = codex_home(look) / "rules"
+    row = msgspec.structs.replace(row, name=f"{NAME}: send rule")
+    if mailbox_rules.configured(rules, program):
+        return msgspec.structs.replace(row, found=True, detail=str(rules))
+    pinned = f'host_executable(name="{mailbox_rules.PROGRAM}", paths=["{program}"])'
+    send = ", ".join(f'"{word}"' for word in mailbox_rules.SEND)
+    allowed = f'prefix_rule(pattern=[{send}], decision="allow")'
+    return msgspec.structs.replace(
+        row,
+        detail=f"no send rule for {program} in {rules}",
+        line=appended(rules / "default.rules", pinned, allowed),
+    )
+
+
+def message_row(look: Look, row: Row, program: Path) -> Row:
+    """agterm hands pane mail to the recipe."""
+    hooks = look.home / ".config" / "agterm" / "hooks.conf"
+    row = msgspec.structs.replace(row, name=f"{NAME}: agterm's message hook")
+    if mailbox_hooks.message_hook(hooks, program):
+        return msgspec.structs.replace(row, found=True, detail=str(hooks))
+    said = f"on message {shlex.quote(str(program))} agterm-hook"
+    return msgspec.structs.replace(
+        row,
+        detail=f"no `on message` hook for {program} in {hooks}",
+        without_it=f"{WITHOUT}.{NATIVE}",
+        line=f"{appended(hooks, said)} && agtermctl hooks reload",
     )

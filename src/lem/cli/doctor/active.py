@@ -1,31 +1,45 @@
-"""The rows of the agents this project's seats name (`app/seat_host.py`).
+"""The rows of the agents this project's seats name, each by the path that starts its seat
+(`seat_needs.py`).
 
 A project that sets no seat gets the rows of `main`: Claude Code leads every task, and the parts
-come as `tool_parts.py` and `machine_parts.py` list them. A seat on Codex adds the Codex program
-and, for a session or a planner on Codex, Lem's plugin for Codex, its Inbox tools and its skills;
-the rows of a Claude Code session go when no task's session runs on Claude Code. A settings file
-whose seats do not read is a row of its own, and every other row still comes.
+come as `tool_parts.py` and `machine_parts.py` list them. A seat on Codex adds the Codex program;
+a Codex lead, planner or worker, each of which runs `lem`, the developer's rule that lets Codex
+run it; a Codex lead or planner, which run in an agterm pane, Lem's plugin for Codex with each of
+its hooks, its Inbox tools and its skills; and a Codex lead, planner or reviewer, which get pane
+mail, the Codex side of the mailbox recipe. A Codex worker, merge agent or expert alone adds the
+program only: `codex exec` starts it with plugins and hooks off. A Claude Code row comes only
+while a seat names Claude, and the rows of a Claude Code session go when the task's session runs
+on Codex. Each row is required unless a stand-in covers every seat that needs it. A settings
+file whose seats do not read is a row of its own, and every other row still comes.
 """
 
 from functools import partial
+from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-import msgspec
-
-from lem.app import seat_host
-from lem.cli.doctor import codex, tool_words
+from lem.cli.doctor import (
+    claude_seats,
+    codex,
+    codex_mailbox,
+    codex_plugin,
+    codex_rule,
+    tool_words,
+)
+from lem.cli.doctor import seat_needs as seated
 from lem.cli.doctor.plannotator_rows import plannotator_rows
 from lem.cli.doctor.row import RECOMMENDED, REQUIRED, Row
 from lem.cli.doctor.tools import tool_row
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
+    from collections.abc import Callable, Iterator, Mapping
 
     from lem.cli.doctor.look import Look
     from lem.cli.doctor.row import Part
 
 
+# What makes the parts of one agent from its part of `main`.
+type AgentParts = Callable[[Part, seated.Needs], Iterator[Part]]
 # The rows that only a task's session on Claude Code needs.
 CLAUDE_SESSION = frozenset(
     (
@@ -39,71 +53,116 @@ CLAUDE_SESSION = frozenset(
         "hooks/run finds lem-hook",
     )
 )
-CODEX = "codex"
-CLAUDE = "claude"
+CODEX = seated.CODEX
+CLAUDE = seated.CLAUDE
+SKILL = " skill"
 
 
 def parts(look: Look, common: tuple[Part, ...]) -> Iterator[Part]:
     """The parts of the agents the seats name, in the order of `common`."""
     try:
-        hosts = seat_host.selected(look.folder, look.environ)
+        needs = seated.needs(look)
     except Refusal as refused:
         yield ("configured seats", REQUIRED, partial(failed_seats, error=refused))
-        hosts = seat_host.Hosts(session=CLAUDE)
+        needs = seated.LEMS
     for part in common:
-        yield from role_parts(part, hosts)
+        yield from role_parts(part, needs)
 
 
-def role_parts(part: Part, hosts: seat_host.Hosts) -> Iterator[Part]:
+def role_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
     """One part as the seats need it."""
-    name, need, _ = part
-    if name in {CLAUDE, CODEX}:
-        yield from agent_parts(part, hosts)
-        return
-    if name == "plannotator" and hosts.session != CLAUDE:
-        yield (name, need, partial(plannotator_rows, session=hosts.session))
-        return
-    if hosts.session == CODEX and name.endswith(" skill"):
-        skill = name.removesuffix(" skill")
-        yield (name, need, partial(codex.skill, name=skill, need=need))
-        return
-    if hosts.session == CLAUDE or name not in CLAUDE_SESSION:
-        yield part
-
-
-def agent_parts(part: Part, hosts: seat_host.Hosts) -> Iterator[Part]:
-    """The session's agent with its plugin, and the program of every other seat's agent."""
-    if part[0] == CODEX:
-        yield from codex_parts(part, hosts)
-    elif hosts.session == CLAUDE:
-        yield part
-    elif CLAUDE in hosts.required:
-        yield (CLAUDE, REQUIRED, partial(tool_row, tool=tool_words.CLAUDE))
-    elif CLAUDE in hosts.optional:
-        yield (CLAUDE, RECOMMENDED, partial(optional_agent, agent=CLAUDE))
-
-
-def codex_parts(part: Part, hosts: seat_host.Hosts) -> Iterator[Part]:
-    """Codex with Lem's plugin for a session or a planner on it, the program alone for
-    another seat on it, and the row of `main` while no seat needs it."""
-    if CODEX in hosts.interactive:
-        yield (CODEX, REQUIRED, codex.program)
-        yield ("Lem for Codex", REQUIRED, codex.plugin)
-    elif CODEX in hosts.required:
-        yield (CODEX, REQUIRED, codex.program)
+    agent_parts = AGENT_PARTS.get(part[0])
+    if agent_parts is None:
+        session_parts = SESSION_PARTS[needs.session == CLAUDE]
+        yield from session_parts(part, needs)
     else:
+        yield from agent_parts(part, needs)
+
+
+def claude_session_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
+    """One part of a task's session on Claude Code: the part of `main`."""
+    yield part
+
+
+def codex_session_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
+    """One part of a task's session on Codex: the mailbox's program with no Claude Code hook,
+    Plannotator's Inbox in Codex, each skill in Codex, and no part of a Claude Code session."""
+    name, need, _ = part
+    if name == tool_words.MAILBOX.name:
+        yield (name, need, partial(tool_row, tool=tool_words.MAILBOX))
+    elif name == "plannotator":
+        yield (name, need, partial(plannotator_rows, session=needs.session))
+    elif name.endswith(SKILL):
+        skill = name.removesuffix(SKILL)
+        yield (name, need, partial(codex.skill, name=skill, need=need))
+    elif name not in CLAUDE_SESSION:
         yield part
 
 
-def optional_agent(look: Look, agent: str) -> Row:
-    """An expert's or the fallback's agent: its absence stops no task."""
-    row = tool_row(look, tool_words.CLAUDE if agent == CLAUDE else tool_words.CODEX)
-    return msgspec.structs.replace(
-        row,
-        need=RECOMMENDED,
-        used_for="a configured expert or fallback seat",
-        without_it="the owner can select an available expert or fallback",
-    )
+def claude_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
+    """Claude Code with Lem's agents for a session on it, the program alone for another job on
+    it, and a recommendation for an expert or the fallback on it."""
+    need = needs.need(CLAUDE)
+    defaults = needs.by_default(CLAUDE)
+    if needs.session == CLAUDE:
+        yield part
+    elif need is not None:
+        yield (
+            CLAUDE,
+            need,
+            partial(claude_seats.program_row, need=need, defaults=defaults),
+        )
+    elif CLAUDE in needs.optional:
+        yield (CLAUDE, RECOMMENDED, partial(claude_seats.optional_row, agent=CLAUDE))
+
+
+def codex_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
+    """Codex as each of its seats needs it, and the row of `main` while no job sits on it."""
+    need = needs.need(CODEX)
+    if need is None:
+        yield part
+        return
+    yield (CODEX, need, partial(codex.program, need=need))
+    runs_lem = needs.need(CODEX, seated.RUNS_LEM)
+    if runs_lem is not None:
+        yield (codex_rule.NAME, runs_lem, partial(codex_rule.rule_row, need=runs_lem))
+    in_a_pane = needs.need(CODEX, seated.IN_A_PANE)
+    if in_a_pane is not None:
+        yield (
+            codex_plugin.NAME,
+            in_a_pane,
+            partial(codex_plugin.plugin_row, need=in_a_pane),
+        )
+        yield (
+            f"{codex_plugin.NAME} hooks",
+            in_a_pane,
+            partial(codex_plugin.hook_rows, need=in_a_pane),
+        )
+
+
+def mailbox_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
+    """The Codex side of the mailbox recipe, for a Codex seat that gets pane mail; the part of
+    `main`, with no row, while none does."""
+    need = needs.need(CODEX, seated.GETS_MAIL)
+    if need is None:
+        yield part
+    else:
+        yield (
+            codex_mailbox.NAME,
+            need,
+            partial(codex_mailbox.mailbox_rows, need=need),
+        )
+
+
+# The parts of the agents themselves, each as the seats need it.
+AGENT_PARTS: Mapping[str, AgentParts] = MappingProxyType(
+    {CLAUDE: claude_parts, CODEX: codex_parts, codex_mailbox.NAME: mailbox_parts}
+)
+
+# The parts of the task's session, on Claude Code (True) or on Codex (False).
+SESSION_PARTS: Mapping[bool, AgentParts] = MappingProxyType(
+    {True: claude_session_parts, False: codex_session_parts}
+)
 
 
 def failed_seats(look: Look, error: Refusal) -> Row:
