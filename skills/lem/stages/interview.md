@@ -59,7 +59,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    - [ ] Build — the lead builds after the plan, with no stop
    - [ ] Stop after the plan — the lead stops at the committed plan for your read
    Recommended: Build
-   Why: you did not ask for the plan only
+   Why: the request sets no design, and you did not ask for the plan only
    :::
 
    :::question
