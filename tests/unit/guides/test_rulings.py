@@ -183,9 +183,17 @@ def test_each_bullet_has_its_sentence_in_bold_its_day_and_three_lines_at_most_af
         assert bool(day["decided"]) == (heading == LAST), (
             f'a bullet of "{LAST}" says decided before its day, and only there: {text[:80]}'
         )
-        # The owner's exact words at cd257cb0 need four lines at this width.
+        # The owner's exact words need four lines at this width: those at cd257cb0 in the
+        # first bullet, and his quote that is the source of the second.
         limit = (
-            4 if text.startswith("- **The approval stands through a moved base") else 3
+            4
+            if text.startswith(
+                (
+                    "- **The approval stands through a moved base",
+                    "- **The first line is where he corrects Lem's read of a request",
+                )
+            )
+            else 3
         )
         assert description_lines(lines) <= limit, (
             f"more than {limit} lines: {text[:80]}"

@@ -231,7 +231,16 @@ with each of its lines and that one. Your report says the same. A task he named 
    start: the record alone says whether you stop at the plan. The open of a plan only wrote it,
    and his build clears it. A `planned` with a line other than `the owner reads the plan` (step
    2's, the plan talk's end, a landing's `needs a session`) is no stop, and the rest of this step
-   holds for it. When `plan_only` is true, take the plan's decisions through step 5 first, then
+   holds for it. An autonomous task (`autonomous` in `lem task show SLUG`) whose `plan_only` is
+   false and whose `lem --repo WORKTREE decisions list SLUG` holds no decision on "the stop after
+   the plan" (a night's item or another complete request, which had no interview) logs it before
+   the build, `lem --repo WORKTREE decisions log SLUG --by lem --what "the stop after the plan"
+   --chose "build" --why "an autonomous task never stops at its plan"`, so that its pull request
+   lists it as Lem's decision; it asks nothing and stops nothing. One whose `plan_only` is true
+   went alone with the plan only on Lem 0.4.26, since `lem task open` now refuses
+   `--plan-only` with `--auto` or a night: it logs nothing and keeps its stop. A task that runs
+   with the owner and had no interview logs nothing here.
+   When `plan_only` is true, take the plan's decisions through step 5 first, then
    make its page with `load-skill` of plannotator-visual-explainer, the parts he is likeliest to
    change first (the data model, an interface, what a user sees) and the mechanical tasks last;
    keep it with `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`,

@@ -20,7 +20,9 @@ at other times:
 - On the fast track, one line asks you before the builder starts: go, the standard track, or
   careful ([The fast track](flow.md#the-fast-track)). For a ticket that another person wrote, the
   same line asks your yes to its one criterion.
-- A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`.
+- A plan waits for your read when you asked for the plan only: `/lem <request>, plan only`. It
+  also waits when you keep Lem's guess "Stop after the plan" in the interview. Lem guesses so when
+  your request sets a design ([The standard track](flow.md#the-standard-track)).
   [A plan to read](#a-plan-to-read) tells how you answer.
 - When the session of a task does no work for 45 minutes, the board server sends it the message
   `lem: <task> status`. When the session still does no work 10 minutes later, the server opens
@@ -358,9 +360,9 @@ Answer in its thread in the Inbox, or type your answer in the session of the tas
 
 ## A plan to read
 
-After `/lem <request>, plan only`, the plan comes to the thread of the task in your Inbox as one
-message. It starts with the line of its [explainer page](#the-explainer-page). Then the first
-paragraph of a short summary by the lead tells what the plan builds. Then come **Build** and
+After `/lem <request>, plan only`, or after "Stop after the plan" in the interview, the plan comes
+to the thread of the task in your Inbox as one message. It starts with the line of its
+[explainer page](#the-explainer-page). Then the first paragraph of a short summary by the lead tells what the plan builds. Then come **Build** and
 **Drop**, and the rest of the summary. It gives the number of tasks, if the plan gets the full
 review, and a chart where the plan branches. The message attaches the plan and the explainer page.
 Answer in the thread, or type "build it" in the session of the task.
