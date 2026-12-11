@@ -17,10 +17,11 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from lem.adapters import agterm_tree
+from lem.adapters import agterm_tree, terminal_agterm
 from lem.app.asks import thread_page, took_typed
 from lem.app.asks.took_out import Typed
 from lem.app.decisions.writing import updated
+from lem.cli.ask import page as page_command
 from lem.hooks import page_mark
 from lem.kernel.errors import Refusal
 from lem.model.asks import kept, thread_address
@@ -351,6 +352,24 @@ def test_criterion_8_outside_agterm_the_refusal_gives_the_thread_s_link(
     assert said.code == "no-agterm-session"
     assert link in said.fix
     assert "say its questions" not in said.fix
+
+
+# Criterion 8: `lem ask page` itself passes that refusal when it runs in no agterm session, never
+# the fix that says the questions in the terminal.
+def test_outside_agterm_lem_ask_page_is_refused_with_the_thread_s_link(
+    checkout: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    inbox = Inbox(session=world.SESSION)
+    ask = put_page(checkout, inbox)
+    _, link = thread_of(ask)
+    monkeypatch.chdir(checkout)
+    for name in terminal_agterm.CALLERS:
+        monkeypatch.delenv(name, raising=False)
+    with pytest.raises(Refusal) as refused:
+        page_command.run(page_command.Call(slug=world.SLUG, ask=ask.id))
+    assert refused.value.code == "no-agterm-session"
+    assert link in refused.value.fix
+    assert "say its questions" not in refused.value.fix
 
 
 # Criterion 8: Lem reads the overlay's load from agterm's tree, as agterm 0.46.1 printed it on
