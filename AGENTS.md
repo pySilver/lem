@@ -219,7 +219,11 @@ claude --plugin-dir /path/to/lem   # for this session only
 
 The `lem` on that session's `PATH` is still the installed app, which starts Lem's own build of
 `main` on a Mac that runs `main`: put the checkout's `.venv/bin` first on the `PATH` to try the
-app of the clone.
+app of the clone. Codex runs each shell command as `/bin/zsh -lc`, whose `path_helper` puts
+`/opt/homebrew/bin` first again (codex-cli 0.176.0, 2026-12-11): there the project's own
+`.codex/config.toml` does it, with `shell_environment_policy.set` naming `PATH` and a `ZDOTDIR`
+whose `.zprofile` puts the `.venv/bin` first, and Codex reads that file only in a folder the owner
+trusts.
 
 On a Mac that runs `main`, `lem session open` always adds `--plugin-dir` with the link `current`
 of Lem's own build, and `LEM_PLUGIN_COMMIT=COMMIT` beside `LEM_TASK`. Elsewhere, when the project
