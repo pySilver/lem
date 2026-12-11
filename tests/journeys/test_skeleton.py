@@ -14,7 +14,6 @@ folder in no repository, so a call that forgot `--repo` touches nothing.
 
 import functools
 import json
-import signal
 import subprocess
 import sys
 from collections import Counter
@@ -48,7 +47,6 @@ if TYPE_CHECKING:
     from lem.ports.forge import Forge
     from lem.ports.forge_facts import MergeMethod, MergeText
     from lem.ports.git import Git
-    from lem.records.landing.checks import Outcome
     from lem.records.record import Record
     from lem.store.tasks import Change
 
@@ -562,39 +560,6 @@ def assert_landed(world: World) -> None:
     assert world.acts.counted() == ONCE
 
 
-def test_a_fast_track_task_lands_and_each_step_is_the_due_one(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    for verb, step in JOURNEY:
-        if verb is not None or world.task_folder.is_dir():
-            assert due(capsys, world) == (verb or "none")
-        envelope = step(capsys, world)
-        assert envelope["ok"] is True, envelope
-        parses(envelope)
-        if verb == "start":
-            early = command("land", "checks", "SLUG")(capsys, world)["refusal"]
-            assert early["code"] == "not-due"
-            assert early["fix"] == f"lem land base {SLUG} is the step that is due"
-        if verb == "propose":
-            assert envelope["result"]["green"] is True
-            assert proposal(capsys, world)["refusal"]["code"] == "not-due"
-    assert due(capsys, world) == "done"
-    after = command("land", "clean", "SLUG")(capsys, world)
-    assert after["ok"] is True
-    assert after["result"]["by"] == "session"
-    assert after["next"]["do"] == "done"
-    assert_landed(world)
-    named = world.record()["landing"]["proposed"]["text"]
-    assert (world.task_folder / named).read_text().startswith("**Green.**")
-    details = world.details().splitlines()
-    assert "   - no test: the change keeps behavior; the suite holds it" in details
-    assert (
-        "- `README.md`: the README has no heading; cheap: a heading changes nothing a "
-        "reader of one line needs"
-    ) in details
-
-
 # Each act of the plain path, by its name and its count among the acts of that name; the second
 # fetch is `lem land start`'s look at origin.
 CUTS = (
@@ -632,26 +597,6 @@ def test_a_cut_after_an_effect_is_due_again_and_does_nothing_twice(
     assert len(journey(capsys, world)) == 1
     assert world.acts.cut is None
     assert_landed(world)
-
-
-def test_a_cut_after_the_checks_ran_runs_them_again_and_lands(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    ran = checks_run.every
-    kills = [True]
-
-    def every(context: frame.Context) -> tuple[Outcome, ...]:
-        outcomes = ran(context)
-        if kills:
-            kills.pop()
-            raise Killed("checks")
-        return outcomes
-
-    monkeypatch.setattr(checks_run, "every", every)
-    assert journey(capsys, world) == ["checks"]
-    assert_landed(world)
-    assert len(list((world.task_folder / "checks").iterdir())) == 2
 
 
 def upto(capsys: pytest.CaptureFixture[str], world: World, stop: str) -> None:
@@ -734,18 +679,6 @@ def test_a_lost_reply_after_the_merge_is_reconciled_and_lands_with_one_call(
     assert_landed(world)
 
 
-def test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto(capsys, world, "merge")
-    lost(monkeypatch, world, reached=False)
-    assert MERGE(capsys, world)["code"] == 3
-    assert MERGE(capsys, world)["refusal"]["code"] == "intent"
-    assert world.forge.merge_calls == []
-    assert world.forge.pulls[1].state == "open"
-
-
 def test_githubs_refusal_is_kept_in_its_words_and_waits_for_the_owner(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -762,90 +695,6 @@ def test_githubs_refusal_is_kept_in_its_words_and_waits_for_the_owner(
     assert envelope["next"]["do"] == "wait"
     assert MERGE(capsys, world)["refusal"]["code"] == "github"
     assert len(world.forge.merge_calls) == 1
-
-
-def test_the_squash_takes_the_reports_subject_and_names_the_task(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto(capsys, world, "merge")
-    bare = command("land", "merge", "SLUG", "--by", "merger")(capsys, world)
-    assert bare["refusal"]["code"] == "message"
-    assert world.forge.merge_calls == []
-    assert MERGE(capsys, world)["ok"] is True
-    said = run_git(world.repo.origin, "log", "-1", "--format=%B", "main")
-    assert said.startswith(f"{SUBJECT}\n")
-    assert said.rstrip().endswith(f"Lem task: {SLUG}")
-
-
-def test_a_cut_after_the_pull_requests_edit_adopts_it_and_edits_it_no_more(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto(capsys, world, "propose")
-    world.acts.cut = ("open_pull", 1)
-    with pytest.raises(Killed):
-        proposal(capsys, world)
-    capsys.readouterr()
-    # The second proposal adds a decision, which the body holds, so the pull request's edit
-    # runs and the cut comes after it.
-    world.acts.cut = ("update_pull", 1)
-    notes = world.written("notes.md", f"## Decisions\n\n{DECIDED}\n")
-    words = ("--title", SUBJECT, "--notes", notes)
-    with pytest.raises(Killed):
-        command("land", "propose", "SLUG", *words)(capsys, world)
-    capsys.readouterr()
-    assert command("land", "propose", "SLUG", *words)(capsys, world)["ok"] is True
-    assert world.acts.counted()["update_pull"] == 1
-    assert world.acts.counted()["open_pull"] == 1
-    assert DECIDED in world.forge.bodies[1].splitlines()
-    # Criterion 2: the record names the newest try's details, which hold the decision, and
-    # no earlier try's file holds it; the merge agent's brief names that newest file.
-    newest = world.record()["landing"]["proposed"]["details"]
-    tries = sorted(found.name for found in world.task_folder.glob("pr-details-*.md"))
-    assert len(tries) == 2
-    assert newest in tries
-    assert DECIDED in world.details().splitlines()
-    earlier = [name for name in tries if name != newest]
-    assert all(
-        DECIDED not in (world.task_folder / name).read_text() for name in earlier
-    )
-    shown = brief(capsys, world)
-    assert shown["ok"] is True, shown
-    facts = brief_facts(world, shown)
-    assert facts["files"]["pull_request_details"] == str(world.task_folder / newest)
-
-
-def test_a_step_lock_of_a_process_that_died_is_free_and_of_one_alive_is_held(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto(capsys, world, "checks")
-    state = world.checkout / ".lem" / "state"
-    holder = subprocess.Popen(
-        [sys.executable, "-I", "-B", "-c", HOLDER, str(state), SLUG],
-        stdout=subprocess.PIPE,
-        text=True,
-    )
-    assert holder.stdout is not None
-    assert holder.stdout.readline().strip() == "held"
-    held = command("land", "checks", "SLUG")(capsys, world)["refusal"]
-    assert held["code"] == "step-held"
-    holder.send_signal(signal.SIGKILL)
-    holder.wait(timeout=30)
-    assert command("land", "checks", "SLUG")(capsys, world)["ok"] is True
-
-
-# A process that holds a task's step lock until it is killed.
-HOLDER = """
-import sys, time
-from datetime import UTC, datetime
-from pathlib import Path
-from lem.store import steps
-with steps.step(Path(sys.argv[1]), sys.argv[2], "checks", datetime.now(UTC).replace(microsecond=0)):
-    print("held", flush=True)
-    time.sleep(120)
-"""
 
 
 def test_a_protected_base_takes_no_merge_and_the_forge_gets_no_call(

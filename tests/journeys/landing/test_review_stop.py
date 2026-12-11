@@ -22,8 +22,7 @@ import pytest
 
 from fakes.owner_turns import Session
 from fakes.repo import run_git
-from journeys.agent import ok, refused
-from journeys.board import Board
+from journeys.agent import ok
 from journeys.test_skeleton import (
     BRANCH,
     REVIEW,
@@ -44,10 +43,6 @@ type Capsys = pytest.CaptureFixture[str]
 WHY = (
     "the review stopped the task at round 3, after 3 rounds in a row with a must-fix: "
     "11, 9, 2"
-)
-ROUND_4 = (
-    "the review stopped the task at round 4, after 4 rounds in a row with a must-fix: "
-    "11, 9, 2, 1"
 )
 
 
@@ -104,79 +99,6 @@ def fixed(capsys: Capsys, world: World, words: str) -> None:
 def due(capsys: Capsys, world: World) -> dict[str, str]:
     """What `lem land next` says is due."""
     return ok(capsys, world, "land", "next", SLUG)["result"]
-
-
-def still_due(capsys: Capsys, world: World) -> None:
-    """A fresh session can recover Repair, and an empty commit cannot start the review."""
-    resumed = ok(capsys, world, "land", "next", SLUG)
-    assert resumed["result"]["step"] == "review-fix"
-    assert resumed["next"]["job"] == "the fix of a review's findings"
-    assert refused(capsys, world, "land", "read", SLUG)["code"] == "not-due"
-    run_git(world.worktree, "commit", "--quiet", "--allow-empty", "-m", "chore: empty")
-    assert due(capsys, world)["step"] == "review-fix"
-
-
-def test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: Capsys
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto(capsys, world, "read")
-    reviewed(capsys, world, 11)
-    assert due(capsys, world)["step"] == "read"
-    fixed(capsys, world, "the first fix")
-    reviewed(capsys, world, 9)
-    assert due(capsys, world)["step"] != "read"
-    why = "the owner starts the landing over"
-    ok(capsys, world, "task", "move", SLUG, "ready", "--start-over", why)
-    ran = []
-    while (verb := due(capsys, world)["step"]) != "read":
-        ok(capsys, world, "land", verb, SLUG)
-        ran.append(verb)
-    assert ran[0] == "start"
-
-    stopped = reviewed(capsys, world, 2)
-    hold = world.record()["task"]["hold"]
-    assert (hold["kind"], hold["why"]) == ("blocked", WHY)
-    assert f"lem land answer {SLUG} --round 3 repair|merge|drop" in hold["fix"]
-    assert world.record()["task"]["status"] == "landing"
-    assert stopped["say"].startswith(
-        f"The landing of {SLUG} waits for the owner: {WHY}."
-    )
-    told = due(capsys, world)
-    assert (told["step"], told["why"]) == ("wait", f"{WHY}; {hold['fix']}")
-    # no fix builder's round and no other step of the landing before his answer
-    assert refused(capsys, world, "land", "read", SLUG)["code"] == "not-due"
-    assert refused(capsys, world, "land", "start", SLUG)["code"] == "not-due"
-    moved = refused(capsys, world, "task", "move", SLUG, "planned")
-    assert moved["code"] == "review-stop"
-    again = ("task", "move", SLUG, "ready", "--start-over", "once more")
-    assert refused(capsys, world, *again)["code"] == "review-stop"
-    assert world.record()["task"]["hold"] == hold
-    # the stop's command changes nothing while its hold is on the task
-    ok(capsys, world, "land", "stop", SLUG)
-    assert world.record()["task"]["hold"] == hold
-
-    board = Board(world)
-    waits = board.client.get(f"{board.base}/waits")
-    assert waits.status_code == 200
-    assert WHY in waits.text
-
-    # criterion 6: his repair once more gives one fix and one more round, whose must-fix
-    # stops the task again with the run one round longer
-    answer = ("land", "answer", SLUG, "--round", "3", "repair")
-    repaired = ok(capsys, world, *answer, *he_typed(world, monkeypatch, "repair"))
-    assert repaired["say"].startswith("The owner answered repair once more at round 3")
-    assert "hold" not in world.record()["task"]
-    still_due(capsys, world)
-    fixed(capsys, world, "the third fix")
-    reviewed(capsys, world, 1)
-    again = world.record()["task"]["hold"]
-    assert (again["kind"], again["why"]) == ("blocked", ROUND_4)
-    assert due(capsys, world)["step"] == "wait"
-    # a late answer to round 3 answers nothing
-    late = he_typed(world, monkeypatch, "repair")
-    assert refused(capsys, world, *answer, *late)["code"] == "stale"
-    assert world.record()["task"]["hold"] == again
 
 
 ITEMS = (

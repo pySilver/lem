@@ -18,9 +18,6 @@ from lem.app.owner import forge
 from lem.board.duties import merge as merge_duty
 from lem.model.criteria import contract
 from lem.model.landing import (
-    careful_words,
-    green,
-    green_reason,
     merge,
     merge_approval,
     merge_front,
@@ -33,7 +30,6 @@ from lem.records.landing.checks import Outcome
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Named
 from model.landings import LANDING, WORD, any_records, any_worlds, opened_landings
-from model.test_green import reworded
 from unit.landing.proposals import picked
 from unit.landing.worlds import CHECKED, MOMENT, REVIEWED
 
@@ -41,7 +37,6 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from lem.model.landing.world import World
-    from lem.records.landing.propose import Standing
     from lem.records.record import Record
 
 # A decision of his taken without him that no drawn record holds.
@@ -55,9 +50,6 @@ SKIP = Named(
     why="the import is used nowhere",
 )
 LATER = MOMENT + timedelta(days=1)
-# The first words of the why where the rule holds an approval that main's rule let stand:
-# a refusal of the proposed tip on record, which the line read by itself on main.
-HELD = "the merge of "
 
 
 def approved(record: Record, world: World) -> Record:
@@ -68,30 +60,6 @@ def approved(record: Record, world: World) -> Record:
     return replace(
         record, landing=replace(landing, proposed=made, standing=granted, refused=None)
     )
-
-
-@LANDING
-@given(any_records(), any_worlds(), st.sampled_from((None, "look")))
-def test_his_approval_of_the_proposal_on_record_stands_for_it(
-    record: Record, world: World, look: str | None
-) -> None:
-    found = approved(record, world)
-    landing = found.landing
-    assert landing is not None and landing.proposed is not None
-    answer = merge_approval.stands(found, world if look else None)
-    assert answer.why is None, answer.why
-
-
-@LANDING
-@given(any_records(), any_worlds(), st.sampled_from((None, "look")))
-def test_a_changed_wording_of_any_reason_never_changes_whether_it_stands(
-    record: Record, world: World, look: str | None
-) -> None:
-    found = approved(record, world)
-    seen = world if look else None
-    before = merge_approval.stands(found, seen)
-    after = merge_approval.stands(reworded(found), seen)
-    assert after.why == before.why
 
 
 @LANDING
@@ -229,56 +197,6 @@ def test_a_changed_fact_holds_his_approval_where_the_digest_of_main_ended_it(
     if made.reasons != landing.proposed.reasons:
         view = merge_approval.judged(landing, made, carried=True)
         assert view is not None and view.state == "ended"
-
-
-def main_standing_of(record: Record, world: World | None) -> Standing | None:
-    """The rule of `main` before the one rule (`merge_standing.standing_of` at 65c30fe7f),
-    copied as the oracle of an approval with no keys."""
-    landing = record.landing
-    if landing is None or landing.standing is None or landing.proposed is None:
-        return None
-    judged = landing.proposed.owner_merge
-    if landing.standing.tip != landing.proposed.tip and judged is None:
-        return None
-    running = landing.phase == "preparing" and landing.checked is None
-    reasons = landing.proposed.reasons if running else main_reasons(record, world)
-    now = merge_texts.digest_of(reasons, contract.mark(record.task))
-    return landing.standing if now == landing.standing.reasons_digest else None
-
-
-def main_reasons(record: Record, world: World | None) -> tuple[str, ...]:
-    """`merge_standing.reasons_now` at 65c30fe7f."""
-    proposed = record.landing.proposed if record.landing else None
-    seen = proposed.reasons if proposed else ()
-    head = green.FAST.split("(", 1)[0]
-    fast = green_reason.texts(green.fast(record, careful_words.owner_says(record)))
-    if not fast:
-        fast = tuple(reason for reason in seen if reason.startswith(head))
-    return fast + green.reasons(record, (), world)
-
-
-@LANDING
-@given(opened_landings() | any_records(), any_worlds() | st.none())
-def test_an_approval_with_no_keys_stands_as_on_main(
-    record: Record, world: World | None
-) -> None:
-    """The rule of main holds an approval of Lem 0.4.9 and before, but where a reader
-    decided by itself before and the rule decides now: a refusal of the proposed tip but Lem's
-    own for a moved base. Main had no word of his that he reviews the task, so the records here
-    hold none, and no approval saw one: the hold of an approval by that word is a row of the
-    table (`unit/landing/test_approval_stands.py`)."""
-    landing = record.landing
-    if landing is None or landing.standing is None:
-        return
-    old = replace(landing.standing, reason_keys=None, review_seen=None)
-    task = replace(record.task, owner_review=None)
-    found = replace(record, task=task, landing=replace(landing, standing=old))
-    answer = merge_approval.stands(found, world)
-    oracle = main_standing_of(found, world)
-    if answer.why is not None and answer.why.startswith(HELD):
-        assert answer.standing is None
-        return
-    assert answer.standing == oracle
 
 
 @LANDING

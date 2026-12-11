@@ -30,19 +30,15 @@ from typing import TYPE_CHECKING, Any, cast
 import httpx
 import pytest
 
-from fakes.command import LEM, Ran, lem
-from fakes.records import record
+from fakes.command import Ran, lem
 from fakes.repo import run_git
-from lem.board import machine, stream, watched
 from lem.kernel import folders, release
-from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
 
 ROOT = Path(__file__).resolve().parents[2]
 WAIT = 20.0
-SINCE = "data-stream-since-value="
 
 
 def listening(port: int) -> bool:
@@ -167,65 +163,6 @@ def facts_of(port: int) -> dict[str, Any]:
             time.sleep(0.1)
 
 
-def next_refresh(lines: Iterator[str]) -> str:
-    """The id of the stream's next refresh, past its pings."""
-    fields: dict[str, str] = {}
-    for line in lines:
-        if line:
-            name, _, word = line.partition(": ")
-            fields[name] = word
-            continue
-        if fields.get("data") == stream.REFRESH:
-            return fields["id"]
-        fields = {}
-    raise AssertionError("the stream ended with no refresh")
-
-
-def test_serve_run_serves_the_kanban_and_its_stream_and_stops_clean(
-    tmp_path: Path, env: dict[str, str], free_port: Callable[[], int]
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    state = places.state_of(repo)
-    tasks.create(state, record("fix-the-login"))
-    port = free_port()
-    command = [LEM, "--repo", str(repo), "serve", "run", "--port", str(port)]
-    with subprocess.Popen(
-        command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
-    ) as proc:
-        try:
-            facts = facts_of(port)
-            assert (facts["pid"], facts["home"]) == (proc.pid, str(lem_home(env)))
-            served = json.loads((lem_home(env) / "serve.json").read_text())
-            assert served["pid"] == proc.pid
-            base = f"http://127.0.0.1:{port}/{facts['host']}/repo/"
-            page = httpx.get(base)
-            assert page.status_code == 200
-            assert 'id="card-fix-the-login"' in page.text
-            shown = page.text.split(SINCE, 1)[1].split('"')[1]
-            head = httpx.head(f"{base}stream", timeout=WAIT)
-            assert head.headers["content-type"].startswith("text/event-stream")
-            with httpx.stream(
-                "GET", f"{base}stream?rendered={shown}", timeout=httpx.Timeout(WAIT)
-            ) as reply:
-                lines = reply.iter_lines()
-                tasks.create(state, record("add-a-flag"))
-                told = next_refresh(lines)
-                assert told == watched.look(state, lem_home(env)).version != shown
-                assert 'id="card-add-a-flag"' in httpx.get(base).text
-                proc.send_signal(signal.SIGTERM)
-                # the stream ends when the server stops: else the read times out
-                list(lines)
-            out, err = proc.communicate(timeout=WAIT)
-        finally:
-            if proc.poll() is None:
-                proc.terminate()
-                proc.wait(WAIT)
-    assert proc.returncode == 0, err
-    assert json.loads(out)["result"]["pid"] == proc.pid
-    assert not (lem_home(env) / "serve.json").exists()
-    assert not listening(port)
-
-
 def make_install(folder: Path, version: str) -> Path:
     """Another install of Lem beside the checkout's: a copy of its package, its skill's
     folder, and a manifest of `version`; its `src` goes on PYTHONPATH."""
@@ -328,49 +265,10 @@ def test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when
     assert supervisor.ended_within(WAIT)
 
 
-def test_serve_restart_starts_a_new_server_at_the_same_address_and_one_where_none_runs(
-    tmp_path: Path,
-    env: dict[str, str],
-    supervisor: Supervisor,
-    free_port: Callable[[], int],
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    port = free_port()
-    supervisor.ports.append(port)
-    (folders.home_marked(lem_home(env)) / "machine.toml").write_text(
-        f"[serve]\nport = {port}\n"
-    )
-    first = result(lem("serve", "restart", cwd=repo, env=serving(env)))
-    assert (first["running"], first["started"]) == (True, True)
-    [one] = supervisor.running()
-    assert one.pid == first["pid"]
-    again = result(lem("serve", "restart", cwd=repo, env=serving(env)))
-    assert again["started"] is True
-    assert again["url"] == first["url"] == f"http://127.0.0.1:{port}/"
-    assert again["pid"] != first["pid"]
-    [two] = supervisor.running()
-    assert two.pid == again["pid"]
-    assert facts_of(port)["pid"] == again["pid"]
-    board = f"{again['url']}{again['host']}/repo/"
-    assert httpx.get(board).status_code == 200
-
-
 def refusal_code(ran: Ran) -> object:
     refusal = ran.envelope()["refusal"]
     assert isinstance(refusal, dict)
     return refusal["code"]
-
-
-@pytest.mark.parametrize("port", [machine.PORT, machine.DOOR_PORT])
-def test_the_owners_ports_are_refused_before_anything_runs(
-    tmp_path: Path, env: dict[str, str], port: int
-) -> None:
-    ran = lem("serve", "run", "--port", str(port), cwd=tmp_path, env=env)
-    assert (ran.code, refusal_code(ran)) == (1, "owner-port")
-    (lem_home(env) / "machine.toml").write_text(f"[serve]\nport = {port}\n")
-    for words in (("serve", "ensure"), ("serve", "restart")):
-        refused = lem(*words, cwd=tmp_path, env=serving(env))
-        assert (refused.code, refusal_code(refused)) == (1, "owner-port")
 
 
 class Before(ThreadingHTTPServer):

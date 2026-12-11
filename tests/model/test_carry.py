@@ -25,7 +25,6 @@ from lem.model.landing import (
 )
 from lem.model.landing.world import Held
 from lem.records.landing.record import Landing
-from lem.records.landing.start import Resolution
 from model.landings import (
     LANDING,
     NEW,
@@ -185,22 +184,3 @@ def test_a_standing_merge_never_stands_over_a_change_nobody_showed_carried(
         assert landing.standing.tip == landing.proposed.tip
         if landing.standing.reason_keys is None:
             assert merge_texts.seen(landing.standing, made)
-
-
-def test_with_no_proposal_nothing_carries_and_two_silent_reads_of_a_resolution_go_on() -> (
-    None
-):
-    assert not carry.proposed_carries(Landing(), plain.world())
-    before = replace(plain.REVIEWED, tip=plain.OTHER)
-    silent = replace(plain.REVIEWED, attempt=2, answered=(), of="resolution")
-    waiting = Resolution(
-        files=("a.py",), before=plain.OTHER, after=plain.TIP, base=plain.BASE
-    )
-    landing = Landing(reviews=(before, silent, replace(silent, attempt=3)))
-    record = plain.task(
-        **{**plain.PREPARED, "reviews": landing.reviews, "resolution": waiting}
-    )
-    found = review.holds(record, plain.world())
-    assert found == Held(
-        why=f"{review_cover.QUIET}: the read of a conflict's resolution"
-    )

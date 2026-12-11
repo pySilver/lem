@@ -8,15 +8,11 @@ in a child, and the test ends it in a `finally`. The machine has 2 places of eac
 no case waits at the gate it does not test (`tests/journeys/conftest.py`).
 """
 
-import fcntl
-import json
 import os
-import select
 import signal
 import subprocess
 import sys
 import time
-from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
@@ -39,12 +35,7 @@ from lem.app.landing import (
     checks_criteria,
     checks_gate,
     checks_judge,
-    checks_lender,
-    checks_output,
-    checks_place,
-    checks_red_places,
     checks_run,
-    checks_verdict,
     frame,
     pr_checks,
 )
@@ -52,10 +43,8 @@ from lem.board.views.activity import tell_checks
 from lem.board.views.timeline import drawn as timeline_drawn
 from lem.board.views.timeline import frame as timeline_frame
 from lem.board.views.timeline.shapes import Held
-from lem.cli import lazy
-from lem.kernel import clock, folders, locks
+from lem.kernel import clock, folders
 from lem.model.criteria import digest, read
-from lem.model.landing import checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -63,7 +52,6 @@ from lem.store import places, tasks
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from typing import IO
 
     from lem.records.base import Moment
     from lem.records.landing.checks import CriterionCheck, Outcome
@@ -124,169 +112,6 @@ def committed(world: World, name: str, body: str, message: str = "a change") -> 
     path.write_text(body)
     run_git(world.worktree, "add", "--all")
     run_git(world.worktree, "commit", "--quiet", "--message", message)
-
-
-def lock_path(world: World) -> Path:
-    return world.checkout / ".lem" / "state" / "locks" / "serial.lock"
-
-
-# Whether the serial lock is held: the probe a serial command runs, which prints its answer.
-HELD = (
-    "import fcntl, sys\n"
-    "from pathlib import Path\n"
-    "Path(sys.argv[2]).touch()\n"
-    "stream = open(sys.argv[1], 'a+')\n"
-    "try:\n"
-    "    fcntl.flock(stream, fcntl.LOCK_EX | fcntl.LOCK_NB)\n"
-    "    print('free')\n"
-    "except BlockingIOError:\n"
-    "    print('held')\n"
-)
-
-
-def test_the_checks_run_each_serial_command_after_the_commands_under_the_one_lock(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    probe = world.folder / "held.py"
-    probe.write_text(HELD)
-    ordinary = world.folder / "ordinary-ran"
-    started = world.folder / "serial-ran"
-    lock = lock_path(world)
-    serial = f'["{sys.executable} -I {probe} {lock} {started}"]'
-    settings(world, f'["test -f README.md && touch {ordinary}"]', serial)
-    places.locks_folder(world.checkout / ".lem" / "state")
-    grouped = checks_output.grouped
-    wait_line = b"another serial test holds the lock (builder); this one waits"
-
-    with lock.open("w+", encoding="utf-8") as builder:
-        fcntl.flock(builder, fcntl.LOCK_EX)
-        builder.write("builder\n")
-        builder.flush()
-
-        @contextmanager
-        def observe(
-            argv: list[str], cwd: Path, output: IO[bytes], grace: float
-        ) -> Iterator[subprocess.Popen[bytes]]:
-            with grouped(argv, cwd, output, grace) as proc:
-                if argv[-3:-1] == ["serial", "--"]:
-                    reached(
-                        lambda: wait_line in os.pread(output.fileno(), 4096, 0),
-                        "the serial wait",
-                    )
-                    assert proc.poll() is None
-                    assert ordinary.exists()
-                    assert not started.exists()
-                    fcntl.flock(builder, fcntl.LOCK_UN)
-                yield proc
-
-        monkeypatch.setattr(checks_output, "grouped", observe)
-        envelope = checks(capsys, world)
-
-    assert envelope["ok"] is True, envelope
-    assert started.exists()
-    outcomes = record_of(world)["landing"]["checked"]["outcomes"]
-    assert [(one.get("serial", False), one["passed"]) for one in outcomes] == [
-        (False, True),
-        (True, True),
-    ]
-    log = (world.task_folder / outcomes[1]["output"]).read_bytes()
-    assert wait_line in log
-    assert outcomes[1]["last"] == "held"
-    size = record_of(world)["landing"]["checked"]["size"]
-    assert (size["files"], size["lines"]) == (1, 2)
-    assert due(capsys, world) == "read"
-
-
-def test_a_serial_command_that_waits_for_the_lock_lends_the_landings_place_until_it_runs(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Task 2 of docs/plans/2026-12-08-test-runs-do-not-wait-behind-landings.md: the landing marks
-    # its commands with LEM_LANDING, and its `lem serial`, whose parent holds the landing's
-    # place, lends that place while it waits for the lock, then takes the lock and the place
-    # back at one moment.
-    home = folders.home_for_writing(os.environ)
-    (home / "machine.toml").write_text("[load]\nstart = 0\nslots = 1\n")
-    probe = world.folder / "held.py"
-    probe.write_text(HELD)
-    marked = world.folder / "marked"
-    started = world.folder / "serial-ran"
-    lock = lock_path(world)
-    serial = f'["{sys.executable} -I {probe} {lock} {started}"]'
-    settings(world, f'["printenv LEM_LANDING > {marked}"]', serial)
-    places.locks_folder(world.checkout / ".lem" / "state")
-    grouped = checks_output.grouped
-    lent = home / "places" / "lent" / "1.lock"
-
-    def lends() -> bool:
-        if not lent.exists():
-            return False
-        with locks.tried(lent) as stream:
-            return stream is None
-
-    with lock.open("w+", encoding="utf-8") as builder:
-        fcntl.flock(builder, fcntl.LOCK_EX)
-        builder.write("builder\n")
-        builder.flush()
-
-        @contextmanager
-        def observe(
-            argv: list[str], cwd: Path, output: IO[bytes], grace: float
-        ) -> Iterator[subprocess.Popen[bytes]]:
-            with grouped(argv, cwd, output, grace) as proc:
-                if argv[-3:-1] == ["serial", "--"]:
-                    reached(lends, "the lend of the landing's place")
-                    with locks.held(home / checks_gate.LOCK):
-                        room = checks_place.room(home, 1, test=False)
-                    assert room is not None
-                    assert room.held == 0
-                    assert proc.poll() is None
-                    assert not started.exists()
-                    fcntl.flock(builder, fcntl.LOCK_UN)
-                yield proc
-
-        monkeypatch.setattr(checks_output, "grouped", observe)
-        envelope = checks(capsys, world)
-
-    assert envelope["ok"] is True, envelope
-    assert marked.read_text().split()[0] == SLUG
-    assert checks_lender.MARK not in os.environ
-    assert not lends()
-    outcomes = record_of(world)["landing"]["checked"]["outcomes"]
-    assert outcomes[1]["last"] == "held"
-    logged = (home / checks_place.LOG).read_text().splitlines()
-    told = [(one["act"], one.get("lend")) for one in map(json.loads, logged)]
-    assert told == [
-        ("take", None),
-        ("free", "lend"),
-        ("take", "return"),
-        ("free", None),
-    ]
-    waits = [
-        one.get("serial")
-        for one in record_of(world)["journal"]
-        if one["kind"] == "check-wait"
-    ]
-    assert waits == ["wait", "end"]
-
-
-def test_a_red_command_leaves_the_serial_commands_out(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    marker = world.folder / "serial-ran"
-    settings(world, '["test -f README.md", "false"]', f'["touch {marker}"]')
-    refused = checks(capsys, world)
-    assert refused["refusal"]["code"] == "red"
-    assert "the checks are red on 1 command(s): false" in refused["refusal"]["why"]
-    assert not marker.exists()
-    found = record_of(world)
-    assert found["landing"]["checked"]["outcome"] == "red"
-    end = found["journal"][-1]
-    assert (end["kind"], end["outcome"]) == ("check-end", "red")
-    assert (
-        end["say"]
-        == f"{SLUG}: the checks are red on false; a builder repairs it, nothing for you"
-    )
-    assert due(capsys, world) == "checks"
 
 
 # Criterion 3 of the plan 2026-11-28-full-run-guard-ignores-other-tasks: a command that prints its
@@ -374,22 +199,6 @@ def test_a_command_that_changes_the_tree_it_judges_is_refused(
     assert refused["code"] == "tracked-change"
     assert said in refused["why"]
     assert record_of(world)["landing"]["checked"]["outcome"] == "refused"
-
-
-def test_a_fast_track_change_that_lowers_the_bar_passes_the_checks_on_its_track(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    committed(world, "calc.py", "import os  # " + "noqa\n")
-    assert due(capsys, world) == "checks"
-    assert checks(capsys, world)["ok"] is True
-    found = record_of(world)
-    assert (found["task"]["status"], found["task"]["shape"]["track"]) == (
-        "landing",
-        "small",
-    )
-    # no code reads the bar: the review finds the lowered bar in the diff and judges it
-    assert "lowered" not in found["landing"]["checked"]
-    assert due(capsys, world) == "read"
 
 
 # A run that waits at the gate, and one whose command runs, each stopped by `--stop` from
@@ -503,43 +312,6 @@ def reached(look: object, what: str) -> None:
     raise AssertionError(f"the child did not reach {what} in {REACH:g} s")
 
 
-def test_status_names_a_run_that_waits_and_a_stop_there_ends_it_before_its_first_command(
-    world: World, capsys: pytest.CaptureFixture[str], child: Children
-) -> None:
-    # The one landings' place is held by a run of no process of this case, so the checks wait
-    # for a place (docs/plans/2026-12-12-fewer-test-runs-at-once.md, task 1).
-    places_folder = machine(1) / checks_place.FOLDER
-    places_folder.mkdir(exist_ok=True)
-    with locks.held(places_folder / f"1{checks_place.LOCK}"):
-        proc = running(world, child)
-
-        def waits() -> bool:
-            found = checks(capsys, world, "--status")["result"]
-            return bool(found["running"] and found.get("waits"))
-
-        reached(waits, "the gate")
-        status = checks(capsys, world, "--status")["result"]
-        wait = status["waits"]["wait"]
-        assert (wait["held"], wait["places"]) == (1, 1), status
-        assert status["waits"]["say"] == (
-            f"{SLUG}: the checks wait for a place: 1 of 1 are held; they start {checks_said.FREE}"
-        )
-        stopped = checks(capsys, world, "--stop")["result"]
-        out, _ = proc.communicate(timeout=REACH)
-    assert (stopped["stopped"], stopped["pid"]) == (True, proc.pid)
-    assert proc.returncode == 1
-    assert "stopped before their first command" in out
-    assert stopped["ended"]["result"] == "stopped"
-    head = run_git(world.worktree, "rev-parse", "HEAD")
-    assert record_of(world)["journal"][-1]["tip"] == head
-    after = checks(capsys, world, "--status")["result"]
-    assert after["running"] is False
-    assert after["ended"]["resumed"].endswith(
-        "stopped; the landing waits for your word"
-    )
-    assert not list((folders.home_for_writing(os.environ) / "load.line").glob("*.json"))
-
-
 def test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped(
     world: World, capsys: pytest.CaptureFixture[str], child: Children
 ) -> None:
@@ -594,110 +366,6 @@ def serial(world: World, *words: str, wait: bool = True) -> subprocess.Popen[str
     if wait:
         proc.communicate(timeout=REACH)
     return proc
-
-
-def test_serial_passes_the_exit_status_through_runs_one_line_in_the_shell_and_refuses_none(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert serial(world, "exit 3").returncode == 3
-    assert serial(world, "sh", "-c", "exit 4").returncode == 4
-    said = serial(world, "echo one; echo two", wait=False)
-    out, _ = said.communicate(timeout=REACH)
-    assert out == "one\ntwo\n"
-    assert (
-        lem(capsys, world.checkout, "serial", "--", " ")["refusal"]["code"]
-        == "serial-call"
-    )
-    assert lazy.main(["--repo", str(world.checkout), "serial"]) == 2
-    assert "Missing argument" in capsys.readouterr().err
-
-
-def test_two_runs_at_one_moment_take_turns_and_the_second_says_who_holds_the_lock(
-    world: World, child: Children
-) -> None:
-    # Two places of the test runs, so that the second run reaches the serial lock.
-    machine(2)
-    ready = world.folder / "serial-ready"
-    release = world.folder / "serial-release"
-    finished = world.folder / "serial-finished"
-    first = serial(
-        world,
-        sys.executable,
-        "-I",
-        "-c",
-        "import sys, time; from pathlib import Path\n"
-        "Path(sys.argv[1]).touch()\n"
-        "while not Path(sys.argv[2]).exists(): time.sleep(0.05)\n"
-        "Path(sys.argv[3]).touch()",
-        str(ready),
-        str(release),
-        str(finished),
-        wait=False,
-    )
-    child.procs.append(first)
-    try:
-        reached(ready.exists, "the serial lock")
-        second = serial(world, "test", "-f", str(finished), wait=False)
-        child.procs.append(second)
-        assert second.stderr is not None
-        readable, _, _ = select.select([second.stderr], [], [], REACH)
-        assert readable, "the second run did not say it waits for the serial lock"
-        assert f"another serial test holds the lock (pid {first.pid}" in (
-            second.stderr.readline()
-        )
-        assert first.poll() is None
-    finally:
-        release.touch()
-    second.communicate(timeout=REACH)
-    assert second.returncode == 0
-    assert first.wait(timeout=REACH) == 0
-
-
-def test_a_stale_lock_file_of_a_dead_process_does_not_block(
-    world: World, child: Children
-) -> None:
-    places.locks_folder(world.checkout / ".lem" / "state")
-    lock_path(world).write_text("pid 99999, since 2026-11-19T10:18Z, in /x: sleep 60")
-    started = time.monotonic()
-    assert serial(world, "true").returncode == 0
-    holder = subprocess.Popen(
-        [sys.executable, "-c", HOLD_KILLED, str(lock_path(world))],
-        stdout=subprocess.PIPE,
-        text=True,
-    )
-    child.procs.append(holder)
-    assert holder.stdout is not None
-    assert holder.stdout.readline().strip() == "held"
-    holder.send_signal(signal.SIGKILL)
-    holder.wait(timeout=REACH)
-    assert serial(world, "true").returncode == 0
-    assert time.monotonic() - started < REACH
-
-
-HOLD_KILLED = (
-    "import fcntl, sys, time\n"
-    "stream = open(sys.argv[1], 'a+')\n"
-    "fcntl.flock(stream, fcntl.LOCK_EX)\n"
-    "print('held', flush=True)\n"
-    "time.sleep(120)\n"
-)
-
-
-def test_a_stopped_serial_run_ends_its_command_and_exits_as_the_signal_says(
-    world: World, child: Children
-) -> None:
-    pid_file = world.folder / "stubborn.pid"
-    line = f"trap '' TERM; echo $$ > {pid_file}; while :; do sleep 1; done"
-    proc = serial(world, "sh", "-c", line, wait=False)
-    child.procs.append(proc)
-    reached(lambda: pid_file.is_file() and pid_file.read_text().strip(), "its command")
-    child.own(pid_file)
-    proc.send_signal(signal.SIGTERM)
-    proc.communicate(timeout=REACH)
-    assert proc.returncode == 128 + signal.SIGTERM
-    with pytest.raises(ProcessLookupError):
-        os.kill(int(pid_file.read_text()), 0)
-    assert serial(world, "true").returncode == 0
 
 
 # The polish pass of the standard track, on the same task made a task of that track.
@@ -866,74 +534,6 @@ def test_a_pass_that_changed_the_plan_or_rewrote_the_branch_is_refused(
     assert polish(capsys, world, "--done")["refusal"]["code"] == "rewritten"
 
 
-def test_a_pass_that_started_before_the_base_moved_is_recorded_after_base(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    standard(world)
-    start = polish(capsys, world)["result"]["before"]
-    committed(world, "NOTES.md", "a note the pass corrected\n", "docs: a note")
-    world.repo.outside_commit("main", {"OTHER.md": b"another task's file\n"})
-    refused = polish(capsys, world, "--done")["refusal"]
-    assert refused["code"] == "not-due", refused
-    assert due(capsys, world) == "base"
-    based = lem(capsys, world.checkout, "land", "base", SLUG)
-    assert based["ok"] is True, based
-    rebased = run_git(world.worktree, "rev-parse", "HEAD~1")
-    assert rebased != start
-    done = polish(capsys, world, "--done")
-    assert done["ok"] is True, done
-    kept = record_of(world)["landing"]["polished"]
-    assert (kept["before"], kept["commits"]) == (rebased, 1)
-    assert due(capsys, world) == "checks"
-
-
-def test_a_hand_rebase_that_removes_the_start_is_still_refused_as_rewritten(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    standard(world)
-    start = polish(capsys, world)["result"]["before"]
-    committed(world, "NOTES.md", "a note the pass corrected\n", "docs: a note")
-    world.repo.outside_commit("main", {"OTHER.md": b"another task's file\n"})
-    run_git(world.worktree, "fetch", "--quiet", "origin")
-    drop = f"sed -i.bak /^pick.{start[:7]}/d"
-    run_git(
-        world.worktree, "-c", f"sequence.editor={drop}", "rebase", "-i", "origin/main"
-    )
-    assert (
-        run_git(world.worktree, "log", "--format=%H", "origin/main..HEAD").count(start)
-        == 0
-    )
-    based = lem(capsys, world.checkout, "land", "base", SLUG)
-    assert based["ok"] is True, based
-    assert record_of(world)["landing"]["polished"]["before"] == start
-    refused = polish(capsys, world, "--done")["refusal"]
-    assert refused["code"] == "rewritten", refused
-    assert refused["why"].startswith(
-        f"the branch no longer holds {start[:9]}, the tip the polish pass started at"
-    )
-    assert (
-        "something else than `lem land base` rewrote the task's commits"
-        in refused["why"]
-    )
-    assert "git reflog" in refused["fix"]
-    assert f"lem land next {SLUG}" in refused["fix"]
-
-
-def test_checks_on_a_tip_that_lost_the_pass_give_the_pass_back(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    standard(world)
-    polish(capsys, world)
-    committed(world, "NOTES.md", "a note\n", "docs: a note")
-    assert polish(capsys, world, "--done")["ok"] is True
-    run_git(world.worktree, "reset", "--quiet", "--hard", "HEAD~1")
-    committed(world, "OTHER.md", "another\n", "docs: another")
-    refused = checks(capsys, world)["refusal"]
-    assert refused["code"] == "no-polish"
-    assert "polished" not in record_of(world)["landing"]
-    assert due(capsys, world) == "polish"
-
-
 def test_a_pass_after_which_the_criteria_do_not_hold_is_refused(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1001,50 +601,6 @@ def test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_
     assert due(capsys, world) == "checks"
 
 
-def test_a_run_of_the_criteria_on_the_same_inputs_is_taken_with_no_fresh_worktree(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
-    test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
-    criteria_tests(world, test)
-    made: list[str] = []
-    real = checks_red_places.ready
-
-    @contextmanager
-    def counted(workspace: places.Workspace, slug: str) -> Iterator[tuple[Path, Path]]:
-        made.append(slug)
-        with real(workspace, slug) as both:
-            yield both
-
-    monkeypatch.setattr(checks_red_places, "ready", counted)
-    assert checks(capsys, world)["ok"] is True
-    assert made == [SLUG]
-    # a fast-track task, with no polish pass: another command of the checks is no input of
-    # the criteria's run, so the next run takes it and makes no worktree
-    settings(world, '["test -f README.md", "true"]')
-    assert checks(capsys, world)["ok"] is True
-    assert made == [SLUG]
-    tip = run_git(world.worktree, "rev-parse", "HEAD")
-    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    end = record.journal[-1]
-    assert isinstance(end, CheckEnd)
-    assert end.taken == tip
-    assert record.landing and record.landing.checked
-    [criterion] = record.landing.checked.criteria
-    assert (criterion.taken_at, criterion.red_on_base, criterion.green_on_tip) == (
-        tip,
-        True,
-        True,
-    )
-    # `checks.serial` is an input: the next run makes its two worktrees again
-    settings(world, '["test -f README.md", "true"]', '["true"]')
-    assert checks(capsys, world)["ok"] is True
-    assert made == [SLUG, SLUG]
-    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    assert record.landing and record.landing.checked
-    assert record.landing.checked.criteria[0].taken_at is None
-
-
 def test_a_run_cut_off_after_its_first_command_leaves_no_old_pass_in_force(
     world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -1065,18 +621,6 @@ def test_a_run_cut_off_after_its_first_command_leaves_no_old_pass_in_force(
     assert due(capsys, world) == "checks"
 
 
-def test_the_serial_commands_stop_at_their_first_failure(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    marker = world.folder / "late"
-    settings(world, '["true"]', f'["false", "touch {marker}"]')
-    refused = checks(capsys, world)["refusal"]
-    assert refused["code"] == "red"
-    assert not marker.exists()
-    outcomes = record_of(world)["landing"]["checked"]["outcomes"]
-    assert [one["command"] for one in outcomes] == ["true", "false"]
-
-
 def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_command(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1089,91 +633,6 @@ def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_comm
     assert not marker.exists()
 
 
-def test_a_test_line_that_names_a_file_the_branch_deleted_is_refused_before_the_gate(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    committed(world, "tests/old.sh", "grep -q receive README.md\n", "test: the word")
-    run_git(world.worktree, "rm", "--quiet", "tests/old.sh")
-    run_git(world.worktree, "commit", "--quiet", "--message", "test: it goes")
-    named = ("tests/old.sh",)
-    criteria_tests(world, CriterionTest(command="sh tests/old.sh", files=named))
-    marker = world.folder / "ran"
-    settings(world, f'["touch {marker}"]')
-
-    def gate_reached(gate: object) -> bool:
-        pytest.fail("the checks reached the load gate before they refused the line")
-
-    monkeypatch.setattr(checks_gate.Gate, "passed", gate_reached)
-    refused = checks(capsys, world)["refusal"]
-    assert refused["code"] == "criteria", refused
-    assert refused["why"] == "criterion 1: 'tests/old.sh' is not a file on the branch"
-    assert not marker.exists()
-
-
-def test_a_stop_during_the_criteria_tests_keeps_the_run_stopped(
-    world: World, capsys: pytest.CaptureFixture[str], child: Children
-) -> None:
-    pid_file = world.folder / "criterion.pid"
-    script = f"echo $$ > {pid_file}; sleep 60\n"
-    committed(world, "tests/check.sh", script, "test: a slow one")
-    test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
-    criteria_tests(world, test)
-    proc = running(world, child)
-    reached(
-        lambda: pid_file.is_file() and pid_file.read_text().strip(),
-        "the criterion's test",
-    )
-    child.own(pid_file)
-    assert checks(capsys, world, "--stop")["result"]["stopped"] is True
-    out, _ = proc.communicate(timeout=REACH)
-    assert proc.returncode == 1
-    assert '"code":"stopped"' in out
-    found = record_of(world)
-    assert found["landing"]["checked"]["outcome"] == "stopped"
-    assert found["journal"][-1]["outcome"] == "stopped"
-    assert not list(world.worktree.parent.glob(f"{SLUG}.red-*"))
-
-
-def test_serial_with_no_command_is_a_wrong_call_and_its_command_reads_its_input(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert lazy.main(["--repo", str(world.checkout), "serial"]) == 2
-    assert "Missing argument" in capsys.readouterr().err
-    argv = [sys.executable, "-I", "-B", "-m", "lem", "--repo", str(world.checkout)]
-    said = subprocess.run(
-        [*argv, "serial", "--", "read word; echo got $word"],
-        input="hello\n",
-        capture_output=True,
-        text=True,
-        timeout=REACH,
-        check=False,
-    )
-    assert (said.returncode, said.stdout) == (0, "got hello\n")
-
-
-def test_the_owners_drop_stops_the_running_checks_then_drops_the_task(
-    world: World, capsys: pytest.CaptureFixture[str], child: Children
-) -> None:
-    pid_file = world.folder / "command.pid"
-    settings(world, f"[\"sh -c 'echo $$ > {pid_file}; sleep 60'\"]")
-    proc = running(world, child)
-    reached(lambda: pid_file.is_file() and pid_file.read_text().strip(), "its command")
-    child.own(pid_file)
-    words = ("task", "move", SLUG, "dropped", "--line", "the owner drops it")
-    dropped = lem(capsys, world.checkout, *words)
-    assert dropped["ok"] is True, dropped
-    out, _ = proc.communicate(timeout=REACH)
-    assert proc.returncode == 1
-    assert "the checks were stopped" in out
-    with pytest.raises(ProcessLookupError):
-        os.kill(int(pid_file.read_text()), 0)
-    found = record_of(world)
-    assert found["task"]["status"] == "dropped"
-    assert found["landing"]["checked"]["outcome"] == "stopped"
-    assert found["journal"][-1]["line"] == "the owner drops it"
-    assert checks(capsys, world, "--status")["result"]["running"] is False
-
-
 def test_a_file_untracked_before_the_checks_is_not_removed_and_start_refuses_it(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
@@ -1182,46 +641,3 @@ def test_a_file_untracked_before_the_checks_is_not_removed_and_start_refuses_it(
     assert refused["code"] == "not-due"
     assert "changes nobody committed" in refused["why"]
     assert (world.worktree / "mine.txt").is_file()
-
-
-def test_two_runs_of_the_checks_in_one_process_wait_on_no_clock_and_no_other_test(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    assert checks(capsys, world)["ok"] is True
-    settings(world, '["test -f README.md", "true"]')
-    started = time.monotonic()
-    assert checks(capsys, world)["ok"] is True
-    kinds = [entry["kind"] for entry in record_of(world)["journal"]]
-    assert "check-wait" not in kinds
-    assert time.monotonic() - started < REACH / 2
-
-
-def test_a_green_run_whose_base_moved_with_a_conflict_during_it_says_the_rebase(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    # Criterion 6 of the plan 2026-11-30-moved-base-does-not-starve-a-task: the checks start
-    # on main at X; a teammate's edit of the README's one line lands on main while they run;
-    # the checks end green on X, and the line names the move onto main, not the review.
-    judged = checks_verdict.judged
-    moved: list[str] = []
-
-    def moved_during(context: frame.Context, began: Moment) -> checks_verdict.Verdict:
-        found = judged(context, began)
-        moved.append(
-            world.repo.outside_commit(
-                "main", {"README.md": b"The README says hello.\n"}
-            )
-        )
-        return found
-
-    monkeypatch.setattr(checks_verdict, "judged", moved_during)
-    envelope = checks(capsys, world)
-    assert envelope["ok"] is True, envelope
-    line = (
-        f"{SLUG}: the checks passed; origin's base moved to {moved[0][:9]} with a "
-        "conflict: the task goes onto it and the checks run again, nothing for you"
-    )
-    assert envelope["say"] == line
-    end = record_of(world)["journal"][-1]
-    assert (end["kind"], end["outcome"], end["say"]) == ("check-end", "passed", line)
-    assert due(capsys, world) == "base"

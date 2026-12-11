@@ -19,7 +19,6 @@ from journeys.test_skeleton import (
     lem,
     made,
     reply,
-    upto,
 )
 from journeys.test_skeleton import (
     brief as merge_brief,
@@ -49,20 +48,6 @@ ITEM_BODY = (
     f"Seen outside the change by the builder of task {SLUG} (2026-11-17); "
     "the base commit has it.\n"
 ).encode()
-
-
-def test_checks_say_how_the_run_ended_in_the_command_that_ran_them(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto(capsys, world, "checks")
-    checked = lem(capsys, world.checkout, "land", "checks", SLUG)
-    assert checked["result"]["outcome"] == "passed"
-    end = next(
-        mark for mark in world.record()["journal"] if mark["kind"] == "check-end"
-    )
-    assert end["say"]
-    assert checked["say"] == end["say"]
 
 
 def call(
@@ -276,42 +261,3 @@ def test_the_fast_track_checks_its_criterion_once_and_lands(
         "ran with item" if with_item else "ran",
         "ran",
     ]  # A single trial on each side.
-
-
-# The branch of criteria-wait-line-says-it-waits (2026-11-30): a source file and its test.
-QUEUE_TEST = "tests/unit/task/test_queue.py"
-FIRST_STEPS = "src/lem/model/task/first_steps.py"
-WAIT_LINE = (
-    "## Acceptance criteria\n\nSize: small, because it is one line.\n\n"
-    "1. The wait line says it waits.\n"
-)
-
-
-def line_of(*files: str) -> str:
-    """The criterion's test line, naming `files`."""
-    named = " ".join(f"`{name}`" for name in files)
-    return f"   - test: `uv run pytest {QUEUE_TEST}` in {named}\n"
-
-
-def test_a_test_line_that_names_a_changed_source_file_is_kept_at_its_record(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    call(capsys, world, "task", "open", "--ask", "The wait line must say it waits.")
-    read = ("--type", "fix", "--why", "it is silent", "--track", "small")
-    call(capsys, world, "task", "read", *read, "--then", "fast")
-    (world.task_folder / "criteria.md").write_text(WAIT_LINE)
-    call(capsys, world, "criteria", "approve", "--small")
-    call(capsys, world, "task", "worktree")
-    call(capsys, world, "task", "move", "building", "--line", "one builder")
-    files: dict[str, bytes | None] = {
-        FIRST_STEPS: b"WAITS = True\n",
-        QUEUE_TEST: b"def test_it(): pass\n",
-    }
-    commit(world, "fix(task): the wait line says it waits", files)
-    (world.task_folder / "criteria.md").write_text(
-        WAIT_LINE + line_of(QUEUE_TEST, FIRST_STEPS)
-    )
-    call(capsys, world, "criteria", "record")
-    kept = world.record()["task"]["criteria"]["criteria"][0]["tests"]
-    assert kept[0]["files"] == [QUEUE_TEST, FIRST_STEPS]

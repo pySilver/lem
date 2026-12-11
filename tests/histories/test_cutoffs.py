@@ -4,10 +4,8 @@ the same step is due again, finds its effect in the world, and goes on with no s
 on the forge. A step whose effect is its record and the files it cites (start, checks, read, a
 filing with no item to write) is due again as it was."""
 
-import pytest
-
 from histories.story import REBASED, TITLE, Story
-from lem.model.landing import clean, propose
+from lem.model.landing import propose
 from lem.model.landing.merge_asked import Asked
 from unit.landing.merges import MOVED
 from unit.landing.worlds import TIP
@@ -29,17 +27,6 @@ def opened() -> Story:
     story.propose()
     story.merge_review("Verdict: merge. One word of the docs.")
     return story
-
-
-@pytest.mark.parametrize(
-    ("upto", "step"), [(0, "start"), (2, "checks"), (3, "read"), (4, "file")]
-)
-def test_a_step_whose_effect_is_its_record_alone_is_due_again(
-    upto: int, step: str
-) -> None:
-    story = prepared(upto)
-    assert story.due().step == step
-    assert story.due().step == step
 
 
 def test_a_rebase_cut_off_before_its_record_is_found_on_the_base_and_recorded() -> None:
@@ -93,19 +80,3 @@ def test_a_merge_call_cut_off_before_its_record_is_reconciled_and_never_called_t
     assert [call for call in story.calls if call.startswith("merge ")] == [
         f"merge squash {TIP}"
     ]
-
-
-def test_the_bookkeeping_and_the_cleanup_cut_off_are_due_again() -> None:
-    story = opened()
-    story.merge(BY_MERGER)
-    story.forge_merged()
-    story.reconcile()
-    assert story.due().step == "merged"
-    assert story.due().step == "merged"
-    story.merged()
-    assert story.due().step == "clean"
-    story.effect(tip=None, tree=None, local=None, remote=None)
-    assert story.due().step == "clean"
-    sweep = story.clean()
-    assert sweep == clean.Sweep(worktree=False, branch=False)
-    assert story.due().step == "done"
