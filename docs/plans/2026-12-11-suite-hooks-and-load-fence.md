@@ -35,7 +35,7 @@ from the code).
 | C154 | the real `hooks/run` exits 0 and passes output only after exit 0 | kept: `tests/hooks/test_manifest.py::test_the_output_is_passed_on_only_when_the_app_exited_0` |
 | C155 | a raised failure, an unknown selector or an absent app: exit 0, no output | partial: only a missing binary is checked; new, task 2 |
 | C156 | the load fence | none; new, task 3 |
-| C157 | the serve hook starts nothing when off, with no team file, or with an old state | kept: `tests/unit/sessions/test_hook_rules.py::test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_it_is_off` |
+| C157 | the serve hook starts nothing when off, with no team file, or with an old state | partial: `tests/unit/sessions/test_hook_rules.py::test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_it_is_off` holds the rule of `serve.wanted`, but every assert calls `wanted` itself, so `answer` may pass it another environment; new case, task 2 |
 | C158 | each hook imports only the standard library and `lem.hooks` | partial: `lem.*` imports are checked, an outside package is not; new, task 2 |
 | X072 | the load fence's parse table of shell lines | none; new rows of C156, task 3 |
 
@@ -108,9 +108,14 @@ any other.
      `wait`, `communicate` or `run`. Take the case of 3c6f30c58
      (`test_hook_starts_a_detached_worker_without_pipe_or_wait`). Red when the start inherits a
      stream or waits for the worker.
-2. **The hook's entry and its event.** Serves criterion 1, rows C150, C155 and C158. Tests first.
-   Files: a new `tests/hooks/test_entry.py`, and `tests/unit/addons/flow/test_corrections.py` for
-   C158.
+2. **The hook's entry and its event.** Serves criterion 1, rows C150, C155, C157 and C158. Tests
+   first. Files: a new `tests/hooks/test_entry.py`, and `tests/unit/addons/flow/test_corrections.py`
+   for C158.
+   - C157, the wiring: `serve.answer` in-process, with `raw.event` giving the `cwd` of a main
+     checkout that holds Lem's settings (the kept case's repository) and `serve.start` stood in
+     to record its calls. With `LEM_SERVE=off` in the environment it gives to `answer`: no call.
+     With the same environment and no `LEM_SERVE`: one call, for that checkout. Red when
+     `answer` does not pass its own environment to `wanted`.
    - C150: `raw.event` on an OS pipe whose write end stays open, with `raw.WAIT` set to 0.2 in
      the case and the real clock (no stand-in clock: the candidate's makes `select` return at
      once, so its half-object case stays green with the guard taken out). `raw.event` runs in a
