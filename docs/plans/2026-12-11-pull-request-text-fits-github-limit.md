@@ -65,7 +65,12 @@ Size: full, because the change touches the body of every pull request on both tr
    `Proposed` and passes the key it does not know). Only `propose.opened` writes it:
    `merge_text.confirmed` replaces `text` with the body GitHub gave back and leaves `details`
    as the proposal wrote it, since an edit adds lines to the frame and changes no evidence.
-   `merge_facts.texts_of` gives `pull_request_details` from that key. Files:
+   `merge_facts.texts_of` gives `pull_request_details` from that key, and gives none for a
+   proposal with no `details`. The prompt says, in its list of files, that a brief with no
+   `pull_request_details` (a proposal of the release before, whose body is the whole text, or a
+   brief `merge_brief.published` wrote before the update and keeps for a repeated dispatch,
+   which `merge_brief.FOLLOW` sends to the current prompt) has every one of those parts in
+   `pull_request_text`, as before. Files:
    `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, `propose.py` and
    `src/lem/records/landing/propose.py`. Tests after: they follow task 1's details.
 3. **The documents** (the writer). `skills/lem/stages/land-repair.md`, the paragraph "Last, it
