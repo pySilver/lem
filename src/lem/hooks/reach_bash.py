@@ -21,7 +21,7 @@ if TYPE_CHECKING:
 type Command = tuple[list[str], str | None]
 
 SHELLS = ("sh", "bash", "zsh", "dash")
-CODE = "-c"
+SHELL_VALUED = frozenset(("-o", "+o", "-O", "+O", "--rcfile", "--init-file"))
 EVAL = "eval"
 MOVES = ("cd", "pushd")
 # Words before a command that only run it.
@@ -100,8 +100,24 @@ def inner(words: Sequence[str], place: str | None) -> Iterator[Command]:
     shell's `-c`."""
     if words[0] == EVAL:
         yield from commands(" ".join(words[1:]), place)
-    elif runs(words, SHELLS) and CODE in words:
-        yield from commands(after(words, CODE), place)
+    elif runs(words, SHELLS):
+        code = shell_code(words[1:])
+        if code:
+            yield from commands(code, place)
+
+
+def shell_code(args: Sequence[str]) -> str:
+    """The command of a shell's `-c`, alone or among short options such as `-lc`. Words
+    after a script name are arguments of the script."""
+    rest = iter(args)
+    for word in rest:
+        if word in SHELL_VALUED:
+            next(rest, None)
+        elif word in {"--", "-"} or not word.startswith(("-", "+")):
+            break
+        elif word.startswith("-") and not word.startswith("--") and "c" in word:
+            return next(rest, "")
+    return ""
 
 
 def runs(words: Sequence[str], programs: Sequence[str]) -> bool:

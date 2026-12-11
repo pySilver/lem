@@ -44,6 +44,8 @@ def test_criterion_11_no_agent_pushes_or_merges_on_github_and_a_read_goes_throug
     pushes_and_writes = (
         (f"git -C {tree} push origin fix/gift-note", "push"),
         (f"cd {tree} && git push --force-with-lease origin HEAD", "push"),
+        ('bash -lc "git push origin HEAD"', "push"),
+        ('sh -ec "git push origin HEAD"', "push"),
         ("gh pr merge 412 --squash", "merge"),
         ("gh -R o/shop pr merge 412 --squash", "merge"),
         ("gh --repo o/shop pr merge 412", "merge"),
@@ -70,6 +72,7 @@ def test_criterion_11_no_agent_pushes_or_merges_on_github_and_a_read_goes_throug
         "gh api repos/o/shop/pulls/412",
         "gh pr view 412 --json state",
         f"git -C {tree} log --oneline -3",
+        'bash script.sh -lc "git push origin HEAD"',
     )
     for command in reads:
         shown = answered(monkeypatch, made, bash(command, made.main, BUILDER))
@@ -194,6 +197,7 @@ def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
         f'lem criteria change {SLUG} --typed --words "no, drop the column"',
         f'lem --repo {made.worktree} decisions log {SLUG} --by owner --what W --chose C --typed "yes"',
         f'.venv/bin/lem land merge {SLUG} --by owner --tip {TIP} --typed "ok, merge it please"',
+        f'bash -lc "lem land merge {SLUG} --by owner --tip {TIP}"',
         f"uv run lem land merge {SLUG} --by owner --tip {TIP}",
         f"python -m lem land merge {SLUG} --by owner --tip {TIP}",
         f"if lem land merge {SLUG} --by owner --tip {TIP}; then echo; fi",
