@@ -21,9 +21,9 @@ session.
   since the Inbox reads one in a `~~~` fence as a block, and no line that is `:::` alone stands
   inside a question block, also inside a fence: the Inbox ends the block at that line and shows
   a text box in place of the options;
-- in a choice block, two options or more, each `- [ ] LABEL` or `- [ ] LABEL — WHAT HE WOULD SEE`,
-  and one line `Recommended: LABEL`, your guess, whose option stands first among them; its reason
-  goes on a line `Why: ...`;
+- in a choice block, two options or more, each `- [ ] LABEL`, and one line `Recommended: LABEL`,
+  your guess, whose option stands first among them; its reason goes on a line `Why: ...`; a choice
+  of a page holds more ("A choice on a page", below);
 - every question that is ready at that moment, each a block of the same file: three questions of
   an interview are one ask, never three.
 
@@ -50,8 +50,8 @@ it in the write that records the ask, and no later word moves it.
   one line, the thread's link and `lem ask page SLUG ID`, with none of its questions: say it as it
   is, run that command, and never ask its questions in the terminal too. It is an ask of the
   Inbox for every other rule below (its refusals, his answers, its withdrawal), except that it needs
-  none of the parts past his yes. With no Inbox that runs, `put` refuses it
-  (`plannotator-no-inbox`) and writes nothing; its why says the Inbox is off and its fix how he
+  no `Agreed:` and no `Holds up:` or `Stopped:` ("Past his yes"). With no Inbox that runs, `put`
+  refuses it (`plannotator-no-inbox`) and writes nothing; its why says the Inbox is off and its fix how he
   starts it: say both in one line, mark the session as waiting, and put the ask again once he says
   the Inbox runs.
 - **Every other ask**: past his yes, a fact or a step of his. It goes to the
@@ -100,6 +100,59 @@ decisions log SLUG --by lem`. Its criteria take "Without him" of `stages/intervi
   cause is a page; for a line, write the bare form. In a talk it goes to the task's thread in his
   Inbox, which shows over this session (below).
 
+A line holds none of the parts below: "Fast track?" with a bare Yes and No is all he reads, with
+no context, no story and no chart.
+
+**A choice on a page.** Each `:::question` or `:::question-multi` of a page whose options are not
+a bare `Yes` and `No` holds, in the message itself, what he needs to pick, so that he picks with
+the whole picture on one screen:
+
+- after its question, its context in a line or two: what is decided, and why now;
+- a story of one run, two numbered steps or more at the block's own indent, with real names and
+  values, ending where the options part;
+- each option `- [ ] LABEL — pro: ...; cost: ...`, its pro and its cost on its own line, which the
+  Inbox shows beside the label he clicks;
+- `Recommended: LABEL` and `Why: ...`, the step or the fact that decides your guess;
+- a flowchart when the choice changes the steps of a run: a fenced `mermaid` block at the file's
+  top level, just above its block, never inside a block or a fold, since the Inbox draws a chart
+  only at a message's top level; it counts to that question;
+- a sketch when he sees the result (a page, a layout, a file's columns, a command's output): a
+  short fenced block inside the block, after the story, with made-up data and the line "Sketch,
+  not the product" (`prompts/writing.md`, "A sketch"). A choice of column order changes no run:
+  a sketch and no chart.
+
+`lem ask put` refuses a block that lacks one of the first four, by its number and what it lacks
+(`question 2: no pros and cons`), and writes nothing: add that part and put the ask again. Keep
+each step and each option's line short: a story of four steps and two options fits a question's
+120 words only so (the sample below counts 119; the first draft of that question, with no
+sketch, counted 169: task visual-pages-for-criteria-and-questions, 2026-12-11).
+
+````
+:::question
+Where does the export put the gift note?
+
+The CSV export gets a gift note column; its place may move others.
+
+1. Order 1042 has the gift note "Happy birthday, Anna!".
+2. The shop exports `orders.csv`.
+3. The shop reads the two notes together.
+4. Its import script reads columns by place.
+
+```
+Sketch, not the product
+After the notes: order,notes,gift_note,total
+Last column:     order,notes,total,gift_note
+```
+
+- [ ] After the notes column — pro: both notes sit side by side; cost: later columns move, and step 4's script breaks
+- [ ] Last column — pro: no column moves; cost: the two notes sit apart
+
+Recommended: After the notes column
+
+Why: step 3, the shop reads both notes together.
+:::
+````
+
 **The explainer.** Before you put a page that reaches him, the criteria's too, make its
 explainer with `load-skill` of plannotator-visual-explainer: the decision first, one story in
 steps, charts, the reasoning folded, then its Markdown version. Keep it with `lem task explainer
@@ -107,11 +160,20 @@ SLUG --kind interview|criteria|question --page HTML --markdown MD`, and put the 
 `--explainer NAME`, the name it prints. Lem puts "Explainer:", its link and path, under the
 title, and attaches it in the Inbox. Each question still holds its whole context. Without
 it a page is refused (`explainer-missing`): when the skill is missing, say so in one line with
-`lem doctor`, and wait.
+`lem doctor`, and wait. The criteria's page opens your explainer first and the criteria after
+it, in one review with one Approve, which is his yes to the criteria ("The page at the Mac").
+When its file is gone as a page opens, no page opens: `lem ask page` refuses it
+(`explainer-missing`), its `why` naming the file. Run its fix as it gives it (close the ask, make
+the explainer again, keep it, put the ask again with the new name) and open the new page; name the
+missing file to him, in one line with `lem doctor`, only when you cannot make it.
 
-Past its title and a line's question and options, an ask holds 300 words at most (an unmeasured
-estimate, 2026-12-06), a chart's labels counted and none in a closed `<details>` fold; an unclosed
-fold refuses it (`ask-words`).
+Past its title, and a line's question and options, an ask holds 100 words at most for its frame
+(its text before its first question, the "Explainer:" line Lem adds too, and after its last) and
+120 for each question (its block, the text since the block before, and the chart just above it),
+a chart's labels counted and none in a closed `<details>` fold (unmeasured estimates, 2026-12-11).
+A part over its limit refuses it by name (`question 2 has 150 words, 120 at most`), and so does
+an unclosed fold (`ask-words`): shorten that part, or fold its detail, and put the ask again. The
+criteria's ask keeps its own limits ("The criteria").
 
 An ask of the Inbox has a kind too, and its `say` is the one line above whatever its kind; a
 talk's page says its own line ("A talk's page", above).
@@ -119,10 +181,14 @@ talk's page says its own line ("A talk's page", above).
 **Past his yes** (his criteria approved, the task out of its shape) an ask goes to his Inbox, far
 from the task, so a page holds the whole picture, and `lem ask put` refuses one that lacks a
 part: a line `Agreed: ...` with the outcome he approved; a numbered case of two steps or more,
-with real names and values; each option with what he would see (`- [ ] LABEL — WHAT HE SEES`);
-and in each block `Holds up: WORK`, the work that waits for this answer while the rest goes on, or `Stopped: WHY`,
-why nothing can go on. A chart where the logic branches is yours to add: no check can tell where
-it branches. A page of a talk needs none of these parts, also past his yes: he is at the Mac.
+with real names and values, which may be a block's story; each option with what he would see
+and its pro and cost (`- [ ] LABEL — WHAT HE SEES; pro: ...; cost: ...`); and in each block
+`Holds up: WORK`, the work that waits for this answer while the rest goes on, or `Stopped: WHY`,
+why nothing can go on. Each choice takes the form of "A choice on a page" too: its context, its
+story, `Recommended:` and `Why:`, a flowchart above its block when the choice changes the steps
+of a run, and a sketch when he sees the result. No check can tell where a run branches or what
+he sees: the chart and the sketch are yours to add. A page of a talk needs no `Agreed:` and no
+`Holds up:` or `Stopped:`, also past his yes: he is at the Mac.
 
 **The page at the Mac.** For a talk's page, and for the criteria's page in a talk, run `lem ask
 page SLUG ID` with `run-in-background`, from this session, and go on with the work that does not
@@ -134,9 +200,11 @@ focus taken, and marks the session as waiting while the page runs. A task shows 
   when another Mac presents this session. It opens no `plannotator annotate` page, and it waits
   while a question of the ask waits: an answer to one of two questions keeps it. His answers come
   as for any Inbox ask ("His answer", below).
-- **The criteria's page** (and a talk's page that a task put in this session on Lem 0.4.27) is one
-  `plannotator annotate` page of every question of the ask that still waits; when another Mac
-  presents this session, it opens there, over the tailnet.
+- **The criteria's page** is one `plannotator annotate` review of two documents: your explainer
+  first, then every question of the ask that still waits, with one Approve; when another Mac
+  presents this session, it opens there, over the tailnet. A criteria's ask that names no
+  explainer (Lem 0.4.26 or before), and a talk's page that a task put in this session on Lem
+  0.4.27, open the questions alone, as one document.
 
 Its `result.ended`:
 

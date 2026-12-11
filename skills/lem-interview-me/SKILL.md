@@ -62,6 +62,8 @@ GUESS: <your hypothesis for the answer, with the reasoning that produced it>
 
 Wait for the user to react before asking the next question.
 
+Inside a Lem task, the question reaches the user through `ask-owner`, and its form wins over this one: a yes to your guess, or a value they type, stays one line; a choice between options goes on a page, where each choice holds its context, a story of one run in numbered steps with real names and values, a pro and a cost on each option's line, and your guess as its `Recommended:` line with a `Why:`.
+
 **Why one at a time, not a batch:**
 
 - The user can't react to your hypotheses if you bury them in a list
