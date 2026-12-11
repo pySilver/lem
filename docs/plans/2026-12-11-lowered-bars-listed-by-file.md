@@ -86,7 +86,11 @@ flowchart TD
    text (`merge_text.sent`, `update_pull`), which adds the merge's lines to the body the forge
    holds: the same check refuses there before the edit, by the refusal of that step
    (`merge_notes.edit_refusal`). The refusal gives the body's size, the limit and the part of
-   the body with the most characters. When the text of task 1 does not bring the sample of criterion 5
+   the body with the most characters. A part is a block of the text (`pr_inputs.Block`) by its
+   heading, with one exception: the lines of the bar (`pr_checks.lowered_lines`) are a part of
+   their own, "the bar", measured apart from the Checks fold that holds them (`pr_standard.checks`,
+   `pr_fast.checks`), so that criterion 6's case names the bar; the body the owner reads does not
+   change for it (plan talk, question 6). When the text of task 1 does not bring the sample of criterion 5
    under the limit, shorten the head's reason for a lowered bar (the body holds the sentences),
    and say so in the report.
 3. **The review's prompt asks one must-fix for each file** (criterion 4). No tests: a stage file
