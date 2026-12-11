@@ -142,11 +142,26 @@ none of them is a kept test (decision 4).
    "moved", which becomes the refusal's code. Files: `tests/unit/landing/test_git_acts.py`, helpers
    in `tests/unit/landing/worlds.py`.
 4. **The feature's sync and split, and the tools that do not answer** (C061, X057). C061: a sync
-   refuses a dirty worktree (`sync_tip.ready`) and a builder's commit that origin lacks
-   (`sync_tip.brought`), each by its refusal's code, resets only its own merge (`sync_tip.undone`
-   resets with the merge it made, and resets nothing with none), and a split pushes nothing when
-   origin has the feature's branch (`split_branch.pushed`). The fake git of `tests/fakes/git.py`
-   where it holds those facts; a `Mock` only where no fake reaches the call. X057: each runner of a
+   refuses a dirty worktree (`sync_tip.ready`), by its refusal's code. Which builder commit is
+   refused is the code's rule in `sync_tip.brought`, and the cases call `brought` itself with
+   origin's branch at A, on the model git of `tests/fakes/git.py` (`ModelGit`: `commits`,
+   `merge_tree`, `tree` and `reset` are there), never with a commit list or a merge handed in:
+   - a builder's commit B on top of A: `brought` returns B, and nothing is reset (the
+     docstring's "taken as it is, while it holds origin's branch");
+   - origin moved to A2 on another line, and the head is a builder's commit: refused with the
+     code of `sync_stops.diverged`, and the head is still the builder's commit;
+   - origin moved to A2, and the head is a merge with the sync's subject whose tree is the one
+     git makes of its parents (the sync's own merge that never reached origin): that merge is
+     reset to its first parent, and the worktree is fast-forwarded to A2;
+   - origin moved to A2, and the head is a merge with the sync's subject whose tree differs (a
+     builder's resolution): refused as diverged, and the head and its files are as they were.
+     This is the case that goes red when the sync starts to drop a builder's resolution; its
+     mutation run removes the tree comparison of `own_merge`.
+   `sync_tip.undone` with no merge resets nothing. A split pushes nothing when origin has the
+   feature's branch (`split_branch.pushed`). The fake git where it holds those facts; a `Mock`
+   only where no fake reaches the call. The case
+   `test_a_sync_cut_before_its_push_drops_its_own_merge_once_a_part_merged` of
+   `tests/journeys/test_feature_sync.py` at 2b0b24b0c is the source of the last two inputs. X057: each runner of a
    tool (`git_cli_shell`, `forge_gh_shell`, `tracker_gh_shell`, `agterm_ctl`, `plannotator_run`),
    with its program absent and with a program that sleeps past the runner's time limit set to 0.1
    seconds, raises `Unanswered` or a refusal that names the tool, never an empty answer; the test
