@@ -20,7 +20,7 @@ from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
 from lem.records.red import Failed, Proved, Red, RedTest
 from unit.landing.proposals import full, with_landing
-from unit.landing.test_failed_proof_run import FIRST, SECOND, run
+from unit.landing.test_failed_proof_run import FIRST, ITEMS, SECOND, run
 from unit.landing.worlds import MOMENT, REVIEWED, TIP, world
 
 if TYPE_CHECKING:
@@ -106,6 +106,22 @@ def test_a_later_passing_run_is_not_green_until_a_short_read_of_what_it_printed(
         "on the base because the change is absent"
         for one in (FIRST, SECOND)
     )
+
+
+def test_a_later_run_on_a_tip_that_only_adds_items_waits_for_the_short_read() -> None:
+    """The run failed on the checked tip `TIP`, and the later run that holds ran on `ITEMS`,
+    which only adds the review's items: the verdicts given before the failure bind it no more
+    than a later run on `TIP`, and the short read is due."""
+    before = reviewed(failed=True)
+    criteria = replace(before.task.criteria, red=run(ok=True, tip=ITEMS))
+    record = replace(before, task=replace(before.task, criteria=criteria))
+    assert green.reasons(record, ()) == tuple(
+        f"criterion {one.criterion}: no review said whether its test `{one.command}` failed "
+        "on the base because the change is absent"
+        for one in (FIRST, SECOND)
+    )
+    filed = world(tip=ITEMS, item_chain=(TIP, ITEMS), now=READ_AT)
+    assert review.holds(record, filed) == Due(step="read", why=review.LATER_RUN)
 
 
 def test_the_short_read_that_says_each_test_ran_makes_it_green_again() -> None:

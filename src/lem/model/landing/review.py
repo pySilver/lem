@@ -11,11 +11,12 @@ limit of two rounds (`review_stop.py`, `phases.preparing`); after the owner's an
 the findings filed", the round it names holds the row, not green, while it covers the tip and
 meets the review floor (`stop_merged.chosen`).
 
-After a run of the criteria's tests failed on the tip, a later run on that tip that holds gets
-one short read of what it printed on the branch (`later_run`): the review on record covered the
-change, and its verdicts bind no run after the failure (`green_proof.fenced`). That read is kept
-apart from the rounds as the read of a resolution is, and is one read in a careful request too,
-since it reads no diff.
+After a run of the criteria's tests failed on the tip, or on the checked tip that this one only
+adds items to, a later run on this tip that holds gets one short read of what it printed on the
+branch (`later_run`): the review on record covered the change, and its verdicts bind no run after
+the failure (`green_proof.fenced`). That read is kept apart from the rounds as the read of a
+resolution is, and is one read in a careful request too, since it reads no diff. An open pull
+request gets a new round for it (`phases.pending`).
 """
 
 from functools import partial
@@ -88,9 +89,9 @@ def unmet(record: Record, review: Reviewed | None, world: World) -> tuple[str, .
 
 def later_run(record: Record, world: World) -> Red | None:
     """The later run of the criteria's tests whose short read is due: it holds on this tip,
-    where a run failed after the newest answered review (`green_proof.fenced`), and that
-    review leaves the change nothing else (`unmet`), so that no round is due in its place.
-    None otherwise."""
+    after a run failed on it or on the checked tip after the newest answered review
+    (`green_proof.fenced`), and that review leaves the change nothing else (`unmet`), so that
+    no round is due in its place. None otherwise."""
     since = green_proof.fenced(record)
     red = record.task.criteria.red
     if since is None or red is None or red.inputs.tip != world.tip:
@@ -102,6 +103,18 @@ def later_run(record: Record, world: World) -> Red | None:
     if last.at > since or unmet(record, last, world):
         return None
     return red
+
+
+def renewal(record: Record, world: World) -> bool:
+    """Whether an open pull request owes a new round for the short read of a later run
+    (`later_run`): its proposal came before the failed run (`green_proof.fenced`), so no round
+    gave that read yet. A proposal after the failure came from a round that asked for it, and
+    owes none, so that a read nobody answers is not asked round after round."""
+    since, landing = green_proof.fenced(record), record.landing
+    proposed = landing.proposed if landing else None
+    if since is None or proposed is None or proposed.at > since:
+        return False
+    return later_run(record, world) is not None
 
 
 def holds(record: Record, world: World) -> Held | Due:

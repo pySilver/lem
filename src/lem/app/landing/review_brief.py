@@ -75,9 +75,9 @@ class Brief(Frozen, frozen=True, kw_only=True):
     """The review that is due: its attempt and round, the tip it reads, its floor and why, the
     kinds, each reason the request is careful, the track, the plan's tasks, the change's lines
     and whether it is read in parts, a conflict's resolution, the moment of the later run of the
-    criteria's tests whose branch output a short read reads (`later_run`, after a run on the
-    same tip failed; `prompts/review.md`, step 1), the reviews before it, the inputs, where the
-    record goes, and for a feature what its review reads beside them."""
+    criteria's tests whose output a short read reads (`later_run`, after a run on the same tip
+    or the checked tip failed; `prompts/review.md`, step 1), the reviews before it, the inputs,
+    where the record goes, and for a feature what its review reads beside them."""
 
     task: str
     attempt: int

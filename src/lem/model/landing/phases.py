@@ -83,7 +83,9 @@ def pending(record: Record, world: World, landing: Landing) -> Due | None:
     after GitHub refused the merge agent's merge of the proposed tip for a conflict
     (`moved_base.conflict_due`), the recheck of a standing approval on a moved base, or its
     wait behind the front of the merge line, and a new round for a pull request that GitHub
-    shows behind its base, before any merge is tried (`moved_base.round_due`)."""
+    shows behind its base, before any merge is tried (`moved_base.round_due`). A new round for
+    the proposed tip whose checks a failed run of the criteria's tests undid, or whose later
+    run waits for its short read (`proposed_again`), comes before those."""
     left = reconcile.pending(landing, world)
     found = stopped(record)
     retry = found is None or found.step == start.STEP
@@ -100,14 +102,26 @@ def pending(record: Record, world: World, landing: Landing) -> Due | None:
         return Due(
             step=start.STEP, why="the owner called the request careful: a new round"
         )
-    checked = checks.holds(record, world)
-    if (
-        isinstance(checked, Due)
-        and landing.proposed
-        and landing.proposed.tip == world.tip
-    ):
-        return Due(step="start", why=f"{checked.why}: a new round")
+    renewed = proposed_again(record, world, landing)
+    if renewed is not None:
+        return renewed
     return left or conflict_due(landing) or resumes(record, world) or round_due(world)
+
+
+def proposed_again(record: Record, world: World, landing: Landing) -> Due | None:
+    """A new round for the proposed tip as it is: its checks are due again (a run of the
+    criteria's tests on it did not hold, `checks.holds`), or a later run that holds waits for
+    the short read of what it printed on the branch, which only a round gives
+    (`review.renewal`). None for a tip that moved, which `opened` gives its own round."""
+    proposed = landing.proposed
+    if proposed is None or proposed.tip != world.tip:
+        return None
+    checked = checks.holds(record, world)
+    if isinstance(checked, Due):
+        return Due(step=start.STEP, why=f"{checked.why}: a new round")
+    if review.renewal(record, world):
+        return Due(step=start.STEP, why=f"{review.LATER_RUN}: a new round")
+    return None
 
 
 def opened(record: Record, world: World) -> Due:

@@ -79,8 +79,9 @@ def holds(record: Record, world: World) -> Held | Due:
     ran on, except in a round of `preparing` that counts a run only on origin's base as it is
     now (`moved_base.strict`). A run of the criteria's tests on record that kept no branch
     output, a run of the release before, makes the checks due again, so that they run those
-    tests again before any review reads that run (`unheard`); so does one that ran on the tip
-    the passed checks cover and did not hold (`refuted`), whatever a review said of it."""
+    tests again before any review reads that run (`unheard`); so does one that ran on a tip
+    the passed checks cover (`covered`) and did not hold (`refuted`), whatever a review said
+    of it."""
     landing = record.landing or Landing()
     checked = landing.checked
     if (
@@ -103,31 +104,40 @@ def holds(record: Record, world: World) -> Held | Due:
         )
     if checked.outcome != "passed":
         return Due(step=STEP, why=f"the checks of this tip are {checked.outcome}")
-    why = undone(record.task.criteria, checked)
+    why = undone(record.task.criteria, checked, covered(checked, world))
     if why is not None:
         return Due(step=STEP, why=why)
     return Held(why="the checks passed on this tip")
 
 
-def undone(criteria: Criteria, checked: Checked) -> str | None:
+def covered(checked: Checked, world: World) -> frozenset[str]:
+    """The tips the passed checks cover: the checked tip, and the tip of now when it only adds
+    the items `file` committed after it (`World.items_from`)."""
+    tip = world.tip
+    if tip is not None and world.items_from(checked.tip):
+        return frozenset((checked.tip, tip))
+    return frozenset((checked.tip,))
+
+
+def undone(criteria: Criteria, checked: Checked, tips: frozenset[str]) -> str | None:
     """Why the criteria's tests undo the passed checks: they changed since the checks ran, a
-    run of them on the checked tip did not hold (`refuted`), or the run on record kept no
-    branch output (`unheard`). None when none of these is so."""
+    run of them on a tip the checks cover (`tips`) did not hold (`refuted`), or the run on
+    record kept no branch output (`unheard`). None when none of these is so."""
     if checked.criteria_digest != criteria.digest:
         return MOVED
-    failed = refuted(criteria.red, checked.tip)
+    failed = refuted(criteria.red, tips)
     if failed is not None:
         return failed
     return UNHEARD if unheard(criteria.red) else None
 
 
-def refuted(red: Red | None, tip: str) -> str | None:
-    """Why the run of the criteria's tests on record undoes the passed checks of `tip`: it ran
-    on that tip and did not hold, in the words of its check (`checks_red.failed`), which name
-    the criterion and its test. The checks run those tests again (`checks_judge.taken` takes no
-    run that did not hold), so a run that fails again keeps them red with these words. None for
-    a run that holds, and for one of another tip."""
-    if red is None or red.inputs.tip != tip:
+def refuted(red: Red | None, tips: frozenset[str]) -> str | None:
+    """Why the run of the criteria's tests on record undoes the passed checks of `tips`: it ran
+    on one of them and did not hold, in the words of its check (`checks_red.failed`), which
+    name the criterion and its test. The checks run those tests again (`checks_judge.taken`
+    takes no run that did not hold), so a run that fails again keeps them red with these
+    words. None for a run that holds, and for one of a tip the checks do not cover."""
+    if red is None or red.inputs.tip not in tips:
         return None
     refusal = checks_red.failed(red)
     return None if refusal is None else refusal.why

@@ -14,12 +14,13 @@ digest (`evidence`) to the criterion, the command, the files of its line, its ex
 and whether the run kept the test's branch output: one command under two criteria is judged for
 each criterion's own behavior, so each has its own verdict. A run with the same five keeps it,
 after a clean rebase too, and when a run on the same tip replaces the proof on record; a changed
-line or another exit drops it. Once a run failed on a tip, a later run on that tip that holds is
-bound by no verdict given before that failure, whatever its digest: the newest review answered
-after it binds, the short read of what the later run printed on the branch
-(`review.later_run`) among them, and until one answers each test is unknown (`fenced`). The
-words of both sides are kept and given to the reviewer (`app/landing/checks_red_words.py`), and
-are no part of the digest, since they change from run to run; whether the branch output was
+line or another exit drops it. Once a run failed on a tip, a later run that holds on that tip, or
+on a tip the same passed checks cover, is bound by no verdict given before that failure, whatever
+its digest: the newest review answered after it binds, the short read of what the later run
+printed on the branch (`review.later_run`) among them, and until one answers each test is
+unknown (`fenced`). The words of both sides are kept and given to the reviewer
+(`app/landing/checks_red_words.py`), and are no part of the digest, since they change from run
+to run; whether the branch output was
 kept is, so that a verdict given on a run of the release before, which kept none, binds no run
 that keeps one. A review of the release before gave no
 verdict: each test is then unknown, and not green until the next review.
@@ -87,15 +88,19 @@ def evidence(test: RedTest) -> str:
 
 
 def fenced(record: Record) -> Moment | None:
-    """When the run of the criteria's tests on record holds on the tip where an earlier run
-    failed, the moment that failure was written: no review before it read what the later run
-    printed on the branch. None otherwise: no failure on record, one of another tip, or the
-    run on record is the failed one."""
+    """When the run of the criteria's tests on record holds after an earlier run failed on its
+    tip or on the checked tip (a tip that only adds the items `file` committed after the
+    checked one is covered by the same checks, `checks.covered`), the moment that failure was
+    written: no review before it read what the later run printed on the branch. None
+    otherwise: no failure on record, one of another tip, or the run on record is the failed
+    one."""
     criteria = record.task.criteria
     red, failed = criteria.red, criteria.failed
     if red is None or failed is None or not red.ok:
         return None
-    return failed.at if red.inputs.tip == failed.tip else None
+    checked = (record.landing or Landing()).checked
+    tips = {red.inputs.tip, checked.tip if checked else red.inputs.tip}
+    return failed.at if failed.tip in tips else None
 
 
 def verdicts(record: Record) -> dict[str, Proved]:
