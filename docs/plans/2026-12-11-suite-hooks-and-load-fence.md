@@ -18,7 +18,7 @@ from the code).
 
 | Row | The rule | Held by |
 | --- | --- | --- |
-| C140 | only `collect = true`, the boolean, says yes | kept: `tests/hooks/test_machine_yes.py::test_the_hook_and_the_app_say_yes_to_the_same_machine_files` (its row `collect = 'yes'` gives no), `tests/unit/sessions/test_hook_rules.py::test_corrections_need_the_machines_yes_in_a_home_of_this_lem` (`collect = 1`) |
+| C140 | only `collect = true`, the boolean, says yes | partial: `tests/hooks/test_machine_yes.py::test_the_hook_and_the_app_say_yes_to_the_same_machine_files` gives no for `collect = 'yes'` through `machine_yes.said_yes` only, and the hook's own read (`corrections.machine_says_yes`) is checked on `collect = 1` only; new assert, task 1 |
 | C141 | consent only from `machine.toml` in a marked home | kept: `tests/hooks/test_corrections.py::test_nothing_is_handed_on_without_the_machines_yes_or_where_lem_0_3_keeps_its_files`, `::test_the_repositorys_team_and_local_yes_do_not_start_the_hook_worker`, `::test_a_machine_file_main_would_refuse_says_no` |
 | C142 | the worker reads the consent again | kept: `tests/unit/addons/flow/test_corrections.py::test_with_no_yes_of_the_machine_nothing_is_sent_and_the_words_leave_no_file` |
 | C143 | the worker sends nothing when the worktree left the repository | partial: the kept cases remove only the team file; new case, task 1 |
@@ -75,8 +75,15 @@ back. The candidate commit 3c6f30c58 (the local tag `archive/portable-lem`; the 
 may be taken case by case where this list says so, and each case taken is checked by its break as
 any other.
 
-1. **The hand-off and the worker.** Serves criterion 1, rows C143, C146, C147 and C151. Tests
-   first. Files: `tests/hooks/test_corrections.py`, `tests/unit/addons/flow/test_corrections.py`.
+1. **The hand-off and the worker.** Serves criterion 1, rows C140, C143, C146, C147 and C151.
+   Tests first. Files: `tests/hooks/test_corrections.py`, `tests/unit/addons/flow/test_corrections.py`,
+   `tests/unit/sessions/test_hook_rules.py`.
+   - C140: `test_corrections_need_the_machines_yes_in_a_home_of_this_lem` takes one more assert,
+     beside its `collect = 1` one: a marked home whose `machine.toml` is `[corrections]` with
+     `collect = "yes"` gives `corrections.machine_says_yes` False. This is the criterion's own
+     example on the hook's own read, which `answer` calls before any hand-off. Red when
+     `machine_says_yes` takes the string "yes" for a yes, which the case of `machine_yes.said_yes`
+     alone does not see.
    - C143: the correction's `cwd` is a worktree of another repository that has its own
      `.lem/settings.toml`: the worker sends nothing (`switch.repository_uses_lem` compares
      `common_dir(...).parent` with the checkout). The case goes red when that comparison is taken
