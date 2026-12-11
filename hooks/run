@@ -6,15 +6,21 @@
 # Intel, then uv's tool folder. A PATH is never read: a Claude Code that a GUI app started has
 # /usr/bin:/bin alone. The hook's output is passed on only when it exited 0, and the end is
 # exit 0 with no output when no app is found or the app fails: a hook never fails a session.
-# The load fence holds only a task's session, so in any other it starts no app at all: it runs
-# before every Bash call of every session where the plugin loads.
+# The reach hook holds only a task's session, so in any other it starts no app at all: it runs
+# before every Bash and edit tool's call of every session where the plugin loads.
+#
+# The reach hook always answers. Its event is read once into a variable and given to the app, and
+# the app's output is passed on only when it exited 0 and printed one JSON object. When no app is
+# found, it fails, or it prints anything else, the guard did not run, and this script answers from
+# its copy of the event with the text match of lem.hooks.reach_owner: a builder's command in the
+# owner's name is refused, and every other call goes through with a warning.
 case ${1:-} in
-  load-fence) [ -n "${LEM_TASK:-}" ] || exit 0 ;;
+  reach) [ -n "${LEM_TASK:-}" ] || exit 0 ;;
 esac
 if [ -n "${LEM_HOOK_BIN:-}" ]; then
   case $LEM_HOOK_BIN in
     /*) set -- "${1:-}" "$LEM_HOOK_BIN" ;;
-    *) exit 0 ;;
+    *) set -- "${1:-}" ;;
   esac
 else
   set -- "${1:-}" /opt/homebrew/opt/lem/libexec/bin/lem-hook \
@@ -23,11 +29,39 @@ else
 fi
 name=$1
 shift
+if [ "$name" != reach ]; then
+  for app do
+    [ -x "$app" ] || continue
+    if reply=$("$app" "$name" 2>/dev/null); then
+      [ -z "$reply" ] || printf '%s\n' "$reply"
+    fi
+    break
+  done
+  exit 0
+fi
+event=$(cat)
 for app do
   [ -x "$app" ] || continue
-  if reply=$("$app" "$name" 2>/dev/null); then
-    [ -z "$reply" ] || printf '%s\n' "$reply"
+  if reply=$(printf '%s\n' "$event" | "$app" reach 2>/dev/null); then
+    case $reply in
+      '{'*'}') printf '%s\n' "$reply"; exit 0 ;;
+    esac
   fi
   break
 done
+flat=$(printf '%s' "$event" | tr '\n\r\t' '   ')
+found() {
+  printf '%s' "$flat" | grep -Eq -e "$1"
+}
+space='[[:space:]]'
+if found "\"agent_type\"$space*:$space*\"(lem:)?lem-builder\"" && {
+  found "lem$space+ask$space+took" || {
+    found "lem$space+(land$space+(merge|answer)|decisions$space+log|criteria$space+(approve|change))" &&
+      found "--by[[:space:]=]+owner|--typed|--reply"
+  }
+}; then
+  printf '%s\n' '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"deny","permissionDecisionReason":"Lem could not run its guard (the app was not found, failed, or gave no answer), and this call names a builder and a command in the name of the owner, so Lem refused it: a builder never runs his word. When the command is only quoted, as in a commit message, write the message in a file and run git commit -F FILE."}}'
+else
+  printf '%s\n' '{"systemMessage":"lem: the reach guard of this task session did not run (the app was not found, failed, or gave no answer).","hookSpecificOutput":{"hookEventName":"PreToolUse","additionalContext":"lem: the reach guard of this task session did not run (the app was not found, failed, or gave no answer). Lem did not check this call. Keep to the worktree and the branch of the task, push nothing, and run no command in the name of the owner."}}'
+fi
 exit 0
