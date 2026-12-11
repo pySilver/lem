@@ -13,8 +13,8 @@ runs, in this order:
 - one `git cat-file --batch` for the file in each tip asked, the one started beside
   `for-each-ref` for the first; its answers tell a blob, an object of another type at the
   file's path (a tree) and a name git answers "missing" apart;
-- a `git ls-tree` only for an answer of "missing", which tells a path that is not there (exit
-  0, no line) from an object that does not read;
+- a `git ls-tree` only for an answer of "missing", and in `shown` for an object of another type
+  too, which tells a path that is not there (exit 0, no line) from an object that does not read;
 - one `git hash-object` only when the checkout is on the base and holds a file whose bytes are
   not the text that would count without it.
 
@@ -177,8 +177,10 @@ def batch(repo: Repo, tips: Sequence[str]) -> list[Answer]:
 
 
 def absent(repo: Repo, tip: str) -> None:
-    """Nothing when the commit `tip` has no team's file; OSError when it has one that does not
-    read, or git cannot read its tree. An object that does not read never stands for no file."""
+    """Nothing when the commit `tip` has no team's file; OSError when its tree holds anything at
+    the file's path (a file that does not read, or an object of another type that `shown` asks
+    of it), or git cannot read its tree. An object that does not read never stands for no
+    file."""
     if checked(repo, ("ls-tree", tip, "--", OWN)):
         raise OSError(f"{tip}:{OWN} is in the tree, and its blob does not read")
 
