@@ -1,11 +1,13 @@
 """The inventory of the cut: each `def test_*` of `tests/`, and the shared files of `tests/`.
 
 `list` prints each test function of the `tests/` tree as `PATH::NAME`, or `PATH::CLASS::NAME` for
-a method, PATH relative to the checkout's root, one line each, sorted. It reads the files by an AST
-walk and imports none: a function or method at the top of a module or of a class (a class inside a
-class too), sync or async, whose name starts with `test_`. A base suite whose methods run through
-subclasses in other modules (`tests/contract/suites/git.py`) is listed once, by its own class.
-`inventory.tsv` beside this file is its output on the task's base.
+a method, PATH relative to the folder that holds `tests/`, one line each, sorted. It reads the
+files by an AST walk and imports none: a function or method at the top of a module or of a class
+(a class inside a class too), sync or async, whose name starts with `test_`. A base suite whose
+methods run through subclasses in other modules (`tests/contract/suites/git.py` on the base) is
+listed once, by its own class. `inventory.tsv` beside this file is its output on the task's base,
+20d124433, read from a copy of the base's `tests/` tree: `list FOLDER` reads `FOLDER/tests` in
+the place of the checkout's.
 
 `shared` prints, as tab-separated lines under a header, each file of `tests/` that another
 task of the plan has to keep while code outside its folders needs it:
@@ -23,7 +25,8 @@ The files of task 7 (`tests/fakes/`, `tests/fixtures/`, `tests/conftest.py`, the
 root of `tests/`) are shared by definition, so `shared` lists no import of them; `tests/ledger/`
 is a folder of no plan task, and shows as `-`.
 
-Run from the checkout's root: `.venv/bin/python -I -B PATH/inventory.py list` (or `shared`).
+Run from the checkout's root: `.venv/bin/python -I -B PATH/inventory.py list [FOLDER]` (or
+`shared`). For the base, `git archive 20d124433 tests | tar -x -C FOLDER` makes the copy.
 """
 
 import ast
@@ -69,9 +72,11 @@ SHARED_HEAD = "file\ttask\tkind\tby\tby task\tnames"
 
 
 def test_ids(tests: Path) -> list[str]:
-    """Each `def test_*` of the `tests/` tree, as `PATH::[CLASS::]NAME`, sorted."""
+    """Each `def test_*` of the `tests/` tree, as `PATH::[CLASS::]NAME`, sorted, PATH from the
+    folder that holds `tests`."""
+    top = tests.resolve().parent
     found = [
-        "::".join((relative(module), *where))
+        "::".join((module.resolve().relative_to(top).as_posix(), *where))
         for module in python_files(tests)
         for where in tests_of(ast.parse(module.read_bytes()).body, ())
     ]
@@ -228,12 +233,16 @@ def names_file(text: str, file: str, folder: PurePosixPath) -> bool:
 
 
 def main(arguments: list[str]) -> int:
-    """Print the list of `list`, or the lines of `shared`."""
+    """Print the list of `list`, of the checkout or of FOLDER, or the lines of `shared`."""
     commands = {"list": test_ids, "shared": shared}
-    if len(arguments) != 1 or arguments[0] not in commands:
-        print("usage: inventory.py list|shared", file=sys.stderr)
+    if not arguments or arguments[0] not in commands:
+        print("usage: inventory.py list [FOLDER] | shared", file=sys.stderr)
         return 2
-    for line in commands[arguments[0]](ROOT / TESTS):
+    folders = [Path(one) for one in arguments[1:]]
+    if len(folders) > 1 or (folders and arguments[0] != "list"):
+        print("usage: inventory.py list [FOLDER] | shared", file=sys.stderr)
+        return 2
+    for line in commands[arguments[0]]((folders[0] if folders else ROOT) / TESTS):
         print(line)
     return 0
 

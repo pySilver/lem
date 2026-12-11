@@ -3,7 +3,8 @@
 
 The move itself is task 2's and the board server's pass task 3's: a case here moves the task's
 open questions with the functions the pass calls (`app/asks/moving.py`, `app/asks/due.py`), then
-runs what the session runs, `lem ask took`, against the fake Inbox."""
+runs what the session runs, `lem ask took` and the criteria's typed yes and No, against the fake
+Inbox."""
 
 from typing import TYPE_CHECKING
 
@@ -12,11 +13,13 @@ import pytest
 from fakes.plannotator import FakePlannotator
 from lem.app.asks import due, moving, took_inbox, took_typed
 from lem.app.asks.took_out import Typed
+from lem.app.criteria import answer_no, answer_yes, approve
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator_threads import ThreadAnswer
 from lem.store import places
 from unit.asks import world
+from unit.criteria.world import FULL
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -111,3 +114,40 @@ def test_typed_words_wait_for_his_earlier_answer_in_the_inbox(
         "change it, say so in this session."
     )
     assert second.stands == (stands,)
+
+
+def criteria_moved(fake: FakePlannotator, tmp_path: Path) -> tuple[Path, Ask, Ask]:
+    """The criteria of the standard track and a question of the session wait in a talk, and a move
+    took both: the checkout, the criteria's ask and the moved ask."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.criteria_task(checkout, FULL)
+    asked(checkout, fake, tmp_path, world.LINE_ASK)
+    world.put_criteria(checkout, world.SLUG, world.SESSION, fake)
+    criteria = world.ask_of(checkout)
+    return checkout, criteria, moved_now(checkout, fake)
+
+
+# Criterion 5, the criteria a move carries: his No on the phone came first, so neither his
+# typed yes nor his typed No is taken before it.
+@pytest.mark.parametrize("answer", ["yes", "no"])
+def test_his_typed_answer_to_moved_criteria_waits_for_his_no_on_the_phone(
+    fake: FakePlannotator, tmp_path: Path, answer: str
+) -> None:
+    checkout, criteria, moved = criteria_moved(fake, tmp_path)
+    wait = criteria.criteria
+    assert wait is not None
+    (number,) = (
+        one.number for one in moved.questions if one.prompt.startswith("Approve")
+    )
+    reply = phone_answers(fake, moved, number, NO)
+    given = (wait.question, "typed")
+    with pytest.raises(Refusal) as refused:
+        if answer == "yes":
+            yes = approve.Asked(by="owner", shown=wait.shown)
+            answer_yes.taken(checkout, world.SLUG, yes, given, fake)
+        else:
+            answer_no.taken(checkout, world.SLUG, "keep it", given, fake)
+    assert refused.value.code == "inbox-answer-first"
+    assert f"--inbox {reply}" in refused.value.fix
+    assert now_of(checkout, moved.id).questions[number - 1].state == "open"
+    assert world.read(checkout).task.criteria.approvals == ()

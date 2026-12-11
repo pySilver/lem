@@ -46,6 +46,7 @@ from unit.landing.worlds import (
     MOMENT,
     OTHER,
     PREPARED,
+    PROPOSED,
     REVIEWED,
     TIP,
     task,
@@ -336,6 +337,18 @@ def test_a_round_names_what_it_ran_and_a_full_set_leaves_nothing_out() -> None:
             "`answered` names who found them",
         )
     )
+
+
+def test_old_rounds_below_full_do_not_use_the_late_careful_review_budget() -> None:
+    old = (REVIEWED, replace(REVIEWED, attempt=2, kind="round"))
+    record = task(**{**PREPARED, "proposed": PROPOSED, "reviews": old})
+    record = replace(record, task=replace(record.task, owner_careful=MOMENT))
+
+    assert due_of(review.holds(record, world())) == "read"
+    full = replace(REVIEWED, attempt=3, floor="full", kind="full")
+    assert record.landing is not None
+    after = replace(record, landing=replace(record.landing, reviews=(*old, full)))
+    assert isinstance(review.holds(after, world()), Held)
 
 
 def test_the_floor_is_full_when_careful_a_round_for_a_large_plan_or_after_a_must_fix() -> (
@@ -894,3 +907,15 @@ def test_another_change_after_an_answered_review_gets_a_whole_change_review() ->
     made = review.decide(record, world(), said(attempt=2), FACTS)
     assert not isinstance(made, Refusal)
     assert (made.of, made.scope) == ("change", "whole")
+
+
+def test_a_resolution_keeps_the_floor_of_the_whole_change_recorded_before_it() -> None:
+    before = replace(REVIEWED, tip=OTHER)
+    resolved = Resolution(files=("a.py",), before=OTHER, after=TIP, base=BASE, read=2)
+    replied = replace(REVIEWED, attempt=2, of="resolution", scope="resolution")
+    record = task(**{**PREPARED, "reviews": (before, replied), "resolution": resolved})
+    large = replace(record, task=replace(record.task, plan=Plan(path="p.md", tasks=4)))
+    assert (
+        review.holds(large, world()).why
+        == "it was read, and this change gets round at the least"
+    )

@@ -16,7 +16,7 @@ import msgspec
 import pytest
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import explained, page_made
+from lem.app.asks import explained, page_made, page_start
 from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
 from lem.app.criteria import approve
@@ -81,6 +81,16 @@ def test_criterion_1_a_page_with_no_explainer_is_stopped_and_nothing_stays(
     assert world.read(checkout).task.asks == ()
     assert not any((world.folder_of(checkout) / "ask").glob("*"))
     assert fake.messages == []
+
+
+def test_criterion_1_a_page_of_the_release_before_in_the_session_opens(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
+    ask = world.session_page(checkout, path)
+    assert (ask.place, ask.explainer) == ("session", "question-1.html")
+    opened = page_start.checked(where_of(checkout), ask.id, fake, again=False)
+    assert opened.id == ask.id
 
 
 # ---- criterion 1: the ask of a change of a criterion that shows a picture is a page ----

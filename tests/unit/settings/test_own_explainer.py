@@ -37,6 +37,15 @@ def test_criterion_9_an_old_line_still_loads(
     assert found.sources["branch.explainer"] == named_file
 
 
+def test_off_beside_his_land_keeps_both(tmp_path: Path) -> None:
+    both = "[branch]\nland = 'owner'\nexplainer = false\n"
+    found = given(tmp_path, team="[branch]\nland = 'agent'\n", local=both).loaded()
+    assert (found.settings.branch.land, found.settings.branch.explainer) == (
+        "owner",
+        False,
+    )
+
+
 @pytest.mark.usefixtures("skill")
 def test_criterion_9_the_old_line_does_nothing_a_merge_of_his_still_owes_its_page(
     tmp_path: Path,

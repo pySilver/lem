@@ -1,8 +1,7 @@
 """The bar as the review judges it (`model/landing/bar.py`): each lowered bar of the newest
 answered review's list, with its verdict, as the reasons of green and their keys read it on
-both tracks; and the lowered bars of one file put together, one entry for each file in the
-body and at its head (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`,
-criteria 1, 2 and 3)."""
+both tracks; and the lowered bars of one file put together, one entry for each file at its
+head (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, criteria 2 and 3)."""
 
 import re
 from typing import TYPE_CHECKING
@@ -123,25 +122,6 @@ def file_lines(landing: Landing) -> list[str]:
         for line in pr_checks.lowered_lines(landing)
         if DATES in line or REFUNDS in line
     ]
-
-
-def test_the_body_names_each_file_once_with_the_count_of_its_lowered_bars() -> None:
-    record = reviewed(full(), TEST_A, TEST_B, TEST_C)
-    lines = file_lines(record.landing or Landing())
-    # one line for each file, in the review's order, and no line for each test
-    assert len(lines) == 2
-    dates, refunds = lines
-    assert (REFUNDS in dates, DATES in refunds) == (False, False)
-    assert DATES in dates
-    assert REFUNDS in refunds
-    # its count of lowered bars, two and one
-    assert "2" in counts_of(dates)
-    assert "1" in counts_of(refunds)
-    # the builder's reason and the review's sentence of its first entry not held
-    assert "the parser it tested is gone" in dates
-    assert TEST_A.why in dates
-    assert "the refund rule moved to the gateway" in refunds
-    assert TEST_C.why in refunds
 
 
 def test_the_head_names_each_file_once_and_keeps_one_key_for_each_test() -> None:

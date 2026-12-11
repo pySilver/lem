@@ -102,6 +102,17 @@ def test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest(
     assert said in f"{found.why} {found.fix}"
 
 
+def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
+    tmp_path: Path,
+) -> None:
+    found = refused(tmp_path, team="[branch]\nland = 'agent'\ncareful = 'agent'\n")
+    assert (found.code, found.why, found.fix) == (
+        "settings-key",
+        f"{TEAM}: branch.careful is no key of [branch]",
+        "valid: base, land, one_lab, history, protected",
+    )
+
+
 @pytest.mark.parametrize(
     ("team", "fix"),
     [
@@ -202,6 +213,23 @@ def test_each_seat_comes_from_the_nearest_file_that_names_it(tmp_path: Path) -> 
     assert found.settings.seats.experts == ("claude/fable:low",)
     assert found.sources["seats.experts"] == HOME
     assert found.sources["seats.session"] == DEFAULT
+
+
+@pytest.mark.parametrize(
+    ("team_days", "local_days"),
+    [(30, 7), (7, 90)],
+    ids=slug,
+)
+def test_the_local_files_days_win_lower_or_higher(
+    tmp_path: Path, team_days: int, local_days: int
+) -> None:
+    found = given(
+        tmp_path,
+        team=f"[state]\nkeep_days = {team_days}\n",
+        local=f"[state]\nkeep_days = {local_days}\n",
+    ).loaded()
+    assert found.settings.state.keep_days == local_days
+    assert found.sources["state.keep_days"] == LOCAL
 
 
 def test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team(
@@ -309,3 +337,34 @@ def test_a_base_named_with_no_file_of_its_own_is_refused(tmp_path: Path) -> None
         load.settings_of(repo.checkout, environ)
     assert caught.value.code == "settings-base"
     assert "gone" in caught.value.why
+
+
+SEAT_LINES = (
+    ("reviewer", "codex/r-{0}:high"),
+    ("planner", "claude/p-{0}:high"),
+    ("merger", "codex:{0}"),
+    ("session", "claude:{0}"),
+    ("fallback", "claude/f-{0}:high"),
+    ("brainstorm", "claude/b-{0}:high"),
+)
+PLACES = (("local", LOCAL), ("team", TEAM), ("home", HOME))
+
+
+@pytest.mark.parametrize(
+    ("seat", "line"), SEAT_LINES, ids=[one for one, _ in SEAT_LINES]
+)
+def test_each_seat_from_each_of_the_four_places(
+    tmp_path: Path, seat: str, line: str
+) -> None:
+    for skipped in range(len(PLACES) + 1):
+        files = {
+            place: f"[seats]\n{seat} = '{line.format(place)}'\n"
+            for place, _ in PLACES[skipped:]
+        }
+        found = given(tmp_path / str(skipped), **files).loaded()
+        if skipped == len(PLACES):
+            assert found.sources[f"seats.{seat}"] == DEFAULT
+            continue
+        place, name = PLACES[skipped]
+        assert getattr(found.settings.seats, seat) == line.format(place)
+        assert found.sources[f"seats.{seat}"] == name

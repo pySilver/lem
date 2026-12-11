@@ -3,17 +3,22 @@ approval and each recorded change; kept in the record; their mark; and the perso
 its skip when each criterion names only the developer."""
 
 from datetime import date, timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
+from fakes.command import lem
 from lem.app.criteria import approve, marks, persona, show, skipping, where
 from lem.app.landing import pr_read
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.criteria import reads
 from lem.model.landing import propose_criteria
+from lem.model.owner import waiting
+from lem.model.owner.looks import Look, Session
+from lem.records.holds import OwnerHold
 from lem.records.journal.task import CriteriaNoted
 from lem.records.work import Span
 from lem.store import places, tasks
@@ -21,7 +26,6 @@ from unit.criteria import world
 
 if TYPE_CHECKING:
     from collections.abc import Callable
-    from pathlib import Path
 
 
 PLANNED = world.FULL.replace("row.\n", "row.\n" + world.TESTED) + (
@@ -230,6 +234,39 @@ def test_no_read_when_each_criterion_names_only_the_developer_lands_on_his_appro
         "- the personas did not read these criteria, because each names only the "
         f"developer; the owner approved them on {day}"
     )
+
+
+def test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on(
+    tmp_path: Path,
+) -> None:
+    """A record that Lem 0.4.7's own code wrote (`lem criteria skip old-skip asked` of the tag
+    v0.4.7, after the interview's span ended), two releases back and more. It reads, its row
+    waits for the owner, and `lem criteria approved` shows it; `lem criteria skip`, a write,
+    runs on, since no release stops a task (`docs/plans/2026-12-08-a-release-stops-no-task.md`,
+    criterion 1)."""
+    checkout = world.workspace(tmp_path / "old")
+    slug = "old-skip"
+    folder = places.task_folder(checkout / places.STATE, slug)
+    folder.mkdir(parents=True)
+    old = Path(__file__).parent.parent / "owner" / "old" / "task-of-lem-0.4.7-skip.json"
+    (folder / tasks.RECORD).write_bytes(old.read_bytes())
+    held = world.read(checkout, slug)
+    began = held.task.hold
+    assert isinstance(began, OwnerHold)
+    assert (held.release, began.on, held.task.criteria.skip) == (
+        "0.4.7",
+        "skip-read",
+        "asked",
+    )
+    look = Look(record=held, session=Session(live=True, since=began.since))
+    rows = waiting.rows((look,), now=began.since + timedelta(hours=1))
+    assert [(row.kind, row.key) for row in rows] == [("held", f"held:{slug}")]
+    assert lem("criteria", "approved", slug, cwd=checkout).code == 0
+    skipped = lem("criteria", "skip", slug, "yes", cwd=checkout)
+    assert skipped.code == 0, skipped
+    after = world.read(checkout, slug)
+    assert (after.release, after.task.criteria.skip) == ("0.4.7", "yes")
+    assert after.task.hold == began
 
 
 def test_a_task_of_the_night_takes_no_skip(tmp_path: Path) -> None:

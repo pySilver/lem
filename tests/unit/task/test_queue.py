@@ -88,6 +88,20 @@ def test_a_second_read_keeps_who_wrote_the_request_and_judges_care_again(
     assert mode.not_his(corrected) is None
 
 
+def test_the_first_read_of_a_resumed_request_keeps_who_wrote_it(tmp_path: Path) -> None:
+    where = workspace(tmp_path)
+    theirs = Shape(
+        type="fix", why="a teammate's ticket", track="small", someone_else=True
+    )
+    made(where, SLUG, status="dropped", shape=theirs)
+    made(where, "gift-note-2", status="shaping", resumed_from=SLUG)
+    small = ("--type", "fix", "--why", "one rule", "--track", "small", "--then", "fast")
+    ran = lem("task", "read", "gift-note-2", *small, cwd=tmp_path)
+    assert ran.code == 0, ran.stdout + ran.stderr
+    record = read(where, "gift-note-2")
+    assert mode.not_his(record) == "someone else wrote its request"
+
+
 def test_after_queues_the_task_and_his_order_is_kept_in_his_words(
     tmp_path: Path,
 ) -> None:
@@ -211,6 +225,28 @@ def test_a_task_queued_behind_another_waits_for_its_end_or_his_word(
         start.may(tmp_path, SLUG)
     assert refused.value.code == refusal
     assert f'lem task start {SLUG} --words "HIS WORDS"' in refused.value.fix
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "refusal"),
+    [
+        ("landed", "building", "queued"),
+        ("open", "building", "queued"),
+        ("open", "dropped", "after-dropped"),
+        ("answered", "landed", None),
+    ],
+)
+def test_a_task_queued_behind_two_waits_for_each_and_a_dropped_one_for_his_word(
+    tmp_path: Path, first: Status, second: Status, refusal: str | None
+) -> None:
+    where = workspace(tmp_path)
+    made(where, "first", status=first)
+    made(where, "second", status=second)
+    made(where, SLUG, status="queued", after=("first", "second"))
+    if refusal is None:
+        assert start.may(tmp_path, SLUG).slug == SLUG
+        return
+    assert code(lambda: start.may(tmp_path, SLUG)) == refusal
 
 
 @pytest.mark.parametrize(

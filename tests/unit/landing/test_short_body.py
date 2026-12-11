@@ -2,7 +2,8 @@
 criterion 5) on either track: every decision that no person took in the fold "Decided without a
 person", each of the owner's in the fold "Decided with the owner", by its line, and none
 dropped, with its story in the details the merge agent reads
-(`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`).
+(`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`); a decision Lem takes after the
+proposal goes into that fold by its line.
 
 Of `docs/plans/2026-12-09-second-look-opens-with-what-changed.md`: a criterion's test reads as
 proved only when the newest answered review said that its failure on the base shows the change
@@ -48,6 +49,7 @@ NOTES = FULL_NOTES.replace(
     "## Decisions\n\nnone",
     "## Decisions\n\n- The lead's careful call: careful, because the note reaches the export.",
 )
+NOTED = "- The lead's careful call: careful, because the note reaches the export."
 
 
 def proposal_of(record: Record, facts: Facts) -> propose.Proposal:
@@ -125,6 +127,50 @@ def test_no_decision_leaves_the_body_on_either_track_and_each_sits_in_its_fold()
             assert story not in lines, story
             assert (story in details) == (found.story is not None), story
         assert "none" not in without
+
+
+def lem_pick(number: int, what: str = "Keep the empty cell?") -> Taken:
+    """A decision Lem took for the owner, with its story."""
+    return picked(number, what, "Yes", "lem")
+
+
+def test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_as_its_line() -> (
+    None
+):
+    before = full()
+    body = body_of(before, Facts(notes=NOTES))
+    after = full(decisions=(lem_pick(1),))
+    edited = merge_notes.body_of(body, after, None)
+    assert edited is not None
+    lines = edited.splitlines()
+    inside = fold_of(lines, WITHOUT)
+    (line,) = merge_picks.lines(after)
+    assert inside[0] == line
+    assert "none" not in inside
+    # its line alone: the story stays in the record, where the merge agent reads it
+    assert "its story" not in edited
+    assert "**Why it could happen:**" not in edited
+    assert inside.index(line) < inside.index(NOTED)
+    later = full(decisions=(lem_pick(1), lem_pick(2, "Sort the export by date?")))
+    again = merge_notes.body_of(edited, later, None)
+    assert again is not None
+    inside = fold_of(again.splitlines(), WITHOUT)
+    second = merge_picks.lines(later)[1]
+    assert inside.index(second) > inside.index(NOTED)
+    assert "its story" not in again
+    assert merge_notes.body_of(again, later, None) is None
+    # Yes, No, then Yes again for the same reason: the second Yes gets a line of its own,
+    # after the No (decision 23)
+    no = picked(3, "Keep the empty cell?", "No", "lem")
+    turned = full(decisions=(*later.task.decisions, no, lem_pick(4)))
+    yes, _, said_no, yes_again = merge_picks.lines(turned)
+    assert yes_again == yes
+    last = merge_notes.body_of(again, turned, None)
+    assert last is not None
+    inside = fold_of(last.splitlines(), WITHOUT)
+    assert inside.count(yes) == 2
+    assert inside.index(said_no) < len(inside) - 1 - inside[::-1].index(yes)
+    assert merge_notes.body_of(last, turned, None) is None
 
 
 def test_criterion_2_a_decision_of_the_lead_after_the_proposal_goes_into_the_fold() -> (

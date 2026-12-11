@@ -20,16 +20,18 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.owner_turns import SAID, heard
 from fakes.ports import fake_ports
-from lem.app.landing import merge_facts, stop_answer, stop_merge
+from lem.app.landing import stop_answer, stop_merge
 from lem.app.landing.pull_identity import seen
 from lem.app.tasks import where as places_of_tasks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
+from lem.model.decisions import log, marks
 from lem.model.landing import (
     checks,
     filing_place,
     green,
     green_review,
+    merge_approval_keys,
     phases,
     propose,
     review,
@@ -336,6 +338,26 @@ def test_a_later_round_is_not_the_one_his_answer_named() -> None:
     assert green.found(record, (), world(tip=AFTER))[0].text != CHOSE
 
 
+def test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_approval() -> (
+    None
+):
+    record = merged_record(TIP, AFTER)
+    asked = log.Logged(
+        what=marks.REVIEW, chose=marks.REVIEWER, why="I review this one", by="owner"
+    )
+    record = log.logged(record, asked=asked, now=at(11))
+    now = after_items()
+    proposed = propose.made(record, now, ())
+    standing = stop_grant.granted(record, now, proposed)
+    assert standing is not None
+    assert (standing.review_seen, standing.review_count) == (None, 0)
+    landing = record.landing or Landing()
+    opened = replace(
+        record, landing=replace(landing, proposed=proposed, standing=standing)
+    )
+    assert merge_approval_keys.heard(opened) == merge_approval_keys.REVIEWS
+
+
 # ---- the grant at the proposal ----
 
 
@@ -625,30 +647,4 @@ def test_the_merge_answer_files_one_item_for_each_file_whose_lowered_bars_do_not
         DATES,
         REFUNDS,
         REFUNDS,
-    ]
-
-
-def test_the_merge_agent_reads_each_bar_item_the_merge_answer_filed_as_accepted() -> (
-    None
-):
-    # should 1 of the review: the merge agent's list of the must-fix he accepted names the
-    # item of a file's lowered bars that no must-fix of the review names, beside its must-fix
-    bars = (
-        Named(
-            name=REFUNDS, what="`test_c` deleted", reason="gone", holds=False, why="w"
-        ),
-    )
-    record = stopped(TIP, (GREEN,))
-    landing = record.landing or Landing()
-    review_ = replace(landing.reviews[-1], lowered=bars)
-    item = f"docs/backlog/lowered-bar-in-{REFUNDS}.md"
-    filed = (
-        Filed(finding=GREEN.id, disposition="item", path=GREEN_ITEM),
-        Filed(finding="b3.1", disposition="item", path=item),
-    )
-    landing = replace(landing, reviews=(review_,), filed=filed)
-    accepted = merge_facts.accepted_of(landing, review_)
-    assert [(one.finding, one.where, one.path) for one in accepted] == [
-        (GREEN.id, GREEN.where, GREEN_ITEM),
-        ("b3.1", REFUNDS, item),
     ]

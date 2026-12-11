@@ -113,7 +113,7 @@ tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_p
 tests/contract/test_harness.py::test_the_release_a_session_loads_is_the_installed_plugins_else_the_plugin_dirs	removed: the release a session loads, no topic
 tests/contract/test_harness.py::test_the_transcript_its_subagents_and_its_process_file	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
 tests/contract/test_stop_merge_push.py::test_criterion_8_a_push_origin_refuses_merges_nothing_and_the_hold_says_gits_words	kept: topic 7, a push origin refuses merges nothing
-tests/contract/test_stop_merge_push.py::test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote	removed: the same break as tests/contract/test_stop_merge_push.py::test_merge_refuses_rewritten_content_at_a_recorded_item_path
+tests/contract/test_stop_merge_push.py::test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote	removed: his Merge after a commit hook's refusal, no topic
 tests/contract/test_stop_merge_push.py::test_merge_refuses_an_unreviewed_commit_before_it_writes_or_pushes	kept: topic 7, his Merge at the stop refuses an unreviewed commit
 tests/contract/test_stop_merge_push.py::test_merge_refuses_rewritten_content_at_a_recorded_item_path	kept: topic 7, his Merge at the stop refuses rewritten content at an item's path
 tests/contract/test_stop_merge_push.py::test_repair_after_a_commit_hook_refusal_keeps_the_manually_committed_items	removed: the repair after a refused push, no topic
@@ -170,7 +170,7 @@ tests/hooks/test_corrections.py::test_nothing_is_handed_on_without_the_machines_
 tests/hooks/test_corrections.py::test_the_hook_requires_a_team_file_in_the_worktree_where_the_owner_typed	kept: topic 3, nothing is handed on outside a repository of Lem
 tests/hooks/test_corrections.py::test_the_hook_uses_the_event_checkout_when_its_own_folder_is_gone	removed: the checkout the hook uses, no topic
 tests/hooks/test_corrections.py::test_the_repositorys_team_and_local_yes_do_not_start_the_hook_worker	kept: topic 3, a repository's yes starts no worker
-tests/hooks/test_corrections.py::test_three_hook_calls_for_one_message_hand_it_on_once	removed: the same break as tests/hooks/test_corrections.py::test_a_hook_registered_twice_judges_each_message_once
+tests/hooks/test_corrections.py::test_three_hook_calls_for_one_message_hand_it_on_once	removed: three copies of the hook hand one message on once, with his words, no topic
 tests/hooks/test_corrections.py::test_with_no_command_of_the_app_nothing_is_claimed_or_written	kept: topic 11, with no app the hook claims and writes nothing
 tests/hooks/test_manifest.py::test_a_relative_lem_hook_bin_is_never_run	kept: topic 12, a relative LEM_HOOK_BIN is never run
 tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags	kept: guard of history.md
@@ -182,7 +182,7 @@ tests/journeys/landing/test_checks.py::test_a_criterion_with_no_test_and_no_reas
 tests/journeys/landing/test_checks.py::test_a_fast_track_change_that_lowers_the_bar_passes_the_checks_on_its_track	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_checks.py::test_a_file_untracked_before_the_checks_is_not_removed_and_start_refuses_it	kept: topic 4, a file of his untracked before the checks is not removed
 tests/journeys/landing/test_checks.py::test_a_green_run_whose_base_moved_with_a_conflict_during_it_says_the_rebase	removed: a detail of the checks' run, lock or line, no topic
-tests/journeys/landing/test_checks.py::test_a_hand_rebase_that_removes_the_start_is_still_refused_as_rewritten	removed: the same break as tests/journeys/landing/test_checks.py::test_a_pass_that_changed_the_plan_or_rewrote_the_branch_is_refused
+tests/journeys/landing/test_checks.py::test_a_hand_rebase_that_removes_the_start_is_still_refused_as_rewritten	removed: a hand rebase keeps the polish pass's start, no topic
 tests/journeys/landing/test_checks.py::test_a_pass_after_which_the_criteria_do_not_hold_is_refused	kept: topic 1, a pass after which the criteria do not hold is refused
 tests/journeys/landing/test_checks.py::test_a_pass_that_changed_the_plan_or_rewrote_the_branch_is_refused	kept: topic 1, a pass over a changed plan or a rewritten branch is refused
 tests/journeys/landing/test_checks.py::test_a_pass_that_started_before_the_base_moved_is_recorded_after_base	removed: a detail of the checks' run, lock or line, no topic
@@ -192,7 +192,7 @@ tests/journeys/landing/test_checks.py::test_a_run_cut_off_after_its_first_comman
 tests/journeys/landing/test_checks.py::test_a_run_of_the_criteria_on_the_same_inputs_is_taken_with_no_fresh_worktree	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_checks.py::test_a_serial_command_that_waits_for_the_lock_lends_the_landings_place_until_it_runs	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_checks.py::test_a_stale_lock_file_of_a_dead_process_does_not_block	removed: a detail of the checks' run, lock or line, no topic
-tests/journeys/landing/test_checks.py::test_a_stop_during_the_criteria_tests_keeps_the_run_stopped	removed: the same break as tests/journeys/landing/test_checks.py::test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped
+tests/journeys/landing/test_checks.py::test_a_stop_during_the_criteria_tests_keeps_the_run_stopped	kept: topic 8, a stop during the criteria tests earns no proof
 tests/journeys/landing/test_checks.py::test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped	kept: topic 1, a stopped run of the checks earns no pass
 tests/journeys/landing/test_checks.py::test_a_stopped_serial_run_ends_its_command_and_exits_as_the_signal_says	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_checks.py::test_a_test_line_that_names_a_file_the_branch_deleted_is_refused_before_the_gate	removed: a detail of the checks' run, lock or line, no topic
@@ -242,7 +242,7 @@ tests/journeys/landing/test_review.py::test_the_read_asks_jev_about_a_builder_s_
 tests/journeys/landing/test_review.py::test_the_review_is_told_of_each_file_the_change_deleted_or_moved	removed: a detail of the review's brief, its items or Jev's read, no topic
 tests/journeys/landing/test_review.py::test_the_review_sees_the_builders_item_and_files_a_different_defect_at_its_place	removed: a detail of the review's brief, its items or Jev's read, no topic
 tests/journeys/landing/test_review.py::test_with_no_defect_outside_the_change_file_is_not_due_and_next_names_propose	removed: a detail of the review's brief, its items or Jev's read, no topic
-tests/journeys/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over	removed: the same break as tests/unit/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_across_a_start_over
+tests/journeys/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over	removed: the review's stop through the commands and the board, no topic
 tests/journeys/landing/test_review_stop.py::test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his merge with the findings filed lands each must-fix as an item)
 tests/journeys/test_peers.py::test_a_direct_page_explains_a_peer_table_that_does_not_read	kept: guard of history.md
 tests/journeys/test_peers.py::test_a_forwarded_page_omits_the_local_peer_tables_last_error	kept: guard of history.md
@@ -268,7 +268,7 @@ tests/journeys/test_skeleton.py::test_a_cut_after_the_intent_and_before_the_call
 tests/journeys/test_skeleton.py::test_a_cut_after_the_pull_requests_edit_adopts_it_and_edits_it_no_more	removed: a request's edit adopted after a cut, no topic
 tests/journeys/test_skeleton.py::test_a_fast_track_task_lands_and_each_step_is_the_due_one	removed: the plain path of a fast task, no topic
 tests/journeys/test_skeleton.py::test_a_lost_reply_after_the_merge_is_reconciled_and_lands_with_one_call	kept: topic 2, a lost reply after the merge gives no second merge call
-tests/journeys/test_skeleton.py::test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more	removed: the same break as tests/journeys/test_skeleton.py::test_a_cut_after_the_intent_and_before_the_call_waits_for_the_owner
+tests/journeys/test_skeleton.py::test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more	kept: topic 2, a lost reply with the request open keeps the intent and calls no more
 tests/journeys/test_skeleton.py::test_a_protected_base_takes_no_merge_and_the_forge_gets_no_call	kept: topic 2, a protected base takes no merge
 tests/journeys/test_skeleton.py::test_a_step_lock_of_a_process_that_died_is_free_and_of_one_alive_is_held	removed: the step lock of a dead process, no topic
 tests/journeys/test_skeleton.py::test_a_workspace_with_the_state_of_lem_0_3_is_refused_before_any_act	kept: topic 5, a state of another Lem is refused before any act

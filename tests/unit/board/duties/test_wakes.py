@@ -7,6 +7,7 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
+from lem.app.landing import changes
 from lem.app.sessions import acts, log
 from lem.board.duties import conflict, runner, seams
 from lem.kernel import release
@@ -50,6 +51,13 @@ def wakes(here: Here, slug: str = SLUG) -> list[tuple[str, str | None]]:
     return opens + heads
 
 
+def worktree(here: Here, slug: str = SLUG) -> None:
+    """The task's worktree, as git leaves it."""
+    folder = here.where.checkout / ".lem" / "worktrees" / slug
+    folder.mkdir(parents=True)
+    (folder / ".git").write_text("gitdir: elsewhere\n")
+
+
 def test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is(
     tmp_path: Path,
 ) -> None:
@@ -71,6 +79,29 @@ def test_a_task_an_older_lem_stopped_is_woken_for_its_conflict(tmp_path: Path) -
     looked(here, SLUG, "CONFLICTING")
     conflict.tick(duty_of(here, HOUR))
     assert wakes(here) == [("conflict", None), ("conflict", TIP)]
+
+
+def test_a_task_begun_two_releases_back_is_woken_for_its_conflict_and_its_merge(
+    tmp_path: Path,
+) -> None:
+    here = here_of(tmp_path)
+    found = opened(here, SLUG, proposed=proposed())
+    path = here.folder(SLUG) / tasks.RECORD
+    path.write_bytes(tasks.encode(replace(found, release="0.2.0")))
+    looked(here, SLUG, "CONFLICTING")
+    conflict.tick(duty_of(here, HOUR))
+    assert wakes(here) == [("conflict", None), ("conflict", TIP)]
+
+    worktree(here)
+    current = tasks.read(here.where.state, SLUG)
+    tasks.update(
+        here.where.state,
+        SLUG,
+        lambda one: changes.moved(one, "landed", "merged on GitHub", HOUR),
+        current.revision,
+    )
+    conflict.tick(duty_of(here, HOUR + timedelta(minutes=1)))
+    assert wakes(here) == [("conflict", None), ("conflict", TIP), ("merged", None)]
 
 
 def test_a_newer_lem_lifts_the_hold_of_a_release_and_the_session_is_woken_once(

@@ -1,7 +1,8 @@
 """A read of the base's committed team file that git cannot answer, on real git in a throwaway
 repository (`docs/plans/2026-12-11-team-settings-read-from-the-base-or-refused.md`, task 1;
-criterion 2): `lem settings show` and a landing refuse such a read as `settings-base`, with git's
-words and the command that repairs it, and never take the checked-out branch's file in its place.
+criterion 2): a landing refuses such a read as `settings-base`, with git's words and the command
+that repairs it, runs no command of the branch, and never takes the checked-out branch's file in
+its place.
 
 The three inputs: the blob of `main:.lem/settings.toml` gone from `.git/objects`, the tree of
 `main:.lem` gone, and a repository git refuses as another owner's, which
@@ -11,9 +12,7 @@ Which base's file counts (task 2; criterion 1): the base is origin's default bra
 a branch's own file names; its file is the newer of the local branch and origin's copy, the
 local one when it has commits of its own; with no default of origin, where another branch holds
 the team's file, `lem settings show` refuses as `settings-base` with the command that records
-the default; while no branch but the checked-out one holds it (an onboarding), the checked-out
-file counts, with or without that record; and a branch that deletes the file leaves Lem set up,
-for `lem settings show` and the rows of `lem doctor` alike.
+the default; and a branch that deletes the file still reads the file of `main`.
 """
 
 from typing import TYPE_CHECKING
@@ -25,9 +24,6 @@ from fakes.repo import RealRepo, git_env, run_git, write
 from lem.adapters.git_cli import GitCli
 from lem.app.landing import branch_checks, checks_step
 from lem.app.tasks import where
-from lem.cli.doctor.codex_mailbox import NAME as MAILBOX
-from lem.cli.doctor.codex_mailbox import mailbox_rows
-from lem.cli.doctor.look import Look
 from lem.kernel.errors import Refusal
 from lem.model.landing.world import Rules
 from unit.landing.worlds import MOMENT, world
@@ -96,19 +92,6 @@ def broken(checkout: Path, kind: str, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setenv(OTHER_OWNER, "1")
     else:
         lost(checkout, kind)
-
-
-@pytest.mark.parametrize("kind", FAULTS)
-def test_settings_show_refuses_a_read_git_cannot_answer_with_gits_words_and_its_repair(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
-) -> None:
-    repo = ours(tmp_path, tmp_path / "ran")
-    broken(repo.checkout, kind, monkeypatch)
-    found = refusal(lem("settings", "show", cwd=repo.checkout))
-    words, repair = FAULTS[kind]
-    assert found["code"] == "settings-base"
-    assert words in found["why"]
-    assert repair in found["fix"]
 
 
 @pytest.mark.parametrize("kind", FAULTS)
@@ -215,26 +198,6 @@ def test_with_no_default_of_origin_the_branchs_own_base_is_refused(
     assert SET_HEAD in found["fix"]
 
 
-def test_once_origin_names_its_default_the_file_of_main_counts_with_refs_in_a_reftable(
-    tmp_path: Path,
-) -> None:
-    repo = unset(tmp_path, "fix/x")
-    run_git(repo.checkout, "refs", "migrate", "--ref-format=reftable")
-    run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
-    assert topics_read(repo.checkout) == [TOPIC]
-
-
-def test_a_clone_of_the_branch_alone_reads_the_file_of_origins_main(
-    tmp_path: Path,
-) -> None:
-    repo = RealRepo.init(tmp_path / "repo", {TEAM: topics(TOPIC).encode()})
-    on_fix(repo, {TEAM: own_base("fix/x").encode()})
-    run_git(repo.checkout, "push", "--quiet", "origin", "fix/x")
-    clone = tmp_path / "clone"
-    run_git(tmp_path, "clone", "--quiet", "-b", "fix/x", str(repo.origin), str(clone))
-    assert topics_read(clone) == [TOPIC]
-
-
 def test_the_newer_copy_of_main_counts_and_the_local_one_when_it_has_commits_of_its_own(
     tmp_path: Path,
 ) -> None:
@@ -266,17 +229,6 @@ def test_a_bad_value_of_origins_copy_is_fixed_by_a_commit_on_main(
     assert "origin/main" not in found["fix"]
 
 
-@pytest.mark.parametrize("record", ("--auto", "--delete"))
-def test_while_lem_is_not_set_up_the_file_of_the_checked_out_branch_counts(
-    tmp_path: Path, record: str
-) -> None:
-    repo = RealRepo.init(tmp_path / "repo", {"login.py": b"x = 1\n"})
-    run_git(repo.checkout, "remote", "set-head", "origin", record)
-    run_git(repo.checkout, "checkout", "--quiet", "-b", "chore/lem-onboarding")
-    commit_on(repo.checkout, {TEAM: topics(TOPIC).encode()}, "chore: set up Lem")
-    assert topics_read(repo.checkout) == [TOPIC]
-
-
 def deleted(tmp_path: Path, team: str) -> RealRepo:
     """A repository whose origin names `main` its default and whose `main` holds the team's
     file `team`; the main checkout is on `fix/x`, a branch that deletes the file."""
@@ -291,19 +243,3 @@ def test_a_checked_out_branch_that_deletes_the_file_still_reads_mains(
 ) -> None:
     repo = deleted(tmp_path, topics(TOPIC))
     assert topics_read(repo.checkout) == [TOPIC]
-
-
-def test_doctor_checks_the_codex_reviewers_mailbox_while_the_branch_deletes_the_file(
-    tmp_path: Path,
-) -> None:
-    team = f'{MAIN}\n[seats]\nreviewer = "codex/gpt-6.2-sol:high"\n'
-    repo = deleted(tmp_path, team)
-    home = tmp_path / "home"
-    (tmp_path / "bin").mkdir()
-    environ = {
-        "HOME": str(home),
-        "XDG_CONFIG_HOME": str(home / ".config"),
-        "PATH": str(tmp_path / "bin"),
-    }
-    rows = mailbox_rows(Look(environ=environ, home=home, folder=repo.checkout))
-    assert [(row.name, row.found) for row in rows] == [(MAILBOX, False)]

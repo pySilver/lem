@@ -3,7 +3,7 @@ tests/unit/addons/flow/test_corrections.py::test_a_failure_of_jev_is_a_line_of_t
 tests/unit/addons/flow/test_corrections.py::test_a_file_outside_the_waiting_folder_is_neither_read_nor_removed	removed: the same break as tests/unit/addons/flow/test_corrections.py::test_the_worker_refuses_waiting_files_outside_the_workspace_queue
 tests/unit/addons/flow/test_corrections.py::test_a_lesson_the_hook_handed_on_is_queued_with_jevs_probability	removed: a detail of the correction queue or its list, no topic
 tests/unit/addons/flow/test_corrections.py::test_a_lesson_without_its_sentence_or_its_file_and_an_unknown_group_are_refused	removed: a detail of the correction queue or its list, no topic
-tests/unit/addons/flow/test_corrections.py::test_a_low_score_queues_nothing_and_a_message_too_long_for_jev_is_queued_unjudged	removed: the same break as tests/unit/addons/outside/test_jev.py::test_state_shape_and_exact_byte_limit
+tests/unit/addons/flow/test_corrections.py::test_a_low_score_queues_nothing_and_a_message_too_long_for_jev_is_queued_unjudged	removed: a low score queues nothing and a message too long for Jev is queued unjudged, no topic
 tests/unit/addons/flow/test_corrections.py::test_a_recorded_group_leaves_the_list_and_lessons_gives_its_sentence_and_target	removed: a detail of the correction queue or its list, no topic
 tests/unit/addons/flow/test_corrections.py::test_a_slow_correction_uses_the_jev_timeout_and_keeps_its_lesson	removed: a detail of the correction queue or its list, no topic
 tests/unit/addons/flow/test_corrections.py::test_a_waiting_correction_is_discarded_when_the_team_file_is_gone	removed: the same break as tests/unit/addons/flow/test_corrections.py::test_the_worker_checks_the_origin_worktree_before_it_sends
@@ -13,7 +13,7 @@ tests/unit/addons/flow/test_corrections.py::test_the_correction_log_keeps_jevs_h
 tests/unit/addons/flow/test_corrections.py::test_the_corrections_waiting_file_and_the_queue_hold_the_same_record	removed: a detail of the correction queue or its list, no topic
 tests/unit/addons/flow/test_corrections.py::test_the_hooks_reach_no_writer_of_lems_home	kept: topic 11, a hook imports nothing heavy of the app
 tests/unit/addons/flow/test_corrections.py::test_the_repositorys_own_yes_sends_nothing	kept: topic 3, a repository's file gives no yes
-tests/unit/addons/flow/test_corrections.py::test_the_switch_is_the_machines_written_by_settings_set_and_shown_with_its_file	removed: the same break as tests/unit/addons/flow/test_corrections.py::test_the_repositorys_own_yes_sends_nothing
+tests/unit/addons/flow/test_corrections.py::test_the_switch_is_the_machines_written_by_settings_set_and_shown_with_its_file	removed: the machine's switch as settings set writes it and the list and help show it, no topic
 tests/unit/addons/flow/test_corrections.py::test_the_worker_checks_the_origin_worktree_before_it_sends	kept: topic 3, the worker sends nothing when the worktree left the repository
 tests/unit/addons/flow/test_corrections.py::test_the_worker_refuses_waiting_files_outside_the_workspace_queue	kept: topic 3, the worker reads and sends no file outside its queue
 tests/unit/addons/flow/test_corrections.py::test_two_messages_of_one_second_in_one_session_are_two_entries	removed: a detail of the correction queue or its list, no topic
@@ -44,7 +44,7 @@ tests/unit/addons/outside/test_away_move.py::test_a_failed_read_of_the_mac_moves
 tests/unit/addons/outside/test_away_move.py::test_a_move_the_inbox_did_not_take_is_withdrawn_when_the_owner_is_back	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_away_move.py::test_a_move_the_inbox_does_not_take_leaves_the_questions_and_logs_once	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_away_move.py::test_a_request_put_while_the_pass_ran_moves_and_waits_in_the_inbox	removed: a detail of the move of a talk's questions to the Inbox, no topic
-tests/unit/addons/outside/test_away_move.py::test_a_screen_locked_for_one_minute_moves_the_two_open_questions	removed: the same break as tests/unit/addons/outside/test_away_move.py::test_ten_minutes_with_no_input_move_the_page_s_questions_and_close_the_page
+tests/unit/addons/outside/test_away_move.py::test_a_screen_locked_for_one_minute_moves_the_two_open_questions	removed: a screen locked for a minute moves the open questions and leaves the answered one, no topic
 tests/unit/addons/outside/test_away_move.py::test_a_send_again_that_fails_names_its_task	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_away_move.py::test_a_send_that_fails_is_sent_again_with_its_key_at_the_next_pass	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_away_move.py::test_a_session_another_mac_presents_keeps_its_questions_until_that_window_closes	kept: topic 6, A question of a task has one place, and the moment decides it. In a talk he is in: one simple question is a line in the terminal of that session, and several questions with context, or the criteria for his yes, are one Plannotator page over that session. In each other case it is the task's thread in the Inbox. A talk's open questions move there once when the Mac the task runs on is idle and no other Mac shows its session, and nothing moves back (no move while another Mac shows the session)
@@ -218,13 +218,13 @@ tests/unit/settings/doctor/test_tools.py::test_on_a_bare_machine_one_line_instal
 tests/unit/settings/doctor/test_tools.py::test_plannotator_tui_is_recommended_with_its_guide	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (plannotator-tui is recommended)
 tests/unit/settings/doctor/test_tools.py::test_the_backlog_is_required_with_a_guide_and_webrev_has_no_row	kept: topic 6, Three more commands are no commands of his, and one recipe of the agterm cookbook becomes required (/backlog is a required recipe, and /webrev is neither required nor recommended)
 tests/unit/settings/doctor/test_tools.py::test_the_brew_lines_name_only_the_absent_programs_and_never_optional_cronn	removed: a row of the doctor or where it finds a program, no topic
-tests/unit/settings/doctor/test_tools.py::test_the_builder_comes_from_lems_plugin_for_the_user_or_this_repository	removed: the same break as tests/unit/settings/doctor/test_tools.py::test_claude_code_without_the_builder_fails_and_a_builder_file_in_the_home_is_not_lems
+tests/unit/settings/doctor/test_tools.py::test_the_builder_comes_from_lems_plugin_for_the_user_or_this_repository	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_the_python_row_names_the_apps_own_interpreter	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_the_review_tool_alone_is_not_enough_and_no_agterm_skill_row_without_agterm	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_the_review_tool_comes_before_the_pull_request_and_without_it_the_check_fails	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (revmux)
 tests/unit/settings/doctor/test_tools.py::test_with_no_codex_its_row_is_highly_recommended	kept: topic 6, cronn is optional, and Codex is highly recommended (Codex)
 tests/unit/settings/doctor/test_tools.py::test_without_claude_code_the_check_fails_and_there_is_no_builder_row	removed: a row of the doctor or where it finds a program, no topic
-tests/unit/settings/doctor/test_tools.py::test_without_git_the_check_fails_and_still_gives_every_other_row	removed: the same break as tests/unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git
+tests/unit/settings/doctor/test_tools.py::test_without_git_the_check_fails_and_still_gives_every_other_row	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/test_init.py::test_init_over_another_tools_cast_links_and_moves_nothing	kept: topic 4, init moves no file of another tool's
 tests/unit/settings/test_init.py::test_init_refuses_a_checkout_whose_base_it_cannot_tell	kept: topic 10, init takes no base nobody chose
 tests/unit/settings/test_init.py::test_init_refuses_a_lem_folder_that_leads_out_of_the_checkout	kept: topic 4, init writes nothing through a .lem link that leads out of the checkout
@@ -242,7 +242,7 @@ tests/unit/settings/test_load.py::test_a_base_named_with_no_file_of_its_own_is_r
 tests/unit/settings/test_load.py::test_a_brainstorm_seat_of_another_agent_is_refused_in_each_file	removed: a detail of a settings value or its message, no topic
 tests/unit/settings/test_load.py::test_a_branch_keeps_its_commits_and_its_owner_merges_when_the_file_says_so	removed: a detail of a settings value or its message, no topic
 tests/unit/settings/test_load.py::test_a_file_that_is_not_utf8_is_refused_by_name	removed: a detail of a settings value or its message, no topic
-tests/unit/settings/test_load.py::test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key	removed: the same break as tests/unit/settings/test_load.py::test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest
+tests/unit/settings/test_load.py::test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key	kept: topic 6, No word of a Lem before is kept. (branch.careful, a key that went, is refused as any unknown key)
 tests/unit/settings/test_load.py::test_a_seat_of_another_form_is_refused_with_the_seat_form	removed: a detail of a settings value or its message, no topic
 tests/unit/settings/test_load.py::test_a_seat_that_does_not_read_by_its_rule_is_refused	kept: guard of history.md
 tests/unit/settings/test_load.py::test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest	kept: guard of history.md
@@ -255,12 +255,12 @@ tests/unit/settings/test_load.py::test_a_wrong_value_is_refused_with_what_its_ke
 tests/unit/settings/test_load.py::test_a_wrong_value_of_the_machines_file_is_refused_with_its_fix	removed: a detail of a settings value or its message, no topic
 tests/unit/settings/test_load.py::test_built_as_a_list_is_refused_with_what_the_table_takes	removed: a detail of a settings value or its message, no topic
 tests/unit/settings/test_load.py::test_each_seat_comes_from_the_nearest_file_that_names_it	kept: topic 10, the nearest file wins, and each value names its file
-tests/unit/settings/test_load.py::test_each_seat_from_each_of_the_four_places	removed: the same break as tests/unit/settings/test_load.py::test_each_seat_comes_from_the_nearest_file_that_names_it
+tests/unit/settings/test_load.py::test_each_seat_from_each_of_the_four_places	kept: topic 10, each seat, the brainstorm and the fallback too, comes from the nearest file, never Lem's default over his own
 tests/unit/settings/test_load.py::test_outside_a_repository_only_the_home_files_are_read	removed: a detail of a settings value or its message, no topic
 tests/unit/settings/test_load.py::test_team_of_reads_the_teams_file_and_base_of_names_the_base	kept: topic 10, a team's file with no base is refused, never given a default
 tests/unit/settings/test_load.py::test_the_base_the_defaults_file_names_gives_the_rules_on_another_branch	kept: topic 10, a branch that names itself the base does not choose its own file
 tests/unit/settings/test_load.py::test_the_local_file_may_say_no_to_the_naps_and_nothing_else	removed: a detail of a settings value or its message, no topic
-tests/unit/settings/test_load.py::test_the_local_files_days_win_lower_or_higher	removed: the same break as tests/unit/settings/test_load.py::test_each_seat_comes_from_the_nearest_file_that_names_it
+tests/unit/settings/test_load.py::test_the_local_files_days_win_lower_or_higher	kept: topic 5, the local file's days win, so no ended task is folded sooner than its developer said
 tests/unit/settings/test_load.py::test_the_machines_values_hold_with_their_source	removed: a detail of a settings value or its message, no topic
 tests/unit/settings/test_load.py::test_the_main_checkout_on_another_branch_reads_the_bases_commit	kept: topic 10, land is read from the base's commit, not from a branch's file
 tests/unit/settings/test_load.py::test_the_merger_and_the_session_may_leave_out_a_part_and_the_fallback_may_be_off	removed: a detail of a settings value or its message, no topic
@@ -277,7 +277,7 @@ tests/unit/settings/test_own_explainer.py::test_criterion_9_doctor_says_the_home
 tests/unit/settings/test_own_explainer.py::test_criterion_9_the_old_line_does_nothing_a_merge_of_his_still_owes_its_page	kept: topic 6, A page that needs his read is a short, beautiful explainer with charts, made with plannotator-visual-explainer at each approval and each pull request, and kept in the task with its Markdown for agents inside (a page at each pull request, whatever an old setting says)
 tests/unit/settings/test_own_explainer.py::test_his_own_file_takes_only_false	removed: the doctor's row or the refusal of branch.explainer, no topic
 tests/unit/settings/test_own_explainer.py::test_no_line_says_nothing_in_the_doctor	removed: the doctor's row or the refusal of branch.explainer, no topic
-tests/unit/settings/test_own_explainer.py::test_off_beside_his_land_keeps_both	removed: the same break as tests/unit/settings/test_own_explainer.py::test_criterion_9_an_old_line_still_loads
+tests/unit/settings/test_own_explainer.py::test_off_beside_his_land_keeps_both	kept: two-release rule, a local file with his land and the old explainer line, as the release before writes it
 tests/unit/settings/test_own_explainer.py::test_the_doctors_line_takes_it_out	removed: the doctor's row or the refusal of branch.explainer, no topic
 tests/unit/settings/test_own_explainer.py::test_the_projects_file_refuses_it	removed: the doctor's row or the refusal of branch.explainer, no topic
 tests/unit/settings/test_parked_tables.py::test_a_home_file_with_the_old_tables_loads_and_lem_does_not_change_it	kept: two-release rule, a record in the form the release before writes
@@ -287,14 +287,14 @@ tests/unit/settings/test_parked_tables.py::test_doctor_names_each_old_table_and_
 tests/unit/settings/test_parked_tables.py::test_doctor_names_no_old_table_of_a_home_file_that_holds_none	removed: the doctor's note of an old table, no topic
 tests/unit/settings/test_parked_tables.py::test_the_code_of_the_pick_by_time_and_the_stamp_is_gone	removed: the doctor's note of an old table, no topic
 tests/unit/settings/test_parked_tables.py::test_the_table_is_the_home_files_alone_and_set_writes_it	removed: the doctor's note of an old table, no topic
-tests/unit/settings/test_set.py::test_a_file_left_with_nothing_but_lems_line_goes	removed: the same break as tests/unit/settings/test_set.py::test_default_takes_the_line_out_and_keeps_every_other_line_as_written
-tests/unit/settings/test_set.py::test_a_reset_keeps_the_owners_comment_on_the_tables_header	removed: the same break as tests/unit/settings/test_set.py::test_default_takes_the_line_out_and_keeps_every_other_line_as_written
+tests/unit/settings/test_set.py::test_a_file_left_with_nothing_but_lems_line_goes	removed: Lem's first line of a new local file, and the file that goes when only that line is left, no topic
+tests/unit/settings/test_set.py::test_a_reset_keeps_the_owners_comment_on_the_tables_header	kept: topic 4, a reset keeps his comment on a table's header
 tests/unit/settings/test_set.py::test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line	kept: topic 4, a set keeps a line written beside it
-tests/unit/settings/test_set.py::test_a_set_the_repositorys_settings_refuse_writes_nothing	removed: the same break as tests/unit/settings/test_set.py::test_set_refuses_a_value_its_key_does_not_take_and_writes_nothing
+tests/unit/settings/test_set.py::test_a_set_the_repositorys_settings_refuse_writes_nothing	removed: a set refused for a wrong line of the team's file writes nothing, no topic
 tests/unit/settings/test_set.py::test_a_start_set_now_writes_no_places_so_the_release_before_reads_the_file	removed: the machine file as 0.4.5 read it, older than the release before, no topic
 tests/unit/settings/test_set.py::test_a_table_in_another_form_keeps_its_form_and_the_new_key	removed: a detail of lem settings set, no topic
 tests/unit/settings/test_set.py::test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may	kept: topic 10, no set writes the team's checks or built files
-tests/unit/settings/test_set.py::test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays	removed: the same break as tests/unit/settings/test_set.py::test_set_refuses_a_value_its_key_does_not_take_and_writes_nothing
+tests/unit/settings/test_set.py::test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays	kept: topic 3, the machine's switch takes only true or false, so a written no is never read as a yes
 tests/unit/settings/test_set.py::test_default_gives_the_machines_number_back_to_lem	removed: a detail of lem settings set, no topic
 tests/unit/settings/test_set.py::test_default_takes_the_line_out_and_keeps_every_other_line_as_written	kept: topic 4, a set keeps his comments and his other lines
 tests/unit/settings/test_set.py::test_set_home_under_a_nearer_file_says_the_nearer_one_comes_first	removed: a detail of lem settings set, no topic

@@ -20,14 +20,12 @@ tests/unit/board/duties/test_wakes.py::test_a_refused_merge_wakes_the_session_on
 tests/unit/board/duties/test_wakes.py::test_a_task_queued_after_the_tick_began_gets_its_turn_once	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_a_task_queued_again_behind_a_second_task_gets_its_turn_when_that_one_ends	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_a_task_the_forge_closed_is_woken_and_one_dropped_otherwise_is_not	removed: a detail of when the server wakes a task's session, no topic
-tests/unit/board/duties/test_wakes.py::test_a_task_two_releases_back_is_not_woken	kept: topic 6, "The task runs on": an open task goes on when a new release of Lem comes (a task an older Lem stopped is woken for its conflict) (renamed on the base to tests/unit/board/duties/test_wakes.py::test_a_task_an_older_lem_stopped_is_woken_for_its_conflict)
 tests/unit/board/duties/test_wakes.py::test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is	kept: guard of history.md
 tests/unit/board/duties/test_wakes.py::test_an_autonomous_turn_after_a_drop_waits_for_load_and_shows_a_failed_open	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_an_end_wake_counts_when_the_tick_stamp_is_at_or_before_the_end	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_an_end_wake_uses_the_order_of_the_end_and_session_open	removed: a wake order of the board, no topic
 tests/unit/board/duties/test_wakes.py::test_no_queued_task_opens_while_the_terminal_cannot_say_which_sessions_live	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_the_refusal_of_an_approval_that_stands_is_the_merge_dutys_to_wake	removed: a detail of when the server wakes a task's session, no topic
-tests/unit/board/duties/test_wakes.py::test_the_release_stop_prevents_conflict_but_permits_cleanup	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/pages/test_machine_silent.py::test_criterion_1_one_line_over_the_rows_dimmed_with_no_counts	removed: the look of a machine that does not answer, no topic
 tests/unit/board/pages/test_machine_silent.py::test_criterion_2_the_line_holds_no_text_of_the_http_library	removed: the look of a machine that does not answer, no topic
 tests/unit/board/pages/test_machine_silent.py::test_criterion_3_a_machine_that_never_answered_says_so_with_no_rows	removed: the look of a machine that does not answer, no topic
@@ -233,7 +231,7 @@ tests/unit/texts/test_scan_texts.py::test_the_scan_begins_with_lem_scan_begin_an
 tests/unit/texts/test_scan_texts.py::test_the_scan_reads_each_transcript_begin_printed_narrowly_from_since_to_until	removed: a sentence of the scan's stage, no topic
 tests/unit/texts/test_scan_texts.py::test_the_scans_texts_name_no_project	removed: a sentence of the scan's stage, no topic
 tests/unit/texts/test_scan_texts.py::test_the_skill_lists_the_scan_and_its_stage	removed: a sentence of the scan's stage, no topic
-tests/unit/texts/test_scan_texts.py::test_the_stage_looks_for_what_came_back_and_names_a_filed_cause	removed: the same break as tests/unit/scan/test_scan_findings.py::test_a_cause_in_two_repositories_is_one_proposal_where_it_lives
+tests/unit/texts/test_scan_texts.py::test_the_stage_looks_for_what_came_back_and_names_a_filed_cause	kept: topic 6, The scan across repositories files a finding only when it comes back, as one proposal for its cause, and keeps the rest in its report (the stage's words: one proposal for one cause, never one for each repository)
 tests/unit/texts/test_scan_texts.py::test_the_stage_names_its_commands_in_the_order_it_runs_them	removed: a sentence of the scan's stage, no topic
 tests/unit/texts/test_scan_texts.py::test_the_stages_example_of_lem_scan_end_reads_as_its_form	removed: a sentence of the scan's stage, no topic
 tests/unit/texts/test_word_counts.py::test_a_limit_whose_file_is_gone_is_named	removed: the arithmetic of the soft band in tests/words.py, which the kept case of the texts runs, no topic

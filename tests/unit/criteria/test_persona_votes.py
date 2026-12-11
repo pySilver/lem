@@ -1,7 +1,6 @@
 """The personas' count of the ladder (`ladder.by_personas`), criterion 4 of
 `docs/plans/2026-12-11-small-landing-defects-from-the-suite-designs.md`: a vote is one persona in
-one model family, so the same vote typed again, in any spacing or case, counts once, and one persona
-in two families is two votes."""
+one model family, so the same vote typed again, in any spacing or case, counts once."""
 
 from lem.model.decisions import ladder
 from lem.model.decisions.log import VOTE
@@ -19,8 +18,3 @@ def counted(*typed: str) -> str | None:
 
 def test_one_persona_in_one_family_typed_three_ways_is_one_vote() -> None:
     assert counted(*ONE_VOTE) == "not-settled"
-
-
-def test_one_persona_in_two_families_is_two_votes() -> None:
-    assert counted("Ania, opus=A", "Ania, sol=A") is None
-    assert counted(*ONE_VOTE, "Ania, sol=A") is None

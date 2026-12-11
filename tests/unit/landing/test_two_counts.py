@@ -239,6 +239,20 @@ def test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places(
     assert (free["act"], free["kind"], free["held"]) == ("free", "test", 0)
 
 
+def test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs(
+    machine: Machine,
+) -> None:
+    machine.hold(test=True, number=1)
+    machine.hold(test=True, number=2)
+    gate = machine.gate(GIFT, test=False)
+    try:
+        assert gate.passed() is False
+        assert gate.place is not None
+        assert (gate.place.line.kind, gate.place.line.place) == ("landing", 1)
+    finally:
+        gate.freed()
+
+
 # Criterion 5: what this release writes, read in the types of the release before (0.4.27, its
 # `checks_place.Logged` and `checks_line.Entry`, copied here as they were).
 

@@ -8,7 +8,7 @@ from typing import TYPE_CHECKING
 import msgspec
 from msgspec.structs import replace
 
-from fakes.records import MOMENT
+from fakes.records import MOMENT, record
 from lem.app.owner import briefs
 from lem.model.landing.merge import MOVED
 from lem.model.owner import merging, waiting
@@ -17,11 +17,14 @@ from lem.records.holds import (
     BreakerHold,
     OwnerHold,
     OwnerWait,
+    ReleaseHold,
 )
 from lem.records.questions import Question
 from lem.records.record import Record
+from lem.store import tasks
 from unit.landing.worlds import CRITERION
 from unit.owner.looked import (
+    gone,
     live,
     look,
     opened,
@@ -29,8 +32,11 @@ from unit.owner.looked import (
     read,
     seen,
 )
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.records.base import Moment
 
 NOW = MOMENT + timedelta(hours=1)
@@ -109,6 +115,24 @@ def test_a_new_criteria_approval_gives_the_merge_to_the_owner() -> None:
     ]
     pull = briefs.entry_of(found[-1], changed)
     assert pull.green is False and pull.not_green == (MOVED,)
+
+
+def test_a_queued_task_an_older_lem_stopped_needs_its_session_and_no_stop(
+    tmp_path: Path,
+) -> None:
+    """The record holds the stop of an older Lem, and the store's read gives the task with no
+    hold (`store/old_stop.py`): the server gave its turn, so its session's row is his, with no
+    stop."""
+    where = workspace(tmp_path / "shop")
+    stopped = ReleaseHold(
+        began="0.9.0", running="1.1.0", say="drop, then resume", since=MOMENT
+    )
+    made = record("last", status="queued", after=("first",), hold=stopped)
+    tasks.create(where.state, replace(made, release="0.9.0"))
+    found = Look(record=tasks.read(where.state, "last"))
+    first = look("first", status="landed")
+    turned = seen(found, session=gone(), turned=True)
+    assert rows(first, turned) == [("session", "session:last")]
 
 
 def test_an_open_card_of_the_release_before_is_no_row_and_its_record_still_reads() -> (

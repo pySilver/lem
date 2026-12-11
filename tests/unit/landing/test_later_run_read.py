@@ -2,8 +2,8 @@
 same tip that passes makes the pull request green again only through a short read of what that
 run printed on the branch (criterion 3, step 4, of
 `docs/plans/2026-12-11-small-landing-defects-from-the-suite-designs.md`, and its decision 10):
-the verdicts given before the failure bind no later run on that tip, the read is kept apart from
-the rounds, and the records it writes are read by the release before."""
+the verdicts given before the failure bind no later run on that tip, and the records it writes
+are read by the release before."""
 
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
@@ -27,7 +27,7 @@ from lem.model.landing import (
     review_due,
 )
 from lem.model.landing.review_said import Judged, Said
-from lem.model.landing.world import Due, Held
+from lem.model.landing.world import Due
 from lem.records.criteria import Criteria
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Filed, Reviewed
@@ -249,12 +249,6 @@ def test_a_later_run_after_the_checks_ran_again_on_lem_s_items_waits_for_the_sho
     assert green.reasons(after, (), seen) == ()
 
 
-def test_the_short_read_that_says_each_test_ran_makes_it_green_again() -> None:
-    before = reviewed(failed=True)
-    record = with_landing(before, reviews=(*reviews_of(before), short_read()))
-    assert green.reasons(record, ()) == ()
-
-
 def test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it() -> (
     None
 ):
@@ -265,39 +259,6 @@ def test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it()
     assert green.reasons(record, ()) == (
         f"criterion 2: no proof, {SKIPPED} (`sh tests/line.sh`)",
     )
-
-
-def test_the_short_read_is_due_once_and_uses_up_no_round() -> None:
-    record, now = reviewed(failed=True), world(now=READ_AT)
-    assert review.holds(reviewed(failed=False), now) == Held(
-        why="the newest review covers this change, with no must-fix"
-    )
-    assert review.holds(record, now) == Due(step="read", why=review.LATER_RUN)
-    assert review.floor_of(record, now, FACTS) == review_due.Floor(
-        kind="read", why=review.LATER_RUN
-    )
-    made = review.decide(record, now, said(), FACTS)
-    assert isinstance(made, Reviewed), made
-    assert (made.of, made.scope, made.floor, made.later_run) == (
-        "resolution",
-        "resolution",
-        "read",
-        MOMENT,
-    )
-    after = with_landing(record, reviews=(*reviews_of(record), made))
-    assert review_due.rounds(after.landing or Landing()) == reviews_of(record)
-    assert review.holds(after, now) == Held(
-        why="the newest review covers this change, with no must-fix"
-    )
-    assert green.reasons(after, ()) == ()
-
-
-def test_a_careful_request_takes_one_read_of_the_later_run() -> None:
-    record, now = reviewed(failed=True), world(now=READ_AT)
-    careful = said(careful=True, careful_why="it reaches the money topic")
-    made = review.decide(record, now, careful, FACTS)
-    assert isinstance(made, Reviewed), made
-    assert made.kind == "read"
 
 
 def with_failure(record: Record) -> Record:

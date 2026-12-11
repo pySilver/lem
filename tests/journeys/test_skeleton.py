@@ -679,6 +679,18 @@ def test_a_lost_reply_after_the_merge_is_reconciled_and_lands_with_one_call(
     assert_landed(world)
 
 
+def test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    world = made(tmp_path, monkeypatch)
+    upto(capsys, world, "merge")
+    lost(monkeypatch, world, reached=False)
+    assert MERGE(capsys, world)["code"] == 3
+    assert MERGE(capsys, world)["refusal"]["code"] == "intent"
+    assert world.forge.merge_calls == []
+    assert world.forge.pulls[1].state == "open"
+
+
 def test_githubs_refusal_is_kept_in_its_words_and_waits_for_the_owner(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

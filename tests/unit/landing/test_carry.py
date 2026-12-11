@@ -12,12 +12,14 @@ from msgspec.structs import replace
 
 from lem.model.criteria import contract
 from lem.model.landing import (
+    base,
     carry,
     merge,
     merge_approval,
     merge_approval_keys,
     merge_texts,
     proposal_carry,
+    propose,
     rebased,
     resolution,
 )
@@ -33,6 +35,7 @@ from unit.landing.worlds import (
     APPROVED,
     BASE,
     BASED,
+    CHECKED,
     MOMENT,
     OTHER,
     PROPOSED,
@@ -72,6 +75,23 @@ def test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged() -
     assert carry.source(replace(landing, reviews=(REVIEWED, later)), NOW) is None
 
 
+def test_base_records_the_review_it_proved_in_the_same_second() -> None:
+    before = world(tip=TIP, base=MOVED, now=MOMENT)
+    after = base.After(
+        tip=NEW, tree=TREE, ahead=1, merged=TREE, reviewed=TREE, reviewed_tip=TIP
+    )
+    based = base.judged(before, after)
+    assert based.reviewed == TIP
+    landing = replace(MOVED_ON, based=based)
+    assert carry.source(landing, NOW) == TIP
+    carried_read = carry.read_carries(landing, NOW)
+    assert carried_read is not None and carried_read.carried_from == TIP
+    new_review = replace(REVIEWED, attempt=2, tip=OTHER)
+    other = replace(landing, reviews=(*landing.reviews, new_review))
+    assert carry.source(other, NOW) is None
+    assert carry.read_carries(other, NOW) is None
+
+
 def test_only_a_review_of_the_change_that_someone_answered_covers_it() -> None:
     silent = replace(REVIEWED, attempt=2, tip=OTHER, answered=())
     resolution_read = replace(REVIEWED, attempt=3, tip=OTHER, of="resolution")
@@ -106,6 +126,14 @@ def test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase()
     assert carry.read_carries(MOVED_ON, world(tip=NEW, base=BASE)) is None
     assert carry.read_carries(replace(MOVED_ON, reads=()), NOW) is None
     assert carry.read_carries(replace(MOVED_ON, proposed=None), NOW) is None
+
+
+def test_a_read_carries_only_for_the_tip_proposed_before() -> None:
+    # the merge agent read OTHER; the tip proposed before and carried is TIP
+    other = replace(READ, tip=OTHER)
+    assert carry.read_carries(replace(MOVED_ON, reads=(other,)), NOW) is None
+    elsewhere = replace(PROPOSED, tip=OTHER)
+    assert carry.read_carries(replace(MOVED_ON, proposed=elsewhere), NOW) is None
 
 
 def test_an_older_verdict_never_stands_in_for_a_newer_unusable_answer() -> None:
@@ -153,6 +181,44 @@ def test_a_nit_on_the_resolution_ends_approval_even_after_red_checks(
         record, NOW, replace(PROPOSED, tip=NEW, base=MOVED)
     )
     assert proposed.owner_merge is not None and proposed.owner_merge.state == "ended"
+
+
+@pytest.mark.parametrize("outside", [False, True], ids=["clean", "outside-only"])
+def test_a_clean_read_of_a_resolution_carries_the_merge_read_and_the_owners_merge(
+    *, outside: bool
+) -> None:
+    landing = RESOLVED
+    if outside:
+        read = replace(
+            RESOLUTION_READ,
+            findings=REVIEWED.findings,
+            counts=REVIEWED.counts,
+            to_file=REVIEWED.to_file,
+        )
+        landing = replace(RESOLVED, reviews=(REVIEWED, read))
+    found = resolution.carries(landing, NOW, careful=False)
+    assert found is not None
+    assert (found.tip, found.base, found.verdict, found.carried_from) == (
+        NEW,
+        MOVED,
+        "merge",
+        TIP,
+    )
+    owner = OWNER
+    carried = resolution.tip_carries(landing, NOW, careful=False)
+    assert merge_approval.judged(
+        replace(landing, standing=owner), NEXT, carried=carried
+    ) == (OwnerMerge(state="stands", why="the change and its reasons stay"))
+    record = replace(opened(), landing=landing)
+    proposed, read = proposal_carry.judged(
+        record, NOW, replace(PROPOSED, tip=NEW, base=MOVED)
+    )
+    assert proposed.merge_review == "carried"
+    assert (
+        proposed.merge_review_why
+        == "The merge review carries after the read of the resolution."
+    )
+    assert read == found
 
 
 def test_a_finding_in_the_resolution_stops_merge_review_carry() -> None:
@@ -246,6 +312,81 @@ def test_the_same_tip_on_a_base_that_went_back_carries_nothing() -> None:
     assert ended.state == "ended"
 
 
+def test_a_same_tip_that_holds_the_new_base_carries_the_owners_merge_over_its_recheck() -> (
+    None
+):
+    # TIP holds MOVED; its checks ran on BASE, which the proposal names; origin moved to
+    # MOVED, the owner's merge was refused for the base, and the recheck took `onto`, which
+    # kept the tip, and passed on MOVED
+    digest = merge_texts.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
+    refused = Refused(
+        tip=TIP, source="lem", kind="base", by="owner", line="moved", at=MOMENT
+    )
+    rechecked = {
+        "phase": "preparing",
+        "standing": approval,
+        "refused": refused,
+        "checked": replace(CHECKED, base=MOVED, base_tree=OTHER, at=LATER),
+    }
+    record = opened(**rechecked, based=replace(BASED, base=MOVED, at=LATER))
+    now = world(tip=TIP, base=MOVED, base_tree=OTHER)
+    made = propose.made(record, now, ())
+    assert made.base == MOVED
+    proposed, _ = proposal_carry.judged(record, now, made)
+    assert proposed.owner_merge == OwnerMerge(
+        state="stands", why="the change and its reasons stay"
+    )
+    # the same tip whose last move of `base` was onto another base carries nothing
+    stale = opened(**rechecked, based=replace(BASED, at=LATER))
+    ended, _ = proposal_carry.judged(stale, now, made)
+    assert ended.owner_merge is not None
+    assert ended.owner_merge.state == "ended"
+
+
+def test_an_ordinary_resolution_read_does_not_take_back_a_careful_round() -> None:
+    digest = merge_texts.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
+    careful = replace(REVIEWED, careful=True, careful_why="the change charges a card")
+    record = replace(
+        opened(),
+        landing=replace(
+            RESOLVED, standing=approval, reviews=(careful, RESOLUTION_READ)
+        ),
+    )
+    made, read = proposal_carry.judged(
+        record, NOW, replace(PROPOSED, tip=NEW, base=MOVED)
+    )
+    assert read is None
+    assert made.owner_merge is not None and made.owner_merge.state == "ended"
+
+
+def test_only_git_proof_of_filed_items_extends_the_resolution_carry() -> None:
+    last = replace(RESOLUTION_READ, findings=REVIEWED.findings)
+    digest = merge_texts.digest_of(PROPOSED.reasons, PROPOSED.contract)
+    approval = Standing(tip=TIP, reasons_digest=digest, by_act="board", at=MOMENT)
+    record = replace(
+        opened(),
+        landing=replace(RESOLVED, standing=approval, reviews=(REVIEWED, last)),
+    )
+    made = replace(PROPOSED, tip=OTHER, base=MOVED)
+    after = replace(NOW, tip=OTHER)
+    unproved, read = proposal_carry.judged(record, after, made)
+    assert read is None
+    assert unproved.owner_merge is not None and unproved.owner_merge.state == "ended"
+    proved = replace(after, item_chain=(NEW, OTHER))
+    carried, read = proposal_carry.judged(record, proved, made)
+    assert read is not None and (read.carried_from, read.tip) == (TIP, OTHER)
+    assert carried.owner_merge is not None and carried.owner_merge.state == "stands"
+
+
+def test_a_review_of_another_change_cannot_carry_the_proposed_tip() -> None:
+    unrelated = replace(PROPOSED, tip=OTHER)
+    landing = replace(MOVED_ON, proposed=unrelated)
+    assert carry.source(landing, NOW) == TIP
+    assert not carry.proposed_carries(landing, NOW)
+
+
 def test_a_resolution_requires_a_read_of_the_attempt_recorded_for_it() -> None:
     for missing in (
         replace(RESOLUTION_READ, attempt=RESOLUTION_READ.attempt + 1),
@@ -253,6 +394,21 @@ def test_a_resolution_requires_a_read_of_the_attempt_recorded_for_it() -> None:
     ):
         record = replace(RESOLVED, reviews=(REVIEWED, missing))
         assert not resolution.tip_carries(record, NOW, careful=False)
+
+
+def test_only_the_latest_resolution_read_can_hold_a_merge_across_the_conflict() -> None:
+    first = replace(REVIEWED, attempt=1, tip=OTHER)
+    second = replace(REVIEWED, attempt=2)
+    last = replace(RESOLUTION_READ, attempt=3)
+    repaired = replace(RESOLUTION, read=3)
+    landing = replace(RESOLVED, resolution=repaired, reviews=(first, second, last))
+    assert resolution.tip_carries(landing, NOW, careful=False)
+    assert not resolution.tip_carries(
+        replace(landing, reviews=(last,)), NOW, careful=False
+    )
+    assert not resolution.tip_carries(
+        replace(landing, reviews=(first, second)), NOW, careful=False
+    )
 
 
 def test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict() -> (

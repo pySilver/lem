@@ -112,6 +112,17 @@ def test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may(
     assert fix in caught.value.fix
 
 
+def test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path, machine="# mine\n[corrections]\ncollect = 'yes'\n")
+    with pytest.raises(Refusal, match=r"corrections\.collect"):
+        set_in(setup, "load.start", "9", Scope.machine)
+    assert (
+        setup.home / "machine.toml"
+    ).read_text() == "# mine\n[corrections]\ncollect = 'yes'\n"
+
+
 def test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file(
     tmp_path: Path,
 ) -> None:
@@ -135,6 +146,13 @@ def test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file(
     assert shown["settings"]["seats"]["reviewer"] == "codex/gpt-6.2-sol:high"
     assert shown["from"]["seats.reviewer"] == ".lem/settings.local.toml"
     assert shown["seats"]["reviewer"]["agent"] == "codex"
+
+
+def test_a_reset_keeps_the_owners_comment_on_the_tables_header(tmp_path: Path) -> None:
+    text = "[seats] # keep this note\nreviewer = 'codex/a:high'\n"
+    setup = given(tmp_path, local=text)
+    set_in(setup, "seats.reviewer", "default", Scope.local)
+    assert "# keep this note" in (setup.checkout / LOCAL).read_text()
 
 
 def test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line(

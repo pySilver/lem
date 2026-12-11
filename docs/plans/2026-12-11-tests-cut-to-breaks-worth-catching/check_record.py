@@ -1,4 +1,5 @@
-"""The check of the cut's record: one line in `record/*.tsv` for each line of `inventory.tsv`.
+"""The check of the cut's record: one line in `record/*.tsv` for each test of the base, and for
+each test of the branch.
 
 A line of a record file is a test's id as `inventory.py list` writes it, a tab, and its verdict,
 in one of the forms of the plan's chart. A `kept:` verdict may carry more words after its form
@@ -12,14 +13,16 @@ in one of the forms of the plan's chart. A `kept:` verdict may carry more words 
 - `removed: WHAT, no topic`
 - `removed: the same break as TEST`, TEST the id of a test the record keeps
 
-A kept verdict of a test that the base renamed after the inventory ends with
-` (renamed on the base to NEW_ID)`: the line's first field stays the inventory's id, and the
-branch must hold NEW_ID in its place.
+`inventory.tsv` is the list of the base, 20d124433. The check reads it both ways: from the base
+to the branch, each test of the base has one line, and the branch holds each kept one and none
+removed; from the branch to the base, each test of the branch's `tests/` is a test of the base
+with a line.
 
 It names each problem on a line of its own and exits 1: a test of `inventory.tsv` with no line
 or with two; a line that is no id and verdict, or whose id `inventory.tsv` does not hold; a
-verdict of no form above; a kept test that the branch's `tests/` does not hold (by its new id when
-the base renamed it), or a removed one that it still holds, by the AST walk of `inventory.py`.
+verdict of no form above; a kept test that the branch's `tests/` does not hold, or a removed one
+that it still holds; a test of the branch's `tests/` that `inventory.tsv` does not hold. The
+branch's tests are read by the AST walk of `inventory.py`.
 With no problem it prints the counts and exits 0. Run from the checkout's root:
 `.venv/bin/python -I -B PATH/check_record.py`.
 """
@@ -64,7 +67,6 @@ KEPT_FORMS = (
 )
 NO_TOPIC = re.compile(r"removed: \S.*, no topic")
 SAME_BREAK = re.compile(r"removed: the same break as (?P<test>\S+)")
-RENAMED = re.compile(r" \(renamed on the base to (?P<test>\S+)\)$")
 
 
 @dataclass(frozen=True, slots=True)
@@ -132,12 +134,6 @@ def named_problem(named: dict[str, str | None], topics: int) -> str | None:
     return None
 
 
-def on_branch(line: Line) -> str:
-    """The id the branch holds for the line's test: the base's new id when it renamed it."""
-    renamed = RENAMED.search(line.verdict)
-    return line.test if renamed is None else renamed["test"]
-
-
 def problems_of(inventory: list[str], lines: list[Line], branch: set[str]) -> list[str]:
     """Each problem of the record against the inventory and the branch's tests."""
     topics = len(tomllib.loads(SETTINGS.read_text(encoding="utf-8"))["flow"]["topics"])
@@ -156,14 +152,18 @@ def problems_of(inventory: list[str], lines: list[Line], branch: set[str]) -> li
         why = form_problem(line.verdict, topics, kept)
         if why is not None:
             problems.append(f"{line.where}: {why}")
-        if line.verdict.startswith("kept:") and on_branch(line) not in branch:
+        if line.verdict.startswith("kept:") and line.test not in branch:
             problems.append(
-                f"{line.where}: kept, and the branch's tests/ has no {on_branch(line)}"
+                f"{line.where}: kept, and the branch's tests/ has no {line.test}"
             )
         if line.verdict.startswith("removed:") and line.test in branch:
             problems.append(
                 f"{line.where}: removed, and the branch's tests/ still has {line.test}"
             )
+    problems.extend(
+        f"{test}: on the branch, and no test of inventory.tsv"
+        for test in sorted(branch - listed)
+    )
     return problems
 
 

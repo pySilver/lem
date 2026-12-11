@@ -633,6 +633,30 @@ def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_comm
     assert not marker.exists()
 
 
+def test_a_stop_during_the_criteria_tests_keeps_the_run_stopped(
+    world: World, capsys: pytest.CaptureFixture[str], child: Children
+) -> None:
+    pid_file = world.folder / "criterion.pid"
+    script = f"echo $$ > {pid_file}; sleep 60\n"
+    committed(world, "tests/check.sh", script, "test: a slow one")
+    test = CriterionTest(command="sh tests/check.sh", files=("tests/check.sh",))
+    criteria_tests(world, test)
+    proc = running(world, child)
+    reached(
+        lambda: pid_file.is_file() and pid_file.read_text().strip(),
+        "the criterion's test",
+    )
+    child.own(pid_file)
+    assert checks(capsys, world, "--stop")["result"]["stopped"] is True
+    out, _ = proc.communicate(timeout=REACH)
+    assert proc.returncode == 1
+    assert '"code":"stopped"' in out
+    found = record_of(world)
+    assert found["landing"]["checked"]["outcome"] == "stopped"
+    assert found["journal"][-1]["outcome"] == "stopped"
+    assert not list(world.worktree.parent.glob(f"{SLUG}.red-*"))
+
+
 def test_a_file_untracked_before_the_checks_is_not_removed_and_start_refuses_it(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:
