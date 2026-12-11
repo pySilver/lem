@@ -9,6 +9,7 @@ on top. Each case it holds writes its level, its xdist worker and the count of w
 file `ran` beside the checkout, which `ran_levels` reads."""
 
 import os
+import re
 import select
 import shutil
 import subprocess
@@ -28,6 +29,11 @@ ENTRY_FILES = ("__main__.py", "conftest.py", "levels.py", "gates.py")
 # so that a scratch full run never waits for the real one that runs these cases.
 MACHINE_LOCK = 'FULL_LOCK = Path("/tmp/lem-full-run.lock")\n'
 TREE_LOCK = 'FULL_LOCK = Path(__file__).parent / "full-run.lock"\n'
+# A scratch's levels hold a case or two, so the suite's budgets say nothing of them: the
+# scratch's levels.py has none, so that no scratch run is over a budget, and the end of each
+# level's line is its time alone, which differs on each run (`untimed`).
+NO_BUDGETS = "\nBUDGETS = ()\n"
+TIMED = re.compile(r", in \d+ s, no budget$")
 PASSING = "def test_pass():\n    pass\n"
 # The lock file of `lem serial` in a scratch checkout, which the browser level of a full run and
 # the browser case files of a landing hold.
@@ -75,7 +81,7 @@ def scratch(work: Path, level: str = "unit", **files: str) -> Path:
         shutil.copy(TESTS / name, tests / name)
     text = (TESTS / "levels.py").read_text()
     assert text.count(MACHINE_LOCK) == 1, "levels.py names the machine's lock once"
-    (tests / "levels.py").write_text(text.replace(MACHINE_LOCK, TREE_LOCK))
+    (tests / "levels.py").write_text(text.replace(MACHINE_LOCK, TREE_LOCK) + NO_BUDGETS)
     shutil.copy(ROOT / "pyproject.toml", work / "pyproject.toml")
     (work / ".venv").symlink_to(ROOT / ".venv")
     for name, text in files.items():
@@ -202,6 +208,11 @@ def full_scratch(work: Path, files: dict[str, str], gate: str = PASSING) -> Path
         (tests / name).parent.mkdir(exist_ok=True)
         (tests / name).write_text(text)
     return tests
+
+
+def untimed(said: list[str]) -> list[str]:
+    """The lines of the levels a run printed, each without its time."""
+    return [TIMED.sub("", line) for line in said if line.startswith("level ")]
 
 
 def ran_levels(work: Path) -> list[list[str]]:
