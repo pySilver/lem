@@ -1,0 +1,153 @@
+# The new suite, area 13: the tests of the command line and the texts
+
+careful: yes, because the change writes the tests that guard how `lem` exits and what it prints, and a new test that cannot fail lowers the bar of every later landing, which reaches the owner's topic "A pull request says green when it should not: a check failed, a review found a must-fix, an acceptance criterion changed, or the bar went lower."
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 13 (C202 to C205, and X038) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `lem version` prints JSON with no envelope, and that test goes red when it prints `{"ok": true, ...}`.
+
+## How it works
+
+Each row of the list is one rule. A row becomes a case of the table test `cli`, or a test of its
+own, at the level the list names. A row that a test on the branch holds already is checked, not
+written again.
+
+```mermaid
+flowchart TD
+  A["A row of the list"] --> B{"Does a test on the branch hold it?"}
+  B -->|"yes"| C["The tester breaks the rule for a moment"]
+  B -->|"no"| D{"Its One test key"}
+  D -->|"cli"| E["One case of the table test cli"]
+  D -->|"a dash, or a single"| F["A test of its own"]
+  E --> C
+  F --> C
+  C --> G{"Does the test go red?"}
+  G -->|"no"| H["The test cannot fail: it is rewritten"]
+  G -->|"yes"| I["The code is put back"]
+```
+
+Today a command whose leaf returns an envelope that says "not ok" exits 0. The repair of task 2
+gives that envelope the exit of what it holds:
+
+1. A leaf returns `{"ok": false, "refusal": {"code": "moved", ...}}`.
+2. Today: `lem` prints it and exits 0, and a caller that reads the exit reads "done".
+3. After: `lem` prints it and exits 1, as for a refusal the leaf raises.
+4. An envelope that says "not ok" and holds no refusal and no fault is a fault: exit 3, with its
+   traceback in `lem.log`.
+
+## How it holds the load
+
+The approval's load: about 159 new test functions for the whole feature, and the six fast levels
+of a landing may take 1 to 2 minutes more than on main today (the list's unmeasured estimates).
+This part writes about 5 of the 159 by the list's part 6 method: one table test `cli` (C203,
+C204), one test of each leaf's help (C202), and one test of the `lem` lines in the texts (X038).
+C205 is held by the kept `tests/unit/texts/test_word_counts.py`. All are unit tests in one
+process: the leaves' help is Click's parse of each leaf, with no command run and no git (an
+unmeasured estimate of a second or two for the whole help test over the tree's leaves). The tester
+gives the time of the unit level of its files, as the test entry prints it; the full run of the
+feature's last criterion measures the whole.
+
+## Tasks
+
+The rows are those of the merged list, part 2 ("13 Command line and texts", C202 to C205) and
+part 3 (X038). The tester reads a row's rule in the code, and an old test at 2b0b24b0c
+(`git show 2b0b24b0c:tests/unit/cli/test_tree.py`) or on main (`git show
+origin/main:tests/unit/cli/test_tree.py`) where the rule or a helper to call the tree is not plain
+from the code. It copies no test of either file whole: each tests a tree with commands this branch
+does not have.
+
+A start: commit 20a1d4e22 (the local tag `archive/portable-lem` keeps it; Codex wrote it outside
+Lem, and no check or review ran on it) holds a test of each leaf's help, a test of a returned
+refusal or fault, and the repair of `src/lem/cli/output.py`; commit 3462e1fe9 holds
+`tests/unit/cli/test_agent_commands.py`, the X038 test that the ruff gate takes. The tester may
+take that file with `git -C WORKTREE checkout 3462e1fe9 -- tests/unit/cli/test_agent_commands.py`.
+Nothing of `tests/unit/cli/tree.json` in those commits is taken: its hunk is the command of
+another task.
+
+The rules of every task:
+
+- A test asserts the result's keys (an exit code, a refusal's code, an envelope's field, the keys
+  of a JSON document), never the words of a sentence: no test of a sentence, a layout detail or a
+  version number. Click's own text of a wrong call is no assertion; that it is on standard error,
+  with nothing on standard output, is.
+- A rule is tested where it acts: the cases of C202, C203 and C204 go through `lem.cli.lazy.main`
+  with the words of a call, so that a path that skips `output.py` goes red too.
+- Each new case is shown to fail: the tester breaks the case's rule in the code with the smallest
+  edit, runs that one case by its node id (`.venv/bin/python -I -B tests --level unit
+  FILE::TEST[CASE]`), sees it red, and puts the code back with `git -C WORKTREE checkout -- FILE`.
+  The break is a probe: no break is committed. The report lists each case with its node id, the
+  file and edit that broke it, the exact last line of the red run, and the line of pytest's output
+  that names the failed assertion of that case. A failure in setup, in collection or in another
+  case is no red. A case that stays green under the break is rewritten, never kept. Each case of
+  a table test has an id.
+- A case of task 2's rule goes red on the base with no break: that red is its proof, listed the
+  same way.
+- A row that a test on the branch holds already gets no new case: the tester breaks the row's
+  rule, runs that test, and names it for the row when it goes red.
+- The guards of `docs/rulings/history.md` stay by name, and no line of that file changes.
+- No fixed wait and no clock. The tester runs the unit level of the files it changes, never the
+  whole suite, and nothing else runs in the worktree while a run breaks a file.
+
+1. **The tree, its help, `lem version` and the texts.** Tests only (the tester, run 1).
+   - C202, a test of its own, parametrized over each leaf of the live tree (`lem.cli.lazy.ROOT`
+     and the verbs of each noun, never `tree.json`, so that a dead entry of `nouns.py` or of a
+     noun's `verbs.py` shows): `lem WORDS --help` exits 0, writes nothing on standard error, and
+     prints its usage on standard output. Break: an entry of a noun's verbs that names a module
+     that is not there.
+   - C203 and C204, one table test `cli`, its cases through `lem.cli.lazy.main`: a wrong call
+     (an option the leaf does not have) exits 2 with Click's error on standard error and nothing
+     on standard output; a leaf that raises a refusal exits 1 with an envelope whose refusal has
+     its code, why and fix; a leaf that raises any other error exits 3 with one line, and the log
+     of a home in `tmp_path` holds its traceback; a leaf that returns an envelope with a refusal
+     exits 1, one with a fault exits 3, and one that says "not ok" with neither exits 3, each
+     with the envelope it returned on standard output where it has one (C203's "never exits 0",
+     tests first for task 2: these three cases are red on the base); `lem version` prints one
+     JSON object whose keys are `root`, `version` and `commit`, with no `ok`, `result` or
+     `refusal` (C204; break: `src/lem/cli/version.py::shown` prints the same fields in an
+     `Envelope`).
+   - X038, `tests/unit/cli/test_agent_commands.py`: each `lem` line of `skills/**/*.md` and
+     `agents/*.md` parses against the tree. Break: a verb's name changed in one `lem` line of a
+     stage file. A line the test finds wrong on the branch today is a defect of that text: the
+     tester names it in its report, and the lead gives it to a builder; the test is not narrowed.
+   - C205, held by `tests/unit/texts/test_word_counts.py`
+     (`test_a_text_at_two_times_its_limit_passes`,
+     `test_a_text_one_word_past_two_times_its_limit_names_the_file_its_count_and_its_ceiling`,
+     `test_texts_at_two_times_the_total_pass`,
+     `test_texts_one_word_past_two_times_the_total_name_the_sum_and_its_ceiling`): break the
+     ceiling of `tests/words.py` from two times to one time, run those tests, and name the ones
+     that go red.
+   Serves criterion 1. Files: `tests/unit/cli/test_commands.py` (new),
+   `tests/unit/cli/test_agent_commands.py` (new).
+2. **A returned envelope that says "not ok" never exits 0.** Code, tests first: the three cases of
+   task 1 that return an envelope are red on the base and tell the builder what to make. The leaf's
+   returned envelope gets the exit of what it holds in `src/lem/cli/output.py::done`: 1 for a
+   refusal, 3 for a fault, and an envelope that says "not ok" with neither is a fault, chosen
+   before anything is printed, so that one call prints one envelope. The hunk of 20a1d4e22 in that
+   file is a start. Serves criterion 1. Files: `src/lem/cli/output.py`.
+
+## Decisions
+
+1. **Main's `tests/unit/cli/test_tree.py` stays off this branch.** It assumes main's tree:
+   main is 17 commits ahead of the feature's base (`git log --oneline HEAD..origin/main`,
+   2026-12-11), one of them "fewer commands" (54bb73703). The new tests go into new files, so the
+   feature's sync with main brings main's file in with no conflict. At that sync, the functions of
+   main's file that repeat C202 to C204 count or go by the feature's decision 12; the report names
+   them for the lead of the end. It rests on the feature's decision 12 and the commits above.
+2. **The repair of `output.py` is in a test task.** C203 says an envelope that says "not ok" never
+   exits 0, and `output.done` exits 0 for it today. The feature's decision 6 takes a row that fails
+   today as "test and repair". No command reaches that path today: `lem doctor` and `lem uninstall`
+   print their own not-ok envelope and exit through Click's `Exit(1)`, and `__main__`'s version
+   refusal writes its own and exits 1 (`src/lem/cli/doctor/command.py`,
+   `src/lem/cli/uninstall/report.py`, `src/lem/__main__.py`). So no person meets a change; the next
+   leaf that returns such an envelope exits by what it holds.
+3. **Proof by a break.** Each new test of a rule the branch keeps passes on the base, so the
+   landing's proof that a test fails on the base cannot show it; the break of each case stands in
+   for it, as the feature's decision 11 ("Break and show") took.
+
+## What it will not verify
+
+- That each leaf runs: C202 is its load and its help, and a leaf's own work is its area's test.
+- The texts' lines outside a `lem` call: X038 parses only the `lem` lines of the skills and the
+  agent files.
