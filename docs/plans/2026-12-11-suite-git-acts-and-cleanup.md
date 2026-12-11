@@ -128,7 +128,10 @@ none of them is a kept test (decision 4).
 3. **The rules of the acts, at the unit level** (C047, C048, C049, C050, C053, C054, C055, C059).
    A table test `invariants` over `lem.model.landing.invariants.protected`: each branch of the
    protected list is refused for a push, a delete and a merge; the base is refused for a push and
-   a delete and takes a merge (decision 5); a task's branch is refused for none. C048, through
+   a delete and takes a merge (decision 5); a base that the protected list names too is refused
+   for a merge as well (a part's base is its feature's branch, `bases.chosen`, which the owner
+   may protect, and `settings/checked.py: branch` refuses that overlap only for the project's
+   base): `feature/report-notes` as both; a task's branch is refused for none. C048, through
    the step itself, not the model alone: `lem.app.landing.propose.act` on the ports of
    `tests/fakes/ports.py` (`ModelGit`, `LocalForge`), with the picture its first check
    (`propose_picture.picture_ready`) reads made ready, for a task whose branch the rules protect
@@ -234,8 +237,8 @@ after the merge it runs at night and before a release only.
 5. **C047: the base takes Lem's merge through its pull request.** The row says the base is refused
    "for each act"; `invariants.protected` refuses the base for a push and a delete and lets the
    merge through its pull request, the one way a task lands (ruling "GitHub pull requests are the
-   one way to land"; `invariants.py`, H 2 and H 4). The test holds the code's rule. Undo: none
-   without a new ruling.
+   one way to land"; `invariants.py`, H 2 and H 4). The test holds the code's rule, with its
+   limit: a base the protected list also names takes no merge. Undo: none without a new ruling.
 6. **Two repairs of Lem's behavior in a part of tests.** The shape says this part changes no
    behavior; its approved criteria need two changes: criterion 2 names the sync's and the split's
    push, and C058's rule ("refuses ... a local commit") breaks on the base. Each goes in a
