@@ -16,7 +16,7 @@ that read) starts no pass: it goes to the repair builder of step 4 of `stages/la
 refusal of the checks does, and `lem land polish SLUG` runs again after it.
 `spawn-builder` with the brief at the end of `stages/land.md`, the job "the polish pass", and as its
 path that file. The builder looks for a short fixed list and nothing else, inside the task's own
-commits (`prompts/landing.md` has the list): a comment the change made false, a leftover, code that
+commits (`prompts/landing-polish.md` has the list): a comment the change made false, a leftover, code that
 works and reads badly, a document the change made false, and the defects outside the task that
 `report.md` and the interview's `outside.md` name, each by the bar of rule 6 of the builder's
 standing rules: one line of "Seen, not filed" when an open item names it, fixed in a commit of its

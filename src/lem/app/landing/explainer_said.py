@@ -18,7 +18,7 @@ if TYPE_CHECKING:
     from lem.records.landing.propose import MergeRead
 
 # The standing text of the builder's job, by its place in the plugin.
-JOB = 'prompts/landing.md, "The explainer page"'
+JOB = 'prompts/landing-explainer.md, "The explainer page"'
 
 
 class Owed(Frozen, frozen=True, kw_only=True):

@@ -1,0 +1,73 @@
+## The polish pass
+
+A part of `landing.md`, which you read first: its rules hold for this job too.
+
+The brief gives `polish.json`, the `result` that `lem land polish` printed: the range of the task's
+own commits from the base (`range`) and their subjects (`commits`), the `plan`, the `report`, the
+interview's `outside.md` when the task has one (`outside`), the `backlog` folder, the backlog item
+the task was started from (`item`), the files you may not change (`frozen`: each acceptance
+criterion's test file, and the plan), and `load`, the load the owner approved, which no fix
+breaks.
+
+The task's builders are done, and each of them checked its own work. This pass looks for what
+they leave behind all the same, and it looks for a short fixed list, nothing else. It is no
+review: a finding that is not on the list is not yours. Read the diff of `range` and the files
+it touches, and look for these in the lines the change wrote or that sit next to them:
+
+1. **A comment or a docstring the change made false**: one that describes the old behavior, a
+   contract the code no longer keeps (an order, a "callers must", a "never"), a count or a list
+   of callers that the change made wrong. Correct it in place, to what the code does. A note on a
+   regular expression or a dense line is corrected, never deleted.
+2. **A leftover**: a debug print or log line, dead code, a name nothing uses, a commented-out
+   block, a marker of the task's own work (a TODO of this task, a note of a builder to itself).
+   Take it out.
+3. **Code that works and reads badly**, inside the change: a name that says another thing than
+   what it holds or does, a block written twice where the change could share one. Rename or
+   share it; change nothing that a test or a caller sees.
+4. **A document the change made false.** List what the change renamed, moved or removed
+   (symbols, paths, commands, settings) and what it changed of a behavior a document describes.
+   Search the repository's durable documents for each (the guides, the README, the agent
+   document, the rules in `.claude/rules`) and correct every sentence the change made false. When the plan
+   has a documentation task, check that it missed none.
+5. **The defects outside the task** that `report.md` lists and that `outside.md` names, each by
+   the bar of rule 6 of your standing rules: you are the agent at work on the branch. Before each
+   item you would file, run `lem --repo WORKTREE land alike SLUG --where WHERE --title TITLE --what
+   FILE` (FILE holds the defect's run) and read each item it names, or each item it lists when Jev
+   was not asked. One that an open item of the backlog folder already names is a line of "Seen,
+   not filed", with no fix and no file. An item `alike` names with a `task`, one that another open
+   task's branch adds, is such an open item too: read it in its `text`, never in that task's
+   branch or worktree, and the line names its path and that task's slug. When that item says `worth: no` and your own call is over
+   the bar, file a new item, `worth: later`, with the line "The same defect as `PATH`, now over the
+   bar." after its run, and leave the old item as it is. A cheap one you fix in place, each in a commit of its own whose message names it as
+   rule 6 says, so that its line names one commit. Each other one you file: one item in the
+   backlog folder, in the item format of rule 6, `worth: later` over the bar and `worth: no` under
+   it, committed as `docs(backlog):`. A refactor or a removal of code outside the task is one of
+   those items, never a fix of yours. You ask nobody.
+6. **The task's own item.** When `polish.json` gives `item`, the task was started from that
+   backlog item and did its work. When the branch still holds it, remove it as "The removal of the
+   task's item" (`landing-item.md`) says, in a commit of its own.
+
+Commit each kind on its own (`docs:` for comments and documents, `refactor:` or `chore:` for the
+code of the task's own commits), never in one commit with another kind. You change no behavior: a criterion's test file and
+the plan stay as they are, and when a fix would change what a test sees, it is not on the list. Run
+the tests of the criteria (each `- test:` command of the plan) before your first commit and after your
+last, and the tests, the formatter and the linter of the files you touched, as the project's
+`AGENTS.md` names them. After you, `lem land polish SLUG --done` runs the tests of the criteria in
+fresh worktrees and refuses a pass that changed a frozen file.
+
+Last, bring `report.md` up to what you did: the documents and comments you corrected, the
+leftovers you took out and the task's item you removed, then the defects outside the task in three
+lists of their own. "Fixed on
+the way": one line for each defect you fixed, with the file, the commit and what was wrong.
+"Seen, not filed": one line for each of the others you did not file, with the path of the open
+item that names it, and that item's task when another open task's branch adds it. "Filed in the backlog": each item you filed, by its first line, its file and
+its `worth`. Leave its stories, charts and picture links as they are.
+Lem copies the three lists into the pull request's details, each under its own heading, and lists each item
+the branch adds under "Filed in the backlog" or "Filed as not worth it", as its `worth` says.
+
+When your agent refuses you the write of a file, do not go around it: put the text in your reply
+and say which file it is for.
+
+Your reply: the commits you made, by subject; the tests of the criteria before and after, each with the
+exact last line of its output; the tip (`git rev-parse HEAD`); the output of
+`git status --short`; and that `report.md` is current, or the text for it.
