@@ -132,9 +132,12 @@ later close of the same session follows carries nothing. The newest open on reco
    `src/lem/adapters/claude_talk.py` (or beside it). Tests first: the place rule takes facts and
    returns a line, and a red case tells the builder each branch.
 4. **The hooks find the task of a `here` session.** With no `LEM_TASK`, `hooks/where.py` finds
-   the task from `AGTERM_SESSION_ID`: the task of the checkout's state whose newest open is a
-   here open of that session that no later close of it follows, by the rule of task 1, read with
-   the standard library from each task's `session-acts.jsonl`. So the `session-start` hook writes
+   the task from `AGTERM_SESSION_ID` and `AGTERM_PANE`: the task of the checkout's state that
+   `log.carrier` gives as a here open of that session and that pane (task 1), read with the
+   standard library from each task's `session-acts.jsonl`. A Claude Code chat in the other pane
+   of the same session finds no task: it writes no line into the task's `sessions.jsonl`, so the
+   Inbox never takes its id for a reply, and gets no handoff after its compaction (plan talk,
+   question 4). So the `session-start` hook writes
    the line of a `/clear`, a compaction and a resume of his Claude Code session, and gives the
    task's record and handoff back after a compaction (`hooks/session.py`, `hooks/precompact.py`),
    and the version guard treats his session as the task's while the shape runs (`__main__.py`).
