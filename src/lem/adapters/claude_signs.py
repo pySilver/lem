@@ -4,9 +4,10 @@
 Its newest sign is the newest of its main thread and of each of its subagents
 (`ID/subagents/agent-*.jsonl` beside it, each with an `agent-*.meta.json` that is no
 transcript); its turn, the moment that turn ended, the plan limit that ended it and whether an
-API error ended it are its main thread's alone, since an interview's scout runs in the background
-while the session's turn has ended on its question to the owner. A shell command of the session
-runs when a direct child of its Claude Code process sources the shell's snapshot.
+API error or an interrupt ended it are its main thread's alone, since an interview's scout runs in
+the background while the session's turn has ended on its question to the owner. A shell command
+of the session runs when a direct child of its Claude Code process sources the shell's
+snapshot.
 
 When no process file of the transcript's folder names the session, when its pid is gone, or
 when the process table does not read, the transcript still gives its newest sign. With no
@@ -48,6 +49,7 @@ def signs_of(transcript: Transcript, table: claude_processes.Table) -> Signs:
         ended=newest.ended,
         limit=newest.limit,
         api_error=newest.api_error,
+        interrupted=newest.interrupted,
     )
 
 

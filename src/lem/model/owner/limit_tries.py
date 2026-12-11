@@ -5,21 +5,22 @@ of a waiting model, the panes that get the wake line now and the record the serv
 The waiting panes are the record's panes and the new ones, never only those whose newest turn
 shows the 429 now: a try's own wake makes the pane's turn run before the model answers. A pane
 enters when its newest turn is the plan limit; it leaves when a turn after its 429 ended with no
-limit and on no API error, whoever started it, or when its session is gone or no longer its
-task's newest. A pane the look did not reach stays as it is.
+limit, on no API error and with no interrupt, whoever started it, or when its session is gone or
+no longer its task's newest. A pane the look did not reach stays as it is.
 
 A try is one line to one pane. The first comes EVERY after the oldest 429 of the wait, each next
 one EVERY after the newest try, and a reply of a waiting model newer than the newest try (or
 else the newest 429) brings one at once; it goes to the pane whose own newest try, or else its
-429, is oldest, among those that run Claude Code and whose newest turn is the 429 or another API
-error. A try that a reply brings goes only to such a pane whose 429 names that reply's model or
-names none, so that a reply of one model never brings a try of a pane that waits for another;
-while the turn of a try runs, a reply in it, a tool call too, decides nothing, and no reply
-brings a try. A try worked when its pane's turn ended with no limit and on no API error: the
-wait then ends for the panes whose 429 names the model of that reply or names none, and each of
-them that is still at its 429 gets the line in the same look; the panes of another model wait
-on. A turn of a try that ended on the 429 again, or on another API error (a `server_error`),
-changes nothing but the time of the next try.
+429, is oldest, among those that run Claude Code and whose newest turn is the 429, another API
+error or an interrupt. A try that a reply brings goes only to such a pane whose 429 names that
+reply's model or names none, so that a reply of one model never brings a try of a pane that waits
+for another; while the turn of a try runs, a reply in it, a tool call too, decides nothing, and no
+reply brings a try. A try worked when its pane's turn ended with no limit, on no API error and
+with no interrupt: the wait then ends for the panes whose 429 names the model of that reply or
+names none, and each of them that is still at its 429 gets the line in the same look; the panes
+of another model wait on. A turn of a try that ended on the 429 again, on another API error (a
+`server_error`), or on an interrupt (the owner's Esc before the model answered, which says
+nothing of the limit), changes nothing but the time of the next try.
 """
 
 from dataclasses import dataclass
@@ -34,15 +35,18 @@ if TYPE_CHECKING:
 
     from lem.model.owner.limit_record import Key
 
-# A pane's newest turn as the look reads it: the 429; another API error; a turn that runs; one
-# that ended with no limit and no API error; signs that do not read; and a session that is gone,
-# that no longer carries its task, or that is no longer its task's newest.
-type State = Literal["limit", "failed", "runs", "ended", "unknown", "gone"]
+# A pane's newest turn as the look reads it: the 429; another API error; an interrupt; a turn
+# that runs; one that ended with no limit, no API error and no interrupt; signs that do not read;
+# and a session that is gone, that no longer carries its task, or that is no longer its task's
+# newest.
+type State = Literal[
+    "limit", "failed", "interrupted", "runs", "ended", "unknown", "gone"
+]
 type Fate = Literal["stays", "leaves", "worked"]
 type Fates = tuple[tuple[Waiting, Fate], ...]
 type Models = frozenset[str | None]
-# The newest turns a try may wake: the 429, and another API error.
-TRIABLE = frozenset(("limit", "failed"))
+# The newest turns a try may wake: the 429, another API error, and an interrupt.
+TRIABLE = frozenset(("limit", "failed", "interrupted"))
 
 
 class Looked(Frozen, frozen=True, kw_only=True):
@@ -152,7 +156,8 @@ def merged(wait: Wait, looked: tuple[Looked, ...], now: Moment) -> Merged:
 def fate(pane: Waiting, seen: Looked | None) -> Fate:
     """What becomes of a pane of the record: it stays when the look did not reach it; it leaves
     when its session is gone, or when a turn after its 429 ended well with no try of Lem's; a
-    try of Lem's worked when its turn ended well after it."""
+    try of Lem's worked when its turn ended well after it. An interrupt is no good end: the
+    pane stays."""
     if seen is None or seen.state not in {"gone", "ended"}:
         return "stays"
     if seen.state == "ended" and pane.tried is not None:
@@ -232,5 +237,5 @@ def brings(done: Merged, replied: Replied) -> bool:
 
 def triable(seen: Looked | None) -> bool:
     """Whether a try may send the pane its line: Claude Code runs in it, and its newest turn
-    is the 429 or another API error."""
+    is the 429, another API error or an interrupt."""
     return seen is not None and seen.claude and seen.state in TRIABLE

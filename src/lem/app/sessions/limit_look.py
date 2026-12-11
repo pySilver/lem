@@ -103,8 +103,9 @@ class Space:
         )
 
     def still(self, pane: Waiting) -> bool:
-        """Whether the pane is still its task's newest session, and still at its 429 or
-        another API error, by the record of the task's sessions and its signs read now."""
+        """Whether the pane is still its task's newest session, and still at its 429, another
+        API error or an interrupt, by the record of the task's sessions and its signs read
+        now."""
         newest = log.newest_open(log.read(self.here.folder(pane.task)))
         if newest is None or not log.same(newest.session, pane.session):
             return False
@@ -230,4 +231,6 @@ def state_of(read: signs.Read) -> State:
         return "runs"
     if read.limit is not None:
         return "limit"
+    if read.interrupted:
+        return "interrupted"
     return "failed" if read.api_error else "ended"

@@ -5,9 +5,9 @@ on `main`).
 
 A session that no longer carries its task (gone, or a shell its agent left) has no signs: `sign`,
 `turn`, `ended` (the moment its newest turn ended) and `limit` (the plan limit that ended it, with
-its moment and the model its words name) null, `shell`, `signs` and `api_error` (an API error
-ended its newest turn, the limit's or another) false. The terminal is asked
-only when a task has a session on record.
+its moment and the model its words name) null, `shell`, `signs`, `api_error` (an API error
+ended its newest turn, the limit's or another) and `interrupted` (an interrupt ended it) false.
+The terminal is asked only when a task has a session on record.
 
 `waits` is since when the session waits for the plan limit, and `next_try` the next try of that
 wait, null when it does not wait. The record of the wait (`store/plan_limit.py`) decides it for a
@@ -65,6 +65,7 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     ended: Moment | None
     limit: Limit | None
     api_error: bool = False
+    interrupted: bool = False
     waits: Moment | None = None
     next_try: Moment | None = None
 

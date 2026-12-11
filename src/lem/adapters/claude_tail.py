@@ -5,7 +5,8 @@ The newest records are at a transcript's end, and a long session's transcript ru
 megabytes, so the signs read it from its end, a block at a time, and stop at the first record
 that answers (`claude_turns`). The newest turn, the moment it ended and the plan limit that
 ended it come from the one record that decides the turn, in one read, with whether that record
-is an API error. A file that does not read gives no sign, no turn, no moment and no limit.
+is an API error and whether it is an interrupt. A file that does not read gives no sign, no turn,
+no moment and no limit.
 """
 
 from contextlib import closing, contextmanager
@@ -27,13 +28,15 @@ BLOCK = 65536
 class Newest(NamedTuple):
     """The session's newest turn: whether it runs or ended, None when no record decides; the
     moment it ended, None while it runs, when no record decides, or when the time of the record
-    that ended it does not read; the plan limit that ended it, None for any other end; and
-    whether the record that decides it is an API error, the limit's or another."""
+    that ended it does not read; the plan limit that ended it, None for any other end;
+    whether the record that decides it is an API error, the limit's or another; and whether it
+    is an interrupt."""
 
     turn: claude_turns.Turn | None = None
     ended: datetime | None = None
     limit: Limit | None = None
     api_error: bool = False
+    interrupted: bool = False
 
 
 def tail_lines(path: Path, block: int = BLOCK) -> Generator[bytes]:
@@ -81,12 +84,16 @@ def file_turn(path: Path) -> Newest:
 
 def newest_turn(records: Iterable[claude_transcript.Entry]) -> Newest:
     """The newest turn of `records`, newest first, the moment of the record that decides it
-    when that record says the turn ended, the plan limit that record stands for, and whether it
-    is an API error."""
+    when that record says the turn ended, the plan limit that record stands for, whether it is
+    an API error and whether it is an interrupt."""
     found = claude_turns.turn_of(records)
     if found is None:
         return Newest()
     ended = found.at if found.turn == "ended" else None
     return Newest(
-        turn=found.turn, ended=ended, limit=found.limit, api_error=found.api_error
+        turn=found.turn,
+        ended=ended,
+        limit=found.limit,
+        api_error=found.api_error,
+        interrupted=found.interrupted,
     )
