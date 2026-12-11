@@ -65,7 +65,7 @@ def test_criterion_2_the_interview_asks_careful_and_the_stop_first_with_lems_gue
     None
 ):
     first = part("flow.md", "1. **Interview, if needed.**", "Then the interview")
-    assert '"Careful (a talk on the plan before any code, and the full review' in first
+    assert '"Careful?" has the guess' in first
     assert (
         '"Stop after the plan for your read, or build?" has the guess stop after the plan'
         " when the request sets a design, else build" in first

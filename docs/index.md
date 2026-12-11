@@ -56,11 +56,11 @@ lem  The pull request is open. Green. The merge agent found nothing for you, and
 you  /lem the export holds the gift note of an order
 lem  feat: "an export holds the gift note". Standard track: an interview here now,
      then acceptance criteria for your yes.
-lem  Careful (a talk on the plan before any code, and the full review)? My guess: no.
-     Stop after the plan for your read, or build? My guess: build.
-     Brainstorm first, or the interview? My guess: brainstorm first.
+lem  Careful? Lem's guess: no
+     Stop after the plan for your read, or build? Lem's guess: build
+     Brainstorm first, or the interview? Lem's guess: brainstorm first
 you  interview
-lem  An order with two notes: both in one cell, with a semicolon? My guess: yes.
+lem  An order with two notes: both in one cell, with a semicolon? Lem's guess: yes
 you  yes
 lem  The acceptance criteria, which two personas read:
      1. Order 1042 with the note "for Ania" has that text in its row.
