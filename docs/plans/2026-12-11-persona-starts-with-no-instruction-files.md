@@ -71,10 +71,13 @@ would need a copy of the login file, which no agent of Lem makes.
      seat's line takes `-c project_doc_max_bytes=0`. Each output of the panel that carries a
      `codex` seat's answer, the card's persona line, `criteria-read.md`, `review.md`, and the
      answer the panel gives the lead "In the ladder" (a persona whose first seat is a `codex`
-     seat votes there, and the lead logs that vote with no card), says in one line that the private Codex instructions of the person who runs the panel
-     (`~/.codex/AGENTS.md`) still reached that seat, because Codex has no option to leave that
-     file out (criterion 3); the "Moderator" and "Review moderator" prompts of `messages.md`
-     carry that line. The practice scout stays as it is.
+     seat votes there, and the lead logs that vote with no card), says in one line that the
+     private Codex instructions of the person who runs the panel (`AGENTS.md` in Codex's home
+     folder, `~/.codex/AGENTS.md` unless `CODEX_HOME` names another) reach that seat when that
+     file exists, because Codex has no option to leave that file out (criterion 3). The line
+     claims no read: on an account with no such file it stays true, and the panel checks
+     nothing for it. The "Moderator" and "Review moderator" prompts of `messages.md` carry that
+     line. The practice scout stays as it is.
    - `skills/lem-panel/references/messages.md`: where a prompt names the agent of a `claude`
      seat, it names the persona agent.
    - `tests/unit/texts/word_limits.toml`: the new file's line, at its count of words.
