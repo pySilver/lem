@@ -135,6 +135,10 @@ class World(Frozen, frozen=True, kw_only=True):
     front: Slug | None = None
     feature: Feature | None = None
     explained: int | None = None
+    # The newest answered review's tip, or the tip of the landing's newest rebase, when git
+    # proves that the tip now is that tip with only the items Lem filed in this landing after it
+    # (`item_carry.filed`); `review_cover.covers` judges which of the two the review covers.
+    filed_items_from: Sha | None = None
 
     def items_from(self, tip: Sha) -> bool:
         """Whether the item-only history joins the checked tip to this tip."""

@@ -35,10 +35,11 @@ def covers(review: Reviewed, landing: Landing, world: World) -> bool:
         return True
     checked = landing.checked
     if checked is None or not world.items_from(checked.tip):
-        return False
+        return filed_since(review, landing, world)
     if review.tip in world.item_chain:
         return True
-    return review.tip == carry.source(landing, replace(world, tip=checked.tip))
+    carried = carry.source(landing, replace(world, tip=checked.tip))
+    return review.tip == carried or filed_since(review, landing, world)
 
 
 def covering(landing: Landing, world: World) -> Sha | None:
@@ -101,3 +102,14 @@ def gone_on(
     if review_due.silent_run(landing) >= review_due.SILENT_REVIEWS:
         return Held(why=f"{QUIET}: the review of the change")
     return None
+
+
+def filed_since(review: Reviewed, landing: Landing, world: World) -> bool:
+    """Whether git proved that the tip now is the review's tip, or the tip a clean rebase
+    carried it to (`carry.source`), with only the items Lem filed in this landing after it
+    (`World.filed_items_from`): a new run of the checks on those items keeps the cover."""
+    start = world.filed_items_from
+    if start is None:
+        return False
+    carried = carry.source(landing, replace(world, tip=start))
+    return review.tip in {start, carried}
