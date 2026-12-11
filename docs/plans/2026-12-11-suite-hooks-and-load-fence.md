@@ -173,11 +173,15 @@ any other.
      decision 1 a builder starts for task 3. Its change: `levels_of` raises TypeError for a
      `load` that is no table, as it does for `slots = "two"`, and the module's docstring ("on
      any failure, it prints nothing") then holds.
-   - X072: a table of shell lines and the line the fence offers, one row each (ids for each row):
-     a plain test run, `A=1` before it, a wrapper before it (`uv run`, `env`), two test runs
-     joined by `&&`, a test run after a pipe, and a line with no test run (None). Take the rows of
-     3c6f30c58 (`test_load_fence_inserts_one_prefix_at_each_test`) and add the rest. Red when
-     `fenced` puts the prefix once only, and when `test_start` drops the walk past the wrapper.
+   - X072: a table of shell lines and the line the fence offers, one row each (ids for each row),
+     with the one entry `pytest` in the team's `[checks] tests`: a plain test run, `A=1` before
+     it, each wrapper the fence reads past (`wrapper_words.py`: `env A=1`, `timeout 900`, `time
+     -p`) before it, two test runs joined by `&&`, a test run after a pipe, and a line with no
+     test run (None). `uv run` is no wrapper of the fence: `uv run pytest -q` gets no offer with
+     this entry (the reviewer's probe), so it is no row. Take the rows of 3c6f30c58
+     (`test_load_fence_inserts_one_prefix_at_each_test`) and add the rest. Red when `fenced`
+     puts the prefix once only, and when `test_start` drops the walk past the wrapper (the rows
+     of `timeout 900` and `time -p` then get None).
 4. **The request to Jev.** Serves criterion 1, rows C152 and C153. Tests first. File:
    `tests/unit/addons/flow/test_corrections.py`.
    - C152, the limit: two corrections whose requests are, by `judge_jev_wire.size_of`, exactly
