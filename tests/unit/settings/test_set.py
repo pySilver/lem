@@ -13,8 +13,8 @@ from fakes.command import lem
 from fakes.repo import RealRepo, run_git
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
-from lem.settings import edit, reading
-from lem.settings.places import LOCAL, Scope
+from lem.settings import edit, lines, reading
+from lem.settings.places import LOCAL, TEAM, Scope
 from lem.settings.write import Asked, set_setting
 from unit.settings.given import Given, given, slug
 
@@ -346,3 +346,82 @@ def test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line(
     assert (setup.home / "machine.toml").read_text() == (
         "[load]\nstart = 12\n\n[handoff]\ntokens = 200000\n"
     )
+
+
+# The owner's local file: a comment line of his, his other key, and a comment at its end.
+HIS = "# Mine, for this machine\n[seats]\nmerger = 'claude/opus:low'  # cheap merges\n"
+REVIEWER = 'reviewer = "codex/gpt-6.2-sol:high"\n'
+
+
+def test_a_set_keeps_the_owners_comments_and_other_keys_byte_for_byte(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path, local=HIS)
+    set_in(setup, "seats.reviewer", "codex/gpt-6.2-sol:high", Scope.local)
+    assert (setup.checkout / LOCAL).read_text() == HIS + REVIEWER
+
+
+def linked(setup: Given, target: Path) -> Path:
+    """The checkout's local file made a link to `target`."""
+    link = setup.checkout / LOCAL
+    link.symlink_to(target)
+    return link
+
+
+def test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path)
+    target = tmp_path / "dotfiles" / "lem.toml"
+    target.parent.mkdir()
+    target.write_text(HIS)
+    link = linked(setup, target)
+    set_in(setup, "seats.reviewer", "codex/gpt-6.2-sol:high", Scope.local)
+    assert link.readlink() == target
+    assert target.read_text() == HIS + REVIEWER
+
+
+def test_a_default_that_leaves_lems_line_alone_in_a_linked_file_keeps_the_link(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path)
+    target = tmp_path / "dotfiles" / "lem.toml"
+    target.parent.mkdir()
+    first = f"# {lines.first_line(Scope.local)}\n"
+    target.write_text(f"{first}[seats]\nreviewer = 'codex/a:high'\n")
+    link = linked(setup, target)
+    set_in(setup, "seats.reviewer", "default", Scope.local)
+    assert link.readlink() == target
+    assert target.read_text() == first
+
+
+@pytest.mark.parametrize("kind", ["broken", "loop"])
+def test_a_link_the_set_cannot_follow_is_refused_and_nothing_changes(
+    tmp_path: Path, kind: str
+) -> None:
+    setup = given(tmp_path)
+    away = tmp_path / "gone" / "lem.toml"
+    loop = setup.checkout / ".lem" / "loop.toml"
+    link = linked(setup, away if kind == "broken" else loop)
+    if kind == "loop":
+        loop.symlink_to(link)
+    before = link.readlink()
+    with pytest.raises(Refusal) as caught:
+        set_in(setup, "seats.reviewer", "codex/a:high", Scope.local)
+    assert caught.value.code == "settings-link"
+    assert link.readlink() == before
+    assert not away.parent.exists()
+    assert kind == "broken" or loop.readlink() == link
+
+
+def test_a_local_file_linked_to_the_teams_file_is_refused_and_the_team_keeps_its_bytes(
+    tmp_path: Path,
+) -> None:
+    team = "[seats]\nreviewer = 'claude/opus:high'\n"
+    setup = given(tmp_path, team=team)
+    link = linked(setup, setup.checkout / TEAM)
+    with pytest.raises(Refusal) as caught:
+        set_in(setup, "seats.reviewer", "codex/a:high", Scope.local)
+    assert caught.value.code == "settings-link"
+    assert link.readlink() == setup.checkout / TEAM
+    assert (setup.checkout / TEAM).read_text() == team
