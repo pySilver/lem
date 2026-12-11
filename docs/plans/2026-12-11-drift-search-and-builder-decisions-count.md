@@ -20,6 +20,7 @@ Size: full, because two texts of Lem change (the free hour and the retro) and th
    3. A task whose reports are gone (pruned after `state.keep_days`) shows "reports gone", never 0.
    - no test: a text for agents (step 2 and step 4 of the retro in `skills/lem/stages/learn.md`); the count reads reports and writes text, so it reaches no topic and no compatibility rule, and its test is a real retro, as AGENTS.md, "Checks", says
 4. The retro writes the numbers into its read beside its other counts, and one line of them reaches the owner in the retro's Inbox message, also from a retro that holds no proposal: "builder decisions the plan did not take: 23 in 9 tasks (gift-note-in-export 3, ...)".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/flow/test_told_line.py` in `tests/unit/addons/flow/test_told_line.py`
 5. Neither part adds a key to a record, a command, a skill, a step of a task or a touch of the owner's: the class and the two cites stand in the proposal's text, and the numbers in the read's text and the message. A retro record written after this change reads in the release before it.
    - no test: the form of the retro record (`DayRecord` and `Run` of `src/lem/addons/proposals/record.py`) does not change, and the numbers stand in the free text of `read`, so a test of it could not fail on the base (rule 5 of "The rules of a test"); the one new file the change writes, a told file of a retro with no proposal, is read by the readers of the release before in criterion 4's test
 
