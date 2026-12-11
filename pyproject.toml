@@ -304,7 +304,8 @@ unused-type-ignore = true
 # The layers of the design's part 2 (docs/plans/2026-11-25-lem-built-again.md): a package imports
 # only from the rows below it. A name in parentheses is held once its package exists. Names on one
 # row, joined by a colon, may import each other.
-# lem.hooks is no row: tests/unit/core/test_hooks_imports.py holds it to the standard library.
+# lem.hooks is no row: test_the_hooks_reach_no_writer_of_lems_home, in
+# tests/unit/addons/flow/test_corrections.py, holds it to the standard library.
 [tool.importlinter]
 root_package = "lem"
 
