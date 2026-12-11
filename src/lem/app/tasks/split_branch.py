@@ -10,6 +10,7 @@ another branch is refused with the git command that puts it on the feature's bra
 import shlex
 from typing import TYPE_CHECKING
 
+from lem.app import branch_writes
 from lem.app.tasks import heads, ports, worktree
 from lem.kernel.errors import Refusal
 from lem.ports.git_facts import GitRefused
@@ -37,13 +38,16 @@ class Branched(Frozen, frozen=True, kw_only=True):
 
 
 def pushed(workspace: Workspace, path: Path, branch: str) -> bool:
-    """Push the branch's tip to origin when origin has no such branch; whether it pushed."""
+    """Push the branch's tip to origin when origin has no such branch; whether it pushed.
+    A branch the settings read now protect is refused, and nothing is pushed
+    (`app/branch_writes.py`)."""
     git = ports.bound(workspace).git
     if git.remote_head(workspace.checkout, branch) is not None:
         return False
     tip = git.tip(workspace.checkout, heads.HEADS + branch)
     sent = None
     if tip is not None:
+        branch_writes.check(workspace.checkout, branch, "pushes")
         sent = git.push(path, branch, None, commit=tip)
     if sent is None or isinstance(sent, GitRefused):
         why = "git has no commit on it" if sent is None else sent.said

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.app import branch_writes
 from lem.app.landing import merge_lock
 from lem.app.tasks import sync_checks, sync_tip
 from lem.model.task import sync_stops
@@ -50,9 +51,11 @@ def published(sync: Sync, found: Synced, prior: Sha) -> Synced | None:
 
 def pushed(sync: Sync, found: Synced) -> Sha | GitRefused:
     """The push of the merge with a lease on origin's branch as the try found it, under the
-    workspace's merge lock."""
+    workspace's merge lock; refused, with nothing pushed, when the settings read now protect
+    the branch (`app/branch_writes.py`)."""
     place = sync.place
     with merge_lock.held(sync_checks.context_of(sync)):
+        branch_writes.check(sync.checkout, place.branch, "pushes")
         return sync.git.push(
             place.worktree, place.branch, found.before, commit=found.head
         )

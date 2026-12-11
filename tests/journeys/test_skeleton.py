@@ -7,6 +7,12 @@ killed there), and run on: `lem land next` names the cut step again from what gi
 show, the cut command runs again, and no effect is done twice (the forge's merge calls are
 counted, as trial R5 does).
 
+The owner keeps what is his through the landing's end (C062 of
+`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`): his own branch `owner-notes` at the
+task's tip with no worktree, and his own linked worktree on `owner-wip` at a commit of its own,
+stay where they were after the merge, `lem land merged` and the cleanup, and the main checkout
+follows origin's `main`.
+
 The ports are bound by the test (`wiring.bound` replaced): real git through `lem.adapters.
 git_cli`, and `LocalForge` over the repository's origin. The working directory is a temporary
 folder in no repository, so a call that forgot `--repo` touches nothing.
@@ -530,13 +536,39 @@ def assert_landed(world: World) -> None:
     assert world.acts.counted() == ONCE
 
 
+OWNER_NOTES = "owner-notes"
+OWNER_WIP = "owner-wip"
+
+
+def owner_worktree(world: World) -> tuple[Path, str]:
+    """The owner's own linked worktree beside the main checkout, on `owner-wip`, with a
+    commit of its own; its path and that commit."""
+    path = world.checkout.parent / OWNER_WIP
+    run_git(world.checkout, "worktree", "add", "--quiet", "-b", OWNER_WIP, str(path))
+    (path / "WIP.md").write_text("the owner's work in progress\n")
+    run_git(path, "add", "WIP.md")
+    run_git(path, "commit", "--quiet", "--message", "the owner's work in progress")
+    return path, run_git(path, "rev-parse", "HEAD")
+
+
+def branch_at(world: World, branch: str) -> str:
+    """The commit of the main checkout's `branch`, or an empty text when it is gone."""
+    return run_git(world.checkout, "branch", "--list", "--format=%(objectname)", branch)
+
+
 def test_a_fast_track_task_lands_and_each_step_is_the_due_one(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     world = made(tmp_path, monkeypatch)
+    wip, wip_commit = owner_worktree(world)
+    notes = ""
     for verb, step in JOURNEY:
         if verb is not None or world.task_folder.is_dir():
             assert due(capsys, world) == (verb or "none")
+        if verb == "merge" and not notes:
+            # At the tip the cleanup deletes the task's branch at, after the rebase.
+            run_git(world.checkout, "branch", OWNER_NOTES, BRANCH)
+            notes = branch_at(world, OWNER_NOTES)
         envelope = step(capsys, world)
         assert envelope["ok"] is True, envelope
         parses(envelope)
@@ -552,6 +584,11 @@ def test_a_fast_track_task_lands_and_each_step_is_the_due_one(
     assert after["ok"] is True
     assert after["result"]["by"] == "session"
     assert after["next"]["do"] == "done"
+    main = run_git(world.checkout, "rev-parse", "HEAD")
+    assert main == world.repo.head_of("main"), "the main checkout did not follow"
+    assert branch_at(world, OWNER_NOTES) == notes, "the owner's branch went"
+    assert (wip / "WIP.md").is_file(), "the owner's worktree went"
+    assert run_git(wip, "rev-parse", "HEAD") == wip_commit
     assert_landed(world)
     named = world.record()["landing"]["proposed"]["text"]
     text = (world.task_folder / named).read_text()
