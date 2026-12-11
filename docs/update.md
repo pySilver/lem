@@ -14,7 +14,7 @@ Then start a new session, which loads the new plugin and replaces the board serv
 shows no note about the update. Update the plugin in each repository: one board server serves
 them all. `lem doctor` shows each one you missed.
 
-With [Lem's plugin for Codex](codex.md), `lem doctor` also gives the
+With [Lem's plugin for Codex](install.md#set-up-codex), `lem doctor` also gives the
 line that installs the plugin of the new release in Codex.
 
 From the release after 0.4.2, the board server also replaces itself a few seconds after an

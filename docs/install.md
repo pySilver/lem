@@ -166,3 +166,41 @@ this.
 A task's worktree has no `.env` file or test database. Put the commands that make them in
 [`checks.setup`](settings.md#checks). Lem runs them again each time it brings new commits of the
 base into the worktree. Each command must be safe to run again.
+
+## Set up Codex
+
+Do these steps only for a job that runs on Codex
+([Codex as the agent of a task](codex.md)). `lem doctor` gives each step that is not done, with
+its line. Lem changes no file of your Codex settings.
+
+1. Install the `codex` program: `brew install --cask codex`.
+2. For a Codex session, planner, builder, tester or writer, let Codex run `lem`:
+
+    ```bash
+    mkdir -p ~/.codex/rules && printf '%s\n' 'prefix_rule(pattern=["lem"], decision="allow")' >> ~/.codex/rules/default.rules
+    ```
+
+3. For a Codex session or planner, install Lem's plugin for Codex. `VERSION` is the release that
+   `lem version` gives:
+
+    ```bash
+    codex plugin marketplace add pySilver/lem --ref vVERSION
+    codex plugin add lem@lem
+    ```
+
+4. Open `/hooks` in Codex, and trust Lem's three hooks: `SessionStart`, `UserPromptSubmit` and
+   `PreToolUse`. When `/plugins` shows Lem as off, turn it on there.
+5. For a Codex session, planner or reviewer, set up the Codex side of the
+   [mailbox-chat recipe](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup):
+   its `SessionStart` hook, trusted in `/hooks`, its rule that sends a reply, and the
+   `on message` hook of agterm.
+6. For a Codex session, install the revmux, backlog, mailbox-chat and
+   plannotator-visual-explainer skills. The first line installs the plugin of revmux for Codex.
+   The other lines put each skill in `~/.agents/skills`, where Codex reads it:
+
+    ```bash
+    codex plugin marketplace add umputun/revmux && codex plugin add revmux@revmux
+    mkdir -p ~/.agents/skills/backlog && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/backlog-picker/SKILL.md -o ~/.agents/skills/backlog/SKILL.md
+    mkdir -p ~/.agents/skills/mailbox-chat && curl -fsSL https://raw.githubusercontent.com/umputun/agterm/master/cookbook/two-agent-mailbox-chat/SKILL-codex.md -o ~/.agents/skills/mailbox-chat/SKILL.md
+    npx skills add backnotprop/plannotator/apps/skills/extra --global --agent codex --skill plannotator-visual-explainer --yes
+    ```

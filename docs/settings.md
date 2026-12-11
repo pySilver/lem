@@ -240,7 +240,7 @@ builder = "codex/gpt-6.2-sol:high"
 writer = "claude/opus:high"
 ```
 
-A Codex seat needs the parts of [Codex as the agent of a task](codex.md).
+A Codex seat needs the steps of [Set up Codex](install.md#set-up-codex).
 `lem seat show <task> builder` gives the agent, the model and the effort of the builder of a task,
 and where its seat comes from. In place of `builder`, the command also takes `session`,
 `planner`, `tester`, `writer`, `reviewer`, `merger` and `brainstorm`. With no line for the builder, the tester or the writer, Claude Code starts that
