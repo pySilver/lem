@@ -1,10 +1,12 @@
-"""Where the texts of Lem give a command line, and whether the tree takes it.
+"""Whether the tree takes a command line of Lem, and where the texts of Lem give one.
 
-Every `lem NOUN ...` in a code span of the skills (`skills/**/*.md`), the agents
-(`agents/*.md`), the guides and the rulings (`docs/**/*.md`, but `docs/plans/`, the work that
-built Lem, and `docs/backlog/`, its deferred items) and README.md, read against the shape of
-the tree (`shapes.py`). A complete line of a shell block is also parsed by Click itself
-(`parsing.py`), so a required option it leaves out is an old line too.
+`verdict` reads one `lem NOUN ...` line against the shape of the tree (`shapes.py`), and
+`parsing.py` parses a complete line with Click itself, so that a required option it leaves out
+is an old line too. `tests/journeys/test_skeleton.py` reads through both the next command that
+each envelope of a landing names. The scan of the texts for their lines (`texts`, `prose`,
+`spans`, `marked`: the code spans of `skills/**/*.md`, `agents/*.md`, `docs/**/*.md` but
+`docs/plans/` and `docs/backlog/`, and README.md) has no caller: no test reads the texts of Lem
+for their command lines or for the mark below.
 
 Where a command line is:
 
