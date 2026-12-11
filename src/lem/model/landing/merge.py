@@ -12,9 +12,10 @@ lock, before an intent goes on record, nor a tip that an earlier read called the
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
 of this one goes (`merge_front.py`), whoever asks, and its next step is the wait that names that
-task; the owner's own word refused for it stands, as his approval in the line. `branch.history` squashes the branch into one commit, or lands its
-own commits (a rebase on the forge). A feature is the owner's to merge, as one squashed commit,
-and not while an open pull request goes into its branch (`feature.py`).
+task; the owner's own word refused for it stands, as his approval in the line.
+`branch.history` squashes the branch into one commit, or lands its own commits (a rebase on the
+forge). A feature is the owner's to merge, as one squashed commit, and not while an open pull
+request goes into its branch (`feature.py`).
 """
 
 from typing import TYPE_CHECKING
