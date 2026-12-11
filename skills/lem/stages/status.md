@@ -77,8 +77,8 @@ session that opened it. When the server does not run, the board does not load, a
 
 A task opens on the board in its panel, also by `lem board --task SLUG`: its criteria, as the top
 of its plan has them, each with the tests that hold it and what the last check of those tests gave
-(`lem criteria show SLUG` prints the same), and for a task the merge agent read, its review first
-on the Overview.
+(`lem criteria show SLUG` prints the same), and for a task the merge agent read, its review on
+the Overview, first when it calls the owner and else after the card of the task's explainer pages.
 
 It has four views (keys T, W, B and A): "Tasks", each task in the column of who acts on it; "Waits
 for you", one row for each thing the owner does, as `lem waiting` gives them above; "Backlog", the

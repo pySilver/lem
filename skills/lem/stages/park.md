@@ -30,8 +30,8 @@ lem task resume SLUG
   its session opens as for a parked task, with the new slug. A dropped task with no breaker that waits, and no release stop of an older Lem, has
   no talk to go back to, and the command says that a new ask does it; a dropped task resumed once is not
   resumed again (the command names the task it went on in). Nor is a dropped task whose journal
-  `lem prune` folded into one summary entry past `state.keep_days`: its approved criteria, the
-  personas' read and its decisions went with it, so the command refuses before it makes
+  `lem prune` folded into one summary entry past `state.keep_days`: its handoff, the personas' read
+  and its decisions but the changes to its criteria went with it, so the command refuses before it makes
   anything, and its message ends with the line of the new ask, `/lem` and the dropped task's ask
   (`ask` in `lem task show SLUG`), which you give the owner. The plan comes with the branch under
   the old slug's name: `lem task plan-file SLUG-2` gives it as `found`, and `lem criteria show
