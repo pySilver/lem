@@ -74,27 +74,29 @@ The record is one folder in git beside this plan,
 
 ## How it holds the load
 
-1,667 functions in 22 folders go to five builders of 247 to 400 functions each, so that each
-reads its folders whole in one context. Each reads by file, and writes one line for each function
+1,667 functions in 22 folders go to the tester's one run 2, in five areas of 247 to 400 functions
+each (tasks 2 to 6), one after the other: it reads one area whole, writes that area's record file
+and commits it before it reads the next. It reads by file, and writes one line for each function
 it read. `check_record.py` shows that no function is missing and none has two lines, whatever a
-builder's reading missed. A base suite whose tests run through subclasses (card O9a) is one AST
+tester's reading missed. A base suite whose tests run through subclasses (card O9a) is one AST
 function, listed once with the subclasses that run it.
 
 ## Tasks
 
-Each task of this plan is a job on the tests, not a code task (question 2 of the plan talk). The
-plan has no code task, so the tester has no run 1 and no run 2 (`stages/build.md`, step 4 starts
-run 2 only for a code task "tests after" or a disputed test). Each brief replaces the line of
-`stages/build.md`, step 2, "it writes code only", with: "this is a job on the tests, as rule 3 of
-your standing rules names one: your work is the files under `tests/` and the record's folder that
-your task names; you remove tests by the record, you write no new test and no code under `src/`,
-and a test you put back comes from the base as it was (criterion 8)". Each criterion's line under
-it in the plan is `- no test: REASON`, with the check that holds it instead (`check_record.py`,
-`tests/unit/guides/test_rulings.py`, `breaks.md`, `measures.md`).
+Who does each task (question 2 of the plan talk, decision 15 of `lem decisions list`, by the
+gate on the ruling "On the standard track a tester, `lem-tester`, writes the tests, and a builder
+writes code only"): task 1 is a code task for one builder, "tests after", since its scripts are
+code. Tasks 2 to 7 are the tester's run 2, one run of one agent, in that order; its brief names
+them, their criteria and the builder's report of task 1. Rule 7 of the tester's rules makes each
+removal its act, with its reason under `## The bar`. The tester changes no file of the
+application: each deliberate break of task 7 is reverted before any commit, and a comment under
+`src/` that names a removed test goes into its report for the polish pass (decision 5). Each
+criterion's line under it in the plan is `- no test: REASON`, with the check that holds it
+instead (`check_record.py`, `tests/unit/guides/test_rulings.py`, `breaks.md`, `measures.md`).
 
 1. **The inventory, the base's measures and the backlog item.** Criteria 1 (the record's form), 10
-   (the base half) and 11. No tester run: its criteria are held by the record, the measures and
-   the item, and no test fails on the base for them. Files: `inventory.py`, `inventory.tsv`,
+   (the base half) and 11. Tests after: its criteria are held by the record, the measures and
+   the item, and its run 2 is the cut of tasks 2 to 7. Files: `inventory.py`, `inventory.tsv`,
    `check_record.py`, `shared.tsv`, `measures.md` of the record's folder, and one new item in
    `docs/backlog/`.
    - `shared.tsv` (question 3 of the plan talk): each file under `tests/` that a file of another
@@ -117,25 +119,25 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
    - The backlog item: the later read of `feature/new-suite-from-the-merged-list` by the same
      lens, after the suite's last part lands; it names the queued task `suite-tests-read-by-the-lens`,
      which holds that read.
-   - No other builder runs while it measures.
-2. **The cut of `tests/unit/landing/`** (400 functions). Criteria 1 to 6, 9 and 12. No tester run,
-   for the reason of task 1. Files: `tests/unit/landing/**`, `record/unit-landing.tsv`.
+   - No other agent of the task runs while it measures.
+2. **The cut of `tests/unit/landing/`** (400 functions). Criteria 1 to 6, 9 and 12. The tester's run 2.
+   Files: `tests/unit/landing/**`, `record/unit-landing.tsv`.
 3. **The cut of the levels `model`, `histories`, `contract`, `journeys`, `browser`, `hooks`,
-   `release` and `gates`** (338 functions). Criteria 1 to 6, 9 and 12. No tester run, for the
-   reason of task 1. Files: `tests/model/**`, `tests/histories/**`, `tests/contract/**`,
+   `release` and `gates`** (338 functions). Criteria 1 to 6, 9 and 12. The tester's run 2. Files:
+   `tests/model/**`, `tests/histories/**`, `tests/contract/**`,
    `tests/journeys/**`, `tests/browser/**`, `tests/hooks/**`, `tests/release/**`,
    `tests/gates.py`, `record/levels.tsv`.
 4. **The cut of `tests/unit/task/`, `owner/`, `criteria/`, `asks/` and `sessions/`** (375
-   functions). Criteria 1 to 6, 9 and 12. No tester run, for the reason of task 1. Files: those
+   functions). Criteria 1 to 6, 9 and 12. The tester's run 2. Files: those
    folders, `record/unit-task-owner.tsv`.
 5. **The cut of `tests/unit/settings/`, `addons/`, `core/` and `cli/`** (307 functions). Criteria 1
-   to 6, 9 and 12. No tester run, for the reason of task 1. Files: those folders,
+   to 6, 9 and 12. The tester's run 2. Files: those folders,
    `record/unit-settings-addons.tsv`.
 6. **The cut of `tests/unit/board/`, `scan/`, `guides/`, `texts/` and `plannotator/`** (247
-   functions). Criteria 1 to 6, 9 and 12. No tester run, for the reason of task 1. Files: those
+   functions). Criteria 1 to 6, 9 and 12. The tester's run 2. Files: those
    folders, `record/unit-board-guides.tsv`.
 7. **The shared helpers, the deliberate breaks, the mutants and the branch's measures.** Criteria
-   1, 7, 8, 10 and 12. No tester run, for the reason of task 1. Files: `tests/fakes/**`,
+   1, 7, 8, 10 and 12. The tester's run 2. Files: `tests/fakes/**`,
    `tests/fixtures/**`, `tests/conftest.py` and the modules at the root of `tests/`, a test of
    the base put back by criterion 8, `breaks.md`, `mutants.md`, `measures.md`. A break under
    `src/`, `skills/` or `agents/`, or of a file of the plugin, is reverted before its commit.
@@ -167,25 +169,32 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
      reads the review, not in the reviewer's text (card O13a).
    - A part for which no kept test fails: the same break runs once more on the base's tests, in a
      throwaway worktree of the base commit with the same change laid over it (question 4 of the
-     plan talk). The cases that fail there, by pytest's node ids and not by the record's AST
-     rows, decide. A failed node of the base is lost coverage: the function that runs it comes
+     plan talk). That selection runs on the base clean first, with no break (decision 14 of `lem
+     decisions list`, by the gate). Only a node that passes clean and fails with the break
+     counts, by pytest's node ids and not by the record's AST rows; a run with a collection
+     problem or a fault of the machine (no Chromium) gives no answer, and runs again once the
+     fault is put right. Such a node of the base is lost coverage: the function that runs it comes
      back from the base, as a case that runs (a function of a base suite with the subclass that
      runs it, card O9a; a method with its class), its line in the record becomes `kept`, and the
-     break runs again on the branch until a kept test fails (criterion 8). No node of the base
-     fails: the part is named in `breaks.md` as not guarded, with the base's run as its proof,
+     break runs again on the branch until a kept test fails (criterion 8). No such node: the
+     part is named in `breaks.md` as not guarded, with the base's run as its proof,
      and gets no new test.
    - One mutation run of `src/lem/model/landing` with `mutmut` as `pyproject.toml` sets it, and
      each mutant that lives written into `mutants.md` (card O6a): each one mutmut calls
-     `survived`, and each one it calls `no tests`, which no kept test reaches at all (question 10
-     of the plan talk). `mutants.md` lists the two kinds apart, with their counts.
-   - The branch half of `measures.md`, by the method of task 1, while no other builder runs.
+     `survived`, and each one it calls `no tests`, which no test of the mutation run's selection
+     (`tests/unit/landing`, `tests/model`, `tests/histories`) reaches (question 10 of the plan
+     talk, decision 13 of `lem decisions list`, by the gate). `mutants.md` lists the two kinds apart, with their counts.
+   - The branch half of `measures.md`, by the method of task 1, while no other agent of the task
+     runs.
 
 The landing writes the pull request's notes from `report.md` and the review
 (`stages/land.md`, step 6), and reads no file of the record by itself (question 11 of the plan
 talk). So the lead's `report.md`, after task 7, carries what the criteria ask the pull request to
 give:
 
-- under "what the owner gets": the record's folder by its path (criterion 1), the table of
+- under "the tests", which `stages/land.md`, step 6, copies into `notes.md` as `## The tests`
+  (decision 12 of `lem decisions list`, by the gate), beside the removed cases: the record's
+  folder by its path (criterion 1), the table of
   `measures.md`, base and branch, each line with its command (criterion 10), and the list of
   `breaks.md`, each break with its topic and part, its file and line, and the test that failed,
   then each part and screen named as not guarded (criteria 7 and 8, cards O1a and O19a);
@@ -198,9 +207,8 @@ give:
   `docs/backlog/` beyond the item of criterion 11, which the pull request lists under
   `## Filed in the backlog` by itself. The line names them as the ones a later commit removes.
 
-Tasks 2 to 6 run at one moment: each touches only its own folders and its own record file.
-Each runs ruff and pyrefly on its own paths only, since another's half-done cut may break a run
-over the whole checkout; task 7 runs the gates whole.
+The tester's run 2 takes tasks 2 to 6 one after the other, each area's record file and its
+commit before the next, with ruff and pyrefly on that area's paths; task 7 runs the gates whole.
 
 ## What each cut task holds to
 
@@ -221,7 +229,7 @@ over the whole checkout; task 7 runs the gates whole.
   last case is picked the same way, after the rest of its lines. A screen of the ten with no case on the base is named in `breaks.md`
   as not guarded, with no new test (cards O1a, O19a): the done view and the Checks tab.
 - Each level keeps at least one case (criterion 5); the release level keeps its 2 tests.
-- Two kept tests that a builder finds to catch the same break: one stays, and the other goes with
+- Two kept tests that the tester finds to catch the same break: one stays, and the other goes with
   `removed: the same break as TEST` (criterion 6).
 - A helper inside the task's folders (a `conftest.py`, a `given.py`) goes when no kept test uses
   it, and stays when one does. A shared helper (`tests/fakes/`, `tests/fixtures/`,
@@ -234,11 +242,11 @@ over the whole checkout; task 7 runs the gates whole.
   removes those that go, but keeps the file and each name that `shared.tsv` lists for it; task 7
   removes such a file or name when no kept test imports it and nothing reads it by its path.
 - A comment under `src/`, in `pyproject.toml` or in `skills/lem/assets/lem.css` that names a
-  removed test as the holder of a rule is changed in the same commit (card O3a); nothing else
-  under `src/` changes.
-- The builder's report gives one line for each file it cut, `- PATH: REASON`, the reason in a
-  few words with the record's file named (card O4a). The lead puts those lines under `## The
-  bar`.
+  removed test as the holder of a rule goes into the tester's report as a sentence its cut made
+  false, with its file and line (card O3a, decision 5); nothing under `src/` changes in its run.
+- The tester's report gives one line for each file it cut, `- PATH: REASON`, the reason in a
+  few words with the record's file named (card O4a), and commits those lines under `## The bar`
+  with the removal (rule 7 of the tester's rules).
 - It runs the remaining tests of its folders through `lem fence --`, and ruff and pyrefly on its
   paths.
 
@@ -258,17 +266,19 @@ over the whole checkout; task 7 runs the gates whole.
    and remove each that reaches none.
 2. **The record is in git beside this plan**, so that the pull request links it and it stays after
    the worktree goes. Undo: remove the folder; the plan's `## The bar` keeps one line per file.
-3. **The five cuts run at one moment**, on disjoint folders. A file of a folder that another
-   folder imports, or that code reads by its path, is task 7's to remove (`shared.tsv`,
-   question 3 of the plan talk): its owner is the task that sees every kept test. Undo: none
-   needed; the commits are by path.
+3. **The five cuts run one after the other**, in the tester's one run 2 (question 2 of the plan
+   talk). A file of a folder that another folder imports, or that code reads by its path, is
+   task 7's to remove (`shared.tsv`, question 3 of the plan talk): its owner is the task that
+   sees every kept test. Undo: none needed; the commits are by path.
 4. **The measures of criterion 10 run every level twice**, on the base in task 1 and on the branch
-   in task 7. This is the one place where a builder runs the whole suite, because the criterion
-   asks for the time of each level. Undo: none; it changes no file of the suite.
+   in task 7. This is the one place where an agent of the task runs the whole suite, because the
+   criterion asks for the time of each level. Undo: none; it changes no file of the suite.
 5. **A comment under `src/` that names a removed test changes (card O3a)**, though criterion 7
    says that the branch changes no file under `src/`. His yes kept card O3a, and the criterion's
-   clause is about the deliberate breaks, which are all reverted. Undo: revert those comment lines
-   and list them as defects outside the task (card O3b).
+   clause is about the deliberate breaks, which are all reverted. The tester writes no file of the
+   application (question 2 of the plan talk), so its report names each such comment, and the
+   landing's polish pass, whose list holds "a comment made false", changes it. Undo: revert those
+   comment lines and list them as defects outside the task (card O3b).
 6. **The case of criterion 7 is built as written**: `bar.reasons` reads a lowered bar with no
    reason, which is what a deleted test is in the review's list, as green. Card O5a's case
    is a second break of the same part. Read in `src/lem/model/landing/bar.py`, `reasons`.
@@ -284,12 +294,20 @@ over the whole checkout; task 7 runs the gates whole.
      not hold reads as green. The guard fails on it (`SKIPPED` has `holds=False`).
 7. **The extra kept lines** `kept: main screen NAME` (card O7a) and `kept: the one case of level
    NAME` (criterion 5) are forms of the record beside the four of criterion 1.
+8. **The tester makes the deliberate breaks of task 7**, where criterion 7's case says "a
+   builder" (question 2 of the plan talk). The tester is started as a builder is
+   (`spawn-builder`) and keeps the builder's standing rules that its file names; the rule of criterion 7 (a
+   break that a kept test fails, reverted, listed in the pull request) does not change. Its rule
+   "you change no file of the application" holds by commit: each break is reverted before any
+   commit, so no commit of the tester changes a file under `src/`, `skills/`, `agents/` or the
+   plugin's. Undo: a builder takes task 7's breaks, the mutants and the branch's measures after
+   the tester's run 2.
 
 ## What it will not verify
 
 - That each removed test guards nothing: the breaks check the kept tests, one break for each part
   of a topic, and not every defect a removed test could have caught.
-- Two tests of two plan tasks that catch the same break: each builder reads its own folders.
+- Two tests of two areas that catch the same break: the tester reads one area at a time.
 - The tests that `feature/new-suite-from-the-merged-list` and its part branches add: the task
   `suite-tests-read-by-the-lens` reads them after the suite lands.
 - Times taken at two moments of the machine's load: both runs start below the load gate, and
