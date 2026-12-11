@@ -65,3 +65,40 @@ The page reads three documents of the task (`task.md`, `merge-review.md`, and `c
 
 - The page of a task that ended more than 30 days ago on the live board: no ended task is older than 30 days yet (the scout's `find -maxdepth 1 -mtime +30`, 2026-12-11). Task 1's case holds the rule, and the page reads the same files.
 - How the owner likes the look: the pictures at five widths go to the pull request's review, and the look is his to judge at the merge.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, GPT 6.2 Sol at high effort (its status line), on the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. It sat alone. Another family than the defender's.
+- The defender: Claude Code, Opus 5.5 at high effort (its status line).
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **The criteria after a change recorded after the approval.** Settled. Retention cleared the `CriterionChanged` decisions, so the page and the contract (`src/lem/model/decisions/changes.py`, `changes_of`; `src/lem/model/criteria/contract.py`, `mark`) lost the added and changed criteria. Repaired in 4d952d43a: `cleared` keeps those changes, and the page shows `changes_of(task).expected`. The reviewer's hold on the repair (a change keeps the number of a decision the cut drops) was refuted: the merge commit's text lists every dropped decision (`rules.py`, `cleared`), and b46ed31d9 lists decision 39 and cites it on its changes. The count in task 1 is wrong: 15 landed tasks have changes to the newest approval, not 2 (both sides' scans of the main checkout's records, 2026-12-11). Settled by the two, not checked by the review.
+2. **The verdict band's words against the merge decision of now.** A design choice. Repaired in a1fe7edae (the plain words come from the record: the Overview's head for an open task, `landing.merged.by` for a landed one, none for the rest; with no counted read, "the review is of an earlier tip" and no words of action). The reviewer's hold: when only the base moved under a `merge` read, `kept_read.counts` gives None for the same tip, so "earlier tip" gives a wrong reason (`src/lem/model/landing/kept_read.py`, `counts`, `kept`). The defender's position: no wrong action is shown, since the band shows none, as the Overview shows no card. Step 5 of the plan stage takes it.
+3. **What the board reads for each view of the tab.** Settled. `previews.read` read only the shown file on the tab and `titles_of` read titles for the Overview only. Repaired in 1a541abd0: tasks 2 and 3 name the reads of the page, the list and a named file (`src/lem/board/views/previews.py`, `src/lem/board/views/explainer_titles.py`, `src/lem/board/pages/viewer.py`). Settled by the two, not checked by the review.
+4. **The strip's facts.** Settled. The first colon of the sample's "Review round 2" item is in "Load: none.", and a moved base adds `- SHORT SUBJECT: WHY` items. Repaired in b552fa54a: a label only of four words or fewer with no full stop, any other item whole, the moved commits in a list of their own. Settled by the two, not checked by the review.
+5. **"The files" of a shown file, and the evidence of criterion 3.** Settled. `av-back` (`src/lem/board/templates/task/artifacts.html`) pointed at the tab's root, which becomes the page. Repaired in 0cceeb93f: it opens the list, and the builder walks the trip with pictures. Settled by the two, not checked by the review.
+6. **The count of the sample: "All 155 files" or 153.** A design choice. The defender's position: O9a of `cards.md` names this click and both results ("153, not 155"), and the owner approved it with the criteria (decision 7). The reviewer's position: criteria 1 and 3 say "All 155 files", and decision 7 takes the reads only where the text leaves the way open (`task.json`, decision 7). Step 5 of the plan stage takes it.
+7. **The link to the whole text of a document over the read limit.** A design choice. Repaired in 81844d76d: such a document links to its entry on the list, which names its path; no address serves a Markdown file's text (`src/lem/board/taskfiles.py`, `raw`). The reviewer's hold: O11a promises a link to the whole file. The defender's position: the input does not occur (the largest of the three documents is 8,754 bytes, 2026-12-11; the limit is 300,000), so a route is refused as unpriced. Step 5 of the plan stage takes it.
+8. **The request of a task with an ask and no `task.md`.** Settled. Repaired in e46c54e03: the ask from the record, the line "No task.md yet" in the outcome's place (`suite-task-record`), and the probe counts the two apart. Settled by the two, not checked by the review.
+9. **The words of what went, against what the task still holds.** A design choice. Repaired in 5a014b3a9: the words follow the record (with an approval, the criteria show on Artifacts; with none, today's words). The reviewer's hold, a layer over O13a: today's words name "their approval" for a dropped task with a draft and no approval (`another-round-on-a-current-tip-ends`), whose kept draft now shows on Artifacts. The defender gave no refutation. Step 5 of the plan stage takes it.
+
+Mechanisms the repairs added, with the decision each sits on:
+
+- Retention keeps the `CriterionChanged` decisions (question 1): sits on the decision that retention keeps the approved criteria, which rests on criterion 7 and O2a (decision 7). The reviewer: at the cause.
+- The band's plain words from the record (question 2): sits on Lem's read 1a (decision 7). The reviewer: at the cause, then held on its words.
+- The three views' reads (question 3), the strip's label rule (question 4): the reviewer: at the cause.
+- The words of what went per record (question 9): sits on O13a (decision 7). The reviewer: a layer over O13a, which has a cite, so it stays.
+
+Raised after the first turn and not argued: none.
+
+Refused as unpriced: a route that serves the whole text of a Markdown file of the task (question 7): no document of the three comes near the read limit.
+
+What changed in the plan, by task:
+
+- Task 1: retention keeps the criterion changes, and the test case holds `changes_of` before and after the cut (question 1); the words of what went follow the record (question 9).
+- Task 2: the criteria as the contract holds them (question 1); the band's words from the record (question 2); the reads of each view (question 3); the strip's rule (question 4); the link of a document over the limit (question 7); the request with no `task.md`, and the probe's counts (question 8).
+- Task 3: the page replaces `first_of` in `tab.py` and `previews.py`, and the viewer tells the three views apart (question 3); "The files" opens the list, and the builder walks the trip (question 5).
+- "How it holds the load": the link of a document over the limit (question 7).
