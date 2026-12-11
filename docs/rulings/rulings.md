@@ -268,6 +268,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   records how many approved tasks wait at each merge. (2026-11-25, 2026-11-30, 2026-12-01)
 - **A merge that is the owner's stays his when origin's base moves: his row and his Inbox question
   stay, and no fresh read of the merge agent runs for it.** (2026-12-03, 2026-12-05)
+- **"A page with no code": his merge page gives each criterion with what proves it, each decision
+  taken for him and what is still open, with the files in one closed fold.** A code finding reaches
+  him as what a person would meet, and the merge agent stays his reader of the code; on a second
+  look, what changed since his last look comes first. (2026-12-08)
 - **A larger feature is a branch of its own, kept in sync with the base, and each step of it lands
   there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
   feature flags and no other machinery: one pull request takes the branch to the base at the end, so

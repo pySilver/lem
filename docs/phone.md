@@ -66,8 +66,9 @@ Your phone opens it through its Tailscale address. With no such address, Lem sti
   moved after the checks, the last line of the question tells this, with what the merge agent
   says about the move. The message attaches the merge agent's review. When a reason tells you to
   read the document of an event, the message attaches that document too. It also attaches the explainer page,
-  which a builder makes before the pull request opens. The page has a short summary, the reason, a
-  tour of the files, a map of the risk and where to look. Each Before and After pair of the task's pictures shows side by side in the question, and
+  which a builder makes before the pull request opens. The page shows no code, and the question
+  gives the decisions that were taken for you
+  ([A merge that is yours](when-lem-needs-you.md#a-merge-that-is-yours)). Each Before and After pair of the task's pictures shows side by side in the question, and
   the other pictures show under it. For each part that cannot go, a `Missing:` line tells why,
   and the question goes all the same. Your answer approves the commit that the question names.
   [The merge rules](merge.md#merge-it) say when that approval can carry.
