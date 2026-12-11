@@ -73,8 +73,11 @@ flowchart TD
    `must` of another defect stand in for a file, and the stop leaves that file out. A stop that
    0.4.28 recorded keeps its own `must` list, one for each test, and files it as it is. A file of one entry keeps the words and the key
    facts of today, so that an approval of the owner over such a bar still stands.
-2. **The body's size before the send** (criteria 5, 6). Tests first: criterion 5 is a body built
-   from a record, and criterion 6 a refusal before a port call that a fake forge shows. Find the
+2. **The body's size before the send** (criteria 5, 6). Tests first: criterion 5 is the
+   propose step run on a made-up record of 1,667 lowered bars in 168 files with a fake forge,
+   which shows the body under the limit reach `open_pull`, so that a gate that refuses every
+   body fails it (plan talk, question 4); criterion 6 is the same run with a body over the
+   limit, which shows the refusal and no call of the fake forge's sends. Find the
    one place where the propose step hands the body to the forge
    (`src/lem/adapters/forge_gh_pulls.py` is the adapter; the call is in `src/lem/app/landing/`),
    and refuse there, with the body's size, the limit and the part of the body with the most
