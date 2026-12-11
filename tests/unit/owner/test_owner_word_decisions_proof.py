@@ -165,8 +165,8 @@ def test_criterion_9_lems_line_for_his_own_words_on_a_page_takes_them(
     launched(made)
     fake = pages.pages()
     mac = pages.mac_of(fake, pages.tree(), tmp_path)
-    world.put_ask(
-        made.checkout, fake, world.ask_file(tmp_path / "drafts", world.TWO_ASK)
+    world.session_page(
+        made.checkout, world.ask_file(tmp_path / "drafts", world.TWO_ASK)
     )
     ask = world.ask_of(made.checkout)
     fake.annotate_ends["page"] = Annotated(
