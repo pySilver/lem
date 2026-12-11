@@ -125,6 +125,13 @@ The rules of every task:
      `agents/*.md` parses against the tree. Break: a verb's name changed in one `lem` line of a
      stage file. A line the test finds wrong on the branch today is a defect of that text: the
      tester names it in its report, and the lead gives it to a builder; the test is not narrowed.
+     A line the test finds wrong that the tree takes is a defect of the reader, not of the text:
+     `tests/unit/cli/reading.py::verdict` reads `lem jev --help` as `lem jev ask` with no
+     argument and rejects it, while `LazyGroup.parse_args` keeps `--help` at the group and the
+     call exits 0 (read with the branch's reader, 2026-12-11; no text of `skills/` or `agents/`
+     holds such a line today). The tester tells the two apart by the call itself: a line whose
+     `lem WORDS` the tree runs with no exit 2 is taken, and the tester repairs `reading.py` or
+     `parsing.py` for it, never the text.
    - C205, held by `tests/unit/texts/test_word_counts.py`
      (`test_a_text_at_two_times_its_limit_passes`,
      `test_a_text_one_word_past_two_times_its_limit_names_the_file_its_count_and_its_ceiling`,
@@ -174,3 +181,9 @@ The rules of every task:
 - That each leaf runs: C202 is its load and its help, and a leaf's own work is its area's test.
 - The texts' lines outside a `lem` call: X038 parses only the `lem` lines of the skills and the
   agent files.
+- A second call on one line: the reader stops at a `;`, `&`, `|`, `<` or `>` outside quotes
+  (`tests/unit/cli/reading.py`, its docstring), so `lem version && lem versoin` passes X038
+  (read with the branch's reader, 2026-12-11). No line of `skills/` or `agents/` starts with
+  `lem` and chains a second call today, and the harness tells an agent to run each `lem` call
+  alone (`skills/lem/harness/claude-code.md`, "lem"); a stale call there exits 2 with Click's
+  error when an agent runs it.
