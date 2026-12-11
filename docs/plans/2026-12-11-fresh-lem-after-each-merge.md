@@ -180,12 +180,19 @@ plugin names the link, not a build); older ones go at the next move.
      `src/lem/records/landing/merge.py`), run the move of task 1. A part of a feature that lands
      into its feature's branch moves nothing (question 8 of the plan talk). A merge step that a
      refused edit of the pull request's text stops (`merge_text.edited`) has not ended: the move
-     comes with its next try, as the main checkout's follow does today. A move that fails does not stop the landing: the task lands, and the move's
-     line goes into the merge's line and the server's log, with `lem use main` as the way to run it
-     again.
+     comes with its next try, as the main checkout's follow does today.
+   - A move that fails does not stop the landing, as a checkout that cannot follow does not
+     (`src/lem/app/landing/merged.py:followed`): the task lands. The move's end has its own place,
+     never the merge's `left_behind`, which the landing reads as the base checkout that did not
+     follow (`skills/lem/stages/land.md`, step 8). Each move writes its last end into Lem's home
+     folder, `main/moved` (the commit it went for, and done, or why it failed in git's or uv's
+     words). The board's server reads that file in its look and shows a board problem while it
+     holds a failure, with `lem use main` as the way to run the move again; the next move that
+     ends whole clears it. `lem version` prints it beside `runs`, as `moved`. The server's log
+     says each end (question 10 of the plan talk).
    - The main checkout keeps following `origin/main` as it does today
      (`src/lem/app/landing/merge_world.py:base_checkout`); the move never reads it.
-   - Files: `src/lem/app/landing/merged.py` and the move's module of task 1.
+   - Files: `src/lem/app/landing/merged.py`, the move's module of task 1, `src/lem/cli/version.py`, and the board's look that shows a problem (`src/lem/board/duties/context.py:show`).
 4. **The board server runs the install the switch names.** Tests first for the replace rule, a
    rule of facts; tests after for the hand-over. Serves criterion 2.
    - `src/lem/board/install.py:replaces`: on a Mac with a switch file, the switch alone decides.
