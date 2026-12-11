@@ -8,7 +8,8 @@ The gates: a round the release before recorded with no list of its must-fix
 (`stop_answer.unlisted`), a pull request on the branch that is not the task's own, which the push
 would get around (`propose.adopted`), a branch Lem pushes nothing to (`invariants.protected`),
 an unclean or off-branch worktree, and a tip the stopped review did not see (`stop_tip.py`).
-Then one item of the backlog folder for each must-fix that no item holds yet
+Then one item of the backlog folder for each must-fix that no item holds yet, and one for each
+file whose lowered bars the review does not all hold that no must-fix names by the bar's title
 (`stop_merged.placed`), committed in one commit
 (`filing_commits.commit_round`), and each place with the paths written on the record
 (`filing.filed`), so that `Checked.items_after` holds them and the checks and the review cover the
@@ -51,9 +52,15 @@ AGAIN = (
     "again: {0}"
 )
 MERGED = (
-    "The owner answered merge with the findings filed at round {round}: its {count} must-fix "
-    "are backlog items on {branch}, pushed at {tip}. lem land next {slug} names the next "
-    "step. The proposal records whether the owner's answer covers its merge."
+    "The owner answered merge with the findings filed at round {round}: {filed} on {branch}, "
+    "pushed at {tip}. lem land next {slug} names the next step. The proposal records whether "
+    "the owner's answer covers its merge."
+)
+# What the items hold: the round's must-fix, and the files of lowered bars not held that no
+# must-fix names by the bar's title, which a review of Lem 0.4.28 leaves out.
+FILED = "its {0} must-fix are backlog items"
+FILED_WITH_BARS = (
+    "its {0} must-fix and the lowered bars of {1} more file(s) are {2} backlog items"
 )
 UNWRITTEN = 'the item {0} of the must-fix "{1}" could not be written: {2}'
 KEPT = (
@@ -157,9 +164,16 @@ def said(record: Record, number: int) -> str:
     """The session's line after the owner's merge answer to round `number` was kept."""
     landing = record.landing or Landing()
     review = review_run.rounds(landing)[number - 1]
+    count = len(stop_merged.filed(landing, review))
+    bars = len(stop_merged.to_file(review)) - len(review.must)
+    filed = (
+        FILED_WITH_BARS.format(len(review.must), bars, count)
+        if bars
+        else FILED.format(count)
+    )
     return MERGED.format(
         round=number,
-        count=len(stop_merged.filed(landing, review)),
+        filed=filed,
         branch=record.task.branch,
         tip=(landing.answers[-1].tip or "")[:9],
         slug=record.task.slug,
