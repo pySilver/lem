@@ -39,25 +39,35 @@ flowchart TD
 The record of the session (`session-acts.jsonl`) gets an open act of today's kind, with `why:
 here`, the owner's agterm session and its pane. Each reader of the task's session takes it as
 the task's session while the shape runs. When the shape ends, Lem's close of that session puts
-the close on record and never closes the terminal. From then on the newest open of the task is
-not his session any more: the hand-over's open is newer, or, with no hand-over, a here open that
-a later close of the same session follows counts as no session.
+the close on record and never closes the terminal. From then on his session carries the task no
+more (`log.carrier`): the hand-over's open is newer, or, with no hand-over, a here open that a
+later close of the same session follows carries nothing. The newest open on record
+(`log.newest_open`) still names it, for the readers that ask where the task's sessions ran.
 
 ## Tasks
 
 1. **The record of a `here` session, and what Lem does to it.** The open act takes `why: here`
    (a constant beside the act kinds) and a new key `pane` (`left` or `right`, from
    `AGTERM_PANE`), a key that 0.4.29 skips (`records/base.py`: `Frozen` sets no
-   `forbid_unknown_fields`). `log.newest_open` gives no session when the newest open is a here
-   open that a later close of the same session follows. `lem session close` of a here session
+   `forbid_unknown_fields`). `log.newest_open` keeps its meaning, the newest open on record. A
+   read beside it, `log.carrier`, gives the session that carries the task now: the newest open,
+   but none when that open is a here open that a later close of the same session follows. Each
+   reader that asks which session carries the task now takes `carrier`: `waking.py`,
+   `listing.py`, `guard_look.py`, `guarded.py`, `waiting.py`, `opening.open_session`,
+   `app/owner/sessions.py`, `board/acts/going.py`, `board/acts/jump.py`,
+   `addons/inbox/live.py` and `addons/inbox/move_step.py`. A reader that asks where or in which
+   phase the task's sessions ran keeps `newest_open`: `placing.workspace_of`,
+   `placing.repository_newest`, `opening_unread.logged_phase` and `handing.newest_of`. So a
+   queued task whose here session was released still opens its next session in the workspace
+   where it ran. `lem session close` of a here session
    puts the close on record at once and never closes the terminal, whatever its `--why` and
    `--when-unselected` (`closing.py`, `once`), and its outcome says that the session stays
    (`kept`). `lem session next` from a here session does not rename it (`handing.handed`), and
    its close line keeps working through that close. A wake tells the pane the open names, else
    the left pane, as today (`ports/terminal.py`, `tell`; `adapters/agterm_sessions.py`).
    Criteria 4, 5, 8. Files: `src/lem/app/sessions/acts.py`, `log.py`, `closing.py`,
-   `handing.py`, `waking.py`, `src/lem/ports/terminal.py`, `src/lem/adapters/agterm_sessions.py`
-   and the test doubles of the terminal port. Tests first: the rules of criteria 4 and 8 are
+   `handing.py`, `waking.py`, `src/lem/ports/terminal.py`, `src/lem/adapters/agterm_sessions.py`,
+   each reader of `log.carrier` named above, and the test doubles of the terminal port. Tests first: the rules of criteria 4 and 8 are
    plain facts of the record (an act line in, a session out; a close asked, no terminal close),
    and a red test tells the builder each one.
 2. **`lem session open SLUG --why here`: his session becomes the task's session.** A new `why`
@@ -77,7 +87,7 @@ a later close of the same session follows counts as no session.
 3. **`lem session place SLUG`: the one line, or none.** A command that the opener runs before
    `lem task open`, with the slug only. It prints whether to ask (`asks`) and the line. No ask
    when the caller runs in no agterm session, has `LEM_TASK`, or is the session that carries a
-   task in its shape that has not ended (the newest open of that task, by task 1's rule). The
+   task in its shape that has not ended (`log.carrier` of that task, task 1). The
    line is "Shape SLUG here or in a new session? (here/new)"; when `seats.session` names a model
    and the model of the newest assistant turn of the caller's transcript is not that model, the
    line is the one of criterion 1 with both names. A seat that names a full id compares it
@@ -140,13 +150,14 @@ a later close of the same session follows counts as no session.
 - **Every end of a `here` shape keeps his session through one place, the close** (obstacles 2, 8,
   10). Today each end closes the task's newest session (`--why ended`, a queue's `--why
   handoff`, an answer); task 1 makes that close keep a here session and record it, so no stage
-  needs a new branch for those ends, and `newest_open` lets his session go after it.
+  needs a new branch for those ends, and `log.carrier` lets his session go after it.
 - **His session after a `here` shape is no task's session** (obstacle 6). A here open that a
-  later close of the same session follows gives no session; the hand-over's open is newer. So
-  the place rule of task 3, the board's jump (`board/acts/jump.py`) and a wake all see a released
-  session as his.
+  later close of the same session follows carries nothing (`log.carrier`); the hand-over's open
+  is newer. So the place rule of task 3, the board's jump (`board/acts/jump.py`) and a wake all
+  see a released session as his. `log.newest_open` keeps its meaning for the readers of where
+  the task's sessions ran (plan talk, question 12).
 - **A released session gets no wake; a queued task's turn opens a new session** (obstacle 8):
-  `waking.sent` reads `newest_open`, which gives none, and opens a session.
+  `waking.sent` reads `log.carrier`, which gives none, and opens a session.
 - **The hooks find a `here` task by reading the acts files, with no marker file** (obstacle 3).
   The acts file is the one truth; a marker beside it could go stale. The read happens only in a
   session with no `LEM_TASK`, and reads one small file for each task folder: an unmeasured
