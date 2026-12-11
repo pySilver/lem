@@ -2,15 +2,19 @@
 
 `root` is the package's `data` folder in an installed app, else the checkout the package is
 part of; `version` is the manifest's; `commit` is the file `build-commit` a build wrote, else
-git's HEAD when `root` is a checkout, else null. `root` is `lem.kernel.paths.root()`.
+git's HEAD when `root` is a checkout, else null. `root` is `lem.kernel.paths.root()`. `runs` says
+which Lem this is: `main` for Lem's own build of `main` in Lem's home folder (`hooks.switch`),
+`release` for an installed app, and null for any other checkout, as a worktree's `.venv`.
 """
 
+import os
 import subprocess
 from typing import TYPE_CHECKING
 
 import click
 import msgspec
 
+from lem.hooks import switch
 from lem.kernel import paths
 
 if TYPE_CHECKING:
@@ -29,6 +33,7 @@ class Version(msgspec.Struct, frozen=True, kw_only=True):
     root: str
     version: str | None
     commit: str | None
+    runs: str | None
 
 
 def commit(folder: Path) -> str | None:
@@ -47,6 +52,16 @@ def commit(folder: Path) -> str | None:
     return ran.stdout.strip() or None if ran.returncode == 0 else None
 
 
+def runs(folder: Path) -> str | None:
+    """`main` when `folder` is a build of `main` in Lem's home folder, `release` when this
+    package is an installed app's, else None."""
+    if switch.build_of(str(folder), os.environ) is not None:
+        return switch.MAIN
+    if (paths.PACKAGE / "data").is_dir():
+        return switch.RELEASE
+    return None
+
+
 def shown() -> None:
     """Print the version as JSON, and end the call with no envelope."""
     folder = paths.root()
@@ -54,6 +69,7 @@ def shown() -> None:
         root=str(folder),
         version=manifest(folder).version,
         commit=commit(folder),
+        runs=runs(folder),
     )
     encoded = msgspec.json.encode(found)
     click.echo(msgspec.json.format(encoded, indent=2))
@@ -72,5 +88,8 @@ def manifest(folder: Path) -> Manifest:
 COMMAND = click.Command(
     "version",
     callback=shown,
-    help="Lem's version, the folder of its files and its commit, as JSON.",
+    help=(
+        "Lem's version, the folder of its files, its commit, and whether it is the release "
+        "or Lem's own build of main, as JSON."
+    ),
 )
