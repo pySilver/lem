@@ -48,4 +48,45 @@ which ruff and pyrefly hold; its eight cases are the base's.
 
 ## The branch
 
-Task 7 writes it here, by the same commands.
+Measured on 2026-12-11 by task 7, in the task's worktree at a00c70297, by the same two commands,
+one level at a time, each started through `lem fence --`. No other agent of the task ran
+meanwhile; other tasks of the machine did, and the load gives that.
+
+**Test functions: 462**, by the same `inventory.py list | wc -l`: the 462 lines `kept` of the
+record.
+
+| Level | Load at start (1, 5, 15 min) | Collected | Passed | Skipped | Failed | `real` (s) | Result |
+|---|---|---:|---:|---:|---:|---:|---|
+| gates | 6.07 5.67 6.74 | 8 | 8 | 0 | 0 | 11.94 | passed |
+| unit | 12.95 7.52 7.39 | 530 | 530 | 0 | 0 | 23.08 | passed |
+| model | 8.23 7.12 7.25 | 35 | 35 | 0 | 0 | 11.22 | passed |
+| histories | 5.91 6.71 7.08 | 18 | 18 | 0 | 0 | 0.86 | passed |
+| contract | 5.33 6.48 6.98 | 6 | 6 | 0 | 0 | 5.05 | passed |
+| journeys | 9.45 7.30 7.26 | 75 | 75 | 0 | 0 | 75.77 | passed |
+| hooks | 9.52 8.06 7.56 | 14 | 14 | 0 | 0 | 6.73 | passed |
+| browser | 9.83 8.29 7.66 | 7 | 7 | 0 | 0 | 19.33 | passed |
+| release | 13.50 9.45 8.11 | 2 | 2 | 0 | 0 | 1.38 | passed |
+
+All nine levels: 695 collected cases and 155.36 s of `real`, the sums of the table. Without
+`release`: 693 cases.
+
+The base ran at a load of 9.67 to 24.09 (1 minute) and the branch at 5.33 to 13.50, both below
+the load gate of 40: a part of each level's drop in time is the lower load, and these two runs do
+not tell how much. The counts do not depend on the load.
+
+## Base and branch
+
+| Level | Cases, base | Cases, branch | `real` (s), base | `real` (s), branch |
+|---|---:|---:|---:|---:|
+| gates | 8 | 8 | 33.70 | 11.94 |
+| unit | 2,271 | 530 | 94.46 | 23.08 |
+| model | 59 | 35 | 17.45 | 11.22 |
+| histories | 34 | 18 | 1.89 | 0.86 |
+| contract | 45 | 6 | 21.58 | 5.05 |
+| journeys | 134 | 75 | 300.92 | 75.77 |
+| hooks | 19 | 14 | 10.63 | 6.73 |
+| browser | 30 | 7 | 70.26 | 19.33 |
+| release | 2 | 2 | 0.74 | 1.38 |
+| all nine | 2,602 | 695 | 551.63 | 155.36 |
+
+Test functions: 1,667 on the base, 462 on the branch.
