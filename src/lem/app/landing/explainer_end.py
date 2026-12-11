@@ -4,8 +4,12 @@
     lem land explainer SLUG --tip TIP --round N --made --page HTML --markdown MD --picture PNG
     lem land explainer SLUG --tip TIP --round N --missing WHY
 
-Both take the tip of the worktree and the landing's round only. `--made` writes the page whole,
-then its picture, then the end that says made, so the row holds only once all three are there.
+Both take the tip of the worktree and the landing's round only. `--made` refuses drafts that leave
+out a decision taken for the owner, with each one and the draft that lacks it, before any write
+(`explainer_held.py`); it writes the page whole, then its picture, then the end that says made,
+so the row holds only once all three are there. With no tip, the command reads what keeps the
+request from green (`explainer_open.py`) only when it names the builder, for the lines Lem gives
+it.
 The first `--missing` leaves the row due, and the session starts the builder once more; a second
 `--missing` for the same tip and round since the last block, or one while the skill is not where
 Claude Code reads it, holds the task blocked with the builder's why
@@ -17,7 +21,9 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import (
     explainer_files,
+    explainer_held,
     explainer_made,
+    explainer_open,
     explainer_round,
     explainer_told,
 )
@@ -84,8 +90,11 @@ def ended(seen: explainer_round.Seen, given: Ended, given_round: int | None) -> 
     """Write the builder's end of the page of `given.tip` in the landing's round: the page and
     its picture whole before the end that says made; for a give-up, the end, then the block when
     it is the second for that tip and round since the last block, or when no builder can make
-    the page."""
-    refused = pinned(seen, given, given_round)
+    the page; refused for drafts that leave out a decision taken for the owner, before any
+    write."""
+    refused = pinned(seen, given, given_round) or explainer_held.lacking(
+        seen.record, seen.one_lab, given.drafts
+    )
     if refused is not None:
         raise refused
     before = explainer_files.page_of(seen.folder, given.tip, seen.now)
@@ -109,7 +118,8 @@ def run(
     end."""
     seen = explainer_round.seen_of(workspace, record)
     if given is None:
-        return explainer_round.owed_envelope(seen)
+        unmet = partial(explainer_open.reasons, workspace, record, seen.now)
+        return explainer_round.owed_envelope(seen, unmet)
     guard.writable(workspace.state)
     made = ended(seen, given, given_round)
     slug = record.task.slug

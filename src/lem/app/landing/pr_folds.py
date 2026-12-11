@@ -93,8 +93,7 @@ def without(record: Record, one_lab: OneLab, noted: Lines, tell: Teller) -> Bloc
     the notes' (`noted`), or its `none`."""
     taken = tuple(
         line
-        for found in record.task.decisions
-        if isinstance(found, Taken) and found.by != "owner"
+        for found in pr_decisions.taken_for(record.task)
         for line in tell(found, one_lab)
     )
     notes = ("", FROM_NOTES, "", *noted) if noted else ()

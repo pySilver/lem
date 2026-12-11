@@ -101,8 +101,8 @@ def logged_of(call: Call) -> Logged:
 def run(call: Call) -> Envelope:
     """Write the decision, with the number the record gives it, and the line for the owner
     that a word of his asks for (`marks.said`), with why the pull request's text waits when a
-    decision of Lem's could not be edited into it (`said_after.py`). The task's record is read
-    before the experts' record (`logging.acting`)."""
+    decision taken for him could not be edited into it (`said_after.py`). The task's record is
+    read before the experts' record (`logging.acting`)."""
     folder = place.folder()
     ports = bound(logging.acting(folder, call.slug).workspace)
     asked = logged_of(call)

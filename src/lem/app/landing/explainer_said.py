@@ -26,9 +26,11 @@ class Owed(Frozen, frozen=True, kw_only=True):
     path, the builder's drafts (the page, its Markdown version and, for a proposal, its
     picture), and its inputs: the merge agent's review of a read that calls the owner, or for a
     proposal the landing's round, the base its checks ran on, the round's review or the line that
-    says it gave no usable answer, the criteria and the report, and the owner's last look the
-    page opens with (`since`, None on a first look: `model/landing/last_look.py`); and the pull
-    request."""
+    says it gave no usable answer, the criteria, the report, the notes of the pull request, the
+    file of the lines Lem gives the page (`lines`: each criterion with what proves it, each
+    decision taken for the owner and what keeps the request from green, `explainer_given.py`),
+    and the owner's last look the page opens with (`since`, None on a first look:
+    `model/landing/last_look.py`); and the pull request."""
 
     task: str
     tip: str | None = None
@@ -46,6 +48,8 @@ class Owed(Frozen, frozen=True, kw_only=True):
     criteria: str | None = None
     report: str | None = None
     since: Since | None = None
+    notes: str | None = None
+    lines: str | None = None
 
 
 def quoted(path: str | None) -> str:

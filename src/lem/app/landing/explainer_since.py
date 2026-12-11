@@ -9,9 +9,8 @@ commit or its base is no longer in the repository; or nothing on a first look.
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
-from lem.app.landing import explainer_looks
+from lem.app.landing import explainer_inputs, explainer_looks
 from lem.model.landing import explainer, last_look
-from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -45,8 +44,7 @@ def of_record(
     base the landing's checks ran on (`since`); None while the worktree has no tip."""
     if tip is None:
         return None
-    checked = (record.landing or Landing()).checked
-    return since(repository, folder, tip, checked.base if checked else None)
+    return since(repository, folder, tip, explainer_inputs.checked_base(record))
 
 
 def since(
