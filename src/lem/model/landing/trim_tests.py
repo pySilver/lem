@@ -1,8 +1,9 @@
 """The lines of a Python test file that a trim may remove (`trim_lines.py`): the named test
 whole, from its decorators to its last line, with the blank lines around it; or, for a case
-that stands under two criteria, only the named check, the statements in the test whose first
-line is `OutOfReach.check`. A test is a function `test*` at the top of the file or in a class
-there.
+that stands under two criteria, only the named check, the one statement in the test whose
+first line is `OutOfReach.check` and that holds no assertion. A test is a function `test*`
+at the top of the file or in a class there. What only the trimmed test used is
+`trim_names.py`'s.
 """
 
 import ast
@@ -104,16 +105,30 @@ def blanks_around(rows: Rows, lines_of: range) -> Block:
     return frozenset(near)
 
 
+def holds_assert(node: ast.stmt) -> bool:
+    """Whether a statement holds an assertion inside it (`ast.walk` gives the statement
+    first)."""
+    inside = list(ast.walk(node))[1:]
+    return any(isinstance(one, ast.Assert) for one in inside)
+
+
+def first_words(rows: Rows, statement: ast.stmt) -> list[str]:
+    """The words of a statement's first line."""
+    return rows[span(statement).start].split()
+
+
 def check_block(rows: Rows, node: Test, check: str) -> Block | None:
-    """The lines of the statements in a test whose first line is `check`; None when none is."""
+    """The lines of the one statement in a test whose first line is `check`; None when none
+    is, when two are, since the name of the check does not tell which one goes, or when it
+    holds an assertion, which may be the check of another criterion."""
     wanted = check.split()
-    hits: set[int] = set()
-    for inner in ast.walk(node):
-        if isinstance(inner, ast.stmt) and inner is not node:
-            lines_of = span(inner)
-            if rows[lines_of.start].split() == wanted:
-                hits.update(lines_of)
-    return frozenset(hits) or None
+    # `ast.walk` gives the test first, and it is no check of itself.
+    walked = list(ast.walk(node))[1:]
+    statements = [one for one in walked if isinstance(one, ast.stmt)]
+    hits = [one for one in statements if first_words(rows, one) == wanted]
+    if len(hits) != 1 or holds_assert(hits[0]):
+        return None
+    return frozenset(span(hits[0]))
 
 
 def entry_block(rows: Rows, places: list[Place], entry: OutOfReach) -> Blocks | None:
