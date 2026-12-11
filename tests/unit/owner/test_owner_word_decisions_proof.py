@@ -17,10 +17,13 @@ his own words on a page that `lem ask page` read is one the branch takes, with t
 proof."""
 
 import shlex
+from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.asks import explained, put, recorded
+from lem.app.decisions.writing import updated
 from lem.model.landing import merge_decided
+from lem.model.task import repairs
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_pages import Annotated
 from lem.ports.plannotator_threads import ThreadAnswer
@@ -31,12 +34,14 @@ from unit.asks.test_moved_ask import CELL, FORM
 from unit.landing.test_owner_word_proof import QUESTION as MERGE_QUESTION
 from unit.owner.word_world import (
     AFTER,
+    ASKED,
     BEFORE,
     SLUG,
     WHAT,
     Shaped,
     criteria_wait,
     launched,
+    put_at,
     shaped,
     stopped,
 )
@@ -105,6 +110,32 @@ def test_criterion_8_his_yes_counts_only_after_lem_asked_him(
     assert said["ok"] is True, said
     (approval,) = made.record().task.criteria.approvals
     assert approval.by == "owner"
+
+
+def test_only_his_yes_to_the_rebuilt_criteria_approves_them_under_the_repair_block(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True)
+    blocked = partial(repairs.blocked, line="the approval was lost", now=ASKED)
+    hold = updated(made.state, SLUG, blocked).task.hold
+    sheet = world.folder_of(made.checkout) / "criteria.md"
+    sheet.write_text(sheet.read_text().replace("README", "guide"))
+    approve = ("criteria", "approve", SLUG, "--file", str(sheet), "--typed", "yes")
+    made.talk.typed(AFTER, "yes")
+    refused = made.run(capsys, *approve)
+    assert refused["refusal"]["code"] == "owner-word-unasked", refused
+    put = put_at(
+        monkeypatch, ASKED, lambda: made.run(capsys, "ask", "put", SLUG, "--criteria")
+    )
+    assert put["ok"] is True, put
+    said = made.run(capsys, *approve)
+    assert said["ok"] is True, said
+    task = made.record().task
+    assert task.hold == hold
+    (approval,) = task.criteria.approvals
+    assert approval.by == "owner"
+    assert "guide" in approval.criteria[0].text
+    assert task.asks[-1].questions[0].state == "answered"
 
 
 OTHER = "invoice-dates"

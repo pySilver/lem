@@ -16,8 +16,8 @@ if TYPE_CHECKING:
 def answered_yes(task: Task, shown: str | None, now: datetime) -> Task:
     """The task whose wait for his yes is answered Yes, on its open question, or on one asked
     now when none was; a task whose criteria wait for nothing stays as it is."""
-    if waits.hold_of(task) is None:
+    question = waits.pending(task, shown)
+    if question is None:
         return task
-    question = waits.question_of(task) or waits.question(task, now, shown)
     said = Answer(option="yes", label="Yes", source="session", at=now)
     return waits.answered(task, question, said)

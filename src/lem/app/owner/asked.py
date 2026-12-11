@@ -21,9 +21,8 @@ from lem.app.criteria import where
 from lem.app.owner.word import Act
 from lem.app.owner.word_page import Paged
 from lem.kernel.errors import Refusal
-from lem.model.asks import moved_criteria, place
-from lem.model.asks import waits as ask_waits
-from lem.model.criteria import answered, waits
+from lem.model.asks import criteria_asks, moved_criteria, place
+from lem.model.criteria import answered
 from lem.ports.plannotator_messages import Put
 from lem.records.ask_steps import Page, PageWords
 from lem.records.base import Frozen
@@ -90,8 +89,7 @@ def put_of(ask: Ask, question: Question | None) -> Put | None:
 def newest(task: Task) -> Ask:
     """The newest ask bound to the criteria's wait that stands and that reached the owner;
     refused when the criteria wait for nothing, or when no such ask reached him."""
-    hold = waits.hold_of(task)
-    wait = ask_waits.wait_id(task, hold) if hold else None
+    wait = criteria_asks.standing(task)
     reached = [
         ask
         for ask in task.asks

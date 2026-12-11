@@ -16,7 +16,6 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.asks import waits as ask_waits
 from lem.model.criteria import waits
 
 if TYPE_CHECKING:
@@ -35,8 +34,8 @@ PLACES = MappingProxyType(
 
 def standing(task: Task, question: str) -> bool:
     """Whether `question` is the question of the criteria's wait that stands."""
-    hold = waits.hold_of(task)
-    return hold is not None and ask_waits.wait_id(task, hold) == question
+    pending = waits.pending(task)
+    return pending is not None and pending.id == question
 
 
 def on_record(task: Task, question: str) -> Question | None:

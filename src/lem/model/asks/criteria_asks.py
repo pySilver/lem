@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import answer_owes, made, moved_criteria, owed, waits
+from lem.model.asks import answer_owes, made, moved_criteria, owed
 from lem.model.criteria import waits as criteria_waits
 
 if TYPE_CHECKING:
@@ -66,8 +66,8 @@ def answered(task: Task, question: str, words: tuple[str, str], now: Moment) -> 
 def standing(task: Task) -> str | None:
     """The id of the question of the criteria's wait that stands, which its asks are bound to;
     None when the criteria wait for nothing."""
-    hold = criteria_waits.hold_of(task)
-    return None if hold is None else waits.wait_id(task, hold)
+    question = criteria_waits.pending(task)
+    return question.id if question else None
 
 
 # The owner's line, and the part of the withdrawal's key, after an approval without him.
