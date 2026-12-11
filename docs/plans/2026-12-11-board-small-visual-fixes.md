@@ -10,10 +10,15 @@ Size: full, because four separate layout rules of the board change, each on the 
    1. Lem-proposes-the-split is blocked, so its note is in the sidebar.
    2. The note shows "Blocked: Lem-proposes-the-split began on Lem 0.4.26, and…" on one line.
    3. A tap on that line shows the whole note, with the /lem drop and /lem resume lines and its link.
+   - no test: a layout of the board's sidebar and a fold in the page, no topic: the change is `sidebar.html` and `board.css`, and writes no record, setting, branch or pull request; the pictures `media/sidebar-desktop-folded-after.png`, `media/sidebar-desktop-open-before.png` and `media/sidebar-desktop-open-after.png`, and `media/drawer-phone-folded-after.png` on the phone, prove it
 2. With three blocked notes, all opened, the notes box scrolls inside itself so that Tasks, Waits for you, Backlog and Activity show without a scroll of the sidebar, on a desktop window 917 px high and on a phone 390 by 844 px.
+   - no test: a layout of the board's sidebar, no topic: the change is the notes' box in `board.css` and the `edges` controller on it in `sidebar.html`; the pairs `media/sidebar-desktop-open-before.png` with `media/sidebar-desktop-open-after.png` and `media/drawer-phone-open-before.png` with `media/drawer-phone-open-after.png` prove it
 3. On a phone, an explainer in the task panel's Artifacts tab shows in a box as tall as the screen that scrolls inside itself, as the whole-window explainer page does: on a phone 390 px wide, explainer-criteria-1.html of a task fills the screen under the tab's head, where today it shows in a box about 150 px high.
+   - no test: a layout of the task panel's Artifacts tab on a phone, no topic: the change is one rule of `board.css`; the pairs `media/explainer-375-scrolled-before.png` with `-after.png`, the same at 390 and 430, and `media/explainer-desktop-before.png` with `-after.png` for the desktop that stays, prove it
 4. On a desktop, the key of each view stands at the right edge of its row, whether or not the row has a count: the `A` of Activity lines up under the `B` of Backlog, and the `B` stays there when the board has no backlog count.
+   - no test: a layout of the board's view rows, no topic: the change is one rule of `board.css`; the pair `media/views-keys-before.png` and `media/views-keys-after.png` proves it
 5. On a phone, the search shows a round × button in place of the `Esc` label, and a tap on it closes the search; on a desktop the `Esc` label shows and no × button.
+   - no test: the search's look and its close on the board, no topic: the change is `search.html`, `board.css` and the search's controller, which closes the box in the page and writes nothing; the pairs `media/search-phone-before.png` with `media/search-phone-after.png` and `media/search-desktop-before.png` with `media/search-desktop-after.png` prove it
 
 ## Tasks
 
