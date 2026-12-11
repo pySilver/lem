@@ -426,7 +426,6 @@ of "What each cut task holds to" (7); decision 6 (8); task 1's measures (9); tas
 the report's lines after task 7 (11).
 
 ## The bar
-- Each file the cut changes gets its line here after the build, from the reports of tasks 2 to 7, with the record of its folder linked.
 - `tests/unit/landing/filed_story.py`: a helper module that no kept test imports (`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-landing.tsv`)
 - `tests/unit/landing/moved_owner.py`: a helper module that no kept test imports (`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-landing.tsv`)
 - `tests/unit/landing/releases.py`: a helper module that no kept test imports (`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-landing.tsv`)
