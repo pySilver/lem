@@ -158,9 +158,13 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    approved changes. C102: one more input of the existing
    `tests/unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_ones` (a plan
    whose criterion has a changed case step is refused); its track input is the guard
-   `test_a_plan_never_puts_a_task_on_the_fast_track`, which stays. Tests of their own for X004 (a
-   breaker's change of a criterion writes the change and one question with the new words, Yes and
-   No, and no default, in one write), X063 (`src/lem/model/criteria/read.py::sheet_of` reads the
+   `test_a_plan_never_puts_a_task_on_the_fast_track`, which stays. Tests of their own for X004
+   (through `src/lem/app/asks/change_ask.py::written`, which writes with
+   `src/lem/model/asks/change_ask.py::made_with`: a breaker's change of a criterion and one ask of
+   Yes or No with no default, the ask naming the change's number, in one write, which the test
+   reads as the record's revision moving by exactly one from the record before the call; the
+   ask's stored file holds the criterion before and after, as the ruling of 2026-12-06 says,
+   found by the change's own `was` and `now` from the record, never by a literal), X063 (`src/lem/model/criteria/read.py::sheet_of` reads the
    size line, the numbers, the case steps and the test lines, leaves a fence's lines out, reads
    the documented form back equal, and refuses numbers out of order) and X064
    (`src/lem/app/criteria/rewrite.py::taken`: a persona's rewrite replaces only its criterion's
