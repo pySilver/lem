@@ -1,0 +1,182 @@
+# The plugin and its versions have their tests
+
+careful: yes, because the tests hold topic 12 ("Lem as a plugin does not load in a developer's Claude Code, or brings a hook or a command he did not install") and the ruling that a version mismatch stops Lem with one line that names the half behind, and a new test that cannot fail lowers the bar of topic 1 ("A pull request says green when it should not").
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 10 (C159 to C169, with the input X105) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `hooks.json` registers each selector of the app once, on its event, and that test goes red when one selector is registered twice.
+
+## How it works
+
+Area 10 of the merged list has eleven rows, C159 to C169, and the input X105. The feature branch
+at 2d15a22fd holds three rows whole and two in part. The other rows and the input get a new test,
+or a new assert in a test that is there. The read of 2026-12-11 is the lead's map, in the task
+directory (`map.md`): one break run (a doubled `session-start` group in `hooks/hooks.json`, red),
+the others read from the code.
+
+| Row | The rule | Held by |
+| --- | --- | --- |
+| C159 | `hooks.json` registers each app selector once, on its event, with the one command form and its time limit | kept for a doubled or a changed entry: `tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags` (a guard of `docs/rulings/history.md`), red on a doubled `session-start` group (run). Its expected list is typed in the test, so a selector added to `lem.hooks.main.SELECTORS` and not to `hooks.json` stays green; new assert, task 1 |
+| C160 | each skill and agent carries Lem's name and a valid head; the root holds no command, server or style part | partial: `tests/unit/guides/test_rulings_held.py::test_opinionated_no_shipped_skill_is_out_of_scope_and_the_set_is_the_ten` reads the folder names only; new, task 1 |
+| C161 | a local opt-out wins; another checkout's install never counts | kept: `tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin` |
+| C162 | a task's session adds the packaged plugin only when no enabled install loads it | partial: the adapter is kept (`tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin`, `::test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin`); nothing checks that the open (`app/sessions/opening.py`, `line_for`) gives the app's own folder; new, task 1 |
+| C163 | with a version mismatch, each hook does nothing but the one `session-start` line | none; new, task 2 |
+| C164 | the line names the half that is behind: an older plugin, an older app, a damaged manifest | none; new, task 2 |
+| C165 | a mismatch refuses a normal command with the code `version`; the repair and hand-over commands answer | none; new, task 2 |
+| C166 | `plugin.json`, `marketplace.json` and the tag agree | kept: `tests/release/test_version.py::test_the_marketplace_clones_the_release_tag_over_https`, `::test_the_package_and_the_running_release_are_the_plugins_version` |
+| C167 | the built archives hold the plugin's data files and the hook script | none; new, task 3 |
+| C168 | a real Claude Code loads the candidate's plugin, lists its skills and builder, and its hooks fire | none; new, task 4 |
+| X105 | one prompt's transcript holds the keys Lem reads | none; new assert of C168, task 4 |
+| C169 | in a repository without Lem, `session-start` only exports `LEM_PLUGIN_ROOT`, and nothing starts | none; new, task 1 |
+
+The rule of C163 and C164, as a hook runs it (`lem.hooks.main.run`, `lem.hooks.versions.behind`):
+
+```mermaid
+flowchart TD
+  A["A hook of Lem's plugin runs"] --> B{"The plugin's and the app's manifests: the same bytes or the same version?"}
+  B -->|"yes"| R["The hook does its work"]
+  B -->|"no"| C{"Is this hook session-start?"}
+  C -->|"no"| S["The hook says nothing and does nothing"]
+  C -->|"yes"| D{"Does each manifest read?"}
+  D -->|"no"| E["One line: Lem cannot tell, and the fix installs that half again"]
+  D -->|"yes"| F{"Which version is lower?"}
+  F -->|"the plugin's"| G["One line: the plugin is behind, with the plugin's update"]
+  F -->|"the app's"| H["One line: the app is behind, with the app's update"]
+```
+
+## How it holds the load
+
+The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
+of a landing in their time on main plus 1 to 2 minutes. This part adds about 9 functions
+(unmeasured estimate). Tasks 1 and 2 are in-process cases in `tmp_path` (with one run of the
+real `hooks/run` for C169, as the kept hook cases do), with no Claude Code, `gh`, agterm or
+network. Task 3 builds the two archives with `uv build`, in the `release` level only, which
+no landing runs. Task 4 runs one real Claude Code against a model on loopback: a journey, so a
+landing runs it only when its file changes, and the full run each night. No case asserts a time.
+The tester reports the time of each file it adds.
+
+## Tasks
+
+Each task is tests only. The tester writes them all in its run 1 ("tests first": the task is its
+tests). A builder starts for a task only when one of its tests is red on the branch, which is a
+defect of the code (decision 1). Each new case comes with its break in the tester's report: the
+one-line change of the code that holds the rule, run once, the case red on it, and the code put
+back. The candidate commit 0a1226d1d (the local tag `archive/portable-lem`; the read of it in
+`.claude/reviews/2026-12-10/codex-extraction/verdicts-suite-and-building.md` of the main
+checkout, and the lead's map) may be taken case by case where this list says so, each case
+checked by its break as any other. No Codex case, and none of its hunks of `pyproject.toml`,
+`src/lem/hooks/main.py` or `tests/unit/core/test_release_level.py`, is taken (decision 2).
+
+1. **The plugin's parts and where they load.** Serves criterion 1, rows C159, C160, C162 and
+   C169. Tests first. Files: `tests/hooks/test_manifest.py`, a new
+   `tests/unit/guides/test_plugin_shape.py`, a new `tests/hooks/test_session_start.py`, and a
+   unit case for C162 beside the session tests of `tests/unit/sessions/`.
+   - C159: the guard test keeps its name and its typed list, and takes one more assert: the set
+     of selectors its entries name (the last word of each command) equals the names of
+     `lem.hooks.main.SELECTORS`, and each name is there once. Red when `hooks.json` registers
+     one selector twice (as today), and when a selector of `SELECTORS` has no entry in
+     `hooks.json`.
+   - C160: take `test_the_skill_and_agent_names_are_local_to_lem` of 0a1226d1d into the new unit
+     file: each `skills/*/SKILL.md` and `agents/*.md` has a head that reads, whose `name` is its
+     folder's or file's name and is `lem` or starts with `lem-`, and a `description` that is a
+     text. Beside it, the plugin's root has no `commands` or `output-styles` folder and no
+     `.mcp.json` or `.lsp.json` file, and `.claude-plugin/plugin.json` names no `commands`,
+     `mcpServers`, `outputStyles` or `lspServers` (the parts Claude Code loads from a plugin
+     beside skills, agents and hooks). Red when a skill's head names it `review`, when a
+     `commands/` folder is added, and when `plugin.json` gains `mcpServers`.
+   - C162: `opening.line_for` with the fake harness of `tests/fakes/harness.py`: the launch it
+     records names `paths.root()`, the app's own folder, as the folder for `--plugin-dir`. Red
+     when `line_for` gives the checkout or None in its place. The choice between that folder and
+     an installed plugin stays held by the kept contract cases.
+   - C169: take `test_outside_a_lem_repo_the_start_only_exports_the_loaded_root` of 0a1226d1d,
+     with two changes from the map: `LEM_TASK` is empty, so the case runs a normal session in a
+     repository without Lem and not the path of a task with no state folder; and it runs
+     `session-start` only, since `serve` starts a detached child that can write after the
+     assert. Asserted: exit 0, no output, the `CLAUDE_ENV_FILE` holds the one line `export
+     LEM_PLUGIN_ROOT='ROOT'`, the repository has no new file, and the stand-in `lem` was never
+     called. Red when `session.answer` records the session or starts the stand-in in a
+     repository without Lem, and when `keep_root` writes nothing.
+2. **The two versions.** Serves criterion 1, rows C163, C164 and C165. Tests first. Files: a new
+   `tests/hooks/test_versions.py` (C163, C164) and a new `tests/unit/cli/test_version_refusal.py`
+   (C165). Each case writes the two manifests in `tmp_path` and stands in `versions.app_root`
+   or `paths.root` for the app's folder.
+   - C163: `main.run` in-process for each selector of `main.SELECTORS`, with the plugin's
+     manifest at 0.4.1 and the app's at 0.4.2, and each selector's `answer` stood in by a
+     recorder. Asserted: only `session-start`'s recorder was called, it got the line of the half
+     behind as `behind`, and every other selector returned "". The same run with one version
+     calls each recorder with `behind` None. Red when the check `selector != SAYS_BEHIND` goes:
+     the old case (`test_on_two_versions_only_session_start_says_the_line` at 2b0b24b0c) stayed
+     green on that break, because the real answers print nothing on a SessionStart event.
+   - C164: a table of `versions.behind(plugin, app)`, one row each, with ids. Plugin 0.4.1 and
+     app 0.4.2: the line holds `PLUGIN_UPDATE` and not `APP_UPDATE`. Plugin 0.4.2 and app
+     0.4.1: `APP_UPDATE` and not `PLUGIN_UPDATE`. A plugin manifest of `{`: the line starts
+     "lem: Lem cannot tell" and holds the plugin's fix, "installs Lem's plugin again"; the same
+     for the app's, with its own fix. Two manifests of 0.4.2: None. Red when `damaged` is
+     skipped (the candidate's assert of the manifest's path stays green then, D1), and when
+     `ordered` gives the line of one half for both (D2).
+   - C165: `lem.__main__.refusal(argv, environ)` with `LEM_PLUGIN_ROOT` at a plugin of 0.4.1 and
+     the app at 0.4.2, `AGTERM_SESSION_ID` set to the case's pane. Refused with the code
+     `version`: `land checks SLUG`, `task move SLUG building`, and `session close SLUG --session
+     OTHER`, another pane's close. Answer (None): `session next SLUG --update`, `session close
+     SLUG --session PANE`, the caller's own close, `session handoff`, `task show SLUG`, each
+     word of `UNCHECKED`, and `--repo PATH task show SLUG`. With one version, `land checks SLUG`
+     answers. Take the Claude half of
+     `test_each_repair_and_handoff_command_answers_with_a_version_mismatch` of 0a1226d1d, on
+     this branch's `versions.behind(plugin, app)` and with real commands in place of
+     `waiting`. Red when `session next` answers with no `--update`, when another pane's close
+     answers, and when `refusal` lets a normal command through.
+3. **The archives.** Serves criterion 1, row C167. Tests first. File: a new
+   `tests/release/test_package.py`.
+   - Take `test_both_archives_contain_the_plugin_files` of 0a1226d1d with the Claude entries
+     only: drop `.agents/plugins/marketplace.json`, `.codex-plugin/plugin.json`,
+     `hooks/codex.json` and `.claude-plugin/marketplace.json`. It builds the sdist and the wheel
+     into `tmp_path` and finds in each the plugin's manifest, `hooks/hooks.json`, `hooks/run`,
+     each `SKILL.md` and each agent, under the wheel's `lem/data/`. Red when a part leaves
+     `only-include` or `force-include` of `pyproject.toml`. Its run needs `uv`, which the
+     release level runs under; a machine with no `uv` fails with the install line, never a skip.
+4. **The real load.** Serves criterion 1, row C168 and the input X105. Tests first. File: a new
+   `tests/journeys/test_plugin_load.py`.
+   - Take `test_the_native_plugin_loads_its_skills_agents_and_one_prompt` of 0a1226d1d: one
+     prompt to a real Claude Code with `--plugin-dir` at the checkout, in a home of the test,
+     against a model on loopback, its hooks run through a script that keeps each event.
+     Asserted: each skill as `lem:NAME` and each agent as `lem:NAME` in the init event, and the
+     `session-start` and `corrections` events of one session.
+   - D3: find the program and start it as the old `tests/journeys/test_plugin_validate.py` at
+     2b0b24b0c did (`claude_program`: the native `~/.local/bin/claude` of the account's home
+     first, then `claude` on the `PATH`; `started_version`: `claude --version` under the test's
+     home before the case). A missing program, or one that cannot start, fails with
+     `pytest.fail` and the install line as a fault of the machine (AGENTS.md, "A release"), never
+     a skip and never a bare assert.
+   - X105: run Lem's own readers on the real transcript, in place of the candidate's asserts of
+     keys Lem does not read (`sessionId`): the first prompt of the transcript is the case's
+     prompt by `lem.adapters.claude_transcript`, and the assistant's reply is counted once, with
+     its usage, by `lem.adapters.claude_tokens`. Red when Claude Code renames a key either
+     reader needs, and when the plugin's hooks do not fire.
+
+## Decisions of the plan
+
+1. A task of this plan is tests only, so the tester writes it, and a builder starts only for a
+   test that is red on the branch. Rests on `stages/build.md` (a builder writes code only) and
+   on the ask, which changes no behavior; the same decision as the part before
+   (`docs/plans/2026-12-11-suite-hooks-and-load-fence.md`, decision 1).
+2. No Codex case. The rulings put Claude Code first, and the Codex half of the candidate tests
+   code this branch does not have (`versions.CODEX_MANIFEST`, the `agent=` argument). Another
+   task carries Codex.
+3. C163 and C164 go in `tests/hooks`, beside the hook cases they hold, so one area stays in one
+   folder (the part before, decision 2). C165 is a rule of the command line, so it goes in
+   `tests/unit/cli`. C160 reads the repository's files and runs no hook, so it is a unit case.
+4. C166 stays in the release level: at step 2 of a release the tag does not exist yet, so the
+   agreement it checks is `ref == v{version}`.
+5. C167 runs in the release level, not each night: it builds two archives, and its break is an
+   edit of `pyproject.toml` that a release then catches before the tag.
+
+## What it will not verify
+
+- The pinned Claude Code of the shadow CI (2.1.339): the journey's flags `--tools ""` and
+  `--setting-sources ""` were run on 2.1.345 only (the map).
+- A real Claude Code in a landing of another task: the journey runs each night, and in a landing
+  only when its file changes.
+- The choice of an installed plugin over the packaged one inside Claude Code itself: C161 and
+  C162 hold Lem's side, what Lem puts on the launch line.
