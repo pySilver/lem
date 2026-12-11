@@ -1,7 +1,7 @@
-"""The bar as the review judges it (`model/landing/bar.py`): each lowered bar of the newest
-answered review's list, with its verdict, as the reasons of green and their keys read it on
-both tracks; a review of Lem 0.4.17, which did not judge the bar; and the records of that
-release, read and written."""
+"""The bar as the review judges it (`model/landing/bar.py`): the newest answered review gives the
+list, and the key of a lowered bar; a review of Lem 0.4.17, which did not judge the bar; and the
+records of that release, read and written. Each verdict on a lowered bar, as the reasons of green
+read it on both tracks, is a case of the green table (`green/test_green.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -12,7 +12,7 @@ from lem.model.landing import bar, green
 from lem.records.landing.checks import ChangeSize, Checked, Edited, Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Named, Reviewed
-from unit.landing.proposals import full, small, with_landing
+from unit.landing.proposals import small, with_landing
 from unit.landing.worlds import CHECKED, REVIEWED
 
 if TYPE_CHECKING:
@@ -27,32 +27,12 @@ SKIPPED = Named(
     holds=False,
     why="the login still reads the token, so the test has work to do",
 )
-# The words of that bar as a reason the pull request is not green.
-SKIPPED_WORDS = (
-    "the bar is lower in `tests/test_login.py` (a test of the expired token is marked to "
-    "skip). The builder: the token check moved to the gateway. The review: the login still "
-    "reads the token, so the test has work to do"
-)
 
 
 def reviewed(record: Record, *lowered: Named, **fields: object) -> Record:
     """The record whose one review lists `lowered`, with `fields` over the review."""
     review = replace(REVIEWED, lowered=lowered, **fields)
     return with_landing(record, reviews=(review,))
-
-
-def test_a_lowered_bar_the_review_does_not_hold_is_a_reason_on_both_tracks() -> None:
-    for track in (small(), full()):
-        assert green.reasons(reviewed(track, SKIPPED), ()) == (SKIPPED_WORDS,)
-        held = replace(SKIPPED, holds=True, why="the gateway's test holds the rule now")
-        assert green.reasons(reviewed(track, held), ()) == ()
-        assert green.reasons(reviewed(track), ()) == ()
-
-
-def test_a_reason_the_review_did_not_find_is_named_as_none_given() -> None:
-    bare = replace(SKIPPED, reason=None, why="no reason is given for the skip")
-    [said] = green.reasons(reviewed(small(), bare), ())
-    assert "The builder: no reason given. The review: no reason is given" in said
 
 
 def test_the_newest_answered_review_gives_the_list() -> None:

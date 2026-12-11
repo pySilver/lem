@@ -73,7 +73,8 @@ def untracked(where: Path) -> tuple[str, ...]:
 
 
 def changed(where: Path) -> str:
-    """What git tracks that the worktree changed, as `git status --porcelain` says it."""
+    """What the worktree holds that is not committed, as `git status --porcelain` says it: a
+    change of a file git tracks, and a file git neither tracks nor ignores."""
     return text(where, "status", "--porcelain").strip()
 
 

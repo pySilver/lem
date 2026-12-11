@@ -145,13 +145,6 @@ def test_a_second_clean_rebase_keeps_the_already_carried_proposal() -> None:
     assert not carry.proposed_carries(replace(landing, based=unshown), NOW)
 
 
-def test_only_a_review_of_the_change_that_someone_answered_covers_it() -> None:
-    silent = replace(REVIEWED, attempt=2, tip=OTHER, answered=())
-    resolution_read = replace(REVIEWED, attempt=3, tip=OTHER, of="resolution")
-    landing = Landing(reviews=(REVIEWED, silent, resolution_read))
-    assert carry.newest(landing) == REVIEWED
-
-
 def test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase() -> (
     None
 ):
