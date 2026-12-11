@@ -207,6 +207,23 @@ give:
   `docs/backlog/` beyond the item of criterion 11, which the pull request lists under
   `## Filed in the backlog` by itself. The line names them as the ones a later commit removes.
 
+The landing waits for a release of Lem that writes the lowered bars one entry for each file
+(question 1 of the plan talk, decision 16 of `lem decisions list`, by the personas). The
+installed Lem 0.4.28 writes one line for each entry of the review's list
+(`src/lem/app/landing/pr_checks.py::lowered_lines`) and one reason at the head for each entry
+whose reason the review does not hold (`bar.reasons` through `green.py` and `pr_head.verdict`),
+sends the body whole to GitHub, which refuses one over 65,536 characters, and on that refusal
+keeps nothing and tries again (`src/lem/ports/faults.py`). So:
+
+- the build goes on now, to the report, as the owner asked;
+- the fix is a task of its own: Lem writes the lowered bars one entry for each file, in the body,
+  at its head and in the items of the review's stop. The lead names it under "outside defects"
+  of `report.md` with these facts, and the task's session puts it to the owner for his yes, as
+  the session opened `suite-tests-read-by-the-lens` (card O17a);
+- the report's "held" names the release it waits for, and the task waits `blocked` before its
+  landing, with that line, until `lem version` gives a release that carries the fix. The owner
+  gives the word for that release.
+
 The tester's run 2 takes tasks 2 to 6 one after the other, each area's record file and its
 commit before the next, with ruff and pyrefly on that area's paths; task 7 runs the gates whole.
 
@@ -334,7 +351,14 @@ The list, as the reviewer numbered it:
    in the code: `forge_gh_pulls.py` sends the body whole, and `prompts/review.md` step 7 makes
    each function removed from a file that stays an entry of its own (168 test files, 1,667
    functions on the base). Every way out changes direction O4a or needs a change under `src/`,
-   which `task.md` puts out of this task, so `stages/plan.md`, step 5, takes it.
+   which `task.md` puts out of this task, so `stages/plan.md`, step 5, takes it. The gate held
+   it (no ruling on the size of a pull request's body); a check of the panel's brief added that
+   the head repeats each reason not held (`green.py:163`), that a refused body is retried with
+   nothing kept (`src/lem/ports/faults.py`), and that the landing uses the installed release.
+   The personas (developer and teammate, Opus each, one family) both picked C, sure: a fix of
+   Lem's text by file lands first in a task of its own and a release, and this task's landing
+   waits, blocked, for it (decision 16 of `lem decisions list`). Written into the paragraph
+   "The landing waits for a release of Lem" after task 7.
 2. **Who can do the cuts under the build rules.** A design choice. Repaired once (c2b37e214):
    each task became a job on the tests, by a line of its brief, with no tester run. The
    reviewer held it: `agents/lem-builder.md` gives a plan section's tests to the tester, and only
