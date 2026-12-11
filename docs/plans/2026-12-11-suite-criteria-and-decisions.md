@@ -96,6 +96,17 @@ The rules of every task:
 No task changes the application: each is tests only, and the tester writes them. Its run 1 takes
 tasks 1 and 2, its run 2 takes task 3, one after the other. No builder starts.
 
+How the lead starts the two runs, since `stages/build.md` starts the tester for code tasks and
+this plan has none. Run 1 is started as build step 1 starts it, for tasks 1 and 2, with the
+brief's line that the branch holds the code of these rows already (the end of a feature, rule 1
+of `agents/lem-tester.md`). Run 2 is started after run 1's report, as build step 4 starts it, for
+task 3, with no builder's report to name. Each brief adds two lines, which this plan sets and the
+tester's file does not: the break of each case stands in for "a test fails on the base" (the
+first decision below), and the break is the one edit of an application file a run makes. Its
+standing rule "You change no file of the application" holds for every commit of the run and for
+the tree at its end: each break is put back before the next case runs, and the report's proofs
+end with `git -C WORKTREE status --short -- src` and its empty output.
+
 1. **The approval.** Tests only (the tester, run 1). One table test `criteria-approve` over
    `src/lem/app/criteria/approve.py::approved`, with one case for each input of the rows:
    C093 (the bytes of the file changed after the page's mark: refused `shown-changed`, and no
