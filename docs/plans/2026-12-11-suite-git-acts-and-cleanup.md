@@ -18,17 +18,18 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 
 ## How it works
 
-Each row of area 3 ends in one of two places, and each test, new or kept, has one run that shows
-it fail when its rule breaks.
+Each row of area 3 ends in one of two places, and each rule of it has one run that shows its
+test fail when that rule breaks. A row whose rule lives on more than one source line (a handler
+for each tool, a check for each push) has one run for each of those lines.
 
 ```mermaid
 flowchart TD
   R["A row of area 3"] --> K{"Does a kept test fail when this rule breaks?"}
   K -->|"yes, for the whole row"| N["The report names the kept test"]
   K -->|"no, or only for a part"| W["A builder writes a test for the row or its missing part"]
-  N --> M["One mutation run: break the rule, the test goes red, put the rule back"]
+  N --> M["One mutation run for each source line of the rule: break it, the test goes red, put it back"]
   W --> M
-  M --> L["The report has one line for the row: the test and its red run"]
+  M --> L["The report has the row's lines: the test and each red run"]
 ```
 
 A mutation run is a temporary edit of the source line that holds the rule (a condition made
@@ -209,8 +210,12 @@ none of them is a kept test (decision 4).
    changes the journey until it goes red there. Files: `tests/journeys/test_skeleton.py`.
 
 Each builder: the red run on the base commit where its task says so; one mutation run for each
-row it holds, new test or kept, with the source line it broke, the node id it ran, and pytest's
-`FAILED` and `E` lines for that node, in its report; then its tests green and the gates clean. It
+source line that holds a rule of a row it holds, new test or kept: X057 has two for each of the
+five runners (the handler of the absent program and the handler of the time limit, ten runs),
+criterion 2 one for the sync's check and one for the split's, and a table test one for each input
+whose result comes from a line of its own. Each run in its report names the source line it
+broke, the node id it ran, and pytest's `FAILED` and `E` lines for that node; then its tests
+green and the gates clean. It
 runs the unit, model, contract or journeys level of its own files only. The five tasks run one
 after another, never two at one moment: a mutation run edits a source file in the shared worktree,
 and a test another builder runs at that moment imports the edit (task 3 breaks
