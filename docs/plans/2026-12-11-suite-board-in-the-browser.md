@@ -1,0 +1,142 @@
+# The ten main screens of the board have their browser tests
+
+careful: yes, because each new test of this plan can be one that cannot fail, which is the topic "A pull request says green when it should not: ... the bar went lower"; and the merged list moves the guard of the ruling "The backlog is a part of Lem, and its view is a tab of the board" to BR4, which is the topic "A change bends a ruling of the owner" (decision 3 keeps that guard where it is).
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each of the ten screens BR1 to BR10 of the list (the workspaces index, the board with its columns, the Waits, Backlog, Activity and Done views, the task panel's Overview tab, its Criteria tab, its Checks and Timeline tabs, and its Artifacts tab with one file; with C194, C195, X035 and X097) has one browser test that checks its main parts by their role or data attribute, never by a sentence or a size: a record write moves task export-notes from its column to the next with no reload, and its open panel stays on it.
+
+## How each screen proves itself
+
+Each test holds behavior the base has already, so it passes on the base commit too, and the check
+of the criteria (`lem criteria red`) cannot show it; the criterion's line is `- no test:` with the
+red runs as its proof, as the parts `suite-merge`, `suite-task-record` and
+`suite-questions-and-sessions` did it (decision 1).
+
+A red run is a temporary edit of the one place that holds the screen's rule (a template's
+attribute or loop, a view's list, a line of the page's script), one run of the one test by its
+node id (`FILE::TEST`), and `git -C WORKTREE checkout -- FILE` after it. No such edit is committed.
+The tester's report gives, for each screen, the place it broke, the node id, pytest's `FAILED`
+line for that node and its `E` line. A screen whose test holds two rules (BR2, BR7, BR10) gets one
+red run for each rule. A run of a whole file is no proof: one edit can turn another case red.
+
+Each test writes real records with Lem's own store (`lem.store.tasks`) into the board's temporary
+home (`tests/browser/server.py`), opens the page in Chromium through the `window` fixture of
+`tests/browser/conftest.py`, waits for a visible result with Playwright's `expect` (no fixed
+sleep), and checks the parts by id, role or data attribute, never by a sentence or a size. Each
+test passes once on the branch with the browser level's own command before the report.
+
+## Where the screens go
+
+The screens and what each checks are part 4 of the merged list, "The browser set". A Codex
+session wrote a candidate outside Lem, commit `15a9647bc` (the local tag `archive/portable-lem`
+keeps it on this Mac): `tests/browser/test_main_screens.py`, one test for each screen, and a
+change of `tests/browser/conftest.py`. It is a source to read (`git show
+15a9647bc:tests/browser/test_main_screens.py`), not a commit to take. Its read of 2026-12-10
+(`.claude/reviews/2026-12-10/codex-extraction/verdicts-suite-five.md` of the main checkout) and
+this plan's read of it found five tests that hold less than their row, each repaired below: BR2
+moves another task than the one whose panel is open, BR3 checks the first row's links only, BR6
+reads the board's Done column and not the Done view, BR7 sends the page's failure event itself,
+and BR10's samples would run nothing if the page ran them.
+
+| Task | Screens | Criterion |
+| --- | --- | --- |
+| 1 | BR1, BR2 with C194 and X035, BR3, BR4, BR5, BR6 | 1 |
+| 2 | BR7 with C195, BR8, BR9, BR10 with X097 | 1 |
+
+## How it holds the load
+
+The approval counts about 159 new test functions for the whole feature, and a full run 5 to 8
+minutes more (the list's unmeasured estimates); the full run of the feature's last criterion
+measures it. This part adds ten browser test functions. The browser level runs only each night,
+before a release, and at the landing of a task whose diff changes the file of a case; no fast
+level of a landing runs them. Each test starts one Chromium window, as the cases of the browser
+level do today; a measure of their time is the full run's, not this part's (decision 4).
+
+## Tasks
+
+1. **The board and its four views.** Six tests in `tests/browser/test_board_screens.py` (new).
+   Tests after: the change is the tests themselves, of screens the base has, so no code comes
+   before them (decision 2).
+   - BR1: each workspace of the home is listed on `/` and links to its own board. Two workspaces
+     (the board's own and one more, registered with `lem.board.workspaces`), each listed once; a
+     click on the board's own goes to its board.
+   - BR2 with C194 and X035: one task in each state of the fixture (`tests/fixtures/board/`), each
+     card in its column (`#col-KEY`) with its actor's mark. Then a task named `export-notes`, the
+     criterion's example, written with the store in a state of one column, its panel open; one
+     record write moves it to the next column of the board's order; the card shows in that column
+     with no reload (the page's `document` is the same object before and after), and the panel
+     still names `export-notes`. One red run for the columns, one for the move.
+   - BR3: each wait of the fixture shows once (each row's id is its own), and every row, not the
+     first only, has its link to the task's session and its link to its Inbox thread, when the
+     fixture gives the wait a thread. Where no fixture wait has a thread, the test writes one into
+     the server's Inbox record, as the views read it.
+   - BR4: the items of the workspace's `docs/backlog/` show; a press on the filter chip turns it on
+     and puts its filter into the address, and a second press turns it off and takes it out.
+   - BR5: the Activity feed shows the journal's entries of the fixture's tasks, each linked to its
+     task.
+   - BR6: the Done view (`/done`, one of `VIEWS` in `src/lem/board/pages/routes.py`) shows the
+     newest ended task first, and each merged task with the link to its pull request.
+   Serves criterion 1. Files: `tests/browser/test_board_screens.py` (new). A helper that both
+   tasks need stays in each file; `tests/browser/board_ui.py`, `server.py` and `conftest.py` are
+   not changed unless a test cannot be written without it, which the report then names.
+2. **The task panel's tabs.** Four tests in `tests/browser/test_panel_screens.py` (new). Tests
+   after, for the reason of task 1.
+   - BR7 with C195: the Overview tab shows its head, its progress and its pull request's state.
+     With the panel open, the stream drops for real (the test stops the stream's requests at the
+     page's network, or the server's stream, and sends no event of the page's own), and the page's
+     live sign shows the drop by its own detection; a record write while it is down, then the
+     stream back: the page shows the change and the panel stays on its task. One red run for the
+     sign (the page's detection of a dropped stream taken out), one for the return.
+   - BR8: the Criteria tab shows each criterion of the record and its approval state, and holds no
+     form and no button that answers, starts or merges.
+   - BR9: the Checks tab shows each check command of the record's run with its outcome, and the
+     Timeline tab shows the time card from the records.
+   - BR10 with X097: the Artifacts tab shows the map of the task's files; a task file that holds a
+     script tag, an image with an error handler and a link with a script address shows each as
+     text, and none of them runs. Each sample would set a mark on `window` if it ran, and the test
+     reads that no mark is set and that the file's body holds no element of the three kinds. One
+     red run for the map, one for the text.
+   Serves criterion 1. Files: `tests/browser/test_panel_screens.py` (new).
+
+## Decisions
+
+1. **The criterion's line is `- no test:`, with the red runs as its proof.** The tests hold
+   behavior the base has, so each passes on the base commit, and `lem criteria red` refuses such a
+   test line ("passes on the base commit too"). A test line over such tests would be the careful
+   topic "A criterion's test is taken as its proof when it is not". Rests on
+   `src/lem/model/landing/checks_red.py` (`PASSED`) and the three sister parts named above. When a
+   red run finds that a screen breaks today on a real input, the fix comes in a `fix` commit of its
+   own by a builder, its test gets a test line, and the report names it.
+2. **The tester writes the tests, and no builder starts unless a fix is due.** The change is
+   tests only. Builders write code only (rule 3 of `agents/lem-builder.md`), and the tester writes
+   the tests of tasks marked "tests after" in its run 2 (`stages/build.md`, step 4); so the two
+   tasks are "tests after", and the tester's run 2 writes both, with the candidate and this plan
+   as its sources. A real defect a red run finds goes to one builder (decision 1).
+3. **The guard of the backlog ruling stays where it is.** The merged list (part 5, row 10) marks
+   `tests/unit/board/views/test_backlog_view.py::test_the_filter_of_the_address_turns_its_chip_on_and_a_second_press_off`
+   as covered by BR4, and the Codex read says "replace it". This plan keeps that guard and its line
+   in `docs/rulings/history.md`, and adds BR4 beside it. The unit guard runs at each landing; BR4
+   runs each night, before a release, and at the landing of a task whose diff changes its file. A
+   move would make the ruling's guard run less often, which is the shape's careful topic "a test
+   that replaces a guard of a ruling and holds less". Undo: a later task names BR4 in the
+   history's line and removes the unit case in one commit.
+4. **The shared fixture of `tests/browser/conftest.py` does not change.** The candidate changes
+   it to one Chromium for the session and a context for each window. That changes the start of
+   each other browser case (15 functions in four files today, `grep -c "^def test_" tests/browser/test_*.py`) for time
+   only, and no criterion of this part asks for that time; the full run at the feature's end
+   measures the browser level. Undo: a task of its own takes the candidate's change.
+5. **Two files, not one.** The candidate puts the ten tests in one file. The landing runs the case
+   files a diff changes, so a later change of one panel tab runs four tests, not ten. Undo: join
+   the two files.
+
+## What it does not verify
+
+- A phone width, a dark theme and the look of a screen: `tests/browser/test_kept.py` and
+  `test_room.py` hold them today.
+- The Inbox thread page (`/{host}/{workspace}/inbox/{slug}`): part 4 of the merged list leaves it
+  out as a link target.
+- The time the ten tests add to the browser level: the full run of the feature's last criterion
+  measures it.
