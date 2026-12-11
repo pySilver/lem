@@ -16,9 +16,11 @@ Size: full, because the change touches the review's record check, the pull reque
    3. The body's bar part has two lines: `tests/unit/test_dates.py` (2 lowered bars) and
       `tests/unit/test_refunds.py` (1 lowered bar), each with the builder's reason and the
       review's verdict.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_bar.py` in `tests/unit/landing/test_bar.py`
 2. The head of the pull request names each file with a lowered bar that the review does not
    hold once: in the case of criterion 1, the head has one line for `tests/unit/test_dates.py`
    and one for `tests/unit/test_refunds.py`, and no line for each test.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_bar.py` in `tests/unit/landing/test_bar.py`
 3. When the review accepts the reason for one removed test in a file and does not accept it for
    another, the file stays flagged at the top and the pull request is not green.
    1. The review holds `test_a` of `tests/unit/test_dates.py` (its code is gone) and does not
@@ -26,18 +28,22 @@ Size: full, because the change touches the review's record check, the pull reque
    2. The body's line for `tests/unit/test_dates.py` says that 1 of its 2 lowered bars has a
       reason the review does not hold.
    3. The head names `tests/unit/test_dates.py`, and the pull request is not green.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_bar.py` in `tests/unit/landing/test_bar.py`
 4. The review counts one must-fix for each file whose lowered bars it does not hold, so the
    stop's answer "merge with the findings filed" writes one backlog item for each such file: a
    review that does not hold three lowered bars in two files and counts 2 must-fix is taken, and
    one that counts 1 is refused.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review.py tests/unit/landing/test_stop_merge.py` in `tests/unit/landing/test_review.py` `tests/unit/landing/test_stop_merge.py`
 5. A pull request whose bar is lowered in 168 files, with 1,667 lowered bars among them, has a
    body under GitHub's limit of 65,536 characters, and opens.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_body_size.py` in `tests/unit/landing/test_body_size.py`
 6. A body over GitHub's limit is never sent: `lem land propose` stops with a refusal that gives
    the body's size, the limit and its largest part, and it does not send the same body again.
    1. A branch's body comes to 70,000 characters.
    2. `lem land propose` refuses before it calls GitHub: "the body of the pull request is 70,000
       characters, GitHub takes 65,536; its largest part is the bar".
    3. The task's session reads the refusal, and Lem sends nothing to GitHub with that body.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_body_size.py` in `tests/unit/landing/test_body_size.py`
 
 ## How it works
 
