@@ -42,13 +42,23 @@ def said_pairs(words: tuple[str, ...], flag: str, form: str) -> Said:
     return tuple(one_pair(word, flag, form) for word in words)
 
 
+def voter(name: str) -> tuple[str, str]:
+    """Who gave a vote: its persona and its model family, the label `PERSONA, FAMILY` split at
+    its last comma, each part trimmed and with no regard to case, so the same vote typed again
+    in another spacing or case is the same voter."""
+    persona, _, family = name.rpartition(",")
+    return persona.strip().casefold(), family.strip().casefold()
+
+
 def by_personas(votes: Said, chose: str) -> Refusal | None:
-    """The personas settle a decision with two votes or more, all for the option taken."""
-    other = [name for name, option in votes if option != chose]
-    voted = len(votes)
+    """The personas settle a decision with two votes or more, all for the option taken; a vote
+    is one persona in one model family, counted once however often it was typed."""
+    voters = {voter(name) for name, _ in votes}
+    other = {voter(name): name for name, option in votes if option != chose}
+    voted = len(voters)
     if voted >= FEWEST_VOTES and not other:
         return None
-    against = ", ".join(other) or "nobody"
+    against = ", ".join(other.values()) or "nobody"
     return Refusal(
         "not-settled",
         f"the personas settle a decision with two votes or more, all for {chose!r}; here "
