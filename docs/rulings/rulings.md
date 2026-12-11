@@ -84,10 +84,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   type is a Conventional Commits type or `question`, from the ask's words alone (the form is the
   session's). (2026-11-16)
 - **The first line is where he corrects Lem's read of a request, and Lem asks early what is his,
-  with its guess.** "This careful can be asked in initial interview with prediction": an interview
-  first asks careful, the stop after the plan (build by default) and a brainstorm first; a fast read
-  asks its track and careful in one line; an autonomous task takes each guess, with no brainstorm.
-  (2026-11-18, 2026-12-07, 2026-12-08)
+  with its guess.** An interview first asks careful, the stop after the plan (stop after the plan
+  when the request sets a design, else build) and a brainstorm first; a fast read asks its track and
+  careful in one line; an autonomous task takes the careful guess and builds, with no brainstorm.
+  (2026-11-18, 2026-12-07, 2026-12-08, 2026-12-11)
 - **The two tracks are the fast track and the standard track.** A text for a person says "the fast
   track" and "the standard track"; "size" means files and changed lines only, and "full" means the
   review only. The records keep their words: `Size: small|full`, `--small`, `prompts/small.md`.
