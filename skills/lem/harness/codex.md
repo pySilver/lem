@@ -23,39 +23,31 @@ checkout's `.venv/bin/lem` after `uv sync`. Codex runs each `lem` command by the
 rule `prefix_rule(pattern=["lem"], decision="allow")`, outside its sandbox, so a `lem` command
 writes Lem's state and reaches agterm's socket. The rule matches a plain call: run each `lem`
 call alone, never inside `$(...)`, with a redirection or a `NAME=value` before it, before a pipe or
-after an `&&` (Codex's text on escalation, rust-v0.172.0, read through ctx7 on 2026-12-11: a
-command with a redirection, a substitution or a variable is not matched against the rules). Lem writes no file of his
-Codex settings: where the rule is not there, `lem doctor` names it and the line that adds it.
+after an `&&` (Codex's text on escalation, rust-v0.172.0, read 2026-12-11). Lem writes no file
+of his Codex settings: where the rule is not there, `lem doctor` names it and the line that adds
+it.
 Where the shell does not find `lem`, stop and tell the owner `brew install pySilver/tap/lem`.
 
 ## Outside the sandbox
 
-Codex runs your shell commands in its sandbox. Three kinds of command need more than it gives:
-run each in your own shell and ask Codex for its escalation, which auto mode grants (the ruling
-"Lem assumes auto mode, in Claude Code and in Codex"; a Claude lead's shell command takes the same
-path). Reasoned from Codex's default sandbox for a trusted folder, `workspace-write`, where the
-network is off; not run yet.
+Codex runs your shell commands in its sandbox, with no network. Two kinds need more: run each in
+your own shell with Codex's escalation, which auto mode's automatic review grants or refuses,
+asking nobody (the ruling "Lem assumes auto mode, in Claude Code and in Codex"). Never send a
+refused command again in another form.
 
-- **The landing's review agent**, and so the review tool's round, which runs inside it: revmux
-  starts agents of its own, which need the network and writes in the Codex home. You start that
-  agent's process with the escalation (`spawn-builder` below), and the round runs outside the
-  sandbox with it.
-- **A `codex exec` line of yours**: an expert of `ask-experts`, and a Codex persona of
-  `lem-panel`'s read, which need the network to reach the model.
-- **A `git commit` of yours in the task's worktree**: Codex keeps `.git` read-only under a
-  writable root.
+- **The review tool's round**, in the review agent: revmux's agents need the network and the
+  Codex home. Granted with `--codex-sandbox read-only` (`spawn-builder` below); a review agent as
+  `codex exec --sandbox danger-full-access --disable hooks` was refused twice.
+- **A `git commit` of yours in the task's worktree**: Codex keeps `.git` read-only. Granted.
 
-The merge agent needs no escalation: `lem seat run` starts it, and the `lem` rule runs that
-outside the sandbox (`ask-experts and ask-merger` below). A worker commits by itself, within the
-write profile `lem seat run` gives it.
+The review agent, the experts and a Codex persona of `lem-panel` are subagents, which the review
+does not judge; a `codex exec` expert with the escalation was refused. The merge agent runs under
+the `lem` rule, and a worker commits within its write profile (the trial below, 2026-12-11).
 
-**The review tool on a Mac with no `claude`.** A round there takes a profile whose roster and
-stages start no `claude`, as `revmux config` prints each profile. On the trial's Mac only
-`codex-only` was one: each other profile, the full set `comprehensive` too, starts `claude` in an
-agent or in its `synthesis` or `verify` stage (`revmux config`, 2026-12-11). A careful task gets
-the full set, the profile the review tool's config names as its default
-(`claude-code/review-tool.md`): on such a Mac that default must be a profile that runs there, or
-the careful review cannot run.
+**The review tool on a Mac with no `claude`** takes a profile that starts no `claude` in an agent
+or in its `synthesis` or `verify` stage: on the trial's Mac only `codex-only` (`revmux config`,
+2026-12-11). A careful task gets the profile the review tool's config names as its default
+(`claude-code/review-tool.md`), so there it must be one that runs.
 
 ## The launch and the plugin
 
@@ -77,7 +69,8 @@ Lem's Codex plugin, `lem@lem` (`.codex-plugin/plugin.json`), brings the skills a
 
 - **SessionStart**: puts the session on the task's record (`sessions.jsonl`, with `agent` codex
   and the line's seat), says the one line when the plugin and the app are two versions, and after
-  a compaction gives the task's record and its `handoff.md` back.
+  a compaction gives the task's record and its `handoff.md` back. A subagent of the session puts
+no line there (the trial below).
 - **UserPromptSubmit**: the correction hook (`claude-code/correction-hook.md`). In Codex it reads
   the turn's origin in the rollout: a turn the mailbox recipe queued is Lem's, and only a turn
   typed in the terminal is the owner's.
@@ -93,8 +86,8 @@ refusal names its fix.
 Lem sends each of its lines (a wake, "task merged") to the session as agterm pane mail, as for a
 Claude Code session (`agtermctl msg send`). The Codex side of the mailbox recipe hands the mail to
 this thread with `codex queue`, which starts a turn of its own: Lem never types into the box where
-the owner types. The rollout marks that turn as queued. The plan talk's mail between the defender
-and the reviewer comes the same way, and stays between those two.
+the owner types. The rollout marks that turn as queued. The plan talk's mail between the
+defender and the reviewer comes the same way, and stays between those two.
 
 ## load-skill
 
@@ -131,22 +124,20 @@ its own step.
 
 **The landing's review agent** is no worker of `lem seat run`. It runs the review tool, and a
 worker cannot: its write profile turns the network off, and its `codex exec` turns plugins off. It
-runs on this session's own agent. Write the stage's one line and the four lines under it into
-`BRIEF` in the task directory, and start it from your shell as a background process that asks for
-its escalation (`Outside the sandbox` above), in the task's worktree:
+is a subagent of yours, on your model and plugins, and it cannot ask the owner. Start it with
+`spawn_agent`: `task_name: "review"`, `agent_type: "default"`, `fork_turns: "none"` (a fresh
+agent, as the stage asks), and as `message` the stage's one line and the four lines under it. Wait
+for it with `wait_agent` and a timeout under a minute, with other work between two waits; its
+last message is the reply `stages/land.md` waits for. Then close it. Its round
+(`claude-code/review-tool.md`) is one shell call in the background with the escalation, as the
+trial's ran (lem-scratch, 2026-12-11, codex-cli 0.177.1, revmux v0.4.1):
 
 ```bash
-codex exec --sandbox danger-full-access --disable hooks -m "MODEL" -c "model_reasoning_effort=EFFORT" -C "WORKTREE" -o "REPLY" - < "BRIEF" > "REPLY.log" 2>&1
+revmux --task SLUG --run RUN --profile PROFILE --codex-sandbox read-only --workdir "WORKTREE" --tasks-dir "TASK_DIR/reviews" --no-tui > "OUTPUT" 2> "LOG"
 ```
 
-`MODEL` and `EFFORT` are those of `lem seat show SLUG session`, each flag only when it prints
-one. `--sandbox danger-full-access` (`codex exec --help`, codex-cli 0.176.0) runs it outside
-Codex's sandbox: a sandbox inside yours could not start the review tool's own `codex exec` agents
-(reasoned). Plugins stay on, so their skills load. `--disable hooks`, as on a worker's start:
-with your launch line's `LEM_TASK`, Lem's SessionStart would record it as the task's newest
-session (reasoned). `-o` (`--output-last-message`) writes its last text into `REPLY`, the reply
-`stages/land.md` waits for. A non-zero exit or an empty `REPLY` is a review agent that did not
-answer; `REPLY.log` says why. Not run yet: the trial below records it.
+That round ran in a subagent that had all the lead's turns; with `fork_turns: "none"`, and in the
+`agst` line, it is not run yet.
 
 **A seat that failed.** When `lem seat run` exits 1 with `seat-run`, read its `why` for the kind
 of `second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`, `model`). For one of them run
@@ -154,9 +145,6 @@ of `second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`, `model`). F
 that `lem seat show` printed. An investigator and a scout sit on the builder's seat: their
 `ROLE` there is `builder`. It prints the fallback that stands in, whose seat the next `lem seat
 run` takes, or `blocked: true`: then the task is blocked, and you take the block as the stage says.
-
-The persona agents of a lead's read of its criteria start as `lem-panel` says, on this
-session's family (`ask-experts` below).
 
 ## run-in-background
 
@@ -170,7 +158,7 @@ the stage says: the one JSON document, its `result` on exit 0 and its `refusal` 
 
 So while `lem ask page SLUG ID` waits, his typed answer reaches you at your next look: run `lem
 ask took SLUG` with it, which closes the page, and the page command ends
-(`claude-code/ask-owner.md`, "The page at the Mac"). Not run yet: the trial below records it.
+(`claude-code/ask-owner.md`, "The page at the Mac"); the trial below showed it twice.
 
 Keep your turn while a command runs that the stage waits for. A queued line of Lem's waits for
 your turn's end. While one runs, start no second of its kind. Stop a check run with `lem land
@@ -178,13 +166,21 @@ checks SLUG --stop`.
 
 ## fan-out
 
-Several background processes at once, each as `run-in-background` says: a `lem seat run` for each
-worker, or a `codex exec` for each reader.
+Several at once, each as `run-in-background` says: a `lem seat run` for each worker as a
+background process, or a subagent for each reader (`ask-experts` below).
 
 ## ask-experts and ask-merger
 
-`claude-code/ask-experts.md`, with each `codex exec` line as a background process that asks for
-its escalation (`Outside the sandbox` above). An entry whose `agent` is `claude` runs, as a
+`claude-code/ask-experts.md`, with one change for an entry whose `agent` is `codex`: in place of
+its `codex exec` line it is a subagent of yours, all at one moment: `spawn_agent` with
+`task_name: "expert_NAME"`, `agent_type: "default"`, `fork_turns: "none"`, `model` and
+`reasoning_effort` the entry's (each only when named), and the whole text of `BRIEF` as
+`message`. Wait for each as for the review agent; write its last message word for word into its
+`ANSWER` file and record it as that part says. Its brief keeps it reading, as for Claude Code's
+`Plan` agent. The grilling's agents and a Codex seat of `lem-panel` start the same way. A probe
+on the trial's Mac ran such an expert on `gpt-6.2-astra` with no question (2026-12-11).
+
+An entry whose `agent` is `claude` runs, as a
 background process, `claude --print --restricted --strict-mcp-config --permission-prompts none
 --tools Read,Glob,Grep --model "MODEL" --effort "EFFORT" --no-session-persistence < "BRIEF" >
 "ANSWER" 2> "ANSWER.log"`, in `WORKTREE`, with `--model` and `--effort` only when the entry names them. Not run yet. An entry's
@@ -250,9 +246,14 @@ each part that is missing.
 
 ## Checked
 
-Codex CLI 0.175.0, 2026-12-10, in a private profile with a loopback model fixture: the installed
-plugin ran SessionStart and UserPromptSubmit; a queued wake started another turn in the same idle
-interactive session; the rollout told that wake from a turn typed in the terminal.
+Codex CLI 0.175.0, 2026-12-10, a private profile with a loopback model: the plugin ran
+SessionStart and UserPromptSubmit, and a queued wake started a turn that the rollout told from a
+typed one.
 
-A task with a Codex lead in agterm: not run yet. Its trial writes here its date, the codex-cli
-version and the agterm version (TRIAL: DATE, codex-cli VERSION, agterm VERSION).
+A Codex lead in agterm: 2026-12-11, codex-cli 0.177.1, agterm 0.46.1, a Mac with no
+`claude`, every seat on Codex, auto mode. A fast-track task (pySilver/lem-scratch#36) and a
+standard-track task (#37) reached green pull requests, both merged: the launch line, workers and
+merge agents by `lem seat run`, a builder's commit and its refused write to the main checkout,
+Lem's lines and two Inbox answers as queued turns, two answers typed during pages, and review
+subagents for one read and for a round. Not shown: the correction hook in a live lead, the board
+server's move of a page to the Inbox, and the `PATH` in a plan talk's panes.
