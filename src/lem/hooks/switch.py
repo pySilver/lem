@@ -34,6 +34,10 @@ CURRENT = "current"
 BUILT = "built"
 # The folder of a build's commands.
 COMMANDS = ".venv/bin"
+# The variable that names the commit of the build of `main` a task's session started on: its
+# launch line writes it (`adapters/claude_launch.py`), the `session-start` hook only where it is
+# empty (`hooks/session.py`), and a usage error reads it (`cli/older_words.py`).
+STARTED = "LEM_PLUGIN_COMMIT"
 
 
 def home(environ: Mapping[str, str]) -> str | None:

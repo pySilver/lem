@@ -39,8 +39,6 @@ VERSION = 1
 SOURCES = ("startup", "resume", "clear", "compact", "fork")
 SESSIONS = "sessions.jsonl"
 SOURCE = "source"
-# The commit of the build of `main` a session started on (`adapters/claude_launch.py`).
-STARTED = "LEM_PLUGIN_COMMIT"
 
 
 def answer(environ: Mapping[str, str], behind: str | None) -> str:
@@ -130,7 +128,7 @@ def keep_root(target: str, plugin: str, environ: Mapping[str, str]) -> None:
     lines = [exported("LEM_PLUGIN_ROOT", plugin)]
     commit = started_on(target, plugin, environ)
     if commit is not None:
-        lines.append(exported(STARTED, commit))
+        lines.append(exported(switch.STARTED, commit))
     raw.append(target, "".join(lines).encode())
 
 
@@ -139,13 +137,13 @@ def started_on(target: str, plugin: str, environ: Mapping[str, str]) -> str | No
     of the link `current` at this hook, when the session has no `LEM_PLUGIN_COMMIT` yet: none
     in `environ` and none exported into the file `target` before; None for any other plugin,
     and for a session that has one."""
-    if environ.get(STARTED, "").strip():
+    if environ.get(switch.STARTED, "").strip():
         return None
     try:
         before = raw.read_bytes(target)
     except OSError:
         before = b""
-    if f"export {STARTED}=".encode() in before:
+    if f"export {switch.STARTED}=".encode() in before:
         return None
     return switch.build_of(plugin, environ)
 

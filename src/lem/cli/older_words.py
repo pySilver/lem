@@ -24,8 +24,6 @@ from lem.launch import repo_of
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
-# The commit a task's session started on, from its launch line.
-STARTED = "LEM_PLUGIN_COMMIT"
 # The close of the hand-over when the task's files do not read, as `version_guard.fix` says it.
 CLOSE = "the `close` that step 4 gives"
 # The phase of the hand-over when the task's files do not read.
@@ -48,7 +46,7 @@ def line(argv: list[str], environ: Mapping[str, str]) -> str | None:
     """The line for a usage error of `argv` in a task's session of an older commit than the
     running build of `main`; None everywhere else."""
     slug = where.slug_of(environ)
-    started = environ.get(STARTED, "").strip()
+    started = environ.get(switch.STARTED, "").strip()
     if slug is None or not started:
         return None
     running = switch.build_of(str(paths.root()), environ)

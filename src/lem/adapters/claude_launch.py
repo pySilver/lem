@@ -32,6 +32,7 @@ import shutil
 import subprocess
 from typing import TYPE_CHECKING
 
+from lem.hooks import switch
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
@@ -46,9 +47,6 @@ AGENT = "claude"
 # the old plugin. Set empty, not unset: `env -u` would hide the agent from `sessions/agents.py`,
 # which reads the first word after the `NAME=value` words of the line.
 UNSET = ("LEM_PLUGIN_ROOT=", "CLAUDE_PLUGIN_ROOT=")
-# The commit of the build of `main` a session starts on, which only the launch line writes over a
-# value of the session it came from (`hooks/session.py:keep_root` writes it only where it is empty).
-STARTED = "LEM_PLUGIN_COMMIT"
 # A backslash or a line break: no quote carries it to every login shell (fish reads a
 # backslash inside quotes as an escape).
 UNQUOTABLE = re.compile(r"[\\\n]")
@@ -103,7 +101,7 @@ def launch_words(
     standing texts, and `commit` the build of `main` whose link `plugin` names, on a Mac that
     runs `main`."""
     slug = brief.parent.name
-    started = () if commit is None else (f"{STARTED}={commit}",)
+    started = () if commit is None else (f"{switch.STARTED}={commit}",)
     words = [*UNSET, *started, f"LEM_TASK={slug}", AGENT]
     if seat.model:
         words.extend(("--model", seat.model))
