@@ -6,13 +6,19 @@ that counts its test runs or at a high load, for a Bash call of a task's agent. 
 runs, in this order:
 
 - one `git for-each-ref` gives the checked-out branch, origin's default branch and every tip,
-  local and origin's;
+  local and origin's, while the first `git cat-file --batch` starts beside it and waits for its
+  names;
 - a `git merge-base` only for a branch whose local tip and origin's differ, since the newer of
   the two is read (the one that contains the other, the local one when they diverge);
-- one `git cat-file --batch` for the file in each tip asked;
+- one `git cat-file --batch` for the file in each tip asked, the one started beside
+  `for-each-ref` for the first;
 - a `git ls-tree` only for an answer of "missing", which tells a path that is not there (exit
   0, no line) from an object that does not read;
-- one `git hash-object` only when the checkout is on the base and holds the file.
+- one `git hash-object` only when the checkout is on the base and holds a file whose bytes are
+  not the text that would count without it.
+
+A run of git costs about 10 ms from Python at a load of 42, and more at a higher one (a Mac with
+10 cores, 2026-12-11), so a read runs no git whose answer cannot change the text it gives.
 
 `GIT_WAIT` is the limit of all the runs of one read together, each run given what is left of
 it. A git that fails, an object that does not read, and a read past the limit raise an
@@ -26,6 +32,7 @@ TYPE_CHECKING = False
 if TYPE_CHECKING:
     import subprocess
     from collections.abc import Iterator, Mapping, Sequence
+    from typing import Self
 
 OWN = ".lem/settings.toml"
 HEADS = "refs/heads/"
@@ -33,6 +40,8 @@ ORIGIN = "refs/remotes/origin/"
 # How long all the runs of git of one read may take together, in seconds: a guess, long for a
 # read of one small file, and well inside the 5 seconds Claude Code gives the hook.
 GIT_WAIT = 2.0
+# The run that reads the team's file in commits, one name a line.
+BATCH = ("cat-file", "--batch")
 # What would aim git at another repository than the folder named (`git_cli_shell.AIMED`).
 AIMED = frozenset(("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE"))
 # The fields of a found object's line in git's batch output: its id, its type and its size.
@@ -48,15 +57,34 @@ type Found = tuple[str, bytes]
 
 
 class Repo:
-    """A main checkout, and the moment by which its read of git ends."""
+    """A main checkout, the moment by which its read of git ends, and the batch started for its
+    first names; on its exit a batch that took none ends."""
 
-    __slots__ = ("checkout", "until")
+    __slots__ = ("checkout", "until", "waiting")
 
     def __init__(self, checkout: str) -> None:
         import time
 
         self.checkout = checkout
         self.until = time.monotonic() + GIT_WAIT
+        self.waiting: subprocess.Popen[bytes] | None = None
+
+    def __enter__(self) -> Self:
+        """The repository, for one read."""
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        """End the batch that waits for names it will not get."""
+        waiting = self.taken()
+        if waiting is not None:
+            with waiting:
+                waiting.kill()
+
+    def taken(self) -> subprocess.Popen[bytes] | None:
+        """The batch started for the first names, once; None after."""
+        waiting = self.waiting
+        self.waiting = None
+        return waiting
 
 
 class Refs:
@@ -87,7 +115,9 @@ class Refs:
 
 
 def refs(repo: Repo) -> Refs:
-    """The branches of `repo`, read with one run of `git for-each-ref`."""
+    """The branches of `repo`, read with one run of `git for-each-ref`. The first batch starts
+    beside it, so the two runs of a sound read wait for git once, not twice."""
+    repo.waiting = started(repo, BATCH)
     found = Refs()
     words = ("for-each-ref", EACH_REF, "refs/heads", "refs/remotes/origin")
     for line in checked(repo, words).decode().splitlines():
@@ -109,7 +139,7 @@ def newer(repo: Repo, found: Refs, branch: str) -> str | None:
         return theirs
     if theirs is None or theirs == local:
         return local
-    ran = command(repo, ("merge-base", local, theirs))
+    ran = finished(repo, started(repo, ("merge-base", local, theirs)))
     if ran.returncode == NO_COMMON:
         return local
     if ran.returncode:
@@ -129,11 +159,11 @@ def shown(repo: Repo, tips: Sequence[str]) -> list[Found | None]:
 
 def batch(repo: Repo, tips: Sequence[str]) -> list[Found | None]:
     """The team's file in each commit of `tips`, read with one run of `git cat-file --batch`;
-    None where git answers "missing", which `absent` tells apart."""
+    None where git answers "missing", which `absent` tells apart. The batch started beside
+    `for-each-ref` answers the first call."""
     specs = "".join(f"{tip}:{OWN}\n" for tip in tips)
-    return list(
-        blobs(checked(repo, ("cat-file", "--batch"), specs.encode()), len(tips))
-    )
+    output = checked(repo, BATCH, specs.encode(), repo.taken())
+    return list(blobs(output, len(tips)))
 
 
 def absent(repo: Repo, tip: str) -> None:
@@ -148,38 +178,59 @@ def hashed(repo: Repo) -> str:
     return checked(repo, ("hash-object", f"--path={OWN}", OWN)).decode().strip()
 
 
-def checked(repo: Repo, words: Sequence[str], body: bytes = b"") -> bytes:
-    """The output of a run of git that succeeds; OSError with git's words when it fails."""
-    ran = command(repo, words, body)
+def checked(
+    repo: Repo,
+    words: Sequence[str],
+    body: bytes = b"",
+    waiting: subprocess.Popen[bytes] | None = None,
+) -> bytes:
+    """The output of a run of git that succeeds, the one `waiting` when it is started already;
+    OSError with git's words when it fails."""
+    ran = finished(repo, waiting or started(repo, words), body)
     if ran.returncode:
         raise OSError(f"git {words[0]}: {said(ran.stderr)}")
     return ran.stdout
 
 
-def command(
-    repo: Repo, words: Sequence[str], body: bytes = b""
+def started(repo: Repo, words: Sequence[str]) -> subprocess.Popen[bytes]:
+    """One run of git in `repo`, started; OSError when no time of its read is left, or git does
+    not start."""
+    import subprocess
+    import time
+
+    if repo.until <= time.monotonic():
+        raise OSError(
+            f"the read of git in {repo.checkout} took more than {GIT_WAIT:g} s"
+        )
+    return subprocess.Popen(
+        ("git", "-C", repo.checkout, *words),
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+        env=unaimed(os.environ),
+    )
+
+
+def finished(
+    repo: Repo, ran: subprocess.Popen[bytes], body: bytes = b""
 ) -> subprocess.CompletedProcess[bytes]:
-    """One run of git in `repo`, in what is left of its read's time; OSError when none is
-    left, or git does not start or answer in time."""
+    """The run `ran`, given `body` and waited for in what is left of its read's time; OSError,
+    with the run ended, when it does not answer in time."""
     import subprocess
     import time
 
     left = repo.until - time.monotonic()
-    if left <= 0:
+    try:
+        stdout, stderr = ran.communicate(body, timeout=max(left, 0))
+    except subprocess.TimeoutExpired as error:
+        # Its pipes close unread, as `subprocess.run` ends a run: one that git's child holds
+        # open would hold the read past its limit.
+        with ran:
+            ran.kill()
         raise OSError(
             f"the read of git in {repo.checkout} took more than {GIT_WAIT:g} s"
-        )
-    try:
-        return subprocess.run(
-            ("git", "-C", repo.checkout, *words),
-            input=body,
-            env=unaimed(os.environ),
-            capture_output=True,
-            timeout=left,
-            check=False,
-        )
-    except subprocess.SubprocessError as error:
-        raise OSError(f"git in {repo.checkout}: {error}") from error
+        ) from error
+    return subprocess.CompletedProcess(ran.args, ran.returncode, stdout, stderr)
 
 
 def said(stderr: bytes) -> str:

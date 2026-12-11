@@ -5,8 +5,9 @@ The base is the one that origin's default branch's committed file names, and a b
 must name itself. The base's file is read from the newer of the local branch and origin's copy
 of it: the one that contains the other, the local one when they diverge. On the base itself the
 main checkout's working file counts when git says it differs from the local base's committed
-file (the developer's own edit); else the newer copy's committed file counts. A task's branch
-never counts: its worktree's own file is no rule while it is not merged.
+file (the developer's own edit); else the newer copy's committed file counts. When the working
+file holds the bytes of the newer copy's file, both give one text, and git is not asked. A task's
+branch never counts: its worktree's own file is no rule while it is not merged.
 
 When origin names no default branch, or no copy of it holds the file, the checked-out file
 counts only while no other branch, local or origin's copy, holds a committed team's file (Lem is
@@ -36,22 +37,23 @@ def team_text(checkout: str) -> bytes | None:
         working = raw.read_bytes(f"{checkout}/{OWN}")
     except FileNotFoundError:
         working = None
-    repo = git_files.Repo(checkout)
-    found = git_files.refs(repo)
-    base = committed(repo, found)
-    if base is None:
-        scanned(repo, found)
-        return working
-    return working if edited(repo, found, base, working) else base[1]
+    with git_files.Repo(checkout) as repo:
+        found = git_files.refs(repo)
+        base = committed(repo, found)
+        if base is None:
+            scanned(repo, found)
+            return working
+        return working if edited(repo, found, base, working) else base[1]
 
 
 def edited(
     repo: git_files.Repo, found: git_files.Refs, base: Base, working: bytes | None
 ) -> bool:
     """Whether the checkout is on the base and holds a file that git says differs from the
-    local base's committed file: the developer's own edit."""
-    branch, _, mine = base
-    if found.head != branch or working is None:
+    local base's committed file: the developer's own edit. Git is not asked when the file holds
+    the text that counts without an edit: the answer would not change the text."""
+    branch, text, mine = base
+    if found.head != branch or working in {None, text}:
         return False
     return git_files.hashed(repo) != mine
 
