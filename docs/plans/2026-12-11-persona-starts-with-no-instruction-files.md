@@ -15,17 +15,25 @@ Size: full, because the change adds an agent to Lem's plugin, changes how the pa
    3. Its context holds no `CLAUDE.md`, no `AGENTS.md`, no file of `~/.claude/rules/` and no
       memory index.
    4. It reads the project profile, its persona file and the panel's `criteria.md`, and answers.
+
+   - no test: the panel's start of a claude seat reaches no topic of flow.topics and no compatibility rule; the probes of the task directory (probes/, the builder's probe with the panel's "Criteria read" input) are its evidence
 2. A persona on a Claude model can only read files; when its prompt asks it to run a command, edit a file or open a web page, it says it cannot and answers from what it read.
+   - no test: the persona agent's tools are a text of the plugin that reaches no topic and no compatibility rule; the builder's probe in probes/ (tool list Read and the handback tool only, the three refusals, no file written) is its evidence
 3. When a persona runs on Codex, it starts without the repository's AGENTS.md, and the panel's output says that the private Codex instructions of the person who runs the panel (~/.codex/AGENTS.md) still reach it, because Codex has no option to leave that file out.
    1. The persona `builder` answers on the seat `codex/gpt-6.2-sol:high`.
    2. Its context holds nothing of the repository's `AGENTS.md`.
    3. It still holds the developer's `~/.codex/AGENTS.md`, since Codex 0.176.0 has no switch that
       leaves that file out.
+
+   - no test: the codex seat's line and the panel's sentence about ~/.codex/AGENTS.md are texts of the panel that reach no topic and no compatibility rule; the probe of probes/codex-prompt.md with the new line is its evidence
 4. Lem's plugin still loads in Claude Code: `claude plugin validate` passes, and the agent list shows `lem:lem-persona` beside `lem:lem-builder`, each with a description that says a person does not call it.
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/test_plugin_agents.py` in `tests/journeys/test_plugin_agents.py`
 5. When Lem's persona agent is missing from the session, the panel stops before any persona answers, and it says in plain words that the plugin is too old or incomplete and gives the command that installs or updates it (`lem doctor` shows the same).
+   - no test: the panel's stop when lem:lem-persona is missing is a text of the panel's skill that reaches no topic and no compatibility rule
 6. `lem doctor` checks the persona agent as it checks the builder: on a machine whose Lem plugin
    has no `lem-persona`, the row "lem-persona agent" fails and says how to install or update the
    plugin.
+   - no test: the doctor's row "lem-persona agent" reads the machine and writes nothing; it reaches no topic of flow.topics (not the plugin's load in Claude Code, which criterion 4's test holds) and no compatibility rule; the six doctor and guide cases this row made red take the row in 295c79d36
 
 ## What the probes showed
 
