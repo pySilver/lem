@@ -77,8 +77,12 @@ level do today; a measure of their time is the full run's, not this part's (deci
      card in its column (`#col-KEY`) with its actor's mark. Then a task named `export-notes`, the
      criterion's example, written with the store in a state of one column, its panel open; one
      record write moves it to the next column of the board's order; the card shows in that column
-     with no reload (the page's `document` is the same object before and after), and the panel
-     still names `export-notes`. One red run for the columns, one for the move.
+     with no reload (the page's `document` is the same object before and after), the old column
+     holds no card of `export-notes`, the board holds exactly one (the stream sends each column's
+     body as a part of its own, `pushed` of `src/lem/board/pages/parts.py`, so a lost part of the
+     old column leaves a second copy), and the panel still names `export-notes`. One red run for
+     the columns, one for the move, and one for the copy (`pushed` made to drop the old column's
+     body, `col-body-KEY`, so its card stays).
    - BR3: each wait of the fixture shows once (each row's id is its own), and every row, not the
      first only, has its link to the task's session and its link to its Inbox thread, when the
      fixture gives the wait a thread. Where no fixture wait has a thread, the test writes one into
