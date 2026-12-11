@@ -13,6 +13,7 @@ from http import HTTPStatus
 from typing import TYPE_CHECKING
 
 import httpx
+import msgspec
 import pytest
 
 from lem.addons.peers.look import Peer, Seen
@@ -39,7 +40,6 @@ LEM = Row(
     url=f"/{HOST}/lem/",
     waits=16,
     building=7,
-    queued=2,
     checks=0,
     running=7,
 )
@@ -50,7 +50,6 @@ TRIAL = Row(
     url=f"/{DOWN}/two-mac-trial/",
     waits=0,
     building=1,
-    queued=0,
     checks=0,
     running=1,
 )
@@ -77,8 +76,8 @@ async def address(name: str, port: int) -> str:
     return f"https://{name}.example.ts.net:{port}"
 
 
-def failed(answer: Answer, seen: Seen | None = None) -> tuple[Row, ...]:
-    """This board's row and the rows the peer shows after a look that `answer` fails."""
+def failed(answer: Answer, seen: Seen | None = None, own: Row = LEM) -> tuple[Row, ...]:
+    """This board's row `own` and the rows the peer shows after a look that `answer` fails."""
     peer = Peer(DOWN, PORT, seen=seen or Seen())
 
     async def look() -> None:
@@ -87,7 +86,7 @@ def failed(answer: Answer, seen: Seen | None = None) -> tuple[Row, ...]:
 
     asyncio.run(look())
     assert peer.seen.said, "the look did not fail"
-    return (LEM, *peer.shown())
+    return (own, *peer.shown())
 
 
 def answered_once(*rows: Row) -> Seen:
@@ -178,7 +177,8 @@ def test_decision_2_the_browsers_clock_moves_the_age_of_the_last_answer() -> Non
 
 
 def test_criterion_6_the_menu_says_the_line_for_a_workspace_of_a_machine_down() -> None:
-    html = menu(failed(bad_gateway, answered_once(TRIAL)))
+    queued = msgspec.structs.replace(LEM, queued=2)
+    html = menu(failed(bad_gateway, answered_once(TRIAL), own=queued))
     trial = item(html, TRIAL.url)
     assert trial.tag == "span" and trial.has("off")
     assert trial.one(cls="ws-c").words() == SILENT

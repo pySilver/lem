@@ -51,7 +51,6 @@ TRIAL = Row(
     url=f"/{DOWN}/two-mac-trial/",
     waits=0,
     building=1,
-    queued=0,
     checks=0,
     running=1,
 )
@@ -62,7 +61,6 @@ SCRATCH = Row(
     url=f"/{UP}/lem-scratch/",
     waits=3,
     building=2,
-    queued=1,
     checks=1,
     running=3,
     problem="the task folder .lem/state/tasks/gift-note-in-export does not read:"
