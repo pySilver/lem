@@ -143,7 +143,9 @@ later close of the same session follows carries nothing. The newest open on reco
    session place SLUG`, and when it asks, the one line in the terminal before any other question
    (a line of the opener, not of `ask-owner`: no task exists yet); then `lem task open`, then
    `lem decisions log SLUG --by owner --what "where the shape runs" --chose here|new --why ...
-   --words "HIS ANSWER"`; on `new`, steps 4 and 5 as today; on `here`, no copy of the talk, `lem
+   --words "HIS ANSWER"`; on `new`, steps 4 and 5 as today; on `here`, step 4 as today (the
+   talk into `talk.md`), so that a session that goes on from the task's files after he closes
+   his reads the talk that led to the ask (criterion 5; plan talk, question 9), then `lem
    session open SLUG --why here`, and this session reads `session.md` and follows it; when that
    open refuses, say its `why` in one line and go on as on `new` (plan talk, question 11). No line for
    `--auto`, the night (`stages/night.md`) or a task's session. `skills/lem/prompts/session.md`:
