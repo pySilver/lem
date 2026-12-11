@@ -174,7 +174,13 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      `hooks/codex.json` and `.claude-plugin/marketplace.json`. It builds the sdist and the wheel
      into `tmp_path` and finds in each the plugin's manifest, `hooks/hooks.json`, `hooks/run`,
      each `SKILL.md` and each agent, under the wheel's `lem/data/`. Red when a part leaves
-     `only-include` or `force-include` of `pyproject.toml`. Its run needs `uv`, which the
+     `only-include` or `force-include` of `pyproject.toml`.
+   - The hook's command: the wheel's `*.dist-info/entry_points.txt`, read with
+     `configparser`, has under `console_scripts` the two commands of the install, `lem =
+     lem.__main__:main` and `lem-hook = lem.hooks.main:main`. `hooks/run` finds an installed
+     app only by its `lem-hook`, and the journey gives its own through `LEM_HOOK_BIN`, so no
+     other case sees that command go. Red when `lem-hook` leaves `[project.scripts]` of
+     `pyproject.toml`. Its run needs `uv`, which the
      release level runs under; a machine with no `uv` fails with the install line, never a skip.
 4. **The real load.** Serves criterion 1, row C168 and the input X105. Tests first. File: a new
    `tests/journeys/test_plugin_load.py`.
