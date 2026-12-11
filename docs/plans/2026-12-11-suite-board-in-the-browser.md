@@ -194,7 +194,10 @@ level do today; a measure of their time is the full run's, not this part's (deci
    neither (each a class or an id only): the card's actor (`a-LOOK` of `article.tc`,
    `tasks.html`), the live sign's state (the classes `ok`, `you` and `bad` that `say` of
    `tools/board-kit/controllers/stream.js` sets), an Activity entry (`div.ev` of `events.html`),
-   a criterion's approval state (`a-LOOK` of `details.dec`, `task/criteria.html`), a check
+   a criterion's approval state (the row `crit-approved` that `approval_row` of
+   `src/lem/board/views/criteria/approved.py` gives and the `tab.reads` loop of
+   `task/criteria.html` draws), each criterion's state from its tests (`a-LOOK` of `details.dec`,
+   from `state_of` of `src/lem/board/views/criteria/checked.py`, which is no approval), a check
    command's row and its outcome (`task/checks.html`), the Overview's head (`#p-head`,
    `task/head.html`) and progress (`#progress`, `task/progress.html`), the time card
    (`#tl-card`, `task/timeline.html`) and the artifact's body (`#av-body`,
