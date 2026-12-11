@@ -158,10 +158,10 @@ The loop: the unit level of the files a change touches after each edit; the leve
 it touches once at its end; `--level landing` once before `main` moves, which the landing's check
 runs; `--level full` once on `main` before a release ("A release"), one at a time on a machine
 (the entry takes `/tmp/lem-full-run.lock`). Use the counts of the last full run as the baseline.
-The suite is small on purpose since 2026-12-08, on the owner's word ("Delete now, write after"): the
-gates, the guard tests that `docs/rulings/history.md` names with the files they need, and the
-model and histories levels. The task new-suite-from-the-merged-list writes the new suite area by
-area from `.claude/reviews/2026-12-08/minimal-suite/merged-list.md`; an old case is read at
+The suite is the one the owner's word of 2026-12-08 asked for ("Delete now, write after"): the
+gates, the guard tests that `docs/rulings/history.md` names with the files they need, the model
+and histories levels, and the cases of the merged list,
+`.claude/reviews/2026-12-08/minimal-suite/merged-list.md`, area by area; an old case is read at
 2b0b24b0c, the commit before the deletion. A new test proves one criterion at the cheapest level
 that can show its failure: a new journey or browser case is only for an effect no faster level
 can show; one case proves two criteria only when the review names the check of each and shows
