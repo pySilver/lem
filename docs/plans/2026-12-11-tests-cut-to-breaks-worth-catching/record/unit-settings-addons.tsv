@@ -1,0 +1,307 @@
+tests/unit/addons/flow/test_corrections.py::test_a_cut_off_line_and_a_line_that_is_not_utf8_are_named_and_bad_settings_stop_list	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_a_failure_of_jev_is_a_line_of_the_log_and_the_list_counts_it_first	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_a_file_outside_the_waiting_folder_is_neither_read_nor_removed	removed: the same break as tests/unit/addons/flow/test_corrections.py::test_the_worker_refuses_waiting_files_outside_the_workspace_queue
+tests/unit/addons/flow/test_corrections.py::test_a_lesson_the_hook_handed_on_is_queued_with_jevs_probability	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_a_lesson_without_its_sentence_or_its_file_and_an_unknown_group_are_refused	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_a_low_score_queues_nothing_and_a_message_too_long_for_jev_is_queued_unjudged	removed: the same break as tests/unit/addons/outside/test_jev.py::test_state_shape_and_exact_byte_limit
+tests/unit/addons/flow/test_corrections.py::test_a_recorded_group_leaves_the_list_and_lessons_gives_its_sentence_and_target	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_a_slow_correction_uses_the_jev_timeout_and_keeps_its_lesson	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_a_waiting_correction_is_discarded_when_the_team_file_is_gone	removed: the same break as tests/unit/addons/flow/test_corrections.py::test_the_worker_checks_the_origin_worktree_before_it_sends
+tests/unit/addons/flow/test_corrections.py::test_one_sentence_from_two_sessions_is_one_group_most_sessions_first	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_the_correction_command_uses_the_review_types_and_choices	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_the_correction_log_keeps_jevs_http_status	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_the_corrections_waiting_file_and_the_queue_hold_the_same_record	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_the_hooks_reach_no_writer_of_lems_home	kept: topic 11, a hook imports nothing heavy of the app
+tests/unit/addons/flow/test_corrections.py::test_the_repositorys_own_yes_sends_nothing	kept: topic 3, a repository's file gives no yes
+tests/unit/addons/flow/test_corrections.py::test_the_switch_is_the_machines_written_by_settings_set_and_shown_with_its_file	removed: the same break as tests/unit/addons/flow/test_corrections.py::test_the_repositorys_own_yes_sends_nothing
+tests/unit/addons/flow/test_corrections.py::test_the_worker_checks_the_origin_worktree_before_it_sends	kept: topic 3, the worker sends nothing when the worktree left the repository
+tests/unit/addons/flow/test_corrections.py::test_the_worker_refuses_waiting_files_outside_the_workspace_queue	kept: topic 3, the worker reads and sends no file outside its queue
+tests/unit/addons/flow/test_corrections.py::test_two_messages_of_one_second_in_one_session_are_two_entries	removed: a detail of the correction queue or its list, no topic
+tests/unit/addons/flow/test_corrections.py::test_with_no_yes_of_the_machine_nothing_is_sent_and_the_words_leave_no_file	kept: topic 3, with no yes of the machine nothing is sent
+tests/unit/addons/flow/test_corrections_turn.py::test_a_correction_file_of_the_release_before_is_judged_with_one_note	kept: two-release rule, a record in the form the release before writes
+tests/unit/addons/flow/test_corrections_turn.py::test_a_message_that_quotes_the_launch_line_later_is_kept	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_a_prompt_no_person_typed_goes_nowhere	kept: topic 3, a turn no person typed is never sent
+tests/unit/addons/flow/test_corrections_turn.py::test_a_prompt_the_transcript_writes_late_is_read_when_it_comes	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_a_prompt_with_no_origin_keys_or_with_a_picture_is_a_persons	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_a_turn_that_never_shows_is_judged_with_one_note	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_a_typed_message_found_by_its_words_alone_is_judged	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_an_id_the_transcript_never_names_falls_back_to_the_newest_prompts_words	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_lems_first_message_to_a_tasks_session_goes_nowhere	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_the_launch_line_typed_again_with_no_id_before_the_transcript_shows_it_is_judged	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_the_owners_words_are_judged_and_only_they	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_the_plan_talks_first_prompt_is_lems_for_the_correction_worker_too	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_the_reviewer_seats_first_prompt_is_lems_and_later_words_his	removed: a detail of how the worker reads a turn's origin, no topic
+tests/unit/addons/flow/test_corrections_turn.py::test_the_worker_of_the_release_before_reads_the_new_waiting_file	kept: two-release rule, a record in the form the release before writes
+tests/unit/addons/flow/test_proposals_scan.py::test_a_record_of_0_4_26_reads_and_a_scans_record_and_item_keep_each_of_its_keys	removed: a scan's record as 0.4.26 reads it, older than the release before, no topic
+tests/unit/addons/flow/test_proposals_scan.py::test_a_scans_proposals_take_the_verdict_and_the_drop_as_the_retros	removed: a scan's proposals, no topic
+tests/unit/addons/flow/test_proposals_scan.py::test_a_scans_run_does_not_move_where_the_next_retro_reads_from	removed: a scan's proposals, no topic
+tests/unit/addons/flow/test_proposals_scan.py::test_a_scans_run_is_a_days_record_in_scans_and_the_list_names_it_scan_of_date	removed: a scan's proposals, no topic
+tests/unit/addons/flow/test_proposals_scan.py::test_a_verdict_that_passes_a_scans_proposal_with_another_kinds_in_one_area_writes_nothing	removed: a scan's proposals, no topic
+tests/unit/addons/flow/test_proposals_scan.py::test_lem_0_4_26_shows_a_scans_item_refuses_its_drop_and_drops_the_retros_beside_it	removed: a scan's item as 0.4.26 reads it, older than the release before, no topic
+tests/unit/addons/flow/test_proposals_scan.py::test_lem_proposals_add_refuses_the_kind_scan_and_writes_nothing	removed: a scan's proposals, no topic
+tests/unit/addons/flow/test_proposals_scan.py::test_the_boards_item_of_a_scans_proposal_shows_its_name_as_code	removed: a scan's proposals, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_failed_read_of_the_mac_moves_nothing_and_logs_once	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_move_the_inbox_did_not_take_is_withdrawn_when_the_owner_is_back	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_move_the_inbox_does_not_take_leaves_the_questions_and_logs_once	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_request_put_while_the_pass_ran_moves_and_waits_in_the_inbox	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_screen_locked_for_one_minute_moves_the_two_open_questions	removed: the same break as tests/unit/addons/outside/test_away_move.py::test_ten_minutes_with_no_input_move_the_page_s_questions_and_close_the_page
+tests/unit/addons/outside/test_away_move.py::test_a_send_again_that_fails_names_its_task	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_send_that_fails_is_sent_again_with_its_key_at_the_next_pass	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_session_another_mac_presents_keeps_its_questions_until_that_window_closes	kept: topic 6, no move while another Mac shows the session
+tests/unit/addons/outside/test_away_move.py::test_a_task_the_pass_has_no_time_for_fails_and_moves_at_the_next_pass	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_a_task_with_no_question_in_its_session_reads_no_mac	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_one_pass_sends_one_message_for_each_task_that_waits_in_a_talk	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_away_move.py::test_ten_minutes_with_no_input_move_the_page_s_questions_and_close_the_page	kept: topic 6, a talk's questions move once to the Inbox when the Mac is idle
+tests/unit/addons/outside/test_away_move.py::test_the_look_shows_a_move_the_inbox_does_not_take	removed: a detail of the move of a talk's questions to the Inbox, no topic
+tests/unit/addons/outside/test_cast.py::test_an_install_with_no_cast_templates_asks_the_owner_to_install_lem_again	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_cast.py::test_checkout_uses_its_own_people_and_profile	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_cast.py::test_default_branch_updates_reach_a_worktree_without_its_own_edit	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_cast.py::test_frontmatter_and_copy	kept: guard of history.md
+tests/unit/addons/outside/test_cast.py::test_index_only_and_invalid_settings_are_refused	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_cast.py::test_invalid_frontmatter_names_the_file_and_fix	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_cast.py::test_missing_and_stale_cast_and_init	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_cast.py::test_panel_folder_lives_in_the_main_checkout	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_cast.py::test_persona_seats_allow_the_agent_to_supply_defaults	removed: a detail of the cast of personas, no topic
+tests/unit/addons/outside/test_experts.py::test_a_tasks_question_lives_in_its_folder_and_gives_each_answer_its_agents_family	removed: a detail of the experts' brief, no topic
+tests/unit/addons/outside/test_experts.py::test_brief_and_shared_pick	kept: guard of history.md
+tests/unit/addons/outside/test_experts.py::test_cli_envelope_and_no_bytecode	removed: a detail of the experts' brief, no topic
+tests/unit/addons/outside/test_experts.py::test_expert_brief_passes_the_same_strict_input_to_the_addon	removed: a detail of the experts' brief, no topic
+tests/unit/addons/outside/test_experts.py::test_invalid_explicit_expert_seat_is_refused_before_publication	removed: a detail of the experts' brief, no topic
+tests/unit/addons/outside/test_experts.py::test_open_question_persists_words_and_never_picks	kept: topic 9, an open question is never picked without the owner
+tests/unit/addons/outside/test_experts.py::test_persona_excerpt_uses_identity_first_and_ends_at_a_sentence	removed: a detail of the experts' brief, no topic
+tests/unit/addons/outside/test_experts.py::test_refusals_before_an_expert_folder_exists	removed: a detail of the experts' brief, no topic
+tests/unit/addons/outside/test_experts.py::test_seat_names_and_unavailable_codex	kept: guard of history.md
+tests/unit/addons/outside/test_experts.py::test_why_alone_on_its_line_records_the_reasons_after_it	removed: a detail of the experts' brief, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_a_page_given_up_goes_with_its_reason_at_once	removed: the page an Inbox message carries, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_a_page_made_after_the_send_withdraws_nothing	removed: the page an Inbox message carries, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_a_page_of_an_earlier_tip_reaches_no_message_of_a_later_one	removed: the page an Inbox message carries, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_a_page_the_inbox_refuses_is_missing_and_no_longer_said_attached	removed: the page an Inbox message carries, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_criterion_10_a_page_of_lem_0_4_26_goes_with_his_question_whatever_the_skill	removed: a page of 0.4.26, older than the release before, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_criterion_10_a_pull_request_that_lem_0_4_26_opened_goes_at_once_with_its_line	removed: a pull request of 0.4.26, older than the release before, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_criterion_4_each_reason_of_the_call_sends_the_question_at_once_with_the_page	removed: the page an Inbox message carries, no topic
+tests/unit/addons/outside/test_inbox_explainer.py::test_the_skill_not_found_and_no_page_give_its_missing_line_at_once	removed: the page an Inbox message carries, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_a_chart_in_a_fold_of_the_plans_summary_is_drawn_before_the_folds	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_an_ask_is_stored_with_its_chart_out_of_its_fold	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_no_line_of_stop_20_is_lost	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_the_chart_of_stop_20_is_drawn_under_the_recommendation	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_12_a_plan_opens_with_the_first_paragraph_of_its_summary	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_12_stop_20_opens_with_what_stopped_and_why_then_the_question	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_13_a_document_with_no_options_asks_help_or_drop	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_13_a_stop_with_no_document_opens_with_its_line_and_asks_help_or_drop	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_13_stop_20_asks_its_options_or_drop_and_no_park	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_14_a_merge_the_merge_agent_would_merge_recommends_merge	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_14_a_recommendation_that_names_no_option_is_left_out	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_14_stop_20_recommends_option_a_with_its_reason_in_one_line	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_inbox_reads_first.py::test_the_line_of_the_page_of_stop_20_stands_above_what_stopped	removed: the order and the words of an Inbox message, no topic
+tests/unit/addons/outside/test_jev.py::test_check_command_reads_stdin_and_rejects_non_utf8	removed: a detail of the request to Jev or its reply, no topic
+tests/unit/addons/outside/test_jev.py::test_http_refusal_preserves_the_provider_status_and_bounds_its_detail	removed: a detail of the request to Jev or its reply, no topic
+tests/unit/addons/outside/test_jev.py::test_invalid_question_shapes	removed: a detail of the request to Jev or its reply, no topic
+tests/unit/addons/outside/test_jev.py::test_provider_uses_only_jev_key_and_never_sends_during_check	kept: guard of history.md
+tests/unit/addons/outside/test_jev.py::test_reply_checks_every_question_and_returns_cost	removed: a detail of the request to Jev or its reply, no topic
+tests/unit/addons/outside/test_jev.py::test_request_criteria_and_optional_noul_criteria	removed: a detail of the request to Jev or its reply, no topic
+tests/unit/addons/outside/test_jev.py::test_state_shape_and_exact_byte_limit	kept: topic 3, a request over the byte limit is never sent
+tests/unit/addons/outside/test_review_stop_delivery.py::test_a_review_stop_asks_in_the_inbox_without_a_live_session_id	removed: a detail of the delivery of the review's stop, no topic
+tests/unit/addons/outside/test_review_stop_delivery.py::test_a_saved_block_note_from_the_release_before_becomes_the_review_question	kept: two-release rule, a record in the form the release before writes
+tests/unit/addons/outside/test_review_stop_delivery.py::test_a_stop_that_ends_after_a_lost_receipt_withdraws_its_question	removed: a detail of the delivery of the review's stop, no topic
+tests/unit/addons/outside/test_review_stop_delivery.py::test_an_open_task_shows_the_way_to_restore_its_review_stop_after_an_update	kept: two-release rule, a record in the form the release before writes
+tests/unit/addons/outside/test_review_stop_delivery.py::test_the_original_question_carries_an_answer_after_a_new_session_arrives	removed: a detail of the delivery of the review's stop, no topic
+tests/unit/addons/outside/test_review_stop_message.py::test_a_row_that_is_not_blocked_is_never_the_stop	removed: the words of the review's stop message, no topic
+tests/unit/addons/outside/test_review_stop_message.py::test_criterion_4_no_choice_is_recommended_or_picked_without_the_owner	kept: topic 9, no choice of the review's stop is picked without the owner
+tests/unit/addons/outside/test_review_stop_message.py::test_criterion_4_the_stop_of_another_kind_of_block_keeps_the_words_of_a_block	removed: the words of the review's stop message, no topic
+tests/unit/addons/outside/test_review_stop_message.py::test_criterion_5_a_hold_written_again_with_a_refusal_shows_its_words_under_why	removed: the words of the review's stop message, no topic
+tests/unit/addons/outside/test_review_stop_message.py::test_criterion_5_a_round_of_an_earlier_landing_names_the_file_in_its_archive	removed: the words of the review's stop message, no topic
+tests/unit/addons/outside/test_review_stop_message.py::test_criterion_5_a_round_of_the_release_before_reports_its_count_and_file	kept: two-release rule, a record in the form the release before writes
+tests/unit/addons/outside/test_review_stop_message.py::test_criterion_5_each_choice_gives_back_the_answer_word_of_lem_land_answer	removed: the words of the review's stop message, no topic
+tests/unit/addons/outside/test_review_stop_message.py::test_criterion_5_pr_242_puts_the_decision_first_then_why_the_counts_and_each_must_fix	removed: the words of the review's stop message, no topic
+tests/unit/addons/outside/test_stop_diff_message.py::test_a_refused_diff_goes_as_missing_and_the_question_still_goes	removed: the diff a stop's message carries, no topic
+tests/unit/addons/outside/test_stop_diff_message.py::test_the_stop_names_the_commit_it_reviewed_and_attaches_its_diff	removed: the diff a stop's message carries, no topic
+tests/unit/addons/outside/test_stop_explainer_message.py::test_a_page_that_is_gone_is_its_missing_line_and_the_question_still_goes	removed: the page a stop's message carries, no topic
+tests/unit/addons/outside/test_stop_explainer_message.py::test_criterion_10_a_stop_of_0_4_26_gets_its_message_with_no_page	removed: a stop of 0.4.26, older than the release before, no topic
+tests/unit/addons/outside/test_stop_explainer_message.py::test_criterion_3_the_message_of_a_plan_to_read_opens_with_its_page_and_carries_it	removed: the page a stop's message carries, no topic
+tests/unit/addons/outside/test_stop_explainer_message.py::test_criterion_3_the_message_of_safety_stop_1_opens_with_its_page_and_carries_it	removed: the page a stop's message carries, no topic
+tests/unit/addons/outside/test_stop_explainer_message.py::test_with_the_door_closed_the_line_of_the_page_holds_its_path_alone	removed: the page a stop's message carries, no topic
+tests/unit/addons/outside/test_stop_reasons_message.py::test_criterion_2_the_stop_lists_each_reason_each_decision_with_its_pick	removed: the words of a stop's message, no topic
+tests/unit/addons/outside/test_stop_reasons_message.py::test_criterion_4_the_merge_choice_says_his_answer_merges_and_when_a_question_follows	removed: the words of a stop's message, no topic
+tests/unit/cli/test_tree.py::test_a_call_loads_its_own_leaf_and_no_other_noun_and_nothing_heavy	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_call_the_rules_take_reaches_its_leaf	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_command_whose_module_is_not_there_names_the_file_and_the_repair	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_command_whose_whole_install_an_update_removed_runs_again_with_no_install	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_fault_exits_3_with_one_line_and_its_traceback_in_lem_log	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_fault_whose_log_cannot_be_written_goes_to_stderr_and_says_why	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_fault_with_a_relative_home_goes_to_stderr_and_writes_no_file_here	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_help_option_after_a_noun_with_a_default_verb_is_the_nouns_help	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_a_wrong_call_is_clicks_own_with_exit_2_and_no_envelope	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_an_outcome_is_printed_in_the_envelope_with_exit_0	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_criterion_7_lem_help_lists_no_picker_no_park_no_peers_and_no_servers_stop	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_criterion_7_the_picker_park_peers_and_the_servers_stop_are_no_commands	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_each_leaf_takes_the_words_of_its_call	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_each_word_of_a_call_reaches_the_field_it_names	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_lem_alone_lem_help_and_its_help_option_list_every_noun	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_lem_ask_has_the_verbs_put_show_page_took_and_close	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_lem_help_noun_is_the_nouns_own_help	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_lem_help_of_no_noun_is_a_wrong_call	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_lem_version_prints_root_version_and_commit_as_json	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_no_option_takes_the_field_another_option_names_by_its_flag	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_path_plan_file_names_the_command_of_a_plans_file	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_repo_before_help_version_and_doctor_reaches_them	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_repo_before_the_noun_reaches_the_leaf_and_after_it_is_a_wrong_call	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_repo_is_shown_once_at_the_root	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_the_command_lem_runs_the_tree_from_its_entry	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_the_default_verb_takes_a_first_word_that_names_no_verb	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_the_tree_is_the_one_tree_json_holds	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_the_verbs_of_the_question_page_of_lem_ask_are_gone	removed: a detail of the command tree, no topic
+tests/unit/cli/test_tree.py::test_the_version_check_lets_help_version_and_doctor_through_past_repo	kept: topic 6, when the app and the plugin differ, Lem stops with one line that names the one behind
+tests/unit/core/test_landing_own_cases.py::test_a_case_file_is_one_pytest_collects_and_the_checkout_holds	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_a_changed_case_file_of_a_slow_level_runs_that_file_and_no_other_of_it	kept: topic 6, a landing runs the task's own journey and browser case files
+tests/unit/core/test_landing_own_cases.py::test_a_diff_that_changes_no_slow_case_file_runs_the_six_fast_levels_only	kept: topic 6, a landing runs the fast levels
+tests/unit/core/test_landing_own_cases.py::test_a_diff_the_landing_cannot_read_runs_the_fast_levels_and_says_what_repairs_it	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_a_landing_of_the_app_and_a_fixture_runs_the_fast_levels_and_no_slow_case	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_a_landing_runs_the_tasks_own_journey_case_file_and_no_other_slow_case	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_a_landing_waits_for_the_browser_lock_and_says_whom_it_waits_for	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_no_change_but_a_slow_case_file_brings_a_slow_case_into_a_landing	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_the_case_files_of_a_slow_level_are_those_pytest_collects	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_the_last_line_names_the_case_files_of_each_slow_level_that_ran	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_own_cases.py::test_the_last_line_names_the_levels_that_ran_and_that_journeys_and_browser_run_at_night	removed: a detail of the slow case files of a landing, no topic
+tests/unit/core/test_landing_stops.py::test_a_failed_case_fails_the_full_run_and_the_later_levels_still_run	removed: the last line of a landing, no topic
+tests/unit/core/test_landing_stops.py::test_a_failed_case_of_a_folder_beside_its_level_is_named_with_its_level	removed: the last line of a landing, no topic
+tests/unit/core/test_landing_stops.py::test_a_landing_stops_at_its_first_failed_level_and_names_what_did_not_run	kept: topic 1, a failed level fails the landing
+tests/unit/core/test_landing_stops.py::test_a_landing_that_stops_at_unit_names_each_failed_case_and_each_level_after_it	removed: the last line of a landing, no topic
+tests/unit/core/test_landing_stops.py::test_a_level_with_no_result_stops_the_run_and_the_levels_after_it_do_not_run	kept: topic 1, a level with no result is no pass
+tests/unit/core/test_model_workers.py::test_a_run_that_writes_snapshots_keeps_one_process	removed: the workers of a level, no topic
+tests/unit/core/test_model_workers.py::test_the_model_level_takes_workers_as_unit_and_journeys_do	removed: the workers of a level, no topic
+tests/unit/core/test_model_workers.py::test_the_other_levels_keep_one_process	removed: the workers of a level, no topic
+tests/unit/core/test_release_level.py::test_the_release_level_runs_alone_and_neither_a_full_run_nor_a_landing_runs_it	removed: when the release level runs, no topic
+tests/unit/core/test_sentence_note.py::test_a_bold_lead_in_counts_with_no_sentence	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note.py::test_a_colon_does_not_split_a_sentence	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note.py::test_a_file_with_two_long_sentences_names_each_apart	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note.py::test_a_landing_line_ends_with_the_note_of_the_long_sentences	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note.py::test_a_paragraph_that_is_one_bold_sentence_is_that_sentence	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note.py::test_a_plain_sentence_of_27_words_is_long	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note.py::test_the_guides_are_the_pages_of_the_sites_nav_and_the_readme	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note.py::test_the_note_names_the_long_sentences_the_diff_changes_and_all_of_an_unread_diff	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note_landing.py::test_a_bad_guide_entry_keeps_the_landing_failure_summary	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note_landing.py::test_a_landing_that_adds_a_sentence_of_27_words_to_the_readme_passes_with_a_note	removed: the note of a long sentence, no topic
+tests/unit/core/test_sentence_note_landing.py::test_a_sentence_of_27_words_in_the_readme_fails_no_case_of_the_guides	removed: the note of a long sentence, no topic
+tests/unit/settings/doctor/test_browser.py::test_chrome_in_the_apps_folder_is_named_with_its_version	removed: a row of the doctor for the browser, no topic
+tests/unit/settings/doctor/test_browser.py::test_chromium_in_the_apps_folder_passes_with_no_chrome	removed: a row of the doctor for the browser, no topic
+tests/unit/settings/doctor/test_browser.py::test_no_browser_is_a_missing_required_row_with_its_install_page	removed: a row of the doctor for the browser, no topic
+tests/unit/settings/doctor/test_browser.py::test_the_cache_that_playwrights_variable_names_is_read	removed: a row of the doctor for the browser, no topic
+tests/unit/settings/doctor/test_browser.py::test_the_newest_chromium_of_playwrights_cache_passes_with_no_app	removed: a row of the doctor for the browser, no topic
+tests/unit/settings/doctor/test_command.py::test_a_machine_with_what_lem_requires_passes_with_every_row	removed: a detail of the doctor's command, no topic
+tests/unit/settings/doctor/test_command.py::test_doctor_refuses_an_installed_mailbox_with_no_waiter	kept: topic 6, the mailbox chat is required
+tests/unit/settings/doctor/test_command.py::test_lem_doctor_help_prints_its_usage_and_a_word_more_is_a_wrong_call	removed: a detail of the doctor's command, no topic
+tests/unit/settings/doctor/test_command.py::test_the_leaf_loads_no_heavy_library_and_no_other_noun	removed: a detail of the doctor's command, no topic
+tests/unit/settings/doctor/test_command.py::test_the_rows_name_the_commands_of_this_lem	removed: a detail of the doctor's command, no topic
+tests/unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git	kept: guard of history.md
+tests/unit/settings/doctor/test_explainer.py::test_criterion_8_the_explainer_in_no_folder_is_a_missing_required_row_with_one_line	kept: topic 6, the skill plannotator-visual-explainer is required
+tests/unit/settings/doctor/test_explainer.py::test_the_explainer_counts_in_a_plugin_that_is_on_and_not_in_one_that_is_off	removed: where the doctor finds the explainer's skill, no topic
+tests/unit/settings/doctor/test_explainer.py::test_the_explainer_counts_in_claude_codes_own_folder_and_follows_claude_config_dir	removed: where the doctor finds the explainer's skill, no topic
+tests/unit/settings/doctor/test_explainer.py::test_the_explainer_counts_in_the_repositorys_own_skills_folder	removed: where the doctor finds the explainer's skill, no topic
+tests/unit/settings/doctor/test_explainer.py::test_the_explainer_only_in_the_shared_folder_names_the_link_and_its_removal	removed: where the doctor finds the explainer's skill, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_gh_older_than_the_first_with_attach_fails_the_check_and_names_that_release	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_gh_with_attach_passes_the_check	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_plugin_list_of_another_shape_is_no_answer_and_the_cache_counts	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_plugin_loaded_by_a_flag_counts_through_claude_plugin_root	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_program_on_path_is_found_with_the_version_it_prints	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_row_that_a_recipe_installs_names_the_recipe_and_a_recommended_one_does_not	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_another	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_skill_counts_in_a_skills_folder_of_the_user_or_of_the_repository	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_a_tasks_worktree_finds_the_projects_own_builder_in_the_main_checkout	kept: guard of history.md
+tests/unit/settings/doctor/test_tools.py::test_agterm_without_its_skill_fails_and_says_outside_a_session	kept: topic 6, agterm is required
+tests/unit/settings/doctor/test_tools.py::test_an_installed_cronn_that_does_not_answer_is_not_running	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_claude_code_without_the_builder_fails_and_a_builder_file_in_the_home_is_not_lems	kept: guard of history.md
+tests/unit/settings/doctor/test_tools.py::test_codex_has_no_row_for_a_persona_agent_since_the_panel_runs_codex_exec	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_criterion_10_no_row_for_agdoc_nor_the_task_picker_on_a_machine_that_has_both	kept: topic 6, agdoc goes from the required tools
+tests/unit/settings/doctor/test_tools.py::test_cronn_is_optional_for_the_night_and_the_retro_and_names_its_formula	kept: topic 6, cronn is optional
+tests/unit/settings/doctor/test_tools.py::test_gh_is_required_found_not_signed_in_or_signed_in	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_on_a_bare_machine_one_line_installs_the_formulas_and_one_the_casks	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_plannotator_tui_is_recommended_with_its_guide	kept: topic 6, plannotator-tui is recommended
+tests/unit/settings/doctor/test_tools.py::test_the_backlog_is_required_with_a_guide_and_webrev_has_no_row	kept: topic 6, /backlog is a required recipe and /webrev is neither required nor recommended
+tests/unit/settings/doctor/test_tools.py::test_the_brew_lines_name_only_the_absent_programs_and_never_optional_cronn	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_the_builder_comes_from_lems_plugin_for_the_user_or_this_repository	removed: the same break as tests/unit/settings/doctor/test_tools.py::test_claude_code_without_the_builder_fails_and_a_builder_file_in_the_home_is_not_lems
+tests/unit/settings/doctor/test_tools.py::test_the_python_row_names_the_apps_own_interpreter	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_the_review_tool_alone_is_not_enough_and_no_agterm_skill_row_without_agterm	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_the_review_tool_comes_before_the_pull_request_and_without_it_the_check_fails	kept: topic 6, revmux is required
+tests/unit/settings/doctor/test_tools.py::test_with_no_codex_its_row_is_highly_recommended	kept: topic 6, Codex is highly recommended
+tests/unit/settings/doctor/test_tools.py::test_without_claude_code_the_check_fails_and_there_is_no_builder_row	removed: a row of the doctor or where it finds a program, no topic
+tests/unit/settings/doctor/test_tools.py::test_without_git_the_check_fails_and_still_gives_every_other_row	removed: the same break as tests/unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git
+tests/unit/settings/test_init.py::test_init_over_another_tools_cast_links_and_moves_nothing	kept: topic 4, init moves no file of another tool's
+tests/unit/settings/test_init.py::test_init_refuses_a_checkout_whose_base_it_cannot_tell	kept: topic 10, init takes no base nobody chose
+tests/unit/settings/test_init.py::test_init_refuses_a_lem_folder_that_leads_out_of_the_checkout	kept: topic 4, init writes nothing through a .lem link that leads out of the checkout
+tests/unit/settings/test_init.py::test_init_refuses_a_settings_file_that_exists_and_changes_nothing	kept: topic 4, init never writes over the team's settings file
+tests/unit/settings/test_init.py::test_init_refuses_an_origin_elsewhere_than_github	removed: a detail of lem init or lem settings path, no topic
+tests/unit/settings/test_init.py::test_init_with_codex_no_seats_claude_and_one_expert	removed: a detail of lem init or lem settings path, no topic
+tests/unit/settings/test_init.py::test_init_with_no_origin_writes_and_says_to_add_one	removed: a detail of lem init or lem settings path, no topic
+tests/unit/settings/test_init.py::test_init_writes_lems_places_the_base_the_merge_agent_and_whole_seats	removed: a detail of lem init or lem settings path, no topic
+tests/unit/settings/test_init.py::test_origin_is_the_checkouts_own_whatever_the_environment_names	kept: topic 2, git acts on the checkout's own repository whatever GIT_DIR names
+tests/unit/settings/test_init.py::test_path_gives_one_absolute_path_from_any_folder_of_the_checkout	kept: guard of history.md
+tests/unit/settings/test_init.py::test_path_refuses_an_unknown_name_and_names_plan_files_command	removed: a detail of lem init or lem settings path, no topic
+tests/unit/settings/test_init.py::test_show_where_lem_is_not_set_up_gives_no_settings_and_the_machines	removed: a detail of lem init or lem settings path, no topic
+tests/unit/settings/test_init.py::test_the_file_init_writes_holds_every_key_of_the_teams_file	kept: guard of history.md
+tests/unit/settings/test_load.py::test_a_base_named_with_no_file_of_its_own_is_refused	kept: topic 10, a failed read of the base's file is refused, with no fallback
+tests/unit/settings/test_load.py::test_a_brainstorm_seat_of_another_agent_is_refused_in_each_file	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_a_branch_keeps_its_commits_and_its_owner_merges_when_the_file_says_so	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_a_file_that_is_not_utf8_is_refused_by_name	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key	removed: the same break as tests/unit/settings/test_load.py::test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest
+tests/unit/settings/test_load.py::test_a_seat_of_another_form_is_refused_with_the_seat_form	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_a_seat_that_does_not_read_by_its_rule_is_refused	kept: guard of history.md
+tests/unit/settings/test_load.py::test_a_table_or_key_out_of_place_is_refused_with_the_place_or_the_nearest	kept: guard of history.md
+tests/unit/settings/test_load.py::test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team	kept: topic 10, the team's file is read from the base, never from a task's branch
+tests/unit/settings/test_load.py::test_a_value_its_type_takes_and_a_rule_does_not_is_refused	kept: topic 10, a path of the settings that leaves the checkout is refused
+tests/unit/settings/test_load.py::test_a_wrong_built_line_is_refused_with_what_the_table_takes	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_a_wrong_line_on_the_base_says_where_its_fix_counts	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_a_wrong_seat_in_a_farther_file_is_refused_too	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_a_wrong_value_is_refused_with_what_its_key_takes	kept: topic 10, a wrong value of the team's file is refused, never read as a default
+tests/unit/settings/test_load.py::test_a_wrong_value_of_the_machines_file_is_refused_with_its_fix	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_built_as_a_list_is_refused_with_what_the_table_takes	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_each_seat_comes_from_the_nearest_file_that_names_it	kept: topic 10, the nearest file wins, and each value names its file
+tests/unit/settings/test_load.py::test_each_seat_from_each_of_the_four_places	removed: the same break as tests/unit/settings/test_load.py::test_each_seat_comes_from_the_nearest_file_that_names_it
+tests/unit/settings/test_load.py::test_outside_a_repository_only_the_home_files_are_read	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_team_of_reads_the_teams_file_and_base_of_names_the_base	kept: topic 10, a team's file with no base is refused, never given a default
+tests/unit/settings/test_load.py::test_the_base_the_defaults_file_names_gives_the_rules_on_another_branch	kept: topic 10, a branch that names itself the base does not choose its own file
+tests/unit/settings/test_load.py::test_the_local_file_may_say_no_to_the_naps_and_nothing_else	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_local_files_days_win_lower_or_higher	removed: the same break as tests/unit/settings/test_load.py::test_each_seat_comes_from_the_nearest_file_that_names_it
+tests/unit/settings/test_load.py::test_the_machines_values_hold_with_their_source	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_main_checkout_on_another_branch_reads_the_bases_commit	kept: topic 10, land is read from the base's commit, not from a branch's file
+tests/unit/settings/test_load.py::test_the_merger_and_the_session_may_leave_out_a_part_and_the_fallback_may_be_off	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_rulings_file_may_not_be_a_folder	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_team_names_each_built_file_and_its_command	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_team_names_the_naps_jev_and_the_tracker	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_team_names_the_starts_of_its_test_commands	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_teams_file_holds_24_keys	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_the_teams_file_holds_the_built_files_a_table_with_no_fixed_keys	removed: a detail of a settings value or its message, no topic
+tests/unit/settings/test_load.py::test_with_no_file_every_value_is_lems_default	kept: guard of history.md
+tests/unit/settings/test_own_explainer.py::test_criterion_9_an_old_line_still_loads	kept: two-release rule, a record in the form the release before writes
+tests/unit/settings/test_own_explainer.py::test_criterion_9_doctor_names_the_local_line_by_its_own_file	removed: the doctor's row or the refusal of branch.explainer, no topic
+tests/unit/settings/test_own_explainer.py::test_criterion_9_doctor_says_the_home_line_is_ignored_and_can_be_removed	removed: the doctor's row or the refusal of branch.explainer, no topic
+tests/unit/settings/test_own_explainer.py::test_criterion_9_the_old_line_does_nothing_a_merge_of_his_still_owes_its_page	kept: topic 6, an explainer page at each pull request
+tests/unit/settings/test_own_explainer.py::test_his_own_file_takes_only_false	removed: the doctor's row or the refusal of branch.explainer, no topic
+tests/unit/settings/test_own_explainer.py::test_no_line_says_nothing_in_the_doctor	removed: the doctor's row or the refusal of branch.explainer, no topic
+tests/unit/settings/test_own_explainer.py::test_off_beside_his_land_keeps_both	removed: the same break as tests/unit/settings/test_own_explainer.py::test_criterion_9_an_old_line_still_loads
+tests/unit/settings/test_own_explainer.py::test_the_doctors_line_takes_it_out	removed: the doctor's row or the refusal of branch.explainer, no topic
+tests/unit/settings/test_own_explainer.py::test_the_projects_file_refuses_it	removed: the doctor's row or the refusal of branch.explainer, no topic
+tests/unit/settings/test_parked_tables.py::test_a_home_file_with_the_old_tables_loads_and_lem_does_not_change_it	kept: two-release rule, a record in the form the release before writes
+tests/unit/settings/test_parked_tables.py::test_a_machine_file_with_handoff_under_the_old_floor_loads_and_doctor_names_it	kept: two-release rule, a record in the form the release before writes
+tests/unit/settings/test_parked_tables.py::test_a_set_of_handoff_from_habit_writes_and_doctor_names_the_table	removed: the doctor's note of an old table, no topic
+tests/unit/settings/test_parked_tables.py::test_doctor_names_each_old_table_and_its_file_as_a_note	removed: the doctor's note of an old table, no topic
+tests/unit/settings/test_parked_tables.py::test_doctor_names_no_old_table_of_a_home_file_that_holds_none	removed: the doctor's note of an old table, no topic
+tests/unit/settings/test_parked_tables.py::test_the_code_of_the_pick_by_time_and_the_stamp_is_gone	removed: the doctor's note of an old table, no topic
+tests/unit/settings/test_parked_tables.py::test_the_table_is_the_home_files_alone_and_set_writes_it	removed: the doctor's note of an old table, no topic
+tests/unit/settings/test_set.py::test_a_file_left_with_nothing_but_lems_line_goes	removed: the same break as tests/unit/settings/test_set.py::test_default_takes_the_line_out_and_keeps_every_other_line_as_written
+tests/unit/settings/test_set.py::test_a_reset_keeps_the_owners_comment_on_the_tables_header	removed: the same break as tests/unit/settings/test_set.py::test_default_takes_the_line_out_and_keeps_every_other_line_as_written
+tests/unit/settings/test_set.py::test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line	kept: topic 4, a set keeps a line written beside it
+tests/unit/settings/test_set.py::test_a_set_the_repositorys_settings_refuse_writes_nothing	removed: the same break as tests/unit/settings/test_set.py::test_set_refuses_a_value_its_key_does_not_take_and_writes_nothing
+tests/unit/settings/test_set.py::test_a_start_set_now_writes_no_places_so_the_release_before_reads_the_file	removed: the machine file as 0.4.5 read it, older than the release before, no topic
+tests/unit/settings/test_set.py::test_a_table_in_another_form_keeps_its_form_and_the_new_key	removed: a detail of lem settings set, no topic
+tests/unit/settings/test_set.py::test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may	kept: topic 10, no set writes the team's checks or built files
+tests/unit/settings/test_set.py::test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays	removed: the same break as tests/unit/settings/test_set.py::test_set_refuses_a_value_its_key_does_not_take_and_writes_nothing
+tests/unit/settings/test_set.py::test_default_gives_the_machines_number_back_to_lem	removed: a detail of lem settings set, no topic
+tests/unit/settings/test_set.py::test_default_takes_the_line_out_and_keeps_every_other_line_as_written	kept: topic 4, a set keeps his comments and his other lines
+tests/unit/settings/test_set.py::test_set_home_under_a_nearer_file_says_the_nearer_one_comes_first	removed: a detail of lem settings set, no topic
+tests/unit/settings/test_set.py::test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file	kept: topic 4, a set from a worktree writes the main checkout's file
+tests/unit/settings/test_set.py::test_set_local_writes_a_whole_seat_and_says_where_it_comes_from	kept: guard of history.md
+tests/unit/settings/test_set.py::test_set_machine_writes_the_machines_numbers_and_switches	removed: a detail of lem settings set, no topic
+tests/unit/settings/test_set.py::test_set_refuses_a_value_its_key_does_not_take_and_writes_nothing	kept: topic 4, a refused set leaves his file's bytes
+tests/unit/settings/test_set.py::test_set_writes_the_status_map_of_the_question_page	removed: a detail of lem settings set, no topic
+tests/unit/settings/test_set.py::test_the_experts_are_written_as_a_list_and_false_turns_the_fallback_off	removed: a detail of lem settings set, no topic
+tests/unit/settings/test_set.py::test_two_writers_at_once_each_keep_the_others_line	removed: the same break as tests/unit/settings/test_set.py::test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line
