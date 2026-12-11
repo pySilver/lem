@@ -1312,12 +1312,16 @@ html:has(.app.plain) { overflow: auto; height: auto; }
 .app .sr-chip { flex: none; font-weight: 500; }
 .app .search-none { padding: 12px 8px; color: var(--dim); font-size: var(--text-body); }
 .app .search-keys { flex: none; padding: 8px 16px; border-top: 1px solid var(--line); }
+/* the close button: a phone has no Escape key, so it shows a round × in place of the Esc label */
+.app .search-close { display: none; }
 .bar .search-open { margin-left: auto; }
 .mbar .search-open { display: none; }
 @media (max-width: 700px) {
   .app .search[data-js-open] { padding: max(8px, env(safe-area-inset-top)) 8px 8px; }
   .app .search-box { top: 0; max-height: 100%; }
   .app .search-field input { font-size: var(--text-field); }
+  .app .search-field kbd { display: none; }
+  .app .search-close { display: inline-grid; margin: -8px -8px -8px 0; border-radius: var(--r-pill); background: var(--card-hi); color: var(--fg); }
   .app .sr { flex-wrap: wrap; gap: 4px 8px; min-height: 48px; padding: 8px 8px 8px 12px; }
   .app .sr-title { flex-basis: 100%; white-space: normal; }
   .mbar .search-open { display: inline-flex; align-items: center; justify-content: center; width: 40px; height: 40px; padding: 0; border-radius: var(--r-pill); }

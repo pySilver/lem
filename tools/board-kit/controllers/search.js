@@ -6,7 +6,8 @@
 // together first and the drawn order between two of the same. The first row shown is marked, the arrows
 // move the mark, and Enter or a click picks a row: the box closes and the row's link is followed, so a task
 // opens in its panel as its card does and a backlog item opens the Backlog view on that item (backlog.js
-// reads #item-KEY). Escape, or a click beside the box, closes it with no pick and gives the focus back.
+// reads #item-KEY). Escape, a click beside the box, or the round close button a phone shows in place of
+// the Esc label (data-search-close, by a tap or by Enter), closes it with no pick and gives the focus back.
 //
 // The keys are read on window in the capture phase, before every controller's keydown@window (drawer.js's
 // Escape, cursor.js, backlog.js, hotkeys.js), and a key the box takes stops there, so the panel and the
@@ -121,9 +122,16 @@ export default class extends Controller {
     const take = () => { ev.preventDefault(); ev.stopImmediatePropagation() }
     if (ev.key === 'Escape') { take(); this.close(true) } else if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') { take(); this.move(ev.key === 'ArrowDown' ? 1 : -1) } else if (ev.key === 'Enter') {
       take()
+      // Enter on the focused close button closes the box as its tap does, and follows no row
+      if (ev.target instanceof Element && ev.target.closest('[data-search-close]')) this.close(true)
       // the row's own click, which closes the box (click) and which Turbo follows
-      this.current()?.click()
+      else this.current()?.click()
     }
+  }
+
+  // the close button, which a phone shows in place of the Esc label: what Escape does
+  dismiss () {
+    this.close(true)
   }
 
   input () {
