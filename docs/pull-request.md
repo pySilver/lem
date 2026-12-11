@@ -10,7 +10,7 @@ what you must do. An [autonomous task](when-lem-needs-you.md#an-autonomous-task)
 label `autonomous`. In it, the line "Autonomous: it ran without the owner from its start; the merge
 is the owner's." comes before green or not green. Then come the results in five lines or fewer, and
 the path of each explainer page of the task from the root of the repository. Each other part is in
-a closed fold: your request, the acceptance criteria with their tests, the checks (your test
+a closed fold: your request, the acceptance criteria with their tests or the reason for no test, the checks (your test
 commands), and the decisions. The fold "Decided without a person" holds each decision that you
 did not make, with who made it, why, and its story. In an autonomous task, it holds each choice
 that Lem made without you. The fold "Decided with the owner" holds your answers: careful or not,

@@ -33,8 +33,9 @@ a rename, a version bump.
    request is then not green, and you merge it. The approval of a ticket's criterion asks the
    same three answers in its line. An autonomous task asks nothing: it takes the fast track and
    not careful as decisions of Lem's. The pull request says each answer, and who gave it.
-3. One builder makes the change, with a test when the behavior changes. Before its first edit and
-   its report, it finds the other open tasks on the same files, and its report names them.
+3. One builder makes the change. It writes a test only when the change can break a compatibility
+   rule that your `AGENTS.md` names. Otherwise, the criterion tells why it has no test. Before its
+   first edit and its report, it finds the other open tasks on the same files, and its report names them.
 4. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
 
 When the request does not fit, the builder stops, and the standard track starts.
@@ -66,7 +67,11 @@ When the request does not fit, the builder stops, and the standard track starts.
    guess. The agent that writes the plan then reads that code in the report of the scout, the
    agent that reads your code during the interview. In an autonomous task, Lem records its
    guess. Your approval makes a guess a direction for the plan.
-2. **Acceptance criteria.** Each is a rule in plain words with one real example, and gets a test.
+2. **Acceptance criteria.** Each is a rule in plain words with one real example. A criterion gets
+   a test only when its change can affect a [topic](#careful), or a compatibility rule that your
+   `AGENTS.md` names. An example of such a rule: an older release still reads what
+   a new release writes. Each other criterion has the line `- no test:` with its reason, for
+   example `- no test: a layout of the board, no topic`. The review then proves it.
 3. **The personas read them**, as each person that the change affects. When each criterion
    names only you, the personas do not read them, and Lem asks you nothing about it. Before your page
    of the criteria, the session says so in one line, and you can ask for the read.
@@ -140,7 +145,8 @@ record in the conversation, and writes a file only where you tell it.
 ## A bug or a question
 
 An investigator looks first at a question, and at a bug whose cause your words do not show. It
-writes a test that fails, and finds the cause. Then:
+writes a test that fails, and finds the cause. The fix keeps that test only when the bug can
+affect a topic or a compatibility rule, the same rule as for a criterion. Then:
 
 - one rule removes the cause: the fast track;
 - the fix needs more: the standard track, with an interview that starts from the cause;
@@ -159,10 +165,12 @@ careful, and the pull request says your answer and why the task became careful. 
 
 ## The checks and the review
 
-The checks run your test commands. The test of each criterion must pass on the branch and fail
-on the old code. The reviewer reads what the test printed on the old code and on the branch. It
+The checks run your test commands. Each test of a criterion must pass on the branch and fail on
+the old code. The reviewer reads what the test printed on the old code and on the branch. It
 says if the test ran on the branch, and if it failed on the old code because the change is
-absent. The reviewer also finds each place where your tests got less
+absent. For a criterion with no test, the reviewer reads the change against your topics and your
+compatibility rule, not only the words of the reason. Then it writes the evidence that it read:
+the pictures before and after the change, a run that it made, or the lines of code. The reviewer also finds each place where your tests got less
 strict, in any language, and says if its reason holds. The review is as large as the change: one read on the fast track,
 more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes the must-fix findings. A landing usually allows two review rounds. Then Lem opens
@@ -183,14 +191,20 @@ In the first round, each other finding is a must-fix only when one of these is t
 - a person meets the defect in the normal use of the change. For example, the board cuts its
   cards at the width of a phone;
 - a test got less strict, and its reason does not hold;
-- the test of a criterion does not prove its criterion.
+- the test of a criterion does not prove its criterion;
+- a criterion has no test, but its change can affect a topic or your compatibility rule;
+- a criterion about what a person sees has no test and no pictures, and no `No picture:` line
+  tells why;
+- the evidence of a criterion with no test shows that the change does not do what the criterion
+  says.
 
 After a builder's fix, the next round reads the lines that the fix changed with the same rules. In
 the other lines, a new finding also blocks when one of these is true:
 
 - it stops the fix;
 - it breaks a criterion, or it can affect a topic of your list;
-- it is a test that got less strict with no good reason, or a test that proves nothing.
+- it is a test that got less strict with no good reason, or a test that proves nothing;
+- it is a criterion with no test that the list above makes a must-fix.
 
 Each other finding is a should or a nit:
 
@@ -198,6 +212,11 @@ Each other finding is a should or a nit:
   green or not green. When it is [over the bar](pull-request.md#what-lem-saw-outside-the-task),
   the line names its item in the backlog. A defect that occurs only when a person clicks two
   times in the same second is a should.
+- A should can also be a test that the branch adds for a criterion that can affect no topic and
+  no compatibility rule. It is not a line in the pull request. The landing deletes only that test,
+  and puts the `- no test:` line in its place. When the review found no must-fix, the checks run
+  again, but no new review round runs. That should alone does not make the pull request not
+  green.
 - A nit is a small point. The pull request only counts the nits.
 
 The reviewer decides what the normal use is and if a reason is good. Its review file names the
