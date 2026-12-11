@@ -2,16 +2,15 @@
 (`main:land.pr_text`, `small_text`; `docs/plans/2026-12-07-explainer-at-each-approval.md`,
 criterion 5; `docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1).
 
-The body is a short frame (`body`): the decision, green or each reason it is not, under it a
-part's feature and its other parts or why a plan of more than seven tasks was not split
-(`pr_feature.py`), and what the owner does; then the results in at most five lines; then the
-paths of the task's explainer pages; then the line of the issue of a task from one; then, in two
-closed folds, each decision taken without a person and each one the owner took, one line each with
-who took it and why, with no story (`pr_folds.py`). The details (`details`) are the whole text
-the merge agent reads: the decision with the same lines under it, the results and the explainers,
-then, each in a closed fold, the request in the owner's words, a feature's parts with their pull
-requests and reviews, the criteria with their tests, each check with what it returned, each
-decision with its story, and the agent's notes with what was seen outside the change.
+The body is a short frame (`body`): the decision, green or each reason it is not and what the
+owner does; then the results in at most five lines; then the paths of the task's explainer pages;
+then the line of the issue of a task from one; then, in two closed folds, each decision taken
+without a person and each one the owner took, one line each with who took it and why, with no
+story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the
+decision, the results and the explainers, then, each in a closed fold, the request in the owner's
+words, a feature's parts with their pull requests and reviews, the criteria with their tests, each
+check with what it returned, each decision with its story, and the agent's notes with what was
+seen outside the change.
 
 Each text is a function of the record, the facts of the branch and the notes, so a proposal cut
 off and made again writes the same bytes. Each body is published at a path of its own,
@@ -34,7 +33,6 @@ from lem.app.landing import (
     pr_results,
     pr_standard,
 )
-from lem.app.landing.pr_feature import not_split
 from lem.app.landing.pr_inputs import Block, Text, block
 from lem.kernel import files
 from lem.model.landing import green_owner
@@ -68,24 +66,10 @@ def tracked(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ..
     return track(record, proposal, facts, green_owner.one_lab(proposal.proposed))
 
 
-def placed(record: Record, facts: Facts) -> tuple[Block, ...]:
-    """The lines under the verdict that place the task among a feature's parts: a part's
-    feature and its other parts, or why a plan of more than seven tasks stays one pull
-    request (`pr_feature.py`)."""
-    said = not_split(record.task, has_parts=bool(facts.parts))
-    return block(None, tuple(filter(None, (facts.part, said))))
-
-
 def head(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
-    """The decision: the head's blocks up to the verdict (an autonomous task's line comes
-    before it, `pr_head.started`), the lines that place the task among a feature's parts, the
-    rest of the head, and what the owner does."""
-    blocks = pr_head.blocks(record, proposal, facts)
-    upto = len(pr_head.started(record)) + 1
+    """The decision: the head's blocks, and what the owner does."""
     return (
-        *blocks[:upto],
-        *placed(record, facts),
-        *blocks[upto:],
+        *pr_head.blocks(record, proposal, facts),
         pr_results.owner_does(proposal),
     )
 
