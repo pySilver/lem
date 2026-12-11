@@ -26,7 +26,7 @@ FORM = b'{"form": 1}\n'
 # The owner's own files of the home folder (`HOME` and `MACHINE` of `lem.settings.places`, which
 # the kernel does not import): a home that holds only them, as plain files or as links, as a
 # dotfiles setup on a new Mac or his own hand leaves it, is an empty home, not one of Lem 0.3.
-OWNERS = frozenset({"settings.toml", "machine.toml"})
+OWNERS = frozenset(("settings.toml", "machine.toml"))
 
 
 def form(folder: Path, empty: frozenset[str]) -> str:
