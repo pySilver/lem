@@ -124,8 +124,8 @@ Jev also reads one time each defect that an agent calls under the bar:
   as over the bar, the step stops one time. The item stays as it is.
 
 So a score of Jev makes no commit after the last review, and the review covers the change that
-the pull request shows. The line of each item with `worth: no`, and of each line of the notes,
-shows the score of Jev.
+the pull request shows. In the details of the pull request, the line of each item with
+`worth: no`, and of each line of the notes, shows the score of Jev.
 [`[jev]`](settings.md#jev) tells what Jev gets, and how to stop it.
 
 ## The time and the tokens

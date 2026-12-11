@@ -278,8 +278,8 @@ turns true, say its `say` once.
      from the tip (`item-gone`): then `lem land file SLUG --again` puts it back. An item the owner
      does not want stays, with `worth: no` and his reason in it; it is never deleted.
    - *a source did not answer* (a usage limit, a model at capacity): the review counts. The
-     record says who answered and who did not, and the pull request shows both. Do not run it
-     again for that.
+     record says who answered and who did not, and the pull request's details show both. Do not
+     run it again for that.
 6. **`explainer`, then `propose`.** When `lem land next SLUG` names `explainer`, run `lem land
    explainer SLUG`, and `spawn-builder` as its `next` says, with the brief at the end of this file,
    the job "the explainer page" and its `paths`. When the builder replies, run the `--made` command,
