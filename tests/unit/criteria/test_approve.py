@@ -2,7 +2,8 @@
 merged list of 2026-12-08, part 2, key `criteria-approve`), and an Inbox fault after it (C110).
 
 Each case sets up a task, makes the approval it names through the command's own function, and
-gives what the record holds after it: the refusal's code, or `taken`, and the approvals by number.
+gives what the record holds after it: the refusal's code, or `taken`, and the approvals on record,
+by their numbers or by who gave them.
 """
 
 from datetime import date
@@ -40,7 +41,7 @@ TAKEN = "taken"
 # The Claude Code id of the session that runs the command.
 SESSION = "11111111-2222-4333-8444-555555555555"
 NIGHT = date(2026, 12, 2)
-# A request somebody else wrote, on each track.
+# A request somebody else wrote, on the fast track.
 THEIRS = Shape(type="docs", why="a word", track="small", someone_else=True)
 PLANNED = world.FULL.replace("row.\n", "row.\n" + world.TESTED)
 OTHER_WORDS = world.FULL.replace("1042", "1043")

@@ -57,7 +57,7 @@ STORY = (
 BRIEF = "2026-12-02-100000-store"
 REDIS = "Redis"
 POSTGRES = "Postgres"
-# Two votes of two personas, of two model families, each `PERSONA, FAMILY=OPTION`.
+# Two personas of two model families: the `PERSONA, FAMILY` of a vote `PERSONA, FAMILY=OPTION`.
 BUYER = "the buyer, opus"
 CLERK = "the clerk, sol"
 # How long a thread of C109 waits for the other at the barrier, or to end: for a machine under
