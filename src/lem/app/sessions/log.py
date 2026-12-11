@@ -1,5 +1,5 @@
 """The file of what Lem did to a task's sessions, `tasks/SLUG/session-acts.jsonl`: one framed line
-for each act of `app/sessions/acts.py`, as `store.sessions` writes the lines of `session-start`.
+for each act of `app/sessions/acts.py`, framed as the lines of `sessions.jsonl` are.
 
 A writer appends a line end, the JSON and a line end in one `os.write`, so two writers never mix
 their bytes; a reader skips an empty line and a damaged one. A session is named by agterm's id,
