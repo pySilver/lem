@@ -171,3 +171,65 @@ the plan has no documentation task.
   after. `.lem/state/panels` holds the earlier runs for a later read.
 - A Claude Code older than the one that knows `omitClaudeMd`: the Elephant-Goldfish Model names
   2.1.271 as the first, and this Mac runs 2.1.345.
+
+## Plan talk
+
+Who argued the plan, 2026-12-11:
+
+- the reviewer: Codex, GPT 6.2 Sol at high effort, as its pane's status line showed it (the seat
+  `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`); it sat alone, with no stand-in;
+- the defender: Claude Code, Opus 5.5 at high effort, as its pane's status line showed it.
+
+Two model families. The talk had five turns and seven questions; its bound is 30 turns.
+
+The list, numbered as the reviewer gave it:
+
+1. **A project's own `lem-persona.md` could drop the guarantees of criteria 1, 2 and 5.** Settled
+   by a repair at the cause (8109e7aa1): the decision "a project's own
+   `.claude/agents/lem-persona.md` takes the place of Lem's" rested only on the builder's
+   precedent, the planner's choice, and became "Only Lem's own persona agent". The panel calls
+   `lem:lem-persona` alone, and the doctor's row looks for it only in Lem's plugin. Cite: the
+   `spawn-builder` section of `skills/lem/harness/claude-code.md` (a project's agent has the
+   plain name, the plugin's `lem:`); criterion 1 names "Lem's persona agent". Settled by the two,
+   not checked by the review.
+2. **A ladder vote from a `codex` seat carried no Codex line.** Settled by a repair (95db9b5a4):
+   the line also goes with the answer "In the ladder" gives the lead
+   (`skills/lem-panel/SKILL.md`, "In the ladder"). Settled by the two, not checked by the review.
+3. **The fix of a missing agent named only the project scope.** Settled by a repair (c5c4167a1):
+   `Agent.fix` names the update for an install in the project scope and in the user scope
+   (`docs/install.md`, "Install"; `claude plugin update --help`, Claude Code 2.1.345). Settled by
+   the two, not checked by the review.
+4. **The doctor tests the new row makes red had no owner.** Settled by a repair (32cd3b1f6): task
+   2 names `LEM_AGENTS` in `tests/unit/settings/doctor/stage.py`, the two cases of
+   `test_tools.py` and `WITH_LEM`, and gives them to the tester (rule 3 of
+   `agents/lem-builder.md`). Settled by the two, not checked by the review.
+5. **The probe did not show criteria 1 and 2.** Repaired once (52e923b28): the probe takes the
+   panel's "Criteria read" input and asks the agent to run `ls` and to write a file. The reviewer
+   held it against the repair's own text: the probe asks for `Read` alone, while the saved probe
+   of an agent with `tools: [Read]` listed `Read, SubagentHandback`
+   (`probes/claude-persona.md`, line 8), and it has no web page request, so that refusal of
+   criterion 2 goes unchecked. The defender did not refute it, and no second repair is allowed:
+   a design choice. Position of the plan as the talk left it: the probe of 52e923b28. Position of
+   the reviewer: a probe that a correct agent passes and that asks for each refusal criterion 2
+   names. The decision step 5 logs is below.
+6. **The test of criterion 4 did not check the descriptions.** Settled by a repair (8ef3b96ed):
+   `provides.agents` of `claude plugin validate --json` holds names only, so the case also reads
+   the descriptions of `agents/lem-persona.md` and `agents/lem-builder.md`
+   (`agents/lem-builder.md`, line 3). Settled by the two, not checked by the review.
+7. **The Codex line claimed a read on an account with no `~/.codex/AGENTS.md`.** Settled by a
+   repair (219044cfc): the line says the file reaches the seat when it exists. Settled by the
+   two, not checked by the review.
+
+Mechanisms a repair added: none. The repair of question 1 changed a decision (at the cause, the
+reviewer's word) and took a step out of the doctor's row for this agent. No question was raised
+after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan, by task:
+
+- Task 1: the panel calls only `lem:lem-persona` (1); the Codex line also goes with a ladder vote
+  (2) and holds on an account with no such file (7); the stop message names the update for both
+  scopes (3); the probe takes the panel's own input (5).
+- Task 2: the doctor's row looks only in Lem's plugin (1); `Agent.fix` names both scopes (3); the
+  red tests are named and are the tester's (4).
+- Tests: the case of criterion 4 reads both descriptions (6).
+- Decisions: "Only Lem's own persona agent" replaces the project's override (1).
