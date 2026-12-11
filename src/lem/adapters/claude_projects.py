@@ -13,9 +13,9 @@ subagent's transcript, in a folder below a session's, which holds no words of th
 
 The newest reply (`newest_reply`) is the one read that crosses every project folder: whether a
 model answers again after the plan limit, in any session of the Mac, a subagent's too. It opens
-only the transcripts whose file changed after a moment, reads each from its end until a record
-older than that moment, and reads of a record its type, its time, whether it is an API error
-and its model, and nothing else.
+only the transcripts whose file changed at a moment or after it, reads each from its end until a
+record older than that moment, and reads of a record its type, its time, whether it is an API
+error and its model, and nothing else.
 """
 
 import re
@@ -104,8 +104,9 @@ def newest_reply(
     """The newest reply after `since` of a model of `models`, any model when `models` holds None,
     in any transcript under `home`'s `projects` folder whose file changed at `since` or after
     it; None when there is none. A reply is an `assistant` record that is no API error and that
-    names its model. A folder Lem cannot list raises `OSError`; a file it cannot read gives no
-    reply."""
+    names its model. A folder Lem cannot list and a file it cannot read give no reply:
+    `Path.glob` passes over a folder it cannot list and raises nothing (Python 3.14.3, the
+    polish pass's probe of 2026-12-11)."""
     projects = home / "projects"
     floor = since.timestamp()
     paths = (path for pattern in EVERY for path in projects.glob(pattern))
