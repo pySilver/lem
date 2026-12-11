@@ -75,6 +75,7 @@ FLAT = text_of(((None, range(1, 10)),))
 GROUPED = text_of(((SEARCH, range(1, 5)), (FILTERS, range(5, 10))))
 SHAPE = Shape(type="feat", why="a new feature", track="full", then="interview")
 PLAN = "docs/plans/2026-12-09-board-search.md"
+HIS_BUILD = "his build first"
 
 
 def approved(where: Workspace, text: str) -> None:
@@ -105,13 +106,20 @@ def building_now(found: Record) -> Record:
     return holds.moved(found, status="building", line="the lead plans", now=clock.now())
 
 
-def feature(tmp_path: Path, text: str = FLAT) -> Workspace:
-    """A real repository with origin, and the feature approved as `text` and building in
+def shaped(tmp_path: Path, text: str = FLAT) -> Workspace:
+    """A real repository with origin, and the feature approved as `text` and shaping in
     it."""
     repo = RealRepo.init(tmp_path / "repo", {"README.md": b"one\n"})
     where = space(repo.checkout)
     made(where, FEATURE, ask="the board gets search", status="shaping", shape=SHAPE)
     approved(where, text)
+    return where
+
+
+def feature(tmp_path: Path, text: str = FLAT) -> Workspace:
+    """A real repository with origin, and the feature approved as `text` and building in
+    it."""
+    where = shaped(tmp_path, text)
     changed(where, building_now)
     return where
 
@@ -127,6 +135,11 @@ def refused(where: Workspace, path: Path) -> Refusal:
     with pytest.raises(Refusal) as error:
         split.split(where.checkout, FEATURE, path)
     return error.value
+
+
+def plan_only(found: Record) -> Record:
+    """The feature asked as "plan only"."""
+    return replace(found, task=replace(found.task, plan_only=True))
 
 
 def stopped_at_the_plan(found: Record) -> Record:
@@ -188,7 +201,12 @@ def test_a_plan_only_feature_splits_at_his_build_and_not_before(tmp_path: Path) 
     text = text_of(
         ((SEARCH, range(1, 5)), (FILTERS, range(5, 9)), (WHOLE, range(9, 10)))
     )
-    where = feature(tmp_path, text)
+    where = shaped(tmp_path, text)
+    changed(where, plan_only)
+    path = grouped_file(where, text)
+    assert refused(where, path).fix.startswith(HIS_BUILD)
+    changed(where, building_now)
+    assert refused(where, path).fix.startswith(HIS_BUILD)
     worktree.worktree(where.checkout, FEATURE, path_only=False, asked=(BRANCH, None))
     tree = where.lem / "worktrees" / FEATURE
     (tree / "docs" / "plans").mkdir(parents=True)
@@ -198,8 +216,7 @@ def test_a_plan_only_feature_splits_at_his_build_and_not_before(tmp_path: Path) 
         tree, "commit", "--quiet", "--message", "docs(plans): the plan of the whole"
     )
     changed(where, stopped_at_the_plan)
-    path = grouped_file(where, text)
-    assert refused(where, path).code == "split"
+    assert refused(where, path).fix.startswith(HIS_BUILD)
     assert read(where, FEATURE).task.after == ()
     building.started(where, FEATURE)
     done = split.split(where.checkout, FEATURE, path)
