@@ -34,7 +34,7 @@ OUTSIDE = Words(
 MUST = Words(
     message="docs(backlog): the must-fix of review round {round} of {slug}, filed on the "
     "owner's merge",
-    again="lem land answer {slug} --round {round} merge",
+    again="lem land answer {slug} --round {round} merge --typed SENTENCE|--reply ID",
 )
 
 

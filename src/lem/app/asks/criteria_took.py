@@ -33,12 +33,32 @@ SAID_NO = "no"
 READ = (
     "the owner {said}; read each note, and say in the thread, in one line, how you read it: "
     "one that names a criterion or the set's scope is the owner's No (lem criteria change "
-    '{slug} --typed --words "HIS NOTE" --question {question} --source {came} --shown {shown}); '
-    "one that only gives a direction goes into directions.md, and is his yes only with his "
-    "Yes, or his Approve with no pick of No (lem criteria approve {slug} --shown {shown} "
-    "--question {question} --source {came}); with his No it is his No with that note, then "
-    "lem criteria change {slug} --unchanged; with no pick and no Approve the criteria still "
-    "wait for his Yes"
+    '{slug} --typed --words "HIS NOTE" --question {question} --source {came} --shown {shown}'
+    "{after_no}); one that only gives a direction goes into directions.md, and is his yes only "
+    "with his Yes, or his Approve with no pick of No (lem criteria approve {slug} --shown {shown} "
+    "--question {question} --source {came}{after_yes}); with his No it is his No with that "
+    "note, then lem criteria change {slug} --unchanged; with no pick and no Approve the "
+    "criteria still wait for his Yes; {proof}"
+)
+# The proof of the owner's word that the commands of `READ` take: the end of his No's command,
+# the end of his yes's command, and the words that say what the proof is; for a note from the
+# Inbox, and for one from a page.
+INBOX_PROOF = (
+    " --reply ID",
+    " --reply ID",
+    (
+        "ID is the id of the owner's reply in the Inbox that carries the note, the proof of "
+        "his word"
+    ),
+)
+PAGE_PROOF = (
+    "",
+    " --typed SENTENCE",
+    (
+        "the proof of the owner's word is one whole sentence of a message he typed in this "
+        "session after the ask: HIS NOTE of his No, SENTENCE of his yes; a note on the page "
+        "is not one, so when he typed none, ask him in the session and wait for his answer"
+    ),
 )
 SAYS = MappingProxyType(
     {
@@ -119,6 +139,22 @@ def no_taken(
     )
 
 
+def read_of(where: Where, wait: CriteriaWait, answer: Answered, came: Source) -> str:
+    """The line `READ` for his answer `answer`, which came from `came`, with the proof of his
+    word that each of its commands takes."""
+    after_no, after_yes, proof = INBOX_PROOF if came == "inbox" else PAGE_PROOF
+    return READ.format(
+        said=answer.said,
+        slug=where.slug,
+        question=wait.question,
+        shown=wait.shown,
+        came=came,
+        after_no=after_no,
+        after_yes=after_yes,
+        proof=proof,
+    )
+
+
 def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaTook:
     """Do what the rule says with his answer `answer` to the criteria's ask `ask`."""
     wait = ask.criteria
@@ -130,13 +166,7 @@ def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaToo
     if reading == SAID_NO and ask.kind == "page":
         return no_taken(where, wait, answer, came)
     words = SAYS["fast"] if reading == SAID_NO else SAYS.get(reading)
-    said = words or READ.format(
-        said=answer.said,
-        slug=where.slug,
-        question=wait.question,
-        shown=wait.shown,
-        came=came,
-    )
+    said = words or read_of(where, wait, answer, came)
     return CriteriaTook(
         question=wait.question,
         reading=reading,

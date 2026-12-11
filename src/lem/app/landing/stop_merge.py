@@ -65,7 +65,7 @@ def held_again(context: frame.Context, number: int, refusal: Refusal) -> Refusal
     return Refusal(
         refusal.code,
         REFUSED.format(slug, number, refusal.why),
-        f"{refusal.fix}; then the owner answers: {answers}",
+        f"{refusal.fix}; then the owner answers: {answers}; {stop_files.WORD}",
     )
 
 

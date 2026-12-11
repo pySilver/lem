@@ -20,7 +20,10 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 STALE = "stale-tip"
-REPAIR = "the owner runs lem land answer {slug} --round {round} repair for a new review"
+REPAIR = (
+    "the owner runs lem land answer {slug} --round {round} repair --typed SENTENCE|--reply ID "
+    "for a new review"
+)
 
 
 def repair(context: Context, number: int, why: str) -> Refusal:

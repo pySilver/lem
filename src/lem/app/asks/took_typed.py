@@ -76,8 +76,11 @@ def criteria_refused(ask: Ask, slug: str) -> Refusal:
         f"the ask {ask.id} asks for the owner's yes to the criteria, whose answer is the "
         "criteria wait's own",
         f"his yes: lem criteria approve {slug} --shown MARK --question {question} --source "
-        f'typed; his No: lem criteria change {slug} --typed --words "HIS NOTE" --question '
-        f"{question} --source typed",
+        f'typed --typed SENTENCE; his No: lem criteria change {slug} --typed --words "HIS NOTE" '
+        f"--question {question} --source typed; SENTENCE and HIS NOTE are each one whole "
+        "sentence of a message the owner typed in this session after the ask; for his words "
+        "in a reply in the Inbox, each command takes --source inbox --reply ID in place of "
+        "--source typed, and his yes takes no --typed SENTENCE",
     )
 
 
