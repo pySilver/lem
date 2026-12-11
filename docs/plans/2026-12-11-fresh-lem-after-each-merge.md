@@ -67,7 +67,8 @@ Lem's home folder (`~/.config/lem`, or under `XDG_CONFIG_HOME`) holds:
   first clone builds its made-up installed app with `plugin.json` alone. Never the owner's main
   checkout.
 - `main/builds/COMMIT/`: one folder for each commit, a detached worktree of the clone with its own
-  `.venv` from `uv sync --locked`, made whole before anything points at it.
+  `.venv` from `uv sync --locked`, made whole before anything points at it; its file `built`, the
+  last thing the move writes, says it is whole.
 - `main/current`: the link to the newest whole build, switched in one rename.
 
 ## How it holds the load
@@ -90,11 +91,15 @@ plugin names the link, not a build); older ones go at the next move.
      it on every start (the same rule as `src/lem/hooks/`): read the switch, the link `current`,
      the folder of a build, and whether a package folder is a build of `main`.
    - The move: under one lock in Lem's home folder, fetch `origin/main` into the clone, make the
-     build folder of its commit when it is not there (a detached worktree, then `uv sync --locked`
+     build folder of its commit when it is not whole (a detached worktree, then `uv sync --locked`
      with the absolute path of `uv` that `lem use main` found and kept), switch `current` in one
-     rename, then remove the old builds by the rule of "How it holds the load". A build that fails
-     leaves `current` where it was and says why with git's or uv's words; nothing half made is
-     ever linked. It never reads, writes or moves the main checkout of any repository.
+     rename, then remove the old builds by the rule of "How it holds the load". A build is whole
+     only when its mark, a file `built` in the build folder, is there: the move writes it last,
+     after `uv sync --locked` ended with exit 0, and a build folder with no mark, which a stopped
+     move left, is removed (`git worktree remove --force`) and made again (question 7 of the plan
+     talk). Only a whole build is ever linked as `current`. A build that fails leaves `current`
+     where it was and says why with git's or uv's words. It never reads, writes or moves the main
+     checkout of any repository.
    - `lem use main`: makes the clone when it is not there, runs the move, writes `runs = main`,
      then runs `lem serve ensure` of the build. `lem use release`: writes `runs = release`, runs
      `lem serve ensure` of the release, and its `say` names the two cases of decision 7: a record
