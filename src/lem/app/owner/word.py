@@ -15,6 +15,10 @@ option it carries out, and the act in a refusal's words.
   breaker (`addons/inbox/asked_for.py`), and from the receipt of the ask for the criteria and a
   talk's question.
 
+His yes or his No to the criteria takes a third proof, `--source page`: his answer on Lem's page
+of the criteria, which `lem ask page` read in Lem's own process and kept on the page
+(`word_page.py`; decisions 39 and 40).
+
 The check returns his word to keep (`records.owner_word.OwnerWord`), or refuses with what it
 searched. A call with no proof is refused with both proofs named, and the session asks him when
 it has neither (criterion 1).
@@ -24,6 +28,7 @@ from typing import TYPE_CHECKING, Literal
 
 from lem.app.asks import inbox
 from lem.app.owner import word_reply, word_typed
+from lem.app.owner.word_page import Paged, page_word
 from lem.kernel.errors import Refusal
 from lem.ports.plannotator_messages import Put
 from lem.records.base import Frozen, Moment, Slug
@@ -58,12 +63,14 @@ class Act(Frozen, frozen=True, kw_only=True):
 
 
 class Given(Frozen, frozen=True, kw_only=True):
-    """The proof a call gives: a sentence he typed, or the id of his reply; with a reply, the
-    question Lem sent for the act, None when it sent none."""
+    """The proof a call gives: a sentence he typed, the id of his reply, or his answer on
+    Lem's page of the criteria (`page`); with a reply, the question Lem sent for the act, None
+    when it sent none."""
 
     typed: str | None = None
     reply: str | None = None
     put: Put | None = None
+    page: Paged | None = None
 
 
 def heard(
@@ -83,6 +90,8 @@ def heard(
             f"{act.what} gives two proofs of the owner's word, --typed and --reply",
             "give one: the sentence he typed with --typed, or the id of his reply with --reply",
         )
+    if given.page is not None:
+        return page_word(act, given.page)
     if given.typed is not None:
         state = places.workspace(folder).state
         return word_typed.typed_word(act, given.typed, state=state, environ=environ)

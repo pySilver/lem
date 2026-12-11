@@ -10,7 +10,8 @@ equal to the wait's question id); when no ask was put, or none reached him, Lem 
 and an act in his name is refused with the fix to put the ask first (criterion 8.4). The
 approval then keeps the mark of the bytes that ask showed (`CriteriaWait.shown`). For a reply,
 the question Lem sent is the ask's message in the task's thread, with the key of its question
-block (`Put`).
+block (`Put`). For his answer on a page of the criteria, it is the newest page of that ask that
+ended with his answer, which `lem ask page` kept (`Page.said`, decision 40).
 """
 
 from typing import TYPE_CHECKING
@@ -18,11 +19,13 @@ from typing import TYPE_CHECKING
 from lem.app.asks import taking
 from lem.app.criteria import where
 from lem.app.owner.word import Act
+from lem.app.owner.word_page import Paged
 from lem.kernel.errors import Refusal
 from lem.model.asks import moved_criteria, place
 from lem.model.asks import waits as ask_waits
 from lem.model.criteria import answered, waits
 from lem.ports.plannotator_messages import Put
+from lem.records.ask_steps import Page
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -39,11 +42,18 @@ APPROVE = "Yes"
 
 class Asked(Frozen, frozen=True, kw_only=True):
     """The act an ask put to the owner, the question Lem sent for it in his Inbox (None for an
-    ask of the session), and the mark of the bytes a criteria's ask showed."""
+    ask of the session), the mark of the bytes a criteria's ask showed, and the newest page of
+    a criteria's ask that ended with his answer (`Page.said`)."""
 
     act: Act
     put: Put | None = None
     shown: str | None = None
+    page: Page | None = None
+
+    def paged(self, quote: str | None) -> Paged:
+        """The page's proof of his word for this act: his answer on the newest page, with the
+        note of his No that the call quotes (`quote`, None for his yes)."""
+        return Paged(page=self.page, quote=quote)
 
 
 def moment_of(ask: Ask) -> Moment | None:
@@ -52,6 +62,17 @@ def moment_of(ask: Ask) -> Moment | None:
     if ask.place == place.IN_SESSION:
         return ask.asked
     return ask.receipt.at if ask.receipt else None
+
+
+def answered_page(ask: Ask) -> Page | None:
+    """The newest page of `ask` that ended with the owner's answer, which `lem ask page` kept
+    (`Page.said`); None when no page did."""
+    kept = [
+        page
+        for page in ask.pages
+        if page.said is not None and page.ended_at is not None
+    ]
+    return max(kept, key=lambda one: one.ended_at or one.opened, default=None)
 
 
 def put_of(ask: Ask, question: Question | None) -> Put | None:
@@ -99,6 +120,7 @@ def criteria(task: Task, *, approves: bool) -> Asked:
         act=act,
         put=put_of(ask, asked_of),
         shown=ask.criteria.shown if ask.criteria else None,
+        page=answered_page(ask),
     )
 
 

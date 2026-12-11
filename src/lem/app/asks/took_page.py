@@ -3,10 +3,12 @@
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One answer, wherever it comes from").
 
 A page of questions is read by its own list of keys (`page_took.py`); the criteria's page by the
-criteria's rule (`criteria_took.py`); a page the owner closed with no answer is written as
-`dismissed`, and the ask too, and nothing is recorded. A page that Lem stopped when a move took its
-questions to the Inbox, and that printed his decision just before, is read as his answers to the
-moved ask's questions that carry its own (`took_moved.py`).
+criteria's rule (`criteria_took.py`), with his pick and his note kept on the page in the write of
+its end (`Page.said`), the proof of his word for the session's command that takes them; a page
+the owner closed with no answer is written as `dismissed`, and the ask too, and nothing is
+recorded. A page that Lem stopped when a move took its questions to the Inbox, and that printed
+his decision just before, is read as his answers to the moved ask's questions that carry its own
+(`took_moved.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -57,7 +59,6 @@ def took(folder: Path, slug: str, asked: PageEnd, plannotator: Plannotator) -> T
         page_took.ended((state, slug), asked, page_end.DISMISSED)
         return Took(task=slug, waiting=page_end.waiting(ask))
     if ask.criteria is not None:
-        page_took.ended((state, slug), asked, "answered")
         return criteria_took.from_page(folder, slug, (ask, asked), plannotator)
     said = page_took.questions((state, slug), asked, end.feedback or "")
     return taking.settled(state, slug, plannotator, said)

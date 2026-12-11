@@ -30,7 +30,7 @@ if TYPE_CHECKING:
 
     from lem.app.asks.took_out import PageEnd
     from lem.model.asks.answering import Applied
-    from lem.records.ask_steps import Ended
+    from lem.records.ask_steps import Ended, PageAnswer
 
 UNREAD = "ask-unread"
 TOLD = (
@@ -45,6 +45,15 @@ def ended(where: Where, asked: PageEnd, how: Ended) -> None:
     """Write the end of the page `asked` names, with no answer."""
     state, slug = where
     step = partial(page_end.ending, asked.page, how, clock.now())
+    taking.wrote(state, slug, asked.ask, step)
+
+
+def criteria_ended(where: Where, asked: PageEnd, said: PageAnswer) -> None:
+    """Write the end of the criteria's page `asked` names as answered, with the answer `said`
+    it ended with: the record of his pick and his note that the proof of his word reads
+    (`app/owner/word_page.py`)."""
+    state, slug = where
+    step = partial(page_end.criteria_ending, asked.page, said, clock.now())
     taking.wrote(state, slug, asked.ask, step)
 
 

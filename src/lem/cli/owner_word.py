@@ -20,6 +20,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from lem.app.owner.word_page import Paged
     from lem.ports.plannotator_messages import Put
     from lem.records.owner_word import OwnerWord
 
@@ -52,12 +53,13 @@ def reply_option() -> click.Option:
 
 
 def hear(
-    folder: Path, proof: Proof, put: Put | None
+    folder: Path, proof: Proof, put: Put | None, page: Paged | None = None
 ) -> Callable[[word.Act], OwnerWord]:
     """The check of the proof a call carries (`proof`: its `--typed` and its `--reply`), for
     the act the app names, in the session's own environment; `put` is the question Lem sent
-    for the act, which a reply must answer."""
+    for the act, which a reply must answer; `page`, his answer on Lem's page of the criteria,
+    for a call with `--source page` that gives neither flag."""
     typed, reply = proof
-    given = word.Given(typed=typed, reply=reply, put=put)
+    given = word.Given(typed=typed, reply=reply, put=put, page=page)
     environ = os.environ
     return partial(word.heard, given=given, folder=folder, environ=environ)

@@ -15,10 +15,26 @@ type Ended = Literal["answered", "unread", "stopped", "dismissed"]
 type Effect = Literal["withdraw", "stop"]
 
 
+class PageAnswer(Frozen, frozen=True, kw_only=True):
+    """What the owner's page of the criteria ended with, as `lem ask page` read it in Lem's own
+    process: the option he picked (None for none), his notes in their order, and whether he
+    pressed Approve. The criteria's ask keeps no answer of its own on its question, so this is
+    the one record of his note on the page, and the proof of his word that `lem criteria change`
+    and `approve` with `--source page` read
+    (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, decision
+    40)."""
+
+    pick: str | None = None
+    notes: tuple[str, ...] = ()
+    approved: bool = False
+
+
 class Page(Frozen, frozen=True, kw_only=True):
     """A page the ask opened at the Mac: its number in the ask, the keys of the questions it
     shows in their order (each a question's `number`, as text), its process, its address and
-    the path of its file, when it opened, and how and when it ended."""
+    the path of its file, when it opened, how and when it ended, and, for a page of the
+    criteria that ended with his answer, that answer (`said`; a key a record of the release
+    before does not have, and reads as None)."""
 
     number: int
     keys: tuple[str, ...]
@@ -28,6 +44,7 @@ class Page(Frozen, frozen=True, kw_only=True):
     opened: Moment
     ended: Ended | None = None
     ended_at: Moment | None = None
+    said: PageAnswer | None = None
 
 
 class Due(Frozen, frozen=True, kw_only=True):

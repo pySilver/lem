@@ -2,7 +2,8 @@
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "The page at the Mac"): `answered` when its
 answers were read, `unread` when Lem could not read them, and `dismissed` when the owner closed it
 with no answer, which marks the ask too; and the answers a page carried, written with its end in
-one write.
+one write: on the ask's questions for a page of questions, and on the page itself (`Page.said`)
+for the criteria's page, whose ask keeps no answer of its own.
 """
 
 from typing import TYPE_CHECKING
@@ -13,7 +14,7 @@ from lem.model.asks import answer_owes, answering
 
 if TYPE_CHECKING:
     from lem.model.asks.picked import Pick
-    from lem.records.ask_steps import Ended, Page
+    from lem.records.ask_steps import Ended, Page, PageAnswer
     from lem.records.asks import Ask
     from lem.records.base import Moment
 
@@ -33,10 +34,21 @@ def keys_of(ask: Ask, number: int) -> tuple[str, ...]:
     return page.keys if page else ()
 
 
-def ended(ask: Ask, number: int, how: Ended, now: Moment) -> Ask:
-    """`ask` with the end of its page `number`, and its dismissal when the owner closed it."""
+def page_ended(page: Page, how: Ended, now: Moment, said: PageAnswer | None) -> Page:
+    """`page` ended `how` at `now`, with the answer `said`, or the one it kept before when
+    `said` is None."""
+    kept = page.said if said is None else said
+    return replace(page, ended=how, ended_at=now, said=kept)
+
+
+def ended(
+    ask: Ask, number: int, how: Ended, now: Moment, said: PageAnswer | None = None
+) -> Ask:
+    """`ask` with the end of its page `number`, with the answer `said` of a criteria's page
+    (one it kept before stays when `said` is None), and its dismissal when the owner closed
+    it."""
     pages = tuple(
-        replace(one, ended=how, ended_at=now) if one.number == number else one
+        page_ended(one, how, now, said) if one.number == number else one
         for one in ask.pages
     )
     dismissed = now if how == DISMISSED else ask.dismissed
@@ -46,6 +58,15 @@ def ended(ask: Ask, number: int, how: Ended, now: Moment) -> Ask:
 def ending(number: int, how: Ended, now: Moment, ask: Ask) -> answering.Applied:
     """The step that writes the end of the page `number`, with no answer."""
     return answering.Applied(ask=ended(ask, number, how, now))
+
+
+def criteria_ending(
+    number: int, said: PageAnswer, now: Moment, ask: Ask
+) -> answering.Applied:
+    """The step that writes the end of the criteria's page `number` as answered, with the
+    answer `said` it ended with and no answer on the ask's question, which the criteria's ask
+    keeps none of."""
+    return answering.Applied(ask=ended(ask, number, "answered", now, said))
 
 
 def answered_on(

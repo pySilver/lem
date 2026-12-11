@@ -13,9 +13,10 @@ in their order: a note on the attached copy of the criteria comes back in such a
 from typing import TYPE_CHECKING
 
 from lem.app.asks import inbox_read, inbox_thread
-from lem.app.asks.took_out import Note, notes_of
+from lem.app.asks.took_out import Note, notes_of, words_of
 from lem.model.asks import feedback, page_end, page_read, unread
 from lem.ports.plannotator_pages import Approved, Dismissed
+from lem.records.ask_steps import PageAnswer
 
 if TYPE_CHECKING:
     from lem.app.asks.replies import Reply
@@ -49,6 +50,13 @@ def of_page(ask: Ask, asked: PageEnd) -> Read:
         return None, notes_of((text,), page=asked.page), isinstance(end, Approved)
     pick, words = said_on(read)
     return pick, notes_of(words, page=asked.page), isinstance(end, Approved)
+
+
+def kept_of(read: Read) -> PageAnswer:
+    """His answer on the criteria's page as the page's record keeps it (`Page.said`): his pick,
+    the words of his notes, and whether he pressed Approve."""
+    pick, notes, approved = read
+    return PageAnswer(pick=pick, notes=words_of(notes), approved=approved)
 
 
 def answer_of(ask: Ask, message: ThreadMessage) -> Noted:

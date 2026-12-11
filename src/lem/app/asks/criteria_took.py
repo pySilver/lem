@@ -8,7 +8,9 @@ mark the ask shows as his yes is, and on the fast track records nothing (the ses
 the thread what the criterion should say); a note is printed for the session's read, which runs
 one of the two commands, each with that mark; a closed page, or no pick and no note, is neither.
 The session's read of a note, a direction or his No, is its judgment: Lem records what the
-session's command says.
+session's command says. A page's pick and notes are kept on that page in the write of its end
+(`Page.said`), and are the proof of his word that the session's command takes with `--source
+page` (`app/owner/word_page.py`).
 """
 
 from dataclasses import dataclass
@@ -17,10 +19,11 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.asks import criteria_read
+from lem.app.asks import criteria_read, page_took
 from lem.app.asks.took_out import CriteriaTook, Took, words_of
 from lem.app.criteria import answer_no, answer_yes, approve
 from lem.model.asks import criteria_rule
+from lem.store import places
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -53,11 +56,11 @@ INBOX_PROOF = (
 )
 PAGE_PROOF = (
     "",
-    " --typed SENTENCE",
+    "",
     (
-        "the proof of the owner's word is one whole sentence of a message he typed in this "
-        "session after the ask: HIS NOTE of his No, SENTENCE of his yes; a note on the page "
-        "is not one, so when he typed none, ask him in the session and wait for his answer"
+        "the proof of the owner's word is his answer on this page, which Lem kept: HIS NOTE of "
+        "his No is one whole sentence of a note he wrote on the page, as he wrote it, and his "
+        "yes is his pick of Yes, or his Approve with no pick"
     ),
 )
 SAYS = MappingProxyType(
@@ -198,7 +201,12 @@ def took(where: Where, ask: Ask, read: criteria_read.Read, came: Source) -> Took
 def from_page(
     folder: Path, slug: str, given: tuple[Ask, PageEnd], plannotator: Plannotator
 ) -> Took:
-    """His answer on the criteria's page whose end `given` names."""
+    """His answer on the criteria's page whose end `given` names: the page's end written as
+    answered with what it ended with (`Page.said`, the proof of his word that the session's
+    command reads), then taken by the criteria's rule."""
     ask, asked = given
+    read = criteria_read.of_page(ask, asked)
+    state = places.workspace(folder).state
+    page_took.criteria_ended((state, slug), asked, criteria_read.kept_of(read))
     where = Where(folder=folder, slug=slug, plannotator=plannotator)
-    return took(where, ask, criteria_read.of_page(ask, asked), "page")
+    return took(where, ask, read, "page")

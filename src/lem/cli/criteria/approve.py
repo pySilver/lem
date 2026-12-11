@@ -5,13 +5,15 @@
     lem criteria approve SLUG --read
     lem criteria approve SLUG --file FILE --alone
     lem criteria approve SLUG --shown DIGEST --question ID --source page|inbox|typed
-        (--typed SENTENCE | --reply ID)
+        [--typed SENTENCE | --reply ID]
 
 The owner's yes takes the proof of his word (`cli/owner_word.py`;
 `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 8): one
 whole sentence of a message he typed in this session, or his reply that picks Yes on Lem's
 question in the Inbox, given after the newest ask of the criteria reached him
-(`app/owner/asked.py`). With no ask put, Lem did not ask him, and his yes is refused whatever
+(`app/owner/asked.py`); with `--source page` and neither flag, his pick of Yes, or his Approve
+with no pick, on Lem's page of the criteria, which `lem ask page` kept
+(`app/owner/word_page.py`). With no ask put, Lem did not ask him, and his yes is refused whatever
 proof it gives. With no `--shown`, his yes approves the bytes that ask showed.
 
 The owner's yes keeps FILE word for word, with no test lines; with `--shown`, the bytes his page
@@ -107,15 +109,23 @@ def run(call: Call) -> Approval | answer_yes.YesTaken:
 
 def heard(folder: Path, call: Call, approving: approve.Asked) -> approve.Asked:
     """His yes, once the proof of his word the call carries holds since the newest ask of the
-    criteria reached him; with no `--shown`, of the bytes that ask showed. A yes to a question
+    criteria reached him (with `--source page` and neither `--typed` nor `--reply`, his answer
+    on Lem's page); with no `--shown`, of the bytes that ask showed. A yes to a question
     that no longer waits writes nothing and takes no proof: its receipt is printed again."""
     if owner_asked.receipt_only(folder, call.slug, call.question):
         return approving
     found = owner_asked.criteria_of(folder, call.slug, approves=True)
-    hear = owner_word.hear(folder, (call.typed, call.reply), found.put)
+    page = found.paged(None) if on_page(call) else None
+    hear = owner_word.hear(folder, (call.typed, call.reply), found.put, page)
     hear(found.act)
-    shown = approving.shown or found.shown
-    return replace(approving, shown=shown)
+    return replace(approving, shown=approving.shown or found.shown)
+
+
+def on_page(call: Call) -> bool:
+    """Whether the proof of his yes is his answer on Lem's page: `--source page`, with neither
+    `--typed` nor `--reply`."""
+    proved = call.typed is not None or call.reply is not None
+    return call.source == "page" and not proved
 
 
 def wrong(given: Given) -> str | None:
