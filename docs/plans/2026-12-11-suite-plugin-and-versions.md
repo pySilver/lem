@@ -125,6 +125,16 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      calls each recorder with `behind` None. Red when the check `selector != SAYS_BEHIND` goes:
      the old case (`test_on_two_versions_only_session_start_says_the_line` at 2b0b24b0c) stayed
      green on that break, because the real answers print nothing on a SessionStart event.
+   - C163, the real `session-start`: `main.run("session-start", env)` in-process with no
+     stand-in, the plugin at 0.4.1 and the app at 0.4.2, `LEM_TASK` naming a task whose folder
+     is whole (`workspace` of `tests/hooks/claude_code.py`), a SessionStart event of that
+     checkout (`raw.event` stood in), `CLAUDE_ENV_FILE` in `tmp_path` and `PATH` at
+     `/usr/bin:/bin`, so that no other `lem` is named. Asserted: the output is one JSON object
+     whose `systemMessage` is the line of the half behind and which has no
+     `hookSpecificOutput`, and the task's `sessions.jsonl` does not exist. The same run with
+     one version writes one line into `sessions.jsonl`, so the case can tell the two. Red when
+     `session.answer` calls `recorded` while `behind` is set, and when it drops the line from
+     `systemMessage`.
    - C164: a table of `versions.behind(plugin, app)`, one row each, with ids. Plugin 0.4.1 and
      app 0.4.2: the line holds `PLUGIN_UPDATE` and not `APP_UPDATE`. Plugin 0.4.2 and app
      0.4.1: `APP_UPDATE` and not `PLUGIN_UPDATE`. A plugin manifest of `{`: the line starts
