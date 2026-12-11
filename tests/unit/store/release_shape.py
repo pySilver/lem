@@ -8,7 +8,7 @@ one `literal="queued"` for each literal value, one `struct<kind=owner>` for each
 The items of an array sit under the path with `[]`.
 
 This module imports only msgspec, so that the same `shape` runs on the record types of a release's
-own tag: `records/before-shape.json` is its output on the types of `v0.4.26`, the release that
+own tag: `records/before-shape.json` is its output on the types of the tag of the release that
 `BEFORE` names. A change of this module changes what a snapshot holds, so it takes the snapshot
 again (the docstring of `test_release_pair.py` says how).
 """

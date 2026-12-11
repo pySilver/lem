@@ -1,5 +1,5 @@
 {
-  "release": "0.4.26",
+  "release": "0.4.27",
   "shape": {
     "schema": {"required":false,"default":"1","type":["int"]},
     "release": {"required":true,"type":["str"]},
