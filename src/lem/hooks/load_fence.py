@@ -16,7 +16,8 @@ with git, by the rules of `lem settings show` (`team_file`), in the runs that `g
 two at the least, which take at most `git_files.GIT_WAIT` together. A read that git cannot
 answer, or that Lem refuses (origin names no default branch while another branch holds the
 file), raises, and the hook takes it as no fence: the call runs, and the next `lem` command
-refuses with the fault, so the hook never holds the command that repairs it.
+that reads the team's settings refuses with the fault, so the hook never holds the command that
+repairs it.
 
 A held call does not start: the hook prints Claude Code's deny, and its reason reaches the agent
 as the call's result: one line, its own with `lem fence -- ` before each test part, which waits
