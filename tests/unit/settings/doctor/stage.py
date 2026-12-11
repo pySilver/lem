@@ -30,7 +30,7 @@ GH_SAID = "gh version 2.101.0 (2026-09-15)"
 # gh, whose row reads the release.
 DEFAULTS = MappingProxyType({"gh": GH_SAID})
 # The agents Lem's plugin brings.
-LEM_AGENTS = ("lem-builder", "lem-tester", "lem-writer")
+LEM_AGENTS = ("lem-builder", "lem-tester", "lem-writer", "lem-persona")
 
 
 @dataclass
