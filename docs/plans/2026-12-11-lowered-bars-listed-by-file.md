@@ -103,6 +103,92 @@ flowchart TD
    do not all hold, its `where` the file and its title naming it, never one for each test. The
    text of `review_form.py`'s refusals (`UNCOUNTED` and its fix) says the same.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them
+  (seat `codex/gpt-6.2-sol:high`, from `.lem/settings.toml`). Another family than the defender.
+- The defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The reviewer's list, in its order (7 turns; the talk's record is `talk-turns.md` in the task
+directory):
+
+1. **A file with mixed verdicts** (tasks 1 and 3, decisions 1 and 2, criteria 1 and 3): one
+   entry for each file has one `holds` and one `why` (`bar.Found`), so it cannot say that one of
+   two tests is held; a read of a resolution loses the verdict of each. **Settled**, repaired at
+   the cause (25f5603a7, a root repair of decision 1): the `bar` list stays one entry for each
+   lowered place, the code groups by file, and only the must-fix goes to one for each file.
+   Settled by the two, not checked by the review.
+2. **The key of a file's reason** (decision 3): what tells a new bar in a file of the same
+   count, and what a stop answer of 0.4.28 over two keys of one file does. Repaired at the cause
+   (5dfeaa05f: the facts are the `(name, what)` of each entry, `what` names the test, and the
+   0.4.28 approval fails closed). The reviewer held the repair's own text: the facts take held
+   entries too, so a test that moves from held to not held keeps the key, which today's
+   `bar.reasons` does not, since it filters on `holds` first (`merge_approval_keys.new`). The
+   defender did not refute it. **A design choice**, open: the plan's position is the facts of
+   every entry (decision 3 as repaired); the reviewer's is that a key must change when the set of
+   entries not held changes (`bar.reasons`, `holds is not True`). The ladder takes it
+   (`stages/plan.md`, step 5); its pick is below.
+3. **The stop and the must-fix agree on the files** (task 1, decision 1, criterion 4): a count
+   of `must_fix` lets a `must` of another defect stand in for a file. Repaired (3a9187315): the
+   record check refuses a file not held that no `must` names by its `where`. The reviewer held it
+   as a layer over decision 1: a `must` of another defect in the same file
+   (`tests/unit/test_refunds.py:test_currency`) passes, and the stop leaves the bar out
+   (`stop_merged.placed`). The defender refuted with a cite: `review_must.Finding` (`where`,
+   `title`, `what`) ties a must-fix to no bar entry, and decision 2 keeps the record's form under
+   the two-release rule. The reviewer held it. **A design choice**, open: whether criterion 4 can
+   rest on the prompt to tell two findings of one file apart. The ladder takes it; its pick is
+   below.
+4. **What proves "and opens"** (task 2, criterion 5). **Settled**, repaired (4cf8b67bd): the
+   test runs the propose step on the made-up record with a fake forge and sees the body reach
+   `open_pull`. Settled by the two, not checked by the review.
+5. **Which effect the size refusal precedes** (task 2, criterion 6). **Settled**, repaired
+   (3d3cc6c5c): the check refuses in `propose.written`, after `pr_text.body` and before the
+   publish, the push and the send; and before the merge's text edit (`merge_text.sent`), the
+   second send of the body, which the plan had missed. The reviewer held the edit gate as a layer
+   over decision 4, since its refusal asks for the same edit again; the defender refuted: that
+   loop is today's (`forge_gh_shell.unanswered` through `merge_text.sent` to
+   `merge_notes.edit_refusal`), and the gate gives the same refusal one call earlier with no send.
+   Closed. Settled by the two, not checked by the review.
+6. **What a part is, for the largest part** (task 2, decision 4, criterion 6). Repaired
+   (e215e3180): a part is a block by its heading, and the bar's lines a part of their own. The
+   reviewer held it: a fold keeps its name in its opening line and leaves `Block.heading` empty
+   (`pr_folds.fold`), and the merge's edit has only the forge's string (`merge_text.sent`). The
+   defender did not refute it. **A design choice**, open; the ladder takes it; its pick is below.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The record check that each file not held is the `where` of a `must` (question 3): it sits on
+  decision 1 (the stop follows `must`), which rests on existing code (`stop_merged.placed`);
+  the reviewer: holds, a layer over decision 1.
+- The size check before the merge's text edit (question 5): it sits on decision 4 (refuse, never
+  cut), which rests on criterion 6 ("never sent"); the reviewer held it as a layer over decision
+  4, then closed it after the refutation.
+
+Raised, not argued: a fresh review round can inherit two open bar must-fix of one file from a
+review of 0.4.28; step 5 of `skills/lem/prompts/review.md` counts both, and the revised step 7
+counts one (mechanism: the must-fix of an earlier round carried into the next; place:
+`skills/lem/prompts/review.md`, steps 5 and 7). The review before the pull request checks it as
+a claim.
+
+Refused as unpriced: none.
+
+What changed in the plan, by question and by task:
+
+- Task 1: the count of a group is its entries, and a group holds only when each entry holds
+  (question 1); the facts of a file's key (question 2); the record check of each file not held
+  against `must` (question 3).
+- Task 2: criterion 5's test runs the propose step to the fake forge (question 4); the check
+  sits in `propose.written` and before `merge_text.sent`'s edit (question 5); what a part is
+  (question 6).
+- Task 3: the `bar` list stays one entry for each lowered place, and only the must-fix is one
+  for each file (question 1); `what` names the test (question 2).
+- Decision 1 rewritten (question 1); decision 3 rewritten (question 2).
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim.
+
 ## Decisions of the plan
 
 1. **The grouping is in code; the record stays one entry for each lowered place.** The body,
