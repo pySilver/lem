@@ -123,9 +123,13 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    read of an older digest, with a read that a persona flagged or that split; taken when the
    newest read names the current criteria and nobody flagged them) and C100 (a second approval
    gets number 2, names number 1 as the one it replaces, and ends the wait). C094 goes through
-   `src/lem/app/criteria/answer_yes.py::taken`, as two cases of the table: a Yes to a question
-   that is not the wait that stands records no approval, and a Yes repeated to the same question
-   gives the receipt of the one approval and writes no second one. A test of its own for C110,
+   `src/lem/app/criteria/answer_yes.py::taken`, as two cases of the table, both after a real
+   change: the wait of question A, then his change through
+   `src/lem/app/criteria/change.py::changed`, which asks question B
+   (`src/lem/model/criteria/waits.py::asked`). A Yes to A is refused `older-text` and records no
+   approval. A Yes to B approves (approval 1), and the same Yes to B again gives the receipt with
+   `recorded` false and `approval` 1 (the change's wait is a `Waited` record that
+   `src/lem/model/criteria/answered.py::ended_by` names), and writes no second approval. A test of its own for C110,
    with a Plannotator fake whose withdrawal fails, and two inputs: his Yes through
    `src/lem/app/criteria/answer_yes.py::taken` (the failure the row names, "an Inbox fault loses
    his Yes": his Yes on its question and the approval are on record) and the approval without him
