@@ -126,3 +126,29 @@ The load is about 159 new test functions for 258 behaviors, and the six fast lev
 - Each part's own proof again: each part's landing checked its criteria; the end runs their test lines once more in `lem criteria red`, and the full run on the merged tip runs every test.
 - The journeys on another machine: the full run is on this Mac only.
 - The parts' break counts (77, 28, 27 and the others in criteria 2, 18 and 19): they stay the parts' records, and the end shows one break for each topic.
+
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, model gpt-6.2-sol, effort high, as its pane's status line showed them ("GPT 6.2 Sol high"); the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. One reviewer sat; no stand-in.
+- The defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The reviewer's list, as it gave it, and how each question ended:
+
+1. **Which feature tip must pass the full run for criterion 23?** Settled, at the cause: the build runs no full run and no time measure; the landing's session runs `--level full` on the tip after the `base` merge ("How it holds the load", steps 1 to 3). Cite: `git merge-tree --write-tree --name-only HEAD origin/main` at a46b792c1 gives nine files in conflict; `prompts/session.md` step 4 has the landing's session read `handoff.md`. Repair 188153e0e changed decision 3. Settled by the two, not checked by the review.
+2. **How does criterion 21 reach old cases in files the parts did not audit?** Settled, at the cause: the set is the 45 `test_*.py` modules at 57b1fc8cc that `git diff --name-only 9b4791661 HEAD -- tests` does not list (repair 2af3ae0cb; decision 2 and task 1 changed). Settled by the two, not checked by the review.
+3. **Which numbers will decide the two-minute bound for criterion 23?** A design choice. The plan (step 5, repair 8a118798f): the sum of the six fast levels' seconds, on the merged tip from "the landing's checks". The reviewer: the record of the checks keeps only the last line (`src/lem/app/landing/checks_run.py::outcome_of`), which at a46b792c1 names a level's time only over budget (`tests/levels.py::total_line`), and `stages/land.md` step 4 says not to read the checks' output file; the full run of step 3 prints every level's time (`tests/levels.py::level_line`). Step 5 of `stages/plan.md` decides it after the talk (below).
+4. **How will the end record a criterion whose test passes after main takes the same fix?** A design choice. The plan (decision 3, repair ed2d46d3c): the lead settles each such line in the build in a throwaway clone of main's tip, and a line that passes there becomes `- no test:` citing "the part's red run on 9b4791661". The reviewer: the parts' recorded red runs are on 57d56e288 (`suite-owners-files`, `task.criteria.red.inputs.base`) and 776b700f6 (`suite-settings-source`), not on 9b4791661. Step 5 decides it (below).
+5. **How does criterion 22 reach new cases inside old functions?** Settled, at the cause: the audit reads every `+` line of `git diff 9b4791661 HEAD -- tests` in its case, the C124 rows of `tests/unit/settings/test_load.py` named (repair 2fdaf7b9c). Settled by the two, not checked by the review.
+6. **What shows that each deliberate break made its own rule fail?** A design choice. The plan (repair 21be8b489): each break's diff, node id, the test's failed `assert` line and its `E` lines; a red by another exception proves nothing. The reviewer: task 1 does not order criterion 20's breaks after criterion 22's edits, so a witness test whose assertion the audit changes (a C124 row, a topic 6 witness in the merged list) leaves evidence of an assertion the branch no longer has. Step 5 decides it (below).
+7. **Who commits a guard move under criterion 21?** Settled, at the cause: the tester, by rule 8 of `agents/lem-tester.md` ("the list names the replacement in the same commit"), the one document it changes in this task (repair 51e8295e5). Settled by the two, not checked by the review.
+
+Each mechanism a repair added:
+
+- The landing's full run and time measure on the merged tip (question 1): it changed decision 3 itself; the reviewer: at the cause.
+- The throwaway clone of main's tip in the build, where the lead runs each part's `- test:` line (question 4): a layer over decision 3 (main comes in only at the landing's `base`), which rests on existing rules and code: `agents/lem-builder.md` ("Never push, merge or land") and `src/lem/model/task/sync.py::refused` (a feature takes a sync only while it waits `queued`). The reviewer: holds, layer over decision 3; it closed as a design choice.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+What changed in the plan: "How it holds the load" (questions 1 and 3), decision 3 (questions 1 and 4), task 1's criterion 21 bullet and decision 2 (questions 2 and 7), task 1's criterion 22 bullet (question 5), task 1's criterion 20 bullet (question 6).
