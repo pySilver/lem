@@ -17,6 +17,9 @@ if TYPE_CHECKING:
 NO_REVIEW = "- the bar: no review judged it"
 NO_BAR = "- the bar: the review found no lowered bar"
 UNJUDGED = "- the bar: no review of this release judged it"
+# The bar's lines as a part of the text, measured apart from the fold of the checks that holds
+# them, which a refusal of its size names (`pr_size.py`).
+PART = "the bar"
 VERDICTS = MappingProxyType(
     {True: "the reason holds", False: "the reason does not hold", None: "no verdict"}
 )
@@ -55,6 +58,11 @@ def lowered_lines(landing: Landing) -> Lines:
         return (NO_BAR,)
     lines = map(reasoned, bar.grouped(found))
     return ("- the bar is lowered, with these reasons:", *lines)
+
+
+def measured(landing: Landing) -> int:
+    """The size of the bar's lines in the text, in characters."""
+    return len("\n".join(lowered_lines(landing)))
 
 
 def reasoned(group: bar.Group) -> str:

@@ -15,7 +15,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.landing import changes, merge_notes
+from lem.app.landing import changes, merge_notes, pr_size
 from lem.kernel import files
 from lem.ports.faults import Unanswered
 from lem.records.landing.record import Landing
@@ -62,9 +62,11 @@ def named_of(record: Record, body: str) -> str:
 def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record:
     """Publish the newer text (`edit`: the pull request and its newer body), note that it
     waits, and send the body alone to the forge; the body it gives back is the text
-    confirmed. A failed edit, or a body given back without a line the edit was for, is
+    confirmed. A body over GitHub's limit is refused before anything is published or sent
+    (`pr_size.py`), as a failed edit, or a body given back without a line the edit was for, is
     refused, and the step stays due."""
     pull, body = edit
+    fits(record, edit)
     named = named_of(record, body)
     files.publish(context.folder / named, body.encode())
     waits = context.write(record, partial(waiting, text=named))
@@ -75,6 +77,16 @@ def sent(context: Context, record: Record, edit: tuple[PullSeen, str]) -> Record
     return context.write(
         waits, partial(confirmed, text=held_of(context, record, given))
     )
+
+
+def fits(record: Record, edit: tuple[PullSeen, str]) -> None:
+    """Refuse the edit's body (`edit`: the pull request and its newer body) when it is over
+    GitHub's limit, by the refusal of a failed edit, with its size, the limit and the larger of
+    the text on GitHub and the merge's lines."""
+    pull, body = edit
+    if pr_size.over(body):
+        said = pr_size.said(body, pr_size.edited(pull.body, body))
+        raise merge_notes.edit_refusal(record, f"{said}; nothing went to GitHub")
 
 
 def held_of(context: Context, record: Record, given: str) -> str:

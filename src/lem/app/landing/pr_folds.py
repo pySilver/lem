@@ -32,6 +32,8 @@ NOTES = "Notes of the build"
 WITH = "Decided with the owner"
 NONE = "none"
 CLOSE = "</details>"
+# The first line of a fold, around its summary.
+SUMMARY = ("<details><summary>", "</summary>")
 # The heading of the decisions in the build's notes (`propose_lines.NOTES`), whose lines go into
 # the fold of the decisions taken without a person.
 NOTED = "## Decisions"
@@ -40,7 +42,20 @@ FROM_NOTES = "From the notes of the build:"
 
 def opening(summary: str) -> str:
     """The first line of the fold named `summary`."""
-    return f"<details><summary>{summary}</summary>"
+    start, end = SUMMARY
+    return f"{start}{summary}{end}"
+
+
+def named(block: Block) -> str | None:
+    """The name of a part of the text (`pr_size.py`): a block's heading, or a fold's summary,
+    which its first line keeps; None for a block with neither."""
+    if block.heading:
+        return block.heading
+    first = block.lines[0] if block.lines else ""
+    start, end = SUMMARY
+    if first.startswith(start) and first.endswith(end):
+        return first.removeprefix(start).removesuffix(end)
+    return None
 
 
 def fold(summary: str, lines: Lines) -> Block:
