@@ -11,7 +11,8 @@ runs, in this order:
 - a `git merge-base` only for a branch whose local tip and origin's differ, since the newer of
   the two is read (the one that contains the other, the local one when they diverge);
 - one `git cat-file --batch` for the file in each tip asked, the one started beside
-  `for-each-ref` for the first;
+  `for-each-ref` for the first; its answers tell a blob, an object of another type at the
+  file's path (a tree) and a name git answers "missing" apart;
 - a `git ls-tree` only for an answer of "missing", which tells a path that is not there (exit
   0, no line) from an object that does not read;
 - one `git hash-object` only when the checkout is on the base and holds a file whose bytes are
@@ -54,6 +55,9 @@ NO_COMMON = 1
 
 # A team's file in a commit: its blob's id and its text.
 type Found = tuple[str, bytes]
+# Git's answer for the file in a commit: the file when it is a blob, the type of an object of
+# another type at its path (`tree`), and None when git answers "missing".
+type Answer = Found | str | None
 
 
 class Repo:
@@ -149,17 +153,23 @@ def newer(repo: Repo, found: Refs, branch: str) -> str | None:
 
 def shown(repo: Repo, tips: Sequence[str]) -> list[Found | None]:
     """The team's file in each commit of `tips`, as its blob's id and its text; None where the
-    commit has no such file. OSError when git fails, or the file is there and does not read."""
-    answers = batch(repo, tips)
-    for index, answer in enumerate(answers):
-        if answer is None:
-            absent(repo, tips[index])
-    return answers
+    commit has no such file. OSError when git fails, or the file is there and does not read: an
+    object of another type at its path is asked of `absent` as "missing" is, since the app's read
+    of the base refuses it too."""
+    files: list[Found | None] = []
+    for tip, answer in zip(tips, batch(repo, tips), strict=True):
+        if isinstance(answer, tuple):
+            files.append(answer)
+        else:
+            absent(repo, tip)
+            files.append(None)
+    return files
 
 
-def batch(repo: Repo, tips: Sequence[str]) -> list[Found | None]:
-    """The team's file in each commit of `tips`, read with one run of `git cat-file --batch`;
-    None where git answers "missing", which `absent` tells apart. The batch started beside
+def batch(repo: Repo, tips: Sequence[str]) -> list[Answer]:
+    """Git's answer for the team's file in each commit of `tips`, read with one run of `git
+    cat-file --batch`: None where git answers "missing", which `absent` tells apart, and the
+    type of an object of another type at the file's path. The batch started beside
     `for-each-ref` answers the first call."""
     specs = "".join(f"{tip}:{OWN}\n" for tip in tips)
     output = checked(repo, BATCH, specs.encode(), repo.taken())
@@ -243,9 +253,10 @@ def unaimed(environ: Mapping[str, str]) -> dict[str, str]:
     return {name: word for name, word in environ.items() if name not in AIMED}
 
 
-def blobs(output: bytes, count: int) -> Iterator[Found | None]:
+def blobs(output: bytes, count: int) -> Iterator[Answer]:
     """The `count` answers of `git cat-file --batch` in `output`: the id and the text of each
-    blob, and None for a name that is missing or no file."""
+    blob, the type of an object of another type, and None for a name that git answers
+    "missing" (any answer with no object)."""
     rest = output
     for _ in range(count):
         line, _, rest = rest.partition(b"\n")
@@ -256,4 +267,4 @@ def blobs(output: bytes, count: int) -> Iterator[Found | None]:
         size = int(fields[2])
         found = (fields[0].decode(), rest[:size])
         rest = rest[size + 1 :]
-        yield found if fields[1] == b"blob" else None
+        yield found if fields[1] == b"blob" else fields[1].decode()
