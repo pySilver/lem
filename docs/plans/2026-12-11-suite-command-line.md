@@ -135,9 +135,14 @@ The rules of every task:
      `tests/unit/cli/reading.py::verdict` reads `lem jev --help` as `lem jev ask` with no
      argument and rejects it, while `LazyGroup.parse_args` keeps `--help` at the group and the
      call exits 0 (read with the branch's reader, 2026-12-11; no text of `skills/` or `agents/`
-     holds such a line today). The tester tells the two apart by the call itself: a line whose
-     `lem WORDS` the tree runs with no exit 2 is taken, and the tester repairs `reading.py` or
-     `parsing.py` for it, never the text.
+     holds such a line today). The tester tells the two apart by Click's own parse of the line's
+     words, with no run of a leaf and no version guard: `lem.cli.lazy.ROOT.make_context`, then
+     each group's `resolve_command` and `make_context` down to the leaf, in process. A line
+     Click takes, or answers with its help, is a defect of the reader, and the tester repairs
+     `reading.py` or `parsing.py` for it, never the text; a line Click refuses with a usage
+     error is a defect of the text. `parsing.py::clicks_word` is no such check: it walks the
+     levels by the tree's shape, which reads `lem jev --help` as `lem jev ask --help` too
+     (question 4 of the plan talk, decision 3 of the task's log).
    - C205, held by `tests/unit/texts/test_word_counts.py`
      (`test_a_text_at_two_times_its_limit_passes`,
      `test_a_text_one_word_past_two_times_its_limit_names_the_file_its_count_and_its_ceiling`,
@@ -208,9 +213,9 @@ settled by the two, not checked by the review.
 
 Mechanisms a repair added: none. Each repair changes what a test of task 1 asserts, the list it
 walks, or a line of the plan's scope. The repair of question 1 changed decision 3. No question
-was raised after the first turn. One addition was refused as unpriced by its own price: X038
-reading a second call after `&&`, `;` or `|` (no such line of `skills/` or `agents/` today, and
-a stale call there exits 2 when an agent runs it).
+was raised after the first turn. One addition was priced and refused: X038 reading a second call
+after `&&`, `;` or `|` (no such line of `skills/` or `agents/` today, and a stale call there exits
+2 when an agent runs it).
 
 What changed, by task: criterion 1, its test line (question 1); task 1, the case list and the
 cases of C202 (questions 2, 3), the reader's defects of X038 (question 4), the cases of C203 and
@@ -219,7 +224,21 @@ not verify", the chained call (question 4).
 
 ### The design choice of question 4
 
-Pending the ladder (`stages/plan.md`, step 5).
+The options, with the facts each rests on:
+
+- A, the plan as the talk left it: a rejected line whose `lem WORDS` runs with no exit 2 is a
+  defect of the reader. Against it: `src/lem/__main__.py` refuses with exit 1 at its version
+  guard before `lazy.main`, a run runs a real command, and a placeholder cannot run.
+- B, Click's parse with no run: a line Click takes, or answers with its help, is a defect of the
+  reader; one Click refuses with a usage error is a defect of the text.
+- C, the plan before the talk: every rejected line is a defect of the text. Against it:
+  `LazyGroup.parse_args` takes `lem jev --help`, which the reader rejects.
+
+The ladder's pick: B, at level 0. The gate's judge found no ruling and called it checkable, and
+the defender ran the check: Click's parse, level by level with no run, took `lem jev --help`
+(help, exit 0), `lem land merge SLUG --by owner` and `lem jev /tmp/question.json`, and refused
+`--unknown-option` and `lem versoin` with exit 2 (2026-12-11). Logged `--by gate`. Task 1's X038
+bullet says B.
 
 ## Decisions
 
