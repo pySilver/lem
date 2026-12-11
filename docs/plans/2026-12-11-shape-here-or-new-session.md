@@ -123,6 +123,9 @@ later close of the same session follows carries nothing. The newest open on reco
    line is the one of criterion 1 with both names. A seat that names a full id compares it
    whole; a seat that names an alias (`opus`) compares it as a word of the transcript's id
    (`claude-opus-5-5`); a seat that names no model (`claude:high`) gives no model part. A
+   bracketed suffix of either side (`opus[1m]`, the form of `seating.SEAT` that the launch line
+   passes to Claude Code) goes before the comparison, so `claude/opus[1m]:high` compares as
+   `opus` (plan talk, question 13). A
    transcript that does not read gives no model part, and says so in the result. Criteria 1, 6.
    Files: `src/lem/cli/session/` (a new verb, and `verbs.py`), a rule module in
    `src/lem/model/` or `src/lem/app/sessions/`, the transcript's model read in
@@ -212,7 +215,8 @@ later close of the same session follows carries nothing. The newest open on reco
   retro read that transcript only from the here open to the close of the session, since the
   owner's own work before and after the shape is in the same file (plan talk, question 7).
 - **The model part compares a seat's model only when the seat names one, an alias as a word of
-  the transcript's id** (obstacles 5 and 11, Lem's read O5a and O11a).
+  the transcript's id, with a bracketed suffix such as `[1m]` left out on both sides** (obstacles
+  5 and 11, Lem's read O5a and O11a; plan talk, question 13).
 - **The line is the opener's, asked in the terminal before `lem task open`** (obstacle 12, Lem's
   read O12a): the question rule of `model/asks/place.py` is for a task's questions, and no task
   exists yet.
