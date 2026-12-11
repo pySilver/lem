@@ -316,3 +316,113 @@ plugin names the link, not a build); older ones go at the next move.
 - Another machine's view (criterion 7) is held by what does not change: no merge writes the
   version, the tag or the marketplace entry, and `tests/release/test_version.py` still checks that
   the entry clones the tag.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its pane's status line
+  showed `GPT 6.2 Sol high`. Another model family than the defender.
+- Defender: Claude Code; its pane's status line showed `Opus 5.5 high`.
+
+Seven turns, within the bound of 4 × 10 + 2 = 42. The turns are in `talk-turns.md` of the task
+directory.
+
+The list, as the reviewer gave it:
+
+1. **Decision 7: a save of the release drops a key that `main` added.** Repaired in 8d66dfad9:
+   decision 7 names the second case and its backlog item, and `lem use release` says it. Held
+   twice: a design choice. The plan: the way back takes that loss, which the backlog item
+   `a-whole-record-write-of-the-release-before-drops-the-keys-it-does-not-know.md` holds today in
+   each update's window (cite: decision 7, `src/lem/store/forms.py:refusal`). The reviewer: the
+   two-release rule guards the read, not a value a task already has, and the way back keeps that
+   window open as long as the owner runs the release; a record of 0.4.30 on Homebrew 0.4.29 waits
+   for the owner (`src/lem/app/tasks/repair_reads.py:shown_of`,
+   `skills/lem/stages/record.md:62-63`). Goes to `stages/plan.md`, step 5.
+2. **Decision 8: the wait for the board's merges sits in one caller of the stop.** Repaired in
+   7ca0a7f3a, a change of decision 8 (root): every stop waits at the stop route, one lock with
+   `memory.start_merge`, and on a Mac with a switch only the named install replaces. Held twice:
+   a design choice. The plan: an unnamed server that a late `serve ensure` starts (the stale path
+   of `ensure.kept`, an empty port in `ensure.managed`) hands over at its own look, every 5 seconds
+   (`src/lem/board/handover.py:28`). The reviewer: that server can start a merge before its first
+   look, and the hand-over waits for it, so the look bounds nothing; the rule must cover
+   `ensure.kept`'s stale path and the empty port. Goes to `stages/plan.md`, step 5.
+3. **Decision 5: `lem use` and a removed command word in a live session.** Repaired in e3924e4bc:
+   `use` answers whatever the versions and starts the board in its own process; a Click usage
+   error in a session of an older commit names the hand-over; task 2 lists each change of the app.
+   Held twice: a design choice. The plan: the hand-over is how "The task runs on" is met today
+   (`docs/update.md`, "A live task at an update"), and criterion 4 bars a `version` refusal,
+   which does not come. The reviewer: `lem use main` in the Homebrew process starts Homebrew's
+   board (`src/lem/board/start.py:command`), and in criterion 4's case the next command still
+   fails, then stops for a hand-over (`docs/update.md:44-55`). Goes to `stages/plan.md`, step 5.
+4. **Decision 4: which plugin a live session holds through the link.** Repaired in 12f37ebb6, with
+   a probe in place of task 5's open measurement: Claude Code 2.1.345 keeps the link as
+   `CLAUDE_PLUGIN_ROOT`, and `keep_root` writes `LEM_PLUGIN_COMMIT`. Held twice: a design choice.
+   The plan: the stamp gates one hint line and criterion 3's check at a session's first start. The
+   reviewer: `keep_root` runs again at `compact` and can stamp B over A, and a move before the
+   first hook stamps B at a first start, so the check cannot prove which hook and skill lists
+   Claude Code loaded (`src/lem/hooks/session.py:answer, keep_root`). Goes to `stages/plan.md`,
+   step 5.
+5. **Task 1: the first clone's URL.** Repaired in 7176fe118: `repository` of the app's own
+   `plugin.json`, the one manifest the wheel carries (`pyproject.toml`, the wheel's
+   `force-include`). Settled, closed; settled by the two, not checked by the review.
+6. **Decision 9: a merge still moves the owner's clean main checkout.** Refuted twice, no repair:
+   a design choice. The plan: criterion 5's rule is that the main checkout reaches no session; the
+   owner's interview question was "Which checkout does this Mac run?", with the why "a branch or
+   an edit in the main checkout would reach every session" (`ask-interview-2.md:10-16`), and the
+   follow is today's step (`src/lem/app/landing/merged.py:followed`). The reviewer: the approved
+   words say "only Lem's own checkout of `main` moves" (`criteria.md:13`), and `followed` moves the
+   owner's clean `main` checkout too. Goes to `stages/plan.md`, step 5.
+7. **Decision 3: a retry after a stopped build.** Repaired in 955149055: the mark `built`, written
+   last after `uv sync --locked` exits 0; a folder without it is made again. Settled, closed;
+   settled by the two, not checked by the review.
+8. **Decision 6: what counts as a merge for the move.** Repaired in ff6ae8a61: only a merge whose
+   `destination` is `main`; a refused text edit leaves the step due, and the move comes with its
+   next try (`merge_text.edited`, `forge_book.failed`). Settled, closed; settled by the two, not
+   checked by the review.
+9. **Decision 2: the check of another `lem` first on the PATH.** Repaired in 84d902248: in a
+   build of `main`, the release's `lem` counts as the build's own command for
+   `hooks/other.py:other_lem` and the doctor's `lem_row`. Settled, closed; settled by the two, not
+   checked by the review.
+10. **Task 3: where a failed move is seen.** Repaired in 5bbab8ff9: `main/moved` in Lem's home
+    folder, a board problem while it holds a failure, and `moved` in `lem version`; never the
+    merge's `left_behind`. Settled, closed; settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The stop route's refusal while a merge thread runs, and its lock with `memory.start_merge`
+  (question 2): decision 8, which rests on card 10 (O10a) that the owner approved; at the cause,
+  then held twice.
+- The rule that only the named install replaces another (question 2): decision 8; at the cause,
+  then held twice.
+- The usage-error line of a session of an older commit (question 3): decision 5, which rests on
+  criterion 4; a layer over decision 5, held twice.
+- `LEM_PLUGIN_COMMIT` (question 4): decision 4, which rests on card 13 (O13b) and the probe; a
+  layer over decision 4, held twice.
+- The mark `built` (question 7): decision 3, which rests on card 6 (O6a); closed, a layer over
+  decision 3.
+- The destination's check (question 8): decision 6; closed, at the cause.
+- The release's `lem` as the build's own command (question 9): decision 2, which rests on card 2
+  (O2a, here in another place); closed, a layer over decision 2.
+- `main/moved` and its board problem (question 10): the decision that a failed move does not stop
+  the landing, which rests on existing code, `src/lem/app/landing/merged.py:followed`; closed, a
+  layer over that decision.
+
+Raised, not argued: none. Refused as unpriced: none.
+
+Two questions named one decision: question 3's board part rests on decision 8, which question 2
+named.
+
+What changed in the plan, by task:
+
+- "How it works": the clone's URL (question 5); the mark `built` of a build (question 7).
+- "How it holds the load": a session's plugin names the link, not a build (question 4).
+- Task 1: the mark `built` in the move (question 7); the two cases of `lem use release`'s say
+  (question 1).
+- Task 2: the PATH check in a build of `main` (question 9); `use` unchecked and in-process
+  (question 3); the usage-error line and the list of each change of the app (question 3).
+- Task 3: a merge into `main` only, and a refused text edit (question 8); `main/moved` and its
+  board problem (question 10).
+- Task 4: the replace rule by the switch alone, and the wait at the stop route (question 2).
+- Task 5: Claude Code keeps the link, and `LEM_PLUGIN_COMMIT` (question 4).
+- Decisions 4, 7 and 8 (questions 4, 1 and 2).
