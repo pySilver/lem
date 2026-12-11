@@ -26,6 +26,18 @@ record shows later which level changes picks and which never does.
    Invoices: A refund never makes an invoice negative."). `held` goes on.
 1. **You** write the options, each as what a person would see and what it costs, your pick, and
    the facts it rests on, each with its file and line.
+
+   Before you write your pick, name the contradiction: what the choice makes better and what it
+   makes worse (a stop after each plan: the owner reads each design, so the quality gets better
+   and his attention gets worse). Look once for a way that keeps both, by a separation in time
+   (one side now, the other later), in place (one side in one part, the other in another) or by
+   condition (one side only when a case you can state holds). A way you find is a third option,
+   with its own cost beside it as the others have; when it adds a mechanism, it names the four
+   things of the plan talk (`stages/talk.md`, "An addition names four things or is refused"):
+   the failure it prevents, the input that produces that failure, whether that input is
+   realistic here, and what breaks without it. When you find none, your options stay the ones
+   you had. The look is yours alone: it starts no agent, waits for nothing and asks the owner
+   nothing.
 2. **The personas.** The persona panel (`lem-panel`, `load-skill`), "In the ladder", with the
    personas the decision concerns. Each persona's answer in one model family is one vote. Two
    votes or more, all for your pick: settled, `--by personas` with a `--vote "PERSONA,
