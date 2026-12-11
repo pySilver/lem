@@ -411,13 +411,19 @@ def test_the_read_is_written_while_the_task_is_shaping_or_queued(
 
 @pytest.mark.parametrize(
     ("other", "refusal"),
-    [("building", "queued"), ("open", "queued"), ("dropped", "after-dropped")],
+    [
+        ("building", "queued"),
+        ("open", "queued"),
+        ("dropped", "after-dropped"),
+        (None, "queued"),
+    ],
 )
 def test_a_task_queued_behind_another_waits_for_its_end_or_his_word(
-    tmp_path: Path, other: Status, refusal: str
+    tmp_path: Path, other: Status | None, refusal: str
 ) -> None:
     where = workspace(tmp_path)
-    made(where, "first", status=other)
+    if other is not None:
+        made(where, "first", status=other)
     made(where, SLUG, status="queued", after=("first",), order="after first")
     with pytest.raises(Refusal) as refused:
         start.may(tmp_path, SLUG)
