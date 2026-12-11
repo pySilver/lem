@@ -103,11 +103,15 @@ any other.
      `O_EXCL` is taken out. `O_NOFOLLOW` beside `O_EXCL` shows nothing a test can see: with
      `O_CREAT | O_EXCL` a link at the path fails with `EEXIST` whatever the flag (POSIX `open`),
      so no case claims it (decision 3).
-   - C151: `handoff.started` is checked on the arguments `subprocess.Popen` gets, with a stand-in
-     for it: `stdin`, `stdout` and `stderr` each `DEVNULL`, `start_new_session=True`, and no
-     `wait`, `communicate` or `run`. Take the case of 3c6f30c58
-     (`test_hook_starts_a_detached_worker_without_pipe_or_wait`). Red when the start inherits a
-     stream or waits for the worker.
+   - C151: the case calls `handoff.handed`, the hook's own path, never `handoff.started` alone,
+     with `subprocess.Popen` stood in. The stand-in records its one call and each method called
+     on the object it returns, and `subprocess.run`, `call` and `check_call` are stood in to
+     record a call too. Asserted: exactly one `Popen` call, with `stdin`, `stdout` and `stderr`
+     each `DEVNULL` and `start_new_session=True`; no `wait` or `communicate` on its object; no
+     call of `run`, `call` or `check_call`. Take the arguments check of the case of 3c6f30c58
+     (`test_hook_starts_a_detached_worker_without_pipe_or_wait`), moved onto `handed`. Red when
+     the start inherits a stream, waits for the worker, or `handed` starts it by another call
+     than `started`'s `Popen`.
 2. **The hook's entry and its event.** Serves criterion 1, rows C150, C155, C157 and C158. Tests
    first. Files: a new `tests/hooks/test_entry.py`, and `tests/unit/addons/flow/test_corrections.py`
    for C158.
