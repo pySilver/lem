@@ -3,6 +3,11 @@ it opened in, whether the terminal still has it, whether an agent runs in it, wh
 looks at it, whether its newest wake went unanswered, and its signs of work (`session.cmd_list`
 on `main`).
 
+With a task's name it gives that task's entry alone, read for that task only (`task_session`):
+the session's check of whether it is still the task's newest reads one row, not every task's. A
+name that is no task's, and a task with no session on record, are refused, each with its own way
+on.
+
 A session that no longer carries its task (gone, or a shell its agent left) has no signs: `sign`,
 `turn`, `ended` (the moment its newest turn ended) and `limit` (the plan limit that ended it, with
 its moment and the model its words name) null, `shell`, `signs`, `api_error` (an API error
@@ -26,10 +31,11 @@ from lem.app.sessions import agents, log, seen, signs
 from lem.app.sessions.acts import Close
 from lem.app.sessions.phase import Phase
 from lem.app.sessions.unheard import Unheard, unheard_of
+from lem.kernel.errors import Refusal
 from lem.model.owner import limit_record
 from lem.ports.harness import Limit
 from lem.records.base import Frozen, Moment
-from lem.store import plan_limit
+from lem.store import plan_limit, tasks
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -117,6 +123,21 @@ def waits_of(listed: Listed, checkout: str, wait: plan_limit.Wait) -> Listed:
     )
     tries = limit_record.next_of((*wait.panes, pane), wait.tried)
     return msgspec.structs.replace(listed, waits=limit.at, next_try=tries)
+
+
+def task_session(here: Here, slug: str, now: datetime) -> tuple[Listed]:
+    """The entry of the task `slug` alone, the same row `list_sessions` gives it, read for that
+    task only; refused when no task has that name, or when Lem opened no session for it."""
+    record = tasks.read(here.where.state, slug)
+    opened = newest(here, record)
+    if opened is None:
+        raise Refusal(
+            "no-session",
+            f"the task {slug} has no session that Lem opened",
+            f"lem session open {slug} opens the task's session",
+        )
+    listed = entry(here, seen.look(here), record, opened, now)
+    return (waits_of(listed, str(here.where.checkout), wait_of(here)),)
 
 
 def opened_tasks(here: Here, records: tuple[Record, ...]) -> list[Opened]:
