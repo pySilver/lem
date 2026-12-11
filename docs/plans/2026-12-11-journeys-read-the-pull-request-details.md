@@ -76,7 +76,10 @@ tester writes both tasks in one run, and no builder starts (decision 6 of the re
        once), and the body on GitHub shows the decision. For criterion 2, in round 1 (cards O1a,
        O7a): the case keeps the details files of the earlier tries, checks that the record names
        the newest one and that the decision line is in it, and that the decision line is in no
-       earlier try's file, so a reader of an older file fails.
+       earlier try's file, so a reader of an older file fails. Then it runs the merge agent's
+       brief (the skeleton's `brief` step, `lem land merge-review`) and checks that the facts'
+       `files["pull_request_details"]` is that newest file (`merge_facts.texts_of` reads it from
+       the record's proposal), so a brief that names an earlier try's file fails the case.
    - `tests/journeys/landing/test_fast_track.py`,
      `test_the_fast_track_checks_its_criterion_once_and_lands`, both forms (card O6a: nine cases
      in all): `1. CRITERION` and the `sh TEST` line in the details; the `with-item` form finds
