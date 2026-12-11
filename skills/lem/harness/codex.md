@@ -28,6 +28,33 @@ command with a redirection, a substitution or a variable is not matched against 
 Codex settings: where the rule is not there, `lem doctor` names it and the line that adds it.
 Where the shell does not find `lem`, stop and tell the owner `brew install pySilver/tap/lem`.
 
+## Outside the sandbox
+
+Codex runs your shell commands in its sandbox. Three kinds of command need more than it gives:
+run each in your own shell and ask Codex for its escalation, which auto mode grants (the ruling
+"Lem assumes auto mode, in Claude Code and in Codex"; a Claude lead's shell command takes the same
+path). Reasoned from Codex's default sandbox for a trusted folder, `workspace-write`, where the
+network is off; not run yet.
+
+- **The review tool's round**: revmux starts agents of its own, which need the network and writes
+  in the Codex home.
+- **A `codex exec` line of yours**: an expert of `ask-experts`, and a Codex persona of
+  `lem-panel`'s read, which need the network to reach the model.
+- **A `git commit` of yours in the task's worktree**: Codex keeps `.git` read-only under a
+  writable root.
+
+The merge agent needs no escalation: `lem seat run` starts it, and the `lem` rule runs that
+outside the sandbox (`ask-experts and ask-merger` below). A worker commits by itself, within the
+write profile `lem seat run` gives it.
+
+**The review tool on a Mac with no `claude`.** A round there takes a profile whose roster and
+stages start no `claude`, as `revmux config` prints each profile. On the trial's Mac only
+`codex-only` was one: each other profile, the full set `comprehensive` too, starts `claude` in an
+agent or in its `synthesis` or `verify` stage (`revmux config`, 2026-12-11). A careful task gets
+the full set, the profile the review tool's config names as its default
+(`claude-code/review-tool.md`): on such a Mac that default must be a profile that runs there, or
+the careful review cannot run.
+
 ## The launch and the plugin
 
 `lem session open SLUG` opens a task's session whose seat names Codex with this line, in an
@@ -135,12 +162,25 @@ worker, or a `codex exec` for each reader.
 
 ## ask-experts and ask-merger
 
-`claude-code/ask-experts.md` and `claude-code/ask-merger.md`, with each `codex exec` line as a
-background process. An entry whose `agent` is `claude` runs, as a background process, `claude
---print --restricted --strict-mcp-config --permission-prompts none --tools Read,Glob,Grep --model
-"MODEL" --effort "EFFORT" --no-session-persistence < "BRIEF" > "ANSWER" 2> "ANSWER.log"`, in
-`WORKTREE`, with `--model` and `--effort` only when the entry names them. Not run yet. An entry's
+`claude-code/ask-experts.md`, with each `codex exec` line as a background process that asks for
+its escalation (`Outside the sandbox` above). An entry whose `agent` is `claude` runs, as a
+background process, `claude --print --restricted --strict-mcp-config --permission-prompts none
+--tools Read,Glob,Grep --model "MODEL" --effort "EFFORT" --no-session-persistence < "BRIEF" >
+"ANSWER" 2> "ANSWER.log"`, in `WORKTREE`, with `--model` and `--effort` only when the entry names them. Not run yet. An entry's
 agent that is not on this Mac is not in the list: `lem experts brief` leaves it out.
+
+The merge agent of `claude-code/ask-merger.md`, whatever its seat's agent, starts as a background
+process with
+
+```bash
+lem seat run SLUG merger --brief BRIEF --report ANSWER
+```
+
+`BRIEF` and `ANSWER` being the files that `ask-merger.md` names. It runs the seat that `lem seat
+show SLUG merger` prints, the fallback's after a `lem seat failed`, and writes the agent's reply
+into `ANSWER` when the agent wrote none. An exit 1 with `seat-run` is an error of the agent: read
+its kind in the `why`, as "A seat that failed" above says, and go on as `ask-merger.md` says for
+that error. Any other non-zero exit, or an empty `ANSWER`, is a merge agent that did not answer.
 
 The criteria read of `lem-panel` runs on this session's family: `lem cast run-dir SLUG` prints it
 (`family` codex, and `seat`, this session's).
