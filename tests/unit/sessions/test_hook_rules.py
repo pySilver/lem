@@ -11,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
+import msgspec
 import pytest
 
 from fakes.trips import tripped
@@ -240,3 +241,40 @@ def test_a_codex_session_line_names_its_agent_and_an_older_release_reads_it() ->
     claude = session.framed(found, "/s/tasks/gift-note", {"AGTERM_SESSION_ID": "p"})
     assert claude is not None
     assert json.loads(claude)["agent"] == "claude"
+
+
+class OldSessionLine(msgspec.Struct, frozen=True, kw_only=True):
+    """A session line as Lem 0.4.27 reads it: no `agent` and no `seat`, and every other key
+    of a line read past."""
+
+    version: int = msgspec.field(name="v")
+    at: str
+    source: str
+    claude: str
+    transcript: str
+    pane: str | None = None
+    task: str
+
+
+def test_a_codex_leads_line_keeps_its_seat_and_a_claude_line_names_none() -> None:
+    """The criteria read runs on the session's own family with the model of its line's seat;
+    the release before reads the line past the new key, and Claude Code's line is as before."""
+    found: dict[str, object] = {
+        "session_id": "thread",
+        "transcript_path": "/t",
+        "source": "startup",
+    }
+    environ = {"LEM_AGENT": "codex", "LEM_SEAT": "codex/gpt-6.2-sol:high"}
+    encoded = session.framed(found, "/s/tasks/gift-note", environ)
+    assert encoded is not None
+    line = sessions.decoded(encoded.strip())
+    assert line is not None
+    assert (line.agent, line.seat) == ("codex", "codex/gpt-6.2-sol:high")
+    old = msgspec.json.decode(encoded.strip(), type=OldSessionLine)
+    assert (old.claude, old.task) == ("thread", "gift-note")
+    claude = session.framed(found, "/s/tasks/gift-note", {})
+    assert claude is not None
+    assert "seat" not in json.loads(claude)
+    read = sessions.decoded(claude.strip())
+    assert read is not None
+    assert read.seat is None

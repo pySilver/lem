@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 
 from lem.adapters import (
     claude_launch,
+    codex_launch,
     codex_messages,
     codex_plugins,
     codex_rollout,
@@ -23,7 +24,7 @@ if TYPE_CHECKING:
     from lem.ports.place import Place
 
 
-AGENT = "codex"
+AGENT = codex_launch.AGENT
 
 
 class CodexHarness:
@@ -33,7 +34,9 @@ class CodexHarness:
         self.place = place
 
     def launch(self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None) -> str:
-        """Ask the installed Codex for the effective hook before opening a task session."""
+        """Ask the installed Codex for the effective hook before opening a task session, and
+        give the lead's line: the task, the agent and the seat for the plugin's hooks, then
+        Lem's one interactive Codex line (`codex_launch`)."""
         plugin = codex_plugins.installed(cwd, self.place.environ)
         if plugin_dir and codex_plugins.version(plugin) != versions.version_of(
             str(plugin_dir)
@@ -43,22 +46,7 @@ class CodexHarness:
                 "the Codex plugin and Lem have different versions",
                 "the owner installs the matching release of lem@lem and starts the session again",
             )
-        slug = Path(brief).parent.name
-        words = [
-            "LEM_AGENT=codex",
-            f"LEM_TASK={slug}",
-            AGENT,
-            "--no-daemon",
-            "--cd",
-            str(cwd),
-            "--sandbox",
-            "workspace-write",
-        ]
-        if seat.model:
-            words.extend(("--model", seat.model))
-        if seat.effort:
-            words.extend(("-c", f"model_reasoning_effort={seat.effort}"))
-        words.append(f"Read {brief} and follow it.")
+        words = codex_launch.lead_words(seat, Path(brief), cwd)
         hook = hook_word()
         root = claude_launch.shell_word(str(plugin))
         return " ".join(

@@ -1,0 +1,127 @@
+"""A task's lead on the agent its session seat names: a Codex seat opens Codex off the shared
+daemon on the seat's model and effort (criterion 2), and so does the plan talk's Codex defender;
+a Claude seat named in the settings opens the line of `main` (criterion 3)."""
+
+import shlex
+import sys
+from pathlib import Path
+from typing import TYPE_CHECKING, cast
+
+import pytest
+
+from lem.adapters import codex_launch, codex_plugins
+from lem.app.harnesses import Harnesses
+from lem.app.sessions import opening, pair_seat
+from lem.kernel import paths
+from lem.ports.place import Place
+from lem.store import tasks
+from unit.sessions.world import SLUG, here_of, made
+
+if TYPE_CHECKING:
+    from fakes.harness import FakeHarness
+    from lem.app.sessions.here import Here
+
+SOL = "codex/gpt-6.2-sol:high"
+TEAM = ".lem/settings.toml"
+
+
+def lead_of(tmp_path: Path, seats: str) -> Here:
+    """A task whose team file names `seats`, on the real switch of the agents, with Lem's
+    Codex plugin installed at `codex-plugin` beside the checkout."""
+    place = Place(checkout=tmp_path, home=tmp_path / "home", environ={})
+    agents = cast("FakeHarness", Harnesses(place))
+    here = here_of(tmp_path, harness=agents)
+    made(here)
+    (tmp_path / TEAM).write_text(f"[seats]\n{seats}\n")
+    return here
+
+
+def opened(here: Here) -> list[str]:
+    """The words of the launch line `lem session open` gives the task's session."""
+    task = tasks.read(here.where.state, SLUG).task
+    return shlex.split(opening.line_for(here, task, "shape", "new"))
+
+
+@pytest.fixture
+def plugin(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
+    """Lem's Codex plugin as Codex lists it, of this app's version."""
+    folder = tmp_path / "codex-plugin"
+    monkeypatch.setattr(codex_plugins, "installed", lambda *_: folder)
+    monkeypatch.setattr(codex_plugins, "version", lambda _: "same")
+    monkeypatch.setattr(
+        "lem.adapters.harness_codex.versions.version_of", lambda _: "same"
+    )
+    return folder
+
+
+def test_a_codex_session_seat_opens_codex_off_the_daemon_on_its_model_and_effort(
+    tmp_path: Path, plugin: Path
+) -> None:
+    here = lead_of(tmp_path, f'session = "{SOL}"')
+    brief = here.folder(SLUG) / "session.md"
+    assert opened(here) == [
+        f"LEM_HOOK_BIN={Path(sys.executable).with_name('lem-hook')}",
+        f"LEM_PLUGIN_ROOT={plugin}",
+        "LEM_AGENT=codex",
+        f"LEM_TASK={SLUG}",
+        f"LEM_SEAT={SOL}",
+        "codex",
+        "--no-daemon",
+        "--cd",
+        str(tmp_path),
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=high",
+        f"Read {brief} and follow it.",
+    ]
+
+
+def test_the_lead_and_the_plan_talks_defender_on_codex_both_start_off_the_daemon(
+    tmp_path: Path, plugin: Path
+) -> None:
+    """Lem's one interactive Codex line gives both; the mailbox recipe refuses a Codex the
+    shared daemon runs, so neither would get Lem's lines or the reviewer's first turn."""
+    here = lead_of(tmp_path, f'session = "{SOL}"\nplanner = "{SOL}"')
+    lead = opened(here)
+    shown = pair_seat.planner_seat(here, SLUG)
+    assert shown.command is not None
+    defender = shlex.split(shown.command)
+    talk = here.folder(SLUG) / pair_seat.TALK_BRIEF
+    assert defender == [
+        "codex",
+        "--no-daemon",
+        "--model",
+        "gpt-6.2-sol",
+        "-c",
+        "model_reasoning_effort=high",
+        f"Read {talk} and follow it.",
+    ]
+    for words in (lead, defender):
+        start = words.index(codex_launch.AGENT)
+        assert words[start + 1] == codex_launch.NO_DAEMON
+
+
+def test_a_claude_seat_named_in_the_settings_opens_the_launch_line_of_main(
+    tmp_path: Path,
+) -> None:
+    """This repository's own seat, `claude/opus:high`, written in the team's file: the line
+    `main` gives at dd9f70f6d, word for word, and a Claude defender gets no line of Lem's."""
+    here = lead_of(
+        tmp_path, 'session = "claude/opus:high"\nplanner = "claude/opus:high"'
+    )
+    brief = here.folder(SLUG) / "session.md"
+    assert opened(here) == [
+        "LEM_PLUGIN_ROOT=",
+        "CLAUDE_PLUGIN_ROOT=",
+        f"LEM_TASK={SLUG}",
+        "claude",
+        "--model",
+        "opus",
+        "--effort",
+        "high",
+        "--plugin-dir",
+        str(paths.root()),
+        f"Read {brief} and follow it.",
+    ]
+    assert pair_seat.planner_seat(here, SLUG).command is None

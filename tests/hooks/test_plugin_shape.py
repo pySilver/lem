@@ -51,6 +51,35 @@ def test_codex_registers_each_supported_hook_once() -> None:
     assert len(actual) == len(selectors)
 
 
+def test_the_codex_plugin_brings_lems_skills_and_hooks_and_no_server() -> None:
+    """Lem's lines reach a Codex lead as agterm mail, which the mailbox recipe queues into its
+    thread (criterion 6): the plugin brings no server of its own and no hook beyond Lem's
+    four, and its local marketplace installs it from this folder."""
+    spec = json.loads((ROOT / ".codex-plugin/plugin.json").read_text())
+    assert set(spec) == {
+        "name",
+        "version",
+        "description",
+        "author",
+        "repository",
+        "license",
+        "skills",
+        "hooks",
+    }
+    assert (spec["name"], spec["skills"], spec["hooks"]) == (
+        "lem",
+        "./skills/",
+        "./hooks/codex.json",
+    )
+    assert (ROOT / spec["skills"] / "lem" / "SKILL.md").is_file()
+    market = json.loads((ROOT / ".agents/plugins/marketplace.json").read_text())
+    (entry,) = market["plugins"]
+    assert (entry["name"], entry["source"]) == (
+        "lem",
+        {"source": "local", "path": "./"},
+    )
+
+
 def test_outside_a_lem_repo_the_start_only_exports_the_loaded_root(
     tmp_path: Path,
 ) -> None:

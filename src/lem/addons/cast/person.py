@@ -34,14 +34,16 @@ class Person(Frozen, frozen=True, kw_only=True):
 
 
 def named(parts: tuple[seats.Seat, ...]) -> tuple[Named, ...]:
-    """Add the answer names and mark which agents can start."""
+    """Add the answer names and mark which agents can start: a seat is here only when its
+    agent's program answers on the `PATH`, `claude` as `codex`, so that a Claude seat on a Mac
+    with only Codex goes to `left_out`, is never asked, and is not taken for a silent one."""
     return tuple(
         Named(
             **msgspec.structs.asdict(seat),
             name=experts.name_of(
                 seat.model, "sol" if seat.agent == "codex" else seat.agent
             ),
-            here=seat.agent == "claude" or experts.answers(seat.agent, os.environ),
+            here=experts.answers(seat.agent, os.environ),
         )
         for seat in parts
     )

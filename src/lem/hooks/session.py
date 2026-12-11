@@ -6,7 +6,10 @@ appends one framed line to `tasks/SLUG/sessions.jsonl` (the design's part 3): a 
 of `records.sessions.SessionLine` and a line end, in one write on a file opened to append, so
 that two writers never mix their bytes. The line says what the hook saw: the Claude Code session
 (`session_id`), its transcript (`transcript_path`), the source, and the agterm session it runs in
-(`AGTERM_SESSION_ID`). A hook never writes `task.json` and never waits on a lock. Under the
+(`AGTERM_SESSION_ID`); the agent, `codex` where Codex's hooks set `LEM_AGENT`, else `claude`;
+and the seat a Codex lead's launch line names in `LEM_SEAT`, which the criteria read on the
+session's own family takes its model from (Claude Code's line names none, and its line has no
+`seat`). A hook never writes `task.json` and never waits on a lock. Under the
 tests it appends no line to a task folder outside the run's root (`hooks.fence`, through
 `where.task_folder`). After
 a compaction it gives the task's record and handoff (`precompact.restored`). The owner's own
@@ -116,7 +119,11 @@ def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes |
     import json
 
     pane = environ.get("AGTERM_SESSION_ID", "").strip() or None
-    return frame(json.dumps({**line, "pane": pane}, ensure_ascii=False).encode())
+    kept = {**line, "pane": pane}
+    seat = environ.get("LEM_SEAT", "").strip()
+    if seat:
+        kept["seat"] = seat
+    return frame(json.dumps(kept, ensure_ascii=False).encode())
 
 
 def frame(encoded: bytes) -> bytes:

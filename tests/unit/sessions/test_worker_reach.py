@@ -69,3 +69,14 @@ def test_the_default_claude_worker_keeps_the_projects_model_effort_and_rules(
     assert (
         builder_definition.own(repo.checkout, role, "claude", "settings.toml") is None
     )
+
+
+def test_a_claude_worker_a_codex_lead_starts_has_claude_codes_hooks_read_claude_codes_transcript(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    """A Codex lead's launch line sets `LEM_AGENT=codex` for its whole shell (criterion 4.2):
+    a Claude child that kept it would have its correction hook read its Claude Code transcript
+    with the Codex rollout's reader. A Codex child keeps its own."""
+    monkeypatch.setenv("LEM_AGENT", "codex")
+    assert seat_process.environment("claude", "task", Access())["LEM_AGENT"] == "claude"
+    assert seat_process.environment("codex", "task", Access())["LEM_AGENT"] == "codex"
