@@ -118,7 +118,14 @@ def test_base_refuses_a_teammate_s_commit_and_a_rebase_in_progress(
     elif base.foreign(landing, world) and commits:
         assert isinstance(found, Refusal)
         assert found.code == "teammate"
-        assert "pull --rebase" in found.fix
+        # The fix brings their commits in by a merge on a feature, else by a rebase that the
+        # reach hook takes under git's rebase.updateRefs (decision 42).
+        took = (
+            "pull --no-rebase"
+            if world.feature is not None
+            else "rebase --no-update-refs"
+        )
+        assert took in found.fix
     elif found == "onto":
         assert world.base_in_tip
         assert ahead

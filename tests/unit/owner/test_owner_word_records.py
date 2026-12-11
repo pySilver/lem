@@ -1,7 +1,8 @@
 """The two releases of each record that now keeps the owner's word (`AGENTS.md`, "A change of the
 form of a record"; `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, tasks 1
 to 3): the decision's `Taken.proof`; the `proof` of `StopAnswer`, `Standing`, `MergeIntent`,
-`MergeAccepted` and `Merged`; and the page's `Page.said`. Each is one key beside the old ones.
+`MergeAccepted` and `Merged`; the page's `Page.said`; and his own words on a page, the question's
+`Question.page_words`. Each is one key beside the old ones.
 
 A record of the release before, which has no such key, reads, and writes back each of its keys as
 it was; and the record this release writes, with the key, reads in the release before's form with
@@ -14,7 +15,8 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
-from lem.records.ask_steps import Page, PageAnswer
+from lem.records.ask_steps import Page, PageAnswer, PageWords
+from lem.records.asks import Answer, Question
 from lem.records.decisions import Answered, Story, Taken
 from lem.records.landing.merge import MergeAccepted, Merged, MergeIntent
 from lem.records.landing.propose import ReasonKey, Standing
@@ -146,6 +148,25 @@ WRITTEN: tuple[tuple[Frozen, str], ...] = (
             ),
         ),
         "said",
+    ),
+    (
+        Question(
+            number=2,
+            block="question-text",
+            prompt="Which cell stays empty?",
+            options=("A", "B"),
+            recommended="A",
+            key="m-1/q-2",
+            state="withdrawn",
+            answer=Answer(
+                words="only when the note is empty", source="typed", at=LATER
+            ),
+            late=("r-2",),
+            went_alone=True,
+            withdrawn=LATER,
+            page_words=PageWords(words="only when the note is empty", at=LATER),
+        ),
+        "page_words",
     ),
 )
 
