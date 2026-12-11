@@ -61,7 +61,9 @@ flowchart TD
    entries of one `name` together (one group for each file, in the review's order); its count
    is its entries, and it holds only when each of its entries holds (`holds` true; None and
    false do not). `bar.reasons` gives one reason for each file not
-   held, with its subject the file; `src/lem/app/landing/pr_checks.py` (`lowered_lines`,
+   held, with its subject the file and its facts the `(name, what)` of each of its entries, in
+   sorted order: a file of one entry gives the facts `(name, what)` of today, so its key is
+   today's key; `src/lem/app/landing/pr_checks.py` (`lowered_lines`,
    `reasoned`) writes one line for each group, with its count, how many reasons the review does
    not hold, and the reason and the review's sentence of its first entry not held (else its
    first entry). `src/lem/model/landing/review_form.py` (`bar_refused`) counts the files not
@@ -80,7 +82,8 @@ flowchart TD
    the `bar` list stays one entry for each place where the change lowers the bar (one for each
    deleted test), each with its own `holds` and `why`, as today, so that a file with one test
    held and one not keeps both verdicts (criterion 3) and a read of a resolution keeps the
-   verdict of each (step 1); the must-fix of the lowered bars is one for each file whose entries
+   verdict of each (step 1); the `what` of a deleted or skipped test names the test
+   ("`test_c` deleted"), so that the key of decision 3 tells one test from another; the must-fix of the lowered bars is one for each file whose entries
    do not all hold, its `where` the file and its title naming it, never one for each test. The
    text of `review_form.py`'s refusals (`UNCOUNTED` and its fix) says the same.
 
@@ -96,9 +99,16 @@ flowchart TD
    changes (task 3) and its `bar` list does not.
 2. **The record's form stays.** `Named` keeps its keys; nothing new is written. The two-release
    rule asks nothing more.
-3. **The head keeps one reason for each file**, keyed by the file, as the ask says, so that the
-   owner's approval keeps its grain: a new lowered bar in another file asks him again, one in a
-   file he approved changes that file's facts and asks him again too.
+3. **The head keeps one reason for each file**, keyed by the file, as the ask says, and its
+   facts are the `(name, what)` of each entry of the file, sorted, so that the owner's approval
+   keeps the grain of today's keys (`bar.reason`, which keys by name and what and leaves out the
+   line): a new lowered bar in another file asks him again, and so does one in a file he
+   approved, since its `what` names the test (task 3). Where a review writes the same `what` for
+   two tests, today's keys could not tell them apart either. The release step: an approval or a
+   stop answer given under 0.4.28 over a file of two or more entries held two keys, and the one
+   key of now matches neither (`merge_approval_keys.new`, `stop_grant.reasons_held`), so the
+   request stays held and the owner is asked again; it never lets a bar through. A file of one
+   entry keeps today's key, and his approval of it stands (plan talk, question 2).
 4. **A body over the limit is refused, not cut.** A cut body hides a part of what the owner
    reads, and the shared rules say "no silent fallbacks, no quiet degradation". The refusal
    names the largest part, so a later task can shorten it.
