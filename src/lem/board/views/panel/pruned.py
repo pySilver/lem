@@ -129,8 +129,8 @@ def went(world: World, seen: Seen, tab: str) -> Went:
     said = (
         f"{went_of(seen, tab)} went with its events: they became one summary, as nothing of "
         f"the task happened for state.keep_days days after its end. {shown}The Overview "
-        "shows what the summary keeps and what its folder holds, and Artifacts lists the "
-        "files that are there."
+        "shows what the summary keeps and what its folder holds, and Artifacts shows the "
+        "task's page, with a link to all the files that are there."
     )
     link = artifacts_link(world, seen.record.task.slug)
     return Went(id=f"went-{tab}", said=said, artifacts=link)

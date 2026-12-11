@@ -1,8 +1,9 @@
-"""The tab Artifacts of a task, `/HOST/WORKSPACE/tasks/SLUG/artifacts[/PATH/]`: the task's files
-on one map, the same seven sections in every project and its working files, and the file
-shown; and the page of the task that the tab opens on (`Page`, task 2 of
-`docs/plans/2026-12-11-artifacts-tab-rethought.md`): the merge review's verdict with its facts,
-the request, the criteria, the explainer pages as cards, and the count of all the files."""
+"""The tab Artifacts of a task: the page of the task that the tab opens on,
+`/HOST/WORKSPACE/tasks/SLUG/artifacts` (`Page`, `docs/plans/2026-12-11-artifacts-tab-rethought.md`):
+the merge review's verdict with its facts, the request, the criteria, the explainer pages as
+cards, and the link to all the files; and the list behind that link, `...artifacts?files=all`,
+or a file named, `...artifacts/PATH/`: the task's files on one map, the same seven sections in
+every project and its working files, and the file shown."""
 
 from typing import Literal
 
@@ -78,23 +79,6 @@ class Shown(Input, frozen=True, kw_only=True):
     meta: Plain
     alone: Href | None = None
     body: Body
-
-
-class Artifacts(Input, frozen=True, kw_only=True):
-    """The tab: the sections, the working files and their count, the line under the map
-    (`9 documents, read 16:00`, or what did not read), the file shown or the words in its place,
-    whether a file is chosen in the address, and whether it is an HTML page the whole width
-    shows."""
-
-    sections: tuple[Section, ...]
-    work: tuple[Folder, ...] = ()
-    work_count: int = 0
-    said: Plain
-    problem: bool = False
-    shown: Shown | None = None
-    empty: Plain | None = None
-    chosen: bool = False
-    wide: bool = False
 
 
 class Whole(Input, frozen=True, kw_only=True):
@@ -182,3 +166,25 @@ class Page(Input, frozen=True, kw_only=True):
     no_pages: Plain | None = None
     files: Plain
     count: int
+
+
+class Artifacts(Input, frozen=True, kw_only=True):
+    """The tab: the task's page, which the tab with no file named shows in the place of the map;
+    or the map: the sections, the working files and their count, the line under the map
+    (`9 documents, read 16:00`, or what did not read), the file shown or the words in its place,
+    whether a file is chosen in the address, and whether it is an HTML page the whole width
+    shows. The address of the list of all the task's files (`All 153 files` on the page, `The
+    files` over a file shown), and of the page (the map's way back to it)."""
+
+    page: Page | None = None
+    sections: tuple[Section, ...] = ()
+    work: tuple[Folder, ...] = ()
+    work_count: int = 0
+    said: Plain = ""
+    problem: bool = False
+    shown: Shown | None = None
+    empty: Plain | None = None
+    chosen: bool = False
+    wide: bool = False
+    files: Href
+    paged: Href

@@ -1,0 +1,45 @@
+{# The page the tab Artifacts opens on (`views/artifacts/page.py`): the merge review's verdict as a
+   band with its facts, the request with the ask as a quote, the criteria, the explainer pages as
+   tiles, and the link to the list of all the task's files last. A part the task lacks is one line;
+   a document the board cannot read in its parts is its text whole, with its file name. #}
+{% macro whole(part) -%}
+<div class="ap-whole"><p class="ap-name">{{ p.icon('file-lines') }}<code>{{ part.name }}</code>{{ p.href(part.link, native, 'card-link') }}</p>
+{% if part.text is not none %}<pre class="art-text">{{ part.text }}</pre>{% endif %}
+{% if part.said %}<p class="ap-said">{{ part.said }}</p>{% endif %}</div>
+{%- endmacro %}
+{% set page = tab.page %}
+<article class="apage" id="apage" aria-label="The task’s page">
+{% if page.band %}{% set band = page.band %}{% set head = 'Verdict: ' ~ band.word ~ '.' %}
+<section class="ap-band a-{{ {'merge': 'done', 'call': 'you'}.get(band.word, 'quiet') }}" id="ap-review" aria-label="The merge review">
+<p class="ap-eyebrow"><span>The merge review</span>{% if band.said %}<b>{{ band.said }}</b>{% endif %}{% if band.pull %}{{ p.href(band.pull, native, 'card-link') }}{% endif %}</p>
+<p class="ap-first">{% if band.first.startswith(head) %}<b>{{ head }}</b>{{ band.first[head | length:] | inline | safe }}{% else %}{{ band.first | inline | safe }}{% endif %}</p>
+{% for line in band.lines %}<p class="ap-line">{{ line | inline | safe }}</p>{% endfor %}
+{% if band.facts %}<dl class="ap-facts">{% for fact in band.facts %}<div class="ap-fact">{% if fact.label %}<dt>{{ fact.label }}</dt>{% endif %}<dd>{{ fact.text | inline | safe }}</dd></div>{% endfor %}</dl>{% endif %}
+{% if band.moved %}<div class="ap-moved"><h3>What moved on the base</h3><ul>{% for line in band.moved %}<li>{{ line | inline | safe }}</li>{% endfor %}</ul></div>{% endif %}
+{{ p.href(band.whole, native, 'card-link') }}
+</section>
+{% else %}
+<section class="ap-part" id="ap-review" aria-label="The merge review"><h2>The merge review</h2>
+{% if page.review %}{{ whole(page.review) }}{% else %}<p class="ap-missing">{{ page.no_review }}</p>{% endif %}
+</section>
+{% endif %}
+{% set request = page.request %}
+<section class="ap-part" id="ap-request" aria-label="The request"><h2>The request</h2>
+{% if request.ask %}<blockquote class="ap-ask">{{ request.ask }}</blockquote>{% endif %}
+{% if request.outcome %}{{ p.document(request.outcome) }}{% endif %}
+{% if request.whole %}{{ whole(request.whole) }}{% endif %}
+{% if request.missing %}<p class="ap-missing">{{ request.missing }}</p>{% endif %}
+</section>
+{% set agreed = page.criteria %}
+<section class="ap-part" id="ap-criteria" aria-label="The criteria"><h2>Criteria{% if agreed.criteria %} <em>{{ agreed.criteria | length }}</em>{% endif %}</h2>
+{% if agreed.criteria %}<ol class="ap-crit">{% for one in agreed.criteria %}<li id="ap-c{{ one.number }}"><span class="ap-n">{{ one.number }}</span><div class="ap-c"><p>{{ one.text | inline | safe }}{% if one.mark %} <span class="chip you">{{ one.mark }}</span>{% endif %}</p>
+{% if one.case %}<ul class="ap-case">{% for step in one.case %}<li>{{ step | trim | inline | safe }}</li>{% endfor %}</ul>{% endif %}</div></li>{% endfor %}</ol>{% endif %}
+{% if agreed.missing %}<p class="ap-missing">{{ agreed.missing }}</p>{% endif %}
+{% if agreed.draft or agreed.draft_whole %}<div class="ap-draft"><span class="chip">{{ agreed.draft_mark }}</span>{% if agreed.draft %}{{ p.document(agreed.draft) }}{% else %}{{ whole(agreed.draft_whole) }}{% endif %}</div>{% endif %}
+</section>
+<section class="ap-part" id="ap-pages" aria-label="The explainer pages"><h2>Explainer pages{% if page.pages %} <em>{{ page.pages | length }}</em>{% endif %}</h2>
+{% if page.pages %}<ul class="ap-tiles">{% for one in page.pages %}<li><a class="ap-tile" href="{{ one.href | address }}" data-turbo="false" title="Open the page over the board">{{ p.icon('globe') }}<span class="ap-tt">{{ one.title }}</span><span class="ap-tk"><span class="tag">{{ one.kind }}</span>{{ p.when(one.at) }}</span></a></li>{% endfor %}</ul>
+{% else %}<p class="ap-missing">{{ page.no_pages }}</p>{% endif %}
+</section>
+<a class="ap-all" id="ap-all" href="{{ tab.files | address }}"{{ p.frame_attrs(native) }}>{{ p.icon('folder') }}<span>{{ page.files }}</span>{{ p.icon('arrow-right') }}</a>
+</article>
