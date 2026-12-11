@@ -1,0 +1,219 @@
+# The acts on git and the cleanup have their tests
+
+careful: yes, because the topic "A pull request says green when it should not: ... the bar went
+lower" reaches every task: a new test of a git act that cannot fail lowers Lem's own bar while the
+landing says green; and task 1 changes two acts of Lem on git, the push of a feature's sync and
+split and the fast-forward of the owner's checkout, which the topics "Lem changes a developer's
+repository without his word: a push, ... a protected branch touched" and "The landing lets
+through a change ... aimed at a protected branch" name.
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 3 (C047 to C062, and X057) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a real push with a lease is refused when origin moved, and origin keeps the other commit, and that test goes red when the push drops its lease.
+   - no test: most tests of this part check behavior the base commit has already, so they pass on the base too (decision 1); the proof of each row is a mutation run of one node that goes red when the row's rule breaks, named in the builders' reports and in the task's report
+2. Every push of Lem, including the push of a feature sync and of a feature split, obeys the protected-branch list, and a push to a protected branch pushes nothing and says why.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_protected_feature_push.py::test_a_protected_feature_branch_receives_no_push` in `tests/contract/test_protected_feature_push.py`
+
+## How it works
+
+Each row of area 3 ends in one of two places, and each test, new or kept, has one run that shows
+it fail when its rule breaks.
+
+```mermaid
+flowchart TD
+  R["A row of area 3"] --> K{"Does a kept test fail when this rule breaks?"}
+  K -->|"yes, for the whole row"| N["The report names the kept test"]
+  K -->|"no, or only for a part"| W["A builder writes a test for the row or its missing part"]
+  N --> M["One mutation run: break the rule, the test goes red, put the rule back"]
+  W --> M
+  M --> L["The report has one line for the row: the test and its red run"]
+```
+
+A mutation run is a temporary edit of the source line that holds the rule (a condition made
+false, a call removed, a flag dropped), one run of the one case that holds the row, by its node id
+(`FILE::TEST`, and a table test's row by its id, `FILE::TEST[ROW]`), and `git -C WORKTREE checkout
+-- FILE` after it. No mutation is committed. The report gives, for each run, the source line it
+broke, the node id, pytest's `FAILED` line for that node and the assertion line it names (the `E`
+line). A run of a whole file is no proof: the same edit can turn another case red.
+
+The story of criterion 1's example, as the C052 case runs it:
+
+1. A repository with a bare origin. The task branch `task` is on origin at commit A.
+2. Lem's last push was A, so A is the lease of its next push.
+3. A teammate pushes commit T onto origin's `task`, a fast-forward of A, after Lem read origin:
+   the case makes the adapter's read of origin (`Rewrite.on_origin`) give A, as it was at the
+   read, since a read after the teammate's push finds T and refuses before git runs.
+4. Lem pushes its commit L with the lease A (`GitCli.push(worktree, "task", A, commit=L)`).
+5. Git refuses the push: `GitRefused` with `lease` true, and origin's `task` is still at T.
+6. The mutation run: the adapter's `--force-with-lease=refs/heads/task:A` becomes `--force`, and
+   the case goes red, since origin's `task` is then at L.
+
+The story of criterion 2, as its contract case runs it:
+
+1. A repository with a bare origin and the feature report-notes, its branch
+   `feature/report-notes`, its worktree and one part.
+2. The feature's branch has a commit that origin lacks.
+3. The owner commits `protected = ["feature/report-notes"]` into `.lem/settings.toml` of the main
+   checkout.
+4. The sync's push (`sync_push.pushed`) and the split's push (`split_branch.pushed`) each raise a
+   refusal with the code `protected` whose words name `feature/report-notes` and
+   `branch.protected`.
+5. Origin's `feature/report-notes` is where it was before (for the split: origin has no such
+   branch).
+
+On the base commit step 4 does not happen: both pushes go, and the case is red there.
+
+## Tasks
+
+The level of each row is the cheapest one that shows its failure (AGENTS.md, "Checks"). Rows with
+the same key in the list's "One test" column go into one table test, one row of it for each
+input.
+
+**A candidate to start from.** A Codex session wrote code for this part outside Lem, on the local
+tag `archive/portable-lem` of this Mac (not on origin): 1e36bea2b (the protected check before a
+push) and 33be7d7d1 (the fast-forward repair and a test for each row). A read-only check of
+2026-12-10 (`.claude/reviews/2026-12-10/codex-extraction/verdicts-suite-five.md` of the main
+checkout) reproduced both defects of the base. A builder takes a file of it with `git -C WORKTREE
+checkout SHA -- PATH` or a hunk by hand, and owns each line it takes: the candidate's tests carry
+the doubts each task below names, and no mutation run of it is on record. Nothing of the
+candidate's plan file, of `src/lem/app/landing/clean.py`, of `src/lem/app/landing/propose_push.py`
+or of the Herdr row (`herdr_commands`) is taken (decisions 2 and 3).
+
+The rows that kept tests may hold, each to be proven by its mutation run:
+
+| Row | Kept test that may hold it | What may still be missing |
+| --- | --- | --- |
+| C047 | `tests/unit/landing/test_start.py::test_a_protected_task_branch_or_the_base_starts_no_landing` (a guard of `docs/rulings/history.md`) | the delete and the merge, and a branch of the list that is not the task's |
+| C053 | `tests/model/test_clean.py::test_nothing_goes_from_a_protected_branch_or_a_worktree_with_changes` | detached, in progress (rebase, merge, pick) and in use by another checkout |
+| C054, C055 | `tests/model/test_clean.py::test_a_branch_goes_only_when_its_commits_are_landed_or_held_by_a_base` | each input its mutation run leaves green |
+
+`tests/contract/suites/git.py` holds cases for C051, C052, C056 and C060, but no test file runs
+it since the deletion of 2026-12-08 (`tests/contract/test_git.py` at 2b0b24b0c was its runner), so
+none of them is a kept test (decision 4).
+
+1. **The two repairs, and criterion 2** (criterion 2, C058). The push of a feature's sync
+   (`src/lem/app/tasks/sync_push.py: pushed`) and of a feature's split
+   (`src/lem/app/tasks/split_branch.py: pushed`) check the protected list just before git runs:
+   one function reads `branch.protected` and the base from the main checkout's team settings
+   (`lem.settings.load.team_of`, `base_of`) and raises the refusal of
+   `lem.model.landing.invariants.protected(branch, rules, "pushes")`; nothing is pushed then. The
+   candidate's `src/lem/app/branch_writes.py` is that function. The fast-forward
+   (`src/lem/adapters/git_cli_acts.py: Branches.fast_forward`) reads the commit of the ref first,
+   fast-forwards to that commit, and refuses with `GitRefused` when the checkout's head is not that
+   commit after git's `merge --ff-only`: on the base, a checkout one commit ahead of origin gets
+   git's "Already up to date", and Lem returns its local head as if it had followed. Its one caller
+   on that path, `src/lem/app/landing/merged.py: followed`, then writes its "did not follow" line
+   for that checkout, as for every other refusal; `src/lem/app/tasks/sync_tip.py: brought` returns
+   before the fast-forward when the worktree holds origin's tip, so the sync does not change. Tests:
+   `tests/contract/test_protected_feature_push.py` with the case of criterion 2 (the candidate's
+   first case, the split and the sync as its two rows, its proposal and delete case left out), and
+   a contract table test of C058 over the real adapter: another branch, a detached head, a local
+   commit, and a diverged history are each refused, with the head and the files as they were. Both
+   are red on the base commit; a builder shows that once, then the mutation runs. Files: the
+   three source files and the new `src/lem/app/branch_writes.py`, the two contract files
+   (`tests/contract/test_git_acts.py` for C058, which task 2 extends).
+2. **The real git acts** (C051, C052, C056, C057, C060). Contract cases over the real adapter
+   (`lem.adapters.git_cli.bind`) on a repository with a bare origin (`tests/fakes/repo.py:
+   RealRepo`), in `tests/contract/test_git_acts.py`: a table test `git-push` (C051: the push sends
+   the named commit, not the branch's later head; C052: criterion 1's story above), a table test
+   `git-delete` (C056: a local branch and origin's branch, each deleted only at the expected
+   commit, through `git_cli_acts` and `forge_gh_pulls.Refs.delete_ref`; C057: the removal of a
+   dirty worktree fails and its files stay), and C060: the reset refuses a dirty worktree, a moved
+   head and an ignored path that the reset would write, and keeps the bytes of each. The
+   candidate's `tests/contract/test_git_actions.py` has these cases; its C052 case patches
+   `git_cli_acts.Rewrite.on_origin`, which the builder checks still names the read of the lease on
+   this base. Files: `tests/contract/test_git_acts.py`.
+3. **The rules of the acts, at the unit level** (C047, C048, C049, C050, C053, C054, C055, C059).
+   A table test `invariants` over `lem.model.landing.invariants.protected`: each branch of the
+   protected list is refused for a push, a delete and a merge; the base is refused for a push and
+   a delete and takes a merge (decision 5); a task's branch is refused for none. C048:
+   `lem.model.landing.propose.decide` refuses a task on the base and on a protected branch with
+   `protected`, and calls no port. C049: `propose.adopted` adopts only the pull request whose head
+   is Lem's recorded push. C050: `propose_push.sent` refuses with the code `tip` when the branch
+   moved after the step read it, and calls no push. A table test `clean` over
+   `lem.model.landing.clean.decide` for the inputs the kept tests leave (C053: a dirty, detached,
+   rebasing, merging, picking or elsewhere-registered worktree; C054: a dropped task's branch with
+   commits no base holds; C055: a branch with work past the merged head), each refusal by its code.
+   C059: `lem.app.landing.merge_world.base_checkout` picks the main checkout on the base, or the
+   owner's linked worktree on the base, and none otherwise. The candidate's
+   `tests/unit/landing/test_git_actions.py` has these cases; its C050 case matches the word
+   "moved", which becomes the refusal's code. Files: `tests/unit/landing/test_git_acts.py`, helpers
+   in `tests/unit/landing/worlds.py`.
+4. **The feature's sync and split, and the tools that do not answer** (C061, X057). C061: a sync
+   refuses a dirty worktree (`sync_tip.ready`) and a builder's commit that origin lacks
+   (`sync_tip.brought`), each by its refusal's code, resets only its own merge (`sync_tip.undone`
+   resets with the merge it made, and resets nothing with none), and a split pushes nothing when
+   origin has the feature's branch (`split_branch.pushed`). The fake git of `tests/fakes/git.py`
+   where it holds those facts; a `Mock` only where no fake reaches the call. X057: each runner of a
+   tool (`git_cli_shell`, `forge_gh_shell`, `tracker_gh_shell`, `agterm_ctl`, `plannotator_run`),
+   with its program absent and with a program that sleeps past the runner's time limit set to 0.1
+   seconds, raises `Unanswered` or a refusal that names the tool, never an empty answer; the test
+   asserts no time. Files: `tests/unit/task/test_feature_git_acts.py` and
+   `tests/unit/landing/test_tool_answers.py`.
+5. **One journey of the landing's end** (C062). The kept journey
+   `tests/journeys/test_skeleton.py::test_a_fast_track_task_lands_and_each_step_is_the_due_one`
+   runs the merge, `lem land merged` and the cleanup on real git; it gets the owner's own branch
+   and its own linked worktree beside the task, made before the landing, and asserts after the
+   cleanup that the task's worktree, its branch and origin's branch are gone, the owner's branch
+   and worktree are at their commits, and the main checkout is at origin's `main`. Two mutation
+   runs: the follow step skipped (`merged.followed` returns at once), and the cleanup's branch
+   delete aimed at the owner's branch. Files: `tests/journeys/test_skeleton.py`.
+
+Each builder: the red run on the base commit where its task says so; one mutation run for each
+row it holds, new test or kept, with the source line it broke, the node id it ran, and pytest's
+`FAILED` and `E` lines for that node, in its report; then its tests green and the gates clean. It
+runs the unit, model, contract or journeys level of its own files only. Task 2 starts after task 1,
+since both write `tests/contract/test_git_acts.py`.
+
+## How it holds the load
+
+The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
+of a landing in about the time of main plus 1 to 2 minutes (the list's unmeasured estimates). This
+part adds about 12 test functions (an unmeasured estimate: one table test for each key of the "One
+test" column, one for each other row): seven at the unit level, each a call of a function with no
+sleep, and five contract cases on real git in a temporary folder, with no network. The journey
+edit makes this landing run `tests/journeys/test_skeleton.py` once, since the diff reaches it;
+after the merge it runs at night and before a release only.
+
+## Decisions
+
+1. **Criterion 1's line is `- no test:` with the mutation runs as the proof.** Most tests of this
+   part check behavior that the base commit has already, so they pass on the base too, and `lem
+   criteria red` refuses such a line ("passes on the base commit too, so it does not test the
+   change", `src/lem/model/landing/checks_red.py`). The criterion names its own proof ("that test
+   goes red when the push drops its lease"): a red run when the rule breaks. The same form as the
+   part suite-merge (`docs/plans/2026-12-08-suite-merge.md`, decision 1). Criterion 2 has a test
+   line, since its case is red on the base. Undo: test lines under criterion 1, once Lem has a
+   proof run for a change that adds tests only.
+2. **The check before a push goes where no check is: the feature's sync and split.** The push of
+   `lem land propose` is refused for a protected branch by the step's own read
+   (`src/lem/model/landing/propose_gates.py`, `invariants.protected(world.branch, world.rules,
+   "pushes")`), which C048 holds; the candidate's second read of the settings just before that
+   push guards a settings edit inside one step, and no criterion asks for it. Undo: one call of the
+   same function in `propose_push.sent`.
+3. **The cleanup gets no new check.** The candidate also reads the settings again before the
+   cleanup's deletes; criterion 2 is about pushes, `clean.decide` already refuses a protected
+   branch (`src/lem/model/landing/clean.py`), and the review of 2026-12-10 found the cost: settings
+   that do not read stop a cleanup. Undo: the call in `clean.swept`.
+4. **The cases of C051, C052, C056, C057, C058 and C060 are a file of this part, not a runner of
+   `tests/contract/suites/git.py`.** That suite holds about 35 cases, most of them rows of other
+   areas or of no row of the list, and the list counts these rows as five test functions. A
+   builder may copy a case's body from the suite. The suite stays as it is, with no runner, for the
+   lead of the feature's end. Undo: a runner class of the suite, and the file of this part goes.
+5. **C047: the base takes Lem's merge through its pull request.** The row says the base is refused
+   "for each act"; `invariants.protected` refuses the base for a push and a delete and lets the
+   merge through its pull request, the one way a task lands (ruling "GitHub pull requests are the
+   one way to land"; `invariants.py`, H 2 and H 4). The test holds the code's rule. Undo: none
+   without a new ruling.
+6. **Two repairs of Lem's behavior in a part of tests.** The shape says this part changes no
+   behavior; its approved criteria need two changes: criterion 2 names the sync's and the split's
+   push, and C058's rule ("refuses ... a local commit") breaks on the base. Each goes in a
+   `fix(git)` commit of its own. Undo: revert that commit, and the case of it goes red.
+
+## Not verified
+
+- A protected list that names a branch with a pattern: `invariants.protected` matches names
+  exactly, and no row asks for more.
+- GitHub's own answer to a lease: the cases run against a bare origin on disk.
