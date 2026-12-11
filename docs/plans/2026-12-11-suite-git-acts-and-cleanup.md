@@ -164,8 +164,11 @@ none of them is a kept test (decision 4).
 Each builder: the red run on the base commit where its task says so; one mutation run for each
 row it holds, new test or kept, with the source line it broke, the node id it ran, and pytest's
 `FAILED` and `E` lines for that node, in its report; then its tests green and the gates clean. It
-runs the unit, model, contract or journeys level of its own files only. Task 2 starts after task 1,
-since both write `tests/contract/test_git_acts.py`.
+runs the unit, model, contract or journeys level of its own files only. The five tasks run one
+after another, never two at one moment: a mutation run edits a source file in the shared worktree,
+and a test another builder runs at that moment imports the edit (task 3 breaks
+`merge_world.base_checkout`, which task 5's journey runs through `lem land merged`), so its red or
+green says nothing. Task 2 also writes `tests/contract/test_git_acts.py`, which task 1 makes.
 
 ## How it holds the load
 
