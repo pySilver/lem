@@ -356,9 +356,10 @@ the closed
 branches, the tracker (`linear`, `github`, or none with the fact that left it out), the reviewer and the defender with their models, and each command of the
 checks. Three more lines are always there. How Lem asks: "Each question of a task has one place.
 While the task talks with you (its request, its order, its interview or its criteria wait for your
-answer), it asks in its session at the Mac, as one line in the terminal or one Plannotator page over
-the session, and nothing goes to your Inbox until you are away from the Mac: then its open questions
-move once to the task's thread in your Inbox, and nothing moves back. Every other question goes to
+answer), it asks one line in the terminal of its session at the Mac, or its criteria on one
+Plannotator page over the session, and nothing of them goes to your Inbox until you are away from
+the Mac: then they move once to the task's thread in your Inbox, and nothing moves back. A page of
+questions goes to the task's thread in your Inbox, which shows alone over the session. Every other question goes to
 the task's thread in your Plannotator Inbox alone, and you may also type your answer in the task's
 session", with no word that
 changes it, since a personal rule of his that names another asker would otherwise meet Lem's

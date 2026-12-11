@@ -6,7 +6,8 @@ decisions list SLUG`. Only a task that runs with him reaches it.
 
 A fresh agent on the seat `brainstorm` talks with him in a companion of this session, `SLUG ·
 brainstorm`, with `lem-brainstorm` as its method. It writes `brainstorm.md` in the task directory as
-it goes, shows him the ways on a page over its own session, and ends with one decision of the
+it goes, shows him the ways in the task's Inbox thread over its own session, and ends with one
+decision of the
 record, "the brainstorm's pick". You read no code for it and ask him nothing while it runs: you
 open the companion, wait for that decision, close the companion, and take his pick into the
 interview. The task stays `shaping` with the interview's hold, and the interview's span stays open,
@@ -69,8 +70,8 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
 4. **The mark, the line, the wait.** Once the companion's first turn ended (the harness part says
    how you know), mark the companion as waiting for him (`mark-waiting`, on the companion, as the
    harness part says), then say one line: "SLUG waits for you in the session `SLUG ·
-   brainstorm`." Nothing of the brainstorm goes to his Inbox: its ways page opens over the
-   companion, a talk's ask. Then wait, in this loop:
+   brainstorm`." Its ways page is a talk's page: the companion puts it to the task's thread in his
+   Inbox and shows that thread over the companion, where he answers. Then wait, in this loop:
    1. `run-in-background` with `lem session wait SLUG --event decision --companion ID`, `ID` the
       companion's id, and only then look in `lem decisions list SLUG` for the decision "the
       brainstorm's pick". The wait counts the decisions as it starts, so a pick logged before
@@ -89,6 +90,12 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
       ends it: `lem decisions log SLUG --by owner --what "the brainstorm's pick" --chose "no pick:
       the owner ended the brainstorm" --words "HIS WORDS" --why "he closed the brainstorm's session
       twice"`, then step 5.
+
+   A wake `lem: SLUG inbox` while it runs, for his reply to the ways page (the companion sent it,
+   so Lem's board server wakes this session too): take it as for any ask, with `lem ask show SLUG`
+   and the `lem ask took` it lists, act on none of its picks, and go on waiting for the decision.
+   The companion logs the pick; when your take came first, its own take says "answered before"
+   with the answer on record, and it goes on from that.
 
    His words typed in this session while it runs: a word for the brainstorm (his answer to its
    question) gets one line, that it waits for him in `SLUG · brainstorm`; his "just build it", or

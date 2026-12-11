@@ -45,9 +45,10 @@ after this session handed over: say where the task goes on, and do nothing of th
    left open, tried and changed. A session that died leaves an old one: where its `written:` time
    is older than the record's newest state line, follow the record.
 5. **The questions to the owner**: `lem ask show SLUG` (`ask-owner`). It sends each question of
-   his Inbox that a session before you wrote and did not send (a question of a talk waits in this
-   session, and you ask it here again, unless a move took it to his Inbox: then its moved ask
-   comes with its line, as "While the owner is needed" says), and lists each reply of his in the
+   his Inbox that a session before you wrote and did not send (a line or the criteria of a talk
+   wait in this session, and you ask them here again, unless a move took them to his Inbox: then
+   its moved ask comes with its line, as "While the owner is needed" says; a talk's page waits in
+   his Inbox, and you show its thread again with `lem ask page`), and lists each reply of his in the
    task's Inbox thread that no session took yet, the waits that no question carries, and each old
    note of the release before that holds his words. Before anything else with a question, take
    his words there: the old notes first, as his answer to the wait each names, then each reply
@@ -205,10 +206,15 @@ A question of the interview, his yes, a breaker's document, a plan he asked to r
 is his to do, a question after his yes: mark this session as waiting for him (`mark-waiting`)
 first, then say it in one line. Each question you put to him goes through `ask-owner`, and it has
 one place, which the moment decides. In a talk (the task runs with him while his request, his
-order, its interview or its criteria wait for his answer) it waits in this session alone: one line
-in the terminal or one page over this session, and nothing goes to his Inbox until he is away
-from the Mac. Then Lem's board server moves the talk's open questions once to the task's thread in
-his Inbox, as one message, closes the page, and wakes you with `lem: SLUG inbox`. The page's end
+order, its interview or its criteria wait for his answer) a line and the criteria wait in this
+session alone: one line in the terminal or the criteria's page over this session, and nothing of
+them goes to his Inbox until he is away from the Mac. A page of the talk (several questions,
+options, a picture or a chart) goes at once to the task's thread in his Inbox, and `lem ask page`
+shows that thread alone over this session until no question of it waits: its one line here is the
+thread's link, never its questions. With no Inbox that runs, `lem ask put` refuses it and says how
+he starts the Inbox: say that in one line, and the task waits. When he is away from the Mac, Lem's
+board server moves the lines and the criteria that wait here once to the task's thread in his
+Inbox, as one message, closes the criteria's page, and wakes you with `lem: SLUG inbox`. The page's end
 (`lem ask page`) or the moved ask that `lem ask show` lists gives one line, as its `say`: "The
 questions moved to your Inbox while you were away: LINK. You may type your answer here too." Say
 it once, whichever of the two brings it first. From then on the Inbox is the questions' one place:
@@ -306,7 +312,7 @@ says. `owner` follows his word: his
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
 start of the build. `inbox` says that his reply
 came to the owner's Inbox in a thread whose session no longer runs the task, or that Lem's board
-server moved the talk's open questions there while he was away from the Mac: run `lem ask show
+server moved the talk's open lines and criteria there while he was away from the Mac: run `lem ask show
 SLUG` and take each reply it lists with `lem ask took` before anything else, and say the line of a
 moved ask it lists, as "While the owner is needed" says; a reply to a
 message of the server, which it does not list, `inbox-reply` reads in the task's thread. `status` is Lem's guard of a

@@ -117,8 +117,8 @@ or three; four is a guess for Lem, 2026-12-08):
 
 The ways go out together and alone. By hand they are one message of their own. In a task they are
 one page, put and shown from your own session with `ask-owner` (its part in the harness file of
-your agent, `harness/` in the `lem` skill's directory, the explainer too), so it opens over your
-session, where he talks with you:
+your agent, `harness/` in the `lem` skill's directory, the explainer too), so it goes to the task's
+thread in his Inbox, which shows over your session, where he talks with you:
 
 - the ways, from the cheapest to the largest, each with its story and its three lines, are the
   ask's own text above its one question block;
@@ -127,7 +127,8 @@ session, where he talks with you:
 - the block lists the same names, bare, with your pick first and its reason, as every question of
   Lem puts its guess first.
 
-He picks one, joins two, or refuses all of them. After a refusal, ask what is wrong with all of
+He picks one, joins two, or refuses all of them. When your take of his reply says "answered
+before", the task's session took it first: go on with the answer on record. After a refusal, ask what is wrong with all of
 them. His answer is a thing he knew and had not said. Show the ways once more. After a second
 refusal, stop, say what is still not settled, and write it under `## Open`.
 

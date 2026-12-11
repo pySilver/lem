@@ -121,11 +121,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    **The questions on the thing.** The interview is a meeting on six things: what the thing is,
    whether it is needed, why (and why now), for whom, what it affects, and the load it must hold. Each question carries
    your own guess, first among its options, so that he reacts and does not compose. Every
-   question goes through `ask-owner`. While the task runs with him it waits in this session
+   question goes through `ask-owner`. While the task runs with him a line waits in this session
    alone, and his Inbox gets nothing of it until he is away from the Mac: then Lem's board
-   server moves the open questions once to the task's thread in his Inbox, and you ask nothing
-   new until he answered them, there or typed here (`prompts/session.md`, "While the owner is
-   needed"). You write it in one of two forms. A question he answers with a yes to your guess, or by typing
+   server moves it once to the task's thread in his Inbox, and you ask nothing new until he
+   answered it, there or typed here. A page goes at once to the task's thread in his Inbox and
+   shows alone over this session (`prompts/session.md`, "While the owner is needed"). You write it
+   in one of two forms. A question he answers with a yes to your guess, or by typing
    a value (a name, a number, a word), is a line: the bare yes or no, or one question in words,
    which stays one line in the terminal; that is the owner's own exception to the page,
    "something fixed choice, trivial, without additional context". A question that sets two or
@@ -486,8 +487,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 The read's answers go into the pull request, which is not green for it: "approved while the task
 ran without the owner". An autonomous task is his to merge.
 
-When he leaves a task of the day with no word, nothing is written: the question waits in this
-session, and the interview's owner hold stays in place: the interview and his yes to the criteria
-wait for him. When he is away from the Mac, Lem's board server moves the open questions once to
-his Inbox, where they wait for his answer, and nothing moves them back. No word of his sends the task on without him
+When he leaves a task of the day with no word, nothing is written: the question waits in its
+place, a line or the criteria in this session and a page in the task's Inbox thread, and the
+interview's owner hold stays in place: the interview and his yes to the criteria wait for him.
+When he is away from the Mac, Lem's board server moves the lines and the criteria that wait here
+once to his Inbox, where they wait for his answer, and nothing moves them back. No word of his sends the task on without him
 (`stages/correct.md`, "A word to go alone").

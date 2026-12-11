@@ -160,7 +160,8 @@ marks the session, and the mark goes back to idle once the owner visits it (the 
 `agtermctl session status --help`, read 2026-11-21). Run (lem, 2026-11-23): other status hooks set
 the session `active` again at the end of its turn. `lem ask page` marks the session `blocked` when
 its page opens, and writes the page's small file under the session's agterm id; while that page's
-program runs, the plugin's Stop hook (the plugin's `stop` hook) reads the file and sets the session
+program runs (for a talk's page, the task's Inbox thread, the `lem ask page` itself), the plugin's
+Stop hook (the plugin's `stop` hook) reads the file and sets the session
 `blocked` again. The file goes when the page ends. A question asked in the terminal, a line of
 `ask-owner` too, loses its mark.
 
