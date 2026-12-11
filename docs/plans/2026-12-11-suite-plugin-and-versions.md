@@ -11,7 +11,7 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 ## How it works
 
 Area 10 of the merged list has eleven rows, C159 to C169, and the input X105. The feature branch
-at 2d15a22fd holds three rows whole and two in part. The other rows and the input get a new test,
+at 2d15a22fd holds one row whole (C166) and four in part (C159, C160, C161, C162). The other rows and the input get a new test,
 or a new assert in a test that is there. The read of 2026-12-11 is the lead's map, in the task
 directory (`map.md`): one break run (a doubled `session-start` group in `hooks/hooks.json`, red),
 the others read from the code.
@@ -20,7 +20,7 @@ the others read from the code.
 | --- | --- | --- |
 | C159 | `hooks.json` registers each app selector once, on its event, with the one command form and its time limit | kept for a doubled or a changed entry: `tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags` (a guard of `docs/rulings/history.md`), red on a doubled `session-start` group (run). Its expected list is typed in the test, so a selector added to `lem.hooks.main.SELECTORS` and not to `hooks.json` stays green; new assert, task 1 |
 | C160 | each skill and agent carries Lem's name and a valid head; the root holds no command, server or style part | partial: `tests/unit/guides/test_rulings_held.py::test_opinionated_no_shipped_skill_is_out_of_scope_and_the_set_is_the_ten` reads the folder names only; new, task 1 |
-| C161 | a local opt-out wins; another checkout's install never counts | kept: `tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin` |
+| C161 | a local opt-out wins; another checkout's install never counts | kept for another checkout's install and a local turn-on: `tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin`. No assert has the local file turn the plugin off over an enabled install; new assert, task 1 |
 | C162 | a task's session adds the packaged plugin only when no enabled install loads it | partial: the adapter is kept (`tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin`, `::test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin`); nothing checks that the open (`app/sessions/opening.py`, `line_for`) gives the app's own folder; new, task 1 |
 | C163 | with a version mismatch, each hook does nothing but the one `session-start` line | none; new, task 2 |
 | C164 | the line names the half that is behind: an older plugin, an older app, a damaged manifest | none; new, task 2 |
@@ -69,10 +69,11 @@ checkout, and the lead's map) may be taken case by case where this list says so,
 checked by its break as any other. No Codex case, and none of its hunks of `pyproject.toml`,
 `src/lem/hooks/main.py` or `tests/unit/core/test_release_level.py`, is taken (decision 2).
 
-1. **The plugin's parts and where they load.** Serves criterion 1, rows C159, C160, C162 and
-   C169. Tests first. Files: `tests/hooks/test_manifest.py`, a new
-   `tests/unit/guides/test_plugin_shape.py`, a new `tests/hooks/test_session_start.py`, and a
-   unit case for C162 beside the session tests of `tests/unit/sessions/`.
+1. **The plugin's parts and where they load.** Serves criterion 1, rows C159, C160, C161, C162
+   and C169. Tests first. Files: `tests/hooks/test_manifest.py`, a new
+   `tests/unit/guides/test_plugin_shape.py`, a new `tests/hooks/test_session_start.py`,
+   `tests/contract/test_harness.py`, and a unit case for C162 beside the session tests of
+   `tests/unit/sessions/`.
    - C159: the guard test keeps its name and its typed list, and takes one more assert: the set
      of selectors its entries name equals the names of `lem.hooks.main.SELECTORS`, and each
      name is there once. The selector is the word right after `hooks/run"` in each command, as
@@ -89,6 +90,12 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      `mcpServers`, `outputStyles` or `lspServers` (the parts Claude Code loads from a plugin
      beside skills, agents and hooks). Red when a skill's head names it `review`, when a
      `commands/` folder is added, and when `plugin.json` gains `mcpServers`.
+   - C161: the kept case keeps its name and takes one more assert: with a user install
+     (`{"scope": "user"}`, which gives None with no settings) and the checkout's
+     `settings.local.json` turning `lem@lem` off, `plugin_folder(root)` is `root`; and with
+     `settings.local.json` off over `settings.json` on, it is `root` too. Red when
+     `claude_plugin.selected` or `turned_on` skips a false word of `settings.local.json`, or
+     reads `settings.json` before it.
    - C162: `opening.line_for` with the fake harness of `tests/fakes/harness.py`: the launch it
      records names `paths.root()`, the app's own folder, as the folder for `--plugin-dir`. Red
      when `line_for` gives the checkout or None in its place. The choice between that folder and
