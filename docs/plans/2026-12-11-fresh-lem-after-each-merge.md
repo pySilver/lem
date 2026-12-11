@@ -7,21 +7,34 @@ careful: yes, because the owner called it careful (2026-12-11T16:57:11Z), and th
 Size: full, because the merge step, the app's start, the board's server, the plugin of every session and the docs change together.
 
 1. After a merge into `main`, this Mac runs that merge: the merge step moves Lem's own checkout of `main` to the merge's commit and brings its environment in line, and `lem version` in any repository of this Mac prints the merge's commit and says that this Mac runs `main`. Example: the task `board-small-visual-fixes` merges as `abc1234`, and `lem version` in mybaze prints `0.4.29`, `abc1234` and `main`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_launch.py::test_an_installed_lem_whose_switch_says_main_runs_the_build_of_main tests/unit/cli/test_launch.py::test_the_release_a_mac_with_no_switch_a_checkout_and_the_build_run_their_own_code tests/unit/cli/test_launch.py::test_the_scripts_lem_and_lem_hook_start_the_launcher_which_replaces_its_process` in `tests/unit/cli/test_launch.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_main_build.py::test_a_move_links_only_a_whole_build_and_a_failed_one_leaves_current_where_it_was` in `tests/contract/test_main_build.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/main_build/test_old_builds.py::test_old_builds_go_but_never_the_one_current_names_nor_the_three_newest` in `tests/unit/main_build/test_old_builds.py`
 2. The board's server runs the merge's code after the merge, with no install and no command of the owner. Example: the board fix of `abc1234` shows at `http://127.0.0.1:4536` once the merge step ends.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/test_install_replaces.py::test_on_a_mac_with_a_switch_only_the_install_it_names_replaces_another` in `tests/unit/board/test_install_replaces.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/service/test_stop_waits.py::test_the_stop_route_refuses_while_a_merge_runs_and_after_a_stop_no_merge_starts tests/unit/board/test_install_replaces.py::test_a_server_of_an_install_the_switch_does_not_name_runs_no_merge_from_its_start` in `tests/unit/board/service/test_stop_waits.py` `tests/unit/board/test_install_replaces.py`
 3. A new session of any task, in any repository of this Mac, loads the plugin of the merge. Example: a task opened in mybaze after `abc1234` reads the stage files of `abc1234`, not those of the tag `v0.4.29`.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_harness.py::test_on_a_mac_that_runs_main_each_new_session_loads_the_build_current_names_now` in `tests/contract/test_harness.py`
 4. A task session that was open at the merge goes on with no stop, also at a release commit: no `lem` command refuses it with `version`, and its next session loads the plugin of the merge.
    1. The session of `export-notes-in-order` builds, with the plugin of `abc1234`.
    2. The task `board-small-visual-fixes` merges as `def5678`.
    3. The next `lem` command of that session runs.
    4. At the change of phase, the landing's session loads the plugin of `def5678`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_version_guard_on_main.py::test_no_lem_command_refuses_with_version_while_the_app_is_a_build_of_main tests/unit/cli/test_version_guard_on_main.py::test_no_hook_falls_silent_for_a_plugin_of_another_version_on_a_build_of_main` in `tests/unit/cli/test_version_guard_on_main.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_harness.py::test_on_a_mac_that_runs_main_each_new_session_loads_the_build_current_names_now` in `tests/contract/test_harness.py`
 5. The main checkout reaches no session: only Lem's own checkout of `main` moves, and no session loads the main checkout's branch or its uncommitted work. Example: the main checkout stands on `fix/x` with an uncommitted edit of `skills/lem/SKILL.md`; after the merge `abc1234`, a new session reads `SKILL.md` of `abc1234`.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_main_build.py::test_a_merge_of_lem_moves_only_its_own_clone_and_the_main_checkout_reaches_no_session` in `tests/contract/test_main_build.py`
 6. One `lem` command takes this Mac to the Homebrew release, and back to `main`, and it works when Lem of `main` faults at its start.
    1. The merge `abc1234` breaks `lem`: each command faults.
    2. The owner runs the command for the release.
    3. `lem version` prints `0.4.29`, `20d124433` and that this Mac runs the release; the board's server and new sessions run the release.
    4. A task repairs `main`, and the same command with `main` takes this Mac back to `main`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_launch.py::test_lem_use_stays_in_the_release_while_the_build_of_main_faults tests/unit/cli/test_launch.py::test_lem_refuses_with_the_way_back_when_the_switch_says_main_and_no_build_runs tests/unit/cli/test_launch.py::test_lem_hook_runs_the_release_when_the_switch_says_main_and_no_build_runs tests/unit/cli/test_version_guard_on_main.py::test_lem_use_answers_whatever_the_versions` in `tests/unit/cli/test_launch.py` `tests/unit/cli/test_version_guard_on_main.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_main_build.py::test_lem_use_names_main_only_after_a_whole_move_and_goes_back_whatever_main_is` in `tests/contract/test_main_build.py`
 7. Another machine with Lem from Homebrew sees no change: the plugin's marketplace entry stays on the tag, and no merge makes a release, a tag or a version. Example: the Mac mini keeps `0.4.29` and the plugin of `v0.4.29` after the merge `abc1234`.
+   - no test: the change keeps behavior on a Mac with no switch, and the suite holds it: `tests/unit/cli/test_launch.py::test_the_release_a_mac_with_no_switch_a_checkout_and_the_build_run_their_own_code`, the no-switch rows of `tests/unit/board/test_install_replaces.py`, the exact launch line of `tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_seat_the_plugin_and_the_brief`, and `tests/release/test_version.py`, which checks that the marketplace entry clones the tag; no merge writes a version, a tag or the marketplace entry.
 8. `AGENTS.md` and the docs pages say how this Mac runs `main`, the command of criterion 6, and that a release stays by hand on the owner's word. Example: `docs/update.md` names the command and what `lem version` prints for each of the two.
+   - no test: the docs pages and `AGENTS.md` are a text for people, the writer's task, and reach no topic; they were looked at on the built site at the widths of `AGENTS.md`.
 
 
 ## How it works
