@@ -4,14 +4,14 @@ What Lem remembers of a repository is there for one thing: the next task costs t
 attention than the last one did, because a correction is not needed twice, a question is not
 asked twice and a wrong read is not made twice. Whatever serves that is worth a line, a failure or
 a thing that worked; what an agent can read off the code or the records at the moment it needs it
-is not. A line is a claim about the repository, and a claim can be wrong from its first day or
-go stale as the code moves, and it is then read and trusted like the others: so the record of what
-happened stays the judge of every line ("The components of agent memory", Anthropic, 2026-11-06).
+is not. A line is a claim that can be wrong from its first day or go stale as the code moves,
+and it is read and trusted like the others all the same: so the record of what happened stays the
+judge of every line ("The components of agent memory", Anthropic, 2026-11-06).
 
 A correction holds when it changes the text an agent reads at the moment it does the step. A note
 read at session start does not: one note was opened before the step it governs in 2 of 42
 sessions, and the owner gave that correction again to eight sessions in two minutes (mybaze,
-2026-11-12). A rule loaded at session start lost to a skill template that said otherwise.
+2026-11-12).
 
 ## learn, in the session
 
@@ -24,13 +24,12 @@ corrected does it:
 2. **Find the file that owns the step**, the first that fits:
    - a step of a skill (a page it builds, a message it sends, a command it runs). A skill the
      repository holds itself: that skill's file, a project file like any other. Lem, or another
-     skill installed from outside the repository: one line in the project's lessons file
-     (`lem path lessons`) that opens with the stage's or the skill's name (`new: ...`),
-     which Lem reads before each subcommand. Never the installed skill's own file, whether it is
-     a link to a clone or a plugin's copy: that file is the same for every repository that uses
-     it, an edit there is live in all of them at once with no review, and a plugin's next update
-     drops it. Your report says that the line is a lesson about Lem itself, so the owner can
-     bring it to whoever maintains Lem;
+     skill installed from outside the repository: one line in the project's lessons file (`lem path
+     lessons`) that opens with the stage's or the skill's name (`new: ...`), which Lem reads before
+     each subcommand. Never the installed skill's own file, a link to a clone or a plugin's copy:
+     every repository that uses it shares it, an edit there is live in all at once with no review,
+     and the plugin's next update drops it. Your report says that the line is a lesson about Lem
+     itself, so the owner can bring it to whoever maintains Lem;
    - how code is written here: the rule file of `.claude/rules` whose scope covers it
      (`lem path rules`);
    - what a person of the project wants or notices: that persona's file
@@ -48,13 +47,13 @@ corrected does it:
    what changed and why, in one to three lines a file. When you found the lesson yourself, show
    the edit with the same three things and make it on the owner's "apply". No file a lesson
    changes goes unnamed, whichever folder holds it.
-4. A lead commits a project file on the task's branch with the work. A session with no task's
-   branch (a session of no task): there the edit of a project file is a task of its own
-   (`/lem new`), so it lands through the checks like any change. Every file a lesson changes is
+4. A lead commits a project file on the task's branch with the work. In a session of no task,
+   the edit of a project file is a task of its own (`/lem new`), which lands through the checks
+   like any change. Every file a lesson changes is
    in this repository, the review tool's folder included: never a file in the home directory,
-   and no session commits in another repository. A retro started in one repository once
-   committed an edit of a stage on the checked-out base branch of the clone the skill was linked
-   from, with nobody's review, and the next push from that clone published it (2026-11-17).
+   and no session commits in another repository: a retro once committed a stage's edit on the
+   base branch of the clone the skill was linked from, unreviewed, and its next push published it
+   (2026-11-17).
 
 A lesson about one project never goes into a skill, and the lessons file never holds what a style
 guide file, a persona or a lens could hold: it is the last target, and it stays short enough to be
@@ -77,7 +76,7 @@ on 2026-11-22, and the list gets, under `## Invoices`:
   session on his "apply" (step 3), or in a task he started from a backlog item that proposes it
   (a retro's proposal reaches him only so).
 - **Its group.** Put it under a heading the list has when one fits. When none does, add the
-  group's `##` heading at the end of the list, with the bullet under it. A list that does not
+  group's `##` heading at the list's end, the bullet under it. A list that does not
   exist yet is made with its `#` title, `# The owner's rulings`, and the group's heading.
 - **One ruling in force for each question.** A ruling that replaces one of the list takes its
   bullet's place, and one that changes a part of another changes that bullet's words: the list
@@ -97,35 +96,37 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    all that the state folder keeps. The night's and the scan's proposals with no verdict yet
    (`undecided`, of the kind `night` or `scan`) and every one already `refuted`, `passed` or
    `dropped` are what it does not propose again: a cause the scan across repositories filed gets
-   no second proposal here. When the read refuses, it names the file and the fix: say that line and stop there,
-   with no close, so that the session waits for the owner with it. The list first takes the
+   no second proposal here. When the read refuses, say its line, which names the file and the
+   fix, and stop with no close, so that the session waits for the owner. The list first takes the
    owner's notes on the told files back from his Inbox into their items: each `passed` and
    `refuted` proposal gives his notes on it as `notes`, which this run reads as his word on that
    proposal (a note starts no task and drops no item), and `notes_read.problems` says what did
    not read, a line for the closing report.
-2. **What it reads**, since then: each task's decisions (`lem decisions list SLUG`: who took each,
-   a pick past the personas, a breaker and the owner's help on it), the "not verified" and
-   "outside defects" lines of each `report.md`, and each task's record
-   (`.lem/state/tasks/SLUG/task.json`). Read `landing.proposed` for the latest proposal's
-   `at`, `green` and `reasons`. In `journal`, read one `proposed` entry per proposal for its
-   `at`, `tip`, `green` and `reasons`. Read `review-round` entries for
-   `review.counts` and `review.answered`, `not-green` entries for `tip` and `reasons`,
-   and `careful-missed` entries for `round` and `why`. Use each entry's `at` for the date
-   of the read. Read the owner's corrections from the
-   project's correction queue when it keeps one (below). Read his words from each channel, queue or
-   not: `lem corrections said --since FROM`, FROM being `newest.retro.at` less one hour, with no
-   `--since` for the first retro (the hour is a guess: a run's `at` is the time of its write,
-   after this read). Each channel its `problems` names goes into `read` (step 4) with its
-   problem, and, since no later retro reads that window, is a proposal of its own: area `retro`,
-   move "read the owner's CHANNEL words since FROM, which the retro could not read", `source` the
-   problem line, `where` the lessons file. Read this repository's task transcripts, the
-   `transcript` of each line of `.lem/state/tasks/SLUG/sessions.jsonl`, each modified since FROM:
-   narrow searches only, for the words of a correction, a step's name or a task's slug, never a
-   whole read, and a hit counts only when its record's `timestamp` is since FROM. When nothing of an
-   ended task happened for `state.keep_days` days, `lem prune` folds its journal into one summary
-   entry, which holds none of those entries (only the newest proposal's green and reasons), and
-   removes every file of the task but its record, its sessions, its ask and its ticket: no
-   `report.md` stays.
+2. **What it reads**, since then: each task's decisions (`lem decisions list SLUG`: who took each, a
+   pick past the personas, a breaker and the owner's help on it), the "not verified" and "outside
+   defects" lines of each `report.md`, and each task's record (`.lem/state/tasks/SLUG/task.json`):
+   `landing.proposed` (the latest proposal's `at`, `green`, `reasons`) and, in `journal`, each
+   `proposed` entry (`at`, `tip`, `green`, `reasons`), `review-round` (`review.counts`,
+   `review.answered`), `not-green` (`tip`, `reasons`) and `careful-missed` (`round`, `why`), each
+   dated by its `at`. Read the owner's corrections from the project's correction queue when it keeps
+   one (below). Read his words from each channel, queue or not: `lem corrections said --since FROM`,
+   FROM being `newest.retro.at` less one hour, with no `--since` for the first retro (the hour is a
+   guess: a run's `at` is the time of its write, after this read). Each channel its `problems` names
+   goes into `read` (step 4) with its problem, and, since no later retro reads that window, is a
+   proposal of its own: area `retro`, move "read the owner's CHANNEL words since FROM, which the
+   retro could not read", `source` the problem line, `where` the lessons file. Read this
+   repository's task transcripts, the `transcript` of each line of
+   `.lem/state/tasks/SLUG/sessions.jsonl`, each modified since FROM: narrow searches only, for the
+   words of a correction, a step's name or a task's slug, never a whole read, and a hit counts only
+   when its record's `timestamp` is since FROM. When nothing of an ended task happened for
+   `state.keep_days` days, `lem prune` folds its journal into one summary entry, which holds none of
+   those entries (only the newest proposal's green and reasons), and removes every file but its
+   record, sessions, ask and ticket: no `report.md` or `reports/` stays. Count, for each task whose
+   `shape.track` is `full`, the decisions its agents took and the plan did not: the items under each
+   heading of its `reports/*.md` (the builders', writer's and tester's) that names such decisions, a
+   combined heading too. The count is the agents' own word, and a floor: a report written over lost
+   its first items. A task with that summary entry counts "reports gone"; another with no
+   `reports/`, "no build".
 3. **What it looks for**: what came back, and each finding is one proposal, whose `source` names
    each task and channel it came back in.
    - a correction the owner gave more than once: the record it had did not reach the step;
@@ -134,8 +135,8 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
      rule line;
    - a task the owner made careful after its lead called it plain, a `careful-missed` entry, or a
      defect a review found in a plain task. First find which it was. A topic named it, and the
-     lead read the plan wrong: the lesson is about that judgment, and it may be sharper words for
-     the topic. No topic named it: propose one sentence for `flow.topics`; the settings change
+     lead read the plan wrong: the lesson is about that judgment, perhaps sharper words for the
+     topic. No topic named it: propose one sentence for `flow.topics`; the settings change
      only in a task the owner starts from its item;
    - a review finding that repeats across items: a rule line or a check, so the builder meets it
      before the review does;
@@ -150,16 +151,16 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
      gave it again, it is a lesson that came back;
    - a choice that climbed past the personas and held: the same question decided by the dialectic
      or the experts in two tasks or more, or one such pick that the owner kept when he read its
-     pull request. The next task pays for that climb again unless the answer is where the first
-     level finds it, so propose it as a ruling, a bullet of his rulings list, with both tasks. A
+     pull request. The next task pays for that climb again unless the first level finds the
+     answer, so propose it as a ruling with both tasks. A
      pick of the experts is no ruling of his until he starts the task of its item;
    - a lesson the records show once, a correction or a finding: propose it too, the file that owns
      its step and the sentence.
 
    Where the project has naps (`stages/nap.md`), the retro also reads their waking notes,
-   `naps/*/waking.md` in the folder `lem path state` prints, of each nap whose time, the
-   start of its folder's name, is after `newest.retro.at`. A waking note is one agent's impression
-   after a dream, so it is a candidate and never a lesson: a thing a note names becomes a proposal
+   `naps/*/waking.md` in the folder `lem path state` prints, of each nap whose folder's name
+   starts with a time after `newest.retro.at`. A waking note is one agent's impression
+   after a dream, a candidate and never a lesson: a thing a note names becomes a proposal
    only when the tasks' records above show it too, and that proposal names the note in its
    `source`, by the folder's name. The dream beside it is not read for lessons.
 4. **Add the run** to the day's file, also when it proposes nothing, on stdin as a quoted heredoc:
@@ -172,14 +173,15 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    JSON
    ```
 
-   `read` says what this run read, also in a run of no proposal (`"proposals": []`): the tasks,
-   the transcripts and the channels. Each proposal has exactly these five keys: `area`
-   (lower-case words joined by hyphens), `move` in one line, `body` (the file, the change and the
-   case), `source` (the records it rests on, each by its name: a task, a report, an event, a
+   `read` says what this run read, also in a run of no proposal (`"proposals": []`): the tasks, the
+   transcripts and the channels. It ends with step 2's count: `builder decisions the plan did not
+   take: N in M tasks (SLUG N, SLUG reports gone, ...)`. Each proposal has exactly these five keys:
+   `area` (lower-case words joined by hyphens), `move` in one line, `body` (the file, the change and
+   the case), `source` (the records it rests on, each by its name: a task, a report, an event, a
    nap's folder, a correction group) and `where` (the file it would change, `PATH` or
    `PATH:SYMBOL`). The command writes `retros/YYYY-MM-DD.json` in the state folder, or adds after
-   the runs already there, and its result's `names` gives each proposal's name (`retro of
-   2026-11-24 #3`).
+   the runs already there, and its result's `names` gives each proposal's name (`retro of 2026-11-24
+   #3`).
 5. **The correction queue's records**, when the project keeps a queue: record each group as "The
    correction queue" below says, a lesson with the name of its proposal.
 6. **The reviewer**, when `lem proposals list` now gives an `undecided` proposal of any
@@ -190,37 +192,35 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    checkout: the main checkout's absolute path
    ```
 
-   It judges each proposal with no verdict, the night's and a scan's too, against the bar of rule 6 of the
-   builder's standing rules, refutes the weak ones with their reasons, each kept as a `worth: no`
-   item of the state folder's `backlog/`, and writes the rest as items there, one for each area,
-   all through `lem proposals verdict`. Wait for its reply, which is its report. With no `undecided` proposal, no reviewer
-   starts.
-7. **The owner's Inbox**, after the reviewer's reply or when no reviewer started: run
-   `lem proposals tell`. Each record of the night and the retro, of any day,
-   whose proposals all have a verdict goes to his Inbox as one message, with a file attached
-   that holds each proposal not told before, the reviewer's verdict and the item it became; a
-   file whose send did not go goes again as it is. Its result's `sent` gives each file and its
-   thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
-   yet, or no proposal). A scan's records are not among them: `lem scan tell` sends them in the
-   scan's own message (`stages/scan.md`). A refusal names each file the Inbox did not take, which the next retro
-   sends again: say its line in the closing report, and go on.
-8. **The closing report**: what the run read, each proposal's name and move, from the
+   It judges each proposal with no verdict, the night's and a scan's too, against the bar of rule 6
+   of the builder's standing rules, refutes the weak ones with their reasons, each kept as a `worth:
+   no` item of the state folder's `backlog/`, and writes the rest as items there, one for each area,
+   all through `lem proposals verdict`. Wait for its reply, its report. With no `undecided`
+   proposal, no reviewer starts.
+7. **The owner's Inbox**, after the reviewer's reply or when no reviewer started: run `lem proposals
+   tell`. Each record of the night and the retro, of any day, whose proposals all have a verdict
+   sends his Inbox one message, its file holding each proposal not told before with its verdict and
+   item; a file whose send did not go goes again as it is. The newest run's count line goes too,
+   also from a retro with no proposal, once for each run. Its result's `sent` gives each file and
+   its thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
+   yet, or no proposal and no new line). A scan's records are not among them: `lem scan tell` sends
+   them in the scan's own message (`stages/scan.md`). A refusal names each file the Inbox did not
+   take, which the next retro sends again: say its line in the closing report, and go on. 8. **The
+   closing report**: what the run read, each proposal's name and move, from the
    reviewer's report each refuted one with its reason and each item with its path and title, and
    each message that `lem proposals tell` sent or why none went.
 9. **The end.** `run-in-background` with `lem session close-job`, after the
-   reviewer's reply and the tell. It closes the session once the owner is not looking at it. A refusal says
-   that the session is the owner's (no job started its agent for this run) or a task's: say its
-   line, and the session stays open. Two answers say that there is nothing to close, and the run
-   ends: exit 0 with `"closed": false`, "the session ID is no longer in agterm's tree", and the
-   refusal "no session to close", for a run with no agterm session (a `claude -p` from a plain
-   shell).
-
+   reviewer's reply and the tell. It closes the session once the owner is not looking at it. A
+   refusal says that the session is the owner's (no job started its agent for this run) or a task's:
+   say its line, and the session stays open. Two answers mean nothing to close, and the run ends:
+   exit 0 with `"closed": false`, "the session ID is no longer in agterm's tree", and the refusal
+   "no session to close", for a run with no agterm session (a `claude -p` from a plain shell).
 ## The correction queue
 
-A session that is corrected does not always record it, and a correction that is given again is
-what a retro is for. So a project may keep a queue: a small decision model judges only the words
-the owner typed, never a scheduled prompt or Lem's first message, and queues the ones an agent
-should learn a lesson from. The machine's own file turns it on, for every repository on that
+A corrected session does not always record it, and a correction given again is what a retro is
+for. So a project may keep a queue: a small decision model judges only the words
+the owner typed, never a scheduled prompt or Lem's first message, and queues those an agent should
+learn from. The machine's own file turns it on, for every repository on that
 machine (`collect` under `[corrections]` of `~/.config/lem/machine.toml`), and `stages/init.md`
 says how the owner agrees to it. `lem settings show` says whether it is on, as
 `corrections.collect`. When it is off, skip this section.
@@ -233,11 +233,11 @@ lem corrections lessons   # what earlier retros recorded
 
 1. **Failures first.** `list` gives `failures`: messages the hook could not judge (no key, a
    failed request). Say the count and the newest error.
-2. **A group** is every unreviewed entry with the same words of the owner, so one sentence sent
-   to eight sessions is one item with its count. The small model is a loose filter on purpose:
-   about three of four of its flags were not lessons in the sample its threshold comes from
-   (the queue's question in Lem's source, `addons/corrections/question.py`, gives the numbers). You decide each group, from the owner's words and the
-   agent message they answer:
+2. **A group** is every unreviewed entry with the same words of the owner, so one sentence sent to
+   eight sessions is one item with its count. The small model is a loose filter on purpose: about
+   three of four of its flags were not lessons in the sample its threshold comes from
+   (`addons/corrections/question.py` in Lem's source gives the numbers). You decide each group, from
+   the owner's words and the agent message they answer:
    - **not a lesson**: the reply moved the work on and teaches nothing for later. Record it.
    - **a lesson, the first time**: say it in one sentence an agent could follow next time. When a
      file already says it, there is no proposal. Otherwise it is a proposal of the retro for the
