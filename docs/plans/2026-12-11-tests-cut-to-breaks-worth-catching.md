@@ -213,12 +213,17 @@ over the whole checkout; task 7 runs the gates whole.
 ## Decisions of the plan
 
 1. **Topic 6, "A change bends a ruling of the owner", keeps the guards that
-   `docs/rulings/history.md` names and the cases of `tests/unit/guides/test_rulings.py`.** A test
-   of a behavior that a bullet of `docs/rulings/rulings.md` decides is read against the topic that
-   behavior reaches, and goes when it reaches none. It rests on the direction "a guard of
-   docs/rulings/history.md stays": history.md is the one place where a ruling names its test.
-   Undo: read the cut tests again against the bullets of `rulings.md`, and put back each that holds
-   one.
+   `docs/rulings/history.md` names, the cases of `tests/unit/guides/test_rulings.py`, and each test
+   that fails when a change breaks the rule of a bullet of `docs/rulings/rulings.md`** (question 6
+   of the plan talk). Its line names the bullet by its bold sentence: `kept: topic 6, BULLET`.
+   `tests/unit/texts/test_word_counts.py::test_each_text_for_agents_is_within_its_ceiling_and_the_total`
+   stays so, for the bullet that makes each line of `word_limits.toml` a soft limit with a ceiling
+   at two times it. A test of a behavior that a bullet only names, whose failure breaks no rule of
+   the bullet, is read against the other topics, and goes when it reaches none. Two tests of one
+   bullet's rule take criterion 6: one stays. It rests on the topic's own sentence: a ruling in
+   `rulings.md` is reopened only by asking him, and a change of the code that stops holding its
+   rule reopens it with no ask. Undo: read the tests kept for a bullet against the other topics,
+   and remove each that reaches none.
 2. **The record is in git beside this plan**, so that the pull request links it and it stays after
    the worktree goes. Undo: remove the folder; the plan's `## The bar` keeps one line per file.
 3. **The five cuts run at one moment**, on disjoint folders. A file of a folder that another
