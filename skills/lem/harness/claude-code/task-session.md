@@ -93,6 +93,17 @@ texts it read at its start stay of that commit. Not run yet: a relaunch of agter
 rerun mode, which starts each session's command again: the agent then starts from its first
 message, and `prompts/session.md` reads the state before anything else, so it goes on or stops.
 
+A shape the owner runs in his own session (his `here` to the line of `stages/new.md`, "Open the
+task") has no session of its own: `lem session open SLUG --why here` launches nothing, renames
+nothing and moves nothing. It writes `session.md` and puts the session it runs in on record as the
+task's for the shape: its agterm id, its name as agterm gives it, its workspace and its pane
+(`AGTERM_PANE`), with a line of `sessions.jsonl` for its Claude Code session. That session has no
+`LEM_TASK` and runs on its own model, not on `seats.session`. Every read and send of it goes to the
+pane the open names: agterm's tree gives `foreground` for the left pane and `splitForeground` for
+the right one. Its close puts the close on record at once, runs no `agtermctl session close`,
+whatever its `--why` and `--when-unselected`, and its result says `kept`; from then on the session
+carries the task no more, and the next phase opens a session of its own as above.
+
 `lem session close SLUG [--session ID] --why ...` logs the close and then runs `agtermctl session
 close --target ID --undoable`. An `ID` is refused unless Lem opened it for that task (an older session of the
 task counts). With `--why handoff` it refuses (`no-next-session`) while no session of the task
@@ -131,7 +142,8 @@ trigger, "at about 967K tokens by default" on a 1M window (Claude Code's model-c
 here"). A `[handoff]` table that `~/.config/lem/machine.toml` still holds loads and does nothing,
 and `lem doctor` names it. Background commands and background subagents keep running through a
 compaction (the context-window page, read 2026-11-21). The plugin brings two hooks for it, which
-read no transcript and do nothing without `LEM_TASK`:
+read no transcript and do nothing in a session that carries no task (no `LEM_TASK`, and no here
+shape, below):
 
 - `PreCompact` prints the summary's form, the five headings of `handoff.md`. Its output "becomes
   instructions for the compaction summary", 10,000 characters at most (the hooks reference, read
@@ -152,9 +164,12 @@ the load fence: each test run of a task's agent goes through `lem fence`, which
 takes a place of the machine's count of test runs, `[load] slots` of `~/.config/lem/machine.toml`
 (1 when the file names none; 0 is no count); the landings have a count of their own of the same
 number, so a test run does not wait for a landing at the gate. It acts only with `LEM_TASK`,
-which the launch line above sets and every builder and subagent of the session inherits;
-without it `hooks/run` exits before any Python starts, so the owner's own sessions run every
-command as typed.
+which the launch line above sets and every builder and subagent of the session inherits, or in a
+here shape: the open writes an empty file `here/AGTERM_SESSION_ID` in Lem's home, the release of
+the session removes it, and the hooks then find the task from the open's agterm id and pane in
+the task's `session-acts.jsonl`, since a here investigation runs tests too. Without either,
+`hooks/run` exits before any Python starts, so the owner's own sessions run every command as
+typed.
 
 It reads `[checks] tests` from the team's file that counts for the main checkout, never the
 task's branch, splits the Bash line into its parts at each unquoted `&&`, `||`, `;`, `&`, `|`,
@@ -270,7 +285,7 @@ Nothing of a task's session watches GitHub or another task. The board's server r
 wake SLUG --why merged|conflict|refused|queue|owner|inbox|status` (`owner` after his approval on
 the board, `inbox` after his reply in an Inbox thread whose session is gone,
 `status` the guard's status message after 45 minutes with no sign of work, or with no event of the task when the signs do not read), which sends `agtermctl msg send "lem: SLUG WHY" --to
-ID:left` to the task's live session, or opens one when none lives (never for `inbox` or `status`). `replaced`
+ID:left` (`ID:right` for a here shape typed in the right pane) to the task's live session, or opens one when none lives (never for `inbox` or `status`). `replaced`
 is sent only by `lem session open SLUG --why stopped`, to the old session beside the fresh one. In the trial of 2026-11-21 the
 idle agent took a turn within 15 s each time, five sends in two sessions, two of them after about
 two minutes idle, with no `--socket` too (`agtermctl` finds the app's socket itself), and `ID:left`

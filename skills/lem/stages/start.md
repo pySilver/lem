@@ -84,6 +84,15 @@ session), his word to build a plan he read, and a task he resumed. The investiga
      with `--by lem` in place of `--by owner`, and puts no hold on record; then the move of step
      3, and its builder starts.
 
+     In a session that opened because `here` (the owner's own session, which runs the shape),
+     the builder runs in a new session: once his answer is on record and the read again lifted the
+     hold, or the record held his answer or his careful word already, take no move and start no
+     builder. Hand the task over as `prompts/session.md` says under "A change of phase", with
+     `handoff.md` from `shape` and `lem session next SLUG`: the task's record gives the phase
+     `fast` now, and the new session takes this step again, finds his answer on record, asks
+     nothing, then the move of step 3 and the builder. His "n" hands nothing over: the interview
+     runs on here.
+
      The builder: `spawn-builder` with one line, `Read TASK_DIRECTORY/brief.md and follow
      it.`, and as it starts, `lem task span SLUG small start`. Its reply wakes this session
      ("The fast track" of
@@ -92,7 +101,8 @@ session), his word to build a plan he read, and a task he resumed. The investiga
      lead, as `prompts/session.md` says under "A change of phase": the build is a phase of its own.
      Only an interview's session hands over here.
    - *In a session whose phase is the build, or on the standard track from a complete request*:
-     you are the lead. Mark its start, `lem task span SLUG lead start --by builder`, then read `brief.md` and
+     you are the lead, but in a session that opened because `here`, which hands the task to a lead
+     in a new session first (step 8 of "The request"). Mark its start, `lem task span SLUG lead start --by builder`, then read `brief.md` and
      follow it. A lead that stopped for his yes after the
      personas' read (`stages/plan.md`, step 1) goes on as the lead after it: it builds on, and
      hands nothing over.

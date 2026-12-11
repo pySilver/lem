@@ -1,8 +1,9 @@
 # new
 
-`/lem new <what>`, or `/lem <what>` in plain words, in any session, opens one task in an agterm
-session of its own. `<what>` is the owner's words, a ticket or a backlog item. The session he typed
-it in only opens the task ("Open the task"), and goes on with its own work. The task's own session
+`/lem new <what>`, or `/lem <what>` in plain words, in any session, opens one task, whose shape runs
+in the session he typed it in or in an agterm session of its own, by his answer to one line.
+`<what>` is the owner's words, a ticket or a backlog item. The session he typed it in opens the task
+("Open the task"), then runs its shape on his `here`, or goes on with its own work. The task's own session
 reads the request and chooses its path ("The request"), and carries the fast track to its merge
 ("The fast track"). Each other path is a file of its own beside this one, and the step that
 chooses the path names it. An ask that says "as a feature", "in parts" or "part of NAME", a task
@@ -12,7 +13,8 @@ and a task that `lem task show SLUG` gives `part_of` or `parts`, also read `stag
 ## Open the task
 
 The part of the session where the owner typed the request. The night takes the same steps, with no
-talk to copy. The board starts no task: a backlog item's button copies its line `/lem new PATH`.
+talk to copy and no line of where the shape runs. The board starts no task: a backlog item's button
+copies its line `/lem new PATH`.
 
 1. **An ask that is a ticket.** When the ask is a ticket's id or its URL and `lem settings show`
    gives a `tracker`, the tracker reads it (`load-skill` the skill `tracker.kind` names, its
@@ -28,6 +30,25 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    never a code. A slug that a `landed`, an `answered` or a `dropped` task has is taken, since that
    task's files stay under it (past `state.keep_days`, its small record alone), and so is the slug
    of an open task with other words: add a word, as `lem task open` says when it refuses.
+
+   **Where the shape runs.** With the slug, before any other question and before the open of step
+   3, run `lem session place SLUG`. When its `asks` is true, ask its `line` as it is, in the
+   terminal, as the last text of your turn: "Shape SLUG here or in a new session? (here/new)", with
+   the model part when the model of this session is not the seat's. It is a line of this session,
+   not of `ask-owner`: no task exists yet, so nothing of it goes to his Inbox or the board. Read no
+   size of the context and no count of turns for it: every request gets the same line. His answer
+   is `here` or `new` in his words ("here", "new session"); an answer you cannot read as one of
+   the two gets the line again. When `asks` is false (this session runs in no agterm session, is a
+   task's own session, or runs the shape of a task), ask nothing: the task opens in a new session
+   as below. Run no `lem session place` and ask nothing for an open with the key `--auto` (step 3)
+   or for the night (`stages/night.md`). Then the open of step 3. His `new` goes on record right
+   after it, before step 4:
+
+   ```bash
+   lem decisions log SLUG --by owner --what "where the shape runs" --chose new --why "his answer to the line of the open" --words "HIS ANSWER"
+   ```
+
+   His `here` goes on record at step 5, after the open that makes this session the task's.
 3. **The task directory**, with the ask as the owner gave it:
 
    ```bash
@@ -106,8 +127,9 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    phone. The open takes a PNG, JPEG, GIF or WebP of at most 20 MB, and refuses any other file.
    Say in one line each picture of his that has no such file, since the task's session will not
    see it.
-4. **Copy the talk**, when he spoke of the request in this conversation. The task's session is no
-   fork of this one, so the turns that led to the ask go to it as a file:
+4. **Copy the talk**, when he spoke of the request in this conversation, on his `here` too. The
+   task's session is no fork of this one, so the turns that led to the ask go to it as a file; on
+   `here`, the copy is for a session that goes on from the task's files after he closes this one:
 
    ```bash
    lem session talk SLUG --from "THE FIRST WORDS OF HIS TURN WHERE THE TOPIC BEGAN"
@@ -118,7 +140,7 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    for each turn of his in between that is another topic. It copies the turns word for word into
    `talk.md` in the task directory, also those from before a compaction, and refuses with the fix
    when no turn of his starts with those words.
-5. **Open its session**: `lem session open SLUG --why new`. It opens with no focus: the owner stays
+5. **Open its session**, on his `new` or with no line asked: `lem session open SLUG --why new`. It opens with no focus: the owner stays
    here, and the task's session never takes the focus, also when it has a question only he can
    answer (`prompts/session.md`, "While the owner is needed"). `lem task open` and `lem session
    open` put the repository's main checkout into the machine's list of workspaces, so the board's
@@ -128,9 +150,28 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    the task's first line, where the owner corrects its read. When its `say` is null, say nothing.
    Read no code and choose no type or track: the task's own session does.
 
+   On his `here`, this session becomes the task's session in place of a new one:
+
+   ```bash
+   lem session open SLUG --why here
+   lem decisions log SLUG --by owner --what "where the shape runs" --chose here --why "his answer to the line of the open" --words "HIS ANSWER"
+   ```
+
+   The open launches nothing and renames nothing: it puts this session on record as the task's
+   session for its shape. Log his answer only after it succeeded. Its `say` tells this session
+   to read `session.md` in the task directory and follow it: do so now, with the talk before the
+   line as the shape's context. From then on this session takes Lem's wakes as a task's session
+   does, and the end of the shape lets it go: the next phase opens in a new session, and this one
+   stays open with its name, his own again (`prompts/session.md`, "A change of phase"). When the
+   open refuses, say its `why` in one line, open the task's session with `--why new` as above, and
+   log his answer with the refusal beside it: `--chose here --why "his answer to the line of the
+   open; the here open refused: WHY, so the shape runs in a new session"`.
+
 ## The request
 
-The task's own session, in the shape, from its first message.
+The task's own session, in the shape, from its first message: a new session, or the owner's own
+after his `here` (`opened because: here` in `session.md`), which hands the task to a new session
+when the shape ends.
 
 **A request a resume made.** A task whose record names the task it came from (`resumed_from` in
 `lem task show SLUG`) and holds no read yet is the new request `lem task resume` made from a task
@@ -420,7 +461,8 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    - the fast track: its read and its worktree on the branch TYPE/SLUG, each one command, then
      `stages/start.md`, step 4, which asks the fast track's one line while the task is still in
      its shape, moves it to `building` after his answer (its step 3) and starts its builder, and
-     step 3 of "The fast track" below:
+     step 3 of "The fast track" below; in a session that opened because `here`, that step hands
+     the task to a new session after his answer, before the move:
 
      ```bash
      lem task read SLUG --type TYPE --why "WHY" --track small --then fast
@@ -431,7 +473,10 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
      yes of "The fast track", step 1, and the move to `building` comes after his yes;
    - the standard track from a complete request: the read with `--track full --then lead`, then
      steps 1 to 3 of `stages/start.md`. This session is the lead: then follow `brief.md`; nothing
-     is handed over, since nothing was said yet that the lead would lose;
+     is handed over, since nothing was said yet that the lead would lose. A session that opened
+     because `here` is the owner's own, and is no lead: after the move of step 3 it hands the task
+     to a lead in a new session, as `prompts/session.md` says under "A change of phase", with `lem
+     session next SLUG`, from `shape`;
    - a task that waits: the queue of step 7. When its wait ends, its session takes the path of its
      `then` here (`prompts/session.md`, "What comes next"), and prints no `say` for it again.
 
@@ -470,7 +515,9 @@ puts it after, his answer to its one line before its builder starts (`stages/sta
 and, for a ticket or an item somebody else wrote, his yes to that criterion, which the same line
 asks. It stays
 in this session from the request to the merge, with no fresh agent at a phase: a fresh session
-starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20), which a typo must not pay three times. A task that step 7 queues closes this session
+starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20), which a typo must not pay three times. A shape that runs in the owner's own
+session (his `here`) is the one exception: that session asks the one line, then hands the task to
+a session of the phase `fast` (`stages/start.md`, step 4), which carries it to the merge. A task that step 7 queues closes this session
 there once he leaves it; when the wait ends, the board's server opens a session for it, or wakes
 this one when it still runs, and that session takes it on at its builder (`prompts/session.md`, "A
 queued task").
