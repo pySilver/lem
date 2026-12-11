@@ -147,6 +147,16 @@ names, also from another session.
 
 Several `Agent` calls in one message. The `Workflow` tool only when the owner asked for one.
 
+## A task session's system prompt
+
+`lem session open` launches a task's own session with three texts at the end of its system
+prompt (`claude-code/task-session.md`): `SKILL.md`, this file and `prompts/session.md`, of the
+release whose `lem` opened it. The header of `claude-code/system-prompt.md` comes above them and
+names that release, its root and `SKILL_DIR`; each text sits below a line that names its path
+under the root. A session that holds them reads none of them with the `Read` tool, and takes the
+header's steps before theirs. The plan talk's pair gets none of them: its launch is its own
+(`claude-code/plan-talk.md`).
+
 ## A session's own id
 
 `AGTERM_SESSION_ID`, which agterm sets in each session's environment: `printenv

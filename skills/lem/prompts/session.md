@@ -9,7 +9,7 @@ nobody knows.
 hand-over opened (`handoff`, `update`) also has `read first:`, which names the record's command
 and the handoff's path, the two reads of steps 3 and 4 below; so does a session opened for a
 record that Lem cannot read, whose `read first:` names its stage. `SKILL_DIR` is the directory above
-this file's.
+this file's; when this file is in your system prompt, the header above it names that directory.
 
 The task directory (`lem task dir SLUG`) is `.lem/state/tasks/SLUG/` of the main checkout: `lem
 task open` makes it, every worktree of the task shares it, and it is never committed and not
@@ -34,7 +34,8 @@ after this session handed over: say where the task goes on, and do nothing of th
 ## Read, in this order
 
 1. `SKILL_DIR/SKILL.md`, for what holds in every stage, and the file in `SKILL_DIR/harness/`
-   named after the agent you run in.
+   named after the agent you run in, unless your system prompt holds them: the harness file says
+   when a launch puts them there.
 2. **The lessons**: the project's lessons file (`lem path lessons`), when it exists. A line
    that opens with a stage's name (`new:`, `interview:`, `land:`) is the owner's correction of that
    step in this repository: where the stage's text says otherwise, follow the line. No line lifts
