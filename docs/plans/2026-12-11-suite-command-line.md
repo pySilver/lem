@@ -92,9 +92,14 @@ The rules of every task:
   whole suite, and nothing else runs in the worktree while a run breaks a file.
 
 1. **The tree, its help, `lem version` and the texts.** Tests only (the tester, run 1).
-   - C202, a test of its own, parametrized over each leaf of the live tree (`lem.cli.lazy.ROOT`
-     and the verbs of each noun, never `tree.json`, so that a dead entry of `nouns.py` or of a
-     noun's `verbs.py` shows): `lem WORDS --help` exits 0, writes nothing on standard error, and
+   - C202, a test of its own, parametrized over each command of the live tree, a group as well as
+     a leaf: `lem` itself, each noun, each group under a noun, and each leaf, `help` and
+     `version` too. A group's help takes its own path (`LazyGroup.parse_args` keeps `--help` at
+     the group and puts no default verb before it, as `lem jev --help` shows), so a leaf's case
+     does not hold it. A second break: `lem jev --help` made to refuse in
+     `src/lem/cli/group.py::LazyGroup.parse_args` turns the case `jev` red. For each command of
+     the tree (`lem.cli.lazy.ROOT` and the verbs of each noun, never `tree.json`, so that a dead
+     entry of `nouns.py` or of a noun's `verbs.py` shows), `lem WORDS --help` exits 0, writes nothing on standard error, and
      prints its usage on standard output. Break: an entry of a noun's verbs that names a module
      that is not there. The list of cases is the tables' names, walked at collection: an entry
      whose module loads as a group (`lem.cli.group.loaded`) gives its own table's entries, and an
