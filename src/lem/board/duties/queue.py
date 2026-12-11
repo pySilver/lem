@@ -11,7 +11,8 @@ lives holds the turn; a test run that an agent started ends at its time limit of
 place and leaves the line once their limit stopped them. The read waits for `load.lock` 5
 seconds at most; then no turn comes on that tick, and the board shows the problem `queue-line`
 until a read finishes or no turn is owed. A failed open or wake shows its cause on the board
-until the task gets its turn or no longer waits for it.
+until the task gets its turn or no longer waits for it. A turn waits the same way, with no board
+problem, while the record of the wait for the plan limit lists a pane (`limit_hold.holds`).
 
 The queued task gets one wake for its wait: its live session (the one its ask was typed in,
 which the owner may keep selected, so that its close never comes) gets the line, and with none
@@ -27,7 +28,7 @@ queued after it; the workspace page names it (decision 30).
 from typing import TYPE_CHECKING
 
 from lem.app.landing import checks_gate, checks_queue
-from lem.app.sessions import waking
+from lem.app.sessions import limit_hold, waking
 from lem.board.duties import wakes
 from lem.kernel.errors import Fault
 from lem.model.task import behind
@@ -68,7 +69,7 @@ def given(duty: Duty, task: Task, patience: checks_queue.Patience) -> bool:
     if wakes.since(duty, task.slug, task.since, TURN):
         duty.kept.problems.pop(f"{START}{task.slug}", None)
         return True
-    if not clear(duty, patience):
+    if not clear(duty, patience) or limit_hold.holds(duty.here):
         return False
     aim = waking.Aim(why="queue", since=task.since)
     wakes.aimed(duty, task.slug, aim, problem=f"{START}{task.slug}")

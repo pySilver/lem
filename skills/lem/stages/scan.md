@@ -1,6 +1,6 @@
 # scan
 
-`/lem scan` is Lem's one read across repositories: "lem should work per project and I want it also
+`/lem scan` is Lem's read across repositories: "lem should work per project and I want it also
 run a global cross-project (singleton) scan too" (the owner, 2026-12-07). It reads the task
 sessions of every repository Lem knows on this Mac, the board's list, and looks for what came back
 across sessions and repositories, which the retro of one repository cannot see. Each repository

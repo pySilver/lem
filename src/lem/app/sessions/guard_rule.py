@@ -13,9 +13,11 @@ work, its newest open, the turn of its newest `worked`, and the session's own si
 signs read. Then: `worked` when the signs read and show a turn at or after a status wake the
 unread clock sent; `status` QUIET_SECONDS after that sign with no status wake of its clock since;
 `restart` ANSWER_SECONDS after that wake, with signs that read, once for a run of work; `stopped`
-ANSWER_SECONDS after it, once. The owner's numbers, 2026-11-22: "lets try 45min" and "I agree
-with 10min". QUIET_SECONDS lives with the list's row of a due step that did not start
-(`model/owner/stalled.py`), which reads the same clock. `main` held the `worked` step back for
+ANSWER_SECONDS after it, once. No step is due while the session's newest turn is the plan limit:
+the wait for it (`app/sessions/limit_step.py`) wakes that session, and the guard leaves it alone.
+The owner's numbers, 2026-11-22: "lets try 45min" and "I agree with 10min". QUIET_SECONDS lives
+with the list's row of a due step that did not start (`model/owner/stalled.py`), which reads the
+same clock. `main` held the `worked` step back for
 one release (`WRITES_WORKED`); this release reads no record of the one before, so it takes the
 step.
 """
@@ -56,14 +58,15 @@ class Event(Frozen, frozen=True, kw_only=True):
 
 class Facts(Frozen, frozen=True, kw_only=True):
     """What the guard reads of the task now: whether it watches it, whether its session lives
-    with an agent in its pane, whether a shell command of it runs, whether its signs read, and
-    its newest sign."""
+    with an agent in its pane, whether a shell command of it runs, whether its signs read, its
+    newest sign, and whether its newest turn ended on the plan limit."""
 
     guarded: bool
     alive: bool
     shell: bool = False
     read: bool = False
     sign: datetime | None = None
+    limit: bool = False
 
     def working(self) -> bool:
         """Whether the guard reads the session: it lives with an agent and runs no shell."""

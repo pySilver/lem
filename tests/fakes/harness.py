@@ -32,6 +32,9 @@ class FakeHarness:
     def transcripts(self, task: str) -> tuple[Transcript, ...]:
         return self.by_task.get(task, ())
 
+    def transcripts_by_task(self) -> dict[str, tuple[Transcript, ...]]:
+        return {task: found for task, found in self.by_task.items() if found}
+
     def signs(self, transcript: Transcript) -> Signs:
         return self.signs_of.get(transcript.path, Signs(read=False))
 

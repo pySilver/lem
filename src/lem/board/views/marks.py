@@ -1,17 +1,23 @@
 """The marks of a task that its card and its header share (`board_pages.card_chips` on `main`):
-a session it lacks or that stopped, red checks, a review that left a must-fix before
-any proposal, and green or not green."""
+a session it lacks or that stopped, a session that waits for the plan limit, red checks, a review
+that left a must-fix before any proposal, and green or not green.
+
+The wait for the plan limit is Lem's, not the owner's: its chip says it in the board's clock time
+with the look of Lem's acts, never `bad`, and no row of Waits for you stands beside it."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
+from lem.board.inputs import clock
 from lem.board.inputs.parts import Chip
 from lem.board.views import rounds
 from lem.model.landing import green
+from lem.model.owner.limit_record import EVERY_MINUTES
 from lem.model.owner.stalled import QUIET_SECONDS
 
 if TYPE_CHECKING:
-    from lem.model.owner.looks import Row
+    from lem.board.views.world import Clock
+    from lem.model.owner.looks import Row, Session
     from lem.records.landing.checks import Outcome
     from lem.records.landing.record import Landing
     from lem.records.record import Record
@@ -56,6 +62,13 @@ SESSIONS = MappingProxyType(
     }
 )
 
+# The hover of the chip of a session that waits for the plan limit.
+LIMIT = (
+    "The task’s session stopped on the plan’s usage limit and waits in its own pane. Every "
+    f"{EVERY_MINUTES} minutes, or as soon as a model replies again, Lem sends a waiting pane "
+    "one wake line as mail; until a try works, Lem opens no session by itself"
+)
+
 
 def session(rows: tuple[Row, ...]) -> Chip | None:
     """A session the task lacks or that stopped, as its row in Waits for you says."""
@@ -64,6 +77,21 @@ def session(rows: tuple[Row, ...]) -> Chip | None:
         return None
     label, title = SESSIONS[need]
     return Chip(label=label, icon=ALERT, look=BAD, title=title)
+
+
+def limit(session: Session | None, at: Clock) -> Chip | None:
+    """The wait of the task's session for the plan limit: since when, and the next try, in the
+    board's clock time at `at`; None when it does not wait. The hover repeats the words, which
+    a narrow card cuts, before what the wait is."""
+    if session is None or session.waits is None:
+        return None
+    since = clock.stamp(session.waits, at.now, at.zone)
+    label = f"waits for the plan limit since {since}"
+    if session.next_try is not None:
+        tried = clock.stamp(session.next_try, at.now, at.zone)
+        label = f"{label}, next try {tried}"
+    title = f"{label}\n{LIMIT}"
+    return Chip(label=label, icon="clock", look="lem", title=title)
 
 
 def need_of(rows: tuple[Row, ...]) -> str | None:

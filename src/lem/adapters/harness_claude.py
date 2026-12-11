@@ -9,8 +9,9 @@ A transcript counts for a task by the rule of the design's part 3: read across e
 `sessions.jsonl`, each path once, by its first prompt, and by the line's task when the prompt
 names none, so that a fork logged under another task counts for the task its first prompt
 names (`claude_transcript`). A task that ended keeps its `sessions.jsonl`, so its forks still
-count. The signs of one transcript read its end, its subagents and its process
-(`claude_signs`); the tokens read every reply once (`claude_tokens`).
+count. `transcripts_by_task` gives that rule's answer for every task at once, in one pass. The
+signs of one transcript read its end, its subagents and its process (`claude_signs`); the
+tokens read every reply once (`claude_tokens`).
 """
 
 import shutil
@@ -110,6 +111,23 @@ class ClaudeHarnessLooks(ClaudeHarness):
         """The newest sign of the transcript's main thread alone, beside the port: the
         session's turn is that of the transcript whose main thread wrote the newest turn."""
         return claude_tail.file_sign(Path(transcript.path))
+
+    def transcripts_by_task(self) -> dict[str, tuple[Transcript, ...]]:
+        """The transcripts that count for each task of the workspace, by the rule of
+        `transcripts`, in one pass of every `sessions.jsonl` and one read of each transcript's
+        first prompt: a look over all the tasks at once reads each file once, not once a
+        task. A task with no transcript is not in it."""
+        named: dict[str, str | None] = {}
+        found: dict[str, dict[str, Transcript]] = {}
+        for line in logged(self.place.checkout / places.STATE):
+            if line.transcript not in named:
+                named[line.transcript] = claude_transcript.task_named(
+                    Path(line.transcript)
+                )
+            found.setdefault(named[line.transcript] or line.task, {}).setdefault(
+                line.transcript, Transcript(path=line.transcript, claude=line.claude)
+            )
+        return {task: tuple(paths.values()) for task, paths in found.items()}
 
 
 def logged(state: Path) -> list[SessionLine]:

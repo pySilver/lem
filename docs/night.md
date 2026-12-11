@@ -6,7 +6,9 @@
 smallest first. It builds each item without you, one after another, to its pull request. Lem
 approves the criteria for you, so each of these pull requests is not green. A night opens nothing
 while two or more pull requests of earlier nights wait for your merge. A night also opens nothing
-while another task builds, and its report names that task. A task that waits for you or for its
+while another task builds, and its report names that task. While a session on your Mac
+[waits for the plan limit](board.md#the-plan-limit), a night opens no session, and its report
+names the wait. A task that waits for you or for its
 merge does not stop a night. A task whose session stopped still builds, so it stops each night
 until you look at it ([Three points](when-lem-needs-you.md#three-points)). A night leaves out an
 item that can affect what must never go wrong. A night task is an

@@ -32,6 +32,11 @@ at other times:
   first, because it can still work. When the fresh session also does no work for 55 minutes, the
   task waits for you as "session stopped". The server opens no second fresh session. A click on
   the row on the board opens a fresh session.
+- When the session of a task stops at the usage limit of your Claude plan, it does not wait for
+  you. The server sends it no `status` message and opens no fresh session. The task waits in its
+  own session, and the server tries it again
+  ([The plan limit](board.md#the-plan-limit)). While a session waits, the server opens no fresh
+  session for any task. A click on a row still opens one.
 - A step of an open pull request, or of the cleanup after a merge, can be due with no work on
   it in the session. After 45 minutes, the task waits for you with the name of the
   step, when it has no other row. With the Inbox on, the row goes there as a note. Go to the

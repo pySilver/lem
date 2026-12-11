@@ -253,6 +253,7 @@ place. Other commands, and tests in your own sessions, start at once.
 
 The board starts a queued task only when no Lem checks or test runs wait on your Mac.
 This includes all projects. A run waits for a free place or for the load.
+A queued task also waits while a session on your Mac [waits for the plan limit](board.md#the-plan-limit).
 A landing also waits for 60 seconds after the last landing starts.
 So a queued task can wait when a place is free and the load is low.
 If test runs that do not end hold all the places, a run behind them waits, and so does a queued task.

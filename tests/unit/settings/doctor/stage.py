@@ -23,7 +23,7 @@ if TYPE_CHECKING:
     from lem.cli.doctor.row import Row
 
 EXECUTABLE = 0o755
-MAILBOX_EVENTS = ("SessionStart", "Stop", "UserPromptSubmit")
+MAILBOX_EVENTS = ("SessionStart", "Stop", "StopFailure", "UserPromptSubmit")
 # What the gh of Lem's tests prints first for `gh --version` (2026-12-07).
 GH_SAID = "gh version 2.101.0 (2026-09-15)"
 # What a stand-in prints when a case gives it nothing: its name and a release, as `gh` does for

@@ -4,7 +4,8 @@ before anything is sent.
 
 A transcript counts for a task by the rule of part 3: read across every task's sessions file and
 summary, each path once, by its first prompt, and by the recorded task when the prompt names
-none.
+none. `transcripts_by_task` gives that rule's answer for every task of the workspace in one
+pass, for a look over all its tasks at once; `transcripts` gives one task's.
 """
 
 from typing import TYPE_CHECKING, Literal, Protocol
@@ -37,17 +38,33 @@ class Transcript(Frozen, frozen=True, kw_only=True):
     claude: str
 
 
+class Limit(Frozen, frozen=True, kw_only=True):
+    """A turn that ended on the plan's usage limit (a 429): the moment of the record that ended
+    it (None when its time does not read), and the model whose limit it met, when its words
+    name one (None for a limit of the plan's session or week, which names none)."""
+
+    at: Moment | None = None
+    model: str | None = None
+
+
 class Signs(Frozen, frozen=True, kw_only=True):
     """The signs of work of a session: its newest sign, a shell command that runs, whether a
     turn runs or ended, the moment that turn ended (None while it runs or no record decides),
-    and whether its process could be read. The newest sign comes from the transcript and can
-    be known with `read=False`; the turn and its end only when the process reads."""
+    the plan limit that ended it (None for a turn that ended on anything else, or runs),
+    whether its process could be read, whether the record that decides the turn is an API
+    error, the limit's or another (a `server_error`), and whether it is an interrupt (the
+    owner's Esc). The newest sign comes from the transcript and can be known with `read=False`;
+    the turn, its end, its limit, its API error and its interrupt only when the process
+    reads."""
 
     sign: Moment | None = None
     shell: bool = False
     turn: Literal["runs", "ended"] | None = None
     ended: Moment | None = None
     read: bool = True
+    limit: Limit | None = None
+    api_error: bool = False
+    interrupted: bool = False
 
 
 class Tokens(Frozen, frozen=True, kw_only=True):
@@ -71,6 +88,7 @@ class Harness(Protocol):
         self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None
     ) -> str: ...
     def transcripts(self, task: Slug) -> tuple[Transcript, ...]: ...
+    def transcripts_by_task(self) -> dict[Slug, tuple[Transcript, ...]]: ...
     def signs(self, transcript: Transcript) -> Signs: ...
     def tokens(self, transcripts: tuple[Transcript, ...]) -> Tokens: ...
     def available(self, seat: Seat) -> Missing | None: ...

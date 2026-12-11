@@ -45,6 +45,23 @@ changes. A hidden tab gets no changes, and shows "Loading ..." when you show it 
 **Building** or **Checks and review** shows the newest commit of its branch and its age:
 `a1b2c3d · 2m 05s ago`.
 
+### The plan limit
+
+When a task session stops at the usage limit of your Claude plan, the task stays in that session.
+The card and the header of the task show "waits for the plan limit since 15:10, next try 15:25".
+This is not a row of "Waits for you", and the Inbox gets no note.
+
+While a session waits, Lem opens no session by itself, for a task of any repository on your Mac.
+A queued task, a wake of a task with no session, a fresh session after a stop, a new session after
+an update of Lem and the night wait too. A task that you open with `/lem` opens as usual.
+
+Every 15 minutes, the server sends the message `lem: <task> limit` to one waiting session. When
+another Claude Code session on your Mac gets a reply from the same model, the server sends the
+message at once. When the turn after the message ends with no error, the server sends the
+message to each other session that waits for that model. Each task then continues in its own
+session. The message wakes a session only with the `StopFailure` hook of the
+[mailbox chat](install.md#the-stopfailure-hook).
+
 ## The views
 
 - **Tasks** (`T`): who acts next? One column for each actor. A line under the name of a column

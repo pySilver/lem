@@ -147,15 +147,19 @@ MAILBOX = Tool(
     need=REQUIRED,
     used_for=(
         "the wake-up of a task's idle session by the board's server (a merge, a conflict, "
-        "its turn in the queue) rests on its waiter, the owner's hook; and the messages "
-        "between the defender and the reviewer of a plan talk"
+        "its turn in the queue, the end of the plan limit a pane waited for) rests on its "
+        "waiter, the owner's hook; and the messages between the defender and the reviewer "
+        "of a plan talk"
     ),
     without_it=(
         "an idle task session never hears a merge or a conflict, and the two agents of a "
         "plan talk cannot talk without mailbox-chat.py on PATH. The owner installs "
         "agterm's two-agent mailbox chat recipe and adds the command hook "
-        "`mailbox-chat.py claude-hook` with `asyncRewake: true` to SessionStart, Stop "
-        "and UserPromptSubmit in the Claude Code user settings. Leave hooks enabled."
+        "`mailbox-chat.py claude-hook` with `asyncRewake: true` to SessionStart, Stop, "
+        "StopFailure and UserPromptSubmit in the Claude Code user settings; the row's "
+        "detail gives the block of each event that lacks it. A turn that ended on an API "
+        "error runs only StopFailure, so without that entry a pane that waits for the plan "
+        "limit never wakes. Leave hooks enabled."
     ),
     program="mailbox-chat.py",
     probe=(),

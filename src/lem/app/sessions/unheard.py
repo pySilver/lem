@@ -37,7 +37,12 @@ class Unheard(Frozen, frozen=True, kw_only=True):
 def unheard_of(
     here: Here, slug: str, session: str, signs: Read, now: datetime
 ) -> Unheard | None:
-    """How the newest wake of the session went unanswered, or None."""
+    """How the newest wake of the session went unanswered, or None; None while its newest turn
+    is the plan limit, since a wake waits with the session until the limit ends. The plan
+    limit's own line, `lem: SLUG limit`, is no wake: its act is `tried`, which `newest_wake`
+    does not read."""
+    if signs.limit is not None:
+        return None
     wake = newest_wake(here, slug, session)
     if wake is None or wake.why == "status":
         return None

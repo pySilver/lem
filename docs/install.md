@@ -77,6 +77,33 @@ the task's thread, which shows over the session
 from `localhost`, a `.local` host or an IP address. When your Plannotator config sets `urlHost`,
 `lem doctor` warns: remove `urlHost`, then run `plannotator inbox restart`.
 
+#### The StopFailure hook
+
+The mailbox chat wakes a task session through its hook in your Claude Code user settings,
+`~/.claude/settings.json`. Lem needs this hook on the `StopFailure` event too. A turn that ends on
+an error, such as the usage limit of your Claude plan, runs only the `StopFailure` hooks. Without
+this entry, a session that [waits for the plan limit](board.md#the-plan-limit) does not wake.
+`lem doctor` fails until the entry is there, and gives the block to add under `hooks`. Lem does
+not change this file.
+
+```json
+{
+  "StopFailure": [
+    {
+      "hooks": [
+        {
+          "type": "command",
+          "command": "mailbox-chat.py claude-hook",
+          "timeout": 2000000,
+          "asyncRewake": true,
+          "rewakeSummary": "chat received"
+        }
+      ]
+    }
+  ]
+}
+```
+
 ### Recommended
 
 - [Codex](https://github.com/openai/codex) for a second model family. It reviews the larger

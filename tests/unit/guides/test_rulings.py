@@ -429,7 +429,7 @@ def test_the_load_gate_holds_a_tasks_test_runs_by_the_ruling_of_2026_11_30() -> 
     )
 
 
-def test_the_rulings_say_the_scan_is_the_one_read_across_repositories_and_files_what_comes_back() -> (
+def test_the_rulings_say_only_the_scan_and_the_plan_limit_cross_repositories_and_the_scan_files_what_comes_back() -> (
     None
 ):
     one = bullet_of("- **One Lem for one repository")
@@ -437,8 +437,12 @@ def test_the_rulings_say_the_scan_is_the_one_read_across_repositories_and_files_
         '"lem should work per project and I want it also run a global cross-project'
         ' (singleton) scan too"' in one
     )
-    assert "`/lem scan` is Lem's one read across repositories" in one
-    assert one.endswith("(2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07)")
+    assert (
+        "across the repositories of the Mac, only the scan and the wait for the plan limit"
+        in one
+    )
+    assert "reads only the time and the model of the newest replies" in one
+    assert one.endswith("(2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07, 2026-12-11)")
     scan = bullet_of(
         "- **The scan across repositories files a finding only when it comes back"
     )
