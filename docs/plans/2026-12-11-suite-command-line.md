@@ -113,8 +113,13 @@ The rules of every task:
      on standard output; a leaf that raises a refusal exits 1 with an envelope whose refusal has
      its code, why and fix; a leaf that raises any other error exits 3 with one line, and the log
      of a home in `tmp_path` holds its traceback; a leaf that returns an envelope with a refusal
-     exits 1, one with a fault exits 3, and one that says "not ok" with neither exits 3, each
-     with the envelope it returned on standard output where it has one (C203's "never exits 0",
+     exits 1 and one with a fault exits 3, each with the envelope it returned as the one envelope
+     on standard output; and a leaf that returns one that says "not ok" with neither exits 3 as
+     a fault of Lem, the same three things as the raised error's case: standard output holds one
+     envelope, Lem's own, with a `fault` and no `refusal` (never the returned one, and never two),
+     the fault's `log` names the `lem.log` of the home in `tmp_path`, and that file holds a
+     traceback. So a repair that prints `{"ok":false}` and returns 3 with no log goes red
+     (C203's "never exits 0",
      tests first for task 2: these three cases, with the ids `C203-returned-refusal`,
      `C203-returned-fault` and `C203-returned-not-ok` that criterion 1's test line names, are
      red on the base); `lem version` prints one
