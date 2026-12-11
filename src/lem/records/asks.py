@@ -115,8 +115,9 @@ class Ask(Frozen, frozen=True, kw_only=True):
     of the task's folder its message attaches, and the withdrawal decided before the Inbox took
     it, which its receipt puts due (`held_withdrawal`); and whether it reached the owner's
     Inbox, with a question that waited there, after his own yes to the task's criteria, and is
-    no criteria's ask (`after_yes`, written by its receipt, `model/asks/kept.py`), so that the
-    weekly digest counts its wait even after the prune cleared the criteria; and where it waits
+    no criteria's ask and no talk's page (`after_yes`, written by its receipt,
+    `model/asks/kept.py`), so that the weekly digest counts its wait even after the prune
+    cleared the criteria; and where it waits
     (`place`, `model/asks/place.py`): `session` for a line or the criteria of a talk, which nothing
     sends, and `inbox` for every other, which is each ask of the release before; and the number of
     the criterion's change it is about (`change`): the change it asks the owner to confirm
