@@ -287,8 +287,10 @@ is read from the response the stream builds, or from a run whose interval the te
    that workspace's problem, where the board shows it. The traceback stays where it is today:
    after every workspace is looked at and reported, `cycle` raises the first error that is not a
    `Fault`, a `Refusal` or an `OSError`, and `src/lem/board/turns.py:kept_up` logs it at error
-   level once in `TRACE_EVERY`, as it does today; `problem_of` logs nothing at debug level, which
-   the server's log does not show (decision 16 of the record, after task 3). The failure it prevents: one workspace's
+   level once in `TRACE_EVERY`, as it does today (decision 16 of the record, after task 3).
+   `problem_of` still logs the traceback at debug level, which the server's log does not show:
+   ruff's BLE001 takes a catch of any `Exception` only beside a re-raise or a log with its
+   traceback, and the gates take no suppression (the repair's choice). The failure it prevents: one workspace's
    error that is not a `Fault`, a `Refusal` or an `OSError` ends the cycle, and every workspace
    after it gets no Inbox look, so the owner's answers in their threads are not taken. The input:
    such an error from one workspace's `workspace.tick`, a defect of Lem's code on one record of
