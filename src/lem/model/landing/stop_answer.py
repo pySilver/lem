@@ -46,6 +46,7 @@ if TYPE_CHECKING:
     from lem.records.base import Moment, Sha
     from lem.records.landing.record import StopWord
     from lem.records.landing.review import Filed, Reviewed
+    from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
 
 REPAIRED = (
@@ -118,11 +119,19 @@ def answered(record: Record, answer: StopAnswer, line: str) -> Record:
     )
 
 
-def repaired(record: Record, number: int, now: Moment, *, manual: Paths = ()) -> Record:
+def repaired(
+    record: Record,
+    number: int,
+    now: Moment,
+    *,
+    manual: Paths = (),
+    proof: OwnerWord | None = None,
+) -> Record:
     """The record with the owner's "repair once more" to the stop of round `number` at `now`,
-    the stop's hold lifted, and no place of a must-fix of that round, which a merge answer
-    that the push refused filed as an item: the fix builder removes the item of each must-fix
-    it fixes, including an item a builder committed after a hook refusal (`manual`)."""
+    with the proof of his word that the answer took, the stop's hold lifted, and no place of a
+    must-fix of that round, which a merge answer that the push refused filed as an item: the
+    fix builder removes the item of each must-fix it fixes, including an item a builder
+    committed after a hook refusal (`manual`)."""
     landing = record.landing or Landing()
     ids = must_ids(landing, number)
     kept = tuple(one for one in landing.filed if one.finding not in ids)
@@ -131,6 +140,7 @@ def repaired(record: Record, number: int, now: Moment, *, manual: Paths = ()) ->
         answer="repair",
         at=now,
         kept_paths=repair_items(landing, number, kept, manual),
+        proof=proof,
     )
     filed = replace(record, landing=replace(landing, filed=kept))
     return answered(filed, answer, REPAIRED.format(number))
@@ -157,13 +167,20 @@ def must_ids(landing: Landing, number: int) -> frozenset[str]:
     return frozenset(one.id for one in stop_merged.to_file(review))
 
 
-def merged(record: Record, number: int, now: Moment, tip: Sha) -> Record:
+def merged(
+    record: Record,
+    number: int,
+    now: Moment,
+    tip: Sha,
+    proof: OwnerWord | None = None,
+) -> Record:
     """The record with the owner's "merge with the findings filed" to the stop of round
-    `number` at `now`, with the tip it pushed, the criteria's contract mark of now, his word of
-    now that he reviews the task and the number of those words on record, the key of each reason
-    on the list of the round (`stop_list.keys`), and the stop's hold lifted; its caller filed,
-    committed and pushed each item first, and that push wrote Lem's own mark of a task that runs
-    without him (`propose_push.recorded`), so his answer has seen it."""
+    `number` at `now`, with the proof of his word that the answer took, which the grant of his
+    approval copies (`stop_grant.granted`), the tip it pushed, the criteria's contract mark of
+    now, his word of now that he reviews the task and the number of those words on record, the
+    key of each reason on the list of the round (`stop_list.keys`), and the stop's hold lifted;
+    its caller filed, committed and pushed each item first, and that push wrote Lem's own mark
+    of a task that runs without him (`propose_push.recorded`), so his answer has seen it."""
     answer = StopAnswer(
         round=number,
         answer="merge",
@@ -173,6 +190,7 @@ def merged(record: Record, number: int, now: Moment, tip: Sha) -> Record:
         review_seen=record.task.owner_review,
         listed=stop_list.keys(record.landing or Landing(), number),
         review_count=marks.reviews(record.task),
+        proof=proof,
     )
     return answered(record, answer, MERGED.format(number, tip[:9]))
 

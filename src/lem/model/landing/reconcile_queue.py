@@ -12,11 +12,13 @@ from lem.records.landing.record import Landing
 if TYPE_CHECKING:
     from lem.model.landing.world import PullSeen, World
     from lem.records.landing.merge import MergeIntent, Merger, Via
+    from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
 
 
 def accepted(intent: MergeIntent, queue: str) -> MergeAccepted:
-    """Keep the call's identity when GitHub takes the merge."""
+    """Keep the call's identity when GitHub takes the merge, with the owner's word it goes
+    on."""
     return MergeAccepted(
         tip=intent.tip,
         at=intent.at,
@@ -24,6 +26,7 @@ def accepted(intent: MergeIntent, queue: str) -> MergeAccepted:
         by=intent.by,
         via=intent.via,
         queue_before=intent.queue_before,
+        proof=intent.proof,
     )
 
 
@@ -79,6 +82,15 @@ def author(landing: Landing, pull: PullSeen) -> tuple[Merger, Via]:
     return "owner", "github"
 
 
+def word_of(landing: Landing, pull: PullSeen) -> OwnerWord | None:
+    """The owner's word of the recorded call whose exact head the forge merged, as `author`
+    attributes the merge; None for any other merge."""
+    call = landing.intent or landing.accepted
+    if call is not None and call.tip == pull.merged_head:
+        return call.proof
+    return None
+
+
 def intent_pending(landing: Landing, pull: PullSeen | None) -> Due | None:
     """A lost reply needs its queue result or the owner's check of GitHub."""
     intent = landing.intent
@@ -110,5 +122,6 @@ def answer(
         f"a merge call for {intent.tip} went out at {stamp}, and GitHub shows {url} open: "
         "the call may not have reached it, and no new call goes unasked",
         f"the owner checks {url} on GitHub; when it is not merged there, his word merges it: "
-        f"lem land merge {slug} --by owner --tip {intent.tip} --checked {stamp}",
+        f"lem land merge {slug} --by owner --tip {intent.tip} --checked {stamp}, with his "
+        "word after his check, --typed SENTENCE or --reply ID",
     )

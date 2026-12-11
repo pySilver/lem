@@ -2072,6 +2072,16 @@
               "value": true,
               "required": true,
               "type": "int"
+            },
+            "--typed": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
@@ -2308,6 +2318,16 @@
               "required": false
             },
             "--checked": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--typed": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
               "aliases": [],
               "value": true,
               "required": false

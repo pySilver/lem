@@ -59,7 +59,8 @@ def refused(context: Context, record: Record, found: Refused) -> Refusal:
         f"lem land start {slug}"
         if conflict_kept.conflicting(found)
         else f"it waits for the owner as open: he acts on GitHub, then lem land merge {slug} "
-        f"--by owner --tip {found.tip}"
+        f"--by owner --tip {found.tip} with his word after it, --typed SENTENCE or "
+        "--reply ID"
     )
     return Refusal(
         "github", f"GitHub refused the merge of {found.tip}: {found.line}", fix
