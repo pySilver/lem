@@ -229,8 +229,11 @@ level do today; a measure of their time is the full run's, not this part's (deci
    keeps its one form, the `- no test:` line, since a criterion with a test line and a `- no
    test:` line is refused (`refused` of `src/lem/model/criteria/read.py`) and a test line over the
    ten tests is refused for the nine that pass on the base. The line's reason then names that
-   screen's test as the one that fails on the base and passes after the fix, and the report gives
-   its run on the base commit (its `FAILED` and `E` lines) beside the red runs of the other nine.
+   screen's test as the one that failed on the branch before the fix and passes after it, and the
+   proof is the tester's run 2 report line of that failure, at the screen's own assertion, beside
+   the red runs of the other nine. No run on the base is cited: there a test that reads an
+   attribute of task 3 stops at that attribute, a failure of setup that proves nothing (rule 1 of
+   the tester's "The rules of a test").
 2. **The tester writes the tests, and one builder adds only the data attributes they read.**
    Builders write code only (rule 3 of `agents/lem-builder.md`), and the tester writes the tests
    of tasks marked "tests after" in its run 2 (`stages/build.md`, step 4); so tasks 1 and 2 are
