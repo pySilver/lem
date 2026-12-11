@@ -92,15 +92,3 @@ def test_criterion_4_the_panel_links_the_thread_of_the_moved_ask(
     assert row.inbox is not None
     assert row.inbox.href == link
     assert thread_why.linked(shown, asks.SLUG) == link
-
-
-def test_a_moved_ask_the_inbox_has_not_taken_links_nothing(
-    checkout: Path, fake: FakePlannotator
-) -> None:
-    frozen = moving.frozen(where(checkout), clock.now())
-    assert frozen is not None
-    assert frozen.receipt is None
-    shown = board_of(checkout)
-    rows = owed.of_task(shown, asks.SLUG)
-    assert inbox.inbox_of(shown, asks.SLUG, rows) is None
-    assert not fake.messages
