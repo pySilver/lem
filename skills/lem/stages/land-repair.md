@@ -7,11 +7,10 @@ it, take the step of `stages/land.md` that `lem land next SLUG` names.
 
 A commit on origin's task branch that Lem did not push (a teammate's suggestion on the pull request)
 stops the step (`teammate`), with each such commit named. Nothing is pushed over it: the refusal
-names the `git pull --rebase` that brings it into the task's worktree. Run it in its safe form,
-`git -C WORKTREE fetch origin`, then `git -C WORKTREE rebase --no-update-refs origin/BRANCH`,
-`BRANCH` the task's branch: with git's `rebase.updateRefs` on, a rebase moves each other branch
-that points into the task's commits, `git pull` takes no `--no-update-refs`, and Lem refuses a
-pull that rebases there. A feature's `git pull --no-rebase` runs as the refusal names it. After it,
+names the commands that bring it into the task's worktree: `git -C WORKTREE fetch origin`, then
+`git -C WORKTREE rebase --no-update-refs origin/BRANCH`, `BRANCH` the task's branch, since with
+git's `rebase.updateRefs` on, a plain rebase moves each other branch that points into the task's
+commits; for a feature's branch, `git -C WORKTREE pull --no-rebase origin BRANCH`. After it,
 `lem land next SLUG` names the step, and the commit is then part of the change, with its checks and
 a read. `propose` asks the same before its push.
 

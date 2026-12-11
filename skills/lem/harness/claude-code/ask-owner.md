@@ -261,11 +261,10 @@ it records nothing, as below.
 **His words that Lem could not read.** His words for a `:::question` or a `:::question-multi`,
 with no pick, under "Other" or beside his pick on a changed criterion's Yes or No, record
 nothing: `took` names each in `unread`, his words and the line that takes them, `lem ask took SLUG
---typed "HIS WORDS" --question ASK/N --reply REPLY_ID` (with no `--reply` from a page). The line
-holds his words, ready for the shell; for his words outside "Other" on a question that waits, it
-holds `LABEL` in their place. With `--reply`, his reply is the proof. From a page the line has
-none, and words he wrote on a page are no sentence typed here: Lem refuses it, so ask him the
-question here and take the sentence he types.
+--typed "HIS WORDS" --question ASK/N --reply REPLY_ID`, or from a page `--from-page` in place of
+`--reply REPLY_ID`. The line holds his words, ready for the shell; for his words outside "Other" on
+a question that waits, it holds `LABEL` in their place. Its last flag is the proof of his word:
+his reply, or his words that Lem kept on the question from the page.
 
 A question that no longer waits says so in its `why`: "answered before", with the answer on record
 and where it came from, or "withdrawn", no longer asked, with no answer. Run its line as it is:

@@ -140,8 +140,8 @@ request says when the merge review carries. It names each file Lem built again.
 
 ## A commit of a teammate
 
-Lem never pushes over a commit that it did not push: it stops and names the `git pull --rebase`
-that brings it in. Then the commit gets the checks and a read.
+Lem never pushes over a commit that it did not push: it stops and names the `git fetch` and the
+`git rebase --no-update-refs` that bring it in. Then the commit gets the checks and a read.
 
 ## Stop a task
 

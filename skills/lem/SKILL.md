@@ -240,8 +240,10 @@ background and a wake-up from the board's server.
   refusal of it, the stop, the breaker, the ask): his word from before does not count, and the
   question to him says so. A session that holds a task proves only an act of that task. Two
   exceptions: a decision on no breaker takes any sentence of his in the session, and a merge run
-  from a session that holds no task takes his standing word typed there before. A decision on no
-  breaker takes `--typed` only. With no proof that holds, the refusal says what Lem searched: ask
+  from a session that holds no task takes his standing word typed there before. With `--reply`, a
+  decision's `--chose` is the option he picked, as its label says: on a breaker, its question; on
+  no breaker, the ask of the task whose message his reply answers. His answer on Lem's page proves
+  no decision: ask him to type it in the session. With no proof that holds, the refusal says what Lem searched: ask
   him, and wait for his answer. Lem keeps his words, and the pull request shows them with their
   time. Only the session runs a command in his name, and Lem refuses a builder's, also with his
   words. What Lem does by its own rule takes no proof: `--by lem`, `--by merger`, `--standing`,
