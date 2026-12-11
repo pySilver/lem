@@ -199,7 +199,7 @@ def test_a_hook_of_lems_plugin_counts_only_trusted_and_on(
         ("codex/gpt-6.2-astra:high", (), "required"),
     ],
 )
-def test_a_codex_builder_needs_the_program_and_the_rule_required_unless_a_stand_in_can_start(
+def test_a_codex_builder_needs_the_rule_always_and_the_program_unless_a_stand_in_can_start(
     tmp_path: Path, *, fallback: str | bool, programs: tuple[str, ...], need: str
 ) -> None:
     stage = Stage(tmp_path)
@@ -211,6 +211,6 @@ def test_a_codex_builder_needs_the_program_and_the_rule_required_unless_a_stand_
         name: part_need
         for name, part_need, _ in active.parts(look, (*TOOL_PARTS, *MACHINE_PARTS))
     }
-    assert (needs["codex"], needs["lem rule for Codex"]) == (need, need)
+    assert (needs["codex"], needs["lem rule for Codex"]) == (need, "required")
     assert {"Lem for Codex", "Lem for Codex hooks"}.isdisjoint(needs)
     assert [row.name for row in gathered(look) if row.name.startswith("Codex")] == []

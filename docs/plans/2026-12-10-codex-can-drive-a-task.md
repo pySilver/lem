@@ -286,7 +286,9 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      (`src/lem/app/sessions/seats.py`), the function that decides the stand-in at the seat's
      failure, names one, and that stand-in's own program is on the machine. So `fallback = false`
      makes a Codex planner's rows required, and so does a Codex fallback on a Mac with no `codex`
-     (the ladder's pick on question 11). Each missing row carries one command to copy; Lem writes none of these files.
+     (the ladder's pick on question 11). The `lem` rule's row is required whatever the fallback
+     (decision 26): a missing rule is none of the seat errors, so no stand-in starts, and the Codex
+     seat's `lem fence` is refused. Each missing row carries one command to copy; Lem writes none of these files.
    - A Claude Code row (the program, the plugin, its hooks, Lem's agents, the page explainer
      skill) is required only when a seat names Claude.
    - With no seat named and no `claude` program, the row says that the default seats name Claude

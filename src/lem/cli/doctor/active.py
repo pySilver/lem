@@ -6,11 +6,15 @@ come as `tool_parts.py` and `machine_parts.py` list them. A seat on Codex adds t
 a Codex lead, planner or worker, each of which runs `lem`, the developer's rule that lets Codex
 run it; a Codex lead or planner, which run in an agterm pane, Lem's plugin for Codex with each of
 its hooks, its Inbox tools and its skills; and a Codex lead, planner or reviewer, which get pane
-mail, the Codex side of the mailbox recipe. A Codex worker, merge agent or expert alone adds the
-program only: `codex exec` starts it with plugins and hooks off. A Claude Code row comes only
+mail, the Codex side of the mailbox recipe. A Codex merge agent or expert alone adds the program
+only, and a Codex worker the program and the rule: `codex exec` starts them with plugins and hooks
+off. A Claude Code row comes only
 while a seat names Claude, and the rows of a Claude Code session go when the task's session runs
-on Codex. Each row is required unless a stand-in covers every seat that needs it. A settings
-file whose seats do not read is a row of its own, and every other row still comes.
+on Codex. Each row is required unless a stand-in covers every seat that needs it, but for the
+rule that lets Codex run `lem`: a missing rule is none of the errors at which a stand-in takes the
+seat, so the Codex seat starts and its `lem` is refused, and the rule is required whatever the
+fallback. A settings file whose seats do not read is a row of its own, and every other row still
+comes.
 """
 
 from functools import partial
@@ -123,9 +127,8 @@ def codex_parts(part: Part, needs: seated.Needs) -> Iterator[Part]:
         yield part
         return
     yield (CODEX, need, partial(codex.program, need=need))
-    runs_lem = needs.need(CODEX, seated.RUNS_LEM)
-    if runs_lem is not None:
-        yield (codex_rule.NAME, runs_lem, partial(codex_rule.rule_row, need=runs_lem))
+    if needs.need(CODEX, seated.RUNS_LEM) is not None:
+        yield (codex_rule.NAME, REQUIRED, partial(codex_rule.rule_row, need=REQUIRED))
     in_a_pane = needs.need(CODEX, seated.IN_A_PANE)
     if in_a_pane is not None:
         yield (

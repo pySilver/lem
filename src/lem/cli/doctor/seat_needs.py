@@ -6,7 +6,8 @@ A part is required while one seat that needs it has no stand-in that can start o
 fallback runs on another agent, whose own program is on the PATH. A fallback on the same agent
 meets the same missing part, and the task's session has no stand-in at all. A part whose every
 seat a stand-in covers is recommended; a part no seat needs has no row. The experts and the
-fallback are seats a task can do without, so their agent alone is only recommended.
+fallback are seats a task can do without, so their agent alone is only recommended. The rule
+that lets Codex run `lem` is required whatever the stand-in (`active.py`).
 """
 
 from typing import TYPE_CHECKING, Literal, get_args
