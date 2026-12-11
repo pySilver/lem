@@ -286,3 +286,26 @@ def test_a_skill_a_codex_session_lacks_has_codex_install_line_and_no_claude_line
     for row in (revmux, backlog):
         assert not row.found
         assert "claude" not in f"{row.line} {row.without_it}".lower()
+
+
+@pytest.mark.parametrize(
+    ("row_name", "installs"),
+    [
+        ("mailbox-chat skill", "-o ~/.agents/skills/mailbox-chat/SKILL.md"),
+        (
+            "plannotator-visual-explainer skill",
+            "--global --agent codex --skill plannotator-visual-explainer --yes",
+        ),
+    ],
+)
+def test_a_codex_session_lacking_the_mailbox_or_explainer_skill_gets_codex_install_line(
+    tmp_path: Path, *, row_name: str, installs: str
+) -> None:
+    stage = Stage(tmp_path)
+    codex_listing(stage, {})
+    checkout = seated(stage, {"session": CODEX_SEAT})
+    row = named(gathered(looking(stage, checkout, hooks())), row_name)
+    assert not row.found
+    assert row.line is not None
+    assert installs in row.line
+    assert "claude" not in f"{row.line} {row.without_it}".lower()

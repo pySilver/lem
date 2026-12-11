@@ -9,10 +9,11 @@ are made with it (the owner, 2026-12-07: "thats hard requirement for now, not op
 fixes of the program, the Inbox and the skill name the same commands as `docs/install.md`: the
 install line of Plannotator's own install script, `plannotator update`, a bare `plannotator
 inbox`, which opens the Inbox's window and turns it on (`plannotator inbox --help`, 0.29.17), and
-the one line that installs the skill for Claude Code. The fix of the tailnet address names the
-Inbox's own switch, `plannotator inbox --tailscale`. An Inbox whose address agterm does not load
-(plain http to a host that is not local, as `plannotator.localhost` from `urlHost` in the owner's
-Plannotator config) still takes every question, so its row says so with the fix in words
+the one line that installs the skill for Claude Code, or for Codex in a task's session on Codex.
+The fix of the tailnet address names the Inbox's own switch, `plannotator inbox --tailscale`. An
+Inbox whose address agterm does not load (plain http to a host that is not local, as
+`plannotator.localhost` from `urlHost` in the owner's Plannotator config) still takes every
+question, so its row says so with the fix in words
 (`BLOCKED`), and fails nothing: Lem changes no file of Plannotator's.
 """
 
@@ -34,6 +35,14 @@ SKILL_NAME = EXPLAINER
 # claude-code` links it into ~/.claude/skills, where Claude Code reads it.
 ADD_SKILL = (
     "npx skills add backnotprop/plannotator/apps/skills/extra --global --agent claude-code "
+    f"--skill {SKILL_NAME} --yes"
+)
+# The same install for Codex: Plannotator's install script gives `npx skills add
+# backnotprop/plannotator/apps/skills/extra --global`, which asks for the agents (its install.sh,
+# read 2026-12-11), and the skills tool keeps a skill of `--agent codex` with `--global`
+# in ~/.agents/skills, where Codex reads it (1.10.1, its docs/agents.md, read 2026-12-11).
+ADD_SKILL_CODEX = (
+    "npx skills add backnotprop/plannotator/apps/skills/extra --global --agent codex "
     f"--skill {SKILL_NAME} --yes"
 )
 
@@ -119,4 +128,9 @@ ADD_IT = (
     "Claude Code does not load the skill, and a task stops before each page that needs it: the "
     "line installs it into ~/.agents/skills and links it into ~/.claude/skills, where Claude "
     "Code reads it"
+)
+ADD_IT_CODEX = (
+    "Codex does not load the skill, and a task stops before each page that needs it: the "
+    "owner installs it with the line of this row into ~/.agents/skills, where Codex reads it, "
+    "or turns it on in Codex where it is installed and off"
 )

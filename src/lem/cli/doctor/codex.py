@@ -69,8 +69,8 @@ def skill(look: Look, name: str, need: Need) -> Row:
             plannotator_words.EXPLAINER,
             found=folder is not None,
             detail=folder,
-            without_it="the owner installs or enables the explainer skill in Codex",
-            line=None,
+            without_it=plannotator_words.ADD_IT_CODEX,
+            line=None if folder else plannotator_words.ADD_SKILL_CODEX,
         )
     words = skill_words.BY_NAME.get(name)
     line = words.codex_line if words else None

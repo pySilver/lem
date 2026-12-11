@@ -36,6 +36,14 @@ BACKLOG_CODEX = (
     "https://raw.githubusercontent.com/umputun/agterm/master/cookbook/backlog-picker/SKILL.md "
     "-o ~/.agents/skills/backlog/SKILL.md"
 )
+# The mailbox recipe's README copies its SKILL-codex.md to ~/.codex/skills/mailbox-chat/SKILL.md
+# (step 2 of its Setup, last changed 2026-11-29, read on 2026-12-11); the copy goes to
+# ~/.agents/skills, as for the backlog, since Codex's source calls ~/.codex/skills deprecated.
+MAILBOX_CODEX = (
+    "mkdir -p ~/.agents/skills/mailbox-chat && curl -fsSL "
+    "https://raw.githubusercontent.com/umputun/agterm/master/cookbook/two-agent-mailbox-chat/"
+    "SKILL-codex.md -o ~/.agents/skills/mailbox-chat/SKILL.md"
+)
 
 
 class Skill(msgspec.Struct, frozen=True, kw_only=True):
@@ -91,6 +99,8 @@ MAILBOX = Skill(
         "cookbook installs the skill"
     ),
     recipe=MAILBOX_RECIPE,
+    codex_line=MAILBOX_CODEX,
+    codex_guide=MAILBOX_RECIPE,
 )
 # Each skill by its name, for the row of a task's session on Codex.
 BY_NAME: Mapping[str, Skill] = MappingProxyType(
