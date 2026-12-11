@@ -18,7 +18,6 @@ from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-from lem.records.owner_word import OwnerWord
 from lem.records.sessions import SessionLine
 from lem.store import places
 
@@ -27,6 +26,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.owner.word import Act
+    from lem.records.owner_word import OwnerWord
 
 SESSION = "5f0c1e9a-7b2d-4c3e-9a1f-0d2b3c4e5f60"
 # How Claude Code writes a record's moment.
@@ -112,7 +112,11 @@ def line_of(line: SessionLine) -> object:
 
 
 def heard(act: Act) -> OwnerWord:
-    """The owner's word for `act`, typed a minute after Lem put it to him, as Lem keeps it."""
+    """The owner's word for `act`, typed a minute after Lem put it to him, as Lem keeps it. The
+    record is imported here, so that a file that imports this one starts on a commit without
+    it."""
+    from lem.records.owner_word import OwnerWord
+
     return OwnerWord(
         source="typed",
         quote=SAID,
