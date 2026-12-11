@@ -11,8 +11,8 @@ lock, before an intent goes on record, nor a tip that an earlier read called the
 (`kept_read.called`).
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
-of this one goes (`merge_front.py`), whoever asks; the owner's own word refused for it stands,
-as his approval in the line. `branch.history` squashes the branch into one commit, or lands its
+of this one goes (`merge_front.py`), whoever asks, and its next step is the wait that names that
+task; the owner's own word refused for it stands, as his approval in the line. `branch.history` squashes the branch into one commit, or lands its
 own commits (a rebase on the forge). A feature is the owner's to merge, as one squashed commit,
 and not while an open pull request goes into its branch (`feature.py`).
 """
@@ -137,7 +137,30 @@ def due(record: Record, world: World) -> Due:
     board's server carries out, or the owner's word; in place of his word, in a careful change,
     the gap a builder closes that a read names when nothing but its call makes him merge
     (`merge_gap.py`), and the wait while its builder works. The gap is the one the read that
-    counts names: the read that covers origin's base, else the read kept there."""
+    counts names: the read that covers origin's base, else the read kept there. While another
+    task holds the front of the merge line, for which `decide` refuses every merge, the wait
+    that names that task (`front_wait`) comes in place of each merge; the gap and its builder's
+    wait stay as they are, since the gap's builder reads no base."""
+    found = lined(record, world)
+    if found.step != STEP:
+        return found
+    return front_wait(record, world) or found
+
+
+def front_wait(record: Record, world: World) -> Due | None:
+    """The wait of this task's merge while another task holds the front of the merge line, in
+    the words of the merge's refusal for it (`merge_front.refusal`), which name that task and
+    say whether the owner's approval stands; None while no other task holds it."""
+    standing = merge_approval.stands(record, world).standing is not None
+    refused = front_refusal(record, world, stands=standing)
+    if refused is None:
+        return None
+    return Due(step="wait", why=f"{refused.why}; {refused.fix}")
+
+
+def lined(record: Record, world: World) -> Due:
+    """The merge step of `due`, or the gap and its builder's wait, as if no other task held
+    the front of the merge line."""
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")
