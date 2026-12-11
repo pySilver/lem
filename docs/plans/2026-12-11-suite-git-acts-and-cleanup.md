@@ -14,7 +14,7 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 1. Each kept row of area 3 (C047 to C062, and X057) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a real push with a lease is refused when origin moved, and origin keeps the other commit, and that test goes red when the push drops its lease.
    - no test: most tests of this part check behavior the base commit has already, so they pass on the base too (decision 1); the proof of each row is a mutation run of one node that goes red when the row's rule breaks, named in the builders' reports and in the task's report
 2. Every push of Lem, including the push of a feature sync and of a feature split, obeys the protected-branch list, and a push to a protected branch pushes nothing and says why.
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_protected_feature_push.py::test_a_protected_feature_branch_receives_no_push` in `tests/contract/test_protected_feature_push.py`
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_protected_feature_push.py::test_a_protected_branch_receives_no_push` in `tests/contract/test_protected_feature_push.py`
 
 ## How it works
 
@@ -112,10 +112,12 @@ none of them is a kept test (decision 4).
    on that path, `src/lem/app/landing/merged.py: followed`, then writes its "did not follow" line
    for that checkout, as for every other refusal; `src/lem/app/tasks/sync_tip.py: brought` returns
    before the fast-forward when the worktree holds origin's tip, so the sync does not change. Tests:
-   `tests/contract/test_protected_feature_push.py` with the case of criterion 2 (the candidate's
-   first case, the split and the sync as its two rows, and its second case with its proposal row
-   only, the delete row left out by decision 3; the candidate's line in `propose_push.sent` is
-   taken by hand, since its commit conflicts in that file), and
+   `tests/contract/test_protected_feature_push.py` with the case of criterion 2, one table test
+   `test_a_protected_branch_receives_no_push` of three rows: the split and the sync (the
+   candidate's first case) and the landing's push (the proposal row of the candidate's second
+   case, its delete row left out by decision 3), so that criterion 2's test line selects all
+   three; the candidate's line in `propose_push.sent` is taken by hand, since its commit
+   conflicts in that file), and
    a contract table test of C058 over the real adapter: another branch, a detached head, a local
    commit, and a diverged history are each refused, with the head and the files as they were. Both
    are red on the base commit; a builder shows that once, then the mutation runs. Files: the
@@ -257,7 +259,12 @@ The list, numbered as the reviewer gave it:
    - the reviewer's: a check that leaves no edit of `branch.protected` without a cutoff, and a
      criterion 2 test line that selects the landing's case too (cite: `Rewrite.push`,
      `Rewrite.on_origin`, the test line of criterion 2).
-   `stages/plan.md`, step 5, takes it; its decision is below.
+   `stages/plan.md`, step 5, took it: the gate's judge answered "cheap" (no ruling says when Lem
+   reads the list; the options differ only when the owner protects a running task's branch
+   during one step; a move of one check and one test row reverses it), so the kept option stands,
+   logged as decision 7 `--by gate`: a check just before each of the three pushes, with the
+   cutoff written into Decision 2, and criterion 2's test line on one table test of the three
+   pushes.
 2. **Two builders' mutation runs share one worktree** (tasks 3 and 5, "Tasks"). Settled: the five
    tasks run one after another (c58e01f04). Settled by the two, not checked by the review.
 3. **C061's cases did not reach the rule of `sync_tip.brought`** (task 4). Settled: four inputs
@@ -320,9 +327,11 @@ after the merge it runs at night and before a release only.
    answer (`stop_files.committed`) can run for minutes after that read; Lem names no cutoff for
    `branch.protected` as `world.land_now` does for `branch.land`, and criterion 2 says every push.
    The read is the main checkout's team file (`settings/base.py`), so a settings file that does
-   not read at that moment refuses the push with its fault, and nothing is pushed. Changed in the
-   plan talk (question 1): the plan first left the landing's push out. Undo: the call in
-   `propose_push.sent`.
+   not read at that moment refuses the push with its fault, and nothing is pushed. An edit of
+   `branch.protected` that comes after that read, while the adapter reads origin and git pushes
+   (`Rewrite.push`), counts from the next push. Changed in the plan talk (question 1): the plan
+   first left the landing's push out; the gate settled the rest (decision 7 of the log). Undo:
+   the call in `propose_push.sent`.
 3. **The cleanup gets no new check.** The candidate also reads the settings again before the
    cleanup's deletes; criterion 2 is about pushes, `clean.decide` already refuses a protected
    branch (`src/lem/model/landing/clean.py`), and the review of 2026-12-10 found the cost: settings
