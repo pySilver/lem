@@ -235,7 +235,7 @@ in the task directory.
    reviewer: the close can land between the carrier read in `waking.sent` and `log.reached`, so
    the wake follows the close and still counts; not measured. The defender: that window is one
    agtermctl send inside a window of seconds that was already rare. The ladder's decision is
-   below.
+   under "The ladder's decisions".
 7. **The scan and the retro read his own work as the task's.** Repaired (aea0497c7): they read a
    here transcript only from the here open to the close of the session. Then a design choice.
    The reviewer: a board click after he closes the terminal opens a replacement with no close of
