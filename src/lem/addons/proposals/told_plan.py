@@ -64,6 +64,11 @@ def refuted_paths(state: Path) -> dict[str, str]:
     return recorded
 
 
+def withheld(record: DayRecord, why: str) -> Held:
+    """The record that sends nothing in this run, by its name, with `why`."""
+    return Held(record=f"{record.kind} of {record.date}", why=why)
+
+
 def held_of(record: DayRecord, told: set[int]) -> Held | None:
     """Why the record sends nothing now, a proposal with no verdict yet, or None when it may
     tell its proposals."""
@@ -74,9 +79,7 @@ def held_of(record: DayRecord, told: set[int]) -> Held | None:
     if not waiting:
         return None
     listed = ", ".join(waiting)
-    return Held(
-        record=f"{record.kind} of {record.date}", why=f"no verdict yet on {listed}"
-    )
+    return withheld(record, f"no verdict yet on {listed}")
 
 
 def counted_of(record: DayRecord, sends: list[told_sends.Send]) -> str | None:
@@ -123,9 +126,7 @@ def made_of(
     if numbers or (newest and counted is not None):
         return written(state, record, sends, numbers, counted)
     if newest and not record.proposals:
-        return Held(
-            record=f"{record.kind} of {record.date}", why="it holds no proposal"
-        )
+        return withheld(record, "it holds no proposal")
     return None
 
 
