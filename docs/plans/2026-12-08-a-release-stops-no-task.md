@@ -21,7 +21,7 @@ Size: full, because the change removes the release stop from about 30 commands, 
    3. Its why names the file, the release the task began on, and the place and the value: "Invalid enum value 'together' - at `$.task.mode`".
    4. Its fix names `lem task repair export-notes --file FILE --why WHY`.
 4. The task's session brings a record that does not read to the current form with one command only when no value of it needs a guess about the owner's choices; the command keeps the old file in the task's folder, which git ignores, and logs what it changed, in plain words, as a decision that the pull request lists.
-   1. The record of export-notes is at revision 7 and does not read: its landing holds `"tip": "57b1fc8"`, an abbreviated commit, and this Lem reads only a full commit id.
+   1. The record of export-notes is at revision 7 and does not read: its landing holds `"pushed": "57b1fc8"`, an abbreviated commit, and this Lem reads only a full commit id.
    2. The session reads the full id with `git rev-parse 57b1fc8` and writes `repair.json` with it, the release the task began on, and revision 7.
    3. `lem task repair export-notes --file repair.json --why "the landing's tip was an abbreviated commit; it is now the full id of the same commit"` writes revision 8.
    4. The old file is `task.json.unread-7` in the task's folder, and `lem decisions list export-notes` shows the repair with its why.
