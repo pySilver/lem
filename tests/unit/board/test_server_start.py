@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
-from lem.board import handover, install, listening, replaced, server
+from lem.board import handover, install, listening, opening, replaced, server
 from lem.board.facts import Install
 from lem.kernel import release
 
@@ -180,7 +180,11 @@ def test_the_start_drops_the_variables_of_the_session_that_started_it(
 ) -> None:
     """X094: the server's start, on an environment with the six variables of a session and
     `PATH`, serves with an environment that lost each of the six and kept every other name with
-    its value."""
+    its value. A name of the pattern that the shell of the run holds (agterm's `AGT_WINDOW_ID`,
+    which `tests/conftest.py` does not clear) goes first, by the monkeypatch, which puts it back
+    after the case: the start drops it from `os.environ` itself."""
+    for name in tuple(filter(opening.SESSION.fullmatch, os.environ)):
+        monkeypatch.delenv(name)
     for name, word in SESSION.items():
         monkeypatch.setenv(name, word)
     monkeypatch.setenv("PATH", "/usr/bin:/bin")
