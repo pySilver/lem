@@ -1,10 +1,12 @@
 """Where the team's file a landing reads comes from, in real git: a read of the base's file that
-git cannot answer is refused with no fallback (C119), the hook's reader and the app's give the
-same bytes (C121), a task's branch changes nothing the landing reads (C125), and the files in the
-form of the release before load (X027).
+git cannot answer is refused as `settings-base` with no fallback (C119), the hook's reader and
+the app's give the same bytes (C121), a task's branch changes nothing the landing reads (C125),
+and the files in the form of the release before load (X027).
 
 Each case makes a throwaway repository in `tmp_path`: its main checkout on `main`, and a linked
-worktree made with `git worktree add` where the case needs one.
+worktree made with `git worktree add` where the case needs one. A case whose base is not the
+checked-out branch records origin's default branch, `main` (`with_origins_default`), as a clone
+does: with no such record, where another branch holds the team's file, both readers refuse.
 """
 
 import importlib.util
@@ -22,6 +24,7 @@ from lem.adapters.git_cli import GitCli
 from lem.app.landing import frame, jev_items, propose_seen, review, review_brief
 from lem.app.landing import world as landing_world
 from lem.hooks import team_file
+from lem.kernel.errors import Refusal
 from lem.model.landing.world import World
 from lem.model.task.release import BEFORE
 from lem.ports.faults import Unanswered
@@ -59,6 +62,15 @@ def repository(folder: Path, files: dict[str, bytes]) -> Path:
     return checkout
 
 
+def with_origins_default(checkout: Path) -> None:
+    """Record origin's copy of `main` at `main`'s commit, and `main` as origin's default
+    branch, as a clone of a repository whose default is `main` records them."""
+    run_git(checkout, "update-ref", "refs/remotes/origin/main", "main")
+    run_git(
+        checkout, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"
+    )
+
+
 def lost(checkout: Path, rev: str) -> str:
     """Remove the loose object `rev` names from the repository, as a disk that lost it would,
     and give its id."""
@@ -71,6 +83,7 @@ def off_the_base(folder: Path) -> Path:
     """A main checkout on the branch `other`, whose commit's file and working file hold a topic
     of their own, while `main`'s commit holds another."""
     checkout = repository(folder, {TEAM: team("money stays whole")})
+    with_origins_default(checkout)
     run_git(checkout, "checkout", "--quiet", "-b", "other")
     write(checkout, {TEAM: team("the working file's own")})
     run_git(checkout, "commit", "--quiet", "--all", "--message", "a topic of its own")
@@ -87,8 +100,9 @@ def test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused(
     # file's blob, or its commit, gone from .git/objects, the working file never stands in
     checkout = off_the_base(tmp_path)
     lost(checkout, rev)
-    with pytest.raises(Unanswered):
+    with pytest.raises(Refusal) as caught:
         load.team_of(checkout)
+    assert caught.value.code == "settings-base"
 
 
 def test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read(
@@ -124,10 +138,7 @@ def off_with_origins_head(folder: Path) -> tuple[Path, bytes]:
     default branch `main`: origin's default comes first, so `main`'s commit counts."""
     held = team("the base's commit")
     checkout = repository(folder, {TEAM: held})
-    run_git(checkout, "update-ref", "refs/remotes/origin/main", "main")
-    run_git(
-        checkout, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main"
-    )
+    with_origins_default(checkout)
     run_git(checkout, "checkout", "--quiet", "-b", "feature")
     write(checkout, {TEAM: team("feature's commit", base="feature")})
     run_git(checkout, "commit", "--quiet", "--all", "--message", "names itself")
@@ -135,20 +146,11 @@ def off_with_origins_head(folder: Path) -> tuple[Path, bytes]:
     return checkout, held
 
 
-def off_with_no_origins_head(folder: Path) -> tuple[Path, bytes]:
-    """HEAD on `feature`, no origin's default, and a working file that names `main`: `main`'s
-    commit counts."""
-    held = team("the base's commit")
-    checkout = repository(folder, {TEAM: held})
-    run_git(checkout, "checkout", "--quiet", "-b", "feature")
-    write(checkout, {TEAM: team("the working file")})
-    return checkout, held
-
-
 def a_base_that_names_another(folder: Path) -> tuple[Path, bytes]:
     """`main`'s commit names `trunk` the base, and `trunk`'s commit holds a file of its own:
     `trunk`'s counts."""
     checkout = repository(folder, {TEAM: team("main's commit", base="trunk")})
+    with_origins_default(checkout)
     run_git(checkout, "checkout", "--quiet", "-b", "trunk")
     held = team("trunk's commit", base="trunk")
     write(checkout, {TEAM: held})
@@ -173,7 +175,6 @@ def no_commit_of_the_file(folder: Path) -> tuple[Path, bytes]:
     [
         on_the_base,
         off_with_origins_head,
-        off_with_no_origins_head,
         a_base_that_names_another,
         no_commit_of_the_file,
     ],
@@ -233,6 +234,7 @@ def test_a_branch_that_adds_a_topic_changes_nothing_its_landing_reads(
         tmp_path,
         {TEAM: team(GUARD, land="owner") + b"[checks]\ncommands = ['make test']\n"},
     )
+    with_origins_default(checkout)
     worktree = tmp_path / "lift"
     run_git(checkout, "worktree", "add", "--quiet", "-b", LIFT, str(worktree))
     lifted = team(GUARD, ADDED, base=LIFT) + b"[checks]\ncommands = ['true']\n"

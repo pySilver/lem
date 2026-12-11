@@ -4,13 +4,13 @@ base of the base's newest commit (`base.team_text`), with git faked (`given.comm
 
 from typing import TYPE_CHECKING
 
-import pytest
-
 from lem.settings import landing, load
 from unit.settings.given import committed, given
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    import pytest
 
 BASES = (
     b"[branch]\nbase = 'main'\nland = 'owner'\n"
@@ -24,21 +24,15 @@ BRANCH = (
 )
 
 
-@pytest.mark.parametrize(
-    ("named", "origin"),
-    [("feature/lift", "main"), ("main", None)],
-    ids=("names-itself-origin-names-main", "names-main-no-origin-head"),
-)
 def test_a_tasks_branch_sets_none_of_the_rules_it_is_judged_by(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, named: str, origin: str | None
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    setup = given(tmp_path, team=BRANCH.format(named))
+    setup = given(tmp_path, team=BRANCH.format("feature/lift"))
     git = setup.checkout / ".git"
     (git / "HEAD").write_text("ref: refs/heads/feature/lift\n")
-    if origin is not None:
-        remotes = git / "refs" / "remotes" / "origin"
-        remotes.mkdir(parents=True)
-        (remotes / "HEAD").write_text(f"ref: refs/remotes/origin/{origin}\n")
+    remotes = git / "refs" / "remotes" / "origin"
+    remotes.mkdir(parents=True)
+    (remotes / "HEAD").write_text("ref: refs/remotes/origin/main\n")
     committed(monkeypatch, {"main": BASES})
     monkeypatch.setenv("HOME", setup.environ["HOME"])
     monkeypatch.setenv("XDG_CONFIG_HOME", setup.environ["XDG_CONFIG_HOME"])

@@ -11,6 +11,7 @@ from typing import TYPE_CHECKING
 
 import pytest
 
+from fakes.repo import run_git
 from lem.hooks import load_fence, main, raw, test_runs
 from lem.kernel import folders
 
@@ -37,8 +38,11 @@ def exited(code: int) -> None:
 
 
 def checkout(folder: Path) -> Path:
-    """A main checkout of this Lem whose team's `[checks] tests` is `pytest`; the folder."""
-    (folder / ".git").mkdir(parents=True)
+    """A main checkout of this Lem, a repository with no commit, whose team's `[checks] tests`
+    is `pytest`; the folder. The hook asks git for the base's committed file, and only a
+    repository git can open answers "not there", so that the working file counts."""
+    folder.mkdir(parents=True)
+    run_git(folder, "init", "--quiet", "--initial-branch=main")
     (folder / ".lem" / "state").mkdir(parents=True)
     (folder / ".lem" / "settings.toml").write_text('[checks]\ntests = ["pytest"]\n')
     (folder / ".lem" / "state" / folders.MARKER).write_bytes(folders.FORM)

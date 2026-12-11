@@ -397,7 +397,7 @@ def test_a_link_the_set_cannot_follow_is_refused_and_nothing_changes(
     before = link.readlink()
     with pytest.raises(Refusal) as caught:
         set_in(setup, "seats.reviewer", "codex/a:high", Scope.local)
-    assert caught.value.code == "settings-link"
+    assert caught.value.code == "link-target"
     assert link.readlink() == before
     assert not away.parent.exists()
     assert kind == "broken" or loop.readlink() == link
