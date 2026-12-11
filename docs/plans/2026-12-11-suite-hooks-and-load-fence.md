@@ -7,6 +7,7 @@ careful: yes, because the tests hold topic 3 ("A developer's typed messages leav
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each rule of the correction hook and the load fence has a test that fails when the rule breaks: only `collect = true`, the boolean, in `machine.toml` lets Lem collect the owner's typed words; `collect = "yes"` collects none, and the test goes red when a value that is not the boolean true counts as his yes.
+   - test: `.venv/bin/python -I -B tests --level hooks "tests/hooks/test_load_fence.py::test_a_machine_file_the_app_refuses_holds_no_call[load-no-table]"` in `tests/hooks/test_load_fence.py`
 
 ## How it works
 
