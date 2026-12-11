@@ -7,7 +7,8 @@ nobody knows.
 `session.md` in the task directory, which your first message named, gives `task:` (the slug),
 `phase:`, `opened because:`, `task directory:`, `main checkout:` and `worktree:`; a session that a
 hand-over opened (`handoff`, `update`) also has `read first:`, which names the record's command
-and the handoff's path, the two reads of steps 3 and 4 below. `SKILL_DIR` is the directory above
+and the handoff's path, the two reads of steps 3 and 4 below; so does a session opened for a
+record that Lem cannot read, whose `read first:` names its stage. `SKILL_DIR` is the directory above
 this file's.
 
 The task directory (`lem task dir SLUG`) is `.lem/state/tasks/SLUG/` of the main checkout: `lem
@@ -63,8 +64,9 @@ opened this one), `stopped` (the one before showed no sign of work, or no event 
 status message, and Lem's guard, or the owner's "Open a
 session" on the stopped task, opened this one beside it; its pane stays open as `SLUG · replaced`
 and closes itself when it wakes, and it handed nothing over: go on from the record), `merged`,
-`conflict`, `refused`, `queue` or `sync` (the board's server opened it for that), `night`, or
-`owner` (his word).
+`conflict`, `refused`, `queue` or `sync` (the board's server opened it for that), `night`,
+`owner` (his word), or `record` (Lem cannot read the task's record: `read first:` names
+`SKILL_DIR/stages/record.md`, and `record unread:` gives the refusal's words).
 
 A line `feature:` in `session.md`, `opened because: sync` and the wake `lem: SLUG sync` each send
 you to `SKILL_DIR/stages/feature.md` first.
@@ -127,7 +129,11 @@ you to `SKILL_DIR/stages/feature.md` first.
   report is there. A block with `the base is red`: step 4 of `SKILL_DIR/stages/land-repair.md`, its wait
   for that task. A block of the reviewer's or the planner's seat: a seat of the plan talk gave an
   error and no fallback stood in for it; as the lead, take `SKILL_DIR/stages/plan.md`, step 4, at
-  its wait, which waits for the owner's "go on".
+  its wait, which waits for the owner's "go on". A block that a repair of the record wrote (`lem
+  decisions list SLUG` ends with Lem's decision "the record of SLUG was brought to the form of Lem
+  ..."): mark this session as waiting for the owner (`mark-waiting`), say the block's line, the
+  last text of your turn, and on his "go on" run `lem task repair SLUG --confirmed`
+  (`SKILL_DIR/stages/record.md`, "A repair with a loss").
 - **The landing**: `ready`, `landing`, `open`, the review's stop in any status, or a task that
   ended and whose worktree is still there: `SKILL_DIR/stages/land.md`, for this task only. A
   block of the merger's seat is the landing's too: the merge agent's seat gave an error, no
@@ -194,6 +200,10 @@ next SLUG --update`, the close of this session by its own id (`lem session close
 YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the refusal ends its work
 and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
 that this session handed the task over, and it does nothing more but close itself.
+
+**A record that does not read.** When a `lem` command for this task refuses with the code
+`record-unread`, or `session.md` has `record unread:`, take `SKILL_DIR/stages/record.md` before
+any other step of the task.
 
 Inside a phase you do not restart. Claude Code compacts this session by itself at its own number
 (Lem sets none), with the handoff's headings as the summary's form, and puts the record's newest
