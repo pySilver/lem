@@ -147,7 +147,10 @@ def sandboxed(
 def held(environ: Mapping[str, str]) -> bool:
     """Whether this run is a command that `lem fence` or `lem serial` runs in a Codex worker's
     profile, which holds the place already; refused inside a Codex worker's own sandbox, where
-    no `lem` reaches Lem's home: the developer's Codex rules lack the `lem` rule."""
+    no `lem` reaches Lem's home. The `lem` rule did not let the call out: either the call was
+    no plain `lem` call, which the rule does not match (`env`, a `NAME=value`, a redirection,
+    a `$(...)` or a pipe around it), or the developer's Codex rules lack the rule. This run
+    cannot see the command line, so the fix names the plain call first, then the rule."""
     if not environ.get(SANDBOX) or not environ.get(ENV):
         return False
     if environ.get(HELD):
@@ -155,5 +158,7 @@ def held(environ: Mapping[str, str]) -> bool:
     raise Refusal(
         "worker-sandbox",
         "this lem runs inside the Codex worker's sandbox, which cannot write Lem's state",
-        f"the owner adds {RULE} to his Codex rules, as lem doctor says",
+        "run lem as a plain call, which Codex's lem rule matches: no env or NAME=value before"
+        " it, and no redirection, $(...) or pipe around it; and the owner's Codex rules hold"
+        f" {RULE}, as lem doctor says",
     )
