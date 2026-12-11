@@ -144,9 +144,14 @@ level do today; a measure of their time is the full run's, not this part's (deci
    behavior the base has, so each passes on the base commit, and `lem criteria red` refuses such a
    test line ("passes on the base commit too"). A test line over such tests would be the careful
    topic "A criterion's test is taken as its proof when it is not". Rests on
-   `src/lem/model/landing/checks_red.py` (`PASSED`) and the three sister parts named above. When a
-   red run finds that a screen breaks today on a real input, the fix comes in a `fix` commit of its
-   own by a builder, its test gets a test line, and the report names it.
+   `src/lem/model/landing/checks_red.py` (`PASSED`) and the three sister parts named above. A test
+   that fails on the branch before any edit of a red run shows a defect of the screen today: one
+   builder fixes it in a `fix` commit of its own (`stages/build.md`, step 5), and the criterion
+   keeps its one form, the `- no test:` line, since a criterion with a test line and a `- no
+   test:` line is refused (`refused` of `src/lem/model/criteria/read.py`) and a test line over the
+   ten tests is refused for the nine that pass on the base. The line's reason then names that
+   screen's test as the one that fails on the base and passes after the fix, and the report gives
+   its run on the base commit (its `FAILED` and `E` lines) beside the red runs of the other nine.
 2. **The tester writes the tests, and no builder starts unless a fix is due.** The change is
    tests only. Builders write code only (rule 3 of `agents/lem-builder.md`), and the tester writes
    the tests of tasks marked "tests after" in its run 2 (`stages/build.md`, step 4); so the two
