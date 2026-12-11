@@ -52,8 +52,8 @@ type Foreground = tuple[str, ...] | None
 
 
 class TerminalSessions(Protocol):
-    """The sessions: list, open, close, a line to one and whether it still waits there unread,
-    its mark, its name."""
+    """The sessions: list, open, close, a line to one and whether it still waits there unread
+    (both find the session in any window of this Mac's own sessions), its mark, its name."""
 
     def sessions(self) -> tuple[Pane, ...] | Unreadable: ...
     def open(self, opening: Opening) -> str: ...

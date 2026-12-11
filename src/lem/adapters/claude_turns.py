@@ -23,7 +23,9 @@ with the `error` `rate_limit` held the status 429 and the model `<synthetic>`, a
 error records the stop `stop_sequence`). Its words name the model whose limit it met (`All
 credentials for model claude-opus-5-5 are cooling down`), or none (`You've hit your session limit
 · resets 1:30am`, 2026-10-16). Such a record ends the turn, also when it has no stop, and the
-turn comes with that limit.
+turn comes with that limit. A turn whose deciding record is any API error, the limit's or another
+(a `server_error`), comes marked `api_error`, so that a turn that ended on the server's error
+reads apart from one the model ended.
 
 Three probes of 2026-11-23 over the 300 newest transcripts on the owner's Mac, Claude Code
 2.1.294 to 2.1.330 (`signs.py` on `main`): the main thread's assistant records stopped 53,528
@@ -69,11 +71,13 @@ COOLING = re.compile(r"\bfor model (?P<model>\S+) are cooling down")
 
 class Decided(NamedTuple):
     """The newest turn: whether it runs or ended, the moment of the record that decides it (None
-    when its time does not read), and the plan limit that ended it (None for any other end)."""
+    when its time does not read), the plan limit that ended it (None for any other end), and
+    whether that record is an API error, the limit's or another."""
 
     turn: Turn
     at: datetime | None
     limit: Limit | None = None
+    api_error: bool = False
 
 
 def newest_sign(records: Iterable[Entry]) -> datetime | None:
@@ -96,21 +100,31 @@ def moment(stamp: str | None) -> datetime | None:
 
 def turn_of(records: Iterable[Entry]) -> Decided | None:
     """Whether the session's newest turn runs or ended, by its newest decisive record of
-    `records`, newest first, with the moment of that record and the plan limit it stands for;
-    None when no record decides."""
+    `records`, newest first, with the moment of that record, the plan limit it stands for and
+    whether it is an API error; None when no record decides."""
     own = (each for each in records if not each.sidechain)
     for entry in own:
         turn = assistant_turn(entry) or user_turn(entry)
         if turn:
             at = moment(entry.timestamp)
-            return Decided(turn=turn, at=at, limit=limit_of(entry, at))
+            return Decided(
+                turn=turn,
+                at=at,
+                limit=limit_of(entry, at),
+                api_error=is_api_error(entry),
+            )
     return None
+
+
+def is_api_error(entry: Entry) -> bool:
+    """Whether a record is a reply Claude Code wrote for an API error, the limit's or another."""
+    return entry.kind == "assistant" and entry.api_error is True
 
 
 def is_limit(entry: Entry) -> bool:
     """Whether a record is the reply Claude Code wrote for the plan limit's 429."""
     marked = entry.error == LIMITED or entry.status == TOO_MANY
-    return entry.kind == "assistant" and entry.api_error is True and marked
+    return is_api_error(entry) and marked
 
 
 def limit_of(entry: Entry, at: datetime | None) -> Limit | None:

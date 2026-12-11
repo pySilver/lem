@@ -5,7 +5,8 @@ on `main`).
 
 A session that no longer carries its task (gone, or a shell its agent left) has no signs: `sign`,
 `turn`, `ended` (the moment its newest turn ended) and `limit` (the plan limit that ended it, with
-its moment and the model its words name) null, `shell` and `signs` false. The terminal is asked
+its moment and the model its words name) null, `shell`, `signs` and `api_error` (an API error
+ended its newest turn, the limit's or another) false. The terminal is asked
 only when a task has a session on record.
 """
 
@@ -54,6 +55,7 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     turn: str | None
     ended: Moment | None
     limit: Limit | None
+    api_error: bool = False
 
 
 def list_sessions(
