@@ -51,15 +51,18 @@ type Kind = Literal["merge", "stop", "breaker", "criteria", "question"]
 class Act(Frozen, frozen=True, kw_only=True):
     """One act in the owner's name: its task, its kind, the moment Lem put it to him (the
     proposal or a later refusal or intent of a merge, the stop, the breaker, the newest ask),
-    the act in a refusal's words (`the merge of fix-the-login at 4f2a91c`), and the option of
+    the act in a refusal's words (`the merge of fix-the-login at 4f2a91c`), the option of
     Lem's question that the act carries out (`Merge`; None where any answer of his is the
-    act's, as for a talk's question)."""
+    act's), and whether a reply of his own words with no pick proves the session's reading of
+    them as that option (`reads`: his answer to a talk's question, which `ask-owner` lets the
+    session read from his words)."""
 
     task: Slug
     kind: Kind
     since: Moment
     what: str
     pick: str | None = None
+    reads: bool = False
 
 
 class Given(Frozen, frozen=True, kw_only=True):

@@ -88,7 +88,8 @@ def taken(answer: ThreadAnswer | None) -> TypeGuard[ThreadAnswer]:
 
 def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
     """The option his answers `sent` pick that the act carries out: the act's own option, or
-    with none named, his one answer."""
+    with none named, his one answer. For an act that `reads` his words, a reply that picks no
+    option proves the act's option as the session read it from his words."""
     if not sent:
         raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
     picks = tuple(pick for answer in sent for pick in picks_of(answer))
@@ -98,6 +99,8 @@ def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
     found = [pick for pick in picks if folded(pick) == folded(wanted)]
     if found:
         return found[0]
+    if act.reads and not any(answer.selected for answer in sent):
+        return wanted
     listed = "; ".join(picks)
     raise refused(act, f"the owner's reply {reply} picks {listed!r}, not {wanted!r}")
 

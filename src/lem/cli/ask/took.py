@@ -16,10 +16,13 @@ words of it that no take read).
 Any text of the owner's is a reply like any other, "go alone" or "with me" too.
 
 `--typed` takes the proof of his word (`cli/owner_word.py`, criterion 9): with `--reply`, his
-reply that answers the question in the ask's Inbox thread; with `--from-page`, his own words on
-a page of Lem's that Lem could not take as an answer by itself and kept on the question
-(`Question.page_words`, `app/owner/word_page.py`; decision 42), the line `lem ask page` prints
-for them; with neither, his words are one whole sentence of a message he typed in this session.
+reply that answers the question in the ask's Inbox thread, and when it picks an option the words
+are his answer in it (a label he picked, or his own words there), while a reply of his own words
+with no pick leaves the words to the session's reading of them, as `ask-owner` says; with
+`--from-page`, his own words on a page of Lem's that Lem could not take as an answer by itself
+and kept on the question (`Question.page_words`, `app/owner/word_page.py`; decision 42), the line
+`lem ask page` prints for them; with neither, his words are one whole sentence of a message he
+typed in this session.
 A reply or a sentence is given after the ask reached him (`app/owner/asked.py`).
 
 The first answer of each question is recorded with the withdrawal of the questions it answered in
@@ -40,6 +43,7 @@ from typing import TYPE_CHECKING
 
 import click
 import msgspec
+from msgspec.structs import replace
 
 from lem.app.asks import inbox, took_inbox, took_typed
 from lem.app.asks.took_out import Took, Typed
@@ -85,17 +89,20 @@ def page_refused(call: Call) -> Refusal:
 
 def heard(folder: Path, call: Call, typed: Typed) -> None:
     """Refuse his words unless the proof of his word the call carries holds: his reply with
-    `--reply`, his words that a page of Lem's kept on the question with `--from-page`, else
-    his words as a sentence he typed."""
+    `--reply`, which must give those words as his answer when it picks an option, his words that
+    a page of Lem's kept on the question with `--from-page`, else his words as a sentence he
+    typed."""
     found = owner_asked.question_of(folder, call.slug, typed)
+    act = found.act
     proof: owner_word.Proof = (typed.words, None)
     page = None
     if typed.reply is not None:
         proof = (None, typed.reply)
+        act = replace(act, pick=typed.words, reads=True)
     elif call.from_page:
         proof = (None, None)
         page = Paged(words=found.words)
-    owner_word.hear(folder, proof, found.put, page)(found.act)
+    owner_word.hear(folder, proof, found.put, page)(act)
 
 
 def run(call: Call) -> Took:

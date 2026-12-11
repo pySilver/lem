@@ -2,13 +2,19 @@
 reach-held-in-code.md`, task 3; criteria 7 and 8): his decision on breaker 1 ends the stop only
 with his words typed after it, and the decision keeps his whole message, which the pull
 request's list of decisions shows; his yes to the criteria counts only when Lem asked him and
-he typed it after the ask, and with no ask put it is refused whatever proof it gives. Red until
-task 3 is built: `--typed` on these two commands is a flag the change adds.
+he typed it after the ask, and with no ask put it is refused whatever proof it gives, none too.
+Each case fails first on the code before the change, and not on the flags `--typed` and
+`--reply` that the change adds to commands that exist: criterion 7's and the reply's at the
+import of the record of his word that the change adds (`lem.records.owner_word`), which they read
+on the decision, and criterion 8's at an approval with no proof and no ask, which that code
+records.
 
 Criterion 9 (decision 42, job 3d of task 3): his decision of the talk with no breaker takes his
 reply to the task's ask that Lem sent to the Inbox, which picks `--chose`, and no reply on
-another task's ask or on another message of the thread; and the line Lem prints for his own
-words on a page that `lem ask page` read is one the branch takes, with the page as the proof."""
+another task's ask or on another message of the thread, and his reply proves only the answer it
+picks on the ask's question (`lem ask took --typed W --reply ID`); and the line Lem prints for
+his own words on a page that `lem ask page` read is one the branch takes, with the page as the
+proof."""
 
 import shlex
 from typing import TYPE_CHECKING
@@ -46,6 +52,8 @@ if TYPE_CHECKING:
 def test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_decision(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    from lem.records.owner_word import OwnerWord
+
     made = stopped(tmp_path, monkeypatch)
     log = (
         *("decisions", "log", SLUG, "--by", "owner", "--breaker", "1"),
@@ -64,6 +72,8 @@ def test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_dec
     assert task.hold is None
     (taken,) = [one for one in task.decisions if isinstance(one, Taken)]
     assert (taken.by, taken.chose) == ("owner", "drop the column")
+    assert isinstance(taken.proof, OwnerWord), taken
+    assert (taken.proof.source, taken.proof.message) == ("typed", message)
     assert message in made.raw()
     listed = merge_decided.block(task.decisions) or ""
     assert message in listed, listed
@@ -75,11 +85,13 @@ def test_criterion_8_his_yes_counts_only_after_lem_asked_him(
     unasked = criteria_wait(tmp_path / "unasked", monkeypatch, asked=False)
     unasked.talk.typed(AFTER, "yes")
     sheet = world.folder_of(unasked.checkout) / "criteria.md"
-    approve = ("criteria", "approve", SLUG, "--file", str(sheet), "--typed", "yes")
-    said = unasked.run(capsys, *approve)
-    assert (said["code"], said["ok"]) == (1, False), said
-    assert "lem ask put" in said["refusal"]["fix"], said
-    assert unasked.record().task.criteria.approvals == ()
+    bare = ("criteria", "approve", SLUG, "--file", str(sheet))
+    for approve in (bare, (*bare, "--typed", "yes")):
+        said = unasked.run(capsys, *approve)
+        assert (said["code"], said["ok"]) == (1, False), (approve, said)
+        assert said["refusal"]["code"] == "owner-word-unasked", said
+        assert "lem ask put" in said["refusal"]["fix"], said
+        assert unasked.record().task.criteria.approvals == ()
 
     made = criteria_wait(tmp_path / "asked", monkeypatch, asked=True)
     made.talk.typed(BEFORE, "yes")
@@ -122,6 +134,8 @@ def picked(made: Shaped, message: str, thread: str, label: str) -> str:
 def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    from lem.records.owner_word import OwnerWord
+
     made = shaped(tmp_path, monkeypatch)
     ours = inbox_asked(made, SLUG)
     theirs = inbox_asked(made, OTHER)
@@ -145,13 +159,30 @@ def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision
     said = made.run(capsys, *log, "--reply", reply)
     assert said["ok"] is True, said
     (taken,) = [one for one in made.record().task.decisions if isinstance(one, Taken)]
-    assert taken.proof is not None
+    assert isinstance(taken.proof, OwnerWord), taken
     assert (taken.by, taken.chose, taken.proof.source, taken.proof.reply) == (
         "owner",
         "Yes",
         "reply",
         reply,
     )
+    # His reply proves his answer to the ask's question only in the words it gives.
+    answers = shaped(tmp_path / "answers", monkeypatch)
+    asked = inbox_asked(answers, SLUG)
+    question = f"{world.read(answers.checkout, SLUG).task.asks[-1].id}/1"
+    launched(answers)
+    answers.inbox.clock = asked.at
+    yes = picked(answers, asked.message_id, asked.thread_id, "Yes")
+    took = ("ask", "took", SLUG, "--question", question, "--reply", yes, "--typed")
+    said = answers.run(capsys, *took, "No")
+    assert (said["code"], said["ok"]) == (1, False), said
+    assert said["refusal"]["code"] == "owner-word-reply", said
+    assert answers.record().task.asks[-1].questions[0].answer is None
+    said = answers.run(capsys, *took, "Yes")
+    assert said["ok"] is True, said
+    answer = answers.record().task.asks[-1].questions[0].answer
+    assert answer is not None
+    assert answer.words == "Yes"
 
 
 HIS_WORDS = "only when the note is empty"
