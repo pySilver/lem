@@ -97,11 +97,12 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 
 ## How it holds the load
 
-The load is about 159 new test functions for 258 behaviors, and the six fast levels of a landing within 1 to 2 minutes of main (the list's unmeasured estimates). The fourteen parts wrote those tests; the end adds a test only for a topic of criterion 20 that has none, and it deletes the old tests that criterion 21 names, so the count can only stay or fall. Criterion 23 bounds the time, and the lead measures it, never estimates it:
+The load is about 159 new test functions for 258 behaviors, and the six fast levels of a landing within 1 to 2 minutes of main (the list's unmeasured estimates). The fourteen parts wrote those tests; the end adds a test only for a topic of criterion 20 that has none, and it deletes the old tests that criterion 21 names, so the count can only stay or fall. Criterion 23 bounds the time, and it is measured, never estimated, on the tip the owner merges: the branch after the landing's `base` merge, not the branch as task 1 leaves it. The branch has nine files in conflict with origin/main (`git merge-tree --write-tree --name-only HEAD origin/main` at a46b792c1, 2026-12-11: seven of `src/lem/`, `tests/fakes/terminal.py`, `tests/unit/criteria/world.py`), and main changes journeys that the landing's diff will not name after that merge (`tests/journeys/test_peers.py`), so a run before `base` is no evidence for the merged tip.
 
-1. After task 1, the lead runs `.venv/bin/python -I -B tests --level landing` on `origin/main`'s tip, in a throwaway clone in the task directory (`main-tip/`, made with `uv sync --locked` and `npm ci`, removed after), and then on the branch, one after the other, so that both run on the same machine at about the same load.
-2. Then `.venv/bin/python -I -B tests --level full` on the branch, once.
-3. The report gives each level line of the three runs as printed, with its seconds, and the difference of the two landing runs. The landing's own fast levels, after its `base` merge, are the second measure on the merged code.
+1. The lead runs no full run and no time measure in the build. Its report and the `## Next step` of its `handoff.md` name the two steps below as criterion 23's evidence, still due, for the landing's session (`prompts/session.md`, step 4, reads that file).
+2. The landing's `base` merges origin's base into the branch, with the builder of a conflict with the base (`stages/feature.md`, "The end"), and its checks run the landing level on the merged tip.
+3. After those checks pass and before `propose`, the landing's session runs `.venv/bin/python -I -B tests --level full` once on the merged tip, and `.venv/bin/python -I -B tests --level landing` once on origin's base tip, in a throwaway clone in the task directory (`main-tip/`, made with `uv sync --locked` and `npm ci`, removed after), one after the other on the same machine.
+4. The pull request gives each level line of those runs and of the landing's checks as printed, with the two tips they ran on.
 
 ## Tasks
 
@@ -115,12 +116,12 @@ The load is about 159 new test functions for 258 behaviors, and the six fast lev
 
 1. **The proof of criterion 20 is a break made again on the branch**, not a copy of the parts' reports: each part's reports are files of another task, and a break made now proves the test as the branch has it after every later part. It rests on decision 11 of this task (break and show).
 2. **The deletion of criterion 21 covers the 32 old files that no part read.** Each part already decided its own area (decision 12, counts or goes). The owner's lens ("a test only for a break worth catching") is not applied here: he queued `suite-tests-read-by-the-lens` after this feature for that read (his pick of 2026-12-11 01:58 UTC, in that task's ask).
-3. **Main's newer commits come in at the landing's `base` step**, not before: a lead merges no branch, and `lem task sync` runs only while the feature waits `queued`. So the full run of criterion 23 is on the branch as task 1 leaves it, and the landing's fast levels after its merge are the run on the merged code. A part's test line can then pass on the new base, since main repaired some of the same rules since 9b4791661 (`5a5637d4d` the settings' source, criterion 15; `f3bf096b7` the write through a settings link, criterion 17): the landing's check of the criteria names each such line, and it becomes a `- no test:` line that names the main commit that holds the rule.
+3. **Main's newer commits come in at the landing's `base` step**, not before: a lead merges no branch, and `lem task sync` runs only while the feature waits `queued`. So the full run and the time measure of criterion 23 run in the landing, on the merged tip ("How it holds the load"), and the build runs neither. A part's test line can then pass on the new base, since main repaired some of the same rules since 9b4791661 (`5a5637d4d` the settings' source, criterion 15; `f3bf096b7` the write through a settings link, criterion 17): the landing's check of the criteria names each such line, and it becomes a `- no test:` line that names the main commit that holds the rule.
 4. **The test lines of criteria 1 to 19 are the parts' own**, copied from each part's plan on the branch (`stages/feature.md`, "The end").
 
 ## What it will not verify
 
 - The night's mutation run, which this task left out (decision 9).
-- Each part's own proof again: each part's landing checked its criteria; the end runs their test lines once more in `lem criteria red`, and the full run runs every test.
+- Each part's own proof again: each part's landing checked its criteria; the end runs their test lines once more in `lem criteria red`, and the full run on the merged tip runs every test.
 - The journeys on another machine: the full run is on this Mac only.
 - The parts' break counts (77, 28, 27 and the others in criteria 2, 18 and 19): they stay the parts' records, and the end shows one break for each topic.
