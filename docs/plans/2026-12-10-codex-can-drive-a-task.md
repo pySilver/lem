@@ -52,7 +52,9 @@ How Lem's own lines reach a Codex lead (criterion 6): Lem sends each line as agt
 (`agtermctl msg send`, as for a Claude lead today); the agterm mailbox recipe's `on message` hook
 hands it to the Codex thread with `codex queue`, so Codex starts a turn from it and the input box
 is never typed into. The Codex rollout marks that turn as queued, which is how the corrections
-reader of task 4 tells it from a turn the owner typed (criterion 7).
+reader of task 4 tells Lem's line that opens it from a turn the owner typed. A text the owner types
+while that turn runs joins it (Codex's steer), and the reader takes that text as his
+(criterion 7, decision 52).
 
 ## Tasks
 
@@ -210,8 +212,9 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      joins the turn there (`steer`, on in the same list). So while `lem ask page` waits, his
      typed answer reaches the lead at its next look; the lead runs `lem ask took`, which closes
      the page, and the page command ends (`skills/lem/harness/claude-code/ask-owner.md`, "The
-     page at the Mac"). This rests on the two flags and is not run yet: task 6 types one answer
-     in the terminal while a page of the Codex lead is open, and records that it was taken.
+     page at the Mac"). This rests on the two flags, and task 6's trial showed it (codex-cli
+     0.177.1, 2026-12-11): `A1 B1 C1`, typed in the terminal while the lead's page q1 was open,
+     was taken with `lem ask took`, and the page closed.
      Lem's lines and
      the plan talk's mail arrive through the agterm mailbox recipe, and the talk's mail stays
      between the defender and the reviewer. It names the date and the Codex and agterm versions
@@ -247,9 +250,11 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
 
 4. **A Codex session's words, answers and tokens.** Criteria 7, 10, 11.
    - The correction hook in a Codex session reads the turn's origin from the Codex rollout
-     (`src/lem/adapters/codex_turns.py`, without the Herdr cue lines): a turn that the mailbox
-     recipe queued is Lem's; only a turn typed in the terminal is the owner's; a turn whose origin
-     it cannot read is not sent (criterion 7).
+     (`src/lem/adapters/codex_turns.py`, without the Herdr cue lines): the text that opens a turn
+     the mailbox recipe queued is Lem's, and the text that opens a turn typed in the terminal is
+     the owner's; a text typed into a running turn (Codex's steer) is the owner's whatever opened
+     the turn, unless its words are Lem's (decision 52); a text whose origin it cannot read is not
+     sent (criterion 7).
    - An Inbox reply to a question of a Codex task reaches its session by the identity
      `codex:THREAD` (`src/lem/app/sessions/identity.py`, `src/lem/addons/inbox/live.py`,
      `rpc.py`, `src/lem/cli/ask/put.py`), and the question closes as with Claude Code
