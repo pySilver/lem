@@ -11,7 +11,7 @@ use of that capability, once:
 | `claude-code/ask-owner.md` | `ask-owner` (an ask, a line or a page, his answer), and `inbox-reply` |
 | `claude-code/review-tool.md` | the review tool |
 | `claude-code/tracker.md` | the tracker |
-| `claude-code/task-session.md` | `open-task-session` for a task's own session: its launch, the compaction, the load fence, a wake-up, the session's transcript (`lem session talk`) |
+| `claude-code/task-session.md` | `open-task-session` for a task's own session: its launch, the compaction, the load fence, the reach rule, a wake-up, the session's transcript (`lem session talk`) |
 | `claude-code/plan-talk.md` | `open-task-session` for the plan talk's pair |
 | `claude-code/brainstorm.md` | `open-task-session` for the brainstorm's companion: its open on the seat, its start read on its screen, its waiting mark, its close |
 | `claude-code/second-opinion.md` | `second-opinion`: the reviewer's pane, and `reviewer-guard.json` beside it, the guard of a Claude Code reviewer |

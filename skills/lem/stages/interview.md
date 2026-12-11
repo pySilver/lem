@@ -140,8 +140,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    your word.", and log nothing new for it, since nothing clears his mark and a "not careful"
    against it would be a line of the pull request that took no effect.
    Take his answers as they come, before the next question:
-   - log each, as his: careful with `lem decisions log SLUG --by owner --what "whether the task is
-     careful" --chose "careful until its merge" --why "HIS ANSWER"`, which marks the task careful
+   - log each, as his, with `--typed "SENTENCE"`, one whole sentence of his answer as he typed it
+     here, the proof of his word (`SKILL.md`, "His word carries its proof"): careful with `lem
+     decisions log SLUG --by owner --what "whether the task is careful" --chose "careful until its
+     merge" --why "HIS ANSWER" --typed "SENTENCE"`, which marks the task careful
      until its merge (`stages/correct.md`, "His careful word"); "not careful" with `--chose "not
      careful"`, never a `--chose` that starts with "careful", which would mark it; and the stop
      with `--what "the stop after the plan" --chose "build"` or `--chose "stop after the plan"`;
@@ -170,7 +172,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    above, and when he picks "Brainstorm first" against it, his answers to them stay in
    `interview-notes.md`, which the brainstorm reads. Log his answer as his, `lem decisions log SLUG
    --by owner --what "brainstorm first, or the interview" --chose "brainstorm first"` or `--chose
-   "interview"`, `--why "HIS ANSWER"`, which the pull request lists with the two above. On
+   "interview"`, `--why "HIS ANSWER"` and `--typed "SENTENCE"` as above, which the pull request lists with the two above. On
    "Interview", the questions on the thing start. On "Brainstorm first", read
    `stages/brainstorm.md` and follow it; the questions on the thing wait for its end. A session
    after his answer finds it in `lem decisions list SLUG`, and on "brainstorm first" reads that
@@ -428,8 +430,8 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    1. **His No first.** His change, typed, given on the page or put as a note on the attached
       file, is his No to the criteria he read, and it counts from the moment you take it: record
       it as the answer of the criteria's question before you write a word of the new text, `lem
-      criteria change SLUG --typed --words "HIS NOTE"`, with the question it answers and where
-      it came from (`ask-owner`).
+      criteria change SLUG --typed --words "HIS NOTE"`, with the question it answers, where it
+      came from, and the proof of his word that place gives (`ask-owner`).
    2. **The new text, in your words.** Write each criterion his note changes again, in the form of
       step 4: one rule in plain language with a concrete example, with real names and values (his
       "criterion 2 must also cover empty rows" gives "An export keeps an empty cell and an empty
@@ -480,10 +482,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 
 7. **Freeze them**, on his yes and never on his change (step 6). His yes to the criteria's ask
    is recorded with the approval in one write, which also closes its page or withdraws its
-   question in his Inbox (`ask-owner` gives the command for each way it comes); his yes typed
-   with no ask put, or before the read was in, is `lem criteria approve SLUG --file FILE`, which
-   closes a criteria's page that runs too, as his No typed as `lem criteria change SLUG --typed
-   --words "HIS NOTE"` does. Either keeps the bytes he
+   question in his Inbox (`ask-owner` gives the command for each way it comes). His yes typed
+   with no ask put is not yet his yes: Lem refuses an approval in his name that it did not ask
+   for (`owner-word-unasked`), so put the criteria's ask first (`lem ask put SLUG --criteria`,
+   `ask-owner`), and his answer to it is his yes or his No. His yes typed after the ask but before
+   the read was in is `lem criteria approve SLUG --file FILE --typed "SENTENCE"`, `SENTENCE` one
+   whole sentence of a message he typed after the ask reached him, which closes a criteria's page
+   that runs too, as his No typed as `lem criteria change SLUG --typed --words "HIS NOTE"` does.
+   Either keeps the bytes he
    answered: the ask keeps the mark of the text it showed, and after a change the record keeps the
    `shown` that `lem criteria change` or its `--unchanged` printed, so that a text that moved
    since is approved by nobody. `approve` refuses `criteria.md` of other bytes with
@@ -525,14 +531,15 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    it gives by the rule of step 6, before step 2. The approval without him never comes before
    you took his note.
    - A note that names a criterion or the set's scope is his No: step 6's parts 1 to 3 (`--typed`
-     with the question it answers and `--source inbox`, the new text in `criteria-change.md`,
+     with the question it answers, `--source inbox` and `--reply REPLY`, the new text in `criteria-change.md`,
      `lem criteria change --file`), and not its part 4, since `lem ask put` refuses the
      criteria's ask in an autonomous task. The read of step 3 then runs on the new text, and
      step 5's `--alone` approves it.
    - A note that only gives a direction goes into `directions.md` in his words, and then his pick
      decides, as `ask-owner` says for the criteria. His Yes, or his Approve with no pick of No, is
-     his own yes: `lem criteria approve SLUG --shown MARK --question ID --source inbox`, with the
-     id and the mark that `lem ask show SLUG` gives under the ask's `criteria`, and the end of
+     his own yes: `lem criteria approve SLUG --shown MARK --question ID --source inbox --reply
+     REPLY`, with the id and the mark that `lem ask show SLUG` gives under the ask's `criteria`
+     and the id of his reply, and the end of
      step 7, with no read and no `--alone`. His No is his No with that note (the `--typed` of
      step 6's part 1), then `lem criteria change SLUG --unchanged`, then steps 3 and 5. With no
      pick and no Approve, steps 3 and 5.

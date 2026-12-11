@@ -229,6 +229,23 @@ background and a wake-up from the board's server.
   was chosen, by whom, why, and what it would take to undo. It writes the decision into the
   task's record and its journal, which the board draws; nobody writes the record by hand. The report lists
   them as decisions, never as questions, and the pull request lists each one from the record.
+- **His word carries its proof.** A command in the owner's name takes the proof of his word, and
+  Lem refuses it with none: `lem land merge --by owner`, `lem land answer`, `lem decisions log
+  --by owner`, his yes or No to the criteria (`lem criteria approve` by him, `lem criteria change
+  --typed`) and `lem ask took --typed`. The proof is `--typed "SENTENCE"`, one whole sentence of a
+  message he typed in the session that runs the command, as he typed it, never a part of one; or
+  `--reply ID`, the id of his reply in the task's Inbox thread that picks the act's option on the
+  question Lem sent for that act. His answer on Lem's page of the criteria is the proof of
+  `--source page`. He gives it after Lem put the act to him (the proposal of a merge or a later
+  refusal of it, the stop, the breaker, the ask): his word from before does not count, and the
+  question to him says so. A session that holds a task proves only an act of that task. Two
+  exceptions: a decision on no breaker takes any sentence of his in the session, and a merge run
+  from a session that holds no task takes his standing word typed there before. A decision on no
+  breaker takes `--typed` only. With no proof that holds, the refusal says what Lem searched: ask
+  him, and wait for his answer. Lem keeps his words, and the pull request shows them with their
+  time. Only the session runs a command in his name, and Lem refuses a builder's, also with his
+  words. What Lem does by its own rule takes no proof: `--by lem`, `--by merger`, `--standing`,
+  `--alone`, `--small` and `--read`.
 - **A destructive or outward step is never yours.** Dropping data, rewriting shared history,
   touching production, bending a check, pushing to a branch the settings do not name: a lead trips
   the breaker (`stages/breaker.md`), and any other session stops and asks, with the evidence.
@@ -254,7 +271,8 @@ background and a wake-up from the board's server.
   Every merge, his and the agent's, is `lem land merge SLUG --by owner|merger`, under one lock,
   through GitHub. `--by merger` follows the agent's own verdict only, and the board's server runs
   it: a session writes the review down and never runs that merge. `--by owner` follows only the
-  owner's own words, typed in a session or given in his Inbox. Nothing else leaves the machine without his word: a push to another
+  owner's own words, typed in a session or given in his Inbox, and carries their proof ("His word
+  carries its proof" above). Nothing else leaves the machine without his word: a push to another
   branch (the onboarding's push of the base, on his "land", is one), a message to a person.
 - **What must not go wrong takes the careful flow.** The project names it as topics,
   sentences in the owner's words of what must never go wrong (`flow.topics`), and no list of

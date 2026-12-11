@@ -9,8 +9,9 @@ tests of the files you touched, and commit the merge. When the two cannot both h
 merge left as it is, never `git merge --abort`, and say which two outcomes collide: Lem reads the
 merge where it stays.
 
-1. Rebase the task's branch onto that branch with that rebase: `git rebase BRANCH`, or with
-   `--reapply-cherry-picks` when the brief names it, so that a commit the base took and took out
+1. Rebase the task's branch onto that branch with that rebase, always with `--no-update-refs`:
+   `git rebase --no-update-refs BRANCH`, or with `--reapply-cherry-picks` too when the brief names
+   it, so that a commit the base took and took out
    again stays in the change. This job is the one case where a builder
    rebases. Keep the branch's commits one for one: squash none, drop none, reorder none, so that
    `lem land base` finds each of them, the polish pass's among them, by its place.

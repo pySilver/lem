@@ -86,6 +86,28 @@ must also stay the same. A reason for "not green" in other words is the same rea
 is new, your approval waits until that reason goes. The pull request says when your approval does
 not stand, and why. Approve the pull request again if your approval ends.
 
+### Your word on a merge
+
+Lem merges in your name only on your word in one of two forms:
+
+- your reply "Merge" to the merge question, in the thread of the task in your Inbox;
+- a complete sentence that you typed in the session of the task after Lem proposed the pull
+  request, such as "ok, merge it please". A part of a sentence, such as "merge it", does not
+  count.
+
+A word that you typed before the pull request does not count, for example "merge it when it is
+green" when you opened the task. The session then asks you again. In a session that holds no
+task, a sentence that you typed there counts for each later merge from that session, such as
+"Monitor the board for merges and approve in my name." The pull request then shows it as a
+standing word.
+
+The merged pull request shows your sentence, all of your message, and its time, or your reply and
+its time. Lem does not read the meaning of your words, so a wrong quote is easy to see there. A
+squash commit of Lem shows the same line. A merge that Lem makes by its own rule names that rule,
+for example "Merged by Lem: the merge agent's read says merge." Only a session runs a merge in
+your name: an agent that builds a task cannot, also with your words. The same rule
+applies to your other answers ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)).
+
 ## One merge at a time
 
 - Lem merges approved tasks in the order of your approvals. While one runs its checks again, no

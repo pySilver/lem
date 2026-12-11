@@ -30,9 +30,11 @@ when GitHub shows the pull request behind its base (`stages/land-again.md`), the
 (`stages/land-again.md`), the merge, or a wait, for the owner or for the task at the front, and why;
 after GitHub's merge, step 9. What runs long runs in the background (`lem land run`, and each agent
 of a step), so that you can answer the owner meanwhile. `/lem land`, typed by the owner for a task
-that is `open`, is his word to merge it: `stages/land-owner.md`, with `--by owner`. Typed in another
-session as `/lem land SLUG`, that session runs step 8 and then `lem session wake SLUG --why merged`,
-so that the task's own session cleans up.
+that is `open`, is his word to merge it: `stages/land-owner.md`, with `--by owner` and his line as
+its proof, `--typed "/lem land"`. Typed as `/lem land SLUG` in a session that holds no task, that
+session runs step 8 with `--typed "/lem land SLUG"` and then `lem session wake SLUG --why merged`,
+so that the task's own session cleans up. Typed in the session of another task, it proves nothing
+for this one: say so in one line, and name this task's session.
 
 GitHub tells nobody when the owner merges or closes a pull request there. The board's server asks
 it, runs `lem land merged SLUG`, runs `lem land clean SLUG` of a landed task itself (not for a task
@@ -222,7 +224,9 @@ turns true, say its `say` once.
    - *the review's stop*, at the third round in a row with a must-fix across start-overs: say the
      `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
      puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
-     answer SLUG --round N repair|merge|drop`, the round his question names: say its `say`.
+     answer SLUG --round N repair|merge|drop`, the round his question names, with its proof:
+     `--reply ID`, his reply that picks it, or `--typed "SENTENCE"`, a whole sentence he typed
+     here after the stop. Say its `say`.
      The stop's `say` names each other reason on the stop's list, which his Merge typed here
      approves too, the commit the round reviewed and the path of its diff against the base
      (`stops/round-N.diff` in the task's folder), which his Inbox question attaches under the

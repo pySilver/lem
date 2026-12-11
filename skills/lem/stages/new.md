@@ -77,8 +77,11 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    about, and then go on with the rest of the open:
 
    ```bash
-   lem decisions log SLUG --by owner --what "the order of the ask" --chose "after TASK" --why 'his order "HIS ORDER WORDS" named NAME, and no task of Lem had that name; the owner named TASK.' --words "HIS ANSWER"
+   lem decisions log SLUG --by owner --what "the order of the ask" --chose "after TASK" --why 'his order "HIS ORDER WORDS" named NAME, and no task of Lem had that name; the owner named TASK.' --words "HIS ANSWER" --typed "SENTENCE"
    ```
+
+   `SENTENCE` is the proof of his word: one whole sentence of his answer, as he typed it in this
+   session (`SKILL.md`, "His word carries its proof").
 
    For his "no order", `--chose "no order"`, and the `why` ends `the owner chose to drop the
    order.` The `what` is the one step 1 of "The request" logs for his "no order" in a task with
@@ -219,7 +222,8 @@ the old task's commits: step 2 takes it as it is, whatever type step 1 takes. Wi
    gift-note-in-export, after another task (name it), or no order?". His yes queues the task after
    the task you guessed, and a task he names queues it after that one. His "no order" is his word that no order holds: log it, `lem
    decisions log SLUG --by owner --what "the order of the ask" --chose "no order" --why "his
-   answer" --words "HIS WORDS"`, and step 7 still reads the need. An answer that still names no
+   answer" --words "HIS WORDS" --typed "SENTENCE"`, a whole sentence of his answer as he typed it,
+   and step 7 still reads the need. An answer that still names no
    task you can tell holds the task for him, as below. One question at most; his answer settles
    it, and you go on. A clear read for the standard track asks nothing here: its interview asks
    careful and the stop after the plan first (`stages/interview.md`, step 2). A clear read for the

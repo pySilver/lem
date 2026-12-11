@@ -89,7 +89,8 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
       interview? (brainstorm / interview)". His "brainstorm" opens it at step 2. His "interview"
       ends it: `lem decisions log SLUG --by owner --what "the brainstorm's pick" --chose "no pick:
       the owner ended the brainstorm" --words "HIS WORDS" --why "he closed the brainstorm's session
-      twice"`, then step 5.
+      twice" --typed "SENTENCE"`, `SENTENCE` one whole sentence of his answer as he typed it here,
+      the proof of his word (`SKILL.md`, "His word carries its proof"); then step 5.
 
    A wake `lem: SLUG inbox` while it runs, for his reply to the ways page (the companion sent it,
    so Lem's board server wakes this session too): take it as for any ask, with `lem ask show SLUG`
@@ -106,10 +107,10 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
    (`open-task-session`, the brainstorm's), also when it is gone already. Read `brainstorm.md`
    in the task directory, whole. His pick is the decision the brainstorm's agent logged as its
    last act, and nobody logs it again.
-   - Each way that `## Ways` gives as refused is his decision: `lem decisions log SLUG --by owner
-     --what "a way of the brainstorm he refused" --chose "THE WAY'S NAME" --why "HIS WHY"`, with
-     his why as the file gives it, one for each, and none that `lem decisions list SLUG` holds
-     already. The pull request names each, one line each, under his pick.
+   - Each way that `## Ways` gives as refused is his decision, which the brainstorm's agent
+     logged before his pick, with a sentence he typed in its session as the proof of his word:
+     log none here, since his words in that session prove nothing in this one. The pull request
+     names each, one line each, under his pick.
    - His pick of a way goes into `directions.md`, one line in his words, "The brainstorm's pick:
      HIS PICK", with his why, unless `directions.md` holds that line already. The lead's plan
      follows it. "do nothing" and "no pick" write no line here: after "do nothing", only the way
@@ -121,8 +122,11 @@ so the brainstorm's minutes count as the interview's: write no state, hold or sp
      says? (y/n)". His yes is his `/lem drop SLUG` (`stages/correct.md`, "drop"), with his pick as
      its reason, and nothing is built. His no asks one line more, which way he wants. His answer
      is one more decision of his, `lem decisions log SLUG --by owner --what "the brainstorm's pick,
-     after his no to the drop" --chose "HIS WAY" --words "HIS WORDS" --why "his no to the drop"`;
-     "do nothing" is a way he refused (step 5, with "his no to the drop" as its why), and his way
+     after his no to the drop" --chose "HIS WAY" --words "HIS WORDS" --why "his no to the drop"
+     --typed "SENTENCE"`, a whole sentence of his answer as he typed it here;
+     "do nothing" is a way he refused, which you log here with `--typed` and the same sentence,
+     `--what "a way of the brainstorm he refused" --chose "do nothing" --why "his no to the
+     drop"`, and his way
      goes into `directions.md` as his pick, one line "The brainstorm's pick: HIS WAY", with his
      why. Then the questions on the thing start. The line "the
      brainstorm's pick: do nothing" stays in the pull request above the one of his way.

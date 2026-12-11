@@ -246,7 +246,9 @@ question of an Inbox ask it answered, and closes a page of the ask that still ru
 - on the page: `lem ask page` takes it itself;
 - typed here, to a question of a talk or, the one exception, to an Inbox question: `lem ask took
   SLUG --typed "HIS WORDS" --question ASK/N`, with the key `ASK/N` that `lem ask show` lists for
-  each question that waits (for an Inbox ask of more than one question, the number he names);
+  each question that waits (for an Inbox ask of more than one question, the number he names).
+  `HIS WORDS` are the proof of his word: one whole sentence of a message he typed here after the
+  ask reached him, as he typed it, never a part of one or your summary of it;
 - in the Inbox, for an Inbox ask: `lem ask took SLUG --inbox REPLY_ID`. Lem reads each pick from
   the Inbox's own record of the question.
 
@@ -261,7 +263,9 @@ with no pick, under "Other" or beside his pick on a changed criterion's Yes or N
 nothing: `took` names each in `unread`, his words and the line that takes them, `lem ask took SLUG
 --typed "HIS WORDS" --question ASK/N --reply REPLY_ID` (with no `--reply` from a page). The line
 holds his words, ready for the shell; for his words outside "Other" on a question that waits, it
-holds `LABEL` in their place.
+holds `LABEL` in their place. With `--reply`, his reply is the proof. From a page the line has
+none, and words he wrote on a page are no sentence typed here: Lem refuses it, so ask him the
+question here and take the sentence he types.
 
 A question that no longer waits says so in its `why`: "answered before", with the answer on record
 and where it came from, or "withdrawn", no longer asked, with no answer. Run its line as it is:
@@ -344,29 +348,46 @@ in the Inbox:
   note", and you ask him, as an ask of one `:::question-text`, what should change; on the fast
   track nothing is recorded, and you ask him what the criterion should say. Each goes to the
   place of the criteria's ask.
-- A note, with any pick or none, records nothing: `took` prints it (`notes`, `criteria.reading` is
-  `note`) for your read, with his pick (`criteria.pick`: `Yes`, `No` or none) and whether he
+- A note, with any pick or none, records no answer: `took` prints it (`notes`, `criteria.reading`
+  is `note`) for your read, with his pick (`criteria.pick`: `Yes`, `No` or none) and whether he
   pressed Approve (`criteria.approved`). Say where he answered, in one line, how you read each
   note.
   One that names a criterion or the set's scope is his No, also in doubt: `lem criteria change
   SLUG --typed --words "HIS NOTE" --question ID --source page|inbox --shown MARK`, MARK the mark
   of the text his page showed, as `took`'s line prints it (typed here: `--source typed`, with no
-  `--shown`), then the stage's change. One that only gives a direction goes into `directions.md` in his words, and then: with
-  his Yes, or his Approve with no pick of No, it is his yes, `lem criteria approve SLUG --shown
-  MARK --question ID --source page|inbox|typed`; with his No it is his No with that note (the
+  `--shown`), with the proof of its source (below), then the stage's change. One that only gives
+  a direction goes into `directions.md` in his words, and then: with his Yes, or his Approve with
+  no pick of No, it is his yes, `lem criteria approve SLUG --shown MARK --question ID --source
+  page|inbox|typed`, with the proof of its source; with his No it is his No with that note (the
   `--typed` above), then `lem criteria change SLUG --unchanged`; with no pick and no Approve the
   criteria still wait for his Yes, and your line says that the note was kept as a direction.
 - A closed page is neither: the criteria still wait in this session.
 
-His yes typed here is `lem criteria approve SLUG --shown MARK --question ID --source typed`, and his
-No typed here `lem criteria change SLUG --typed --words "HIS WORDS" --question ID --source typed`.
+Each command of his yes or his No carries the proof of his word, by where he answered:
+
+- `page`: the page that `lem ask page` ran and kept is the proof, and the command adds nothing.
+  `HIS NOTE` is one whole sentence of a note he wrote there, as he wrote it; his yes is his pick of
+  Yes, or his Approve with no pick.
+- `inbox`: `--reply ID`, the id of his reply that carries the note or the Yes.
+- `typed`: `HIS NOTE`, and for his yes `--typed "SENTENCE"`, each one whole sentence of a message
+  he typed here after the ask reached him, as he typed it.
+
+With no proof that holds, Lem refuses the command and says what it searched: ask him again, and
+record nothing.
+
+His yes typed here is `lem criteria approve SLUG --shown MARK --question ID --source typed --typed
+"SENTENCE"`, and his No typed here `lem criteria change SLUG --typed --words "HIS WORDS" --question
+ID --source typed`, `SENTENCE` and `HIS WORDS` each one whole sentence he typed after the ask.
 Each records his answer, its wait and the change of the criteria in one write, closes the
 criteria's page that runs, and withdraws the criteria's question of an Inbox ask. Each first reads
 the thread of each criteria's ask the Inbox took, a moved ask that carries the criteria's question
 too, and is refused with `inbox-answer-first` when he answered there before: take that answer
 first, with the line of its fix. The forms with no
 `--question` do the same for each criteria's ask of the wait: his yes as `lem criteria approve SLUG
---file FILE [--shown MARK]`, and his No as `lem criteria change SLUG --typed --words "HIS WORDS"`.
+--file FILE [--shown MARK] --typed "SENTENCE"`, and his No as `lem criteria change SLUG --typed
+--words "HIS WORDS"`, each with `--reply ID` for his reply in the Inbox. Lem refuses them when no
+ask of the criteria reached him (`owner-word-unasked`): put the ask first, `lem ask put SLUG
+--criteria`, and take his answer to it.
 A form with `--question` refuses an ID that is not the wait that stands (`older-text`): he
 answered an older text, so say that where he answered and record nothing. A second Yes to the same
 question prints the approval on record and records no second one.
@@ -408,9 +429,9 @@ Any text of his in a thread is a reply like any other, "go alone" or "with me" t
 
 - `old` first: the server's note of the release before for the interview or the criteria, which he
   may have answered there. Read his words, and take them as his answer to the wait the note names:
-  for the criteria, his "Yes" is `lem criteria approve SLUG --shown MARK --question ID --source
-  inbox` with the note's `question` and `shown`; with no `shown` the criteria changed since, so put
-  them to him again. Ask nothing again that he answered there. The server withdraws the note once
+  for the criteria, his "Yes" to the note is no proof of his word, since Lem sent the note and no
+  ask of the criteria: put them to him again (`lem ask put SLUG --criteria`), and say in one line
+  that his yes there needs his answer to that ask. Ask nothing else again that he answered there. The server withdraws the note once
   `lem ask show` listed it.
 - `waits` of kind `criteria`: the criteria wait with no ask, so `lem ask put SLUG --criteria`. Of
   kind `interview`: the interview waits with no ask open, and its questions are the stage's. Of
@@ -451,10 +472,13 @@ N, the blocked task, his order), and only while that thing still waits:
    answer in the thread, as yourself, that the question no longer applies and what took effect.
 2. Act as on his typed word, by the stage that waits for it, and log his decision with his words,
    `--by owner`: a breaker as "After it" in `stages/breaker.md` says, Help with the words of his
-   note as his part of the talk. His "Merge" is `lem land merge SLUG --by owner --tip TIP`, TIP the
-   commit the question named; the command refuses a merge of any other proposal, and nothing is
-   merged that he did not read. His "Not now" leaves the pull request open. His Repair, Merge or
-   Drop at the review's stop is `lem land answer SLUG --round N repair|merge|drop`, his label in
+   note as his part of the talk. Each command takes `--reply ID`, the id of his reply, as the
+   proof of his word. His pick of a breaker's option is `--chose` with that option's label as he
+   picked it; his Help ends no stop, and the decision of the talk that follows takes a sentence he
+   types. His "Merge" is `lem land merge SLUG --by owner --tip TIP --reply ID`, TIP the commit the
+   question named; the command refuses a merge of any other proposal, and nothing is merged that
+   he did not read. His "Not now" leaves the pull request open. His Repair, Merge or Drop at the
+   review's stop is `lem land answer SLUG --round N repair|merge|drop --reply ID`, his label in
    lower case. An answer that asks something back or thinks aloud is no pick: say in the thread
    what you read, and wait for his yes there or at the Mac.
 3. Clear the waiting mark (its reverse in `../claude-code.md`), and say in one line here and in one
