@@ -1,7 +1,8 @@
-"""The fast track's part of the pull request's text after the request (`main:land.small_text`),
-each in a closed fold (`pr_folds.py`): the track and why, who approved it when it was not the
-owner, the criterion with what its tests gave, and each change of it during the build; the
-checks; the decisions; and the notes."""
+"""The fast track's part of the proposal's details after the request (`pr_text.details`,
+`main:land.small_text`), which the body of the pull request does not hold, each in a closed fold
+(`pr_folds.py`): the track and why, who approved it when it was not the owner, the criterion with
+what its tests gave, and each change of it during the build; the checks; the decisions; and the
+notes."""
 
 from typing import TYPE_CHECKING
 

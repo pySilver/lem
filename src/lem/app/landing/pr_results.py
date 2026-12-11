@@ -1,8 +1,10 @@
 """The end of the pull request's decision and its results, on either track
 (`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5 and task 5): what the owner
 does, by who merges the proposal (`Proposed.who_acts`), then at most five lines of results, each
-the short form of a line the fold of the checks holds whole: the checks' last word, the
-criteria's tests, the newest review, the bar and the size."""
+the short form of a line the fold of the checks of the proposal's details holds whole
+(`pr_text.details`): the checks' last word, the criteria's tests, the newest review, the bar and
+the size. The bar's line counts its places: the reason of each one the review does not hold is at
+the head already (`pr_head.verdict`)."""
 
 from typing import TYPE_CHECKING
 
@@ -28,7 +30,7 @@ AGENT_MERGES = (
 LEAD = "**Results:**"
 NO_CHECKS = "- the checks: none is on record"
 NO_REVIEW = "- the review: none is on record"
-LOWERED = "- the bar is lowered in {0}, each with its reason under the checks"
+LOWERED = "- the bar is lowered in {0}"
 
 
 def owner_does(proposal: Proposal) -> Block:

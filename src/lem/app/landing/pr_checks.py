@@ -1,7 +1,7 @@
-"""The checks in the pull request's text (`main:land.pr_text`, `criteria_check_line`,
-`polished`): each command with what it returned, the check of the criteria, the polish pass,
-the cause a bug's investigation found, the bar as the review judged it (`model/landing/bar.py`),
-and the size of the change."""
+"""The checks in the proposal's details (`pr_text.details`, `main:land.pr_text`,
+`criteria_check_line`, `polished`): each command with what it returned, the check of the
+criteria, the polish pass, the cause a bug's investigation found, the bar as the review judged it
+(`model/landing/bar.py`), and the size of the change."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -17,9 +17,6 @@ if TYPE_CHECKING:
 NO_REVIEW = "- the bar: no review judged it"
 NO_BAR = "- the bar: the review found no lowered bar"
 UNJUDGED = "- the bar: no review of this release judged it"
-# The bar's lines as a part of the text, measured apart from the fold of the checks that holds
-# them, which a refusal of its size names (`pr_size.py`).
-PART = "the bar"
 VERDICTS = MappingProxyType(
     {True: "the reason holds", False: "the reason does not hold", None: "no verdict"}
 )
@@ -60,11 +57,6 @@ def lowered_lines(landing: Landing) -> Lines:
     return ("- the bar is lowered, with these reasons:", *lines)
 
 
-def measured(landing: Landing) -> int:
-    """The size of the bar's lines in the text, in characters."""
-    return len("\n".join(lowered_lines(landing)))
-
-
 def reasoned(group: bar.Group) -> str:
     """The lowered bars of one file: the file with their count, and the builder's reason and
     the review's verdict and sentence of the entry it shows (its first whose reason the review
@@ -78,7 +70,7 @@ def reasoned(group: bar.Group) -> str:
 def located(group: bar.Group) -> str:
     """A file's lowered bars: one entry at its line where the review named one, with its
     count and what it is; more than one by the file and their counts alone, which keeps the
-    body under GitHub's limit when a branch deletes many tests (`pr_size.py`)."""
+    fold of the checks short when a branch deletes many tests."""
     shown = group.shown
     if group.count == 1:
         where = f"{shown.name}:{shown.line}" if shown.line else shown.name
