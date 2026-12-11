@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "0.4.27",
+  "release": "0.4.28",
   "revision": 2,
   "task": {
     "slug": "export-notes",
@@ -30,5 +30,5 @@
       "line": "one builder"
     }
   ],
-  "went_on": "0.4.27"
+  "went_on": "0.4.28"
 }

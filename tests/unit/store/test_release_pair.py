@@ -31,9 +31,9 @@ from typing import TYPE_CHECKING, cast
 
 import pytest
 
-from lem.model.task.release import BEFORE
 from lem.records.record import Record
 from lem.store import guard, tasks
+from unit.store.before import BEFORE
 from unit.store.release_shape import shape
 
 if TYPE_CHECKING:

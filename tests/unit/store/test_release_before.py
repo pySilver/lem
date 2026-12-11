@@ -20,7 +20,7 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.kernel.release import named, newer, numbers
-from lem.model.task.release import BEFORE
+from unit.store.before import BEFORE
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
