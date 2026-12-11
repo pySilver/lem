@@ -79,3 +79,7 @@ What changed in the plan: task 1 got the condition on its `plan.md` line (questi
 
 - How often the new guess is "Stop after the plan" on real requests: no sample of requests was read against the rule. The owner's answer at each first page corrects a wrong guess.
 - The stage texts by a run: a change to a stage file has no test, and its test is a real task (`AGENTS.md`, "Checks"). The next task with an interview shows the guess.
+
+## The bar
+
+- tests/unit/guides/test_rulings.py: the bullet "The first line is where he corrects Lem's read of a request" takes the four-line limit that "The approval stands through a moved base" has. The owner's quote "This careful can be asked in initial interview with prediction" is the source of the rule, and the review's must-fix 1 keeps it; with the quote and every part of the rule, the words take four lines at the list's width of 100 characters, and the other bullets keep the limit of three.
