@@ -174,8 +174,10 @@ fails, the criterion it breaks or the topic it reaches.
    test" in the tester's file gives it one, then the fix. A must-fix you
    find to be wrong, you do not fix and do not drop: say why, with the lines that show it.
    A must-fix that names a lowered bar (a comment that tells a checker to skip a line, a skipped
-   or deleted test, a weaker assertion) has no failing input: take the mark out and fix what it
-   hid. Only when the mark is right do you keep it, with the reason for that file in the plan
+   or deleted test, a weaker assertion) has no failing input. It is one for each file, and it
+   names each lowered bar of that file whose reason the review does not hold: for each of them,
+   take the mark out and fix what it hid. Only when a mark is right do you keep it, with the
+   reason for that file in the plan
    under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line or,
    for a deleted file, in the commit's message; the next review judges that reason.
 2. A should that is cheap you fix too; the others you leave, and say which. Each should titled

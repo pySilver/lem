@@ -182,3 +182,16 @@ first; when neither did, `spawn-builder` with the brief at the end of `stages/la
 "the removal of the task's item", and as its path the item the refusal names. Then the checks and
 this step again, as `next` names them: the removal is a commit, which the checks run on, and the
 review still covers it when the builder changed nothing else. Nothing waits for the owner.
+
+Last, it refuses a body of the pull request over GitHub's limit of 65,536 characters (`size`),
+before the text is published, the branch pushed or the body sent: GitHub would refuse it and keep
+nothing. Its why gives the body's size, the limit and the body's largest part, by its name in the
+text. The same record and the same notes make the same body, so the step refuses again until that
+part is shorter. When the part is `Notes of the build`, it is your notes: say the same in fewer
+words in `notes.md`, each line under `## Left open` and `## Seen, not filed` still with its bar
+call or its item, and run the step again; none of it is a commit. The fold `Decided without a
+person` holds the notes' `## Decisions` after the record's own: when it is the largest part,
+shorten those the same way. Every other part (`the head`, `the results`, `the bar`, another fold),
+and one that stays the largest once your notes are short, Lem writes from the task's record, and
+its size is a defect of Lem: tell the owner in one line, with the refusal's why, and wait for his
+word.
