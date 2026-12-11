@@ -122,22 +122,12 @@ def grouped(lowered: tuple[Named, ...]) -> tuple[Group, ...]:
 
 def counted(group: Group) -> str:
     """How many lowered bars a file has and, for more than one, how many of their reasons the
-    review does not hold."""
+    review does not hold ("not held"), or that it holds each ("all held")."""
     if group.count == 1:
         return "1 lowered bar"
-    if group.holds:
-        return f"{group.count} lowered bars, the review holds the reason of each"
     rejected = len(group.rejected)
-    return (
-        f"{group.count} lowered bars, {rejected} with a reason the review does not hold"
-    )
-
-
-def lead(group: Group) -> str:
-    """The words that bring in the entry a file of more than one entry shows."""
-    if group.holds:
-        return "the first"
-    return "that one" if len(group.rejected) == 1 else "the first of those"
+    held = f"{rejected} not held" if rejected else "all held"
+    return f"{group.count} lowered bars, {held}"
 
 
 def words(lowered: Named) -> str:
@@ -156,13 +146,13 @@ def said(lowered: Named) -> str:
 
 def file_words(group: Group) -> str:
     """The reason of a file whose lowered bars the review does not all hold: the words of its
-    one entry, or, for more than one, the file with its counts and the entry it shows."""
+    one entry, or, for more than one, the file with its counts alone, since the body's line
+    of the file carries the builder's reason and the review's sentence: so a body of 168 files
+    with 1,667 lowered bars, none held, stays under GitHub's limit
+    (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, criterion 5)."""
     if group.count == 1:
         return words(group.entries[0])
-    shown = group.shown
-    counts = f"{counted(group)}; {lead(group)}: {shown.what}"
-    where = f"`{group.name}` ({counts})"
-    return f"the bar is lower in {where}. {said(shown)}"
+    return f"the bar is lower in `{group.name}` ({counted(group)})"
 
 
 def reason(lowered: Named, text: str | None) -> green_reason.Reason:

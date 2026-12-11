@@ -66,9 +66,9 @@ def measured(landing: Landing) -> int:
 
 
 def reasoned(group: bar.Group) -> str:
-    """The lowered bars of one file: the file with their count, and the entry it shows (its
-    first whose reason the review does not hold, else its first) with the builder's reason
-    and the review's verdict and sentence."""
+    """The lowered bars of one file: the file with their count, and the builder's reason and
+    the review's verdict and sentence of the entry it shows (its first whose reason the review
+    does not hold, else its first)."""
     shown = group.shown
     why = green_words.reason(shown.reason or bar.NO_REASON)
     verdict = VERDICTS[shown.holds]
@@ -77,15 +77,13 @@ def reasoned(group: bar.Group) -> str:
 
 def located(group: bar.Group) -> str:
     """A file's lowered bars: one entry at its line where the review named one, with its
-    count and what it is; more than one by the file, with their counts, and the entry it
-    shows, at its line."""
+    count and what it is; more than one by the file and their counts alone, which keeps the
+    body under GitHub's limit when a branch deletes many tests (`pr_size.py`)."""
     shown = group.shown
     if group.count == 1:
         where = f"{shown.name}:{shown.line}" if shown.line else shown.name
         return f"`{where}` ({bar.counted(group)}, {shown.what})"
-    at = f" at line {shown.line}" if shown.line else ""
-    which = f"{bar.lead(group)}: {shown.what}{at}"
-    return f"`{group.name}` ({bar.counted(group)}; {which})"
+    return f"`{group.name}` ({bar.counted(group)})"
 
 
 def size(checked: Checked | None) -> str:
