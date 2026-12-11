@@ -128,9 +128,16 @@ none of them is a kept test (decision 4).
 3. **The rules of the acts, at the unit level** (C047, C048, C049, C050, C053, C054, C055, C059).
    A table test `invariants` over `lem.model.landing.invariants.protected`: each branch of the
    protected list is refused for a push, a delete and a merge; the base is refused for a push and
-   a delete and takes a merge (decision 5); a task's branch is refused for none. C048:
-   `lem.model.landing.propose.decide` refuses a task on the base and on a protected branch with
-   `protected`, and calls no port. C049: `propose.adopted` adopts only the pull request whose head
+   a delete and takes a merge (decision 5); a task's branch is refused for none. C048, through
+   the step itself, not the model alone: `lem.app.landing.propose.act` on the ports of
+   `tests/fakes/ports.py` (`ModelGit`, `LocalForge`), with the picture its first check
+   (`propose_picture.picture_ready`) reads made ready, for a task whose branch the rules protect
+   and for one on the base, refuses with the code `protected`; after it origin's branch is where
+   it was, and the fake forge has no pull request opened or edited and no comment. The forge's
+   read in `world.gather` (`pull_identity.in_world`, `find_pulls`) is no failure of the row: its
+   failure is "a push to a shared branch", and a read writes nothing; the row's "forge call" is
+   read as a forge write. Its mutation run removes the `protected` line of
+   `propose_gates.gates`. C049: `propose.adopted` adopts only the pull request whose head
    is Lem's recorded push. C050: `propose_push.sent` refuses with the code `tip` when the branch
    moved after the step read it, and calls no push. A table test `clean` over
    `lem.model.landing.clean.decide` for the inputs the kept tests leave (C053: a dirty, detached,
