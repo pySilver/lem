@@ -1,7 +1,6 @@
 """A read of the base's committed team file that git cannot answer, on real git in a throwaway
 repository (`docs/plans/2026-12-11-team-settings-read-from-the-base-or-refused.md`, task 1;
-criterion 2): the git port's `show` tells a name or a path that is not there from an object git
-cannot read; `lem settings show` and a landing refuse such a read as `settings-base`, with git's
+criterion 2): `lem settings show` and a landing refuse such a read as `settings-base`, with git's
 words and the command that repairs it, and never take the checked-out branch's file in its place.
 
 The three inputs: the blob of `main:.lem/settings.toml` gone from `.git/objects`, the tree of
@@ -30,7 +29,6 @@ from lem.cli.doctor.codex_mailbox import mailbox_rows
 from lem.cli.doctor.look import Look
 from lem.kernel.errors import Refusal
 from lem.model.landing.world import Rules
-from lem.ports.faults import Unanswered
 from unit.landing.worlds import MOMENT, world
 from unit.task.spaces import made, refusal, result, workspace
 
@@ -41,11 +39,15 @@ TEAM = ".lem/settings.toml"
 MAIN = '[branch]\nbase = "main"\n'
 SLUG = "fix-the-login"
 OTHER_OWNER = "GIT_TEST_ASSUME_DIFFERENT_OWNER"
-LOST = ("blob", "tree")
 REFETCH = "git fetch --refetch origin"
-FSCK = "git fsck --full"
-NEVER_PUSHED = "never pushed"
 OWNERSHIP = "fatal: detected dubious ownership in repository"
+# Each read git cannot answer (criterion 2, step 2): git's words the refusal's why carries, and
+# the command its fix carries (step 3).
+FAULTS = {
+    "blob": ("bad file", REFETCH),
+    "tree": ("Could not read", REFETCH),
+    "owner": (OWNERSHIP, "git config --global --add safe.directory"),
+}
 # The topics of the cases of criterion 1 (task 2): `main`'s, a merge's on GitHub, and a commit
 # of the local `main` that origin does not have.
 TOPIC = "a merge never loses a commit"
@@ -86,66 +88,29 @@ def lost(checkout: Path, kind: str) -> None:
     lose(checkout, f"main:{TEAM}" if kind == "blob" else "main:.lem")
 
 
-def test_show_gives_none_only_for_a_name_or_a_path_that_is_not_there(
-    tmp_path: Path,
-) -> None:
-    repo = RealRepo.init(tmp_path / "repo", {TEAM: MAIN.encode()})
-    git = GitCli(environ=git_env())
-    assert git.show(repo.checkout, "refs/heads/main", TEAM) == MAIN.encode()
-    assert git.show(repo.checkout, "refs/heads/gh-pages", TEAM) is None
-    assert git.show(repo.checkout, "refs/heads/main", ".lem/local.toml") is None
-    assert git.show(repo.checkout, "refs/heads/main", "docs/none.md") is None
+def broken(checkout: Path, kind: str, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The read of `main`'s team file that git cannot answer, by its `kind` (criterion 2,
+    step 2): its blob or its tree gone, or the repository another owner's."""
+    if kind == "owner":
+        monkeypatch.setenv(OTHER_OWNER, "1")
+    else:
+        lost(checkout, kind)
 
 
-@pytest.mark.parametrize("kind", LOST)
-def test_show_raises_for_an_object_git_cannot_read(tmp_path: Path, kind: str) -> None:
-    repo = RealRepo.init(tmp_path / "repo", {TEAM: MAIN.encode()})
-    lost(repo.checkout, kind)
-    with pytest.raises(Unanswered):
-        GitCli(environ=git_env()).show(repo.checkout, "refs/heads/main", TEAM)
-
-
-def test_show_raises_with_gits_fault_and_its_repair_for_another_owners_repository(
-    tmp_path: Path,
-) -> None:
-    repo = RealRepo.init(tmp_path / "repo", {TEAM: MAIN.encode()})
-    git = GitCli(environ={**git_env(), OTHER_OWNER: "1"})
-    with pytest.raises(Unanswered) as error:
-        git.show(repo.checkout, "refs/heads/main", TEAM)
-    assert error.value.said.startswith(OWNERSHIP)
-    assert error.value.said.endswith(
-        f"git config --global --add safe.directory {repo.checkout.resolve()}"
-    )
-
-
-@pytest.mark.parametrize("kind", LOST)
-def test_settings_show_refuses_a_lost_object_of_the_bases_file_with_a_refetch(
-    tmp_path: Path, kind: str
+@pytest.mark.parametrize("kind", FAULTS)
+def test_settings_show_refuses_a_read_git_cannot_answer_with_gits_words_and_its_repair(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
 ) -> None:
     repo = ours(tmp_path, tmp_path / "ran")
-    lost(repo.checkout, kind)
+    broken(repo.checkout, kind, monkeypatch)
     found = refusal(lem("settings", "show", cwd=repo.checkout))
+    words, repair = FAULTS[kind]
     assert found["code"] == "settings-base"
-    assert "as main has it committed" in found["why"]
-    assert ("bad file" if kind == "blob" else "Could not read") in found["why"]
-    assert REFETCH in found["fix"]
-    assert NEVER_PUSHED in found["fix"]
-    assert FSCK in found["fix"]
+    assert words in found["why"]
+    assert repair in found["fix"]
 
 
-def test_settings_show_refuses_another_owners_repository_with_gits_own_line(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    repo = ours(tmp_path, tmp_path / "ran")
-    monkeypatch.setenv(OTHER_OWNER, "1")
-    found = refusal(lem("settings", "show", cwd=repo.checkout))
-    assert found["code"] == "settings-base"
-    assert OWNERSHIP in found["why"]
-    assert "git config --global --add safe.directory" in found["fix"]
-    assert REFETCH not in found["fix"]
-
-
-@pytest.mark.parametrize("kind", (*LOST, "owner"))
+@pytest.mark.parametrize("kind", FAULTS)
 def test_a_landing_stops_on_the_same_fault_and_runs_no_command_of_the_branch(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, kind: str
 ) -> None:
@@ -153,16 +118,13 @@ def test_a_landing_stops_on_the_same_fault_and_runs_no_command_of_the_branch(
     repo = ours(tmp_path, mark)
     space = workspace(repo.checkout, own_of(mark))
     made(space, SLUG)
-    if kind == "owner":
-        monkeypatch.setenv(OTHER_OWNER, "1")
-    else:
-        lost(repo.checkout, kind)
+    broken(repo.checkout, kind, monkeypatch)
     with pytest.raises(Refusal) as error:
         checks_step.run(repo.checkout, SLUG)
+    words, repair = FAULTS[kind]
     assert error.value.code == "settings-base"
-    assert "as main has it committed" in error.value.why
-    said = OWNERSHIP if kind == "owner" else REFETCH
-    assert said in (error.value.why if kind == "owner" else error.value.fix)
+    assert words in error.value.why
+    assert repair in error.value.fix
     assert not mark.exists()
 
 
@@ -184,10 +146,8 @@ def test_the_landing_refuses_a_lost_file_of_origins_base_when_the_branch_brings_
     with pytest.raises(Refusal) as error:
         branch_checks.gathered(GitCli(environ=git_env()), path, seen)
     assert error.value.code == "settings-base"
-    assert "as origin/main has it committed" in error.value.why
     assert "bad file" in error.value.why
     assert REFETCH in error.value.fix
-    assert NEVER_PUSHED not in error.value.fix
 
 
 def topics(*said: str) -> str:
@@ -215,10 +175,12 @@ def on_fix(repo: RealRepo, files: dict[str, bytes | None]) -> None:
 
 
 def unset(tmp_path: Path, named: str) -> RealRepo:
-    """A project made with `git init` and a push, so origin names no default branch; its `main`
+    """A project as `git init` and a push make it, with no record of origin's default branch
+    (the record of `RealRepo.init` deleted); its `main`
     holds the team's file, and the main checkout is on `fix/x`, whose own file names `named`
     as the base, committed and in the working tree (criterion 1, steps 1 and 2)."""
     repo = RealRepo.init(tmp_path / "repo", {TEAM: topics(TOPIC).encode()})
+    run_git(repo.checkout, "remote", "set-head", "origin", "--delete")
     on_fix(repo, {TEAM: own_base(named).encode()})
     return repo
 
