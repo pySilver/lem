@@ -14,19 +14,26 @@ from typing import TYPE_CHECKING
 import psutil
 
 from lem.hooks import test_runs
-from lem.settings import places
+from lem.kernel.errors import Refusal
 from lem.settings.load import team_of
 
 if TYPE_CHECKING:
     from collections.abc import Collection
     from pathlib import Path
 
+# The refusal of a repository where Lem is not set up (`load.team_of`).
+NO_SETTINGS = "no-settings"
+
 
 def counted(repo: Path, holders: Collection[int]) -> int:
     """How many test runs of `repo` run now with no holder of a place above them."""
-    if not (repo / places.TEAM).is_file():
-        return 0
-    entries = test_runs.entries_of(list(team_of(repo).checks.tests))
+    try:
+        team = team_of(repo)
+    except Refusal as refused:
+        if refused.code == NO_SETTINGS:
+            return 0
+        raise
+    entries = test_runs.entries_of(list(team.checks.tests))
     if not entries:
         return 0
     held = frozenset(holders)

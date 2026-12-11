@@ -1,10 +1,10 @@
 """`ModelGit`: the `Git` port over a repository held in memory, for the model level and the
 contract suite (`tests/contract/suites/git.py`).
 
-The commits, the branches, the remote's branches and the ones last fetched live in memory; a
-worktree's files live on disk, so a test writes a file and commits it through the port as it
-would with real git. A tree is a mapping of path to bytes, and its id and a commit's sha are
-sha1 digests, 40 hex characters. A merge and a rebase are three-way, path by path: a path both
+The commits, the branches, the remote's branches, the ones last fetched and origin's default
+branch live in memory; a worktree's files live on disk, so a test writes a file and commits it
+through the port as it would with real git. A tree is a mapping of path to bytes, and its id
+and a commit's sha are sha1 digests, 40 hex characters. A merge and a rebase are three-way, path by path: a path both
 sides changed to different bytes is a conflict.
 
 `outside_commit` and `outside_merge` stand for what someone else does on the remote: a
@@ -218,6 +218,8 @@ class ModelGit:
     worktrees: dict[Path, Worktree] = field(default_factory=dict)
     count: int = 0
     origin: str | None = "git@github.com:acme/shop.git"
+    # origin's default branch as the clone records it (`origin/HEAD`); `init` names its branch
+    default: str | None = None
     refused_commit: str | None = None
     ignored: set[str] = field(default_factory=set)
 
@@ -227,7 +229,7 @@ class ModelGit:
     def init(cls, checkout: Path, files: Tree, branch: str = "main") -> ModelGit:
         """A repository at `checkout` with one commit of `files` on `branch`, pushed and
         fetched."""
-        model = cls(checkout=checkout)
+        model = cls(checkout=checkout, default=branch)
         first = model.store(dict(files), (), "the first commit")
         model.branches[branch] = model.remote[branch] = model.fetched[branch] = first
         model.worktrees[checkout] = Worktree(branch=branch)
@@ -641,6 +643,26 @@ class ModelGit:
 
     def origin_url(self, where: Path) -> str | None:
         return self.origin
+
+    # ---- GitRefs ----
+
+    def origin_default(self, where: Path) -> str | None:
+        return self.default
+
+    def ref_of(self, where: Path, ref: str) -> str | None:
+        if ref.startswith(FETCHED):
+            return self.fetched.get(ref.removeprefix(FETCHED))
+        return self.branches.get(ref.removeprefix(HEADS))
+
+    def holding(self, where: Path, path: str) -> tuple[str, ...]:
+        named = (
+            *self.branches.items(),
+            *((f"origin/{branch}", sha) for branch, sha in self.fetched.items()),
+        )
+        return tuple(name for name, sha in named if path in self.objects[sha].tree)
+
+    def unchanged(self, where: Path, path: str, body: bytes) -> bool:
+        return self.on_disk(where).get(path) == body
 
     # ---- GitRewrite ----
 

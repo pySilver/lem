@@ -5,12 +5,14 @@ changes the repository. An act that git refuses (a conflict, a hook, a lease) gi
 refusal; one that could not run raises `Unanswered`. The port is seven parts of seven methods or
 fewer, joined in `GitFacts`, `GitActs` and `Git`; the paths of a commit and a range and the
 commits of a tip by their patch (`ports/git_changes.py`) are two parts of `GitHistory`, and the
-go-on of a stopped rebase (`ports/git_resolve.py`) a part of `GitRewrite`.
+go-on of a stopped rebase (`ports/git_resolve.py`) a part of `GitRewrite`, and the facts of the
+refs that the reader of the team's file asks (`ports/git_refs.py`) a part of `GitPlaces`.
 """
 
 from typing import TYPE_CHECKING, Protocol
 
 from lem.ports.git_changes import GitChanges
+from lem.ports.git_refs import GitRefs
 from lem.ports.git_resolve import GitResolve
 
 if TYPE_CHECKING:
@@ -34,7 +36,7 @@ class GitHistory(GitChanges, Protocol):
     def merge_tree(self, where: Path, base: str, tip: str) -> Sha | Conflict: ...
 
 
-class GitPlaces(Protocol):
+class GitPlaces(GitRefs, Protocol):
     """Facts of the checkouts: the branch one is on, its cleanness (with its untracked files,
     or of what git tracks only) and its rebase, a file at a commit, the remote's branch as last
     fetched, and origin's address as the checkout's own configuration names it.

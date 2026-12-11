@@ -61,34 +61,49 @@ def loaded(where: reading.Where) -> Loaded:
     return Loaded(
         settings=in_force,
         sources=effective.sources(named),
-        notice=notice_of(named),
+        notice=notice_of(named, where),
         own_land=land.own_only(named, where.mine()),
     )
 
 
-def notice_of(named: list[effective.Named]) -> str | None:
-    """The line that says the team's file is the base's commit, or None."""
-    said = (base.branch_of(name) for _, name in named)
-    held = next((one for one in said if one), None)
-    if held is None:
+def notice_of(named: list[effective.Named], where: reading.Where) -> str | None:
+    """The line that says the team's file is the base's commit, or None: that the main
+    checkout is not on the base, or, on the base, that origin's copy is newer than its own."""
+    said = (base.copy_of(name) for _, name in named)
+    copy = next((one for one in said if one), None)
+    if copy is None or where.checkout is None:
         return None
+    held = copy.removeprefix(base.ORIGIN_COPY)
+    if not base.on_base(where.checkout, where.git, copy):
+        return (
+            f"the main checkout is not on {held}, so Lem reads {places.TEAM} as {copy}'s "
+            "newest commit has it, not the copy checked out there"
+        )
     return (
-        f"the main checkout is not on {held}, so Lem reads {places.TEAM} as {held}'s "
-        "newest commit has it, not the copy checked out there"
+        f"Lem reads {places.TEAM} as {copy} has it, newer than the commit of {held} the "
+        "main checkout is on"
     )
+
+
+def onboarded(checkout: Path, git: GitFacts | None = None) -> bool:
+    """Whether Lem is set up in the main checkout `checkout`, by the reader of the team's file
+    (`base.py`): a branch checked out there that deletes the file leaves Lem set up while the
+    base holds it. Refused as the reader refuses."""
+    body, _ = base.team_text(checkout, git)
+    return body is not None
 
 
 def team_of(checkout: Path) -> Team:
-    """The team's settings of the main checkout `checkout`; refused where Lem is not set up,
-    and when the team's or the local file does not read."""
-    path = checkout / places.TEAM
-    if not path.is_file():
-        raise Refusal("no-settings", f"{path} is not there", INIT)
+    """The team's settings of the main checkout `checkout`; refused where Lem is not set up
+    (`base.held`), and when the team's or the local file does not read."""
     where = reading.Where(
         checkout=checkout, home=paths.home(os.environ), environ=os.environ
     )
-    named = reading.read(where, places.REPOSITORY)
-    team, name = named[0]
+    team, name = reading.read(where, places.TEAM_ONLY)[0]
+    if not base.held(checkout, name):
+        path = checkout / places.TEAM
+        raise Refusal("no-settings", f"{path} is not there", INIT)
+    reading.read(where, (places.Scope.local,))
     return files.converted(team, Team, name)
 
 

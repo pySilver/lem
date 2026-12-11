@@ -6,8 +6,7 @@ from typing import TYPE_CHECKING
 from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor import mailbox_hooks, mailbox_rules, tool_words
 from lem.cli.doctor.row import REQUIRED, Row
-from lem.settings import places
-from lem.settings.load import settings_of
+from lem.settings.load import onboarded, settings_of
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
@@ -47,7 +46,7 @@ def gaps(codex: Path, agterm: Path, program: Path) -> tuple[str, ...]:
 def mailbox_rows(look: Look) -> tuple[Row, ...]:
     """Check the mailbox recipe for a repository whose plan reviewer is Codex."""
     root = main_checkout(look.folder)
-    if root is None or not (root / places.TEAM).is_file():
+    if root is None or not onboarded(root):
         return ()
     if not settings_of(root, look.environ).settings.seats.reviewer.startswith("codex/"):
         return ()

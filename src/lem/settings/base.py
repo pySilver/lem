@@ -1,17 +1,30 @@
-"""Which text of the team's file counts: the main checkout's working tree while it is on the
-base branch, else the base branch's newest commit.
+"""Which text of the team's file counts: the base branch's committed file, read from the newer
+of the local branch and origin's copy of it, but on the base itself an edit the developer has
+not committed.
 
-The developer's own edit in the main checkout is his act, and counts at once. Another branch
-checked out there is no rule for the tasks that run (audit M-F5, 2026-11-17: `gh pr checkout 57`
-in the main checkout changed `branch.land` and the topics for every task), so then the file is
-read as the base has it, through the `Git` port's `show`. The base is the one the committed file
-names, read first from origin's default branch, so that a branch checked out there cannot name
-itself the base (`project.committed_settings` on `main`). Before any commit of the base holds the
-file (an onboarding), the working tree's counts. A read that git cannot answer (a lost object,
-a repository git refuses as another owner's) is refused as `settings-base`, with git's words and
-the command that repairs it, and never gives the working tree's file in its place. The branch
-the checkout is on and origin's default branch are read from the files git keeps, with no git
-started, since every command reads the settings.
+Another branch checked out in the main checkout is no rule for the tasks that run (audit M-F5,
+2026-11-17: `gh pr checkout 57` in the main checkout changed `branch.land` and the topics for
+every task), and no branch chooses its own base: the base is origin's default branch, as the
+clone records it, or the base that branch's committed file names, which must name itself
+(`followed`). Its file is that of the newer copy (`base_copy.py`), so that a clone of one branch
+and a local base older than a merge on GitHub read the merge, while a commit of the local base
+that origin does not have still counts.
+
+The checked-out file counts while Lem is not set up: no copy of the default holds the file, and
+no branch other than the checked-out one, nor origin's copy of it, does (an onboarding, which
+`lem init` commits on its own branch first). It counts too in a folder with no `.git`, which
+no repository holds, so that no branch is there to choose anything. Where another branch holds
+it, a clone with no record of origin's default is refused, with the command that records it, as
+is a default whose copies hold none. On the base itself, the working file counts when git,
+with its checkout conversion undone, says it is not the local base's committed file: the
+developer's own edit, which counts at once; a clean checkout of a base older than origin's
+reads origin's copy.
+
+Every read goes through the `Git` port, never the files under `.git`, so that a repository
+whose refs git keeps in a reftable answers too. A read that git cannot answer (a lost object, a
+repository git refuses as another owner's) is refused as `settings-base`, with git's words and
+the command that repairs it (`base_refusals.py`), and never gives the working tree's file in
+its place.
 """
 
 import os
@@ -20,28 +33,32 @@ import tomllib
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli import GitCli
-from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
 from lem.settings import places
+from lem.settings.base_copy import newest, shown, tip_of
+from lem.settings.base_refusals import (
+    ORIGIN_COPY,
+    OWN,
+    no_default,
+    none_named,
+    not_itself,
+    off_default,
+    unread,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.git import GitFacts
+    from lem.settings.base_copy import Copy
 
-REF = "ref: refs/heads/"
+# A branch's name, or None for none: the checkout's branch and origin's default.
+type Maybe = str | None
 ORIGIN = "ref: refs/remotes/origin/"
-OWN = places.TEAM.as_posix()
-HEADS = "refs/heads/"
-# What git names in the line that repairs a repository of another owner.
-SAFE = "safe.directory"
-REFETCH = "git fetch --refetch origin"
-FSCK = "git fsck --full"
-# How the name of origin's copy of a branch opens.
-ORIGIN_COPY = "origin/"
-# The digits of a commit that a name shows.
-SHORT = 9
-# The name of the base's committed file: BASE@COMMIT:.lem/settings.toml.
+# The words of a refusal for origin's default branch when git cannot name it.
+UNNAMED = "origin's default branch"
+# The name of the base's committed file: BASE@COMMIT:.lem/settings.toml, with `origin/` before
+# the base for origin's copy.
 READ_FROM = re.compile(rf"(\S+)@[0-9a-f]*:{re.escape(OWN)}")
 
 
@@ -52,6 +69,14 @@ def symbolic(path: Path, prefix: str) -> str | None:
     except OSError:
         return None
     return said.removeprefix(prefix) if said.startswith(prefix) else None
+
+
+def hinted(checkout: Path) -> str:
+    """The branch the words of a refusal name when git cannot say origin's default (a
+    repository git refuses as another owner's): the one the file `.git/refs/remotes/origin/HEAD`
+    names, else "origin's default branch". Words only: no read takes its base from it."""
+    named = symbolic(checkout / ".git" / "refs/remotes/origin/HEAD", ORIGIN)
+    return named or UNNAMED
 
 
 def named_base(body: bytes | None) -> str | None:
@@ -66,101 +91,129 @@ def named_base(body: bytes | None) -> str | None:
     return base if isinstance(base, str) and base.strip() else None
 
 
-def bases(checkout: Path, working: bytes | None) -> tuple[str, ...]:
-    """The branches that may be the base: origin's default, then the one the working tree's
-    file names, each once."""
-    git = checkout / ".git"
-    found = (symbolic(git / "refs/remotes/origin/HEAD", ORIGIN), named_base(working))
-    return tuple(dict.fromkeys(branch for branch in found if branch))
-
-
 def team_text(checkout: Path, git: GitFacts | None = None) -> tuple[bytes | None, str]:
     """The text of the team's file that counts for `checkout`, None when there is none, and
     its name: `.lem/settings.toml`, or `BASE@COMMIT:.lem/settings.toml` for the base's."""
+    if not (checkout / ".git").exists():
+        return working_of(checkout), OWN
+    reader = git or GitCli(environ=os.environ)
+    default = default_of(checkout, reader)
+    head = checked_out(checkout, reader, default or hinted(checkout))
+    found = None if default is None else newest(checkout, default, reader)
+    if default is None or found is None:
+        unset(checkout, (head, default), reader)
+        return working_of(checkout), OWN
+    return counted(checkout, head, followed(checkout, found, reader), reader)
+
+
+def working_of(checkout: Path) -> bytes | None:
+    """The team's file of the working tree of `checkout`; None when it is not there."""
     path = checkout / places.TEAM
-    working = path.read_bytes() if path.is_file() else None
-    candidates = bases(checkout, working)
-    if not candidates:
+    return path.read_bytes() if path.is_file() else None
+
+
+def counted(
+    checkout: Path, head: str | None, chosen: Copy, git: GitFacts
+) -> tuple[bytes | None, str]:
+    """The text that counts of the base's file `chosen`, with the checkout on the branch
+    `head`: the working file for the developer's edit on the base itself, else the copy."""
+    working = working_of(checkout)
+    if head == chosen.branch and edited(checkout, working, chosen, git):
         return working, OWN
-    found = committed(checkout, candidates, git or GitCli(environ=os.environ))
-    head = symbolic(checkout / ".git" / "HEAD", REF)
-    if found is None or head == branch_of(found[1]):
-        return working, OWN
-    return found
+    return chosen.body, chosen.name
 
 
-def committed(
-    checkout: Path, candidates: tuple[str, ...], git: GitFacts
-) -> tuple[bytes, str] | None:
-    """The team's file as the base has it: the first of `candidates` whose newest commit holds
-    the file, followed to the base that file names; None when no candidate holds it (an
-    onboarding)."""
-    for start in candidates:
-        body = shown(checkout, start, git)
-        if body is not None:
-            return followed(checkout, (start, body), git)
-    return None
-
-
-def followed(
-    checkout: Path, found: tuple[str, bytes], git: GitFacts
-) -> tuple[bytes, str]:
-    """The file of the base that the file `found` (its branch, its bytes) names; refused when
-    that base holds none, since the base's own file is the one Lem reads."""
-    start, body = found
-    named = named_base(body) or start
-    if named != start:
-        body = shown(checkout, named, git)
-    if body is None:
-        raise Refusal(
-            "settings-base",
-            f"{start}:{OWN} names {named!r} as branch.base, and {named} holds no {OWN}",
-            f"commit {OWN} on {named}, or name the base that holds it in {start}'s file",
-        )
-    tip = git.tip(checkout, f"{HEADS}{named}") or ""
-    short = tip[:SHORT]
-    return body, f"{named}@{short}:{OWN}"
-
-
-def shown(checkout: Path, branch: str, git: GitFacts) -> bytes | None:
-    """The team's file as the local `branch` has it committed; None when the branch or its file
-    is not there; refused when git cannot read it, since no other text stands in for it."""
+def default_of(checkout: Path, git: GitFacts) -> str | None:
+    """Origin's default branch, as the clone records it; None when it records none."""
     try:
-        return git.show(checkout, f"{HEADS}{branch}", OWN)
+        return git.origin_default(checkout)
     except Unanswered as failed:
-        raise unread(branch, failed.said) from failed
+        raise unread(hinted(checkout), failed.said) from failed
 
 
-def unread(copy: str, said: str) -> Refusal:
-    """The refusal of a read of the team's file as the branch `copy` (`main`, or `origin/main`
-    for origin's copy) has it committed that git could not answer: git's words `said` in its
-    why, and the repair in its fix."""
-    return Refusal(
-        "settings-base",
-        f"git cannot read {OWN} as {copy} has it committed, so Lem has no team's settings "
-        f"to go by: {said}",
-        repair(copy, said),
-    )
+def checked_out(checkout: Path, git: GitFacts, copy: str) -> str | None:
+    """The branch `checkout` is on, None when it is on none; a failure names `copy`, the
+    base the read was for."""
+    try:
+        return git.branch_of(checkout)
+    except Unanswered as failed:
+        raise unread(copy, failed.said) from failed
 
 
-def repair(copy: str, said: str) -> str:
-    """What repairs a read that git could not answer: git's own `safe.directory` line for a
-    repository of another owner, else a fetch of every object of origin again, which cannot
-    give back what only a local branch's commits that were never pushed hold."""
-    line = said.rpartition(" / ")[2]
-    if SAFE in line:
-        return f"run {line}, as git says, then the command again"
-    fix = f"run {REFETCH}, which fetches every object from origin again, then the command again"
-    if copy.startswith(ORIGIN_COPY):
-        return fix
-    return (
-        f"{fix}; origin cannot give back what only commits of {copy} that were never "
-        f"pushed hold, and {FSCK} lists what is lost"
-    )
+def unset(checkout: Path, named: tuple[Maybe, Maybe], git: GitFacts) -> None:
+    """Refuse a checkout where Lem is set up and its base cannot be told: with the checkout's
+    branch and origin's default `named`, a branch other than the checked-out one, local or
+    origin's copy, holds a committed team's file."""
+    head, default = named
+    try:
+        holding = git.holding(checkout, OWN)
+    except Unanswered as failed:
+        raise unread(default or "a branch", failed.said) from failed
+    own = (head, f"{ORIGIN_COPY}{head}")
+    others = tuple(branch for branch in holding if not head or branch not in own)
+    if not others:
+        return
+    if default is None:
+        raise no_default(others)
+    raise off_default(default, others)
+
+
+def followed(checkout: Path, found: Copy, git: GitFacts) -> Copy:
+    """The file of the base that the default's file `found` names, itself when it names none
+    or itself; refused when that base holds no file, or its own file names another base."""
+    named = named_base(found.body) or found.branch
+    if named == found.branch:
+        return found
+    other = newest(checkout, named, git)
+    if other is None:
+        raise none_named(found.branch, named)
+    again = named_base(other.body) or named
+    if again != named:
+        raise not_itself(found.branch, named, again)
+    return other
+
+
+def edited(checkout: Path, working: bytes | None, chosen: Copy, git: GitFacts) -> bool:
+    """Whether the working file of a checkout on the base is the developer's edit: always
+    when the local base is the newer copy, which the working file then stands for; else when
+    git says it is not the local base's committed file."""
+    if chosen.local:
+        return True
+    local = tip_of(checkout, chosen.branch, git)
+    committed = None if local is None else shown(checkout, local, chosen.branch, git)
+    if working is None or committed is None:
+        return working is not committed
+    try:
+        return not git.unchanged(checkout, OWN, committed)
+    except Unanswered as failed:
+        raise unread(chosen.branch, failed.said) from failed
+
+
+def on_base(checkout: Path, git: GitFacts | None, copy: str) -> bool:
+    """Whether the main checkout is on the branch whose copy `copy` the reader read: never
+    for the local copy, for which the reader gives the working file there, else by git."""
+    branch = copy.removeprefix(ORIGIN_COPY)
+    if copy == branch:
+        return False
+    return checked_out(checkout, git or GitCli(environ=os.environ), copy) == branch
+
+
+def held(checkout: Path, name: str) -> bool:
+    """Whether the text of the team's file named `name`, as `team_text` gave it, is there: the
+    base's committed file always, the working tree's while it is on disk. With none, Lem is not
+    set up in `checkout`."""
+    return name != OWN or (checkout / places.TEAM).is_file()
 
 
 def branch_of(said: str) -> str | None:
     """The base a name of the team's file, or a refusal that opens with it, says the file was
-    read from; None for the working tree's."""
+    read from, with `origin/` dropped for origin's copy; None for the working tree's."""
+    found = READ_FROM.match(said)
+    return found[1].removeprefix(ORIGIN_COPY) if found else None
+
+
+def copy_of(said: str) -> str | None:
+    """The copy a name of the team's file says was read: `main`, or `origin/main` for origin's
+    copy; None for the working tree's."""
     found = READ_FROM.match(said)
     return found[1] if found else None

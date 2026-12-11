@@ -8,7 +8,7 @@ from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.machine_rows import machine_file
 from lem.cli.doctor.row import OPTIONAL, REQUIRED, Row
 from lem.hooks.corrections import machine_says_yes
-from lem.settings import places
+from lem.settings.load import onboarded
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
@@ -33,7 +33,7 @@ def collects(look: Look) -> bool:
     if not machine_says_yes(look.environ):
         return False
     checkout = main_checkout(look.folder)
-    return checkout is not None and (checkout / places.TEAM).is_file()
+    return checkout is not None and onboarded(checkout)
 
 
 def jev_row(look: Look) -> Row:

@@ -10,13 +10,13 @@ from typing import TYPE_CHECKING
 
 from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.row import PROJECT, Row
+from lem.settings.load import onboarded
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
 README = "README.md"
 PERSONAS = Path(".lem") / "personas"
-TEAM = Path(".lem") / "settings.toml"
 
 
 def personas_in(folder: Path) -> tuple[int, str | None]:
@@ -53,7 +53,7 @@ def persona_rows(look: Look) -> tuple[Row, ...]:
     """In a repository where Lem is set up: how many people a panel asks. The cast is the
     main checkout's, which a task's worktree older than the cast does not have."""
     root = main_checkout(look.folder)
-    if root is None or not (root / TEAM).is_file():
+    if root is None or not onboarded(root):
         return ()
     found, detail, fix = persona_said(root / PERSONAS)
     return (

@@ -16,7 +16,7 @@ from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.row import OPTIONAL, PROJECT, Row
 from lem.kernel import paths
 from lem.settings import files, places
-from lem.settings.load import settings_of
+from lem.settings.load import onboarded, settings_of
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
@@ -90,7 +90,7 @@ def explainer_rows(look: Look) -> tuple[Row, ...]:
     """The row of a local or home file that still says `branch.explainer = false`; none
     without it."""
     checkout = main_checkout(look.folder)
-    if checkout is not None and not (checkout / places.TEAM).is_file():
+    if checkout is not None and not onboarded(checkout):
         checkout = None
     loaded = settings_of(checkout, look.environ)
     if loaded.settings.branch.explainer:
