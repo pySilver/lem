@@ -96,8 +96,9 @@ GitHub. The session that makes the release takes each step, in this order:
    `tests/unit/store/test_release_pair.py` says.
    Then run `.venv/bin/python -I -B tests --level release`. It checks that the installed package
    and the running release say the plugin's version, the marketplace entry clones its tag,
-   and `BEFORE` names the previous release tag. Go on only when it is green. Neither a landing
-   nor a full run runs this level.
+   and `BEFORE` names the previous release tag; and, with `uv build`, that the sdist and the
+   wheel carry the plugin's files and the wheel installs `lem` and `lem-hook`. Go on only when
+   it is green. Neither a landing nor a full run runs this level.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
    `git push --atomic origin main vNUMBER`.
 4. Edit the formula of `pySilver/homebrew-tap` to take the tag `vNUMBER`: its `url`, its
@@ -135,7 +136,7 @@ uv sync --locked                                     # .venv: Lem from this chec
 npm ci                                               # ESLint and neostandard, for the gate of the JavaScript
 .venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint
 .venv/bin/python -I -B tests --level unit [PATHS]    # the unit level, or the files of it named
-.venv/bin/python -I -B tests --level release         # the version checks of step 2 of "A release" only
+.venv/bin/python -I -B tests --level release         # the version and archive checks of step 2 of "A release" only
 .venv/bin/zensical build --clean                     # the docs into _site/docs/, which git ignores
 ```
 
