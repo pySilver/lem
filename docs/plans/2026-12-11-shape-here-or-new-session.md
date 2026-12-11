@@ -62,11 +62,16 @@ later close of the same session follows carries nothing. The newest open on reco
    where it ran. `lem session close` of a here session
    puts the close on record at once and never closes the terminal, whatever its `--why` and
    `--when-unselected` (`closing.py`, `once`), and its outcome says that the session stays
-   (`kept`). `lem session next` from a here session does not rename it (`handing.handed`), and
-   its close line keeps working through that close. A wake tells the pane the open names, else
+   (`kept`). Lem renames no here session: the two places that rename a task's old session,
+   `handing.handed` (`SLUG · handed off`) and `guard_steps.tell_replaced` (`SLUG · replaced`,
+   when the guard restarts a stopped task, for example a here investigation in `building`), take
+   one helper that skips the rename for a here open. `tell_replaced` still sends `lem: SLUG
+   replaced`, which the session answers with the close that keeps it ("A wake-up" of
+   `prompts/session.md`); the guard's fresh open is newer, so his session carries the task no
+   more. `lem session next`'s close line keeps working through that close. A wake tells the pane the open names, else
    the left pane, as today (`ports/terminal.py`, `tell`; `adapters/agterm_sessions.py`).
    Criteria 4, 5, 8. Files: `src/lem/app/sessions/acts.py`, `log.py`, `closing.py`,
-   `handing.py`, `waking.py`, `src/lem/ports/terminal.py`, `src/lem/adapters/agterm_sessions.py`,
+   `handing.py`, `guard_steps.py`, `waking.py`, `src/lem/ports/terminal.py`, `src/lem/adapters/agterm_sessions.py`,
    each reader of `log.carrier` named above, and the test doubles of the terminal port. Tests first: the rules of criteria 4 and 8 are
    plain facts of the record (an act line in, a session out; a close asked, no terminal close),
    and a red test tells the builder each one.
