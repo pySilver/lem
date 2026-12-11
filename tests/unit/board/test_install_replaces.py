@@ -2,22 +2,26 @@
 task 4): the switch in Lem's home folder alone decides. The install it names now, the build that
 the link `current` names for `main` or the installed app for `release`, replaces a running server
 of another install; an install it does not name replaces none, whatever its release. With no
-switch file, the rule of today: another install replaces only at a higher release.
+switch file, the rule of today: another install replaces only at a higher release. A server of an
+install the switch does not name runs no merge from its start (decision 16 of the task's log): the
+look at its start shuts its gate of merges, so a late `serve ensure` of the release on a Mac that
+runs `main` cannot run a merge whose save drops a key that `main` added.
 
 Each case lays out Lem's home folder of the plan's "How it works" in a throwaway folder: the
 switch `runs`, two builds of `main` under `main/builds/`, the older and the one `current` names,
 and an installed app, as Homebrew's, whose package holds `data`.
 """
 
-from typing import TYPE_CHECKING, NamedTuple
+import threading
+from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 
-from lem.board import install
+from lem.board import handover, install
+from lem.board.duties.memory import Memory
 from lem.board.facts import Install
-
-if TYPE_CHECKING:
-    from pathlib import Path
+from lem.kernel import paths
 
 OLDER = "aaa1111"
 CURRENT = "bbb2222"
@@ -115,3 +119,17 @@ def test_on_a_mac_with_a_switch_only_the_install_it_names_replaces_another(
     mine = at(installs[row.mine], row.mine_version)
     theirs = at(installs[row.theirs], row.theirs_version)
     assert install.replaces(mine, theirs, settings_differ=False) is row.replaces
+
+
+def test_a_server_of_an_install_the_switch_does_not_name_runs_no_merge_from_its_start(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    installs = lem_home(tmp_path.resolve(), monkeypatch, "main")
+    memory = Memory()
+    monkeypatch.setattr(handover, "MEMORY", memory, raising=False)
+    for name, merges in (("release", False), ("current", True)):
+        monkeypatch.setattr(paths, "PACKAGE", Path(installs[name].package))
+        handover.watching(tmp_path / "board-home")
+        kept = memory.of(tmp_path / f"shop-{name}")
+        merge = threading.Thread(target=lambda: None)
+        assert kept.start_merge("gift-note", merge) is merges, name
