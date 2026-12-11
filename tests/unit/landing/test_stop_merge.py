@@ -19,7 +19,7 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.app.landing import pr_head, stop_answer, stop_merge
+from lem.app.landing import merge_facts, pr_head, stop_answer, stop_merge
 from lem.app.landing.pull_identity import seen
 from lem.app.tasks import where as places_of_tasks
 from lem.kernel.errors import Refusal
@@ -905,4 +905,30 @@ def test_the_merge_answer_files_one_item_for_each_file_whose_lowered_bars_do_not
         DATES,
         REFUNDS,
         REFUNDS,
+    ]
+
+
+def test_the_merge_agent_reads_each_bar_item_the_merge_answer_filed_as_accepted() -> (
+    None
+):
+    # should 1 of the review: the merge agent's list of the must-fix he accepted names the
+    # item of a file's lowered bars that no must-fix of the review names, beside its must-fix
+    bars = (
+        Named(
+            name=REFUNDS, what="`test_c` deleted", reason="gone", holds=False, why="w"
+        ),
+    )
+    record = stopped(TIP, (GREEN,))
+    landing = record.landing or Landing()
+    review_ = replace(landing.reviews[-1], lowered=bars)
+    item = f"docs/backlog/lowered-bar-in-{REFUNDS}.md"
+    filed = (
+        Filed(finding=GREEN.id, disposition="item", path=GREEN_ITEM),
+        Filed(finding="b3.1", disposition="item", path=item),
+    )
+    landing = replace(landing, reviews=(review_,), filed=filed)
+    accepted = merge_facts.accepted_of(landing, review_)
+    assert [(one.finding, one.where, one.path) for one in accepted] == [
+        (GREEN.id, GREEN.where, GREEN_ITEM),
+        ("b3.1", REFUNDS, item),
     ]
