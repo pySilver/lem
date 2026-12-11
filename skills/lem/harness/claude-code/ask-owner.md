@@ -162,6 +162,10 @@ title, and attaches it in the Inbox. Each question still holds its whole context
 it a page is refused (`explainer-missing`): when the skill is missing, say so in one line with
 `lem doctor`, and wait. The criteria's page opens your explainer first and the criteria after
 it, in one review with one Approve, which is his yes to the criteria ("The page at the Mac").
+Plannotator opens no review with a file over 2 MiB (2,097,152 bytes opens, one byte more is
+refused; Plannotator 0.29.29, task visual-pages-for-criteria-and-questions, 2026-12-11), so `lem
+task explainer` refuses a criteria explainer past it, with its size: make it smaller (fewer or
+smaller pictures) and keep it again.
 When its file is gone as a page opens, no page opens: `lem ask page` refuses it
 (`explainer-missing`), its `why` naming the file. Run its fix as it gives it (close the ask, make
 the explainer again, keep it, put the ask again with the new name) and open the new page; name the
@@ -345,8 +349,9 @@ in the Inbox:
   pressed Approve (`criteria.approved`). Say where he answered, in one line, how you read each
   note.
   One that names a criterion or the set's scope is his No, also in doubt: `lem criteria change
-  SLUG --typed --words "HIS NOTE" --question ID --source page|inbox|typed`, then the stage's
-  change. One that only gives a direction goes into `directions.md` in his words, and then: with
+  SLUG --typed --words "HIS NOTE" --question ID --source page|inbox --shown MARK`, MARK the mark
+  of the text his page showed, as `took`'s line prints it (typed here: `--source typed`, with no
+  `--shown`), then the stage's change. One that only gives a direction goes into `directions.md` in his words, and then: with
   his Yes, or his Approve with no pick of No, it is his yes, `lem criteria approve SLUG --shown
   MARK --question ID --source page|inbox|typed`; with his No it is his No with that note (the
   `--typed` above), then `lem criteria change SLUG --unchanged`; with no pick and no Approve the
