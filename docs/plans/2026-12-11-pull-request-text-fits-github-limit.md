@@ -1,0 +1,94 @@
+# The pull request's body is a short frame
+
+careful: yes, because the change takes the request, the criteria, the checks, the notes and the
+decisions' stories out of the body of every pull request, and a defect there reaches two topics of
+the owner's: "A pull request says green when it should not" (a reason it is not green, or a part
+the merge agent no longer reads) and "A decision that is the owner's is taken without him, or one
+taken for him is missing from the pull request he reads" (a decision's line left out).
+
+## Acceptance criteria
+
+Size: full, because the change touches the body of every pull request on both tracks, the merge's edit of it and the merge agent's read, and two topics of the owner's are in reach.
+
+1. The body of every pull request is a short frame: green or not green with each reason, what the
+   owner does, the results, the path of the explainer page (whose picture is a comment of the
+   pull request), and one line for each decision; it holds no section of the request, the parts,
+   the acceptance criteria, the checks or the notes of the build, and no decision's story.
+   1. The task new-suite-from-the-merged-list has a pull request text of 95,157 characters
+      today, which GitHub refuses.
+   2. `lem land propose new-suite-from-the-merged-list` opens its pull request.
+   3. Its body opens with "Not green." and the same reasons, in the same order, as that text of
+      95,157 characters has them, then the results and the explainer page, then its 35
+      decisions, one line each, and nothing more.
+2. Each decision of the task is one line in the body, with who took it, what was picked and why,
+   also a decision Lem takes after the pull request opened; its story stays in the task's files.
+   1. Decision 25 of new-suite-from-the-merged-list was taken by the dialectic, with a story.
+   2. The body holds its one line, and not its story.
+   3. Lem logs decision 36 after the pull request opened, and the body on GitHub then holds the
+      line of decision 36 too.
+3. The agent that judges the merge still reads every part the body no longer holds: the request,
+   the acceptance criteria, the checks with each lowered bar, the notes of the build and each
+   decision's story, so that green means the same as before the change.
+4. A body still too long for GitHub, more than 65,536 characters, goes nowhere, on the first send
+   and on every later edit: Lem refuses it before anything is pushed or sent, and says its size
+   and what to cut.
+
+## Tasks
+
+1. **The short body** (criteria 1, 2 and 4). `pr_text.body` prints the head, what the owner does,
+   the results, the explainers, and the decisions as lines: "Decided without a person" and
+   "Decided with the owner" keep their closed folds with each decision's line
+   (`pr_folds.told`) and no story (`pr_stories`), and the build notes' `## Decisions` lines stay
+   in the first of them. The request (`pr_criteria.request`), the parts, and the track's folds of
+   the criteria, the checks and the notes (`pr_standard.blocks`, `pr_fast.blocks`) leave the
+   body. The results' line on the lowered bars says no more that each reason is "under the
+   checks" (`pr_results.py`): each one the review does not hold is at the head already. Lem still
+   composes today's whole text, and publishes it in the task's folder as the details of the
+   proposal beside the body, for the merge agent (task 2). `merge_fold.placed` puts a later
+   decision's line in its fold as today, with no story. The refusal of a body over 65,536
+   characters (`pr_size.refusal`, `propose.written`) stays, with its part names where it still
+   names a part of the body; each name, function and module only the old folds used goes.
+   Files: `src/lem/app/landing/pr_text.py`, `pr_folds.py`, `pr_standard.py`, `pr_fast.py`,
+   `pr_results.py`, `pr_size.py`, `propose.py`, `merge_fold.py`, and the modules the removal
+   leaves with no reader. Tests after: where the frame's tests belong depends on how the body's
+   blocks are split.
+2. **The merge agent reads the details** (criterion 3). The merge agent's facts
+   (`merge_facts.texts_of`) name the details of task 1 under a new key, `pull_request_details`,
+   beside `pull_request_text`, and `skills/lem/prompts/merge.md` (its step 1 and its list of
+   files) says to read them for the request, the criteria, the checks with each lowered bar, the
+   notes and the decisions' stories. How `merge_facts` finds the details' path (a key beside
+   `text` on the proposal's record, which takes the two-release rule of `AGENTS.md`, or a name
+   made from the body's) is the builder's, and its report says which. Files:
+   `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, and
+   `src/lem/records/landing/propose.py` only when the record keeps the path. Tests after: they
+   follow task 1's details.
+3. **The documents** (the writer). `skills/lem/stages/land-repair.md`, the paragraph "Last, it
+   refuses a body of the pull request over GitHub's limit" (from line 186): the notes and the
+   other folds are no part of the body any more, so the paragraph says that the refusal comes
+   only from a body whose head and decision lines pass the limit, and what the session then does.
+   Each page of `docs/`, `README.md` and the stage and prompt files that lists the sections of
+   the pull request's text says the short frame; the writer finds them with `grep -rn "Decided
+   without a person\|Notes of the build\|pull request's text" docs README.md skills`.
+
+## Decisions of the plan
+
+- The form of the body is the owner's decision 17 ("Nobody reads those PR in detail", and his
+  A1): the explainer page, which a builder writes at each landing and whose picture Lem posts on
+  the pull request, is the summary a reader needs, and the body is its frame. It replaces the
+  comments of decision 8 and the criteria's rewrites of decisions 4 to 7 and 9 to 16, which the
+  plan before it took.
+- The decisions keep a line each in the body, and lose their stories: the owner's topic "one taken
+  for him is missing from the pull request he reads" asks for each decision, and a line names
+  it. The 35 lines of new-suite-from-the-merged-list are 12,553 characters
+  (`measure_decisions.py` in the task directory, 2026-12-11).
+- The refusal of a body over the limit stays as the loud end: the largest record among this
+  repository's 194 task folders has 54 decisions (same script), and the head with the results of
+  new-suite-from-the-merged-list is 5,599 characters, so a body near 65,536 needs far more
+  decisions than any task had; no cut of the body is built for it.
+- Lem still writes today's whole text, as the details: the merge agent read the checks' lowered
+  bars and each story from it, and a file of the task's folder costs no reader of GitHub anything.
+
+## What it will not verify
+
+- The send to GitHub itself: the forge's create and edit are today's calls, with a shorter body.
+  The landing of new-suite-from-the-merged-list on a release that carries this change shows it.
