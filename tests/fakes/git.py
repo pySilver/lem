@@ -4,8 +4,8 @@ contract suite (`tests/contract/suites/git.py`).
 The commits, the branches, the remote's branches, the ones last fetched and origin's default
 branch live in memory; a worktree's files live on disk, so a test writes a file and commits it
 through the port as it would with real git. A tree is a mapping of path to bytes, and its id
-and a commit's sha are sha1 digests, 40 hex characters. A merge and a rebase are three-way, path by path: a path both
-sides changed to different bytes is a conflict.
+and a commit's sha are sha1 digests, 40 hex characters. A merge and a rebase are three-way,
+path by path: a path both sides changed to different bytes is a conflict.
 
 `outside_commit` and `outside_merge` stand for what someone else does on the remote: a
 teammate's push, under the teammate's name, a merge on GitHub. `Remote` is what `LocalForge`

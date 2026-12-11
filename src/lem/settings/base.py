@@ -73,8 +73,9 @@ def symbolic(path: Path, prefix: str) -> str | None:
 
 def hinted(checkout: Path) -> str:
     """The branch the words of a refusal name when git cannot say origin's default (a
-    repository git refuses as another owner's): the one the file `.git/refs/remotes/origin/HEAD`
-    names, else "origin's default branch". Words only: no read takes its base from it."""
+    repository git refuses as another owner's) or records none: the one the file
+    `.git/refs/remotes/origin/HEAD` names, else "origin's default branch". Words only: no read
+    takes its base from it."""
     named = symbolic(checkout / ".git" / "refs/remotes/origin/HEAD", ORIGIN)
     return named or UNNAMED
 
@@ -93,7 +94,8 @@ def named_base(body: bytes | None) -> str | None:
 
 def team_text(checkout: Path, git: GitFacts | None = None) -> tuple[bytes | None, str]:
     """The text of the team's file that counts for `checkout`, None when there is none, and
-    its name: `.lem/settings.toml`, or `BASE@COMMIT:.lem/settings.toml` for the base's."""
+    its name: `.lem/settings.toml`, or `BASE@COMMIT:.lem/settings.toml` for the base's, with
+    `origin/` before the base for origin's copy."""
     if not (checkout / ".git").exists():
         return working_of(checkout), OWN
     reader = git or GitCli(environ=os.environ)
