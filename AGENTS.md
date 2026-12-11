@@ -62,9 +62,9 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   may open pull requests, the owner answered "A3 no". The scheduled `/lem retro` of this repository
   takes no free hour: it is a retro only.
 - **A change of the form of a record, an event or a state takes two releases.** It reads the form
-  of `BEFORE` and writes one that `BEFORE` still reads: a new key goes beside the old one, and no
-  key the old reader reads is renamed or removed; the next release may drop it. Its test reads a
-  record of the old form, and finds each old key in one the new code writes.
+  of the release before and writes one that the release before still reads: a new key goes beside
+  the old one, and no key the old reader reads is renamed or removed; the next release may drop
+  it. Its test reads a record of the old form, and finds each old key in one the new code writes.
 - **A new ruling of the owner is one bullet of `docs/rulings/rulings.md`**, under the heading of
   its group: the rule in one sentence, in bold; only where the sentence alone could mislead, at most
   three lines more, with his words in quotes only where they are the rule or its limit; his day in
@@ -86,9 +86,9 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
 
 A release is one commit on `main` and its tag, on the owner's word: `version` in
 `.claude-plugin/plugin.json` and in the `lem` entry of `.claude-plugin/marketplace.json` is
-`NUMBER`, the entry's `ref` is `vNUMBER`, and `BEFORE` in `src/lem/model/task/release.py` names the
-release before. The entry's source is the HTTPS clone URL, so an update needs no SSH key for
-GitHub. The session that makes the release takes each step, in this order:
+`NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is the HTTPS clone URL, so an
+update needs no SSH key for GitHub. The session that makes the release takes each step, in this
+order:
 
 1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green.
    A landing runs the fast levels and the task's own case files of journeys and browser. This
@@ -113,9 +113,11 @@ plugin), is no defect of a merge: the session puts the machine right with the st
 and runs the full level again. Only a red that stays after that is a defect.
 
 An update installs that tag, so a merge to `main` reaches no user. A release reads the records of
-`BEFORE` and none older. The owner's Mac takes each release first, and a newer one repairs a bad
-one. Last, the release publishes the site: run `gh workflow run pages.yml --ref main`, which
-nothing else starts, and open a page that the release changed on the published site.
+the release before; a record that it cannot read, its task's own session repairs
+(`skills/lem/stages/record.md`). The owner's Mac takes each release first, and a newer one
+repairs a bad one. Last, the release publishes the site: run
+`gh workflow run pages.yml --ref main`, which nothing else starts, and open a page that the
+release changed on the published site.
 
 ## The owner's rulings
 
