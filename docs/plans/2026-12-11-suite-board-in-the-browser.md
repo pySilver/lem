@@ -7,6 +7,7 @@ careful: yes, because each new test of this plan can be one that cannot fail, wh
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each of the ten screens BR1 to BR10 of the list (the workspaces index, the board with its columns, the Waits, Backlog, Activity and Done views, the task panel's Overview tab, its Criteria tab, its Checks and Timeline tabs, and its Artifacts tab with one file; with C194, C195, X035 and X097) has one browser test that checks its main parts by their role or data attribute, never by a sentence or a size: a record write moves task export-notes from its column to the next with no reload, and its open panel stays on it.
+   - no test: the ten screens' tests are `tests/browser/test_board_screens.py` (BR1 to BR6) and `tests/browser/test_panel_screens.py` (BR7 to BR10); they hold behavior the base has already, so each passes on the base commit too (decision 1), and their proof is the 28 red runs of the tester's run 2, each a temporary edit of the one place that draws one part, restored at once, and each failing at that part's assertion.
 
 ## How each screen proves itself
 
