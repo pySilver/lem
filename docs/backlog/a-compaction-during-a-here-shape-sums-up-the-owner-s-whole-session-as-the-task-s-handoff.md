@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/hooks/precompact.py:instructions
 added: 2026-12-11
 ---
@@ -11,6 +11,3 @@ and answers `here`. During the interview Claude Code compacts the session at its
 `instructions` of `src/lem/hooks/precompact.py`: the summary is "the handoff of task
 auto-release-on-merge" under its five headings, so his README work from before the shape is
 summed up under the task's headings too.
-
-Decided against: his work stays in the summary, only under the task's headings, and only a
-compaction inside the shape meets it.
