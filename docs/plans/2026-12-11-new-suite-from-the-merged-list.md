@@ -68,7 +68,6 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 
 15. Each kept row of area 7 (C111 to C125 without C120, and X027) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a branch that adds a topic to `flow.topics` in its `.lem/settings.toml` does not change the topics its landing reads, and that test goes red when the landing reads the branch's file.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused` in `tests/contract/test_settings_source.py`
-   - no test: main holds this rule since 5a5637d4d, so `tests/contract/test_settings_source.py::test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read` passes on main's tip a46b792c1 too (decision 3, run in a clone of that tip, 2026-12-11); it fails on 5a5637d4d~1 and on 776b700f6, the base of the part's recorded red run, and the part landed as 50040a63f
 
 ### suite-owners-files: the owner's files have their tests
 
