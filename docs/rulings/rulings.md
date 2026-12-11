@@ -15,10 +15,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   simple things complicated". (2026-11-16)
 - **What he names in the interview is a direction the plan follows**, a technology or options to
   review. (2026-11-16)
-- **One Lem for one repository, and one scan across the repositories of the Mac.**
-  "lem should work per project and I want it also run a global cross-project (singleton) scan
-  too": `/lem scan` is Lem's one read across repositories, and no other ability crosses them.
-  (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07)
+- **One Lem for one repository; across the repositories of the Mac, only the scan and the wait
+  for the plan limit.** "lem should work per project and I want it also run a global
+  cross-project (singleton) scan too". The server's wait for the plan limit holds the opens of
+  every repository on the Mac, and reads the time and the model of the newest replies in Claude
+  Code's transcripts on it, outside Lem's repositories too, and nothing else of them.
+  (2026-11-14, 2026-11-19, 2026-12-05, 2026-12-07, 2026-12-11)
 - **Lem knows no machines: a task runs on the machine of the session that opened it, and he opens
   another machine as a remote window of agterm.** "work happens where it start; and we start it
   from agterm window". No coordinator, no queue and no move of a task that runs; each machine has
@@ -427,8 +429,8 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   belongs on a machine level only". (2026-11-23)
 - **The retro reads this repository's task transcripts since the last retro, and the owner's words
   from each channel: typed words, Plannotator notes, Inbox replies and question pages.** "It
-  should". The retro stays in its repository; the read across repositories is the scan's alone.
-  (2026-12-07)
+  should". The retro stays in its repository; the read of the sessions' words across repositories
+  is the scan's alone. (2026-12-07, 2026-12-11)
 - **The scan across repositories files a finding only when it comes back, as one proposal for its
   cause, and keeps the rest in its report.** Comes back: in two tasks or more, or in two
   repositories or more (the form is the session's). The proposal goes to the repository that owns
