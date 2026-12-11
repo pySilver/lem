@@ -48,7 +48,7 @@ def levels_of(environ: Mapping[str, str]) -> tuple[float, int]:
     """`[load] start` and `slots` of Lem's home `machine.toml`: `LOAD_START` and `LOAD_SLOTS`
     for what the file names not, when it is not there, or in a home of Lem 0.3; 0 and 0 for a
     relative XDG_CONFIG_HOME, which the app refuses; ValueError or TypeError for a file that
-    does not read."""
+    does not read, or whose `load`, `start` or `slots` is of a kind the app refuses."""
     import tomllib
 
     home = marker.home_of(environ)
@@ -59,7 +59,8 @@ def levels_of(environ: Mapping[str, str]) -> tuple[float, int]:
     except FileNotFoundError:
         body = b""
     load = tomllib.loads(body.decode()).get("load", {})
-    load = load if isinstance(load, dict) else {}
+    if not isinstance(load, dict):
+        raise TypeError(f"load is {load!r}, not a table")
     start = load.get("start", LOAD_START)
     slots = load.get("slots", LOAD_SLOTS)
     if isinstance(start, bool) or not isinstance(start, int | float):
