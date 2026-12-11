@@ -3,7 +3,9 @@ base's history keeps them after the prune folds the task's record (amendment A2 
 roadmap, 2026-11-25).
 
 A decision taken by a level of the ladder names what was asked, what was chosen, who chose it and
-why; a criterion's change names the criterion and both texts; a stop at the circuit breaker names
+why, and for one in the owner's name his word as Lem kept it, his whole message too
+(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 7); a
+criterion's change names the criterion and both texts; a stop at the circuit breaker names
 what stopped. A task with no decision adds no lines.
 
 Beside them, one line names who gave the merge its word and how (`merged_by`;
@@ -70,7 +72,9 @@ def line(decision: Decision) -> str:
             if decision.unsettled
             else f"by {taken_by(decision)}"
         )
-        return f'- {decision.what}: "{decision.chose}", {who}. {why}.'
+        said = f'- {decision.what}: "{decision.chose}", {who}. {why}.'
+        proof = decision.proof
+        return said if proof is None else f"{said} His word: {proof.line()}"
     if isinstance(decision, Breaker):
         return f"- the build stopped at breaker {decision.id}: {reason(decision.what)}."
     return changed(decision)

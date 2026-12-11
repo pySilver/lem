@@ -4,17 +4,21 @@
     lem ask took SLUG --inbox REPLY_ID
     lem ask took SLUG --typed "HIS WORDS" --question ASK/N [--reply REPLY_ID]
 
-`--page`: the end of the page N the ask ID opened, FILE the page's decision line as Plannotator
-printed it, read against that page's own list of questions; his words that name no option keep
-their question waiting and come back in `unread`, with the line of `--typed` that takes them, and
-any other answer Lem cannot read leaves every question of the page waiting, and the command is
-refused with what it could not read. `--inbox`: after the owner's reply REPLY_ID, each answer the
-Inbox holds for the task's asks, by their keys in their messages, with his own words in each
-reply no `took` handled, for the session's read; an answer Lem cannot read, his words with no
-pick too, comes back in `unread`, and its reply stays unhandled. `--typed`: his words as the
-answer to the question ASK/N, typed in the terminal or written in a reply with no pick (`--reply`
-names that reply, handled once no other question of the ask holds words of it that no take read).
+`--page` is refused, whatever FILE says: a page's answer is the owner's only when Lem read the end
+of the page it ran in its own process, which `lem ask page SLUG ID` does
+(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3). `--inbox`: after the
+owner's reply REPLY_ID, each answer the Inbox holds for the task's asks, by their keys in their
+messages, with his own words in each reply no `took` handled, for the session's read; an answer Lem
+cannot read, his words with no pick too, comes back in `unread`, and its reply stays unhandled.
+`--typed`: his words as the answer to the question ASK/N, typed in the terminal or written in a
+reply with no pick (`--reply` names that reply, handled once no other question of the ask holds
+words of it that no take read).
 Any text of the owner's is a reply like any other, "go alone" or "with me" too.
+
+`--typed` takes the proof of his word (`cli/owner_word.py`, criterion 9): with `--reply`, his
+reply that answers the question in the ask's Inbox thread; without, his words are one whole
+sentence of a message he typed in this session. Either is given after the ask reached him
+(`app/owner/asked.py`).
 
 The first answer of each question is recorded with the withdrawal of the questions it answered in
 the Inbox and the stop of each other page of the ask (of a talk's page in the Inbox, once no
@@ -29,18 +33,21 @@ with no note through `lem criteria approve`, his No with no note through `lem cr
 """
 
 import os
-from pathlib import Path
 from types import MappingProxyType
+from typing import TYPE_CHECKING
 
 import click
 import msgspec
 
-from lem.app.asks import inbox, took_inbox, took_page, took_typed
-from lem.app.asks.took_out import PageEnd, Took, Typed
-from lem.cli import place
+from lem.app.asks import inbox, took_inbox, took_typed
+from lem.app.asks.took_out import Took, Typed
+from lem.app.owner import asked as owner_asked
+from lem.cli import owner_word, place
 from lem.cli.checks import Given, exactly_one
 from lem.kernel.errors import Refusal
-from lem.ports.plannotator_pages import AnnotateEnd
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 # The words each form takes with it.
 WANTS = MappingProxyType({"page": ("ask", "end"), "typed": ("question",)})
@@ -59,40 +66,40 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     reply: str | None = None
 
 
-def end_of(path: str) -> AnnotateEnd:
-    """The page's decision line in the file `path`: its last line of words."""
-    lines = [
-        line
-        for line in Path(path).read_text(encoding="utf-8").splitlines()
-        if line.strip()
-    ]
-    try:
-        return msgspec.json.decode(lines[-1] if lines else "", type=AnnotateEnd)
-    except msgspec.DecodeError as error:
-        raise Refusal(
-            "no-decision",
-            f"{path} holds no decision line of a page: {error}",
-            "--end names the file whose last line is the page's decision, as plannotator "
-            "annotate --json printed it",
-        ) from error
+def page_refused(call: Call) -> Refusal:
+    """The refusal of a page's end that a file names: only Lem's own read of the page it ran
+    takes the owner's answer from it."""
+    ask = call.ask or "ASK"
+    return Refusal(
+        "page-end-file",
+        f"the end of page {call.page} of the ask {ask} comes from a file the caller names "
+        f"({call.end}), and a file proves no answer of the owner's: nothing was recorded",
+        f"lem ask page {call.slug} {ask} opens the page and takes his answer from its end "
+        "itself",
+    )
+
+
+def heard(folder: Path, call: Call, typed: Typed) -> None:
+    """Refuse his words unless the proof of his word the call carries holds since the ask
+    reached him: his reply with `--reply`, else his words as a sentence he typed."""
+    found = owner_asked.question_of(folder, call.slug, typed)
+    proof: owner_word.Proof = (typed.words, None)
+    if typed.reply is not None:
+        proof = (None, typed.reply)
+    owner_word.hear(folder, proof, found.put)(found.act)
 
 
 def run(call: Call) -> Took:
     """Take the owner's answer as the words say."""
+    if call.reply_id is None and call.typed is None:
+        raise page_refused(call)
     folder = place.folder()
     bound = inbox.bound(folder, os.environ)
-    if call.reply_id is not None:
-        return took_inbox.took(folder, call.slug, call.reply_id, bound)
-    if call.typed is not None:
-        return took_typed.took(folder, call.slug, typed_of(call, call.typed), bound)
-    return took_page.took(folder, call.slug, ended_of(call), bound)
-
-
-def ended_of(call: Call) -> PageEnd:
-    """The end of the page the words name."""
-    end = end_of(call.end or "")
-    page = call.page or 0
-    return PageEnd(ask=call.ask or "", page=page, end=end)
+    if call.typed is None:
+        return took_inbox.took(folder, call.slug, call.reply_id or "", bound)
+    typed = typed_of(call, call.typed)
+    heard(folder, call, typed)
+    return took_typed.took(folder, call.slug, typed, bound)
 
 
 def typed_of(call: Call, words: str) -> Typed:
@@ -119,7 +126,11 @@ COMMAND = click.Command(
     params=[
         click.Argument(["slug"]),
         click.Option(["--ask"], help="with --page: the ask whose page ended"),
-        click.Option(["--page"], type=int, help="the number of the page that ended"),
+        click.Option(
+            ["--page"],
+            type=int,
+            help="refused: lem ask page takes the owner's answer from a page's end",
+        ),
         click.Option(
             ["--end"], help="with --page: the file of the page's decision line"
         ),

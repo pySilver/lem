@@ -1,7 +1,7 @@
 """`lem criteria change`: the owner's change of a task's criteria.
 
     lem criteria change SLUG --typed --words NOTE [--question ID --source page|inbox|typed
-                                                   [--shown MARK]]
+                                                   [--shown MARK]] [--reply ID]
     lem criteria change SLUG --file FILE --words NOTE
     lem criteria change SLUG --pairs
     lem criteria change SLUG --unchanged
@@ -23,6 +23,13 @@ withdrawal of its Inbox question runs; a question that is not the wait that stan
 nothing and is refused as an answer to an older text. `--shown` with `--question`: the mark of
 the criteria his page showed, so that a No to a `criteria.md` whose bytes changed since is refused
 as his yes is.
+
+His No takes the proof of his word, as his yes does (`cli/owner_word.py`;
+`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 9): the
+note of `--words` is one whole sentence of a message he typed in this session, or `--reply ID`
+names his reply on Lem's question in the Inbox, given after the newest ask of the criteria reached
+him (`app/owner/asked.py`). `--typed` stays the flag of the form, his No; its typed proof is the
+sentence of `--words`.
 """
 
 import os
@@ -34,7 +41,8 @@ import msgspec
 
 from lem.app.asks import inbox
 from lem.app.criteria import answer_no, change, typed
-from lem.cli import place
+from lem.app.owner import asked as owner_asked
+from lem.cli import owner_word, place
 from lem.cli.checks import Given, exactly_one
 from lem.records.asks import SOURCES, Source
 
@@ -57,11 +65,24 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     question: str | None = None
     source: Source | None = None
     shown: str | None = None
+    reply: str | None = None
+
+
+def heard(folder: Path, call: Call, words: str) -> None:
+    """Refuse his No unless the proof of his word the call carries holds since the newest ask
+    of the criteria reached him: his reply, else the note `words` as a sentence he typed."""
+    found = owner_asked.criteria_of(folder, call.slug, approves=False)
+    proof: owner_word.Proof = (words, None)
+    if call.reply is not None:
+        proof = (None, call.reply)
+    owner_word.hear(folder, proof, found.put)(found.act)
 
 
 def run(call: Call) -> Shown | typed.Answered | typed.Again:
     """The change, his typed No, the pairs again, or a new wait of the same criteria."""
     folder, words = place.folder(), call.words or ""
+    if call.typed:
+        heard(folder, call, words)
     if call.typed and call.question and call.source:
         bound = inbox.bound(folder, os.environ)
         given = (call.question, call.source, call.shown)
@@ -91,6 +112,9 @@ def fitted(given: Given) -> Given:
     paired = asked == (given["source"] is not None)
     if not paired or (asked and not given[TYPED]):
         said = "--question and --source go together, with --typed"
+        raise click.UsageError(said, click.get_current_context())
+    if given.get("reply") is not None and not given[TYPED]:
+        said = "--reply proves the owner's No: it goes with --typed"
         raise click.UsageError(said, click.get_current_context())
     return shown_fits(given)
 
@@ -136,6 +160,7 @@ COMMAND = click.Command(
             ["--shown"],
             help="with --question: the mark of the criteria the owner's page showed",
         ),
+        owner_word.reply_option(),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
     help="The owner's change of a task's criteria.",

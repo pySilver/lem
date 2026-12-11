@@ -1,10 +1,18 @@
 """`lem criteria approve`: approve a task's criteria.
 
-    lem criteria approve SLUG --file FILE [--shown DIGEST]
+    lem criteria approve SLUG --file FILE [--shown DIGEST] (--typed SENTENCE | --reply ID)
     lem criteria approve SLUG --small [--file FILE]
     lem criteria approve SLUG --read
     lem criteria approve SLUG --file FILE --alone
     lem criteria approve SLUG --shown DIGEST --question ID --source page|inbox|typed
+        (--typed SENTENCE | --reply ID)
+
+The owner's yes takes the proof of his word (`cli/owner_word.py`;
+`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 8): one
+whole sentence of a message he typed in this session, or his reply that picks Yes on Lem's
+question in the Inbox, given after the newest ask of the criteria reached him
+(`app/owner/asked.py`). With no ask put, Lem did not ask him, and his yes is refused whatever
+proof it gives. With no `--shown`, his yes approves the bytes that ask showed.
 
 The owner's yes keeps FILE word for word, with no test lines; with `--shown`, the bytes his page
 showed, and nothing when the file changed since. His yes answers each criteria's ask of the wait
@@ -31,6 +39,7 @@ names it; else the answer is refused as one to an older text.
 """
 
 import os
+from dataclasses import replace
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -39,12 +48,17 @@ import msgspec
 
 from lem.app.asks import inbox
 from lem.app.criteria import answer_yes, approve, approve_alone, typed_yes
-from lem.cli import place
+from lem.app.owner import asked as owner_asked
+from lem.cli import owner_word, place
 from lem.cli.checks import Given, at_most_one
 from lem.records.asks import SOURCES, Source
 
 if TYPE_CHECKING:
     from lem.records.approvals import Approval
+
+
+# The flags that carry the proof of the owner's word (`cli/owner_word.py`).
+PROOFS = ("typed", "reply")
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -58,6 +72,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     shown: str | None = None
     question: str | None = None
     source: Source | None = None
+    typed: str | None = None
+    reply: str | None = None
 
 
 def asked(call: Call) -> approve.Asked:
@@ -81,11 +97,25 @@ def run(call: Call) -> Approval | answer_yes.YesTaken:
     approving = asked(call)
     if approving.by != "owner":
         return approve.approved(folder, call.slug, approving)
+    approving = heard(folder, call, approving)
     bound = inbox.bound(folder, os.environ)
     if call.question is None or call.source is None:
         return typed_yes.approved(folder, call.slug, approving, bound)
     given = (call.question, call.source)
     return answer_yes.taken(folder, call.slug, approving, given, bound)
+
+
+def heard(folder: Path, call: Call, approving: approve.Asked) -> approve.Asked:
+    """His yes, once the proof of his word the call carries holds since the newest ask of the
+    criteria reached him; with no `--shown`, of the bytes that ask showed. A yes to a question
+    that no longer waits writes nothing and takes no proof: its receipt is printed again."""
+    if owner_asked.receipt_only(folder, call.slug, call.question):
+        return approving
+    found = owner_asked.criteria_of(folder, call.slug, approves=True)
+    hear = owner_word.hear(folder, (call.typed, call.reply), found.put)
+    hear(found.act)
+    shown = approving.shown or found.shown
+    return replace(approving, shown=shown)
 
 
 def wrong(given: Given) -> str | None:
@@ -112,6 +142,9 @@ def wrong(given: Given) -> str | None:
 def question_wrong(given: Given, *, others: bool) -> str | None:
     """What is wrong with a call that answers a question: it is the owner's own yes, with
     the mark of what he was shown and where his answer came from."""
+    proved = [flag for flag in PROOFS if given.get(flag) is not None]
+    if proved and others:
+        return "--typed and --reply prove the owner's own yes: no --small, --read or --alone"
     if given["question"] is None:
         return None if given["source"] is None else "--source goes with --question"
     if others:
@@ -165,6 +198,8 @@ COMMAND = click.Command(
             type=click.Choice(SOURCES),
             help="with --question: where his answer came from",
         ),
+        owner_word.typed_option(),
+        owner_word.reply_option(),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
     help="Approve a task's criteria.",
