@@ -5,9 +5,11 @@ The base is the one that origin's default branch's committed file names, and a b
 must name itself. The base's file is read from the newer of the local branch and origin's copy
 of it: the one that contains the other, the local one when they diverge. On the base itself the
 main checkout's working file counts when git says it differs from the local base's committed
-file (the developer's own edit); else the newer copy's committed file counts. When the working
-file holds the bytes of the newer copy's file, both give one text, and git is not asked. A task's
-branch never counts: its worktree's own file is no rule while it is not merged.
+file (the developer's own edit), and a deletion of the file that the local base's commit holds
+counts as his edit too, which leaves no team's file; else the newer copy's committed file
+counts. When the working file holds the bytes of the newer copy's file, both give one text, and
+git is not asked. A task's branch never counts: its worktree's own file is no rule while it is
+not merged.
 
 When origin names no default branch, or no copy of it holds the file, the checked-out file
 counts only while no other branch, local or origin's copy, holds a committed team's file (Lem is
@@ -49,11 +51,17 @@ def team_text(checkout: str) -> bytes | None:
 def edited(
     repo: git_files.Repo, found: git_files.Refs, base: Base, working: bytes | None
 ) -> bool:
-    """Whether the checkout is on the base and holds a file that git says differs from the
-    local base's committed file: the developer's own edit. Git is not asked when the file holds
-    the text that counts without an edit: the answer would not change the text."""
+    """Whether the checkout is on the base and its working file is the developer's own edit:
+    one that git says differs from the local base's committed file, or a deletion of the file
+    the local base's commit holds, which leaves no team's file, as the app reads it. Git is not
+    asked when the file holds the text that counts without an edit: the answer would not change
+    the text."""
     branch, text, mine = base
-    if found.head != branch or working in {None, text}:
+    if found.head != branch:
+        return False
+    if working is None:
+        return mine is not None
+    if working == text:
         return False
     return git_files.hashed(repo) != mine
 

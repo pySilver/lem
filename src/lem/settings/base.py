@@ -178,7 +178,8 @@ def followed(checkout: Path, found: Copy, git: GitFacts) -> Copy:
 def edited(checkout: Path, working: bytes | None, chosen: Copy, git: GitFacts) -> bool:
     """Whether the working file of a checkout on the base is the developer's edit: always
     when the local base is the newer copy, which the working file then stands for; else when
-    git says it is not the local base's committed file."""
+    git says it is not the local base's committed file, or when he deleted the file that the
+    local base's commit holds, which leaves no team's file."""
     if chosen.local:
         return True
     local = tip_of(checkout, chosen.branch, git)

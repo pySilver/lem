@@ -7,7 +7,8 @@ repository whose main checkout is on `fix/x`, a branch whose own file lists `ls`
 Where Lem refuses the read (no default of origin while `main` holds the file, or a blob of
 `main`'s file that git cannot read), the hook holds nothing: `ls -la` runs at once. Where the
 read is sound, the list of the newer copy of `main` holds a test run with its `lem fence -- `
-line.
+line; where the main checkout is on `main` and the developer deleted its file and did not commit
+the deletion, Lem is not set up there, and the hook holds nothing either.
 """
 
 import json
@@ -124,3 +125,12 @@ def test_the_list_of_the_newer_copy_of_main_holds_a_test_run(tmp_path: Path) -> 
     decision = json.loads(said)["hookSpecificOutput"]
     assert decision["permissionDecision"] == "deny"
     assert f"`lem fence -- {RUN}`" in decision["permissionDecisionReason"]
+
+
+def test_a_deletion_of_the_file_on_main_not_committed_holds_no_call(
+    tmp_path: Path,
+) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
+    (repo.checkout / TEAM).unlink()
+    assert fenced(tmp_path, repo.checkout, RUN) == b""
