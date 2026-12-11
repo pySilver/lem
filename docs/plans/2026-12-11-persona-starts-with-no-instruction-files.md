@@ -98,8 +98,19 @@ would need a copy of the login file, which no agent of Lem makes.
      both and an update in the project scope leaves an old install for the user as it is (Claude
      Code 2.1.345, `claude plugin update --help`). The project-scope words stay, so the test that
      reads them holds.
-   - `tests/unit/guides/test_install.py`: `WITH_LEM` takes "lem-persona agent", since the row
-     comes with Lem and the install guide does not list it.
+   - The tests the new required row makes red, which the tester changes after the builder (rule 3
+     of `agents/lem-builder.md`: a task's tests are the tester's), and runs with
+     `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor tests/unit/guides`:
+     - `tests/unit/settings/doctor/stage.py`: `LEM_AGENTS` takes `lem-persona`, so a furnished
+       machine's plugin holds the persona agent and `test_command.py`'s furnished cases stay green;
+     - `tests/unit/settings/doctor/test_tools.py`: the case of the builder's install expects the
+       row "lem-persona agent" after "lem-writer agent", not found, with the fix's words; the case
+       `test_codex_has_no_row_for_a_persona_agent_since_the_panel_runs_codex_exec` keeps its rule
+       (no row for a Codex persona definition, no `persona.toml` in any fix) and leaves Lem's
+       Claude row "lem-persona agent" out of the names it refuses;
+     - `tests/unit/guides/test_install.py`: `WITH_LEM` takes "lem-persona agent", since the row
+       comes with Lem and the install guide does not list it.
+     None of these is a guard that `docs/rulings/history.md` names.
 
 No document of `docs/` or `README.md` says how a persona starts, so the change makes none false:
 the plan has no documentation task.
