@@ -5,8 +5,9 @@ An ask with no receipt whose place is the Inbox was written and never reached it
 stopped, or the Inbox stopped between the write and the send); the next `lem ask show` sends it
 as the session that runs it, with its stored idempotency key (decision 2 of the plan's ladder),
 and the server sends it while the task has no live session, and a moved ask also while its
-session lives (`addons/inbox/moves.py`). An ask of a talk waits in the
-session and has no receipt by design: nothing ever sends it. A receipt of a send the Inbox
+session lives (`addons/inbox/moves.py`). A line or the criteria of a
+talk wait in the session and have no receipt by design: nothing ever sends them; a talk's page is
+an ask of the Inbox (`Ask.at_mac`). A receipt of a send the Inbox
 returned from before (`replayed`) leaves one already on record as it is: that one names the
 sender of the message. The first receipt keeps on the ask whether its wait counts past the
 owner's yes (`after_yes.py`), and the receipt of a moved ask moves the questions it carries in the
@@ -48,8 +49,8 @@ def kept(record: Record, ask: Ask) -> Record:
 def unsent(record: Record) -> tuple[Ask, ...]:
     """The asks of the Inbox with no receipt whose questions still wait, in their order, and
     each moved ask withdrawn before its receipt whose withdrawal waits for one
-    (`moved.held_back`); any other ask withdrawn before its send is never sent, nor one of a
-    talk, which waits in the session."""
+    (`moved.held_back`); any other ask withdrawn before its send is never sent, nor one that
+    waits in the session."""
     return tuple(
         ask
         for ask in record.task.asks

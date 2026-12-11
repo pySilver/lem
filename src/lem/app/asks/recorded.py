@@ -3,10 +3,10 @@ pictures, and the ask on record with its digest, its idempotency key and its pla
 time for the task, so two asks never take one id
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
 
-The place is read in that write, from the record it changes (`model/asks/placed.py`): an ask of a
-talk waits in the session, and any other in the Inbox. A page placed in the session or the Inbox
-carries the explainer it names, whose line its stored file holds under its title
-(`explained.py`)."""
+The place is read in that write, from the record it changes (`model/asks/placed.py`): a line of a
+talk waits in the session, and any other ask, a talk's page too, in the Inbox. A page carries the
+explainer it names, whose line its stored file holds under its title with the link of the place
+the same rule gives (`explained.py`, `ask_shown`)."""
 
 from dataclasses import dataclass
 from functools import partial
@@ -58,7 +58,7 @@ def written(state: Path, slug: str, asked: Asked, text: str) -> placing.Placed:
         record = release.checked(state, slug)
         ask = ask_of(record, asked, text)
         digest = stored.stored(
-            explained.shown(text, record, folder, asked.explainer),
+            explained.ask_shown(text, record, ask, folder, asked.explainer),
             asked.path,
             folder,
             ask,

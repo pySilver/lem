@@ -1,8 +1,8 @@
 """A task's asks: each question Lem puts to the owner, written once as one Markdown file with
 Plannotator's question blocks (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One
 question, one record"), in one place (`docs/plans/2026-12-05-one-question-one-place.md`): in a
-talk, shown in the task's session as a page or a line; otherwise, sent to the task's thread in
-the Plannotator Inbox.
+talk, a line or the criteria shown in the task's session; a page of a talk, and every other ask,
+sent to the task's thread in the Plannotator Inbox.
 
 An ask of the Inbox is written with its idempotency key before its send, and gets its receipt
 after it, so a send that the Inbox took just before the session stopped comes back as the first
@@ -28,7 +28,8 @@ type Kind = Literal["page", "line"]
 type Block = Literal["question", "question-multi", "question-text"]
 type State = Literal["open", "answered", "withdrawn"]
 type Source = Literal["page", "inbox", "typed"]
-# Where an ask waits: in the task's session (a talk), or in the task's thread in the Inbox.
+# Where an ask waits: in the task's session (a talk's line or criteria), or in the task's thread
+# in the Inbox.
 type Place = Literal["session", "inbox"]
 SOURCES: tuple[Source, ...] = get_args(Source.__value__)
 
@@ -116,9 +117,9 @@ class Ask(Frozen, frozen=True, kw_only=True):
     Inbox, with a question that waited there, after his own yes to the task's criteria, and is
     no criteria's ask (`after_yes`, written by its receipt, `model/asks/kept.py`), so that the
     weekly digest counts its wait even after the prune cleared the criteria; and where it waits
-    (`place`, `model/asks/place.py`): `session` for an ask of a talk, which nothing sends, and
-    `inbox` for every other, which is each ask of the release before; and the number of the
-    criterion's change it is about (`change`): the change it asks the owner to confirm
+    (`place`, `model/asks/place.py`): `session` for a line or the criteria of a talk, which nothing
+    sends, and `inbox` for every other, which is each ask of the release before; and the number of
+    the criterion's change it is about (`change`): the change it asks the owner to confirm
     (`model/asks/change_ask.py`), or the change his No set back, whose new words Lem's question
     after that No asks (`model/asks/change_follow.py`); none for every other ask and for each
     ask of the release before; and the explainer page it carries (`explainer`), the file's name
@@ -128,7 +129,9 @@ class Ask(Frozen, frozen=True, kw_only=True):
     (`model/asks/moved.py`), the question each of its questions carries, in their order
     (`moved_from`): the key `ASK/N` of a question of the session, or the `on` of the owner's hold
     of a request or an order; empty for every other ask and for each ask of the release
-    before."""
+    before; and whether it is a talk's page (`at_mac`, `model/asks/place.py`): placed in the
+    task's Inbox thread, which shows alone over the task's session at the Mac; false for every
+    other ask and for each ask of the release before."""
 
     id: str
     kind: Kind
@@ -154,3 +157,4 @@ class Ask(Frozen, frozen=True, kw_only=True):
     change: int | None = None
     explainer: str | None = None
     moved_from: tuple[str, ...] = ()
+    at_mac: bool = False

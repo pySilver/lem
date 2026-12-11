@@ -132,7 +132,7 @@ def world_of(checkout: Path) -> World:
 
 def sent_as_before(world: World, slug: str = SLUG) -> None:
     """The newest ask of the task `slug`, a question of its interview, as Lem 0.4.23 sent it:
-    written, then sent to the owner's Inbox. Today the same put keeps it in the session, a talk's
+    written, then sent to the owner's Inbox. Lem 0.4.27 kept the same put in the session, a talk's
     place; an ask of 0.4.23, which keeps no place, reads as one of the Inbox, and the send writes
     its receipt."""
     state = world.checkout / places.STATE

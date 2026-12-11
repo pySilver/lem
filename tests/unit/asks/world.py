@@ -17,6 +17,7 @@ from lem.app.asks import (
     recorded,
     send,
     show,
+    stored,
 )
 from lem.app.criteria import where
 from lem.app.decisions.writing import updated
@@ -202,6 +203,24 @@ def put_ask(
     done = put.put(checkout, SLUG, asked, inbox)
     assert isinstance(done, put.Put)
     return done
+
+
+def session_page(checkout: Path, path: Path) -> Ask:
+    """A talk's page as Lem 0.4.27 put it: the ask of `path` on record in the task's session,
+    with the explainer the session made for it and its link at the Mac, sent nowhere. Lem puts
+    a talk's page in the task's Inbox thread now (`model/asks/place.py`); a record of 0.4.27
+    still holds such asks, and each one still opens its page over the session."""
+    named = explainer(checkout)
+    text = path.read_text(encoding="utf-8")
+    folder = folder_of(checkout)
+    ask = recorded.ask_of(read(checkout), recorded.Asked(path=path), text)
+    ask = explained.on(ask, named)
+    shown = explained.shown_in(text, (SLUG, folder), named, inbox=False)
+    digest = stored.stored(shown, path, folder, ask)
+    ask = made.bound(ask, digest, replaces=None, criteria=None)
+    ask = replace(ask, place="session")
+    updated(checkout / places.STATE, SLUG, partial(kept.kept, ask=ask))
+    return ask_of(checkout)
 
 
 def criteria_named(checkout: Path, slug: str = SLUG) -> explained.Named:

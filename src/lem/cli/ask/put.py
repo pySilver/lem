@@ -7,27 +7,31 @@ FILE is the ask in Plannotator's own form (`plannotator inbox --help`, "Asking t
 questions"): a first heading of its own, then one question block or more (`:::question`,
 `:::question-multi`, `:::question-text`), each closed by `:::`, with its question as its first
 line, and each choice question with two options or more and one `Recommended:` line, the
-session's guess. Past the owner's yes a page also holds the agreed outcome (`Agreed: ...`), a
-numbered case, what he would see with each option, and `Holds up:` or `Stopped:` in each block.
+session's guess. Past the owner's yes a page that is no talk's also holds the agreed outcome
+(`Agreed: ...`), a numbered case, what he would see with each option, and `Holds up:` or
+`Stopped:` in each block.
 
 Lem checks the file, tells its kind from its parts (a line: one bare Yes and No, or one question
 in words, with nothing that draws; a page: every other file), copies it with its pictures to
 `ask/ID/question.md` of the task's folder, and records it with its idempotency key in its one
 place, which the moment decides. In a talk (the task runs with the owner, and his request, his
-order, its interview or its criteria wait for his answer) the ask waits in the task's session
-alone: nothing is sent, no Inbox need run, and `say` is the line's question or the `lem ask page`
-line of its page. Otherwise it is sent to the task's thread in the Plannotator Inbox alone, as
-the session that runs it, and `say` is one line with the questions, the thread's link and "or
-type your answer here"; with no Inbox that runs it is refused, and nothing is written.
+order, its interview or its criteria wait for his answer) a line waits in the task's session
+alone: nothing is sent, no Inbox need run, and `say` is the line's question. A page of a talk is
+sent to the task's thread in the Plannotator Inbox, as the session that runs it, and `say` is one
+line with the thread's link and the `lem ask page` line that shows the thread over the session,
+with none of its questions. Every other ask is sent to the task's thread in the Plannotator Inbox
+alone, as the session that runs it, and `say` is one line with the questions, the thread's link
+and "or type your answer here". With no Inbox that runs, an ask for the Inbox is refused, and
+nothing is written.
 `--replaces` names an open card question of the release before that this ask asks again.
 
 `--explainer NAME` is the explainer page the task's session made for the ask and kept with
 `lem task explainer`, by the name that command printed. A page that reaches the owner, in a talk
 or in the Inbox, is refused without one (`explainer-missing`), and so is an ask that names a page
 whose file is not there; a line needs none.
-The stored question holds one line under its title, "Explainer:" with the board's link (its
-address at the Mac in a talk, on the tailnet for the Inbox) and the page's absolute path; an ask
-of the Inbox attaches the page.
+The stored question holds one line under its title, "Explainer:" with the board's link (its address
+at the Mac for an ask in the session, on the tailnet for the Inbox) and the page's absolute path; an
+ask of the Inbox attaches the page.
 
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes, the
 decision first: one question with Yes and No, bound to the wait's own question, with Lem's line

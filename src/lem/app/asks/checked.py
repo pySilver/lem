@@ -1,6 +1,7 @@
-"""The check of an ask's file before anything of it is written: its Markdown, the whole picture
-of a page past the owner's yes, each picture it shows, and the old card question it asks again
-(`model/asks/checks.py`). Each fault is one part of the refusal, which names them all at once.
+"""The check of an ask's file before anything of it is written: its Markdown, the whole picture of a
+page past the owner's yes that is no talk's, each picture it shows, and the old card question it
+asks again (`model/asks/checks.py`). Each fault is one part of the refusal, which names them all at
+once.
 
 Then its length: the words the owner reads of it (`model/asks/words_read.py`), past its first
 heading and, for a line, past what the terminal says of its one question block (its marks, its
@@ -16,7 +17,7 @@ from typing import TYPE_CHECKING
 
 from lem.app.asks import stored
 from lem.kernel.errors import Refusal
-from lem.model.asks import blocks, checks, kind, reading, waits, words_read
+from lem.model.asks import blocks, checks, kind, place, reading, waits, words_read
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -61,9 +62,13 @@ def replaced_fault(record: Record, replaces: str | None) -> list[str]:
 
 
 def faults_of(record: Record, parsed: reading.Parsed) -> list[str]:
-    """What the ask's Markdown lacks, and the whole picture of a page past the owner's yes."""
+    """What the ask's Markdown lacks, and the whole picture of a page past the owner's yes; a
+    talk's page, which goes to his Inbox too (`Ask.at_mac`), is still a talk's and needs no
+    such part."""
     found = list(checks.faults(parsed))
-    if kind.kind_of(parsed) == "page" and kind.past_yes(record.task):
+    task = record.task
+    page = kind.kind_of(parsed) == "page"
+    if page and kind.past_yes(task) and not place.at_mac(task, "page"):
         found.extend(checks.picture_faults(parsed))
     return found
 

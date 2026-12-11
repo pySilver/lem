@@ -42,11 +42,13 @@ def fake() -> FakePlannotator:
 
 @pytest.fixture
 def checkout(tmp_path: Path, fake: FakePlannotator) -> Path:
-    """The task in its interview, a talk: its page of three questions waits in the session."""
+    """The task in its interview, a talk: its page of three questions waits in the session, as
+    Lem 0.4.27 put a talk's page (`asks.session_page`)."""
     found = asks.workspace(tmp_path / "shop")
     asks.task(found)
     path = asks.ask_file(tmp_path / "session", asks.INTERVIEW_ASK)
-    asks.put_ask(found, fake, path)
+    asks.session_page(found, path)
+    assert fake.messages == []
     return found
 
 

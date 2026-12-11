@@ -50,7 +50,8 @@ LINE = re.compile(r"^Explainer: .*$", re.MULTILINE)
 
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
-    """The task in its interview, a talk: its asks wait in the session."""
+    """The task in its interview, a talk: a line waits in the session, and a page goes to
+    the task's Inbox thread."""
     found = world.workspace(tmp_path / "shop")
     world.task(found)
     return found
@@ -100,23 +101,32 @@ def criteria_body(checkout: Path, fake: FakePlannotator, bases: Bases) -> Messag
 # ---- criterion 1: the interview's page has its explainer before it reaches him ----
 
 
-def test_criterion_1_the_interviews_page_carries_its_explainer_and_opens(
+def test_criterion_1_the_interviews_page_carries_its_explainer_to_the_tasks_thread(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     name = world.explainer(checkout, kind="interview").name
     assert name == "interview-1.html"
     path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
     named = explained.Named(name=name, bases=BASES)
-    said = world.put_ask(checkout, fake, path, named=named)
+    world.put_ask(checkout, fake, path, named=named)
     ask = world.ask_of(checkout)
-    assert (ask.kind, ask.place, ask.explainer, ask.attachments) == (
+    assert (ask.kind, ask.place, ask.at_mac, ask.explainer, ask.attachments) == (
         "page",
-        "session",
+        "inbox",
+        True,
         "interview-1.html",
-        (),
+        ("explainer/interview-1.html",),
     )
-    assert said.say == f"A page over the session: lem ask page {world.SLUG} {ask.id}"
-    assert fake.messages == []
+    ((_, message),) = fake.messages
+    assert message.attachments == (str(page_path(checkout, name)),)
+
+
+def test_criterion_1_a_page_of_the_release_before_in_the_session_opens(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
+    ask = world.session_page(checkout, path)
+    assert (ask.place, ask.explainer) == ("session", "question-1.html")
     opened = page_start.checked(where_of(checkout), ask.id, fake, again=False)
     assert opened.id == ask.id
 
@@ -202,8 +212,7 @@ def test_criterion_1_a_page_whose_explainer_is_gone_does_not_open(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
-    world.put_ask(checkout, fake, path)
-    ask = world.ask_of(checkout)
+    ask = world.session_page(checkout, path)
     assert ask.explainer is not None
     page_path(checkout, ask.explainer).unlink()
     with pytest.raises(Refusal) as refused:
@@ -361,7 +370,7 @@ def test_criterion_2_with_the_door_closed_the_inbox_line_holds_the_path_alone(
     assert message.attachments[-1] == str(path)
 
 
-def test_criterion_2_a_page_at_the_mac_links_the_boards_local_address(
+def test_criterion_2_a_talks_page_links_the_boards_tailnet_address(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     name = world.explainer(checkout, kind="interview").name
@@ -370,7 +379,7 @@ def test_criterion_2_a_page_at_the_mac_links_the_boards_local_address(
     named = explained.Named(name=name, bases=BASES)
     world.put_ask(checkout, fake, path, named=named)
     text = stored_text(checkout, world.ask_of(checkout))
-    link = f"{BASES.local}/{TASK_PAGES}/{name}"
+    link = f"{BASES.tailnet}/{TASK_PAGES}/{name}"
     lines = text.split("\n")
     assert lines[:3] == [
         "# The export of notes in order",

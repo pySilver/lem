@@ -1,6 +1,7 @@
-"""A talk's page, for the cases of a page's end (criteria 2 and 7 of
-`docs/plans/2026-12-05-one-question-one-place.md`, task 2): the ask of a talk or its criteria
-asked as one page over the session."""
+"""A page over the session, for the cases of a page's end (criteria 2 and 7 of
+`docs/plans/2026-12-05-one-question-one-place.md`, task 2): a talk's page as Lem 0.4.27 put it,
+in the session (Lem puts a talk's page in the task's Inbox thread now, `model/asks/place.py`),
+or the criteria of a talk, asked as one page over the session."""
 
 from typing import TYPE_CHECKING
 
@@ -15,10 +16,9 @@ if TYPE_CHECKING:
 
 
 def put(checkout: Path, fake: Pages, tmp_path: Path, text: str = world.TWO_ASK) -> Ask:
-    """The ask of a talk the session put: it waits in the session."""
-    world.put_ask(checkout, fake, world.ask_file(tmp_path / "session", text))
-    ask = world.ask_of(checkout)
-    assert ask.place == "session"
+    """A talk's page of Lem 0.4.27: it waits in the session, and `fake` sent nothing."""
+    ask = world.session_page(checkout, world.ask_file(tmp_path / "session", text))
+    assert (ask.place, fake.messages) == ("session", [])
     return ask
 
 
