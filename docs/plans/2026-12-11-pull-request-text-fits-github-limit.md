@@ -90,7 +90,7 @@ Size: full, because the change touches the body of every pull request on both tr
    which this task removes in its branch.
    Files: `src/lem/app/landing/pr_text.py`, `pr_folds.py`, `pr_standard.py`, `pr_fast.py`,
    `pr_results.py`, `pr_size.py`, `propose.py`, `merge_fold.py`, `merge_text.py`,
-   `merge_notes.py`, and the modules the removal
+   `merge_notes.py`, `merge_picks.py`, and the modules the removal
    leaves with no reader. Tests after: where the frame's tests belong depends on how the body's
    blocks are split. The cases of `tests/unit/landing/test_short_body.py` and
    `tests/unit/landing/test_body_size.py` that find a story or a held lowered bar in the body
@@ -161,8 +161,7 @@ The list, as the reviewer gave it, and how each question ended:
    proposal writes. The reviewer: a layer over decision 4, and it holds, since
    `store/retention/rules.py::cleared_landing` clears `text` and the other paths of an old ended
    task, whose files `store/retention/old.py::files_of` removes, and the plan does not clear
-   `details`, so the record would cite a deleted file. The defender had no refutation. The
-   ladder's decision is below.
+   `details`, so the record would cite a deleted file. The defender had no refutation. The gate settled it as checkable, decision 22: the key stays, and `cleared_landing` clears it.
 2. **A brief of the release before** (task 2). Settled (1b0b4bdd6): with no
    `pull_request_details`, the prompt reads every part in `pull_request_text`, as before;
    `merge_brief.published` keeps an old brief and `FOLLOW` sends it to the current prompt.
@@ -177,8 +176,7 @@ The list, as the reviewer gave it, and how each question ended:
    tells the owner. The reviewer: after the merge, `phases.after` selects `merged` and
    `step.allowed` refuses a proposal, so "the next `lem land propose` replaces the old body"
    cannot work there; bodies the release before sent reach 64,113 characters
-   (explainer-at-each-approval, `pr-6-a70721164c4e.md`, counted by both). The ladder's decision
-   is below.
+   (explainer-at-each-approval, `pr-6-a70721164c4e.md`, counted by both). The gate settled it as checkable by criterion 4, decision 26: the refusal says what to cut, also after the merge, where the owner shortens the text on GitHub.
 6. **An edit of an old body** (task 1). Settled (eda364b4f): the frame is the body of each new
    proposal; an edit adds its lines to the body GitHub holds, and an old body keeps its folds
    until its next proposal. Settled by the two, not checked by the review.
@@ -186,14 +184,12 @@ The list, as the reviewer gave it, and how each question ended:
    older than the change; the reviewer held (Yes, No, Yes: the last Yes gets no line). The repair
    (532d69e15) made `merge_picks.missing` count lines. The reviewer held at the cause:
    `merge_notes.body_of` gives the one missing Yes to `merge_picks.placed`, which calls
-   `missing` again on the whole body, where the earlier Yes uses the count up. The ladder's
-   decision is below.
+   `missing` again on the whole body, where the earlier Yes uses the count up. The gate settled it as checkable by the two-release rule, decision 23: the count stays and is taken once, in `body_of`.
 8. **The event fold of a pick by time** (task 1). Design choice. First refuted with the release
    stop; the reviewer held: `d83fde470` on this branch lets a record of Lem 0.4.19 run on
    (`store/task_file.py::read`). The repair (a2e28cf32) kept the event folds in the head. The
    reviewer held: `pr_head.blocks` prints the event before the results, and
-   `pr_decisions.after` says "below" on a decision line after them. The ladder's decision is
-   below.
+   `pr_decisions.after` says "below" on a decision line after them. The gate called it cheap, decision 25: the folds stay in the head, the line keeps its words, and the word "below" is filed as an item.
 9. **The issue's line** (task 1). Settled (0f4196439): `Issue: #42` stays in the frame. Settled
    by the two, not checked by the review.
 10. **What each decision line counts** (the plan's decisions). Settled: the repair (9989ab0c0)
@@ -204,8 +200,7 @@ The list, as the reviewer gave it, and how each question ended:
 11. **The handoff's test** (tasks 1 and 2). Design choice. The repair (192919b84) gave task 2's
     tests the handoff. The reviewer held: its assertion that `pull_request_text` holds no bar the
     review does not hold goes against criterion 1, since `bar.file_words` puts that bar's reason
-    in the head (`pr_head.verdict`). The defender had no refutation. The ladder's decision is
-    below.
+    in the head (`pr_head.verdict`). The defender had no refutation. The gate called it cheap, decision 24: the test uses a bar the review holds.
 
 Mechanisms a repair added: the key `Proposed.details` (question 1), a layer over decision 4
 ("Lem still writes today's whole text, as the details"), which rests on criterion 3; the
