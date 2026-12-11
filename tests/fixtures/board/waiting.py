@@ -10,7 +10,6 @@ from lem.board.inputs.waits import Parked, Reason, Reasons, Stack, Wait, Waits
 from lem.board.inputs.ways import Go
 
 GIFT = "gift-note-in-export"
-GIFT_KEY = f"breaker:{GIFT}:1:20261125T154000Z"
 GIFT_ID = f"breaker-{GIFT}-1-20261125T154000Z"
 RECEIPT = "refund-line-on-receipt"
 STOCK = "stock-on-product-page"

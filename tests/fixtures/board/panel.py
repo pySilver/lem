@@ -11,7 +11,6 @@ from fixtures.board.shown import document, gone, since, task
 from fixtures.board.waiting import reasons
 from lem.board.inputs.parts import Chip, Link, Row
 from lem.board.inputs.task.cards import Building, Picture, Review, Shot, Verdict
-from lem.board.inputs.task.checks import Checks, Command, Proposal
 from lem.board.inputs.task.criteria import Case, Criterion, Step
 from lem.board.inputs.task.decisions import Criteria, Decision, Option, Part, Story
 from lem.board.inputs.task.head import Fact, HeadActs, KeyLine, Pill, Tab, TaskHead
@@ -425,63 +424,4 @@ def output(number: int) -> Link:
     )
 
 
-CHECKS = Checks(
-    commands_said="2 commands green",
-    commands=(
-        Command(
-            id="gate-0",
-            look="done",
-            icon="check",
-            word="green",
-            command="make test",
-            output=output(1),
-            last="214 passed",
-            tip=SHORT,
-            time="08:06",
-        ),
-        Command(
-            id="gate-1",
-            look="done",
-            icon="check",
-            word="green",
-            command="make lint",
-            output=output(2),
-            last="All checks passed",
-            tip=SHORT,
-            time="08:06",
-        ),
-    ),
-    rounds_said="2 rounds",
-    rounds=(
-        Row(
-            id="review-0",
-            look="bad",
-            icon="eye",
-            head=ROUND_ONE,
-            subs=(f"answered: codex, claude · ran correctness · on {SHORT}",),
-            time="08:18",
-        ),
-        Row(
-            id="review-1",
-            look="done",
-            icon="check",
-            head=ROUND_TWO,
-            subs=(f"answered: codex, claude · ran correctness · on {SHORT}",),
-            time="08:30",
-        ),
-    ),
-    proposal=Proposal(
-        look="you",
-        icon="triangle-exclamation",
-        said="Proposed: not green, for 4 reasons",
-        reasons=reasons("pr", None),
-        time="08:32",
-    ),
-)
 OPEN = Panel(slug=SLUG, head=HEAD, tabs=tabs("overview"), overview=OVERVIEW)
-CRITERIA_TAB = Panel(
-    slug=SLUG, shows="criteria", head=HEAD, tabs=tabs("criteria"), criteria=CRITERIA
-)
-CHECKS_TAB = Panel(
-    slug=SLUG, shows="checks", head=HEAD, tabs=tabs("checks"), checks=CHECKS
-)

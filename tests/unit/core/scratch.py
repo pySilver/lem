@@ -20,7 +20,6 @@ from typing import IO
 
 import levels
 from fakes.repo import run_git
-from lem.store import places
 
 TESTS = Path(__file__).resolve().parents[2]
 ROOT = TESTS.parent
@@ -35,9 +34,6 @@ TREE_LOCK = 'FULL_LOCK = Path(__file__).parent / "full-run.lock"\n'
 NO_BUDGETS = "\nBUDGETS = ()\n"
 TIMED = re.compile(r", in \d+ s, no budget$")
 PASSING = "def test_pass():\n    pass\n"
-# The lock file of `lem serial` in a scratch checkout, which the browser level of a full run and
-# the browser case files of a landing hold.
-SERIAL_LOCK = Path(".lem") / "state" / "locks" / "serial.lock"
 # The counts of a level with one case, which passed, as the last line of a landing gives them.
 ONE = "collected 1, passed 1, skipped 0, failed 0"
 FAST_RAN = ["gates", "unit", "model", "histories", "contract", "hooks"]
@@ -57,19 +53,6 @@ PASSED = {
 # The case of criterion 6 of docs/plans/2026-12-08-landing-stops-at-its-first-red-level.md: the
 # app and a fixture change, and no case file of a slow level.
 CARDS = ("src/lem/board/views/cards.py", "tests/fixtures/board.py")
-# The case of criterion 1: the four failed cases of a unit level, as their result lines name
-# them, and the start of the last line of a landing that stopped there after gates.
-FOUR_FAILED = (
-    "unit.core.test_store.test_one",
-    "unit.core.test_store.Races.test_two",
-    "unit.landing.test_merge.test_three[a]",
-    "unit.test_four",
-)
-UNIT_STOP = (
-    "total: collected 7, passed 3, skipped 0, failed 4 (unit 4); "
-    f"ran gates ({ONE}), unit (collected 6, passed 2, skipped 0, failed 4); "
-    f"failed: {', '.join(FOUR_FAILED)}; "
-)
 
 
 def scratch(work: Path, level: str = "unit", **files: str) -> Path:
@@ -110,21 +93,6 @@ def entry_env(work: Path, **caller: str) -> dict[str, str]:
     return env
 
 
-def run_entry(
-    work: Path, *args: str, **caller: str
-) -> subprocess.CompletedProcess[str]:
-    """Run the scratch entry with the variables a caller's shell would hand it."""
-    return subprocess.run(
-        [sys.executable, "-I", "-B", str(work / "tests"), *args],
-        cwd=work,
-        env=entry_env(work, **caller),
-        capture_output=True,
-        text=True,
-        timeout=60,
-        check=False,
-    )
-
-
 def run_merged(work: Path, *args: str) -> subprocess.CompletedProcess[str]:
     """Run the scratch entry with its standard error merged into its output, as the landing
     reads a check's output."""
@@ -138,37 +106,6 @@ def run_merged(work: Path, *args: str) -> subprocess.CompletedProcess[str]:
         timeout=240,
         check=False,
     )
-
-
-def start_entry(work: Path, *args: str) -> subprocess.Popen[str]:
-    """Start the scratch entry, its standard error in a pipe of its own."""
-    return subprocess.Popen(
-        [sys.executable, "-I", "-B", str(work / "tests"), *args],
-        cwd=work,
-        env=entry_env(work),
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
-        text=True,
-    )
-
-
-def assert_results(
-    ran: subprocess.CompletedProcess[str], code: int, *lines: str
-) -> None:
-    """The exit status, the collected line, the result lines in any order (xdist's workers
-    finish in theirs), then only detail lines, and the total last."""
-    said = ran.stdout.splitlines()
-    results = [
-        line
-        for line in said
-        if line.startswith(("collected ", "ok ", "FAIL ", "SKIP "))
-    ]
-    got = (ran.returncode, results[:1], sorted(results[1:]))
-    assert got == (code, list(lines[:1]), sorted(lines[1:])), ran.stdout + ran.stderr
-    assert sorted(said[: len(lines)]) == sorted(lines)
-    assert said[-1].startswith("total: "), said[-1]
-    for detail in said[len(lines) : -1]:
-        assert not detail or detail.startswith("  "), detail
 
 
 def wait_for(stream: IO[str], text: str, seconds: float = 30) -> str:
@@ -221,15 +158,6 @@ def ran_levels(work: Path) -> list[list[str]]:
     return (
         [line.split() for line in ran.read_text().splitlines()] if ran.exists() else []
     )
-
-
-def serial_lock(work: Path) -> Path:
-    """The lock file of `lem serial` in the scratch checkout `work`, in a state folder made as
-    Lem makes it, with its marker, so that the entry and Lem both read the folder."""
-    places.state_of(work)
-    lock = work / SERIAL_LOCK
-    lock.parent.mkdir()
-    return lock
 
 
 # A case in each level but gates, and a second case of the browser level, each writing its level
@@ -294,18 +222,3 @@ def choice_of(root: Path, *paths: str) -> levels.Choice:
 def green(*names: str) -> list[levels.Ended]:
     """Each of the levels `names` ended with one case, which passed."""
     return [levels.Ended(name, 0, PASSED) for name in names]
-
-
-def all_green(choice: levels.Choice) -> list[levels.Ended]:
-    """Every level of `choice` ended with one case, which passed: a run that did not stop."""
-    return green(*choice.names)
-
-
-def unit_failed() -> levels.Ended:
-    """The unit level of criterion 1's case, which failed its four cases of `FOUR_FAILED`."""
-    return levels.Ended(
-        "unit",
-        1,
-        {**PASSED, "collected": 6, "passed": 2, "failed": 4},
-        cases=FOUR_FAILED,
-    )
