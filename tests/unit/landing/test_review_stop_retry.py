@@ -14,10 +14,8 @@ from lem.kernel import clock
 from lem.kernel.errors import Refusal
 from lem.model.landing import merge as model_merge
 from lem.model.landing import phases
-from lem.records.landing.merge import Merged
-from lem.records.landing.record import StopAnswer
 from lem.store import tasks
-from unit.landing.merges import BY_OWNER, DONE, INTENT, facing, opened
+from unit.landing.merges import BY_OWNER, INTENT, facing, opened
 from unit.landing.test_review_stop import at, attempt, held
 from unit.landing.worlds import CHECKED, SEEN, TREE
 from unit.task.spaces import workspace
@@ -26,7 +24,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.model.landing.world import PullSeen
-    from lem.records.landing.record import StopWord
     from lem.records.record import Record
 
 RETRY = replace(BY_OWNER, checked=clock.compact(INTENT.at))
@@ -82,35 +79,3 @@ def test_a_new_call_without_an_intent_also_needs_the_stop_answer() -> None:
     found = model_merge.decide(record, facing(), BY_OWNER, TREE)
     assert isinstance(found, Refusal)
     assert found.code == "review-stop"
-
-
-def test_a_confirmed_merge_can_still_replace_the_intent(tmp_path: Path) -> None:
-    look = context(tmp_path, legacy(), DONE)
-    assert phases.due(look.record, look.world).step == "merged"
-    found = merge.locked(look, RETRY, hear=heard)
-    assert isinstance(found, Merged)
-    assert (found.by, found.via) == (INTENT.by, INTENT.via)
-    saved = tasks.read(look.workspace.state, look.record.task.slug)
-    assert saved.landing is not None
-    assert saved.landing.merged == found
-    assert saved.landing.intent is None
-
-
-@pytest.mark.parametrize("word", ["repair", "merge"])
-def test_a_retry_after_the_stop_answer_clears_the_intent_for_a_new_proposal(
-    tmp_path: Path, word: StopWord
-) -> None:
-    record = legacy()
-    assert record.landing is not None
-    answer = StopAnswer(round=3, answer=word, at=at(4))
-    record = replace(record, landing=replace(record.landing, answers=(answer,)))
-    look = context(tmp_path, record, SEEN)
-    assert phases.due(look.record, look.world).step == "merge"
-    with pytest.raises(Refusal) as error:
-        merge.locked(look, RETRY, hear=heard)
-    assert error.value.code == "review-answer"
-    saved = tasks.read(look.workspace.state, look.record.task.slug)
-    assert saved.landing is not None
-    assert saved.landing.intent is None
-    assert saved.landing.answers == (answer,)
-    assert phases.due(saved, look.world).step == "start"

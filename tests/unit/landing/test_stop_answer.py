@@ -6,7 +6,6 @@ a landing; a drop drops the task as `lem task move SLUG dropped` does, with its 
 open; an answer for another round, with no stop, or behind another hold is refused, and writes
 nothing. The answer "merge" is `tests/unit/landing/test_stop_merge.py`'s."""
 
-from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -21,7 +20,6 @@ from lem.app.landing import stop_answer
 from lem.kernel.errors import Refusal
 from lem.model.landing import (
     begin,
-    green_review,
     phases,
     review,
     review_due,
@@ -31,10 +29,10 @@ from lem.model.landing import (
 from lem.model.landing import stop_answer as answer_rule
 from lem.model.landing.world import Due, Held
 from lem.ports.forge_facts import Pull
-from lem.records.holds import Blocked, Parked
+from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
-from lem.store import steps, tasks
+from lem.store import tasks
 from unit.landing.test_review_stop import (
     SLUG,
     at,
@@ -44,10 +42,7 @@ from unit.landing.test_review_stop import (
 )
 from unit.landing.worlds import (
     BRANCH,
-    CHECKED,
-    MOMENT,
     OPENED,
-    OTHER,
     PULL,
     TIP,
     task,
@@ -56,10 +51,8 @@ from unit.landing.worlds import (
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
-    from collections.abc import Iterator
     from pathlib import Path
 
-    from lem.records.base import Moment
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -160,54 +153,6 @@ def test_criterion_6_a_must_fix_in_the_round_after_repair_stops_the_task_again()
     assert f"lem land answer {SLUG} --round 4 repair|merge|drop" in due.why
 
 
-def test_the_review_reasons_count_the_rounds_after_his_repair() -> None:
-    first = answered(held(pr_242()), 3, 4)
-    again = answered(held(with_reviews(first, attempt(5, 1))), 4, 6)
-    later = with_reviews(again, attempt(7, 2))
-    reasons = green_review.fixes(
-        later.landing or Landing(), attempt(7, 2), worded=False
-    )
-    assert [reason.text for reason in reasons] == ["the review left 2 must-fix"]
-
-
-def test_design_choice_7_a_reviewer_silent_twice_after_repair_sends_it_on_not_reviewed() -> (
-    None
-):
-    again = answered(
-        held(with_reviews(answered(held(pr_242()), 3, 4), attempt(5, 1))), 4, 6
-    )
-    repaired = replace(
-        again,
-        landing=replace(
-            again.landing or Landing(), checked=replace(CHECKED, tip=OTHER, tree=OTHER)
-        ),
-    )
-    silent = with_reviews(
-        repaired,
-        replace(attempt(7, None), tip=OTHER),
-        replace(attempt(8, None), tip=OTHER),
-    )
-    seen = world(tip=OTHER, tree=OTHER)
-    found = review.holds(silent, seen)
-    assert (
-        found.why
-        == "not reviewed: two attempts in a row, and no source answered: the review of the change"
-    )
-    assert phases.due(silent, seen).step == "file"
-
-
-def test_a_gap_round_after_his_repair_still_counts_from_the_newer_of_the_two() -> None:
-    from lem.records.landing.propose import GapRound
-
-    first = answered(held(pr_242()), 3, 4)
-    landing = first.landing or Landing()
-    late_gap = replace(landing, gap_round=GapRound(tip=TIP, gap="a gap", at=at(10)))
-    later = replace(late_gap, reviews=(*landing.reviews, attempt(9, 1), attempt(11, 0)))
-    assert [one.attempt for one in review_due.counted(later)] == [11]
-    early_gap = replace(later, gap_round=GapRound(tip=TIP, gap="a gap", at=at(2)))
-    assert [one.attempt for one in review_due.counted(early_gap)] == [9, 11]
-
-
 def test_an_open_request_the_release_before_proposed_gets_a_new_round_after_repair() -> (
     None
 ):
@@ -286,66 +231,7 @@ def test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open(
     assert f'"{SAID}"' in line, line
 
 
-def test_criterion_9_drop_of_a_task_with_no_pull_request_says_so(
-    tmp_path: Path,
-) -> None:
-    where = stored(tmp_path, held(pr_242()))
-    said = stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
-    assert tasks.read(where.state, SLUG).task.status == "dropped"
-    assert said.say == (
-        f"{SLUG} is dropped on the owner's answer at round 3: it has no pull request, and "
-        "its branch keeps its commits."
-    )
-
-
 # ---- what is refused ----
-
-
-@pytest.mark.parametrize(
-    ("part", "expected"),
-    [(None, "no-stop"), ("first-part", "no-stop"), ("first-part", "stale")],
-)
-def test_drop_checks_the_round_again_after_it_waits_for_the_step_lock(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    part: str | None,
-    expected: str,
-) -> None:
-    stopped = held(pr_242())
-    if part is not None:
-        stopped = replace(stopped, task=replace(stopped.task, after=(part,)))
-    where = stored(tmp_path, stopped)
-    if part is not None:
-        planned = task("planned")
-        tasks.create(
-            where.state,
-            replace(planned, task=replace(planned.task, slug=part, part_of=SLUG)),
-        )
-    waited = steps.waited
-    winner = (
-        answer_rule.merged(stopped, 3, at(4), TIP)
-        if expected == "no-stop"
-        else held(with_reviews(answered(stopped, 3, 4), attempt(5, 1)))
-    )
-
-    @contextmanager
-    def after_answer(state: Path, slug: str, step: str, now: Moment) -> Iterator[None]:
-        if slug == SLUG:
-            with steps.step(state, slug, stop_answer.STEP, at(4)):
-                before = tasks.read(state, slug)
-                tasks.update(state, slug, lambda _: winner, before.revision)
-        with waited(state, slug, step, now):
-            yield
-
-    monkeypatch.setattr(steps, "waited", after_answer)
-    with pytest.raises(Refusal) as error:
-        stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
-
-    assert error.value.code == expected
-    after = tasks.read(where.state, SLUG)
-    assert replace(after, revision=winner.revision) == winner
-    if part is not None:
-        assert tasks.read(where.state, part).task.status == "planned"
 
 
 def test_an_answer_to_an_older_round_is_stale_and_answers_nothing(
@@ -386,51 +272,6 @@ def test_any_answer_while_no_stop_holds_is_refused(
     assert tasks.read(where.state, SLUG).task.status == "landing"
     landing = tasks.read(where.state, SLUG).landing or Landing()
     assert landing.answers == (record.landing or Landing()).answers
-
-
-def test_an_answer_behind_another_hold_is_refused_but_a_drop(tmp_path: Path) -> None:
-    parked = replace(pr_242(), task=replace(pr_242().task, hold=Parked(since=MOMENT)))
-    where = stored(tmp_path, parked)
-    with pytest.raises(Refusal) as error:
-        stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
-    assert error.value.code == "held"
-    assert tasks.read(where.state, SLUG).task.hold == Parked(since=MOMENT)
-    # a drop passes another hold, as every drop of the owner does
-    stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
-    assert tasks.read(where.state, SLUG).task.status == "dropped"
-
-
-def test_an_answer_takes_a_planned_task_that_the_stop_holds_and_refuses_one_it_does_not(
-    tmp_path: Path,
-) -> None:
-    # a move of the release before took the task to planned after its third round
-    planned = replace(pr_242(), task=replace(pr_242().task, status="planned"))
-    where = stored(tmp_path, planned)
-    stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
-    assert tasks.read(where.state, SLUG).task.status == "dropped"
-    clean = replace(planned, landing=replace(planned.landing or Landing(), reviews=()))
-    other = stored(tmp_path / "other", clean)
-    with pytest.raises(Refusal) as error:
-        stop_answer.run(other.checkout, SLUG, (3, "repair"), hear=heard)
-    assert error.value.code == "not-due"
-
-
-def test_an_answer_to_a_task_that_ended_is_not_due(tmp_path: Path) -> None:
-    ended = replace(pr_242(), task=replace(pr_242().task, status="dropped"))
-    where = stored(tmp_path, ended)
-    with pytest.raises(Refusal) as error:
-        stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
-    assert error.value.code == "not-due"
-
-
-def test_a_repair_with_the_hold_cleared_by_a_move_still_answers_the_rule(
-    tmp_path: Path,
-) -> None:
-    where = stored(tmp_path, pr_242())
-    stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
-    after = tasks.read(where.state, SLUG)
-    assert (after.landing or Landing()).answers[-1].round == 3
-    assert phases.due(after, world()).step == "review-fix"
 
 
 def test_a_clean_rebase_of_an_archived_review_still_needs_its_fix(

@@ -4,36 +4,27 @@ a person's to read."""
 
 from typing import TYPE_CHECKING
 
-import msgspec
 import pytest
 from msgspec.structs import replace
 
 from lem.app.landing import pr_checks
-from lem.model.criteria import contract
 from lem.model.landing import (
     careful,
     green,
     green_owner,
-    merge_approval,
-    merge_texts,
     propose,
     propose_careful,
 )
-from lem.model.landing.propose_facts import Facts, Settings
-from lem.records.approvals import Silent
 from lem.records.decisions import Answered
-from lem.records.landing.checks import CriterionCheck, Outcome
-from lem.records.landing.propose import Proposed, Standing
+from lem.records.landing.checks import CriterionCheck
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Named
 from lem.records.task import Shape
-from lem.records.work import Plan
 from unit.landing.proposals import (
     FACTS,
     LATER,
     QUIET,
     approval,
-    breaker,
     changed,
     full,
     picked,
@@ -46,43 +37,6 @@ from unit.landing.worlds import CHECKED, MOMENT, REVIEWED, RULES, world
 
 if TYPE_CHECKING:
     from lem.model.decisions.experts import OneLab
-
-
-def test_a_task_that_meets_the_seven_is_green_on_either_track() -> None:
-    assert green.reasons(full(), ()) == ()
-    assert green.reasons(small(), ()) == ()
-
-
-def test_a_pick_of_the_dialectic_is_not_green_and_the_gate_and_the_personas_are() -> (
-    None
-):
-    where = picked(1, "Where the word goes", "the first line")
-    assert green.reasons(full(decisions=(where,)), ()) == (
-        (
-            'decision 1 was taken without the owner (Where the word goes): "the first line", '
-            "by the dialectic"
-        ),
-    )
-    votes = (
-        ("the merchant, opus", "the first line"),
-        ("the accountant, sol", "the first line"),
-    )
-    settled = (
-        taken(1, "Where", "the first line", "gate"),
-        taken(2, "Which", "the first line", "personas", votes=votes),
-    )
-    assert green.reasons(full(decisions=settled), ()) == ()
-
-
-def test_one_expert_alone_is_named_as_one_and_two_as_the_experts() -> None:
-    one = taken(1, "The word's case", "upper case", "experts", advisers=("fable",))
-    [line] = green.reasons(full(decisions=(one,)), ())
-    assert line.startswith("decision 1 was taken without the owner (The word's case)")
-    assert line.endswith(", by one expert, which no two model families settled")
-    two = taken(1, "Where", "b", "experts", advisers=("fable", "astra"))
-    assert green.reasons(full(decisions=(two,)), ())[0].endswith(
-        ", by the experts, which no two model families settled"
-    )
 
 
 CLAUDE = Answered(family="claude", pick="b")
@@ -174,106 +128,6 @@ def test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not(
         assert found[0].endswith("which no two model families settled")
 
 
-ALONE = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=("fable",))
-OWNER = world(rules=replace(RULES, one_lab="owner"))
-
-
-def test_every_reader_takes_the_value_the_proposal_took_until_it_is_proposed_again() -> (
-    None
-):
-    record = full(decisions=(ALONE,))
-    made = propose.made(record, world(), ())
-    assert (made.green, made.one_lab) == (True, "agent")
-    # the new key goes beside the keys Lem 0.4.8 reads, which a struct of msgspec with no
-    # forbid_unknown_fields reads past
-    written = msgspec.json.decode(msgspec.json.encode(made))
-    assert written.pop("one_lab") == "agent"
-    assert {"tip", "base", "green", "who_acts", "at"} <= set(written)
-    proposed = with_landing(record, proposed=made)
-    # the setting changed to "owner" after the proposal: no reader, with a world or none,
-    # finds a reason until the next proposal takes the new value
-    for now in (None, world(), OWNER):
-        assert merge_texts.reasons_now(proposed, now) == ()
-    assert not propose.made(proposed, OWNER, ()).green
-
-
-# Each case: the experts named for the decision, its reason as Lem 0.4.8 wrote it into the
-# proposal, and the digest of that reason and the criteria's mark that his standing merge
-# holds (`merge_texts.digest_of` of 0.4.8: the sha256 of the JSON of both).
-OLD_CASES = {
-    "one answer, two seats named": (
-        ("fable", "astra"),
-        (
-            'decision 1 was taken without the owner (Where): "b", by the experts, which no '
-            "two model families settled"
-        ),
-        "0b3081ad6bcee66a9e03da10a65c6be387904e505b5a66c05f97f817a1076001",
-    ),
-    "one answer, one seat named": (
-        ("fable",),
-        (
-            'decision 1 was taken without the owner (Where): "b", by one expert, which no two '
-            "model families settled"
-        ),
-        "1937b4547a93a78a442a5d7955162abc892388d51306faec34212f63778f2905",
-    ),
-}
-
-
-@pytest.mark.parametrize("case", OLD_CASES)
-def test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest_holds(
-    case: str,
-) -> None:
-    advisers, line, digest = OLD_CASES[case]
-    alone = taken(1, "Where", "b", "experts", answered=(CLAUDE,), advisers=advisers)
-    record = full(decisions=(alone,))
-    # a proposal as Lem 0.4.8 writes it: no one_lab key
-    written = msgspec.json.encode(
-        {
-            "tip": "1" * 40,
-            "base": "b" * 40,
-            "contract": "b441b9b17e84",
-            "green": False,
-            "reasons": [line],
-            "who_acts": "owner",
-            "at": "2026-11-25T10:00:00Z",
-        }
-    )
-    old = msgspec.json.decode(written, type=Proposed)
-    assert old.one_lab is None
-    stands = Standing(tip=old.tip, reasons_digest=digest, by_act="board", at=MOMENT)
-    kept = with_landing(record, proposed=old, standing=stands)
-    for now in (None, world(), OWNER):
-        assert merge_texts.reasons_now(kept, now) == (line,)
-        assert merge_texts.digest_of((line,), contract.mark(record.task)) == digest
-        assert merge_approval.stands(kept, now).standing == stands
-
-
-def test_an_unsettled_pick_of_the_lead_is_not_green() -> None:
-    pick = taken(1, "Where", "b", "lead", unsettled=True)
-    assert green.reasons(full(decisions=(pick,)), ())[0].endswith(
-        "the lead's pick, which no level of the ladder settled"
-    )
-
-
-def test_his_help_on_a_breaker_is_no_cause_nor_a_criterion_it_changed() -> None:
-    lines = (
-        breaker(1, "irreversible", irreversible="person"),
-        taken(
-            2,
-            "Email the merchants",
-            "send nothing",
-            "owner",
-            breaker=1,
-            words="no email",
-        ),
-        changed(
-            3, "removed", 2, "A second line holds the date now.", was="x", decision=2
-        ),
-    )
-    assert green.reasons(full(decisions=lines), ()) == ()
-
-
 def test_a_criterion_the_build_changed_is_not_green_with_its_reason() -> None:
     moved = changed(
         1,
@@ -287,31 +141,6 @@ def test_a_criterion_the_build_changed_is_not_green_with_its_reason() -> None:
     )
     [reason] = green.reasons(full(decisions=(moved,)), ())
     assert reason == "criterion 1 changed during the build: y is taken by another file."
-
-
-def test_one_removed_after_a_pick_and_one_added_by_the_lead() -> None:
-    pick = picked(1, "The one-line rule", "no such rule")
-    removed = changed(
-        2, "removed", 2, "A second line holds the date now.", was="x", decision=1
-    )
-    added = changed(
-        3, "added", 2, "The importer reads whole lines only.", now="y", by="lead"
-    )
-    found = green.reasons(full(decisions=(pick, removed, added)), ())
-    assert found[0] == (
-        "criterion 2 was removed during the build: A second line holds the date now, "
-        'after decision 1 (The one-line rule), where the dialectic took "no such rule"'
-    )
-    assert found[1].startswith("criterion 2 was added during the build: The importer")
-    assert found[2].startswith("decision 1 was taken without the owner")
-
-
-def test_a_change_his_later_approval_took_over_is_his() -> None:
-    moved = changed(1, "changed", 1, "y is taken.", was="y", now="z", by="lead")
-    record = full(decisions=(moved,))
-    criteria = replace(record.task.criteria, approvals=(approval(), approval(number=2)))
-    record = replace(record, task=replace(record.task, criteria=criteria))
-    assert green.reasons(record, ()) == ()
 
 
 def test_criteria_approved_without_him_say_how() -> None:
@@ -443,62 +272,12 @@ def test_a_careful_task_on_the_fast_track_is_not_green_and_on_the_standard_track
     assert green.reasons(full(), ("money",)) == ()
 
 
-def test_the_careful_call_names_the_shape_the_plan_the_settings_and_the_review() -> (
-    None
-):
-    plan = Plan(path="docs/plans/p.md", careful="a charge")
-    called = replace(REVIEWED, careful=True, careful_why="it charges a card.")
-    record = with_landing(full(plan=plan), reviews=(called,))
-    team = Settings(
-        before='[branch]\nbase = "main"\n', after='[branch]\nbase = "dev"\n'
-    )
-    facts = Facts(changed=(".lem/settings.toml",), settings=team)
-    assert propose_careful.why(record, facts) == (
-        "the plan says so",
-        (
-            "the change edits [branch] of .lem/settings.toml, Lem's own settings, which say "
-            "for every later task what is careful, what the checks run, who merges and where "
-            "a task lands"
-        ),
-        "the review says so: it charges a card",
-    )
-    gone = Facts(changed=(".lem/settings.toml",), settings=Settings(before="x = 1\n"))
-    assert propose_careful.why(full(), gone)[0].startswith(
-        "the change removes .lem/settings.toml"
-    )
-    local = Facts(
-        changed=(".lem/settings.local.toml",), settings=Settings(local=(False, True))
-    )
-    assert propose_careful.why(full(), local)[0].startswith(
-        "the change adds .lem/settings.local.toml, one machine's own settings"
-    )
-    broken = Facts(changed=(".lem/settings.toml",), settings=Settings(after="[x\n"))
-    assert "does not read as TOML" in propose_careful.why(full(), broken)[0]
-
-
 def test_two_silent_attempts_after_a_review_of_another_tip_are_not_green() -> None:
     older = replace(REVIEWED, tip="9" * 40)
     silent = replace(REVIEWED, attempt=2, answered=())
     record = with_landing(small(), reviews=(older, silent, replace(silent, attempt=3)))
     assert green.reasons(record, ()) == (
         "not reviewed: the review was started twice and no source answered",
-    )
-
-
-def test_branch_provided_checks_name_every_regular_command_in_order() -> None:
-    run = Outcome(
-        command="ruff check", exit=0, last="ok", output="checks/1.log", passed=True
-    )
-    serial = replace(run, command="make e2e", serial=True)
-    two = replace(run, command="pytest")
-    checked = replace(CHECKED, own_checks=True, outcomes=(run, serial, two))
-    found = green.reasons(with_landing(small(), checked=checked), ())
-    assert found == (
-        (
-            "the checks came with this change: the main checkout's settings name no command "
-            "of the checks, and the branch's .lem/settings.toml brings `ruff check`, `pytest`. "
-            "Read the checks once: every later task is checked by them"
-        ),
     )
 
 
@@ -509,51 +288,6 @@ def test_the_criteria_check_must_show_both_a_red_base_and_a_green_tip() -> None:
         assert green.reasons(record, ()) == (
             "criterion 1's test was not seen to fail on the base and pass on the tip",
         )
-
-
-def test_a_newer_silent_persona_read_is_the_one_named_in_the_pull_request() -> None:
-    record = full()
-    sources = (
-        Silent(name="merchant", why="no answer"),
-        Silent(name="owner", why="seat unavailable"),
-    )
-    latest = replace(QUIET, silent=sources)
-    criteria = replace(record.task.criteria, reads=(QUIET, QUIET, latest))
-    record = replace(record, task=replace(record.task, criteria=criteria))
-    assert green.reasons(record, ())[0] == (
-        "the criteria were not read: the personas' read was started twice and nobody "
-        "answered; no answer from merchant (no answer); no answer from owner (seat unavailable)"
-    )
-
-
-def test_a_later_owner_approval_replaces_the_approval_taken_without_the_owner() -> None:
-    record = full()
-    kept = replace(
-        record.task.criteria, approvals=(approval("alone"), approval(number=2))
-    )
-    record = replace(record, task=replace(record.task, criteria=kept))
-    assert green.reasons(record, ()) == ()
-
-
-def test_a_criterion_uses_its_own_decision_to_explain_the_change() -> None:
-    before = taken(1, "An unrelated choice", "use y", "lead")
-    chosen = taken(2, "The model", "use Model X", "personas")
-    choice = changed(3, "changed", 1, "Use Model X.", was="y", now="x", decision=2)
-    record = full(decisions=(before, chosen, choice))
-    assert green.reasons(record, ()) == (
-        (
-            "criterion 1 changed during the build: Use Model X, after decision 2 (The model), "
-            'where the personas took "use Model X"'
-        ),
-    )
-
-
-def test_a_resolution_does_not_count_as_the_second_round_of_the_change() -> None:
-    prior = replace(REVIEWED, of="resolution")
-    left = replace(REVIEWED, attempt=2, counts=Counts(must_fix=1))
-    assert green.reasons(with_landing(small(), reviews=(prior, left)), ()) == (
-        "the review left 1 must-fix",
-    )
 
 
 def test_the_last_approval_names_its_day_and_how_it_came_without_the_owner() -> None:

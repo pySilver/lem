@@ -1,0 +1,400 @@
+tests/unit/landing/test_autonomous_pull.py::test_a_mark_already_there_stays_as_it_is	removed: a mark already there stays, no topic
+tests/unit/landing/test_autonomous_pull.py::test_a_task_that_went_alone_in_its_middle_keeps_the_line_with_its_moment	removed: the label and the lines of a task without the owner, no topic
+tests/unit/landing/test_autonomous_pull.py::test_a_task_with_the_owner_has_no_label_and_its_text_opens_with_the_verdict	removed: the label and the lines of a task without the owner, no topic
+tests/unit/landing/test_autonomous_pull.py::test_a_task_without_the_owner_from_its_start_gets_the_label_and_the_first_line	removed: the label and the lines of a task without the owner, no topic
+tests/unit/landing/test_autonomous_pull.py::test_an_adopted_pull_request_without_the_label_is_edited_to_carry_it	removed: the label and the lines of a task without the owner, no topic
+tests/unit/landing/test_autonomous_pull.py::test_his_inbox_question_says_it_ran_without_him_and_not_his_word	removed: the words of his Inbox question, no topic
+tests/unit/landing/test_autonomous_pull.py::test_the_merge_agent_may_not_merge_a_task_without_the_owner_mark_or_not	kept: topic 7, the merge agent never merges a task that ran without him
+tests/unit/landing/test_autonomous_pull.py::test_the_proposal_writes_the_owners_merge_mark_and_names_him_who_merges	kept: topic 7, a task without him gets his merge mark
+tests/unit/landing/test_bar.py::test_a_lowered_bar_the_review_does_not_hold_is_a_reason_on_both_tracks	kept: guard of history.md
+tests/unit/landing/test_bar.py::test_a_reason_the_review_did_not_find_is_named_as_none_given	kept: topic 1, a lowered bar with no reason (a deleted test) is not green
+tests/unit/landing/test_bar.py::test_a_review_of_lem_0_4_17_judged_no_bar_and_keeps_the_request_not_green	removed: a review of Lem 0.4.17, older than the release before, no topic
+tests/unit/landing/test_bar.py::test_lem_0_4_17_reads_a_word_this_release_writes	removed: a word Lem 0.4.17 reads, older than the release before, no topic
+tests/unit/landing/test_bar.py::test_the_key_of_a_lowered_bar_is_its_file_and_what_it_is	kept: topic 7, a new lowered bar is a new key, which ends his approval
+tests/unit/landing/test_bar.py::test_the_newest_answered_review_gives_the_list	kept: topic 1, the newest answered review gives the list of lowered bars
+tests/unit/landing/test_bar.py::test_the_records_of_lem_0_4_17_are_read_and_keep_each_key_of_the_bar	removed: the records of Lem 0.4.17, older than the release before, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_command_is_stopped_at_its_limit_with_its_whole_group	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_command_past_its_time_limit_fails_the_rebuild	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_command_that_exits_and_leaves_a_child_running_ends_with_its_child	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_go_on_git_refuses_keeps_nothing_and_drops_the_rebuild	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_rebuild_that_fails_goes_to_a_builder_with_why_and_the_file_of_its_output	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_second_file_the_settings_name_with_a_command_that_ran_is_taken_with_it	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_stop_after_the_rebase_ended_takes_its_rebuilds_from_the_mark	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_stop_in_a_built_file_alone_is_rebuilt_noted_on_the_mark_and_recorded	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_stop_in_a_built_file_and_a_source_goes_to_a_builder_and_runs_no_command	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_stop_in_a_file_only_the_tasks_branch_names_as_built_goes_to_a_builder	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_stop_of_the_landing_during_a_command_ends_its_group_and_then_the_landing	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_a_stop_while_the_command_starts_ends_its_group_once_it_is_known	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_each_other_line_stays_in_the_log	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_each_stop_runs_its_command_once_though_two_of_its_files_share_it	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_base_rebuild.py::test_the_shells_job_notice_of_the_stopped_sleep_is_taken_out_of_the_log	removed: the rebuild of built files at a rebase's stop, no topic
+tests/unit/landing/test_browser_place.py::test_a_full_run_keeps_its_place_while_it_waits_for_the_browser	removed: the browser level's lent place, no topic
+tests/unit/landing/test_browser_place.py::test_browser_level_lends_its_landing_place_and_returns_first	removed: the browser level's lent place, no topic
+tests/unit/landing/test_carry.py::test_a_base_that_moves_nothing_keeps_the_carry_its_merge_shows	removed: a carry kept when the base moved nothing, no topic
+tests/unit/landing/test_carry.py::test_a_carried_call_on_a_moved_base_holds_the_verdicts_reason_and_not_the_base_sentence	removed: the reason a carried call keeps, no topic
+tests/unit/landing/test_carry.py::test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged	kept: topic 1, a carry holds only on its base, its tip and its review
+tests/unit/landing/test_carry.py::test_a_carry_of_lem_0_4_25_of_a_read_on_a_base_that_did_not_move_gives_its_why	removed: a carry of Lem 0.4.25, older than the release before, no topic
+tests/unit/landing/test_carry.py::test_a_carry_of_lem_0_4_25_of_a_safe_call_and_a_carry_of_it_give_no_reason	removed: a carry of Lem 0.4.25, older than the release before, no topic
+tests/unit/landing/test_carry.py::test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict	kept: topic 6, the approval stands through a moved base and a conflict
+tests/unit/landing/test_carry.py::test_a_clean_read_of_a_resolution_carries_the_merge_read_and_the_owners_merge	removed: the same break as tests/unit/landing/test_carry.py::test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict
+tests/unit/landing/test_carry.py::test_a_finding_in_the_resolution_stops_merge_review_carry	kept: topic 7, a finding in a resolution stops the carry of a merge read
+tests/unit/landing/test_carry.py::test_a_left_out_commit_is_named_when_git_gives_no_path	removed: the words of a commit left out, no topic
+tests/unit/landing/test_carry.py::test_a_merge_read_carries_no_call_over_a_change_of_the_one_lab_setting	kept: topic 7, a merge read carries no call over a change of one_lab
+tests/unit/landing/test_carry.py::test_a_merge_read_with_no_approval_of_his_carries_nothing_over_two_clean_rebases	kept: topic 7, a merge read with no approval of his carries nothing over two rebases
+tests/unit/landing/test_carry.py::test_a_new_carry_whose_reason_is_an_earlier_base_sentence_keeps_its_reason	removed: the reason a new carry keeps, no topic
+tests/unit/landing/test_carry.py::test_a_nit_on_the_resolution_ends_approval_even_after_red_checks	kept: topic 7, a finding on a resolution ends his approval
+tests/unit/landing/test_carry.py::test_a_read_carries_only_for_the_tip_proposed_before	removed: the same break as tests/unit/landing/test_carry.py::test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase
+tests/unit/landing/test_carry.py::test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase	kept: topic 7, a merge read carries only from the tip proposed before onto a shown rebase
+tests/unit/landing/test_carry.py::test_a_rebase_is_shown_only_by_a_clean_merge_with_the_tips_tree	kept: topic 1, a rebase carries a review only when git's merge shows the tip's tree
+tests/unit/landing/test_carry.py::test_a_resolution_carries_no_verdict_across_proposals	removed: the same break as tests/unit/landing/test_carry.py::test_a_resolution_carries_nothing_when_careful_read_badly_or_moved_on
+tests/unit/landing/test_carry.py::test_a_resolution_carries_nothing_when_careful_read_badly_or_moved_on	kept: topic 7, a careful, unread or moved resolution carries nothing
+tests/unit/landing/test_carry.py::test_a_resolution_requires_a_read_of_the_attempt_recorded_for_it	kept: topic 7, a resolution needs a read of its own attempt
+tests/unit/landing/test_carry.py::test_a_review_in_the_same_second_as_base_is_no_source_of_a_carry	removed: the same break as tests/unit/landing/test_carry.py::test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged
+tests/unit/landing/test_carry.py::test_a_review_of_another_change_cannot_carry_the_proposed_tip	removed: the same break as tests/unit/landing/test_carry.py::test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged
+tests/unit/landing/test_carry.py::test_a_same_tip_that_holds_the_new_base_carries_the_owners_merge_over_its_recheck	removed: the same break as tests/unit/landing/test_carry.py::test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict
+tests/unit/landing/test_carry.py::test_a_second_clean_rebase_keeps_the_already_carried_proposal	removed: a second clean rebase keeps a carry, no topic
+tests/unit/landing/test_carry.py::test_an_approved_change_of_the_criteria_ends_his_approval_and_carries_no_read	kept: topic 7, a changed criterion ends his approval
+tests/unit/landing/test_carry.py::test_an_approved_red_recheck_stands_after_the_repair_gets_a_new_review	removed: an approval that stands after a red recheck, no topic
+tests/unit/landing/test_carry.py::test_an_older_verdict_never_stands_in_for_a_newer_unusable_answer	kept: topic 7, an older verdict never stands in for a newer unusable answer
+tests/unit/landing/test_carry.py::test_an_ordinary_resolution_read_does_not_take_back_a_careful_round	removed: the same break as tests/unit/landing/test_review.py::test_a_rounds_careful_call_holds_against_a_resolution_read_that_calls_it_not
+tests/unit/landing/test_carry.py::test_base_records_the_review_it_proved_in_the_same_second	removed: the review a rebase recorded in the same second, no topic
+tests/unit/landing/test_carry.py::test_his_approval_of_the_tip_proposed_before_carries_by_gits_merge_of_it_alone	removed: the same break as tests/unit/landing/test_carry.py::test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict
+tests/unit/landing/test_carry.py::test_only_a_review_of_the_change_that_someone_answered_covers_it	kept: topic 1, only an answered review of the change covers it
+tests/unit/landing/test_carry.py::test_only_git_proof_of_filed_items_extends_the_resolution_carry	removed: the same break as tests/unit/landing/test_review.py::test_only_new_items_recorded_by_filing_keep_review_coverage
+tests/unit/landing/test_carry.py::test_only_the_latest_resolution_read_can_hold_a_merge_across_the_conflict	removed: the same break as tests/unit/landing/test_carry.py::test_an_older_verdict_never_stands_in_for_a_newer_unusable_answer
+tests/unit/landing/test_carry.py::test_the_newest_answered_review_covers_its_tip_and_a_rebase_git_showed	removed: the same break as tests/unit/landing/test_carry.py::test_a_rebase_is_shown_only_by_a_clean_merge_with_the_tips_tree
+tests/unit/landing/test_carry.py::test_the_owners_merge_of_another_tip_never_stands_for_this_one	kept: topic 7, his merge of another tip never stands for this one
+tests/unit/landing/test_carry.py::test_the_owners_merge_stands_while_the_change_and_its_reasons_stay	kept: topic 7, his merge ends when the change or its reasons change
+tests/unit/landing/test_carry.py::test_the_proposal_names_a_carried_read_only_when_the_rebase_keeps_it	removed: the words of a carried read, no topic
+tests/unit/landing/test_carry.py::test_the_proposal_names_the_base_its_checks_ran_on	removed: the base a proposal names, no topic
+tests/unit/landing/test_carry.py::test_the_same_tip_on_a_base_that_went_back_carries_nothing	kept: topic 7, a tip on a base that went back carries nothing
+tests/unit/landing/test_carry.py::test_why_a_rebase_carried_nothing_names_its_paths_and_each_commit_left_out	removed: the words of a rebase that carried nothing, no topic
+tests/unit/landing/test_explainer_page.py::test_a_page_given_up_is_written_with_why	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_a_page_on_record_owes_no_builder_long_after_the_read	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_a_page_whose_drafts_are_not_there_is_refused	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_a_path_with_a_space_stays_one_word_of_each_made_command	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_a_record_of_lem_0_4_26_reads_and_the_new_one_keeps_its_keys	removed: a record of Lem 0.4.26, older than the release before, no topic
+tests/unit/landing/test_explainer_page.py::test_a_tip_that_is_not_the_newest_reads_is_refused_and_writes_nothing	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_criterion_6_the_page_made_holds_its_markdown_and_the_round	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_drafts_it_cannot_take_are_refused_and_nothing_is_written	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_no_read_that_calls_him_owes_no_page	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_the_builders_end_goes_under_its_tip_and_owes_no_second_page	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_the_command_refuses_an_end_it_cannot_write	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_the_newest_read_that_calls_him_names_its_builder	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_explainer_page.py::test_with_the_skill_not_found_no_page_is_owed_and_it_says_why	removed: the explainer page of a pull request, no topic
+tests/unit/landing/test_green.py::test_a_careful_task_on_the_fast_track_is_not_green_and_on_the_standard_track_is	kept: topic 1, a careful task on the fast track is not green
+tests/unit/landing/test_green.py::test_a_change_his_later_approval_took_over_is_his	removed: a change his later approval took over gives no reason, no topic
+tests/unit/landing/test_green.py::test_a_criterion_the_build_changed_is_not_green_with_its_reason	kept: topic 1, a criterion changed during the build is not green
+tests/unit/landing/test_green.py::test_a_criterion_uses_its_own_decision_to_explain_the_change	removed: the words that explain a changed criterion, no topic
+tests/unit/landing/test_green.py::test_a_criterion_whose_test_nobody_saw_fail_on_the_base_is_not_green	kept: topic 8, a criterion with no run of its test on the base is not green
+tests/unit/landing/test_green.py::test_a_later_owner_approval_replaces_the_approval_taken_without_the_owner	removed: his later approval clears the reason, no topic
+tests/unit/landing/test_green.py::test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason	kept: guard of history.md
+tests/unit/landing/test_green.py::test_a_newer_silent_persona_read_is_the_one_named_in_the_pull_request	removed: which silent read the pull request names, no topic
+tests/unit/landing/test_green.py::test_a_pick_of_the_dialectic_is_not_green_and_the_gate_and_the_personas_are	removed: the same break as tests/unit/landing/test_green.py::test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not
+tests/unit/landing/test_green.py::test_a_proposal_of_lem_0_4_8_stays_not_green_for_every_reader_and_its_digest_holds	removed: a proposal of Lem 0.4.8, older than the release before, no topic
+tests/unit/landing/test_green.py::test_a_resolution_does_not_count_as_the_second_round_of_the_change	removed: the count of rounds in a reason's words, no topic
+tests/unit/landing/test_green.py::test_a_review_that_left_a_must_fix_or_that_nobody_answered_is_not_green	kept: topic 1, a must-fix or a review nobody answered is not green
+tests/unit/landing/test_green.py::test_a_shape_is_optional_when_the_settings_make_the_change_careful	kept: topic 1, an edit of the settings is careful also with no shape
+tests/unit/landing/test_green.py::test_a_task_that_meets_the_seven_is_green_on_either_track	removed: the baseline: a record with no cause is green, no topic
+tests/unit/landing/test_green.py::test_an_unsettled_pick_of_the_lead_is_not_green	removed: the same break as tests/unit/landing/test_green.py::test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not
+tests/unit/landing/test_green.py::test_branch_provided_checks_name_every_regular_command_in_order	removed: the same break as tests/unit/landing/test_green.py::test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason
+tests/unit/landing/test_green.py::test_criteria_approved_without_him_say_how	kept: topic 9, criteria approved without the owner are not green
+tests/unit/landing/test_green.py::test_each_decision_keeps_it_green_by_the_one_lab_setting_or_not	kept: topic 9, a decision no two families, no level or the dialectic settled is not green
+tests/unit/landing/test_green.py::test_every_reader_takes_the_value_the_proposal_took_until_it_is_proposed_again	removed: the one_lab value a proposal took, read by later readers, no topic
+tests/unit/landing/test_green.py::test_his_help_on_a_breaker_is_no_cause_nor_a_criterion_it_changed	removed: his help on a breaker gives no reason, no topic
+tests/unit/landing/test_green.py::test_one_expert_alone_is_named_as_one_and_two_as_the_experts	removed: the words of an expert's decision, no topic
+tests/unit/landing/test_green.py::test_one_removed_after_a_pick_and_one_added_by_the_lead	removed: the same break as tests/unit/landing/test_green.py::test_a_criterion_the_build_changed_is_not_green_with_its_reason
+tests/unit/landing/test_green.py::test_the_careful_call_names_the_shape_the_plan_the_settings_and_the_review	removed: the same break as tests/unit/landing/test_review.py::test_each_reason_the_request_is_careful_in_main_s_order
+tests/unit/landing/test_green.py::test_the_criteria_check_must_show_both_a_red_base_and_a_green_tip	kept: topic 8, a criterion's run must be red on the base and green on the tip
+tests/unit/landing/test_green.py::test_the_last_approval_names_its_day_and_how_it_came_without_the_owner	kept: topic 9, the newest approval decides, and one without him is not green
+tests/unit/landing/test_green.py::test_two_reads_nobody_answered_are_not_green_with_that_reason_first	kept: topic 1, criteria the personas never read are not green
+tests/unit/landing/test_green.py::test_two_silent_attempts_after_a_review_of_another_tip_are_not_green	kept: topic 1, silent attempts after a review of another tip are not green
+tests/unit/landing/test_lent_place.py::test_a_landing_that_waits_for_the_browser_lends_its_place_and_takes_one_back_first	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_a_lend_whose_landing_was_killed_counts_for_nothing	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_a_place_folder_of_the_release_before_with_no_lent_folder_counts_as_before	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_lent_place.py::test_a_stop_of_the_wait_gives_the_place_back_and_the_count_goes_over_for_a_time	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_a_wait_whose_lock_is_free_after_a_place_freed_takes_it_before_the_line	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_a_wait_with_no_place_to_lend_lends_nothing_and_a_place_lent_once_is_not_lent_twice	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_of_two_lends_on_one_lock_only_the_oldest_reserves_its_place	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_returns_on_different_free_locks_share_only_the_available_places	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_the_card_the_feed_and_the_status_say_the_wait_for_the_browser_tests_and_its_end	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_the_mark_holds_the_landing_while_its_commands_run_and_goes_after	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_lent_place.py::test_who_may_lend_is_read_from_the_mark_of_a_landing	removed: the lent place of a landing that waits, no topic
+tests/unit/landing/test_merge_fold.py::test_a_close_inside_a_code_fence_of_the_notes_closes_no_fold	removed: where a decision goes in the fold's text, no topic
+tests/unit/landing/test_merge_fold.py::test_a_later_decision_takes_the_place_of_the_folds_own_none	kept: topic 9, a decision after the pull request opened is in its text
+tests/unit/landing/test_merge_fold.py::test_a_none_inside_an_earlier_decisions_story_stays	removed: where a decision goes in the fold's text, no topic
+tests/unit/landing/test_places.py::test_a_child_is_inside_a_held_place_of_its_parent_and_of_no_other	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_a_child_with_close_fds_and_a_worker_two_levels_down_hold_no_second_place	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on	kept: topic 6, a killed holder frees its place
+tests/unit/landing/test_places.py::test_a_landings_serial_command_runs_in_the_landings_place	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_a_lem_serial_and_a_lem_fence_inside_each_other_hold_one_place	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_a_take_counts_the_test_runs_of_the_repository_that_hold_no_place	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_a_test_run_is_behind_no_landing_that_waits_longer_for_its_place	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_each_line_holds_the_count_in_force_at_its_moment	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends	kept: topic 6, a counted place decides when a test run starts
+tests/unit/landing/test_places.py::test_two_test_runs_start_while_two_landings_run_and_a_third_says_why_it_waits	removed: a detail of the counted places, no topic
+tests/unit/landing/test_places.py::test_with_no_count_a_run_takes_no_place_and_writes_no_line	removed: a detail of the counted places, no topic
+tests/unit/landing/test_proof_why.py::test_the_review_s_why_stands_under_the_test_it_judged	kept: topic 8, the review's verdict on each proof stands under its test
+tests/unit/landing/test_pull_request_explainer.py::test_a_comment_of_another_account_that_holds_the_marker_stays_and_stops_no_post	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_a_failed_post_fails_the_step	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_a_page_deleted_after_its_record_owes_the_builder_and_refuses_the_proposal	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_a_picture_that_is_no_png_is_refused_and_nothing_is_written	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_a_proposal_with_no_page_or_no_picture_is_refused_and_names_lem_doctor	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_a_second_give_up_holds_the_task_blocked_and_the_landing_stops	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_after_the_go_on_the_builder_has_one_more_try_before_the_next_block	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_an_end_of_another_tip_or_round_or_with_no_picture_writes_nothing	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_criterion_10_a_page_of_lem_0_4_26_owes_the_next_proposal_a_page_of_its_own	removed: a page of Lem 0.4.26, older than the release before, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_criterion_4_a_new_round_on_the_same_tip_makes_its_page_due_again	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_criterion_4_made_keeps_the_page_its_picture_and_round_and_the_row_holds	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_criterion_4_one_comment_holds_the_picture_and_a_newer_proposal_replaces_it	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_criterion_4_the_page_is_a_row_after_the_filing_and_before_the_proposal	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_the_builder_is_named_with_inputs_that_need_no_pull_request	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_the_end_on_record_keeps_the_keys_lem_0_4_26_reads	removed: the keys Lem 0.4.26 reads, older than the release before, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_the_round_of_a_page_counts_only_made_for_the_tip_with_its_picture	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_pull_request_explainer.py::test_with_no_skill_no_builder_starts_and_the_give_up_blocks_at_once	removed: the explainer page and its picture before a proposal, no topic
+tests/unit/landing/test_review.py::test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decides	kept: topic 1, after a bar not held, the read of a resolution reads the whole change
+tests/unit/landing/test_review.py::test_a_careful_call_the_plan_did_not_make_is_noted_once	removed: the note of a careful call, no topic
+tests/unit/landing/test_review.py::test_a_commit_of_one_machine_s_own_settings_is_careful_and_says_how	kept: topic 1, a commit of .lem/settings.local.toml is careful
+tests/unit/landing/test_review.py::test_a_full_round_after_a_late_careful_call_counts_the_first_review	removed: the count of a full round after a late careful call, no topic
+tests/unit/landing/test_review.py::test_a_partial_review_is_a_review_and_keeps_who_did_not_answer	kept: guard of history.md
+tests/unit/landing/test_review.py::test_a_plan_must_record_at_least_one_task_before_review_selection	removed: a plan with no task before the floor is read, no topic
+tests/unit/landing/test_review.py::test_a_previous_read_below_the_plans_floor_still_needs_a_round	kept: topic 7, a read below the plan's floor does not clear the review
+tests/unit/landing/test_review.py::test_a_read_of_a_resolution_after_a_silent_attempt_is_recorded_as_of_the_resolution	removed: the kind of a read after a silent attempt, no topic
+tests/unit/landing/test_review.py::test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused	kept: topic 1, a bar not held and not counted as a must-fix is refused
+tests/unit/landing/test_review.py::test_a_record_of_a_landing_before_is_refused_as_named_and_through_a_link	kept: topic 1, a review record of an earlier landing is refused
+tests/unit/landing/test_review.py::test_a_record_of_another_form_is_refused_by_the_key_that_is_wrong	removed: the refusal of a record of another form, no topic
+tests/unit/landing/test_review.py::test_a_record_that_does_not_read_is_refused_with_its_form	removed: the refusal of a record that does not read, no topic
+tests/unit/landing/test_review.py::test_a_record_with_a_key_the_prompt_does_not_name_is_refused	removed: an unknown key of the review's record, no topic
+tests/unit/landing/test_review.py::test_a_resolution_is_read_alone_only_after_a_review_that_left_no_must_fix	kept: topic 7, a resolution is read alone only after a review with no must-fix
+tests/unit/landing/test_review.py::test_a_resolution_keeps_the_floor_of_the_whole_change_recorded_before_it	removed: the same break as tests/unit/landing/test_review.py::test_a_rounds_careful_call_holds_against_a_resolution_read_that_calls_it_not
+tests/unit/landing/test_review.py::test_a_resolution_of_a_conflict_gets_one_read_of_what_it_changed	kept: topic 7, a conflict's resolution gets a read before it lands
+tests/unit/landing/test_review.py::test_a_review_can_only_name_an_open_item_in_this_projects_backlog	removed: the items a review may name, no topic
+tests/unit/landing/test_review.py::test_a_review_carries_over_a_rebase_git_showed_clean_and_its_must_fix_stays	kept: topic 1, a must-fix stays over a carried review
+tests/unit/landing/test_review.py::test_a_review_is_refused_under_its_floor_without_a_careful_call_or_careful_and_not_full	kept: topic 7, a review under its floor or with no careful call is refused
+tests/unit/landing/test_review.py::test_a_review_nobody_answered_is_started_once_more_then_the_request_goes_on	removed: the retry of a silent review, no topic
+tests/unit/landing/test_review.py::test_a_review_with_findings_cannot_be_recorded_as_silent	kept: topic 1, a review with findings is never silent
+tests/unit/landing/test_review.py::test_a_round_keeps_the_profiles_and_finding_counts_it_reported	removed: the profiles and counts a round reported, no topic
+tests/unit/landing/test_review.py::test_a_round_names_what_it_ran_and_a_full_set_leaves_nothing_out	kept: topic 7, a full review leaves no profile out, and findings need a source
+tests/unit/landing/test_review.py::test_a_rounds_careful_call_holds_against_a_resolution_read_that_calls_it_not	kept: topic 7, a round's careful call holds against a later read
+tests/unit/landing/test_review.py::test_a_tip_two_silent_reads_left_unread_has_no_review_that_clears_it	kept: topic 1, a tip two silent reads left has no review that clears it
+tests/unit/landing/test_review.py::test_after_a_review_of_the_release_before_a_conflict_gets_a_read_of_the_whole_change	removed: a review of a release older than the release before, no topic
+tests/unit/landing/test_review.py::test_an_answer_that_lacks_a_verdict_or_gives_one_too_many_is_refused	kept: topic 8, a review with a missing or extra proof verdict is refused
+tests/unit/landing/test_review.py::test_an_answer_with_no_list_of_lowered_bars_is_refused_and_an_empty_one_says_none	kept: topic 1, a review with no list of lowered bars is refused
+tests/unit/landing/test_review.py::test_an_edit_of_the_tasks_item_or_deletion_of_another_invalidates_coverage	kept: topic 1, an edit or a deletion of an item ends a review's cover
+tests/unit/landing/test_review.py::test_an_item_added_after_a_proved_rebase_keeps_the_review	removed: the same break as tests/unit/landing/test_review.py::test_only_new_items_recorded_by_filing_keep_review_coverage
+tests/unit/landing/test_review.py::test_another_change_after_an_answered_review_gets_a_whole_change_review	kept: topic 7, another change after a review gets a review of the whole change
+tests/unit/landing/test_review.py::test_each_finding_needs_an_answered_source	removed: the same break as tests/unit/landing/test_review.py::test_a_round_names_what_it_ran_and_a_full_set_leaves_nothing_out
+tests/unit/landing/test_review.py::test_each_reason_the_request_is_careful_in_main_s_order	kept: topic 1, the plan, the review and a settings edit each make a change careful
+tests/unit/landing/test_review.py::test_every_edit_of_lem_s_own_settings_is_careful_by_this_code	kept: topic 1, each edit of .lem/settings.toml is careful
+tests/unit/landing/test_review.py::test_no_change_is_proposed_without_a_review	kept: topic 1, no change is proposed without a review
+tests/unit/landing/test_review.py::test_old_rounds_below_full_do_not_use_the_late_careful_review_budget	removed: the same break as tests/unit/landing/test_review.py::test_the_owner_s_careful_word_raises_the_floor_to_the_full_set
+tests/unit/landing/test_review.py::test_only_new_items_recorded_by_filing_keep_review_coverage	kept: topic 1, only the items the filing wrote keep a review's cover
+tests/unit/landing/test_review.py::test_removing_the_tasks_own_item_needs_no_review_of_the_removal	removed: the removal of the task's item needs no review, no topic
+tests/unit/landing/test_review.py::test_the_brief_starts_the_review_s_span_once_and_the_record_ends_it	removed: the span of a review in the journal, no topic
+tests/unit/landing/test_review.py::test_the_floor_a_review_was_recorded_under_holds_after_it	removed: the floor kept on a review's record, no topic
+tests/unit/landing/test_review.py::test_the_floor_is_full_when_careful_a_round_for_a_large_plan_or_after_a_must_fix	kept: topic 7, the review's floor: full when careful, a round after a must-fix
+tests/unit/landing/test_review.py::test_the_items_filed_after_a_clean_read_of_the_resolution_keep_its_cover	removed: the same break as tests/unit/landing/test_review.py::test_only_new_items_recorded_by_filing_keep_review_coverage
+tests/unit/landing/test_review.py::test_the_owner_s_careful_word_raises_the_floor_to_the_full_set	kept: topic 7, his careful word raises the floor to the full set
+tests/unit/landing/test_review.py::test_the_record_file_is_found_from_the_working_directory_first_then_the_task_folder	removed: where the review's record file is found, no topic
+tests/unit/landing/test_review.py::test_the_record_names_each_key_the_prompt_tells_the_review_to_write	removed: the prompt names each key of the review's record, no topic
+tests/unit/landing/test_review.py::test_the_record_of_another_attempt_or_tip_is_refused	kept: topic 1, a review record of another tip or attempt is refused
+tests/unit/landing/test_review.py::test_the_review_covers_its_tip_and_the_commit_file_made_after_it	kept: topic 1, a review covers its tip and the item commit after it, no other
+tests/unit/landing/test_review.py::test_the_review_is_not_due_before_the_checks_hold	removed: the order of the checks and the review, no topic
+tests/unit/landing/test_review.py::test_the_review_s_list_of_lowered_bars_is_decoded_and_kept	kept: topic 1, the review's list of lowered bars is kept as written
+tests/unit/landing/test_review.py::test_the_two_round_limit_names_both_the_must_fix_and_the_changed_tip	removed: the words of the two-round limit, no topic
+tests/unit/landing/test_review.py::test_the_verdict_on_each_test_s_failure_on_the_base_is_decoded_and_kept	kept: topic 8, the review's verdict on each test of the proof is kept as written
+tests/unit/landing/test_review.py::test_two_rounds_go_on_to_the_owner_with_what_they_left_open	removed: the words of the two-round limit, no topic
+tests/unit/landing/test_review.py::test_under_or_cheap_with_no_why_and_an_open_that_is_no_file_at_the_base_are_refused	removed: the form of a defect outside the change, no topic
+tests/unit/landing/test_review.py::test_zero_is_no_defect_and_each_entry_gets_its_number_and_keeps_the_call	removed: the numbers of the defects outside the change, no topic
+tests/unit/landing/test_review_must.py::test_a_list_that_is_not_one_entry_for_each_counted_must_fix_is_refused	kept: topic 1, a list of must-fix that is not of its count is refused
+tests/unit/landing/test_review_must.py::test_a_must_fix_and_a_defect_outside_the_change_never_share_an_id	removed: the ids of a must-fix and a defect, no topic
+tests/unit/landing/test_review_must.py::test_a_must_fix_whose_title_gives_no_file_name_is_refused	removed: the title of a must-fix, no topic
+tests/unit/landing/test_review_must.py::test_a_review_the_release_before_recorded_reads_with_its_counts_and_no_list	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_must.py::test_a_silent_attempt_needs_no_list	removed: a silent attempt needs no list, no topic
+tests/unit/landing/test_review_must.py::test_an_answer_with_no_list_of_its_must_fix_is_refused_and_written_from_its_file	kept: topic 1, a review with no list of its must-fix is refused
+tests/unit/landing/test_review_must.py::test_an_entry_of_another_form_is_refused_by_the_key_that_is_wrong	removed: the refusal of an entry of another form, no topic
+tests/unit/landing/test_review_must.py::test_each_must_fix_is_kept_with_its_id_place_title_and_what	kept: topic 5, each must-fix of a review is kept on the record
+tests/unit/landing/test_review_must.py::test_the_number_of_a_must_fix_is_of_its_attempt_and_its_place	removed: the number of a must-fix, no topic
+tests/unit/landing/test_review_must.py::test_the_release_before_reads_past_the_list_and_finds_each_old_key	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_a_hold_of_an_older_round_is_replaced_by_the_round_that_stops_now	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_a_hold_of_another_kind_is_not_the_stops	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_a_hold_that_comes_first_with_the_stop_refuses_every_move_but_its_own_way_on	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_a_move_that_cleared_the_hold_leaves_the_stop_and_next_names_lem_land_stop	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_a_planned_task_under_the_stop_with_no_hold_takes_its_hold_and_his_answer	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_a_start_over_keeps_the_owners_answers	kept: topic 5, a start-over keeps his answers on the record
+tests/unit/landing/test_review_stop.py::test_an_answer_of_the_owner_on_its_round_lifts_the_stop_and_the_next_round_stops_again	kept: topic 6, after his answer the next round with a must-fix stops again
+tests/unit/landing/test_review_stop.py::test_another_hold_first_names_its_own_way_on_and_never_lem_land_stop	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_another_hold_with_the_stop_keeps_its_own_way_on	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_criterion_11_a_landing_the_release_before_wrote_keeps_its_count_of_rounds	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_criterion_11_an_open_request_whose_third_round_the_release_before_proposed_stops	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_criterion_11_the_release_before_reads_past_the_answers_and_finds_each_old_key	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_criterion_11_the_stops_hold_is_a_hold_the_release_before_reads	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_criterion_1_the_record_of_the_third_round_puts_the_hold_in_its_own_write	removed: the hold in the record's own write, no topic
+tests/unit/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_across_a_start_over	kept: topic 6, the third round in a row with a must-fix stops the task
+tests/unit/landing/test_review_stop.py::test_criterion_2_a_round_with_no_must_fix_ends_the_run	kept: topic 6, a round with no must-fix ends the run of rounds
+tests/unit/landing/test_review_stop.py::test_criterion_2_every_round_counts_across_landings_in_the_order_of_their_time	removed: the same break as tests/unit/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_across_a_start_over
+tests/unit/landing/test_review_stop.py::test_criterion_3_a_silent_attempt_neither_counts_nor_ends_the_run	kept: topic 6, a silent attempt does not end the run of rounds
+tests/unit/landing/test_review_stop.py::test_criterion_4_the_stop_holds_with_his_standing_merge_and_in_a_task_that_goes_alone	kept: topic 6, the stop holds in an autonomous task and over his standing merge
+tests/unit/landing/test_review_stop.py::test_every_move_into_a_build_meets_the_stop_with_no_hold_in_the_one_write	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_his_answer_to_the_stop_keeps_the_plans_wait_for_his_build	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_lem_land_stop_leaves_another_hold_first	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_lem_land_stop_puts_a_cleared_hold_back_with_its_one_line	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_lem_land_stop_refuses_a_task_that_ended	kept: topic 5, the stop's command never holds a task that ended
+tests/unit/landing/test_review_stop.py::test_lem_land_stop_refuses_when_the_rule_does_not_stop_the_task	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_the_board_and_the_list_of_waits_show_the_stop_as_the_owners_block	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_the_plans_wait_with_the_stop_refuses_the_build_and_gives_way_to_the_stops_hold	removed: the holds and the lines beside the review's stop, no topic
+tests/unit/landing/test_review_stop.py::test_the_read_of_a_resolution_is_no_round	removed: a resolution's read in the run, no topic
+tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_after_an_update_refuses_every_move_but_a_drop	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_on_a_planned_task_refuses_its_build	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_on_a_queued_task_refuses_its_move_out_of_the_queue	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_on_a_queued_task_refuses_the_owners_start	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop.py::test_the_stops_hold_refuses_every_move_but_a_drop	kept: topic 6, the stop's hold refuses every move but a drop
+tests/unit/landing/test_review_stop_front.py::test_an_approval_the_reviews_stop_waits_on_with_no_hold_leaves_the_front	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_proof.py::test_a_clean_round_ends_the_run_across_a_start_over	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_proof.py::test_a_silent_attempt_neither_counts_nor_ends_the_run	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_proof.py::test_the_landing_keeps_its_review_count_after_an_update	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_proof.py::test_the_third_round_after_a_start_over_stops_the_landing	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_records.py::test_landing_records_keep_the_old_keys_beside_the_merge_answer	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_records.py::test_review_records_keep_the_old_keys_beside_the_finding_list	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_records.py::test_the_list_the_answer_s_keys_and_the_count_keep_the_old_keys_readable	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_review_stop_retry.py::test_a_confirmed_merge_can_still_replace_the_intent	removed: a confirmed merge replaces the intent, no topic
+tests/unit/landing/test_review_stop_retry.py::test_a_new_call_without_an_intent_also_needs_the_stop_answer	kept: topic 9, a new merge call at the stop needs his answer
+tests/unit/landing/test_review_stop_retry.py::test_a_retry_after_the_stop_answer_clears_the_intent_for_a_new_proposal	removed: the intent cleared after his answer, no topic
+tests/unit/landing/test_review_stop_retry.py::test_an_explicit_retry_before_the_stop_answer_keeps_the_old_intent	kept: topic 2, his retry covers only the intent on record
+tests/unit/landing/test_review_stop_retry.py::test_an_unknown_merge_result_does_not_hide_the_review_stop	kept: topic 6, an unknown merge result does not hide the review's stop
+tests/unit/landing/test_short_body.py::test_criterion_10_a_body_of_0_4_26_keeps_the_rule_of_its_heading_until_its_next_proposal	removed: a body of Lem 0.4.26, older than the release before, no topic
+tests/unit/landing/test_short_body.py::test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_with_its_story	removed: the same break as tests/unit/landing/test_merge_fold.py::test_a_later_decision_takes_the_place_of_the_folds_own_none
+tests/unit/landing/test_short_body.py::test_criterion_5_a_not_green_body_opens_with_the_decision_then_results_then_explainers	removed: the layout of the pull request's short body, no topic
+tests/unit/landing/test_short_body.py::test_criterion_5_the_merge_brief_names_the_explainer_page_of_its_tip_from_the_root	removed: the layout of the pull request's short body, no topic
+tests/unit/landing/test_short_body.py::test_no_decision_leaves_the_body_on_either_track_and_each_sits_in_its_fold	kept: topic 9, each decision taken for him is in the pull request's body
+tests/unit/landing/test_short_body.py::test_the_pages_are_named_by_kind_and_number_then_the_merge_page_of_the_tip	removed: the layout of the pull request's short body, no topic
+tests/unit/landing/test_should_items.py::test_a_record_of_the_old_form_reads_and_files_as_before	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_should_items.py::test_a_should_over_the_bar_is_a_finding_to_file_after_the_defects	removed: the filing of a should over the bar, no topic
+tests/unit/landing/test_should_items.py::test_a_should_that_is_not_over_or_not_counted_is_refused	removed: the filing of a should over the bar, no topic
+tests/unit/landing/test_should_items.py::test_file_gives_the_should_an_item_worth_later_seen_in_the_change	removed: the filing of a should over the bar, no topic
+tests/unit/landing/test_should_items.py::test_file_takes_shoulds_from_the_latest_answered_change_review	removed: the filing of a should over the bar, no topic
+tests/unit/landing/test_should_items.py::test_the_pull_request_names_the_should_s_item_and_never_lists_it_as_seen	removed: the filing of a should over the bar, no topic
+tests/unit/landing/test_spacing.py::test_a_landing_behind_a_first_that_waits_for_a_place_says_it_waits_behind_it	removed: a detail of the spacing of the landings' starts, no topic
+tests/unit/landing/test_spacing.py::test_a_landing_that_comes_10_minutes_after_the_last_start_waits_for_no_gap	removed: a detail of the spacing of the landings' starts, no topic
+tests/unit/landing/test_spacing.py::test_a_landing_that_waits_for_its_turn_alone_starts_when_the_gap_ends	removed: a detail of the spacing of the landings' starts, no topic
+tests/unit/landing/test_spacing.py::test_a_landings_start_writes_its_moment_also_when_the_machine_counts_no_places	removed: a detail of the spacing of the landings' starts, no topic
+tests/unit/landing/test_spacing.py::test_a_test_run_starts_with_no_gap_and_spaces_no_landing	removed: a detail of the spacing of the landings' starts, no topic
+tests/unit/landing/test_spacing.py::test_a_turn_with_other_seconds_is_the_same_wait_and_after_another_start_a_new_one	removed: a detail of the spacing of the landings' starts, no topic
+tests/unit/landing/test_spacing.py::test_a_wait_for_the_turn_is_told_on_the_board_and_reads_in_the_release_before	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_spacing.py::test_three_landings_that_wait_at_a_load_of_4_start_a_minute_apart	kept: topic 6, landings start a minute apart with load.start above 0
+tests/unit/landing/test_start.py::test_a_branch_that_brings_the_first_checks_can_start	removed: a branch that brings the first checks starts, no topic
+tests/unit/landing/test_start.py::test_a_changed_test_of_the_criteria_or_definition_of_the_checks_names_it	removed: the line that names what started a round, no topic
+tests/unit/landing/test_start.py::test_a_moved_base_alone_says_the_base_moved_and_a_conflict_keeps_its_line	removed: the line that names what started a round, no topic
+tests/unit/landing/test_start.py::test_a_new_round_has_no_conflict_or_start_over_reason_from_the_old_round	removed: the reasons a new round drops, no topic
+tests/unit/landing/test_start.py::test_a_new_round_only_clears_lems_refusal_of_the_old_tip	kept: topic 2, a new round clears only Lem's refusal, never GitHub's
+tests/unit/landing/test_start.py::test_a_protected_task_branch_or_the_base_starts_no_landing	kept: guard of history.md
+tests/unit/landing/test_start.py::test_a_ready_task_starts_round_one_on_its_branch_and_base	removed: the first round of a ready task, no topic
+tests/unit/landing/test_start.py::test_a_ready_task_with_its_round_started_is_due_to_start_again	removed: a start due again, no topic
+tests/unit/landing/test_start.py::test_a_rebase_in_progress_is_no_dirty_worktree_for_start	removed: a rebase in progress is no dirty worktree, no topic
+tests/unit/landing/test_start.py::test_a_round_cut_by_a_stop_or_a_red_base_goes_on_with_its_record_whole	kept: topic 5, a round cut by a stop goes on with its record whole
+tests/unit/landing/test_start.py::test_an_open_landing_with_no_proposal_says_so	removed: the line that names what started a round, no topic
+tests/unit/landing/test_start.py::test_an_open_task_starts_a_new_round_counted_and_noted	removed: the count of an open task's rounds, no topic
+tests/unit/landing/test_start.py::test_another_hold_keeps_the_task_where_it_is	kept: topic 9, a hold that waits for him keeps the landing from starting
+tests/unit/landing/test_start.py::test_any_other_new_commit_names_the_commit	removed: the line that names what started a round, no topic
+tests/unit/landing/test_start.py::test_any_other_run_that_holds_no_more_on_the_tip_names_its_why	removed: the line that names what started a round, no topic
+tests/unit/landing/test_start.py::test_conflicting_is_for_an_open_task	removed: the status conflicting, no topic
+tests/unit/landing/test_start.py::test_start_refuses_a_status_a_dirty_or_gone_worktree_and_another_branch	kept: topic 7, a landing does not start on a dirty worktree or another branch
+tests/unit/landing/test_start.py::test_the_close_of_a_gap_names_the_gap_also_on_a_moved_base	removed: the line that names what started a round, no topic
+tests/unit/landing/test_start.py::test_the_owners_careful_word_and_a_conflict_come_before_a_gap	removed: the line that names what started a round, no topic
+tests/unit/landing/test_start.py::test_the_start_holds_while_its_round_started_and_the_worktree_lands	removed: the start while its round runs, no topic
+tests/unit/landing/test_start.py::test_with_no_command_of_the_checks_start_blocks_the_task_and_then_takes_it_back	kept: topic 1, a project with no command of the checks starts no landing
+tests/unit/landing/test_start_conflict.py::test_the_conflict_wake_waits_for_the_review_stop_even_before_a_hold	kept: topic 6, the review's stop holds a conflict's wake until he answers
+tests/unit/landing/test_stop_answer.py::test_a_clean_rebase_of_an_archived_review_still_needs_its_fix	kept: topic 1, a must-fix stays over a clean rebase
+tests/unit/landing/test_stop_answer.py::test_a_gap_round_after_his_repair_still_counts_from_the_newer_of_the_two	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_a_repair_with_the_hold_cleared_by_a_move_still_answers_the_rule	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_an_answer_behind_another_hold_is_refused_but_a_drop	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_an_answer_takes_a_planned_task_that_the_stop_holds_and_refuses_one_it_does_not	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_an_answer_to_a_task_that_ended_is_not_due	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_an_answer_to_an_older_round_is_stale_and_answers_nothing	kept: topic 9, an answer to an older round answers nothing
+tests/unit/landing/test_stop_answer.py::test_an_open_request_the_release_before_proposed_gets_a_new_round_after_repair	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_stop_answer.py::test_any_answer_while_no_stop_holds_is_refused	kept: topic 9, an answer while no stop holds is refused
+tests/unit/landing/test_stop_answer.py::test_criterion_6_a_must_fix_in_the_round_after_repair_stops_the_task_again	kept: topic 6, a must-fix after his repair stops the task again
+tests/unit/landing/test_stop_answer.py::test_criterion_6_repair_gives_one_more_round_past_the_limit_of_two_in_a_landing	kept: topic 6, his repair gives one more round past the limit of two
+tests/unit/landing/test_stop_answer.py::test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix	kept: topic 6, his repair answer lifts the stop for one more round
+tests/unit/landing/test_stop_answer.py::test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open	kept: topic 2, a drop at the stop leaves his pull request open
+tests/unit/landing/test_stop_answer.py::test_criterion_9_drop_of_a_task_with_no_pull_request_says_so	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_design_choice_7_a_reviewer_silent_twice_after_repair_sends_it_on_not_reviewed	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_drop_checks_the_round_again_after_it_waits_for_the_step_lock	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_the_release_before_reads_past_a_repair_answer	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_stop_answer.py::test_the_review_reasons_count_the_rounds_after_his_repair	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_diff.py::test_lem_land_stop_keeps_the_diff_the_record_of_the_round_wrote	removed: the diff the stop writes for his answer, no topic
+tests/unit/landing/test_stop_diff.py::test_lem_land_stop_writes_the_diff_that_is_not_there_and_names_it	removed: the diff the stop writes for his answer, no topic
+tests/unit/landing/test_stop_diff.py::test_no_diff_and_no_sentence_while_no_stop_s_hold_is_on_the_task	removed: the diff the stop writes for his answer, no topic
+tests/unit/landing/test_stop_diff.py::test_the_diff_of_the_stop_s_round_is_written_and_the_stop_s_line_names_it	removed: the diff the stop writes for his answer, no topic
+tests/unit/landing/test_stop_line.py::test_criterion_2_the_session_s_line_lists_each_reason_his_merge_approves	removed: the session's line of the stop, no topic
+tests/unit/landing/test_stop_list.py::test_a_decision_after_his_answer_is_not_one_he_approved	kept: topic 9, a decision after his answer is not one he approved
+tests/unit/landing/test_stop_list.py::test_a_later_write_of_the_round_s_hold_keeps_the_first_list	removed: a later write keeps the first list, no topic
+tests/unit/landing/test_stop_list.py::test_an_answer_with_no_list_approves_the_must_fix_only	kept: topic 7, an answer with no list approves the must-fix only
+tests/unit/landing/test_stop_list.py::test_an_approval_of_the_old_form_with_no_count_is_judged_by_its_moment	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_stop_list.py::test_criterion_1_his_merge_answer_merges_an_autonomous_task_with_no_second_question	kept: topic 6, his Merge at the stop merges an autonomous task in his name
+tests/unit/landing/test_stop_list.py::test_criterion_1_the_write_of_the_round_that_stops_keeps_every_reason_with_its_key	kept: topic 7, the stop keeps every reason with its key for his answer
+tests/unit/landing/test_stop_list.py::test_decision_7_the_list_gives_the_fast_reason_of_a_settings_edit_the_proposal_s_key	removed: the key of a settings edit's reason, no topic
+tests/unit/landing/test_stop_list.py::test_his_word_logged_in_the_second_of_lem_s_mark_holds_his_approval	removed: his word in the same second as Lem's mark, no topic
+tests/unit/landing/test_stop_list.py::test_with_the_owner_his_answer_merges_and_his_later_word_holds_it	kept: topic 7, his later word that he reviews it holds the merge
+tests/unit/landing/test_stop_merge.py::test_a_branch_that_lost_the_item_commit_is_neither_pushed_nor_approved	kept: topic 7, a branch that lost the item commit is not approved
+tests/unit/landing/test_stop_merge.py::test_a_commit_hook_s_refusal_leaves_the_items_written_and_names_the_answer_again	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_a_dirty_worktree_is_refused_before_any_write	kept: topic 2, a dirty worktree is refused before Lem commits
+tests/unit/landing/test_stop_merge.py::test_a_later_item_the_disk_refuses_leaves_no_earlier_item_in_the_worktree	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_a_later_round_is_not_the_one_his_answer_named	kept: topic 9, his answer approves only the round it named
+tests/unit/landing/test_stop_merge.py::test_a_protected_branch_is_refused_before_any_write_or_push	kept: topic 2, a protected branch is refused before any write or push
+tests/unit/landing/test_stop_merge.py::test_a_pull_request_somebody_else_opened_on_the_branch_is_refused_before_any_write	kept: topic 2, a pull request somebody else opened is refused before any write
+tests/unit/landing/test_stop_merge.py::test_a_worktree_off_the_task_branch_cannot_file_or_push	kept: topic 2, a worktree off the task's branch is never pushed
+tests/unit/landing/test_stop_merge.py::test_criterion_11_the_release_before_reads_past_a_merge_answer_and_finds_each_old_key	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_stop_merge.py::test_criterion_7_each_item_is_in_the_item_format_with_worth_later_and_where_it_was_found	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_the_answer	kept: topic 6, his Merge files each open must-fix as an item before the answer
+tests/unit/landing/test_stop_merge.py::test_criterion_7_the_proposal_of_the_pushed_tip_gets_his_approval_from_the_answer	removed: the same break as tests/unit/landing/test_stop_list.py::test_criterion_1_his_merge_answer_merges_an_autonomous_task_with_no_second_question
+tests/unit/landing/test_stop_merge.py::test_criterion_7_the_review_holds_not_green_and_the_proposal_is_due	kept: topic 1, a merge with the findings filed is not green
+tests/unit/landing/test_stop_merge.py::test_criterion_8_a_refused_push_keeps_no_answer_and_writes_the_hold_again	kept: topic 7, a refused push keeps no answer
+tests/unit/landing/test_stop_merge.py::test_criterion_8_a_round_the_release_before_recorded_cannot_be_filed	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_stop_merge.py::test_criterion_8_a_second_answer_after_a_refused_push_writes_no_item_twice_and_pushes	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_criterion_8_an_item_the_disk_refuses_names_its_finding_and_writes_the_hold_again	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_his_word_before_his_answer_is_the_one_the_granted_approval_saw	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_approval	removed: the same break as tests/unit/landing/test_stop_list.py::test_with_the_owner_his_answer_merges_and_his_later_word_holds_it
+tests/unit/landing/test_stop_merge.py::test_merge_files_a_later_item_beside_rejected_items_and_reuses_it_on_retry	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_merge_keeps_an_independent_increase_in_the_review_floor	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_merge_refuses_a_code_commit_that_appears_while_filing	kept: topic 7, a code commit that appears while filing is refused
+tests/unit/landing/test_stop_merge.py::test_no_grant_for_a_proposal_with_another_reason	kept: topic 9, no grant for a proposal with another reason
+tests/unit/landing/test_stop_merge.py::test_no_grant_for_criteria_that_changed_after_his_answer	kept: topic 9, no grant for criteria that changed after his answer
+tests/unit/landing/test_stop_merge.py::test_no_grant_from_a_repair_answer_or_with_no_answer	kept: topic 9, no grant from a repair answer or with no answer
+tests/unit/landing/test_stop_merge.py::test_only_the_commit_lem_filed_carries_the_stopped_review	kept: topic 1, only the commit Lem filed carries the stopped review
+tests/unit/landing/test_stop_merge.py::test_repair_after_a_refused_push_keeps_the_items_and_drops_their_places	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_the_grant_takes_items_lem_filed_after_the_pushed_tip_as_git_proved	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_the_pull_request_names_his_choice_first_among_its_reasons	removed: the items, the retries and the words of his Merge at the stop, no topic
+tests/unit/landing/test_stop_merge.py::test_the_review_does_not_hold_by_his_answer_once_it_covers_no_longer	kept: topic 1, his answer holds the review only while it covers the tip
+tests/unit/landing/test_stop_merge_read.py::test_a_call_leaves_the_front_of_the_merge_line_to_the_next_task	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_merge_read.py::test_a_moved_base_sends_a_called_task_to_no_new_round	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_merge_read.py::test_a_read_that_calls_him_holds_the_approval_with_its_why	removed: the same break as tests/unit/landing/test_stop_merge_read.py::test_criterion_3_a_read_that_calls_him_holds_his_stop_answer_s_approval
+tests/unit/landing/test_stop_merge_read.py::test_a_standing_merge_prepared_before_the_call_is_refused_under_the_merge_lock	kept: topic 7, a standing merge prepared before a call is refused
+tests/unit/landing/test_stop_merge_read.py::test_an_approval_of_another_act_stands_with_no_read_and_on_a_call	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_merge_read.py::test_criterion_1_his_stop_answer_s_approval_stands_once_the_merge_agent_s_read_says_merge	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_merge_read.py::test_criterion_1_the_board_s_server_merges_it_in_his_name_on_a_merge_read	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_merge_read.py::test_criterion_3_a_call_gives_the_merge_to_the_owner_on_his_word	removed: the same break as tests/unit/landing/test_stop_merge_read.py::test_criterion_3_a_read_that_calls_him_holds_his_stop_answer_s_approval
+tests/unit/landing/test_stop_merge_read.py::test_criterion_3_a_read_that_calls_him_holds_his_stop_answer_s_approval	kept: topic 7, a read that calls him holds the approval of his answer
+tests/unit/landing/test_stop_merge_read.py::test_the_facts_name_no_stop_answer_after_his_word_or_for_another_act	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_merge_read.py::test_the_merge_agent_s_facts_name_his_answer_its_list_and_each_accepted_must_fix	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_merge_read.py::test_the_merge_waits_for_the_read_then_for_the_server_or_for_the_owner	kept: topic 7, the merge at the stop waits for the merge agent's read
+tests/unit/landing/test_stop_merge_read.py::test_with_the_owner_a_merge_read_stands_and_his_later_word_holds_it	removed: the facts and the line around a merge read at the stop, no topic
+tests/unit/landing/test_stop_report.py::test_repair_explains_when_it_cannot_identify_the_report	removed: the report a repair gives the builder, no topic
+tests/unit/landing/test_stop_report.py::test_repair_names_the_stopped_rounds_report	removed: the report a repair gives the builder, no topic
+tests/unit/landing/test_test_run_limit.py::test_a_fence_inside_a_held_place_runs_past_the_limit	removed: a detail of the time limit of a test run, no topic
+tests/unit/landing/test_test_run_limit.py::test_a_fence_past_its_limit_says_so_and_exits_with_124	removed: the same break as tests/unit/landing/test_test_run_limit.py::test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place
+tests/unit/landing/test_test_run_limit.py::test_a_fence_past_its_limit_stops_the_worker_of_a_serial_inside_it	removed: a detail of the time limit of a test run, no topic
+tests/unit/landing/test_test_run_limit.py::test_a_landings_serial_step_runs_past_the_limit_with_no_places	kept: topic 6, a run inside Lem's own checks has no limit of its own
+tests/unit/landing/test_test_run_limit.py::test_a_queued_task_waits_behind_hung_runs_no_longer_than_their_limit	removed: a detail of the time limit of a test run, no topic
+tests/unit/landing/test_test_run_limit.py::test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place	kept: topic 6, a test run past its limit stops every process and frees its place
+tests/unit/landing/test_test_run_limit.py::test_a_serial_past_its_limit_says_so_with_its_name_and_exits_with_124	removed: a detail of the time limit of a test run, no topic
+tests/unit/landing/test_two_counts.py::test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs	removed: the same break as tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places
+tests/unit/landing/test_two_counts.py::test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_two_counts.py::test_a_queue_file_and_a_log_line_of_the_release_before_read_in_this_one	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_two_counts.py::test_a_queue_file_of_either_kind_reads_in_the_release_before_with_each_key	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_two_counts.py::test_a_test_run_behind_a_queued_landing_with_both_test_places_held_waits_behind_no_run	removed: a detail of the two counts of places, no topic
+tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places	kept: topic 6, the test runs have a count of their own beside the landings'
+tests/unit/landing/test_two_counts.py::test_a_test_runs_place_is_out_of_the_sight_of_the_release_before	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_two_counts.py::test_a_wait_for_a_place_after_the_count_went_down_names_both_numbers	removed: a detail of the two counts of places, no topic
+tests/unit/landing/test_two_counts.py::test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key	kept: two-release rule, a record of Lem 0.4.27
+tests/unit/landing/test_two_counts.py::test_the_order_puts_no_kind_first_and_each_kind_looks_at_its_own_first	removed: a detail of the two counts of places, no topic

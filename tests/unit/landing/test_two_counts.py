@@ -239,63 +239,7 @@ def test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places(
     assert (free["act"], free["kind"], free["held"]) == ("free", "test", 0)
 
 
-def test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs(
-    machine: Machine,
-) -> None:
-    machine.hold(test=True, number=1)
-    machine.hold(test=True, number=2)
-    gate = machine.gate(GIFT, test=False)
-    try:
-        assert gate.passed() is False
-        assert gate.place is not None
-        assert (gate.place.line.kind, gate.place.line.place) == ("landing", 1)
-    finally:
-        gate.freed()
-
-
 # Question 8 of the plan's talk: the position a test run tells counts only the runs of its kind.
-
-
-def test_a_test_run_behind_a_queued_landing_with_both_test_places_held_waits_behind_no_run(
-    machine: Machine,
-) -> None:
-    machine.hold(test=True, number=1)
-    machine.hold(test=True, number=2)
-    machine.join(GIFT, SINCE - 600, test=False)
-    export = machine.waiting(EXPORT, test=True)
-    assert not machine.looks(export)
-    wait, position = heard(export).waits[-1]
-    assert (wait.held, position) == (2, 1)
-    assert heard(export).fenced() == (
-        "waits for one of the 2 test runs to end; lem settings set load.slots N --machine "
-        "changes the count on this computer only; it starts by itself when one ends; no run "
-        "waits before this one"
-    )
-
-
-def test_the_order_puts_no_kind_first_and_each_kind_looks_at_its_own_first() -> None:
-    def entry(slug: str, minutes: int, *, test: bool) -> checks_line.Entry:
-        return checks_line.Entry(
-            task=slug, repo="/r/shop", since=SINCE + 60 * minutes, test=test
-        )
-
-    gift = entry(GIFT, 5, test=False)
-    export = entry(EXPORT, 0, test=True)
-    receipt = entry("receipt", 1, test=True)
-    line = (gift, receipt, export)
-    assert checks_line.order(line) == (export, receipt, gift)
-    assert checks_line.ours(line, gift) == (gift,)
-    assert checks_line.ours(line, receipt) == (export, receipt)
-    assert checks_line.look(line, gift, None).go
-    behind = checks_line.look(line, receipt, None)
-    assert (behind.behind, behind.why) == (EXPORT, "longer")
-
-
-def test_a_wait_for_a_place_after_the_count_went_down_names_both_numbers() -> None:
-    wait = checks_said.Wait(load=LOAD, places=2, held=3)
-    assert wait.level().startswith(
-        "waits for one of the 3 test runs to end, 2 go at one time; "
-    )
 
 
 # Criterion 5: what this release writes, read in the types of the release before (0.4.27, its

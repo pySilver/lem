@@ -9,7 +9,6 @@ written again with the refusal and git's words. Git is the model (`fakes.git.Mod
 push's refusal on real git is the contract case `tests/contract/test_stop_merge_push.py`."""
 
 from dataclasses import dataclass
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -20,19 +19,16 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.owner_turns import SAID, heard
 from fakes.ports import fake_ports
-from lem.app.landing import merge_facts, pr_head, stop_answer, stop_merge
+from lem.app.landing import merge_facts, stop_answer, stop_merge
 from lem.app.landing.pull_identity import seen
 from lem.app.tasks import where as places_of_tasks
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
-from lem.model.decisions import log, marks
 from lem.model.landing import (
     checks,
     filing_place,
     green,
     green_review,
-    merge_approval,
-    merge_approval_keys,
     phases,
     propose,
     review,
@@ -45,10 +41,9 @@ from lem.model.landing.world import Held
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
-from lem.records.landing.propose import MergeRead, ReasonKey
+from lem.records.landing.propose import ReasonKey
 from lem.records.landing.record import Landing, StopAnswer
 from lem.records.landing.review import Filed, Finding, Named
-from lem.records.work import Plan
 from lem.store import tasks
 from unit.landing.test_review_stop import (
     FIX,
@@ -60,7 +55,7 @@ from unit.landing.test_review_stop import (
     held,
     pr_242,
 )
-from unit.landing.worlds import BASE, BRANCH, CHECKED, RULES, TREE, world
+from unit.landing.worlds import BRANCH, CHECKED, RULES, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -268,70 +263,6 @@ def test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_t
     )
 
 
-def test_criterion_7_each_item_is_in_the_item_format_with_worth_later_and_where_it_was_found(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    git, made = landed(tmp_path)
-    facing(monkeypatch, git)
-    answer(made.space, ports_of(git))
-    text = git.objects[git.branches[BRANCH]].tree[GREEN_ITEM].decode()
-    assert text == (
-        "---\nworth: later\nwhere: src/lem/model/landing/green.py:changed\n"
-        f"added: {ANSWERED.date().isoformat()}\n---\n"
-        "# an open change ask does not stop a green pull request\n\n"
-        "changed leaves out every change for which owners_change is true\n\n"
-        f"A must-fix of the change of task {SLUG}, which review round 3 found "
-        f"({at(3).date().isoformat()}); the owner chose to merge the change with it open, "
-        "filed as this item.\n"
-    )
-
-
-@pytest.mark.parametrize("second_rejection", [False, True])
-def test_merge_files_a_later_item_beside_rejected_items_and_reuses_it_on_retry(
-    tmp_path: Path,
-    monkeypatch: pytest.MonkeyPatch,
-    *,
-    second_rejection: bool,
-) -> None:
-    rejected = (
-        f"---\nworth: no\nwhere: {GREEN.where}\n---\n"
-        f"# {GREEN.title}\n\n{GREEN.what}\n\nDecided against: below the bar.\n"
-    ).encode()
-    longer = GREEN_ITEM.removesuffix(".md") + "-green-changed"
-    files = {GREEN_ITEM: rejected}
-    if second_rejection:
-        files[f"{longer}.md"] = rejected
-    path = f"{longer}-2.md" if second_rejection else f"{longer}.md"
-    git, made = landed(tmp_path, files)
-    git.outside_commit(BRANCH, {"other.py": b"theirs\n"})
-    facing(monkeypatch, git)
-
-    assert refused_answer(made.space, ports_of(git)).code == "git-refused"
-    commit = git.branches[BRANCH]
-    tree = git.objects[commit].tree
-    assert {name: tree[name] for name in files} == files
-    assert set(tree) - set(git.objects[made.tip].tree) == {path, PICTURES_ITEM}
-    assert tree[path].startswith(b"---\nworth: later\n")
-    assert (
-        f"The same defect as `{GREEN_ITEM}`, now over the bar.".encode() in tree[path]
-    )
-    waiting = tasks.read(made.space.state, SLUG).landing or Landing()
-    assert waiting.answers == ()
-
-    del git.remote[BRANCH]
-    after = answer(made.space, ports_of(git))
-
-    landing = after.landing or Landing()
-    assert git.branches[BRANCH] == git.remote[BRANCH] == commit
-    assert [(one.round, one.answer, one.tip) for one in landing.answers] == [
-        (3, "merge", commit)
-    ]
-    assert [(one.path, one.worth, one.cites) for one in landing.filed] == [
-        (path, "later", GREEN_ITEM),
-        (PICTURES_ITEM, "later", None),
-    ]
-
-
 def merged_record(tip: str, after: str) -> Record:
     """PR 242 after the owner's merge answer to round 3: the items at `after` over the
     reviewed `tip`, recorded as `lem land answer` records them."""
@@ -392,36 +323,6 @@ def test_only_the_commit_lem_filed_carries_the_stopped_review(*, by_lem: bool) -
     assert phases.due(record, now).step == ("propose" if by_lem else "read")
 
 
-@pytest.mark.parametrize(
-    ("plan", "owner_careful", "floor"),
-    [(Plan(path="plan.md", tasks=4), None, "round"), (None, ANSWERED, "full")],
-)
-def test_merge_keeps_an_independent_increase_in_the_review_floor(
-    plan: Plan | None, owner_careful: Moment | None, floor: str
-) -> None:
-    record = merged_record(TIP, AFTER)
-    landing = record.landing or Landing()
-    single = replace(landing.reviews[-1], floor="read", kind="read")
-    checked = replace(
-        CHECKED, tip=TIP, inputs=checks.inputs(RULES, plan.path if plan else None)
-    )
-    record = replace(
-        record,
-        landing=replace(landing, reviews=(single,), checked=checked),
-        task=replace(record.task, plan=plan, owner_careful=owner_careful),
-    )
-    now = after_items()
-    due = phases.due(record, now)
-    assert (due.step, due.why) == (
-        "read",
-        f"it was read, and this change gets {floor} at the least",
-    )
-    proposed = propose.made(record, now, ())
-    assert proposed.reason_keys is not None
-    assert any(reason.kind == "uncovered" for reason in proposed.reason_keys)
-    assert stop_grant.granted(record, now, proposed) is None
-
-
 def test_a_later_round_is_not_the_one_his_answer_named() -> None:
     record = merged_record(TIP, AFTER)
     landing = record.landing or Landing()
@@ -435,78 +336,6 @@ def test_a_later_round_is_not_the_one_his_answer_named() -> None:
 
 
 # ---- the grant at the proposal ----
-
-
-def test_criterion_7_the_proposal_of_the_pushed_tip_gets_his_approval_from_the_answer() -> (
-    None
-):
-    record = merged_record(TIP, AFTER)
-    now = after_items()
-    proposed = propose.made(record, now, ())
-    assert (proposed.green, proposed.reasons) == (False, (CHOSE,))
-    standing = stop_grant.granted(record, now, proposed)
-    assert standing is not None
-    assert (standing.tip, standing.by_act, standing.reason_keys) == (
-        AFTER,
-        "stop-answer",
-        proposed.reason_keys,
-    )
-    landing = record.landing or Landing()
-    # his approval stands on the merge agent's read that says merge (`merge_read`)
-    read = MergeRead(tip=AFTER, base=BASE, base_tree=TREE, verdict="merge", at=at(20))
-    opened = replace(
-        record,
-        task=replace(record.task, status="open"),
-        landing=replace(
-            landing,
-            phase="open",
-            proposed=proposed,
-            standing=standing,
-            reads=(read,),
-        ),
-    )
-    assert merge_approval.stands(opened, now).standing == standing
-
-
-def test_his_word_that_he_reviews_this_one_after_his_answer_holds_the_granted_approval() -> (
-    None
-):
-    record = merged_record(TIP, AFTER)
-    asked = log.Logged(
-        what=marks.REVIEW, chose=marks.REVIEWER, why="I review this one", by="owner"
-    )
-    record = log.logged(record, asked=asked, now=at(11))
-    now = after_items()
-    proposed = propose.made(record, now, ())
-    standing = stop_grant.granted(record, now, proposed)
-    assert standing is not None
-    assert (standing.review_seen, standing.review_count) == (None, 0)
-    landing = record.landing or Landing()
-    opened = replace(
-        record, landing=replace(landing, proposed=proposed, standing=standing)
-    )
-    assert merge_approval_keys.heard(opened) == merge_approval_keys.REVIEWS
-
-
-def test_his_word_before_his_answer_is_the_one_the_granted_approval_saw() -> None:
-    record = stopped(TIP)
-    record = replace(record, task=replace(record.task, owner_review=at(9)))
-    record = answer_rule.merged(record, 3, ANSWERED, AFTER)
-    now = after_items()
-    standing = stop_grant.granted(record, now, propose.made(record, now, ()))
-    assert standing is not None
-    assert standing.review_seen == at(9)
-
-
-def test_the_grant_takes_items_lem_filed_after_the_pushed_tip_as_git_proved() -> None:
-    record = merged_record(TIP, AFTER)
-    later = after_items(tip=LATER, item_chain=(TIP, AFTER, LATER))
-    proposed = propose.made(record, later, ())
-    assert stop_grant.granted(record, later, proposed) is not None
-    unproven = world(tip=LATER)
-    assert (
-        stop_grant.granted(record, unproven, propose.made(record, unproven, ())) is None
-    )
 
 
 def test_no_grant_for_criteria_that_changed_after_his_answer() -> None:
@@ -535,21 +364,6 @@ def test_no_grant_from_a_repair_answer_or_with_no_answer() -> None:
     repaired = answer_rule.repaired(record, 3, ANSWERED)
     proposed = propose.made(repaired, now, ())
     assert stop_grant.granted(repaired, now, proposed) is None
-
-
-def test_the_pull_request_names_his_choice_first_among_its_reasons() -> None:
-    record = merged_record(TIP, AFTER)
-    proposed = replace(
-        propose.made(record, after_items(), ()),
-        reasons=("the checks did not pass", CHOSE),
-    )
-    made = propose.Proposal(push=True, proposed=proposed)
-    assert pr_head.verdict(made).lines == (
-        "**Not green.**",
-        "",
-        f"- {CHOSE}",
-        "- the checks did not pass",
-    )
 
 
 # ---- criterion 8: nothing merges when a step fails ----
@@ -586,30 +400,6 @@ def test_criterion_8_a_refused_push_keeps_no_answer_and_writes_the_hold_again(
     # what it did before the push stays: the commit of the items and their places
     assert git.objects[git.branches[BRANCH]].parents == (made.tip,)
     assert [one.path for one in landing.filed] == list(ITEMS)
-
-
-def test_criterion_8_a_second_answer_after_a_refused_push_writes_no_item_twice_and_pushes(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    git, made = landed(tmp_path)
-    git.outside_commit(BRANCH, {"other.py": b"theirs\n"})
-    facing(monkeypatch, git)
-    refused_answer(made.space, ports_of(git))
-    items = git.branches[BRANCH]
-    del git.remote[BRANCH]  # the owner removed the commit nobody should have pushed
-    later = ANSWERED + timedelta(minutes=5)
-    monkeypatch.setattr(stop_answer.clock, "now", lambda: later)
-    after = answer(made.space, ports_of(git))
-    landing = after.landing or Landing()
-    assert git.branches[BRANCH] == items
-    assert git.remote[BRANCH] == items
-    assert [(one.round, one.answer, one.tip) for one in landing.answers] == [
-        (3, "merge", items)
-    ]
-    assert [one.path for one in landing.filed] == list(ITEMS)
-    assert landing.checked is not None
-    assert landing.checked.items_after == ITEMS
-    assert after.task.hold is None
 
 
 def test_criterion_8_a_round_the_release_before_recorded_cannot_be_filed(
@@ -658,68 +448,6 @@ def test_a_pull_request_somebody_else_opened_on_the_branch_is_refused_before_any
     assert git.branches[BRANCH] == made.tip
     assert BRANCH not in git.remote
     assert (tasks.read(made.space.state, SLUG).landing or Landing()).filed == ()
-
-
-def test_a_commit_hook_s_refusal_leaves_the_items_written_and_names_the_answer_again(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    git, made = landed(tmp_path)
-    git.refused_commit = "the hook wants a ticket number in the message"
-    facing(monkeypatch, git)
-    error = refused_answer(made.space, ports_of(git))
-    assert error.code == "commit"
-    assert "the hook wants a ticket number in the message" in error.why
-    answer_named(error.fix, "merge")
-    worktree = places_of_tasks.worktree(made.space, SLUG)
-    assert all((worktree / path).is_file() for path in ITEMS)
-    assert git.branches[BRANCH] == made.tip
-    after = tasks.read(made.space.state, SLUG)
-    assert (after.landing or Landing()).answers == ()
-    assert isinstance(after.task.hold, Blocked)
-
-
-def test_criterion_8_an_item_the_disk_refuses_names_its_finding_and_writes_the_hold_again(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    git, made = landed(tmp_path)
-    worktree = places_of_tasks.worktree(made.space, SLUG)
-    # a file where the backlog folder goes: the item cannot be written there
-    (worktree / "docs").mkdir()
-    (worktree / "docs" / "backlog").write_text("not a folder\n")
-    facing(monkeypatch, git)
-    error = refused_answer(made.space, ports_of(git))
-    unwritten = (
-        f'the item {GREEN_ITEM} of the must-fix "{GREEN.title}" could not be written: '
-        "File exists"
-    )
-    assert error.code == "item-write"
-    assert unwritten in error.why
-    answer_named(error.fix, "repair|merge|drop")
-    assert git.branches[BRANCH] == made.tip
-    after = tasks.read(made.space.state, SLUG)
-    assert (after.landing or Landing()).answers == ()
-    hold = after.task.hold
-    assert isinstance(hold, Blocked)
-    assert hold.why == f"{WHY}{REFUSED}{unwritten}"
-    assert hold.since == ANSWERED
-
-
-def test_a_later_item_the_disk_refuses_leaves_no_earlier_item_in_the_worktree(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    git, made = landed(tmp_path)
-    worktree = places_of_tasks.worktree(made.space, SLUG)
-    # a folder where the second item goes: the first is written, the second cannot be
-    (worktree / PICTURES_ITEM).mkdir(parents=True)
-    facing(monkeypatch, git)
-    error = refused_answer(made.space, ports_of(git))
-    assert error.code == "item-write"
-    assert f'the item {PICTURES_ITEM} of the must-fix "{PICTURES.title}"' in error.why
-    assert not (worktree / GREEN_ITEM).exists()
-    assert git.branches[BRANCH] == made.tip
-    after = tasks.read(made.space.state, SLUG)
-    assert (after.landing or Landing()).filed == ()
-    assert isinstance(after.task.hold, Blocked)
 
 
 def test_a_dirty_worktree_is_refused_before_any_write(
@@ -835,26 +563,6 @@ def test_a_protected_branch_is_refused_before_any_write_or_push(
     hold = after.task.hold
     assert isinstance(hold, Blocked)
     assert hold.why == f"{WHY}{REFUSED}{protected}"
-
-
-def test_repair_after_a_refused_push_keeps_the_items_and_drops_their_places(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    git, made = landed(tmp_path)
-    git.outside_commit(BRANCH, {"other.py": b"theirs\n"})
-    facing(monkeypatch, git)
-    refused_answer(made.space, ports_of(git))
-    said = stop_answer.run(made.space.checkout, SLUG, (3, "repair"), hear=heard)
-    after = tasks.read(made.space.state, SLUG)
-    assert (after.landing or Landing()).filed == ()
-    assert (after.landing or Landing()).answers[-1].kept_paths == ITEMS
-    assert said.following is not None
-    assert said.following.why is not None
-    assert all(path in said.following.why for path in ITEMS)
-    assert (said.say or "").endswith(
-        f" The items filed for its must-fix stay on the branch ({GREEN_ITEM}, "
-        f"{PICTURES_ITEM}): the fix builder removes the item of each must-fix it fixes."
-    )
 
 
 # ---- the release before ----
