@@ -163,19 +163,49 @@ seat, takes the "Persona" prompt from `references/messages.md` and goes to
 (`ask-experts` in the `lem` skill's harness file), and never with a model or an effort the seat
 does not name:
 
-- **A `claude` seat**: a subagent in the same message as the others, `subagent_type:
-  "general-purpose"`, `model` the seat's model, `effort` the seat's effort, each only when the seat
-  names it, `run_in_background: true`. Save its reply verbatim to the answer file.
+- **A `claude` seat**: Lem's persona agent, a subagent in the same message as the others,
+  `subagent_type: "lem:lem-persona"`, `model` the seat's model, `effort` the seat's effort, each
+  only when the seat names it, `run_in_background: true`. Save its reply verbatim to the answer
+  file. The agent starts with no instruction file of the developer or of the repository, and it
+  can only read files. Call it by the plugin's name and no other: unlike the builder, a project's
+  own `.claude/agents/lem-persona.md` is never taken, since its file could bring back the
+  instruction files and the tools that the plugin's agent keeps out.
+
+  **A session with no persona agent runs no persona.** Before any seat starts, when a seat to run
+  is a `claude` seat and the session does not list `lem:lem-persona`, stop the panel: no seat
+  runs, and no other agent type stands in, since a `general-purpose` agent brings back the
+  developer's and the repository's instructions with nothing to say so. Tell the one who asked, in
+  plain words, that the session's Lem plugin is too old or incomplete to start a persona, and give
+  the fix:
+
+  - with no Lem plugin, `claude plugin marketplace add pySilver/lem --scope project`, then
+    `claude plugin install lem@lem --scope project`;
+  - with an older one, `claude plugin marketplace update lem`, then `claude plugin update lem@lem
+    --scope project` for an install in this repository, or `claude plugin update lem@lem --scope
+    user` for an install in every repository;
+  - then `/reload-plugins` in a session that was open during the install or the update;
+  - and `lem doctor`, whose row "lem-persona agent" shows the same check.
+
 - **A `codex` seat**: write the filled prompt to `PANEL_DIR/prompts/<persona>.<name>.md`, then the
   `Bash` tool with `run_in_background`, `-m MODEL` and `-c model_reasoning_effort=EFFORT` only when
-  the seat names them, and the checkout as `REPO`:
+  the seat names them, and the checkout as `REPO`. `-c project_doc_max_bytes=0` keeps the
+  repository's `AGENTS.md` out of the seat's context:
 
   ```bash
-  codex exec -m MODEL -c model_reasoning_effort=EFFORT -s read-only --skip-git-repo-check --ephemeral -C REPO -o PANEL_DIR/answers/PERSONA.NAME.md - < PANEL_DIR/prompts/PERSONA.NAME.md > PANEL_DIR/prompts/PERSONA.NAME.log 2>&1
+  codex exec -m MODEL -c model_reasoning_effort=EFFORT -c project_doc_max_bytes=0 -s read-only --skip-git-repo-check --ephemeral -C REPO -o PANEL_DIR/answers/PERSONA.NAME.md - < PANEL_DIR/prompts/PERSONA.NAME.md > PANEL_DIR/prompts/PERSONA.NAME.log 2>&1
   ```
 
   It needs no paired Codex, so it runs in a task's session and in a lead's ladder too. Each
   persona is one process of its own, and its answer reaches no other agent's context.
+
+  Codex still gives the seat the private Codex instructions of the one who runs the panel, the
+  `AGENTS.md` in Codex's home folder, since no option of Codex leaves that file out (Codex
+  0.176.0, 2026-12-11). So each output that carries a `codex` seat's answer, the card's persona
+  line, `criteria-read.md`, `review.md` and the votes given to the lead in the ladder, says in
+  one line, the Codex line: "A `codex` seat also had the private Codex instructions of the person
+  who ran the panel (`AGENTS.md` in Codex's home folder, `~/.codex/AGENTS.md` unless `CODEX_HOME`
+  names another) when that file exists, since Codex has no option to leave that file out." The
+  line claims no read, and the panel checks nothing for it.
 
 - **The practice scout**, only when `facts.md` names at least one fact. One more Opus subagent
   in the same message, `subagent_type: "general-purpose"`, `model: "opus"`,
@@ -253,7 +283,8 @@ a question, and nothing after them. The brief holds the options and their eviden
 of the lead's. Each persona answers once, so that each is one vote: on the first of its `seats`,
 which is Opus for the default seats. No moderator, no card and no
 framing check: give the lead each answer's last lines as they are, the option the persona wants
-and how sure, and the lead counts them. An answer with no option it wants, or that says the
+and how sure, and the lead counts them; a vote from a `codex` seat comes with the Codex line of
+step 2. An answer with no option it wants, or that says the
 question does not affect that person, is no vote, and it stops the count: it is never dropped.
 
 ## Reading acceptance criteria
@@ -312,7 +343,8 @@ review informs whoever acts next, and a decision that follows from it still goes
      of one persona, which means the panel is unsure there.
    - **What would change the read**: the fact that, if true, would move the verdict most.
    - **The cast**: the layer and source it came from, "one model family only" when every answer
-     came from one agent, and "no project profile" when there is none.
+     came from one agent, "no project profile" when there is none, and the Codex line of step 2
+     of a question when an answer came from a `codex` seat.
 
 The caller reports the review with the artifact it was about, and may offer to fold what the
 review changed into it; the panel never edits the artifact itself.
@@ -336,8 +368,8 @@ A card carries, in this order:
    with its link, or not found; then, marked "known, not checked", what the recommendation rests on
    that only the answers assert. Or "no fact needed a search", or "practice not searched" and why.
 8. **The personas**, one line: what they said, with any split between personas or between the two
-   model families, the layer and source the cast came from, and "no project profile" when there is
-   none.
+   model families, the layer and source the cast came from, "no project profile" when there is
+   none, and the Codex line of step 2 when an answer came from a `codex` seat.
 
 No internal units on the card: no scores, ticks, priors, levels or flags. When a number matters,
 say it as a person would meet it ("about one more size on the page").
