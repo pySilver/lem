@@ -1,7 +1,7 @@
 """The `load-fence` hook, called in this process: a test run of a task's agent is held, with the line
 that runs it through `lem fence -- `, on a machine that counts the places of its test runs or at a
-load at or above `[load] start`; any other call, and any call on a machine file the app refuses,
-runs as it is. The line it offers puts `lem fence -- ` before each test run of the agent's line.
+load at or above `[load] start`; any other call, and any call on a machine file that does not read
+or whose `load`, `start` or `slots` is of a kind the app refuses, runs as it is. The line it offers puts `lem fence -- ` before each test run of the agent's line.
 """
 
 import json
