@@ -3,6 +3,10 @@ parts.md`, "The criteria of a part"): the file must be the feature's newest appr
 word, each criterion's text and case and the heading it is under, on the standard track, and the
 personas read it or the read was skipped. What a part then takes of it is
 `part_carry.py`'s.
+
+The headings the file must give, and the parts made before are read against, are
+`part_groups.py`'s: the approval's, else those a split before wrote on the feature's record,
+else the file's own.
 """
 
 from itertools import zip_longest
@@ -11,7 +15,7 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest
 from lem.model.landing import propose_criteria
-from lem.model.task import carried, part_carry
+from lem.model.task import carried, part_groups
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
@@ -21,6 +25,7 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 CODE = "split-differs"
+HIS = "the owner approved it"
 
 
 def heading(criterion: Criterion) -> str:
@@ -28,9 +33,11 @@ def heading(criterion: Criterion) -> str:
     return criterion.part or "The whole feature"
 
 
-def unlike(number: int, want: Criterion | None, have: Criterion | None) -> str | None:
+def unlike(
+    number: int, want: Criterion | None, have: Criterion | None, placed: str = HIS
+) -> str | None:
     """How criterion `number` of the file, `have`, is not the approved one, `want`, or
-    None."""
+    None; `placed` says who put `want` under its heading."""
     if want is None or have is None:
         more = "the file" if want is None else "the approval"
         return f"{more} has criterion {number}, and the other has none"
@@ -39,17 +46,20 @@ def unlike(number: int, want: Criterion | None, have: Criterion | None) -> str |
         return f"criterion {number} says {said!r}, and the owner approved {approved!r}"
     if want.part != have.part:
         return (
-            f"criterion {number} is under {heading(have)!r}, and the owner approved it "
-            f"under {heading(want)!r}"
+            f"criterion {number} is under {heading(have)!r}, and {placed} under "
+            f"{heading(want)!r}"
         )
     return None
 
 
-def difference(approval: Approval, sheet: Sheet) -> str | None:
-    """The first way the file is not the approved criteria, said, or None. Its size is the
-    approval's: a file of Size: small holds one criterion, which is no split."""
-    pairs = enumerate(zip_longest(approval.criteria, sheet.criteria), start=1)
-    found = (unlike(number, *pair) for number, pair in pairs)
+def difference(
+    wanted: tuple[Criterion, ...], sheet: Sheet, placed: str = HIS
+) -> str | None:
+    """The first way the file is not the approved criteria `wanted`, under the headings
+    `placed` says who gave, said, or None. Its size is the approval's: a file of Size: small
+    holds one criterion, which is no split."""
+    pairs = enumerate(zip_longest(wanted, sheet.criteria), start=1)
+    found = (unlike(number, *pair, placed=placed) for number, pair in pairs)
     return next((said for said in found if said is not None), None)
 
 
@@ -73,11 +83,13 @@ def newest_of(task: Task) -> Approval:
 
 
 def approval_of(record: Record, sheet: Sheet) -> Approval:
-    """The feature's newest approval, when the file is its text word for word and the
-    personas read it or the read was skipped; refused when not."""
+    """The feature's newest approval, when the file is its text word for word under the
+    headings it must give (`part_groups.grouped`) and the personas read it or the read was
+    skipped; refused when not."""
     slug = record.task.slug
     newest = newest_of(record.task)
-    said = difference(newest, sheet)
+    placed = HIS if part_groups.headed(newest.criteria) else "the split before put it"
+    said = difference(part_groups.grouped(record.task, newest, sheet), sheet, placed)
     if said is not None:
         raise Refusal(
             CODE,
@@ -93,9 +105,10 @@ def approval_of(record: Record, sheet: Sheet) -> Approval:
 
 def other_than(every: tuple[Record, ...], feature: Task, newest: Approval) -> list[str]:
     """The parts of `feature` whose criteria, as they took them at the split, are not the
-    ones `newest` holds under their heading: other words, or no such part any more. An
-    approval of the same texts again is no change (`model/criteria/contract.py`)."""
-    marks = part_carry.marks(feature.slug, newest)
+    ones `newest` holds under their heading (`part_groups.marks`): other words, or no such
+    part any more. An approval of the same texts again is no change
+    (`model/criteria/contract.py`)."""
+    marks = part_groups.marks(feature, newest)
     found: list[str] = []
     for record in every:
         kept = carried.approval(record)

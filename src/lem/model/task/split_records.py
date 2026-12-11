@@ -6,6 +6,9 @@ of the parts").
 The feature's `then` is `lead`, so its turn starts its end and not a second interview
 (`model/task/queue.py started_in`); a part's record is `part_record.py`'s. A split run again
 finds the records it made, and makes only what is missing.
+
+A feature is split before its build (`split_when.py`), and its queue writes the headings of the
+split on its own criteria in the same write (`part_groups.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -13,7 +16,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.task import holds, part_criteria, parts, table
+from lem.model.task import holds, part_criteria, part_groups, parts, split_when, table
 
 if TYPE_CHECKING:
     from lem.model.criteria.read import Sheet
@@ -35,11 +38,14 @@ def done(task: Task, slugs: tuple[str, ...]) -> bool:
     return task.status == QUEUED and then == LEAD and waits
 
 
-def splittable(task: Task, slugs: tuple[str, ...]) -> Refusal | None:
+def splittable(record: Record, slugs: tuple[str, ...]) -> Refusal | None:
     """Why the task may not be split into the parts `slugs`, or None: it is a part, has no
-    read of its request yet, is held, or is past its shape."""
+    read of its request yet, is held or stopped as a move into a build would be
+    (`move_write.py`), stops at its plan for the owner's build, or is past the start of its
+    build."""
+    task = record.task
     slug = task.slug
-    held = table.held_refusal(task, QUEUED)
+    held = table.held_refusal(task, QUEUED) or table.unheld_stop(record, QUEUED)
     if held is not None:
         return held
     if task.part_of is not None:
@@ -54,22 +60,24 @@ def splittable(task: Task, slugs: tuple[str, ...]) -> Refusal | None:
             f"{slug} has no read of its request yet, so no type and no track",
             f"lem task read {slug} gives them first",
         )
-    if task.status == "shaping" or done(task, slugs):
+    if done(task, slugs):
         return None
-    return Refusal(
-        CODE,
-        f"{slug} is {task.status}, and a split takes a feature that is shaping, after the "
-        "owner's yes to its criteria",
-        f"a part of {slug} more is lem task open SLUG --part-of {slug} while {slug} is "
-        "queued",
-    )
+    return split_when.refusal(record)
 
 
-def queued(record: Record, *, slugs: tuple[str, ...], now: Moment) -> Record:
-    """The feature queued after each of its parts, its turn going to its lead."""
+def queued(
+    record: Record,
+    *,
+    found: Parts,
+    now: Moment,
+) -> Record:
+    """The feature queued after each of its parts `found`, its turn going to its lead, and
+    its own criteria under the parts' headings."""
     task = record.task
+    slugs = tuple(part.slug for part in found)
     more = tuple(slug for slug in slugs if slug not in task.after)
     shape = replace(task.shape, then=LEAD) if task.shape else None
+    task = part_groups.written(task, found)
     task = replace(task, after=(*task.after, *more), shape=shape)
     names = ", ".join(slugs)
     return holds.moved(
@@ -107,13 +115,15 @@ def missing(every: tuple[Record, ...], wanted: Parts, feature: Task) -> Parts:
 
 def planned(record: Record, sheet: Sheet, every: tuple[Record, ...]) -> Parts:
     """The parts of the feature's approved criteria, which the file `sheet` holds word for
-    word; refused when the split may not run on the record as it is, and when parts made
-    before took another approval (`part_criteria.stale`)."""
+    word under the headings it must give (`part_groups.grouped`); each part takes the
+    approval's own records of its criteria, never the file's. Refused when the split may not
+    run on the record as it is, and when parts made before took another approval
+    (`part_criteria.stale`)."""
     slug = record.task.slug
     part_criteria.stale(every, record.task)
     found = parts.parts_of(slug, sheet.criteria)
-    refused = splittable(record.task, tuple(part.slug for part in found))
+    refused = splittable(record, tuple(part.slug for part in found))
     if refused is not None:
         raise refused
     approval = part_criteria.approval_of(record, sheet)
-    return parts.parts_of(slug, approval.criteria)
+    return parts.parts_of(slug, part_groups.grouped(record.task, approval, sheet))
