@@ -105,7 +105,7 @@ def all_words(said: str) -> str:
 
 
 def last_words(ran: subprocess.CompletedProcess[str]) -> str:
-    """What git said last: the last line of its errors, else of its output, else its code."""
+    """What git said of its fault, by `fault_words`: from its errors, else from its output."""
     return fault_words(ran.stderr or ran.stdout, ran.returncode)
 
 

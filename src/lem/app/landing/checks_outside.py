@@ -5,8 +5,10 @@ At each take of a place, one look at the process table: a process in the reposit
 checkout or a worktree under it) whose command starts with an entry of `checks.tests` of the
 main checkout, by the load fence's rule (`hooks/test_runs.py`), and that has no holder of a
 place above it, is outside the count: a test behind `bash -c`, a script, `make test`, or a
-command the fence does not read. The take writes their number into its line of `places.log`; it
-refuses nothing. A repository with no settings file names no test command and has none.
+command the fence does not read. The take writes their number into its line of `places.log`. A
+repository where Lem is not set up (`team_of` refuses it as `no-settings`) names no test command
+and has none; every other refusal of the team's settings, `settings-base` among them, stops the
+take with it.
 """
 
 from typing import TYPE_CHECKING
