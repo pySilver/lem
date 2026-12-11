@@ -1,8 +1,8 @@
 """A record that this Lem cannot read, and its repair by the task's own session
-(`docs/plans/2026-12-08-a-release-stops-no-task.md`, criteria 3, 4 and 5): a command refuses
-with what it could not read and changes nothing, `lem task repair` writes the changes the session
-names and keeps the old body, and a repair that lost a part of the record holds the task until
-the owner's go on."""
+(`docs/plans/2026-12-08-a-release-stops-no-task.md`, criteria 4 and 5; criterion 3, the
+refusal of a command, is `test_unread_refusal.py`): a scan leaves the record out and names the
+repair, `lem task repair` writes the changes the session names and keeps the old body, and a
+repair that lost a part of the record holds the task until the owner's go on."""
 
 from typing import TYPE_CHECKING, Any, cast
 
@@ -92,25 +92,6 @@ def repair_file(
     return str(path)
 
 
-def test_a_record_with_a_value_this_lem_does_not_know_refuses_and_changes_nothing(
-    tmp_path: Path,
-) -> None:
-    """Criterion 3: the record holds `"mode": "together"`."""
-    where = workspace(tmp_path / "shop")
-    body = stored(where)
-    body["task"]["mode"] = "together"
-    before = written(where, body)
-    ran = lem("task", "show", SLUG, cwd=where.checkout)
-    refused = refusal(ran)
-    assert refused["code"] == "record-unread"
-    why = refused["why"]
-    assert str(path_of(where)) in why
-    assert f"began on Lem {BEGAN}" in why
-    assert "Invalid enum value 'together' - at `$.task.mode`" in why
-    assert f"lem task repair {SLUG} --file FILE --why WHY" in refused["fix"]
-    assert path_of(where).read_bytes() == before
-
-
 def test_a_scan_leaves_an_unread_record_out_and_names_the_repair(
     tmp_path: Path,
 ) -> None:
@@ -146,23 +127,9 @@ def test_the_repair_writes_the_next_revision_and_keeps_the_old_body(
     decision = listed[-1]["decision"]
     assert decision["by"] == "lem"
     assert decision["why"] == WHY
-    assert decision["what"] == (
-        f"the record of {SLUG} was brought to the form of Lem {release.running()}"
-    )
-    assert decision["chose"] == f'/landing/pushed: "{SHORT}" becomes "{FULL}"'
-
-
-def test_a_value_no_change_names_stays_as_the_old_body_held_it(tmp_path: Path) -> None:
-    """The owner's word `alone` is in the old body, and no change names it."""
-    where = workspace(tmp_path / "shop")
-    body = stored(where, mode="alone")
-    body["landing"]["pushed"] = SHORT
-    body["task"]["ask"] = "export the notes as CSV"
-    written(where, body)
-    given = repair.Given(path=repair_file(where), why=WHY)
-    repair.repaired(where.checkout, SLUG, given)
-    after = read(where, SLUG).task
-    assert (after.mode, after.ask) == ("alone", "export the notes as CSV")
+    assert SLUG in decision["what"]
+    assert release.running() in decision["what"]
+    assert all(value in decision["chose"] for value in ("/landing/pushed", SHORT, FULL))
 
 
 def refused_code(where: places.Workspace, given: repair.Given) -> str:

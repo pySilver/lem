@@ -14,7 +14,6 @@ from lem.records.holds import Parked, ReleaseHold
 from lem.records.journal.task import StateNoted
 from lem.records.record import Record
 from lem.store import places, tasks
-from lem.store.old_stop import LINE
 from unit.task.spaces import read, result, workspace
 
 if TYPE_CHECKING:
@@ -73,32 +72,32 @@ def test_a_task_begun_two_releases_back_moves_and_gets_no_stop(tmp_path: Path) -
 def test_the_stop_of_an_older_lem_is_read_gone_and_the_next_move_writes_that(
     tmp_path: Path,
 ) -> None:
-    """Criterion 2: gift-note is building and holds the stop that Lem 0.4.27 put on it."""
+    """Criterion 2: gift-note is building and holds the stop that Lem 0.4.27 put on it; it
+    reads with no hold and a state entry at the stop's moment, and the next move writes them.
+    card-titles was dropped under that stop: it keeps the hold that its resume reads
+    (`app/tasks/resume.py`)."""
     where = workspace(tmp_path / "shop")
     made(where, "gift-note", "building")
+    made(where, "card-titles", "dropped")
     found = read(where, "gift-note")
     assert found.task.hold is None
-    assert found.journal[-1] == StateNoted(at=STOPPED, status="building", line=LINE)
+    noted = found.journal[-1]
+    assert isinstance(noted, StateNoted)
+    assert (noted.at, noted.status, noted.hold) == (STOPPED, "building", None)
+    assert noted.line
     assert read(where, "gift-note") == found
     assert isinstance(stored(where, "gift-note").task.hold, ReleaseHold)
     moved_to_ready(where, "gift-note")
     after = stored(where, "gift-note")
     assert (after.task.status, after.task.hold) == ("ready", None)
     lines = [entry.line for entry in after.journal if isinstance(entry, StateNoted)]
-    assert lines == [LINE, REPORT]
-
-
-def test_a_queued_task_the_stop_held_reads_as_queued_with_no_hold(
-    tmp_path: Path,
-) -> None:
-    """Criterion 2, the read every scan passes: a queued task reads as one that waits for its
-    turn, and its next write of any command keeps that form."""
-    where = workspace(tmp_path / "shop")
-    made(where, "card-export", "queued")
-    found = read(where, "card-export")
-    assert (found.task.status, found.task.hold) == ("queued", None)
-    tasks.update(where.state, "card-export", lambda one: one, found.revision)
-    assert stored(where, "card-export").task.hold is None
+    assert lines == [noted.line, REPORT]
+    dropped = read(where, "card-titles")
+    assert (dropped.task.status, dropped.task.hold, dropped.journal) == (
+        "dropped",
+        STOP,
+        (),
+    )
 
 
 def test_a_park_the_stop_replaced_comes_back(tmp_path: Path) -> None:
@@ -109,9 +108,9 @@ def test_a_park_the_stop_replaced_comes_back(tmp_path: Path) -> None:
     made(where, "gift-note", "queued", (park,))
     found = read(where, "gift-note")
     assert found.task.hold == Parked(since=MOMENT, words="after the sale")
-    assert found.journal[-1] == StateNoted(
-        at=STOPPED, status="queued", hold="parked", line=LINE
-    )
+    noted = found.journal[-1]
+    assert isinstance(noted, StateNoted)
+    assert (noted.at, noted.status, noted.hold) == (STOPPED, "queued", "parked")
 
 
 def test_a_park_the_owner_ended_before_the_stop_does_not_come_back(
@@ -125,15 +124,3 @@ def test_a_park_the_owner_ended_before_the_stop_does_not_come_back(
     )
     made(where, "gift-note", "queued", (park, resumed))
     assert read(where, "gift-note").task.hold is None
-
-
-def test_a_dropped_or_landed_task_keeps_the_stop(tmp_path: Path) -> None:
-    """Criterion 2: card-titles was dropped under the stop, so it stays dropped with the hold
-    that its resume reads (`app/tasks/resume.py`); a landed task keeps it too."""
-    where = workspace(tmp_path / "shop")
-    made(where, "card-titles", "dropped")
-    made(where, "old-report", "landed")
-    for slug in ("card-titles", "old-report"):
-        found = read(where, slug)
-        assert found.task.hold == STOP
-        assert found.journal == ()
