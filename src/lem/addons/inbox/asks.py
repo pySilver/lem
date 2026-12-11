@@ -32,8 +32,8 @@ type Live = dict[str, str]
 
 def needs(look: Look) -> bool:
     """Whether the task of `look` has an ask the server may act on: one that owes an effect, or,
-    for a task that did not end, one whose questions still wait; never for a task that began two
-    releases back."""
+    for a task that did not end, one whose questions still wait; never for a task dropped under
+    the release stop of an older Lem."""
     task = look.record.task
     if isinstance(task.hold, ReleaseHold):
         return False

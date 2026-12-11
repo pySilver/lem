@@ -6,6 +6,9 @@ It opens the task's session with no focus for the phase the task's record gives,
 one that runs (`app/sessions/opening.py`). With `--why new` it names the wait for the task's
 first line, which the caller runs in the background. `--why stopped` is the guard's restart
 beside a stopped session, or the owner's open over a logged stop (`app/sessions/guard_steps.py`).
+A task whose record this Lem cannot read gets its own session to repair it, in the phase of its
+newest open (`app/sessions/opening_unread.py`); the refusal of such a record names `--why
+record`.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -13,7 +16,7 @@ from typing import TYPE_CHECKING, Literal
 import click
 import msgspec
 
-from lem.app.sessions import guard_steps, here, opening
+from lem.app.sessions import guard_steps, here, opening_unread
 from lem.cli import place
 from lem.cli.words import choice
 from lem.kernel import clock
@@ -34,6 +37,7 @@ type Why = Literal[
     "night",
     "owner",
     "stopped",
+    "record",
 ]
 
 
@@ -60,7 +64,7 @@ def run(call: Call) -> Envelope:
             bound, call.slug, "restart", call.session, clock.now()
         )
         return here.enveloped(acted, acted.say)
-    made = opening.open_session(bound, call.slug, call.why, None, clock.now())
+    made = opening_unread.opened(bound, call.slug, call.why, clock.now())
     waits = call.why == "new" and not made.already
     then = f"lem session wait {call.slug} --first-line" if waits else None
     return here.enveloped(made, made.said(), then)

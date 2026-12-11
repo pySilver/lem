@@ -14,8 +14,8 @@ import msgspec
 
 from lem.kernel import fence, files, locks, release
 from lem.kernel.errors import Fault, Refusal
-from lem.records.record import SCHEMA, Record
-from lem.store import count, guard, places, task_file
+from lem.records.record import Record
+from lem.store import count, forms, guard, places, task_file, unread
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -42,29 +42,21 @@ def encode(record: Record) -> bytes:
 def writable(record: Record, running: str) -> None:
     """Refuse a write of a record that a newer form or a newer release wrote: the write would
     drop what this release does not know."""
-    slug = record.task.slug
-    if record.schema != SCHEMA:
-        raise Refusal(
-            "record-form",
-            f"the record of {slug} is of form {record.schema}, and this Lem writes form "
-            f"{SCHEMA}",
-            "the owner updates Lem, then runs the command again",
-        )
-    if release.newer(record.release, running):
-        raise Refusal(
-            "newer-release",
-            f"{slug} began on Lem {record.release}, which is newer than this Lem, {running}",
-            "the owner updates Lem, then runs the command again",
-        )
+    refusal = forms.refusal(record.task.slug, record.schema, record.release, running)
+    if refusal is not None:
+        raise refusal
 
 
 def read(state: Path, slug: str) -> Record:
-    """The record of `slug`; refused when the task does not exist or its folder lost its
-    record, a fault when the file is no record."""
+    """The record of `slug`; refused when the task does not exist, its folder lost its
+    record, or its body does not read as a record of this release (`record-unread`); a fault
+    when the file is no record of its folder."""
     guard.readable(state)
     path = places.task_folder(state, slug) / RECORD
     try:
         return task_file.read(path)
+    except unread.Unread as error:
+        raise unread.refusal(slug, error) from error
     except FileNotFoundError:
         if task_file.published(path):
             return task_file.required(path)

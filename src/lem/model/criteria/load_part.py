@@ -6,9 +6,9 @@ later reader takes it from the newest approval: `lem criteria approved` and `sho
 review's and the polish pass's briefs, the merge agent's facts, the pull request, a part of a
 feature. A load part in the wrong place is refused at any such approval. Criteria of a task on
 the standard track that had an interview are refused with no load part, or with a bare
-`No load`; the fast track and a complete request are not checked. A task of the release before
-is checked too: its interview asked the load, and a task begun before that release builds
-nothing (`model/task/release.py`).
+`No load`; the fast track and a complete request are not checked. A task begun on an older
+release is checked too: no release stops it (`store/old_stop.py`), so its criteria come to the
+same approvals.
 """
 
 import re

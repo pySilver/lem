@@ -18,7 +18,7 @@ from lem.model.criteria import reads
 from lem.model.landing import propose_criteria
 from lem.model.owner import waiting
 from lem.model.owner.looks import Look, Session
-from lem.records.holds import OwnerHold, ReleaseHold
+from lem.records.holds import OwnerHold
 from lem.records.journal.task import CriteriaNoted
 from lem.records.work import Plan, Span
 from lem.store import places, tasks
@@ -379,13 +379,14 @@ def test_his_read_them_takes_the_skip_back_and_the_read_runs(checkout: Path) -> 
     )
 
 
-def test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_stops_with_the_way_on(
+def test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_runs_on(
     tmp_path: Path,
 ) -> None:
     """A record that Lem 0.4.7's own code wrote (`lem criteria skip old-skip asked` of the tag
     v0.4.7, after the interview's span ended), two releases back and more. It reads, its row
     waits for the owner, and `lem criteria approved` shows it; `lem criteria skip`, a write,
-    stops it with the hold `release` and the way on (`app/tasks/release.py`)."""
+    runs on, since no release stops a task (`docs/plans/2026-12-08-a-release-stops-no-task.md`,
+    criterion 1)."""
     checkout = world.workspace(tmp_path / "old")
     slug = "old-skip"
     folder = places.task_folder(checkout / places.STATE, slug)
@@ -404,15 +405,11 @@ def test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_stops_with_the_way_on(
     rows = waiting.rows((look,), now=began.since + timedelta(hours=1))
     assert [(row.kind, row.key) for row in rows] == [("held", f"held:{slug}")]
     assert lem("criteria", "approved", slug, cwd=checkout).code == 0
-    stopped = lem("criteria", "skip", slug, "yes", cwd=checkout)
-    assert stopped.code == 1
-    refusal = stopped.envelope()["refusal"]
-    assert isinstance(refusal, dict)
-    assert refusal["code"] == "release"
-    assert f"/lem drop {slug}, then /lem resume {slug}" in str(refusal["why"])
-    after = world.read(checkout, slug).task
-    assert isinstance(after.hold, ReleaseHold)
-    assert after.criteria.skip == "asked"
+    skipped = lem("criteria", "skip", slug, "yes", cwd=checkout)
+    assert skipped.code == 0, skipped
+    after = world.read(checkout, slug)
+    assert (after.release, after.task.criteria.skip) == ("0.4.7", "yes")
+    assert after.task.hold == began
 
 
 def test_a_repeat_of_the_skip_keeps_its_approval(checkout: Path) -> None:

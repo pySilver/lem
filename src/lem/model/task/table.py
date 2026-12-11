@@ -5,11 +5,13 @@ The landing's own statuses (`landing`, `open`, `landed`) are entered by `lem lan
 task with its landing takes no lead's state (a lead that woke late), but for `ready` with a
 start over, which only the landing's refusal names, `shaping` (the owner's standard track) and
 the drop. An ended task stays ended. A parked task leaves its park by a resume or a drop, a
-seat's block by the owner's go on (`lem seat again`) or a drop, and the stop after review rounds
-that keep leaving a must-fix, with its hold, with none after an update or under another hold, by
-the owner's answer or a drop. Each move of `lem task move`, of his word that starts a queued task
-and of `lem task build`, the three ways into a build, is written through `move_write.moved`, the
-one place that checks the holds and the stop for it, under the record's lock.
+seat's block by the owner's go on (`lem seat again`) or a drop, the block of a record repaired
+with a loss by his go on (`lem task repair --confirmed`) or a drop, and the stop after review
+rounds that keep leaving a must-fix, with its hold, with none after an update or under another
+hold, by the owner's answer or a drop. Each move of `lem task move`, of his word that starts a
+queued task and of `lem task build`, the three ways into a build, is written through
+`move_write.moved`, the one place that checks the holds and the stop for it, under the record's
+lock.
 """
 
 from types import MappingProxyType
@@ -57,8 +59,9 @@ WAKE = "a reply or a message about it that comes now is a stale wake-up: nothing
 
 
 def held_refusal(task: Task, status: Status) -> Refusal | None:
-    """Why the task's hold refuses `status`: a park, a seat that failed, or the stop after
-    review rounds that keep leaving a must-fix, which waits for the owner's answer."""
+    """Why the task's hold refuses `status`: a park, a seat that failed, a record repaired with
+    a loss, or the stop after review rounds that keep leaving a must-fix, which waits for the
+    owner's answer."""
     hold, slug = task.hold, task.slug
     if isinstance(hold, Parked) and status != DROPPED:
         return Refusal(
@@ -72,6 +75,13 @@ def held_refusal(task: Task, status: Status) -> Refusal | None:
             f"{slug} is blocked: the seat {hold.seat} failed, and only the owner's go on "
             "lifts that block",
             f"lem seat again {slug} on his word; a drop ends it",
+        )
+    if isinstance(hold, Blocked) and hold.repaired and status != DROPPED:
+        return Refusal(
+            "repair-blocked",
+            f"{slug} is blocked: its record was repaired with a loss, and only the owner's "
+            "go on lifts that block",
+            f"lem task repair {slug} --confirmed on his word; a drop ends it",
         )
     stopped = review_stop.waiting(task)
     if stopped is not None and status != DROPPED:

@@ -3,6 +3,7 @@ record does not read. A damaged record of another task leaves the comparison sho
 never the command of this task stopped (`main:land.events_all` passed over a line that did not
 read)."""
 
+from functools import partial
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.kernel.errors import Fault, Refusal
@@ -35,9 +36,18 @@ def records(state: Path) -> Survey:
 
 
 def warnings(state: Path, unread: tuple[str, ...]) -> tuple[str, ...]:
-    """The lines a workspace view shows for its unread records."""
-    paths = (state / "tasks" / slug / task_file.RECORD for slug in unread)
-    return tuple(f"Lem omitted {path}: the record does not read." for path in paths)
+    """The lines a workspace view shows for its unread records, each with the way on: the
+    task's own session repairs it, and one opens for a task with no session."""
+    return tuple(map(partial(warning, state), unread))
+
+
+def warning(state: Path, slug: str) -> str:
+    """The line of one unread record."""
+    path = state / "tasks" / slug / task_file.RECORD
+    return (
+        f"Lem omitted {path}: the record does not read. The task's own session repairs it; "
+        f"for a task with no session, lem session open {slug} --why record opens one."
+    )
 
 
 def require_complete(warnings: tuple[str, ...]) -> None:
@@ -47,5 +57,5 @@ def require_complete(warnings: tuple[str, ...]) -> None:
         raise Refusal(
             "unread-task-record",
             f"Lem needs every task record for this step. {why}",
-            "The owner restores the task records listed here.",
+            "The session of each task listed here repairs its record, as its line says.",
         )

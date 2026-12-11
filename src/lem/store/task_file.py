@@ -1,5 +1,8 @@
 """Read a task file and name the files that a workspace scan reads. A record of the release
-before is read in the form this release writes where the two differ (`night_form.py`)."""
+before is read in the form this release writes where the two differ (`night_form.py`), and the
+release stop of an older Lem is read gone (`old_stop.py`). A body that does not decode as a
+record of this release is the fault `Unread` (`unread.py`), whose fix is the repair by the task's
+own session."""
 
 from typing import TYPE_CHECKING
 
@@ -7,7 +10,7 @@ import msgspec
 
 from lem.kernel.errors import Fault, Refusal
 from lem.records.record import Record
-from lem.store import guard, night_form, places
+from lem.store import guard, night_form, old_stop, places, unread
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -66,18 +69,20 @@ def before_first_record(name: str) -> bool:
     return name.endswith(".lock") or name.startswith(f".{RECORD}.")
 
 
-def read(path: Path) -> Record:
-    """Read the record from its own folder."""
-    body = path.read_bytes()
+def read(path: Path, body: bytes | None = None) -> Record:
+    """Read the record from its own folder, or the record `body` would be there; `Unread` when
+    it does not decode as a record of this release."""
+    if body is None:
+        body = path.read_bytes()
     try:
         record = msgspec.json.decode(body, type=Record)
     except msgspec.DecodeError as error:
-        raise Fault(f"{path} is no task record: {error}") from error
+        raise unread.Unread(path, unread.began(body), str(error)) from error
     slug = path.parent.name
     named = record.task.slug
     if named != slug or not places.SLUG.fullmatch(slug):
         raise Fault(f"{path} is no task record for {slug}: it names {named}")
-    return night_form.read(record)
+    return old_stop.read(night_form.read(record))
 
 
 def required(path: Path) -> Record:
@@ -85,10 +90,13 @@ def required(path: Path) -> Record:
     try:
         return read(path)
     except (Fault, OSError) as error:
+        fix = f"The owner restores {path} and tries again."
+        if isinstance(error, unread.Unread):
+            fix = unread.REPAIR.format(slug=path.parent.name)
         raise Refusal(
             "unread-task-record",
             f"Lem cannot read the task record {path}, and this step needs it.",
-            f"The owner restores {path} and tries again.",
+            fix,
         ) from error
 
 

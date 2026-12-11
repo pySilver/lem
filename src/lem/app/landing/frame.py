@@ -41,9 +41,9 @@ class Context:
         """The task's worktree."""
         return where.worktree(self.workspace, self.record.task.slug)
 
-    def again(self, *, ends: bool = False) -> Context:
+    def again(self) -> Context:
         """The context read again: the record, and the world after a fetch."""
-        record = release.checked(self.workspace.state, self.record.task.slug, ends=ends)
+        record = release.checked(self.workspace.state, self.record.task.slug)
         world = gather(self.ports, self.workspace, record, self.world.now, fetch=True)
         return dataclasses.replace(self, record=record, world=world)
 

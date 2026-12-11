@@ -19,7 +19,6 @@ from lem.app.landing import (
     merge_now,
     merge_word,
     reconcile,
-    step_release,
 )
 from lem.app.tasks import parts
 from lem.kernel.errors import Refusal
@@ -74,7 +73,7 @@ def act(
     """Take the merge lock, read the record and the world again, and merge on what they say
     now (`main:land.merge_locked`)."""
     with merge_lock.held(context):
-        refreshed = context.again(ends=step_release.has_intent(context.record))
+        refreshed = context.again()
         return locked(refreshed, asked, say)
 
 

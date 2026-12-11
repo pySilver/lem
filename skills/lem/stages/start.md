@@ -22,7 +22,7 @@ session), his word to build a plan he read, and a task he resumed. The investiga
    says so: it is no task to queue.
 2. **The worktree.** When the task has one, use it. When it has none, make it at the path in the
    brief: from the task's branch when that branch exists (a task whose worktree was removed, a request a
-   resume made from a task the release stop blocked), otherwise from the settings' base branch. Use the project's own worktree script
+   resume made from a task the release stop of an older Lem blocked), otherwise from the settings' base branch. Use the project's own worktree script
    when `AGENTS.md` names one, since it sets up what a plain worktree lacks (a test database, an
    environment), and give it the base as origin has it after `git fetch origin BASE`; otherwise
    `lem task worktree SLUG --branch BRANCH`, which takes a branch that exists as

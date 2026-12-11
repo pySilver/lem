@@ -8,7 +8,7 @@ import sys
 from typing import TYPE_CHECKING
 
 from lem.app.landing import merge_line
-from lem.app.owner import forge, merge_look, releases
+from lem.app.owner import forge, merge_look
 from lem.kernel import errors
 from lem.model.landing import merge_front, phases
 from lem.records.holds import Parked, ReleaseHold
@@ -49,7 +49,7 @@ def waited(
     for warning in survey.warnings(here.where.state, unread):
         say(warning)
     look = forge.read(here.where.state)
-    behind = behind_at(here, slug, releases.with_stops(records), look)
+    behind = behind_at(here, slug, records, look)
     return merge_line.Waited(
         at=intent.at,
         task=slug,

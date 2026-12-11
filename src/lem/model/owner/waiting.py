@@ -2,7 +2,6 @@
 `wait_count` on `main`): one row for each thing he does, the most pressing first, and the same
 rows grouped by task.
 
-A task two releases back has one row, the stop's, and nothing else of it is his until the drop.
 A stop the guard logged, or a session the task lacks, comes first; then a breaker, his wait in
 his turn, a task queued after a dropped one, his block (or a landed task's cleanup that the board
 server took and that refused); a plan to read; a merge review that calls him; and last a pull
@@ -18,7 +17,7 @@ from typing import TYPE_CHECKING
 
 from lem.model.owner import held, merges, need, stalled
 from lem.model.owner.looks import Row, waited
-from lem.records.holds import Parked, ReleaseHold
+from lem.records.holds import Parked
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -61,8 +60,6 @@ def rows_of(look: Look, tasks: Mapping[str, Task], *, now: Moment) -> Rows:
     """The rows of one task."""
     task = look.record.task
     hold = task.hold
-    if isinstance(hold, ReleaseHold) and task.status not in ENDED:
-        return (released_row(task.slug, hold),)
     first = need.session_rows(look, tasks, now)
     if task.status in ENDED:
         found = first + unclean_rows(look)
@@ -93,18 +90,6 @@ def unclean_rows(look: Look) -> Rows:
         Row(
             kind="blocked", key=f"blocked:{slug}", task=slug, since=unclean.at, why=why
         ),
-    )
-
-
-def released_row(slug: str, hold: ReleaseHold) -> Row:
-    """The one row of a task two releases back: the stop's message."""
-    key = f"blocked:{slug}"
-    return Row(
-        kind="blocked",
-        key=key,
-        task=slug,
-        since=hold.since,
-        say=hold.say,
     )
 
 

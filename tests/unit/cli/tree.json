@@ -869,6 +869,43 @@
               "count": "1"
             }
           ]
+        },
+        "repair": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--file": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--why": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--blocked": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--confirmed": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            }
+          ]
         }
       },
       "subcommand_required": true
@@ -2368,7 +2405,8 @@
                 "sync",
                 "night",
                 "owner",
-                "stopped"
+                "stopped",
+                "record"
               ],
               "default": "owner"
             },

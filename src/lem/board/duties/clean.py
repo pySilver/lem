@@ -25,7 +25,6 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.landing import clean_server, clean_taken
-from lem.app.owner import releases
 from lem.board.duties import seams
 from lem.kernel import clock
 from lem.store import survey, tasks
@@ -41,7 +40,7 @@ def tick(duty: Duty) -> None:
     """Start the cleanup of the first landed task the server takes, while none runs."""
     if duty.kept.cleans():
         return
-    records = releases.with_stops(survey.records(duty.state).readable)
+    records = survey.records(duty.state).readable
     for record in records:
         due = clean_taken.due(duty.state, record)
         if due and started(duty, record.task.slug):

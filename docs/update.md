@@ -70,13 +70,34 @@ Then update the part that is behind, as the message tells you.
 
 ## A task of an older release
 
-These steps apply to tasks that use the current record format. Lem reads such tasks from its
-own release and the release just before it. A task begun two releases back or more stops at its
-first command. The board shows it as blocked.
+An open task continues after an update, also when it began two or more releases back. You do
+nothing.
 
-The message names the release and tells you how to continue. Type `/lem drop <task>`. Then type
-`/lem resume <task>`. Lem starts a new request from the branch, its commits and the task notes.
-The new session asks for your yes to the criteria.
+A new release can fail to read a value that an older release wrote in the record of a task. Then
+the command stops, changes nothing, and names what it cannot read. The session of the task
+repairs the record with `lem task repair` and continues. The pull request lists the repair as a
+decision of Lem. If the task has no session, the board names the command that opens one:
+
+```bash
+lem session open <task> --why record
+```
+
+The task waits for you only when the session cannot repair the record without a guess about your
+choices, for example when a part of the record is gone. Then the task is blocked, "Waits for you"
+shows it, and the session of the task tells you what is lost. Go to that session, and do one of
+these:
+
+- Give your yes to the criteria again, when the session made them again from the plan. The pull
+  request is not green for criteria without your yes.
+- Tell the session to go on, or help it with what is lost.
+- Type `/lem drop <task>`.
+
+When the record does not show its release and its revision, the session tells you. Put the file
+back from a copy, or help the session.
+
+A task that an older release stopped and that you dropped stays dropped. `/lem resume <task>`
+starts a new request from the branch, its commits and the task notes. The new session asks for
+your yes to the criteria.
 
 ## Remove
 

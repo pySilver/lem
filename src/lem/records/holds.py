@@ -1,5 +1,5 @@
 """What holds a task where it is, beside its status (the design's part 3, "a status and a
-hold"): the owner's answer, a breaker, a block, his park, or a release two back."""
+hold"): the owner's answer, a breaker, a block, his park, or the release stop of an older Lem."""
 
 from typing import Literal
 
@@ -7,10 +7,8 @@ from lem.records.base import Moment, Slug, Tagged
 
 # What the owner's answer is awaited on.
 # `request` is the read of the request's one question (`stages/new.md` step 1). No release after
-# Lem 0.4.8 writes `skip-read`, and a task that holds it began on 0.4.8 or before, so its commands
-# stop with the hold `release`, and the board and `lem waiting` show that stop in its place. The
-# value stays so that such a record still reads: `store.tasks.every` refuses a step when one
-# record does not.
+# Lem 0.4.8 writes `skip-read`, and a task that holds it began on 0.4.8 or before. The value stays
+# so that such a record still reads: `store.tasks.every` refuses a step when one record does not.
 type OwnerWait = Literal[
     "interview", "criteria", "skip-read", "fact", "step", "plan", "order", "request"
 ]
@@ -50,14 +48,19 @@ class BreakerHold(Tagged, tag="breaker", frozen=True, kw_only=True):
 
 
 class Blocked(Tagged, tag="blocked", frozen=True, kw_only=True):
-    """A machine failure, a red base, no checks, a failed seat or a gone repair session: why,
-    the fix that names the way on, and the task whose landing clears it."""
+    """A machine failure, a red base, no checks, a failed seat, a gone repair session or a
+    record repaired with a loss: why, the fix that names the way on, and the task whose landing
+    clears it. `repaired` marks the block of a repair that lost a part of the record
+    (`lem task repair --blocked`), which only the owner's go on lifts (`lem task repair
+    --confirmed`); the release before reads past the key, and reads the block as one with no
+    seat."""
 
     why: str
     fix: str
     after: Slug | None = None
     seat: str | None = None
     since: Moment
+    repaired: bool = False
 
 
 class Parked(Tagged, tag="parked", frozen=True, kw_only=True):
@@ -70,7 +73,9 @@ class Parked(Tagged, tag="parked", frozen=True, kw_only=True):
 
 
 class ReleaseHold(Tagged, tag="release", frozen=True, kw_only=True):
-    """The task began on a release two back: a drop, then a resume, is the way on."""
+    """The stop of Lem 0.4.28 and older on a task begun two releases back, which a dropped task
+    may still hold: its resume starts a new request (`app/tasks/resume.py`). The store reads it
+    gone on a task that is not ended (`store/old_stop.py`)."""
 
     began: str
     running: str

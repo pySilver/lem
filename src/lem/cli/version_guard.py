@@ -6,11 +6,12 @@ flag `--update`, the close of the caller's own pane (`session close --session` w
 so an old pane never closes the fresh one), the check of the handoff and the read of the record.
 None changes a landing. A task's session (`LEM_TASK`) that still carries its task is told the
 hand-over step by step, with its phase and its exact close, in words that need no stage file: the
-stage files it loaded are the old plugin's. One that handed its task over already is told so, and
-to stop. A task that ended and whose cleanup ran already (the board's server cleans a landed
-task by itself, and wakes a live session of it after) gets no hand-over: the session is told to
-close its own pane and stop. The task's files are read only here, on the refusal's path
-(`app/sessions/guarded.py`).
+stage files it loaded are the old plugin's; when this release cannot read the task's record, it is
+told that the refusal of `lem task show` is no stop there, and that the fresh session repairs the
+record. One that handed its task over already is told so, and to stop. A task that ended and
+whose cleanup ran already (the board's server cleans a landed task by itself, and wakes a live
+session of it after) gets no hand-over: the session is told to close its own pane and stop. The
+task's files are read only here, on the refusal's path (`app/sessions/guarded.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -51,6 +52,11 @@ STEPS = (
     "SHA`; `none` when this session changed no file. 4. Run `lem session next {slug} "
     "--update`; when it refuses, do what its fix says, then run it again. 5. Run `{close}` in "
     "the background, say the `say` of step 4 in one line, and stop."
+)
+UNREAD = (
+    " This Lem cannot read the record of {slug}: `lem task show {slug}` refuses with "
+    "`record-unread`, which is no stop here, so under `## Open` write the spans this session "
+    "knows of from its own work; the fresh session repairs the record."
 )
 CLOSE_ENDED = "lem session close {slug} --session {pane} --why ended --when-unselected"
 DONE = (
@@ -123,8 +129,16 @@ def fix(start: Path, slug: str, environ: Mapping[str, str]) -> str:
     )
     if found is not None and found.carried_by is not None:
         return GONE.format(slug=slug, carrier=found.carried_by, close=close)
-    phase = found.phase if found is not None and found.phase else "PHASE"
+    if found is None:
+        return steps_of(slug, "PHASE", close, unread=False)
+    return steps_of(slug, found.phase or "PHASE", close, unread=found.unread)
+
+
+def steps_of(slug: str, phase: str, close: str, *, unread: bool) -> str:
+    """The steps of the hand-over in the phase `phase`, and the word on a record that this
+    release cannot read when `unread`."""
     then = NEXT_LAND if phase == LAND else NEXT_STEP
-    return STEPS.format(
+    steps = STEPS.format(
         slug=slug, phase=phase, next=then.format(slug=slug), close=close
     )
+    return steps + UNREAD.format(slug=slug) if unread else steps

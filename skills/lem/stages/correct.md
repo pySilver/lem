@@ -128,9 +128,8 @@ line again to match.
 ## drop
 
 A task that is not wanted, at any point before its landing, and one of his two answers to a
-breaker. A task the release stop blocked (its first `lem` command printed the message that it began
-two releases back) drops at any status, `open` too: the line that tells him it is dropped names its
-pull request, which stays open on GitHub for him to close. Drop it with his reason in one line:
+breaker. An `open` task drops too: the line that tells him it is dropped names its pull request,
+which stays open on GitHub for him to close. Drop it with his reason in one line:
 
 ```bash
 lem task move SLUG dropped --line "HIS REASON"
@@ -154,8 +153,7 @@ ref that keeps them and how the owner keeps one; with no base to read, it names 
 why. The line that tells him the task is dropped names each such item, so that an item the task
 filed does not go with it unseen. Its task
 directory stays, `handoff.md` and each breaker's document (`breaker-N.md`) with it, so that `/lem resume SLUG` opens a new task
-from them and from the branch (`stages/park.md`), and for a task the release stop blocked a new
-request from its notes and its branch; say so in the line that tells him it is dropped. A task queued after this one does not
+from them and from the branch (`stages/park.md`); say so in the line that tells him it is dropped. A task queued after this one does not
 start: it stays `queued` for his word (step 7 of "The request", `stages/new.md`), but an autonomous
 one, whose session decides with no word of his, as that step says. The same line
 that tells him this one is dropped names each such task as one that waits for his word, "start
