@@ -48,11 +48,13 @@ the personas' own words and the grilling in closed folds. A line, the fast track
 criterion, holds the criteria and the bare question; a page holds the standard track's set. In a
 talk it waits in the session alone, with no copy attached; otherwise it goes to the Inbox with a
 copy of the criteria attached. `--cards FILE` is the session's cards, Markdown with no `:::`
-line: each card a `### Criterion N: DOUBT` or `### Obstacle K: PLACE` section with a
-`Lem's read:` line, 80 words at most, and the text outside the cards 150 at most. A read of this
-text that flagged or split a criterion refuses the ask without its card, and so does an obstacle
-of a grilling of this text. His answer is recorded by `lem criteria approve` or `change --typed`
-with `--question`.
+line: each card a `### Criterion N: DOUBT` or `### Obstacle K: PLACE stops criterion N` section
+with a `Lem's read:` line, 80 words at most, and the text outside the cards 150 at most; one line
+`Code check: Reachable as written` or `Code check: One obstacle stops criterion N: PLACE`; and a
+`## Left out / taken as given` list. A read of this text that flagged or split a criterion
+refuses the ask without its card; a grilling of this text refuses it without the code check's
+line, and without a card for each obstacle that line names. His answer is recorded by
+`lem criteria approve` or `change --typed` with `--question`.
 
 In a task that runs without the owner (the key `--auto` or the night opened it, or it went alone
 by his word on the release before), the ask is refused, and nothing is sent or written: the
@@ -147,7 +149,7 @@ COMMAND = click.Command(
             ["--cards"],
             help=(
                 "with --criteria: the session's cards, one for each criterion the personas "
-                "doubt and each obstacle the code check found"
+                "doubt and each obstacle the code check's line names, with that line"
             ),
         ),
         click.Option(

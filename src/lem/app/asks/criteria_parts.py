@@ -2,14 +2,15 @@
 FILE`, read and checked as an ask's file is, before anything is written. The other parts of the
 page are `criteria_folds.py`'s.
 
-The cards file opens no block of the Inbox (a `:::` line), leaves no code fence open, and names
-only pictures that are there; each picture is then named by its absolute path, so that the ask's
-stored file copies it as it copies one of `criteria.md`. Its cards have their form and their
-limits (`model/asks/criteria_cards.py`), and the ask needs a card for each criterion the newest
-read of this text doubts and for each obstacle of a grilling of this text
-(`model/asks/criteria_needs.py`), unless the criteria are the fast track's one criterion, a line,
-which takes no card (criterion 11 of the plan, `criteria_draft.page_of`). Every fault refuses the
-ask before anything is written. The parts are checked for a fence left open as the criteria are,
+The cards file opens no block of the Inbox (a `:::` line), leaves no code fence open, and names only
+pictures that are there; each picture is then named by its absolute path, so that the ask's stored
+file copies it as it copies one of `criteria.md`. Its cards have their form and their limits
+(`model/asks/criteria_cards.py`), and the ask needs a card for each criterion the newest read of
+this text doubts (`model/asks/criteria_needs.py`); while a grilling read this text and a reader of
+it did not fail, it needs the code check's line, and an obstacle card for each obstacle that line
+names (`model/asks/verdict_needs.py`); unless the criteria are the fast track's one criterion, a
+line, which takes no card (criterion 11 of the plan, `criteria_draft.page_of`). Every fault refuses
+the ask before anything is written. The parts are checked for a fence left open as the criteria are,
 since a fence that never closes would cover what comes after it.
 """
 
@@ -18,7 +19,13 @@ from typing import TYPE_CHECKING
 from lem.app.asks import stored
 from lem.app.criteria import grilled, stopped, texts
 from lem.kernel.errors import Refusal
-from lem.model.asks import cards_checked, criteria_needs, criteria_text, pictures
+from lem.model.asks import (
+    cards_checked,
+    code_grilled,
+    criteria_needs,
+    criteria_text,
+    pictures,
+)
 from lem.model.criteria import digest, inbox_fences
 from lem.model.criteria.read import sheet_of
 from lem.model.criteria.unblocked import unblocked
@@ -78,16 +85,15 @@ def moved_of(text: str, path: Path) -> str:
     return pictures.moved(text, named)
 
 
-def places_of(here: Here, task: Task) -> tuple[str, ...]:
-    """The places of the obstacles of the task's grilling while it is of the criteria the page
-    shows; none when the criteria changed after it, or with no grilling."""
+def grilled_of(here: Here, task: Task) -> code_grilled.Grilled:
+    """The task's grilling as the code check's line reads it: a check of the criteria the
+    page shows only while it read them (`code_grilled.py`)."""
     found = task.criteria.grilling
-    if found is None:
-        return ()
-    grilled_marks = (found.digest, found.load)
-    if grilled.marks_now(task, here.sheet) != grilled_marks:
-        return ()
-    return criteria_needs.places_of(found)
+    current = found is not None and grilled.marks_now(task, here.sheet) == (
+        found.digest,
+        found.load,
+    )
+    return code_grilled.grilled_of(found, current=current)
 
 
 def checked(here: Here, raw: bytes, path: Path | None) -> Cards | None:
@@ -101,7 +107,7 @@ def checked(here: Here, raw: bytes, path: Path | None) -> Cards | None:
     cards = cards_of(path)
     if criteria_text.kind_of(sheet_of(text, here.sheet.name).size) == "line":
         return cards
-    refusal = criteria_needs.refused(task, cards, places_of(here, task))
+    refusal = criteria_needs.refused(task, cards, grilled_of(here, task))
     if refusal is not None:
         raise refusal
     return cards
