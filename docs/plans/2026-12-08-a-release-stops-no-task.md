@@ -10,27 +10,33 @@ Size: full, because the change removes the release stop from about 30 commands, 
    1. The task export-notes opened on Lem 0.4.25, and its status is `building`.
    2. Lem 0.4.28 runs `lem task move export-notes ready --line "the report is written"`.
    3. The task is `ready`, and its record gets no hold `release`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_old_release.py::test_a_task_begun_two_releases_back_moves_and_gets_no_stop` in `tests/unit/task/test_old_release.py`
 2. A task that an earlier Lem stopped for its release runs on at its next command, and a task the owner dropped stays dropped.
    1. The task gift-note is `building` and holds `release`, which Lem 0.4.27 put on it.
    2. Lem 0.4.28 runs `lem task move gift-note ready --line "the report is written"`.
    3. The task is `ready` with no hold, and its journal has the line "the release stop is gone: the task runs on".
    4. The task card-titles was dropped under that stop; it stays dropped, and `/lem resume card-titles` still starts a new request from its notes and its branch.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_old_release.py::test_the_stop_of_an_older_lem_is_read_gone_and_the_next_move_writes_that` in `tests/unit/task/test_old_release.py`
 3. A command that cannot read a task's record refuses with what it could not read and the way on, and changes nothing.
    1. The record of export-notes holds `"mode": "together"`, a value that Lem 0.4.28 does not know.
    2. `lem task show export-notes` exits 1 with the code `record-unread`.
    3. Its why names the file, the release the task began on, and the place and the value: "Invalid enum value 'together' - at `$.task.mode`".
    4. Its fix names `lem task repair export-notes --file FILE --why WHY`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_unread_refusal.py::test_a_record_with_a_value_this_lem_does_not_know_refuses_and_changes_nothing` in `tests/unit/task/test_unread_refusal.py`
 4. The task's session brings a record that does not read to the current form with one command only when no value of it needs a guess about the owner's choices; the command keeps the old file in the task's folder, which git ignores, and logs what it changed, in plain words, as a decision that the pull request lists.
    1. The record of export-notes is at revision 7 and does not read: its landing holds `"pushed": "57b1fc8"`, an abbreviated commit, and this Lem reads only a full commit id.
    2. The session reads the full id with `git rev-parse 57b1fc8` and writes `repair.json` with it, the release the task began on, and revision 7.
    3. `lem task repair export-notes --file repair.json --why "the landing's tip was an abbreviated commit; it is now the full id of the same commit"` writes revision 8.
    4. The old file is `task.json.unread-7` in the task's folder, and `lem decisions list export-notes` shows the repair with its why.
    5. The command refuses a file that does not read, one that names another task, another release or another revision, and a record that reads already; each refusal writes nothing.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_unread_record.py::test_the_repair_writes_the_next_revision_and_keeps_the_old_body tests/unit/task/test_unread_record.py::test_a_file_that_does_not_apply_is_refused_and_writes_nothing tests/unit/task/test_unread_record.py::test_a_file_that_does_not_read_and_a_record_that_reads_are_refused` in `tests/unit/task/test_unread_record.py`
 5. When the session cannot bring the record to the current form without a guess about the owner's choices, it writes what it could read and rebuilds what the branch still holds (the plan's criteria), holds the task blocked with a line that names what is lost, and the owner sees it among the tasks that wait for him; he confirms or helps in the task's session, or drops it.
    1. The record of export-notes ends in the middle of its criteria: their approval, its decisions and its journal are gone.
    2. The session writes the record with what it could read, takes the criteria's text from the plan on the task's branch, and runs `lem task repair export-notes --file repair.json --why "the file ends in the middle of the criteria" --blocked "the approval of the criteria, the decisions and the journal are gone; the criteria's text is rebuilt from the plan"`.
    3. The task is held `blocked` with that line, and "Waits for you" shows it with the fix "the owner confirms or helps in the task's session, or drops it".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_unread_record.py::test_a_record_cut_in_its_criteria_is_rebuilt_and_waits_for_the_owner tests/unit/task/test_unread_record.py::test_the_repairs_block_refuses_every_move_but_a_drop_until_his_go_on tests/unit/task/test_unread_record.py::test_the_release_before_reads_a_repairs_block_as_one_with_no_seat` in `tests/unit/task/test_unread_record.py`
 6. The rulings list holds the owner's ruling of 2026-12-08, "The task runs on", with his words, in place of the part of the old bullet that stopped a task; no text of Lem says that a task begun two releases back stops; and the docs page on updates says that open tasks keep going after an update, and what the owner sees when Lem cannot read a task.
+   - no test: the rulings bullet, the stage texts and the docs page are sentences of documents; the guide tests of tests/unit/guides hold their form
 
 ## How it works
 
