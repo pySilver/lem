@@ -7,18 +7,28 @@ careful: yes, because the criteria's page is where the owner's yes is recorded a
 Size: full, because the criteria's page, the answer it records, the form of every page a task's session asks, and the stage texts that write them all change.
 
 1. The criteria's page shows the explainer first and the criteria after it in one review, and his one Approve is his yes to the criteria.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_explainer_asks.py` in `tests/unit/asks/test_explainer_asks.py`
 2. His answer on that review is recorded as on today's page of one document, bound to the bytes of `criteria.md` it showed:
    1. He opens the review of `gift-note-in-export` and presses Approve with no note: the record holds his yes to those bytes.
    2. He writes "also cover empty rows" on criterion 2 and presses No: the record holds his No with that note, and no approval.
    3. He writes "why 60?" on the explainer and presses Approve: Lem reads it as a note on the criteria, by the rule of today's page.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/asks/test_criteria_review_answer.py` in `tests/unit/asks/test_criteria_review_answer.py`
 3. When the explainer of the criteria is missing as the page opens, no page opens, and the session says which file is missing: he never sees a criteria page with the text alone.
+   - no test: it reaches "A change bends a ruling of the owner" (the explainer at each approval), but the base already does it, so no test can fail there: app/asks/page_start.py, checked, runs app/asks/explainer_checks.py, opens, on each path that opens a page, and test_criterion_1_a_page_whose_explainer_is_gone_does_not_open in tests/unit/asks/test_explainer_asks.py holds that refusal.
 4. A choice question on a page of a task's session (the interview, the criteria's doubts and obstacles, a question after his yes) holds in the message itself its context in a few lines, a story of one run in numbered steps with real names and values, each option with its pros and cons, and Lem's pick with why: "Where does the export put the gift note?" shows order 1042 in four steps and the pros and cons of "after the notes" and "last column".
+   - no test: the form of a choice question decides what the owner reads on a page, not whether he is asked, where, or what is recorded, so it reaches no topic; its stage-text part has its test in a real task.
 5. A choice that changes the steps of a run carries a flowchart above all folds, and a choice whose result he sees carries a sketch marked 'Sketch, not the product': the gift note question shows the CSV header of each option with made-up data, and no flowchart.
+   - no test: only stage texts change; no code checks a flowchart or a sketch, and a stage text's test is a real task.
 6. A question he answers with a bare yes or no, or by typing a value, stays one line in the terminal with none of these parts: "Fast track? (y/n)" shows no context, no story and no chart.
+   - no test: the base has no form check, so a bare Yes and No or a typed value passes there too and no case can fail on the base; the fixtures with a bare Yes and No run through the new check on the branch.
 7. A page with a choice question that has no context, no numbered story, or no pros and cons for an option never reaches him: the session gets 'question 2: no pros and cons', adds the missing part and sends the page again.
+   - no test: a block that lacks a part is refused before anything is written or sent, and no decision is taken for the owner and no record changes, so it reaches no topic; the fixtures INTERVIEW_ASK and TWO_ASK of tests/unit/asks/world.py go through the check in each case that puts them.
 8. A page holds at most 100 words for its head and 120 for each question outside closed folds (unmeasured estimates): a page of three questions holds up to 460 words, and a question of 150 words goes back to the session with its number, and the session shortens it before he sees the page.
+   - no test: the budget sets how many words a page holds, no ruling sets it, and a page over budget is refused before any write, so it reaches no topic; the fixtures go through the count in each case that puts them.
 9. The board's messages (a stop of a task, the stop of a review, a merge call) read the same after this change as before it.
+   - no test: no code of the board's messages changes; the change keeps their behavior, and the suite holds it.
 10. When Lem updates during a task, a criteria page or an interview page from the old version still opens, Lem records the owner's answer, and Lem does not ask a question again.
+   - no test: it reaches the two-release rule, but each of its checks holds on the base by its nature: no record changes its form (decision 6), the form check runs only at the put, and a criteria ask with no explainer opens one document; the one-document twins of criterion 2's case read as today.
 
 ## How it works
 
