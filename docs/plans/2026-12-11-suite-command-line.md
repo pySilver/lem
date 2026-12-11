@@ -122,10 +122,11 @@ The rules of every task:
      (C203's "never exits 0",
      tests first for task 2: these three cases, with the ids `C203-returned-refusal`,
      `C203-returned-fault` and `C203-returned-not-ok` that criterion 1's test line names, are
-     red on the base); `lem version` prints one
+     red on the base); `lem version` exits 0, writes nothing on standard error, and prints one
      JSON object whose keys are `root`, `version` and `commit`, with no `ok`, `result` or
      `refusal` (C204; break: `src/lem/cli/version.py::shown` prints the same fields in an
-     `Envelope`).
+     `Envelope`; a second break: `shown` ends with `Exit(1)`, since the first line of a task
+     session's brief stops the agent when `lem version` fails, `src/lem/app/sessions/brief.py::FIRST`).
    - X038, `tests/unit/cli/test_agent_commands.py`: each `lem` line of `skills/**/*.md` and
      `agents/*.md` parses against the tree. Break: a verb's name changed in one `lem` line of a
      stage file. A line the test finds wrong on the branch today is a defect of that text: the
