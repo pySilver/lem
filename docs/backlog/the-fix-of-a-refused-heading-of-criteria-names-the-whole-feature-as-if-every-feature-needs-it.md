@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/model/criteria/headings.py:FIX
 added: 2026-12-11
 ---
@@ -13,5 +13,3 @@ split` takes a feature whose every criterion belongs to a part, with no `### The
 heading (`model/task/parts.py`, whose `FORM` says "when there is one"), so this fix reads as if
 that heading were required. A lead that follows it adds a heading the split does not need. Seen by
 the polish pass of lem-proposes-the-split (2026-12-11).
-
-Decided against: only an agent reads the fix, and a heading the owner did not approve is refused by the split with the criterion it moved
