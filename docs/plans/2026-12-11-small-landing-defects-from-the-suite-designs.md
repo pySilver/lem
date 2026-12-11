@@ -53,3 +53,43 @@ Tasks 2 to 6 share no file, and run beside each other; task 1 runs alone first, 
 ## Not verified
 
 - A real repository with origin's branch and a task here holding it is a unit case with a fake git, not a journey: the rule takes the facts (the tasks, the local heads, origin's heads) and gives the refusal.
+
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: codex, GPT 6.2 Sol, effort high (its pane's status line; the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`). Another family than the defender's.
+- Defender: claude, Opus 5.5, effort high (its pane's status line).
+
+Seven turns, within the bound of 4 × 10 + 2. The turns are in `talk-turns.md` in the task's folder.
+
+The list, as the reviewer numbered it:
+
+1. **Does the open's check protect the first use of the branch?** A design choice. The repair (40c1a9610, 5a2f2b2bc) made the cut take only a local head that the task's record names. The reviewer held it twice: `heads.cut` reads the head before its fetch, and `Branches.worktree_add` (`src/lem/adapters/git_cli_acts.py`) reads it again after it, so a head the developer makes during the fetch (up to `TIMEOUT`, 300 seconds, in `src/lem/adapters/git_cli_shell.py`, a code limit, not measured) is taken. The defender's position: the window is one fetch and needs that exact name, so the input is not realistic. Both agree that `test_a_branch_the_checkout_has_is_taken_as_it_is_with_no_fetch` at 2b0b24b0c asserts the defect itself, so the plan's sentence that it "still holds" is wrong. The ladder takes it (step 5).
+2. **Where does the owner see a failed run on a green pull request?** Open: what a person of the project sees. The reviewer: `pr_head.verdict` and `marks.verdict` keep the old proposal's status. The defender: the gate makes the new round due at once, and the words change at that round's proposal. The ladder takes it (step 5).
+3. **Does a failed branch exit block a positive verdict?** A design choice. The repair (a859b22e7) moved the gate to `checks.holds`, a failed run on record on the checked tip making the checks due, at the cause. The reviewer held it twice: a later run on the same tip can exit 0 while it prints a skip, and the old verdict's digest (`green_proof.evidence`) is the same, so green comes back with no review of that output, against step 7 of `skills/lem/prompts/review.md`. The defender's position: on the same tip the review on record judged the same five parts of the evidence. The ladder takes it (step 5).
+4. **Can one edit to `merge.due` cover the wait and keep the merge refusal?** A design choice. The repair (1c3c70e7f) put the front first in `merge.due` and admitted the merge verb beside its wait. The reviewer held it: the front first also replaces the `gap` step of a task behind the front, and `lem land gap` is not admitted beside the wait. The defender did not refute it. The ladder takes it (step 5).
+5. **Which records govern a refusal after the fetch?** Settled by a repair (ce779e722): outside the lock `taken.checked` only fetches; under the claim lock the open tasks refuse first, then origin, then a local branch. Cite `src/lem/app/tasks/open.py`, `created`. Settled by the two, not checked by the review.
+6. **Can an older run replace the failed run?** Settled by a refutation: `checks_red_places.ready` refuses a second run while one holds the lock, and `checks_criteria.red` writes right after the lock's release, so the later run would have to run both sides whole in that window. The reviewer accepted the cost for this plan. Settled by the two, not checked by the review.
+7. **What identifies one persona in one family?** Settled by a repair (ed9ed53c7): the label split at its last comma, each part trimmed, with no regard to case. Cite `src/lem/model/decisions/log.py`, `checked`. Settled by the two, not checked by the review.
+8. **When does a task hold a branch it has yet to create?** Settled by a repair (eb5212c1a): the record's branch, else `TYPE/SLUG` of its type, else every `TYPE/SLUG`. Cite `src/lem/app/tasks/where.py`, `named`. Settled by the two, not checked by the review.
+9. **Does task 4's test prove the positive path?** Settled by a repair (94f987bdd): one case, both halves. Settled by the two, not checked by the review.
+10. **Does test-first apply to the docstring?** Settled by a repair (8c50037e8): task 6 has no test. Settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- The cut's refusal of a local head that the record does not name (question 1). It sits on the decision "A branch is Lem's when a task's record names it", which rests on existing code (`worktree.made`, `opening.fresh`, `resume_claim`). The reviewer's word: at the cause, and then held as a design choice.
+- No other repair added a guard, a lock, a flag or a retry: questions 3, 4, 5, 7 and 8 changed where an existing rule reads, which the reviewer called at the cause.
+
+Questions raised after the first turn: none. Additions refused as unpriced: none (question 6's guard was not added, its input not realistic).
+
+Decision 1 of the plan (the check of a taken branch) was named by questions 1 and 5.
+
+What changed in the plan, by question and by task:
+
+- Task 1: what an open task holds (8); origin's refusal under the claim lock after the open tasks (5); the cut's refusal and the decision "A branch is Lem's when a task's record names it" (1).
+- Task 2: the gate moved from `green_proof` to `checks.holds` (3).
+- Task 3: the identity of a vote (7).
+- Task 4: one case for both halves (9).
+- Task 5: the front first in `merge.due`, the merge verb admitted beside it (4).
+- Task 6 and the Tasks' first line: no test for the docstring (10).
