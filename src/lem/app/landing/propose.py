@@ -2,7 +2,8 @@
 (`landing.md` C, row 7; E, "Push recorded first"; `stages/land.md` step 6).
 
 The gates come first, each a refusal before anything is written or pushed, then Jev's one read
-of each finding called under the bar, which may stop the step once; then the text is
+of each finding called under the bar, which may stop the step once, then the refusal of a body
+over GitHub's limit (`pr_size.py`); then the text is
 published at a path of its own, the push carries a lease on Lem's last push and is recorded
 before the forge's call, and the forge's pull request is the task's own, edited, or a new one.
 A run cut off anywhere finds what it did in git and on the forge. A feature's text lists its
@@ -29,6 +30,7 @@ from lem.app.landing import (
     propose_seen,
     step,
 )
+from lem.app.landing.pr_size import over, refusal
 from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
 from lem.kernel.errors import Refusal
 from lem.model.landing import feature_said, propose
@@ -61,11 +63,10 @@ def written(
         raise proposal
     proposal, facts, record = propose_marks.marked(context, proposal, facts)
     record = merge_mark.autonomous(record, context.world.now)
-    return (
-        proposal,
-        pr_text.body(record, proposal, facts),
-        with_record(context, record=record),
-    )
+    body = pr_text.body(record, proposal, facts)
+    if over(body):
+        raise refusal(record.task.slug, body, pr_text.parts(record, proposal, facts))
+    return proposal, body, with_record(context, record=record)
 
 
 def published(context: Context, text: str) -> str:

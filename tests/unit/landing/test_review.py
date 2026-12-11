@@ -967,17 +967,28 @@ def test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused()
     uncounted = refused_of(
         review.decide(fresh(), world(), said(lowered=(found,)), FACTS)
     )
-    assert (uncounted.code, uncounted.why, uncounted.fix) == snapshot(
-        (
-            "bar",
-            "the record does not hold the reason of 1 lowered bar(s) and counts 0 must-fix: each reason that does not hold is a must-fix",
-            "count each lowered bar whose reason does not hold in `must_fix`, list it in `must`, and name it in review-N.md as a must-fix with its file and line",
-        )
-    )
+    assert uncounted.code == "bar"
     counted = review.decide(
         fresh(), world(), said(lowered=(found,), must_fix=1, must=(SKIP,)), FACTS
     )
     assert isinstance(counted, Reviewed)
+    # one must-fix for each file whose lowered bars it does not hold, not one for each bar:
+    # three bars not held in two files (criterion 4 of
+    # docs/plans/2026-12-11-lowered-bars-listed-by-file.md)
+    dates, refunds = "tests/unit/test_dates.py", "tests/unit/test_refunds.py"
+    three = (
+        replace(found, name=dates, line=None, what="`test_a` deleted"),
+        replace(found, name=dates, line=None, what="`test_b` deleted"),
+        replace(found, name=refunds, line=None, what="`test_c` deleted"),
+    )
+    per_file = tuple(
+        Must(where=one, title=f"lowered bar in {one}", what="its tests still have work")
+        for one in (dates, refunds)
+    )
+    two = said(lowered=three, must_fix=2, must=per_file)
+    assert isinstance(review.decide(fresh(), world(), two, FACTS), Reviewed)
+    one = said(lowered=three, must_fix=1, must=per_file[:1])
+    assert code_of(review.decide(fresh(), world(), one, FACTS)) == "bar"
     reasoned = said(
         lowered=(replace(found, holds=True, reason="the gateway tests it"),)
     )

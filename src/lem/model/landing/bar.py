@@ -12,8 +12,17 @@ file, what it is and the review's sentence. With no answered review there is no 
 request is not green for that (`green_review.py`). The newest answered review gives the list, a
 read of a conflict's resolution too, whose prompt asks it for the list of the whole change, as
 it asks it for each test of the proof (`green_proof.py`); a read of a resolution comes only
-after a review that left no must-fix (`review_due.resolution_due`), and a reason the review
-does not hold is a must-fix (`review_form.bar_refused`).
+after a review that left no must-fix (`review_due.resolution_due`), and a file with a reason the
+review does not hold is a must-fix (`review_form.bar_refused`).
+
+The review lists one entry for each place it lowers the bar, one for each deleted test, each
+with its own verdict; Lem puts the entries of one file together (`grouped`), so that the pull
+request names each file once, with the count of its entries, however many tests it lost
+(`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`). A file holds only when the review
+holds the reason of each of its entries. The keys of green stay one for each entry not held, as
+Lem 0.4.28 writes them, so that each approval of the owner keeps its keys; the first key of a
+file carries the file's words, and the others none, so that the head names the file once. A
+file of one entry keeps the words of that release.
 
 A review says that it judged the bar (`Reviewed.bar_listed`). A review of Lem 0.4.17 does not:
 its list held only the files its checks found, and an empty list there says nothing. While the
@@ -28,10 +37,11 @@ import msgspec
 
 from lem.model.landing import green_reason, green_words
 from lem.records.base import Frozen
+from lem.records.landing.review import Named
 
 if TYPE_CHECKING:
     from lem.records.landing.record import Landing
-    from lem.records.landing.review import Named, Reviewed
+    from lem.records.landing.review import Reviewed
 
 # A text of one line with a word in it: the one pattern of a line of a review's record.
 type Line = Annotated[str, msgspec.Meta(pattern=r"^[^\n]*\S[^\n]*$")]
@@ -71,27 +81,106 @@ def listed(landing: Landing) -> tuple[Named, ...] | None:
     return review.lowered
 
 
+class Group(Frozen, frozen=True, kw_only=True):
+    """The lowered bars of one file: its path, and each entry the review lists for it, in the
+    review's order."""
+
+    name: str
+    entries: tuple[Named, ...]
+
+    @property
+    def count(self) -> int:
+        """How many lowered bars the file has."""
+        return len(self.entries)
+
+    @property
+    def rejected(self) -> tuple[Named, ...]:
+        """Each entry whose reason the review does not hold: one it judged false, and one it
+        gave no verdict on."""
+        return tuple(one for one in self.entries if one.holds is not True)
+
+    @property
+    def holds(self) -> bool:
+        """Whether the review holds the reason of each entry of the file."""
+        return not self.rejected
+
+    @property
+    def shown(self) -> Named:
+        """The entry the file's line and reason show: its first not held, else its first."""
+        return (*self.rejected, *self.entries)[0]
+
+
+def grouped(lowered: tuple[Named, ...]) -> tuple[Group, ...]:
+    """The entries of `lowered` put together by file, each file where its first entry is."""
+    files: dict[str, list[Named]] = {}
+    for one in lowered:
+        files.setdefault(one.name, []).append(one)
+    return tuple(
+        Group(name=name, entries=tuple(entries)) for name, entries in files.items()
+    )
+
+
+def counted(group: Group) -> str:
+    """How many lowered bars a file has and, for more than one, how many of their reasons the
+    review does not hold ("not held"), or that it holds each ("all held")."""
+    if group.count == 1:
+        return "1 lowered bar"
+    rejected = len(group.rejected)
+    held = f"{rejected} not held" if rejected else "all held"
+    return f"{group.count} lowered bars, {held}"
+
+
 def words(lowered: Named) -> str:
     """A lowered bar as a reason: the file and what it is, the builder's reason with one full
-    stop after it, and the review's sentence."""
-    builder = green_words.reason(lowered.reason or NO_REASON)
+    stop after it, and the review's sentence. The words of a file of one entry."""
     where = f"`{lowered.name}` ({lowered.what})"
-    return f"the bar is lower in {where}. The builder: {builder}. The review: {lowered.why}"
+    return f"the bar is lower in {where}. {said(lowered)}"
 
 
-def reason(lowered: Named) -> green_reason.Reason:
-    """A lowered bar as a reason, keyed by its file and what it is, so that the same bar keeps
-    the owner's approval and a new one holds it."""
+def said(lowered: Named) -> str:
+    """The builder's reason for a lowered bar, with one full stop after it, and the review's
+    sentence on it."""
+    builder = green_words.reason(lowered.reason or NO_REASON)
+    return f"The builder: {builder}. The review: {lowered.why}"
+
+
+def file_words(group: Group) -> str:
+    """The reason of a file whose lowered bars the review does not all hold: the words of its
+    one entry, or, for more than one, the file with its counts alone, since the body's line
+    of the file carries the builder's reason and the review's sentence: so a body of 168 files
+    with 1,667 lowered bars, none held, stays under GitHub's limit
+    (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, criterion 5)."""
+    if group.count == 1:
+        return words(group.entries[0])
+    return f"the bar is lower in `{group.name}` ({counted(group)})"
+
+
+def reason(lowered: Named, text: str | None) -> green_reason.Reason:
+    """A lowered bar as a reason in the words `text`, keyed by its file and what it is, so
+    that the same bar keeps the owner's approval and a new one holds it."""
     facts = (lowered.name, lowered.what)
-    return green_reason.made("lowered", words(lowered), lowered.name, facts=facts)
+    return green_reason.made("lowered", text, lowered.name, facts=facts)
+
+
+def file_reasons(group: Group) -> tuple[green_reason.Reason, ...]:
+    """The reason of each entry of a file that the review does not hold: the first carries
+    the file's words, and the others none, so that the head names the file once."""
+    rejected = group.rejected
+    if not rejected:
+        return ()
+    first, *others = rejected
+    head = reason(first, file_words(group))
+    return (head, *(reason(one, None) for one in others))
 
 
 def reasons(landing: Landing) -> tuple[green_reason.Reason, ...]:
-    """The reason of each lowered bar whose reason the newest answered review does not hold;
-    or the one reason that it did not judge the bar."""
+    """The reason of each lowered bar whose reason the newest answered review does not hold,
+    file by file; or the one reason that it did not judge the bar."""
     review = newest(landing)
     if review is None:
         return ()
     if not review.bar_listed:
         return (green_reason.made("lowered", UNJUDGED),)
-    return tuple(reason(one) for one in review.lowered if one.holds is not True)
+    return tuple(
+        found for group in grouped(review.lowered) for found in file_reasons(group)
+    )

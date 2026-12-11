@@ -8,6 +8,7 @@ import msgspec
 import pytest
 from msgspec.structs import replace
 
+from lem.app.landing import pr_checks
 from lem.model.criteria import contract
 from lem.model.landing import (
     careful,
@@ -23,6 +24,7 @@ from lem.records.approvals import Silent
 from lem.records.decisions import Answered
 from lem.records.landing.checks import CriterionCheck, Outcome
 from lem.records.landing.propose import Proposed, Standing
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Named
 from lem.records.task import Shape
 from lem.records.work import Plan
@@ -382,9 +384,18 @@ def test_a_lowered_bar_is_not_green_unless_the_review_holds_its_reason() -> None
     for track in (small(), full()):
         kept = replace(review, lowered=(held,))
         assert not green.reasons(with_landing(track, reviews=(kept,)), ())
+        # a file with one reason held and one not is one reason at the head, which names
+        # the file; the body's line of the file carries the sentence of the one not held
         both = replace(review, lowered=(held, lowered))
-        [one] = green.reasons(with_landing(track, reviews=(both,)), ())
-        assert one.endswith("The review: the flag still ships in 2.1.")
+        mixed = with_landing(track, reviews=(both,))
+        [one] = green.reasons(mixed, ())
+        assert "`tests/t.py`" in one
+        [line] = [
+            each
+            for each in pr_checks.lowered_lines(mixed.landing or Landing())
+            if "tests/t.py" in each
+        ]
+        assert line.endswith("the flag still ships in 2.1.")
     red = green.reasons(
         with_landing(small(), checked=replace(CHECKED, outcome="red")), ()
     )

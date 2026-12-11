@@ -31,7 +31,8 @@ BAR_FIX = (
     'or "bar": []; give "proof" in the same answer, one verdict for each entry of `proof` in '
     "the brief, [] when it has none"
 )
-# A reason held with no reason found, and lowered bars not held that the must-fix leave out.
+# A reason held with no reason found, and files of lowered bars not held that the must-fix
+# leave out.
 HELD_BARE = (
     "the record holds a reason that the builder did not give: {0} has `holds` true and no "
     "`reason`; with no reason found, a lowered bar does not hold"
@@ -40,12 +41,14 @@ HELD_FIX = (
     'write the reason the builder gave in `reason`, or "holds": false, a must-fix'
 )
 UNCOUNTED = (
-    "the record does not hold the reason of {0} lowered bar(s) and counts {1} must-fix: each "
-    "reason that does not hold is a must-fix"
+    "the record does not hold the reason of a lowered bar in {0} file(s) and counts {1} "
+    "must-fix: each file with a lowered bar whose reason does not hold is one must-fix, "
+    "however many lowered bars the file has"
 )
 UNCOUNTED_FIX = (
-    "count each lowered bar whose reason does not hold in `must_fix`, list it in `must`, and "
-    "name it in review-N.md as a must-fix with its file and line"
+    "count one must-fix in `must_fix` for each file with a lowered bar whose reason does not "
+    'hold, list it in `must` with the file as `where` and the title "lowered bar in FILE", '
+    "and name it in review-N.md as a must-fix with each of its lowered bars not held"
 )
 KIND_SAYS = (
     ("read", "one read"),
@@ -168,8 +171,9 @@ def names_refused(said: Said) -> Refusal | None:
 
 def bar_refused(said: Said, slug: str) -> Refusal | None:
     """Why an answered review's list of the lowered bars is not one to take: none given, a
-    reason held that nobody gave, or fewer must-fix than the reasons it does not hold, so that
-    no later read of a resolution alone can drop a bar it did not hold
+    reason held that nobody gave, or fewer must-fix than the files with a reason it does not
+    hold (one must-fix for each such file, however many of its tests it lists), so that no
+    later read of a resolution alone can drop a bar it did not hold
     (`review_due.resolution_due` waits for a review with no must-fix). None for a silent
     attempt, which judges nothing."""
     if not said.answered:
@@ -180,7 +184,7 @@ def bar_refused(said: Said, slug: str) -> Refusal | None:
     bare = [one.name for one in held if one.reason is None]
     if bare:
         return Refusal("bar", HELD_BARE.format(", ".join(bare)), HELD_FIX)
-    rejected = sum(not one.holds for one in said.lowered)
+    rejected = len({one.name for one in said.lowered if not one.holds})
     if said.must_fix >= rejected:
         return None
     return Refusal("bar", UNCOUNTED.format(rejected, said.must_fix), UNCOUNTED_FIX)

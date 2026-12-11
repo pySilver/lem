@@ -352,7 +352,8 @@ turns true, say its `say` once.
    so in the line after green or not green, with each reason, and its checks hold the careful call
    with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
-   `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
+   `criteria-silent`, `own-item`, `teammate`, `size`): read `stages/land-repair.md` now and follow
+   it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
    standing word for this push and this pull request (`SKILL.md`, "The pull request is no step to
