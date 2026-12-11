@@ -5,8 +5,8 @@ task's context (`main.run`, `versions.behind`).
 Each case writes the two manifests in `tmp_path`; the cases of `main.run` stand in
 `versions.app_root` for the app's folder, and the cases of `versions.behind` name both folders.
 A line is checked by what it must carry, never by its words: the folder of the half behind and
-its update command, and neither of the other half, so that a line that names the wrong half
-goes red."""
+its update command, or the manifest of the damaged half and what its fix installs again, and
+neither of the other half, so that a line that names the wrong half goes red."""
 
 import json
 from typing import TYPE_CHECKING
@@ -41,6 +41,12 @@ def version(number: str) -> str:
 UPDATES = {
     "plugin": "claude plugin update lem@lem",
     "app": "brew upgrade pySilver/tap/lem",
+}
+# What each half's fix installs again when its manifest does not read, which the line that
+# names it damaged carries: the pairing of a half and its fix, held here and not by the app.
+INSTALLS = {
+    "plugin": "Lem's plugin again",
+    "app": "Lem again",
 }
 
 
@@ -148,9 +154,7 @@ def test_a_manifest_that_does_not_read_names_its_half_and_the_install_again(
     folders = {"plugin": plugin, "app": app}
     line = versions.behind(str(plugin), str(app))
     assert line is not None
-    # the damaged half's manifest by its path, and that half's fix by the app's table of fixes
-    fixes = dict(versions.AGAIN)
     assert str(folders[damaged] / versions.MANIFEST) in line, line
     assert str(folders[whole] / versions.MANIFEST) not in line, line
-    assert fixes[damaged] in line, line
-    assert fixes[whole] not in line, line
+    assert INSTALLS[damaged] in line, line
+    assert INSTALLS[whole] not in line, line
