@@ -14,7 +14,8 @@ in another thread or answers another message, and its refusal names which.
 from typing import TYPE_CHECKING, TypeGuard
 
 from lem.kernel.errors import Refusal
-from lem.model.owner.sentences import folded
+from lem.model.asks import criteria_rule, feedback
+from lem.model.owner.sentences import folded, sentence_of
 from lem.records.owner_word import OwnerWord, shown
 
 if TYPE_CHECKING:
@@ -32,7 +33,13 @@ def replied_word(act: Act, reply: str, put: Put | None, port: Replies) -> OwnerW
     messages = {one.id: one for one in port.thread(put.thread_id).messages}
     said = his_reply(act, reply, messages.get(reply))
     sent = answers(put, messages.get(put.message_id), reply)
-    picked = choice(act, reply, sent)
+    if not sent:
+        raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
+    picked = (
+        criteria_note(act, said, sent, act.note)
+        if act.note is not None
+        else choice(act, reply, sent)
+    )
     return OwnerWord(
         source="reply",
         quote=picked,
@@ -90,8 +97,6 @@ def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
     """The option his answers `sent` pick that the act carries out: the act's own option, or
     with none named, his one answer. For an act that `reads` his words, a reply that picks no
     option proves the act's option as the session read it from his words."""
-    if not sent:
-        raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
     picks = tuple(pick for answer in sent for pick in picks_of(answer))
     wanted = act.pick
     if wanted is None:
@@ -103,6 +108,35 @@ def choice(act: Act, reply: str, sent: tuple[ThreadAnswer, ...]) -> str:
         return wanted
     listed = "; ".join(picks)
     raise refused(act, f"the owner's reply {reply} picks {listed!r}, not {wanted!r}")
+
+
+def criteria_note(
+    act: Act, said: ThreadMessage, sent: tuple[ThreadAnswer, ...], words: str
+) -> str:
+    """A No with the words the session records: his note on the question or in the reply, or
+    his bare No. A note that names a criterion can accompany any pick."""
+    notes = [
+        part
+        for answer in sent
+        for part in (answer.note, answer.other, answer.text)
+        if part
+    ]
+    picks = {label for answer in sent for label in answer.selected}
+    body = feedback.parts_of(said.body).rest
+    if body and body not in picks:
+        notes.append(body)
+    if any(folded(note) == folded(words) or sentence_of(note, words) for note in notes):
+        return words
+    if (
+        not notes
+        and picks == {criteria_rule.PICK_NO}
+        and words in {criteria_rule.BARE_NO, criteria_rule.PICK_NO}
+    ):
+        return words
+    raise refused(
+        act,
+        f"the owner's reply {said.id} does not give {words!r} as his No to the criteria",
+    )
 
 
 def picks_of(answer: ThreadAnswer) -> tuple[str, ...]:

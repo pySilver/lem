@@ -20,6 +20,8 @@ import shlex
 from functools import partial
 from typing import TYPE_CHECKING
 
+import pytest
+
 from lem.app.asks import explained, put, recorded
 from lem.app.decisions.writing import updated
 from lem.model.landing import merge_decided
@@ -32,6 +34,7 @@ from lem.records.holds import BreakerHold
 from unit.asks import pages, world
 from unit.asks.test_moved_ask import CELL, FORM
 from unit.landing.test_owner_word_proof import QUESTION as MERGE_QUESTION
+from unit.owner.test_owner_word_decisions import FULL
 from unit.owner.word_world import (
     AFTER,
     ASKED,
@@ -48,8 +51,6 @@ from unit.owner.word_world import (
 
 if TYPE_CHECKING:
     from pathlib import Path
-
-    import pytest
 
     from lem.records.asks import Receipt
 
@@ -214,6 +215,58 @@ def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision
     answer = answers.record().task.asks[-1].questions[0].answer
     assert answer is not None
     assert answer.words == "Yes"
+
+
+@pytest.mark.parametrize(
+    "pick, note, words, accepted",
+    (
+        ("Yes", None, "Drop the column.", False),
+        ("No", None, "Drop the column.", False),
+        ("No", None, "No, with no note", True),
+        ("Yes", "Drop the column.", "Drop the column.", True),
+    ),
+)
+def test_his_no_to_the_criteria_records_only_the_words_his_inbox_reply_gives(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    pick: str,
+    note: str | None,
+    words: str,
+    accepted: bool,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=False, text=FULL)
+    ask = world.past_criteria_ask(
+        made.checkout, made.inbox, world.criteria_named(made.checkout)
+    )
+    receipt = ask.receipt
+    assert receipt is not None and ask.criteria is not None
+    made.inbox.clock = receipt.at
+    change = (
+        "criteria",
+        "change",
+        SLUG,
+        "--typed",
+        "--words",
+        words,
+        "--question",
+        ask.criteria.question,
+        "--source",
+        "inbox",
+        "--reply",
+    )
+    answer = ThreadAnswer(selected=(pick,), note=note)
+    reply = made.inbox.owner_answers(
+        receipt.thread_id, {f"{receipt.message_id}/q-1": answer}, pick
+    )
+    said = made.run(capsys, *change, reply)
+    assert said["ok"] is accepted, said
+    if accepted:
+        recorded_no = made.record().task.questions[-1].answer
+        assert recorded_no is not None and recorded_no.note == words
+    else:
+        assert said["refusal"]["code"] == "owner-word-reply", said
+        assert words not in made.raw()
 
 
 HIS_WORDS = "only when the note is empty"

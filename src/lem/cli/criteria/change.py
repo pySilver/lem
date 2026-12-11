@@ -40,6 +40,7 @@ from typing import TYPE_CHECKING
 
 import click
 import msgspec
+from msgspec.structs import replace
 
 from lem.app.asks import inbox
 from lem.app.criteria import answer_no, change, typed
@@ -77,7 +78,9 @@ def heard(folder: Path, call: Call, words: str) -> None:
     sentence of a note he wrote on Lem's page; else the note `words` as a sentence he typed."""
     found = owner_asked.criteria_of(folder, call.slug, approves=False)
     if call.reply is not None:
-        owner_word.hear(folder, (None, call.reply), found.put)(found.act)
+        owner_word.hear(folder, (None, call.reply), found.put)(
+            replace(found.act, note=words)
+        )
         return
     if call.source == PAGE:
         page = found.paged(words)

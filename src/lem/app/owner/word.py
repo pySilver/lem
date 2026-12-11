@@ -63,6 +63,8 @@ class Act(Frozen, frozen=True, kw_only=True):
     what: str
     pick: str | None = None
     reads: bool = False
+    # The words a criteria change attributes to the owner in his Inbox reply.
+    note: str | None = None
 
 
 class Given(Frozen, frozen=True, kw_only=True):
