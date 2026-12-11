@@ -205,16 +205,17 @@ what passes reaches him as an item of the board's "Backlog", which he starts as 
    its thread's link, and `held` each record that sent nothing with why (a proposal with no verdict
    yet, or no proposal and no new line). A scan's records are not among them: `lem scan tell` sends
    them in the scan's own message (`stages/scan.md`). A refusal names each file the Inbox did not
-   take, which the next retro sends again: say its line in the closing report, and go on. 8. **The
-   closing report**: what the run read, each proposal's name and move, from the
-   reviewer's report each refuted one with its reason and each item with its path and title, and
-   each message that `lem proposals tell` sent or why none went.
+   take, which the next retro sends again: say its line in the closing report, and go on.
+8. **The closing report**: what the run read, each proposal's name and move, from the reviewer's
+   report each refuted one with its reason and each item with its path and title, and each message
+   that `lem proposals tell` sent or why none went.
 9. **The end.** `run-in-background` with `lem session close-job`, after the
    reviewer's reply and the tell. It closes the session once the owner is not looking at it. A
    refusal says that the session is the owner's (no job started its agent for this run) or a task's:
    say its line, and the session stays open. Two answers mean nothing to close, and the run ends:
    exit 0 with `"closed": false`, "the session ID is no longer in agterm's tree", and the refusal
    "no session to close", for a run with no agterm session (a `claude -p` from a plain shell).
+
 ## The correction queue
 
 A corrected session does not always record it, and a correction given again is what a retro is
