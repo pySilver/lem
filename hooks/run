@@ -50,7 +50,7 @@ for app do
   fi
   break
 done
-flat=$(printf '%s' "$event" | tr '\n\r\t' '   ')
+flat=$(printf '%s' "$event" | tr '\n\r\t' '   ' | sed 's/\\[nrt]/ /g')
 found() {
   printf '%s' "$flat" | grep -Eq -e "$1"
 }

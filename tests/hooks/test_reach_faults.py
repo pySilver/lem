@@ -91,6 +91,9 @@ def test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_f
         f'lem --repo /repo land merge {SLUG} --by owner --tip {TIP} --typed "ok"',
         f".venv/bin/lem land answer {SLUG} --round 3 merge",
         f"lem criteria approve {SLUG} --shown D --question Q --source page",
+        f"cd /repo\nlem land merge {SLUG} --by owner",
+        f"cd /repo &&\tlem\tland merge {SLUG} --by\towner",
+        f"cd /repo &&\rlem land merge {SLUG} --by owner",
     )
     for name, hook in faulty(tmp_path).items():
         for command in in_his_name:

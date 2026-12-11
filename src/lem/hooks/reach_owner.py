@@ -101,6 +101,8 @@ def matched(text: str) -> bool:
     """Whether the event's text names a builder and a command in the owner's name."""
     if not BUILDER_TEXT.search(text):
         return False
+    # JSON spells a command's newline, tab and carriage return with a backslash.
+    text = re.sub(r"\\[nrt]", " ", text)
     if ANY_TEXT.search(text):
         return True
     if APPROVE_TEXT.search(text) and not OWN_TEXT.search(text):
