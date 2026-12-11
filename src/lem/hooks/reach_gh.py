@@ -1,7 +1,8 @@
 """The reach rule of a `gh` command in a task's session: no agent merges on GitHub or writes to it
 through `gh api`, since Lem pushes and merges the task's branch itself.
 
-`gh pr merge` is refused. A `gh api` call writes when its method is `POST`, `PUT`, `PATCH` or
+`gh pr merge` is refused, also with gh's own options before the command (`gh -R o/shop pr merge
+412`). A `gh api` call writes when its method is `POST`, `PUT`, `PATCH` or
 `DELETE`, also the `POST` that `gh` takes for a REST call with a field (`-f`, `-F`, `--field`,
 `--raw-field`, `--input`) and no method; a GraphQL call writes when a field holds a `mutation`,
 or a file Lem cannot read (`@FILE`, `--input`). A read, as `gh api graphql -f query='query {
@@ -38,6 +39,10 @@ VALUED = frozenset(
         "--preview",
     )
 )
+# gh's own options before its command that take the next word as their value
+# (`gh -R cli/cli pr view 1` answers, gh on this Mac, 2026-12-11).
+OWN_VALUED = frozenset(("-R", "--repo"))
+OPTION = "-"
 GRAPHQL = "graphql"
 MUTATION = re.compile(r"\bmutation\b")
 FROM_FILE = "@"
@@ -59,11 +64,20 @@ WRITE = (
 def refusal(words: Sequence[str]) -> str | None:
     """Why the `gh` command of `words`, the words after `gh`, is refused; None when it goes
     through."""
+    words = words[command_at(words) :]
     if list(words[:2]) == ["pr", "merge"]:
         return MERGE
     if "".join(words[:1]) != API:
         return None
     return WRITE if writes(words[1:]) else None
+
+
+def command_at(words: Sequence[str]) -> int:
+    """Where gh's command is in `words`, past gh's own options and their values."""
+    at = 0
+    while at < len(words) and words[at].startswith(OPTION):
+        at += 2 if words[at] in OWN_VALUED else 1
+    return at
 
 
 def writes(words: Sequence[str]) -> bool:

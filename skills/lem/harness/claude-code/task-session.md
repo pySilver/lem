@@ -182,8 +182,9 @@ subagent's event and no `agent_type` in the session's own). The worktree is
 - a builder's command in the owner's name, first and also when the rest of the rule fails:
   `lem land answer` and `lem ask took` in any form, `lem criteria approve` with no `--small`,
   `--read` or `--alone`, and `lem land merge`, `lem decisions log` and `lem criteria change` with
-  `--by owner`, `--typed` or `--reply`;
-- a `git push`, a `gh pr merge` and a `gh api` call that writes (a `POST`, `PUT`, `PATCH` or
+  `--by owner`, `--typed` or `--reply`, wherever a word that names `lem` stands in the command
+  (`.venv/bin/lem`, `uv run lem`, `python -m lem`) and past Lem's `--repo PATH` before the noun;
+- a `git push`, a `gh pr merge` (`gh -R OWNER/NAME pr merge` too) and a `gh api` call that writes (a `POST`, `PUT`, `PATCH` or
   `DELETE`, a field that makes `gh` send a `POST`, or a GraphQL `mutation`), and any `git stash`,
   in every folder;
 - an Edit, Write, MultiEdit or NotebookEdit of a file of the main checkout or of another worktree,
@@ -193,7 +194,9 @@ subagent's event and no `agent_type` in the session's own). The worktree is
   place it cannot tell (`git -C "$WT"`); one in a folder of no checkout of the repository goes
   through, and the place of a bare git command is the event's `cwd`;
 - a change of a branch that is not the task's, of a tag or of a worktree, wherever it runs, and a
-  `fetch` whose refspec writes a local ref; a plain `fetch` goes through;
+  `fetch` whose refspec writes a local ref; a plain `fetch` goes through; a `switch` to another
+  branch and a `checkout` of one count as a change of it, since the next commit moves it, and a
+  `checkout` of files or of a commit, or with `--detach`, goes through;
 - a rebase with `--update-refs` or `-c rebase.updateRefs=true`; and, when `git config --type=bool
   --get rebase.updateRefs` in the command's place says true, a `git rebase` with no
   `--no-update-refs` and a `git pull` with no `--no-rebase`, whose fix is `git fetch origin` then
@@ -201,7 +204,8 @@ subagent's event and no `agent_type` in the session's own). The worktree is
 - a line it cannot split (a quote that does not close) that names `git`, `gh` or `lem`.
 
 It reads the code of `sh -c`, `bash -c`, `zsh -c`, `eval` and of a double-quoted word that holds
-shell code (`git commit -m "$(cat <<'EOF' ...)"`) as a line of its own. A file that a shell
+shell code (`git commit -m "$(cat <<'EOF' ...)"`) as a line of its own, in the folder its command
+starts in, and reads past the shell's own words before a command (`if`, `then`, `do`, `!`, `{`). A file that a shell
 command writes (`sed -i`, `cat >`) is not checked.
 
 A fault of the guard (no app found, an exit that is not 0, an answer that is not one JSON object,

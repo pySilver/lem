@@ -4,14 +4,18 @@ task's session changes only the task's own branch, no tag and no worktree.
 
 A branch is changed by `branch` with `-d`, `-D`, `-f`, `-m`, `-M`, `-c`, `-C` or `-u`, or with a
 name and no option that lists (a new branch); by `checkout -b`, `-B` or `--orphan`, and `switch -c`
-or `-C`; by `update-ref`; by the branch a `rebase` names after its base; and by a `fetch` whose
+or `-C`; by a `switch` to a branch, and a `checkout` of a branch of the repository (a local one,
+or a remote's that git makes a local one of), since the worktree's next commit moves that branch;
+a `checkout` or `switch` that detaches, and a `checkout` of files or of a commit, change none; by
+`update-ref`; by the branch a `rebase` names after its base; and by a `fetch` whose
 refspec writes a local ref (`main:main`). A plain `fetch` writes only origin's copies and goes
 through anywhere. Any `tag` but a list of tags, and any `worktree` but `list`, is refused.
 """
 
+from pathlib import Path
 from types import MappingProxyType
 
-from lem.hooks import reach_words
+from lem.hooks import reach_words, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
@@ -93,6 +97,12 @@ MAKES = MappingProxyType(
         "switch": frozenset(("-c", "-C", "--create", "--force-create", "--orphan")),
     }
 )
+# The options of `checkout` and `switch` that leave HEAD on no branch, the word for the branch
+# checked out before, which Lem cannot read, and the folders and file of git's branches.
+DETACHES = frozenset(("--detach", "-d"))
+PREVIOUS = "-"
+REMOTES = "refs/remotes"
+PACKED = "packed-refs"
 REBASE_VALUED = frozenset(
     (
         "--onto",
@@ -161,7 +171,7 @@ def refusal(sub: str, args: Args, task: Task) -> str | None:
     shared = WHOLE.get(sub)
     if shared is not None:
         return shared
-    names = touched(sub, args) or []
+    names = touched(sub, args, task) or []
     branch = task.branch() if names else None
     foreign = [name for name in names if not own(name, branch)]
     return refused(", ".join(foreign), branch, task) if foreign else None
@@ -182,13 +192,63 @@ def refused(foreign: str, branch: str | None, task: Task) -> str:
     )
 
 
-def touched(sub: str, args: Args) -> list[str] | None:
-    """The branches the command `sub` with `args` changes by name; None when it names none."""
+def touched(sub: str, args: Args, task: Task) -> list[str] | None:
+    """The branches the command `sub` with `args` changes by name; None when it names none.
+    OSError when a file of git does not read."""
     makes = MAKES.get(sub)
     if makes is not None:
-        return made(args, makes)
+        return made(args, makes) or switched(sub, args, makes, task)
     reader = READERS.get(sub)
     return reader(args) if reader else None
+
+
+def switched(
+    sub: str, args: Args, valued: frozenset[str], task: Task
+) -> list[str] | None:
+    """The branch a `checkout` or a `switch` with `args` puts the worktree on, whose next commit
+    moves it: the name a `switch` gives, `-`, or a branch of the repository that a `checkout`
+    names; None when it detaches or checks out files or a commit."""
+    if reach_words.named(args, valued) & DETACHES:
+        return None
+    if sub == "checkout" and "--" in args:
+        return None
+    name = "".join(reach_words.plain(args, valued)[:1])
+    if not name:
+        return None
+    if sub == "switch" or name == PREVIOUS or is_branch(task, name):
+        return [name]
+    return None
+
+
+def is_branch(task: Task, name: str) -> bool:
+    """Whether `name` is a branch of the task's repository, local or a remote's, as a file of
+    git's folder or a line of its `packed-refs`; OSError when a file of git does not read."""
+    common = Path(where.common_dir(f"{task.main}/.git"))
+    remotes = common / REMOTES
+    found = [f"{HEADS}{name}"]
+    if remotes.is_dir():
+        listed = [remote.name for remote in remotes.iterdir()]
+        found.extend(f"{REMOTES}/{remote}/{name}" for remote in listed)
+    if any((common / ref).is_file() for ref in found):
+        return True
+    return packed(common, name)
+
+
+def packed(common: Path, name: str) -> bool:
+    """Whether the `packed-refs` of git's folder `common` holds the branch `name`."""
+    try:
+        text = (common / PACKED).read_text(errors="replace")
+    except FileNotFoundError:
+        return False
+    refs = (line.partition(" ")[2] for line in text.splitlines())
+    return any(names(ref, name) for ref in refs)
+
+
+def names(ref: str, name: str) -> bool:
+    """Whether the ref `ref` is the branch `name`, local or a remote's."""
+    if ref == f"{HEADS}{name}":
+        return True
+    return ref.startswith(f"{REMOTES}/") and ref.endswith(f"/{name}")
 
 
 def made(args: Args, makes: frozenset[str]) -> list[str] | None:

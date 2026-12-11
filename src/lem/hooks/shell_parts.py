@@ -35,6 +35,8 @@ if TYPE_CHECKING:
 # A word: where it starts in the line, and its text, whose quotes `unquoted` takes away.
 type Word = tuple[int, str]
 type Part = list[Word]
+# A simple command, with the shell code inside each of its double-quoted words that holds some.
+type Coded = tuple[Part, list[str]]
 
 # One token of the line, by the first group that matches at its place: a backslash before a new
 # line, the start of a here-document with its word (`end`), the text of a word, a cut, a comment,
@@ -64,29 +66,36 @@ OPENED = "$("
 def parts(line: str) -> list[Part]:
     """The simple commands of `line`, each with at least one word; none when a double-quoted
     word holds shell code; ValueError for a word whose quote does not close."""
-    found, codes = read(line)
-    return [] if codes else found
+    found = read(line)
+    if any(codes for _, codes in found):
+        return []
+    return [part for part, _ in found]
 
 
-def read(line: str) -> tuple[list[Part], list[str]]:
-    """The simple commands of `line`, each with at least one word, and the shell code inside
-    each double-quoted word that holds some, as a line of its own: the reach hook reads such a
-    word as one word of its command (`git commit -m "$(cat <<'EOF' ...)"`) and its code by the
-    same rule; ValueError for a word whose quote does not close."""
-    found: list[Part] = [[]]
-    codes: list[str] = []
+def read(line: str) -> list[Coded]:
+    """The simple commands of `line`, each with at least one word, and with the shell code
+    inside each of its double-quoted words that holds some, each a line of its own: the reach
+    hook reads such a word as one word of its command (`git commit -m "$(cat <<'EOF' ...)"`) and
+    its code by the same rule, in the folder its command runs in; ValueError for a word whose
+    quote does not close."""
+    found: list[Coded] = [([], [])]
     joined = False
     for match in tokens(line):
         kind = match.lastgroup
         if kind == "word" and QUOTED_CODE.match(match.group()):
-            codes.append(code_of(match.group()))
+            found[-1][1].append(code_of(match.group()))
         if kind == "cut":
-            found.append([])
+            found.append(([], []))
         elif kind in WORDS:
-            grown(found[-1], match, joined=joined)
+            grown(found[-1][0], match, joined=joined)
         if kind != "join":
             joined = kind in WORDS
-    return [unquoted(part) for part in found if part], codes
+    return kept(found)
+
+
+def kept(found: list[Coded]) -> list[Coded]:
+    """The commands of `found` that have a word, each word unquoted."""
+    return [(unquoted(part), codes) for part, codes in found if part]
 
 
 def code_of(word: str) -> str:

@@ -192,8 +192,8 @@ refuses:
 - a git command that changes the main checkout or another worktree, or whose place it cannot
   tell (`git -C "$WT" commit`): write the worktree's path in full;
 - a change of a branch other than the task's, of any tag or of any worktree (`branch -D`, `branch
-  -f`, `update-ref`, `tag -d`, `worktree remove`, `checkout -B` of another branch), and any `git
-  stash`;
+  -f`, `update-ref`, `tag -d`, `worktree remove`, `checkout -B` of another branch, a `switch` to
+  another branch), and any `git stash`;
 - a rebase with `--update-refs`; and, where git's `rebase.updateRefs` is on, a rebase with no
   `--no-update-refs`, and a `git pull` that rebases, whose safe form is `git fetch origin` then
   `git rebase --no-update-refs origin/BRANCH`;

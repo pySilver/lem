@@ -55,9 +55,12 @@ found() {
   printf '%s' "$flat" | grep -Eq -e "$1"
 }
 space='[[:space:]]'
+lem="(^|[^[:alnum:]_-])lem$space+([^[:space:]]+$space+){0,4}"
 if found "\"agent_type\"$space*:$space*\"(lem:)?lem-builder\"" && {
-  found "lem$space+ask$space+took" || {
-    found "lem$space+(land$space+(merge|answer)|decisions$space+log|criteria$space+(approve|change))" &&
+  found "${lem}(land$space+answer|ask$space+took)" || {
+    found "${lem}criteria$space+approve" && ! found "--(small|read|alone)"
+  } || {
+    found "${lem}(land$space+merge|decisions$space+log|criteria$space+change)" &&
       found "--by[[:space:]=]+owner|--typed|--reply"
   }
 }; then

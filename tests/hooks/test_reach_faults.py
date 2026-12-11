@@ -86,6 +86,12 @@ def test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_f
         f"lem decisions log {SLUG} --by owner --breaker 1 --what W --chose C --why Y",
         f"lem ask took {SLUG} --inbox msg_2",
     )
+    # Lem's own option before the noun, a path to Lem, and his page answer as the proof.
+    other_forms = (
+        f'lem --repo /repo land merge {SLUG} --by owner --tip {TIP} --typed "ok"',
+        f".venv/bin/lem land answer {SLUG} --round 3 merge",
+        f"lem criteria approve {SLUG} --shown D --question Q --source page",
+    )
     for name, hook in faulty(tmp_path).items():
         for command in in_his_name:
             for agent in ("lem:lem-builder", "lem-builder"):
@@ -93,6 +99,15 @@ def test_criterion_14_a_builders_command_in_his_name_is_refused_when_the_guard_f
                     stdin = called(command, agent, spaced=spaced)
                     shown = shown_of(ran(stdin, LEM_HOOK_BIN=hook))
                     assert decision(shown) == "deny", (name, command, agent, shown)
+        for command in other_forms:
+            shown = shown_of(ran(called(command, "lem-builder"), LEM_HOOK_BIN=hook))
+            assert decision(shown) == "deny", (name, command, shown)
+    # The app answers its own fault with the same match (`reach.faulted`).
+    from lem.hooks import reach_owner
+
+    for command in (*in_his_name, *other_forms):
+        text = called(command, "lem:lem-builder", spaced=True).decode()
+        assert reach_owner.matched(text), command
 
 
 def test_criterion_15_when_the_guard_fails_another_call_runs_with_a_warning(
@@ -100,6 +115,7 @@ def test_criterion_15_when_the_guard_fails_another_call_runs_with_a_warning(
 ) -> None:
     calls = (
         ("ls src", "lem:lem-builder"),
+        (f"lem criteria approve {SLUG} --file criteria.md --alone", "lem:lem-builder"),
         (f"git -C /repo/.lem/worktrees/{SLUG} status", None),
         (
             f'lem land merge {SLUG} --by owner --tip {TIP} --typed "ok, merge it please"',

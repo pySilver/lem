@@ -1,11 +1,12 @@
-"""A Bash line as the reach hook reads it: each simple command, past its `NAME=value` words and
-the wrappers of `wrapper_words`, with the folder it runs in.
+"""A Bash line as the reach hook reads it: each simple command, past its `NAME=value` words, the
+wrappers of `wrapper_words` and the shell's own words before a command (`if`, `then`, `do`, `!`,
+`{` and the like), with the folder it runs in.
 
 The folder is the event's `cwd`, moved by each `cd` before the command on the line. A double-quoted
 word that holds shell code is one word of its command, and its code is read as a line of its own
-(`shell_parts.read`), as is the code of `sh -c`, `bash -c`, `zsh -c` and `eval`. A line the
-reading cannot split (a quote that does not close) that names `git`, `gh` or `lem` is refused as
-not known.
+(`shell_parts.read`) from the folder its command starts in, as is the code of `sh -c`, `bash -c`,
+`zsh -c` and `eval`. A line the reading cannot split (a quote that does not close) that names
+`git`, `gh` or `lem` is refused as not known.
 """
 
 import re
@@ -25,6 +26,9 @@ EVAL = "eval"
 MOVES = ("cd", "pushd")
 # Words before a command that only run it.
 RUNS = frozenset(("command", "exec", "nohup"))
+# The shell's own words that may stand before a command in its part (`shell_parts` cuts at `;`,
+# `&&`, `||` and a new line, so `if git push; then echo; fi` gives the part `if git push`).
+RESERVED = frozenset(("if", "then", "else", "elif", "while", "until", "do", "!", "{"))
 HOME = "~"
 NAMED = re.compile(r"\b(?:git|gh|lem)\b")
 UNREAD = (
@@ -78,18 +82,11 @@ def one(
 
 
 def commands(line: str, place: str | None) -> Iterator[Command]:
-    """Each simple command of `line` with the folder it runs in, starting from `place`;
-    ValueError when the line does not split."""
-    found, codes = shell_parts.read(line)
-    yield from walked(found, place)
-    for code in codes:
-        yield from commands(code, place)
-
-
-def walked(found: list[shell_parts.Part], place: str | None) -> Iterator[Command]:
-    """Each command of the parts `found` with the folder it runs in, from `place` and moved by
-    each `cd` among them."""
-    for part in found:
+    """Each simple command of `line` with the folder it runs in, starting from `place` and
+    moved by each `cd` on the line; ValueError when the line does not split."""
+    for part, codes in shell_parts.read(line):
+        for code in codes:
+            yield from commands(code, place)
         words = program_words(part)
         if runs(words, MOVES):
             place = reach_place.folder(place, after(words, words[0]) or HOME)
@@ -132,8 +129,11 @@ def program_words(part: shell_parts.Part) -> list[str]:
 
 
 def past(words: list[str], at: int) -> int:
-    """Where the command at `at` begins past its `NAME=value` words and one wrapper."""
-    while at < len(words) and wrappers.ASSIGNMENT.match(words[at]):
+    """Where the command at `at` begins past the shell's own words, its `NAME=value` words and
+    one wrapper."""
+    while at < len(words) and (
+        words[at] in RESERVED or wrappers.ASSIGNMENT.match(words[at])
+    ):
         at += 1
     at = wrappers.past(words, at)
     word = "".join(words[at : at + 1])

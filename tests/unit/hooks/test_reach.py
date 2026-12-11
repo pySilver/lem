@@ -45,6 +45,11 @@ def test_criterion_11_no_agent_pushes_or_merges_on_github_and_a_read_goes_throug
         (f"git -C {tree} push origin fix/gift-note", "push"),
         (f"cd {tree} && git push --force-with-lease origin HEAD", "push"),
         ("gh pr merge 412 --squash", "merge"),
+        ("gh -R o/shop pr merge 412 --squash", "merge"),
+        ("gh --repo o/shop pr merge 412", "merge"),
+        (f"if git -C {tree} push origin HEAD; then echo done; fi", "push"),
+        (f"! git -C {tree} push origin HEAD", "push"),
+        (f"{{ git -C {tree} push origin HEAD; }}", "push"),
         ("gh api -X POST repos/o/shop/pulls/412/reviews", "gh api"),
         ("gh api --method PUT repos/o/shop/pulls/412/merge", "gh api"),
         ("gh api repos/o/shop/git/refs/heads/main -X PATCH -f sha=abc", "gh api"),
@@ -120,10 +125,15 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
 ) -> None:
     made = session(tmp_path, monkeypatch)
     tree, main_checkout, other = made.worktree, made.main, made.other
+    (main_checkout / ".git" / "refs" / "heads" / "personal-work").write_text("1" * 40)
     message = "git commit -m \"$(cat <<'EOF'\nfix: the gift note\nEOF\n)\""
     refused = (
         ("git commit -m x", main_checkout),
         (message, main_checkout),
+        ("if git commit -m x; then echo done; fi", main_checkout),
+        (f'cd {main_checkout} && echo "$(git commit -m x)"', tree),
+        (f"git -C {tree} switch personal-work", main_checkout),
+        (f"git -C {tree} checkout personal-work", main_checkout),
         (f"git -C {other} checkout main", tree),
         (f"git -C {tree} branch -D my-feature", main_checkout),
         (f"git -C {tree} branch -f main HEAD", main_checkout),
@@ -150,6 +160,10 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         (f"git -C {main_checkout} status", tree),
         (f"git -C {tree} fetch origin", main_checkout),
         (f"git -C {tree} add -- src/export.py", main_checkout),
+        (f"git -C {tree} checkout -- src/export.py", main_checkout),
+        (f"git -C {tree} checkout src/export.py", main_checkout),
+        (f"git -C {tree} switch fix/gift-note", main_checkout),
+        (f"git -C {tree} switch --detach HEAD", main_checkout),
     )
     for command, cwd in passed:
         shown = answered(monkeypatch, made, bash(command, cwd, BUILDER))
@@ -167,6 +181,12 @@ def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
         f"lem decisions log {SLUG} --by owner --breaker 1 --what W --chose C --why Y",
         f'lem criteria approve {SLUG} --file criteria.md --typed "yes"',
         f'lem criteria change {SLUG} --typed --words "no, drop the column"',
+        f'lem --repo {made.worktree} decisions log {SLUG} --by owner --what W --chose C --typed "yes"',
+        f'.venv/bin/lem land merge {SLUG} --by owner --tip {TIP} --typed "ok, merge it please"',
+        f"uv run lem land merge {SLUG} --by owner --tip {TIP}",
+        f"python -m lem land merge {SLUG} --by owner --tip {TIP}",
+        f"if lem land merge {SLUG} --by owner --tip {TIP}; then echo; fi",
+        f"lem criteria approve {SLUG} --shown D --question Q --source page",
     )
     for agent in (BUILDER, "lem-builder"):
         for command in in_his_name:
@@ -175,7 +195,11 @@ def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
                 assert decision(shown) == "deny", (agent, command, shown)
     session_merge = answered(monkeypatch, made, bash(in_his_name[0], made.main))
     assert decision(session_merge) != "deny", session_merge
-    others = answered(
-        monkeypatch, made, bash(f"lem land next {OTHER}", made.main, BUILDER)
+    lems_own = (
+        f"lem land next {OTHER}",
+        f"lem --repo {made.worktree} land next {SLUG}",
+        f"lem criteria approve {SLUG} --file criteria.md --alone",
     )
-    assert decision(others) != "deny", others
+    for command in lems_own:
+        others = answered(monkeypatch, made, bash(command, made.main, BUILDER))
+        assert decision(others) != "deny", (command, others)
