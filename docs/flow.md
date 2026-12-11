@@ -44,20 +44,20 @@ When the request does not fit, the builder stops, and the standard track starts.
 ## The standard track
 
 1. **Interview, if needed.** Its first three questions come before all others, each with Lem's
-   guess. "Careful (a talk on the plan before any code, and the full review before the merge)?"
-   has the guess yes when Lem's read names a topic of what must never go wrong. "Stop after the
-   plan for your read, or build?" has the guess stop after the plan when the request sets a
-   design, else build. A request sets a design when it adds a new data model, a new interface, or
-   a first pattern that later code copies, such as a first service layer or a first use of a
-   library. A test, a check, or a new column in an export that exists sets no design. The guess
-   is stop also when your request said "plan only". "Brainstorm first, or the interview?" has the
-   guess brainstorm first when your request names a result and no way to it, or a way where more
-   ways are possible, and the guess interview when it names the thing to build
-   ([The brainstorm](#the-brainstorm)). One answer, such as "yes", keeps the three guesses. You
-   can change one in the same answer: "careful, and build". The pull request says your three
-   answers. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) asks none of them, and
-   it has no brainstorm. When it has an interview, it takes the careful guess and builds, also
-   when the request sets a design, and the pull request lists both as decisions of Lem's. A
+   guess. "Careful?" has the guess yes when Lem's read names a topic of what must never go wrong.
+   Its context tells what careful adds: a talk on the plan before any code, and the full review
+   before the merge. "Stop after the plan for your read, or build?" has the guess stop after the
+   plan when the request sets a design, else build. A request sets a design when it adds a new
+   data model, a new interface, or a first pattern that later code copies, such as a first service
+   layer or a first use of a library. A test, a check, or a new column in an export that exists
+   sets no design. The guess is stop also when your request said "plan only". "Brainstorm first,
+   or the interview?" has the guess brainstorm first when your request names a result and no way
+   to it, or a way where more ways are possible, and the guess interview when it names the thing
+   to build ([The brainstorm](#the-brainstorm)). One answer, such as "yes", keeps the three
+   guesses. You can change one in the same answer: "careful, and build". The pull request says
+   your three answers. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) asks none of
+   them, and it has no brainstorm. When it has an interview, it takes the careful guess and builds,
+   also when the request sets a design, and the pull request lists both as decisions of Lem's. A
    [night task](night.md) or another autonomous task from a complete request has no interview: its
    plan makes the careful decision, and the pull request lists the stop "build" as a decision of Lem's.
    Then the interview is a meeting about what the change is, if you need it, why, for

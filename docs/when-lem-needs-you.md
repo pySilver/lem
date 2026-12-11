@@ -61,8 +61,8 @@ in one of three forms:
 
 - **A line** in the terminal of the session: a yes or no to the guess of the task, or a value that
   you type. The question of the fast track is a line too.
-- **The criteria** for [your yes](#your-yes-to-the-criteria): one page of Plannotator over the
-  session of the task.
+- **The criteria** for [your yes](#your-yes-to-the-criteria): one review of Plannotator over the
+  session of the task, with their explainer page first and the criteria after it.
 - **A page** of questions: options, a picture, a chart, or more than one question. The task sends
   it to its thread in [your Inbox](phone.md#answer-from-the-inbox), and shows that thread alone
   over the session. The session shows one line with the link to the thread.
@@ -96,6 +96,27 @@ Your reply goes to the session that sent the question, or to the next session of
 session of a task that ended closes before your answer, type `/lem new` with the path of the report
 of the investigation. When the Inbox does not run, a task cannot ask you a question of the Inbox,
 and `lem doctor` tells you what to do.
+
+### A question with options
+
+Each question with options, other than a bare Yes and No, gives what you need to pick in the
+message itself, on a page of a talk and in your Inbox:
+
+1. One or two lines of context: what the question decides, and why now.
+2. A story of one run in numbered steps, with real names and values.
+3. Each option, with its pro and its cost on its own line.
+4. The guess of the task, and why.
+
+When the choice changes the steps of a run, a flowchart stands above the question. When you can
+see the result, such as a page, the columns of a file or the text of a command, a sketch in the
+question shows it, with the words "Sketch, not the product". Lem refuses a page with a question
+that does not have one of the four parts, and the session adds that part before you see the
+page. A line in the terminal has none of these parts.
+
+For example, "Where does the export put the gift note?" tells in four steps how order 1042 goes
+into `orders.csv`. The options "After the notes column" and "Last column" each give a pro and a
+cost. A sketch shows the first line of the file for each option, and the guess names step 3 as
+its reason.
 
 ### When you leave the Mac
 
@@ -145,7 +166,7 @@ real: a drawing of the page, or example lines of the text of the command. It has
 not the product" on it. When the criteria do not set the
 layout, the page shows two sketches, "Sketch A" and "Sketch B". To select one, write its letter,
 such as "B", in your note. When you select none, Lem selects one, and the pull request gives
-its reason.
+its reason. A [question with options](#a-question-with-options) can show a sketch too.
 
 A sketch is never proof that the change works. The proof is the tests of the criteria that have
 a test, and the pictures of the real product. When the task cannot make a picture, the pull request tells why, and
@@ -153,7 +174,8 @@ that line proves nothing. Some criteria need a check that the evidence cannot do
 a page on a phone. The merge agent then names that check and who can do it.
 
 Under its title, the question shows one line: "Explainer:", the link to the page on the board, and
-the path of the file. On the criteria at the Mac, the link opens the board on this computer. In
+the path of the file. On the criteria at the Mac, the review shows the page itself before the
+criteria, and the link opens the board on this computer. In
 the Inbox, also for a page of a talk, the link uses the [Tailscale address](phone.md#set-it-up-one-time) of the board, and the message attaches
 the page. While the door of the board is closed, the line shows only the path.
 
@@ -168,8 +190,9 @@ pull request then blocks the task. After the install, type "go on" in the sessio
 ### Your yes to the criteria
 
 An autonomous task and a task of the night do not ask for your yes. In a talk, the criteria of the
-standard track come to you as one page over the session at the Mac. After the line of the
-[explainer page](#the-explainer-page), the decision is first:
+standard track come to you as one review over the session at the Mac, with two documents. First
+comes their [explainer page](#the-explainer-page). Then come the criteria, with the line of the
+explainer page under their title, and the decision first:
 
 1. The question, with Yes and No, and how Lem reads a note. After your No, your note is there too.
    When the request is not yours, a line tells why, also on the fast track.
@@ -187,7 +210,8 @@ answer No and write its code in your note. "3b" is option b of criterion 3, and 
 of obstacle 1. When you answer Yes, the criteria stay as they are, and the lead chooses the way
 round each obstacle.
 
-Lem reads your answer by one rule:
+The review has one Approve for the two documents, and a note on the explainer page is a note on
+the criteria. Lem reads your answer by one rule:
 
 - Approve, or Yes, with no note: this is your yes.
 - No with no note: this is your No. The session asks you what to change.
@@ -202,12 +226,18 @@ Lem reads your answer by one rule:
 - A page that you close: this is no answer. The criteria wait in the session, or move to your
   Inbox [when you leave the Mac](#when-you-leave-the-mac).
 
+When the file of the explainer page is not there, no review opens. The session makes the page
+again, and then opens the review. When it cannot make the page, it tells you in one line which
+file is missing, and to run `lem doctor`.
+
 ## A question after your yes
 
 A question that a task asks you after your yes to its criteria goes to your Inbox. When it is more
 than a yes or no, it gives what you agreed and what the task found, as one case in numbered steps.
-Then come a chart, each option with what you see after it, the guess of the task, and what waits for
-your answer. Lem refuses a question without these parts. The task continues with the work that does
+Each option tells what you see after it, with its pro and its cost. Then come the guess of the
+task with why, and what waits for your answer. Each choice has the parts of a
+[question with options](#a-question-with-options) too. Lem refuses a question without these parts.
+A chart or a sketch comes when the choice needs one. The task continues with the work that does
 not wait for your answer, and repairs a part that your answer makes wrong.
 
 ## When you do not answer
