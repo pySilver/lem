@@ -137,9 +137,15 @@ any other.
      `fenced` puts the prefix once only, and when `test_start` drops the walk past the wrapper.
 4. **The request to Jev.** Serves criterion 1, row C153. Tests first. File:
    `tests/unit/addons/flow/test_corrections.py`.
-   - The request the worker sends holds exactly the agreed keys: the top level `model`, `state`
-     and `questions`, and the one question's name (`question.request_of`); the kept case checks the
-     `state` alone. Red when a key is added to the request.
+   - The request the worker sends is exactly the agreed one: its whole JSON body equals a value
+     the test writes out, `{"model": M, "state": {"the agent's last message": PREVIOUS, "the
+     owner's reply": OWNER}, "questions": {"lesson": {"instructions": ASKED, "criteria":
+     {"true": LESSON, "false": NO_LESSON}, "type": "noul"}}}`, with M, PREVIOUS and OWNER the
+     case's own texts and the three question texts from `question.ASKED`, `LESSON` and
+     `NO_LESSON`. No part of it comes from `question.request_of`, so a break in it is not
+     copied into the expected value. The kept case checks the `state` alone. Red when a key or a
+     value is added anywhere in the body, the question's `criteria` too (a `cwd` there), and
+     when a text of the correction other than the two goes out.
    - A time-out of the call is one line of the correction log, the message queued nothing, and
      the worker ends with no fault. Take the time-out part of the case of 3c6f30c58
      (`test_only_agreed_request_fields_reach_the_judge_and_failure_is_logged`), not its 500 part,
