@@ -7,6 +7,7 @@ careful: yes, because the tests hold topic 12 ("Lem as a plugin does not load in
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each kept row of area 10 (C159 to C169, with the input X105) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `hooks.json` registers each selector of the app once, on its event, and that test goes red when one selector is registered twice.
+   - no test: the change of this criterion is the tests themselves, of rules that hold on the base, so no test of them can fail before it; the landing's levels run them. The doubled selector is the new assert of `tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags`, red when the tester registered the `session-start` group twice in `hooks/hooks.json` and when it added a selector to `lem.hooks.main.SELECTORS` alone; each other row's case went red on its own one-line break of the code (27 breaks, B01 to B27, in the tester's report `.lem/state/tasks/suite-plugin-and-versions/reports/tests-first.md`), and C166 stays held by the kept `tests/release/test_version.py::test_the_marketplace_clones_the_release_tag_over_https` and `::test_the_package_and_the_running_release_are_the_plugins_version`. The task changes no code of the app.
 
 ## How it works
 
