@@ -49,8 +49,10 @@ flowchart TD
 ```
 
 A test is kept for a topic when its reader can name one change of the code under `src/` (or of
-an agent's text under `skills/` or `agents/`, card O14a) that harms that topic as its sentence in
-`flow.topics` says, and the test fails on that change. When the reader cannot name such a change,
+an agent's text under `skills/` or `agents/`, card O14a, or of a file of the plugin that topic 12
+names, `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` or `hooks/hooks.json`,
+question 5 of the plan talk) that harms that topic as its sentence in `flow.topics` says, and the
+test fails on that change. When the reader cannot name such a change,
 the test goes. The merged list of 2026-12-08 (`merged-list.md` in the task directory, a copy of
 `.claude/reviews/2026-12-08/minimal-suite/merged-list.md`) maps 317 behaviors to their topics: a
 test of a behavior in that list with a topic number is read against that topic first.
@@ -132,7 +134,15 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
    1, 7, 8, 10 and 12. No tester run, for the reason of task 1. Files: `tests/fakes/**`,
    `tests/fixtures/**`, `tests/conftest.py` and the modules at the root of `tests/`, a test of
    the base put back by criterion 8, `breaks.md`, `mutants.md`, `measures.md`. A break under
-   `src/`, `skills/` or `agents/` is reverted before its commit.
+   `src/`, `skills/` or `agents/`, or of a file of the plugin, is reverted before its commit.
+   - Topic 12 has its parts in the plugin's own files (question 5 of the plan talk): the tag the
+     marketplace entry clones (`.claude-plugin/marketplace.json`, which
+     `tests/release/test_version.py::test_the_marketplace_clones_the_release_tag_over_https`
+     reads) and the hooks the plugin registers (`hooks/hooks.json`, which the guard of
+     `tests/hooks/test_manifest.py` reads). Each gets a break of that file, and `breaks.md` names
+     it as a break of the plugin's file, apart from the break under `src/` that criterion 7 asks
+     of each topic a kept test guards. A part that no break of `src/` reaches is said so there,
+     and no break of `src/` is claimed for it.
    - A shared helper that no kept test imports goes; a module that `tests/__main__.py` or
      `tests/levels.py` imports stays (card O18a). The files and names of `shared.tsv` are read
      here, on the final set of kept tests, and a file that code reads by its path stays while
