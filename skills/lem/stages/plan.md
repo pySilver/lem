@@ -190,7 +190,8 @@ with each of its lines and that one. Your report says the same. A task he named 
    match a file's `paths:` by eye.
    When the branch already holds a plan (a builder that stopped at the plan), do
    not write another: read it against the code as it is now, and fix what the code has outgrown
-   before the commit in step 2.
+   before the commit in step 2. The end of a feature is the exception: the plan of the whole on
+   `feature/SLUG` is the parts' map, and the end writes its own (`stages/feature.md`, "The end").
 2. **Is the task careful?** Two tests, and one yes is enough:
    - *a topic*: the project's topics (`flow.topics` in `lem --repo WORKTREE settings show`, which
      gives the main checkout's table, so a branch cannot lift one), each a sentence of the

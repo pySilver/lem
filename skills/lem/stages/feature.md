@@ -233,6 +233,9 @@ dropped part holds NAME no more.
 - A fix's failing test that no single part's criteria prove (a flow that only the joined parts
   pass) is the end's: cherry-pick it from `TYPE/NAME` onto `feature/NAME` as the end's first
   commit.
+- The end's plan is its own, at the path `lem task plan-file NAME` gives (`NAME--end` in its
+  name), and `lem task planned NAME` records it. A plan of the whole that `feature/NAME` holds
+  after a split at his Build is the parts' map: build none of its tasks again.
 - One task, "tests first": the tester's run 1 writes the tests of the whole-feature criteria, and
   then one builder builds what they show is missing, code only (`stages/build.md`). `feature/NAME`
   holds every part already, so the tester's brief says that a test may pass on the branch: each
