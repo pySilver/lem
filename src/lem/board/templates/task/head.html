@@ -1,6 +1,6 @@
 {% from 'task/shared.html' import facts %}
 {% from 'task/shared.html' import back %}
-<header class="p-head{% if viewer.head_open %} open{% endif %}" id="p-head">
+<header class="p-head{% if viewer.head_open %} open{% endif %}" id="p-head" data-task-head="{{ head.slug }}">
 <div class="p-top">
 {{ back(head.back, native) }}
 <a class="ibtn p-close" href="{{ head.back | address }}" {{ p.frame_attrs(native) }} data-hotkey="Escape" aria-label="Close the task">{{ p.icon('xmark') }}</a>

@@ -12,7 +12,7 @@
 {% if column.line %}<div class="col-line" id="col-line-{{ column.key }}" title="{{ column.line | map(attribute='words') | join(' · ') }}">{% for part in column.line %}{% if not loop.first %} · {% endif %}<span{% if part.look %} class="a-{{ part.look }}"{% endif %}>{{ part.words }}</span>{% endfor %}</div>{% endif %}</div>
 <div class="col-body" id="col-body-{{ column.key }}" data-part>
 {% for card in column.cards %}
-<article class="tc s-{{ card.status }} a-{{ card.look }}{% if card.selected %} sel{% endif %}" id="card-{{ card.slug }}" data-part data-task="{{ card.slug }}">
+<article class="tc s-{{ card.status }} a-{{ card.look }}{% if card.selected %} sel{% endif %}" id="card-{{ card.slug }}" data-part data-task="{{ card.slug }}" data-actor="{{ card.look }}">
 <div class="tc-top"><a class="tc-title tc-link" href="{{ card.href | address }}"{{ p.frame_attrs(native) }}{% if card.selected %} aria-current="page"{% endif %}>{{ card.title }}</a><div class="tc-time"{% if card.since.title %} title="{{ card.since.title }}"{% endif %}>{{ p.when(card.since) }}</div></div>
 {% if card.ask %}<div class="tc-ask" title="{{ card.ask }}">{{ card.ask }}</div>{% endif %}
 <div class="tc-line{% if card.live %} live{% endif %}"{% if card.line_title %} title="{{ card.line_title }}"{% endif %}><i></i><span>{{ card.line | inline | safe }}</span></div>
