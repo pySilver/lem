@@ -80,8 +80,18 @@ function, listed once with the subclasses that run it.
 
 ## Tasks
 
+Each task of this plan is a job on the tests, not a code task (question 2 of the plan talk). The
+plan has no code task, so the tester has no run 1 and no run 2 (`stages/build.md`, step 4 starts
+run 2 only for a code task "tests after" or a disputed test). Each brief replaces the line of
+`stages/build.md`, step 2, "it writes code only", with: "this is a job on the tests, as rule 3 of
+your standing rules names one: your work is the files under `tests/` and the record's folder that
+your task names; you remove tests by the record, you write no new test and no code under `src/`,
+and a test you put back comes from the base as it was (criterion 8)". Each criterion's line under
+it in the plan is `- no test: REASON`, with the check that holds it instead (`check_record.py`,
+`tests/unit/guides/test_rulings.py`, `breaks.md`, `measures.md`).
+
 1. **The inventory, the base's measures and the backlog item.** Criteria 1 (the record's form), 10
-   (the base half) and 11. Tests after: its criteria are held by the record, the measures and
+   (the base half) and 11. No tester run: its criteria are held by the record, the measures and
    the item, and no test fails on the base for them. Files: `inventory.py`, `inventory.tsv`,
    `check_record.py`, `measures.md` of the record's folder, and one new item in `docs/backlog/`.
    - `inventory.py` and `check_record.py` pass the gates (ruff and pyrefly hold every Python
@@ -96,24 +106,24 @@ function, listed once with the subclasses that run it.
      lens, after the suite's last part lands; it names the queued task `suite-tests-read-by-the-lens`,
      which holds that read.
    - No other builder runs while it measures.
-2. **The cut of `tests/unit/landing/`** (400 functions). Criteria 1 to 6, 9 and 12. Tests after,
+2. **The cut of `tests/unit/landing/`** (400 functions). Criteria 1 to 6, 9 and 12. No tester run,
    for the reason of task 1. Files: `tests/unit/landing/**`, `record/unit-landing.tsv`.
 3. **The cut of the levels `model`, `histories`, `contract`, `journeys`, `browser`, `hooks`,
-   `release` and `gates`** (338 functions). Criteria 1 to 6, 9 and 12. Tests after, for the
+   `release` and `gates`** (338 functions). Criteria 1 to 6, 9 and 12. No tester run, for the
    reason of task 1. Files: `tests/model/**`, `tests/histories/**`, `tests/contract/**`,
    `tests/journeys/**`, `tests/browser/**`, `tests/hooks/**`, `tests/release/**`,
    `tests/gates.py`, `record/levels.tsv`.
 4. **The cut of `tests/unit/task/`, `owner/`, `criteria/`, `asks/` and `sessions/`** (375
-   functions). Criteria 1 to 6, 9 and 12. Tests after, for the reason of task 1. Files: those
+   functions). Criteria 1 to 6, 9 and 12. No tester run, for the reason of task 1. Files: those
    folders, `record/unit-task-owner.tsv`.
 5. **The cut of `tests/unit/settings/`, `addons/`, `core/` and `cli/`** (307 functions). Criteria 1
-   to 6, 9 and 12. Tests after, for the reason of task 1. Files: those folders,
+   to 6, 9 and 12. No tester run, for the reason of task 1. Files: those folders,
    `record/unit-settings-addons.tsv`.
 6. **The cut of `tests/unit/board/`, `scan/`, `guides/`, `texts/` and `plannotator/`** (247
-   functions). Criteria 1 to 6, 9 and 12. Tests after, for the reason of task 1. Files: those
+   functions). Criteria 1 to 6, 9 and 12. No tester run, for the reason of task 1. Files: those
    folders, `record/unit-board-guides.tsv`.
 7. **The shared helpers, the deliberate breaks, the mutants and the branch's measures.** Criteria
-   1, 7, 8, 10 and 12. Tests after, for the reason of task 1. Files: `tests/fakes/**`,
+   1, 7, 8, 10 and 12. No tester run, for the reason of task 1. Files: `tests/fakes/**`,
    `tests/fixtures/**`, `tests/conftest.py` and the modules at the root of `tests/`, a test of
    the base put back by criterion 8, `breaks.md`, `mutants.md`, `measures.md`. A break under
    `src/`, `skills/` or `agents/` is reverted before its commit.
