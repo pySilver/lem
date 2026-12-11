@@ -186,7 +186,15 @@ over the whole checkout; task 7 runs the gates whole.
 - A test that reads a record of the release before stays, whatever it asserts (card O11a).
 - The browser level: each case that is the only one of a main screen stays, with the line
   `kept: main screen NAME` (card O7a), and the line of a kept browser test names each screen it
-  goes through (card O2a). A screen of the ten with no case on the base is named in `breaks.md`
+  goes through (card O2a). The questions "the only browser case of a main screen" and "the last
+  case of its level" of the chart are answered against the kept set, never against the base
+  (question 7 of the plan talk): before any other line of its browser files, task 3 picks one
+  survivor for each screen of the ten that a case of the base reaches (Activity, which both
+  `tests/browser/test_kept.py::test_every_act_and_way_in_works_at_each_width_in_light_and_dark`
+  and the phone scenes of `tests/browser/test_room.py` reach, keeps one of them), the case that
+  reaches the most screens not yet picked, the one with fewer cases of pytest on a tie, and
+  writes their lines first. Only then are the other browser cases read by the lens. A level's
+  last case is picked the same way, after the rest of its lines. A screen of the ten with no case on the base is named in `breaks.md`
   as not guarded, with no new test (cards O1a, O19a): the done view and the Checks tab.
 - Each level keeps at least one case (criterion 5); the release level keeps its 2 tests.
 - Two kept tests that a builder finds to catch the same break: one stays, and the other goes with
