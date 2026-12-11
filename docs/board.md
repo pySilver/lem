@@ -87,18 +87,21 @@ The board only shows your tasks. It has no form and no button that answers, star
 It sends no notifications: the [Plannotator Inbox](phone.md#answer-from-the-inbox) sends them to
 your phone.
 Each row of "Waits for you" says where you answer it. Each question has one place
-([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a talk, it is the task's
-session at the Mac, until the talk moves to your Inbox
-[when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac). Else it is the task's
+([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a talk, a line or the
+criteria wait in the task's session at the Mac, until they move to your Inbox
+[when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac). A page of questions of a
+talk is the task's thread in your Inbox, which shows over the session. Else it is the task's
 thread in your Inbox.
 
 - **At the Mac**, click the row, a card or the task's header. Lem goes to the task's session in
   agterm. When no session runs the task, Lem opens one first, and then goes to it. Answer there a
-  question of a talk. You can also type there your answer to a question of the Inbox.
+  question of a talk, or its page over the session. You can also type there your answer to a
+  question of the Inbox.
 - **On your phone**, the row links to the task's thread in
   [your Inbox](phone.md#answer-from-the-inbox) when the board server sent the question of the row
-  there, or when its talk moved there. Answer there a question of the Inbox. A row of a talk
-  that did not move has no link. A row of a task with no session has **Open a session at the
+  there, when the task sent a page of its talk there, or when its talk moved there. Answer there
+  a question of the Inbox. A row of a talk with only a line or the criteria, which did not move,
+  has no link. A row of a task with no session has **Open a session at the
   Mac**.
 
 A question that a task asks after your yes to its criteria has no row. It is only in the task's

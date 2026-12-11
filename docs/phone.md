@@ -22,8 +22,9 @@ When the computer sleeps, the phone cannot open the board.
 The board on the phone only shows. A row that waits links to the task's thread in
 [your Inbox](#answer-from-the-inbox) when the board server sent the question of the row there,
 or moved its talk there [when you left the Mac](when-lem-needs-you.md#when-you-leave-the-mac).
-Answer each question of the Inbox in the Inbox. Each other row of a talk has no link: its
-question waits in the session at the Mac. A task with no session has **Open a session at the
+It links there too when the task sent a page of questions of its talk. Answer each question of the
+Inbox in the Inbox. Each other row of a talk has no link: its line or its criteria wait in the
+session at the Mac. A task with no session has **Open a session at the
 Mac**.
 
 <picture>
@@ -40,12 +41,13 @@ task has a thread there with its name. Lem sends to the Inbox while it runs on t
 Your phone opens it through its Tailscale address. With no such address, Lem still sends, and
 `lem doctor` warns that the phone cannot open the Inbox.
 
-- The session of a task sends there each question that is not of a talk, as
-  [When Lem needs you](when-lem-needs-you.md#how-a-task-asks-you) tells. Each question has its
+- The session of a task sends there each question that is not a line or the criteria of a talk,
+  as [When Lem needs you](when-lem-needs-you.md#how-a-task-asks-you) tells. At the Mac, a page of
+  questions of a talk shows its thread over the session. Each question has its
   words and its options, and the guess of the task first. A question that is more than a line
   opens with the line of its [explainer page](when-lem-needs-you.md#the-explainer-page), and the
   message attaches the page. More questions of one moment are one message. When no session runs the task, the board server sends the question.
-- The board server moves the open questions of a talk to the Inbox
+- The board server moves the lines and the criteria of a talk to the Inbox
   [when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac): one message for each
   task. Nothing moves back.
 - Criteria go to the Inbox only in such a move. You give your yes to the criteria in a talk. An

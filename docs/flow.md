@@ -118,9 +118,9 @@ What it costs:
 - Some minutes of talk. This is a guess, because no run measured it. The board counts these
   minutes as part of the interview.
 
-The ways show on a page over the session of the brainstorm, and nothing of it goes to your Inbox.
-After your pick, Lem closes that session, and the next question of the interview waits in the
-session of the task. When you pick "do nothing", Lem asks `Drop <task>, as your pick says?
+The ways go to the thread of the task in your Inbox, and the thread shows over the session of the
+brainstorm. Answer there, at the Mac or on your phone.
+After your pick, Lem closes that session, and the interview goes on in the session of the task. When you pick "do nothing", Lem asks `Drop <task>, as your pick says?
 (y/n)`. The pull request names your pick and each way that you refused, with your reason.
 
 The brainstorm writes no file into your repository. Its record, `brainstorm.md`, is in

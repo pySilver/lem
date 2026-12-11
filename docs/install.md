@@ -33,8 +33,8 @@ when you type `install`.
 - [mailbox-chat](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) for agent messages and session wake-ups.
 - [mailbox-chat skill](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup) from the same recipe.
 - [backlog skill](https://github.com/umputun/agterm/tree/master/cookbook/backlog-picker) to add and open backlog items.
-- [Plannotator](https://plannotator.ai) 0.29.17 or newer to show plans and code reviews. Lem's
-  tests used 0.29.17 on 2026-12-03.
+- [Plannotator](https://plannotator.ai) 0.29.27 or newer to show plans, code reviews and the
+  thread of a task over its session. Lem's tests used 0.29.27 on 2026-12-11.
 - [Plannotator Inbox](https://plannotator.ai/inbox/) for [what waits for you, on your phone](phone.md#answer-from-the-inbox).
 - [plannotator@plannotator plugin](https://plannotator.ai/inbox/) of Claude Code, to bring your
   reply in the Inbox back into the session of a task.
@@ -70,8 +70,12 @@ If `claude plugin list` does not show the plugin `plannotator@plannotator`, add 
 not installed or is off. Do these steps before you start the task sessions. A session that
 started before gets your reply only when it reads the thread again, at its next start or wake-up.
 
-While the Inbox does not run, a task cannot ask you a question of the Inbox. A question of a talk,
-at the Mac, needs no Inbox ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)).
+While the Inbox does not run, a task cannot ask you a question of the Inbox. A line or the
+criteria of a talk, at the Mac, need no Inbox. A page of questions of a talk needs it: the page is
+the task's thread, which shows over the session
+([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). agterm loads the thread only
+from `localhost`, a `.local` host or an IP address. When your Plannotator config sets `urlHost`,
+`lem doctor` warns: remove `urlHost`, then run `plannotator inbox restart`.
 
 ### Recommended
 
