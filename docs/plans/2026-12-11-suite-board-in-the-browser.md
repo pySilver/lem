@@ -336,3 +336,22 @@ served bundle (1) and one red run for each part (7), and the checks by role or d
 BR6's 23 ended tasks (3); task 2, BR7's real outage and the stream's return (2), BR8's and BR9's
 red runs (7), BR10's Markdown path (8); task 3, new (9). Decisions: 1's part on a defect (4), 2
 changed for task 3 (9).
+
+The ladder's picks on the five open questions, each in `lem decisions list
+suite-board-in-the-browser` by its number and written into the plan above:
+
+- Question 1, decision 8: A, the tester makes the red runs as restored probes (the plan as it
+  stood), by the gate (cheap: nothing is committed either way, and A starts no extra agent).
+- Question 4, decision 9: B, a defect's proof is its failure on the branch before the fix, from
+  the tester's run 2 report, and no base run is cited, by the gate (checkable: rule 1 of the
+  tester's "The rules of a test"). Commit `e592c8d98`.
+- Question 6, decision 10: after the second press, no item has `data-js-out`, each group's fold
+  is the one it had before the first press, and each item of an open group is visible, by the
+  gate (checkable against "every item is visible again"; cheap among the rest). Commit
+  `56449d01b`.
+- Question 7, decision 7: B, BR3 writes an Inbox entry after the first row, and BR7 gets a red run
+  for its head, its progress and its pull request's state, by the gate (checkable: the plan's own
+  rule and `INBOX` of `tests/fixtures/board/beside.py`). Commit `c58204b55`.
+- Question 9, decision 6: B, task 3 marks the approval on its own row (`crit-approved`, from
+  `approval_row`), and `details.dec`'s look stays the criterion's state from its tests, by the
+  gate (checkable: `state_of` and `approval_row`). Commit `00d4a42fe`.
