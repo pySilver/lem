@@ -59,10 +59,6 @@ if TYPE_CHECKING:
     from lem.records.approvals import Approval
 
 
-# The flags that carry the proof of the owner's word (`cli/owner_word.py`).
-PROOFS = ("typed", "reply")
-
-
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The words of `lem criteria approve`."""
 
@@ -152,7 +148,7 @@ def wrong(given: Given) -> str | None:
 def question_wrong(given: Given, *, others: bool) -> str | None:
     """What is wrong with a call that answers a question: it is the owner's own yes, with
     the mark of what he was shown and where his answer came from."""
-    proved = [flag for flag in PROOFS if given.get(flag) is not None]
+    proved = [flag for flag in owner_word.PROOFS if given.get(flag) is not None]
     if proved and others:
         return "--typed and --reply prove the owner's own yes: no --small, --read or --alone"
     if given["question"] is None:

@@ -59,10 +59,6 @@ if TYPE_CHECKING:
 type By = Literal["lead", "gate", "personas", "dialectic", "experts", "owner", "lem"]
 
 
-# The flags that carry the proof of the owner's word (`cli/owner_word.py`).
-PROOFS = ("typed", "reply")
-
-
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """The words of `lem decisions log`."""
 
@@ -154,7 +150,7 @@ def replied(call: Call, folder: Path, reply: str) -> owner_word.Hear:
 
 def fitted(given: Given) -> Given:
     """Refuse `--typed` or `--reply` on a decision that is not the owner's."""
-    proved = [flag for flag in PROOFS if given.get(flag) is not None]
+    proved = [flag for flag in owner_word.PROOFS if given.get(flag) is not None]
     if proved and given["by"] != "owner":
         raise click.UsageError(
             "--typed and --reply prove the owner's word: they go with --by owner",

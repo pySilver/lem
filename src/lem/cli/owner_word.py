@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.owner_word import OwnerWord
 
+# The words of the two flags, as a command's callback gets them.
+PROOFS = ("typed", "reply")
 # The proof a call carries: its `--typed` and its `--reply`, each None when not given.
 type Proof = tuple[str | None, str | None]
 # The check of the proof a call carries, for the act the app names.

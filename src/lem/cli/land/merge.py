@@ -23,8 +23,6 @@ if TYPE_CHECKING:
     from lem.kernel.envelope import Envelope
 
 type By = Literal["owner", "merger"]
-# The words that carry the proof of the owner's own word (`cli/owner_word.py`).
-PROOFS = ("typed", "reply")
 type Via = Literal["session", "server"]
 
 
@@ -70,7 +68,7 @@ def given(words: checks.Given) -> checks.Given:
     if words.get("standing") and words.get("by") != "owner":
         why = "--standing is the owner's merge that stood through a moved base: --by owner"
         raise click.UsageError(why, ctx)
-    proved = any(words.get(name) is not None for name in PROOFS)
+    proved = any(words.get(name) is not None for name in owner_word.PROOFS)
     own = words.get("by") == "owner" and not words.get("standing")
     if proved and not own:
         why = "--typed and --reply prove the owner's own word: --by owner, with no --standing"
