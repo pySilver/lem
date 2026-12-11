@@ -3,8 +3,10 @@
 
 `lem land propose` (`app/landing/propose.py:act`, with the facts only git shows given as the
 gates read them) runs on a made-up record whose review lists 1,667 lowered bars in 168 files, the
-counts of `main` at 2c698fcc4 from the plan of tests-cut-to-breaks-worth-catching: its body
-reaches the forge under GitHub's limit of 65,536 characters, and the pull request opens. A body
+counts of `main` at 2c698fcc4 from the plan of tests-cut-to-breaks-worth-catching, once with
+every reason held and once with none held (each file at the head, not green; decision 4 of the
+task's log): its body reaches the forge under GitHub's limit of 65,536 characters, and the pull
+request opens. A body
 over the limit is refused before the push and the forge's call, at the proposal and at the merge's
 edit of the text (`app/landing/merge_text.py:edited`), and the refusal gives the body's size, the
 limit and its largest part.
@@ -33,7 +35,7 @@ from lem.kernel.errors import Refusal
 from lem.model.landing.propose_facts import Facts
 from lem.model.task import merge_mark
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Named
+from lem.records.landing.review import Finding, Named
 from lem.store import tasks
 from unit.landing.merges import facing, opened
 from unit.landing.worlds import BRANCH, MOMENT, PREPARED, REVIEWED, TIP, task, world
@@ -50,11 +52,12 @@ TITLE = "test: the suite cut to the breaks worth catching"
 # The builder's reason and the review's sentence: unmeasured estimates of their length.
 REASON = "the owner ruled the suite cut to the breaks worth catching."
 WHY = "the case guards no topic and no two-release rule, so it may go"
+WHY_NOT = "the case guards a topic of the owner's, and nothing else checks it"
 
 
-def lowered(files: int, bars: int) -> tuple[Named, ...]:
+def lowered(files: int, bars: int, *, holds: bool = True) -> tuple[Named, ...]:
     """`bars` lowered bars spread over `files` test files, as many in each as they come to,
-    each a deleted test whose reason the review holds."""
+    each a deleted test whose reason the review holds, or with `holds` false holds none of."""
     paths = [f"tests/unit/landing/test_area_nr_{one:03d}.py" for one in range(files)]
     return tuple(
         Named(
@@ -62,8 +65,8 @@ def lowered(files: int, bars: int) -> tuple[Named, ...]:
             what=f"`test_a_case_of_the_old_suite_that_checks_one_rule_number_{one:05d}` "
             "deleted",
             reason=REASON,
-            holds=True,
-            why=WHY,
+            holds=holds,
+            why=WHY if holds else WHY_NOT,
         )
         for one in range(bars)
     )
@@ -72,6 +75,31 @@ def lowered(files: int, bars: int) -> tuple[Named, ...]:
 def cut(files: int, bars: int) -> Record:
     """A task whose checks passed and whose one review lists the lowered bars."""
     review = replace(REVIEWED, lowered=lowered(files, bars))
+    return task(**{**PREPARED, "reviews": (review,)})
+
+
+def cut_not_held(files: int, bars: int) -> Record:
+    """A task whose checks passed and whose one review holds none of the lowered bars: one
+    must-fix for each file, in the form of step 7 of the review's prompt (task 3)."""
+    found = lowered(files, bars, holds=False)
+    paths = sorted({one.name for one in found})
+    must = tuple(
+        Finding(
+            id=f"m1.{place}",
+            level="must-fix",
+            where=path,
+            title=f"lowered bar in {path}",
+            what="the review does not hold the reason of its deleted tests",
+            against="over",
+        )
+        for place, path in enumerate(paths, start=1)
+    )
+    review = replace(
+        REVIEWED,
+        lowered=found,
+        must=must,
+        counts=replace(REVIEWED.counts, must_fix=len(must)),
+    )
     return task(**{**PREPARED, "reviews": (review,)})
 
 
@@ -137,6 +165,24 @@ def test_a_body_of_1667_lowered_bars_in_168_files_is_under_the_limit_and_opens(
     names = {one.name for one in lowered(168, 1667)}
     assert len(names) == 168
     assert all(name in pull.body for name in names)
+
+
+def test_a_body_of_1667_bars_in_168_files_none_held_opens_not_green_with_each_file(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # the case of the task's outcome: the review holds no reason, so each file is at the head
+    run = proposing(tmp_path, cut_not_held(168, 1667), monkeypatch)
+    land_propose.act(run.context, title=TITLE, notes="notes.md")
+    (pull,) = run.forge.pulls.values()
+    assert len(pull.body) < LIMIT
+    names = {one.name for one in lowered(168, 1667)}
+    assert all(name in pull.body for name in names)
+    # not green, and the head's reasons name each file
+    kept = tasks.read(run.context.workspace.state, run.context.record.task.slug)
+    proposed = (kept.landing or Landing()).proposed
+    assert proposed is not None
+    assert proposed.green is False
+    assert all(any(name in one for one in proposed.reasons) for name in names)
 
 
 def test_a_body_over_the_limit_is_refused_before_the_push_and_the_send(
