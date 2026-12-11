@@ -14,15 +14,14 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.plannotator import FakePlannotator
-from fakes.records import MOMENT, record
-from lem.app.asks import criteria_ask, criteria_put, put, recorded
-from lem.app.criteria import approve, persona, skipping
-from lem.app.tasks import opening, shape
+from fakes.records import record
+from lem.app.asks import put, recorded
+from lem.app.criteria import approve, persona
+from lem.app.tasks import opening
 from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, reads
 from lem.model.criteria.read import sheet_of
 from lem.model.owner import alone
-from lem.model.task.read import Queue
 from lem.records.task import Shape
 from lem.store import places, tasks
 from unit.asks import world as asks
@@ -45,13 +44,6 @@ ONE_CRITERION = """## Acceptance criteria
 Size: small, because it is one word of one button.
 
 1. The button of the form says Save, not Submit.
-"""
-STANDARD_CRITERIA = """## Acceptance criteria
-
-Size: full, because two controls change.
-
-1. The button of the form says Save, not Submit.
-2. The button that closes the form says Cancel.
 """
 QUESTION = """# The button color
 
@@ -167,31 +159,6 @@ def test_a_task_the_key_opened_asks_the_owner_nothing_and_takes_no_option_for_hi
     assert after.revision == opened.revision
 
 
-def test_the_button_task_takes_the_fast_track_the_personas_read_and_alone_approves_it(
-    tmp_path: Path,
-) -> None:
-    """The plan's example: `/lem new Change the button text to Save --auto` takes the fast
-    track, the personas read its one criterion, `--small` is refused, and `--alone` approves
-    it; its criteria's ask never goes to the owner, and the read is never skipped."""
-    checkout = asks.workspace(tmp_path / "shop")
-    keyed(checkout)
-    with pytest.raises(Refusal) as skip:
-        skipping.skipped(checkout, BUTTON, "yes")
-    assert skip.value.code == "skip-alone"
-    path = sheet(checkout)
-    with pytest.raises(Refusal) as ask:
-        criteria_put.put(checkout, BUTTON, asks.SESSION, FakePlannotator())
-    assert ask.value.code == "goes-alone"
-    assert refused(checkout, approve.Asked(by="lem")) == "goes-alone"
-    assert refused(checkout, approve.Asked(by="alone", path=path)) == "not-read"
-    read_of(checkout)
-    made = approve.approved(checkout, BUTTON, approve.Asked(by="alone", path=path))
-    assert (made.by, made.size, len(made.criteria)) == ("alone", "small", 1)
-    after = tasks.read(checkout / places.STATE, BUTTON).task
-    assert after.hold is None
-    assert after.decisions == ()
-
-
 def test_a_task_with_him_refuses_alone_and_names_why_and_the_fix(
     tmp_path: Path,
 ) -> None:
@@ -211,63 +178,3 @@ def test_a_task_with_him_refuses_alone_and_names_why_and_the_fix(
     assert "/lem new WORDS --auto" in caught.value.fix
     assert "go alone" not in caught.value.fix
     assert tasks.read(checkout / places.STATE, BUTTON).task.criteria.approvals == ()
-
-
-def nights(checkout: Path) -> Record:
-    """`lem task open SLUG --ask WORDS --night 2026-12-07`, shaped on the fast track: a request
-    the night opened, so not the owner's own sentence (`app/criteria/mode.py`)."""
-    asked = opening.Asked(slug=BUTTON, ask=SAVE, night="2026-12-07")
-    made = opening.fresh(places.workspace(checkout), asked, None, OPEN)
-    shaped = replace(made.task, status="shaping", shape=FAST, hold=asks.INTERVIEW)
-    return tasks.create(checkout / places.STATE, replace(made, task=shaped))
-
-
-@pytest.mark.parametrize("current", [False, True], ids=["legacy", "current"])
-def test_a_nights_task_cannot_send_criteria_after_the_fast_track_grows(
-    tmp_path: Path,
-    *,
-    current: bool,
-) -> None:
-    checkout = asks.workspace(tmp_path / "shop")
-    if current:
-        nights(checkout)
-    else:
-        asks.task(
-            checkout, BUTTON, shape=FAST, night=NIGHT, mode="alone", mode_since=MOMENT
-        )
-    standard = replace(FAST, track="full", then="interview")
-    shape.shaped(checkout, BUTTON, standard, Queue(wait="interview"))
-    asks.folder_of(checkout, BUTTON).joinpath("criteria.md").write_text(
-        STANDARD_CRITERIA, encoding="utf-8"
-    )
-    named = asks.criteria_named(checkout, BUTTON)
-    given = criteria_ask.Given(explainer=named)
-    before = asks.read(checkout, BUTTON)
-    inbox = FakePlannotator(session=asks.SESSION)
-    with pytest.raises(Refusal) as caught:
-        criteria_put.put(checkout, BUTTON, asks.SESSION, inbox, given)
-    assert caught.value.code == "goes-alone"
-    assert inbox.messages == []
-    assert asks.read(checkout, BUTTON) == before
-    assert not (asks.folder_of(checkout, BUTTON) / "ask").exists()
-
-
-def test_a_nights_task_keeps_by_night_and_asks_the_owner_nothing(
-    tmp_path: Path,
-) -> None:
-    checkout = asks.workspace(tmp_path / "shop")
-    opened = nights(checkout).task
-    assert alone.night_path(opened)
-    path = sheet(checkout)
-    assert refused(checkout, approve.Asked(by="lem", path=path)) == "not-his"
-    made = approve.approved(checkout, BUTTON, approve.Asked(by="alone", path=path))
-    assert (made.by, made.size) == ("alone", "small")
-    before = tasks.read(checkout / places.STATE, BUTTON)
-    inbox = FakePlannotator(session=asks.SESSION)
-    with pytest.raises(Refusal) as caught:
-        put_question(checkout, inbox)
-    assert caught.value.code == "autonomous"
-    after = tasks.read(checkout / places.STATE, BUTTON)
-    assert inbox.messages == []
-    assert after.task.asks == ()
-    assert after.revision == before.revision

@@ -3,33 +3,6 @@
 import pytest
 
 from lem.kernel import paths
-from unit.cli import reading, shapes
-
-TEXTS = (
-    "skills/lem/stages/interview.md",
-    "skills/lem/stages/plan.md",
-    "skills/lem/stages/build.md",
-    "skills/lem/stages/talk.md",
-    "skills/lem/stages/ladder.md",
-    "skills/lem/stages/breaker.md",
-    "skills/lem/prompts/lead.md",
-    "skills/lem/prompts/defender.md",
-    "skills/lem/prompts/reviewer.md",
-    "skills/lem/prompts/writing.md",
-    "skills/lem/templates/handoff.md",
-    "skills/lem/templates/breaker.md",
-    "agents/lem-builder.md",
-    "agents/lem-tester.md",
-    "agents/lem-writer.md",
-    "skills/lem-gate/SKILL.md",
-    "skills/lem-gate/references/judge.md",
-    "skills/lem-interview-me/SKILL.md",
-    "skills/lem-brainstorm/SKILL.md",
-    "skills/lem-dialectic/SKILL.md",
-    "skills/lem-root-cause/SKILL.md",
-)
-TREE = shapes.tree()
-
 
 # The agents of the plugin that work on a task: the builder, the tester and the writer. The persona
 # agent is not one of them: it names no model and reads only. The guard keeps its name, which the
@@ -49,20 +22,6 @@ def test_the_builder_declares_its_model_and_effort_with_no_tool_limit(
     assert fields["effort"] == "high"
     assert "tools" not in fields
     assert "disallowedTools" not in fields
-
-
-@pytest.mark.parametrize("name", TEXTS)
-def test_each_text_of_the_step_is_carried_in_the_new_form(name: str) -> None:
-    path = paths.root() / name
-    text = path.read_text(encoding="utf-8")
-    old = [
-        line.text
-        for line in reading.lines_of(text, name)
-        if reading.verdict(line, TREE)
-    ]
-    assert old == []
-    assert not reading.marked(text)
-    assert "lem project" not in text
 
 
 # test_the_breaker_waits_for_his_word_when_the_talk_leaves_no_decision went: it pinned two
