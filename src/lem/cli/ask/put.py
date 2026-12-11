@@ -49,8 +49,9 @@ criterion, holds the criteria and the bare question; a page holds the standard t
 talk it waits in the session alone, with no copy attached; otherwise it goes to the Inbox with a
 copy of the criteria attached. `--cards FILE` is the session's cards, Markdown with no `:::`
 line: each card a `### Criterion N: DOUBT` or `### Obstacle K: PLACE stops criterion N` section
-with a `Lem's read:` line, 80 words at most, and the text outside the cards 150 at most; one line
-`Code check: Reachable as written` or `Code check: One obstacle stops criterion N: PLACE`; and a
+with a `Lem's read:` line, 80 words at most, and the text outside the cards 150 at most; when a
+grilling read this text, one line `Code check: Reachable as written` or `Code check: One obstacle
+stops criterion N: PLACE`, and otherwise none, since Lem writes its own; and a
 `## Left out / taken as given` list. A read of this text that flagged or split a criterion
 refuses the ask without its card; a grilling of this text refuses it without the code check's
 line, and without a card for each obstacle that line names. His answer is recorded by

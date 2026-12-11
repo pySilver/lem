@@ -5,12 +5,11 @@ Each card is a `### ` section: `### Criterion N: DOUBT` for a criterion the pers
 the families answered differently, `### Obstacle K: PLACE stops criterion N` for each obstacle the
 code check's line names (`code_check.py`), K numbering the obstacles of the page from 1, so that
 each option has its own code on the page (`3b`, `O1b`). A card holds the case, the doubt or why
-the obstacle can stop the work, two
-options with what each costs, the line of how to take one, and the session's own view on a
-`Lem's read:` line. The file's other text, before its first card, is the session's too, such as
-the grilling's line `said` when no agent started. Lem puts the cards after the criteria and its
-own line under each: Lem acts on its read only on the owner's answer, and Yes keeps the criteria
-as they are. So no card carries a recommended option.
+the obstacle stops the work, two options with what each costs, the line of how to take one, and
+the session's own view on a `Lem's read:` line. The file's other text, before its first card, is
+the session's too, such as the grilling's line `said` when no agent started. Lem puts the cards
+after the criteria and its own line under each: Lem acts on its read only on the owner's answer,
+and Yes keeps the criteria as they are. So no card carries a recommended option.
 
 `cards_checked.py` checks the cards' form and counts what the owner reads of them.
 

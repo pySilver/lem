@@ -12,9 +12,9 @@
 numbered 1, 2, 3 in order; under each come the steps of its case, its chart in a `mermaid` block,
 and then its tests, or `- no test: REASON`. A chart of several criteria goes under
 `## How it works`, after the section, and the numbers the change must hold under `## The load`
-(`load_text.py`). The criteria of a feature go under a `### ` heading for each
-of its parts and `### The whole feature` (`headings.py`). A section that does not have this form is
-refused with the line.
+(`load_text.py`). The criteria of a feature go under a `### ` heading for each of its parts and,
+when a criterion needs the parts joined, `### The whole feature` (`headings.py`). A section that
+does not have this form is refused with the line.
 """
 
 from lem.kernel.errors import Refusal
