@@ -1,6 +1,7 @@
 """A task whose journal became one summary (`board_task.summary_card`, `files_line` and
-`went_tab` on `main`): the Overview's first card says so, what the summary keeps, what went with
-the events and what the folder holds now; each tab whose detail went says so in one line.
+`went_tab` on `main`): the Overview's card of earlier events, below its Explainers and Images
+cards, says so, what the summary keeps, what went with the events and what the folder holds now;
+each tab whose detail went says so in one line.
 
 What went of the criteria follows what the record holds now (`store/retention/rules.py`,
 `cleared`): with an approval on record, the approved criteria and their recorded changes stayed
@@ -109,7 +110,7 @@ def gone_of(seen: Seen) -> str:
 def pruned(
     world: World, seen: Seen, standing: Standing, keep_days: int | None
 ) -> Pruned | None:
-    """The Overview's first card of a summarized task, or None for any other."""
+    """The Overview's card of earlier events of a summarized task, or None for any other."""
     summary = summary_of(seen)
     if summary is None:
         return None
