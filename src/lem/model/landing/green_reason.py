@@ -12,7 +12,8 @@ The kinds, each the rule that gives it, and its subject:
 - `own-checks`: the branch brought the checks (`green_checks.own`); none.
 - `not-passed`: the checks did not pass, or did not run (`green_checks.checks`); none.
 - `lowered`: a lowered bar whose reason the newest answered review does not hold
-  (`bar.reasons`); the file's path, with what the review says it is among its facts.
+  (`bar.reasons`); the file's path, with what the review says it is among its facts. One key
+  for each such bar, and one text for each file: the first key of a file carries it.
 - `untested`: a criterion's test nobody saw fail on the base and pass on the tip; its number.
 - `base-failure`: a test of the proof the review took no proof from (its failure on the base
   does not show the change's absence, or its branch output shows that it did not run), or gave

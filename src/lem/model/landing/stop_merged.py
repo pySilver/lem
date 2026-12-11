@@ -8,6 +8,15 @@ new review, which his answer did not see. Each must-fix of that round, as its re
 by the writer of `lem land file` (`filing_place.itemized`), so that a second answer after a
 refused push finds each item it wrote by its defect and writes none twice (`placed`).
 
+The items of the lowered bars come from the review's list of them (`Reviewed.lowered`), not from
+its words: one for each file whose lowered bars the review does not all hold
+(`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, criterion 4). A must-fix whose title is
+the bar's ("lowered bar in FILE", step 7 of the review's prompt) is that file's item; a file no
+such must-fix names gets an item of its own (`bar_finding`), so that a must-fix of another
+defect in the same file never stands in for its bar. A review of Lem 0.4.28 wrote its must-fix
+titles in no fixed form: each is filed, and the item of each file beside them, more items than
+its must-fix and never fewer.
+
 The must-fix stays open. While the answer holds and the newest attempt of the landing is that
 round and covers the tip, which the commit of the items keeps by Git's proof
 (`review_cover.covers`), the review's row holds, not green (`chosen`), whatever the count of
@@ -15,21 +24,27 @@ rounds of the landing; the must-fix reason of that review names his choice and e
 (`words`, which `green_review.fixes` reads).
 """
 
+import itertools
+from functools import partial
 from typing import TYPE_CHECKING
 
-from lem.model.landing import filing_place, filing_plan, review_cover, review_run
+from lem.model.landing import bar, filing_place, filing_plan, review_cover, review_run
 from lem.model.landing.filing import Placed
 from lem.model.landing.world import Held
 from lem.records.landing.record import Landing
+from lem.records.landing.review import Finding
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
     from lem.records.landing.record import StopAnswer
-    from lem.records.landing.review import Reviewed
+    from lem.records.landing.review import Named, Reviewed
     from lem.records.record import Record
 
 # The opening of the words that name his choice: the review's row and its must-fix reason.
 CHOSE = "the owner chose to merge with"
+# The title of the must-fix of a file's lowered bars, in the form step 7 of the review's
+# prompt gives it.
+BAR_TITLE = "lowered bar in {0}"
 
 
 def merged(landing: Landing) -> StopAnswer | None:
@@ -51,9 +66,51 @@ def answered(landing: Landing) -> Reviewed | None:
     return review_run.rounds(landing)[answer.round - 1]
 
 
+def told(lowered: Named) -> str:
+    """One lowered bar in the run of its file's item: what it is, the builder's reason and the
+    review's sentence."""
+    return f"{lowered.what}: {bar.said(lowered)}"
+
+
+def bar_finding(review: Reviewed, place: int, group: bar.Group) -> Finding:
+    """The must-fix of the lowered bars of one file that no must-fix of `review` names by the
+    bar's title: numbered `bN.P` beside the review's `mN.P`, with each entry whose reason the
+    review does not hold as its run."""
+    each = "; ".join(map(told, group.rejected))
+    return Finding(
+        id=f"b{review.attempt}.{place}",
+        level="must-fix",
+        where=group.name,
+        title=BAR_TITLE.format(group.name),
+        what=f"The review does not hold the builder's reason for: {each}",
+        against="over",
+    )
+
+
+def bar_files(review: Reviewed) -> dict[str, bar.Group]:
+    """Each file whose lowered bars `review` does not all hold, by the title of its
+    must-fix; none while the review did not judge the bar."""
+    groups = bar.grouped(review.lowered) if review.bar_listed else ()
+    return {BAR_TITLE.format(one.name): one for one in groups if not one.holds}
+
+
+def to_file(review: Reviewed) -> tuple[Finding, ...]:
+    """The must-fix of `review` that its merge answer files: each of `must`, in its order,
+    then the must-fix of each file whose lowered bars the review does not all hold that no
+    must-fix names by the bar's title, backticks aside."""
+    files = bar_files(review)
+    found: list[Finding] = []
+    for finding in review.must:
+        files.pop(finding.title.replace("`", ""), None)
+        found.append(finding)
+    made = partial(bar_finding, review)
+    found.extend(map(made, itertools.count(1), files.values()))
+    return tuple(found)
+
+
 def filed(landing: Landing, review: Reviewed) -> tuple[str, ...]:
     """The path of each item a must-fix of `review` was filed as, in its order."""
-    ids = {one.id for one in review.must}
+    ids = {one.id for one in to_file(review)}
     return tuple(
         one.path
         for one in landing.filed
@@ -77,15 +134,15 @@ def seen_of(record: Record, review: Reviewed, today: str) -> filing_place.Seen:
 def placed(
     record: Record, review: Reviewed, shelf: filing_place.Shelf, today: str
 ) -> Placed:
-    """The place of each must-fix of `review`, the round the owner's answer names, and the
-    items to write for them: one with `worth: later` each, or the item that holds it already,
-    which a run before this one wrote."""
+    """The place of each must-fix of `review` that the answer files (`to_file`), the round the
+    owner's answer names, and the items to write for them: one with `worth: later` each, or the
+    item that holds it already, which a run before this one wrote."""
     seen = seen_of(record, review, today)
+    waiting = tuple((review, one) for one in to_file(review))
     places: list[filing_plan.Place] = []
-    for finding in review.must:
+    for _, finding in waiting:
         places.append(filing_place.itemized(finding, shelf, seen, None))
         shelf = filing_plan.shelved(shelf, places[-1][1])
-    waiting = tuple((review, one) for one in review.must)
     return Placed.made(waiting, places, set())
 
 

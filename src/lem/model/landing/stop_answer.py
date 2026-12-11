@@ -150,9 +150,11 @@ def repair_items(
 
 
 def must_ids(landing: Landing, number: int) -> frozenset[str]:
-    """The id of each must-fix that the review of round `number` listed."""
+    """The id of each must-fix of the review of round `number` that its merge answer files
+    (`stop_merged.to_file`): those it listed, and the must-fix of each file whose lowered bars
+    it does not hold that none of them names."""
     review = review_run.rounds(landing)[number - 1]
-    return frozenset(one.id for one in review.must)
+    return frozenset(one.id for one in stop_merged.to_file(review))
 
 
 def merged(record: Record, number: int, now: Moment, tip: Sha) -> Record:

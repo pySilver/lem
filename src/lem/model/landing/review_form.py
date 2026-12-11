@@ -168,8 +168,9 @@ def names_refused(said: Said) -> Refusal | None:
 
 def bar_refused(said: Said, slug: str) -> Refusal | None:
     """Why an answered review's list of the lowered bars is not one to take: none given, a
-    reason held that nobody gave, or fewer must-fix than the reasons it does not hold, so that
-    no later read of a resolution alone can drop a bar it did not hold
+    reason held that nobody gave, or fewer must-fix than the files with a reason it does not
+    hold (one must-fix for each such file, however many of its tests it lists), so that no
+    later read of a resolution alone can drop a bar it did not hold
     (`review_due.resolution_due` waits for a review with no must-fix). None for a silent
     attempt, which judges nothing."""
     if not said.answered:
@@ -180,7 +181,7 @@ def bar_refused(said: Said, slug: str) -> Refusal | None:
     bare = [one.name for one in held if one.reason is None]
     if bare:
         return Refusal("bar", HELD_BARE.format(", ".join(bare)), HELD_FIX)
-    rejected = sum(not one.holds for one in said.lowered)
+    rejected = len({one.name for one in said.lowered if not one.holds})
     if said.must_fix >= rejected:
         return None
     return Refusal("bar", UNCOUNTED.format(rejected, said.must_fix), UNCOUNTED_FIX)
