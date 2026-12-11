@@ -120,7 +120,9 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    C097 (Lem's approval of the fast track's criterion is the task's first contract only, a second
    one is refused; it is refused for a request somebody else wrote, by `lem` and by `alone`, and
    the owner's Yes to it is taken), C098 (an approval by the read: refused with no read, with a
-   read of an older digest, with a read that a persona flagged or that split; taken when the
+   read of an older digest, with a read that a persona flagged or that split; refused when a
+   clear read of the current text is followed by a split read of that same text, so that a rule
+   that takes the first read goes red (`src/lem/model/criteria/clear.py::clear`); taken when the
    newest read names the current criteria and nobody flagged them) and C100 (a second approval
    gets number 2, names number 1 as the one it replaces, and ends the wait). C094 goes through
    `src/lem/app/criteria/answer_yes.py::taken`, as two cases of the table, both after a real
