@@ -16,7 +16,10 @@ The first page lists the repositories that use Lem, each with what waits for you
 `/laptop/shop/tasks/gift-note` names the computer, the repository and the task.
 
 A `lem` command in a repository of yours adds it to this list. A repository whose folder is gone
-leaves the board, and a `lem` command in it adds it again. `lem serve remove <folder>` removes one.
+leaves the board, and a `lem` command in it adds it again. `lem serve list` shows the path of each
+repository on the board. To remove a repository from the list, give its path from `lem serve list`
+to `lem serve remove <folder>`. This command changes only the list, not the files of the
+repository. The next `lem` command in that repository adds it to the list again.
 
 ## The server
 
