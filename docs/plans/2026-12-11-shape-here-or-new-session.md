@@ -75,10 +75,16 @@ later close of the same session follows carries nothing. The newest open on reco
    `seen.Seen.carries`, `listing.entry`, `guard_look.py`, `unheard.unheard_of`,
    `AgtermLooks.waiting` and `board/acts/going.carried` read the pane the open names. An open
    with no pane reads the left pane, as today. So a shape typed in the right pane is live while
-   Claude Code runs there, whatever the left pane holds.
+   Claude Code runs there, whatever the left pane holds. A `queue` wake counts as the queued
+   task's turn only while no close of the woken session follows it on record
+   (`board/duties/wakes.py`, `since`, which `board/duties/queue.py`, `given`, asks): when the
+   board woke his here session in the seconds between the queue's read and the close that
+   releases it (`stages/new.md`, step 7), that wake is no turn, and the next tick opens a new
+   session, since `log.carrier` gives none.
    Criteria 4, 5, 8. Files: `src/lem/app/sessions/acts.py`, `log.py`, `closing.py`,
    `handing.py`, `guard_steps.py`, `waking.py`, `seen.py`, `unheard.py`, `src/lem/ports/terminal.py`,
    `src/lem/adapters/agterm_sessions.py`, `src/lem/adapters/agterm_tree.py`,
+   `src/lem/board/duties/wakes.py`,
    each reader of `log.carrier` named above, and the test doubles of the terminal port. Tests first: the rules of criteria 4 and 8 are
    plain facts of the record (an act line in, a session out; a close asked, no terminal close),
    and a red test tells the builder each one.
@@ -169,7 +175,9 @@ later close of the same session follows carries nothing. The newest open on reco
   see a released session as his. `log.newest_open` keeps its meaning for the readers of where
   the task's sessions ran (plan talk, question 12).
 - **A released session gets no wake; a queued task's turn opens a new session** (obstacle 8):
-  `waking.sent` reads `log.carrier`, which gives none, and opens a session.
+  `waking.sent` reads `log.carrier`, which gives none, and opens a session. A `queue` wake that a
+  close of the woken session follows is no turn (plan talk, question 6), so a wake that reached
+  his session just before its release still leaves the turn to a new session.
 - **The hooks find a `here` task by reading the acts files, with no marker file** (obstacle 3).
   The acts file is the one truth; a marker beside it could go stale. The read happens only in a
   session with no `LEM_TASK`, and reads one small file for each task folder: an unmeasured
