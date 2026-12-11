@@ -14,6 +14,7 @@ from hooks.claude_code import (
     started,
     workspace,
 )
+from lem.hooks import main
 from lem.store import sessions
 
 if TYPE_CHECKING:
@@ -51,6 +52,14 @@ def test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags() -
             ("UserPromptSubmit", None, LINE.format("corrections"), 10, False),
         ]
     )
+    # each selector of the app once, as a list, so that a doubled entry counts twice
+    named = [
+        hook["command"].split('hooks/run" ')[1].split()[0]
+        for groups in manifest().values()
+        for group in groups
+        for hook in group["hooks"]
+    ]
+    assert sorted(named) == sorted(name for name, _ in main.SELECTORS)
 
 
 def test_with_no_app_every_selector_says_nothing_and_exits_0(tmp_path: Path) -> None:
