@@ -188,7 +188,10 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      prompt to a real Claude Code with `--plugin-dir` at the checkout, in a home of the test,
      against a model on loopback, its hooks run through a script that keeps each event.
      Asserted: each skill as `lem:NAME` and each agent as `lem:NAME` in the init event, and the
-     `session-start` and `corrections` events of one session.
+     `serve`, `session-start` and `corrections` events of one session: the hook script keeps
+     each selector's event in a file of its own, and the `serve` file is there with the same
+     `session_id`, so that a Claude Code that runs one of the two matching SessionStart groups
+     only goes red.
    - D3: find the program and start it as the old `tests/journeys/test_plugin_validate.py` at
      2b0b24b0c did (`claude_program`: the native `~/.local/bin/claude` of the account's home
      first, then `claude` on the `PATH`; `started_version`: `claude --version` under the test's
