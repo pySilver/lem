@@ -128,12 +128,17 @@ The rows that kept tests may hold, each to be proven by its mutation run:
      the new task, which opens `shaping`. Mutation run: the `ENDED` condition of
      `claim.item_holder` removed. The ticket's half is the kept cases of the table above, each
      with its mutation run in `claim.released` and `claim.ticket_claim`.
-   - **C070**: a case of the git runner, `lem.adapters.git_cli_shell.Shell`, with `GIT_DIR`,
-     `GIT_WORK_TREE`, `GIT_COMMON_DIR` and `GIT_INDEX_FILE` in its `environ` naming another real
-     repository: `git rev-parse --absolute-git-dir` run in the first repository gives the first
-     repository's git folder. Real git, no `Mock` of `subprocess` (decision 4). File: a new
-     `tests/unit/task/test_git_environment.py`. Mutation run: `own(...)` in `Shell.tried`
-     replaced by the environment as it came.
+   - **C070**: one table test of the git runner, `lem.adapters.git_cli_shell.Shell`, over two
+     real repositories, `a` and `b`. Each row puts one variable in the runner's `environ`, naming
+     `b`, and runs in `a` the one read whose answer that variable changes (each checked by hand,
+     git 2.55.0, 2026-12-11): `GIT_DIR` with `rev-parse --absolute-git-dir`, `GIT_WORK_TREE` with
+     `rev-parse --show-toplevel`, `GIT_COMMON_DIR` with `rev-parse --git-common-dir`, and
+     `GIT_INDEX_FILE` with `rev-parse --git-path index`; each answer names `a`. Each row runs
+     through both paths of the runner, `Shell.said` (over `Shell.tried`) and `Shell.output` (over
+     `Shell.raw`), so eight rows. Real git, no `Mock` of `subprocess` (decision 4). File: a new
+     `tests/unit/task/test_git_environment.py`. Mutation runs: each name taken out of `AIMED`
+     alone (four runs, each turns red the two rows of its variable), and `own(...)` in
+     `Shell.raw` replaced by the environment as it came (the four rows of `Shell.output` go red).
    - **C071**: the kept cases of the table above. The owner's order and a need wait the same way:
      both are names in `Task.after`, and `src/lem/model/task/behind.py` reads only their
      statuses. Mutation runs, one for each source line of that rule: `STARTED` takes `open` too
@@ -191,8 +196,9 @@ the diff reaches it; after the merge it runs at night and before a release only.
    Undo: another row of the table.
 4. **C070 runs real git through the runner.** A `Mock` of `subprocess.run` checks the words of the
    call, and goes green when the runner gives git the variables another way; a real git that
-   answers from the first repository shows the effect the row is about. Undo: the candidate's
-   case.
+   answers from the first repository shows the effect the row is about. Each variable aims git
+   at another place by its own read, so each gets its row, and the runner's two paths each build
+   their own environment, so each gets its rows. Undo: the candidate's case.
 5. **C068 is left out**, as criterion 1 says: the merged list holds it until the owner answers
    Opus Doubt 6 and Fable Doubt 4.
 
