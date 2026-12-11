@@ -1,8 +1,10 @@
 """Poll the Inbox beside the board's other duties, at its own interval."""
 
+import logging
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import busy_retry, week, words, workspace
+from lem.board.duties import seams
 from lem.kernel import clock
 from lem.kernel.errors import Fault, Refusal
 from lem.records.base import Frozen
@@ -21,6 +23,10 @@ type Problems = tuple[str | None, ...]
 
 # The Inbox poll interval on main, 2026-11-25.
 INTERVAL = 10
+# The errors of a look that are its problem line only: any other is a defect of Lem, whose
+# traceback the server's log keeps (`cycle`).
+EXPECTED = (Fault, Refusal, OSError)
+LOGGER = logging.getLogger(__name__)
 
 
 class Target(Frozen, frozen=True, kw_only=True):
@@ -40,27 +46,44 @@ def cycle(targets: Targets, report: Report) -> None:
     workspace are taken first, before the look of any (`words.py`), so of the "busy" and "back"
     he said in all of them only the newest runs. After the look of every workspace, a "busy" in
     force is tried again (`busy_retry.py`). The look's moment is the kernel's clock, and the
-    weekly digest reads it in the machine's local time."""
+    weekly digest reads it in the machine's local time.
+
+    Last, the first error of a look that is not `EXPECTED` goes up unchanged, after it was its
+    workspace's line: the server's loop (`board/turns.py`, `kept_up`) logs its traceback."""
     try:
         listed = targets()
     except (Fault, Refusal, OSError) as error:
         report("*", str(error))
         return
     report("*", None)
+    unexpected: list[Exception] = []
+    busy_retry.passed(listed, looked_at(listed, report, unexpected), report)
+    if unexpected:
+        raise unexpected[0]
+
+
+def looked_at(
+    listed: tuple[Target, ...], report: Report, unexpected: list[Exception]
+) -> Problems:
+    """Look at each workspace of `listed`, at one moment of the clock: the line reported for
+    each, by their order."""
     now = clock.now()
-    looked = tuple(
-        reported(report, target, now, said)
+    return tuple(
+        reported(report, target, now, said, unexpected)
         for target, said in zip(listed, heard_of(listed, now), strict=True)
     )
-    busy_retry.passed(listed, looked, report)
 
 
 def reported(
-    report: Report, target: Target, now: Moment, said: str | None
+    report: Report,
+    target: Target,
+    now: Moment,
+    said: str | None,
+    unexpected: list[Exception],
 ) -> str | None:
     """Look at one workspace, and report its problem beside the line `said` of the owner's
     words in it: the line reported, which the try again of "busy" keeps beside its own."""
-    line = workspace.joined_line(problem_of(target, now), said)
+    line = workspace.joined_line(problem_of(target, now, unexpected), said)
     report(target.name or target.where.checkout.name, line)
     return line
 
@@ -74,11 +97,19 @@ def heard_of(listed: tuple[Target, ...], now: Moment) -> Problems:
         return tuple(str(error) for _ in listed)
 
 
-def problem_of(target: Target, now: Moment) -> str | None:
-    """The look's problem at one workspace, or None when it had none."""
+def problem_of(target: Target, now: Moment, unexpected: list[Exception]) -> str | None:
+    """The look's problem at one workspace, or None when it had none. Any failure of the look
+    is that workspace's problem line, so that the next workspace is still looked at, as the
+    duties' runner keeps each duty's failure apart (`board/duties/seams.py`, `attempt`); one
+    that is not `EXPECTED` goes into `unexpected` too, for `cycle` to raise."""
     local = week.Local(host=target.host, at=now.astimezone())
     try:
         saved = workspace.tick(target.where, now, target.url, local=local)
-    except (Fault, Refusal, OSError) as error:
-        return str(error)
+    except Exception as error:
+        # At debug level, which the server's log does not show: an error that is not
+        # `EXPECTED` reaches that log through `cycle`, as `seams.traced` does for a duty's.
+        LOGGER.debug("One workspace's look at the Inbox failed", exc_info=True)
+        if not isinstance(error, EXPECTED):
+            unexpected.append(error)
+        return seams.said_of(error)
     return saved.problem

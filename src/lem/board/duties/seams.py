@@ -45,7 +45,9 @@ def failure(path: str, duty: context.Duty) -> Failure | None:
 
 
 def attempt[Made](step: Callable[[], Made]) -> Made | Failure:
-    """What `step` gives, or why it failed."""
+    """What `step` gives, or why it failed. Its own log line is at debug level, which the
+    server's log does not show: the traceback of a fault reaches that log only through `traced`,
+    so a caller that keeps a failure's traceback calls `traced` with the `Failure`."""
     try:
         return step()
     except Exception as error:
