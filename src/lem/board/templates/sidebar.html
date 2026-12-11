@@ -8,12 +8,21 @@
 </div>
 <i class="beacon{% if side.beacon_bad %} bad{% endif %}" title="{{ side.beacon }}"></i>
 </div>
-<div class="notices" id="notices" data-part>
+<div class="notices" id="notices" data-part data-controller="edges">
 {% for notice in side.notices %}
+{# a blocked note folds to one line, its summary; the task's link stays out of the summary, so a tap
+   on it opens the task and does not fold the note #}
+{% if notice.kind == 'blocked' %}
+<details class="notice blocked{% if notice.look %} a-{{ notice.look }}{% endif %}" id="{{ notice.id }}">
+<summary>{{ p.icon(notice.icon) }}<span class="n-said">{% if notice.head %}<b>{{ notice.head }}</b> {% endif %}{{ notice.said | inline | safe }}</span>{{ p.icon('chevron-right', 'ic chev') }}</summary>
+{% if notice.task %}<a class="n-task" href="{{ notice.task | address }}"{{ p.frame_attrs(native) }}>{{ notice.task_title }}</a>{% endif %}
+</details>
+{% else %}
 <div class="notice {{ notice.kind }}{% if notice.look %} a-{{ notice.look }}{% endif %}" id="{{ notice.id }}">
 {{ p.icon(notice.icon) }}<div>{% if notice.head %}<b>{{ notice.head }}</b> {% endif %}{{ notice.said | inline | safe }}
 {% if notice.task %}<a href="{{ notice.task | address }}"{{ p.frame_attrs(native) }}>{{ notice.task_title }}</a>{% endif %}
 </div></div>
+{% endif %}
 {% endfor %}
 </div>
 <div class="side-head" id="waits-head" data-part title="{{ side.waits_title }}">Waits for you <em{% if side.waits_count %} class="you"{% endif %}>{{ side.waits_count }}</em></div>
