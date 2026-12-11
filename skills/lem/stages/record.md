@@ -92,8 +92,11 @@ in the task's session, or drops it". Every move but a drop is refused (`repair-b
 go on. Mark this session as waiting for him (`mark-waiting`), then say the block's line, the last
 text of your turn. His one step is his answer here:
 
-- His yes to the rebuilt criteria: `lem criteria approve SLUG --file
-  TASK_DIR/criteria-rebuilt.md`, then `lem task repair SLUG --confirmed`.
+- His yes to the rebuilt criteria: Lem refuses an approval in his name that it did not ask for
+  (`owner-word-unasked`), so put the criteria's ask first (`lem ask put SLUG --criteria`,
+  `ask-owner`). On his yes to it, `lem criteria approve SLUG --file TASK_DIR/criteria-rebuilt.md
+  --typed "SENTENCE"`, `SENTENCE` one whole sentence of a message he typed after the ask reached
+  him, or `--reply ID`, the id of his reply in the Inbox; then `lem task repair SLUG --confirmed`.
 - His "go on", with no criteria lost: `lem task repair SLUG --confirmed`.
 - His help: do what he says through `lem`, then `--confirmed` on his go on.
 - His drop: `stages/correct.md`, "drop".

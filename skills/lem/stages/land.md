@@ -31,7 +31,8 @@ when GitHub shows the pull request behind its base (`stages/land-again.md`), the
 after GitHub's merge, step 9. What runs long runs in the background (`lem land run`, and each agent
 of a step), so that you can answer the owner meanwhile. `/lem land`, typed by the owner for a task
 that is `open`, is his word to merge it: `stages/land-owner.md`, with `--by owner` and his line as
-its proof, `--typed "/lem land"`. Typed as `/lem land SLUG` in a session that holds no task, that
+its proof, as he typed it: `--typed "/lem land"`, or `--typed "/lem land SLUG"` when he named the
+task. Typed as `/lem land SLUG` in a session that holds no task, that
 session runs step 8 with `--typed "/lem land SLUG"` and then `lem session wake SLUG --why merged`,
 so that the task's own session cleans up. Typed in the session of another task, it proves nothing
 for this one: say so in one line, and name this task's session.
