@@ -112,7 +112,7 @@ opened after the one it closes and the task is not `queued`. It refuses a sessio
 the background; a wake of that session meanwhile ends the wait with no close (`closed: false`,
 `woken: true`). `lem session list` gives the session that carries each task (its newest open, and no entry for a
 task whose here shape let the owner's session go), and `lem session list SLUG` that task's entry
-alone, refused (`no-task`, `no-session`) when there is no such task or Lem opened no session for
+alone, refused (`no-task`, `no-session`) when there is no such task or no session carries
 it: whether it lives, runs an
 agent and is selected, the phase its task is in now (`phase`) and the one it opened in
 (`opened_in`), `unanswered`, a wake-up still in its mailbox after 10 minutes, or one that no turn
