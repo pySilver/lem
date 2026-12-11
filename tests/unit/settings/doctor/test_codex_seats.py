@@ -21,7 +21,7 @@ from lem.cli.doctor.rows import gathered
 from lem.cli.doctor.tool_parts import TOOL_PARTS
 from lem.hooks import versions
 from lem.kernel import paths
-from unit.settings.doctor.stage import EXECUTABLE, Stage, named
+from unit.settings.doctor.stage import EXECUTABLE, Stage, named, script
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -160,6 +160,30 @@ def test_each_part_a_codex_lead_lacks_is_a_row_whose_line_gets_it_and_lem_writes
         subprocess.run(["/bin/sh", "-c", lacking[name]], check=True, env=shell)
     again = gathered(look)
     assert [named(again, name).found for name in sorted(copied)] == [True] * 3
+
+
+@pytest.mark.parametrize(
+    ("selector", "found"), [("agterm-hook", True), ("agterm-hook --codex", False)]
+)
+def test_a_link_on_path_to_the_file_the_rules_name_is_found_and_no_line_adds_a_second_hook(
+    tmp_path: Path, *, selector: str, found: bool
+) -> None:
+    stage = Stage(tmp_path)
+    stage.tool("agtermctl")
+    codex_on(stage, [])
+    recipe = script(stage.root / "recipe" / "mailbox-chat.py", "mailbox")
+    (stage.bin / "mailbox-chat.py").symlink_to(recipe)
+    stage.write(
+        "home/.codex/rules/default.rules",
+        f'host_executable(name="mailbox-chat.py", paths=["{recipe}"])\n'
+        'prefix_rule(pattern=["mailbox-chat.py", "say", "--file"], decision="allow")\n',
+    )
+    stage.write("home/.config/agterm/hooks.conf", f"on message {recipe} {selector}\n")
+    checkout = seated(stage, {"session": CODEX_SEAT})
+    rows = gathered(looking(stage, checkout, hooks()))
+    assert named(rows, "Codex mailbox: send rule").found is True
+    message = named(rows, "Codex mailbox: agterm's message hook")
+    assert (message.found, message.line) == (found, None)
 
 
 @pytest.mark.parametrize(

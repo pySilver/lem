@@ -6,6 +6,10 @@ it: Codex's SessionStart hook that registers the pane's thread, trusted in Codex
 (a step only Codex's interface takes), the send rule in Codex's rules, and agterm's `on message`
 hook. Codex says which hooks it runs and their trust (`Look.codex_hooks`), wherever the owner
 declared them. Lem writes none of these files.
+
+A path that a rule or a hook names counts by the file it reaches: a link on the PATH to that
+file is the same program, and agterm's row gives no line that adds a second
+`on message` hook for that file, which would deliver each mail twice.
 """
 
 import shlex
@@ -95,7 +99,7 @@ def start_row(look: Look, row: Row, program: Path) -> Row:
         for hook in look.codex_hooks
         if hook.event_name == "sessionStart"
         and mailbox_hooks.matches(
-            hook.command, "codex-hook", {program.name, str(program)}
+            hook.command, "codex-hook", {program.name, mailbox_rules.real(str(program))}
         )
     ]
     if not hooks:
@@ -146,6 +150,16 @@ def message_row(look: Look, row: Row, program: Path) -> Row:
     row = msgspec.structs.replace(row, name=f"{NAME}: agterm's message hook")
     if mailbox_hooks.message_hook(hooks, program):
         return msgspec.structs.replace(row, found=True, detail=str(hooks))
+    if mailbox_hooks.runs_file(hooks, program):
+        return msgspec.structs.replace(
+            row,
+            detail=f"the `on message` hook for {program} in {hooks} is not the recipe's line",
+            without_it=(
+                "Lem's mail does not reach the Codex pane: the owner makes that hook "
+                f"`{program} agterm-hook` in {hooks}, and adds no second one, which would "
+                f"deliver each mail twice.{NATIVE}"
+            ),
+        )
     said = f"on message {shlex.quote(str(program))} agterm-hook"
     return msgspec.structs.replace(
         row,
