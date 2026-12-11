@@ -129,6 +129,79 @@ Size: full, because the change touches the body of every pull request on both tr
    the pull request's text says the short frame; the writer finds them with `grep -rn "Decided
    without a person\|Notes of the build\|pull request's text" docs README.md skills`.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.2 Sol at high (its pane's status line; the seat
+`codex/gpt-6.2-sol:high` of `.lem/settings.toml`), the one reviewer that sat; and the defender,
+Claude Code, Opus 5.5 at high (its pane's status line). Seven turns, within the bound of 46. The
+turns are in `talk-turns.md` in the task directory.
+
+The list, as the reviewer gave it, and how each question ended:
+
+1. **The details' identity** (task 2). Design choice. The repair (e823cc3a9) gave the details
+   their own name, `pr-details-ROUND-DIGEST.md`, and the key `Proposed.details`, which only the
+   proposal writes. The reviewer: a layer over decision 4, and it holds, since
+   `store/retention/rules.py::cleared_landing` clears `text` and the other paths of an old ended
+   task, whose files `store/retention/old.py::files_of` removes, and the plan does not clear
+   `details`, so the record would cite a deleted file. The defender had no refutation. The
+   ladder's decision is below.
+2. **A brief of the release before** (task 2). Settled (1b0b4bdd6): with no
+   `pull_request_details`, the prompt reads every part in `pull_request_text`, as before;
+   `merge_brief.published` keeps an old brief and `FOLLOW` sends it to the current prompt.
+   Settled by the two, not checked by the review.
+3. **Each place of the merge prompt** (task 2). Settled (a599cb024): the list of files, steps 1,
+   3, 4 and 6 of "Read". Settled by the two, not checked by the review.
+4. **A later decision's story** (tasks 1 and 2). Settled (89094c39e): the edit adds the line
+   alone, and the agent reads the story from `lem decisions list SLUG`
+   (`model/decisions/book.py::Listed`). Settled by the two, not checked by the review.
+5. **The edit's refusal for size** (tasks 1 and 3). Design choice. The repair (3465821ed): the
+   edit's refusal says what to cut in its `why`, which `text_now.edited` passes, and the session
+   tells the owner. The reviewer: after the merge, `phases.after` selects `merged` and
+   `step.allowed` refuses a proposal, so "the next `lem land propose` replaces the old body"
+   cannot work there; bodies the release before sent reach 64,113 characters
+   (explainer-at-each-approval, `pr-6-a70721164c4e.md`, counted by both). The ladder's decision
+   is below.
+6. **An edit of an old body** (task 1). Settled (eda364b4f): the frame is the body of each new
+   proposal; an edit adds its lines to the body GitHub holds, and an old body keeps its folds
+   until its next proposal. Settled by the two, not checked by the review.
+7. **A later pick whose line repeats an earlier one** (task 1). Design choice. First refuted as
+   older than the change; the reviewer held (Yes, No, Yes: the last Yes gets no line). The repair
+   (532d69e15) made `merge_picks.missing` count lines. The reviewer held at the cause:
+   `merge_notes.body_of` gives the one missing Yes to `merge_picks.placed`, which calls
+   `missing` again on the whole body, where the earlier Yes uses the count up. The ladder's
+   decision is below.
+8. **The event fold of a pick by time** (task 1). Design choice. First refuted with the release
+   stop; the reviewer held: `d83fde470` on this branch lets a record of Lem 0.4.19 run on
+   (`store/task_file.py::read`). The repair (a2e28cf32) kept the event folds in the head. The
+   reviewer held: `pr_head.blocks` prints the event before the results, and
+   `pr_decisions.after` says "below" on a decision line after them. The ladder's decision is
+   below.
+9. **The issue's line** (task 1). Settled (0f4196439): `Issue: #42` stays in the frame. Settled
+   by the two, not checked by the review.
+10. **What each decision line counts** (the plan's decisions). Settled: the repair (9989ab0c0)
+    named the lines and corrected the counts; the reviewer held on criterion 2's "36"; the
+    refutation held: `pr_decisions.line_of` carries no id, so the check finds the later pick by
+    the line of the decision `cli/decisions/log.py::run` returns. Settled by the two, not checked
+    by the review.
+11. **The handoff's test** (tasks 1 and 2). Design choice. The repair (192919b84) gave task 2's
+    tests the handoff. The reviewer held: its assertion that `pull_request_text` holds no bar the
+    review does not hold goes against criterion 1, since `bar.file_words` puts that bar's reason
+    in the head (`pr_head.verdict`). The defender had no refutation. The ladder's decision is
+    below.
+
+Mechanisms a repair added: the key `Proposed.details` (question 1), a layer over decision 4
+("Lem still writes today's whole text, as the details"), which rests on criterion 3; the
+reviewer's word: a layer over that decision. The count of `merge_picks.missing` (question 7), a
+repair of its own rule, which the reviewer held at the cause. No question was raised after the
+first turn, and no addition was refused as unpriced.
+
+What changed in the plan, by task: task 1 took the issue's line (9), the event folds in the head
+(8), the scope of an edit (6), the edit's refusal (5), the later decision with no story (4), the
+count of a repeated line (7) and the tests it changes (11); task 2 took the details' name and key
+(1), the old brief (2), each place of the prompt (3), the story from the record (4) and the
+handoff's tests (11); task 3 took the edit's refusal for size (5); the decisions of the plan took
+what each decision line counts and the sample's counts (10).
+
 ## Decisions of the plan
 
 - The form of the body is the owner's decision 17 ("Nobody reads those PR in detail", and his
