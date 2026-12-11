@@ -7,6 +7,7 @@ careful: yes, because the change writes the tests that guard how `lem` exits and
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each kept row of area 13 (C202 to C205, and X038) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `lem version` prints JSON with no envelope, and that test goes red when it prints `{"ok": true, ...}`.
+   - test: `.venv/bin/python -I -B tests --level unit "tests/unit/cli/test_commands.py::test_cli[C203-returned-refusal]" "tests/unit/cli/test_commands.py::test_cli[C203-returned-fault]" "tests/unit/cli/test_commands.py::test_cli[C203-returned-not-ok]"` in `tests/unit/cli/test_commands.py`
 
 ## How it works
 
@@ -103,7 +104,9 @@ The rules of every task:
      of a home in `tmp_path` holds its traceback; a leaf that returns an envelope with a refusal
      exits 1, one with a fault exits 3, and one that says "not ok" with neither exits 3, each
      with the envelope it returned on standard output where it has one (C203's "never exits 0",
-     tests first for task 2: these three cases are red on the base); `lem version` prints one
+     tests first for task 2: these three cases, with the ids `C203-returned-refusal`,
+     `C203-returned-fault` and `C203-returned-not-ok` that criterion 1's test line names, are
+     red on the base); `lem version` prints one
      JSON object whose keys are `root`, `version` and `commit`, with no `ok`, `result` or
      `refusal` (C204; break: `src/lem/cli/version.py::shown` prints the same fields in an
      `Envelope`).
@@ -142,9 +145,18 @@ The rules of every task:
    refusal writes its own and exits 1 (`src/lem/cli/doctor/command.py`,
    `src/lem/cli/uninstall/report.py`, `src/lem/__main__.py`). So no person meets a change; the next
    leaf that returns such an envelope exits by what it holds.
-3. **Proof by a break.** Each new test of a rule the branch keeps passes on the base, so the
-   landing's proof that a test fails on the base cannot show it; the break of each case stands in
-   for it, as the feature's decision 11 ("Break and show") took.
+3. **Proof by a break, and the test line for the rule the base breaks.** Each new test of a rule
+   the branch keeps passes on the base, so the landing's proof that a test fails on the base
+   cannot show it; the break of each case stands in for it, as the feature's decision 11 ("Break
+   and show") took. The three cases of task 2's rule (`C203-returned-refusal`,
+   `C203-returned-fault`, `C203-returned-not-ok`) fail on the base, so criterion 1 names them on
+   its `- test:` line, by their node ids, as the feature's "A known obstacle" asks for a row that
+   main fails today: the landing's proof run lays the file over the base and sees those three red
+   (`src/lem/model/landing/checks_red.py::precondition` refuses a criterion with no line, and
+   `src/lem/model/criteria/read.py::refused` one with a test line and a `- no test:` line both).
+   The line names those three cases only, never the whole table, so that a case of C204 or C202
+   that passes on the base does not hide in a red run of the file; the report still lists the
+   break of every other case.
 
 ## What it will not verify
 
