@@ -13,6 +13,7 @@ from functools import partial
 from typing import TYPE_CHECKING
 
 import click
+from msgspec.structs import replace
 
 from lem.app.owner import word
 
@@ -22,10 +23,13 @@ if TYPE_CHECKING:
 
     from lem.app.owner.word_page import Paged
     from lem.ports.plannotator_messages import Put
+    from lem.records.base import Moment
     from lem.records.owner_word import OwnerWord
 
 # The proof a call carries: its `--typed` and its `--reply`, each None when not given.
 type Proof = tuple[str | None, str | None]
+# The check of the proof a call carries, for the act the app names.
+type Hear = Callable[[word.Act], OwnerWord]
 
 
 def typed_option() -> click.Option:
@@ -54,7 +58,7 @@ def reply_option() -> click.Option:
 
 def hear(
     folder: Path, proof: Proof, put: Put | None, page: Paged | None = None
-) -> Callable[[word.Act], OwnerWord]:
+) -> Hear:
     """The check of the proof a call carries (`proof`: its `--typed` and its `--reply`), for
     the act the app names, in the session's own environment; `put` is the question Lem sent
     for the act, which a reply must answer; `page`, his answer on Lem's page of the criteria,
@@ -63,3 +67,10 @@ def hear(
     given = word.Given(typed=typed, reply=reply, put=put, page=page)
     environ = os.environ
     return partial(word.heard, given=given, folder=folder, environ=environ)
+
+
+def since(hear: Hear, moment: Moment) -> Hear:
+    """`hear` for an act whose moment is `moment`: for his decision on no breaker that his reply
+    proves, the receipt of the ask the reply answers (`app/owner/asked_reply.py`), which the
+    app's act of the decision does not know."""
+    return lambda act: hear(replace(act, since=moment))
