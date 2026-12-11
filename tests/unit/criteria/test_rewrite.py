@@ -6,20 +6,25 @@ from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import pytest
+from msgspec.structs import replace
 
 from lem.app.criteria import approve, rewrite
+from lem.app.decisions.writing import updated
+from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.criteria import digest
+from lem.model.criteria import digest, waits
 from lem.model.criteria.read import sheet_of
 from lem.model.criteria.rewrite import Asked
 from lem.records.approvals import PersonaRead
 from lem.records.criteria import Criteria
+from lem.store import places
 from unit.criteria import world
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.records.criterion import Criterion
+    from lem.records.record import Record
 
 TEXT = """## Acceptance criteria
 
@@ -97,8 +102,17 @@ def test_a_rewrite_replaces_only_its_sentence_keeps_its_case_and_is_on_record(
     assert (after[0], after[2]) == (before[0], before[2])
 
 
+def asked_again(record: Record) -> Record:
+    """The record whose criteria wait for his yes again, on the file as it is: only the
+    approval stands in the rewrite's way."""
+    shown = digest.shown(TEXT.encode())
+    task = waits.asked(record.task, clock.now(), waits.UNCHANGED, shown)
+    return replace(record, task=task)
+
+
 def test_a_rewrite_after_an_approval_is_refused(checkout: Path) -> None:
     approve.approved(checkout, world.SLUG, approve.Asked(by="owner"))
+    updated(checkout / places.STATE, world.SLUG, asked_again)
     before = criteria_of(checkout)
     code = "taken"
     try:
