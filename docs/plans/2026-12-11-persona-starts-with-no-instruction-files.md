@@ -68,8 +68,9 @@ would need a copy of the login file, which no agent of Lem makes.
      doctor's fix in `src/lem/cli/doctor/agents.py` gives) and `/reload-plugins` for a session
      that was open during the update, with `lem doctor` as the check (criterion 5). The `codex`
      seat's line takes `-c project_doc_max_bytes=0`. Each output of the panel that carries a
-     `codex` seat's answer, the card's persona line, `criteria-read.md` and `review.md`, says in
-     one line that the private Codex instructions of the person who runs the panel
+     `codex` seat's answer, the card's persona line, `criteria-read.md`, `review.md`, and the
+     answer the panel gives the lead "In the ladder" (a persona whose first seat is a `codex`
+     seat votes there, and the lead logs that vote with no card), says in one line that the private Codex instructions of the person who runs the panel
      (`~/.codex/AGENTS.md`) still reached that seat, because Codex has no option to leave that
      file out (criterion 3); the "Moderator" and "Review moderator" prompts of `messages.md`
      carry that line. The practice scout stays as it is.
