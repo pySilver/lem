@@ -87,13 +87,6 @@ def test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer(
     assert "a reply like any other" in word
 
 
-def bullet(rulings: str, head: str) -> str:
-    """The bullet of the rulings whose bold sentence starts with `head`, its lines joined."""
-    found = [one for one in rulings.split("\n- ") if one.startswith(f"**{head}")]
-    assert len(found) == 1, (head, found)
-    return " ".join(found[0].split())
-
-
 def test_a_helper_starts_from_plain_words() -> None:
     helper = row("commands.md", "a helper")
     assert "Plain words start one too, with or without `/lem`" in helper

@@ -7,11 +7,9 @@ import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
-from lem.app.landing import checks_gate, checks_queue
 from lem.app.sessions import acts, log
 from lem.board.duties import conflict, runner, seams
 from lem.kernel import release
-from lem.model.landing.checks_line import Entry
 from lem.records.holds import Blocked, ReleaseHold
 from lem.records.journal.task import StateNoted
 from lem.store import tasks
@@ -21,7 +19,6 @@ from unit.sessions.terminal import with_caller
 from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
-    from datetime import datetime
     from pathlib import Path
 
     from lem.app.sessions.here import Here
@@ -53,13 +50,6 @@ def wakes(here: Here, slug: str = SLUG) -> list[tuple[str, str | None]]:
     return opens + heads
 
 
-def worktree(here: Here, slug: str = SLUG) -> None:
-    """The task's worktree, as git leaves it."""
-    folder = here.where.checkout / ".lem" / "worktrees" / slug
-    folder.mkdir(parents=True)
-    (folder / ".git").write_text("gitdir: elsewhere\n")
-
-
 def test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is(
     tmp_path: Path,
 ) -> None:
@@ -81,19 +71,6 @@ def test_a_task_an_older_lem_stopped_is_woken_for_its_conflict(tmp_path: Path) -
     looked(here, SLUG, "CONFLICTING")
     conflict.tick(duty_of(here, HOUR))
     assert wakes(here) == [("conflict", None), ("conflict", TIP)]
-
-
-def home_of(here: Here) -> Path:
-    """Lem's home folder of the test, which `here_of` names and does not make."""
-    assert here.home is not None
-    return here.home
-
-
-def joined(here: Here, pid: int, since: datetime = HOUR) -> checks_queue.Own:
-    """A run of another repository that waits in the load line of the test's home folder, its
-    file locked by this process until it leaves."""
-    entry = Entry(task="other-task", repo="/elsewhere", since=since.timestamp())
-    return checks_queue.joined(home_of(here) / checks_gate.LINE, entry, pid)
 
 
 def test_a_newer_lem_lifts_the_hold_of_a_release_and_the_session_is_woken_once(

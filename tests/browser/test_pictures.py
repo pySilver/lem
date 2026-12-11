@@ -7,20 +7,16 @@ import struct
 import zlib
 from typing import TYPE_CHECKING
 
-from msgspec.structs import replace
 from playwright.sync_api import expect
 
 from browser.board_ui import RECEIPT, WAIT, visit
 from browser.chromium import DESKTOP
-from fixtures.board.moments import NOW
-from lem.store import tasks
 
 if TYPE_CHECKING:
-    from playwright.sync_api import Locator, Page
+    from playwright.sync_api import Page
 
     from browser.conftest import OpenWindow
     from browser.server import Board
-    from lem.records.task import Status
 
 # The before-and-after pair `media/form-before.png` and `media/form-after.png` in "What we are
 # building", and the Images card of the pictures no pair holds.
@@ -86,34 +82,6 @@ def closed(page: Page) -> None:
     expect(page.locator(VIEWER)).to_have_count(0)
 
 
-def panel(page: Page, slug: str) -> None:
-    """The side panel shows the task `slug`."""
-    expect(page.locator("#panel")).to_have_attribute("data-task", slug)
-
-
-def move(board: Board, slug: str, status: Status) -> None:
-    """The task `slug` takes `status` in its record, as a step of Lem would write it."""
-    before = board.record(slug)
-    tasks.update(
-        board.state,
-        slug,
-        lambda older: replace(
-            older, task=replace(older.task, status=status, since=NOW, hold=None)
-        ),
-        before.revision,
-    )
-
-
-def scroller(part: Locator) -> Locator:
-    """The nearest box around `part` that scrolls, marked so that a locator finds it."""
-    part.evaluate(
-        "node => { let box = node.parentElement; while (box && !(box.scrollHeight > box.clientHeight"
-        " && /auto|scroll/.test(getComputedStyle(box).overflowY))) box = box.parentElement;"
-        " box.dataset.testScroller = '' }"
-    )
-    return part.page.locator("[data-test-scroller]")
-
-
 def test_a_picture_opens_over_the_board_in_each_of_the_four_places_and_no_tab_opens(
     board: Board, window: OpenWindow
 ) -> None:
@@ -141,23 +109,3 @@ def test_a_picture_opens_over_the_board_in_each_of_the_four_places_and_no_tab_op
         assert page.url == address
         page.keyboard.press("Escape")
         closed(page)
-
-
-def swipe(page: Page, x: float, start: float, end: float) -> None:
-    """One finger from (x, start) down to (x, end) and off the glass."""
-    touch = page.context.new_cdp_session(page)
-    steps = 10
-    touch.send(
-        "Input.dispatchTouchEvent",
-        {"type": "touchStart", "touchPoints": [{"x": x, "y": start}]},
-    )
-    for step in range(1, steps + 1):
-        touch.send(
-            "Input.dispatchTouchEvent",
-            {
-                "type": "touchMove",
-                "touchPoints": [{"x": x, "y": start + (end - start) * step / steps}],
-            },
-        )
-    touch.send("Input.dispatchTouchEvent", {"type": "touchEnd", "touchPoints": []})
-    touch.detach()

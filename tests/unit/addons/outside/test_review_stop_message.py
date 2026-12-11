@@ -74,13 +74,6 @@ WHY = (
     "builder or review round runs before the owner answers."
 )
 COUNTS = "3 rounds in a row: 11, 9, 2"
-OPEN = (
-    "The open must-fix of round 3:\n\n"
-    "- `src/lem/model/landing/green.py:changed` — an open change ask does not stop a green "
-    "pull request\n"
-    "- `src/lem/app/asks/change_ask.py:stored_ask` — the change ask and the question after "
-    "his No resolve pictures from the wrong folder"
-)
 BOARD = f"[Open the task on the board]({LINK})"
 # The commit round 3 reviewed and the line of its diff, which a message the server prepares
 # with no diff in the task's folder names as missing.

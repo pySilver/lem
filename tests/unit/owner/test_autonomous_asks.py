@@ -126,12 +126,6 @@ def read_of(checkout: Path) -> None:
     )
 
 
-def refused(checkout: Path, asked: approve.Asked) -> str:
-    with pytest.raises(Refusal) as caught:
-        approve.approved(checkout, BUTTON, asked)
-    return caught.value.code
-
-
 def put_question(checkout: Path, inbox: FakePlannotator, slug: str = BUTTON) -> None:
     """The session's `lem ask put SLUG --file FILE` of `QUESTION`."""
     path = asks.ask_file(checkout.parent / "session", QUESTION)
