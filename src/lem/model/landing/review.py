@@ -235,5 +235,6 @@ def decide(
             for one in said.proof
         ),
         later_run=later.at if later else None,
+        out_of_reach=review_said.reached(said),
         at=world.now,
     )
