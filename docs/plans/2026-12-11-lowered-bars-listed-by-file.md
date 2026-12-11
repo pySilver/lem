@@ -253,3 +253,7 @@ as a claim.
   unmeasured estimate that the test names.
 - That a reviewer follows the new must-fix of step 7: a stage file has no test; the next
   landing with a lowered bar is its test.
+
+## The bar
+
+- tests/unit/landing/test_review.py: the case `test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused` checks the refusal of a lowered bar not counted by its code `bar`, no longer by the words of `review_form.UNCOUNTED` and its fix, which task 3 rewrites to one must-fix for each file; the same case now checks the count itself, two must-fix for three bars in two files taken and one refused (criterion 4).

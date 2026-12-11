@@ -27,6 +27,7 @@ from lem.model.criteria import contract
 from lem.model.decisions import log, marks
 from lem.model.landing import (
     checks,
+    filing_place,
     green,
     green_review,
     merge_approval,
@@ -45,7 +46,7 @@ from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
 from lem.records.landing.propose import MergeRead, ReasonKey
 from lem.records.landing.record import Landing, StopAnswer
-from lem.records.landing.review import Filed, Finding
+from lem.records.landing.review import Filed, Finding, Named
 from lem.records.work import Plan
 from lem.store import tasks
 from unit.landing.test_review_stop import (
@@ -868,3 +869,40 @@ def test_criterion_11_the_release_before_reads_past_a_merge_answer_and_finds_eac
     assert {key: new[key] for key in old} == old
     before = msgspec.json.decode(written, type=LandingBefore)
     assert before == msgspec.json.decode(unanswered, type=LandingBefore)
+
+
+# ---- the items of the lowered bars: one for each file (criterion 4 of
+# docs/plans/2026-12-11-lowered-bars-listed-by-file.md) ----
+
+DATES = "tests/unit/test_dates.py"
+REFUNDS = "tests/unit/test_refunds.py"
+
+
+def test_the_merge_answer_files_one_item_for_each_file_whose_lowered_bars_do_not_hold() -> (
+    None
+):
+    # the review holds none of three deleted tests in two files; its must-fix name the bar of
+    # one file and another defect of the other file, which never stands in for that file's bar
+    bars = tuple(
+        Named(name=name, what=f"`{test}` deleted", reason="gone", holds=False, why="w")
+        for name, test in ((DATES, "test_a"), (DATES, "test_b"), (REFUNDS, "test_c"))
+    )
+    must = (
+        replace(GREEN, where=DATES, title=f"lowered bar in {DATES}"),
+        replace(
+            PICTURES,
+            where=f"{REFUNDS}:test_currency",
+            title="test_currency checks the wrong rate",
+        ),
+    )
+    record = stopped(TIP, must)
+    landing = record.landing or Landing()
+    review_ = replace(landing.reviews[-1], lowered=bars)
+    record = replace(record, landing=replace(landing, reviews=(review_,)))
+    shelf = filing_place.Shelf(folder="docs/backlog")
+    writes = stop_merged.placed(record, review_, shelf, "2026-12-11").writes
+    assert sorted(one.defect.where.split(":")[0] for one in writes) == [
+        DATES,
+        REFUNDS,
+        REFUNDS,
+    ]

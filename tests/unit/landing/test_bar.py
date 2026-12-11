@@ -1,14 +1,18 @@
 """The bar as the review judges it (`model/landing/bar.py`): each lowered bar of the newest
 answered review's list, with its verdict, as the reasons of green and their keys read it on
 both tracks; a review of Lem 0.4.17, which did not judge the bar; and the records of that
-release, read and written."""
+release, read and written; and the lowered bars of one file put together, one entry for each
+file in the body and at its head (`docs/plans/2026-12-11-lowered-bars-listed-by-file.md`,
+criteria 1, 2 and 3)."""
 
+import re
 from typing import TYPE_CHECKING
 
 import msgspec
 from msgspec.structs import replace
 
-from lem.model.landing import bar, green
+from lem.app.landing import pr_checks
+from lem.model.landing import bar, green, green_reason
 from lem.records.landing.checks import ChangeSize, Checked, Edited, Lowered
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Named, Reviewed
@@ -182,3 +186,100 @@ def test_lem_0_4_17_reads_a_word_this_release_writes() -> None:
     # a run of the checks of this release writes none of the bar's keys of that release
     fresh = msgspec.json.decode(msgspec.json.encode(CHECKED), type=dict[str, object])
     assert not BAR_KEYS & set(fresh)
+
+
+# ---- the lowered bars of one file, put together (criteria 1, 2 and 3) ----
+
+# The branch deletes `test_a` and `test_b` from one file and `test_c` from another; the review
+# lists one entry for each deleted test, and holds none of their reasons.
+DATES = "tests/unit/test_dates.py"
+REFUNDS = "tests/unit/test_refunds.py"
+TEST_A = Named(
+    name=DATES,
+    what="`test_a` deleted",
+    reason="the parser it tested is gone.",
+    holds=False,
+    why="the parser still reads each date of the import",
+)
+TEST_B = Named(
+    name=DATES,
+    what="`test_b` deleted",
+    reason="another case checks the leap day.",
+    holds=False,
+    why="no other case reads the leap day",
+)
+TEST_C = Named(
+    name=REFUNDS,
+    what="`test_c` deleted",
+    reason="the refund rule moved to the gateway.",
+    holds=False,
+    why="the app still rounds each refund",
+)
+
+
+def counts_of(line: str) -> set[str]:
+    """Each number that a line says, as its digits."""
+    return set(re.findall(r"\b\d+\b", line))
+
+
+def file_lines(landing: Landing) -> list[str]:
+    """The lines of the body's bar that name a file of the branch's lowered bars."""
+    return [
+        line
+        for line in pr_checks.lowered_lines(landing)
+        if DATES in line or REFUNDS in line
+    ]
+
+
+def test_the_body_names_each_file_once_with_the_count_of_its_lowered_bars() -> None:
+    record = reviewed(full(), TEST_A, TEST_B, TEST_C)
+    lines = file_lines(record.landing or Landing())
+    # one line for each file, in the review's order, and no line for each test
+    assert len(lines) == 2
+    dates, refunds = lines
+    assert (REFUNDS in dates, DATES in refunds) == (False, False)
+    assert DATES in dates
+    assert REFUNDS in refunds
+    # its count of lowered bars, two and one
+    assert "2" in counts_of(dates)
+    assert "1" in counts_of(refunds)
+    # the builder's reason and the review's sentence of its first entry not held
+    assert "the parser it tested is gone" in dates
+    assert TEST_A.why in dates
+    assert "the refund rule moved to the gateway" in refunds
+    assert TEST_C.why in refunds
+
+
+def test_the_head_names_each_file_once_and_keeps_one_key_for_each_test() -> None:
+    record = reviewed(full(), TEST_A, TEST_B, TEST_C)
+    found = [one for one in green.found(record, ()) if one.key.kind == "lowered"]
+    texts = green_reason.texts(tuple(found))
+    assert [DATES in one for one in texts].count(True) == 1
+    assert [REFUNDS in one for one in texts].count(True) == 1
+    assert len(texts) == 2
+    # the keys stay one for each test not held, as Lem 0.4.28 writes them, so that each
+    # approval of the owner keeps its keys across the update; a file of one test keeps its words
+    assert [one.key for one in found] == [
+        green_reason.made("lowered", None, one.name, facts=(one.name, one.what)).key
+        for one in (TEST_A, TEST_B, TEST_C)
+    ]
+    assert (
+        "the bar is lower in `tests/unit/test_refunds.py` (`test_c` deleted). The builder: "
+        "the refund rule moved to the gateway. The review: the app still rounds each refund"
+    ) in texts
+
+
+def test_a_file_with_one_reason_held_and_one_not_stays_at_the_head_and_not_green() -> (
+    None
+):
+    held = replace(TEST_A, holds=True, why="the parser is gone with the change")
+    record = reviewed(full(), held, TEST_B)
+    lines = file_lines(record.landing or Landing())
+    assert len(lines) == 1
+    dates = lines[0]
+    # 1 of its 2 lowered bars has a reason the review does not hold, and the line says which
+    assert {"1", "2"} <= counts_of(dates)
+    assert TEST_B.why in dates
+    lowered = [one for one in green.found(record, ()) if one.key.kind == "lowered"]
+    assert [DATES in (one.text or "") for one in lowered].count(True) == 1
+    assert green.reasons(record, ()) != ()
