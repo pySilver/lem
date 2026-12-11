@@ -21,6 +21,7 @@ from lem.cli.uninstall import command, preview
 from lem.cli.uninstall.found import Found, gathered
 from lem.cli.uninstall.report import Report
 from lem.kernel import paths
+from lem.store import guard
 
 SHELL = "Bash(lem *)"
 CLAUDE = """#!/bin/sh
@@ -224,7 +225,9 @@ def test_a_link_whose_target_is_in_a_repositorys_state_stays_with_yes_and_goes_w
 ) -> None:
     repo = machine.project("paper", None)
     target = repo / ".lem" / "state" / "settings.toml"
-    target.parent.mkdir()
+    # A state folder of this Lem, marked as its first write marks it: one with no marker
+    # reads as the state of Lem 0.3, which the store refuses to read.
+    guard.writable(target.parent)
     target.write_text("# kept here\n")
     (machine.home / "settings.toml").symlink_to(target)
     found = gathered(GitCli(environ=os.environ), Report(), force=False)
