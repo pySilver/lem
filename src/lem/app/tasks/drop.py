@@ -1,11 +1,10 @@
 """The owner's drop of a task, from any status that is not ended (the design's part 11, choice
 4; `landing.md` E, "Drop during a step").
 
-It reads the record through the release stop (a drop passes it, and leaves the hold for the
-resume), stops the task's checks when they run, waits for the landing's step lock, and reads the
-record again under it. When the forge merged the task's pull request into its base meanwhile, the
-drop is refused and the task lands; else the task is `dropped`, and its pull request stays open
-for the owner.
+It reads the record, stops the task's checks when they run, waits for the landing's step lock,
+and reads the record again under it. When the forge merged the task's pull request into its base
+meanwhile, the drop is refused and the task lands; else the task is `dropped`, and its pull
+request stays open for the owner.
 
 The drop of a feature, which drops each of its parts that has not ended first, each through
 `dropped`, is `drop_feature.py`'s.
@@ -93,7 +92,7 @@ def dropped(
 ) -> table.Moved:
     """Drop the task `slug` with the owner's reason `line`; `given` are the ports a test
     holds."""
-    checked(release.checked(where.state, slug, ends=True))
+    checked(release.checked(where.state, slug))
     stop_checks(where, slug)
     now = clock.now()
     with steps.waited(where.state, slug, STEP, now):

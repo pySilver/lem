@@ -1,15 +1,23 @@
-"""The pull request's text, in the order the owner reads it (`main:land.pr_text`,
-`small_text`; `docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5): the decision,
-green or each reason it is not and what the owner does; then the results in at most five lines;
-then the paths of the task's explainer pages; then, each in a closed fold, the request in the
-owner's words, a feature's parts with their pull requests and reviews, the criteria with their
-tests, each check with what it returned, each decision taken without a person and each one the
-owner took, with who took it, why and its story, and the agent's notes with what was seen outside
-the change (`pr_folds.py`).
+"""The pull request's body and the proposal's details, in the order the owner reads them
+(`main:land.pr_text`, `small_text`; `docs/plans/2026-12-07-explainer-at-each-approval.md`,
+criterion 5; `docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1).
 
-The text is a function of the record, the facts of the branch and the notes, so a proposal cut
+The body is a short frame (`body`): the decision, green or each reason it is not and what the
+owner does; then the results in at most five lines; then the paths of the task's explainer pages;
+then the line of the issue of a task from one; then, in two closed folds, each decision taken
+without a person and each one the owner took, one line each with who took it and why, with no
+story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the
+decision, the results and the explainers, then, each in a closed fold, the request in the owner's
+words, a feature's parts with their pull requests and reviews, the criteria with their tests, each
+check with what it returned, each decision with its story, and the agent's notes with what was
+seen outside the change.
+
+Each text is a function of the record, the facts of the branch and the notes, so a proposal cut
 off and made again writes the same bytes. Each body is published at a path of its own,
-`pr-ROUND-DIGEST.md`, which the record cites. The template only prints its blocks.
+`pr-ROUND-DIGEST.md`, and each details at `pr-details-ROUND-DIGEST.md`
+(`propose.details_published`), which the record cites. The template only prints its blocks. A
+body over GitHub's limit is refused before its send (`pr_size.py`), with its largest part by the
+names of `parts`.
 """
 
 from typing import TYPE_CHECKING
@@ -25,7 +33,7 @@ from lem.app.landing import (
     pr_results,
     pr_standard,
 )
-from lem.app.landing.pr_inputs import Block, Text
+from lem.app.landing.pr_inputs import Block, Text, block
 from lem.kernel import files
 from lem.model.landing import green_owner
 from lem.model.landing.propose_facts import small
@@ -33,12 +41,16 @@ from lem.model.landing.propose_facts import small
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.app.landing.pr_size import Part
     from lem.model.landing.propose import Proposal
     from lem.model.landing.propose_facts import Facts
     from lem.records.record import Record
 
 SHORT = 12
 PARTS = "Parts"
+# The names of the parts of the text that `pr_text` makes, for a refusal of its size.
+OUTCOME = "the results"
+OTHER = "a part with no name"
 TEMPLATES = jinja2.Environment(
     loader=jinja2.PackageLoader("lem.app.landing", "templates"),
     autoescape=jinja2.select_autoescape(default=False, default_for_string=False),
@@ -54,24 +66,92 @@ def tracked(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ..
     return track(record, proposal, facts, green_owner.one_lab(proposal.proposed))
 
 
-def body(record: Record, proposal: Proposal, facts: Facts) -> str:
-    """The whole text of the pull request: its decision, its results and its explainers,
-    then its folds."""
-    decision = (
+def head(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
+    """The decision: the head's blocks, and what the owner does."""
+    return (
         *pr_head.blocks(record, proposal, facts),
         pr_results.owner_does(proposal),
     )
-    short = (
+
+
+def outcome(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
+    """The results and the task's explainers."""
+    return (
         pr_results.block(record, proposal),
         *pr_explainers.block(record.task.slug, facts.explainers),
     )
-    folds = (
+
+
+def folds(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
+    """The folds: the request, a feature's parts, and the track's."""
+    return (
         pr_criteria.request(record),
         *((pr_folds.fold(PARTS, facts.parts),) if facts.parts else ()),
         *tracked(record, proposal, facts),
     )
-    text = Text(blocks=(*decision, *short, *folds))
-    return TEMPLATES.get_template("pr.md.j2").render(text=text)
+
+
+def issued(record: Record) -> tuple[Block, ...]:
+    """The line of the issue of a task from an issue of GitHub, which links the two both ways
+    (`docs/tickets.md`), or none."""
+    return block(None, pr_criteria.issue(record))
+
+
+def decided(record: Record, proposal: Proposal) -> tuple[Block, ...]:
+    """The two folds of the decisions, each decision by its line with no story, and the
+    decisions of the build's notes in the first."""
+    noted, _ = pr_folds.parted(proposal.notes)
+    one_lab = green_owner.one_lab(proposal.proposed)
+    return pr_folds.blocks(record, one_lab, noted, pr_folds.lined)
+
+
+def framed(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
+    """The blocks of the body: its decision, its results and its explainers, the line of its
+    issue, then the folds of its decisions."""
+    return (
+        *head(record, proposal, facts),
+        *outcome(record, proposal, facts),
+        *issued(record),
+        *decided(record, proposal),
+    )
+
+
+def body(record: Record, proposal: Proposal, facts: Facts) -> str:
+    """The body of the pull request, its short frame."""
+    return printed(framed(record, proposal, facts))
+
+
+def details(record: Record, proposal: Proposal, facts: Facts) -> str:
+    """The whole text of the proposal, which the merge agent reads: its decision, its results
+    and its explainers, then its folds, each decision with its story."""
+    return printed(
+        (
+            *head(record, proposal, facts),
+            *outcome(record, proposal, facts),
+            *folds(record, proposal, facts),
+        )
+    )
+
+
+def printed(blocks: tuple[Block, ...]) -> str:
+    """The blocks as the template prints them."""
+    return TEMPLATES.get_template("pr.md.j2").render(text=Text(blocks=blocks))
+
+
+def parts(record: Record, proposal: Proposal, facts: Facts) -> tuple[Part, ...]:
+    """The parts of the body with their sizes, for the refusal of a body over GitHub's
+    limit: the head, with each fold of a pick by time's event it holds; the results, with the
+    explainers and the issue's line; and each fold of the decisions by its name."""
+    shown = (*outcome(record, proposal, facts), *issued(record))
+    found: list[Part] = [
+        (pr_head.PART, len(printed(head(record, proposal, facts)))),
+        (OUTCOME, len(printed(shown))),
+    ]
+    found.extend(
+        (pr_folds.named(one) or OTHER, len(printed((one,))))
+        for one in decided(record, proposal)
+    )
+    return tuple(found)
 
 
 def published(folder: Path, number: int, text: str) -> str:

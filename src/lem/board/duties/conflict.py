@@ -19,19 +19,15 @@ merged`, `wake … conflict` and `wake … refused` of `serve.duties` on `main`)
 The owner's approval that stands waits for the `conflict` wake while another task holds the
 front of the merge line (`model/landing/merge_front.py`), and gets it once it holds the front: a
 conflict round runs the checks on the new base, and that run waits its turn.
-
-A task two releases back gets no wake but the one after its merge: its pull request is still
-watched, and its session waits for the owner's drop or resume.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import clean_taken, merged
-from lem.app.owner import forge, releases
+from lem.app.owner import forge
 from lem.app.sessions import waking
 from lem.board.duties import forge_look, wakes
 from lem.model.landing import merge_approval, merge_front
-from lem.records.holds import ReleaseHold
 from lem.store import survey
 from lem.store.retention.fold import last_state_of, past_of
 
@@ -45,9 +41,8 @@ def tick(duty: Duty) -> None:
     """Wake each task whose pull request owes its session a wake."""
     look = forge_look.current(duty)
     records, _ = survey.records(duty.state)
-    stopped = releases.with_stops(records)
-    holder = merge_front.front(stopped)
-    for record in stopped:
+    holder = merge_front.front(records)
+    for record in records:
         if ended(record):
             cleaned(duty, record)
         elif watched(record, holder) and not conflicted(duty, record, look):
@@ -55,11 +50,11 @@ def tick(duty: Duty) -> None:
 
 
 def watched(record: Record, holder: Slug | None) -> bool:
-    """Whether the task is open and its session may be woken: not two releases back, and not
-    an approval of the owner's that waits while another task (`holder`) holds the front of the
-    merge line, as its run on the moved base waits."""
+    """Whether the task is open and its session may be woken: not an approval of the owner's
+    that waits while another task (`holder`) holds the front of the merge line, as its run on
+    the moved base waits."""
     task = record.task
-    if task.status != "open" or isinstance(task.hold, ReleaseHold):
+    if task.status != "open":
         return False
     return holder in {None, task.slug} or not merge_front.waits(record)
 

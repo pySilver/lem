@@ -1,10 +1,10 @@
 """The resume of a dropped task: a new task that goes on from it (`project.cmd_resume` and
 `resume_as_request` on `main`).
 
-A task dropped with a breaker that waits goes on from its handoff, its records and its branch,
-held by that breaker, on the release the dropped one began on. A task the release stop dropped
-goes on as a new request on this release, from the notes it left and its branch, and takes its
-shape anew. The dropped task stays dropped. A part of a feature that goes on joins the
+A task dropped with a breaker that waits goes on from its handoff, its records and its branch, held
+by that breaker, on the release the dropped one began on. A task dropped under the release stop of
+an older Lem goes on as a new request on this release, from the notes it left and its branch, and
+takes its shape anew. The dropped task stays dropped. A part of a feature that goes on joins the
 feature first (`feature.rejoined`), so the feature waits for the new task in its place.
 """
 
@@ -94,9 +94,9 @@ def as_breaker(
 
 def carried_record(record: Record, task: Task) -> Record:
     """A successor with its own copies of the predecessor's Activity, on the release the
-    predecessor began on, which the release stop reads, and marked `went_on` with this
-    release, which wrote it: the mark is never copied from the predecessor, so that a go-on of
-    this release is not read as one of Lem 0.4.24 (`store/night_form.py`)."""
+    predecessor began on, and marked `went_on` with this release, which wrote it: the mark is
+    never copied from the predecessor, so that a go-on of this release is not read as one of Lem
+    0.4.24 (`store/night_form.py`)."""
     return Record(
         release=record.release,
         went_on=release.running(),
@@ -108,7 +108,7 @@ def carried_record(record: Record, task: Task) -> Record:
 def as_request(
     where: places.Workspace, record: Record, kind: Tracker | None
 ) -> Resumed:
-    """The new request of a task the release stop dropped."""
+    """The new request of a task dropped under the release stop of an older Lem."""
     taken, new = gathered(where, record)
     start = old_branch(where, record)
     task = resumes.request_task(record.task, new, start, clock.now())

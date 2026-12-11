@@ -27,7 +27,6 @@ queued after it; the workspace page names it (decision 30).
 from typing import TYPE_CHECKING
 
 from lem.app.landing import checks_gate, checks_queue
-from lem.app.owner import releases
 from lem.app.sessions import waking
 from lem.board.duties import wakes
 from lem.kernel.errors import Fault
@@ -53,7 +52,7 @@ def tick(duty: Duty, patience: checks_queue.Patience = PATIENCE) -> None:
     """Give its turn to each queued task whose tasks before it ended, while no run waits in
     the machine's load line. A tick that gives each turn it owes, or owes none, leaves no
     problem `LINE` on the board."""
-    records = releases.with_stops(survey.records(duty.state).readable)
+    records = survey.records(duty.state).readable
     owed = [record for record in records if turn(record, records)]
     forgotten(duty, owed)
     if owed and not wakes.known(duty):

@@ -72,7 +72,8 @@ class Moved(Frozen, frozen=True, kw_only=True):
 
 class Accepted(Frozen, frozen=True, kw_only=True):
     """A must-fix of the round the owner's stop answer names, which he accepted as a backlog
-    item: its id, place and title as the review gave them, and the item's path from the
+    item: its id, place and title as the review gave them, or as Lem made them for a file's
+    lowered bars (`stop_merged.bar_finding`), and the item's path from the
     repository's root (None when no item of it is on record)."""
 
     finding: str
@@ -126,14 +127,18 @@ class Facts(msgspec.Struct, frozen=True, kw_only=True):
 
 
 def texts_of(folder: Path, proposed: Proposed) -> dict[str, str]:
-    """The task's files the agent reads, by their keys: the pull request's text, the request,
-    the criteria, the report, the notes, an investigation."""
+    """The task's files the agent reads, by their keys: the pull request's text, the
+    proposal's details beside it (the whole text, with the request, the criteria, the checks,
+    the notes and each decision's story; none for a proposal of the release before, whose text
+    is the whole text), the request, the criteria, the report, the notes, an investigation."""
     texts: dict[str, str] = {}
     for key, name in TASK_FILES:
         if (folder / name).is_file():
             texts[key] = str(folder / name)
     if proposed.text:
         texts["pull_request_text"] = str(folder / proposed.text)
+    if proposed.details:
+        texts["pull_request_details"] = str(folder / proposed.details)
     return texts
 
 
@@ -209,14 +214,16 @@ def listed_of(landing: Landing, number: int) -> tuple[str, ...]:
 
 
 def accepted_of(landing: Landing, review: Reviewed) -> tuple[Accepted, ...]:
-    """Each must-fix of `review`, the round his answer names, with the path of the backlog
-    item Lem filed it as (`stop_merged.filed` reads the same places)."""
+    """Each must-fix of `review`, the round his answer names, that the answer filed
+    (`stop_merged.to_file`: its `must` and the must-fix of each file whose lowered bars it does
+    not hold), with the path of the backlog item Lem filed it as (`stop_merged.filed` reads the
+    same places)."""
     paths = {
         one.finding: one.path
         for one in landing.filed
         if one.disposition == "item" and one.path
     }
-    return tuple(accepted(one, paths) for one in review.must)
+    return tuple(accepted(one, paths) for one in stop_merged.to_file(review))
 
 
 def accepted(finding: Finding, paths: dict[str, str]) -> Accepted:

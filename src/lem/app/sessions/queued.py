@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 from lem.model.task import behind as dependencies
 from lem.model.task import sync
-from lem.records.holds import ReleaseHold
 from lem.store import survey, tasks
 
 # The open of a feature for its sync, before the turn of its end.
@@ -54,12 +53,3 @@ def syncs(here: Here, task: Task, why: str) -> bool:
         return False
     every = survey.records(here.where.state).readable
     return sync.named(task.slug, (one.task for one in every))
-
-
-def release_stop(task: Task) -> None:
-    """Refuse a task two releases back (`lem_release.check` on `main`): its sessions, their
-    wakes and their changes of phase wait for the owner's drop or resume; only the cleanup
-    after a merge passes, as the caller decides."""
-    if isinstance(task.hold, ReleaseHold):
-        slug = task.slug
-        raise Refusal("release", task.hold.say, f"lem task show {slug} says the way on")

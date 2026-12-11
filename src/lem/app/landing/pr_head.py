@@ -26,6 +26,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 GREEN = f"**Green.** {green.MEANS}."
+# The head's name as a part of the text, which a refusal of its size names (`pr_size.py`).
+PART = "the head"
 
 OWN_MERGES = (
     'The owner merges it, by his own settings: branch.land is "owner" in his home or local '

@@ -13,7 +13,6 @@ from lem.app.owner import (
     merge_bases,
     merge_look,
     read_order,
-    releases,
     sessions,
 )
 from lem.model.owner import looks as owner_looks
@@ -101,7 +100,7 @@ def looked_from(
             seen,
             bases.for_task(record),
         )
-        for record in releases.with_stops(read.readable)
+        for record in read.readable
     )
     return Looked(
         looks=looks,

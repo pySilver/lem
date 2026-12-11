@@ -1,4 +1,4 @@
-"""The agent's notes in the pull request's text (`main:land.with_outside`, `small_text`,
+"""The agent's notes in the proposal's details (`main:land.with_outside`, `small_text`,
 `no_media`): on the standard track the notes with what was seen outside the change under their
 own headings, on the fast track the notes' own lines first and the four headings of what was
 seen at the end; on both, a picture of the task's board is named, never linked, since the

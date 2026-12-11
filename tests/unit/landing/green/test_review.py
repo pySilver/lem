@@ -449,6 +449,8 @@ def body_of(record: Record) -> tuple[propose.Proposal, str]:
 @pytest.mark.parametrize("case", TEXTS)
 def test_the_pull_request_s_text_says_what_its_record_says(case: TextCase) -> None:
     proposal, body = body_of(case.record)
+    # the criteria's fold leaves the body for the details, the whole text the merge agent reads
+    details = pr_text.details(case.record, proposal, FACTS).splitlines()
     made = proposal.proposed
     lines = body.splitlines()
     assert made.green is case.green
@@ -476,7 +478,7 @@ def test_the_pull_request_s_text_says_what_its_record_says(case: TextCase) -> No
     for criterion in case.record.task.criteria.criteria:
         proved = pr_criteria.proved(case.record, criterion.number)
         for test in criterion.tests:
-            shown = [one for one in lines if test.command in one]
+            shown = [one for one in details if test.command in one]
             assert shown, test.command
             assert any(one.endswith(pr_criteria.PROVED) for one in shown) is proved
 

@@ -1,11 +1,10 @@
 """`lem task move`: a task to a status, by the table of statuses (the design's part 3).
 
-The record is read through the release stop; the table refuses a move of an ended task, a
-lead's move over a task with its landing, a move over a park, a seat's block or the stop after
-review rounds that keep leaving a must-fix, and a move the table does not have; the write
-(`move_write.moved`) checks the holds and the stop again on the record it reads. A drop goes
-through `app/tasks/drop.py`, under the landing's step lock, and the drop of a feature drops its
-parts first (`app/tasks/drop_feature.py`).
+The table refuses a move of an ended task, a lead's move over a task with its landing, a move
+over a park, a seat's block or the stop after review rounds that keep leaving a must-fix, and a
+move the table does not have; the write (`move_write.moved`) checks the holds and the stop again
+on the record it reads. A drop goes through `app/tasks/drop.py`, under the landing's step lock,
+and the drop of a feature drops its parts first (`app/tasks/drop_feature.py`).
 """
 
 from functools import partial

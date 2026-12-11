@@ -1,4 +1,4 @@
-"""What was seen outside the change, in the pull request's text (`main:land.outside_parts`,
+"""What was seen outside the change, in the proposal's details (`main:land.outside_parts`,
 `item_lines`, `seen_line`): each item the branch adds to the backlog, or a review's finding was
 filed as, under the heading its `worth` at the tip gives, an item another open task's branch
 adds with that task, and a line for each defect a review saw that has no item and that no

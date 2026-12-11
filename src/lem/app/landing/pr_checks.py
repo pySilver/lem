@@ -1,7 +1,7 @@
-"""The checks in the pull request's text (`main:land.pr_text`, `criteria_check_line`,
-`polished`): each command with what it returned, the check of the criteria, the polish pass,
-the cause a bug's investigation found, the bar as the review judged it (`model/landing/bar.py`),
-and the size of the change."""
+"""The checks in the proposal's details (`pr_text.details`, `main:land.pr_text`,
+`criteria_check_line`, `polished`): each command with what it returned, the check of the
+criteria, the polish pass, the cause a bug's investigation found, the bar as the review judged it
+(`model/landing/bar.py`), and the size of the change."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -12,7 +12,6 @@ if TYPE_CHECKING:
     from lem.app.landing.pr_inputs import Lines
     from lem.records.landing.checks import Checked, Outcome
     from lem.records.landing.record import Landing
-    from lem.records.landing.review import Named
     from lem.records.record import Record
 
 NO_REVIEW = "- the bar: no review judged it"
@@ -46,29 +45,37 @@ def cause(record: Record, *, before: bool) -> Lines:
 
 
 def lowered_lines(landing: Landing) -> Lines:
-    """The bar: each lowered bar the newest answered review found, with the builder's reason
-    and the review's verdict and sentence; or that it found none, that no review of this
-    release judged it, or that no review judged it."""
+    """The bar: one line for each file with a lowered bar the newest answered review found,
+    with its count, the builder's reason and the review's verdict and sentence; or that it
+    found none, that no review of this release judged it, or that no review judged it."""
     found = bar.listed(landing)
     if found is None:
         return (NO_REVIEW if bar.newest(landing) is None else UNJUDGED,)
     if not found:
         return (NO_BAR,)
-    return ("- the bar is lowered, with these reasons:", *map(reasoned, found))
+    lines = map(reasoned, bar.grouped(found))
+    return ("- the bar is lowered, with these reasons:", *lines)
 
 
-def reasoned(one: Named) -> str:
-    """One lowered bar, at its line where the review named one, with the builder's reason
-    and the review's verdict and sentence."""
-    why = green_words.reason(one.reason or bar.NO_REASON)
-    verdict = VERDICTS[one.holds]
-    return f"  - {located(one)}: {why}. The review: {verdict}: {one.why}"
+def reasoned(group: bar.Group) -> str:
+    """The lowered bars of one file: the file with their count, and the builder's reason and
+    the review's verdict and sentence of the entry it shows (its first whose reason the review
+    does not hold, else its first)."""
+    shown = group.shown
+    why = green_words.reason(shown.reason or bar.NO_REASON)
+    verdict = VERDICTS[shown.holds]
+    return f"  - {located(group)}: {why}. The review: {verdict}: {shown.why}"
 
 
-def located(one: Named) -> str:
-    """A lowered bar's file, at its line where the review named one, and what it is."""
-    where = f"{one.name}:{one.line}" if one.line else one.name
-    return f"`{where}` ({one.what})"
+def located(group: bar.Group) -> str:
+    """A file's lowered bars: one entry at its line where the review named one, with its
+    count and what it is; more than one by the file and their counts alone, which keeps the
+    fold of the checks short when a branch deletes many tests."""
+    shown = group.shown
+    if group.count == 1:
+        where = f"{shown.name}:{shown.line}" if shown.line else shown.name
+        return f"`{where}` ({bar.counted(group)}, {shown.what})"
+    return f"`{group.name}` ({bar.counted(group)})"
 
 
 def size(checked: Checked | None) -> str:

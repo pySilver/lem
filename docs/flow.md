@@ -92,7 +92,8 @@ When the request does not fit, the builder stops, and the standard track starts.
    [`--auto`](when-lem-needs-you.md#an-autonomous-task), go on without your yes.
 6. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
    of each builder names the other open tasks on its files. The builder writes only code in its
-   own part and tells where the changes meet, and the pull request names them. The tester writes
+   own part and tells where the changes meet, and the
+   [details of the pull request](pull-request.md#what-it-says) name them. The tester writes
    the tests, and the writer writes the documents. The
    [ladder](when-lem-needs-you.md#a-decision-in-doubt) decides each choice, and asks you nothing.
 7. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
@@ -209,7 +210,7 @@ the other lines, a new finding also blocks when one of these is true:
 
 Each other finding is a should or a nit:
 
-- A should is worth a fix, but it never blocks. It is a line in the pull request that you read,
+- A should is worth a fix, but it never blocks. It is a line in the details of the pull request,
   green or not green. When it is [over the bar](pull-request.md#what-lem-saw-outside-the-task),
   the line names its item in the backlog. A defect that occurs only when a person clicks two
   times in the same second is a should.

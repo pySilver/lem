@@ -172,7 +172,7 @@ named means that session's task, as "When his words could mean two things" below
 | --- | --- | --- |
 | `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it) in a session of its own, which says its type and its track in one line and runs it; the session he typed it in says that line too, when it comes. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria, agents grill them against the code for obstacles and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
 | `drop`, `hold-merge` `[<task>]` | the owner corrects a task: not wanted, or his merge after the merge agent's read ("I review this one"); `i-review`, the old name of `hold-merge`, still reaches it in this release. His plain words make a task careful until its merge, or take the standard track until its pull request exists | `stages/correct.md` |
-| `resume` `[<task>]` | the owner goes back to a task: a dropped one in a new task from its handoff and its branch, a dropped one the release stop blocked in a new request from its notes and its branch, and one parked with a release before this one in its own worktree | `stages/park.md` |
+| `resume` `[<task>]` | the owner goes back to a task: a dropped one in a new task from its handoff and its branch, a dropped one the release stop of an older Lem blocked in a new request from its notes and its branch, and one parked with a release before this one in its own worktree | `stages/park.md` |
 | `land [<task>]` | in a task's session, its landing; for a task that is `open`, the owner's word to merge it (`lem land merge --by owner`) | `stages/land.md` |
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
 | `init` | onboarding: checks the machine, examines the project, interviews the owner, writes the settings and the draft profiles | `stages/init.md` |
@@ -346,7 +346,7 @@ background and a wake-up from the board's server.
   request names the item for other work, or the criteria leave a part of its run undone (the
   owner narrowed it in the interview, or a criterion went), the session that approves the criteria
   runs `lem task keep-item SLUG --why "WHAT STAYS UNDONE"` before any builder starts: the item
-  stays, the task holds it no more, and the pull request says why (`stages/land.md`, step 6).
+  stays, the task holds it no more, and the pull request's details say why (`stages/land.md`, step 6).
 - **No count of tasks stops a start.** By day each start is the owner's own request: "Why block
   him?" (2026-11-18). `lem task may-start SLUG` refuses only a task that gets no lead (in
   `landing`, `open` or ended) and one queued after a task that has not landed or been answered:
@@ -401,9 +401,9 @@ Beside its status, a hold keeps a task where it is:
 | --- | --- | --- |
 | `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner: in the task's session while it runs with him and waits on its interview, its criteria, a request or an order; else in its thread in his Inbox, or typed in that session |
 | `breaker` | breaker N waits for his help or his drop, with its document | the owner |
-| `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), the base is red and it waits for the task that repairs it, or the review's stop waits for his answer; its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it |
+| `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), the base is red and it waits for the task that repairs it, the review's stop waits for his answer, or a repair of a record Lem could not read lost a part of it (`stages/record.md`); its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it; for a repaired record, his go on in the task's session |
 | `parked` | the owner put it aside with a release before this one: its worktree, branch and files stay | nobody, until his `/lem resume` |
-| `release` | it began two releases of Lem back: every command of Lem for it stops with the way on | his `/lem drop`, then `/lem resume` |
+| `release` | the stop of an older Lem, which only a task that ended may still hold: Lem 0.4.28 and the releases before it stopped a task begun two releases back. No release stops a task now, and a task that has not ended reads with no such hold | nobody; his `/lem resume` of a dropped one starts a new request |
 
 Nothing else keeps a task's place. A session that was compacted or opened fresh reads the record
 first (`lem task show SLUG`), then `handoff.md` where it is newer, then the report, both in the

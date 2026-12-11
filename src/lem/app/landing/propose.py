@@ -2,9 +2,11 @@
 (`landing.md` C, row 7; E, "Push recorded first"; `stages/land.md` step 6).
 
 The gates come first, each a refusal before anything is written or pushed, then Jev's one read
-of each finding called under the bar, which may stop the step once; then the text is
-published at a path of its own, the push carries a lease on Lem's last push and is recorded
-before the forge's call, and the forge's pull request is the task's own, edited, or a new one.
+of each finding called under the bar, which may stop the step once, then the refusal of a body
+over GitHub's limit (`pr_size.py`); then the body, and the details the merge agent reads
+beside it (`pr_text.details`), are each published at a path of their own, the push carries a
+lease on Lem's last push and is recorded before the forge's call, and the forge's pull request
+is the task's own, edited, or a new one.
 A run cut off anywhere finds what it did in git and on the forge. A feature's text lists its
 parts (`model/landing/feature_said.py`). The proposal alone asks git whether the tip the owner
 approved merges onto origin's base as the tip now (`propose_onto.py`), which carries his
@@ -29,7 +31,9 @@ from lem.app.landing import (
     propose_seen,
     step,
 )
+from lem.app.landing.pr_size import over, refusal
 from lem.app.landing.propose_picture import Picture, picture_posted, picture_ready
+from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.model.landing import feature_said, propose
 from lem.model.task import merge_mark
@@ -39,15 +43,20 @@ if TYPE_CHECKING:
 
     from lem.app.landing.frame import Context
     from lem.kernel.envelope import Envelope
+    from lem.model.landing.propose_facts import Facts
+    from lem.records.record import Record
+
+DETAILS = "pr-details"
 
 
 def written(
     context: Context, title: str, notes: str
-) -> tuple[propose.Proposal, str, Context]:
-    """The proposal and the pull request's text, or the refusal of the first gate the
-    request does not pass, before anything is written or pushed. Both read the record with the
-    owner's merge mark of a task that runs without him, which the push's write then writes
-    (`propose_push.recorded`), so that who merges and the text say his merge."""
+) -> tuple[propose.Proposal, tuple[str, str], Context]:
+    """The proposal, the pull request's body and the details the merge agent reads beside
+    it, or the refusal of the first gate the request does not pass, before anything is written
+    or pushed. All read the record with the owner's merge mark of a task that runs without
+    him, which the push's write then writes (`propose_push.recorded`), so that who merges and
+    the texts say his merge."""
     found = propose_seen.gathered(context, notes)
     facts = msgspec.structs.replace(
         found,
@@ -61,25 +70,50 @@ def written(
         raise proposal
     proposal, facts, record = propose_marks.marked(context, proposal, facts)
     record = merge_mark.autonomous(record, context.world.now)
-    return (
-        proposal,
-        pr_text.body(record, proposal, facts),
-        with_record(context, record=record),
-    )
+    texts = texts_of(record, proposal, facts)
+    return proposal, texts, with_record(context, record=record)
+
+
+def texts_of(
+    record: Record, proposal: propose.Proposal, facts: Facts
+) -> tuple[str, str]:
+    """The pull request's body and the proposal's details, or the refusal of a body over
+    GitHub's limit, which only the body's size decides."""
+    body = pr_text.body(record, proposal, facts)
+    if over(body):
+        raise refusal(record.task.slug, body, pr_text.parts(record, proposal, facts))
+    return body, pr_text.details(record, proposal, facts)
 
 
 def published(context: Context, text: str) -> str:
     """Publish the text in the task's folder under its round, and give its path."""
+    return pr_text.published(context.folder, round_of(context), text)
+
+
+def details_published(context: Context, details: str) -> str:
+    """Publish the details in the task's folder at `pr-details-ROUND-DIGEST.md`, named by
+    their own digest, so that a second proposal of the round whose body is the same and whose
+    details are not publishes a second file, and give its path."""
+    encoded = details.encode()
+    short = files.digest(encoded)[: pr_text.SHORT]
+    named = f"{DETAILS}-{round_of(context)}-{short}.md"
+    files.publish(context.folder / named, encoded)
+    return named
+
+
+def round_of(context: Context) -> int:
+    """The landing's round, 1 before the landing has one."""
     landing = context.record.landing
-    return pr_text.published(context.folder, landing.round if landing else 1, text)
+    return landing.round if landing else 1
 
 
 def act(context: Context, *, title: str, notes: str) -> propose_made.Made:
-    """Gate, publish the text, push, open, adopt or edit the pull request, put the picture of
-    its explainer page on it, and record the proposal."""
+    """Gate, publish the body and the details, push, open, adopt or edit the pull request,
+    put the picture of its explainer page on it, and record the proposal."""
     picture = picture_ready(context)
-    proposal, text, context = written(context, title, notes)
-    return opened(context, proposal, (title, text), picture)
+    proposal, texts, context = written(context, title, notes)
+    words = (title, texts[0])
+    return opened(context, proposal, words, picture, details=texts[1])
 
 
 def opened(
@@ -87,11 +121,16 @@ def opened(
     proposal: propose.Proposal,
     words: tuple[str, str],
     picture: Picture,
+    *,
+    details: str,
 ) -> propose_made.Made:
-    """Publish the proposal, then keep the pull request the forge confirms, with the picture
-    of its explainer page."""
-    path = published(context, words[1])
-    made = msgspec.structs.replace(proposal.proposed, text=path)
+    """Publish the proposal's body and its details, then keep the pull request the forge
+    confirms, with the picture of its explainer page."""
+    made = msgspec.structs.replace(
+        proposal.proposed,
+        text=published(context, words[1]),
+        details=details_published(context, details),
+    )
     record = propose_push.pushed(context, push=proposal.push)
     pull = propose_push.pulled(context, proposal, words)
     picture_posted(context, pull.number, picture)

@@ -136,10 +136,11 @@ def test_a_task_record_that_does_not_read_is_named_and_the_list_is_not_whole(
     broken = folder / tasks.RECORD
     broken.write_text("{", encoding="utf-8")
     told = listing.told(tmp_path, None, NOW, None)
-    assert told.say.split("\n") == [
-        said.UNSEEN,
-        f"Lem omitted {broken}: the record does not read.",
-    ]
+    line = (
+        f"Lem omitted {broken}: the record does not read. The task's own session repairs it; "
+        f"for a task with no session, lem session open {GIFT} --why record opens one."
+    )
+    assert told.say.split("\n") == [said.UNSEEN, line]
 
 
 def test_the_command_says_the_lines(tmp_path: Path) -> None:

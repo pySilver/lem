@@ -146,7 +146,7 @@ def dropped(
     with steps.waited(where.state, slug, STEP, now):
         record = tasks.read(where.state, slug)
         checked(record, number, "drop")
-        record = release.checked(where.state, slug, ends=True)
+        record = release.checked(where.state, slug)
         moved = drop_feature.locked(where, record, DROP_LINE.format(number), given, now)
     if isinstance(moved, Envelope):
         return moved

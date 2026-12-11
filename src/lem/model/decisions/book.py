@@ -4,7 +4,9 @@ stands now (`decisions.Task` on `main`).
 A decision, a criterion's change and a breaker share one row of numbers, so "decision 3" and
 "breaker 4" never name the same line. A task that ended (dropped, landed or answered) takes no
 write: nobody builds it, so nothing of it is decided or waits any more, and its record stays as
-it ended. A breaker waits until the owner's help settles it, a decision that names it.
+it ended; only the repair of a record that this release cannot read writes its decision there
+(`appended`), so that the record reads again. A breaker waits until the owner's help settles it,
+a decision that names it.
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -49,9 +51,16 @@ def writable(task: Task) -> None:
 
 
 def added(record: Record, decision: Decision, now: datetime) -> Record:
-    """The record with one more decision, and its line in the journal."""
+    """The record with one more decision, and its line in the journal; refused for a task
+    that ended."""
+    writable(record.task)
+    return appended(record, decision, now)
+
+
+def appended(record: Record, decision: Decision, now: datetime) -> Record:
+    """`added` with no check of the task's status: for the repair of a record, which an ended
+    task takes too (`model/task/repairs.py`)."""
     task = record.task
-    writable(task)
     kind = str(decision.__struct_config__.tag)
     noted = DecisionNoted(at=now, id=decision.id, what=kind)
     decisions = (*task.decisions, decision)

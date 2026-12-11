@@ -1,13 +1,11 @@
 """The base commit and tree each open task's merge reads, and whether a part names the task (a
 feature, which the owner merges), read from the task itself and the tasks it names, whatever
 their status (`app/tasks/parts.py`); and the task that holds the front of the merge line, read
-from the records given (`model/landing/merge_front.py`), a release stop counted before any
-command writes it."""
+from the records given (`model/landing/merge_front.py`)."""
 
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-from lem.app.owner import releases
 from lem.app.tasks import parts
 from lem.model.landing import (
     destination,
@@ -80,7 +78,7 @@ def gathered(
         own_land=own_land,
         refs={ref: read_base(here, ref) for ref in refs if ref},
         features=frozenset(features),
-        front=merge_front.front(releases.with_stops(records)),
+        front=merge_front.front(records),
     )
 
 

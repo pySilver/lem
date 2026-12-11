@@ -130,7 +130,7 @@ The task's own session, in the shape, from its first message.
 
 **A request a resume made.** A task whose record names the task it came from (`resumed_from` in
 `lem task show SLUG`) and holds no read yet is the new request `lem task resume` made from a task
-the release stop blocked (`stages/park.md`). It
+the release stop of an older Lem blocked (`stages/park.md`). It
 holds the notes of the task it came from: `task.md`, `criteria.md`, `handoff.md` and the others
 the old task had. Read them before the first question, and take the steps below from them: ask
 only what they do not answer, and put the old `criteria.md` to the owner as the proposal of the

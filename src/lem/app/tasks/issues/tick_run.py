@@ -1,7 +1,7 @@
 """The guards of `lem issue tick NAME` before any write (`tick.py`): a project whose tracker is
-GitHub's, a task read through the release stop that is a feature (a part names it) and no part
-itself, an issue of GitHub that it holds itself, of origin's repository. Any status passes: the
-tick runs while the feature waits for its parts, and after it landed.
+GitHub's, a task that is a feature (a part names it) and no part itself, an issue of GitHub that
+it holds itself, of origin's repository. Any status passes: the tick runs while the feature waits
+for its parts, and after it landed.
 """
 
 from typing import TYPE_CHECKING
@@ -19,9 +19,9 @@ if TYPE_CHECKING:
 
 
 def feature_of(where: Workspace, slug: str) -> tuple[Record, tuple[Record, ...]]:
-    """The record of the feature `slug` through the release stop, and every record; refused
-    for a part, and for a task no part names."""
-    record = release.checked(where.state, slug, ends=True)
+    """The record of the feature `slug`, and every record; refused for a part, and for a task
+    no part names."""
+    record = release.checked(where.state, slug)
     every = tasks.every(where.state)
     parts = feature_parts.parts_of(record.task, (one.task for one in every))
     refused = parts_comment.refusal(record.task, parts)

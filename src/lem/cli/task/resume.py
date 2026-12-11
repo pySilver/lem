@@ -3,7 +3,8 @@
     lem task resume SLUG
 
 A parked task comes back as it was; a dropped one goes on in a new task, from its breaker's
-handoff or, when the release stop dropped it, as a new request (`app/tasks/resume.py`).
+handoff or, when it was dropped under the release stop of an older Lem, as a new request
+(`app/tasks/resume.py`).
 """
 
 import click

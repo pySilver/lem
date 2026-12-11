@@ -1,4 +1,4 @@
-"""The story of a decision, folded after its line in the pull request's text, which the forge
+"""The story of a decision, folded after its line in the proposal's details, which the forge
 draws (`main:land.folded_stories`, `story_lines`, `chart_lines`): its case with how it is known,
 its cause and its chart, for each decision that has a case or a chart (`pr_folds.py`)."""
 

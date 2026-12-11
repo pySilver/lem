@@ -128,7 +128,8 @@ turns true, say its `say` once.
 3. **`polish`: the polish pass**, on the standard track: read `stages/polish.md` now and follow it.
    The fast track never has the pass, and `lem land polish` refuses one (`fast-track`): one builder
    changed one rule, its own checks ran, the review reads every line of it, and its builder filed
-   each defect it saw outside the change in a commit of its own, which the pull request lists.
+   each defect it saw outside the change in a commit of its own, which the pull request's details
+   list.
 4. **`checks`: the machine checks**, with no model in them, on the tip that will be proposed.
    - The polish pass is on that tip (step 3): the step refuses a task on the standard track
      without one (`no-polish`) before any command runs.
@@ -253,7 +254,7 @@ turns true, say its `say` once.
      item in the backlog folder for each one over the bar and each one under it whose `open` item
      neither the tip holds nor another open task's branch adds, `worth: later` or `worth: no` as
      rule 6 gives, and commits them on the task's branch; it writes nothing for the others. The
-     pull request names each other defect of the base on a line under "Seen, not filed" by
+     pull request's details name each other defect of the base on a line under "Seen, not filed" by
      itself, and a should of the change goes under "Left open" with the path of its item, never
      under "Seen, not filed". An over defect whose `open` item says `worth: no` gets a new item,
      `worth: later`, that names the old one, which stays as it is. Before it writes anything,
@@ -267,7 +268,7 @@ turns true, say its `say` once.
      it would write with `worth: no`. An item Jev reads as over the bar is written `worth: later` in
      that same commit, with no `Decided against:` line; an item Jev reads under the bar keeps
      `worth: no` and its reason. With no key, no answer, or Jev off in the settings, the item keeps
-     `worth: no`, and its line in the pull request says why Jev was not asked. `propose` does not
+     `worth: no`, and its line in the pull request's details says why Jev was not asked. `propose` does not
      ask Jev about these items again, so no commit of `worth` comes after the review. Those commits
      ask for no `checks` again, since they hold no code and no test, and the review still covers the
      change: new files of the backlog folder are no change the review did not see. An item written
@@ -277,8 +278,8 @@ turns true, say its `say` once.
      from the tip (`item-gone`): then `lem land file SLUG --again` puts it back. An item the owner
      does not want stays, with `worth: no` and his reason in it; it is never deleted.
    - *a source did not answer* (a usage limit, a model at capacity): the review counts. The
-     record says who answered and who did not, and the pull request shows both. Do not run it
-     again for that.
+     record says who answered and who did not, and the pull request's details show both. Do not
+     run it again for that.
 6. **`explainer`, then `propose`.** When `lem land next SLUG` names `explainer`, run `lem land
    explainer SLUG`, and `spawn-builder` as its `next` says, with the brief at the end of this file,
    the job "the explainer page" and its `paths`. When the builder replies, run the `--made` command,
@@ -295,8 +296,8 @@ turns true, say its `say` once.
    that line is not `none`, `## Worth a look` with its line on where its change
    meets another open task's when it gave one, and `## Migration` when it is careful. That line
    goes under its own heading, never before the notes' first heading, where `propose` reads each
-   line as a should finding that needs a bar call; the pull request carries it as it carries
-   every other part of the fast track's notes. An ask that
+   line as a should finding that needs a bar call; the pull request's details carry it as they
+   carry every other part of the fast track's notes. An ask that
    names a backlog item the record does not hold (`lem task show SLUG` gives no `backlog_item`)
    left it in the backlog: one line of the notes, under `## Not done` on the standard track, says
    that the item stays, and why, as the journal's line of `lem task keep-item` gives it. Every other request's have these headings, each holding what is
@@ -335,11 +336,14 @@ turns true, say its `say` once.
    builder's standing rules. A should finding takes the same calls: a missing test is `under:` with
    why a test is not worth it now, or an item.
 
-   The step writes the text of the pull request (its `result.text`, a file of the task directory):
-   an autonomous task's line comes first when it has one. Then come green or not green and each
-   reason it is not green, the request in the owner's words, the criteria with their tests, each
-   check with what it returned, each decision of the record (`lem decisions list SLUG`) with who
-   took it and why, and your notes. Green means seven things, the seven the step checks: the
+   The step writes the text of the pull request (its `result.text`, a file of the task directory),
+   a short frame: an autonomous task's line comes first when it has one. Then come green or not
+   green with each reason it is not green and what the owner does, the results, the explainer
+   pages, and one line for each decision of the record (`lem decisions list SLUG`) and of your
+   notes' `## Decisions`, with who took it and why. Beside it, the step writes the details
+   (`pr-details-ROUND-DIGEST.md` in the task directory), which the merge agent reads: the same
+   head, results and explainer pages, then the request in the owner's words, the criteria with their tests, each check with what
+   it returned, each decision with its story, and your notes. Green means seven things, the seven the step checks: the
    checks passed with the bar where it was, or lowered only where the review holds the reason;
    a review with at least one source left no must-fix
    and saw the change as it is; no criterion changed during the build; nothing of the owner's was
@@ -349,10 +353,11 @@ turns true, say its `say` once.
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
    task on the fast track is not careful. The merge agent reads a green request. Step 7 names
    when it calls the owner. A careful request says
-   so in the line after green or not green, with each reason, and its checks hold the careful call
-   with the review's reason.
+   so in the line after green or not green, with each reason, and the checks of its details hold
+   the careful call with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
-   `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
+   `criteria-silent`, `own-item`, `teammate`, `size`): read `stages/land-repair.md` now and follow
+   it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
    standing word for this push and this pull request (`SKILL.md`, "The pull request is no step to
@@ -471,6 +476,9 @@ turns true, say its `say` once.
    line once, as it is. Nothing undoes that merge. When GitHub took the merge and the line did not
    reach the pull request's text, the step exits 1 and the task stays `open`: `lem land merged
    SLUG` tries again, and the board shows the text GitHub has, with a line that a newer one waits.
+   A refusal `text` whose why gives the body's size and what to cut, at this step, at step 7 or
+   after a decision logged later, is no failure of GitHub: read the last paragraph of
+   `stages/land-repair.md` now and follow it.
 9. **After the merge.** First `lem land merged SLUG`, which `lem land next SLUG` names once the
    forge holds the merge: it writes the merge down as GitHub shows it, fast-forwards the main
    checkout to the base, and the task is `landed`. For a task that came from a ticket (`ticket`

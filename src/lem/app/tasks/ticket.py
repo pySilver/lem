@@ -20,9 +20,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.records.tickets import TicketAct
 
-# The steps of a task's end, which pass the release stop as the end itself does.
-ENDS = frozenset(("unassigned", "commented", "landed", "dropped", "answered"))
-
 
 class Shown(Frozen, frozen=True, kw_only=True):
     """A task's ticket: its id and repository, the steps written down, the login Lem added,
@@ -64,7 +61,7 @@ def with_step(
 
 def recorded(state: Path, slug: str, act: TicketAct, login: str | None) -> Shown:
     """Write down the step `act` on the ticket of `slug`, and give the ticket as it is now."""
-    record = release.checked(state, slug, ends=act in ENDS)
+    record = release.checked(state, slug)
     now = clock.now()
     written = tasks.update(
         state,

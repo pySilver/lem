@@ -44,9 +44,8 @@ def logged(
 
 
 def acting(folder: Path, slug: str) -> where.Here:
-    """Stop a task begun two releases back with the hold `release` before the command reads
-    anything else for it, such as the experts' record that `--experts` names; the task's
-    places."""
+    """The task's places, read before the command reads anything else for it, such as the
+    experts' record that `--experts` names."""
     return where.acting_of(folder, slug)
 
 

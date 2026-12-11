@@ -888,6 +888,28 @@ def test_the_review_s_list_of_lowered_bars_is_decoded_and_kept() -> None:
     assert kept.landing.reviews[-1].lowered == made.lowered
 
 
+def test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold() -> (
+    None
+):
+    # three bars not held in two files (criterion 4 of
+    # docs/plans/2026-12-11-lowered-bars-listed-by-file.md)
+    found = msgspec.convert(WEAKER, Found)
+    dates, refunds = "tests/unit/test_dates.py", "tests/unit/test_refunds.py"
+    three = (
+        replace(found, name=dates, line=None, what="`test_a` deleted"),
+        replace(found, name=dates, line=None, what="`test_b` deleted"),
+        replace(found, name=refunds, line=None, what="`test_c` deleted"),
+    )
+    per_file = tuple(
+        Must(where=one, title=f"lowered bar in {one}", what="its tests still have work")
+        for one in (dates, refunds)
+    )
+    two = said(lowered=three, must_fix=2, must=per_file)
+    assert isinstance(review.decide(fresh(), world(), two, FACTS), Reviewed)
+    one = said(lowered=three, must_fix=1, must=per_file[:1])
+    assert code_of(review.decide(fresh(), world(), one, FACTS)) == "bar"
+
+
 def test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decides() -> (
     None
 ):

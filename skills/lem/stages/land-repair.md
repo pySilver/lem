@@ -148,7 +148,7 @@ as over the bar, `propose` refuses one time (`jev-over`) and names it with its s
 finding again: change the `under:` of a notes line in the notes, or keep it with its reason; an
 item stays as it is, with or without its `Decided against:` line. Neither is a commit: none comes
 after the last review. Then run the step again: it does not ask Jev about that finding a second
-time, and the line of each finding in the pull request ends with Jev's score, or with why Jev was
+time, and the line of each finding in the pull request's details ends with Jev's score, or with why Jev was
 not asked (no key, no answer, too long, off in the settings, no bar in the file of rule 6). Jev's
 read never stops the landing for good.
 
@@ -182,3 +182,31 @@ first; when neither did, `spawn-builder` with the brief at the end of `stages/la
 "the removal of the task's item", and as its path the item the refusal names. Then the checks and
 this step again, as `next` names them: the removal is a commit, which the checks run on, and the
 review still covers it when the builder changed nothing else. Nothing waits for the owner.
+
+Last, it refuses a body of the pull request over GitHub's limit of 65,536 characters (`size`),
+before the text is published, the branch pushed or the body sent: GitHub would refuse it and keep
+nothing. The body is a short frame: the head, the results with the explainer pages, and one line
+for each decision. The request, the criteria, the checks, the notes and each decision's story are
+in the details beside it, which never go to GitHub, so only a head or decision lines past the limit
+make the refusal. Its why gives the body's size, the limit and the body's largest part, by its
+name: `the head`, `the results`, `Decided without a person` or `Decided with the owner`. The same
+record and the same notes make the same body, so the step refuses again until that part is
+shorter. The fold `Decided without a person` holds the lines of the notes' `## Decisions` after the
+record's own: when it is the largest part and those lines are long, they are your notes: say the
+same in fewer words in `notes.md` and run the step again; none of it is a commit. Every other part,
+and one that stays the largest once your notes are short, Lem writes from the task's record, and
+its size is a defect of Lem: tell the owner in one line, with the refusal's why, and wait for his
+word.
+
+An edit of the body after the proposal (the merge review's lines, the line of a decision Lem logs
+later, `lem land merged`) adds its lines to the text GitHub holds, and is refused the same way
+before it is sent: `text`, with a why that gives the size, its larger part (`the text on GitHub`
+or `the merge's lines`) and what to cut. A decision logged later passes that why on. The text waits
+on record, and the merge agent's call to the owner waits with it. Tell the owner in one line, with
+the refusal's why; do not give the same reply again, which makes the same body and the same
+refusal. When the larger part is `the text on GitHub`, the cut is his: he shortens the text on
+GitHub, his own words or a body an earlier release of Lem wrote, since no proposal is due on an
+open pull request or after its merge. The refusal's fix is then the step after his cut: before the
+merge, `lem land next SLUG` and the step it gives; after it, `lem land merged SLUG`. When it is
+`the merge's lines`, they are Lem's own and their size is a defect of Lem: wait for his word, and
+run no step for the edit.

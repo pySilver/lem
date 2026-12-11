@@ -38,7 +38,6 @@ from lem.model.asks import made, moved, moved_unsent
 from lem.model.owner import alone
 from lem.model.owner.need import ENDED
 from lem.ports.mac import Presence
-from lem.records.holds import ReleaseHold
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -87,7 +86,7 @@ def wanted(look: Look) -> bool:
     question of its talk waits in the session, or a move took some of its questions before."""
     task = look.record.task
     session = look.session
-    if task.status in ENDED or isinstance(task.hold, ReleaseHold):
+    if task.status in ENDED:
         return False
     if session is None or not session.live:
         return False

@@ -18,7 +18,7 @@ from typing import TYPE_CHECKING
 from lem.app.sessions import log, seen
 from lem.kernel.errors import Refusal
 from lem.ports.terminal import Opening
-from lem.store import tasks
+from lem.store import task_file
 
 if TYPE_CHECKING:
     from lem.app.sessions.here import Here
@@ -27,20 +27,26 @@ if TYPE_CHECKING:
 
 def workspace_for(here: Here, task: Task) -> str:
     """The workspace a new session of the task opens in; refused when nothing names one."""
+    return workspace_named(here, task.slug, task.after)
+
+
+def workspace_named(here: Here, slug: str, after: tuple[str, ...]) -> str:
+    """The workspace a new session of the task `slug`, queued after `after`, opens in, with no
+    read of its record; refused when nothing names one."""
     panes = seen.listed(here)
     known = {pane.workspace for pane in panes.values()}
     caller = panes.get((here.caller or "").upper())
     found = (
-        workspace_of(here, task.slug),
+        workspace_of(here, slug),
         caller.workspace if caller else None,
-        *(workspace_of(here, after) for after in task.after),
+        *(workspace_of(here, one) for one in after),
     )
     chosen = next((space for space in found if space and space in known), None)
     if chosen is not None:
         return chosen
     chosen = repository_newest(here)
     if chosen is None or chosen not in known:
-        raise refused(task.slug, ran=found[0], newest=chosen)
+        raise refused(slug, ran=found[0], newest=chosen)
     return chosen
 
 
@@ -83,14 +89,21 @@ def workspace_of(here: Here, slug: str | None) -> str | None:
 
 
 def repository_newest(here: Here) -> str | None:
-    """The workspace of the newest session Lem opened for any task of the repository."""
-    slugs = (one.task.slug for one in tasks.every(here.where.state))
-    newest = log.newest_in(map(here.folder, slugs))
+    """The workspace of the newest session Lem opened for any task of the repository, read
+    from each task's folder, so that a record that does not read takes no part."""
+    folders = (path.parent for path in task_file.paths(here.where.state))
+    newest = log.newest_in(folders)
     return newest.workspace if newest else None
 
 
 def opening(here: Here, task: Task, line: str) -> Opening:
     """The task's session to open in the main checkout on the launch line `line`."""
-    workspace = workspace_for(here, task)
+    return opening_named(here, task.slug, task.after, line)
+
+
+def opening_named(here: Here, slug: str, after: tuple[str, ...], line: str) -> Opening:
+    """The session of the task `slug` to open in the main checkout on the launch line `line`,
+    with no read of its record."""
+    workspace = workspace_named(here, slug, after)
     cwd = str(here.where.checkout)
-    return Opening(name=task.slug, cwd=cwd, command=(line,), workspace=workspace)
+    return Opening(name=slug, cwd=cwd, command=(line,), workspace=workspace)

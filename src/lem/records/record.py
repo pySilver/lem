@@ -1,10 +1,10 @@
 """`tasks/SLUG/task.json`: one record per task, written whole (the design's part 3).
 
-`schema` is the form of the record, `release` the release of Lem the task began on (the stop two
-releases back reads it), and `revision` counts its writes: a write names the revision it read,
-and a stale one is refused (`store.tasks.update`). `went_on` is the release that wrote the record
-of a task that goes on after its breaker (`app/tasks/goes_on.py`, `carried_record`), and it is
-left out of every other record, which is written as before: it tells such a go-on from one that
+`schema` is the form of the record, `release` the release of Lem the task began on (the store
+refuses the write of a newer one), and `revision` counts its writes: a write names the revision it
+read, and a stale one is refused (`store.tasks.update`). `went_on` is the release that wrote the
+record of a task that goes on after its breaker (`app/tasks/goes_on.py`, `carried_record`), and it
+is left out of every other record, which is written as before: it tells such a go-on from one that
 Lem 0.4.24 wrote, which had no such key (`store/night_form.py`).
 """
 
