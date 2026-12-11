@@ -3,6 +3,7 @@ it replaces only that sentence, keeps its case, is on record, and is refused aft
 """
 
 from datetime import timedelta
+from functools import partial
 from typing import TYPE_CHECKING
 
 import pytest
@@ -11,7 +12,6 @@ from msgspec.structs import replace
 from lem.app.criteria import approve, rewrite
 from lem.app.decisions.writing import updated
 from lem.kernel import clock
-from lem.kernel.errors import Refusal
 from lem.model.criteria import digest, waits
 from lem.model.criteria.read import sheet_of
 from lem.model.criteria.rewrite import Asked
@@ -114,11 +114,7 @@ def test_a_rewrite_after_an_approval_is_refused(checkout: Path) -> None:
     approve.approved(checkout, world.SLUG, approve.Asked(by="owner"))
     updated(checkout / places.STATE, world.SLUG, asked_again)
     before = criteria_of(checkout)
-    code = "taken"
-    try:
-        rewrite.taken(checkout, world.SLUG, ASKED)
-    except Refusal as refusal:
-        code = refusal.code
+    code = world.outcome(partial(rewrite.taken, checkout, world.SLUG, ASKED))
     task = world.read(checkout).task
     assert (code, task.criteria.rewrites) == ("approved", ())
     assert criteria_of(checkout) == before

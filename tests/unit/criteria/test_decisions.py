@@ -29,6 +29,7 @@ from lem.records.holds import BreakerHold
 from lem.store import places, tasks
 from unit.asks import world as asks_world
 from unit.criteria import world
+from unit.criteria.world import TAKEN, outcome
 from unit.landing import proposals, worlds
 
 if TYPE_CHECKING:
@@ -39,7 +40,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
     from lem.records.task import Status
 
-TAKEN = "taken"
 PROPOSED = "proposed"
 DOCUMENT = (Path(__file__).parents[1] / "addons/outside/breaker-20.md").read_text(
     encoding="utf-8"
@@ -78,15 +78,6 @@ def ports_of(checkout: Path) -> Ports:
     """The ports of a case, over a model git and a local forge."""
     git = ModelGit(checkout=checkout)
     return fake_ports(git, LocalForge(remote=git))
-
-
-def outcome(call: Callable[[], object]) -> str:
-    """The code of the refusal of `call`, or `taken` when it was not refused."""
-    try:
-        call()
-    except Refusal as refusal:
-        return refusal.code
-    return TAKEN
 
 
 def deciding(checkout: Path, asked: Logged) -> Callable[[], object]:

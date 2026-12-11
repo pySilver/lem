@@ -18,7 +18,6 @@ from lem.app.asks import criteria_put
 from lem.app.criteria import answer_yes, approve, approve_alone, change, typed
 from lem.app.decisions.writing import updated
 from lem.kernel import clock
-from lem.kernel.errors import Refusal
 from lem.model.asks import waits as ask_waits
 from lem.model.criteria import answered, digest, waits
 from lem.model.criteria.read import sheet_of
@@ -27,7 +26,9 @@ from lem.records.criteria import Criteria
 from lem.records.grilling import Grill, Grilling
 from lem.records.task import Shape
 from lem.store import places
+from unit.asks.world import SESSION
 from unit.criteria import world
+from unit.criteria.world import TAKEN, outcome
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -37,9 +38,6 @@ if TYPE_CHECKING:
     from lem.records.approvals import ApprovedBy
     from lem.records.record import Record
 
-TAKEN = "taken"
-# The Claude Code id of the session that runs the command.
-SESSION = "11111111-2222-4333-8444-555555555555"
 NIGHT = date(2026, 12, 2)
 # A request somebody else wrote, on the fast track.
 THEIRS = Shape(type="docs", why="a word", track="small", someone_else=True)
@@ -52,15 +50,6 @@ type Case = Callable[[Path], tuple[object, ...]]
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
     return world.workspace(tmp_path / "shop")
-
-
-def outcome(call: Callable[[], object]) -> str:
-    """The code of the refusal of `call`, or `taken` when it was not refused."""
-    try:
-        call()
-    except Refusal as refusal:
-        return refusal.code
-    return TAKEN
 
 
 def numbers(checkout: Path) -> tuple[int, ...]:
