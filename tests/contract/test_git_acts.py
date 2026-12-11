@@ -1,9 +1,14 @@
 """The acts of the `Git` port on real git, in a throwaway repository with a bare origin
 (`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md`, area 3 of the merged list).
 
-C058: the base checkout follows origin only by a fast-forward to the commit the call read of the
-ref. A checkout on another branch, a detached one, one with a local commit and one whose history
-went apart from origin's are each refused, with the head and the files as they were.
+C051 and C052 (`git-push`): a push sends the commit it names, not the branch's later head, and a
+push whose lease origin no longer holds is refused, with origin's other commit kept. C056 and C057
+(`git-delete`): a branch, local or origin's, is deleted only at the commit named, and a worktree
+with changes is not removed. C058: the base checkout follows origin only by a fast-forward to the
+commit the call read of the ref. A checkout on another branch, a detached one, one with a local
+commit and one whose history went apart from origin's are each refused, with the head and the
+files as they were. C060: a reset refuses a worktree with changes, a path git ignores that it
+would write, and a head that moved after its first read, and keeps the bytes of each.
 """
 
 from typing import TYPE_CHECKING
@@ -11,8 +16,10 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.repo import RealRepo, git_env, run_git, write
-from lem.adapters import git_cli
+from lem.adapters import git_cli, git_cli_acts
+from lem.adapters.forge_gh_pulls import Refs
 from lem.adapters.git_cli_shell import Shell
+from lem.ports.faults import Unanswered
 from lem.ports.git_facts import GitRefused
 from lem.ports.place import Place
 
@@ -21,12 +28,15 @@ if TYPE_CHECKING:
 
 ORIGIN_MAIN = "origin/main"
 STATES = ("another-branch", "detached", "local-commit", "diverged")
+TASK = "task"
+KEEP = "keep"
+LOCAL = b"local data"
 
 
 @pytest.fixture
 def repo(tmp_path: Path) -> RealRepo:
-    """A repository whose `main` is on origin, with one file."""
-    return RealRepo.init(tmp_path, {"kept": b"initial"})
+    """A repository whose `main` is on origin, with two files."""
+    return RealRepo.init(tmp_path, {"kept": b"initial", "other": b"saved"})
 
 
 def adapter(repo: RealRepo) -> git_cli.GitCli:
@@ -85,3 +95,111 @@ def test_a_fast_forward_lands_on_the_commit_it_read(
     assert made == first, f"the checkout followed to {made}, not to {first}"
     assert run_git(repo.checkout, "rev-parse", "HEAD") == first != later
     assert (repo.checkout / "remote").read_bytes() == b"first"
+
+
+def next_head(repo: RealRepo, message: str) -> str:
+    """A new commit on the main checkout's branch, which origin lacks."""
+    run_git(repo.checkout, "commit", "--quiet", "--allow-empty", "--message", message)
+    return run_git(repo.checkout, "rev-parse", "HEAD")
+
+
+@pytest.mark.parametrize("row", ["named-commit", "lease"])
+def test_a_push_sends_the_named_commit_and_keeps_a_commit_it_did_not_lease(
+    repo: RealRepo, monkeypatch: pytest.MonkeyPatch, row: str
+) -> None:
+    lease = run_git(repo.checkout, "rev-parse", "HEAD")
+    if row == "lease":
+        # Lem pushed A last; a teammate's fast-forward T of A lands after Lem read origin.
+        run_git(
+            repo.checkout, "push", "--quiet", "origin", f"{lease}:refs/heads/{TASK}"
+        )
+        kept = next_head(repo, "the teammate's")
+        run_git(repo.checkout, "push", "--quiet", "origin", f"{kept}:refs/heads/{TASK}")
+        monkeypatch.setattr(git_cli_acts.Rewrite, "on_origin", lambda *_: lease)
+        named = next_head(repo, "Lem's")
+    else:
+        named = next_head(repo, "the checked tip")
+        kept = next_head(repo, "a later commit")
+        lease = None
+    made = adapter(repo).push(repo.checkout, TASK, lease, commit=named)
+    if row == "lease":
+        assert isinstance(made, GitRefused), f"the push over the lease sent {made}"
+        assert made.lease, made.said
+        assert repo.head_of(TASK) == kept, "origin lost the teammate's commit"
+    else:
+        assert made == named
+        assert repo.head_of(TASK) == named != kept, "the push sent the later head"
+
+
+@pytest.mark.parametrize("row", ["local-branch", "origin-branch", "dirty-worktree"])
+def test_a_delete_acts_only_at_the_commit_named_and_no_dirty_worktree_goes(
+    repo: RealRepo, row: str
+) -> None:
+    old = run_git(repo.checkout, "rev-parse", "HEAD")
+    new = next_head(repo, "a commit made after the read")
+    run_git(repo.checkout, "branch", KEEP, new)
+    run_git(repo.checkout, "push", "--quiet", "origin", KEEP)
+    if row == "dirty-worktree":
+        tree = repo.checkout.parent / "tree"
+        run_git(repo.checkout, "worktree", "add", "--quiet", str(tree), KEEP)
+        (tree / "kept").write_bytes(LOCAL)
+        with pytest.raises(Unanswered):
+            adapter(repo).worktree_remove(repo.checkout, tree)
+        assert (tree / "kept").read_bytes() == LOCAL, "the worktree's change is lost"
+        return
+    if row == "origin-branch":
+        forge = Refs(checkout=repo.checkout, environ=git_env())
+        assert not forge.delete_ref(f"refs/heads/{KEEP}", old)
+        assert repo.head_of(KEEP) == new, "origin's branch went at another commit"
+        assert forge.delete_ref(f"refs/heads/{KEEP}", new)
+        assert repo.head_of(KEEP) is None
+        return
+    git = adapter(repo)
+    assert not git.branch_delete(repo.checkout, KEEP, old)
+    assert run_git(repo.checkout, "rev-parse", KEEP) == new, "the branch went"
+    assert git.branch_delete(repo.checkout, KEEP, new)
+
+
+def commit_after_the_tip_check(
+    monkeypatch: pytest.MonkeyPatch, repo: RealRepo, made: list[str]
+) -> None:
+    """Make a commit in the checkout once the reset read its head and asks whether the
+    worktree is clean, as a builder's commit beside the reset does."""
+    clean = git_cli_acts.clean
+
+    def checked(shell: Shell, where: Path, *, untracked: bool = True) -> bool:
+        found = clean(shell, where, untracked=untracked)
+        write(where, {"c.txt": b"new work"})
+        run_git(where, "add", "c.txt")
+        run_git(where, "commit", "--quiet", "--message", "new work")
+        made.append(run_git(where, "rev-parse", "HEAD"))
+        return found
+
+    monkeypatch.setattr(git_cli_acts, "clean", checked)
+
+
+@pytest.mark.parametrize("row", ["dirty", "ignored", "moved-after-the-check"])
+def test_a_reset_refuses_and_keeps_the_bytes(
+    repo: RealRepo, monkeypatch: pytest.MonkeyPatch, row: str
+) -> None:
+    tree = repo.checkout
+    old = run_git(tree, "rev-parse", "HEAD")
+    run_git(tree, "rm", "--quiet", "kept")
+    run_git(tree, "commit", "--quiet", "--message", "remove kept")
+    head = run_git(tree, "rev-parse", "HEAD")
+    made: list[str] = []
+    path = tree / ("kept" if row == "ignored" else "other")
+    if row == "ignored":
+        (tree / ".git/info/exclude").write_text("kept\n")
+    if row == "moved-after-the-check":
+        commit_after_the_tip_check(monkeypatch, repo, made)
+    else:
+        path.write_bytes(LOCAL)
+    refused = adapter(repo).reset(tree, old, head)
+    assert isinstance(refused, GitRefused), f"the {row} worktree was reset to {refused}"
+    assert run_git(tree, "rev-parse", "HEAD") == (made[0] if made else head)
+    if made:
+        assert (tree / "c.txt").read_bytes() == b"new work"
+        assert path.read_bytes() == b"saved"
+    else:
+        assert path.read_bytes() == LOCAL, f"the {row} bytes are lost"
