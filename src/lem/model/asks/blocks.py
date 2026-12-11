@@ -3,7 +3,9 @@
 
 The first line of the block that is not a line of its own (`Replaces:`, `Stopped:`, `Holds up:`,
 `Stakes:`, `Shows:`, `Why:`, `Reversible:`, `Recommended:`) and not a choice is its question.
-Its choices are `model/asks/choices.py`'s. Of a block that is a line, the terminal says its marks,
+Its choices are `model/asks/choices.py`'s. Each other line of words after the question is its
+context, unless it is a numbered step (`1. ...`) of its story: a choice of a page holds both
+(`model/asks/checks.py`, `form_faults`). Of a block that is a line, the terminal says its marks,
 its question, its options and its `Recommended:` line (`said_lines`), which the count of an ask's
 words leaves out (`app/asks/checked.py`).
 """
@@ -20,6 +22,8 @@ OWN = re.compile(
     re.IGNORECASE,
 )
 RECOMMENDED = "recommended"
+# A numbered step of a block's story, at the block's own indent.
+STEP = re.compile(r"\d+[.)]\s+\S.*")
 # The first and last line of a block in the text as written.
 type Span = tuple[int, int]
 
@@ -27,9 +31,11 @@ type Span = tuple[int, int]
 class Read(Frozen, frozen=True, kw_only=True):
     """One block as read: its number in the file, its kind, its question, its choices, the text
     of each `Recommended:` line, the names of its other lines of its own (`holds up`,
-    `stopped`), whether a `:::` line closed it, and its first and last line in the text as
-    written, numbered from 1 among the lines split at each line feed, as the owner's Inbox
-    numbers them (`inbox_walk.py`): its opener, and its `:::` line or the text's last line."""
+    `stopped`, `why`), whether a `:::` line closed it, whether a line of context follows its
+    question, how many numbered steps of a story it holds, and its first and last line in the
+    text as written, numbered from 1 among the lines split at each line feed, as the owner's
+    Inbox numbers them (`inbox_walk.py`): its opener, and its `:::` line or the text's last
+    line."""
 
     number: int
     block: Block
@@ -40,6 +46,8 @@ class Read(Frozen, frozen=True, kw_only=True):
     closed: bool
     first: int
     last: int
+    context: bool = False
+    steps: int = 0
 
 
 def words(line: str) -> bool:
@@ -74,6 +82,11 @@ def said_lines(lines: list[str], block: Read) -> set[int]:
     return said
 
 
+def steps_of(worded: list[str]) -> int:
+    """How many of the lines of words `worded` are numbered steps of a story."""
+    return sum(1 for line in worded if STEP.fullmatch(line))
+
+
 def read_block(
     number: int, block: Block, lines: tuple[str, ...], *, closed: bool, span: Span
 ) -> Read:
@@ -81,10 +94,12 @@ def read_block(
     last line in the text as written are `span`."""
     own = [found for found in map(OWN.match, lines) if found is not None]
     names = tuple(found["name"].lower() for found in own)
+    worded = [line.strip() for line in lines if words(line)]
+    steps = steps_of(worded[1:])
     return Read(
         number=number,
         block=block,
-        prompt=next((line.strip() for line in lines if words(line)), None),
+        prompt=next(iter(worded), None),
         choices=choices.choices_of(lines),
         recommended=tuple(
             found["said"].strip()
@@ -95,6 +110,8 @@ def read_block(
         closed=closed,
         first=span[0],
         last=span[1],
+        context=len(worded) - 1 > steps,
+        steps=steps,
     )
 
 

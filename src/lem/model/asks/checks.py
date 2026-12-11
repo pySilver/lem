@@ -7,7 +7,13 @@ line as Lem does (`inbox_blocks.py`); a choice question
 (`:::question`, `:::question-multi`) has two options or more, each label its own, and one
 `Recommended:` line that names the session's guess among them, which stands first among its
 options (criterion 1: "the session's guess first"; the lead's decision 17 of the task:
-Plannotator draws the choices in the file's order). Past
+Plannotator draws the choices in the file's order). A choice question whose options are not a bare
+Yes and No holds what the owner needs to pick, inside its block (`form_faults`; criteria 4 and 7
+of `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`, its decision 5): a line of
+context after its question, a story of one run in two numbered steps or more, each option a
+`- [ ]` choice whose own line holds `pro: ...` and `cost: ...` after its label and a dash, and a
+`Why:` line for its guess. A line, one bare yes or no or one question for his words, holds none
+of them, and neither does a bare Yes and No on a page. Past
 the owner's yes a page comes back to him far from the task, so it holds all he needs to decide:
 the agreed outcome (`Agreed: ...`), a numbered case of two steps or more, what he would see with
 each option, and for each question `Holds up:` or `Stopped:`. A chart where the logic branches
@@ -18,7 +24,7 @@ Code checks that each part is there, not how it reads.
 import re
 from typing import TYPE_CHECKING
 
-from lem.model.asks import blocks, inbox_blocks
+from lem.model.asks import blocks, choices, inbox_blocks, kind
 
 if TYPE_CHECKING:
     from lem.model.asks.reading import Parsed
@@ -34,6 +40,10 @@ WAITS = frozenset(("holds up", "stopped"))
 FEWEST = 2
 # The labels a `:::question-multi` recommends: `A, B and C`.
 LISTED = re.compile(r"\s*,\s*|\s+and\s+")
+# The pro and the cost on a choice's own line, after its label and a dash.
+PRO = re.compile(r"\bpro:", re.IGNORECASE)
+COST = re.compile(r"\bcost:", re.IGNORECASE)
+WHY = "why"
 
 
 def faults(parsed: Parsed) -> tuple[str, ...]:
@@ -57,6 +67,8 @@ def block_faults(block: blocks.Read) -> list[str]:
         found.append(f"block {block.number} has no question: its first line of words")
     if block.block != "question-text":
         found.extend(choice_faults(name, block))
+        if not kind.bare_yes_no(block):
+            found.extend(form_faults(block))
     return found
 
 
@@ -86,6 +98,36 @@ def choice_faults(name: str, block: blocks.Read) -> list[str]:
             "among its options"
         )
     return found
+
+
+def form_faults(block: blocks.Read) -> list[str]:
+    """What a choice question of a page lacks of what the owner needs to pick: its context,
+    its numbered story, each option's pro and cost on a `- [ ]` choice's own line, and the
+    `Why:` of its guess; each fault named by the question's number."""
+    name = f"question {block.number}"
+    found = [] if block.context else [f"{name}: no context: a line after its question"]
+    if block.steps < FEWEST:
+        found.append(
+            f"{name}: no numbered story: one run in two steps or more, with real names "
+            "and values (`1. ...`, `2. ...`)"
+        )
+    unweighed = [choice.label for choice in block.choices if not weighed(choice)]
+    bare = ", ".join(unweighed)
+    if bare:
+        found.append(
+            f"{name}: no pros and cons for {bare}: each option is "
+            "`- [ ] LABEL — pro: ...; cost: ...`"
+        )
+    if WHY not in block.own:
+        found.append(f"{name}: no `Why:` line for its `Recommended:` pick")
+    return found
+
+
+def weighed(choice: choices.Choice) -> bool:
+    """Whether `choice` is a `- [ ]` choice whose own line holds its pro and its cost."""
+    said = choice.said
+    weights = (PRO.search(said), COST.search(said))
+    return choice.boxed and all(weights)
 
 
 def recommends(block: blocks.Read, labels: list[str]) -> bool:

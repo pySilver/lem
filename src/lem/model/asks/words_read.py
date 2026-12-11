@@ -27,17 +27,21 @@ from lem.model.asks import kind
 from lem.model.asks.fold_words import plain, prose
 from lem.model.criteria import fences
 
-# The limits of the session's text, each in counted words. All three are unmeasured estimates,
-# the task's decision 12 (decision-pages-put-the-decision-first, 2026-12-06): only the owner's
-# next tasks show whether he reads a page of that length.
+# The limits of the session's text, each in counted words. All are unmeasured estimates, the
+# task's decision 12 (decision-pages-put-the-decision-first, 2026-12-06) and criterion 8 of
+# visual-pages-for-criteria-and-questions (2026-12-11): only the owner's next tasks show whether
+# he reads a page of that length.
 # One card of the criteria page: a flagged criterion or an obstacle.
 CARD = 80
 # The session's other text of the criteria page, outside the criteria, the cards and the closed
 # folds.
 CARDS_OTHER = 150
-# A page or a message the session writes whole, outside its closed folds: an ask of
-# `lem ask put --file`, a plan's summary.
+# A message the session writes whole, outside its closed folds: a plan's summary.
 WHOLE = 300
+# An ask of `lem ask put --file`, outside its closed folds (`word_parts.py`): its frame, the text
+# before its first question and after its last, and each of its questions.
+FRAME = 100
+QUESTION = 120
 
 LETTER = re.compile(r"[^\W\d_]")
 
@@ -81,16 +85,27 @@ def line_words(line: str, read: Read, folds: list[bool]) -> int:
     return lettered(line) if read == CHART else plain(line)
 
 
-def walked(text: str) -> tuple[int, int]:
-    """The words a person reads of `text`, and the number of its folds that no end closes."""
-    lines = text.splitlines()
+def walked_lines(lines: list[str], folds: list[bool]) -> list[int]:
+    """The words a person reads of each line of `lines`, by its place, with `folds` the folds
+    left open after the last."""
     reads = fence_reads(lines)
-    folds: list[bool] = []
-    # The sum walks every line before `len` reads the folds left open.
-    return sum(
+    return [
         line_words(line, reads.get(index, PROSE), folds)
         for index, line in enumerate(lines)
-    ), len(folds)
+    ]
+
+
+def walked(text: str) -> tuple[int, int]:
+    """The words a person reads of `text`, and the number of its folds that no end closes."""
+    folds: list[bool] = []
+    return sum(walked_lines(text.splitlines(), folds)), len(folds)
+
+
+def per_line(lines: list[str]) -> list[int]:
+    """The words a person reads of each line of `lines`, by its place, each fold read from the
+    first line: a line of a closed fold counts nothing, whatever part of the text it stands
+    in."""
+    return walked_lines(lines, [])
 
 
 def counted(text: str) -> int:
