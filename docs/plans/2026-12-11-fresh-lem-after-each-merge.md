@@ -131,9 +131,29 @@ plugin names the link, not a build); older ones go at the next move.
      every plugin a session of this Mac loaded is then of `main` or of the release, and criterion 4
      says no `lem` command refuses it with `version`, also at a release commit. Everywhere else
      the guard stays as it is.
+   - `use` joins the commands that answer whatever the versions (`src/lem/__main__.py:UNCHECKED`),
+     and `lem use` starts the board of the install it names in its own process, by the function
+     `lem serve ensure` calls (`src/lem/board/ensure.py:ensure`), never as a second `lem` command
+     that the guard could refuse (question 3 of the plan talk).
+   - A word that a later build removed. The ruling keeps no older command word
+     (`docs/rulings/rulings.md`, "No word of a Lem before is kept"), so a live session whose stage
+     text came from an older commit can call a command or an option that a merge removed since,
+     as 54bb73703 removed `lem task park`, and Click ends it with exit 2. On a Mac that runs
+     `main`, in a task's session (`LEM_TASK`) whose `LEM_PLUGIN_COMMIT` (task 5) is not the
+     running build's commit, Click's usage error gets one more line on standard error: the
+     session's texts are of the older commit COMMIT, and the task goes on in a fresh session of the
+     same phase, with the steps of `src/lem/cli/version_guard.py:STEPS`. The exit stays 2, and a
+     session of the running commit gets Click's error alone.
+   - What each change of the app does to a live task session, with the plugin it loaded:
+     - a merge here, the app moves from `main` A to `main` B: no `version` refusal; a removed word
+       gets the line above.
+     - `lem use release`, from `main` to the release: `lem use` itself answers; after it the
+       release's guard holds as today, so a session whose plugin is of another version hands over
+       by `version_guard.STEPS`, and one of the same version goes on.
+     - `lem use main`, from the release to `main`: no `version` refusal, as for a merge.
    - Files: a new launcher module, `pyproject.toml`, `hooks/run`, `src/lem/__main__.py`,
      `src/lem/hooks/main.py`, `src/lem/app/sessions/hand_checks.py`,
-     `src/lem/cli/doctor/app_rows.py`.
+     `src/lem/cli/doctor/app_rows.py`, `src/lem/cli/lazy.py`.
 3. **A merge of Lem moves Lem's own build.** Tests after: where the step hooks into
    `lem land merged` decides where its case goes. Serves criteria 1 and 5.
    - After `followed()` in `src/lem/app/landing/merged.py`, when the switch says `main` and the
