@@ -60,7 +60,7 @@ The approval's load is the whole feature's: about 159 new test functions, and th
 of a landing in their time on main plus 1 to 2 minutes. This part adds about 13 functions
 (unmeasured estimate), in `tmp_path`, with no Claude Code, `gh`, agterm or network. No case asserts
 a time: the stdin case of C150 sets `raw.WAIT` to 0.2 and asserts the result, and its join bound
-of 10 seconds only turns a hang into a red (about 0.6 seconds for its three inputs, an unmeasured
+of 10 seconds only turns a hang into a red (about 0.4 seconds for its two inputs, an unmeasured
 estimate), and
 the detached start of C151 is checked on the arguments of `subprocess.Popen`, with no worker run.
 Each case runs in-process but those of the real `hooks/run`, which are there already. The tester
@@ -125,14 +125,12 @@ any other.
      once, so its half-object case stays green with the guard taken out). `raw.event` runs in a
      thread that the case joins with a bound of 10 seconds, and the case asserts that the thread
      ended and what it returned. The bound is no timing assertion: it only turns a hang into a
-     red. Three inputs:
+     red. Two inputs:
      - a whole JSON object and no end of file: that object;
      - half an object, then nothing: `{}`. Red when the read waits for the end of the file, or
-       when `select` gets no time limit: the thread is still alive at the bound;
-     - half an object, then one space every 20 ms from a writer thread until the case ends: `{}`.
-       Each chunk comes before the deadline, so only the deadline guard of `next_chunk` (`left
-       <= 0`) ends the loop. Red when that guard is taken out: `select` then gets a negative
-       time limit and raises ValueError, and the thread returns no event.
+       when `select` gets no time limit: the thread is still alive at the bound.
+     No input claims the deadline guard of `next_chunk` (`left <= 0`): no input reaches it
+     reliably (the ladder's decision of question 6; see "What it will not verify").
      The case of 3c6f30c58 (`test_stdin_returns_one_whole_event_or_stops_at_deadline`) gives
      only the first input.
    - C155: `main.main` in-process, with `sys.argv` and `os._exit` stood in: a selector whose
@@ -214,7 +212,7 @@ any other.
    levels run in every landing (`tests/levels.py`, `FAST`). The cost is not the same: `unit`
    runs on four xdist workers and `hooks` in one process (`tests/levels.py`, `parallel`), so the
    new cases there run one after the other. They are in-process cases of milliseconds, but the
-   C150 case, about 0.6 seconds (unmeasured estimate). So the level `hooks` gets about one
+   C150 case, about 0.4 seconds (unmeasured estimate). So the level `hooks` gets about one
    second more in all, against a part of that on the unit level's workers. The tester reports
    the measured time of `tests/hooks` before and after its run.
 3. C147 claims no case for `O_NOFOLLOW`: no test can tell it apart while `O_EXCL` is there. The
@@ -227,6 +225,11 @@ any other.
 
 - `O_NOFOLLOW` of the hand-off write (decision 3).
 - The real Claude Code's stdin: C150 uses an OS pipe, which is what Claude Code writes to.
+- The deadline guard of `raw.next_chunk` (`left <= 0`). It only keeps `select` from a negative
+  time limit when a chunk came after the deadline. Its own break (the guard taken out) went red
+  in 2 of 10 runs of a trickle input, with ValueError; the other 8 gave `{}`. With the guard, all
+  10 gave `{}` (the defender's probe, 2026-12-11). A case that is red only now and then on its
+  break proves nothing, so none claims it. Input 2 of C150 holds the row's rule.
 
 ## Plan talk
 
@@ -261,7 +264,9 @@ by the two, not checked by the review.
    deadline, and without the guard 4 of 5 of its probe runs still returned `{}`. The defender had
    no refutation. A design choice: the plan as the talk left it (input 3 kept, with its claim)
    against input 3 and its claim taken out, input 2 holding "no event at the deadline". It goes
-   to `stages/plan.md`, step 5.
+   to `stages/plan.md`, step 5. Decision 5 (`--by gate`, checkable): B. The defender's probe of 10
+   runs went red without the guard in 2 only, so input 3 and its claim left task 2, and the guard
+   is under "What it will not verify".
 7. C157, decision 4: every kept assert calls `serve.wanted`, so `answer` may pass another
    environment. Repaired (bedb59b5b, 309f0c596): a case of `serve.answer` in task 2; decision 4
    changed. Settled by the two, not checked by the review.
@@ -275,7 +280,7 @@ by the two, not checked by the review.
     library, which C158 allows. The defender refuted: the one call is `main.py:65`, with a
     variable. The reviewer held again: a rule for future code that C158 does not state. A design
     choice: the repaired check against the check without the literal rule (SELECTORS only). It
-    goes to `stages/plan.md`, step 5.
+    goes to `stages/plan.md`, step 5. Decision 6 (`--by gate`, cheap): the repaired check stays.
 11. X072: `uv run` is no wrapper of the fence. Repaired (db01c3e6c): the rows take `env A=1`,
     `timeout 900` and `time -p`, with the entry `pytest`. Settled by the two, not checked by the
     review.
@@ -285,7 +290,7 @@ by the two, not checked by the review.
     supplies it. The defender refuted with step 1's marks and step 2's brief ("its code makes
     pass each test the tester wrote first"). The reviewer held again. A design choice: decision
     1 as it stands against a builder for each task whatever its tests show. It goes to
-    `stages/plan.md`, step 5.
+    `stages/plan.md`, step 5. Decision 7 (`--by gate`, cheap): decision 1 stays.
 13. Decision 2: "the cost is the same" was false (`unit` on four workers, `hooks` in one
     process). Repaired (4fd0ba0c4): decision 2 states the cost, about 1 second (unmeasured
     estimate), and the tester reports the time. Settled by the two, not checked by the review.
@@ -304,4 +309,4 @@ What changed in the plan: task 1 takes C140 and checks C146 by its code and the 
 through `handed`; task 2 takes C157's wiring, the real clock of C150 and the literal imports of
 C158; task 3 takes the bad `load`, the load threshold and the fence's own wrappers; task 4 takes
 C152's boundary and the whole body of C153; decisions 2 and 4 changed; e60bb6a16 corrects the
-counts of the rows.
+counts of the rows; decision 5 of the ladder took input 3 out of C150.
