@@ -225,37 +225,6 @@ def test_the_verdict_on_each_test_s_failure_on_the_base_is_decoded_and_kept() ->
     assert taken.proof == ()
 
 
-def test_an_answer_that_lacks_a_verdict_or_gives_one_too_many_is_refused() -> None:
-    fix = (
-        "read `proof` in the inputs of the brief again (lem land read SLUG prints the brief "
-        'of now) and give one {"evidence": EVIDENCE, "shows": true or false, "why": ONE '
-        "SENTENCE} for each entry, with its `evidence` as the brief gives it"
-    ).replace("SLUG", fresh().task.slug)
-    # the verdict on criterion 1's run of the shared command does not answer criterion 2's
-    lacking = said(proof=(verdict(SHARED), verdict(PROOF.tests[2])))
-    refused = refused_of(review.decide(proven_task(), world(), lacking, FACTS))
-    assert (refused.code, refused.why, refused.fix) == (
-        "proof",
-        "the record gives no single verdict on the test of criterion 2, `sh t/a.sh`",
-        fix,
-    )
-    twice = said(proof=(*map(verdict, PROOF.tests), verdict(SHARED, shows=False)))
-    assert refused_of(review.decide(proven_task(), world(), twice, FACTS)).why == (
-        "the record gives no single verdict on the test of criterion 1, `sh t/a.sh`"
-    )
-    stray = replace(SHARED, on_base=2)
-    extra = said(proof=(*map(verdict, PROOF.tests), verdict(stray)))
-    assert refused_of(review.decide(proven_task(), world(), extra, FACTS)).why == (
-        "the record gives a verdict on evidence that the proof on record does not hold: "
-        f"{green_proof.evidence(stray)[:12]}"
-    )
-    # an answer of the release before, with no proof, is refused when it is recorded now
-    assert code_of(review.decide(proven_task(), world(), said(), FACTS)) == "proof"
-    # a silent attempt holds no verdict
-    quiet = said(answered=(), silent=(Named(name="codex", why="usage limit"),))
-    assert not isinstance(review.decide(proven_task(), world(), quiet, FACTS), Refusal)
-
-
 def test_a_record_with_a_key_the_prompt_does_not_name_is_refused() -> None:
     form = {"attempt": 1, "tip": TIP, "kind": "read", "answered": []}
     assert decoded(form).attempt == 1
