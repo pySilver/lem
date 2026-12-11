@@ -169,10 +169,14 @@ The rows that kept tests may hold, each to be proven by its mutation run:
      At the proposal it asserts: the main checkout's `HEAD` and its `git status --porcelain` are
      as they were before the open; origin's branches are `main` and the task's branch only; the
      owner's pane is still the selected one, and the terminal got no select call. The existing
-     checks of the owner's branch and worktree stay as they are. Three mutation runs, each a call
-     added beside the code's own: `lem session open` selects the session it opened; the
-     proposal's push also sends the task's tip to a second branch of origin; the start of the
-     landing checks out the task's branch in the main checkout. Each `E` line names one of the
+     checks of the owner's branch and worktree stay as they are. Four mutation runs, each a call
+     added beside the code's own, and each a call git carries out: `lem session open` selects the
+     session it opened; the proposal's push also sends the task's tip to a second branch of
+     origin; the start of the landing runs `git checkout --detach` of the task's branch in the
+     main checkout (a plain checkout of that branch fails there, since the task's worktree holds
+     it, so the main checkout's `HEAD` moves only when detached); the start of the landing writes
+     an untracked file at the main checkout's root, with `HEAD` as it was (`git status
+     --porcelain` shows it). Each `E` line names one of the
      new assertions; a run that goes red elsewhere is no proof, and the tester changes the
      mutation or the case until it goes red there.
 
