@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: skills/lem/stages/start.md
 added: 2026-12-11
 ---
@@ -15,6 +15,3 @@ than the checked-out one holds `.lem/settings.toml`, every `lem` command refuses
 
 Seen by the builders of task team-settings-read-from-the-base-or-refused, and filed by its polish
 pass (2026-12-11).
-
-Decided against: the onboarding's plain fetch records origin's default before any task starts,
-and the refusal names the command that repairs it.

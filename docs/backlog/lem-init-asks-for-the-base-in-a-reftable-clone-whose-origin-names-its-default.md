@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/app/init/origin.py:default_branch
 added: 2026-12-11
 ---
@@ -14,5 +14,3 @@ the team's file asks git (`GitRefs.origin_default`) and finds `main`.
 
 Seen by the builders of task team-settings-read-from-the-base-or-refused, and filed by its polish
 pass (2026-12-11).
-
-Decided against: the refusal names its fix, `lem init --base BRANCH`, and a reftable clone is rare.

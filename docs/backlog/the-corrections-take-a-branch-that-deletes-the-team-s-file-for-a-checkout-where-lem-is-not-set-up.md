@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/hooks/corrections.py
 added: 2026-12-11
 ---
@@ -16,6 +16,3 @@ owner's corrections typed in that checkout are not collected. The Jev row of `le
 
 Seen by the builders of task team-settings-read-from-the-base-or-refused, and filed by its polish
 pass (2026-12-11).
-
-Decided against: a checkout on a branch that deletes the team's file is rare, and it loses only
-the corrections typed there.
