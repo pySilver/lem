@@ -67,6 +67,44 @@ The replay starts 120 judges and 80 dialectic agents, about half the agents of o
 
 No documentation task: no page of `docs/`, `README.md` or `landing/` names the agent type of the judge or of the dialectic, or lists the plugin's agents (a search for `general-purpose`, `lem-persona` and "Plan agent", 2026-12-11).
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`; its pane's status line showed "GPT 6.2 Sol high". Another family than the defender's. It sat alone; no stand-in.
+- The defender: Claude Code; its pane's status line showed "Opus 5.5 high".
+
+The talk had 7 turns (`talk-turns.md` in the task directory). The reviewer's list, numbered as it gave it:
+
+1. **What task evidence will the replay use?** The past dialectic prompts call `lem --repo WORKTREE criteria approved SLUG`, which finds no task record in the clone, and name live files of the main checkout's `.lem/state/`. Settled: repaired in task 2, "The prompts and their sources" (9c9a43426): each question reads frozen copies in `replay/qN/`, a record's command becomes its saved output, and no prompt names the main checkout's `.lem/state/` (cite: `.lem/.gitignore:3`, `src/lem/app/criteria/where.py`, `Here.read`). Settled by the two, not checked by the review.
+2. **Who decides if only `Plan` passes?** Settled: repaired in task 3, the chart and the decision "`Plan` stays a candidate of the replay, and the switch takes it when it alone passes" (477ee4651): criterion 5 rules that case, since the owner approved it after his page put obstacle 6 to him (`handoff.md`, line 13; `cards.md`, "Obstacle 6"); a pick of `general-purpose` would change its rule (`skills/lem/stages/breaker.md`, `criteria`). Settled by the two, not checked by the review.
+3. **Which dialectic breaks count as referrals?** A design choice. The plan's position (752f03aa7, the decision "A dialectic break counts only when it is confirmed"): one rule confirms a break when its cited line exists and holds the quoted words and the break is of a kind the prompt names. The reviewer's position: that rule passes a true quote that supports a false break, as line 7 against line 9 of the panel brief of `a-tester-writes-the-tests` question 3 shows, while `skills/lem/stages/ladder.md`, level 3, asks for a break the lead confirmed. The ladder takes it (`stages/plan.md`, step 5); its pick is below, under "The ladder's picks".
+4. **How does the no-write check cover the live checkout?** Settled: repaired in task 2, "The proof of no write" (141527449), and then the hold refuted: criterion 6's measure is `git status` of the checkout, and since question 1's repair no prompt names the main checkout's `.lem/state/`. The reviewer's note: the check does not cover every ignored file of the main checkout. Settled by the two, not checked by the review.
+5. **How does the evidence score detect a different check?** Settled: repaired in the decision "A `checkable` verdict's cited exception is its check with the option that check shows" (752f03aa7; cite: `skills/lem-gate/SKILL.md`, step 2, checkable). Settled by the two, not checked by the review.
+6. **Can one role's differences offset the other role's errors?** Settled: repaired in task 2, the report (141527449): the counts of criterion 3 are apart for each role, and a candidate passes only in both. Settled by the two, not checked by the review.
+7. **Where does the report compare each candidate with today's second answer?** Settled: repaired in task 2, the report (141527449): each candidate against run 1 and against run 2, and run 2 against run 1; the pass count stays against run 1 (criterion 3). Settled by the two, not checked by the review.
+8. **Does criterion 6 refer to instructions at startup or also to explicit reads?** A design choice. Both sides agree that criterion 6 means the start: the judge's prompt keeps its search of `AGENTS.md` and `.claude/rules/` (`skills/lem-gate/references/judge.md:23`, criterion 5). The plan's position (141527449, "The proof of the start"): the first user message of each `lem-reader` transcript holds no instruction file block. The reviewer's position: the instruction files come as a separate `instructions` attachment (row 7 of `agent-affcc0a844e41b41e.jsonl`) and in the first API request (row 12), so that check passes a run that received them. The ladder takes it; its pick is below.
+9. **What proves the shipped skills start the selected type?** Settled: refuted first (both paths of the dialectic use Step 1, `skills/lem-dialectic/SKILL.md`, "In the ladder"), then, on its hold, repaired in task 3 (a1e950897): two headless runs after the edit, and the `agentType` of each subagent's `agent-*.meta.json` is the named type. Settled by the two, not checked by the review.
+10. **What if the passing agent starts with more context?** Settled: refuted: `lem-reader`'s start is today's start less its parts (no instruction files, four tools, its own short body), and the instruction files are the gap between 36,950 and 14,376 tokens (`scout.md`, section 2); criteria 4 and 7 show the measured size. Settled by the two, not checked by the review.
+11. **Where does the losing reader leave the branch if only `Plan` passes?** Settled: repaired in task 3 (477ee4651): `agents/lem-reader.md` leaves the branch in every outcome but its win (`pyproject.toml`, the wheel's `force-include` of `agents`). Settled by the two, not checked by the review.
+
+Each mechanism a repair added, with the decision it sits on and the reviewer's word:
+
+- The frozen copies of each question's sources (question 1): a layer over "`REPO` is a clone of `main`", whose cite is the owner's pick of today's checkout (`directions.md`).
+- The file lists before and after the replay (question 4): a layer over "`REPO` is a clone of `main`, and the sessions start in the main checkout", the same cite.
+- The two headless runs that read `agentType` (question 9): a layer over "The type is named in the two skills", whose cite is `skills/lem-gate/SKILL.md:20`, which already names `subagent_type`.
+- The confirm rule of a break (question 3) and the rule of a `checkable` cite (question 5): at the cause, in the decision of how answers compare.
+- The proof of the start (question 8): a layer over the decision to omit the instruction files at the start and keep the judge's prompt (criteria 5 and 6); a design choice.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by task:
+
+- Task 2: "The prompts and their sources" (question 1); "The proof of no write" (question 4); "The proof of the start" (question 8); the report compares with both of today's runs and counts each role apart (questions 6 and 7).
+- Task 3: only `Plan` passing switches to `Plan`, and `lem-reader` leaves unless it wins (questions 2 and 11); the two headless runs after the edit (question 9).
+- The chart of "How it works" (question 2).
+- Decisions of the plan: "A dialectic break counts only when it is confirmed" (question 3), "A `checkable` verdict's cited exception is its check with the option that check shows" (question 5), and "`Plan` stays a candidate of the replay, and the switch takes it when it alone passes" (question 2).
+
 ## Decisions of the plan
 
 - **Today's agent of the dialectic is `general-purpose`.** Its text names no type, and the week's dialectic agents ran as `general-purpose` 190 times, `Explore` 12 and `worker` 6 (`scout.md`); criterion 5 says they "keep `general-purpose`". So the replay compares with it, and task 3 names a type in every outcome, so that "today" has one meaning after the change.
