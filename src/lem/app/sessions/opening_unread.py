@@ -7,7 +7,9 @@ the session log, `build` when the log names none, in the workspace of that open
 (`brief.unread_facts`). The open goes to the session log with no read of the record, which
 `log.reached` would refuse, so the act says the task has not ended. A task whose record reads
 opens as every other does (`opening.py`), and the session that still carries the task is given
-as there.
+as there, but the one the open replaces: after an update of Lem, the hand-over of the session
+that met the version guard (`handing.py`) opens the fresh one through here, since the old one
+lives on and the guard refuses it the repair.
 """
 
 from typing import TYPE_CHECKING
@@ -30,12 +32,13 @@ PHASES: tuple[Phase, ...] = ("shape", "build", "land", "fast")
 
 
 class Asked(Frozen, frozen=True, kw_only=True):
-    """The open of an unread record's session: the task, why it opens, and the refusal's
-    words."""
+    """The open of an unread record's session: the task, why it opens, the refusal's words,
+    and the session the open replaces."""
 
     slug: str
     why: str
     said: str
+    replacing: str | None = None
 
 
 def opened(here: Here, slug: str, why: str, now: datetime) -> opening.Opened:
@@ -46,10 +49,14 @@ def opened(here: Here, slug: str, why: str, now: datetime) -> opening.Opened:
     except Refusal as refusal:
         if refusal.code != unread.CODE:
             raise
-        asked = Asked(slug=slug, why=why, said=refusal.why)
-        with locks.held(here.folder(slug) / opening.LOCK):
-            return unread_held(here, asked, now)
+        return locked(here, Asked(slug=slug, why=why, said=refusal.why), now)
     return opening.open_session(here, slug, why, None, now)
+
+
+def locked(here: Here, asked: Asked, now: datetime) -> opening.Opened:
+    """`unread_held` under the task's lock."""
+    with locks.held(here.folder(asked.slug) / opening.LOCK):
+        return unread_held(here, asked, now)
 
 
 def logged_phase(folder: Path) -> Phase:
@@ -60,9 +67,10 @@ def logged_phase(folder: Path) -> Phase:
 
 
 def unread_held(here: Here, asked: Asked, now: datetime) -> opening.Opened:
-    """The session that still carries the task, else a new one, under the task's lock."""
+    """The session that still carries the task but the one the open replaces, else a new one,
+    under the task's lock."""
     phase = logged_phase(here.folder(asked.slug))
-    running = opening.already(here, asked.slug, phase, None, now)
+    running = opening.already(here, asked.slug, phase, asked.replacing, now)
     return running or launched(here, asked, phase, now)
 
 

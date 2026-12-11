@@ -8,8 +8,8 @@ session starts from; `phase:` is also what the PreCompact hook reads (`hooks/pre
 its first text says where the task stands. `feature:` says that the task is a part of a feature,
 or a feature in parts with its parts, so that the session reads the feature's stage
 (`stages/feature.md`) from a fact and not from words of the ask. The session of a task whose
-record does not read gets `read first:` with the stage of the repair, and `record unread:` with
-the refusal's words, from no read of the record.
+record does not read gets `read first:` with the stage of the repair (and the handoff, after a
+hand-over), and `record unread:` with the refusal's words, from no read of the record.
 """
 
 from typing import TYPE_CHECKING
@@ -79,11 +79,14 @@ def unread_facts(
     here: Here, slug: str, phase: str, why: str, said: str
 ) -> dict[str, str]:
     """The lines of the brief of a task whose record this Lem cannot read: the lines every
-    brief holds, the stage the session reads first, and the refusal's words `said`."""
+    brief holds, the stage the session reads first, then the handoff for a session that a
+    hand-over opened, and the refusal's words `said`."""
     found = placed(here, slug, phase, why)
+    handoff = here.folder(slug) / HANDOFF
+    handed = f"; then the handoff, {handoff}" if why in HANDED else ""
     found["read first"] = (
         f"{RECORD_STAGE} in the folder that `lem version` prints as `root`: the record of "
-        f"{slug} does not read, and the session repairs it before any other step"
+        f"{slug} does not read, and the session repairs it before any other step{handed}"
     )
     found["record unread"] = said
     return found
