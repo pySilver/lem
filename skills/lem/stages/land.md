@@ -205,12 +205,13 @@ turns true, say its `say` once.
      replies with their paths. It records nothing: when it replies, you run `lem land read SLUG
      --record reviews/review-N.json` (a relative path the working directory lacks is read in the
      task directory), which writes the review down. A brief whose `later_run` is not null is the
-     short read of what a later run of the criteria's tests printed on the branch, after a run on
-     the same tip failed: you start the same agent, which reads only that output, and the read
-     uses up no round. The step refuses a record under the floor (`under-floor`), one with no
-     careful call (`no-careful-call`), a careful call with less than the full set
-     (`careful-not-full`; not in the short read), one whose `attempt` is not the number the brief
-     gave (`attempt`; a record that is sent twice counts once), an answered one with no `bar`, `must`
+     short read of what a later run of the criteria's tests printed, after a run on the same tip,
+     or on the checked tip that it only adds items to, failed: you start the same agent, which
+     reads only that run's output, and the read uses up no round. The step refuses a record
+     under the floor (`under-floor`), one with no careful call (`no-careful-call`), a careful
+     call with less than the full set (`careful-not-full`; not in the short read), one whose
+     `attempt` is not the number the brief gave (`attempt`; a record that is sent twice counts
+     once), an answered one with no `bar`, `must`
      or verdict for each test of the proof (`bar`, `must`, `proof`), and one whose `tip` is not the
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
      due. A careful call the plan did not make is written down as a `careful-missed` entry of the
