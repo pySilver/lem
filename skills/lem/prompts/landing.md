@@ -99,7 +99,7 @@ the way": one line for each defect you fixed, with the file, the commit and what
 "Seen, not filed": one line for each of the others you did not file, with the path of the open
 item that names it, and that item's task when another open task's branch adds it. "Filed in the backlog": each item you filed, by its first line, its file and
 its `worth`. Leave its stories, charts and picture links as they are.
-Lem copies the three lists into the pull request, each under its own heading, and lists each item
+Lem copies the three lists into the pull request's details, each under its own heading, and lists each item
 the branch adds under "Filed in the backlog" or "Filed as not worth it", as its `worth` says.
 
 When your agent refuses you the write of a file, do not go around it: put the text in your reply
@@ -191,10 +191,10 @@ fails, the criterion it breaks or the topic it reaches.
    marked cheap, each by its number (`r1.3`), its place and its title. You fix each of them, each
    in a commit of its own: by rule 6 of your standing rules you are the agent at work on the
    branch. Name each in your reply by its number, with the file, the commit and what was wrong, so
-   that the pull request lists it under "Fixed on the way"; the message of each commit names it
+   that the pull request's details list it under "Fixed on the way"; the message of each commit names it
    as rule 6 says. The rest you neither fix nor file: `lem land file` filed an item for each of them
    after the review, by the review's call, or `worth: later` where Jev read one the review called
-   under the bar as over it, and the pull request names under "Seen, not filed" each
+   under the bar as over it, and the pull request's details name under "Seen, not filed" each
    one that an open item holds. An item of the backlog folder you leave as it is.
 4. Change nothing else. The next round reviews what you changed, and it is the last one; a
    trim alone (step 2) gets none.

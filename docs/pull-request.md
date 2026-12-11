@@ -8,15 +8,26 @@ comes after.
 The pull request starts with the decision: green or not green, each reason for "not green", and
 what you must do. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) has the GitHub
 label `autonomous`. In it, the line "Autonomous: it ran without the owner from its start; the merge
-is the owner's." comes before green or not green. Then come the results in five lines or fewer, and
-the path of each explainer page of the task from the root of the repository. Each other part is in
-a closed fold: your request, the acceptance criteria with their tests or the reason for no test, the checks (your test
-commands), and the decisions. The fold "Decided without a person" holds each decision that you
-did not make, with who made it, why, and its story. In an autonomous task, it holds each choice
-that Lem made without you. The fold "Decided with the owner" holds your answers: careful or not,
-the track of the fast track's line, the stop after the plan or build, the brainstorm or the
-interview, and the pick of a brainstorm with each way that you refused. The checks also list each obstacle that agents found in the criteria
-before your yes.
+is the owner's." comes before green or not green. Then come the results in five lines or fewer,
+the path of each explainer page of the task from the root of the repository, and the line
+`Issue: #42` of a task from a [GitHub issue](tickets.md). Last come two closed folds, with one line
+for each decision. The fold "Decided without a person" holds each decision that you did not make,
+with who made it, what it picked and why. In an autonomous task, it holds each choice that Lem made
+without you. The fold "Decided with the owner" holds your answers: careful or not, the track of the
+fast track's line, the stop after the plan or build, the brainstorm or the interview, and the pick
+of a brainstorm with each way that you refused. A decision that Lem makes after the pull request
+opens gets its line in its fold too.
+
+The pull request holds no other text. The details of the pull request hold all the text: your
+request, the acceptance criteria with their tests or the reason for no test, the checks (your test
+commands), each decision with its story, and the notes of the build. The checks also list each
+obstacle that agents found in the criteria before your yes. Lem keeps the details in the folder of
+the task as `pr-details-ROUND-DIGEST.md`, and the [merge agent](merge.md#the-merge-review) reads
+them. `lem decisions list <task>` gives each decision with its story.
+
+GitHub takes a pull request text of 65,536 characters or fewer. Lem does not send a longer text:
+it gives the size and what to cut. When your own words on GitHub make the text too long, make them
+shorter on GitHub.
 
 Before the pull request opens, a builder makes its
 [explainer page](when-lem-needs-you.md#the-explainer-page) and one picture of that page. Lem does
@@ -33,8 +44,8 @@ A pull request is not green when one of these is true:
 
 - your tests got less strict, and the review did not agree with the reason of the builder or the
   [tester](flow.md#the-standard-track). For example, a test that is skipped, or a comment that
-  tells a checker to skip a line. When the review agrees, the pull request lists the file with the
-  reason and the review's word, and it stays green;
+  tells a checker to skip a line. When the review agrees, the pull request stays green, and its
+  details list the file with the reason and the review's word;
 - the review left a must-fix after two rounds, or no reviewer answered;
 - you answered Merge at [the review's stop](when-lem-needs-you.md#the-reviews-stop), and each open
   must-fix is an item of the backlog;
@@ -67,8 +78,8 @@ your read.
 
 ## What Lem saw outside the task
 
-The pull request names each defect that an agent found outside the task, under one of four
-headings. A defect is **over the bar** when it occurs today and confuses a user, breaks a
+The details of the pull request name each defect that an agent found outside the task, under one
+of four headings. A defect is **over the bar** when it occurs today and confuses a user, breaks a
 contract, damages data or costs money.
 
 - **Fixed on the way**: a cheap defect: text that does not run, or a finding of a check that its
@@ -95,7 +106,7 @@ Before an agent files a defect, the Jev decision model names up to three items o
 that can hold the same defect. The items that the branches of other open tasks add count too.
 Lem gives each such item with its text and the task that adds it, so the agent reads it without
 the branch of that task. When such an item holds the defect, the agent files no second item, and
-the pull request names that item and its task. When Jev is off, the agent reads the same list
+the details of the pull request name that item and its task. When Jev is off, the agent reads the same list
 itself.
 
 Jev also reads one time each defect that an agent calls under the bar:

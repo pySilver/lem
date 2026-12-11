@@ -168,7 +168,7 @@ second question on a decision did not close as a design choice, is still a fact:
 as it ran. The command prints the bound as `bound`, and the pull
 request's line of the talk and the board say that the talk went over. A record the script
 refused would leave the pair open and the request unproposed for ever. The landing refuses a request whose plan says `careful: yes` or has more than three
-tasks with no talk on the task record, and the pull request's checks show the talk. A task that becomes
+tasks with no talk on the task record, and the checks of the pull request's details show the talk. A task that becomes
 careful after its plan, by the owner's word, by the review's call or by an edit of
 `.lem/settings.toml`, gets no talk afterwards: the landing's full review reads the code that
 exists. A one-shot read of a careful

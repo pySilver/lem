@@ -186,7 +186,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the task and is not lost: write it to `outside.md` in the task directory, one line each, with
    its place (`path` or `path:symbol`) and what is wrong. Do not ask him whether to file it, and
    do not put it into the criteria. The landing's polish pass takes each one by the bar of rule 6
-   of the builder's standing rules, and the pull request lists what it fixed, what it filed and
+   of the builder's standing rules, and the pull request's details list what it fixed, what it filed and
    what it saw and did not file.
 4. **The criteria**, when the scout's report is in and not before. Write them from his words, the
    directions, the project's profile and the report, in the form `lem criteria show --help` shows: the
@@ -253,7 +253,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the read.
 
    **The skip.** The landing takes it only with an approval of his after it and before any
-   lead of the task started, and the pull request then says "the personas did not read these
+   lead of the task started, and the pull request's details then say "the personas did not read these
    criteria, because each names only the developer", with his approval, and stays green. `lem
    criteria skip` refuses it once a lead started, in a task on the night's path (`skip-night`), and
    in any other autonomous task (`skip-alone`): on the standard
@@ -396,7 +396,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
       removed one with its text before, an added one marked, a moved load with the load before;
       and one line on the read. For criteria the personas read before the change, that line says
       that they read the text before the change and not this one: they do not read it again, and
-      the pull request says that the criteria changed after their read. For criteria whose read
+      the pull request's details say that the criteria changed after their read. For criteria whose read
       was skipped before the change, the third part judged this text: the line is the personas'
       result of the read it ran on this text, with your cards as the bullets above say, or the
       skip's line when it wrote the skip again. After `--unchanged` there is no pair: his note

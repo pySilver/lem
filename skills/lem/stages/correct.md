@@ -122,7 +122,7 @@ request that its read gave to someone else, read it again with `--owner-wrote`; 
 someone else wrote it, with `--someone-else`. Give the type, its reason, the track, each careful
 topic and the path of the read before (`lem task show SLUG`), and the same `--after` and
 `--order`. `lem task read` refuses a task past its shape: once it builds, the correction changes
-no approval, and the pull request says who approved the criteria. Write the brief's `request by:`
+no approval, and the pull request's details say who approved the criteria. Write the brief's `request by:`
 line again to match.
 
 ## drop

@@ -233,8 +233,10 @@ parts. The planner defends the plan, and the reviewer argues against it.
 
 When the reviewer, the planner or the merge agent gives an error, `seats.fallback` starts in its
 place, and the task goes on. An error is a missing program, login or model, no tokens, or a usage
-limit. A slow agent is not an error. The pull request names the seat that stood in, the seat that
-failed and the error, and green does not change. With `fallback = false`, or when the fallback
+limit. A slow agent is not an error. The
+[details of the pull request](pull-request.md#what-it-says) name the seat that stood in, the seat
+that failed and the error. For the merge agent, the pull request names them too. Green does not
+change. With `fallback = false`, or when the fallback
 cannot stand in, the task waits for you. Type "go on" in its session, and Lem tries the seat again.
 
 The [brainstorm](flow.md#the-brainstorm) runs on `seats.brainstorm` in a session beside the session
@@ -288,8 +290,8 @@ Lem asks the Jev decision model one time about each defect outside the task that
 under the [bar](pull-request.md#what-lem-saw-outside-the-task). For an item that an agent filed,
 Lem asks before the review. For an item that `lem land file` writes, Lem asks before its commit.
 For a line of the notes, and for an item that no step before asked about, Lem asks before the
-pull request. Jev gives a score for whether the defect is over the bar. The line in the pull
-request of each item with `worth: no`, and of each line of the notes, shows the score. When the
+pull request. Jev gives a score for whether the defect is over the bar. The line in the details
+of the pull request of each item with `worth: no`, and of each line of the notes, shows the score. When the
 score is high, `lem land file` writes the item with `worth: later`. Before the review, the step
 stops until the agent changes the item or gives the reason in it. Before the pull request, the
 step stops one time, and the agent looks at the defect again. Before an agent files a defect,

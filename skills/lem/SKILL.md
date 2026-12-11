@@ -346,7 +346,7 @@ background and a wake-up from the board's server.
   request names the item for other work, or the criteria leave a part of its run undone (the
   owner narrowed it in the interview, or a criterion went), the session that approves the criteria
   runs `lem task keep-item SLUG --why "WHAT STAYS UNDONE"` before any builder starts: the item
-  stays, the task holds it no more, and the pull request says why (`stages/land.md`, step 6).
+  stays, the task holds it no more, and the pull request's details say why (`stages/land.md`, step 6).
 - **No count of tasks stops a start.** By day each start is the owner's own request: "Why block
   him?" (2026-11-18). `lem task may-start SLUG` refuses only a task that gets no lead (in
   `landing`, `open` or ended) and one queued after a task that has not landed or been answered:

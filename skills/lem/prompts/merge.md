@@ -21,7 +21,7 @@ shows that range, `changed`, the files it changes, its `track` (`fast` or `stand
 text the owner reads on GitHub, a short frame; `pull_request_details`, the proposal's whole
 text, which holds what the frame leaves out: the request, the criteria with their tests, the
 checks with each lowered bar, the notes of the build and each decision's story (a brief with no
-`pull_request_details`, of a proposal Lem 0.4.28 or before made, or written before the update and
+`pull_request_details`, of a proposal that a release before the details made, or written before the update and
 kept for a repeated start, has each of these parts in `pull_request_text`, the whole text then:
 read them there wherever a step below names the details); `request`; `criteria`, the fast
 track's criterion; `report`; `notes`; `investigation`), `load`, the load the owner approved, or null,

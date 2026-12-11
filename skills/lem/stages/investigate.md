@@ -106,7 +106,7 @@ task.
    - *answer*, for a question: show him the answer as the report gives it, with where each
      part was read.
 
-   A task that goes on keeps the report, and its pull request names the cause from the record.
+   A task that goes on keeps the report, and its pull request's details name the cause from the record.
    *Not a bug* and *answer* end alike. A choice the report leaves him goes through `ask-owner`
    first: one choice block, the recommended option first, each label the change in a few words,
    never a bare letter (the record keeps only the label), and each step with who takes it ("Lem

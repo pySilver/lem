@@ -76,8 +76,8 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    with the last line of its run `Seen outside the change by the builder of task SLUG (DATE); the
    base commit has it.` A refactor or a removal of code outside your change is one of those items,
    never a fix. Commit the items in one commit of their own, after the change's:
-   `docs(backlog): what the builder of SLUG saw outside it`. You ask nobody; the pull request lists
-   them all.
+   `docs(backlog): what the builder of SLUG saw outside it`. You ask nobody; the pull request's details
+   list them all.
 8. **The criterion's line.** Under the criterion in `criteria.md`, three spaces in: `- test:
    `COMMAND` in `FILE``, each file of the test in its own backticks, or the `- no test:` line of
    step 3. Never name a file that carries your change: the landing lays each named file over the
