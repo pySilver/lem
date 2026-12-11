@@ -28,7 +28,7 @@
 {% if card.on_branch %}<ul>{% for title, path in card.on_branch %}<li>{{ title }} <code>{{ path }}</code></li>{% endfor %}</ul>{% endif %}
 </section>{% endif %}
 {% if tab.verdict %}{% set card = tab.verdict %}
-<section class="card verdict a-{{ card.look }}" id="verdict" role="status" aria-label="Green or not green">{{ p.icon(card.icon) }} <b>{{ card.word }}</b>
+<section class="card verdict a-{{ card.look }}" id="verdict" role="status" aria-label="Green or not green" data-state="{{ card.look }}">{{ p.icon(card.icon) }} <b>{{ card.word }}</b>
 {% if card.text %} {{ card.text | inline | safe }}{% endif %}
 {% if card.reasons %}{{ p.reasons(card.reasons, native) }}{% endif %}
 </section>{% endif %}
