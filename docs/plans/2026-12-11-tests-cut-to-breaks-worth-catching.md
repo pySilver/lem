@@ -93,7 +93,13 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
 1. **The inventory, the base's measures and the backlog item.** Criteria 1 (the record's form), 10
    (the base half) and 11. No tester run: its criteria are held by the record, the measures and
    the item, and no test fails on the base for them. Files: `inventory.py`, `inventory.tsv`,
-   `check_record.py`, `measures.md` of the record's folder, and one new item in `docs/backlog/`.
+   `check_record.py`, `shared.tsv`, `measures.md` of the record's folder, and one new item in
+   `docs/backlog/`.
+   - `shared.tsv` (question 3 of the plan talk): each file under `tests/` that a file of another
+     plan task's folders imports, with the names it imports, and each file under `tests/` that
+     a module of `tests/` reads by its path (a `Path`, `open` or `read_text` of a string that
+     names it), found by `inventory.py` with an AST walk of the imports and a search of the
+     paths.
    - `inventory.py` and `check_record.py` pass the gates (ruff and pyrefly hold every Python
      file of the checkout).
    - `measures.md`, base half: the count of `def test_*` (1,667), and for each level of
@@ -128,7 +134,14 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
    the base put back by criterion 8, `breaks.md`, `mutants.md`, `measures.md`. A break under
    `src/`, `skills/` or `agents/` is reverted before its commit.
    - A shared helper that no kept test imports goes; a module that `tests/__main__.py` or
-     `tests/levels.py` imports stays (card O18a).
+     `tests/levels.py` imports stays (card O18a). The files and names of `shared.tsv` are read
+     here, on the final set of kept tests, and a file that code reads by its path stays while
+     that code stays.
+   - A test that comes back from the base (criterion 8) comes back with each helper it imports
+     from the base, a file or a name that a cut task removed too.
+   - Last, each level's folder collects with no error (`.venv/bin/python -I -B -m pytest
+     --collect-only -q` on it, through `lem fence --`), journeys and browser too, which the
+     landing level runs only in part.
    - `check_record.py` passes.
    - The breaks: one for each part of a topic (card O12a; topic 1 has four: a failed check, a
      must-fix, a changed criterion, a lowered bar), each a change of one place that harms that
@@ -165,6 +178,13 @@ over the whole checkout; task 7 runs the gates whole.
 - A helper inside the task's folders (a `conftest.py`, a `given.py`) goes when no kept test uses
   it, and stays when one does. A shared helper (`tests/fakes/`, `tests/fixtures/`,
   `tests/conftest.py`, the modules at the root of `tests/`) is task 7's.
+- A file of the task's folders that `shared.tsv` names (question 3 of the plan talk) is a shared
+  helper too: a file outside the task's folders imports it (`tests/contract/test_stop_merge_push.py`
+  imports `stopped` from `tests/unit/landing/test_stop_merge.py` and `workspace` from
+  `tests/unit/task/spaces.py`), or code reads it by its path (`tests/words.py` reads
+  `tests/unit/texts/word_limits.toml`). The cut task reads its test functions by the lens and
+  removes those that go, but keeps the file and each name that `shared.tsv` lists for it; task 7
+  removes such a file or name when no kept test imports it and nothing reads it by its path.
 - A comment under `src/`, in `pyproject.toml` or in `skills/lem/assets/lem.css` that names a
   removed test as the holder of a rule is changed in the same commit (card O3a); nothing else
   under `src/` changes.
@@ -185,8 +205,10 @@ over the whole checkout; task 7 runs the gates whole.
    one.
 2. **The record is in git beside this plan**, so that the pull request links it and it stays after
    the worktree goes. Undo: remove the folder; the plan's `## The bar` keeps one line per file.
-3. **The five cuts run at one moment**, on disjoint folders. Undo: none needed; the commits are
-   by path.
+3. **The five cuts run at one moment**, on disjoint folders. A file of a folder that another
+   folder imports, or that code reads by its path, is task 7's to remove (`shared.tsv`,
+   question 3 of the plan talk): its owner is the task that sees every kept test. Undo: none
+   needed; the commits are by path.
 4. **The measures of criterion 10 run every level twice**, on the base in task 1 and on the branch
    in task 7. This is the one place where a builder runs the whole suite, because the criterion
    asks for the time of each level. Undo: none; it changes no file of the suite.
