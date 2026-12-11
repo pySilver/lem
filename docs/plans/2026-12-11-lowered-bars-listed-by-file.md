@@ -67,7 +67,11 @@ flowchart TD
    `reasoned`) writes one line for each group, with its count, how many reasons the review does
    not hold, and the reason and the review's sentence of its first entry not held (else its
    first entry). `src/lem/model/landing/review_form.py` (`bar_refused`) counts the files not
-   held against `must_fix`, not the entries. A file of one entry keeps the words and the key
+   held against `must_fix`, not the entries, and refuses a record in which a file not held has
+   no entry of `must` whose `where` is that file or `FILE:SYMBOL` (plan talk, question 3): the
+   stop files one item for each entry of `must` (`stop_merged.placed`), so a count alone lets a
+   `must` of another defect stand in for a file, and the stop leaves that file out. A stop that
+   0.4.28 recorded keeps its own `must` list, one for each test, and files it as it is. A file of one entry keeps the words and the key
    facts of today, so that an approval of the owner over such a bar still stands.
 2. **The body's size before the send** (criteria 5, 6). Tests first: criterion 5 is a body built
    from a record, and criterion 6 a refusal before a port call that a fake forge shows. Find the
