@@ -46,7 +46,7 @@ Size: full, because the change touches the body of every pull request on both tr
    composes today's whole text, and publishes it in the task's folder as the details of the
    proposal beside the body, for the merge agent (task 2). `merge_fold.placed` puts a later
    decision's line in its fold as today, with no story. The refusal of a body over 65,536
-   characters (`pr_size.refusal`, `propose.written`) stays, with its part names where it still
+   characters (`pr_size.refusal`, `propose.written`) stays, measured on the frame alone, with its part names where it still
    names a part of the body; each name, function and module only the old folds used goes.
    Files: `src/lem/app/landing/pr_text.py`, `pr_folds.py`, `pr_standard.py`, `pr_fast.py`,
    `pr_results.py`, `pr_size.py`, `propose.py`, `merge_fold.py`, and the modules the removal
@@ -56,12 +56,18 @@ Size: full, because the change touches the body of every pull request on both tr
    (`merge_facts.texts_of`) name the details of task 1 under a new key, `pull_request_details`,
    beside `pull_request_text`, and `skills/lem/prompts/merge.md` (its step 1 and its list of
    files) says to read them for the request, the criteria, the checks with each lowered bar, the
-   notes and the decisions' stories. How `merge_facts` finds the details' path (a key beside
-   `text` on the proposal's record, which takes the two-release rule of `AGENTS.md`, or a name
-   made from the body's) is the builder's, and its report says which. Files:
-   `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, and
-   `src/lem/records/landing/propose.py` only when the record keeps the path. Tests after: they
-   follow task 1's details.
+   notes and the decisions' stories. The details have a name and a key of their own: the
+   proposal publishes them at `pr-details-ROUND-DIGEST.md`, DIGEST the details' own digest, so a
+   second proposal of the round whose frame is the same and whose details are not (a changed
+   "Worth a look" note) publishes a second file, never other bytes at a published path
+   (`kernel/files.py::publish`). `Proposed` keeps their path in a new key `details`, beside
+   `text`, default None (the two-release rule of `AGENTS.md`: the release before decodes a
+   `Proposed` and passes the key it does not know). Only `propose.opened` writes it:
+   `merge_text.confirmed` replaces `text` with the body GitHub gave back and leaves `details`
+   as the proposal wrote it, since an edit adds lines to the frame and changes no evidence.
+   `merge_facts.texts_of` gives `pull_request_details` from that key. Files:
+   `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, `propose.py` and
+   `src/lem/records/landing/propose.py`. Tests after: they follow task 1's details.
 3. **The documents** (the writer). `skills/lem/stages/land-repair.md`, the paragraph "Last, it
    refuses a body of the pull request over GitHub's limit" (from line 186): the notes and the
    other folds are no part of the body any more, so the paragraph says that the refusal comes
