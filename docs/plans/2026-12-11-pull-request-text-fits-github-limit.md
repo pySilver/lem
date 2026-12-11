@@ -20,18 +20,22 @@ Size: full, because the change touches the body of every pull request on both tr
    3. Its body opens with "Not green." and the same reasons, in the same order, as that text of
       95,157 characters has them, then the results and the explainer page, then its 35
       decisions, one line each, and nothing more.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_short_body.py::test_criterion_5_a_not_green_body_opens_with_the_decision_then_results_then_explainers` in `tests/unit/landing/test_short_body.py`
 2. Each decision of the task is one line in the body, with who took it, what was picked and why,
    also a decision Lem takes after the pull request opened; its story stays in the task's files.
    1. Decision 25 of new-suite-from-the-merged-list was taken by the dialectic, with a story.
    2. The body holds its one line, and not its story.
    3. Lem logs decision 36 after the pull request opened, and the body on GitHub then holds the
       line of decision 36 too.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_short_body.py::test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_as_its_line` in `tests/unit/landing/test_short_body.py`
 3. The agent that judges the merge still reads every part the body no longer holds: the request,
    the acceptance criteria, the checks with each lowered bar, the notes of the build and each
    decision's story, so that green means the same as before the change.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_body_size.py::test_a_body_of_1667_held_bars_opens_and_the_merge_agent_reads_each_file_in_the_details` in `tests/unit/landing/test_body_size.py`
 4. A body still too long for GitHub, more than 65,536 characters, goes nowhere, on the first send
    and on every later edit: Lem refuses it before anything is pushed or sent, and says its size
    and what to cut.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_body_size.py::test_the_merge_s_edit_over_the_limit_says_what_to_cut_before_and_after_the_merge` in `tests/unit/landing/test_body_size.py`
 
 ## Tasks
 
