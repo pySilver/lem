@@ -162,9 +162,19 @@ level do today; a measure of their time is the full run's, not this part's (deci
      another part of the tab also matches.
    - BR10 with X097: the Artifacts tab shows the map of the task's files; a task file that holds a
      script tag, an image with an error handler and a link with a script address shows each as
-     text, and none of them runs. Each sample would set a mark on `window` if it ran, and the test
-     reads that no mark is set and that the file's body holds no element of the three kinds. One
-     red run for the map, one for the text.
+     text, and none of them runs. The file is a Markdown file of the task's folder (`notes.md`):
+     `body` of `src/lem/board/views/artifacts/body.py` sends it to `rendered`, and the page's
+     markdown reader (`tools/board-kit/entry.js`, its `html` renderer, in the served bundle) shows
+     its raw HTML as text. An HTML file of the folder takes another path, a sandboxed frame
+     (`pictured` of `src/lem/board/views/artifacts/bodies.py`), and is not this row. The samples
+     are raw HTML in the Markdown. The proof is what the file's body holds: each sample's text,
+     and no `script`, `img`, `[onerror]` or `a[href^="javascript:"]` element. The image sample
+     has an address that does not load and an error handler that sets a mark on `window`, so an
+     image drawn as an element sets it, and the test reads that the mark is not set; the script
+     and the link set no mark the test relies on, since a script put into a page by its reader
+     does not run and a link runs only on a click. Two red runs: the map's loop drawing one file
+     less (`task/artifacts.html`), and the `html` renderer's escape taken out of the bundle, so
+     the samples become elements and the image's mark is set.
    Serves criterion 1. Files: `tests/browser/test_panel_screens.py` (new).
 
 ## Decisions
