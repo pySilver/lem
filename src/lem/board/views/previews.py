@@ -1,6 +1,7 @@
 """Read what a page reads of a task's folder: every file of the task the page opens, with its
 size and time, and the plan in its worktree; of any other task, none. Then the bodies the page
-shows, and the title of each explainer page the Overview lists; the other files stay metadata.
+shows, and the title of each explainer page the Overview and the Artifacts page list; the other
+files stay metadata. What each view of the tab Artifacts reads, `artifacts/reads.py` says.
 
 So the walks of task folders that a page makes grow with the files of the task it opens, never
 with every task that ever ended: a panel's request listed every task's folder, 82 of its 113 ms
@@ -12,8 +13,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.board.views import explainer_titles, folder
-from lem.board.views.artifacts import listing, pictures, spots
-from lem.board.views.artifacts.tab import first_of
+from lem.board.views.artifacts import listing, pictures, reads, spots
 from lem.board.views.panel import merged, review, stopped
 from lem.model.criteria import waits
 
@@ -67,7 +67,7 @@ def names_of(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
     if viewer.tab == "overview":
         names.update(overview(seen))
     if viewer.tab == "artifacts":
-        names.update(artifacts(seen, viewer.path))
+        names.update(artifacts(seen, viewer))
     return tuple(name for name in seen.files if name in names)
 
 
@@ -88,17 +88,25 @@ def overview(seen: Seen) -> tuple[str, ...]:
 
 
 def picked(seen: Seen, path: str | None) -> Entry | None:
-    """The preview the Artifacts tab selects from the file list."""
+    """The file the address of the Artifacts tab names, when it is one of the task's: the tab
+    with no file named shows the task's page or the list, and no file."""
+    if path is None:
+        return None
     entries = listing.entries_of(seen)
-    chosen = next((one for one in entries if one.path == path), None)
-    return chosen or first_of(listing.map_of(seen), entries)
+    return next((one for one in entries if one.path == path), None)
 
 
-def artifacts(seen: Seen, path: str | None) -> tuple[str, ...]:
-    """The selected preview and the documents needed to place media in the map."""
-    selected = picked(seen, path)
+def artifacts(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
+    """The file the tab shows, and what its view reads beside it (`reads.py`): the page's
+    documents, or the documents needed to place media in the map of the list and of a named
+    file."""
+    selected = picked(seen, viewer.path)
     names = [selected.path] if selected is not None and not selected.first else []
-    if any(name.startswith(spots.MEDIA_FOLDER) for name in seen.files):
+    shown = reads.reads_of(viewer)
+    if shown is not None and shown.documents:
+        names.extend(reads.documents_of(seen.record.task))
+    placed = shown is not None and shown.pictures
+    if placed and any(name.startswith(spots.MEDIA_FOLDER) for name in seen.files):
         names.extend(
             entry.path for entry in listing.entries_of(seen) if pictures.read(entry)
         )

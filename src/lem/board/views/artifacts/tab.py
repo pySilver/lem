@@ -1,30 +1,24 @@
-"""The tab Artifacts of a task (`board_task.artifacts_tab` on `main`): its map at the left, and
-at the right the file the address names, or else its first markdown document, its first
-document, or its first file. An HTML page takes the whole width.
+"""The tab Artifacts of a task (`board_task.artifacts_tab` on `main`), in its three views
+(`reads.py`, `view_of`): with no file named, the task's page (`page.py`), drawn in the place of the
+map; at the address of the list of all the task's files (`addresses.list_href`), its map at the
+left and no file shown; at the address of a file, the map and that file at the right. An HTML
+page takes the whole width.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.board.inputs.task.artifacts import Artifacts, Shown
-from lem.board.views.artifacts import kinds, meta
-from lem.board.views.artifacts.addresses import raw_href
+from lem.board.views.artifacts import kinds, meta, reads
+from lem.board.views.artifacts.addresses import list_href, raw_href, tab_href
 from lem.board.views.artifacts.body import body
 from lem.board.views.artifacts.chosen import chosen_of
 from lem.board.views.artifacts.listing import entries_of, map_of
+from lem.board.views.artifacts.page import page_of
 from lem.board.views.artifacts.rows import folder_of, section_of
 
 if TYPE_CHECKING:
     from lem.board.views.artifacts.mapped import Entry, Map
     from lem.board.views.world import Seen, World
-
-
-def first_of(found: Map, entries: tuple[Entry, ...]) -> Entry | None:
-    """The file shown when the address names none: the first markdown document, the first
-    document, the first file."""
-    docs = [hung.doc for shelf in found.sections for hung in shelf.docs]
-    marked = (doc for doc in docs if doc.kind == kinds.MARKDOWN)
-    first = next(marked, None) or next(iter(docs), None)
-    return first or next(iter(entries), None)
 
 
 def shown_of(world: World, seen: Seen, entry: Entry) -> Shown:
@@ -44,19 +38,25 @@ def shown_of(world: World, seen: Seen, entry: Entry) -> Shown:
 
 
 def artifacts(world: World, seen: Seen) -> Artifacts:
-    """The tab Artifacts of the task `seen`."""
-    entries = entries_of(seen)
-    found = map_of(seen)
+    """The tab Artifacts of the task `seen`: its page, or its map with the file the address
+    names."""
+    slug = seen.record.task.slug
+    if reads.view_of(world.viewer) == "page":
+        return Artifacts(
+            page=page_of(world, seen),
+            files=list_href(world, slug),
+            paged=tab_href(world, slug),
+        )
     chosen = chosen_of(world, seen)
-    entry = next((one for one in entries if one.path == chosen), None)
-    entry = entry or first_of(found, entries)
-    return tabbed(world, seen, found, entry, chosen=chosen is not None)
+    named = (one for one in entries_of(seen) if one.path == chosen)
+    entry = next(named, None)
+    return tabbed(world, seen, map_of(seen), entry, chosen=chosen is not None)
 
 
 def tabbed(
     world: World, seen: Seen, found: Map, entry: Entry | None, *, chosen: bool
 ) -> Artifacts:
-    """The tab with the file `entry` shown, or the words in its place."""
+    """The map with the file `entry` shown, or the words in its place."""
     slug = seen.record.task.slug
     path = entry.path if entry else None
     shown = shown_of(world, seen, entry) if entry else None
@@ -69,6 +69,8 @@ def tabbed(
         empty=None if shown else empty_of(seen),
         chosen=chosen,
         wide=bool(chosen and shown and shown.alone),
+        files=list_href(world, slug),
+        paged=tab_href(world, slug),
     )
 
 

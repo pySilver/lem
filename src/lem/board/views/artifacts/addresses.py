@@ -1,9 +1,14 @@
 """The addresses of a task's files on the board (`board_pages.task_href` with a file, and the
-server's `raw_href` and `media_href` on `main`): a file on the tab Artifacts, a page of the
-folder on its own, an explainer page over the whole board, and the folder of the task's
-pictures. Each part of a path is encoded, and an address on the tab ends in a slash, so that none
-ends in an extension Turbo refuses to visit; the viewer of a request takes that slash off the file
-it names (`board/pages/viewer.py`, `file_of`)."""
+server's `raw_href` and `media_href` on `main`): the tab Artifacts, which opens on the task's page,
+the list of all its files, a file on the tab, a page of the folder on its own, an explainer page
+over the whole board, and the folder of the task's pictures. Each part of a path is encoded, and
+an address on the tab ends in a slash, so that none ends in an extension Turbo refuses to visit;
+the viewer of a request takes that slash off the file it names (`board/pages/viewer.py`,
+`file_of`).
+
+The list's address is the tab's with the query `files=all` (`list_href`): a task folder may hold a
+file of any name, and no file's address has a query, so no file can take it (the plan's
+decisions, `docs/plans/2026-12-11-artifacts-tab-rethought.md`)."""
 
 from typing import TYPE_CHECKING
 from urllib.parse import quote
@@ -17,6 +22,9 @@ if TYPE_CHECKING:
     from lem.board.views.world import World
 
 ARTIFACTS = "artifacts"
+# The query of the list of all the task's files, which the viewer reads (`viewer.py`).
+LIST_KEY = "files"
+LIST_VALUE = "all"
 
 
 def encoded(path: str) -> str:
@@ -29,6 +37,14 @@ def tab_href(world: World, slug: str, path: str | None = None) -> Href:
     """The tab Artifacts of task `slug`, with the file `path` shown, over the page's view."""
     tab = f"{ARTIFACTS}/{encoded(path)}/" if path else ARTIFACTS
     return task_href(world.viewer.base, slug, tab, world.viewer.view)
+
+
+def list_href(world: World, slug: str) -> Href:
+    """The list of all the files of task `slug` on the tab Artifacts, with no file shown, over
+    the page's view."""
+    tab = tab_href(world, slug)
+    joint = "&" if "?" in tab else "?"
+    return f"{tab}{joint}{LIST_KEY}={LIST_VALUE}"
 
 
 def raw_href(world: World, slug: str, path: str) -> Href:

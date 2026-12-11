@@ -77,12 +77,34 @@ The keys `1` to `5` open its tabs: **Overview**, **Criteria and decisions**, **C
 review**, **Timeline** and **Artifacts**. The **Overview** gives the next step, and green or not
 green with each reason. `Escape` closes the panel.
 
-The card **Explainers** of the Overview lists the
-[explainer pages](when-lem-needs-you.md#the-explainer-page) of the task, the newest first. Each row
+The card **Explainers** is the first card of the Overview. Only a merge review that calls you and
+a [safety stop](when-lem-needs-you.md#the-circuit-breaker) that waits for you are above it. The
+card lists the [explainer pages](when-lem-needs-you.md#the-explainer-page) of the task, the newest
+first. Each row
 shows the title of the page, what it is for (interview, criteria, question, safety stop, plan or
 merge) and when Lem wrote it. Click a row to show the page over
 the whole board. Its bar has the way back to the task, **Copy path**, which copies the full path of
 the file, and **Open on its own**.
+
+The tab **Artifacts** opens on the page of the task. The board makes this page from the files of
+the task, and no agent runs for it. From top to bottom, the page shows:
+
+1. The verdict of the [merge review](merge.md#the-merge-review), its results, and the link
+   **The whole merge review**.
+2. The request: your words, and the outcome from `task.md`.
+3. The approved criteria, each with its case. A criterion that a change added or changed after
+   your yes has a mark.
+4. The explainer pages of the task. Of the pages of the pull request, only the newest shows.
+   Click a page to show it over the whole board.
+5. The link **All N files**, as "All 153 files", which opens the list of all the files of the
+   task.
+
+A part that the task does not have yet is one line, as "No merge review yet". Before your yes,
+the text of `criteria.md` shows under "No criteria yet", with the mark "not approved". When the
+board cannot read the parts of a file, the page shows the full text of the file and its name.
+
+In the list, click a file to open it. **The task’s page**, at the top of the list, goes back to
+the page. When the file hides the list, as on a phone, **The files** goes back to the list.
 
 ## Where you answer
 
