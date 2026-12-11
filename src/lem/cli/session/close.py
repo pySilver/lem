@@ -4,7 +4,8 @@
 
 It puts the close on record, then closes the session, never one the owner has selected, and
 for a handoff only once a session of the task opened after it, or while the task waits in the
-queue (`app/sessions/closing.py`).
+queue (`app/sessions/closing.py`). The owner's own session of a here shape it never closes: the
+close is on record at once, and the outcome says the session stays (`kept`).
 """
 
 import time

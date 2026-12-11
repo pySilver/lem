@@ -5,6 +5,11 @@ A writer appends a line end, the JSON and a line end in one `os.write`, so two w
 their bytes; a reader skips an empty line and a damaged one. A session is named by agterm's id,
 which is matched in no regard to case: agterm prints ids in capitals, and a pane's environment
 may hold them in either.
+
+The newest open (`newest_open`) says where and in which phase the task's sessions ran; the session
+that carries the task now (`carrier`) is that open too, but none when it is a here open
+(`acts.HERE`) that a later close of the same session follows: the owner's own session, which
+carries the task no more once its shape let it go.
 """
 
 import contextlib
@@ -13,7 +18,7 @@ from typing import TYPE_CHECKING
 import msgspec
 from msgspec.structs import replace
 
-from lem.app.sessions.acts import Act, Open, Wake
+from lem.app.sessions.acts import HERE, Act, Close, Open, Wake
 from lem.kernel import files, locks
 from lem.model.task.table import ENDED
 from lem.store import guard, tasks
@@ -21,6 +26,8 @@ from lem.store import guard, tasks
 if TYPE_CHECKING:
     from collections.abc import Iterable
     from pathlib import Path
+
+    from lem.ports.terminal import Side
 
 ACTS = "session-acts.jsonl"
 
@@ -67,6 +74,40 @@ def newest_open(acts: tuple[Act, ...]) -> Open | None:
     """The task's newest session that Lem opened."""
     opens = [act for act in acts if isinstance(act, Open)]
     return opens[-1] if opens else None
+
+
+def carrier(acts: tuple[Act, ...]) -> Open | None:
+    """The session that carries the task now: its newest open, but none when that is a here
+    open that a later close of the same session follows."""
+    newest = newest_open(acts)
+    if newest is None or newest.why != HERE:
+        return newest
+    return None if let_go(acts, newest.session) else newest
+
+
+def let_go(acts: tuple[Act, ...], session: str) -> bool:
+    """Whether a close of the session `session` follows the newest open on record."""
+    for act in reversed(acts):
+        if isinstance(act, Open):
+            return False
+        if isinstance(act, Close) and same(act.session, session):
+            return True
+    return False
+
+
+def opened_here(acts: tuple[Act, ...], session: str) -> bool:
+    """Whether an open of the session `session` is a here open: the owner's own session,
+    which Lem never renames and never closes."""
+    return any(
+        isinstance(act, Open) and act.why == HERE for act in of_session(acts, session)
+    )
+
+
+def side_of(acts: tuple[Act, ...], session: str) -> Side:
+    """The pane of the session `session` that the task's agent runs in, as its newest open
+    names it; the left pane for a session no open names."""
+    opens = [act for act in of_session(acts, session) if isinstance(act, Open)]
+    return opens[-1].pane if opens else "left"
 
 
 def newest_in(folders: Iterable[Path]) -> Open | None:

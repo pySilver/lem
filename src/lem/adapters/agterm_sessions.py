@@ -17,7 +17,7 @@ from lem.adapters.agterm_group_forms import Windows
 from lem.adapters.agterm_reply import decoded
 from lem.adapters.agterm_tree import Node, nodes_of
 from lem.ports.faults import Unanswered
-from lem.ports.terminal import Foreground, Mark, Pane, Unreadable
+from lem.ports.terminal import Foreground, Mark, Pane, Side, Unreadable
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -83,10 +83,10 @@ class AgtermLooks(AgtermSessions):
     """What the tree says of each session beside the port's list: the program in its main
     pane, a line to it and a line still in its mailbox, found in any window, and its name."""
 
-    def foregrounds(self) -> dict[str, Foreground]:
-        """Each session's foreground: the words of the program in its main pane, empty for
+    def foregrounds(self, side: Side = "left") -> dict[str, Foreground]:
+        """Each session's foreground: the words of the program in its pane `side`, empty for
         a shell that holds it, None while agterm has not drawn the pane."""
-        return {node.id: node.ground() for node in self.nodes()}
+        return {node.id: node.ground(side) for node in self.nodes()}
 
     def windowed(self) -> tuple[Node, ...]:
         """Every session of every open window of this Mac's own sessions, a window that
@@ -125,18 +125,18 @@ class AgtermLooks(AgtermSessions):
             raise Unanswered(TOOL, f"no session {session} in any window")
         return known
 
-    def tell(self, session: str, line: str) -> None:
-        """Send `line` to the left pane of the session, in any window, as mail that waits for
-        its turn's end."""
+    def tell(self, session: str, line: str, side: Side = "left") -> None:
+        """Send `line` to the session's pane `side`, in any window, as mail that waits for its
+        turn's end."""
         target = self.anywhere(session).id
-        pane = f"{target}:left"
+        pane = f"{target}:{side}"
         said(self.environ, "msg", "send", line, "--to", pane, window=False)
 
-    def waiting(self, session: str, line: str) -> bool:
-        """Whether `line` still waits in the mailbox of the left pane of the session, in any
+    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
+        """Whether `line` still waits in the mailbox of the session's pane `side`, in any
         window: `msg read`, which removes nothing."""
         node = self.anywhere(session)
-        pane = f"{node.id}:{node.left()}"
+        pane = f"{node.id}:{node.surface(side)}"
         printed = said(
             self.environ, "msg", "read", "--as", pane, "--json", window=False
         )

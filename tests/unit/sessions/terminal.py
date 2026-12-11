@@ -11,7 +11,7 @@ from fakes.terminal import FakeTerminal
 from lem.ports.terminal import Opening, Pane
 
 if TYPE_CHECKING:
-    from lem.ports.terminal import Foreground
+    from lem.ports.terminal import Foreground, Side
 
 # The program a session Lem opened runs: the agent of its launch line.
 AGENT = ("/bin/zsh", "-l", "-c", "LEM_TASK=x claude 'Read x and follow it.'")
@@ -36,12 +36,13 @@ class LookingTerminal(FakeTerminal):
         self.panes[session] = replace(pane, name=name)
         self.renamed.append((session, name))
 
-    def foregrounds(self) -> dict[str, Foreground]:
-        return {key: self.grounds.get(key, ()) for key in self.panes}
+    def foregrounds(self, side: Side = "left") -> dict[str, Foreground]:
+        grounds = self.grounds if side == "left" else self.splits
+        return {key: grounds.get(key, ()) for key in self.panes}
 
-    def waiting(self, session: str, line: str) -> bool:
+    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
         self.known(session)
-        return (session, line) in self.told and line not in self.taken
+        return (session, line, side) in self.sent and line not in self.taken
 
     def end_agent(self, session: str) -> None:
         """The agent of the session ends, and leaves its shell."""

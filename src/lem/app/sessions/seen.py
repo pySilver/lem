@@ -1,7 +1,8 @@
 """What the terminal shows of the sessions now, read once for a command: each session by its id
 in capitals, the program in its main pane, and whether a session still carries its task (an
-agent runs in it, the terminal does not know yet, or it opened under a minute ago:
-`agents.live`)."""
+agent runs in the pane its open names, the terminal does not know yet, or it opened under a
+minute ago: `agents.live`). The programs of the split panes on the right are read only when an
+open names that pane, as only the owner's own session of a here shape can."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
@@ -15,30 +16,36 @@ if TYPE_CHECKING:
 
     from lem.app.sessions.acts import Open
     from lem.app.sessions.here import Here
-    from lem.ports.terminal import Foreground, Terminal
+    from lem.ports.terminal import Foreground, Side, Terminal
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Seen:
-    """The terminal's sessions and their main panes' programs, by id in capitals."""
+    """The terminal's sessions and their main panes' programs, by id in capitals, and the
+    terminal, which gives a split pane's program when one is asked for."""
 
     panes: dict[str, Pane]
     grounds: dict[str, Foreground]
+    terminal: Terminal | None = None
 
     def pane(self, session: str) -> Pane | None:
         """The session `session`, when the terminal lists it."""
         return self.panes.get(session.upper())
 
-    def ground(self, session: str) -> Foreground:
-        """The program in the session's main pane, None when it is not known."""
-        return self.grounds.get(session.upper())
+    def ground(self, session: str, side: Side = "left") -> Foreground:
+        """The program in the session's pane `side`, None when it is not known."""
+        if side == "left":
+            return self.grounds.get(session.upper())
+        if self.terminal is None:
+            return None
+        return grounds_of(self.terminal, side).get(session.upper())
 
     def carries(self, opened: Open | None, now: datetime) -> Pane | None:
         """The pane of the session `opened` while it still carries its task, else None."""
         pane = self.pane(opened.session) if opened else None
         if opened is None or pane is None:
             return None
-        ground = self.ground(opened.session)
+        ground = self.ground(opened.session, opened.pane)
         alive = agents.live(ground, listed=True, opened=opened.at, now=now)
         return pane if alive else None
 
@@ -72,12 +79,14 @@ def listed(here: Here) -> dict[str, Pane]:
     return panes_of(here.ports.terminal)
 
 
-def grounds_of(terminal: Terminal) -> dict[str, Foreground]:
-    """The program in each session's main pane, by the session's id in capitals."""
-    found = terminal.foregrounds()
+def grounds_of(terminal: Terminal, side: Side = "left") -> dict[str, Foreground]:
+    """The program in each session's pane `side`, the main pane unless named, by the
+    session's id in capitals."""
+    found = terminal.foregrounds(side)
     return {key.upper(): words for key, words in found.items()}
 
 
 def look(here: Here) -> Seen:
     """The terminal's sessions and their programs, now."""
-    return Seen(panes=listed(here), grounds=grounds_of(here.ports.terminal))
+    terminal = here.ports.terminal
+    return Seen(panes=listed(here), grounds=grounds_of(terminal), terminal=terminal)

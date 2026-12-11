@@ -25,8 +25,8 @@ type Listed = dict[str, listing.Listed]
 
 
 def demo_open(acts: tuple[Act, ...]) -> Open | None:
-    """The newest session in demo data, while no close of it came after."""
-    newest = log.newest_open(acts)
+    """The session that carries the task in demo data, while no close of it came after."""
+    newest = log.carrier(acts)
     if newest is None:
         return None
     closes = (act for act in acts if isinstance(act, Close))

@@ -20,10 +20,13 @@ which the owner may keep selected, so that its close never comes) gets the line,
 alive a session opens. A wait begins when the task became queued (`Task.since`), so a task
 queued again behind another task waits anew. Only a `queue` wake or open since then is its
 turn: a feature's `sync` wakes while it waits (`sync.py`) never stand for its end. Nothing
-happens while the terminal cannot say which sessions live. A dropped prerequisite waits for
-the owner's word unless another part took its place, or the task runs without the owner and
-its session decides (`behind.py`). A record that does not read holds only the turn of a task
-queued after it; the workspace page names it (decision 30).
+happens while the terminal cannot say which sessions live. A `queue` wake that a close of the
+woken session follows is no turn: the owner's own session of a here shape, woken in the seconds
+before the close that lets it go, carries the task no more (`log.carrier`), and the next tick
+opens a session. A dropped prerequisite waits for the owner's word unless another part took its
+place, or the task runs without the owner and its session decides (`behind.py`). A record that
+does not read holds only the turn of a task queued after it; the workspace page names it
+(decision 30).
 """
 
 from typing import TYPE_CHECKING
@@ -67,7 +70,7 @@ def given(duty: Duty, task: Task, patience: checks_queue.Patience) -> bool:
     """Wake the queued task's session for its turn, once for its wait, when no run waits in
     the load line; whether the tick's turns go on. The wake is on record at the moment the
     wait began when that is later than the tick's, so the next tick finds it."""
-    if wakes.since(duty, task.slug, task.since, TURN):
+    if wakes.since(duty, task.slug, task.since, TURN, unclosed=True):
         duty.kept.problems.pop(f"{START}{task.slug}", None)
         return True
     if not clear(duty, patience) or limit_hold.holds(duty.here):
@@ -91,7 +94,7 @@ def forgotten(duty: Duty, owed: Sequence[Record]) -> None:
     waiting = {record.task.slug: record.task.since for record in owed}
     for slug in failures(duty.kept.problems):
         since = waiting.get(slug)
-        if since is None or wakes.since(duty, slug, since, TURN):
+        if since is None or wakes.since(duty, slug, since, TURN, unclosed=True):
             duty.kept.problems.pop(f"{START}{slug}", None)
 
 

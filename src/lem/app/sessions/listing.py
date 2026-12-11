@@ -1,7 +1,7 @@
-"""`lem session list`: each task's newest session, with the phase its task is in now and the one
-it opened in, whether the terminal still has it, whether an agent runs in it, whether the owner
-looks at it, whether its newest wake went unanswered, and its signs of work (`session.cmd_list`
-on `main`).
+"""`lem session list`: each task's session that carries it (`log.carrier`), with the phase its task
+is in now and the one it opened in, whether the terminal still has it, whether an agent runs in
+the pane its open names, whether the owner looks at it, whether its newest wake went unanswered,
+and its signs of work (`session.cmd_list` on `main`).
 
 With a task's name it gives that task's entry alone, read for that task only (`task_session`):
 the session's check of whether it is still the task's newest reads one row, not every task's. A
@@ -79,8 +79,8 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
 def list_sessions(
     here: Here, now: datetime, *, records: tuple[Record, ...] | None = None
 ) -> tuple[Listed, ...]:
-    """Each task's newest session that Lem opened, task by task; the terminal is asked once,
-    and only when there is one."""
+    """Each task's session that carries it, task by task; the terminal is asked once, and only
+    when there is one."""
     snapshot = task_reads.visible(here.where.state) if records is None else records
     opened = opened_tasks(here, snapshot)
     if not opened:
@@ -141,14 +141,15 @@ def task_session(here: Here, slug: str, now: datetime) -> tuple[Listed]:
 
 
 def opened_tasks(here: Here, records: tuple[Record, ...]) -> list[Opened]:
-    """Each task Lem opened a session for, with its newest session."""
+    """Each task a session carries, with that session."""
     pairs = ((one, newest(here, one)) for one in records)
     return [(record, found) for record, found in pairs if found]
 
 
 def newest(here: Here, record: Record) -> Open | None:
-    """The newest session Lem opened for the task of `record`."""
-    return log.newest_open(log.read(here.folder(record.task.slug)))
+    """The session that carries the task of `record`: its newest open, but not the owner's
+    own session once its here shape let it go."""
+    return log.carrier(log.read(here.folder(record.task.slug)))
 
 
 def entry(
@@ -169,7 +170,9 @@ def entry(
         since=opened.at,
         workspace=opened.workspace,
         live=pane is not None,
-        agent=agents.agent_runs(shown.ground(opened.session)) if pane else False,
+        agent=agents.agent_runs(shown.ground(opened.session, opened.pane))
+        if pane
+        else False,
         selected=bool(pane and pane.selected),
         closed=closed_why(here, slug, opened.session),
         unanswered=heard is not None,

@@ -7,10 +7,15 @@ A stand-in for entries of the task's journal (`main`'s `session.open`, `session.
 `session.wake`, `session.stopped`, `session.worked`), which `records/` does not have yet:
 `notes/sessions.md` asks for them, and until then each act is one framed line of the task
 folder's `session-acts.jsonl` (`app/sessions/log.py`). Each names the agterm session.
+
+An open with the `why` HERE names the owner's own session, where he typed `/lem new` and answered
+`here`: the task's session while its shape runs, and his again after it. Its `pane` names the pane
+the shape runs in; Lem 0.4.29 reads past that key, and an open with none runs in the left pane.
 """
 
 from typing import Literal
 
+from lem.ports.terminal import Side
 from lem.records.base import Moment, Tagged
 
 type CloseWhy = Literal["handoff", "ended", "owner"]
@@ -29,11 +34,15 @@ type WakeWhy = Literal[
     "replaced",
     "lifted",
 ]
+# The `why` of the open of the owner's own session for a task's shape (`lem session open SLUG
+# --why here`).
+HERE = "here"
 
 
 class Open(Tagged, tag="open", frozen=True, kw_only=True):
-    """A session Lem opened for the task: its name, the phase it opened in, why, and the
-    workspace of agterm it went into."""
+    """A session Lem opened for the task, or the owner's own session it took for the task's
+    shape (`why` HERE): its name, the phase it opened in, why, the workspace of agterm it went
+    into, and the pane of it the task's agent runs in."""
 
     at: Moment
     session: str
@@ -42,6 +51,7 @@ class Open(Tagged, tag="open", frozen=True, kw_only=True):
     why: str
     workspace: str | None = None
     after_end: bool = False
+    pane: Side = "left"
 
 
 class Close(Tagged, tag="close", frozen=True, kw_only=True):

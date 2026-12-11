@@ -1,5 +1,6 @@
-"""`lem session wake`: a line `lem: SLUG WHY` to the left pane of the task's live session, or a new
-session when none carries it (`session.cmd_wake` on `main`).
+"""`lem session wake`: a line `lem: SLUG WHY` to the pane of the task's live session that its open
+names, the left one unless it is the owner's own session of a here shape, or a new session when
+none carries it (`log.carrier`; `session.cmd_wake` on `main`).
 
 The agent reads the task's files, never the line. A wake keeps the pull request's head it was
 for, so that a conflict is woken once for each head, and a wake of the merge line keeps the
@@ -73,7 +74,7 @@ class Aim(Frozen, frozen=True, kw_only=True):
 
 def carried(here: Here, slug: str, now: datetime) -> bool:
     """Whether a live session carries the task now."""
-    newest = log.newest_open(log.read(here.folder(slug)))
+    newest = log.carrier(log.read(here.folder(slug)))
     pane = seen.look(here).carries(newest, now)
     return newest is not None and pane is not None
 
@@ -87,12 +88,12 @@ def sent(here: Here, slug: str, aim: Aim, now: datetime) -> Woken:
     """Send the line for `aim` to the task's live session, or open one; the act on record
     names its head and its base."""
     why = aim.why
-    newest = log.newest_open(log.read(here.folder(slug)))
+    newest = log.carrier(log.read(here.folder(slug)))
     pane = seen.look(here).carries(newest, now)
     if newest is None or pane is None:
         return opened(here, slug, aim, now)
     line = f"lem: {slug} {why}"
-    here.ports.terminal.tell(newest.session, line)
+    here.ports.terminal.tell(newest.session, line, newest.pane)
     log.reached(here.folder(slug), aim.act(newest.session, now))
     return Woken(
         task=slug,

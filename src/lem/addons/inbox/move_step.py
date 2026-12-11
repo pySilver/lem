@@ -89,7 +89,7 @@ def not_running(why: str | None, said: str) -> str:
 def shown_here(called: Here, slug: str) -> bool:
     """Whether this Mac shows the live session of the task `slug`: agterm knows the session, and
     no other Mac presents it."""
-    newest = log.newest_open(log.read(called.folder(slug)))
+    newest = log.carrier(log.read(called.folder(slug)))
     if newest is None:
         return False
     return not called.ports.terminal.presented(newest.session)

@@ -1,11 +1,13 @@
-"""The guard's look at a task now: its timeline, and the facts of its newest session as the
-terminal and the harness give them (`session.guard_look` on `main`)."""
+"""The guard's look at a task now: its timeline, and the facts of the session that carries it
+(`log.carrier`), in the pane its open names, as the terminal and the harness give them
+(`session.guard_look` on `main`)."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.sessions import agents, log, seen, signs
 from lem.app.sessions.acts import Close, Missed, Open, Stopped, Tried, Wake, Worked
 from lem.app.sessions.guard_rule import OPEN, Event, Facts, Timeline, watched
+from lem.ports.terminal import Side
 from lem.records.base import Frozen
 from lem.records.journal.task import OwnerAct
 from lem.store import tasks
@@ -24,32 +26,38 @@ LIFTED = "lifted"
 
 
 class Looked(Frozen, frozen=True, kw_only=True):
-    """The task's timeline, the facts of its newest session, and that session."""
+    """The task's timeline, the facts of the session that carries it, that session, and the
+    pane of it the task's agent runs in."""
 
     line: Timeline
     facts: Facts
     session: str | None
+    pane: Side = "left"
 
 
 def looked(here: Here, slug: str, now: datetime) -> Looked:
     """The guard's look at the task `slug` now."""
     record = tasks.read(here.where.state, slug)
     acts = log.read(here.folder(slug))
-    newest = log.newest_open(acts)
+    newest = log.carrier(acts)
     return Looked(
         line=timeline(record, acts),
         facts=facts_of(here, record, newest, now),
         session=newest.session if newest else None,
+        pane=newest.pane if newest else "left",
     )
 
 
 def facts_of(here: Here, record: Record, newest: Open | None, now: datetime) -> Facts:
-    """The facts of the task's newest session: it lives with an agent, and its signs."""
+    """The facts of the session that carries the task: it lives with an agent in the pane its
+    open names, and its signs."""
     task = record.task
     guarded = watched(task)
     shown = seen.look(here)
     pane = shown.carries(newest, now)
-    if pane is None or not agents.agent_runs(shown.ground(pane.id)):
+    if newest is None or pane is None:
+        return Facts(guarded=guarded, alive=False)
+    if not agents.agent_runs(shown.ground(pane.id, newest.pane)):
         return Facts(guarded=guarded, alive=False)
     read = signs.read_signs(here, task.slug, pane.id)
     return Facts(
