@@ -67,7 +67,7 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 ### suite-settings-source: the source of the settings has its tests (independent)
 
 15. Each kept row of area 7 (C111 to C125 without C120, and X027) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a branch that adds a topic to `flow.topics` in its `.lem/settings.toml` does not change the topics its landing reads, and that test goes red when the landing reads the branch's file.
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused` in `tests/contract/test_settings_source.py`
+   - no test: main holds this rule since 5a5637d4d, which refuses a read of the base's file that git cannot answer with the code `settings-base`; after the landing's merge of main a46b792c1 (d34b98f00), `tests/contract/test_settings_source.py::test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused` asserts that refusal (db6537ab8) and passes on a46b792c1 too (decision 3, `lem criteria red`, 2026-12-11); it failed on 776b700f6, the base of the part's recorded red run, the part landed as 50040a63f, and a break of `team_text` that gives the working file back makes both its rows red (db6537ab8)
 
 ### suite-owners-files: the owner's files have their tests
 
