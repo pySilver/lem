@@ -75,7 +75,8 @@ it fetched; the time of one move is not measured (task 1 measures it on this Mac
 report). An open session is never touched by a move: its next `lem` goes through the switch to the
 new build, and its hooks too. The board server is replaced once for each move, after its own
 merges end. Old builds stay for 48 hours and at least the three newest stay (a guess, so that a
-process or a session that still runs from one keeps its files); older ones go at the next move.
+process that still runs from one, the board server or a long check, keeps its files; a session's
+plugin names the link, not a build); older ones go at the next move.
 
 ## Tasks
 
@@ -178,14 +179,26 @@ process or a session that still runs from one keeps its files); older ones go at
      the link `current`, also when the project enables the installed `lem@lem`. Claude Code's docs
      say that a `--plugin-dir` plugin replaces a same-named installed marketplace plugin for that
      session (code.claude.com/docs/en/plugins/loading, "Name conflicts", read 2026-12-11).
-   - Check on this Mac, once, whether a session started with `--plugin-dir` of a link keeps the
-     link in `CLAUDE_PLUGIN_ROOT` or the folder it names, and put the answer in the report. The
-     check of criterion 3 reads `LEM_PLUGIN_ROOT` of the session, not the stage files the app
-     gives (`src/lem/kernel/paths.py` reads the app's own files).
+   - Claude Code keeps the link: a plugin loaded with `--plugin-dir` of a link gets the link in
+     `CLAUDE_PLUGIN_ROOT`, and its hook runs the script by the link's path (Claude Code 2.1.345 on
+     this Mac, 2026-12-11, a `claude -p --plugin-dir LINK` probe in the plan talk, question 4: the
+     hook printed `root=/tmp/lem-probe-plugin/link`). So a live session's hooks and each plugin file
+     it reads later follow `current`, as its `lem` does through the launcher; only what Claude
+     Code read at the session's start (the hook list, the skill list, a text already in its
+     context) stays of the older commit. The removal of old builds reaches no live session's
+     plugin, since the link always names a whole build. A builder checks this once more on the
+     Claude Code of its day and puts the version and the answer in the report; when it finds that
+     Claude Code resolves the link, it stops there and says so, since decision 4 rests on it.
+   - `src/lem/hooks/session.py:keep_root` writes, beside `LEM_PLUGIN_ROOT` (the link, as Claude
+     Code gives it), `LEM_PLUGIN_COMMIT`: the commit of the build that `current` named at the
+     session's start, read from the link once. Nothing else reads the plugin's commit. The check of
+     criterion 3 reads `LEM_PLUGIN_COMMIT` of a session opened after the merge, not the stage files
+     the app gives (`src/lem/kernel/paths.py` reads the app's own files), nor `LEM_PLUGIN_ROOT`,
+     which names the link in every session.
    - `plugin_release` and the doctor's rows that read the plugin folder
      (`src/lem/cli/doctor/app_rows.py`, `src/lem/cli/doctor/hook_bin.py`) read the same folder.
    - Files: `src/lem/adapters/harness_claude.py`, `src/lem/cli/session/plugin_dir.py`,
-     `src/lem/cli/doctor/hook_bin.py`.
+     `src/lem/cli/doctor/hook_bin.py`, `src/lem/hooks/session.py`.
 6. **The documents.** The writer's task. Serves criterion 8.
    - `docs/update.md`: how this Mac runs `main`, `lem use main` and `lem use release`, what `lem
      version` prints for each, and that a merge from another machine or a release push reaches
@@ -215,7 +228,9 @@ process or a session that still runs from one keeps its files); older ones go at
    (obstacle 13, O13b). O13a, a local-path marketplace, would load the plugin from the source its
    `marketplace.json` names, which criterion 7 keeps on the tag, and it writes into
    `~/.claude/plugins`. A session he starts himself with `claude` keeps the installed plugin;
-   criterion 3 names task sessions.
+   criterion 3 names task sessions. The folder is the link `current`, which Claude Code keeps as
+   the plugin's root (the probe of task 5, question 4 of the plan talk), so a live session's hooks
+   follow the newest whole build, as its `lem` does, and no removal of a build reaches them.
 5. **The guard is silent while the app is a build of `main`** (obstacle 1). His yes to criterion 4
    kept "also at a release commit" after card 1 told him it bends the ruling, so the ruling's
    words change (task 6) and no breaker trips.
