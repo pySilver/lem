@@ -1,0 +1,229 @@
+# Plan: a fresh Lem after each merge
+
+careful: yes, because the owner called it careful (2026-12-11T16:57:11Z), and the plan reaches three of his topics: it changes the words of the ruling "When the two versions differ, Lem stops with one line" (criterion 4), it changes which plugin each task session loads ("Lem as a plugin does not load"), and a step after each merge writes a checkout on his Mac ("Lem changes a developer's repository without his word": only Lem's own checkout in Lem's home folder, never his main checkout).
+
+## Acceptance criteria
+
+Size: full, because the merge step, the app's start, the board's server, the plugin of every session and the docs change together.
+
+1. After a merge into `main`, this Mac runs that merge: the merge step moves Lem's own checkout of `main` to the merge's commit and brings its environment in line, and `lem version` in any repository of this Mac prints the merge's commit and says that this Mac runs `main`. Example: the task `board-small-visual-fixes` merges as `abc1234`, and `lem version` in mybaze prints `0.4.29`, `abc1234` and `main`.
+2. The board's server runs the merge's code after the merge, with no install and no command of the owner. Example: the board fix of `abc1234` shows at `http://127.0.0.1:4536` once the merge step ends.
+3. A new session of any task, in any repository of this Mac, loads the plugin of the merge. Example: a task opened in mybaze after `abc1234` reads the stage files of `abc1234`, not those of the tag `v0.4.29`.
+4. A task session that was open at the merge goes on with no stop, also at a release commit: no `lem` command refuses it with `version`, and its next session loads the plugin of the merge.
+   1. The session of `export-notes-in-order` builds, with the plugin of `abc1234`.
+   2. The task `board-small-visual-fixes` merges as `def5678`.
+   3. The next `lem` command of that session runs.
+   4. At the change of phase, the landing's session loads the plugin of `def5678`.
+5. The main checkout reaches no session: only Lem's own checkout of `main` moves, and no session loads the main checkout's branch or its uncommitted work. Example: the main checkout stands on `fix/x` with an uncommitted edit of `skills/lem/SKILL.md`; after the merge `abc1234`, a new session reads `SKILL.md` of `abc1234`.
+6. One `lem` command takes this Mac to the Homebrew release, and back to `main`, and it works when Lem of `main` faults at its start.
+   1. The merge `abc1234` breaks `lem`: each command faults.
+   2. The owner runs the command for the release.
+   3. `lem version` prints `0.4.29`, `20d124433` and that this Mac runs the release; the board's server and new sessions run the release.
+   4. A task repairs `main`, and the same command with `main` takes this Mac back to `main`.
+7. Another machine with Lem from Homebrew sees no change: the plugin's marketplace entry stays on the tag, and no merge makes a release, a tag or a version. Example: the Mac mini keeps `0.4.29` and the plugin of `v0.4.29` after the merge `abc1234`.
+8. `AGENTS.md` and the docs pages say how this Mac runs `main`, the command of criterion 6, and that a release stays by hand on the owner's word. Example: `docs/update.md` names the command and what `lem version` prints for each of the two.
+
+
+## How it works
+
+Each `lem` on this Mac is Homebrew's. From the release that carries this plan, Homebrew's `lem`
+and `lem-hook` first read one word in Lem's home folder, the switch. When it says `main`, they
+start the `lem` of Lem's own build of `main` with the same words; `lem use` alone always runs in
+the release, so the way back works when `main` is broken.
+
+```mermaid
+flowchart TD
+  A["The owner or a session runs lem WORDS"] --> B{"Are the words lem use?"}
+  B -->|"yes"| R["The release runs them"]
+  B -->|"no"| C{"Does the switch say main?"}
+  C -->|"no"| R
+  C -->|"yes"| D{"Is the build of main there?"}
+  D -->|"yes"| M["The build of main runs them"]
+  D -->|"no"| F["lem refuses: main has no build, lem use release goes back"]
+```
+
+After a merge of a task of Lem's own repository, the merge step moves Lem's own build of `main`:
+
+```mermaid
+sequenceDiagram
+  participant S as Board server
+  participant H as Lem's home folder
+  participant N as New task session
+  S->>S: lem land merged of a task of Lem
+  S->>H: fetch origin main into Lem's own clone
+  S->>H: make the folder of the new commit and run uv sync in it
+  S->>H: point the link current at the new folder
+  S->>S: its look sees that it no longer runs current, waits for its merges, hands over
+  N->>H: lem session open names current as the plugin folder
+```
+
+Lem's home folder (`~/.config/lem`, or under `XDG_CONFIG_HOME`) holds:
+
+- `runs`: the switch, one word, `main` or `release`. No file is `release`.
+- `main/clone/`: Lem's own clone of the repository, made by `lem use main` from the HTTPS URL of
+  the app's own marketplace entry. Never the owner's main checkout.
+- `main/builds/COMMIT/`: one folder for each commit, a detached worktree of the clone with its own
+  `.venv` from `uv sync --locked`, made whole before anything points at it.
+- `main/current`: the link to the newest whole build, switched in one rename.
+
+## How it holds the load
+
+About 17 merges a day and up to 14 open task sessions (the approval's load). A move takes one
+fetch, one worktree and one `uv sync --locked` from uv's cache, under one lock in Lem's home
+folder, so two merges close together move one after the other, each to the tip of `origin/main`
+it fetched; the time of one move is not measured (task 1 measures it on this Mac and puts it in its
+report). An open session is never touched by a move: its next `lem` goes through the switch to the
+new build, and its hooks too. The board server is replaced once for each move, after its own
+merges end. Old builds stay for 48 hours and at least the three newest stay (a guess, so that a
+process or a session that still runs from one keeps its files); older ones go at the next move.
+
+## Tasks
+
+1. **Lem's own build of `main`, and the command `lem use`.** Tests after: the shape of the git
+   and uv calls decides where its cases go. Serves criteria 1, 5, 6 and 7.
+   - A module of the switch and the places above, standard library only, since tasks 2 and 4 read
+     it on every start (the same rule as `src/lem/hooks/`): read the switch, the link `current`,
+     the folder of a build, and whether a package folder is a build of `main`.
+   - The move: under one lock in Lem's home folder, fetch `origin/main` into the clone, make the
+     build folder of its commit when it is not there (a detached worktree, then `uv sync --locked`
+     with the absolute path of `uv` that `lem use main` found and kept), switch `current` in one
+     rename, then remove the old builds by the rule of "How it holds the load". A build that fails
+     leaves `current` where it was and says why with git's or uv's words; nothing half made is
+     ever linked. It never reads, writes or moves the main checkout of any repository.
+   - `lem use main`: makes the clone when it is not there, runs the move, writes `runs = main`,
+     then runs `lem serve ensure` of the build. `lem use release`: writes `runs = release`, runs
+     `lem serve ensure` of the release, and its `say` names the path of a record that the release
+     cannot read: the task's own session repairs it (`skills/lem/stages/record.md`). `lem use` alone
+     says which of the two runs. It is answered by the release's own code (task 2 keeps it there).
+   - `lem version` prints one more key, `runs`: `main` for a build of `main`, `release` for an
+     installed app, and null for any other checkout (a worktree's `.venv`). The commit of a build is
+     its HEAD, as for a checkout today (`src/lem/cli/version.py:commit`).
+   - Check that `lem uninstall` removes the folder `main/` and the switch with the rest of Lem's
+     home folder; add them where it does not.
+   - Files: a new module beside `src/lem/kernel/paths.py` or in `src/lem/hooks/` for the places
+     (where import-linter's layers allow a standard-library module that the launcher imports), a
+     new app module for the move, `src/lem/cli/` for `use` (a new noun in `src/lem/cli/nouns.py`),
+     `src/lem/cli/version.py`, and `src/lem/cli/uninstall/` if needed.
+2. **The release starts the build of `main`, and the guard stays silent on `main`.** Tests first:
+   the launcher's rule takes facts (the words, whether the app is an installed one, the switch,
+   whether the build is there) and returns one result, so a red unit case tells its builder what to
+   make. Serves criteria 1, 4 and 6.
+   - New entry points in `pyproject.toml` (`[project.scripts]`): `lem` and `lem-hook` start a
+     standard-library launcher first. In an installed app (its package holds `data`, the rule of
+     `src/lem/kernel/paths.py:root`) whose switch says `main`, it replaces its own process with
+     `current/.venv/bin/lem` (or `lem-hook`) of the build and the same words. `lem use ...` never
+     leaves the release. A checkout never redirects, so a worktree's `.venv/bin/lem` runs its own
+     code, and a build of `main` never starts itself again. When the switch says `main` and the
+     build's `lem` is not there or not executable, `lem` refuses with the JSON envelope (a new
+     code, the why, and the fix `lem use release` or `lem use main`); `lem-hook` runs the release's
+     own hook then, since a hook never fails a session.
+   - `hooks/run` reads the switch first, by the same `XDG_CONFIG_HOME` rule, and starts the build's
+     `lem-hook` when it says `main`, so that a session whose plugin is of `main` starts one Python
+     for a hook, not two. Measure the time of the `load-fence` and `corrections` hooks with `time`
+     on this Mac before and after, and put both numbers with their command in the report: the
+     correction hook is a topic ("slows every message he types").
+   - The version guard (`src/lem/__main__.py:refusal`, `src/lem/hooks/main.py:run`,
+     `src/lem/app/sessions/hand_checks.py:loads_this_release`) and the doctor's version row
+     (`src/lem/cli/doctor/app_rows.py`) say nothing when the app that runs is a build of `main`:
+     every plugin a session of this Mac loaded is then of `main` or of the release, and criterion 4
+     says no `lem` command refuses it with `version`, also at a release commit. Everywhere else
+     the guard stays as it is.
+   - Files: a new launcher module, `pyproject.toml`, `hooks/run`, `src/lem/__main__.py`,
+     `src/lem/hooks/main.py`, `src/lem/app/sessions/hand_checks.py`,
+     `src/lem/cli/doctor/app_rows.py`.
+3. **A merge of Lem moves Lem's own build.** Tests after: where the step hooks into
+   `lem land merged` decides where its case goes. Serves criteria 1 and 5.
+   - After `followed()` in `src/lem/app/landing/merged.py`, when the switch says `main` and the
+     task's repository is Lem's own (its `origin` URL and the URL of the clone name the same
+     GitHub repository, compared as host, owner and name, so that SSH and HTTPS match), run the
+     move of task 1. A move that fails does not stop the landing: the task lands, and the move's
+     line goes into the merge's line and the server's log, with `lem use main` as the way to run it
+     again.
+   - The main checkout keeps following `origin/main` as it does today
+     (`src/lem/app/landing/merge_world.py:base_checkout`); the move never reads it.
+   - Files: `src/lem/app/landing/merged.py` and the move's module of task 1.
+4. **The board server runs the install the switch names.** Tests first for the replace rule, a
+   rule of facts; tests after for the hand-over. Serves criterion 2.
+   - `src/lem/board/install.py:replaces`: another install replaces the running server when it is
+     the install the switch names now (the build `current` names, or the release) and the server's
+     is not; else the rule of today, a higher release. So the build of `main` and the release, at
+     the same version, do not take turns: the switch decides.
+   - `src/lem/board/replaced.py` and `src/lem/board/handover.py`: the server's own look (every 5
+     seconds) also finds that it is not the install the switch names (`current` moved, or the
+     switch changed), and hands over to Homebrew's `lem serve ensure`, which the launcher sends to
+     the named install. It hands over only while no merge runs in its process
+     (`src/lem/board/duties/merge_run.py`), so a merge of another repository is never cut.
+     `successor` for a build of `main` is Homebrew's `lem`, not the `lem` beside the build's own
+     Python, which would be the old build's.
+   - Files: `src/lem/board/install.py`, `src/lem/board/replaced.py`, `src/lem/board/handover.py`,
+     and what the merge threads' state needs to be read.
+5. **Each new task session loads the plugin of `main`.** Tests after: the launch line's shape
+   decides the case. Serves criteria 3 and 4.
+   - `src/lem/adapters/harness_claude.py:plugin_folder`, and through it `lem session open`, `lem
+     session plugin-dir` and the plan talk's pair: on a Mac whose switch says `main`, the folder is
+     the link `current`, also when the project enables the installed `lem@lem`. Claude Code's docs
+     say that a `--plugin-dir` plugin replaces a same-named installed marketplace plugin for that
+     session (code.claude.com/docs/en/plugins/loading, "Name conflicts", read 2026-12-11).
+   - Check on this Mac, once, whether a session started with `--plugin-dir` of a link keeps the
+     link in `CLAUDE_PLUGIN_ROOT` or the folder it names, and put the answer in the report. The
+     check of criterion 3 reads `LEM_PLUGIN_ROOT` of the session, not the stage files the app
+     gives (`src/lem/kernel/paths.py` reads the app's own files).
+   - `plugin_release` and the doctor's rows that read the plugin folder
+     (`src/lem/cli/doctor/app_rows.py`, `src/lem/cli/doctor/hook_bin.py`) read the same folder.
+   - Files: `src/lem/adapters/harness_claude.py`, `src/lem/cli/session/plugin_dir.py`,
+     `src/lem/cli/doctor/hook_bin.py`.
+6. **The documents.** The writer's task. Serves criterion 8.
+   - `docs/update.md`: how this Mac runs `main`, `lem use main` and `lem use release`, what `lem
+     version` prints for each, and that a merge from another machine or a release push reaches
+     this Mac at the next merge here or at `lem use main`.
+   - `AGENTS.md`, "A release": a release stays by hand on the owner's word; after the push of
+     step 3, the session runs `lem use main` on this Mac; and the paragraph "An update installs
+     that tag" says that this Mac runs `main` once its switch says so.
+   - `docs/rulings/rulings.md`, the bullet "The app ships as a Homebrew program": its last
+     sentence says that on a Mac that runs `main` the two versions never stop a command (the
+     owner's yes to criterion 4 after card 1 of the criteria page, 2026-12-11).
+   - Any other page of `docs/` that says the version guard always stops a command, or that a
+     merge reaches no user on this Mac.
+
+## Decisions of the plan
+
+1. **The command is `lem use main` and `lem use release`.** It rests on criterion 6, which names
+   no word; `use` is a new noun, and no noun of `lem help` has that name.
+2. **The launcher is inside Homebrew's app, not a file of its own on the `PATH`** (obstacle 2,
+   Lem's read O2a, here in another place). Homebrew's `lem` is the `lem` every session finds, and
+   `hooks/run` starts Homebrew's `lem-hook` by its path, so one launcher there reaches every
+   command and every hook (obstacles 12 and 14) with nothing written into the owner's home or his
+   `PATH`. The cost: it reaches this Mac with the next release, which stays on his word; then he
+   runs `lem use main` once.
+3. **One folder for each commit and one link** (obstacles 6 and 16, Lem's read O6a): a command
+   that starts during a move reads one whole build, old or new.
+4. **The plugin of `main` comes from `--plugin-dir` on each task session's launch line**
+   (obstacle 13, O13b). O13a, a local-path marketplace, would load the plugin from the source its
+   `marketplace.json` names, which criterion 7 keeps on the tag, and it writes into
+   `~/.claude/plugins`. A session he starts himself with `claude` keeps the installed plugin;
+   criterion 3 names task sessions.
+5. **The guard is silent while the app is a build of `main`** (obstacle 1). His yes to criterion 4
+   kept "also at a release commit" after card 1 told him it bends the ruling, so the ruling's
+   words change (task 6) and no breaker trips.
+6. **The move follows a merge of Lem on this Mac and `lem use main`, and no timer looks at
+   `origin/main`** (obstacles 4, 5 and 15; Lem's read was O4a). Without a timer, a release push or
+   a merge from another machine reaches this Mac at the next merge here or at `lem use main`, and
+   with the guard silent nothing stops meanwhile; a timer would add a fetch to the server's loop
+   every few minutes for that case. The release steps get `lem use main` (task 6).
+7. **The way back lists no tasks** (obstacles 3 and 17). A task begun on `main` and one begun on
+   the release name the same release, so nothing tells them apart without a new record key, which
+   takes two releases. The way back is rare, and a record the release cannot read takes the repair
+   path that exists (`skills/lem/stages/record.md`); `lem use release` names it.
+8. **The switch decides which install serves the board** (obstacles 8 and 9, in place of a
+   compare of commits), and a hand-over waits for the server's merges (obstacle 10, O10a).
+9. **The main checkout keeps following `origin/main`** (obstacle 7, O7a), as his direction "a
+   checkout of its own" asks.
+
+## What this plan will not verify
+
+- The whole path on this Mac (a merge, then the board and a new session on the new commit) needs
+  Homebrew's app to carry the launcher, which comes only with a release, the owner's word. The
+  builders test it with a made-up installed layout and a throwaway home folder.
+- Another machine's view (criterion 7) is held by what does not change: no merge writes the
+  version, the tag or the marketplace entry, and `tests/release/test_version.py` still checks that
+  the entry clones the tag.
