@@ -49,10 +49,18 @@ Size: full, because the change touches the body of every pull request on both tr
    `merge_notes.body_of` passes to `merge_picks.placed`, go. The story of a decision logged
    after the proposal is in no file the proposal wrote; the merge agent reads it from the
    record (task 2). The refusal of a body over 65,536
-   characters (`pr_size.refusal`, `propose.written`) stays, measured on the frame alone, with its part names where it still
-   names a part of the body; each name, function and module only the old folds used goes.
+   characters (`pr_size.refusal`, `propose.written`) stays, measured on the frame alone, with
+   its part names where it still names a part of the body; each name, function and module only
+   the old folds used goes. The edit's refusal of a body over the limit (`merge_text.fits`) says
+   what to cut, as criterion 4 asks, and not "the same reply again" of
+   `merge_notes.edit_refusal`, which gives the same body and the same refusal: when its larger
+   part is the text on GitHub, the owner's own words there, or a body the release before wrote,
+   which the next `lem land propose` replaces with the frame; when it is the merge's lines, a
+   defect of Lem for the owner. The text stays waiting on record (`text_waits`, as today), so
+   the merge agent's call waits with it (`model/owner/merge_calls.py::calling`).
    Files: `src/lem/app/landing/pr_text.py`, `pr_folds.py`, `pr_standard.py`, `pr_fast.py`,
-   `pr_results.py`, `pr_size.py`, `propose.py`, `merge_fold.py`, and the modules the removal
+   `pr_results.py`, `pr_size.py`, `propose.py`, `merge_fold.py`, `merge_text.py`,
+   `merge_notes.py`, and the modules the removal
    leaves with no reader. Tests after: where the frame's tests belong depends on how the body's
    blocks are split.
 2. **The merge agent reads the details** (criterion 3). The merge agent's facts
@@ -87,6 +95,9 @@ Size: full, because the change touches the body of every pull request on both tr
    refuses a body of the pull request over GitHub's limit" (from line 186): the notes and the
    other folds are no part of the body any more, so the paragraph says that the refusal comes
    only from a body whose head and decision lines pass the limit, and what the session then does.
+   The same paragraph says what the session does with the edit's refusal for size (task 1): it
+   tells the owner in one line, with the refusal's why, and waits for his word; it does not give
+   the same reply again.
    Each page of `docs/`, `README.md` and the stage and prompt files that lists the sections of
    the pull request's text says the short frame; the writer finds them with `grep -rn "Decided
    without a person\|Notes of the build\|pull request's text" docs README.md skills`.
