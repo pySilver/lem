@@ -238,3 +238,51 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
   only when its file changes.
 - The choice of an installed plugin over the packaged one inside Claude Code itself: C161 and
   C162 hold Lem's side, what Lem puts on the launch line.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.2 Sol at high effort (its pane's status line;
+the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`), the one reviewer that sat, of
+another family than the defender; and the defender, Claude Code, Opus 5.5 at high effort (its
+pane's status line). Seven turns, nine questions, all settled; no design choice, no question
+left open, no question raised after the list, no addition refused. Each repair is an assert of
+a planned test and adds no mechanism to Lem, so no repair sits on a decision of the plan.
+
+The list, as the reviewer gave it, and how each ended. Each is settled by the two, not checked
+by the review.
+
+1. C167: nothing proved that the wheel installs the `lem-hook` command, which `hooks/run` looks
+   for (`pyproject.toml` `[project.scripts]`). Settled by a repair: task 3 reads the wheel's
+   `entry_points.txt` for `lem` and `lem-hook` (2abe05d08).
+2. C165: every case called `refusal` directly, so a `main` that no longer calls it stayed green,
+   and the table had no `session next` without `--update`. Settled by a repair: task 2 runs
+   `lem.__main__.main` in-process with `lazy.main` stood in, and refuses `session next SLUG`
+   and `--repo PATH land checks SLUG` (174d951af).
+3. C163: the recorder in place of `answer` hid a `session-start` that records the session or
+   drops the line on two versions (`session.py:answer`). Settled by a repair: task 2 runs the
+   real `session-start` on a whole task folder (0f611e620).
+4. C159: the last word of each command is `:` (`2>/dev/null || :`), so the planned read failed
+   on the intact manifest. Settled by a repair: the word after `hooks/run"`, as
+   `manifest_lines` reads it, kept as a list (3a20aa163).
+5. X105: the journey did not read `message.stop_reason`, and "counted once" passed with one
+   block. Settled by a repair (ac587e05a: `claude_turns.turn_of` gives `ended`; the model on
+   loopback replies with two blocks), which held once: the two-record premise is not asserted.
+   Settled by the refutation: `claude_tokens.Tally.add_reply` keys on `message.id`, else on
+   the record's `uuid`, so a reply of one record counts once with no id, and the case is red on
+   each input where a lost id makes the count wrong; the reviewer added that
+   `tests/contract/test_harness.py::test_each_reply_counts_once_with_its_subagents` keeps a
+   two-record case.
+6. C169: no case held that `serve.answer` starts nothing in a repository without Lem when it
+   goes past `wanted`. Settled by a repair: task 1 calls `serve.answer` in-process with
+   `serve.start` stood in (5ce6dcb02).
+7. C168: the journey did not see the `serve` SessionStart group fire. Settled by a repair: it
+   asserts the `serve` event file with the same `session_id` (35a710075).
+8. C161: no kept assert had `settings.local.json` turn the plugin off over an enabled install.
+   Settled by a repair: task 1 adds that assert to the kept contract case, and the table calls
+   C161 partial (0fbf7fafd).
+9. C164: asserts of the update commands alone stayed green when "plugin" and "app" swapped in a
+   line. Settled by a repair: each row asserts the whole line, written out (61fb042ea).
+
+What changed in the plan: task 1 takes C161 and the new asserts of C159, C169 (serve) and C161;
+task 2 takes the real `session-start` case, the entry case and the whole lines; task 3 takes the
+console scripts; task 4 takes the `serve` event, the end of the turn and a reply of two blocks.
