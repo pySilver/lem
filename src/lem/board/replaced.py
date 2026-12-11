@@ -13,24 +13,32 @@ fail: on 2026-11-27 the server of Lem 0.4.1 lost its notifications and then its 
 process: it replaces such a server whatever its release.
 
 The installed Lem's `lem` is Homebrew's `PREFIX/opt/lem/bin/lem` for a keg, as `lem doctor`
-names it, else the `lem` beside the server's Python, which an upgrade of a uv tool or of a
-checkout's `.venv` keeps in its place.
+names it. For Lem's own build of `main` (`lem.hooks.switch`) it is the first `lem` on the
+server's search path that is an installed app's (`lem.hooks.other.installed_command`): its
+launcher sends `lem serve ensure` to the install the switch names, where the `lem` beside the
+build's own Python would be the old build's (the plan fresh-lem-after-each-merge, task 4). Else
+it is the `lem` beside the server's Python, which an upgrade of a uv tool or of a checkout's
+`.venv` keeps in its place.
 """
 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from lem.board import install
+from lem.hooks import other, switch
 from lem.kernel import paths, release
 from lem.kernel.errors import Fault
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.board.facts import Facts
 
 # The part of a path that names a Homebrew keg of Lem: `PREFIX/Cellar/lem/VERSION/...`.
 KEG = "/Cellar/lem/"
-OPT = Path("opt") / "lem"
-COMMAND = Path("bin") / "lem"
+LEM = "lem"
+OPT = Path("opt") / LEM
+COMMAND = Path("bin") / LEM
 
 
 def keg_of(package: Path) -> tuple[Path, Path] | None:
@@ -85,13 +93,25 @@ def replaced(
     return moved(package)
 
 
-def successor(package: Path, executable: Path) -> Path:
-    """The installed Lem's `lem` by a path an update keeps: Homebrew's for a keg, else the one
-    beside the Python `executable`."""
+def successor(
+    package: Path, executable: Path, environ: Mapping[str, str]
+) -> Path | None:
+    """The installed Lem's `lem` by a path an update keeps: Homebrew's for a keg; for a build
+    of `main`, the first installed app's `lem` on the search path of `environ`, or None with
+    none; else the one beside the Python `executable`."""
     found = keg_of(package)
     if found is not None:
         return found[0] / OPT / COMMAND
-    return executable.parent / "lem"
+    if switch.package_build(str(package), environ) is not None:
+        return installed_on_path(environ)
+    return executable.parent / LEM
+
+
+def installed_on_path(environ: Mapping[str, str]) -> Path | None:
+    """The first `lem` on the search path of `environ` that is an installed app's, or None."""
+    folders = (folder for folder in environ.get("PATH", "").split(":") if folder)
+    commands = (Path(folder) / LEM for folder in folders)
+    return next((path for path in commands if other.installed_command(str(path))), None)
 
 
 def stale(found: Facts) -> str | None:

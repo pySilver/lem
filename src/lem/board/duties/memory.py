@@ -9,6 +9,14 @@ once), the line of each merge's end, the problems its board shows (`serve.Worksp
 text that waits failed (`text.py`), and when the traceback of each fault of a duty last went to
 the server's log. Beside them, the problem of each loop of the server's life
 whose last step failed, which every board shows.
+
+The gate of the server's merges (`Gate`, the plan fresh-lem-after-each-merge, task 4): one lock
+over every workspace, which a merge's start and the server's stop route (`own.stop`) both take,
+so that no merge starts between the stop route's look at the merges and the stop. While a merge
+of the server runs, the stop route refuses the stop; once it accepts one, no merge starts. While
+the server's install is not the one the switch of Lem's home folder names (`install.unnamed`,
+asked once at the server's start and at each look of `handover.py`), no merge starts either: such
+a server hands its board over and runs no merge meanwhile.
 """
 
 import threading
@@ -32,6 +40,18 @@ RETRY = timedelta(seconds=RETRY_SECONDS)
 TRACE_EVERY = 3600.0
 
 type Key = tuple[str, ...]
+
+
+@dataclass
+class Gate:
+    """Whether the server may start a merge: not once its stop route accepted a stop, nor while
+    its install is not the one the switch names (`unnamed` says why); with how many stops its
+    stop route refused for a merge that ran."""
+
+    lock: threading.Lock = field(default_factory=threading.Lock)
+    stopping: bool = False
+    unnamed: str | None = None
+    refused: int = 0
 
 
 @dataclass
@@ -69,12 +89,15 @@ class Kept:
     problems: dict[str, str] = field(default_factory=dict)
     texts: dict[str, str] = field(default_factory=dict)
     traces: Traces = field(default_factory=Traces)
+    gate: Gate = field(default_factory=Gate)
 
     merge_lock: threading.Lock = field(default_factory=threading.Lock)
 
     def start_merge(self, slug: str, thread: threading.Thread) -> bool:
-        """Start one merge per task."""
-        with self.merge_lock:
+        """Start one merge per task, none while the server's gate is shut."""
+        with self.gate.lock, self.merge_lock:
+            if self.gate.stopping or self.gate.unnamed is not None:
+                return False
             current = self.merging.get(slug)
             if current is not None and current.is_alive():
                 return False
@@ -127,11 +150,37 @@ class Memory:
     kept: dict[Path, Kept] = field(default_factory=dict)
     loops: dict[str, str] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
+    gate: Gate = field(default_factory=Gate)
 
     def of(self, checkout: Path) -> Kept:
-        """What the server keeps of the workspace of `checkout`, made at its first tick."""
+        """What the server keeps of the workspace of `checkout`, made at its first tick with
+        the server's one gate."""
         with self.lock:
-            return self.kept.setdefault(checkout, Kept())
+            return self.kept.setdefault(checkout, Kept(gate=self.gate))
+
+    def merges(self) -> frozenset[str]:
+        """The tasks whose merge this server runs now, in every workspace."""
+        with self.lock:
+            every = tuple(self.kept.values())
+        return frozenset().union(*(kept.running() for kept in every))
+
+    def stop_refusal(self) -> str | None:
+        """The line of the stop route's refusal while a merge of the server runs; else None,
+        and from then on the server starts no merge."""
+        with self.gate.lock:
+            running = self.merges()
+            if running:
+                self.gate.refused += 1
+                named = ", ".join(sorted(running))
+                return f"it runs the merge of {named}, so it does not stop now"
+            self.gate.stopping = True
+            return None
+
+    def named(self, unnamed: str | None) -> None:
+        """Keep why the server's install is not the one the switch names, or None while it
+        is: the gate refuses each merge while it is not."""
+        with self.gate.lock:
+            self.gate.unnamed = unnamed
 
     def problems_of(self, checkout: Path) -> tuple[str, ...]:
         """The problems the workspace's board shows now: a loop of the server whose last step
