@@ -5,10 +5,9 @@ added: 2026-11-24
 ---
 # A click on the board opens a session of a task begun on a newer Lem, then says it refused
 
-`with_stops` (`app/owner/releases.py`) applies the release rule (`model/task/release.py:stops`)
-to each open task at each look, and puts the hold `release` on a task only when it began before
-`BEFORE`. A task begun on a release newer than the board's own changes nothing on the board: its
-row and its header offer "Open the session" as on any task (`views/panel/go.py`).
+The board puts no hold on a task for the release it began on: no release stops a task
+(`store/old_stop.py`). A task begun on a release newer than the board's own changes nothing on
+the board: its row and its header offer "Open the session" as on any task (`views/panel/go.py`).
 
 The run, read in the code at 63d145287:
 
