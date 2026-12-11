@@ -51,7 +51,11 @@ class ClaudeHarness:
         self.table = table
 
     def launch(self, seat: Seat, brief: str, cwd: Path, plugin_dir: Path | None) -> str:
-        """The line a login shell runs to start the seat's agent on `brief`, in `cwd`."""
+        """The line a login shell runs to start the seat's agent on `brief`, in `cwd`; refused
+        when the `claude` on the PATH is older than the floor of the line's flags."""
+        refused = claude_launch.floor_refusal(self.place.environ)
+        if refused is not None:
+            raise refused
         plugin = self.plugin_folder(plugin_dir) if plugin_dir else None
         texts = claude_texts.file_of(paths.root(), self.place.home)
         words = claude_launch.launch_words(seat, Path(brief), plugin, texts)
