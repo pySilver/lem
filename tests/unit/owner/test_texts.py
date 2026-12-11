@@ -78,10 +78,11 @@ def test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer(
     }
     assert worded <= NAMES_A_WORD
     assert not (SKILL / "stages" / "away.md").exists()
-    corrections = row("SKILL.md", "`drop`, `hold-merge`")
+    corrections = row("commands.md", "`drop`, `hold-merge`")
     assert "`stages/correct.md`" in corrections
-    assert not [line for line in rows("SKILL.md") if "`go-alone`" in line]
-    assert not [line for line in rows("SKILL.md") if line.startswith("| `busy`")]
+    tables = [*rows("SKILL.md"), *rows("commands.md")]
+    assert not [line for line in tables if "`go-alone`" in line]
+    assert not [line for line in tables if line.startswith("| `busy`")]
     correct = text("stages/correct.md")
     word = correct[
         correct.index("## A word to go alone") : correct.index(
@@ -106,7 +107,8 @@ def test_the_rulings_state_the_one_contract_and_drop_the_five_words() -> None:
     """Criterion 8 of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`: the
     rulings state that a task runs with him or autonomously from its open, the bullets that named
     "go alone", "with me", "busy", "back" and the pick by time lose them, the autonomous line
-    comes before green or not green, each with his day; and `SKILL.md` says it once."""
+    comes before green or not green, each with his day; and the skill (`SKILL.md` with
+    `commands.md`) says it once."""
     rulings = (SKILL.parents[1] / "docs" / "rulings" / "rulings.md").read_text(
         encoding="utf-8"
     )
@@ -143,7 +145,7 @@ def test_the_rulings_state_the_one_contract_and_drop_the_five_words() -> None:
         one_bullet = bullet(rulings, head)
         assert one_bullet.endswith(")"), head
         assert "2026-12-07" in one_bullet.rpartition("(")[2], head
-    skill = text("SKILL.md")
+    skill = text("SKILL.md") + " " + text("commands.md")
     assert skill.count("only its open decides it") == 1
     assert "A task that ran without him is merged as any other" not in skill
 
@@ -163,13 +165,13 @@ def test_a_correction_that_names_no_task_outside_its_session_asks_first() -> Non
 
 
 def test_a_helper_starts_from_plain_words() -> None:
-    helper = row("SKILL.md", "a helper")
+    helper = row("commands.md", "a helper")
     assert "Plain words start one too, with or without `/lem`" in helper
-    assert "Never a page for this." in text("SKILL.md")
+    assert "Never a page for this." in text("commands.md")
 
 
 def test_what_waits_is_one_list_and_the_status_only_reads() -> None:
-    status = row("SKILL.md", "bare `/lem`, `status`")
+    status = row("commands.md", "bare `/lem`, `status`")
     assert status.startswith(
         "| bare `/lem`, `status` | the one list of what waits for the owner"
     )
