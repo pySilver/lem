@@ -74,8 +74,11 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
    `tests/unit/guides/test_plugin_shape.py`, a new `tests/hooks/test_session_start.py`, and a
    unit case for C162 beside the session tests of `tests/unit/sessions/`.
    - C159: the guard test keeps its name and its typed list, and takes one more assert: the set
-     of selectors its entries name (the last word of each command) equals the names of
-     `lem.hooks.main.SELECTORS`, and each name is there once. Red when `hooks.json` registers
+     of selectors its entries name equals the names of `lem.hooks.main.SELECTORS`, and each
+     name is there once. The selector is the word right after `hooks/run"` in each command, as
+     `tests/hooks/claude_code.py:manifest_lines` reads it (the last word is `:`, from
+     `2>/dev/null || :`), and the words are kept as a list, not a dict, so that a doubled entry
+     counts twice: the sorted list equals the sorted names. Red when `hooks.json` registers
      one selector twice (as today), and when a selector of `SELECTORS` has no entry in
      `hooks.json`.
    - C160: take `test_the_skill_and_agent_names_are_local_to_lem` of 0a1226d1d into the new unit
