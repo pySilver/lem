@@ -68,10 +68,17 @@ later close of the same session follows carries nothing. The newest open on reco
    one helper that skips the rename for a here open. `tell_replaced` still sends `lem: SLUG
    replaced`, which the session answers with the close that keeps it ("A wake-up" of
    `prompts/session.md`); the guard's fresh open is newer, so his session carries the task no
-   more. `lem session next`'s close line keeps working through that close. A wake tells the pane the open names, else
-   the left pane, as today (`ports/terminal.py`, `tell`; `adapters/agterm_sessions.py`).
+   more. `lem session next`'s close line keeps working through that close. The pane the open
+   names is the pane of every read and send of that session: the terminal port gives a
+   session's foreground by pane (agterm's tree gives `foreground` for the left pane and
+   `splitForeground` for the right one; `adapters/agterm_tree.py`, `Node.ground`), and `tell`,
+   `seen.Seen.carries`, `listing.entry`, `guard_look.py`, `unheard.unheard_of`,
+   `AgtermLooks.waiting` and `board/acts/going.carried` read the pane the open names. An open
+   with no pane reads the left pane, as today. So a shape typed in the right pane is live while
+   Claude Code runs there, whatever the left pane holds.
    Criteria 4, 5, 8. Files: `src/lem/app/sessions/acts.py`, `log.py`, `closing.py`,
-   `handing.py`, `guard_steps.py`, `waking.py`, `src/lem/ports/terminal.py`, `src/lem/adapters/agterm_sessions.py`,
+   `handing.py`, `guard_steps.py`, `waking.py`, `seen.py`, `unheard.py`, `src/lem/ports/terminal.py`,
+   `src/lem/adapters/agterm_sessions.py`, `src/lem/adapters/agterm_tree.py`,
    each reader of `log.carrier` named above, and the test doubles of the terminal port. Tests first: the rules of criteria 4 and 8 are
    plain facts of the record (an act line in, a session out; a close asked, no terminal close),
    and a red test tells the builder each one.
@@ -176,7 +183,9 @@ later close of the same session follows carries nothing. The newest open on reco
 - **The line is the opener's, asked in the terminal before `lem task open`** (obstacle 12, Lem's
   read O12a): the question rule of `model/asks/place.py` is for a task's questions, and no task
   exists yet.
-- **A wake tells the pane of the open** (obstacle 13, Lem's read O13a).
+- **The pane of the open is the pane of every read and send of the session** (obstacle 13,
+  Lem's read O13a; plan talk, question 5): a wake, the read of whether the session is live, and
+  the read of its mail.
 - **No change for a closed workspace** (obstacle 15). `placing.workspace_named` already falls
   back to the repository's newest session's workspace, and its refusal names the owner's fix:
   `lem session open SLUG` in a session of agterm in the repository.
