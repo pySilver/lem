@@ -30,7 +30,8 @@ def says(row: Row) -> str:
     """The workspace's counts, or the reason they could not be read; the queued part only
     when the row carries it, which a row of an older Lem does not. A row of a machine that
     does not answer says so by its name and whether it answered once, never by the error of
-    its look, which stays in the row's `said` and in `lem.log`."""
+    its look, which stays only in the row's `said`, in the board's memory: no log line keeps
+    it."""
     if row.reachable is False:
         state = "has not answered yet" if row.answered is None else "does not answer"
         return f"{row.host} {state}"
