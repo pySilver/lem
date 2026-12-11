@@ -135,13 +135,19 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      one version writes one line into `sessions.jsonl`, so the case can tell the two. Red when
      `session.answer` calls `recorded` while `behind` is set, and when it drops the line from
      `systemMessage`.
-   - C164: a table of `versions.behind(plugin, app)`, one row each, with ids. Plugin 0.4.1 and
-     app 0.4.2: the line holds `PLUGIN_UPDATE` and not `APP_UPDATE`. Plugin 0.4.2 and app
-     0.4.1: `APP_UPDATE` and not `PLUGIN_UPDATE`. A plugin manifest of `{`: the line starts
-     "lem: Lem cannot tell" and holds the plugin's fix, "installs Lem's plugin again"; the same
-     for the app's, with its own fix. Two manifests of 0.4.2: None. Red when `damaged` is
-     skipped (the candidate's assert of the manifest's path stays green then, D1), and when
-     `ordered` gives the line of one half for both (D2).
+   - C164: a table of `versions.behind(plugin, app)`, one row each, with ids, and each row
+     asserts the whole line, written out in the test with the case's paths (no constant of
+     `versions` in the expected text), as the old case at 2b0b24b0c did. Plugin 0.4.1 and app
+     0.4.2: "lem: Lem's plugin 0.4.1 (PLUGIN) is behind Lem's app 0.4.2; the owner runs
+     `claude plugin update lem@lem` and starts the session again". Plugin 0.4.2 and app 0.4.1:
+     "lem: Lem's app 0.4.1 (APP) is behind Lem's plugin 0.4.2; the owner runs `brew upgrade
+     pySilver/tap/lem` and starts the session again". A plugin manifest of `{`: the line starts
+     "lem: Lem cannot tell", names "the plugin's manifest" and holds "the owner installs Lem's
+     plugin again"; the same for the app's, with "the app's manifest" and "the owner installs
+     Lem again". Two manifests of 0.4.2: None. Red when `damaged` is skipped (the candidate's
+     assert of the manifest's path stays green then, D1), when `ordered` gives the line of one
+     half for both (D2), and when the words "plugin" and "app" swap in a line of `ordered`
+     while its command stays.
    - C165: `lem.__main__.refusal(argv, environ)` with `LEM_PLUGIN_ROOT` at a plugin of 0.4.1 and
      the app at 0.4.2, `AGTERM_SESSION_ID` set to the case's pane. Refused with the code
      `version`: `land checks SLUG`, `task move SLUG building`, and `session close SLUG --session
