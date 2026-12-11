@@ -117,11 +117,15 @@ The rows that kept tests may hold, each to be proven by its mutation run:
      - C066: `--checkout` naming another repository (the teammate's clone of `RealRepo`) is
        refused with `checkout`; the task's record, the worktree's path and the teammate's
        `git status` and branches are as they were. Mutation run: `where.checkout_refusal` returns at once.
-     - C067: a fresh task's worktree is `.lem/worktrees/gift-note` on the branch the record names,
-       cut at origin's `main`, and the main checkout stays on `main`; a path that is there as a
-       plain folder is refused with `worktree-branch` and git makes no worktree and no branch
-       (`git worktree list` and `git show-ref` as they were). Mutation runs: the path of
-       `where.worktree` changed, and `worktree.made` cuts a worktree although the path is there
+     - C067: origin's `main` is one commit ahead of the main checkout's `main` first (the
+       teammate's `RealRepo.outside_commit("main", ...)`), so a cut from the local base and a
+       fetch each leave a mark. A fresh task's worktree is `.lem/worktrees/gift-note` on the
+       branch the record names, its `HEAD` at origin's new tip, and the main checkout stays on
+       `main` at its own commit; a path that is there as a plain folder is refused with
+       `worktree-branch` and git makes no worktree, no branch and no fetch (`git worktree list`
+       and `git show-ref`, `refs/remotes/origin/main` too, as they were). Mutation runs: the path
+       of `where.worktree` changed, `worktree.start_of` gives the local base (`bases.chosen(...)`
+       with no `origin/`), and `worktree.made` cuts a worktree although the path is there
        (`fresh` read as true).
    - **C069**: one more case in `tests/unit/task/test_open.py`, or rows of the existing item case:
      a backlog item that a `landed`, a `dropped` or an `answered` task started from is claimed by
