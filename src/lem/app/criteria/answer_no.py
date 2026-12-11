@@ -31,8 +31,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 TYPED = "typed"
-# The question his No answers and where it came from, then the mark of the bytes his page
-# showed, which a caller of the release before leaves out.
+# The question his No answers and where it came from, then, when the caller gives it, the mark
+# of the bytes his page showed.
 type Given = tuple[str, Source] | tuple[str, Source, str | None]
 
 
