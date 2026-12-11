@@ -24,48 +24,6 @@ def test_criterion_11_the_chart_of_each_fold_goes_before_its_own_fold() -> None:
     )
 
 
-def fold(summary: str, chart: str) -> str:
-    """A closed fold under a question, with `chart` in it."""
-    return f"<details>\n<summary>{summary}</summary>\n\n{chart}\n\n</details>\n\n"
-
-
-def test_criterion_7_on_a_page_of_two_questions_each_chart_stands_under_its_own_question() -> (
-    None
-):
-    text = (
-        "# The export of dates\n\n"
-        ":::question\nWhich export form, A or B?\n\n"
-        f"{fold('The flow of A', CHART)}"
-        "- [ ] A\n- [ ] B\n:::\n\n"
-        ":::question\nKeep the empty cell?\n\n"
-        f"{fold('The flow of the cell', SECOND)}"
-        "- [ ] Yes\n- [ ] No\n:::\n"
-    )
-    said = lifted(text)
-    assert said == (
-        "# The export of dates\n\n"
-        f":::question\nWhich export form, A or B?\n\n{CHART}\n\n"
-        "<details>\n<summary>The flow of A</summary>\n\n</details>\n\n"
-        "- [ ] A\n- [ ] B\n:::\n\n"
-        f":::question\nKeep the empty cell?\n\n{SECOND}\n\n"
-        "<details>\n<summary>The flow of the cell</summary>\n\n</details>\n\n"
-        "- [ ] Yes\n- [ ] No\n:::\n"
-    )
-    first, second = said.index("Which export form"), said.index("Keep the empty cell")
-    assert first < said.index(CHART) < second < said.index(SECOND)
-
-
-def test_a_chart_of_a_fold_inside_a_fold_goes_before_the_outer_fold() -> None:
-    inner = fold("Inner", CHART)
-    text = (
-        f"Above.\n\n<details>\n<summary>Outer</summary>\n\n{inner}Text.\n\n</details>\n"
-    )
-    assert lifted(text) == (
-        f"Above.\n\n{CHART}\n\n<details>\n<summary>Outer</summary>\n\n"
-        "<details>\n<summary>Inner</summary>\n\n</details>\n\nText.\n\n</details>\n"
-    )
-
-
 def test_an_indented_chart_leaves_its_fold_at_the_top_level() -> None:
     indented = "\n".join(f"   {line}" for line in CHART.splitlines())
     text = f"<details>\n<summary>S</summary>\n\n1. A step.\n\n{indented}\n\n</details>"

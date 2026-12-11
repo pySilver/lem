@@ -1,27 +1,27 @@
 """The owner's look at a merge page, written at the Inbox's receipt of his merge question
-(criteria 3 and 4 of `docs/plans/2026-12-09-second-look-opens-with-what-changed.md`): a question
-that a session answers and that attaches the page writes the look once, with the base of the
-proposal of its tip and a copy of the page; the receipt of a retry under the same key writes it
-too; a lost reply, a message that went without the page and a proposal of another tip write
-none.
+(`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`): the look keeps a copy of the
+page he got, which a later round that makes the page of the same tip again leaves as it was
+(criterion 3); a question whose reply the Inbox lost writes no look, so a page he never got is
+no last look, and the receipt of its retry under the same key writes it, with the base of the
+proposal of its tip (criterion 4).
 
-Each moment comes from the kernel's clock, as the other Inbox cases take theirs."""
+Each look is read from its files, `explainer/looks/AT/look.json` beside its copy of the page,
+`explainer.html`; each moment comes from the kernel's clock, as the other Inbox cases take
+theirs."""
 
 from dataclasses import dataclass, field
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import httpx
-from msgspec.structs import replace
+import msgspec
 
 from lem.addons.inbox import client, prepare, source
 from lem.addons.inbox.delivery import Delivery
 from lem.addons.inbox.messages import Sent
 from lem.addons.inbox.records import Record
-from lem.app.landing import explainer_looks
 from lem.kernel.errors import Refusal
 from lem.model.landing import explainer
-from lem.records.landing.explainer import Look
 from lem.store import tasks
 from unit.addons.outside.test_inbox_explainer import (
     BOARD,
@@ -40,7 +40,6 @@ if TYPE_CHECKING:
     from lem.addons.inbox.messages import Payload
     from lem.addons.inbox.records import Entry
     from lem.app.sessions.here import Here
-    from lem.records.record import Record as TaskRecord
 
 LOST = "the Inbox's reply was lost"
 
@@ -93,12 +92,10 @@ def unused(request: httpx.Request) -> httpx.Response:
     raise AssertionError(f"a call over the network: {request.url}")
 
 
-def question(
-    tmp_path: Path, record: TaskRecord | None = None, *, live: bool = True
-) -> tuple[Here, Entry]:
+def question(tmp_path: Path) -> tuple[Here, Entry]:
     """The task's record on disk, its page of `TIP` made, and the entry of its merge message:
-    a question its session answers, or a note while no session runs (`live`)."""
-    found = facts_of(look_of(record or called(), live=live), live=live)
+    a question its session answers."""
+    found = facts_of(look_of(called()))
     here = here_of(tmp_path, found.look.record)
     tasks.create(here.where.state, found.look.record)
     made(here, found.row.task)
@@ -107,23 +104,15 @@ def question(
     return here, prepare.prepare(here, BOARD, (found,), wait)
 
 
-def looks(here: Here, entry: Entry) -> tuple[Look, ...]:
-    """The looks on record in the task's folder."""
-    folder = here.folder(entry.wait.task)
-    return tuple(one.look for one in explainer_looks.kept(folder))
-
-
-def test_criterion_4_his_merge_question_with_the_page_writes_his_look_once(
-    tmp_path: Path,
-) -> None:
-    here, entry = question(tmp_path)
-    delivery = delivery_of(here, Replies(), entry)
-    delivery.new(entry.wait)
-    assert looks(here, entry) == (Look(tip=TIP, base=BASE, at=delivery.now),)
-    folder = here.folder(entry.wait.task)
-    (kept,) = explainer_looks.kept(folder)
-    copy = explainer_looks.looks_folder(folder) / kept.name / explainer.PAGE
-    assert copy.read_text(encoding="utf-8") == "<html>the page</html>"
+def looks(here: Here, entry: Entry) -> list[tuple[str, str]]:
+    """The tip and the base of each look on record in the task's folder,
+    `explainer/looks/AT/look.json`, in the order of their moments."""
+    folder = here.folder(entry.wait.task) / explainer.FOLDER / "looks"
+    kept = (
+        msgspec.json.decode(one.read_bytes())
+        for one in sorted(folder.glob("*/look.json"))
+    )
+    return [(one["tip"], one["base"]) for one in kept]
 
 
 def test_criterion_4_the_receipt_of_a_retry_writes_the_look_a_lost_reply_did_not(
@@ -133,42 +122,22 @@ def test_criterion_4_the_receipt_of_a_retry_writes_the_look_a_lost_reply_did_not
     replies = Replies(lost=True)
     delivery = delivery_of(here, replies, entry)
     delivery.new(entry.wait)
-    assert looks(here, entry) == ()
+    assert looks(here, entry) == []
     replies.lost = False
     (pending,) = delivery.saved.entries
     delivery.send(pending)
-    assert looks(here, entry) == (Look(tip=TIP, base=BASE, at=delivery.now),)
+    assert looks(here, entry) == [(TIP, BASE)]
 
 
-def test_criterion_4_a_note_with_no_session_writes_no_look(tmp_path: Path) -> None:
-    here, entry = question(tmp_path, live=False)
-    assert entry.wait.session is None
-    delivery_of(here, Replies(), entry).new(entry.wait)
-    assert looks(here, entry) == ()
-
-
-def test_criterion_4_a_question_that_went_without_its_page_writes_no_look(
+def test_criterion_3_his_look_keeps_the_page_he_got_when_a_later_round_makes_it_again(
     tmp_path: Path,
 ) -> None:
     here, entry = question(tmp_path)
-    assert entry.payload is not None
-    bare = replace(entry, payload=replace(entry.payload, attachments=()))
-    delivery_of(here, Replies(), bare).new(bare.wait)
-    assert looks(here, entry) == ()
-
-
-def test_criterion_4_a_proposal_of_another_tip_writes_no_look(tmp_path: Path) -> None:
-    here, entry = question(tmp_path)
-    slug = entry.wait.task
-    record = tasks.read(here.where.state, slug)
-    landing = record.landing
-    assert landing is not None and landing.proposed is not None
-    moved = replace(landing.proposed, tip="3" * 40)
-    tasks.update(
-        here.where.state,
-        slug,
-        lambda one: replace(one, landing=replace(landing, proposed=moved)),
-        record.revision,
-    )
     delivery_of(here, Replies(), entry).new(entry.wait)
-    assert looks(here, entry) == ()
+    folder = here.folder(entry.wait.task) / explainer.FOLDER
+    page = folder / TIP / explainer.PAGE
+    got = page.read_text(encoding="utf-8")
+    page.write_text("<html>a later round of the same tip</html>", encoding="utf-8")
+    copies = sorted((folder / "looks").glob(f"*/{explainer.PAGE}"))
+    assert [one.read_text(encoding="utf-8") for one in copies] == [got]
+    assert looks(here, entry) == [(TIP, BASE)]

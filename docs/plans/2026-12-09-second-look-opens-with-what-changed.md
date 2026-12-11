@@ -14,38 +14,47 @@ Size: full, because it changes the job of the merge page's builder, what `lem la
    3. Then decision 2, "out of scope: the CSV export", taken by Lem.
    4. Then what keeps it from green: "decision 3 was settled by the dialectic"; then the notes: "a date before 1970 shows as 0 in the report".
    5. The files are in a closed fold, "The files", at the end.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_short_body.py::test_criterion_1_a_test_reads_as_proved_only_when_the_review_took_its_proof` in `tests/unit/landing/test_short_body.py`
 2. Every decision on the task's record that the owner did not take is on his merge page when it is made, as the pull request words it, with who took it. Lem keeps no page that leaves one out, and its refusal names it. A decision taken after the page reaches him in the pull request and in his Inbox merge question, which read the record when they go.
    1. report-dates holds decision 2, taken by Lem, and decision 3, taken by the lead.
    2. The builder's page names decision 2 only.
    3. Lem keeps no page: its refusal names decision 3.
    4. After the proposal, Lem takes decision 4 for him; the pull request and his Inbox question show it, the page does not.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_short_body.py::test_criterion_2_a_decision_of_the_lead_after_the_proposal_goes_into_the_fold` in `tests/unit/landing/test_short_body.py`
 3. When the owner looks at a change again, its page opens with what changed since his last look: one short section for each reason the task's own commits changed (a review finding, a gap the merge agent found, a repair of a failed check or of a conflict), each with the commit that did it; then, apart, what the base brought in by a rebase; and a link to the whole diff. Lem gives the page's builder the commit of his last look, its base, its page and the git range-diff from it to the new commit.
    1. His merge question of report-dates goes for commit a1b2c3d on base 0aa11bb.
    2. He answers Merge; Lem refuses it, since the base moved to 0cc22dd.
    3. The recheck on 0cc22dd fails; a builder repairs it at d4e5f6a, which ends his approval.
    4. Lem gives the page's builder a1b2c3d, 0aa11bb, the page of a1b2c3d and `git range-diff 0aa11bb..a1b2c3d 0cc22dd..d4e5f6a`.
    5. The page of d4e5f6a opens with "A repair: the date test failed on the new base", then "From the base: 3 commits of other tasks", and a link to the whole diff.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_looks.py::test_criterion_3_his_look_keeps_the_page_he_got_when_a_later_round_makes_it_again` in `tests/unit/addons/outside/test_inbox_looks.py`, `tests/unit/addons/outside/test_inbox_explainer.py`
 4. When Lem asks the owner about a task's merge for the first time, the page has no 'What changed since your last look' part, even when Lem made a page for an earlier commit that it never sent him. Lem marks a page as sent, with the moment, when his merge question goes with it, and his last look is the newest older page so marked.
    1. The merge agent finds a gap in commit a1b2c3d of report-dates; no question goes, so its page is not marked as sent.
    2. A builder closes the gap at d4e5f6a.
    3. His merge question goes with the page of d4e5f6a, which Lem marks as sent.
    4. The page of d4e5f6a is a first look.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_looks.py::test_criterion_4_the_receipt_of_a_retry_writes_the_look_a_lost_reply_did_not` in `tests/unit/addons/outside/test_inbox_looks.py`, `tests/unit/addons/outside/test_inbox_explainer.py`
 5. When the commit of his last look is no longer in the repository (for example after a force push), the page opens with one line that says Lem cannot show what changed since then, and why, and then shows the whole change as on a first look.
    1. His merge question of report-dates went for commit a1b2c3d.
    2. A force push removes a1b2c3d from the repository.
    3. The page of d4e5f6a opens with "Lem cannot show what changed since your last look at a1b2c3d: that commit is no longer in the repository", then the whole change as on a first look.
+   - no test: what the page's builder is told when the commit of his last look is gone; nothing is written, the look stays on record as it was, and the page falls back to the whole change, so it reaches no topic and no record's form
 6. His Inbox merge question says the same in plain words, with no code. Under the question it gives each option Lem took for him, then the approved criteria and the other decisions taken for him (not his own), each in a closed fold. On a second look its first line says that the attached page opens with what changed since his last look, and names that look by its day and its short commit: 'The explainer page opens with what changed since your last look, on 8 December (a1b2c3d).'
    1. His merge question of report-dates went with the page of a1b2c3d on 8 December.
    2. The merge agent calls him again on d4e5f6a.
    3. The message opens with "The explainer page opens with what changed since your last look, on 8 December (a1b2c3d)."
    4. Under the question: the options Lem took for him, then the criteria and the other decisions taken for him, each in a closed fold.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/addons/outside/test_inbox_explainer.py::test_criterion_6_his_merge_question_gives_each_decision_taken_for_him_and_not_his_own` in `tests/unit/addons/outside/test_inbox_explainer.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_pull_request_explainer.py::test_the_end_on_record_keeps_the_keys_lem_0_4_26_reads` in `tests/unit/landing/test_pull_request_explainer.py`
 7. On a question page with two questions, each chart shows under its own question, never under the first question.
    1. A question page asks two questions; each has a flowchart in a fold under it.
    2. In his Inbox, the first flowchart stands under the first question, and the second under the second question.
+   - no test: a layout of the question page (where a chart stands), no topic; no picture pair is in `media/`, since the Inbox draws the message only on a real send to his thread (reports/04-question-pages.md); the suite holds the new order in `tests/unit/asks/test_fold_charts.py::test_criterion_11_the_chart_of_each_fold_goes_before_its_own_fold`
 8. When the owner says No to a change of a criterion that his own help on a safety stop made, and that change was asked on a page (its criterion holds a picture, a table or a chart), Lem's next question (what the criterion should say) carries the same explainer page, with its link line under the title.
    1. His help on safety stop 1 of report-dates changes criterion 2, which holds a chart; Lem asks him Yes or No on a page with `explainer/change-1.html`.
    2. He answers No.
    3. Lem's question of what criterion 2 should say carries `explainer/change-1.html`, with its Explainer line under the title.
+   - no test: no code changes for it, since the base already carries the explainer on his next question, so no test can fail on the base; and it reaches no topic, as he is asked in both cases and the page only explains
 
 ## How it works
 
@@ -113,3 +122,8 @@ Each mechanism a repair added, with the decision it sits on and the reviewer's w
 No addition was refused as unpriced. No question was raised after the first list.
 
 What changed in the plan, by task: task 1, the look record and when it is written (questions 1 and 2) and the `--remerge-diff` of a feature (question 6); task 2, the check of both drafts (3), the late decisions of every level but the owner's (4), the reasons of `propose.made` (8), and the criteria lines that read the review's verdict (9); task 3, the ended approval in his question (5) and the opener from `Page.since` (7); task 5, the page says nothing of his earlier approval (5); the decisions of the plan, the look as its own record, one key on `Page`, and the range of a feature.
+
+## The bar
+
+- tests/unit/asks/test_fold_charts.py::test_criterion_11_the_charts_of_two_folds_go_before_the_first_fold_in_their_order: criterion 7 changes the rule it held (every chart before the first fold of the message), so it goes; `test_criterion_11_the_chart_of_each_fold_goes_before_its_own_fold` of the same file replaces it and holds the new order, each chart before its own outermost fold.
+- tests/unit/addons/outside/test_inbox_reads_first.py::test_criterion_11_the_chart_of_stop_20_is_drawn_under_the_recommendation: its assertion that the chart stands before the first fold goes for the same reason; the case now asserts that the chart stands under the recommendation, after the fold "Today and after" and before its own fold "The case that broke", and its `stop_20_body` gives the whole message in the new order.
