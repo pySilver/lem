@@ -1044,6 +1044,11 @@
                 "inbox",
                 "typed"
               ]
+            },
+            "--shown": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
