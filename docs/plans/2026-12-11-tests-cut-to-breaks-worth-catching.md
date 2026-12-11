@@ -1,0 +1,204 @@
+# The tests on main cut to the breaks worth catching
+
+careful: yes, because the owner called it careful (2026-12-11 01:58 UTC), and the cut reaches four of his topics: "A pull request says green when it should not" (the tests of the green rules go or stay), "A change bends a ruling of the owner" (the guards of `docs/rulings/history.md`), "The landing lets through a change that should not land" (the landing level becomes the cut suite) and "A criterion's test is taken as its proof when it is not" (the tests of the proof of a criterion).
+
+## Acceptance criteria
+
+Size: full, because the cut reads 1,667 test functions in 22 folders and decides, for each, whether it stays.
+
+1. Each test function on `main` at the task's base has one line in the record of the cut: kept with the topic of `flow.topics` it guards, kept for the two-release rule, kept as a guard that `docs/rulings/history.md` names, or removed with the reason it guards none of these. The pull request links the record.
+   1. `tests/unit/board/duties/test_wakes.py::test_an_end_wake_uses_the_order_of_the_end_and_session_open` guards no topic.
+   2. Its line says "removed: a wake order of the board, no topic".
+   3. `tests/release/test_version.py::test_the_marketplace_clones_the_release_tag_over_https` has the line "kept: topic 12, the plugin does not load".
+2. A guard that `docs/rulings/history.md` names stays, or goes only with its replacement named on its line in the same commit: `tests/unit/settings/test_load.py::test_with_no_file_every_value_is_lems_default` stays, and `tests/unit/guides/test_rulings.py` passes on the branch.
+3. A test that reads a record of the release before stays, by the two-release rule: a test that reads a `task.json` written in the form of Lem 0.4.27 and finds each old key is kept with the reason "two-release rule".
+4. Each main screen of the board keeps one browser case, whatever the lens says: a second case of the same screen goes by the lens like any other test.
+5. Each test level keeps at least one case, because a level with no case fails: the release level keeps its 2 tests.
+6. When two remaining tests catch the same break, one stays and the other goes with the reason "the same break as TEST".
+7. For each topic that a remaining test guards, at least one deliberate break of the code under `src/` makes a remaining test fail, and the break is reverted, so the branch changes no file under `src/`. The pull request lists each break: the topic, the file and line broken, and the test that failed.
+   1. A builder makes `src/lem/model/landing/bar.py` read a deleted test with no reason as green.
+   2. A remaining test of the bar fails.
+   3. The builder reverts the line, and the pull request lists the break under topic 1.
+8. A topic for which no deliberate break makes a remaining test fail is a defect of the cut: the lead puts back a test of that topic before the landing. A topic that had no test before the cut is named in the pull request as not guarded, with no new test.
+9. Each removed test carries its lens reason under `## The bar` of the plan, so the review reads why it went; the pull request may be not green for these deletions, by the owner's word of 2026-12-11.
+10. The pull request gives, for the base and the branch, the count of `def test_*` functions, the count of collected cases of each level, and the time of each level, each with the command that gave it, measured the same way on both, at a load below the load gate: the base has 1,667 functions.
+11. The branch adds a backlog item for the later read of `feature/new-suite-from-the-merged-list` by the same lens, to start after the suite's last part lands.
+12. The landing level, `.venv/bin/python -I -B tests --level landing`, is green on the branch, the gates over `tests/` too: a helper module that only removed tests used goes with them, and one that a kept test imports stays.
+
+
+## How it works
+
+Each test function on `main` at 2c698fcc4 gets one line of the record, in this order of questions.
+The first answer that fits is its line.
+
+```mermaid
+flowchart TD
+  A["A test function on main"] --> B{"Does docs/rulings/history.md name it, or its whole file?"}
+  B -->|"yes"| K1["kept: guard of history.md"]
+  B -->|"no"| C{"Does it read a record of the release before?"}
+  C -->|"yes"| K2["kept: two-release rule"]
+  C -->|"no"| D{"Is it the only browser case of a main screen?"}
+  D -->|"yes"| K3["kept: main screen NAME"]
+  D -->|"no"| E{"Is it the last case of its level?"}
+  E -->|"yes"| K4["kept: the one case of level NAME"]
+  E -->|"no"| F{"Does a break that harms a topic make it fail?"}
+  F -->|"no"| R1["removed: WHAT IT CHECKS, no topic"]
+  F -->|"yes"| G{"Does a kept test fail on that same break?"}
+  G -->|"yes"| R2["removed: the same break as TEST"]
+  G -->|"no"| K5["kept: topic N, WHAT"]
+```
+
+A test is kept for a topic when its reader can name one change of the code under `src/` (or of
+an agent's text under `skills/` or `agents/`, card O14a) that harms that topic as its sentence in
+`flow.topics` says, and the test fails on that change. When the reader cannot name such a change,
+the test goes. The merged list of 2026-12-08 (`merged-list.md` in the task directory, a copy of
+`.claude/reviews/2026-12-08/minimal-suite/merged-list.md`) maps 317 behaviors to their topics: a
+test of a behavior in that list with a topic number is read against that topic first.
+
+The record is one folder in git beside this plan,
+`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/`:
+
+- `inventory.py` lists each `def test_*` of a `tests/` folder by an AST walk, as
+  `PATH::NAME` or `PATH::CLASS::NAME`, one line each.
+- `inventory.tsv` is its output on the base, 1,667 lines.
+- `record/AREA.tsv` holds the lines of one plan task: the test, a tab, and its line
+  (`kept: topic 12, the plugin does not load`, `removed: a wake order of the board, no topic`).
+- `check_record.py` fails when a line of `inventory.tsv` has no line or two in `record/`, when a
+  line has no form of the chart above, when a kept test is not in the branch's `tests/`, or when
+  a removed test still is.
+- `measures.md` holds the counts and the times of criterion 10, base and branch.
+- `breaks.md` holds each deliberate break of criterion 7 and the topics of criterion 8.
+- `mutants.md` holds the mutants of `src/lem/model/landing` that live after the cut (card O6a).
+
+## How it holds the load
+
+1,667 functions in 22 folders go to five builders of 247 to 400 functions each, so that each
+reads its folders whole in one context. Each reads by file, and writes one line for each function
+it read. `check_record.py` shows that no function is missing and none has two lines, whatever a
+builder's reading missed. A base suite whose tests run through subclasses (card O9a) is one AST
+function, listed once with the subclasses that run it.
+
+## Tasks
+
+1. **The inventory, the base's measures and the backlog item.** Criteria 1 (the record's form), 10
+   (the base half) and 11. Tests after: its criteria are held by the record, the measures and
+   the item, and no test fails on the base for them. Files: `inventory.py`, `inventory.tsv`,
+   `check_record.py`, `measures.md` of the record's folder, and one new item in `docs/backlog/`.
+   - `inventory.py` and `check_record.py` pass the gates (ruff and pyrefly hold every Python
+     file of the checkout).
+   - `measures.md`, base half: the count of `def test_*` (1,667), and for each level of
+     `tests/levels.py` (`gates`, `unit`, `model`, `histories`, `contract`, `journeys`, `hooks`,
+     `browser`, `release`) its collected count and its wall time, each level by its own
+     `.venv/bin/python -I -B tests --level NAME` (card O16a), each run started through `lem
+     fence --` so that it starts below the load gate, with the load at its start. The same
+     method runs again in task 7.
+   - The backlog item: the later read of `feature/new-suite-from-the-merged-list` by the same
+     lens, after the suite's last part lands; it names the queued task `suite-tests-read-by-the-lens`,
+     which holds that read.
+   - No other builder runs while it measures.
+2. **The cut of `tests/unit/landing/`** (400 functions). Criteria 1 to 6, 9 and 12. Tests after,
+   for the reason of task 1. Files: `tests/unit/landing/**`, `record/unit-landing.tsv`.
+3. **The cut of the levels `model`, `histories`, `contract`, `journeys`, `browser`, `hooks`,
+   `release` and `gates`** (338 functions). Criteria 1 to 6, 9 and 12. Tests after, for the
+   reason of task 1. Files: `tests/model/**`, `tests/histories/**`, `tests/contract/**`,
+   `tests/journeys/**`, `tests/browser/**`, `tests/hooks/**`, `tests/release/**`,
+   `tests/gates.py`, `record/levels.tsv`.
+4. **The cut of `tests/unit/task/`, `owner/`, `criteria/`, `asks/` and `sessions/`** (375
+   functions). Criteria 1 to 6, 9 and 12. Tests after, for the reason of task 1. Files: those
+   folders, `record/unit-task-owner.tsv`.
+5. **The cut of `tests/unit/settings/`, `addons/`, `core/` and `cli/`** (307 functions). Criteria 1
+   to 6, 9 and 12. Tests after, for the reason of task 1. Files: those folders,
+   `record/unit-settings-addons.tsv`.
+6. **The cut of `tests/unit/board/`, `scan/`, `guides/`, `texts/` and `plannotator/`** (247
+   functions). Criteria 1 to 6, 9 and 12. Tests after, for the reason of task 1. Files: those
+   folders, `record/unit-board-guides.tsv`.
+7. **The shared helpers, the deliberate breaks, the mutants and the branch's measures.** Criteria
+   1, 7, 8, 10 and 12. Tests after, for the reason of task 1. Files: `tests/fakes/**`,
+   `tests/fixtures/**`, `tests/conftest.py` and the modules at the root of `tests/`, a test of
+   the base put back by criterion 8, `breaks.md`, `mutants.md`, `measures.md`. A break under
+   `src/`, `skills/` or `agents/` is reverted before its commit.
+   - A shared helper that no kept test imports goes; a module that `tests/__main__.py` or
+     `tests/levels.py` imports stays (card O18a).
+   - `check_record.py` passes.
+   - The breaks: one for each part of a topic (card O12a; topic 1 has four: a failed check, a
+     must-fix, a changed criterion, a lowered bar), each a change of one place that harms that
+     part, the kept tests of that topic run on it, the test that failed written down, and the
+     change reverted. Criterion 7's case is one of them: `reasons` in
+     `src/lem/model/landing/bar.py` lets a lowered bar with no reason (a deleted test) through
+     as green. A second break of the same part lets through a lowered bar whose reason the
+     review does not hold (card O5a). A break of what the reviewer finds is in the code that
+     reads the review, not in the reviewer's text (card O13a).
+   - A part for which no kept test fails: a test of that part comes back from the base, its line
+     in the record becomes `kept`, and the break runs again (criterion 8). A topic that had no
+     test on the base is named in `breaks.md` as not guarded.
+   - One mutation run of `src/lem/model/landing` with `mutmut` as `pyproject.toml` sets it, and
+     each mutant that lives written into `mutants.md` (card O6a).
+   - The branch half of `measures.md`, by the method of task 1, while no other builder runs.
+
+Tasks 2 to 6 run at one moment: each touches only its own folders and its own record file.
+Each runs ruff and pyrefly on its own paths only, since another's half-done cut may break a run
+over the whole checkout; task 7 runs the gates whole.
+
+## What each cut task holds to
+
+- A test that `docs/rulings/history.md` names stays. A guard named as a whole file keeps the whole
+  file (card O10a). A guard never goes as a duplicate (card O8a). A guard may go only with its
+  replacement named on its line in the same commit; this plan replaces none.
+- A test that reads a record of the release before stays, whatever it asserts (card O11a).
+- The browser level: each case that is the only one of a main screen stays, with the line
+  `kept: main screen NAME` (card O7a), and the line of a kept browser test names each screen it
+  goes through (card O2a). A screen of the ten with no case on the base is named in `breaks.md`
+  as not guarded, with no new test (cards O1a, O19a): the done view and the Checks tab.
+- Each level keeps at least one case (criterion 5); the release level keeps its 2 tests.
+- Two kept tests that a builder finds to catch the same break: one stays, and the other goes with
+  `removed: the same break as TEST` (criterion 6).
+- A helper inside the task's folders (a `conftest.py`, a `given.py`) goes when no kept test uses
+  it, and stays when one does. A shared helper (`tests/fakes/`, `tests/fixtures/`,
+  `tests/conftest.py`, the modules at the root of `tests/`) is task 7's.
+- A comment under `src/`, in `pyproject.toml` or in `skills/lem/assets/lem.css` that names a
+  removed test as the holder of a rule is changed in the same commit (card O3a); nothing else
+  under `src/` changes.
+- The builder's report gives one line for each file it cut, `- PATH: REASON`, the reason in a
+  few words with the record's file named (card O4a). The lead puts those lines under `## The
+  bar`.
+- It runs the remaining tests of its folders through `lem fence --`, and ruff and pyrefly on its
+  paths.
+
+## Decisions of the plan
+
+1. **Topic 6, "A change bends a ruling of the owner", keeps the guards that
+   `docs/rulings/history.md` names and the cases of `tests/unit/guides/test_rulings.py`.** A test
+   of a behavior that a bullet of `docs/rulings/rulings.md` decides is read against the topic that
+   behavior reaches, and goes when it reaches none. It rests on the direction "a guard of
+   docs/rulings/history.md stays": history.md is the one place where a ruling names its test.
+   Undo: read the cut tests again against the bullets of `rulings.md`, and put back each that holds
+   one.
+2. **The record is in git beside this plan**, so that the pull request links it and it stays after
+   the worktree goes. Undo: remove the folder; the plan's `## The bar` keeps one line per file.
+3. **The five cuts run at one moment**, on disjoint folders. Undo: none needed; the commits are
+   by path.
+4. **The measures of criterion 10 run every level twice**, on the base in task 1 and on the branch
+   in task 7. This is the one place where a builder runs the whole suite, because the criterion
+   asks for the time of each level. Undo: none; it changes no file of the suite.
+5. **A comment under `src/` that names a removed test changes (card O3a)**, though criterion 7
+   says that the branch changes no file under `src/`. His yes kept card O3a, and the criterion's
+   clause is about the deliberate breaks, which are all reverted. Undo: revert those comment lines
+   and list them as defects outside the task (card O3b).
+6. **The case of criterion 7 is built as written**: `bar.reasons` reads a lowered bar with no
+   reason, which is what a deleted test is in the review's list, as green. Card O5a's case
+   is a second break of the same part. Read in `src/lem/model/landing/bar.py`, `reasons`.
+7. **The extra kept lines** `kept: main screen NAME` (card O7a) and `kept: the one case of level
+   NAME` (criterion 5) are forms of the record beside the four of criterion 1.
+
+## What it will not verify
+
+- That each removed test guards nothing: the breaks check the kept tests, one break for each part
+  of a topic, and not every defect a removed test could have caught.
+- Two tests of two plan tasks that catch the same break: each builder reads its own folders.
+- The tests that `feature/new-suite-from-the-merged-list` and its part branches add: the task
+  `suite-tests-read-by-the-lens` reads them after the suite lands.
+- Times taken at two moments of the machine's load: both runs start below the load gate, and
+  `measures.md` gives the load at each start, but other work of the machine may still differ.
+
+## The bar
+- Each file the cut changes gets its line here after the build, from the reports of tasks 2 to 7, with the record of its folder linked.
