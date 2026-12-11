@@ -114,9 +114,9 @@ def cleaned(git: GitCli, repo: Repo, report: Report, *, remove: bool) -> None:
         removed_trees(git, repo, report)
     if remove and not repo.open and len(report.failed) == failed:
         emptied(repo, report)
-    if remove and not repo.open and len(report.failed) == failed:
-        computer.removed(repo.state, report)
-        return
+        if len(report.failed) == failed:
+            computer.removed(repo.state, report)
+            return
     for place in (repo.state, repo.worktrees):
         if place.exists():
             report.stays(str(place))
@@ -138,12 +138,12 @@ def unchanged(repo: Repo) -> None:
         raise Refusal(
             "uninstall-changed",
             f"the open tasks of {repo.root} changed after the owner's answer, from "
-            f"{named(repo.open)} to {named(now)}, so {repo.state} stays",
+            f"{in_words(repo.open)} to {in_words(now)}, so {repo.state} stays",
             "the owner runs lem uninstall again and reads the new list",
         )
 
 
-def named(slugs: tuple[str, ...]) -> str:
+def in_words(slugs: tuple[str, ...]) -> str:
     """The slugs in words: `none` for no slug."""
     return ", ".join(slugs) or "none"
 
