@@ -99,6 +99,7 @@ def test_a_rewrite_replaces_only_its_sentence_keeps_its_case_and_is_on_record(
         before[1].case,
         before[1].chart,
     )
+    assert after[1].text != before[1].text
     assert (after[0], after[2]) == (before[0], before[2])
 
 
