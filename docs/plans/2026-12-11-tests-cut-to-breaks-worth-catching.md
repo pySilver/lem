@@ -248,6 +248,16 @@ over the whole checkout; task 7 runs the gates whole.
 6. **The case of criterion 7 is built as written**: `bar.reasons` reads a lowered bar with no
    reason, which is what a deleted test is in the review's list, as green. Card O5a's case
    is a second break of the same part. Read in `src/lem/model/landing/bar.py`, `reasons`.
+   The two breaks and the kept test each must fail (question 8 of the plan talk):
+   - criterion 7's: the filter of `reasons` becomes `one.holds is not True and one.reason is not
+     None`, so a bar with no reason drops out and reads as green. The named guard
+     `test_a_lowered_bar_the_review_does_not_hold_is_a_reason_on_both_tracks` passes on it, since
+     its `SKIPPED` gives a reason; `tests/unit/landing/test_bar.py::test_a_reason_the_review_did_not_find_is_named_as_none_given`
+     fails, since it gives `reason=None` and unpacks one reason. That test is kept for topic 1,
+     a lowered bar, and is no duplicate of the guard by criterion 6: the two fail on different
+     breaks.
+   - card O5a's: the filter becomes `one.holds is None`, so a bar whose reason the review does
+     not hold reads as green. The guard fails on it (`SKIPPED` has `holds=False`).
 7. **The extra kept lines** `kept: main screen NAME` (card O7a) and `kept: the one case of level
    NAME` (criterion 5) are forms of the record beside the four of criterion 1.
 
