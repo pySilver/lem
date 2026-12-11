@@ -235,3 +235,38 @@ def test_the_merge_s_edit_of_a_text_over_the_limit_is_refused_before_the_send(
     assert LIMIT in numbers(refused.value.why)
     assert "the text on GitHub" in refused.value.why
     assert (forge.edits, forge.pulls[pull.number].body) == ([], text)
+
+
+def test_the_merge_s_edit_refused_over_the_limit_leaves_its_text_waiting(
+    tmp_path: Path,
+) -> None:
+    # must-fix 1 of the review: the merge's call to the owner waits while a newer text waits
+    # (`model/owner/merge_calls.calling`), so a refused edit leaves `text_waits` on record
+    git = ModelGit.init(tmp_path, {"README.md": b"readme\n"})
+    git.remote[BRANCH] = TIP
+    forge = LocalForge(remote=git)
+    text = "\n".join(
+        f"- a line the owner wrote on the pull request, number {one:05d}"
+        for one in range(1300)
+    )
+    pull = forge.open_pull(BRANCH, "main", "Fix", text)
+    made = opened()
+    alone = replace(
+        made.task, autonomous=True, mode="alone", mode_since=made.task.opened
+    )
+    space = workspace(tmp_path)
+    record = tasks.create(
+        space.state, merge_mark.autonomous(replace(made, task=alone), MOMENT)
+    )
+    context = frame.Context(
+        ports=fake_ports(git, forge),
+        workspace=space,
+        record=record,
+        world=facing(pull=seen(pull)),
+    )
+    with pytest.raises(Refusal):
+        merge_text.edited(context, record)
+    kept = tasks.read(space.state, record.task.slug).landing or Landing()
+    assert kept.proposed is not None
+    assert kept.proposed.text_waits is not None
+    assert forge.edits == []
