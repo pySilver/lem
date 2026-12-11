@@ -45,7 +45,10 @@ Size: full, because the change touches the body of every pull request on both tr
    checks" (`pr_results.py`): each one the review does not hold is at the head already. Lem still
    composes today's whole text, and publishes it in the task's folder as the details of the
    proposal beside the body, for the merge agent (task 2). `merge_fold.placed` puts a later
-   decision's line in its fold as today, with no story. The refusal of a body over 65,536
+   decision's line in its fold as today, with no story: `merge_fold.stories`, and the stories
+   `merge_notes.body_of` passes to `merge_picks.placed`, go. The story of a decision logged
+   after the proposal is in no file the proposal wrote; the merge agent reads it from the
+   record (task 2). The refusal of a body over 65,536
    characters (`pr_size.refusal`, `propose.written`) stays, measured on the frame alone, with its part names where it still
    names a part of the body; each name, function and module only the old folds used goes.
    Files: `src/lem/app/landing/pr_text.py`, `pr_folds.py`, `pr_standard.py`, `pr_fast.py`,
@@ -58,7 +61,10 @@ Size: full, because the change touches the body of every pull request on both tr
    request, the criteria, the checks with each lowered bar, the notes and the decisions'
    stories, at each place it now sends the agent to the pull request's text for one of them: the
    list of files and the note on `ask` of a brief of Lem 0.4.1; step 1 of "Read" (the folds it
-   lists); step 3 (the test the text cites for a criterion); step 4 (the decisions' lines); and
+   lists); step 3 (the test the text cites for a criterion); step 4 (the decisions' lines, and
+   each decision's story from `lem decisions list SLUG`, which gives each decision of the record
+   whole, its story too (`model/decisions/book.py::Listed`), also one logged after the proposal,
+   which the details do not hold); and
    step 6 (`## Filed in the backlog`, `## Filed as not worth it`, `## Fixed on the way` and
    `## Seen, not filed`, which are the notes'). The details have a name and a key of their own: the
    proposal publishes them at `pr-details-ROUND-DIGEST.md`, DIGEST the details' own digest, so a
