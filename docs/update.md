@@ -88,15 +88,23 @@ lem uninstall
 ```
 
 1. Lem reads the repositories of the board, their tasks, the Claude Code settings and the cronn
-   jobs. It shows what it will remove.
+   jobs. It shows a list of what it will remove and what stays.
 2. Type `yes` or `all`.
     - `yes` keeps `.lem/state/` and `.lem/worktrees/` of each repository.
     - `all` also removes them. Lem removes each worktree with `git worktree remove`.
 3. Lem does the steps in this order, and it shows each step:
     1. It stops the board server and closes the tailnet door.
-    2. It removes the plugin `lem@lem` and the marketplace `lem` from each Claude Code scope.
+    2. It removes the plugin `lem@lem` and the marketplace `lem` from each Claude Code scope
+       where their source is Lem's own GitHub repository, `pySilver/lem`. In a scope where the
+       source is a different repository, such as your fork, the plugin and the marketplace stay.
+       The list names each one that stays, its source, and the `claude` commands that remove it.
+       While a plugin `lem@lem` stays, Lem removes no marketplace `lem`.
     3. It removes `Bash(lem *)` and the `Read` rule of `lem doctor` from the Claude Code settings.
-    4. It removes the home folder of Lem, `~/.config/lem/`, and `$TMPDIR/lem-ask/`.
+    4. It removes the home folder of Lem, `~/.config/lem/`, and `$TMPDIR/lem-ask/`. Your
+       `settings.toml` and `machine.toml` in the home folder go with it, and the list names each
+       one. If one of them is a link, Lem removes only the link. The file that the link points to
+       stays, and the list names it. If that file is in a folder that Lem removes, it goes with
+       that folder.
 4. Do the steps that Lem gives at the end:
     - Commit each `.claude/settings.json` that Lem names.
     - Delete the cronn jobs that Lem names from the `crontab.yml` of cronn.
