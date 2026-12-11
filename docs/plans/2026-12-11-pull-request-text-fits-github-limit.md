@@ -119,8 +119,19 @@ Size: full, because the change touches the body of every pull request on both tr
   plan before it took.
 - The decisions keep a line each in the body, and lose their stories: the owner's topic "one taken
   for him is missing from the pull request he reads" asks for each decision, and a line names
-  it. The 35 lines of new-suite-from-the-merged-list are 12,553 characters
-  (`measure_decisions.py` in the task directory, 2026-12-11).
+  it. "Each decision" of criteria 1 and 2 is what the two folds hold today and nothing more:
+  each `Taken` of the record by its line (`pr_decisions.line_of`), each stop of the breaker with
+  how it ended (`pr_decisions.breaker_line`), and each line of the notes' `## Decisions` with
+  its continuation lines (`pr_folds.parted`). A change of a criterion during the build
+  (`pr_changes.lines`) is no decision: it leaves with the fold of the criteria and is in the
+  details. In the text of new-suite-from-the-merged-list Lem wrote at its first proposal
+  (`pr-1-52334ee1dc6e.md`, 95,155 characters), the fold "Decided without a person" holds 35
+  lines, 29 of the record and 6 of the notes, 12,553 characters (`measure_decisions.py` in
+  the task directory, 2026-12-11), and "Decided with the owner" one more; its record has 31
+  decisions now. The "35 decisions" of criterion 1's case are the owner's approved words: the
+  test counts the lines the record and the notes give at its run, never a fixed 35, and runs
+  `lem land propose` with the `--title` and `--notes` that `src/lem/cli/land/propose.py`
+  requires.
 - The refusal of a body over the limit stays as the loud end: the largest record among this
   repository's 194 task folders has 54 decisions (same script), and the head with the results of
   new-suite-from-the-merged-list is 5,599 characters, so a body near 65,536 needs far more
