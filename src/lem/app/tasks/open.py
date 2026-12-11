@@ -19,6 +19,7 @@ from lem.app.tasks import (
     pictures,
     pictures_saved,
     taken,
+    where,
 )
 from lem.app.tasks.opening import Asked, fresh
 from lem.kernel import clock, locks
@@ -46,8 +47,9 @@ class Opened(Frozen, frozen=True, kw_only=True):
 
 def opened(folder: Path, asked: Asked) -> Opened:
     """Open the task `asked` names, from the folder of the call, with the owner's pictures in
-    its `media/` folder: a file that is no picture and a branch origin has are refused before
-    anything is written; a new task's pictures are in its folder before its record."""
+    its `media/` folder: a file that is no picture, a `--branch` that is the base or a protected
+    one, and a branch origin has are refused before anything is written; a new task's pictures
+    are in its folder before its record."""
     asked = pictures.with_pictures(asked)
     made = recorded(folder, asked)
     note = None if made.made else pictures_saved.saved(made.folder, asked.pictures)
@@ -64,17 +66,20 @@ def opened(folder: Path, asked: Asked) -> Opened:
 
 
 def recorded(folder: Path, asked: Asked) -> Opened:
-    """The task's record, made or found again under the claim lock."""
+    """The task's record, made or found again under the claim lock; a new one whose `--branch`
+    is the base or a protected branch is refused before origin's check (`where.own_branch`)."""
     found = places.workspace(folder)
     state = places.state_of(found.checkout)
-    tracker = settings_of(found.checkout).settings.tracker
-    kind = tracker.kind if tracker else None
+    settings = settings_of(found.checkout).settings
+    kind = settings.tracker.kind if settings.tracker else None
     if asked.part_of is not None and asked.ticket is not None:
         raise part_of.ticketed(asked.slug)
     with locks.held(places.locks_folder(state) / workspace.LOCK):
         retry = open_again.done(tasks.every(state), asked, kind)
         if retry is not None:
             return made_by(state, retry, made=False)
+    if asked.branch is not None:
+        where.own_branch(asked.branch, settings.branch)
     return published(found, asked, kind)
 
 
