@@ -3313,6 +3313,27 @@
       },
       "positionals": []
     },
+    "use": {
+      "options": {
+        "--help": {
+          "aliases": [
+            "-h"
+          ],
+          "value": false,
+          "required": false
+        }
+      },
+      "positionals": [
+        {
+          "name": "which",
+          "count": "?",
+          "choices": [
+            "main",
+            "release"
+          ]
+        }
+      ]
+    },
     "issue": {
       "options": {
         "--help": {
