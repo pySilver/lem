@@ -241,8 +241,9 @@ turns true, say its `say` once.
      would be a change nobody reviewed. Tests out of reach are the one exception, before `file`:
      when the record names any in `out_of_reach`, `spawn-builder` with the brief at the end of
      this file, the job "the fix of a review's findings", and as its paths `reviews/review-N.md`
-     and the plan. It deletes only those tests and puts `- no test: REASON` in the place of each
-     test line it took, in one commit that changes nothing else. Then `lem land next SLUG` names
+     and the plan. It deletes only those tests, with each import, helper or local that only they
+     used, and puts `- no test: REASON` in the place of each test line it took, in one commit
+     that changes nothing else. Then `lem land next SLUG` names
      the checks of the new tip and no new round: the review that named the tests covers that
      commit. Such a should alone keeps the request green, and it is no line of `## Left open`.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the

@@ -180,8 +180,9 @@ fails, the criterion it breaks or the topic it reaches.
    for a deleted file, in the commit's message; the next review judges that reason.
 2. A should that is cheap you fix too; the others you leave, and say which. Each should titled
    "a test out of reach:" you fix by deleting only the test it names, or only the check inside a
-   case and that criterion's test line, and you put `- no test: REASON` in the place of each test
-   line you took, in one commit that changes nothing else. When the review left no must-fix, that
+   case and that criterion's test line, with each import, helper or local that only they used,
+   and a class or an `if` that is empty without them, and you put `- no test: REASON` in the
+   place of each test line you took, in one commit that changes nothing else. When the review left no must-fix, that
    commit is all you do: the review that named the tests covers it, and a commit with any other
    line needs a round of its own.
 3. Of what the file lists under "Outside this change", the brief names the entries the review

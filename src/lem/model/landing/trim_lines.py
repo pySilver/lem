@@ -2,9 +2,10 @@
 (`Reviewed.out_of_reach`), by the file's text before and after it (`app/landing/trim_carry.py`).
 
 The file keeps every line but those `trim_tests.py` allows: each named test whole with the
-blank lines around it, or only the named check of a case under two criteria. It goes whole only
-when it holds no test the review did not name; a file that is not UTF-8 Python is never
-trimmed. The plan's part is `trim_plan.py`.
+blank lines around it, or only the named check of a case under two criteria; and beside them
+what only they used (`trim_names.py`), each text read with its imports one name a line
+(`trim_imports.py`). It goes whole only when it holds no test the review did not name; a file
+that is not UTF-8 Python, before or after, is never trimmed. The plan's part is `trim_plan.py`.
 
 A deletion is proven by one alignment of the two texts (`difflib`): when it removes no other
 line and adds none, the newer text is the older with only allowed lines removed, whatever lines
@@ -15,13 +16,17 @@ import ast
 from difflib import SequenceMatcher
 from typing import TYPE_CHECKING, NamedTuple
 
-from lem.model.landing import trim_tests
+from lem.model.landing import trim_imports, trim_names, trim_tests
 
 if TYPE_CHECKING:
     from lem.records.landing.review import OutOfReach
 
 type Rows = trim_tests.Rows
 type Block = trim_tests.Block
+type Lined = trim_imports.Lined
+type Beside = trim_names.Beside
+type Places = list[trim_tests.Place]
+type Named = tuple[OutOfReach, ...]
 
 EQUAL = "equal"
 REPLACE = "replace"
@@ -67,15 +72,6 @@ def removed(old: Rows, new: Rows) -> Block | None:
     return frozenset(gone)
 
 
-def parsed(rows: Rows) -> list[trim_tests.Place] | None:
-    """The tests of a Python file; None when it is no Python."""
-    try:
-        tree = ast.parse("".join(rows))
-    except SyntaxError, ValueError:
-        return None
-    return trim_tests.tests_in(tree)
-
-
 def whole_or_none(block: Block, gone: Block) -> bool:
     """Whether a block went whole, or kept every line."""
     return block <= gone or not block & gone
@@ -88,20 +84,78 @@ def cut_only(gone: Block, blocks: trim_tests.Blocks) -> bool:
     return not outside and all(whole_or_none(block, gone) for block in whole)
 
 
-def tests_trimmed(
-    old_text: bytes | None, new_text: bytes | None, named: tuple[OutOfReach, ...]
-) -> bool:
-    """Whether the newer file is the older with only the named tests or checks removed, or
-    is gone when the entries name every test of the older whole."""
-    old = rows_of(old_text)
-    places = None if old is None else parsed(old)
-    if old is None or places is None:
+def beside_of(old: Lined, new: Lined, places: Places, named: Named) -> Beside:
+    """The names that went with the trim, and the tests it names whole."""
+    dropped = trim_names.used(old.tree) - trim_names.named_in(new.tree)
+    entire = [one.test for one in named if one.check is None]
+    tests = [trim_tests.found(places, test) for test in entire]
+    return trim_names.Beside(
+        dropped=frozenset(dropped), named=frozenset(filter(None, tests))
+    )
+
+
+def checked(places: Places, named: Named) -> list[trim_tests.Test]:
+    """The cases of the named checks."""
+    cases = [
+        trim_tests.found(places, one.test) for one in named if one.check is not None
+    ]
+    return [case for case in cases if case is not None]
+
+
+def locals_of(cases: list[trim_tests.Test], beside: Beside) -> tuple[Block, ...]:
+    """The assignments in a case whose names went with its removed check (ruff's F841)."""
+    return tuple(
+        frozenset(trim_tests.span(statement))
+        for case in cases
+        for statement in ast.walk(case)
+        if isinstance(statement, trim_names.ASSIGNS)
+        and trim_names.goes(beside, statement)
+    )
+
+
+def beside_blocks(
+    old: Lined, beside: Beside, cases: list[trim_tests.Test]
+) -> trim_tests.Blocks:
+    """The statements outside the named tests that may go whole, with the blank lines around
+    each, and the locals of the named checks in their cases."""
+    going = [
+        trim_tests.span(node)
+        for node in trim_names.walked(old.tree.body)
+        if node not in beside.named and trim_names.goes(beside, node)
+    ]
+    near = (trim_tests.blanks_around(old.rows, one) for one in going)
+    loose = frozenset[int]().union(*near)
+    whole = tuple(frozenset(one) for one in going)
+    return (*whole, *locals_of(cases, beside)), loose
+
+
+def joined(one: trim_tests.Blocks, two: trim_tests.Blocks) -> trim_tests.Blocks:
+    """The blocks of both, and the blank lines of both."""
+    whole = (*one[0], *two[0])
+    return whole, one[1] | two[1]
+
+
+def gone_allowed(old: Lined, new: Lined, gone: Block, named: Named) -> bool:
+    """Whether the removed lines are the named tests or checks, and what only they used."""
+    places = trim_tests.tests_in(old.tree)
+    blocks = trim_tests.blocks_of(old.rows, places, named)
+    if blocks is None:
+        return False
+    beside = beside_of(old, new, places, named)
+    extra = beside_blocks(old, beside, checked(places, named))
+    return cut_only(gone, joined(blocks, extra))
+
+
+def tests_trimmed(old_text: bytes | None, new_text: bytes | None, named: Named) -> bool:
+    """Whether the newer file is the older with only the named tests or checks removed, and
+    what only they used, or is gone when the entries name every test of the older whole."""
+    old = trim_imports.lined(old_text)
+    if old is None:
         return False
     if new_text is None:
-        return trim_tests.all_named(places, named)
-    new = rows_of(new_text)
-    gone = None if new is None else removed(old, new)
-    blocks = trim_tests.blocks_of(old, places, named)
-    if not gone or blocks is None:
+        return trim_tests.all_named(trim_tests.tests_in(old.tree), named)
+    new = trim_imports.lined(new_text)
+    gone = None if new is None else removed(old.rows, new.rows)
+    if new is None or not gone:
         return False
-    return cut_only(gone, blocks)
+    return gone_allowed(old, new, gone, named)

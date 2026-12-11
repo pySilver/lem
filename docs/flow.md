@@ -214,8 +214,9 @@ Each other finding is a should or a nit:
   the line names its item in the backlog. A defect that occurs only when a person clicks two
   times in the same second is a should.
 - A should can also be a test that the branch adds for a criterion that can affect no topic and
-  no compatibility rule. It is not a line in the pull request. The landing deletes only that test,
-  and puts the `- no test:` line in its place. When the review found no must-fix, the checks run
+  no compatibility rule. It is not a line in the pull request. The landing deletes only that test
+  and the imports and helpers that only that test used, and puts the `- no test:` line in its
+  place. When the review found no must-fix, the checks run
   again, but no new review round runs. That should alone does not make the pull request not
   green.
 - A nit is a small point. The pull request only counts the nits.
