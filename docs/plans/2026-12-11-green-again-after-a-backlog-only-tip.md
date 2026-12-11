@@ -13,7 +13,7 @@ Size: full, because the request holds two changes: the rule of when a review cov
    4. A later run of `lem criteria red` passes on `def456`.
    5. Round 1 still covers `def456`, because its only new files are Lem's own backlog notes, so one agent reads what each test printed in that later run.
    6. That agent says each test ran, and the pull request is green again.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_later_run_read.py` in `tests/unit/landing/test_later_run_read.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_later_run_read.py` in `tests/unit/landing/test_later_run_read.py` `tests/unit/landing/test_failed_proof_run.py`
 2. When the tip after the reviewed tip `abc123` also changes a file that is no backlog item Lem filed, such as `src/lem/model/landing/checks.py`, round 1 does not cover it after the checks ran again there: a review of the change is due, not the short read, and the pull request is not green until that review.
    1. Round 1 reviews the tip `abc123` and leaves no must-fix.
    2. A builder commits the tip `ghi789`, which changes `src/lem/model/landing/checks.py`.
