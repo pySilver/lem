@@ -15,22 +15,33 @@ ask of Lem 0.4.23, sent from the Inbox), `withdrawn` after any other close
 the Inbox while he was away from the Mac is `withdrawn` too, and the line the session says is the
 move's, with the thread's link (`model/asks/moved_line.py`). Whatever ended it, the page's file
 goes, its overlay closes, and its program stops.
+
+A talk's page (`Ask.at_mac`) is the task's Inbox thread alone over the session, with no program of
+its own (`thread_page.py`, `docs/plans/2026-12-10-question-page-is-the-inbox-thread.md`, task 2):
+it ends when its end is on record, which comes once no question of the ask waits, and reports its
+cause the same way; his close of the overlay marks the ask `dismissed` as above, and its questions
+still wait in the thread. A load that fails ends the page as Lem's stop and is refused with one
+line, its why and the thread's link (`thread_wait.py`).
 """
 
 from contextlib import ExitStack
+from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.asks import (
     page_made,
     page_shown,
     page_start,
-    page_stop,
     page_wait,
     taking,
+    thread_page,
+    thread_wait,
     took_page,
 )
+from lem.app.asks.page_stop import stop_running
 from lem.app.asks.page_where import where_of
 from lem.app.asks.took_out import PageEnd, Took
+from lem.kernel import clock
 from lem.model.asks import moved_line, moved_page, page_cause, page_end
 from lem.ports.plannotator_pages import Dismissed
 from lem.records.base import Frozen
@@ -47,6 +58,12 @@ if TYPE_CHECKING:
 CLOSED = (
     "The owner closed the page with no answer. Go on in the chat: its questions still wait, "
     "and no page opens again until he asks for it (then {again})."
+)
+# What the session says when the owner closed a thread's page with no answer.
+THREAD_CLOSED = (
+    "The owner closed the page with no answer. Its questions still wait in the thread ({link}), "
+    "where he answers, or he types his answer here; no page opens again until he asks for it "
+    "(then {again})."
 )
 ON_PAGE = "The owner answered on the page."
 # What the session says when Lem closed the page, by its cause.
@@ -125,12 +142,61 @@ def paged(where: Where, started: Started, waited: page_wait.Waited, mac: Mac) ->
 def shown_until_end(where: Where, started: Started, mac: Mac) -> Paged:
     """Show the page, wait for its end and read it; take it down whatever ended it."""
     with ExitStack() as stack:
-        stack.callback(page_stop.stop_running, started, mac.plannotator)
+        stack.callback(stop_running, started, mac.plannotator)
         shown = page_shown.shown(where, started, mac)
         stack.callback(page_shown.taken_down, shown, mac)
         page_shown.marked(shown, started, mac)
         waited = page_wait.waited(where, started, shown, mac)
         return paged(where, started, waited, mac)
+
+
+def thread_said(
+    where: Where, thread: thread_page.Thread, waited: thread_wait.Waited
+) -> tuple[page_cause.Report, str]:
+    """The thread's page's end written, and the line the session says: Lem's end by its cause
+    on record, his close as `dismissed`; a load that failed is written as Lem's stop, and
+    refused with the line of `thread_page.not_shown`."""
+    if waited.how == "stopped":
+        ask = taking.found(tasks.read(where.state, where.slug), thread.ask)
+        cause = page_cause.cause_of(ask, thread.page.number)
+        return cause, dict(BY_LEM)[cause]
+    if waited.how == "failed":
+        thread_page.stopped(where, thread)
+        asked = (thread.ask, thread.link)
+        raise thread_page.not_shown(where.slug, asked, waited.why or "")
+    step = partial(page_end.ending, thread.page.number, page_end.DISMISSED, clock.now())
+    taking.wrote(where.state, where.slug, thread.ask, step)
+    again = f"lem ask page {where.slug} {thread.ask} --again"
+    return page_end.DISMISSED, THREAD_CLOSED.format(link=thread.link, again=again)
+
+
+def thread_paged(
+    where: Where, thread: thread_page.Thread, waited: thread_wait.Waited
+) -> Paged:
+    """What the command says of the thread's page's end."""
+    how, say = thread_said(where, thread, waited)
+    return Paged(
+        task=where.slug,
+        ask=thread.ask,
+        page=thread.page.number,
+        address=thread.address,
+        ended=how,
+        unseen=waited.unseen,
+        say=say,
+    )
+
+
+def thread_until_end(where: Where, ask: Ask, mac: Mac, *, again: bool) -> Paged:
+    """Show the ask's Inbox thread alone over the session, wait for its end and say it; take
+    it down whatever ended it."""
+    thread = thread_page.started(where, ask, mac, again=again)
+    with ExitStack() as stack:
+        shown = thread_page.shown(where, thread, mac)
+        stack.callback(page_shown.taken_down, shown, mac)
+        thread_page.marked(shown, thread, mac)
+        return thread_paged(
+            where, thread, thread_wait.waited(where, thread, shown, mac)
+        )
 
 
 def page(folder: Path, slug: str, asked: tuple[str, bool], mac: Mac) -> Paged:
@@ -139,6 +205,8 @@ def page(folder: Path, slug: str, asked: tuple[str, bool], mac: Mac) -> Paged:
     ask_id, again = asked
     where = where_of(folder, slug)
     ask = page_start.checked(where, ask_id, mac.plannotator, again=again)
+    if ask.at_mac:
+        return thread_until_end(where, ask, mac, again=again)
     flags = (again, mac.terminal.presented(mac.session))
     return shown_until_end(
         where, page_made.started(where, ask, mac.plannotator, flags), mac

@@ -1,6 +1,6 @@
 """The rows of Plannotator: its program at the release Lem was tested with or newer, whether its
-Inbox runs, whether the Inbox has an address on the tailnet, and its plugin of Claude Code
-(`plannotator_plugin.py`).
+Inbox runs and at an address agterm loads, whether the Inbox has an address on the tailnet, and
+its plugin of Claude Code (`plannotator_plugin.py`).
 
 Each row reads through the port's adapter (`lem.adapters.plannotator`), bound to the look's
 environment, so that the check and Lem read Plannotator's output with the same records. The
@@ -18,6 +18,7 @@ from lem.adapters.plannotator import PlannotatorCli, bind
 from lem.cli.doctor import plannotator_words as words
 from lem.cli.doctor.plannotator_plugin import plugin_row
 from lem.kernel.errors import Fault, Refusal
+from lem.model.asks import thread_address
 from lem.ports.place import Place
 
 if TYPE_CHECKING:
@@ -67,7 +68,9 @@ def program_row(cli: PlannotatorCli) -> Row:
 
 
 def inbox_row(cli: PlannotatorCli) -> tuple[Row, InboxStatus | None]:
-    """Whether the Inbox runs, and its status when the adapter read one."""
+    """Whether the Inbox runs, and its status when the adapter read one. An Inbox that runs at
+    an address agterm does not load is found, with a warning: a talk's page cannot show over
+    the task's session (`BLOCKED`)."""
     try:
         status = cli.status()
     except (Refusal, Fault) as error:
@@ -77,6 +80,9 @@ def inbox_row(cli: PlannotatorCli) -> tuple[Row, InboxStatus | None]:
         return msgspec.structs.replace(words.INBOX, detail=detail), status
     detail = f"runs at {status.url}, version {status.version}"
     row = msgspec.structs.replace(words.INBOX, found=True, detail=detail, line=None)
+    if status.url is not None and thread_address.blocked(status.url):
+        warned = f"{detail}, an address agterm does not load"
+        row = msgspec.structs.replace(row, detail=warned, without_it=words.BLOCKED)
     return row, status
 
 

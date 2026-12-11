@@ -10,17 +10,21 @@ and the skill name the same commands as `docs/install.md`: the install line of P
 install script, `plannotator update`, a bare `plannotator inbox`, which opens the Inbox's window
 and turns it on (`plannotator inbox --help`, 0.29.17), and the one line that installs the skill
 for Claude Code. The fix of the tailnet address names the Inbox's own switch,
-`plannotator inbox --tailscale`.
+`plannotator inbox --tailscale`. An Inbox whose address agterm does not load (plain http to a host
+that is not local, as `plannotator.localhost` from `urlHost` in the owner's Plannotator config)
+still takes every question, so its row says so with the fix in words (`BLOCKED`), and fails
+nothing: Lem changes no file of Plannotator's.
 """
 
 from lem.adapters.claude_skill import EXPLAINER
 from lem.adapters.plannotator_run import INSTALL
 from lem.cli.doctor.row import RECOMMENDED, REQUIRED, Row
 
-# The release Lem's tests used on 2026-12-03: an older one fails the row, and this one or any
-# newer passes.
-TESTED = (0, 29, 17)
-TESTED_TEXT = "0.29.17"
+# The release that showed a talk's page, the task's Inbox thread alone, in an agterm overlay on
+# 2026-12-11 (`state: loaded`, agterm 0.46.1; Plannotator shows a thread alone from 0.29.18): an
+# older one fails the row, and this one or any newer passes.
+TESTED = (0, 29, 27)
+TESTED_TEXT = "0.29.27"
 UPDATE = "plannotator update"
 START = "plannotator inbox"
 SKILL_NAME = EXPLAINER
@@ -69,6 +73,12 @@ INBOX = Row(
     ),
     guide="https://plannotator.ai/inbox/",
     line=START,
+)
+BLOCKED = (
+    "a talk's page of questions does not show over the task's session, and the owner answers "
+    "it in the Inbox or types his answer in the session: agterm loads plain http only from "
+    "localhost, a .local host or an IP address. The owner removes `urlHost` from his "
+    "Plannotator config, then restarts the Inbox (`plannotator inbox restart`)"
 )
 TAILNET = Row(
     name="Plannotator Inbox on the tailnet",

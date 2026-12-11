@@ -16,6 +16,7 @@ from msgspec.structs import replace
 
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Foreground, Mark, Opening, Pane, ShowMode, Unreadable
+from lem.ports.terminal_pages import Load
 
 
 @dataclass
@@ -36,6 +37,8 @@ class FakeTerminal:
     pages_opened: list[tuple[str, str]] = field(default_factory=list)
     presenting: set[str] = field(default_factory=set)
     elsewhere: dict[str, Foreground] = field(default_factory=dict)
+    # The load of a page in an overlay by its page id: `loaded` unless the test sets another.
+    loads: dict[str, Load] = field(default_factory=dict)
 
     def known(self, session: str) -> Pane:
         """The session `session`, or the fault agtermctl gives for one that is gone."""
@@ -114,6 +117,14 @@ class FakeTerminal:
             return Unreadable(why=self.unreadable)
         self.known(session)
         return tuple(self.overlaid.get(session, ()))
+
+    def load(self, session: str, page: str) -> Load | Unreadable | None:
+        shown = self.overlays(session)
+        if isinstance(shown, Unreadable):
+            return shown
+        if page not in shown:
+            return None
+        return self.loads.get(page, Load(state="loaded"))
 
     def close_overlay(self, session: str, page: str) -> None:
         shown = self.overlaid.get(self.known(session).id, [])

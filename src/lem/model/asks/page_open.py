@@ -49,7 +49,7 @@ def refusal(ask: Ask, slug: str, *, again: bool) -> Refusal | None:
         return Refusal(
             "ask-dismissed",
             f"the owner closed a page of the ask {ask.id} with no answer, so Lem opens no "
-            "page of it again by itself; its questions still wait in the session",
+            "page of it again by itself; its questions still wait for him",
             f"go on in the chat; when the owner asks for the page, lem ask page {slug} "
             f"{ask.id} --again",
         )

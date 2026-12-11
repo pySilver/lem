@@ -65,12 +65,14 @@ def tree() -> Tree:
 
 
 def mac_of(fake: Pages, terminal: Tree, tmp_path: Path) -> Mac:
-    """The Mac of the task's session."""
+    """The Mac of the task's session, whose pause between two looks of a thread's page takes no
+    time."""
     return Mac(
         plannotator=fake,
         terminal=terminal,
         session=SESSION,
         temporary=str(tmp_path / "tmp"),
+        pause=lambda _: None,
     )
 
 
