@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: src/lem/app/sessions/closing.py:once
 added: 2026-12-10
 ---
@@ -13,5 +13,3 @@ command ends with `closed: false, woken: true`, and the `Close` stays on the rec
 that stays open and has work again.
 
 Seen by the plan talk of task suite-questions-and-sessions (2026-12-10); the base commit has it.
-
-Decided against: it needs the owner's select between two agtermctl calls and a wake in the wait after it, and nobody met it
