@@ -48,7 +48,13 @@ def prompt(turn: str, words: str, trigger: str) -> str:
         type="task_started",
         turn_id=turn,
         turn_attribution={"turn_trigger": trigger},
-    ) + record(
+    ) + said(turn, words)
+
+
+def said(turn: str, words: str) -> str:
+    """A user text of `turn` with no start of its own: alone, a text of a turn whose start the
+    rollout does not show; after the turn's first text, one typed into it while it ran."""
+    return record(
         "response_item",
         type="message",
         role="user",
@@ -100,6 +106,27 @@ def test_a_queue_wake_cannot_be_an_owner_even_with_the_same_words(
     assert turns.origin(path, "owner", "different") == "unseen"
     assert turns.origin(path, None, "ship") == "unseen"
     assert turns.origin(path, "unclear", "wait") == "unseen"
+    # The trial's shapes (codex-cli 0.177.1, 2026-12-11), with made-up words: a word typed into
+    # the running launch turn, and into a turn a queued line started, is the owner's; Lem's
+    # words typed in the same way stay Lem's, and a turn whose start the rollout does not show
+    # stays unknown.
+    steered = rollout(
+        tmp_path / "steered",
+        [
+            prompt("launch", launch, "user"),
+            said("launch", "A1 B1"),
+            prompt("inbox", "Plannotator Inbox: the answer is Yes", "queue"),
+            said("inbox", "Yes"),
+            prompt("merged", "The task is merged.", "queue"),
+            said("merged", launch),
+            said("lost", "first"),
+            said("lost", "then this"),
+        ],
+    )
+    assert turns.origin(steered, "launch", "A1 B1") == "person"
+    assert turns.origin(steered, "inbox", "Yes") == "person"
+    assert turns.origin(steered, "merged", launch) == "machine"
+    assert turns.origin(steered, "lost", "then this") == "unseen"
 
 
 def test_first_turn_requires_independent_evidence_and_unknown_root_refuses(

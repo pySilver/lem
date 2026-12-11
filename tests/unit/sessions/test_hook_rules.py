@@ -218,6 +218,40 @@ def test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_i
     assert serve.wanted({"cwd": str(worktree)}, {}) == main
 
 
+def test_a_codex_session_judges_the_path_of_the_agents_shell_not_the_hooks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A Codex hook runs with the `codex` process's PATH, and the agent's shell gets the one
+    Codex's `shell_environment_policy` gives: the line names the first `lem` of the agent's
+    PATH, and there is none where the hook cannot know that PATH."""
+    own = lem_file(tmp_path / "app")
+    old = lem_file(tmp_path / "old")
+    monkeypatch.setattr(other, "own_command", lambda: own)
+    monkeypatch.chdir(tmp_path)
+    codex = tmp_path / "codex"
+    codex.mkdir()
+
+    def started(hooks: str, agents: str, policy: str = "") -> str:
+        # `-c`, not a login shell, so that no startup file of the machine changes the PATH
+        (codex / "config.toml").write_text(
+            "allow_login_shell = false\n[shell_environment_policy]\n"
+            f"set = {{ PATH = {json.dumps(agents)} }}\n{policy}"
+        )
+        environ = {
+            "LEM_AGENT": "codex",
+            "PATH": hooks,
+            "HOME": str(tmp_path),
+            "CODEX_HOME": str(codex),
+        }
+        return session.answer(environ, None)
+
+    old_first = f"{tmp_path / 'old'}:{tmp_path / 'app'}:/usr/bin:/bin"
+    own_first = f"{tmp_path / 'app'}:{tmp_path / 'old'}:/usr/bin:/bin"
+    assert started(old_first, own_first) == ""
+    assert old in json.loads(started(own_first, old_first))["systemMessage"]
+    assert started(old_first, own_first, 'exclude = ["SOME_NAME"]\n') == ""
+
+
 def test_a_codex_session_line_names_its_agent_and_an_older_release_reads_it() -> None:
     found: dict[str, object] = {
         "session_id": "thread",
