@@ -36,9 +36,9 @@ def replied_word(act: Act, reply: str, put: Put | None, port: Replies) -> OwnerW
     if not sent:
         raise refused(act, f"{reply} sends no answer of the owner's to Lem's question")
     picked = (
-        criteria_note(act, said, sent, act.note)
-        if act.note is not None
-        else choice(act, reply, sent)
+        choice(act, reply, sent)
+        if act.note is None
+        else criteria_note(act, said, sent, act.note)
     )
     return OwnerWord(
         source="reply",
@@ -125,8 +125,9 @@ def criteria_note(
     body = feedback.parts_of(said.body).rest
     if body and body not in picks:
         notes.append(body)
-    if any(folded(note) == folded(words) or sentence_of(note, words) for note in notes):
-        return words
+    for note in notes:
+        if folded(note) == folded(words) or sentence_of(note, words):
+            return words
     if (
         not notes
         and picks == {criteria_rule.PICK_NO}

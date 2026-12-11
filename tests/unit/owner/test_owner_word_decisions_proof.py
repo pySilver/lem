@@ -233,6 +233,7 @@ def test_his_no_to_the_criteria_records_only_the_words_his_inbox_reply_gives(
     pick: str,
     note: str | None,
     words: str,
+    *,
     accepted: bool,
 ) -> None:
     made = criteria_wait(tmp_path, monkeypatch, asked=False, text=FULL)
