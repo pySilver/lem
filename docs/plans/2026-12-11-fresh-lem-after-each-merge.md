@@ -60,8 +60,12 @@ sequenceDiagram
 Lem's home folder (`~/.config/lem`, or under `XDG_CONFIG_HOME`) holds:
 
 - `runs`: the switch, one word, `main` or `release`. No file is `release`.
-- `main/clone/`: Lem's own clone of the repository, made by `lem use main` from the HTTPS URL of
-  the app's own marketplace entry. Never the owner's main checkout.
+- `main/clone/`: Lem's own clone of the repository, made by `lem use main` from the HTTPS URL that
+  `repository` of the app's own `.claude-plugin/plugin.json` gives (`https://github.com/pySilver/lem`,
+  with `.git` after it). The installed app carries that file and no `marketplace.json`
+  (`pyproject.toml`, the wheel's `force-include`; question 5 of the plan talk), and a test of the
+  first clone builds its made-up installed app with `plugin.json` alone. Never the owner's main
+  checkout.
 - `main/builds/COMMIT/`: one folder for each commit, a detached worktree of the clone with its own
   `.venv` from `uv sync --locked`, made whole before anything points at it.
 - `main/current`: the link to the newest whole build, switched in one rename.
