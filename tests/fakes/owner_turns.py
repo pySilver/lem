@@ -6,12 +6,19 @@ then each turn the owner typed, with its moment, and the environment of that ses
 A turn is written in the form Claude Code 2.1.337 writes a typed prompt (`claude_prompts.py`):
 a `user` record, `turnOrigin` and `origin.kind` `human`, with its own `promptId`. A task's
 session is on record in the task's `sessions.jsonl`, as the `session-start` hook writes it
-(`records/sessions.py`)."""
+(`records/sessions.py`).
+
+A case of another rule that runs an act in his name gives `heard` as the check of his word: his
+word a minute after Lem put the act to him, as Lem would keep it, so that the case reaches the
+rule it holds; the proof itself is the cases' of `tests/unit/owner/test_owner_word.py` and of the
+commands'."""
 
 import json
 from dataclasses import dataclass, field
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
+from lem.records.owner_word import OwnerWord
 from lem.records.sessions import SessionLine
 from lem.store import places
 
@@ -19,9 +26,13 @@ if TYPE_CHECKING:
     from datetime import datetime
     from pathlib import Path
 
+    from lem.app.owner.word import Act
+
 SESSION = "5f0c1e9a-7b2d-4c3e-9a1f-0d2b3c4e5f60"
 # How Claude Code writes a record's moment.
 STAMP = "%Y-%m-%dT%H:%M:%S.000Z"
+# What the owner typed for an act in his name in a case of another rule.
+SAID = "go ahead"
 
 
 @dataclass
@@ -98,3 +109,14 @@ def line_of(line: SessionLine) -> object:
     import msgspec
 
     return msgspec.to_builtins(line)
+
+
+def heard(act: Act) -> OwnerWord:
+    """The owner's word for `act`, typed a minute after Lem put it to him, as Lem keeps it."""
+    return OwnerWord(
+        source="typed",
+        quote=SAID,
+        message=SAID,
+        at=act.since + timedelta(minutes=1),
+        session=SESSION,
+    )

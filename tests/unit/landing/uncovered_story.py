@@ -20,7 +20,7 @@ from lem.model.landing import merge_approval, propose
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead
 from unit.landing import filed_story
-from unit.landing.merges import opened
+from unit.landing.merges import WORD, opened
 from unit.landing.test_base_rebuild import Here
 from unit.landing.worlds import BASED, BRANCH, CHECKED, MOMENT, REVIEWED, world
 
@@ -83,7 +83,9 @@ def refused(record: Record, proposed: Proposed) -> Record:
     """The record with the proposal `proposed`, his approval of it, and his merge refused
     for the moved base."""
     assert not proposed.green
-    standing = merge_approval.granted(proposed, "board", MOMENT, review_seen=None)
+    standing = merge_approval.granted(
+        proposed, ("board", WORD), MOMENT, review_seen=None
+    )
     landing = record.landing
     assert landing is not None
     moved = Refused(

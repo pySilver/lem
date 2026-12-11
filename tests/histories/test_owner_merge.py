@@ -21,12 +21,13 @@ from lem.model.landing import (
 from lem.model.landing.merge_asked import Asked
 from lem.records.landing.propose import OwnerMerge
 from lem.records.landing.review import Counts
+from unit.landing.merges import WORD as PROOF
 from unit.landing.merges import alone, facing
 from unit.landing.proposals import changed
 from unit.landing.test_carry import NEW, RESOLUTION, RESOLUTION_READ
 from unit.landing.worlds import CHECKED, CRITERION, REVIEWED, TIP, TREE
 
-WORD = Asked(by="owner", via="board", tip=TIP, subject=TITLE)
+WORD = Asked(by="owner", via="board", tip=TIP, subject=TITLE, proof=PROOF)
 SERVER = Asked(by="owner", via="server", standing=True, subject=TITLE)
 SAFE = "Verdict: merge. One word of the docs.\nBase: safe. Only README.md moved."
 

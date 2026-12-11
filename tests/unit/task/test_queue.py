@@ -9,7 +9,7 @@ from msgspec.structs import replace
 from fakes.command import lem
 from fakes.records import MOMENT
 from lem.addons.inbox import body, source
-from lem.app.criteria import mode
+from lem.app.criteria import approve, mode
 from lem.app.tasks import shape, start
 from lem.kernel.errors import Refusal
 from lem.model.owner import held
@@ -271,7 +271,9 @@ def test_someone_elses_fast_criterion_he_approved_leaves_him_nothing(
         "1. The README says receive, not recieve.\n",
         encoding="utf-8",
     )
-    result(lem("criteria", "approve", SLUG, "--file", str(sheet), cwd=tmp_path))
+    # his yes, as `lem criteria approve` keeps it once his word is proven (the proof is the
+    # case of criterion 8 of tests/unit/owner/test_owner_word_decisions_proof.py)
+    approve.approved(where.checkout, SLUG, approve.Asked(by="owner", path=sheet))
     assert read(where, SLUG).task.criteria.approvals[-1].by == "owner"
     first = result(lem("task", "show", SLUG, cwd=tmp_path))["first_line"]
     assert "Nothing waits for you." in first

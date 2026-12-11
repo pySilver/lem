@@ -23,6 +23,7 @@ from lem.records.landing.propose import MergeRead, OwnerMerge, Standing
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.landing.start import Based, Resolution
+from lem.records.owner_word import OwnerWord
 from lem.records.task import Shape
 from unit.landing.merges import MOVED, MOVED_TREE, alone
 from unit.landing.worlds import (
@@ -74,6 +75,10 @@ TREES = (TREE, MOVED_TREE, NEW_TREE)
 EARLIER = MOMENT - timedelta(hours=1)
 LATER = MOMENT + timedelta(hours=1)
 MOMENTS = (MOMENT, EARLIER, LATER)
+# The owner's word for his merge, as Lem checked it under the merge lock (`Asked.proof`).
+WORD = OwnerWord(
+    source="typed", quote="ok, merge it please", message="ok, merge it please", at=LATER
+)
 OVER = replace(NIT, id="r1.3", against="over", title="an item over the bar")
 # The statuses of the design's part 3, and the phases each may have a landing in.
 PHASES = {
@@ -388,19 +393,22 @@ def facing_worlds(draw: st.DrawFn) -> World:
 
 @st.composite
 def asks(draw: st.DrawFn) -> Asked:
-    """A merge asked for: the merge agent's, the owner's word for a tip, or his standing
-    merge carried out by the server."""
+    """A merge asked for: the merge agent's, the owner's word for a tip, mostly with its
+    proof as Lem checked it and else with none, or his standing merge carried out by the
+    server."""
     by = draw(st.sampled_from(MERGERS))
     standing = by == "owner" and draw(st.booleans())
     tip = (
         mostly(TIP, OTHER, "1234", None) if by == "owner" else mostly(None, TIP, OTHER)
     )
+    word = by == "owner" and not standing
     return Asked(
         by=by,
         via=draw(one_of("server", "board", "session")),
         tip=draw(tip),
         standing=standing,
         subject=draw(mostly("docs: the login works", None)),
+        proof=draw(mostly(WORD, None)) if word else None,
     )
 
 

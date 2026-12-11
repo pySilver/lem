@@ -169,14 +169,19 @@ def hermetic(monkeypatch: pytest.MonkeyPatch) -> None:
 
 def seen_as(monkeypatch: pytest.MonkeyPatch, gathered: Callable[..., World]) -> None:
     """Every read of the world in the landing gives `gathered`: the function `gather` of
-    `app/landing/world.py`, and each module of the landing that imported it by name."""
-    monkeypatch.setattr(worlds, "gather", gathered)
-    for info in pkgutil.iter_modules(landing_package.__path__):
-        module = importlib.import_module(f"lem.app.landing.{info.name}")
-        found = getattr(module, "gather", None)
-        theirs = getattr(found, "__module__", "") == worlds.__name__
-        if module is not worlds and theirs:
+    `app/landing/world.py`, and each module of the landing that imported it by name.
+
+    Each module is imported before `worlds.gather` is replaced: a module imported for the first
+    time after it would take the case's `gathered` by name, which the case's undo never puts
+    back, and every later case of the process would read this case's world."""
+    modules = [
+        importlib.import_module(f"lem.app.landing.{info.name}")
+        for info in pkgutil.iter_modules(landing_package.__path__)
+    ]
+    for module in modules:
+        if module is not worlds and getattr(module, "gather", None) is worlds.gather:
             monkeypatch.setattr(module, "gather", gathered)
+    monkeypatch.setattr(worlds, "gather", gathered)
 
 
 def lem(capsys: pytest.CaptureFixture[str], where: Path, *argv: str) -> dict[str, Any]:

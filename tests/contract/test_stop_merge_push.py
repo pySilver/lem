@@ -14,6 +14,7 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.harness import FakeHarness
 from fakes.outside import FakeJudge, FakeTracker
+from fakes.owner_turns import heard
 from fakes.repo import RealRepo, git_env, run_git, write
 from fakes.terminal import FakeTerminal
 from lem.adapters import git_cli
@@ -96,7 +97,7 @@ def test_criterion_8_a_push_origin_refuses_merges_nothing_and_the_hold_says_gits
     hook.chmod(0o755)
     ports = ports_of(repo, tmp_path / "home")
     with pytest.raises(Refusal) as error:
-        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     assert error.value.code == "git-refused"
     assert SAID in error.value.why
     record = tasks.read(space.state, SLUG)
@@ -120,7 +121,7 @@ def test_criterion_8_a_push_origin_refuses_merges_nothing_and_the_hold_says_gits
 
     # origin takes pushes again: the second answer pushes the commit that is there
     hook.unlink()
-    stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     after = tasks.read(space.state, SLUG)
     landing = after.landing or Landing()
     assert run_git(worktree, "rev-parse", "HEAD") == items
@@ -138,7 +139,7 @@ def refused_push(repo: RealRepo, space: Workspace, ports: wiring.Ports) -> None:
     hook.write_text(HOOK)
     hook.chmod(0o755)
     with pytest.raises(Refusal) as error:
-        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     assert error.value.code == "git-refused"
     hook.unlink()
 
@@ -169,7 +170,7 @@ def test_merge_refuses_an_unreviewed_commit_before_it_writes_or_pushes(
     run_git(worktree, "commit", "--quiet", "--all", "-m", "fix: require an active user")
     changed = run_git(worktree, "rev-parse", "HEAD")
     with pytest.raises(Refusal) as error:
-        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     assert error.value.code == "stale-tip"
     assert repo.head_of(BRANCH) is None
     assert run_git(worktree, "rev-parse", "HEAD") == changed
@@ -194,7 +195,7 @@ def test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote(
     hook.write_text(HOOK)
     hook.chmod(0o755)
     with pytest.raises(Refusal) as error:
-        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     assert error.value.code == "commit"
     hook.unlink()
     worktree = where.worktree(space, SLUG)
@@ -209,12 +210,12 @@ def test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote(
     manual = run_git(worktree, "rev-parse", "HEAD")
     if change != "none":
         with pytest.raises(Refusal) as stale:
-            stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+            stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
         assert stale.value.code == "stale-tip"
         assert repo.head_of(BRANCH) is None
         return
 
-    stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     assert repo.head_of(BRANCH) == manual
     record = tasks.read(space.state, SLUG)
     checked = (record.landing or Landing()).checked
@@ -237,7 +238,7 @@ def test_merge_refuses_rewritten_content_at_a_recorded_item_path(
     run_git(worktree, "commit", "--quiet", "-m", "docs: replace an item", "--", *ITEMS)
 
     with pytest.raises(Refusal) as error:
-        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
 
     assert error.value.code == "stale-tip"
     assert repo.head_of(BRANCH) is None
@@ -257,7 +258,7 @@ def test_repair_after_a_commit_hook_refusal_keeps_the_manually_committed_items(
     hook.write_text(HOOK)
     hook.chmod(0o755)
     with pytest.raises(Refusal) as error:
-        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     assert error.value.code == "commit"
     hook.unlink()
     worktree = where.worktree(space, SLUG)
@@ -287,7 +288,7 @@ def test_repair_after_a_commit_hook_refusal_keeps_the_manually_committed_items(
     if empty_at == "after":
         commit_nothing(worktree)
 
-    said = stop_answer.run(space.checkout, SLUG, 3, "repair", ports)
+    said = stop_answer.run(space.checkout, SLUG, (3, "repair"), ports, hear=heard)
 
     assert repo.head_of(BRANCH) is None
     record = tasks.read(space.state, SLUG)
@@ -313,7 +314,7 @@ def test_repair_after_a_refused_push_still_needs_the_fix_after_no_code_change(
     repo, space, _ = landed(tmp_path)
     ports = ports_of(repo, tmp_path / "home")
     refused_push(repo, space, ports)
-    stop_answer.run(space.checkout, SLUG, 3, "repair", ports)
+    stop_answer.run(space.checkout, SLUG, (3, "repair"), ports, hear=heard)
     record = tasks.read(space.state, SLUG)
     worktree = where.worktree(space, SLUG)
     if rebase:
@@ -349,7 +350,7 @@ def test_repair_after_a_refused_push_keeps_an_existing_backlog_item(
     repo, space, _ = landed(tmp_path, {GREEN_ITEM: EXISTING})
     ports = ports_of(repo, tmp_path / "home")
     refused_push(repo, space, ports)
-    said = stop_answer.run(space.checkout, SLUG, 3, "repair", ports)
+    said = stop_answer.run(space.checkout, SLUG, (3, "repair"), ports, hear=heard)
     landing = tasks.read(space.state, SLUG).landing or Landing()
     assert landing.answers[-1].kept_paths == (PICTURES_ITEM,)
     assert said.following is not None

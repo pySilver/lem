@@ -39,6 +39,7 @@ from unit.addons.outside.test_review_stop_message import (
     attempt,
     stopped,
 )
+from unit.landing.merges import WORD
 from unit.owner.looked import opened, proposed, read
 from unit.task.spaces import workspace
 
@@ -112,7 +113,9 @@ def test_an_open_task_shows_the_way_to_restore_its_review_stop_after_an_update(
         SLUG,
         proposed=proposal,
         reads=(merge_read,),
-        standing=merge_approval.granted(proposal, "board", at(5), review_seen=None),
+        standing=merge_approval.granted(
+            proposal, ("board", WORD), at(5), review_seen=None
+        ),
         archived=(attempt(1, 11, 1), attempt(2, 9, 2)),
         reviews=(replace(attempt(1, must_fix, 3), tip=proposal.tip),),
     )

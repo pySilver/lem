@@ -8,7 +8,7 @@ from datetime import timedelta
 
 from histories.story import REBASED, TITLE, Story
 from lem.kernel.errors import Refusal
-from lem.model.landing import carry, merge
+from lem.model.landing import carry, merge, merge_decided
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.reconcile import Trees
 from unit.landing.merges import MOVED, MOVED_TREE
@@ -41,7 +41,10 @@ def test_a_safe_read_of_the_moved_base_lets_the_merge_go_on_it_with_its_line() -
     assert (story.due().step, story.due().by) == ("merge", "merger")
     going = merge.decide(story.record, story.world, BY_MERGER, TREE)
     assert not isinstance(going, Refusal)
+    # the line of the rule it merged by opens the body (criterion 10 of
+    # docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md)
     assert going.body == (
+        f"{merge_decided.MERGER}\n\n"
         "The checks ran on main at bbbbbbbbb; it merged on main at aaaaaaaaa, after the "
         "merge agent's read of what moved: Only README.md moved.\n\nLem task: fix-the-login"
     )

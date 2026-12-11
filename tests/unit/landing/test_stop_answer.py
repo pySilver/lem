@@ -15,6 +15,7 @@ from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
+from fakes.owner_turns import SAID, heard
 from fakes.ports import fake_ports
 from lem.app.landing import stop_answer
 from lem.kernel.errors import Refusal
@@ -95,7 +96,7 @@ def test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix(
     tmp_path: Path,
 ) -> None:
     where = stored(tmp_path, held(pr_242()))
-    said = stop_answer.run(where.checkout, SLUG, 3, "repair")
+    said = stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
     after = tasks.read(where.state, SLUG)
     landing = after.landing or Landing()
     assert [(one.round, one.answer) for one in landing.answers] == [(3, "repair")]
@@ -260,7 +261,9 @@ def test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open(
     )
     git = ModelGit(checkout=where.checkout)
     forge = LocalForge(remote=git, pulls={PULL.number: shown})
-    said = stop_answer.run(where.checkout, SLUG, 3, "drop", fake_ports(git, forge))
+    said = stop_answer.run(
+        where.checkout, SLUG, (3, "drop"), fake_ports(git, forge), hear=heard
+    )
     after = tasks.read(where.state, SLUG)
     assert after.task.status == "dropped"
     assert after.task.hold is None
@@ -276,14 +279,18 @@ def test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open(
     )
     entry = after.journal[-1]
     assert isinstance(entry, StateNoted)
-    assert entry.line == "the owner dropped it at the stop after review round 3"
+    # the drop's line names his word for it (criterion 9 of
+    # docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md)
+    line = entry.line or ""
+    assert line.startswith("the owner dropped it at the stop after review round 3: ")
+    assert f'"{SAID}"' in line, line
 
 
 def test_criterion_9_drop_of_a_task_with_no_pull_request_says_so(
     tmp_path: Path,
 ) -> None:
     where = stored(tmp_path, held(pr_242()))
-    said = stop_answer.run(where.checkout, SLUG, 3, "drop")
+    said = stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
     assert tasks.read(where.state, SLUG).task.status == "dropped"
     assert said.say == (
         f"{SLUG} is dropped on the owner's answer at round 3: it has no pull request, and "
@@ -332,7 +339,7 @@ def test_drop_checks_the_round_again_after_it_waits_for_the_step_lock(
 
     monkeypatch.setattr(steps, "waited", after_answer)
     with pytest.raises(Refusal) as error:
-        stop_answer.run(where.checkout, SLUG, 3, "drop")
+        stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
 
     assert error.value.code == expected
     after = tasks.read(where.state, SLUG)
@@ -348,7 +355,7 @@ def test_an_answer_to_an_older_round_is_stale_and_answers_nothing(
     where = stored(tmp_path, fourth)
     for word in ("repair", "drop", "merge"):
         with pytest.raises(Refusal) as error:
-            stop_answer.run(where.checkout, SLUG, 3, word)
+            stop_answer.run(where.checkout, SLUG, (3, word), hear=heard)
         assert error.value.code == "stale"
         assert error.value.why == (
             f"the answer names round 3, and the stop of {SLUG} waits on round 4: an "
@@ -374,7 +381,7 @@ def test_any_answer_while_no_stop_holds_is_refused(
     where = stored(tmp_path, record)
     for word in ("repair", "drop", "merge"):
         with pytest.raises(Refusal) as error:
-            stop_answer.run(where.checkout, SLUG, 3, word)
+            stop_answer.run(where.checkout, SLUG, (3, word), hear=heard)
         assert error.value.code == "no-stop"
     assert tasks.read(where.state, SLUG).task.status == "landing"
     landing = tasks.read(where.state, SLUG).landing or Landing()
@@ -385,11 +392,11 @@ def test_an_answer_behind_another_hold_is_refused_but_a_drop(tmp_path: Path) -> 
     parked = replace(pr_242(), task=replace(pr_242().task, hold=Parked(since=MOMENT)))
     where = stored(tmp_path, parked)
     with pytest.raises(Refusal) as error:
-        stop_answer.run(where.checkout, SLUG, 3, "repair")
+        stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
     assert error.value.code == "held"
     assert tasks.read(where.state, SLUG).task.hold == Parked(since=MOMENT)
     # a drop passes another hold, as every drop of the owner does
-    stop_answer.run(where.checkout, SLUG, 3, "drop")
+    stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
     assert tasks.read(where.state, SLUG).task.status == "dropped"
 
 
@@ -399,12 +406,12 @@ def test_an_answer_takes_a_planned_task_that_the_stop_holds_and_refuses_one_it_d
     # a move of the release before took the task to planned after its third round
     planned = replace(pr_242(), task=replace(pr_242().task, status="planned"))
     where = stored(tmp_path, planned)
-    stop_answer.run(where.checkout, SLUG, 3, "drop")
+    stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
     assert tasks.read(where.state, SLUG).task.status == "dropped"
     clean = replace(planned, landing=replace(planned.landing or Landing(), reviews=()))
     other = stored(tmp_path / "other", clean)
     with pytest.raises(Refusal) as error:
-        stop_answer.run(other.checkout, SLUG, 3, "repair")
+        stop_answer.run(other.checkout, SLUG, (3, "repair"), hear=heard)
     assert error.value.code == "not-due"
 
 
@@ -412,7 +419,7 @@ def test_an_answer_to_a_task_that_ended_is_not_due(tmp_path: Path) -> None:
     ended = replace(pr_242(), task=replace(pr_242().task, status="dropped"))
     where = stored(tmp_path, ended)
     with pytest.raises(Refusal) as error:
-        stop_answer.run(where.checkout, SLUG, 3, "drop")
+        stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
     assert error.value.code == "not-due"
 
 
@@ -420,7 +427,7 @@ def test_a_repair_with_the_hold_cleared_by_a_move_still_answers_the_rule(
     tmp_path: Path,
 ) -> None:
     where = stored(tmp_path, pr_242())
-    stop_answer.run(where.checkout, SLUG, 3, "repair")
+    stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
     after = tasks.read(where.state, SLUG)
     assert (after.landing or Landing()).answers[-1].round == 3
     assert phases.due(after, world()).step == "review-fix"

@@ -10,6 +10,7 @@ from lem.model.landing import green
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.reconcile import Trees
 from lem.records.landing.merge import MergeIntent
+from lem.records.owner_word import OwnerWord
 from unit.landing.worlds import (
     BASE,
     MERGE,
@@ -33,7 +34,15 @@ MOVED_TREE = "f" * 40
 SUBJECT = "docs: the login works"
 INTENT = MergeIntent(tip=TIP, by="merger", via="server", at=MOMENT)
 BY_MERGER = Asked(by="merger", via="server", subject=SUBJECT)
-BY_OWNER = Asked(by="owner", via="board", tip=TIP, subject=SUBJECT)
+# The owner's word for his merge, as Lem checked it under the merge lock: every merge in his name
+# but his standing one carries it (`Asked.proof`).
+WORD = OwnerWord(
+    source="typed",
+    quote="ok, merge it please",
+    message="ok, merge it please",
+    at=MOMENT,
+)
+BY_OWNER = Asked(by="owner", via="board", tip=TIP, subject=SUBJECT, proof=WORD)
 # The trees of a merge onto the checks' own base.
 SAME = Trees(checks=TREE, parent=TREE)
 DONE = replace(
