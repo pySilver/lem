@@ -72,7 +72,7 @@ The rows that kept tests may hold, each to be proven by its mutation run:
 | Row | Kept test that may hold it | What may still be missing |
 | --- | --- | --- |
 | C064 | `tests/unit/task/test_open.py::test_a_branch_origin_has_is_refused_before_the_task_is_written` | nothing named; the mutation of `taken.checked` shows it |
-| C069 | `tests/unit/task/test_open.py`: `test_an_open_task_holds_its_ticket`, `test_a_ticket_given_back_goes_to_the_new_task`, `test_a_landed_task_keeps_its_ticket_and_the_refusal_names_it`, `test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused` | an ended task that held a backlog item frees it |
+| C069 | `tests/unit/task/test_open.py`: `test_an_open_task_holds_its_ticket`, `test_a_ticket_given_back_goes_to_the_new_task`, `test_a_landed_task_keeps_its_ticket_and_the_refusal_names_it`, `test_an_ended_task_that_still_owes_holds_the_ticket_and_the_refusal_names_the_step`, `test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused` | an ended task that held a backlog item frees it |
 | C071 | `tests/unit/task/test_queue.py`: `test_a_task_queued_behind_another_waits_for_its_end_or_his_word`, `test_a_task_queued_behind_two_waits_for_each_and_a_dropped_one_for_his_word`, `test_a_task_behind_one_that_landed_may_start_and_names_the_running_ones`, `test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only` | each input its mutation run leaves green |
 | X020 | `tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_the_brief` | nothing named; it compares the whole word list |
 
@@ -125,9 +125,18 @@ The rows that kept tests may hold, each to be proven by its mutation run:
        (`fresh` read as true).
    - **C069**: one more case in `tests/unit/task/test_open.py`, or rows of the existing item case:
      a backlog item that a `landed`, a `dropped` or an `answered` task started from is claimed by
-     the new task, which opens `shaping`. Mutation run: the `ENDED` condition of
-     `claim.item_holder` removed. The ticket's half is the kept cases of the table above, each
-     with its mutation run in `claim.released` and `claim.ticket_claim`.
+     the new task, which opens `shaping`. The rest of the row is the kept cases of the table
+     above. Mutation runs, one for each source line of the claims, each with the case it turns red:
+     - the `ENDED` condition of `claim.item_holder` removed: the new case;
+     - the `item-held` refusal of `claim.claimed` skipped:
+       `test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused`;
+     - the refusal of `claim.ticket_claim` skipped: `test_an_open_task_holds_its_ticket`;
+     - `not tickets.owed(task, None)` dropped from `claim.released`:
+       `test_an_ended_task_that_still_owes_holds_the_ticket_and_the_refusal_names_the_step`;
+     - `task.status in RETURNED` in `claim.released` read as false:
+       `test_a_ticket_given_back_goes_to_the_new_task`;
+     - `claim.released` gives true for a `landed` task:
+       `test_a_landed_task_keeps_its_ticket_and_the_refusal_names_it`.
    - **C070**: one table test of the git runner, `lem.adapters.git_cli_shell.Shell`, over two
      real repositories, `a` and `b`. Each row puts one variable in the runner's `environ`, naming
      `b`, and runs in `a` the one read whose answer that variable changes (each checked by hand,
