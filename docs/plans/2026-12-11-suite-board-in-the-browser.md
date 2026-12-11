@@ -100,7 +100,10 @@ level do today; a measure of their time is the full run's, not this part's (deci
    - BR3: each wait of the fixture shows once (each row's id is its own), and every row, not the
      first only, has its link to the task's session and its link to its Inbox thread, when the
      fixture gives the wait a thread. Where no fixture wait has a thread, the test writes one into
-     the server's Inbox record, as the views read it. Three red runs in `waits.html`: a row drawn
+     the server's Inbox record, as the views read it. The fixture's one Inbox entry is the first
+     wait's (gift-note-in-export, `INBOX` of `tests/fixtures/board/beside.py`), so the test also
+     writes one entry for a wait after the first row, and the red run of the rows after the first
+     has an Inbox link to take out. Three red runs in `waits.html`: a row drawn
      twice, the session link taken out of the rows after the first, and the Inbox link taken out
      of the rows after the first.
    - BR4: the items of the workspace's `docs/backlog/` show; a press on the filter chip of a
@@ -155,7 +158,10 @@ level do today; a measure of their time is the full run's, not this part's (deci
      task. The live sign back to its live state is no proof of the return: the reopened stream's
      `open` event sets it with no change delivered. One red run for the sign (the bundle's silence
      limit made larger than the test's wait, so the page never takes its stream as down), one for
-     the return (`missed` of `endpoint` set to `False`, so the reopened stream sends no refresh).
+     the return (`missed` of `endpoint` set to `False`, so the reopened stream sends no refresh),
+     and one for each of the tab's head, its progress and its pull request's state, each taken
+     out of its own template (`task/head.html`, `task/progress.html`, the pull request's part of
+     `task/overview.html`) while the rest of the tab stays.
      BR7 takes about 25 s of silence by design: an unmeasured estimate of its time, which the full
      run measures.
    - BR8: the Criteria tab shows each criterion of the record and its approval state, and holds no
