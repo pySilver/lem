@@ -174,7 +174,7 @@ message of the agent:
 - a question in the folder of the task in `.lem/state/`
 - the thread of the task in your Inbox
 - the [pull request](pull-request.md#what-it-says) of an autonomous task
-- when [the correction queue](install.md#the-correction-queue) is on, `corrections.jsonl` in
+- when [the correction queue](night.md#the-correction-queue) is on, `corrections.jsonl` in
   `.lem/state/` and the Jev model
 
 ### `[built]`
@@ -240,7 +240,7 @@ builder = "codex/gpt-6.2-sol:high"
 writer = "claude/opus:high"
 ```
 
-A Codex seat needs the parts of [Codex as the agent of a task](install.md#codex-as-the-agent-of-a-task).
+A Codex seat needs the parts of [Codex as the agent of a task](codex.md).
 `lem seat show <task> builder` gives the agent, the model and the effort of the builder of a task,
 and where its seat comes from. In place of `builder`, the command also takes `session`,
 `planner`, `tester`, `writer`, `reviewer`, `merger` and `brainstorm`. With no line for the builder, the tester or the writer, Claude Code starts that
@@ -373,7 +373,7 @@ The settings of this computer, for every repository on it.
 | `serve.tailscale_port` | `4537` | the port of that door |
 | `peers.HOST` | none | the door port of another computer of the board, by its Tailscale name. `lem serve join HOST` and `lem serve leave HOST` write it |
 | `handoff.tokens` | `600000` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. Claude Code compacts the session of a task at its own limit, and no other setting takes the place of this table. You can remove it |
-| `corrections.collect` | `false` | `true` turns on [the correction queue](install.md#the-correction-queue) in every repository on this computer |
+| `corrections.collect` | `false` | `true` turns on [the correction queue](night.md#the-correction-queue) in every repository on this computer |
 
 ## Other files of Lem
 
