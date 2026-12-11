@@ -18,6 +18,7 @@ owner's ruling of 2026-11-18). Each word is quoted as `claude_launch.shell_word`
 from typing import TYPE_CHECKING
 
 from lem.adapters.claude_launch import shell_word
+from lem.settings.seats import joined
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -46,9 +47,11 @@ def words(seat: Seat, brief: Path, cwd: Path | None = None) -> list[str]:
 def lead_words(seat: Seat, brief: Path, cwd: Path) -> list[str]:
     """The words of a task's Codex lead before their quotes: its agent, its task (the brief's
     folder) and its seat for the plugin's hooks, which write them on the session's line, then
-    the interactive line in the main checkout `cwd`."""
+    the interactive line in the main checkout `cwd`. The seat goes as the settings write it
+    (`seats.joined`): the session line keeps it, so that a read on the session's own family
+    takes its model."""
     slug = brief.parent.name
-    seat_text = seat_line(seat)
+    seat_text = joined(seat.agent, seat.model, seat.effort)
     return [
         f"LEM_AGENT={AGENT}",
         f"LEM_TASK={slug}",
@@ -60,12 +63,3 @@ def lead_words(seat: Seat, brief: Path, cwd: Path) -> list[str]:
 def line(seat: Seat, brief: Path, cwd: Path | None = None) -> str:
     """`words` as one line of sh, zsh and fish alike."""
     return " ".join(shell_word(word) for word in words(seat, brief, cwd))
-
-
-def seat_line(seat: Seat) -> str:
-    """The seat as the settings write it, `agent/model:effort`, each part only when named: the
-    session line keeps it (`LEM_SEAT`), so that a read on the session's own family takes its
-    model."""
-    model = f"/{seat.model}" if seat.model else ""
-    effort = f":{seat.effort}" if seat.effort else ""
-    return f"{seat.agent}{model}{effort}"

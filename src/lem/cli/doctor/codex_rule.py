@@ -7,11 +7,10 @@ check reads the rule files of Codex's home without running
 them, and Lem writes none of them: the row gives the line that adds the rule.
 """
 
-import shlex
 from typing import TYPE_CHECKING
 
 from lem.cli.doctor import mailbox_rules
-from lem.cli.doctor.codex_mailbox import codex_home
+from lem.cli.doctor.codex_mailbox import appended, codex_home
 from lem.cli.doctor.row import Need, Row
 
 if TYPE_CHECKING:
@@ -40,13 +39,6 @@ def has_rule(rules: Path) -> bool:
     )
 
 
-def added(rules: Path) -> str:
-    """The line that adds the rule to Codex's default rule file."""
-    folder = shlex.quote(str(rules))
-    target = shlex.quote(str(rules / "default.rules"))
-    return f"mkdir -p {folder} && printf '%s\\n' {shlex.quote(RULE)} >> {target}"
-
-
 def rule_row(look: Look, need: Need) -> Row:
     """Whether Codex lets its seats run `lem`."""
     rules = codex_home(look) / "rules"
@@ -68,5 +60,5 @@ def rule_row(look: Look, need: Need) -> Row:
                 "the owner adds the rule with the line of this row"
             )
         ),
-        line=None if found else added(rules),
+        line=None if found else appended(rules / "default.rules", RULE),
     )

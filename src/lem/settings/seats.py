@@ -93,6 +93,13 @@ def split(line: str) -> Seat:
     return Seat(agent=agent, model=model, effort=effort, seat=line)
 
 
+def joined(agent: str, model: str | None, effort: str | None) -> str:
+    """The line of a seat's parts, `agent/model:effort`, each part it does not name left out:
+    the other way of `split`."""
+    named = f"/{model}" if model else ""
+    return f"{agent}{named}:{effort}" if effort else f"{agent}{named}"
+
+
 def form_flaw(line: str) -> str | None:
     """What is wrong with the form of a line: a space, or a second `:`."""
     if any(char.isspace() for char in line):

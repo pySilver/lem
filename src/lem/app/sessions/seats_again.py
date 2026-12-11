@@ -38,10 +38,7 @@ def again(here: Here, slug: str, now: datetime) -> Record:
 
 def waiting_seats(record: Record) -> frozenset[str]:
     """The seats whose agent failed with no fallback, and no go on since."""
-    task = record.task
-    failures = (
-        one for one in (*task.stand_ins, *task.worker_stand_ins) if one.again is None
-    )
+    failures = (one for one in record.task.every_stand_in if one.again is None)
     return frozenset(one.seat for one in failures if one.took is None)
 
 

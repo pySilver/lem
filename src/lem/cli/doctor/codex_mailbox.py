@@ -19,6 +19,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.cli.doctor import mailbox_hooks, mailbox_rules, tool_words
+from lem.cli.doctor.codex_plugin import RUNS
 from lem.cli.doctor.row import Need, Row
 
 if TYPE_CHECKING:
@@ -32,7 +33,6 @@ USED_FOR = (
 WITHOUT = (
     "Lem's mail does not reach the Codex pane: the owner runs the line of this row"
 )
-RUNS = frozenset(("trusted", "managed"))
 # When agterm's PATH cannot run the owner's Codex (an npm or nvm install), the message hook
 # names the native binary with `--codex PATH`, as the recipe says.
 NATIVE = (

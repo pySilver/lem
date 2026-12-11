@@ -110,3 +110,9 @@ class Task(Frozen, frozen=True, kw_only=True):
     asks: tuple[Ask, ...] = ()
     # Written up to Lem 0.4.27 only, read by the reply search; 0.4.29 or later may drop it.
     heard: tuple[str, ...] = ()
+
+    @property
+    def every_stand_in(self) -> tuple[StandIn, ...]:
+        """The stand-ins of the task's every seat: the reviewer's, the planner's and the merge
+        agent's, then the workers'."""
+        return (*self.stand_ins, *self.worker_stand_ins)

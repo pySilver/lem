@@ -61,5 +61,5 @@ def lines(
 ) -> Lines:
     """The plan talk on the standard track, each stand-in, and the careful call."""
     talks = talk(record, facts) if full else ()
-    stood = stand_ins.finals((*record.task.stand_ins, *record.task.worker_stand_ins))
+    stood = stand_ins.finals(record.task.every_stand_in)
     return (*talks, *stood, careful_line(record, careful))
