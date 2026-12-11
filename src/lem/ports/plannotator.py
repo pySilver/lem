@@ -1,5 +1,6 @@
 """The `Plannotator` port: the pages Lem opens for the owner and his answers on them, and a task's
-thread in the Plannotator Inbox (`docs/plans/2026-12-03-plannotator-port.md`).
+thread in the Plannotator Inbox (`docs/plans/2026-12-03-plannotator-port.md`). `PageFile` is no
+record: no store writes it.
 
 Each record of the port's modules (`plannotator_pages`, `plannotator_inbox`,
 `plannotator_threads`, `plannotator_list`) holds only the keys Lem reads. Each key is required
@@ -30,10 +31,13 @@ type PageKind = Literal["annotate"]
 class PageFile(Frozen, frozen=True, kw_only=True):
     """Where a page's files go: a folder of Lem's own (a task's folder), and the page's name, a
     word of small letters, digits and dashes. Each open makes a new folder `NAME-N` in it, so no
-    page reads or writes another's file."""
+    page reads or writes another's file. `before` are the documents the page shows before its
+    text, each by its absolute path where it is, never a copy: the explainer of the criteria's
+    page (`app/asks/page_made.py`); none for every other page."""
 
     folder: str
     name: str
+    before: tuple[str, ...] = ()
 
 
 class Page(Frozen, frozen=True, kw_only=True):

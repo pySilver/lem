@@ -6,7 +6,10 @@ of the task read back out of it, for an agent (`--read`).
 The page takes the next free number of its kind by a write that takes a free name only
 (`kernel/files.write_new`), so two pages made at once never take one name, and a reader finds the
 page whole or not at all. The command says the page's name, which the ask or the stop that
-carries it names, its absolute path, and the board's addresses of it.
+carries it names, its absolute path, and the board's addresses of it. A page of the criteria
+whose final bytes pass the size their review opens (`model/task/explainers.py`, `LIMIT`) is
+refused before any write, since that review opens the page itself as its first document; the
+check is here and not in `explainer_draft.folded`, which the explainer of a pull request shares.
 """
 
 from pathlib import Path
@@ -60,6 +63,23 @@ NO_MARKDOWN = (
     "read the page itself: a page that Lem 0.4.26 made, or one made by hand, holds no "
     "Markdown version"
 )
+TOO_LARGE = (
+    "make the page smaller with the skill plannotator-visual-explainer (fewer or smaller "
+    "pictures inside it), with its Markdown version in a file of its own, then run the "
+    "command again"
+)
+
+
+def fits(kind: explainers.Kind, body: bytes) -> None:
+    """Refuse the page `body` of `kind` that its review cannot open: a page of the criteria past
+    the size Plannotator opens (`explainers.LIMIT`)."""
+    if explainers.too_large(kind, len(body)):
+        raise Refusal(
+            explainer_draft.CODE,
+            f"the page of the {kind} is {len(body):,} bytes with its Markdown version inside, "
+            f"past the {explainers.LIMIT:,} bytes the review of the criteria opens",
+            TOO_LARGE,
+        )
 
 
 def written(folder: Path, kind: explainers.Kind, body: bytes) -> Path:
@@ -76,10 +96,12 @@ def placed(
     state: Path, slug: str, draft: Draft, bases: explainer_address.Bases | None
 ) -> Placed:
     """Place the page of `draft` in the task `slug`, and say where it is; refused for a task
-    that is not here and for a draft that cannot be taken, before any write."""
+    that is not here, for a draft that cannot be taken and for a page of the criteria too large
+    for their review, before any write."""
     guard.writable(state)
     tasks.read(state, slug)
     body = explainer_draft.folded(draft.page, draft.markdown)
+    fits(draft.kind, body)
     path = written(places.task_folder(state, slug) / FOLDER, draft.kind, body)
     found = Placed(name=path.name, kind=draft.kind, path=str(path))
     if bases is None:

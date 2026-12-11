@@ -21,13 +21,17 @@ if TYPE_CHECKING:
 NAME = re.compile(r"[a-z0-9][a-z0-9-]*")
 # The first line of a document for an annotate page: a `# ` heading with a word.
 HEADING = re.compile(r"# \S")
+# An annotate page that holds its program until the owner's decision, which it prints as JSON.
+GATED = ("--gate", "--json")
 
 
 @dataclass(frozen=True, kw_only=True)
 class PageFiles:
-    """The files of one page, all in its own folder."""
+    """The files of one page, all in its own folder, and the documents it shows before its
+    own, where they are."""
 
     document: Path
+    before: tuple[str, ...] = ()
 
     @property
     def ready(self) -> Path:
@@ -47,7 +51,7 @@ class PageFiles:
 
 def claimed(where: PageFile) -> PageFiles:
     """A new folder `NAME-N` for one page in `where.folder`, and its files: the page's
-    Markdown document `NAME.md` among them."""
+    Markdown document `NAME.md` among them, and the documents `where.before` it."""
     if not NAME.fullmatch(where.name):
         raise Fault(
             "a page's name is a word of small letters, digits and dashes, "
@@ -57,7 +61,7 @@ def claimed(where: PageFile) -> PageFiles:
     root.mkdir(parents=True, exist_ok=True)
     names = (f"{where.name}-{number}" for number in itertools.count(1))
     folder = next(filter(made, map(root.joinpath, names)))
-    return PageFiles(document=folder / f"{where.name}.md")
+    return PageFiles(document=folder / f"{where.name}.md", before=where.before)
 
 
 def made(folder: Path) -> bool:
@@ -77,15 +81,20 @@ def headless(document: Path) -> Fault:
     )
 
 
-def arguments(document: Path, *, tailscale: bool) -> tuple[str, ...]:
-    """The arguments of `plannotator` for an annotate page on `document`."""
+def arguments(
+    document: Path, *, before: tuple[str, ...] = (), tailscale: bool
+) -> tuple[str, ...]:
+    """The arguments of `plannotator` for an annotate page on `document`, with the documents
+    `before` it in one review, in their order (Plannotator 0.29.29 takes several files after
+    `annotate`)."""
     flags = ("--tailscale",) if tailscale else ()
-    return ("annotate", str(document), "--gate", "--json", *flags)
+    documents = (*before, str(document))
+    return ("annotate", *documents, *GATED, *flags)
 
 
-def command(document: Path) -> str:
+def command(document: Path, before: tuple[str, ...] = ()) -> str:
     """The page's command as a fault names it."""
-    return " ".join((PROGRAM, *arguments(document, tailscale=False)))
+    return " ".join((PROGRAM, *arguments(document, before=before, tailscale=False)))
 
 
 def errors_of(files: PageFiles) -> str:
