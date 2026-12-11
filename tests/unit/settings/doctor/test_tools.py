@@ -226,7 +226,13 @@ def test_codex_has_no_row_for_a_persona_agent_since_the_panel_runs_codex_exec(
     furnished(stage).tool("codex", "codex-cli 0.80")
     rows = gathered(stage.look())
     assert named(rows, "codex").found
-    assert [name for name in names(rows) if "persona agent" in name] == []
+    # Lem's Claude row of its persona agent is not a row of Codex's.
+    codex_personas = [
+        name
+        for name in names(rows)
+        if "persona agent" in name and name != "lem-persona agent"
+    ]
+    assert codex_personas == []
     assert "persona.toml" not in json.dumps([row.without_it for row in rows])
 
 
@@ -426,12 +432,15 @@ def test_the_builder_comes_from_lems_plugin_for_the_user_or_this_repository(
         "lem-builder agent",
         "lem-tester agent",
         "lem-writer agent",
+        "lem-persona agent",
     ]
     assert (rows[1].found, rows[1].detail) == (
         True,
         "lem:lem-builder, from the plugin lem@lem",
     )
-    for row, agent in zip(rows[2:], ("lem-tester", "lem-writer"), strict=True):
+    for row, agent in zip(
+        rows[2:], ("lem-tester", "lem-writer", "lem-persona"), strict=True
+    ):
         assert (row.need, row.found, row.detail) == ("required", False, None)
         said = row.without_it or ""
         assert f"no agent {agent}" in said

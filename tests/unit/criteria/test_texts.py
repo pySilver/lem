@@ -31,8 +31,9 @@ TEXTS = (
 TREE = shapes.tree()
 
 
-# Each agent of the plugin: the builder, the tester and the writer. The guard keeps its name, which
-# the rulings' history names for the builder.
+# The agents of the plugin that work on a task: the builder, the tester and the writer. The persona
+# agent is not one of them: it names no model and reads only. The guard keeps its name, which the
+# rulings' history names for the builder.
 AGENTS = ("lem-builder", "lem-tester", "lem-writer")
 
 
