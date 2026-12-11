@@ -6,8 +6,13 @@ as it is."""
 
 from typing import TYPE_CHECKING
 
+import pytest
+
 from fakes.command import lem
-from fakes.repo import RealRepo, run_git
+from fakes.repo import RealRepo, git_env, run_git
+from lem.adapters import git_cli
+from lem.ports.faults import Unanswered
+from lem.ports.place import Place
 from lem.records.task import Shape
 from unit.task.spaces import made, read, refusal, result, workspace
 
@@ -135,3 +140,24 @@ def test_the_cut_takes_the_local_head_the_record_names_as_it_is(
     path = where.lem / "worktrees" / "gift-note"
     assert (made_tree["made"], made_tree["branch"]) == (True, "feat/gift-note")
     assert run_git(path, "rev-parse", "HEAD") == second
+
+
+def test_a_failed_checkout_of_the_branch_the_cut_made_is_no_refusal_of_his_work(
+    tmp_path: Path,
+) -> None:
+    """`-b` makes the branch before the checkout: when a later step fails (here a
+    post-checkout hook), the branch is Lem's own, and the cut gives git's words as a fault,
+    never the refusal that calls the branch the owner's own work."""
+    repo, _ = real(tmp_path)
+    hooks = tmp_path / "hooks"
+    hooks.mkdir()
+    hook = hooks / "post-checkout"
+    hook.write_text("#!/bin/sh\nexit 1\n", encoding="utf-8")
+    hook.chmod(0o755)
+    run_git(repo.checkout, "config", "core.hooksPath", str(hooks))
+    git = git_cli.bind(Place(checkout=repo.checkout, home=tmp_path, environ=git_env()))
+
+    with pytest.raises(Unanswered):
+        git.worktree_add(
+            repo.checkout, tmp_path / "gift-note", "feat/gift-note", "main"
+        )

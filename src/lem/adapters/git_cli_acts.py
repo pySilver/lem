@@ -121,13 +121,15 @@ class Branches(Shell):
         if start is None:
             self.said(checkout, WORKTREE, "add", QUIET, str(path), branch)
             return None
+        there = self.commit_at(checkout, HEADS + branch)
         made = ("--no-track", "-b", branch, str(path), start)
         ran = self.tried(checkout, WORKTREE, "add", QUIET, *made)
         if not ran.returncode:
             return None
-        if self.commit_at(checkout, HEADS + branch) is None:
+        if there is None:
+            # `-b` made the branch, and a later step failed: a checkout, a hook
             raise Unanswered(GIT, last_words(ran))
-        # git's create-only step refused a head that is there: it made no worktree
+        # git's create-only step refused a head that was there: it made no worktree
         return GitRefused(said=last_words(ran))
 
     def worktree_remove(self, checkout: Path, path: Path) -> None:
