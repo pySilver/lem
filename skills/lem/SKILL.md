@@ -114,13 +114,14 @@ pane waits in any window of this machine (the record `plan-limit.json` in Lem's 
 the server writes at each look), every open that Lem starts by itself waits, for any task of any
 repository: the queue's turn, a wake of a task with no live session, the guard's fresh session
 (the first look after the wait takes it), the hand-over after a release of Lem and the night's
-opens; `lem session open` refuses the whys `queue`, `merged`, `conflict`, `refused`, `sync`,
-`night` and `update` with the code `plan-limit`, and the owner's opens and a hand-over's pass. Every 15 minutes,
+opens; `lem session open` refuses the whys `queue`, `merged`, `conflict`, `refused`, `sync` and
+`night`, and `lem session next SLUG --update` its hand-over, with the code `plan-limit`, and the
+owner's opens and the hand-over of a phase pass. Every 15 minutes,
 or at once when a session on this machine gets a reply from the model a pane waits for, the server
 sends the line `lem: SLUG limit` as mail to one waiting pane, the one whose own last try, or else
-its limit, is oldest; when the turn that line began ends with no limit and no API error, it sends
-the line to each other pane that waits for that model, and their wait ends (the owner's criteria,
-2026-12-11). It never types into a session, decides, or closes one.
+its limit, is oldest; when the turn that line began ends with no limit, no API error and no
+interrupt, it sends the line to each other pane that waits for that model, and their wait ends (the
+owner's criteria, 2026-12-11). It never types into a session, decides, or closes one.
 
 Who takes a landing's due step is one rule (`lem land next SLUG` prints it as `actor`): the
 board's server takes `merged`, the merge for a read that says merge or the owner's merge that
