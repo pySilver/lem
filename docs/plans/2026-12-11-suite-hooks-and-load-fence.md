@@ -144,7 +144,12 @@ any other.
    - C158: the import check that is there (`::test_the_hooks_reach_no_writer_of_lems_home`)
      takes one more assert: each top-level module a file of `src/lem/hooks/` imports is in
      `sys.stdlib_module_names` or is `lem.hooks`. Fold the check of 3c6f30c58 into it, with no
-     second walk of the files. Red when a hook imports `msgspec`.
+     second walk of the files. The same walk (`imported`) also takes each call of
+     `import_module` whose argument is a text literal, and asserts that each such module, and
+     each module that `main.SELECTORS` names (the one import by name the hooks make, in
+     `main.run`), is `lem.hooks` or under it. Red when a hook imports `msgspec`, by an import
+     line or by `importlib.import_module("msgspec")`, and when a selector names a module outside
+     `lem.hooks`.
 3. **The load fence.** Serves criterion 1, row C156 and the input X072. Tests first. File: a new
    `tests/hooks/test_load_fence.py`.
    - C156: `load_fence.answer` on a `PreToolUse` event of Bash whose command is an entry of the
