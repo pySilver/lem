@@ -4,8 +4,10 @@ one whole sentence of a message he typed in the session (`--typed`), after the p
 proposed in a task's session, or any time before in a session that holds no task, which is then
 his standing word; or his reply in the task's Inbox thread that picks Merge on Lem's merge
 question (`--reply`). The merged pull request, its one commit and the task's record show his
-whole message, or his reply, and its time. Red until task 2 is built: `--typed` and `--reply`
-are flags the change adds."""
+whole message, or his reply, and its time. Each case first imports the record of his word that
+the change adds (`lem.records.owner_word`), which it reads on the task's record: on the code
+before the change it fails there, and not on the flags `--typed` and `--reply` that the change
+adds to commands that exist."""
 
 from typing import TYPE_CHECKING, Any
 
@@ -38,6 +40,7 @@ if TYPE_CHECKING:
     import pytest
 
     from lem.ports.place import Place
+    from lem.records.owner_word import OwnerWord
 
 QUESTION = f":::question\nMerge the pull request of {SLUG}?\n\n- [ ] Merge\n- [ ] Not now\n:::\n"
 
@@ -63,6 +66,16 @@ def refused(made: Shop, said: dict[str, Any]) -> None:
     assert made.pull().state == "open"
 
 
+def proven(made: Shop) -> OwnerWord:
+    """The owner's word that the merge on the task's record went on."""
+    from lem.records.owner_word import OwnerWord
+
+    merged = (made.record().landing or Landing()).merged
+    assert merged is not None
+    assert isinstance(merged.proof, OwnerWord), merged
+    return merged.proof
+
+
 def shown(made: Shop, *values: str) -> None:
     """The merge went once, and each of `values` is in the task's record, the merged pull
     request's text and the one commit's body."""
@@ -77,6 +90,8 @@ def shown(made: Shop, *values: str) -> None:
 def test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_shows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    from lem.records import owner_word
+
     made = shop(tmp_path, monkeypatch)
     talk = in_session(made, monkeypatch, SLUG)
     message = "I read the diff. ok, merge it please"
@@ -87,11 +102,22 @@ def test_criterion_2_a_whole_sentence_he_typed_after_the_proposal_merges_and_sho
     said = lem(capsys, made.checkout, *owner_merge("--typed", "ok, merge it please"))
     assert said["ok"] is True, said
     shown(made, message, "10:20")
+    proof = proven(made)
+    assert (proof.source, proof.quote, proof.message, proof.standing) == (
+        "typed",
+        "ok, merge it please",
+        message,
+        False,
+    )
+    assert owner_word.shown(proof.at) == owner_word.shown(minutes(20))
 
 
 def test_criterion_3_words_he_typed_before_the_proposal_do_not_count(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    from lem.records import owner_word
+
+    proposed = owner_word.shown(PROPOSED)
     made = shop(tmp_path, monkeypatch)
     talk = in_session(made, monkeypatch, SLUG)
     talk.typed(minutes(-60), "merge it when it is green")
@@ -99,7 +125,8 @@ def test_criterion_3_words_he_typed_before_the_proposal_do_not_count(
     for words in ("yes", "merge it when it is green"):
         said = lem(capsys, made.checkout, *owner_merge("--typed", words))
         refused(made, said)
-        assert "10:00" in said["refusal"]["why"], said
+        assert said["refusal"]["code"] == "owner-word-typed", said
+        assert proposed in said["refusal"]["why"], said
     landing = made.record().landing or Landing()
     assert (landing.intent, landing.standing) == (None, None)
 
@@ -141,6 +168,8 @@ def picked(fake: FakePlannotator, task: str, label: str) -> str:
 def test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_shows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    from lem.records import owner_word
+
     waits = shop(tmp_path / "waits", monkeypatch)
     fake = inbox_of(waits, monkeypatch)
     lems = fake.messages[0][0].message_id
@@ -155,11 +184,16 @@ def test_criterion_4_his_reply_that_picks_merge_on_lems_question_merges_and_show
     said = lem(capsys, made.checkout, *owner_merge("--reply", merge))
     assert said["ok"] is True, said
     shown(made, "Merge", "10:30")
+    proof = proven(made)
+    assert (proof.source, proof.quote, proof.reply) == ("reply", "Merge", merge)
+    assert owner_word.shown(proof.at) == owner_word.shown(minutes(30))
 
 
 def test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    from lem.records import owner_word
+
     made = shop(tmp_path, monkeypatch)
     talk = in_session(made, monkeypatch, None)
     message = (
@@ -172,11 +206,16 @@ def test_criterion_5_his_standing_word_in_a_session_of_no_task_merges_and_shows(
     shown(made, message, "08:45")
     added = [line for line in made.pull().body.splitlines() if message in line]
     assert any("standing" in line.lower() for line in added), made.pull().body
+    proof = proven(made)
+    assert (proof.source, proof.message, proof.standing) == ("typed", message, True)
+    assert owner_word.shown(proof.at) == owner_word.shown(minutes(-75))
 
 
 def test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
+    from lem.records.owner_word import OwnerWord
+
     hermetic(monkeypatch)
     git, made = stop.landed(tmp_path)
     stop.facing(monkeypatch, git)
@@ -193,6 +232,7 @@ def test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop
     talk.typed(stop.at(1), "merge anyway")
     said = lem(capsys, checkout, *words, "merge anyway")
     assert (said["code"], said["ok"]) == (1, False), said
+    assert said["refusal"]["code"] == "owner-word-typed", said
     assert (tasks.read(made.space.state, stop.SLUG).landing or Landing()).answers == ()
     message = "The findings can wait. merge anyway"
     talk.typed(stop.at(5), message)
@@ -200,6 +240,9 @@ def test_criterion_6_his_merge_anyway_counts_only_when_he_gave_it_after_the_stop
     assert said["ok"] is True, said
     landing = tasks.read(made.space.state, stop.SLUG).landing or Landing()
     assert [(one.round, one.answer) for one in landing.answers] == [(3, "merge")]
+    (answered,) = landing.answers
+    assert isinstance(answered.proof, OwnerWord), answered
+    assert (answered.proof.source, answered.proof.message) == ("typed", message)
     raw = (places.task_folder(made.space.state, stop.SLUG) / "task.json").read_text()
     assert message in raw
     assert "10:05" in raw

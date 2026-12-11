@@ -14,6 +14,7 @@ machine's (`GIT_CONFIG_GLOBAL` an empty file, no system file), so that the rule'
 
 import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from fakes.records import record
@@ -22,13 +23,10 @@ from lem.store import places, tasks
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     import pytest
 
-# The selector `hooks/hooks.json` names for its one `PreToolUse` entry once task 4 is built: the
-# load fence and the reach rule in one process (`main.SELECTORS`).
-REACH = "reach"
+# The plugin's manifest, whose one `PreToolUse` entry names the selector each call runs.
+MANIFEST = Path(__file__).resolve().parents[3] / "hooks" / "hooks.json"
 SLUG = "gift-note-in-export"
 OTHER = "invoice-dates"
 BRANCH = "fix/gift-note"
@@ -139,19 +137,36 @@ def answered(
     monkeypatch: pytest.MonkeyPatch, made: Session, found: dict[str, Any]
 ) -> dict[str, Any]:
     """What the hook answers the call `found`: its JSON object, or an empty one for no
-    output."""
+    output, as `lem-hook` gives it when the hook fails too."""
     import sys
 
     path = made.home / "event.json"
     path.write_text(json.dumps(found))
     with path.open() as stdin:
         monkeypatch.setattr(sys, "stdin", stdin)
-        said = main.run(REACH, made.environ())
+        try:
+            said = main.run(pre_tool_use(), made.environ())
+        except main.FAILURES:
+            # `lem-hook` (`main.main`) prints nothing when its hook fails, so Claude Code
+            # reads no answer.
+            said = ""
     if not said.strip():
         return {}
     shown = json.loads(said)
     assert isinstance(shown, dict), said
     return shown
+
+
+def pre_tool_use() -> str:
+    """The selector of the manifest's one `PreToolUse` entry, the word after `hooks/run` in its
+    command: what Claude Code runs before each Bash and edit call, on the base too."""
+    import shlex
+
+    (entry,) = json.loads(MANIFEST.read_text())["hooks"]["PreToolUse"]
+    (hook,) = entry["hooks"]
+    words = shlex.split(hook["command"])
+    at = next(at for at, word in enumerate(words) if word.endswith("hooks/run"))
+    return words[at + 1]
 
 
 def decision(shown: dict[str, Any]) -> str | None:

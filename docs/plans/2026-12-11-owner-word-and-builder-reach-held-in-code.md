@@ -97,9 +97,8 @@ Size: full, because it changes the merge, the owner's decisions and his approval
    3. The call runs, and the owner and the agent see a warning that the guard did not run.
    4. When Claude Code stops the hook at its time limit, no warning shows, since Claude Code ends the hook before it can answer; that is the one case where a builder's command in the owner's name is not refused, and the docs say so.
    - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_reach_faults.py::test_criterion_15_when_the_guard_fails_another_call_runs_with_a_warning` in `tests/hooks/test_reach_faults.py` `tests/hooks/test_manifest.py` `tests/hooks/claude_code.py`
-   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags` in `tests/hooks/test_manifest.py`
 16. A hook of Lem imports only the standard library and Lem's hook package, and a check fails when one imports more.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/core/test_hooks_imports.py` in `tests/unit/core/test_hooks_imports.py`
+   - no test: the rule holds on the base too, whose hooks import the standard library only, so no test can fail on the base for it; `tests/unit/core/test_hooks_imports.py`, which this change brings back from 2b0b24b0c and which `pyproject.toml` names, is the check the criterion asks for, and the suite runs it as a guard of every later change
 17. The stage texts and the builder's rules tell each agent which proof a command in the owner's name takes and what the hook refuses, and each refusal says in plain words what was refused and what to do next.
    - no test: a sentence of the stage texts, the builder's rules and the docs, which plan task 5 wrote; each refusal's code and fix are asserted in the tests of criteria 1, 3, 4, 7, 8, 9 and 14
 
