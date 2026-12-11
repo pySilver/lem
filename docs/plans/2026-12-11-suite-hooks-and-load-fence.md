@@ -157,6 +157,11 @@ any other.
      (`settings.machine.Load`), and the row's rule is "nothing on a bad machine file". Red when
      the check of the task's name goes, when the deny goes, and when `levels_of` falls back to
      the defaults on a bad file.
+     The load's own path, on a machine that counts no places (`[load] slots = 0`, `start = 40`),
+     with `load_fence.load_now` stood in and the same Bash event of a test run: a load of 40.0
+     is denied, the reason naming the load; 39.9 gives nothing; `start = 0` at a load of 99
+     gives nothing. Red when `answer` returns at once for `slots <= 0`, and when the compare
+     moves off "at or above".
      The case of `load = "two"` is red on the branch today: `levels_of` takes a `load` that is
      no table for an empty one and gives the defaults (40.0, 2), so the fence denies (the
      defender's probe of 2026-12-11 printed `(40.0, 2)`). That is a defect of the code, so by
