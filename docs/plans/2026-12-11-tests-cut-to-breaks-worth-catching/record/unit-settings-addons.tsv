@@ -47,11 +47,11 @@ tests/unit/addons/outside/test_away_move.py::test_a_request_put_while_the_pass_r
 tests/unit/addons/outside/test_away_move.py::test_a_screen_locked_for_one_minute_moves_the_two_open_questions	removed: the same break as tests/unit/addons/outside/test_away_move.py::test_ten_minutes_with_no_input_move_the_page_s_questions_and_close_the_page
 tests/unit/addons/outside/test_away_move.py::test_a_send_again_that_fails_names_its_task	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_away_move.py::test_a_send_that_fails_is_sent_again_with_its_key_at_the_next_pass	removed: a detail of the move of a talk's questions to the Inbox, no topic
-tests/unit/addons/outside/test_away_move.py::test_a_session_another_mac_presents_keeps_its_questions_until_that_window_closes	kept: topic 6, no move while another Mac shows the session
+tests/unit/addons/outside/test_away_move.py::test_a_session_another_mac_presents_keeps_its_questions_until_that_window_closes	kept: topic 6, A question of a task has one place, and the moment decides it. In a talk he is in: one simple question is a line in the terminal of that session, and several questions with context, or the criteria for his yes, are one Plannotator page over that session. In each other case it is the task's thread in the Inbox. A talk's open questions move there once when the Mac the task runs on is idle and no other Mac shows its session, and nothing moves back (no move while another Mac shows the session)
 tests/unit/addons/outside/test_away_move.py::test_a_task_the_pass_has_no_time_for_fails_and_moves_at_the_next_pass	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_away_move.py::test_a_task_with_no_question_in_its_session_reads_no_mac	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_away_move.py::test_one_pass_sends_one_message_for_each_task_that_waits_in_a_talk	removed: a detail of the move of a talk's questions to the Inbox, no topic
-tests/unit/addons/outside/test_away_move.py::test_ten_minutes_with_no_input_move_the_page_s_questions_and_close_the_page	kept: topic 6, a talk's questions move once to the Inbox when the Mac is idle
+tests/unit/addons/outside/test_away_move.py::test_ten_minutes_with_no_input_move_the_page_s_questions_and_close_the_page	kept: topic 6, A question of a task has one place, and the moment decides it. In a talk he is in: one simple question is a line in the terminal of that session, and several questions with context, or the criteria for his yes, are one Plannotator page over that session. In each other case it is the task's thread in the Inbox. A talk's open questions move there once when the Mac the task runs on is idle and no other Mac shows its session, and nothing moves back (a talk's questions move once to the Inbox when the Mac is idle)
 tests/unit/addons/outside/test_away_move.py::test_the_look_shows_a_move_the_inbox_does_not_take	removed: a detail of the move of a talk's questions to the Inbox, no topic
 tests/unit/addons/outside/test_cast.py::test_an_install_with_no_cast_templates_asks_the_owner_to_install_lem_again	removed: a detail of the cast of personas, no topic
 tests/unit/addons/outside/test_cast.py::test_checkout_uses_its_own_people_and_profile	removed: a detail of the cast of personas, no topic
@@ -150,10 +150,10 @@ tests/unit/cli/test_tree.py::test_the_command_lem_runs_the_tree_from_its_entry	r
 tests/unit/cli/test_tree.py::test_the_default_verb_takes_a_first_word_that_names_no_verb	removed: a detail of the command tree, no topic
 tests/unit/cli/test_tree.py::test_the_tree_is_the_one_tree_json_holds	removed: a detail of the command tree, no topic
 tests/unit/cli/test_tree.py::test_the_verbs_of_the_question_page_of_lem_ask_are_gone	removed: a detail of the command tree, no topic
-tests/unit/cli/test_tree.py::test_the_version_check_lets_help_version_and_doctor_through_past_repo	kept: topic 6, when the app and the plugin differ, Lem stops with one line that names the one behind
+tests/unit/cli/test_tree.py::test_the_version_check_lets_help_version_and_doctor_through_past_repo	kept: topic 6, The app ships as a Homebrew program from his own tap, built with uv from the release's lock file, and the plugin keeps its own update (when the app and the plugin differ, Lem stops with one line that names the one behind)
 tests/unit/core/test_landing_own_cases.py::test_a_case_file_is_one_pytest_collects_and_the_checkout_holds	removed: a detail of the slow case files of a landing, no topic
-tests/unit/core/test_landing_own_cases.py::test_a_changed_case_file_of_a_slow_level_runs_that_file_and_no_other_of_it	kept: topic 6, a landing runs the task's own journey and browser case files
-tests/unit/core/test_landing_own_cases.py::test_a_diff_that_changes_no_slow_case_file_runs_the_six_fast_levels_only	kept: topic 6, a landing runs the fast levels
+tests/unit/core/test_landing_own_cases.py::test_a_changed_case_file_of_a_slow_level_runs_that_file_and_no_other_of_it	kept: topic 6, A landing runs the fast levels and the task's own journey and browser case files; the full level runs on `main` each night, on his Mac, and he gets its last line (the task's own journey and browser case files)
+tests/unit/core/test_landing_own_cases.py::test_a_diff_that_changes_no_slow_case_file_runs_the_six_fast_levels_only	kept: topic 6, A landing runs the fast levels and the task's own journey and browser case files; the full level runs on `main` each night, on his Mac, and he gets its last line (the fast levels only, when no slow case file changes)
 tests/unit/core/test_landing_own_cases.py::test_a_diff_the_landing_cannot_read_runs_the_fast_levels_and_says_what_repairs_it	removed: a detail of the slow case files of a landing, no topic
 tests/unit/core/test_landing_own_cases.py::test_a_landing_of_the_app_and_a_fixture_runs_the_fast_levels_and_no_slow_case	removed: a detail of the slow case files of a landing, no topic
 tests/unit/core/test_landing_own_cases.py::test_a_landing_runs_the_tasks_own_journey_case_file_and_no_other_slow_case	removed: a detail of the slow case files of a landing, no topic
@@ -188,12 +188,12 @@ tests/unit/settings/doctor/test_browser.py::test_no_browser_is_a_missing_require
 tests/unit/settings/doctor/test_browser.py::test_the_cache_that_playwrights_variable_names_is_read	removed: a row of the doctor for the browser, no topic
 tests/unit/settings/doctor/test_browser.py::test_the_newest_chromium_of_playwrights_cache_passes_with_no_app	removed: a row of the doctor for the browser, no topic
 tests/unit/settings/doctor/test_command.py::test_a_machine_with_what_lem_requires_passes_with_every_row	removed: a detail of the doctor's command, no topic
-tests/unit/settings/doctor/test_command.py::test_doctor_refuses_an_installed_mailbox_with_no_waiter	kept: topic 6, the mailbox chat is required
+tests/unit/settings/doctor/test_command.py::test_doctor_refuses_an_installed_mailbox_with_no_waiter	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (the mailbox chat)
 tests/unit/settings/doctor/test_command.py::test_lem_doctor_help_prints_its_usage_and_a_word_more_is_a_wrong_call	removed: a detail of the doctor's command, no topic
 tests/unit/settings/doctor/test_command.py::test_the_leaf_loads_no_heavy_library_and_no_other_noun	removed: a detail of the doctor's command, no topic
 tests/unit/settings/doctor/test_command.py::test_the_rows_name_the_commands_of_this_lem	removed: a detail of the doctor's command, no topic
 tests/unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git	kept: guard of history.md
-tests/unit/settings/doctor/test_explainer.py::test_criterion_8_the_explainer_in_no_folder_is_a_missing_required_row_with_one_line	kept: topic 6, the skill plannotator-visual-explainer is required
+tests/unit/settings/doctor/test_explainer.py::test_criterion_8_the_explainer_in_no_folder_is_a_missing_required_row_with_one_line	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (the skill plannotator-visual-explainer)
 tests/unit/settings/doctor/test_explainer.py::test_the_explainer_counts_in_a_plugin_that_is_on_and_not_in_one_that_is_off	removed: where the doctor finds the explainer's skill, no topic
 tests/unit/settings/doctor/test_explainer.py::test_the_explainer_counts_in_claude_codes_own_folder_and_follows_claude_config_dir	removed: where the doctor finds the explainer's skill, no topic
 tests/unit/settings/doctor/test_explainer.py::test_the_explainer_counts_in_the_repositorys_own_skills_folder	removed: where the doctor finds the explainer's skill, no topic
@@ -207,22 +207,22 @@ tests/unit/settings/doctor/test_tools.py::test_a_row_that_a_recipe_installs_name
 tests/unit/settings/doctor/test_tools.py::test_a_skill_counts_in_a_plugin_of_its_name_or_carried_by_a_plugin_of_another	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_a_skill_counts_in_a_skills_folder_of_the_user_or_of_the_repository	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_a_tasks_worktree_finds_the_projects_own_builder_in_the_main_checkout	kept: guard of history.md
-tests/unit/settings/doctor/test_tools.py::test_agterm_without_its_skill_fails_and_says_outside_a_session	kept: topic 6, agterm is required
+tests/unit/settings/doctor/test_tools.py::test_agterm_without_its_skill_fails_and_says_outside_a_session	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (agterm)
 tests/unit/settings/doctor/test_tools.py::test_an_installed_cronn_that_does_not_answer_is_not_running	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_claude_code_without_the_builder_fails_and_a_builder_file_in_the_home_is_not_lems	kept: guard of history.md
 tests/unit/settings/doctor/test_tools.py::test_codex_has_no_row_for_a_persona_agent_since_the_panel_runs_codex_exec	removed: a row of the doctor or where it finds a program, no topic
-tests/unit/settings/doctor/test_tools.py::test_criterion_10_no_row_for_agdoc_nor_the_task_picker_on_a_machine_that_has_both	kept: topic 6, agdoc goes from the required tools
-tests/unit/settings/doctor/test_tools.py::test_cronn_is_optional_for_the_night_and_the_retro_and_names_its_formula	kept: topic 6, cronn is optional
+tests/unit/settings/doctor/test_tools.py::test_criterion_10_no_row_for_agdoc_nor_the_task_picker_on_a_machine_that_has_both	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (agdoc goes)
+tests/unit/settings/doctor/test_tools.py::test_cronn_is_optional_for_the_night_and_the_retro_and_names_its_formula	kept: topic 6, cronn is optional, and Codex is highly recommended (cronn)
 tests/unit/settings/doctor/test_tools.py::test_gh_is_required_found_not_signed_in_or_signed_in	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_on_a_bare_machine_one_line_installs_the_formulas_and_one_the_casks	removed: a row of the doctor or where it finds a program, no topic
-tests/unit/settings/doctor/test_tools.py::test_plannotator_tui_is_recommended_with_its_guide	kept: topic 6, plannotator-tui is recommended
-tests/unit/settings/doctor/test_tools.py::test_the_backlog_is_required_with_a_guide_and_webrev_has_no_row	kept: topic 6, /backlog is a required recipe and /webrev is neither required nor recommended
+tests/unit/settings/doctor/test_tools.py::test_plannotator_tui_is_recommended_with_its_guide	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (plannotator-tui is recommended)
+tests/unit/settings/doctor/test_tools.py::test_the_backlog_is_required_with_a_guide_and_webrev_has_no_row	kept: topic 6, Three more commands are no commands of his, and one recipe of the agterm cookbook becomes required (/backlog is a required recipe, and /webrev is neither required nor recommended)
 tests/unit/settings/doctor/test_tools.py::test_the_brew_lines_name_only_the_absent_programs_and_never_optional_cronn	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_the_builder_comes_from_lems_plugin_for_the_user_or_this_repository	removed: the same break as tests/unit/settings/doctor/test_tools.py::test_claude_code_without_the_builder_fails_and_a_builder_file_in_the_home_is_not_lems
 tests/unit/settings/doctor/test_tools.py::test_the_python_row_names_the_apps_own_interpreter	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_the_review_tool_alone_is_not_enough_and_no_agterm_skill_row_without_agterm	removed: a row of the doctor or where it finds a program, no topic
-tests/unit/settings/doctor/test_tools.py::test_the_review_tool_comes_before_the_pull_request_and_without_it_the_check_fails	kept: topic 6, revmux is required
-tests/unit/settings/doctor/test_tools.py::test_with_no_codex_its_row_is_highly_recommended	kept: topic 6, Codex is highly recommended
+tests/unit/settings/doctor/test_tools.py::test_the_review_tool_comes_before_the_pull_request_and_without_it_the_check_fails	kept: topic 6, agterm, the mailbox chat, revmux, Plannotator, with its Inbox, and the skill plannotator-visual-explainer are required (revmux)
+tests/unit/settings/doctor/test_tools.py::test_with_no_codex_its_row_is_highly_recommended	kept: topic 6, cronn is optional, and Codex is highly recommended (Codex)
 tests/unit/settings/doctor/test_tools.py::test_without_claude_code_the_check_fails_and_there_is_no_builder_row	removed: a row of the doctor or where it finds a program, no topic
 tests/unit/settings/doctor/test_tools.py::test_without_git_the_check_fails_and_still_gives_every_other_row	removed: the same break as tests/unit/settings/doctor/test_command.py::test_without_git_the_check_exits_1_with_its_rows_and_the_refusal_that_names_git
 tests/unit/settings/test_init.py::test_init_over_another_tools_cast_links_and_moves_nothing	kept: topic 4, init moves no file of another tool's
@@ -274,7 +274,7 @@ tests/unit/settings/test_load.py::test_with_no_file_every_value_is_lems_default	
 tests/unit/settings/test_own_explainer.py::test_criterion_9_an_old_line_still_loads	kept: two-release rule, a record in the form the release before writes
 tests/unit/settings/test_own_explainer.py::test_criterion_9_doctor_names_the_local_line_by_its_own_file	removed: the doctor's row or the refusal of branch.explainer, no topic
 tests/unit/settings/test_own_explainer.py::test_criterion_9_doctor_says_the_home_line_is_ignored_and_can_be_removed	removed: the doctor's row or the refusal of branch.explainer, no topic
-tests/unit/settings/test_own_explainer.py::test_criterion_9_the_old_line_does_nothing_a_merge_of_his_still_owes_its_page	kept: topic 6, an explainer page at each pull request
+tests/unit/settings/test_own_explainer.py::test_criterion_9_the_old_line_does_nothing_a_merge_of_his_still_owes_its_page	kept: topic 6, A page that needs his read is a short, beautiful explainer with charts, made with plannotator-visual-explainer at each approval and each pull request, and kept in the task with its Markdown for agents inside (a page at each pull request, whatever an old setting says)
 tests/unit/settings/test_own_explainer.py::test_his_own_file_takes_only_false	removed: the doctor's row or the refusal of branch.explainer, no topic
 tests/unit/settings/test_own_explainer.py::test_no_line_says_nothing_in_the_doctor	removed: the doctor's row or the refusal of branch.explainer, no topic
 tests/unit/settings/test_own_explainer.py::test_off_beside_his_land_keeps_both	removed: the same break as tests/unit/settings/test_own_explainer.py::test_criterion_9_an_old_line_still_loads

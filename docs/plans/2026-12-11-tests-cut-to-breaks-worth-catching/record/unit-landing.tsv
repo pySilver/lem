@@ -35,7 +35,7 @@ tests/unit/landing/test_carry.py::test_a_carried_call_on_a_moved_base_holds_the_
 tests/unit/landing/test_carry.py::test_a_carry_holds_only_on_its_base_its_tip_and_for_the_review_it_judged	kept: topic 1, a carry holds only on its base, its tip and its review
 tests/unit/landing/test_carry.py::test_a_carry_of_lem_0_4_25_of_a_read_on_a_base_that_did_not_move_gives_its_why	removed: a carry of Lem 0.4.25, older than the release before, no topic
 tests/unit/landing/test_carry.py::test_a_carry_of_lem_0_4_25_of_a_safe_call_and_a_carry_of_it_give_no_reason	removed: a carry of Lem 0.4.25, older than the release before, no topic
-tests/unit/landing/test_carry.py::test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict	kept: topic 6, the approval stands through a moved base and a conflict
+tests/unit/landing/test_carry.py::test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict	kept: topic 6, The approval stands through a moved base and a conflict, and before an approved task merges on a moved base the checks run on the task rebased onto that base, in a run that keeps the front of the merge line until it ends, one approved task at a time in the order of the approvals (a clean conflict carries his approval with no verdict of the merge agent)
 tests/unit/landing/test_carry.py::test_a_clean_read_of_a_resolution_carries_the_merge_read_and_the_owners_merge	removed: the same break as tests/unit/landing/test_carry.py::test_a_clean_conflict_can_carry_owner_approval_without_a_merge_agent_verdict
 tests/unit/landing/test_carry.py::test_a_finding_in_the_resolution_stops_merge_review_carry	kept: topic 7, a finding in a resolution stops the carry of a merge read
 tests/unit/landing/test_carry.py::test_a_left_out_commit_is_named_when_git_gives_no_path	removed: the words of a commit left out, no topic
@@ -125,13 +125,13 @@ tests/unit/landing/test_merge_fold.py::test_a_later_decision_takes_the_place_of_
 tests/unit/landing/test_merge_fold.py::test_a_none_inside_an_earlier_decisions_story_stays	removed: where a decision goes in the fold's text, no topic
 tests/unit/landing/test_places.py::test_a_child_is_inside_a_held_place_of_its_parent_and_of_no_other	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_child_with_close_fds_and_a_worker_two_levels_down_hold_no_second_place	removed: a detail of the counted places, no topic
-tests/unit/landing/test_places.py::test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on	kept: topic 6, a killed holder frees its place
+tests/unit/landing/test_places.py::test_a_killed_holder_frees_its_place_at_once_and_its_test_runs_on	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (a killed holder frees its place at once)
 tests/unit/landing/test_places.py::test_a_landings_serial_command_runs_in_the_landings_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_lem_serial_and_a_lem_fence_inside_each_other_hold_one_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_take_counts_the_test_runs_of_the_repository_that_hold_no_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_a_test_run_is_behind_no_landing_that_waits_longer_for_its_place	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_each_line_holds_the_count_in_force_at_its_moment	removed: a detail of the counted places, no topic
-tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends	kept: topic 6, a counted place decides when a test run starts
+tests/unit/landing/test_places.py::test_three_runs_with_two_places_start_two_and_the_third_when_one_ends	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (two places start two runs, and the third when one ends)
 tests/unit/landing/test_places.py::test_two_test_runs_start_while_two_landings_run_and_a_third_says_why_it_waits	removed: a detail of the counted places, no topic
 tests/unit/landing/test_places.py::test_with_no_count_a_run_takes_no_place_and_writes_no_line	removed: a detail of the counted places, no topic
 tests/unit/landing/test_proof_why.py::test_the_review_s_why_stands_under_the_test_it_judged	kept: topic 8, the review's verdict on each proof stands under its test
@@ -222,7 +222,7 @@ tests/unit/landing/test_review_stop.py::test_a_hold_that_comes_first_with_the_st
 tests/unit/landing/test_review_stop.py::test_a_move_that_cleared_the_hold_leaves_the_stop_and_next_names_lem_land_stop	removed: the holds and the lines beside the review's stop, no topic
 tests/unit/landing/test_review_stop.py::test_a_planned_task_under_the_stop_with_no_hold_takes_its_hold_and_his_answer	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop.py::test_a_start_over_keeps_the_owners_answers	kept: topic 5, a start-over keeps his answers on the record
-tests/unit/landing/test_review_stop.py::test_an_answer_of_the_owner_on_its_round_lifts_the_stop_and_the_next_round_stops_again	kept: topic 6, after his answer the next round with a must-fix stops again
+tests/unit/landing/test_review_stop.py::test_an_answer_of_the_owner_on_its_round_lifts_the_stop_and_the_next_round_stops_again	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (after his answer, the next round with a must-fix stops again)
 tests/unit/landing/test_review_stop.py::test_another_hold_first_names_its_own_way_on_and_never_lem_land_stop	removed: the holds and the lines beside the review's stop, no topic
 tests/unit/landing/test_review_stop.py::test_another_hold_with_the_stop_keeps_its_own_way_on	removed: the holds and the lines beside the review's stop, no topic
 tests/unit/landing/test_review_stop.py::test_criterion_11_a_landing_the_release_before_wrote_keeps_its_count_of_rounds	kept: two-release rule, a record of Lem 0.4.27
@@ -230,11 +230,11 @@ tests/unit/landing/test_review_stop.py::test_criterion_11_an_open_request_whose_
 tests/unit/landing/test_review_stop.py::test_criterion_11_the_release_before_reads_past_the_answers_and_finds_each_old_key	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop.py::test_criterion_11_the_stops_hold_is_a_hold_the_release_before_reads	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop.py::test_criterion_1_the_record_of_the_third_round_puts_the_hold_in_its_own_write	removed: the hold in the record's own write, no topic
-tests/unit/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_across_a_start_over	kept: topic 6, the third round in a row with a must-fix stops the task
-tests/unit/landing/test_review_stop.py::test_criterion_2_a_round_with_no_must_fix_ends_the_run	kept: topic 6, a round with no must-fix ends the run of rounds
+tests/unit/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_across_a_start_over	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (across a start-over)
+tests/unit/landing/test_review_stop.py::test_criterion_2_a_round_with_no_must_fix_ends_the_run	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (a round with no must-fix ends the run of rounds)
 tests/unit/landing/test_review_stop.py::test_criterion_2_every_round_counts_across_landings_in_the_order_of_their_time	removed: the same break as tests/unit/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_across_a_start_over
-tests/unit/landing/test_review_stop.py::test_criterion_3_a_silent_attempt_neither_counts_nor_ends_the_run	kept: topic 6, a silent attempt does not end the run of rounds
-tests/unit/landing/test_review_stop.py::test_criterion_4_the_stop_holds_with_his_standing_merge_and_in_a_task_that_goes_alone	kept: topic 6, the stop holds in an autonomous task and over his standing merge
+tests/unit/landing/test_review_stop.py::test_criterion_3_a_silent_attempt_neither_counts_nor_ends_the_run	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (a silent attempt neither counts nor ends the run of rounds)
+tests/unit/landing/test_review_stop.py::test_criterion_4_the_stop_holds_with_his_standing_merge_and_in_a_task_that_goes_alone	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (also in an autonomous task and over his standing merge)
 tests/unit/landing/test_review_stop.py::test_every_move_into_a_build_meets_the_stop_with_no_hold_in_the_one_write	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop.py::test_his_answer_to_the_stop_keeps_the_plans_wait_for_his_build	removed: the holds and the lines beside the review's stop, no topic
 tests/unit/landing/test_review_stop.py::test_lem_land_stop_leaves_another_hold_first	removed: the holds and the lines beside the review's stop, no topic
@@ -248,7 +248,7 @@ tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_after_an_upda
 tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_on_a_planned_task_refuses_its_build	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_on_a_queued_task_refuses_its_move_out_of_the_queue	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop.py::test_the_stop_with_no_hold_on_a_queued_task_refuses_the_owners_start	kept: two-release rule, a record of Lem 0.4.27
-tests/unit/landing/test_review_stop.py::test_the_stops_hold_refuses_every_move_but_a_drop	kept: topic 6, the stop's hold refuses every move but a drop
+tests/unit/landing/test_review_stop.py::test_the_stops_hold_refuses_every_move_but_a_drop	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (the stop's hold refuses every move but a drop)
 tests/unit/landing/test_review_stop_front.py::test_an_approval_the_reviews_stop_waits_on_with_no_hold_leaves_the_front	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop_proof.py::test_a_clean_round_ends_the_run_across_a_start_over	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_review_stop_proof.py::test_a_silent_attempt_neither_counts_nor_ends_the_run	kept: two-release rule, a record of Lem 0.4.27
@@ -261,7 +261,7 @@ tests/unit/landing/test_review_stop_retry.py::test_a_confirmed_merge_can_still_r
 tests/unit/landing/test_review_stop_retry.py::test_a_new_call_without_an_intent_also_needs_the_stop_answer	kept: topic 9, a new merge call at the stop needs his answer
 tests/unit/landing/test_review_stop_retry.py::test_a_retry_after_the_stop_answer_clears_the_intent_for_a_new_proposal	removed: the intent cleared after his answer, no topic
 tests/unit/landing/test_review_stop_retry.py::test_an_explicit_retry_before_the_stop_answer_keeps_the_old_intent	kept: topic 2, his retry covers only the intent on record
-tests/unit/landing/test_review_stop_retry.py::test_an_unknown_merge_result_does_not_hide_the_review_stop	kept: topic 6, an unknown merge result does not hide the review's stop
+tests/unit/landing/test_review_stop_retry.py::test_an_unknown_merge_result_does_not_hide_the_review_stop	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (an unknown merge result does not hide the stop)
 tests/unit/landing/test_short_body.py::test_criterion_10_a_body_of_0_4_26_keeps_the_rule_of_its_heading_until_its_next_proposal	removed: a body of Lem 0.4.26, older than the release before, no topic
 tests/unit/landing/test_short_body.py::test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_with_its_story	removed: the same break as tests/unit/landing/test_merge_fold.py::test_a_later_decision_takes_the_place_of_the_folds_own_none
 tests/unit/landing/test_short_body.py::test_criterion_5_a_not_green_body_opens_with_the_decision_then_results_then_explainers	removed: the layout of the pull request's short body, no topic
@@ -281,7 +281,7 @@ tests/unit/landing/test_spacing.py::test_a_landings_start_writes_its_moment_also
 tests/unit/landing/test_spacing.py::test_a_test_run_starts_with_no_gap_and_spaces_no_landing	removed: a detail of the spacing of the landings' starts, no topic
 tests/unit/landing/test_spacing.py::test_a_turn_with_other_seconds_is_the_same_wait_and_after_another_start_a_new_one	removed: a detail of the spacing of the landings' starts, no topic
 tests/unit/landing/test_spacing.py::test_a_wait_for_the_turn_is_told_on_the_board_and_reads_in_the_release_before	kept: two-release rule, a record of Lem 0.4.27
-tests/unit/landing/test_spacing.py::test_three_landings_that_wait_at_a_load_of_4_start_a_minute_apart	kept: topic 6, landings start a minute apart with load.start above 0
+tests/unit/landing/test_spacing.py::test_three_landings_that_wait_at_a_load_of_4_start_a_minute_apart	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (landings start a minute apart with load.start above 0)
 tests/unit/landing/test_start.py::test_a_branch_that_brings_the_first_checks_can_start	removed: a branch that brings the first checks starts, no topic
 tests/unit/landing/test_start.py::test_a_changed_test_of_the_criteria_or_definition_of_the_checks_names_it	removed: the line that names what started a round, no topic
 tests/unit/landing/test_start.py::test_a_moved_base_alone_says_the_base_moved_and_a_conflict_keeps_its_line	removed: the line that names what started a round, no topic
@@ -303,7 +303,7 @@ tests/unit/landing/test_start.py::test_the_close_of_a_gap_names_the_gap_also_on_
 tests/unit/landing/test_start.py::test_the_owners_careful_word_and_a_conflict_come_before_a_gap	removed: the line that names what started a round, no topic
 tests/unit/landing/test_start.py::test_the_start_holds_while_its_round_started_and_the_worktree_lands	removed: the start while its round runs, no topic
 tests/unit/landing/test_start.py::test_with_no_command_of_the_checks_start_blocks_the_task_and_then_takes_it_back	kept: topic 1, a project with no command of the checks starts no landing
-tests/unit/landing/test_start_conflict.py::test_the_conflict_wake_waits_for_the_review_stop_even_before_a_hold	kept: topic 6, the review's stop holds a conflict's wake until he answers
+tests/unit/landing/test_start_conflict.py::test_the_conflict_wake_waits_for_the_review_stop_even_before_a_hold	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (the stop holds a conflict's wake until he answers)
 tests/unit/landing/test_stop_answer.py::test_a_clean_rebase_of_an_archived_review_still_needs_its_fix	kept: topic 1, a must-fix stays over a clean rebase
 tests/unit/landing/test_stop_answer.py::test_a_gap_round_after_his_repair_still_counts_from_the_newer_of_the_two	removed: the lines and holds around his answer at the stop, no topic
 tests/unit/landing/test_stop_answer.py::test_a_repair_with_the_hold_cleared_by_a_move_still_answers_the_rule	removed: the lines and holds around his answer at the stop, no topic
@@ -313,9 +313,9 @@ tests/unit/landing/test_stop_answer.py::test_an_answer_to_a_task_that_ended_is_n
 tests/unit/landing/test_stop_answer.py::test_an_answer_to_an_older_round_is_stale_and_answers_nothing	kept: topic 9, an answer to an older round answers nothing
 tests/unit/landing/test_stop_answer.py::test_an_open_request_the_release_before_proposed_gets_a_new_round_after_repair	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_stop_answer.py::test_any_answer_while_no_stop_holds_is_refused	kept: topic 9, an answer while no stop holds is refused
-tests/unit/landing/test_stop_answer.py::test_criterion_6_a_must_fix_in_the_round_after_repair_stops_the_task_again	kept: topic 6, a must-fix after his repair stops the task again
-tests/unit/landing/test_stop_answer.py::test_criterion_6_repair_gives_one_more_round_past_the_limit_of_two_in_a_landing	kept: topic 6, his repair gives one more round past the limit of two
-tests/unit/landing/test_stop_answer.py::test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix	kept: topic 6, his repair answer lifts the stop for one more round
+tests/unit/landing/test_stop_answer.py::test_criterion_6_a_must_fix_in_the_round_after_repair_stops_the_task_again	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (a must-fix after his repair stops the task again)
+tests/unit/landing/test_stop_answer.py::test_criterion_6_repair_gives_one_more_round_past_the_limit_of_two_in_a_landing	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his repair gives one more round past the limit of two)
+tests/unit/landing/test_stop_answer.py::test_criterion_6_repair_keeps_the_answer_lifts_the_hold_and_names_the_fix	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his repair answer lifts the stop for one more round)
 tests/unit/landing/test_stop_answer.py::test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open	kept: topic 2, a drop at the stop leaves his pull request open
 tests/unit/landing/test_stop_answer.py::test_criterion_9_drop_of_a_task_with_no_pull_request_says_so	removed: the lines and holds around his answer at the stop, no topic
 tests/unit/landing/test_stop_answer.py::test_design_choice_7_a_reviewer_silent_twice_after_repair_sends_it_on_not_reviewed	removed: the lines and holds around his answer at the stop, no topic
@@ -331,7 +331,7 @@ tests/unit/landing/test_stop_list.py::test_a_decision_after_his_answer_is_not_on
 tests/unit/landing/test_stop_list.py::test_a_later_write_of_the_round_s_hold_keeps_the_first_list	removed: a later write keeps the first list, no topic
 tests/unit/landing/test_stop_list.py::test_an_answer_with_no_list_approves_the_must_fix_only	kept: topic 7, an answer with no list approves the must-fix only
 tests/unit/landing/test_stop_list.py::test_an_approval_of_the_old_form_with_no_count_is_judged_by_its_moment	kept: two-release rule, a record of Lem 0.4.27
-tests/unit/landing/test_stop_list.py::test_criterion_1_his_merge_answer_merges_an_autonomous_task_with_no_second_question	kept: topic 6, his Merge at the stop merges an autonomous task in his name
+tests/unit/landing/test_stop_list.py::test_criterion_1_his_merge_answer_merges_an_autonomous_task_with_no_second_question	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his merge with the findings filed merges an autonomous task in his name)
 tests/unit/landing/test_stop_list.py::test_criterion_1_the_write_of_the_round_that_stops_keeps_every_reason_with_its_key	kept: topic 7, the stop keeps every reason with its key for his answer
 tests/unit/landing/test_stop_list.py::test_decision_7_the_list_gives_the_fast_reason_of_a_settings_edit_the_proposal_s_key	removed: the key of a settings edit's reason, no topic
 tests/unit/landing/test_stop_list.py::test_his_word_logged_in_the_second_of_lem_s_mark_holds_his_approval	removed: his word in the same second as Lem's mark, no topic
@@ -346,7 +346,7 @@ tests/unit/landing/test_stop_merge.py::test_a_pull_request_somebody_else_opened_
 tests/unit/landing/test_stop_merge.py::test_a_worktree_off_the_task_branch_cannot_file_or_push	kept: topic 2, a worktree off the task's branch is never pushed
 tests/unit/landing/test_stop_merge.py::test_criterion_11_the_release_before_reads_past_a_merge_answer_and_finds_each_old_key	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_stop_merge.py::test_criterion_7_each_item_is_in_the_item_format_with_worth_later_and_where_it_was_found	removed: the items, the retries and the words of his Merge at the stop, no topic
-tests/unit/landing/test_stop_merge.py::test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_the_answer	kept: topic 6, his Merge files each open must-fix as an item before the answer
+tests/unit/landing/test_stop_merge.py::test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_the_answer	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his merge files each open must-fix as an item before the answer)
 tests/unit/landing/test_stop_merge.py::test_criterion_7_the_proposal_of_the_pushed_tip_gets_his_approval_from_the_answer	removed: the same break as tests/unit/landing/test_stop_list.py::test_criterion_1_his_merge_answer_merges_an_autonomous_task_with_no_second_question
 tests/unit/landing/test_stop_merge.py::test_criterion_7_the_review_holds_not_green_and_the_proposal_is_due	kept: topic 1, a merge with the findings filed is not green
 tests/unit/landing/test_stop_merge.py::test_criterion_8_a_refused_push_keeps_no_answer_and_writes_the_hold_again	kept: topic 7, a refused push keeps no answer
@@ -384,16 +384,16 @@ tests/unit/landing/test_stop_report.py::test_repair_names_the_stopped_rounds_rep
 tests/unit/landing/test_test_run_limit.py::test_a_fence_inside_a_held_place_runs_past_the_limit	removed: a detail of the time limit of a test run, no topic
 tests/unit/landing/test_test_run_limit.py::test_a_fence_past_its_limit_says_so_and_exits_with_124	removed: the same break as tests/unit/landing/test_test_run_limit.py::test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place
 tests/unit/landing/test_test_run_limit.py::test_a_fence_past_its_limit_stops_the_worker_of_a_serial_inside_it	removed: a detail of the time limit of a test run, no topic
-tests/unit/landing/test_test_run_limit.py::test_a_landings_serial_step_runs_past_the_limit_with_no_places	kept: topic 6, a run inside Lem's own checks has no limit of its own
+tests/unit/landing/test_test_run_limit.py::test_a_landings_serial_step_runs_past_the_limit_with_no_places	kept: topic 6, A test run that an agent starts gets a time limit of 30 minutes, "as a test level", then it ends, counts as failed and frees its place (a run inside Lem's own checks has no limit of its own)
 tests/unit/landing/test_test_run_limit.py::test_a_queued_task_waits_behind_hung_runs_no_longer_than_their_limit	removed: a detail of the time limit of a test run, no topic
-tests/unit/landing/test_test_run_limit.py::test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place	kept: topic 6, a test run past its limit stops every process and frees its place
+tests/unit/landing/test_test_run_limit.py::test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place	kept: topic 6, A test run that an agent starts gets a time limit of 30 minutes, "as a test level", then it ends, counts as failed and frees its place (the run stops every process and frees its place)
 tests/unit/landing/test_test_run_limit.py::test_a_serial_past_its_limit_says_so_with_its_name_and_exits_with_124	removed: a detail of the time limit of a test run, no topic
 tests/unit/landing/test_two_counts.py::test_a_landing_waits_for_a_landings_place_while_the_test_runs_hold_theirs	removed: the same break as tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places
 tests/unit/landing/test_two_counts.py::test_a_lend_and_return_read_in_the_release_before_as_a_free_and_take	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_queue_file_and_a_log_line_of_the_release_before_read_in_this_one	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_queue_file_of_either_kind_reads_in_the_release_before_with_each_key	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_test_run_behind_a_queued_landing_with_both_test_places_held_waits_behind_no_run	removed: a detail of the two counts of places, no topic
-tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places	kept: topic 6, the test runs have a count of their own beside the landings'
+tests/unit/landing/test_two_counts.py::test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places	kept: topic 6, Landings run in parallel, and a counted place decides when checks and a task's test runs start, with the load as a second condition (the test runs have a count of their own beside the landings')
 tests/unit/landing/test_two_counts.py::test_a_test_runs_place_is_out_of_the_sight_of_the_release_before	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_two_counts.py::test_a_wait_for_a_place_after_the_count_went_down_names_both_numbers	removed: a detail of the two counts of places, no topic
 tests/unit/landing/test_two_counts.py::test_each_take_and_free_of_either_kind_reads_in_the_release_before_with_each_key	kept: two-release rule, a record of Lem 0.4.27

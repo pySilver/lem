@@ -1,9 +1,9 @@
 tests/unit/asks/test_explainer_asks.py::test_an_ask_of_the_release_before_reads_with_no_explainer_and_keeps_its_keys	kept: two-release rule, a record in the form the release before writes
-tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_change_whose_criterion_holds_a_picture_is_stopped_without_its_explainer	kept: topic 6, a page for criteria a person sees shows its sketch
+tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_change_whose_criterion_holds_a_picture_is_stopped_without_its_explainer	kept: topic 6, A page that asks his yes to the criteria of an outcome a person sees shows a sketch of it with made-up data, marked as a sketch, two when the layout is still open, and a sketch is never evidence of the change (a page for criteria a person sees comes with its sketch)
 tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_line_needs_no_explainer	removed: a detail of a page's explainer, no topic
 tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_page_in_the_inbox_with_no_explainer_is_stopped_before_its_send	removed: a detail of a page's explainer, no topic
 tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_page_whose_explainer_is_gone_does_not_open	removed: a detail of a page's explainer, no topic
-tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_page_with_no_explainer_is_stopped_and_nothing_stays	kept: topic 6, a page that needs his read comes with its explainer
+tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_page_with_no_explainer_is_stopped_and_nothing_stays	kept: topic 6, A page that needs his read is a short, beautiful explainer with charts, made with plannotator-visual-explainer at each approval and each pull request, and kept in the task with its Markdown for agents inside (a page that needs his read comes with its explainer)
 tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_task_without_the_owner_is_refused_before_its_explainer	removed: a detail of a page's explainer, no topic
 tests/unit/asks/test_explainer_asks.py::test_criterion_1_an_explainer_whose_file_is_not_there_is_stopped	removed: a detail of a page's explainer, no topic
 tests/unit/asks/test_explainer_asks.py::test_criterion_1_the_interviews_page_carries_its_explainer_and_opens	removed: a detail of a page's explainer, no topic
@@ -19,7 +19,7 @@ tests/unit/asks/test_fold_charts.py::test_a_text_with_no_chart_in_a_fold_stays_a
 tests/unit/asks/test_fold_charts.py::test_an_indented_chart_leaves_its_fold_at_the_top_level	removed: where a fold's charts go, no topic
 tests/unit/asks/test_fold_charts.py::test_criterion_11_the_charts_of_two_folds_go_before_the_first_fold_in_their_order	removed: where a fold's charts go, no topic
 tests/unit/asks/test_moved_ask.py::test_a_failed_send_leaves_the_questions_in_the_session_until_the_next_send	removed: a detail of a moved ask, no topic
-tests/unit/asks/test_moved_ask.py::test_a_move_puts_the_open_questions_of_the_page_in_one_message_and_closes_the_page	kept: topic 6, a question of a task has one place
+tests/unit/asks/test_moved_ask.py::test_a_move_puts_the_open_questions_of_the_page_in_one_message_and_closes_the_page	kept: topic 6, A question of a task has one place, and the moment decides it. In a talk he is in: one simple question is a line in the terminal of that session, and several questions with context, or the criteria for his yes, are one Plannotator page over that session. In each other case it is the task's thread in the Inbox. A talk's open questions move there once when the Mac the task runs on is idle and no other Mac shows its session, and nothing moves back (the page's open questions move in one message and the page closes)
 tests/unit/asks/test_moved_ask.py::test_a_moved_ask_of_the_criteria_and_a_question_takes_each_answer_by_its_own_rule	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_ask.py::test_a_moved_ask_withdrawn_after_a_lost_receipt_withdraws_its_message	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_ask.py::test_a_moved_ask_withdrawn_unsent_moves_nothing_at_the_receipt_of_its_send_again	removed: a detail of a moved ask, no topic
@@ -27,7 +27,7 @@ tests/unit/asks/test_moved_ask.py::test_a_page_decision_printed_before_the_move_
 tests/unit/asks/test_moved_ask.py::test_a_question_answered_before_the_move_stays_out_of_the_message	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_ask.py::test_a_receipt_with_too_few_keys_moves_nothing_and_withdraws_the_message	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_ask.py::test_after_the_move_the_question_waits_in_the_inbox_and_nothing_moves_back	removed: a detail of a moved ask, no topic
-tests/unit/asks/test_moved_ask.py::test_an_answer_typed_between_the_freeze_and_the_receipt_withdraws_its_inbox_question	kept: topic 6, his typed answer withdraws the Inbox question
+tests/unit/asks/test_moved_ask.py::test_an_answer_typed_between_the_freeze_and_the_receipt_withdraws_its_inbox_question	kept: topic 6, A question of a task has one place, and the moment decides it. In a talk he is in: one simple question is a line in the terminal of that session, and several questions with context, or the criteria for his yes, are one Plannotator page over that session. In each other case it is the task's thread in the Inbox. A talk's open questions move there once when the Mac the task runs on is idle and no other Mac shows its session, and nothing moves back (his typed answer withdraws the Inbox question)
 tests/unit/asks/test_moved_ask.py::test_an_ask_of_the_release_before_reads_and_keeps_its_keys	kept: two-release rule, a record in the form the release before writes
 tests/unit/asks/test_moved_ask.py::test_his_typed_yes_to_moved_criteria_leaves_the_other_moved_question_open	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_ask.py::test_his_words_on_a_page_the_move_stopped_reach_the_session	removed: a detail of a moved ask, no topic
@@ -35,7 +35,7 @@ tests/unit/asks/test_moved_ask.py::test_the_ask_of_a_change_of_his_stays_in_the_
 tests/unit/asks/test_moved_ask.py::test_the_move_after_a_moved_ask_withdrawn_unsent_carries_the_same_questions	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_ask.py::test_the_order_moves_in_its_own_words_and_its_read_answers_the_moved_question	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_ask.py::test_two_open_asks_of_a_task_go_as_one_message_and_a_second_pass_sends_none	removed: a detail of a moved ask, no topic
-tests/unit/asks/test_moved_ask.py::test_words_typed_for_a_moved_question_are_refused_with_the_key_that_carries_it	kept: topic 6, a moved question is answered in its one place
+tests/unit/asks/test_moved_ask.py::test_words_typed_for_a_moved_question_are_refused_with_the_key_that_carries_it	kept: topic 6, A question of a task has one place, and the moment decides it. In a talk he is in: one simple question is a line in the terminal of that session, and several questions with context, or the criteria for his yes, are one Plannotator page over that session. In each other case it is the task's thread in the Inbox. A talk's open questions move there once when the Mac the task runs on is idle and no other Mac shows its session, and nothing moves back (a moved question is answered in its one place)
 tests/unit/asks/test_moved_ask.py::test_words_typed_for_a_moved_question_wait_for_an_inbox_that_runs	removed: a detail of a moved ask, no topic
 tests/unit/asks/test_moved_session.py::test_a_page_of_moved_questions_is_refused_with_the_line	removed: a line of a moved ask in the session, no topic
 tests/unit/asks/test_moved_session.py::test_a_page_the_move_closed_says_the_line_with_the_thread_s_link	removed: a line of a moved ask in the session, no topic
@@ -52,7 +52,7 @@ tests/unit/criteria/test_show.py::test_a_repeat_of_the_skip_keeps_its_approval	r
 tests/unit/criteria/test_show.py::test_a_task_of_lem_0_4_7_reads_and_shows_and_its_skip_stops_with_the_way_on	removed: a task of Lem 0.4.7, older than the release before, no topic
 tests/unit/criteria/test_show.py::test_a_task_of_the_night_takes_no_skip	kept: topic 9, a night's task takes no skip of the personas' read
 tests/unit/criteria/test_show.py::test_his_read_them_takes_the_skip_back_and_the_read_runs	removed: a detail of the criteria's reads and show, no topic
-tests/unit/criteria/test_show.py::test_no_read_when_each_criterion_names_only_the_developer_lands_on_his_approval	kept: topic 6, no personas' read when each criterion names only the developer
+tests/unit/criteria/test_show.py::test_no_read_when_each_criterion_names_only_the_developer_lands_on_his_approval	kept: topic 6, In an interview, when each acceptance criterion names only the developer, Lem starts no personas' read and asks no question ("No read and no question")
 tests/unit/criteria/test_show.py::test_the_commands_print_their_outcome_and_refuse_with_exit_1	removed: a detail of the criteria's reads and show, no topic
 tests/unit/criteria/test_show.py::test_the_fast_tracks_criterion_needs_its_approval_and_is_recorded	kept: topic 9, the fast track's criterion needs its approval
 tests/unit/criteria/test_show.py::test_the_mark_of_a_file_and_of_the_criteria_as_they_stand	kept: topic 1, the mark of the criteria moves when a criterion changes
@@ -62,7 +62,7 @@ tests/unit/criteria/test_show.py::test_the_plans_criteria_against_the_approved_o
 tests/unit/criteria/test_show.py::test_the_reads_start_and_end_and_a_wrong_form_is_refused	removed: a detail of the criteria's reads and show, no topic
 tests/unit/criteria/test_show.py::test_the_skip_holds_nothing_and_its_no_takes_it_back	removed: a detail of the criteria's reads and show, no topic
 tests/unit/criteria/test_show.py::test_the_take_writes_a_new_test_line_only_and_refuses_new_words	kept: topic 1, a take changes no approved words
-tests/unit/criteria/test_texts.py::test_each_ruling_the_step_carries_is_in_its_text	kept: topic 6, each ruling the step carries stays in its text
+tests/unit/criteria/test_texts.py::test_each_ruling_the_step_carries_is_in_its_text	kept: topic 6, Each task of a plan gets a fresh builder (and the rulings of more bullets that the step's texts carry, one case each)
 tests/unit/criteria/test_texts.py::test_each_text_of_the_step_is_carried_in_the_new_form	removed: the form of the step's texts, no topic
 tests/unit/criteria/test_texts.py::test_the_builder_declares_its_model_and_effort_with_no_tool_limit	kept: guard of history.md
 tests/unit/owner/test_alone_rule.py::test_a_go_on_with_its_mark_reads_in_lem_0_4_24_and_a_record_with_none_reads	removed: a go on of Lem 0.4.24, older than the release before, no topic
@@ -74,7 +74,7 @@ tests/unit/owner/test_alone_rule.py::test_an_ask_of_lem_0_4_23_reads_and_a_new_o
 tests/unit/owner/test_alone_rule.py::test_his_go_alone_after_his_with_me_on_a_nights_task_asks_him_nothing_more	removed: a detail of whether a task goes alone, no topic
 tests/unit/owner/test_alone_rule.py::test_his_go_alone_holds_in_a_go_on_of_this_release_of_a_task_the_release_before_began	removed: a task record of Lem 0.4.24, older than the release before, no topic
 tests/unit/owner/test_alone_rule.py::test_the_word_of_a_task_is_kept_in_the_keys_lem_0_4_23_reads	removed: the keys Lem 0.4.23 reads, older than the release before, no topic
-tests/unit/owner/test_alone_rule.py::test_whether_a_task_goes_alone_now	kept: topic 6, a task runs with him or autonomously from its open
+tests/unit/owner/test_alone_rule.py::test_whether_a_task_goes_alone_now	kept: topic 6, A task runs with him, or autonomously from its open, and no word in its middle moves it (whether a task goes alone now)
 tests/unit/owner/test_autonomous.py::test_a_breakers_successor_keeps_the_way_and_its_open	removed: the way a part or a successor keeps, no topic
 tests/unit/owner/test_autonomous.py::test_a_part_keeps_its_features_way	removed: the way a part or a successor keeps, no topic
 tests/unit/owner/test_autonomous.py::test_a_record_of_lem_0_4_26_reads_and_its_next_write_keeps_each_old_key	removed: a record of Lem 0.4.26, older than the release before, no topic
@@ -128,8 +128,8 @@ tests/unit/owner/test_old_words.py::test_an_inbox_record_of_lem_0_4_26_keeps_its
 tests/unit/owner/test_old_words.py::test_build_it_clears_the_stop_and_its_mark	removed: a detail of a thread's replies, no topic
 tests/unit/owner/test_queued_turn.py::test_criterion_1_no_session_row_until_a_queue_open_is_on_record	removed: the session row of a queued task, no topic
 tests/unit/owner/test_texts.py::test_a_correction_that_names_no_task_outside_its_session_asks_first	removed: the words of a text for agents, no topic
-tests/unit/owner/test_texts.py::test_a_helper_starts_from_plain_words	kept: topic 6, a helper starts from plain words
-tests/unit/owner/test_texts.py::test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer	kept: topic 6, no word in a task's middle moves it
+tests/unit/owner/test_texts.py::test_a_helper_starts_from_plain_words	kept: topic 6, A helper starts from plain words
+tests/unit/owner/test_texts.py::test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer	kept: topic 6, A task runs with him, or autonomously from its open, and no word in its middle moves it (no text for agents moves a task by a word)
 tests/unit/owner/test_texts.py::test_status_names_the_answer_kept_after_the_report_is_gone	removed: the words of a text for agents, no topic
 tests/unit/owner/test_texts.py::test_status_names_the_field_and_step_for_an_unpaid_ticket	removed: the words of a text for agents, no topic
 tests/unit/owner/test_texts.py::test_status_reads_an_ended_tasks_answer_from_its_investigation	removed: the words of a text for agents, no topic
@@ -184,7 +184,7 @@ tests/unit/owner/test_waiting_say.py::test_with_nothing_that_waits_he_reads_that
 tests/unit/owner/test_way.py::test_a_part_and_a_breakers_successor_keep_whether_it_ran_without_him_from_its_open	removed: a detail of whether a task ran without him, no topic
 tests/unit/owner/test_way.py::test_a_task_lem_0_4_26_sent_alone_in_its_middle_did_not_run_without_him_from_its_open	removed: a task Lem 0.4.26 sent alone, older than the release before, no topic
 tests/unit/owner/test_way.py::test_a_task_the_key_or_a_night_opened_runs_without_the_owner_from_its_open	removed: a detail of whether a task ran without him, no topic
-tests/unit/owner/test_way.py::test_whether_a_task_runs_without_the_owner_and_from_its_open	kept: topic 6, a task runs without him only from its open
+tests/unit/owner/test_way.py::test_whether_a_task_runs_without_the_owner_and_from_its_open	kept: topic 6, A task runs with him, or autonomously from its open, and no word in its middle moves it (it runs without him only from its open)
 tests/unit/sessions/test_brainstorm_seat.py::test_a_brainstorm_seat_of_codex_is_refused_inside_a_task	removed: the brainstorm's seat, no topic
 tests/unit/sessions/test_brainstorm_seat.py::test_the_brainstorm_has_no_fallback_when_none_of_claude_can_stand_in	removed: the brainstorm's seat, no topic
 tests/unit/sessions/test_brainstorm_seat.py::test_the_brainstorm_sits_on_fable_with_opus_as_its_fallback_by_default	removed: the brainstorm's seat, no topic
@@ -213,11 +213,11 @@ tests/unit/sessions/test_missed_act.py::test_the_guard_and_the_feed_read_a_miss_
 tests/unit/task/test_auto_open.py::test_a_nights_identical_retry_passes	removed: a detail of an autonomous task's open, no topic
 tests/unit/task/test_auto_open.py::test_a_nights_open_writes_the_same_way_as_the_key	removed: a detail of an autonomous task's open, no topic
 tests/unit/task/test_auto_open.py::test_a_retry_asks_the_way_its_open_wrote	removed: a detail of an autonomous task's open, no topic
-tests/unit/task/test_auto_open.py::test_a_retry_with_the_key_of_a_task_that_runs_with_the_owner_is_refused	kept: topic 6, no word in a task's middle makes it autonomous
+tests/unit/task/test_auto_open.py::test_a_retry_with_the_key_of_a_task_that_runs_with_the_owner_is_refused	kept: topic 6, A task runs with him, or autonomously from its open, and no word in its middle moves it (no word in its middle makes it autonomous)
 tests/unit/task/test_auto_open.py::test_a_task_the_key_opened_holds_no_talk_with_the_owner	removed: a detail of an autonomous task's open, no topic
 tests/unit/task/test_auto_open.py::test_an_autonomous_open_with_a_stop_at_the_plan_is_refused	removed: a detail of an autonomous task's open, no topic
 tests/unit/task/test_auto_open.py::test_another_session_says_that_the_task_runs_without_the_owner	removed: a detail of an autonomous task's open, no topic
-tests/unit/task/test_auto_open.py::test_other_words_open_a_task_with_the_owner_that_says_so	kept: topic 6, only the key --auto makes a task autonomous
+tests/unit/task/test_auto_open.py::test_other_words_open_a_task_with_the_owner_that_says_so	kept: topic 6, A task runs with him, or autonomously from its open, and no word in its middle moves it (only the key --auto makes it autonomous)
 tests/unit/task/test_auto_open.py::test_the_fast_track_without_the_owner_runs_to_a_pull_request_whose_merge_is_his	kept: topic 7, an autonomous fast task's merge is his
 tests/unit/task/test_auto_open.py::test_the_key_opens_a_task_without_the_owner_and_show_says_it	removed: a detail of an autonomous task's open, no topic
 tests/unit/task/test_auto_open.py::test_the_standard_track_without_the_owner_names_no_interview_and_no_yes	removed: a detail of an autonomous task's open, no topic
@@ -332,7 +332,7 @@ tests/unit/task/test_queue.py::test_a_fast_read_that_waits_for_his_yes_to_its_cr
 tests/unit/task/test_queue.py::test_a_misspelled_type_is_a_wrong_call_that_names_the_types	removed: a detail of a task's read or queue, no topic
 tests/unit/task/test_queue.py::test_a_move_does_not_go_around_a_queue	kept: topic 5, a move does not go around a queue
 tests/unit/task/test_queue.py::test_a_need_names_the_read_again_and_no_order	removed: a detail of a task's read or queue, no topic
-tests/unit/task/test_queue.py::test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only	kept: topic 6, his order is lifted by his word only
+tests/unit/task/test_queue.py::test_a_need_that_went_is_read_again_and_his_order_is_lifted_by_his_word_only	kept: topic 6, A task order in his words stays (his order is lifted by his word only)
 tests/unit/task/test_queue.py::test_a_read_again_drops_the_task_of_his_order_once_it_ended	removed: a detail of a task's read or queue, no topic
 tests/unit/task/test_queue.py::test_a_read_past_his_met_order_keeps_no_order_of_his	removed: a detail of a task's read or queue, no topic
 tests/unit/task/test_queue.py::test_a_second_read_cannot_remove_a_dependency_that_needs_the_owners_word	kept: topic 9, a read cannot remove a dependency that needs his word
@@ -346,7 +346,7 @@ tests/unit/task/test_queue.py::test_a_task_queued_behind_two_waits_for_each_and_
 tests/unit/task/test_queue.py::test_a_wait_is_the_owners_hold	removed: a detail of a task's read or queue, no topic
 tests/unit/task/test_queue.py::test_after_given_twice_queues_the_read_behind_both	removed: a detail of a task's read or queue, no topic
 tests/unit/task/test_queue.py::test_after_names_another_task_of_the_workspace	removed: a detail of a task's read or queue, no topic
-tests/unit/task/test_queue.py::test_after_queues_the_task_and_his_order_is_kept_in_his_words	kept: topic 6, a task order in his words stays
+tests/unit/task/test_queue.py::test_after_queues_the_task_and_his_order_is_kept_in_his_words	kept: topic 6, A task order in his words stays
 tests/unit/task/test_queue.py::test_an_order_that_names_no_task_waits_for_his_answer	kept: topic 9, an order that names no task waits for his answer
 tests/unit/task/test_queue.py::test_his_word_starts_a_queued_task_and_keeps_his_words	removed: a detail of a task's read or queue, no topic
 tests/unit/task/test_queue.py::test_someone_elses_fast_criterion_he_approved_leaves_him_nothing	removed: a detail of a task's read or queue, no topic

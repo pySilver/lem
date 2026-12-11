@@ -106,7 +106,7 @@ tests/contract/test_harness.py::test_the_first_prompt_is_the_first_user_record_t
 tests/contract/test_harness.py::test_the_first_prompt_names_a_task_only_when_it_is_a_launch_line_whole	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
 tests/contract/test_harness.py::test_the_first_prompt_reads_past_a_bad_time_and_takes_text_blocks_only	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
 tests/contract/test_harness.py::test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin	kept: topic 12, a session adds the plugin's folder only where no install loads it
-tests/contract/test_harness.py::test_the_launch_line_holds_no_compaction_word_whatever_the_machine_says	kept: topic 6, Lem sets no number for a session's compaction
+tests/contract/test_harness.py::test_the_launch_line_holds_no_compaction_word_whatever_the_machine_says	kept: topic 6, Lem sets no number for a session's compaction: the agent compacts it at its own number
 tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_seat_the_plugin_and_the_brief	removed: the words of the launch line, no topic
 tests/contract/test_harness.py::test_the_machines_process_table_gives_the_children_of_a_live_process	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
 tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin	removed: the same break as tests/contract/test_harness.py::test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin
@@ -143,7 +143,7 @@ tests/histories/test_merge_calls.py::test_a_stop_with_only_an_open_request_visib
 tests/histories/test_merge_calls.py::test_two_unusable_answers_call_the_owner_and_no_third_read_is_due	removed: no third read after two unusable answers, no topic
 tests/histories/test_merge_calls.py::test_two_unusable_answers_on_a_moved_base_are_another_round	removed: another round after two unusable answers, no topic
 tests/histories/test_moved.py::test_a_base_that_moved_again_after_the_safe_read_is_read_again	kept: topic 7, a base that moved again after the safe read is read again
-tests/histories/test_moved.py::test_a_merge_on_a_base_nothing_covered_lands_with_the_line_that_says_so	kept: topic 6, a merge that is his stays his when the base moves, with no fresh read
+tests/histories/test_moved.py::test_a_merge_on_a_base_nothing_covered_lands_with_the_line_that_says_so	kept: topic 6, A merge that is the owner's stays his when origin's base moves: his row and his Inbox question stay, and no fresh read of the merge agent runs for it (a merge on a base nothing covered lands with the line that says so)
 tests/histories/test_moved.py::test_a_new_round_with_a_review_in_the_same_second_as_the_rebase_reads_again	removed: a review in the same second as a rebase, no topic
 tests/histories/test_moved.py::test_a_safe_read_of_the_moved_base_lets_the_merge_go_on_it_with_its_line	removed: a safe read lets the merge go on, no topic
 tests/histories/test_moved.py::test_another_round_runs_the_round_again_and_edits_the_request_on_record	removed: another round edits the request, no topic
@@ -243,7 +243,7 @@ tests/journeys/landing/test_review.py::test_the_review_is_told_of_each_file_the_
 tests/journeys/landing/test_review.py::test_the_review_sees_the_builders_item_and_files_a_different_defect_at_its_place	removed: a detail of the review's brief, its items or Jev's read, no topic
 tests/journeys/landing/test_review.py::test_with_no_defect_outside_the_change_file_is_not_due_and_next_names_propose	removed: a detail of the review's brief, its items or Jev's read, no topic
 tests/journeys/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over	removed: the same break as tests/unit/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_across_a_start_over
-tests/journeys/landing/test_review_stop.py::test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main	kept: topic 6, his Merge at the stop lands each must-fix as an item
+tests/journeys/landing/test_review_stop.py::test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his merge with the findings filed lands each must-fix as an item)
 tests/journeys/test_peers.py::test_a_direct_page_explains_a_peer_table_that_does_not_read	kept: guard of history.md
 tests/journeys/test_peers.py::test_a_forwarded_page_omits_the_local_peer_tables_last_error	kept: guard of history.md
 tests/journeys/test_peers.py::test_join_survives_no_answer_and_the_entry_retains_a_peers_last_rows	kept: guard of history.md
@@ -257,7 +257,7 @@ tests/journeys/test_server.py::test_the_door_lets_the_owner_in_publishes_its_ent
 tests/journeys/test_server.py::test_the_list_of_workspaces_changes_by_hand_and_lists_its_counts	removed: a detail of the board's server and door, no topic
 tests/journeys/test_server_slice.py::test_a_home_of_lem_0_3_with_nothing_serving_is_refused_and_kept_as_it_is	kept: topic 4, a home of another Lem is refused and kept as it is
 tests/journeys/test_server_slice.py::test_a_server_of_the_release_before_keeps_its_port_and_every_file_of_its_home	kept: two-release rule, a record in the form the release before writes
-tests/journeys/test_server_slice.py::test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when_higher	kept: topic 6, a newer install replaces Lem's server at once
+tests/journeys/test_server_slice.py::test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when_higher	kept: topic 6, A newer install replaces Lem's server at once, with no note of its own (only a higher install replaces it, and one server stays)
 tests/journeys/test_server_slice.py::test_serve_restart_starts_a_new_server_at_the_same_address_and_one_where_none_runs	removed: a detail of the server's commands, no topic
 tests/journeys/test_server_slice.py::test_serve_run_serves_the_kanban_and_its_stream_and_stops_clean	removed: a detail of the server's commands, no topic
 tests/journeys/test_server_slice.py::test_the_owners_ports_are_refused_before_anything_runs	removed: a detail of the server's commands, no topic
