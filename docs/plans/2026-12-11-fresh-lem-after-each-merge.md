@@ -165,10 +165,14 @@ plugin names the link, not a build); older ones go at the next move.
      `src/lem/cli/doctor/app_rows.py`, `src/lem/cli/lazy.py`.
 3. **A merge of Lem moves Lem's own build.** Tests after: where the step hooks into
    `lem land merged` decides where its case goes. Serves criteria 1 and 5.
-   - After `followed()` in `src/lem/app/landing/merged.py`, when the switch says `main` and the
+   - After `followed()` in `src/lem/app/landing/merged.py`, when the switch says `main`, the
      task's repository is Lem's own (its `origin` URL and the URL of the clone name the same
-     GitHub repository, compared as host, owner and name, so that SSH and HTTPS match), run the
-     move of task 1. A move that fails does not stop the landing: the task lands, and the move's
+     GitHub repository, compared as host, owner and name, so that SSH and HTTPS match), and the
+     merge went into `main` (`destination` of the record's `Merged`,
+     `src/lem/records/landing/merge.py`), run the move of task 1. A part of a feature that lands
+     into its feature's branch moves nothing (question 8 of the plan talk). A merge step that a
+     refused edit of the pull request's text stops (`merge_text.edited`) has not ended: the move
+     comes with its next try, as the main checkout's follow does today. A move that fails does not stop the landing: the task lands, and the move's
      line goes into the merge's line and the server's log, with `lem use main` as the way to run it
      again.
    - The main checkout keeps following `origin/main` as it does today
