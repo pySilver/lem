@@ -2,9 +2,10 @@
 `session-start` says the one line that names the half behind, records no session, and gives no
 task's context (`main.run`, `versions.behind`).
 
-Each case writes the two manifests in `tmp_path`, and stands in `versions.app_root` for the
-app's folder. Each line is written out whole, with the case's paths, so that a line that names
-the wrong half goes red."""
+Each case writes the two manifests in `tmp_path`; the cases of `main.run` stand in
+`versions.app_root` for the app's folder, and the cases of `versions.behind` name both folders.
+Each line is written out whole, with the case's paths, so that a line that names the wrong half
+goes red."""
 
 import json
 from typing import TYPE_CHECKING

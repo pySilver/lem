@@ -1,5 +1,5 @@
 """Criterion 2 of docs/plans/2026-12-08-landing-stops-at-its-first-red-level.md: the version
-comparison and the marketplace's tag are the cases of the release level. Only step 2 of "A
+comparison and the marketplace's tag are cases of the release level. Only step 2 of "A
 release" in AGENTS.md runs it, after the version changes. A full run and a landing leave it out.
 """
 

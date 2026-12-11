@@ -50,9 +50,10 @@ FOLDERS = ("unit", "model", "histories", "contract", "journeys", "hooks", "brows
 # A level's other folders: the ledger's check is a unit case of its own folder.
 BESIDE = (("unit", ("ledger",)),)
 # The level of the checks that hold only after a release's version changed and `uv sync --locked`
-# installed it, which step 2 of "A release" in AGENTS.md runs. It has a folder, but `FOLDERS` does
-# not name it, so neither a full run nor a landing runs it: on a task's branch, and on `main` before
-# the release's commit, the installed package may still say the release before.
+# installed it, and of the build of the release's two archives, which step 2 of "A release" in
+# AGENTS.md runs. It has a folder, but `FOLDERS` does not name it, so neither a full run nor a
+# landing runs it: on a task's branch, and on `main` before the release's commit, the installed
+# package may still say the release before.
 RELEASE = "release"
 LEVELS = ("gates", *FOLDERS, RELEASE, "full", "landing")
 # A landing runs the fast levels, in this order, then the task's own case files of each slow
