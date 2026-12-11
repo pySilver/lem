@@ -42,8 +42,11 @@ class Initialized(Frozen, frozen=True, kw_only=True):
 
 
 def ignored(lem: Path) -> Path:
-    """`.lem/.gitignore` with the lines of IGNORED it lacked."""
+    """`.lem/.gitignore` with the lines of IGNORED it lacked, in the folder `.lem` of the
+    checkout (`inside`). An ignore file that is a link is written at its target, which must be
+    in the checkout too."""
     ignore = lem / ".gitignore"
+    kept_in(lem.parent, files.link_target(ignore), ignore)
     known = ignore.read_text(encoding="utf-8").splitlines() if ignore.is_file() else []
     missing = [line for line in IGNORED if line not in known]
     if missing:
@@ -53,17 +56,24 @@ def ignored(lem: Path) -> Path:
 
 
 def inside(checkout: Path, relative: Path) -> Path:
-    """`relative` in `checkout`, refused when a link leads it out of the checkout: init writes
-    nowhere else."""
+    """`relative` in `checkout`, refused when a link leads its folder out of the checkout."""
     path = checkout / relative
-    if not path.parent.resolve().is_relative_to(checkout.resolve()):
+    kept_in(checkout, path.parent, path.parent)
+    return path
+
+
+def kept_in(checkout: Path, reached: Path, named: Path) -> None:
+    """Refused when `reached`, where a write of `named` lands, is out of `checkout`: init
+    writes nowhere else."""
+    real = reached.resolve()
+    if not real.is_relative_to(checkout.resolve()):
         raise Refusal(
             "lem-folder",
-            f"{path.parent} leads out of {checkout}",
-            f"make {path.parent} a folder of the checkout, then run init again",
+            f"{named} leads out of {checkout}",
+            f"make {named} a part of the checkout, with no link out of it, then run init "
+            "again",
         )
-    fence.inside_test_root(path.parent.resolve())
-    return path
+    fence.inside_test_root(real)
 
 
 def initialized(

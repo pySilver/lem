@@ -7,10 +7,11 @@ It reads everything first, lists it, and asks the owner once: `yes` keeps each r
 question; with no one at the terminal and no `--yes` it refuses. An open task refuses it, unless
 `--force`, which keeps that task's worktree, its branch and its repository's state. Then it stops
 the board server and closes the tailnet door, removes the plugin and the marketplace from each
-scope, takes Lem's allow rules out, names the cronn jobs that run Lem for the owner to delete,
-cleans each repository, and last removes Lem's home folder and `$TMPDIR/lem-ask/`. The home
-folder stays when a step failed, so that the next run finds the repositories again. It removes
-no app: it ends with the `brew` line that does.
+scope where their source is Lem's own GitHub repository (`claude`), takes Lem's allow rules out,
+names the cronn jobs that run Lem for the owner to delete, cleans each repository, and last
+removes Lem's home folder, with the owner's `settings.toml` and `machine.toml` that the list names,
+and `$TMPDIR/lem-ask/`. The home folder stays when a step failed, so that the next run finds the
+repositories again. It removes no app: it ends with the `brew` line that does.
 """
 
 import os
@@ -18,7 +19,6 @@ import os
 import click
 import msgspec
 
-from lem.adapters.claude_plugin import PLUGIN
 from lem.adapters.git_cli import GitCli
 from lem.cli.uninstall import claude, computer, cronn, preview, repos, rules
 from lem.cli.uninstall.found import Found, gathered, unchanged
@@ -63,18 +63,16 @@ def answer(call: Call, found: Found) -> str:
 
 
 def removed_claude(found: Found, report: Report) -> None:
-    """The plugin from each of its scopes, then the marketplace it comes from, only when
-    every install of the plugin went."""
-    failed = len(report.failed)
-    for scope in found.plugins:
-        claude.removed(("plugin", "uninstall", PLUGIN), scope, report)
+    """The plugin from each scope whose sources are Lem's, then the marketplace it comes from,
+    only when every install of the plugin went; what the list kept is said again."""
+    for kept in found.kept:
+        report.stays(kept.told)
+    went = [claude.removed(claude.UNINSTALL, scope, report) for scope in found.plugins]
     for scope in found.markets:
-        if len(report.failed) > failed:
-            report.stays(f"the marketplace {claude.MARKET} of {scope.said}")
+        if all(went):
+            claude.removed(claude.REMOVE, scope, report)
         else:
-            claude.removed(
-                ("plugin", "marketplace", "remove", claude.MARKET), scope, report
-            )
+            report.stays(f"the marketplace {claude.MARKET} of {scope.said}")
 
 
 def removed(git: GitCli, found: Found, report: Report, *, remove: bool) -> None:

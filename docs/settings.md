@@ -46,6 +46,9 @@ Edit and commit `.lem/settings.toml` yourself. For the other three files,
 `TABLE.KEY`, as in the tables below, such as `load.start`. VALUE `default` removes the line. The
 other lines and the comments of the file stay. Lem checks all the settings with the new line
 before it writes it. A wrong value in any file stops the command, and the file stays as it was.
+When the file is a link, for example to your dotfiles, Lem writes into the file that the link
+points to, and the link stays. If the folder of that file is not there, Lem stops and writes
+nothing. Make that folder or remove the link, then run the command again.
 To set a [seat](#seats) for this repository on this computer, write its line under `[seats]` in
 `.lem/settings.local.toml`. For every repository on this computer, write it in
 `~/.config/lem/settings.toml`. `lem settings set seats.reviewer codex/gpt-6.2-sol:high --local`

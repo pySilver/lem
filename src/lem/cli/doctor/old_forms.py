@@ -37,9 +37,10 @@ def states(look: Look, home: Path) -> tuple[Path, ...]:
 
 
 def old_folders(look: Look) -> tuple[Path, ...]:
-    """The home folder and each state folder that holds the files of the Lem before."""
+    """The home folder and each state folder that holds the files of the Lem before; a home
+    that holds only the owner's own settings files is not one, as its first write reads it."""
     home = paths.home(look.environ)
-    found = [home] if folders.form(home, frozenset()) == "old" else []
+    found = [home] if folders.form(home, folders.OWNERS) == "old" else []
     every = states(look, home)
     found += [state for state in every if guard.form(state) == "old"]
     return tuple(found)
