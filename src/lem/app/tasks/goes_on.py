@@ -94,9 +94,9 @@ def as_breaker(
 
 def carried_record(record: Record, task: Task) -> Record:
     """A successor with its own copies of the predecessor's Activity, on the release the
-    predecessor began on, and marked `went_on` with this
-    release, which wrote it: the mark is never copied from the predecessor, so that a go-on of
-    this release is not read as one of Lem 0.4.24 (`store/night_form.py`)."""
+    predecessor began on, and marked `went_on` with this release, which wrote it: the mark is
+    never copied from the predecessor, so that a go-on of this release is not read as one of Lem
+    0.4.24 (`store/night_form.py`)."""
     return Record(
         release=record.release,
         went_on=release.running(),

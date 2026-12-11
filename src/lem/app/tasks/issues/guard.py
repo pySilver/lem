@@ -1,6 +1,6 @@
 """The guards of a step of `lem issue` on a task, before any write: a project whose tracker is
-GitHub's, a task of an issue of GitHub, in the status the
-step belongs to, that holds its issue itself, and whose issue is of origin's repository."""
+GitHub's, a task of an issue of GitHub, in the status the step belongs to, that holds its issue
+itself, and whose issue is of origin's repository."""
 
 from typing import TYPE_CHECKING
 

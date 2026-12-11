@@ -2,9 +2,8 @@
 
 A parked task comes back as it was. A dropped task goes on in a new task: from its breaker's
 handoff, or, when it was dropped under the release stop of an older Lem, as a new request on
-this release. A dropped task
-whose journal retention folded into its summary is refused with its ask: the files a new task
-would go on from are gone.
+this release. A dropped task whose journal retention folded into its summary is refused with its
+ask: the files a new task would go on from are gone.
 """
 
 from typing import TYPE_CHECKING
