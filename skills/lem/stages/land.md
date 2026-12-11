@@ -238,7 +238,13 @@ turns true, say its `say` once.
      `stages/land-repair.md` now and follow it.
    - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
      have their place (below). The should findings stay open and go into the notes: a fix now
-     would be a change nobody reviewed.
+     would be a change nobody reviewed. Tests out of reach are the one exception, before `file`:
+     when the record names any in `out_of_reach`, `spawn-builder` with the brief at the end of
+     this file, the job "the fix of a review's findings", and as its paths `reviews/review-N.md`
+     and the plan. It deletes only those tests and puts `- no test: REASON` in the place of each
+     test line it took, in one commit that changes nothing else. Then `lem land next SLUG` names
+     the checks of the new tip and no new round: the review that named the tests covers that
+     commit. Such a should alone keeps the request green, and it is no line of `## Left open`.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
      recorded ones. The review saw defects the base already has, and called each one by the bar of
      rule 6 of the builder's standing rules; it called each should of the change by the same bar,

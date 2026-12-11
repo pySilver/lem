@@ -114,9 +114,11 @@ is the owner's decision only.
   repair), the task's plan, and each finding of the record outside the change that the review
   called `cheap`, by its id, its `where` and its title
   (`r1.3 src/app.py:load "the docstring says the opposite"`). It fixes each
-  must-fix, and each should that is cheap, with a test for what was wrong, and each cheap entry in
-  a commit of its own, which it names in its reply by its id. Then `lem land next SLUG` names the
-  checks and the next round, which is a round of the review tool at the least. After his repair at
+  must-fix, and each should that is cheap, with a test for what was wrong only where rule 2 of
+  "The rules of a test" in the tester's file gives one, and each cheap entry in a commit of its
+  own, which it names in its reply by its id. Beside the must-fix, it deletes each test out of
+  reach that the same review named (`out_of_reach`). Then `lem land next SLUG` names the checks
+  and the next round, which is a round of the review tool at the least and reads both. After his repair at
   the review's stop, add to its paths each item its `next.why` names. The builder removes an item
   named there when it fixes that item's finding.
 - *nobody answered*: that is no review. `next` names `read` once more: start the review agent on the
@@ -127,8 +129,8 @@ is the owner's decision only.
   with N, TIP and FLOOR from the brief, and record it as step 5 of `stages/land.md` says. It makes
   no careful call, and the step takes it without one.
 
-It is green when the last round left no must-fix and nothing changed after it, and not green
-otherwise.
+It is green when the last round left no must-fix and nothing changed after it but the commits it
+covers (the trim of its tests out of reach, the items of `file`), and not green otherwise.
 
 ## Step 6
 
