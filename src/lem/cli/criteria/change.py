@@ -1,6 +1,7 @@
 """`lem criteria change`: the owner's change of a task's criteria.
 
-    lem criteria change SLUG --typed --words NOTE [--question ID --source page|inbox|typed]
+    lem criteria change SLUG --typed --words NOTE [--question ID --source page|inbox|typed
+                                                   [--shown MARK]]
     lem criteria change SLUG --file FILE --words NOTE
     lem criteria change SLUG --pairs
     lem criteria change SLUG --unchanged
@@ -19,7 +20,9 @@ track (a change is then `lem decisions criterion`), and after an approval since 
 `--question` with `--typed`: his No to the criteria's wait that question ID asks, from where it
 came, written in one write with each criteria's ask of that question answered, and the
 withdrawal of its Inbox question runs; a question that is not the wait that stands records
-nothing and is refused as an answer to an older text.
+nothing and is refused as an answer to an older text. `--shown` with `--question`: the mark of
+the criteria his page showed, so that a No to a `criteria.md` whose bytes changed since is refused
+as his yes is.
 """
 
 import os
@@ -53,6 +56,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     unchanged: bool = False
     question: str | None = None
     source: Source | None = None
+    shown: str | None = None
 
 
 def run(call: Call) -> Shown | typed.Answered | typed.Again:
@@ -60,9 +64,8 @@ def run(call: Call) -> Shown | typed.Answered | typed.Again:
     folder, words = place.folder(), call.words or ""
     if call.typed and call.question and call.source:
         bound = inbox.bound(folder, os.environ)
-        return answer_no.taken(
-            folder, call.slug, words, (call.question, call.source), bound
-        )
+        given = (call.question, call.source, call.shown)
+        return answer_no.taken(folder, call.slug, words, given, bound)
     if call.typed:
         return typed.typed(folder, call.slug, words, inbox.bound(folder, os.environ))
     if call.pairs:
@@ -89,6 +92,15 @@ def fitted(given: Given) -> Given:
     if not paired or (asked and not given[TYPED]):
         said = "--question and --source go together, with --typed"
         raise click.UsageError(said, click.get_current_context())
+    return shown_fits(given)
+
+
+def shown_fits(given: Given) -> Given:
+    """Refuse `--shown` without `--question`: the mark belongs to the No to that question."""
+    if given["shown"] is not None and given["question"] is None:
+        raise click.UsageError(
+            "--shown goes with --question", click.get_current_context()
+        )
     return given
 
 
@@ -119,6 +131,10 @@ COMMAND = click.Command(
             ["--source"],
             type=click.Choice(SOURCES),
             help="with --question: where his answer came from",
+        ),
+        click.Option(
+            ["--shown"],
+            help="with --question: the mark of the criteria the owner's page showed",
         ),
     ],
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
