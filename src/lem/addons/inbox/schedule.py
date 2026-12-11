@@ -4,6 +4,7 @@ import logging
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import busy_retry, week, words, workspace
+from lem.board.duties import seams
 from lem.kernel import clock
 from lem.kernel.errors import Fault, Refusal
 from lem.records.base import Frozen
@@ -110,16 +111,5 @@ def problem_of(target: Target, now: Moment, unexpected: list[Exception]) -> str 
         LOGGER.debug("One workspace's look at the Inbox failed", exc_info=True)
         if not isinstance(error, EXPECTED):
             unexpected.append(error)
-        return said_of(error)
+        return seams.said_of(error)
     return saved.problem
-
-
-def said_of(error: Exception) -> str:
-    """The failure's kind and words on one line, a refusal's fix after its why, as the
-    duties' runner words a failure (`board/duties/seams.py`, which an add-on does not import):
-    never empty, also for an error with no words."""
-    why = str(error)
-    if isinstance(error, Refusal):
-        why = f"{why}. {error.fix}"
-    said = " ".join(why.split())
-    return f"{type(error).__name__}: {said}"
