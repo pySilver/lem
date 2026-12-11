@@ -55,12 +55,14 @@ after `because`; a fast-track task has one criterion. A criterion is one busines
 words with one concrete example. A criterion with more than one condition carries its case,
 numbered steps under its sentence and before its tests; one with branches may carry its chart, a
 `mermaid` block under it, and a chart of several criteria goes under `## How it works`, after
-the section. A test names its command and its files, each in backticks; a criterion no test can
-hold says `- no test: REASON`. The criteria the owner approves have no test lines: the lead adds
-them in the plan. The criteria of an interview end with one `## The load`, after
-`## How it works` when there is one: how many, how fast it grows and what must still hold at
-that size, or `No load: REASON`. `approve` refuses them without it and keeps it in the owner's
-approval, where `show` reads it; a plan holds no load part.
+the section. A test names its command and its files, each in backticks. A criterion gets a test
+only when it reaches one of the project's topics (`flow.topics`) or a compatibility rule that the
+project's `AGENTS.md` names; every other criterion says `- no test: REASON`. The criteria the
+owner approves have no test lines: the lead adds them in the plan. The criteria of an interview
+end with one `## The load`, after `## How it works` when there is one: how many, how fast it
+grows and what must still hold at that size, or `No load: REASON`. `approve` refuses them
+without it and keeps it in the owner's approval, where `show` reads it; a plan holds no load
+part.
 """
 
 
