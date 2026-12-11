@@ -166,29 +166,32 @@ def test_criterion_10_the_move_carries_the_line_and_the_criteria_but_not_the_tal
     checkout = world.workspace(tmp_path / "shop")
     world.criteria_task(checkout, SMALL)
     page = put(checkout, fake, world.TWO_ASK)
-    assert (page.place, page.at_mac) == ("inbox", True)
     line = put(checkout, fake, world.LINE_ASK)
-    assert line.place == "session"
     world.put_criteria(checkout, world.SLUG, world.SESSION, fake)
     criteria = world.ask_of(checkout)
-    assert (criteria.place, criteria.criteria is not None) == ("session", True)
     moved = moving.sent(fake, (checkout / places.STATE, world.SLUG), clock.now())
     assert moved is not None
     assert moved.moved_from == (f"{line.id}/1", f"{criteria.id}/1")
     # The page's one message, then the move's: the page is not sent again.
     assert asked_questions(fake) == [2, 2]
     assert now_of(checkout, page.id) == page
+    assert (line.place, criteria.place, criteria.criteria is not None) == (
+        "session",
+        "session",
+        True,
+    )
+    assert (page.place, page.at_mac) == ("inbox", True)
 
 
 def test_criterion_10_a_talk_whose_one_question_is_its_page_in_the_inbox_moves_nothing(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     page = put(checkout, fake, world.TWO_ASK)
-    assert page.at_mac
     moved = moving.sent(fake, (checkout / places.STATE, world.SLUG), clock.now())
     assert moved is None
     assert asked_questions(fake) == [2]
     assert now_of(checkout, page.id) == page
+    assert page.at_mac
 
 
 # ---- criterion 11: a talk's page of 0.4.27 in the session works as before ----

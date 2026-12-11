@@ -42,12 +42,13 @@ def fake() -> FakePlannotator:
 
 
 def shown_page(checkout: Path, fake: FakePlannotator) -> Ask:
-    """A talk's page of two questions in the task's Inbox thread, shown over the session as
-    `lem ask page` records it: the ask as the record holds it now."""
+    """A talk's page of two questions in the task's Inbox thread, written as its record, sent,
+    and shown over the session as `lem ask page` records it: the ask as the record holds it
+    now."""
     path = world.ask_file(checkout.parent / "session", world.TWO_ASK)
-    world.put_ask(checkout, fake, path)
-    ask = world.ask_of(checkout)
-    assert (ask.place, ask.at_mac, len(ask.questions)) == ("inbox", True, 2)
+    ask = world.inbox_page(checkout, fake, path)
+    assert (ask.place, len(ask.questions)) == ("inbox", 2)
+    assert ask.receipt is not None
     world.opened(checkout, ask)
     return world.ask_of(checkout)
 

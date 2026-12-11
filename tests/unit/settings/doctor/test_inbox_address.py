@@ -38,10 +38,11 @@ def test_criterion_8_the_inbox_row_warns_of_an_address_agterm_does_not_load(
     row, status = plannotator_rows.inbox_row(inbox_at(tmp_path, url).adapter())
     assert status is not None
     assert row.found
-    assert (row.without_it == plannotator_words.BLOCKED) is warned
+    assert ("urlHost" in (row.without_it or "")) is warned
+    assert url in (row.detail or "")
+    assert ("an address agterm does not load" in (row.detail or "")) is warned
     if warned:
-        assert "urlHost" in plannotator_words.BLOCKED
-        assert url in (row.detail or "")
+        assert row.without_it == plannotator_words.BLOCKED
 
 
 @pytest.mark.parametrize(("version", "found"), [("0.29.26", False), ("0.29.27", True)])

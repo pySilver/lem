@@ -5,6 +5,7 @@ from datetime import UTC, date, datetime
 from functools import partial
 from typing import TYPE_CHECKING
 
+import msgspec
 from msgspec.structs import replace
 
 from fakes.records import MOMENT, record
@@ -221,6 +222,28 @@ def session_page(checkout: Path, path: Path) -> Ask:
     ask = replace(ask, place="session")
     updated(checkout / places.STATE, SLUG, partial(kept.kept, ask=ask))
     return ask_of(checkout)
+
+
+def inbox_page(checkout: Path, inbox: FakePlannotator, path: Path) -> Ask:
+    """A talk's page as Lem puts it now, written as a record: the ask of `path` in the task's
+    Inbox thread, with the explainer the session made for it and the Inbox's link, the key
+    `at_mac` in its JSON, and sent as the session `SESSION`. The ask as the record holds it
+    after its send; a reader that does not know `at_mac` reads past the key."""
+    named = explainer(checkout)
+    text = path.read_text(encoding="utf-8")
+    folder = folder_of(checkout)
+    ask = recorded.ask_of(read(checkout), recorded.Asked(path=path), text)
+    ask = explained.on(ask, named)
+    shown = explained.shown_in(text, (SLUG, folder), named, inbox=True)
+    digest = stored.stored(shown, path, folder, ask)
+    ask = made.bound(ask, digest, replaces=None, criteria=None)
+    written = msgspec.json.decode(msgspec.json.encode(replace(ask, place="inbox")))
+    marked = msgspec.json.encode({**written, "at_mac": True})
+    ask = msgspec.json.decode(marked, type=type(ask))
+    state = checkout / places.STATE
+    updated(state, SLUG, partial(kept.kept, ask=ask))
+    sender = Sender(by="session", claude=SESSION)
+    return send.sent(inbox, (state, SLUG), ask, sender, clock.now())
 
 
 def criteria_named(checkout: Path, slug: str = SLUG) -> explained.Named:
