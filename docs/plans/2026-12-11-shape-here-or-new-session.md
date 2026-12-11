@@ -141,9 +141,18 @@ later close of the same session follows carries nothing. The newest open on reco
    the line of a `/clear`, a compaction and a resume of his Claude Code session, and gives the
    task's record and handoff back after a compaction (`hooks/session.py`, `hooks/precompact.py`),
    and the version guard treats his session as the task's while the shape runs (`__main__.py`).
-   The load fence's shell check in `hooks/run` stays: a shape runs no checks. Criterion 5. Files:
+   The load fence holds in a here shape too, since an investigation runs a test
+   (`prompts/investigator.md`, step 1) from a subagent of his session, which has no `LEM_TASK`.
+   `lem session open SLUG --why here` (task 2) writes an empty file named by the caller's agterm
+   id, `here/AGTERM_SESSION_ID` in Lem's home (`hooks/marker.py`, `home_of`), and the close that
+   releases the session (task 1) removes it. The shell line of `hooks/run` starts the app for
+   `load-fence` when `LEM_TASK` is set or that file is there, and the Python hooks read the acts
+   files only in a session with `LEM_TASK` or that file. The file decides nothing: the acts file
+   gives the task, as above, and a file left behind (his session closed before its release)
+   costs one start of the app for each Bash call of a session with that agterm id, which agterm
+   gives no other session (plan talk, question 3). Criterion 5. Files: `hooks/run`,
    `src/lem/hooks/where.py`, `src/lem/hooks/session.py`, `src/lem/hooks/precompact.py`,
-   `src/lem/__main__.py` where it calls `where.slug_of`. Tests after: the hook's read of the
+   `src/lem/hooks/load_fence.py`, `src/lem/__main__.py` where it calls `where.slug_of`. Tests after: the hook's read of the
    acts file is shaped by `where.py`.
 5. **The stage texts.** `skills/lem/stages/new.md`, "Open the task": after the slug, `lem
    session place SLUG`, and when it asks, the one line in the terminal before any other question
@@ -206,10 +215,14 @@ later close of the same session follows carries nothing. The newest open on reco
   `waking.sent` reads `log.carrier`, which gives none, and opens a session. A `queue` wake that a
   close of the woken session follows is no turn (plan talk, question 6), so a wake that reached
   his session just before its release still leaves the turn to a new session.
-- **The hooks find a `here` task by reading the acts files, with no marker file** (obstacle 3).
-  The acts file is the one truth; a marker beside it could go stale. The read happens only in a
-  session with no `LEM_TASK`, and reads one small file for each task folder: an unmeasured
-  estimate of a few milliseconds for a hundred tasks.
+- **The hooks find a `here` task by reading the acts files, once a file named by the agterm
+  session says to look** (obstacle 3; plan talk, question 3, which changed this decision: it said
+  "no marker file", and the load fence's shell line could then not hold a here investigation's
+  test). The acts file is the one truth and gives the task; the file `here/AGTERM_SESSION_ID` in
+  Lem's home only lets the shell line of `hooks/run` start the app, so a stale one costs app
+  starts and never a wrong task. The read happens only in a session with that file, and reads
+  one small file for each task folder: an unmeasured estimate of a few milliseconds for a
+  hundred tasks.
 - **The open writes the `sessions.jsonl` line for his Claude Code session, with source
   `startup`** (obstacles 4 and 14). `records/sessions.py` holds the sources as a fixed list, and a
   new one would make 0.4.29 skip the line; the Inbox reads only `source != "fork"`, the task and
