@@ -73,7 +73,7 @@ class Parked(Tagged, tag="parked", frozen=True, kw_only=True):
 
 
 class ReleaseHold(Tagged, tag="release", frozen=True, kw_only=True):
-    """The stop of Lem 0.4.27 and older on a task begun two releases back, which a dropped task
+    """The stop of Lem 0.4.28 and older on a task begun two releases back, which a dropped task
     may still hold: its resume starts a new request (`app/tasks/resume.py`). The store reads it
     gone on a task that is not ended (`store/old_stop.py`)."""
 

@@ -37,7 +37,7 @@ lem task resume SLUG
   the old slug's name: `lem task plan-file SLUG-2` gives it as `found`, and `lem criteria show
   SLUG-2` reads it, until its lead writes a plan of the new name.
 - **A dropped task the release stop of an older Lem blocked** (dropped from the hold `release`,
-  which Lem 0.4.27 and the releases before it put on a task begun two releases back; no release
+  which Lem 0.4.28 and the releases before it put on a task begun two releases back; no release
   puts it now) needs no breaker and no `handoff.md`: it goes on as a new request on this release, `SLUG-2`. Its
   branch `TYPE/SLUG-2` is cut from the branch the stop named, with the type of that branch's name;
   when git no longer has that branch, or the stop named none, the result gives `branch` null and

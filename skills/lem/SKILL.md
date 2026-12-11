@@ -403,7 +403,7 @@ Beside its status, a hold keeps a task where it is:
 | `breaker` | breaker N waits for his help or his drop, with its document | the owner |
 | `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), the base is red and it waits for the task that repairs it, the review's stop waits for his answer, or a repair of a record Lem could not read lost a part of it (`stages/record.md`); its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it; for a repaired record, his go on in the task's session |
 | `parked` | the owner put it aside with a release before this one: its worktree, branch and files stay | nobody, until his `/lem resume` |
-| `release` | the stop of an older Lem, which only a task that ended may still hold: Lem 0.4.27 and the releases before it stopped a task begun two releases back. No release stops a task now, and a task that has not ended reads with no such hold | nobody; his `/lem resume` of a dropped one starts a new request |
+| `release` | the stop of an older Lem, which only a task that ended may still hold: Lem 0.4.28 and the releases before it stopped a task begun two releases back. No release stops a task now, and a task that has not ended reads with no such hold | nobody; his `/lem resume` of a dropped one starts a new request |
 
 Nothing else keeps a task's place. A session that was compacted or opened fresh reads the record
 first (`lem task show SLUG`), then `handoff.md` where it is newer, then the report, both in the

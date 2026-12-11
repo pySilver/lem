@@ -1,7 +1,7 @@
 """The release stop of an older Lem, read gone (the owner's ruling of 2026-12-08, "The task runs
 on").
 
-Lem 0.4.27 and the releases before it stopped a task begun two releases back with the hold
+Lem 0.4.28 and the releases before it stopped a task begun two releases back with the hold
 `release` (`ReleaseHold`), which a drop and a resume cleared. No release stops a task now, so a
 task that is not ended and holds that hold reads with no hold, and with a state entry of its
 status that says so. Every read of a record passes here (`task_file.read`), a command's and a
