@@ -379,21 +379,23 @@ once. It attaches the
 merge agent's review and the explainer page of the pull request, and shows the pictures of the
 task. Under the question are the options that Lem took for you. Then come the approved criteria
 and the other decisions that were taken for you, each in a closed fold. When Lem asks you again
-about the same task, the first line names the day and the short commit of your last look. For
-example: "The explainer page opens with what changed since your last look, on 8 December
-(a1b2c3d)". When your earlier Merge did not go through, the next line tells you this, and why.
+about a new commit of the same task, the first line names the day and the short commit of your last
+look. For example: "The explainer page opens with what changed since your last look, on 8 December
+(a1b2c3d)". This line is not there when the commit of your last look is not in the repository, or
+when the question comes without its page. When your earlier Merge did not go through, the next line
+tells you this, and why.
 
 The explainer page of a merge shows no code. First come each acceptance criterion and what proves
 it. Then come each decision that was taken for you, and what is still open. What keeps the pull
 request from green is first, then the notes. A finding tells what a person sees, not the code. The
 files are in a closed fold at the end. The merge agent reads the code for you.
 
-When Lem asks you again, the page starts with "What changed since your last look". Each reason for
-a change has one short section with its commit. A reason is a finding of the review, a gap that the
-merge agent found, or a repair of a failed check or a conflict. Then the page tells what the base
-brought in, and gives a link to the whole diff. Your last look is the last merge question that went
-to you with its page. Its commit can go from the repository, for example after a force push. Then
-the page starts with one line that tells this, and shows the full change.
+When Lem asks you again about a new commit, the page starts with "What changed since your last
+look". Each reason for a change has one short section with its commit. A reason is a finding of the
+review, a gap that the merge agent found, or a repair of a failed check or a conflict. Then the page
+tells what the base brought in, and gives a link to the whole diff. Your last look is the last merge
+question that went to you with its page. Its commit can go from the repository, for example after a
+force push. Then the page starts with one line that tells this, and shows the full change.
 
 To read the diff and put notes on its lines, type
 `plannotator review PR_URL` in a terminal, with the address of the pull request. A merge that the
