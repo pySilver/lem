@@ -179,7 +179,14 @@ def test_criterion_9_lems_line_for_his_own_words_on_a_page_takes_them(
     assert paged.took is not None
     (told,) = paged.took.unread
     line = told[told.index("lem ask took") :]
-    said = made.run(capsys, *shlex.split(line)[1:])
+    words = shlex.split(line)[1:]
+    # His words from the page with no proof of his word: they are in no turn he typed in the
+    # session, so Lem refuses them and records no answer.
+    bare = words[: words.index("--question") + 2]
+    said = made.run(capsys, *bare)
+    assert (said["code"], said["ok"]) == (1, False), (bare, said)
+    assert world.ask_of(made.checkout).questions[1].answer is None
+    said = made.run(capsys, *words)
     assert said["ok"] is True, (line, said)
     answer = world.ask_of(made.checkout).questions[1].answer
     assert answer is not None
