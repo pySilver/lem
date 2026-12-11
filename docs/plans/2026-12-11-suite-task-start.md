@@ -11,6 +11,7 @@ touched" and "A builder or a lead works outside its brief: it edits ... a branch
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each kept row of area 4 (C063 to C072, without C068, and X020) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a task whose branch would be `main` is refused at its open and leaves no record, and that test goes red when the open skips the check of the base.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_open.py::test_a_branch_that_is_the_base_or_protected_is_refused_at_the_open_with_no_record` in `tests/unit/task/test_open.py`
 
 ## How it works
 
