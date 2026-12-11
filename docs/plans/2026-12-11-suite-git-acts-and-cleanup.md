@@ -142,7 +142,11 @@ none of them is a kept test (decision 4).
    moved after the step read it, and calls no push. A table test `clean` over
    `lem.model.landing.clean.decide` for the inputs the kept tests leave (C053: a dirty, detached,
    rebasing, merging, picking or elsewhere-registered worktree; C054: a dropped task's branch with
-   commits no base holds; C055: a branch with work past the merged head), each refusal by its code.
+   commits no base holds; C055: a branch with work past the merged head), each by the result the
+   code gives for it: C053's inputs and C055's are refusals, each by its code (C055's is
+   `unmerged`); C054's is no refusal but the `Sweep` of `clean.ended`, with `worktree` true,
+   `branch` false and its `branch_left` line that names the branch: the worktree goes, and the
+   branch stays.
    C059: `lem.app.landing.merge_world.base_checkout` picks the main checkout on the base, or the
    owner's linked worktree on the base, and none otherwise. The candidate's
    `tests/unit/landing/test_git_actions.py` has these cases; its C050 case matches the word
