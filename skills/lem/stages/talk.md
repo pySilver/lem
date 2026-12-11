@@ -31,17 +31,33 @@ rules:
   ```
 
   The first message names the plan's path, the worktree, the task, the rule files
-  `lem rules` prints for the plan's files, and the code the plan rests on, by path and
-  symbol, and asks for the full list.
-- **The list closes with the reviewer's first turn.** That turn is a full read of the plan: a
-  numbered list of questions, the most expensive first, each with the position of the plan it
-  challenges, its mechanism, and its place (a section of the plan, or a file and symbol). Keep
-  the list as it came, before you change anything: the next two rules are checked against it.
-  The list may be empty: a reviewer that found no question says so in that turn, and you
-  close at once. That talk has two turns and no question, and its record says so.
+  `lem rules` prints for the plan's files, the owner's `directions.md` by its absolute path when
+  the task directory has it (no line for it when not), and the code the plan rests on, by path
+  and symbol, and asks for the full list.
+- **The list closes with the reviewer's first turn.** That turn is a full read of the plan. It
+  opens with the say-back: two short paragraphs in the reviewer's own words, what the plan builds
+  and how the code works today as the plan says it. Then comes a numbered list of questions from
+  2, the most expensive first, each with the position of the plan it challenges, its mechanism,
+  and its place (a section of the plan, or a file and symbol); number 1 is kept for a wrong
+  paragraph. Keep the list as it came, before you change anything: the next two rules are
+  checked against it.
+  Check the say-back before you answer: the first paragraph against the acceptance criteria, the
+  second against the code of the worktree, with the task's `scout.md`, when there is one, as
+  where to look. The code wins where the two differ: the scout read the main checkout before the
+  plan. When both agree, the list stays as it came. When one or both are wrong, that is one
+  question 1 of the closed list, with one repair: name it in your first answer, with the paragraph
+  that is wrong and the cite of what is right, and repair the plan for it; never refute it. The
+  reviewer's questions follow from 2. A wrong paragraph that only a changed criterion can repair
+  is no repair (`prompts/defender.md`, step 4): question 1 stays open, and `stages/plan.md`, step
+  5, takes it after the talk.
+  The list may be empty: a reviewer that found no question says so in that turn. When both
+  paragraphs agree, you close at once: that talk has two turns and no question, and its record
+  says so. When one is wrong, question 1 is argued, and the talk has more than two turns.
 - **The turns go into `talk-turns.md`** in the task directory as they come, so that a talk that
-  loses an agent goes on from that file: first the reviewer's list word for word, as it came,
-  then one line for each later turn and question, with who wrote the turn, the question's number
+  loses an agent goes on from that file: first the reviewer's first turn word for word, as it
+  came, the say-back with the list, then the line `1: opened by the defender` with the paragraph
+  that is wrong and why, when one is, then one line for each later turn and question, with who
+  wrote the turn, the question's number
   and how it stands (`closed`, `holds` with its why, the repair's commit, or the refutation's
   cite). A repair's line goes in before its commit, as `N: repairing`, and gets the commit after
   it; the commit's message names the question by its number (`question 3`). The lead's wait
@@ -49,10 +65,10 @@ rules:
   both screens for an error (`stages/plan.md`, step 4).
 - **A talk that goes on.** When `talk-turns.md` is there as you start, an agent of the talk before
   you stopped: go on from it, never from a new list. Open the reviewer on the seat `lem seat
-  show` prints, and make its first message name the plan and the rest as above, then the list and
-  the turns so far, word for word from the file, and the questions still open. That reviewer's
-  first turn answers the open questions by their numbers; the list stays closed, and a question
-  it raises is "raised, not argued". A line `N: repairing` with no commit: read the branch's log
+  show` prints, and make its first message name the plan and the rest as above, then the
+  say-back, the list and the turns so far, word for word from the file, and the questions still
+  open. That reviewer makes no say-back of its own. Its first turn answers the open questions by
+  their numbers; the list stays closed, and a question it raises is "raised, not argued". A line `N: repairing` with no commit: read the branch's log
   for a commit whose message names question N. One there is the repair: write its commit on the
   line. None means the repair was never committed, and it is still that question's one repair.
   A file that holds no list yet is no talk to go on from: the new reviewer's first turn is the
@@ -69,7 +85,9 @@ rules:
   `closed`, when the repair or the refutation holds, or `holds`, with why. A question that
   holds gets one more answer from you: a refutation of that why with a cite, or the repair
   when your first answer was a refutation; never a second repair. A refutation of the repair's
-  own new text is the same question, not a new one.
+  own new text is the same question, not a new one. Question 1 takes no refutation: a hold of its
+  repair gets one more repair, and a second hold closes it as a design choice, so it too keeps
+  the bound below.
 - **A question that holds a second time stops.** It closes as a design choice: the plan's
   design against the smallest option it was priced against. Do not edit the plan to settle it in
   the talk: it goes to `stages/plan.md`, step 5, as a decision in doubt with both positions as
@@ -92,15 +110,18 @@ rules:
   but in a different way. And due to cap and rules it goes that way." So a repair that adds a
   guard, a job, an invalidation, a cache, a flag, a sync or a retry names a fifth thing beside
   the four: which decision of the plan made the case possible (by its line in the plan's
-  decisions), what that decision rests on (an acceptance criterion, a ruling, existing code, or only
-  the planner's choice), and how far it reaches. The reviewer answers such a repair with
+  decisions), what that decision rests on (an acceptance criterion, a ruling, existing code, a
+  line of the owner's `directions.md`, or only the planner's choice), and how far it reaches. The reviewer answers such a repair with
   `closed, at the cause` or `closed, layer over D`, or `holds, layer over D`, D being that
   decision. This is a Fable second opinion's form (2026-11-16):
-  - a layer over a decision with a cite (a criterion, a ruling, existing code) stays, and the
-    record names it;
+  - a layer over a decision with a cite (a criterion, a ruling, existing code, or a line of
+    `directions.md` with the owner's words or his pick) stays, and the record names it. A
+    `Layout open` line is no cite: it says he made no pick;
   - a layer over a decision with no cite is not the repair: the one repair changes that
     decision instead. When you keep such a decision, the question closes at once as a design
-    choice; so does a second question that names a decision another question named;
+    choice; so does a second question that names a decision another question named, but not
+    for question 1: a listed question on the decision question 1 repaired is answered on its own,
+    and that repair, by its commit, may be its answer;
   - a repair that changed a decision (one the record counts as `root`) can be no better than the
     layer it replaced: the changed decision may bring issues of its own. Each issue the reviewer
     finds in the changed decision is a hold of the same question, never a new question, since it
@@ -130,7 +151,8 @@ Commit every repair before any code. Then write the record into the plan, as a s
   and effort as its pane's status line showed them, and for a stand-in the seat it stood in for
   and why; and you, with the model and effort from your pane's status line (`open-task-session`,
   the plan talk's);
-- the list, numbered as the reviewer gave it, each question with how it ended: settled, with
+- the list, numbered as the reviewer gave it and with question 1 when a paragraph was wrong,
+  each question with how it ended: settled, with
   its cite and after it the words "settled by the two, not checked by the review"; a design
   choice, with the two positions, each with its cite, and the decision `stages/plan.md`, step 5, logs; or open, with
   the two positions and where it went (`stages/plan.md`, step 5, takes it);
@@ -150,13 +172,13 @@ lem --repo WORKTREE task talked SLUG --reviewer AGENT --turns N --questions N --
 
 `turns` counts each message of either side, of every reviewer that sat and every defender, as
 `talk-turns.md` holds them; `reviewer` is the agent of the reviewer that sat last; `questions`,
-the questions of the reviewer's first list; `settled` and `open`, how many of them ended each way, a design choice counted as open;
+the questions of the closed list, question 1 among them; `settled` and `open`, how many of them ended each way, a design choice counted as open;
 `design`, the open ones that closed as a design choice; `repaired`, the questions whose answer
 changed the plan; `unargued`, the questions raised after the list; `root`, the repairs that
 changed a decision of the plan; `layer`, the layers over a cited decision that stayed; and
 `shared`, the decisions that two questions named. The script refuses a record of fewer than two
 turns: a floor against an empty record, not a measure of a good talk. A talk of no question is
-the reviewer's empty list and your close, `--turns 2 --questions 0` with every other count 0, and
+the reviewer's empty list with both paragraphs agreed, and your close, `--turns 2 --questions 0` with every other count 0, and
 the script refuses a question raised after an empty list in a talk of two turns, since no turn
 was left to raise it in. It refuses counts that do not agree: settled and open that do not add
 up to questions, more design choices than open questions, more repairs than questions, and more
