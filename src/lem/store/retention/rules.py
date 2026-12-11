@@ -6,10 +6,16 @@ its newest moment is after the cutoff, and `old` after it. An old task keeps its
 `task.json`, whose journal becomes one summary entry (`fold.py`) and whose citations of the
 files that go are cleared, its sessions (`sessions.jsonl`, so that Done and the token totals
 still count, and Lem's acts on them, so that no duty wakes it again), its request (`task.md`;
-the owner's words are the record's `ask`), its locks, and its explainer pages: each `.html` and
-`explainer.json` under `explainer/`, so the board's list and the paths in a pull request still
-open (the owner, 2026-12-07: "Visual explainer documents should be preserved in tasks"). Every
-other file of its folder goes.
+the owner's words are the record's `ask`), its criteria (`criteria.md`) and its merge review
+(`merge-review.md`), which its Artifacts page reads, its locks, and its explainer pages: each
+`.html` and `explainer.json` under `explainer/`, so the board's list and the paths in a pull
+request still open (the owner, 2026-12-07: "Visual explainer documents should be preserved in
+tasks"). Every other file of its folder goes.
+
+`task.json` keeps the approved criteria (their size and its reason, the parsed criteria, their
+chart and digest, and the approvals) and each criterion change recorded after an approval, so
+that the criteria the board shows and the contract's mark (`model/criteria/contract.py`) are the
+same before and after the cut.
 """
 
 from functools import partial
@@ -18,6 +24,7 @@ from typing import TYPE_CHECKING, Literal
 from msgspec.structs import replace
 
 from lem.records.criteria import Criteria
+from lem.records.decisions import CriterionChanged
 from lem.records.journal.task import Summary
 
 if TYPE_CHECKING:
@@ -35,6 +42,8 @@ KEPT = frozenset(
         "sessions.jsonl",
         "session-acts.jsonl",
         "task.md",
+        "criteria.md",
+        "merge-review.md",
     )
 )
 LOCKS = ".lock"
@@ -79,18 +88,35 @@ def folded_into(record: Record, *, summary: Summary) -> Record:
 
 def cleared(record: Record) -> Record:
     """The record with no citation of a file that goes: the landing's evidence, the
-    decisions (the merge commit's text lists them), and the investigation's report."""
+    decisions but each criterion change (the merge commit's text lists them), the criteria's
+    reads, grilling, red runs and changes but the approved criteria, and the investigation's
+    report."""
     task = record.task
     found = task.investigation
     investigation = replace(found, report=None) if found else None
     task = replace(
         task,
-        criteria=Criteria(size=task.criteria.size),
-        decisions=(),
+        criteria=approved(task.criteria),
+        decisions=tuple(
+            one for one in task.decisions if isinstance(one, CriterionChanged)
+        ),
         investigation=investigation,
     )
     landing = cleared_landing(record.landing) if record.landing else None
     return replace(record, task=task, landing=landing)
+
+
+def approved(criteria: Criteria) -> Criteria:
+    """The criteria as the contract holds them: the size and its reason, the parsed criteria,
+    their chart and digest, and the approvals."""
+    return Criteria(
+        size=criteria.size,
+        why=criteria.why,
+        criteria=criteria.criteria,
+        how=criteria.how,
+        digest=criteria.digest,
+        approvals=criteria.approvals,
+    )
 
 
 def cleared_landing(landing: Landing) -> Landing:
