@@ -159,6 +159,68 @@ The rules of every task:
    before anything is printed, so that one call prints one envelope. The hunk of 20a1d4e22 in that
    file is a start. Serves criterion 1. Files: `src/lem/cli/output.py`.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them
+  (the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; another family than the defender);
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The talk had 5 turns and 7 questions: 6 repaired and closed by the reviewer, and 1 repaired,
+held, and closed as a design choice. The bound is 30 turns. Each settled question below was
+settled by the two, not checked by the review.
+
+1. Criterion 1 had no `- test:` line, while the three C203 cases of task 2's rule fail on the
+   base (`checks_red.py::precondition`, `criteria/read.py::refused`, the feature's "A known
+   obstacle"). Settled by a repair (1dfa4aed6): criterion 1's test line names those three cases
+   by their node ids, task 1 gives them those ids, and decision 3 says why only those three.
+   Settled by the two, not checked by the review.
+2. The break of C202, a dead entry, raised at collection in a walk that loads each leaf
+   (`shapes.py::shape_of`, `LEAVES` of 20a1d4e22), which is no red. Settled by a repair
+   (042526fbf): the case list is the tables' names, and an entry whose module does not load is
+   still a case, so the dead entry goes red on its own exit assertion. Settled by the two, not
+   checked by the review.
+3. C202 checked leaves only, and a group's help takes its own path
+   (`LazyGroup.parse_args`). Settled by a repair (f41161086): a case for `lem`, each noun, each
+   group and each leaf, and a second break of `lem jev --help`. Settled by the two, not checked
+   by the review.
+4. The X038 reader rejects `lem jev --help`, which the tree takes, and does not read
+   `lem versoin` after `&&` (both read with the branch's reader). Part (b), a chained call, is
+   settled by a repair (a331b1a93): a line of "What it will not verify", with the plain-call rule
+   of the harness file as its cite. Part (a) is a design choice. The repair said that a line whose
+   `lem WORDS` runs with no exit 2 is a defect of the reader; the reviewer held that an exit that
+   is not 2 proves no syntax (`src/lem/__main__.py` refuses at its version guard with exit 1
+   before `lazy.main`), and the defender did not refute it (a run also runs a real command, and a
+   placeholder cannot run). The two positions and the ladder's pick are under "The design choice
+   of question 4" below.
+5. The "not ok with neither" case did not tell a logged fault from a bare `{"ok":false}` with
+   exit 3. Settled by a repair (b518f8beb): the case asserts Lem's own fault envelope, its log in
+   the home in `tmp_path`, and the traceback there. Settled by the two, not checked by the review.
+6. The C204 case did not check the exit of `lem version`, which a task session's brief acts on
+   (`app/sessions/brief.py::FIRST`). Settled by a repair (ee2b311fe): exit 0 and nothing on
+   standard error, and a second break that ends `shown` with `Exit(1)`. Settled by the two, not
+   checked by the review.
+7. The break `TIMES = 1` of C205 proved the side where a count at the ceiling passes, and not the
+   side where a count past it fails. Settled by a repair (6ba3b78ac): a second break,
+   `TIMES = 3`, which turns the two "one word past" tests red on their finding. Settled by the
+   two, not checked by the review.
+
+Mechanisms a repair added: none. Each repair changes what a test of task 1 asserts, the list it
+walks, or a line of the plan's scope. The repair of question 1 changed decision 3. No question
+was raised after the first turn. One addition was refused as unpriced by its own price: X038
+reading a second call after `&&`, `;` or `|` (no such line of `skills/` or `agents/` today, and
+a stale call there exits 2 when an agent runs it).
+
+What changed, by task: criterion 1, its test line (question 1); task 1, the case list and the
+cases of C202 (questions 2, 3), the reader's defects of X038 (question 4), the cases of C203 and
+C204 (questions 5, 6), the breaks of C205 (question 7); decision 3 (question 1); "What it will
+not verify", the chained call (question 4).
+
+### The design choice of question 4
+
+Pending the ladder (`stages/plan.md`, step 5).
+
 ## Decisions
 
 1. **Main's `tests/unit/cli/test_tree.py` stays off this branch.** It assumes main's tree:
