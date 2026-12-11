@@ -10,10 +10,12 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 
 ## How each screen proves itself
 
-Each test holds behavior the base has already, so it passes on the base commit too, and the check
-of the criteria (`lem criteria red`) cannot show it; the criterion's line is `- no test:` with the
-red runs as its proof, as the parts `suite-merge`, `suite-task-record` and
-`suite-questions-and-sessions` did it (decision 1).
+Each test holds behavior the base has already, so it passes on the base commit too, or fails
+there only for want of a data attribute of task 3, which proves nothing (rule 1 of the tester's
+"The rules of a test": a failure of the test's own setup); the check of the criteria (`lem
+criteria red`) cannot show it. The criterion's line is `- no test:` with the red runs as its
+proof, as the parts `suite-merge`, `suite-task-record` and `suite-questions-and-sessions` did it
+(decision 1).
 
 A red run is a temporary edit of the one place that holds the screen's rule (a template's
 attribute or loop, a view's list, a line of the page's script), one run of the one test by its
@@ -38,8 +40,15 @@ turn another case red.
 Each test writes real records with Lem's own store (`lem.store.tasks`) into the board's temporary
 home (`tests/browser/server.py`), opens the page in Chromium through the `window` fixture of
 `tests/browser/conftest.py`, waits for a visible result with Playwright's `expect` (no fixed
-sleep), and checks the parts by id, role or data attribute, never by a sentence or a size. Each
-test passes once on the branch with the browser level's own command before the report.
+sleep), and checks the parts by their role or data attribute, never by a sentence or a size, as
+criterion 1 says. A role is an ARIA role, the element's own or one the template gives it, which
+Playwright's `get_by_role` finds, with its `aria-*` state; a data attribute is a `data-*`
+attribute of the part. An id may narrow a search to the region that holds the part (`#panel`, a
+tab's card), and a class never stands for a part or its state: the part a check reads, and its
+state, are found by role or data attribute. BR2's column is its `section`'s
+`data-fold-key-param`, not `#col-KEY`. A main part a row names that has neither, or whose state is
+only a class, gets a `data-*` attribute in task 3. Each test passes once on the branch with the
+browser level's own command before the report.
 
 ## Where the screens go
 
@@ -58,6 +67,7 @@ and BR10's samples would run nothing if the page ran them.
 | --- | --- | --- |
 | 1 | BR1, BR2 with C194 and X035, BR3, BR4, BR5, BR6 | 1 |
 | 2 | BR7 with C195, BR8, BR9, BR10 with X097 | 1 |
+| 3 | the `data-*` attributes the checks of tasks 1 and 2 read | 1 |
 
 ## How it holds the load
 
@@ -78,8 +88,8 @@ level do today; a measure of their time is the full run's, not this part's (deci
      click on the board's own goes to its board. Two red runs: the loop of `workspaces.html`
      drawing one workspace less, and a workspace's link sent to another address.
    - BR2 with C194 and X035: one task in each state of the fixture (`tests/fixtures/board/`), each
-     card in its column (`#col-KEY`) with its actor's mark. Then a task named `export-notes`, the
-     criterion's example, written with the store in a state of one column, its panel open; one
+     card in its column (the `section` whose `data-fold-key-param` is the column's key) with its
+     actor's mark. Then a task named `export-notes`, the criterion's example, written with the store in a state of one column, its panel open; one
      record write moves it to the next column of the board's order; the card shows in that column
      with no reload (the page's `document` is the same object before and after), the old column
      holds no card of `export-notes`, the board holds exactly one (the stream sends each column's
@@ -176,6 +186,27 @@ level do today; a measure of their time is the full run's, not this part's (deci
      less (`task/artifacts.html`), and the `html` renderer's escape taken out of the bundle, so
      the samples become elements and the image's mark is set.
    Serves criterion 1. Files: `tests/browser/test_panel_screens.py` (new).
+3. **The data attributes the checks read.** One builder, a code task, tests after: the tests of
+   tasks 1 and 2 hold it, and it builds before the tester's run 2 (`stages/build.md`, steps 2 and
+   4). For each part a row of tasks 1 and 2 checks, and each state it reads, that has no role and
+   no `data-*` attribute, it adds one `data-*` attribute to the template or the script that draws
+   it, and changes nothing else of what the page shows or does. The parts read today that have
+   neither (each a class or an id only): the card's actor (`a-LOOK` of `article.tc`,
+   `tasks.html`), the live sign's state (the classes `ok`, `you` and `bad` that `say` of
+   `tools/board-kit/controllers/stream.js` sets), an Activity entry (`div.ev` of `events.html`),
+   a criterion's approval state (`a-LOOK` of `details.dec`, `task/criteria.html`), a check
+   command's row and its outcome (`task/checks.html`), the Overview's head (`#p-head`,
+   `task/head.html`) and progress (`#progress`, `task/progress.html`), the time card
+   (`#tl-card`, `task/timeline.html`) and the artifact's body (`#av-body`,
+   `task/artifacts.html`). The builder confirms each against the template and adds none where a
+   role or a `data-*` attribute is there. The live sign's attribute is set in the script, so the
+   bundle is built again: `npm --prefix tools/board-kit ci`, then `npm --prefix tools/board-kit
+   run build -- --keep-icons` (the icons stay, and the Pro download is not needed:
+   `tools/board-kit/README.md`), once before the edit, to read that the build of the unchanged
+   source gives the committed bundle, and once after it. Its report lists each attribute it added
+   and the part and state it marks; the tester's brief names that list. Serves criterion 1.
+   Files: the templates named, `tools/board-kit/controllers/stream.js` and
+   `skills/lem/assets/vendor/board-app.js`.
 
 ## Decisions
 
@@ -191,11 +222,13 @@ level do today; a measure of their time is the full run's, not this part's (deci
    ten tests is refused for the nine that pass on the base. The line's reason then names that
    screen's test as the one that fails on the base and passes after the fix, and the report gives
    its run on the base commit (its `FAILED` and `E` lines) beside the red runs of the other nine.
-2. **The tester writes the tests, and no builder starts unless a fix is due.** The change is
-   tests only. Builders write code only (rule 3 of `agents/lem-builder.md`), and the tester writes
-   the tests of tasks marked "tests after" in its run 2 (`stages/build.md`, step 4); so the two
-   tasks are "tests after", and the tester's run 2 writes both, with the candidate and this plan
-   as its sources. A real defect a red run finds goes to one builder (decision 1).
+2. **The tester writes the tests, and one builder adds only the data attributes they read.**
+   Builders write code only (rule 3 of `agents/lem-builder.md`), and the tester writes the tests
+   of tasks marked "tests after" in its run 2 (`stages/build.md`, step 4); so tasks 1 and 2 are
+   "tests after", and the tester's run 2 writes both, with the candidate and this plan as its
+   sources. Criterion 1 asks for checks by role or data attribute, and several main parts carry
+   neither today, so task 3's builder adds those attributes first; it is the one code of the
+   change. A real defect a test finds goes to one builder (decision 1).
 3. **The guard of the backlog ruling stays where it is.** The merged list (part 5, row 10) marks
    `tests/unit/board/views/test_backlog_view.py::test_the_filter_of_the_address_turns_its_chip_on_and_a_second_press_off`
    as covered by BR4, and the Codex read says "replace it". This plan keeps that guard and its line
