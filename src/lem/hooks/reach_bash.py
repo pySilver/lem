@@ -21,6 +21,7 @@ if TYPE_CHECKING:
 type Command = tuple[list[str], str | None]
 
 SHELLS = ("sh", "bash", "zsh", "dash")
+COMMAND_OPTION = re.compile(r"-[a-zA-Z]*c[a-zA-Z]*\Z")
 SHELL_VALUED = frozenset(("-o", "+o", "-O", "+O", "--rcfile", "--init-file"))
 EVAL = "eval"
 MOVES = ("cd", "pushd")
@@ -111,12 +112,12 @@ def shell_code(args: Sequence[str]) -> str:
     after a script name are arguments of the script."""
     rest = iter(args)
     for word in rest:
+        if COMMAND_OPTION.fullmatch(word):
+            return next(rest, "")
+        if word in {"--", "-"} or not word.startswith(("-", "+")):
+            break
         if word in SHELL_VALUED:
             next(rest, None)
-        elif word in {"--", "-"} or not word.startswith(("-", "+")):
-            break
-        elif word.startswith("-") and not word.startswith("--") and "c" in word:
-            return next(rest, "")
     return ""
 
 
