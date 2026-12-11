@@ -818,13 +818,20 @@ class ModelGit:
 
     # ---- GitBranches ----
 
-    def worktree_add(self, checkout: Path, path: Path, branch: str, start: str) -> None:
+    def worktree_add(
+        self, checkout: Path, path: Path, branch: str, start: str | None
+    ) -> GitRefused | None:
         if path in self.worktrees or path.exists():
             raise Unanswered("git", f"{path} already exists")
-        if branch not in self.branches:
+        if start is not None and branch in self.branches:
+            return GitRefused(said=f"fatal: a branch named '{branch}' already exists")
+        if start is None and branch not in self.branches:
+            raise Unanswered("git", f"invalid reference: {branch}")
+        if start is not None:
             self.branches[branch] = self.must(checkout, start)
         self.worktrees[path] = Worktree(branch=branch)
         self.lay(path, self.objects[self.branches[branch]].tree)
+        return None
 
     def registered(self, checkout: Path, path: Path, branch: str) -> Registered | None:
         for where, place in self.worktrees.items():

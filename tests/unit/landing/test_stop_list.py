@@ -125,7 +125,7 @@ def test_criterion_1_his_merge_answer_merges_an_autonomous_task_with_no_second_q
     tree = {**git.objects[parent].tree, "login.py": b"enabled = False\n"}
     tip = git.branches[BRANCH] = git.store(tree, (parent,), "fix: the login")
     path = places_of_tasks.worktree(space, SLUG)
-    git.worktree_add(space.checkout, path, BRANCH, "main")
+    git.worktree_add(space.checkout, path, BRANCH, None)
     (path / ".git").write_text("gitdir: elsewhere\n")
     made = stopped_alone(tip)
     assert made.task.owner_review is None

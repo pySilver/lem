@@ -108,18 +108,27 @@ class Rewrite(Shell):
 
 
 class Branches(Shell):
-    """Add and remove a worktree, add a branch, move a branch back and delete one at the
+    """Add and remove a worktree (on a new branch, which git refuses over a head that is there,
+    or on a head as it is), add a branch, move a branch back and delete one at the
     commit named, and fast-forward a checkout that is on the branch of the ref (`origin/main`
     moves `main` only)."""
 
-    def worktree_add(self, checkout: Path, path: Path, branch: str, start: str) -> None:
+    def worktree_add(
+        self, checkout: Path, path: Path, branch: str, start: str | None
+    ) -> GitRefused | None:
         if path.exists():
             raise Unanswered(GIT, f"'{path}' already exists")
-        if self.commit_at(checkout, HEADS + branch):
+        if start is None:
             self.said(checkout, WORKTREE, "add", QUIET, str(path), branch)
-            return
+            return None
         made = ("--no-track", "-b", branch, str(path), start)
-        self.said(checkout, WORKTREE, "add", QUIET, *made)
+        ran = self.tried(checkout, WORKTREE, "add", QUIET, *made)
+        if not ran.returncode:
+            return None
+        if self.commit_at(checkout, HEADS + branch) is None:
+            raise Unanswered(GIT, last_words(ran))
+        # git's create-only step refused a head that is there: it made no worktree
+        return GitRefused(said=last_words(ran))
 
     def worktree_remove(self, checkout: Path, path: Path) -> None:
         self.said(checkout, WORKTREE, "remove", str(path))

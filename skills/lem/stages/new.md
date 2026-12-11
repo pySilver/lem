@@ -36,8 +36,8 @@ talk to copy. The board starts no task: a backlog item's button copies its line 
    For a ticket, add `--ticket ID`, and `--branch NAME` when the tracker gives a branch name for it:
    it checks that name. For a GitHub issue (`tracker.kind` is `github`), add `--ticket-repo
    OWNER/REPO` too, the repository of the issue's address that the read gave, never origin's as it
-   is now: the tracker writes only to the issue that was read. It refuses a ticket another task holds, and a slug whose branch origin has
-   already, a teammate's: take another slug. When his words ask for a plan only ("plan only",
+   is now: the tracker writes only to the issue that was read. It refuses a ticket another task holds, and a slug whose branch another task holds, origin has
+   already (a teammate's) or the checkout has with no task (the owner's own work): take another slug. When his words ask for a plan only ("plan only",
    "just the plan", "stop at the plan", or `/lem plan` typed from habit), the ask is the whole
    line as he typed it, but for a ticket, whose ask is its text (step 1), and the open takes
    `--plan-only`: the record keeps his wish for a plan, and the task's first line says that its

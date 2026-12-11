@@ -145,7 +145,7 @@ def landed(
     tree = {**git.objects[parent].tree, "login.py": b"enabled = False\n"}
     tip = git.branches[BRANCH] = git.store(tree, (parent,), "fix: the login")
     path = places_of_tasks.worktree(space, SLUG)
-    git.worktree_add(space.checkout, path, BRANCH, "main")
+    git.worktree_add(space.checkout, path, BRANCH, None)
     (path / ".git").write_text("gitdir: elsewhere\n")
     record = tasks.create(space.state, stopped(tip))
     return git, Landed(space=space, tip=tip, record=record)
