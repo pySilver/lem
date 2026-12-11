@@ -57,7 +57,8 @@ def based(git: Git, where: Path, world: World) -> tuple[str, ...]:
     try:
         return commands(git, where, world.base)
     except Unanswered as failed:
-        raise base.unread(f"origin/{world.rules.base}", failed.said) from failed
+        named = world.rules.base
+        raise base.unread(f"origin/{named}", failed.said) from failed
 
 
 def gathered(git: Git, where: Path, world: World) -> World:
