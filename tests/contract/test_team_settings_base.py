@@ -11,8 +11,9 @@ Which base's file counts (task 2; criterion 1): the base is origin's default bra
 a branch's own file names; its file is the newer of the local branch and origin's copy, the
 local one when it has commits of its own; with no default of origin, where another branch holds
 the team's file, `lem settings show` refuses as `settings-base` with the command that records
-the default; and a branch that deletes the file leaves Lem set up, for `lem settings show` and
-the rows of `lem doctor` alike.
+the default; while no branch but the checked-out one holds it (an onboarding), the checked-out
+file counts, with or without that record; and a branch that deletes the file leaves Lem set up,
+for `lem settings show` and the rows of `lem doctor` alike.
 """
 
 from typing import TYPE_CHECKING
@@ -263,6 +264,17 @@ def test_a_bad_value_of_origins_copy_is_fixed_by_a_commit_on_main(
     assert found["code"] == "settings"
     assert "main" in found["fix"]
     assert "origin/main" not in found["fix"]
+
+
+@pytest.mark.parametrize("record", ("--auto", "--delete"))
+def test_while_lem_is_not_set_up_the_file_of_the_checked_out_branch_counts(
+    tmp_path: Path, record: str
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", {"login.py": b"x = 1\n"})
+    run_git(repo.checkout, "remote", "set-head", "origin", record)
+    run_git(repo.checkout, "checkout", "--quiet", "-b", "chore/lem-onboarding")
+    commit_on(repo.checkout, {TEAM: topics(TOPIC).encode()}, "chore: set up Lem")
+    assert topics_read(repo.checkout) == [TOPIC]
 
 
 def deleted(tmp_path: Path, team: str) -> RealRepo:
