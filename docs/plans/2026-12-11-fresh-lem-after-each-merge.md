@@ -368,8 +368,10 @@ The list, as the reviewer gave it:
    `force-include`). Settled, closed; settled by the two, not checked by the review.
 6. **Decision 9: a merge still moves the owner's clean main checkout.** Refuted twice, no repair:
    a design choice. The plan: criterion 5's rule is that the main checkout reaches no session; the
-   owner's interview question was "Which checkout does this Mac run?", with the why "a branch or
-   an edit in the main checkout would reach every session" (`ask-interview-2.md:10-16`), and the
+   owner's interview question was "Which checkout does this Mac run?", where Lem's recommendation
+   gave the why "a branch or an edit in the main checkout would reach every session" and he picked
+   it with no why of his own (`ask-interview-2.md:10-16`; the panel's brief check found that the
+   talk had called it his), and the
    follow is today's step (`src/lem/app/landing/merged.py:followed`). The reviewer: the approved
    words say "only Lem's own checkout of `main` moves" (`criteria.md:13`), and `followed` moves the
    owner's clean `main` checkout too. Goes to `stages/plan.md`, step 5.
