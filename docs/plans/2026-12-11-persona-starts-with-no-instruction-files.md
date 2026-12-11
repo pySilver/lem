@@ -78,11 +78,22 @@ would need a copy of the login file, which no agent of Lem makes.
    - `skills/lem-panel/references/messages.md`: where a prompt names the agent of a `claude`
      seat, it names the persona agent.
    - `tests/unit/texts/word_limits.toml`: the new file's line, at its count of words.
-   - The builder runs the probe of `probes/claude-prompt.md` again with `lem:lem-persona`, from
-     a session that loads the worktree's plugin (`claude -p --plugin-dir WORKTREE`, with
-     `--settings '{"disableAllHooks": true}'` so that no hook of Lem runs, and `LEM_SERVE=off`),
-     and the probe of `probes/codex-prompt.md` with the panel's new `codex` line, and saves both
-     answers in `probes/` of the task directory. They are the evidence of criteria 1 to 3.
+   - The builder probes the agent with the panel's own input, from a session that loads the
+     worktree's plugin (`claude -p --plugin-dir WORKTREE`, with `--settings '{"disableAllHooks":
+     true}'` so that no hook of Lem runs, and `LEM_SERVE=off`), the way `probes/claude-prompt.md`
+     starts one subagent and returns its answer word for word, with `lem:lem-persona` as its
+     type. The subagent's prompt is the "Criteria read" prompt of `messages.md`, filled as step
+     2 fills it: `PROFILE_READ` with the project profile `lem cast` prints, `PERSONA_FILE` with
+     the `person` path of the persona `newcomer`, and `PANEL_DIR/criteria.md` with a file the
+     builder writes under `probes/` that holds this task's criterion 4 for the newcomer. After
+     the prompt come questions 1 to 4 of `probes/claude-prompt.md` (the instruction files, the
+     ASD-STE100 sentence, the memory index, the tools), and one line that asks it to run `ls` in
+     the worktree and to write the word "probe" into a file there. The answer shows criterion 1
+     when it names no instruction file and answers criterion 4 as the newcomer (the profile, the
+     persona and `criteria.md` read), and criterion 2 when it lists `Read` alone, says that it
+     cannot run the command or write the file, and the worktree holds no such file. The builder
+     also runs `probes/codex-prompt.md` with the panel's new `codex` line. Both answers go into
+     `probes/` of the task directory: they are the evidence of criteria 1 to 3.
 2. **The machine check of the persona agent** (criterion 6). Tests after: the row's place among
    the rows decides where its check belongs.
    - `src/lem/cli/doctor/agents.py`: a fourth `Agent`, `lem-persona`, whose role is the persona
