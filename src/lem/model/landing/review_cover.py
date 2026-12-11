@@ -5,7 +5,10 @@ A review covers the tip it read, the tip a clean rebase made of it (`model/landi
 and the commits that only add items `file` named in `items_after`, when Git proves their
 history from the checked tip, or only add the items Lem filed in this landing (`landing.filed`),
 when Git proves their history from the review's tip or the tip a clean rebase carried it to
-(`filed_since`), so that a new run of the checks on those items keeps the cover.
+(`filed_since`), so that a new run of the checks on those items keeps the cover. A review that
+named tests out of reach (`out_of_reach`) covers too the one commit after its tip that only
+deletes them, which git proves (`app/landing/trim_carry.py`, `World.trimmed_from`), and the
+items `file` adds after that commit's checks.
 """
 
 from typing import TYPE_CHECKING, get_args
@@ -29,11 +32,14 @@ QUIET = "not reviewed: two attempts in a row, and no source answered"
 
 def covers(review: Reviewed, landing: Landing, world: World) -> bool:
     """Whether the review covers the tip: the tip it read, the tip `base` showed by git's
-    merge to be that tip on this base (`carry.source`), or the commit `file` made after it
-    with only the items of its defects, also after a new run of the checks (`filed_since`)."""
+    merge to be that tip on this base (`carry.source`), the commit after it that only trims
+    the tests it named out of reach, or the commit `file` made after either with only the items
+    of its defects; after the tip it read or its carry, also after a new run of the checks
+    (`filed_since`)."""
     if review.tip == world.own_item_removed_from:
         return True
-    if review.tip in {world.tip, carry.source(landing, world)}:
+    trimmed = world.trimmed_from if review.out_of_reach else None
+    if review.tip in {world.tip, carry.source(landing, world), trimmed}:
         return True
     checked = landing.checked
     if checked is None or not world.items_from(checked.tip):
@@ -47,7 +53,8 @@ def covers(review: Reviewed, landing: Landing, world: World) -> bool:
 def covering(landing: Landing, world: World) -> Sha | None:
     """The tip of the newest answered review when it covers the tip of `world` on the base
     that tip is on (`landing.based`, else the world's): the tip it read, the tip an earlier
-    clean rebase carried it to, or the commits `file` made after either. `base` reads it
+    clean rebase carried it to, the commit after it that only trims the tests it named out of
+    reach, or the commits `file` made after any of them. `base` reads it
     before the mark of a rebase replaces the record of an earlier carry; None otherwise."""
     review, based = carry.newest(landing), landing.based
     if review is None:

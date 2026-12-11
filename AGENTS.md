@@ -145,6 +145,10 @@ and what a run counts. A landing runs the six fast levels, then the task's own c
 journeys and browser, those its diff changes or adds. It stops at the first failed level.
 Journeys and browser run whole in the full level each night on `main` and before a release.
 A level that reaches its 30-minute time limit fails. The test entry does not enforce that limit.
+Each level's line ends with its time against its budget (`in 41 s, budget 60 s`, and `over its
+budget` past it), and the last line of a full run or a landing names each level over its budget:
+a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each level's time in
+one timed full run times 1.5, a guess; the release level has none.
 
 The loop: the unit level of the files a change touches after each edit; the levels of the folders
 it touches once at its end; `--level landing` once before `main` moves, which the landing's check
@@ -155,11 +159,9 @@ gates, the guard tests that `docs/rulings/history.md` names with the files they 
 model and histories levels. The task new-suite-from-the-merged-list writes the new suite area by
 area from `.claude/reviews/2026-12-08/minimal-suite/merged-list.md`; an old case is read at
 2b0b24b0c, the commit before the deletion. A new test proves one criterion at the cheapest level
-that can show its failure: a criterion about a rule of `tests/levels.py` gets a unit case of that
-rule, or an edit of the unit case that holds it already, and no new journey; a new journey or
-browser case is only for an effect no faster level can show; one case proves two criteria only
-when the review names the check of each and shows that each fails on the code before the change;
-and the review flags a new case that repeats a check a faster case already makes.
+that can show its failure: a new journey or browser case is only for an effect no faster level
+can show; one case proves two criteria only when the review names the check of each and shows
+that each fails on the code before the change; and the review flags a new case that repeats a check a faster case already makes.
 Run one journey for the path. Test its other inputs at a lower level.
 A rule that takes facts and returns a result is a unit
 case, a call of its function; a fact only git can show is a contract or journey case, in a
@@ -175,8 +177,12 @@ guards is the first part of `docs/rulings/history.md`, "Held by a test or by the
 named there goes only when its replacement guards the same rule, and the commit that removes it
 names the replacement on its line, or `tests/unit/guides/test_rulings.py` fails.
 
-A change to the app comes with its test. A change to a stage file has no test: its test is a real
-task, so say in the commit which task showed the need.
+A change gets a test only for a break worth catching: a criterion whose change reaches a topic of
+`flow.topics` in `.lem/settings.toml`, or Lem's compatibility rule, the two-release rule of "Rules
+for a change here" (an older release still reads what a new one writes). Each other criterion says
+`- no test: REASON`; rule 2 of "The rules of a test" in `agents/lem-tester.md` holds the rule. A
+change to a stage file has no test: its test is a real task, so say in the commit which task
+showed the need.
 
 To run a clone of Lem in one session, load its folder as the plugin
 (Claude Code 2.1.325, 2026-11-17: the session listed every `lem:` skill and `lem:lem-builder`):

@@ -3,6 +3,8 @@
 
 from typing import Literal
 
+import msgspec
+
 from lem.records.base import Frozen, Moment, Sha, TaskPath
 from lem.records.red import Proved
 
@@ -52,6 +54,19 @@ class Counts(Frozen, frozen=True, kw_only=True):
     outside: int = 0
 
 
+class OutOfReach(Frozen, frozen=True, kw_only=True):
+    """A test the branch adds for a criterion that reaches no topic and no compatibility rule,
+    which the repair deletes (`prompts/review.md`): the criterion's number, the test's file
+    (`path`, the key `file`) and its name (`test_x`, `Case::test_x`); and for a case that
+    stands under two criteria, the check of this one inside it (`check`, the first line of its
+    statement as the file has it), which the repair removes alone."""
+
+    criterion: int
+    path: str = msgspec.field(name="file")
+    test: str
+    check: str | None = None
+
+
 class Reviewed(Frozen, frozen=True, kw_only=True):
     """One review attempt, as `read --record` took it: the tip, what it read (the change or a
     conflict's resolution, its scope), the floor and kind, the careful call and why (None for a
@@ -65,12 +80,16 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     Lem 0.4.17 reads past; none in a review of that release, whose list held only the files its
     checks found, so that its empty list says nothing); and its verdict on each test's failure
     on the base (`proof`, a key the release before reads past; none in a review of that release,
-    which leaves each test's verdict unknown); and, for the short read of a later run of the
+    which leaves each test's verdict unknown); for the short read of a later run of the
     criteria's tests on a tip where one failed after the review before it, the moment of the run
-    whose branch output it read (`later_run`, `Red.at`; a key the release before reads past).
-    That read is kept apart from the rounds as the read of a resolution is, so it is written
-    `of: resolution`, a value the release before reads, and `later_run` tells the two apart;
-    a later release may give it a value of `of` of its own."""
+    whose branch output it read (`later_run`, `Red.at`; a key the release before reads past);
+    and each test the branch adds out of reach of the topics and the compatibility rule
+    (`out_of_reach`, a key the release before reads past; none in a review of that release),
+    whose deletion alone this review covers (`review_cover.covers`).
+
+    The short read of a later run is kept apart from the rounds as the read of a resolution
+    is, so it is written `of: resolution`, a value the release before reads, and `later_run`
+    tells the two apart; a later release may give it a value of `of` of its own."""
 
     attempt: int
     tip: Sha
@@ -93,6 +112,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     bar_listed: bool = False
     proof: tuple[Proved, ...] = ()
     later_run: Moment | None = None
+    out_of_reach: tuple[OutOfReach, ...] = ()
     at: Moment
 
 

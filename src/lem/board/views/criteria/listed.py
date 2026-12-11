@@ -21,13 +21,13 @@ if TYPE_CHECKING:
 
 AGAIN = (
     "approved after the plan’s criteria were recorded: the agent records them again, "
-    "with their tests"
+    "with their test lines"
 )
 NOT_AGAIN = (
     "approved after the plan’s criteria were recorded, which were not recorded again"
 )
 NEVER = "no test of it is on record: the plan’s criteria were never recorded"
-NOT_YET = "no test yet: the agent adds its tests in the plan"
+NOT_YET = "no test line yet: the agent adds a test, or the reason for none, in the plan"
 
 
 def recorded(record: Record) -> bool:

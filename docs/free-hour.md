@@ -36,8 +36,8 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
   the files of the clone. Run `.venv/bin/python -I -B tests --level full` for the checks.
   `git status --short` of the main checkout shows the same after the hour as before it.
 - **A proposal keeps the rules of a change here** (`AGENTS.md`, "Rules for a change here"): a
-  number carries its source and date, a stage names a capability and never a tool, a change to a
-  script comes with its test.
+  number carries its source and date, a stage names a capability and never a tool, a change gets
+  a test only when it reaches a topic or the two-release rule (`AGENTS.md`, "Checks").
 - **Write each proposal through the command `skills/lem/stages/night.md` names**, never the file
   by hand.
 - **Change no file that git tracks, make no branch and no worktree, and never push.** Never check

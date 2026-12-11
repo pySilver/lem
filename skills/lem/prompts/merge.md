@@ -65,11 +65,16 @@ is that file.
    that no longer runs, a weaker assertion) and that the review's `bar` list does not name is a
    reason to call. A sketch in a criteria explainer page ("Sketch, not the product") is what the
    owner saw before the build, never a picture of the change.
-3. Each criterion's evidence. For each approved criterion, open the test the pull request's text
-   cites for it and check that the test holds the assertion the criterion requires: the outcome
+3. Each criterion's evidence. For each approved criterion with a test, open the test the pull
+   request's text cites for it and check that the test holds the assertion the criterion requires: the outcome
    its sentence names, with its values, asserted where the change makes it. A test that runs the
    code and asserts less (that it does not fail, that a value is there but not what it is, a
-   neighbor of the outcome) proves less than its criterion says. When a criterion asks for an
+   neighbor of the outcome) proves less than its criterion says. For a criterion with
+   `- no test: REASON`, the evidence is its reason and the review's line for it in
+   `review-N.md` (its pictures, its run or its lines of code); a reason that denies the reach of
+   a topic (`flow.topics` of `lem --repo WORKTREE settings show`), or of the compatibility rule
+   the project's `AGENTS.md` names, is a reason to call.
+   When that line names an observation as unsettled, or a criterion asks for an
    observation the evidence cannot settle (how a page looks on a phone, a run against a service
    the tests stand in for), name that observation and who can make it: the owner on the branch
    (`try`), or a person the request names.

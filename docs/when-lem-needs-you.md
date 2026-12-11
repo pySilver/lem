@@ -144,8 +144,8 @@ layout, the page shows two sketches, "Sketch A" and "Sketch B". To select one, w
 such as "B", in your note. When you select none, Lem selects one, and the pull request gives
 its reason.
 
-A sketch is never proof that the change works. The proof is the tests of the criteria and the
-pictures of the real product. When the task cannot make a picture, the pull request tells why, and
+A sketch is never proof that the change works. The proof is the tests of the criteria that have
+a test, and the pictures of the real product. When the task cannot make a picture, the pull request tells why, and
 that line proves nothing. Some criteria need a check that the evidence cannot do, such as a look at
 a page on a phone. The merge agent then names that check and who can do it.
 

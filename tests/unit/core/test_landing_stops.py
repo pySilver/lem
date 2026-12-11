@@ -23,6 +23,7 @@ from unit.core.scratch import (
     run_entry,
     run_merged,
     unit_failed,
+    untimed,
 )
 
 if TYPE_CHECKING:
@@ -102,7 +103,7 @@ def test_a_landing_stops_at_its_first_failed_level_and_names_what_did_not_run(
     assert [level for level, _, _ in ran_levels(tmp_path)] == ["gates", "unit"]
     said = ran.stdout.splitlines()
     assert "FAIL unit.test_broken.test_fail: AssertionError: unit fails" in said
-    assert [line for line in said if line.startswith("level ")] == [
+    assert untimed(said) == [
         f"level gates: {ONE}",
         "level unit: collected 2, passed 1, skipped 0, failed 1",
     ]
@@ -136,7 +137,7 @@ def test_a_failed_case_fails_the_full_run_and_the_later_levels_still_run(
     assert ran.returncode == 1, ran.stdout + ran.stderr
     said = ran.stdout.splitlines()
     assert "FAIL model.test_b.test_fail: AssertionError: model fails" in said
-    assert [line for line in said if line.startswith("level ")][2:] == [
+    assert untimed(said)[2:] == [
         "level model: collected 2, passed 1, skipped 0, failed 1",
         "level histories: collected 1, passed 1, skipped 0, failed 0",
         "level contract: no folder, not run",

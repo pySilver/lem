@@ -55,15 +55,16 @@ with each of its lines and that one. Your report says the same. A task he named 
 1. **Write the plan** as one file at the path `lem --repo WORKTREE task plan-file SLUG`
    prints (`path`; its name is the settings' `paths.plan_file`, `YYYY-MM-DD-<slug>.md` unless they say otherwise).
    Step 2 commits and records it. After a bug, the investigator's test comes before it. It opens with the acceptance criteria, because they are the
-   owner's document: he reads them and not the rest of the plan, and they become the tests. Read
+   owner's document: he reads them and not the rest of the plan, and each takes a test or a
+   `- no test: REASON` line by rule 2 of "The rules of a test" in the tester's file. Read
    `SKILL_DIR/prompts/writing.md` before you write it; the plan and your report take its forms.
    - `## Acceptance criteria`, in the form `lem criteria show --help` shows.
      First run `lem criteria approved SLUG`. When the owner approved
      criteria at his interview, they are your criteria: copy the section word for word, numbered the
      same, and add only the test lines under each, at the end of the build. A criterion whose change
-     keeps behavior (a rename, a version bump, a refactor) is held by the suite: its line is `- no
-     test: the change keeps behavior; the suite holds it`, and the checks before the pull request
-     run the whole suite, which proves it. Its builder runs the tests of the files it changes and
+     keeps behavior (a rename, a version bump, a refactor) gets no test by that rule 2: its line is
+     `- no test: the change keeps behavior; the suite holds it`, and the checks before the pull
+     request run the whole suite, which proves it. Its builder runs the tests of the files it changes and
      of their direct callers, as every builder does, and no builder runs the whole suite. You may break a criterion's
      text into other lines; you may not change a word of it. The plan follows the task's
      `directions.md` too, when the task directory has one. A criterion or a direction the code shows

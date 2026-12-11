@@ -27,7 +27,12 @@ the agent named, holding its own standing rules, as the harness file says. The p
 code task "tests first" or "tests after" (`stages/plan.md`, step 1); a code task with no mark is
 "tests after", as in a plan the release before committed. The tester's and the writer's briefs
 have the lines of a builder's brief of step 2 for their tasks, but the line of code only, the
-lines of red by design and the report file, and add what their step says.
+lines of red by design and the report file, and add what their step says. The tester's brief
+also has the rule's one line, so that a project's own tester holds it too: a criterion gets a test
+only when its change reaches a topic of `flow.topics` in `lem --repo WORKTREE settings show` or a
+compatibility rule that the project's `AGENTS.md` names, and each other one's line is
+`- no test: REASON` (rule 2 of "The rules of a test"). The brief names that command and copies no
+topic.
 
 1. **The tester's run 1, tests first**, before any builder, and only when a code task is "tests
    first": one run for all such tasks. Its brief adds `run 1, tests first` and its report file,
@@ -112,7 +117,8 @@ lines of red by design and the report file, and add what their step says.
      documentation task is the plan's only task, the writer starts at once, and no builder and no
      tester starts.
    When a task came from a bug and `investigation.md` names its test, the brief of the tester's
-   run whose criteria that test holds names it too.
+   run of the criteria of its fix names it too, which the tester keeps or deletes by rule 10 of
+   "The rules of a test".
 5. **A test of the tester's that fails on the branch** after its run 2 (a disputed test it kept or
    corrected, or a test of a task "tests after" that shows a fault of the code): start one fresh
    builder of the plan task that test names, as in step 2, with the test, the tester's report and
@@ -203,10 +209,12 @@ owner reads.
   built" opens with this part, and the merge agent's review shows the pictures or that line;
 - **the criteria**: each criterion of the plan with the tests that hold it. Before the report, write
   under each criterion in the plan its tests, as the tester's reports give each line (`- test:
-  ...`, or `- no test: REASON` for a criterion no test can hold, such as a sentence of a
-  document, and `- no test: the change keeps behavior; the suite holds it` for a rename, a bump or a refactor, which the checks prove with the whole suite
-  before the pull request), commit
-  that, and run
+  ...`, or `- no test: REASON` for a criterion that rule 2 of "The rules of a test" gives no
+  test, and `- no test: the change keeps behavior; the suite holds it` for a rename, a bump or a
+  refactor, which the checks prove with the whole suite before the pull request). A criterion
+  that no tester's report names (a plan whose only task is the documentation task starts no
+  tester) gets its line from you by the same rule, and that line is always `- no test: REASON`,
+  since you write no test. Commit that, and run
   `lem criteria record SLUG` and then `lem
   criteria red SLUG`. The second one runs each criterion's tests in a worktree
   of its own, on the branch and on the base commit with the files of every test line laid over it;
@@ -228,7 +236,7 @@ owner reads.
 - **the tests**, from the tester's reports: each task "tests first" with the plan's reason; each
   disputed test with the builder's reason and what the tester did, or that it is still open; each
   removed case with the reason the tester wrote under `## The bar`; an investigator's test the
-  tester moved or replaced, and why; and each test the repair run repaired, and why. Leave the
+  tester moved, replaced or deleted, and why; and each test the repair run repaired or deleted, and why. Leave the
   heading out when there is none;
 - **not verified**: what you could not or did not check;
 - **decisions**: each one taken without the owner, with why and what it would take to undo, by

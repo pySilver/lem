@@ -140,10 +140,13 @@ def precondition(
     if untested:
         return Refusal(
             CODE,
-            f"criterion {untested[0]} names no test: every criterion is held by a test at "
-            "the end of a build",
-            f"add `- test: `COMMAND` in `FILE`` under it in {held_in}, or `- no test: "
-            "REASON` when no test can hold it",
+            f"criterion {untested[0]} names no test and no reason for none: a criterion gets "
+            "a test only when it reaches one of the project's topics (`flow.topics` in "
+            "`.lem/settings.toml` of the main checkout) or a compatibility rule that the "
+            "project's `AGENTS.md` names, and every other criterion says why it has none",
+            f"add one line under it in {held_in}: `- test: `COMMAND` in `FILE`` when it "
+            "reaches a topic or that rule, else `- no test: REASON`, the reason why it "
+            "reaches neither, or why no test can hold it",
         )
     if dirty:
         return Refusal(

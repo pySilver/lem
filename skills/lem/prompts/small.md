@@ -5,8 +5,8 @@ and 6 name are all you read of Lem, and for a change to what a person sees, "A p
 screenshot" in `SKILL_DIR/prompts/writing.md`.
 
 1. **Read the criterion** in `criteria.md` in the task directory, and the ask in `task.md`. When
-   `investigation.md` is there, its test on the branch reproduces the bug: it is the criterion's
-   test, and the cause's place is where the change goes. A section `## Review hint` after the
+   `investigation.md` is there, its test on the branch reproduces the bug, and the cause's place
+   is where the change goes; step 3 says whether that test stays. A section `## Review hint` after the
    criterion is the review's input: leave it as it is.
 2. **Make the change**, after the rule files `lem --repo
    WORKTREE rules FILE ...` prints for your files, and the lessons (`lem path lessons`).
@@ -22,13 +22,17 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    `media/NAME-after.png`). When you cannot take one (the product does not start here, the view
    needs a login this machine does not have), keep the reason in one line for your reply. A change
    that shows nothing on a screen takes no picture.
-3. **Hold the criterion** with a test written by "The rules of a test" in the tester's file:
+3. **Hold the criterion** by "The rules of a test" in the tester's file:
    `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
-   `agents/lem-tester.md` in the folder that `lem version` prints as `root`. Read them there; this
-   file copies none. A change that keeps behavior (a rename, a version bump, a refactor, a
-   sentence of a document) gets no test of its own: its line is
-   `- no test: the change keeps behavior; the suite holds it`. The checks run the whole suite one
-   time before the pull request, and that is the proof; you do not run it.
+   `agents/lem-tester.md` in the folder that `lem version` prints as `root`. Read them there.
+   Their rule 2 in one line, which outranks a project's own tester file where it asks for more
+   tests: the criterion gets a test only when its change reaches a topic of `flow.topics` in
+   `lem --repo WORKTREE settings show` or a compatibility rule the project's `AGENTS.md` names,
+   and otherwise its line is `- no test: REASON`, why it reaches none. An investigator's test with no
+   criterion to hold you delete in a commit of its own (rule 10 there), which lowers no bar. A
+   change that keeps behavior (a rename, a version bump, a refactor) says `- no test: the change
+   keeps behavior; the suite holds it`. The checks run the whole suite one time before the pull
+   request, and that is the proof; you do not run it.
 4. **Check** the tests of your files and of their direct callers, and the formatter, linter and
    type checker the project's `AGENTS.md` names. Run each test command as `lem fence -- COMMAND`
    from the first run: it takes a place of the machine's count of test runs, and Lem's hook

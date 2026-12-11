@@ -31,6 +31,7 @@ from unit.core.scratch import (
     serial_lock,
     start_entry,
     unit_failed,
+    untimed,
     wait_for,
 )
 
@@ -210,7 +211,7 @@ def test_a_landing_of_the_app_and_a_fixture_runs_the_fast_levels_and_no_slow_cas
     assert ran.returncode == 0, ran.stdout
     assert [level for level, _, _ in ran_levels(tmp_path)] == FAST_RAN
     said = ran.stdout.splitlines()
-    assert [line for line in said if line.startswith("level ")] == [
+    assert untimed(said) == [
         f"level {name}: collected 1, passed 1, skipped 0, failed 0" for name in FAST_RAN
     ]
     assert said[-1] == (

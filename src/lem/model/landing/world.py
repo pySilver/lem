@@ -102,12 +102,14 @@ class World(Frozen, frozen=True, kw_only=True):
     while none is on record (`candidates`), the settings and the moment; the checked tip and
     the commits after it that only add the items `file` named (`item_chain`); the newest
     answered review's tip when git proves that the tip proposed before is that tip with only
-    the items Lem filed after it (`proposal_items_from`); for an open pull request, the task
-    that holds the front of the merge line (`front`, `merge_front.py`, None when none does or
-    the phase is another); and for a feature, its parts and the open pull requests into its
-    branch (None for a task that no part names); and the landing's round in which the
-    explainer page of the tip and its picture were made, None when they are not (`explained`,
-    `explainer_row.py`)."""
+    the items Lem filed after it (`proposal_items_from`); the newest answered review's tip when
+    git proves that one commit after it, up to the checked tip of `item_chain` or the tip, only
+    trims the tests that review named out of reach (`trimmed_from`, `trim_carry.py`); for an
+    open pull request, the task that holds the front of the merge line (`front`,
+    `merge_front.py`, None when none does or the phase is another); and for a feature, its
+    parts and the open pull requests into its branch (None for a task that no part names); and
+    the landing's round in which the explainer page of the tip and its picture were made, None
+    when they are not (`explained`, `explainer_row.py`)."""
 
     rules: Rules
     branch: str
@@ -130,6 +132,7 @@ class World(Frozen, frozen=True, kw_only=True):
     item_chain: tuple[Sha, ...] = ()
     proposal_items_from: Sha | None = None
     own_item_removed_from: Sha | None = None
+    trimmed_from: Sha | None = None
     repair_same: bool = False
     dequeued: str | None = None
     front: Slug | None = None

@@ -21,7 +21,8 @@ the bar. The machine
 checks and one read review it. It has no polish pass, and the merge agent reads it and merges it. Every other request takes the standard track, and the flow asks for his attention at
 three touches: the shape, an interview while a scout reads the code around his ask, which ends
 with the criteria that the personas read and agents grill against the code before he does and
-that he approves, so that they are the contract in plain language and become the tests; a stop,
+that he approves, so that they are the contract in plain language, each with a test where it
+reaches what must never go wrong or a compatibility rule, else a line of why it needs none; a stop,
 from a circuit breaker during the build or a third review round in a row with a must-fix;
 and the merge, which is his only when a fresh merge agent, which
 reads every proposed task, calls him with its review: for a request that is not green, for what

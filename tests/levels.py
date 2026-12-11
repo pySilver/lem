@@ -23,6 +23,11 @@ Last, as a note too, it names each sentence over 25 words of a guide or `README.
 task changes, and of a diff the landing cannot read every such sentence (`sentences_named`,
 `sentence_note`): the owner's ruling of 25 words in a description, which fails no run. The entry
 finds them through tests/sentences.py and passes them here as data, as it passes the counts.
+
+Each level's line gives the seconds its child took against the level's budget in `BUDGETS`, and
+says `over its budget` when it took longer; the last line of a full run or a landing names each
+level over its budget. A level over its budget is a warning: it changes no exit status and no
+`failed`. A landing's slow levels run only the task's case files, against the same budget.
 """
 
 import fcntl
@@ -62,6 +67,20 @@ LEVELS = ("gates", *FOLDERS, RELEASE, "full", "landing")
 # the fast levels alone, 11.3 with browser and 26.1 with both (counted 2026-12-08).
 FAST = ("gates", "unit", "model", "histories", "contract", "hooks")
 SLOW = ("journeys", "browser")
+# The budget in seconds of each level a full run takes (`gates` and the levels of `FOLDERS`): the
+# level's time in one timed full run of this suite times 1.5, rounded up to the next 10 s. The run
+# was at commit 9829549cb on 2026-12-11, with a one-minute load of 15.2 at its start. The factor
+# 1.5 is a guess. A level this table does not name, the release level among them, says `no budget`.
+BUDGETS: tuple[tuple[str, int], ...] = (
+    ("gates", 50),
+    ("unit", 150),
+    ("model", 40),
+    ("histories", 10),
+    ("contract", 40),
+    ("journeys", 420),
+    ("hooks", 20),
+    ("browser", 120),
+)
 # A case file of a slow level, as `python_files` of pyproject.toml gives pytest it: a file of the
 # level's folder, or below a folder of it, whose name matches. A unit case of
 # tests/unit/core/test_landing_own_cases.py fails when the two differ.
@@ -214,7 +233,7 @@ def full_levels(tests: Path) -> list[tuple[str, list[str] | None]]:
 class Ended:
     """How the child of one level of a full run or a landing ended: its exit status, its counts
     when it has a result, why it has none, whether it left a trip of the fence that no case
-    took, and the name of each case that failed."""
+    took, the name of each case that failed, and the seconds the child took."""
 
     name: str
     code: int
@@ -222,13 +241,24 @@ class Ended:
     why: str = ""
     untaken: bool = False
     cases: tuple[str, ...] = ()
+    seconds: float = 0.0
 
     @property
     def failed(self) -> bool:
-        """Whether the level fails the full run or the landing."""
+        """Whether the level fails the full run or the landing. Its time never does."""
         if self.counts is None or self.code or self.untaken:
             return True
         return any(self.counts[key] for key in ("failed", "uncollected", "problems"))
+
+    @property
+    def budget(self) -> int | None:
+        """The level's budget in seconds (`BUDGETS`), or None when the table names none."""
+        return dict(BUDGETS).get(self.name)
+
+    @property
+    def over(self) -> bool:
+        """Whether the level took longer than its budget: a warning, which fails nothing."""
+        return self.budget is not None and self.seconds > self.budget
 
 
 def ended_of(name: str, root: Path, returncode: int) -> Ended:
@@ -264,13 +294,31 @@ def counted(counts: Mapping[str, int]) -> str:
     )
 
 
+def timed(ended: Ended) -> str:
+    """The level's time against its budget, as `in 41 s, budget 60 s`, with `over its budget`
+    after it when the time is over, or `in 41 s, no budget`."""
+    took = f"in {round(ended.seconds)} s"
+    if ended.budget is None:
+        return f"{took}, no budget"
+    over = ", over its budget" if ended.over else ""
+    return f"{took}, budget {ended.budget} s{over}"
+
+
 def level_line(ended: Ended) -> str:
-    """The line a full run or a landing prints after a level."""
+    """The line a full run or a landing prints after a level, which ends with its time."""
     if ended.counts is None:
-        return f"level {ended.name}: no result (exit {ended.code}), {ended.why}"
+        line = f"level {ended.name}: no result (exit {ended.code}), {ended.why}"
+        return f"{line}, {timed(ended)}"
     line = f"level {ended.name}: {counted(ended.counts)}"
     uncollected = ended.counts["uncollected"]
-    return f"{line}, not collected {uncollected}" if uncollected else line
+    if uncollected:
+        line = f"{line}, not collected {uncollected}"
+    return f"{line}, {timed(ended)}"
+
+
+def time_line(ended: Ended) -> str:
+    """The line a run of one level prints after its child's `total:` line."""
+    return f"level {ended.name}: {timed(ended)}"
 
 
 def results(ended: Sequence[Ended]) -> list[tuple[Ended, dict[str, int]]]:
@@ -281,7 +329,8 @@ def results(ended: Sequence[Ended]) -> list[tuple[Ended, dict[str, int]]]:
 def total_line(ended: Sequence[Ended]) -> str:
     """A full run's last line: the counts of the levels with a result added up, each level
     with a failed case or a file that did not collect named after its count, then the levels
-    that failed for another problem, and those with no result."""
+    that failed for another problem, those with no result, and those over their budget, each
+    with its time and its budget."""
     counts = results(ended)
 
     def named(key: str) -> str:
@@ -303,6 +352,13 @@ def total_line(ended: Sequence[Ended]) -> str:
     missing = [one.name for one in ended if one.counts is None]
     if missing:
         parts.append(f"no result {len(missing)} ({', '.join(missing)})")
+    over = [
+        f"{one.name} {round(one.seconds)} s of {one.budget} s"
+        for one in ended
+        if one.over
+    ]
+    if over:
+        parts.append(f"over budget {len(over)} ({', '.join(over)})")
     return ", ".join(parts)
 
 
@@ -427,7 +483,7 @@ def landing_line(
     long: Sequence[Long] = (),
 ) -> str:
     """A landing's last line, each part only when it names something but `AT_NIGHT`: the total
-    of the levels that ran; the levels that ran, each with its own counts and a slow one with the
+    of the levels that ran, with each level over its budget (`total_line`); the levels that ran, each with its own counts and a slow one with the
     task's case files of it; each failed case by its name; each level with no result and why; each
     chosen level after the one that stopped the run, which did not run, a slow one with its case
     files (`ended` holds the levels in the order of `choice.names`, up to the first that failed);
