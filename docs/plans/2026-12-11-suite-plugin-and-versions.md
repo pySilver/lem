@@ -150,8 +150,9 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      while its command stays.
    - C165: `lem.__main__.refusal(argv, environ)` with `LEM_PLUGIN_ROOT` at a plugin of 0.4.1 and
      the app at 0.4.2, `AGTERM_SESSION_ID` set to the case's pane. Refused with the code
-     `version`: `land checks SLUG`, `task move SLUG building`, and `session close SLUG --session
-     OTHER`, another pane's close. Answer (None): `session next SLUG --update`, `session close
+     `version`: `land checks SLUG`, `--repo PATH land checks SLUG`, `task move SLUG building`,
+     `session next SLUG` with no `--update`, and `session close SLUG --session OTHER`, another
+     pane's close. Answer (None): `session next SLUG --update`, `session close
      SLUG --session PANE`, the caller's own close, `session handoff`, `task show SLUG`, each
      word of `UNCHECKED`, and `--repo PATH task show SLUG`. With one version, `land checks SLUG`
      answers. Take the Claude half of
@@ -159,6 +160,13 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      this branch's `versions.behind(plugin, app)` and with real commands in place of
      `waiting`. Red when `session next` answers with no `--update`, when another pane's close
      answers, and when `refusal` lets a normal command through.
+   - C165, the command itself: `lem.__main__.main` in-process, with `sys.argv` at `lem land
+     checks SLUG`, the same two manifests, `LEM_TASK` not set, and `lazy.main` stood in by a
+     recorder. Asserted: it exits 1 (`SystemExit`), its standard output is one envelope with
+     `ok` false and the refusal's code `version`, and the recorder was never called. The same
+     run with one version reaches the recorder. Red when `main` no longer calls `refusal`, or
+     dispatches before it (the old case at 2b0b24b0c checked the exit and the envelope of a
+     run of `lem`).
 3. **The archives.** Serves criterion 1, row C167. Tests first. File: a new
    `tests/release/test_package.py`.
    - Take `test_both_archives_contain_the_plugin_files` of 0a1226d1d with the Claude entries
