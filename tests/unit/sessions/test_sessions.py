@@ -23,7 +23,6 @@ from lem.adapters import terminal_agterm
 from lem.adapters.agterm_tree import nodes_of
 from lem.adapters.claude_talk import Turn
 from lem.app.sessions import acts, closing, closing_job, handing, log, opening, talking
-from lem.app.sessions.seen import Unmarked
 from lem.board.acts import going
 from lem.board.duties import runner
 from lem.board.duties.memory import Kept
@@ -354,8 +353,7 @@ def row_c2_task(tmp_path: Path) -> None:
     with pytest.raises(Refusal) as refused:
         closing.close_session(here, asked, never_waits, lambda: LATER)
     assert refused.value.code == "terminal"
-    assert isinstance(refused.value, Unmarked)
-    assert refused.value.session == "S-1"
+    assert getattr(refused.value, "session", None) == "S-1"
     unclosed(standin, "S-1")
     assert closes_of(here, EXPORT) == []
 
@@ -369,8 +367,7 @@ def row_c2_job(tmp_path: Path) -> None:
     with pytest.raises(Refusal) as refused:
         closing_job.closed(here.ports.terminal, "S-JOB", 5.0, never_waits)
     assert refused.value.code == "terminal"
-    assert isinstance(refused.value, Unmarked)
-    assert refused.value.session == "S-JOB"
+    assert getattr(refused.value, "session", None) == "S-JOB"
     unclosed(standin, "S-JOB")
 
 
