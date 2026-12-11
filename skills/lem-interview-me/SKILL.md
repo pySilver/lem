@@ -205,7 +205,7 @@ This skill produces **intent**. Everything below but the brainstorm consumes it,
 
 ## Red Flags
 
-- Three or more questions in a single message: that's batching, not interviewing
+- Three or more questions in a single message: that's batching, not interviewing (inside a Lem task, the interview stage puts every question that is ready on one page, and that wins)
 - A question without your hypothesis attached: that's surveying, not committing
 - Accepting "whatever you think is best" as a terminal answer
 - Producing an ADR, spec, plan, or task list before the user has explicitly confirmed your restate
