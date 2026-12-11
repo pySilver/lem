@@ -254,3 +254,69 @@ level do today; a measure of their time is the full run's, not this part's (deci
   out as a link target.
 - The time the ten tests add to the browser level: the full run of the feature's last criterion
   measures it.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex `gpt-6.2-sol` at `high` (its status line: "GPT 6.2 Sol
+high"), the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`, one reviewer, no stand-in; the
+defender, Claude Opus 5.5 at `high` (its status line: "Opus 5.5 high"). Two families. Seven turns,
+nine questions, all in the reviewer's first list; none raised after it. The turns are in the task
+directory's `talk-turns.md`.
+
+The list, as the reviewer numbered it, and how each ended:
+
+1. **Decision 2: who edits the files the browser reads for a red run.** Repaired (`0801258f0`):
+   the tester makes the red runs as restored probes, and a rule of the page's script is edited in
+   the served bundle. Held: the tester's file says "You change no file of the application", and
+   no Lem text gives a tester a probe edit. No refutation, so it stays open; step 5 of
+   `stages/plan.md` takes it.
+2. **BR7: the stream's own return.** Repaired (`e5e803da6`): the real outage of the old case at
+   `2b0b24b0c`, the sign's wait of 30 s, `/api/server` aborted to the end so that only the
+   reopened stream's `since=` refresh can bring the change, and two red runs. Closed; settled by
+   the two, not checked by the review.
+3. **BR6: the Done view's rows and the Done column's ruling.** Repaired (`2494ed6fb`): 23 ended
+   tasks, the column's newest 20 and the view's rest, three red runs. Closed; settled by the two,
+   not checked by the review.
+4. **Decision 1: the proof when a test finds a defect.** Repaired (`49ac637f9`, a root repair:
+   decision 1's part on a defect changed). Held: the reason cites a base run, which can stop at a
+   data attribute of task 3, a failure of setup. Refuted: the proof is the failure on the branch
+   before the fix, which the tester's run 2 report gives. Held again: decision 1 still tells the
+   reason to cite the base run. A design choice; step 5 takes it.
+5. **BR2: a move, not a copy.** Repaired (`6e20cd8b3`): the old column holds no card of
+   `export-notes`, the board holds one, and a red run that drops the old column's body. Closed;
+   settled by the two, not checked by the review.
+6. **BR4: what each press changes on the screen.** Repaired (`a32998dbd`): the items each press
+   hides and shows again. Held: the Later group opens folded (`opened` of
+   `src/lem/board/views/backlog/folds.py`) and the filter folds it again when it clears, so
+   "every item is visible again" fails on a correct page. No refutation, so it stays open; step 5
+   takes it.
+7. **A red run for each part of BR8 and BR9.** Repaired (`3f100b909`): one red run for each part a
+   row names, and the red runs of BR1, BR3, BR5, BR8 and BR9. Held: BR3's probe of the Inbox link
+   on the rows after the first leaves the fixture's one Inbox link, which is on the first row; and
+   BR7's head, progress and pull request state have no red run. No refutation, so it stays open;
+   step 5 takes it.
+8. **BR10: which preview path.** Repaired (`0777fe70a`): the Markdown path of `rendered` and the
+   markdown reader, the body's elements as the proof, and the image's mark. Closed; settled by the
+   two, not checked by the review.
+9. **The checks by role or data attribute, as criterion 1 says.** Repaired (`1743b6acf`, a root
+   repair: decision 2 changed, task 3 added). Held, at the cause: task 3 names `details.dec` for
+   the approval state, whose look comes from the tests (`state_of` of
+   `src/lem/board/views/criteria/checked.py`), while `approval_row` of `approved.py` draws the
+   approval. Refuted: BR8's red run of the approval state fails a test that reads the wrong part.
+   Held again: the builder follows the named place, and the probe finds the gap only after it.
+   A design choice; step 5 takes it.
+
+Mechanisms a repair added: task 3, one builder that adds a `data-*` attribute to each checked part
+or state that has neither a role nor one, and builds the bundle again. It sits on decision 2, which
+rested only on the planner's choice, and on criterion 1's words "by their role or data
+attribute"; the reviewer's word: at the cause, and held for its list (question 9). The abort of
+`/api/server` to BR7's end sits on the poll of `tick` in `tools/board-kit/controllers/stream.js`;
+it is a part of the test, and the reviewer closed it (question 2). No addition was refused as
+unpriced.
+
+What changed in the plan, by task: the proof section, the tester's red runs as probes in the
+served bundle (1) and one red run for each part (7), and the checks by role or data attribute
+(9); task 1, BR1's, BR3's and BR5's red runs (7), BR2's single card (5), BR4's hidden items (6),
+BR6's 23 ended tasks (3); task 2, BR7's real outage and the stream's return (2), BR8's and BR9's
+red runs (7), BR10's Markdown path (8); task 3, new (9). Decisions: 1's part on a defect (4), 2
+changed for task 3 (9).
