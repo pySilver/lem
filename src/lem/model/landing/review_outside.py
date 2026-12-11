@@ -107,8 +107,8 @@ def one_refused(entry: Entry, folder: str, held: frozenset[str]) -> Refusal | No
             f"{found.open!r}, which is no file of the backlog folder {folder} at the base "
             "and no item another open task's branch adds",
             "`open` is the path of an item of the base that holds the same defect, as "
-            "`backlog` in what `lem land read` printed gives it, or the `open` of an item of "
-            "`elsewhere` there, or it is left out",
+            "`backlog` in the file that `lists` of the review's brief names gives it, or the "
+            "`open` of an item of `elsewhere` there, or it is left out",
         )
     return None
 
