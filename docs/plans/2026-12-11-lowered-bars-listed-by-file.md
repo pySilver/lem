@@ -58,8 +58,9 @@ flowchart TD
 1. **The lowered bars by file in the model and the text** (criteria 1, 2, 3, 4). Tests first:
    each criterion is a rule of a function that takes a review record and gives lines, reasons
    or a refusal, and a red unit case says what to make. `src/lem/model/landing/bar.py` puts the
-   entries of one `name` together (one group for each file, in the review's order); a group
-   holds only when each of its entries holds. `bar.reasons` gives one reason for each file not
+   entries of one `name` together (one group for each file, in the review's order); its count
+   is its entries, and it holds only when each of its entries holds (`holds` true; None and
+   false do not). `bar.reasons` gives one reason for each file not
    held, with its subject the file; `src/lem/app/landing/pr_checks.py` (`lowered_lines`,
    `reasoned`) writes one line for each group, with its count, how many reasons the review does
    not hold, and the reason and the review's sentence of its first entry not held (else its
@@ -74,20 +75,25 @@ flowchart TD
    characters, before any send. When the text of task 1 does not bring the sample of criterion 5
    under the limit, shorten the head's reason for a lowered bar (the body holds the sentences),
    and say so in the report.
-3. **The review's prompt lists one entry for each file** (criterion 4). No tests: a stage file
-   (`AGENTS.md`, "Checks"). `skills/lem/prompts/review.md`, step 7 and the `bar` key of step 8:
-   one entry for each file whose bar the change lowers, `what` saying what and how many ("12
-   tests deleted"), never one name for each test, `line` null when the entry spans more than one
-   place; one must-fix for each file whose reason does not hold, its title naming the file. The
-   text of `review_form.py`'s refusals (`NO_LIST` and its kin) says the same.
+3. **The review's prompt asks one must-fix for each file** (criterion 4). No tests: a stage file
+   (`AGENTS.md`, "Checks"). `skills/lem/prompts/review.md`, step 7 and the `must` key of step 8:
+   the `bar` list stays one entry for each place where the change lowers the bar (one for each
+   deleted test), each with its own `holds` and `why`, as today, so that a file with one test
+   held and one not keeps both verdicts (criterion 3) and a read of a resolution keeps the
+   verdict of each (step 1); the must-fix of the lowered bars is one for each file whose entries
+   do not all hold, its `where` the file and its title naming it, never one for each test. The
+   text of `review_form.py`'s refusals (`UNCOUNTED` and its fix) says the same.
 
 ## Decisions of the plan
 
-1. **The grouping is in code, and the prompt asks for it too.** Code alone keeps the body right
-   for a review that still lists each test (and for a record of 0.4.28, which the two-release
-   rule makes this release read); the prompt alone would leave criterion 1 to one agent's
-   reading. The must-fix and the stop's items follow the review's `must` list, which only the
-   prompt can make one for each file, so the prompt changes too.
+1. **The grouping is in code; the record stays one entry for each lowered place.** The body,
+   the head and the count group the entries by file, so the body is right for every record, one
+   of 0.4.28 too, which the two-release rule makes this release read. The record keeps one
+   entry for each test because one `holds` and one `why` cannot say that one of a file's two
+   tests is held and the other not (criterion 3), and a count read from `what` would be words,
+   not a number (plan talk, question 1). The must-fix and the stop's items follow the review's
+   `must` list, which only the prompt can make one for each file, so the prompt's must-fix
+   changes (task 3) and its `bar` list does not.
 2. **The record's form stays.** `Named` keeps its keys; nothing new is written. The two-release
    rule asks nothing more.
 3. **The head keeps one reason for each file**, keyed by the file, as the ask says, so that the
@@ -103,5 +109,5 @@ flowchart TD
   made-up record of 1,667 entries in 168 files, the counts of `main` at 2c698fcc4 from the
   plan of tests-cut-to-breaks-worth-catching; the length of each reason and sentence is an
   unmeasured estimate that the test names.
-- That a reviewer follows the new step 7: a stage file has no test; the next landing with a
-  lowered bar is its test.
+- That a reviewer follows the new must-fix of step 7: a stage file has no test; the next
+  landing with a lowered bar is its test.
