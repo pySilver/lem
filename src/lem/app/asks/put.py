@@ -44,6 +44,9 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask
 
 
+# What the session says of a page that waits in the session (the criteria's of a talk, or the
+# ask of a change after his typed help): where its page opens.
+PAGE = "A page over the session: lem ask page {0} {1}"
 # What the session says of a talk's page: the thread's link, and the command that shows that
 # thread over the session.
 AT_MAC = (
@@ -75,12 +78,14 @@ def questions_of(ask: Ask) -> str:
 
 
 def said(slug: str, ask: Ask) -> str:
-    """The line the session says in the terminal: in a talk, a line's question; for a talk's
-    page, the thread's link and the command that shows it over the session, and none of its
-    questions; for every other ask, the questions, the thread's link, and that the owner may
-    type his answer here."""
+    """The line the session says in the terminal: in the session, a line's question, or where
+    its page opens (the criteria's page); for a talk's page in the Inbox, the thread's link and
+    the command that shows it over the session, and none of its questions; for every other ask,
+    the questions, the thread's link, and that the owner may type his answer here."""
     if ask.place == place.IN_SESSION:
-        return ask.questions[0].prompt
+        if ask.kind == "line":
+            return ask.questions[0].prompt
+        return PAGE.format(slug, ask.id)
     link = ask.receipt.url if ask.receipt else ""
     if ask.at_mac:
         return AT_MAC.format(slug, ask.id, link)

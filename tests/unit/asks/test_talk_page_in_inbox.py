@@ -88,10 +88,11 @@ def test_criterion_1_a_talks_page_is_sent_to_the_tasks_thread_as_one_message(
 ) -> None:
     said = put_page(checkout, fake)
     ask = world.ask_of(checkout)
-    assert (ask.kind, ask.place, ask.at_mac) == ("page", "inbox", True)
+    assert (ask.kind, ask.place) == ("page", "inbox")
     ((sent, message),) = fake.messages
     assert message.thread == world.SLUG
     assert len(sent.questions) == 2
+    assert ask.at_mac is True
     assert ask.receipt is not None
     assert ask.receipt.sender == Sender(by="session", claude=world.SESSION)
     assert [one.key for one in ask.questions] == ["q-1", "q-2"]
@@ -177,7 +178,7 @@ def test_criterion_6_the_criteria_of_a_talk_stay_in_the_session(
     stopped = FakePlannotator(session=world.SESSION, inbox_runs=False)
     named = world.criteria_named(checkout)
     given = criteria_ask.Given(explainer=explained.Named(name=named.name, bases=BASES))
-    criteria_put.put(checkout, world.SLUG, world.SESSION, stopped, given)
+    said = criteria_put.put(checkout, world.SLUG, world.SESSION, stopped, given)
     ask = world.ask_of(checkout)
     assert (ask.kind, ask.place, ask.at_mac, ask.receipt) == (
         kind,
@@ -186,6 +187,10 @@ def test_criterion_6_the_criteria_of_a_talk_stay_in_the_session(
         None,
     )
     assert stopped.messages == []
+    # The session says one place: the criteria's page over the session, or the line's question.
+    page = f"A page over the session: lem ask page {world.SLUG} {ask.id}"
+    shown = page if kind == "page" else ask.questions[0].prompt
+    assert said.say == shown
     if named.name is not None:
         link = f"{BASES.local}/{PAGES}/{named.name}"
         assert f"({link})" in stored_text(checkout, ask)
@@ -199,11 +204,12 @@ def test_criterion_7_the_put_says_the_threads_link_and_the_page_command_alone(
 ) -> None:
     said = put_page(checkout, fake, world.INTERVIEW_ASK)
     ask = world.ask_of(checkout)
-    assert ask.receipt is not None
     assert said.say == (
-        f"The questions wait in the task's Inbox thread ({ask.receipt.url}); show it over "
+        f"The questions wait in the task's Inbox thread ({said.thread}); show it over "
         f"the session: lem ask page {world.SLUG} {ask.id}"
     )
+    assert ask.receipt is not None
+    assert said.thread == ask.receipt.url
     assert "\n" not in said.say
     for question in ask.questions:
         assert question.prompt not in said.say
