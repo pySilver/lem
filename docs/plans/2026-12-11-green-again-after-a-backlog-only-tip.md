@@ -13,15 +13,18 @@ Size: full, because the request holds two changes: the rule of when a review cov
    4. A later run of `lem criteria red` passes on `def456`.
    5. Round 1 still covers `def456`, because its only new files are Lem's own backlog notes, so one agent reads what each test printed in that later run.
    6. That agent says each test ran, and the pull request is green again.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_later_run_read.py` in `tests/unit/landing/test_later_run_read.py`
 2. When the tip after the reviewed tip `abc123` also changes a file that is no backlog item Lem filed, such as `src/lem/model/landing/checks.py`, round 1 does not cover it after the checks ran again there: a review of the change is due, not the short read, and the pull request is not green until that review.
    1. Round 1 reviews the tip `abc123` and leaves no must-fix.
    2. A builder commits the tip `ghi789`, which changes `src/lem/model/landing/checks.py`.
    3. A run of `lem criteria red` fails on `ghi789`, the checks run again there and pass, and a later run of `lem criteria red` passes.
    4. Lem says that nobody reviewed what changed after round 1, and a review of the change is due.
+   - no test: the change keeps this behavior of the base (a code commit after the review leaves it stale); the row of criterion 1's case holds it in the suite
 3. When the two tests in `tests/unit/landing/test_failed_proof_run.py` run against the commit before the earlier fix (`d783eb4e9`), each fails at its own check and not at a missing import, so the tests show that the earlier fix was needed.
    1. The file `tests/unit/landing/test_failed_proof_run.py` of this branch is put into a worktree of `d783eb4e9`.
    2. Its tests `test_a_failed_run_on_the_checked_tip_makes_the_checks_due_and_names_criterion_2` and `test_an_open_pull_request_gets_a_new_round_when_a_run_fails_on_its_tip` run.
    3. Each fails at its own `assert`, and none fails at an import.
+   - no test: its two tests pass on this task's base, which has the earlier fix; their failure at an assert on d783eb4e9 is kept in criterion-3-on-d783eb4e9.txt in the task's directory
 
 ## How it works
 
