@@ -24,7 +24,7 @@ from lem.board.duties import clean, conflict, forge, forge_book, runner, text
 from lem.board.duties.memory import Kept
 from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
-from lem.records.landing.record import Landing
+from lem.records.landing.record import Landing, Phase
 from lem.records.tickets import Ticket
 from lem.store import tasks
 from unit.board.duties.world import (
@@ -113,21 +113,23 @@ def cleaned_only_when_taken(
     monkeypatch: pytest.MonkeyPatch,
     *,
     feature: bool = False,
+    phase: Phase = "merged",
 ) -> None:
-    """C197: a task the forge merged, with `fields` over a landed one, is cleaned by the
-    server only with no hold, no ticket, no feature and no part of one, and while its landing
-    is settled with the cleanup due; `feature` makes the part `export-part`, which its `after`
+    """C197: a task whose landing is at `phase`, the forge's merge by default, with `fields`
+    over a landed one, is cleaned by the server only with no hold, no ticket, no feature and no
+    part of one, and while its landing is settled with the cleanup due: after the forge's merge,
+    and not once the landing ended; `feature` makes the part `export-part`, which its `after`
     names, name it. The cleanup's start is a stand-in, so that no thread runs."""
     here = here_of(tmp_path)
     task = record(SLUG, **{"status": "landed", **fields})
-    tasks.create(here.where.state, replace(task, landing=Landing(phase="merged")))
+    tasks.create(here.where.state, replace(task, landing=Landing(phase=phase)))
     if feature:
         tasks.create(here.where.state, record("export-part", part_of=SLUG))
     started = Mock(return_value=True)
     monkeypatch.setattr(clean, "started", started)
     duty = duty_of(here, MOMENT)
     clean.tick(duty)
-    taken = not fields and not feature
+    taken = not fields and not feature and phase == "merged"
     assert started.call_args_list == ([((duty, SLUG),)] if taken else [])
 
 
@@ -238,7 +240,9 @@ ROWS: dict[str, Row] = {
         cleaned_only_when_taken, {"after": ("export-part",)}, feature=True
     ),
     "C197-part": partial(cleaned_only_when_taken, {"part_of": "notes"}),
-    "C197-unsettled": partial(cleaned_only_when_taken, {"status": "open"}),
+    "C197-not-landed": partial(cleaned_only_when_taken, {"status": "open"}),
+    "C197-ended": partial(cleaned_only_when_taken, {}, phase="ended"),
+    "C197-before-merge": partial(cleaned_only_when_taken, {}, phase="open"),
     "C197-one-at-a-time": cleaned_one_at_a_time,
     "C198": booked_once,
     "C199": one_merge_a_task_and_one_cleanup_a_workspace,
