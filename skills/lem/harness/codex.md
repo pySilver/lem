@@ -36,8 +36,10 @@ run each in your own shell and ask Codex for its escalation, which auto mode gra
 path). Reasoned from Codex's default sandbox for a trusted folder, `workspace-write`, where the
 network is off; not run yet.
 
-- **The review tool's round**: revmux starts agents of its own, which need the network and writes
-  in the Codex home.
+- **The landing's review agent**, and so the review tool's round, which runs inside it: revmux
+  starts agents of its own, which need the network and writes in the Codex home. You start that
+  agent's process with the escalation (`spawn-builder` below), and the round runs outside the
+  sandbox with it.
 - **A `codex exec` line of yours**: an expert of `ask-experts`, and a Codex persona of
   `lem-panel`'s read, which need the network to reach the model.
 - **A `git commit` of yours in the task's worktree**: Codex keeps `.git` read-only under a
@@ -126,6 +128,25 @@ SLUG ROLE` prints, the builder's for an investigator and a scout:
 The command prints the worker's last text as its reply, and writes the reply into `REPORT` when
 the worker wrote no report. Check the worker's commit in the task's worktree. Give a worker only
 its own step.
+
+**The landing's review agent** is no worker of `lem seat run`. It runs the review tool, and a
+worker cannot: its write profile turns the network off, and its `codex exec` turns plugins off. It
+runs on this session's own agent. Write the stage's one line and the four lines under it into
+`BRIEF` in the task directory, and start it from your shell as a background process that asks for
+its escalation (`Outside the sandbox` above), in the task's worktree:
+
+```bash
+codex exec --sandbox danger-full-access --disable hooks -m "MODEL" -c "model_reasoning_effort=EFFORT" -C "WORKTREE" -o "REPLY" - < "BRIEF" > "REPLY.log" 2>&1
+```
+
+`MODEL` and `EFFORT` are those of `lem seat show SLUG session`, each flag only when it prints
+one. `--sandbox danger-full-access` (`codex exec --help`, codex-cli 0.176.0) runs it outside
+Codex's sandbox: a sandbox inside yours could not start the review tool's own `codex exec` agents
+(reasoned). Plugins stay on, so their skills load. `--disable hooks`, as on a worker's start:
+with your launch line's `LEM_TASK`, Lem's SessionStart would record it as the task's newest
+session (reasoned). `-o` (`--output-last-message`) writes its last text into `REPLY`, the reply
+`stages/land.md` waits for. A non-zero exit or an empty `REPLY` is a review agent that did not
+answer; `REPLY.log` says why. Not run yet: the trial below records it.
 
 **A seat that failed.** When `lem seat run` exits 1 with `seat-run`, read its `why` for the kind
 of `second-opinion.md` (`missing`, `login`, `tokens`, `usage-limit`, `model`). For one of them run
