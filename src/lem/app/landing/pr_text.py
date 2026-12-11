@@ -29,12 +29,12 @@ from lem.app.landing import (
     pr_criteria,
     pr_explainers,
     pr_fast,
-    pr_feature,
     pr_folds,
     pr_head,
     pr_results,
     pr_standard,
 )
+from lem.app.landing.pr_feature import not_split
 from lem.app.landing.pr_inputs import Block, Text, block
 from lem.kernel import files
 from lem.model.landing import green_owner
@@ -72,7 +72,7 @@ def placed(record: Record, facts: Facts) -> tuple[Block, ...]:
     """The lines under the verdict that place the task among a feature's parts: a part's
     feature and its other parts, or why a plan of more than seven tasks stays one pull
     request (`pr_feature.py`)."""
-    said = pr_feature.not_split(record.task, has_parts=bool(facts.parts))
+    said = not_split(record.task, has_parts=bool(facts.parts))
     return block(None, tuple(filter(None, (facts.part, said))))
 
 
