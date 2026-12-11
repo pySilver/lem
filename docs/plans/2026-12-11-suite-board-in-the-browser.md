@@ -95,11 +95,26 @@ level do today; a measure of their time is the full run's, not this part's (deci
 2. **The task panel's tabs.** Four tests in `tests/browser/test_panel_screens.py` (new). Tests
    after, for the reason of task 1.
    - BR7 with C195: the Overview tab shows its head, its progress and its pull request's state.
-     With the panel open, the stream drops for real (the test stops the stream's requests at the
-     page's network, or the server's stream, and sends no event of the page's own), and the page's
-     live sign shows the drop by its own detection; a record write while it is down, then the
-     stream back: the page shows the change and the panel stays on its task. One red run for the
-     sign (the page's detection of a dropped stream taken out), one for the return.
+     With the panel open, the stream drops for real and the test sends no event of the page's own.
+     The outage is the one of `test_a_silent_open_stream_reconnects_and_catches_up_both_phone_badges`
+     (`tests/browser/test_close_refresh.py` at `2b0b24b0c`, the commit before the deletion):
+     `board.stream_silent.set()` stops the open stream's bytes and keeps its connection
+     (`stream_link` of `tests/browser/server.py`), and `page.route` aborts each new `/stream` open
+     and `/api/server`. The page's live sign shows the drop by its own silence check (`tick` of
+     `tools/board-kit/controllers/stream.js`, `SILENCE_MS` of 25 s and a tick of 1 s), so that one
+     `expect` takes a timeout of 30 s, as the old case did; the default `WAIT` of 15 s is too short
+     for it. A record write while it is down. Then `stream_silent` clears and the route of
+     `/stream` goes, while `/api/server` stays aborted to the test's end: the poll's own refresh
+     (`tick`, after an answer of `/api/server`) cannot come, so the change can reach the page only
+     through the new stream, whose open says `since=` and gets the server's refresh at once
+     (`missed` of `endpoint` in `src/lem/board/stream.py`). The test waits for the changed card
+     with `STREAM_WAIT` of `tests/browser/board_ui.py`, and checks that the panel stays on its
+     task. The live sign back to its live state is no proof of the return: the reopened stream's
+     `open` event sets it with no change delivered. One red run for the sign (the bundle's silence
+     limit made larger than the test's wait, so the page never takes its stream as down), one for
+     the return (`missed` of `endpoint` set to `False`, so the reopened stream sends no refresh).
+     BR7 takes about 25 s of silence by design: an unmeasured estimate of its time, which the full
+     run measures.
    - BR8: the Criteria tab shows each criterion of the record and its approval state, and holds no
      form and no button that answers, starts or merges.
    - BR9: the Checks tab shows each check command of the record's run with its outcome, and the
