@@ -87,8 +87,20 @@ level do today; a measure of their time is the full run's, not this part's (deci
      and puts its filter into the address, and a second press turns it off and takes it out.
    - BR5: the Activity feed shows the journal's entries of the fixture's tasks, each linked to its
      task.
-   - BR6: the Done view (`/done`, one of `VIEWS` in `src/lem/board/pages/routes.py`) shows the
-     newest ended task first, and each merged task with the link to its pull request.
+   - BR6: the Done column and the Done view, which share one order (`kanban_order.ordered`,
+     `newest_first`) and split it at `kanban_order.SHOWN`, 20: the column of the board shows the
+     newest 20 ended tasks as cards (`column` of `src/lem/board/views/tasks.py`), and the Done view
+     (`/done`, one of `VIEWS` in `src/lem/board/pages/routes.py`) shows the ended tasks after them,
+     the newest first (`older` of `src/lem/board/views/older.py`). The afternoon has three ended
+     tasks (`RECORDS` of `tests/fixtures/board/beside.py`), so the view has no row of them; the
+     test writes 20 more ended tasks with the store, each ended at a time of its own and the
+     merged ones with a pull request, so that 23 are ended. It checks that the column holds the
+     20 newest, the newest first, and the view the three oldest, the newest of them first, each
+     merged one with the link to its pull request. This holds the ruling "The Done column shows
+     the newest ended tasks" (part 5 (c), row 10, of the merged list). Three red runs: the column's
+     slice (`order[: kanban_order.SHOWN]` made `order`), the view's slice
+     (`ordered[kanban_order.SHOWN :]` made `ordered`), and the pull request's link taken out of
+     the view's row (`older.html`).
    Serves criterion 1. Files: `tests/browser/test_board_screens.py` (new). A helper that both
    tasks need stays in each file; `tests/browser/board_ui.py`, `server.py` and `conftest.py` are
    not changed unless a test cannot be written without it, which the report then names.
