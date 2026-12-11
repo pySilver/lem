@@ -35,6 +35,22 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
 - **Search with what reads.** Read the tasks' records and journals, the naps' waking notes, and
   the files of the clone. Run `.venv/bin/python -I -B tests --level full` for the checks.
   `git status --short` of the main checkout shows the same after the hour as before it.
+- **Compare one part of the documents with the code.** The day of the month of the night's date,
+  modulo 5, picks the part, so that an hour reads under about 40,000 words (a guess, from `wc -w`
+  of 2026-12-11): 0, the pages of `docs/` that the site builds, `README.md` and `landing/`; 1,
+  `skills/lem/SKILL.md` and the files of `skills/lem/stages/` from `a` to `k`; 2, those from `l`
+  to `z`; 3, `skills/lem/prompts/`, `skills/lem/harness/` and `skills/lem/templates/`; 4, the
+  other skills of `skills/`, and `agents/`. A finished plan of `docs/plans/` is history, not a
+  document to compare. A difference is a sentence that names a command, a key, a file, a setting
+  or a behavior of the app that the code does not have. In a skill text, check only a sentence
+  that names a command, a key, a file or a setting, by a search for that name; a rule for an agent
+  has no code of its own, and that is no difference. Each difference is one proposal. Its
+  `source` gives two cites: the document's `PATH:LINE`, and the code's `PATH:LINE` or each search
+  that found nothing, with its folder and its words ("searched `src/lem/cli/` for `--port`: no
+  match"). Its `body` gives one class: "not built", "changed on purpose" with its record (a
+  commit, a ruling or a plan), or "changed with no record". Before "changed with no record",
+  search `docs/plans/`, `docs/rulings/` and `git log -S` for a record. Its `where` is the
+  document's path. The document stays as it is. This search does not wait for the full run.
 - **A proposal keeps the rules of a change here** (`AGENTS.md`, "Rules for a change here"): a
   number carries its source and date, a stage names a capability and never a tool, a change gets
   a test only when it reaches a topic or the two-release rule (`AGENTS.md`, "Checks").

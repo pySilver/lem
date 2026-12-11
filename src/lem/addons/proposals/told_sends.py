@@ -1,5 +1,6 @@
 """The told files of the state folder, `told/KIND-DAY-N.md` (`told_files.py`), by the record each
-told: which wait for their receipt, which proposals they name, and the number of the next send.
+told: which wait for their receipt, which proposals and which runs' lines of builder decisions they
+name, and the number of the next send.
 
 A told file whose receipt, the `.json` beside it, is not there waits: its send did not go, or
 its reply was lost, and it goes again as it is under the same key.
@@ -55,6 +56,13 @@ def told_numbers(sends: list[Send]) -> set[int]:
     """The numbers of the proposals that the told files `sends` of one record name."""
     texts = (path.read_text(encoding="utf-8") for _, path in sends)
     return {number for text in texts for number in told_files.numbers_in(text)}
+
+
+def told_runs(sends: list[Send]) -> set[dt.datetime]:
+    """The moments of the runs whose line of builder decisions the told files `sends` of one
+    record carry."""
+    texts = (path.read_text(encoding="utf-8") for _, path in sends)
+    return {at for text in texts for at, _ in told_files.counted_in(text)}
 
 
 def next_of(record: DayRecord, sends: list[Send]) -> told_files.Stem:

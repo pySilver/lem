@@ -1,6 +1,8 @@
 """`lem proposals tell`: the night's and the retro's proposals, with the reviewer's verdicts, to
 the owner's Inbox, one message for each told file with the file attached (the plan of
-2026-12-05, task 5; criterion 7). A scan's proposals go in the scan's own message.
+2026-12-05, task 5; criterion 7), and the retro's line of builder decisions, also from a retro
+with no proposal (the plan of 2026-12-11, task 2). A scan's proposals go in the scan's own
+message.
 
 The retro's session runs it after its reviewer (`stages/learn.md`, "retro"). It takes no day:
 `told_plan.py` says which files go. Each send's receipt is `told/KIND-DAY-N.json` beside its
