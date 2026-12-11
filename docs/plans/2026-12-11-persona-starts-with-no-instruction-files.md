@@ -57,9 +57,12 @@ would need a copy of the login file, which no agent of Lem makes.
      nothing; when the prompt asks it to run a command, edit a file or open a web page, it says
      in its answer that it cannot, and answers from what it read (criterion 2).
    - `skills/lem-panel/SKILL.md`, step 2: a `claude` seat starts with `subagent_type:
-     "lem-persona"` when the session lists an agent of that name, else `"lem:lem-persona"`, the
-     rule of `spawn-builder` in `skills/lem/harness/claude-code.md`, with the seat's `model` and
-     `effort` as today. When the session lists neither, the panel runs no persona, and no other
+     "lem:lem-persona"`, the plugin's own name and no other, with the seat's `model` and `effort`
+     as today. It does not take the `spawn-builder` rule of `skills/lem/harness/claude-code.md`
+     that lists the plain name first: a project's own `.claude/agents/lem-persona.md` is never
+     taken, since its file could load the instruction files and give the tools that criteria 1
+     and 2 keep out (decisions, "Only Lem's own persona agent"). When the session does not list
+     `lem:lem-persona`, the panel runs no persona, and no other
      agent type stands in: it says in plain words that the session's Lem plugin is too old or
      incomplete, and gives the commands that fix it, the update of the plugin (the commands the
      doctor's fix in `src/lem/cli/doctor/agents.py` gives) and `/reload-plugins` for a session
@@ -81,7 +84,12 @@ would need a copy of the login file, which no agent of Lem makes.
 2. **The machine check of the persona agent** (criterion 6). Tests after: the row's place among
    the rows decides where its check belongs.
    - `src/lem/cli/doctor/agents.py`: a fourth `Agent`, `lem-persona`, whose role is the persona
-     of the panel, in `claude_rows` beside the builder, the tester and the writer.
+     of the panel, in `claude_rows` beside the builder, the tester and the writer. Its row finds
+     the agent only in Lem's plugin (an install whose folder holds `agents/lem-persona.md`, or
+     the folder of `CLAUDE_PLUGIN_ROOT`), never in a project's own `.claude/agents/`, since the
+     panel never calls a project's file: `agent_at` without its `own_agent` step for this agent.
+     A project's own `lem-persona.md` beside an old plugin would else show the row as found
+     while the panel stops.
    - `tests/unit/guides/test_install.py`: `WITH_LEM` takes "lem-persona agent", since the row
      comes with Lem and the install guide does not list it.
 
@@ -108,8 +116,12 @@ the plan has no documentation task.
 - **No stand-in when the persona agent is missing.** A `general-purpose` agent in its place would
   bring back the files this task keeps out, with nothing to say so; the owner's rule is a strict
   path that fails loudly.
-- **A project's own `.claude/agents/lem-persona.md` takes the place of Lem's**, by the same rule
-  as the builder, the tester and the writer: the session lists the plain name first.
+- **Only Lem's own persona agent.** The panel calls `lem:lem-persona` by the plugin's name, and a
+  project's own `.claude/agents/lem-persona.md` never takes its place, unlike the builder, the
+  tester and the writer. Those three hold a project's rules for its code, which a project may
+  change; the persona agent holds the one guarantee of this task, no instruction file and only
+  `Read`, which a project's file could drop with nothing to say so. Criterion 1 names "Lem's
+  persona agent". The doctor's row looks for it where the panel does.
 - **The `codex` seat takes `-c project_doc_max_bytes=0`, not a working folder outside the
   repository.** Both keep the project's `AGENTS.md` out (the probes); the key keeps `-C REPO`,
   which the line has today.
