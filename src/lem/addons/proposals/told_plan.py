@@ -13,10 +13,11 @@ run (`told_files.line_of`) when no told file of the record carries that run's li
 of 2026-12-11, task 2). When the newest retro record has no proposal left to tell and that line
 is not told yet, a file with the line only goes, so that each retro's count reaches the owner,
 also from a retro with no proposal or the second retro of a day. Otherwise a record with nothing
-to tell sends nothing; the newest record of each kind with no proposal says so, and an older one
-is still, and so is a newest retro whose run carries no line, as one written before this
-change. A night's file carries no line. A record of `scans/` is not told here: the scan that
-filed its proposals tells them in its own one message, so none reaches the owner twice.
+to tell sends nothing: the newest record of each kind with no proposal says so, a newest retro
+whose run carries no line (one written before this change) or whose line is told already among
+them, and an older one is still. A night's file carries no line. A record of `scans/` is not
+told here: the scan that filed its proposals tells them in its own one message, so none reaches
+the owner twice.
 """
 
 from typing import TYPE_CHECKING
