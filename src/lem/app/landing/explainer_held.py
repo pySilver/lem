@@ -62,10 +62,22 @@ def lacking(record: Record, one_lab: OneLab, drafts: Drafts | None) -> Refusal |
 
 def left_out(texts: Texts, decisions: tuple[Taken, ...], one_lab: OneLab) -> str:
     """Each decision of `decisions` whose line, with `one_lab`, a draft of `texts` does not
-    hold, with that draft, in the order of the record; "" when none."""
+    hold, with that draft, in the order of the record; "" when none. Each line is counted, as
+    `merge_picks.missing` counts it in the pull request: when several decisions have one line
+    (Yes, No, then Yes again for the same question), a draft holds it once for each, and the
+    later ones beyond the times it holds it are left out."""
+    lines = tuple(pr_decisions.line_of(found, one_lab) for found in decisions)
     return "; ".join(
         LACKS.format(found.id, found.what, path)
-        for found in decisions
+        for place, found in enumerate(decisions)
         for path, text in texts
-        if not page_seen.holds(text, pr_decisions.line_of(found, one_lab))
+        if beyond(text, lines, place)
     )
+
+
+def beyond(text: str, lines: tuple[str, ...], place: int) -> bool:
+    """Whether the line at `place` of `lines` comes more times up to that place than the flat
+    text `text` holds it."""
+    line = lines[place]
+    wanted = lines[: place + 1].count(line)
+    return wanted > page_seen.times(text, line)

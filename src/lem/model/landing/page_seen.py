@@ -10,7 +10,8 @@ element with the `hidden` attribute, which no control of the page shows; text in
 `<details>` fold counts, as he opens it with a click. Each text has its runs of white space made
 one space, and its backticks dropped, since the page shows a name of code in its own font and
 not between backticks, before it is searched for each decision's line, without the list mark
-`- ` that the pull request's Markdown puts before it.
+`- ` that the pull request's Markdown puts before it, and the times it holds that line are
+counted, since two decisions can have one line.
 """
 
 import re
@@ -91,6 +92,7 @@ def seen(page: str) -> str:
     return flat("".join(parser.parts))
 
 
-def holds(text: str, line: str) -> bool:
-    """Whether the flat text `text` holds the decision's line `line`, without its list mark."""
-    return flat(line.removeprefix(MARK)) in text
+def times(text: str, line: str) -> int:
+    """How many times the flat text `text` holds the decision's line `line`, without its list
+    mark."""
+    return text.count(flat(line.removeprefix(MARK)))
