@@ -94,7 +94,8 @@ order:
    A landing runs the fast levels and the task's own case files of journeys and browser. This
    run and the night's run those two levels whole on every change since the release before.
 2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
-   `NUMBER` too. A release that moves `BEFORE` takes the three files of
+   `NUMBER` too. A release that moves `BEFORE`, the release before in
+   `tests/unit/store/before.py`, takes the three files of
    `tests/unit/store/records/` again from the tag of the new `BEFORE`, as the docstring of
    `tests/unit/store/test_release_pair.py` says.
    Then run `.venv/bin/python -I -B tests --level release`. It checks that the installed package
