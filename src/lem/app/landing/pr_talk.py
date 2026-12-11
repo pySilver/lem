@@ -14,8 +14,8 @@ if TYPE_CHECKING:
 TALK_SAYS = MappingProxyType(
     {
         "questions": (
-            "question in the reviewer's first list",
-            "questions in the reviewer's first list",
+            "question in the closed list",
+            "questions in the closed list",
         ),
         "repaired": ("repaired by the defender", "repaired by the defender"),
         "design": (
