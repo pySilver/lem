@@ -195,6 +195,120 @@ later close of the same session follows carries nothing. The newest open on reco
    other page of `docs/` that says a task's shape always runs in a session of its own. Criterion
    9.
 
+## Plan talk
+
+Who argued the plan:
+
+- The reviewer: Codex, seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml` on origin's
+  main; its pane's status line showed "GPT 6.2 Sol high". It sat alone, with no stand-in.
+- The defender: Claude Code; its pane's status line showed "Opus 5.5" and "high".
+- Two families, so not the same family.
+
+The talk had 7 turns and 14 questions, within its bound of 58. The turns are in `talk-turns.md`
+in the task directory.
+
+### The list, and how each question ended
+
+1. **The guard's restart renames his session `SLUG · replaced`.** Settled: Lem renames no here
+   session, `handing.handed` and `guard_steps.tell_replaced` take one helper that skips the
+   rename (073ad65ea). Settled by the two, not checked by the review.
+2. **A 0.4.29 app can close his session.** Design choice. The reviewer: a checkout's
+   `.venv/bin/lem` at 0.4.29 first on the PATH beside the newer Homebrew app passes
+   `version_guard.answers` (`own_close`) and reaches the old `closing.once`. The defender: only
+   the newer app writes a here open (`lem session open --why here`, `lem session place`), and a
+   0.4.29 app with the newer plugin refuses all but the hand-over, so the old writer needs two
+   installs of Lem on one Mac (the plan's first decision). The ladder's decision is below.
+3. **A here investigation's test runs outside the load fence.** Repaired (c5823c9f6,
+   b1f07df01): the file `here/AGTERM_SESSION_ID` in Lem's home lets the shell line of
+   `hooks/run` start the load fence. Then a design choice. The reviewer: the open act is written
+   before the file, so a stop between them leaves a shape the fence skips, and a retry refuses;
+   a background close's start does not prove its record. The defender refuted the race of two
+   tasks in one session (the release is on record at once, in the same turn as `lem session
+   next`) and had no refutation of the order. The ladder's decision is below.
+4. **Both panes of one session claim the shape.** Settled: the hooks match `AGTERM_PANE` to the
+   open's pane (ea4351a3e). Settled by the two, not checked by the review.
+5. **The left pane decides whether a right-pane shape is live.** Settled: the pane of the open
+   is the pane of every read and send, with `splitForeground` for the right pane (27dd8bf2d).
+   Settled by the two, not checked by the review.
+6. **A queued task loses its turn when the release follows the wake.** Repaired (dbc225102): a
+   `queue` wake that a close of its session follows is no turn. Then a design choice. The
+   reviewer: the close can land between the carrier read in `waking.sent` and `log.reached`, so
+   the wake follows the close and still counts; not measured. The defender: that window is one
+   agtermctl send inside a window of seconds that was already rare. The ladder's decision is
+   below.
+7. **The scan and the retro read his own work as the task's.** Repaired (aea0497c7): they read a
+   here transcript only from the here open to the close of the session. Then a design choice.
+   The reviewer: a board click after he closes the terminal opens a replacement with no close of
+   the old session (`board/acts/going.py:fresh`), so a later resume stays in the window; two
+   tasks shaped in one transcript get one task (`addons/scan/counting.py:spots_of`). The defender
+   had no refutation. The ladder's decision is below.
+8. **A `/clear` records an id with no task context.** Settled as refuted: `hooks/session.py`
+   gives context only after `compact`, in a task's own session today too, and criterion 5 asks
+   for parity. Settled by the two, not checked by the review.
+9. **A recovery loses the talk that made `here` useful.** Settled: a here shape copies the talk
+   into `talk.md` too (66aa81894). Settled by the two, not checked by the review.
+10. **The fast session has no entry after his answer.** Settled: the new session goes in at
+    `stages/start.md`, as a queued fast task does, and the hand-over comes before the move and
+    the builder on every branch of step 4 (3aad33eb2). Settled by the two, not checked by the
+    review.
+11. **The two writes of the here open.** Repaired (aea0497c7): read all first, the line before
+    the act, one moment. Then a design choice. The reviewer: a stop before the act leaves a
+    `startup` line that `adapters/harness_claude.py:logged` reads as an ordinary task transcript
+    (task 2's own text), and the refusal path opens a new session while "here" is his decision on
+    record. The defender had no refutation. The ladder's decision is below.
+12. **A released session loses the task's workspace.** Settled: `log.newest_open` keeps its
+    meaning and `log.carrier` is the read of who carries the task (7b1c3d0bb). Settled by the two,
+    not checked by the review.
+13. **A seat `opus[1m]` gives a false model warning.** Settled: a bracketed suffix goes before the
+    comparison (4cc5a97a7). Settled by the two, not checked by the review.
+14. **A ticket with no tracker asks before the place line.** Design choice. The reviewer:
+    criterion 1 says "before any other question". The defender: the approved line names SLUG,
+    which `stages/new.md` step 2 makes from the ask, and with no tracker the ask is not known; a
+    line of another text would change an approved criterion. The ladder's decision is below.
+
+### Mechanisms the repairs added
+
+- The helper that skips a rename of a here session (question 1): sits on criterion 4; the
+  reviewer: at the cause.
+- The file `here/AGTERM_SESSION_ID` (question 3): it changed the decision "no marker file", which
+  rested on the planner's choice only; the reviewer: at the cause.
+- The read of a session's foreground by pane (question 5): it widened the decision on the pane of
+  the open, which rests on criteria 2 and 5; the reviewer: at the cause.
+- The rule that a `queue` wake a close follows is no turn (question 6): a layer over "A released
+  session gets no wake", which rests on criterion 5 and `waking.sent`; the reviewer: layer over
+  that decision.
+- The window of a here transcript (question 7): a layer over "The open writes the
+  `sessions.jsonl` line", which rests on `addons/inbox/live.py`, `claude_of`; the reviewer: layer
+  over that decision.
+- `log.carrier` beside `log.newest_open` (question 12): it changed task 1's new meaning of
+  `newest_open`; the reviewer: at the cause.
+
+### Raised, not argued
+
+- A fresh Claude Code chat in the same pane after `/exit` inherits the active shape: task 4
+  matches the agterm session and the pane, which do not change (task 4, `hooks/where.py`). The
+  review before the pull request checks it as a claim.
+
+### Refused as unpriced
+
+None.
+
+### What changed in the plan
+
+- Task 1: `log.carrier` and its readers (12); no rename of a here session (1); every read and send
+  by the open's pane (5); the queue turn rule (6); the release removes the file of task 4 (3).
+- Task 2: the reads before any write, the line before the act (11); the file of task 4 (3); the
+  scan's window (7).
+- Task 3: `log.carrier` in the place rule (12); the bracketed suffix (13).
+- Task 4: the pane match (4); the load fence through the file (3).
+- Task 5: the talk copied on `here` (9); the fast session's entry (10); the refusal of the here
+  open (11); the retro's window (7).
+- Decisions of the plan: the release and the wake (12, 6), the pane (5), the hooks' file (3), the
+  sessions line (11, 7), the model part (13).
+
+Agreement carries no authority: the review before the pull request reads each settled position
+as a claim.
+
 ## Decisions of the plan
 
 - **An open act of today's kind with a new `why`, not a new act kind** (grilling obstacles 1 and
