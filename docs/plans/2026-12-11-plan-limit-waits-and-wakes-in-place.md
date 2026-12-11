@@ -7,23 +7,32 @@ careful: yes, because the wait holds the opens of every repository on this Mac a
 Size: full, because the guard, every session open that Lem starts by itself, the board's row and the check of `lem doctor` change.
 
 1. When a task's session stops on the plan's usage limit, Lem keeps that one session and its pane, and does not start a second session for the task. The session of `review-rounds-stop-after-three` gets the 429 at 15:10; at 16:05 it is still the task's one pane.
+   - no test: the guard leaves a waiting session alone; no topic is in reach (no repository, record or ruling changes), and the review proves it.
 2. While a session waits for the plan limit, Lem opens no session by itself, for any task of any repository on this Mac: not the guard's fresh session, a queued task's turn, a wake of a task with no live session, the open after a release of Lem, or the night. The owner's own `/lem new` still opens its session.
    1. At 15:10 a session gets the 429.
    2. At 15:20 `gift-note-in-export` lands, and `export-notes-in-order` is queued after it.
    3. `export-notes-in-order` gets no session until a try works (criterion 4).
+   - no test: the opens Lem holds reach no topic; the bullet "One Lem for one repository" that the wait crosses is a document (task 6), and the review proves the opens.
 3. Every 15 minutes Lem sends one wake line as mail to one pane that waits for the limit. A try that meets the 429 again changes nothing but that pane's newest line and the time of the next try.
    1. The session gets the 429 at 15:10.
    2. At 15:25 Lem sends the line, and the pane shows the 429 again.
    3. The next try is at 15:40.
+   - no test: the line is the mail of every wake today, which the ruling "What reaches across tasks is Lem's server" allows, and the correction hook skips it already (INJECTED); the review proves one line for each try.
 4. When another Claude Code session on this Mac works again after the 429, Lem tries at once, with no wait for the 15 minutes. When a try works, Lem sends the line to each other pane that waits for the limit, and each task goes on in its own pane, with no second pane for any task.
    1. At 15:46 the owner's own session gets a reply from the model.
    2. Lem sends the line to the pane of `review-rounds-stop-after-three`, and its turn works.
    3. Lem sends the line to the 2 other waiting panes, and the queued `export-notes-in-order` gets its session.
+   - no test: the burst sends mail only, as criterion 3; no topic is in reach, and the review proves which panes get it.
 5. Lem sends the wake line only to a task's pane whose newest turn is the 429, one line for each try, as mail that starts a turn; it types nothing into any pane, so the owner's keyboard focus and his unsent words in a pane stay as they are. The pane of `board-small-visual-fixes`, whose newest turn ended with no error, gets no line.
+   - no test: Lem has no way to type into a pane: the Terminal port has no type method, and the change adds none; the review checks that the diff adds no call of agterm's session type or session key.
 6. The board's row of a task that waits for the limit says "waits for the plan limit since 15:10, next try 15:25". "Waits for you" shows no row for it, the Inbox gets no note, and the row never says "Its session does not answer".
+   - no test: the board's row and "Waits for you" reach no topic; the pictures media/limit-chip-card-1440.png, media/limit-chip-card-375.png, media/limit-chip-header.png and media/limit-chip-waits-for-you.png of the task's builders show them, and the review proves them.
 7. A session that stopped for any other reason keeps today's guard: after 45 minutes with no sign of work it gets `lem: SLUG status`, and 10 minutes later a fresh session.
+   - no test: the guard's numbers do not change and reach no topic; the review proves it.
 8. `lem doctor` names a missing `StopFailure` entry of the mailbox hook in the developer's Claude Code settings, with the block to add, and Lem never writes that file. Without the entry a waiting pane gets no wake, and the board's row still says that it waits for the plan limit.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/doctor/test_mailbox_stop_failure.py` in `tests/unit/settings/doctor/test_mailbox_stop_failure.py`, `tests/unit/settings/doctor/stage.py`
 9. An open task whose session waited for the plan limit under this release still works under Lem 0.4.29, and 0.4.29 still sees every other step that this release recorded for the task.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_tried_act.py` in `tests/unit/sessions/test_tried_act.py`
 
 ## How it works
 
