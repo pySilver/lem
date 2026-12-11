@@ -1,6 +1,6 @@
 """Everything `lem uninstall` reads before it asks the owner: the repositories and their open
-tasks, the scopes of the plugin and the marketplace, the settings files that hold Lem's allow
-rules, and the cronn jobs that run Lem.
+tasks, the scopes of the plugin and the marketplace and which of their items are Lem's, the
+settings files that hold Lem's allow rules, and the cronn jobs that run Lem.
 
 An open task refuses the whole run before anything else is read; a read of Claude Code or of
 cronn that fails is a failed step of the report, and the steps that do not need it still run.
@@ -30,6 +30,7 @@ class Found(msgspec.Struct, frozen=True, kw_only=True):
     repos: tuple[repos.Repo, ...]
     plugins: tuple[claude.Scope, ...] = ()
     markets: tuple[claude.Scope, ...] = ()
+    kept: tuple[claude.Kept, ...] = ()
     rules: tuple[str, ...] = ()
     holders: tuple[Path, ...] = ()
     jobs: tuple[cronn.Job, ...] | None = None
@@ -43,25 +44,39 @@ def gathered(git: GitCli, report: Report, *, force: bool) -> Found:
     repos.guarded(listed, force=force)
     seen = look.looked(os.environ, Path.cwd())
     roots = tuple(one.root for one in listed)
-    plugins = report.tried(
-        "Claude Code's plugins", lambda: claude.installs(seen.home), ()
-    )
+    judged = claude_items(seen.home, roots, report)
     return Found(
         home=home,
         pages=temp_pages.folder(),
         repos=listed,
-        plugins=plugins,
-        markets=report.tried(
-            "Claude Code's marketplaces",
-            lambda: claude.markets(seen.home, roots, plugins),
-            (),
-        ),
+        plugins=judged.plugins,
+        markets=judged.markets,
+        kept=judged.kept,
         rules=rules.own(seen),
         holders=report.tried(
             "Lem's allow rules", lambda: rules.holding(roots, rules.own(seen)), ()
         ),
         jobs=report.tried("cronn's jobs", lambda: cronn.lem_jobs(seen), None),
         jobs_file=cronn.jobs_file(seen),
+    )
+
+
+def claude_items(user: Path, roots: tuple[Path, ...], report: Report) -> claude.Judged:
+    """The scopes of the plugin and of the marketplace, and which of their items go; none goes
+    when Claude Code's list of installed plugins does not read, since then no marketplace call
+    can know that no install from it stays."""
+    plugins = report.tried("Claude Code's plugins", lambda: claude.installs(user), None)
+    if plugins is None:
+        return claude.Judged()
+    markets = report.tried(
+        "Claude Code's marketplaces",
+        lambda: claude.markets(user, roots, plugins),
+        (),
+    )
+    return report.tried(
+        f"the sources of the marketplace {claude.MARKET}",
+        lambda: claude.judged(plugins, markets),
+        claude.Judged(),
     )
 
 
