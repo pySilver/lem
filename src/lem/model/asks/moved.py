@@ -1,5 +1,5 @@
-"""The moved ask: the open questions of a talk carried to the task's thread in the owner's Inbox
-while he is away from the Mac, as one message for the task
+"""The moved ask: the open questions of a talk in the session carried to the task's thread in
+the owner's Inbox while he is away from the Mac, as one message for the task
 (`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 2, and its decision "A move
 is a moved ask").
 

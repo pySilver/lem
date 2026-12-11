@@ -15,8 +15,9 @@ a change carries the explainer of the change's ask, with its line and its attach
 (`change_follow.py`): it is written in the write of his answer, where no session makes a page.
 
 The link is chosen before that write, from the place the task stands in then (decision 19 of the
-plan): the board's local address for a page over the session at the Mac, its tailnet address for
-a message of the Inbox, which he reads on his phone, and the path alone when there is no such
+plan): the board's local address for the criteria's page over the session at the Mac, its
+tailnet address for a message of the Inbox, a talk's page too, which he may read on his phone,
+and the path alone when there is no such
 address (no board that runs, or its door closed for the Inbox); the attachment carries the page.
 """
 

@@ -1,7 +1,8 @@
 """The waits of the workspace, with the session that can receive their answers.
 
 The interview's and the criteria's holds make no message of their own (`shaped`): the task's
-session asks the owner with its own ask, in the session in a talk and in his Inbox otherwise
+session asks the owner with its own ask: in a talk a line or the criteria in the session and a
+page in the task's Inbox thread, shown over the session, and every ask in his Inbox otherwise
 (`model/asks/place.py`); so no note "SLUG waits for the owner." with an empty box goes out for
 them. A hold of a request or an order put in a talk makes none either, now or later: its question
 waits in the task's session, as the hold's `place` keeps it from the moment it was put, whatever

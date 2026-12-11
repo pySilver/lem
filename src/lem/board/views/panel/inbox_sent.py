@@ -5,7 +5,8 @@
 The server's delivery entries hold no ask. So when none of them names a thread of the task, the
 thread of the receipt of its newest ask whose questions wait in the Inbox stands in their place:
 the moved ask that carried a talk's questions there while the owner was away from the Mac
-(`model/asks/moved.py`), or an ask a session sent there itself."""
+(`model/asks/moved.py`), or an ask a session sent there itself, a talk's page among them
+(`Ask.at_mac`)."""
 
 from typing import TYPE_CHECKING
 

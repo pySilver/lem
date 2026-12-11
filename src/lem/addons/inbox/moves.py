@@ -1,7 +1,7 @@
-"""The move of a talk's open questions to the Inbox while the owner is away from the Mac: the
-board server's own step at each pass of a workspace's Inbox turn
-(`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 3, and its decisions 14 and
-15).
+"""The move of a talk's open questions in the session (its lines and its criteria) to the Inbox
+while the owner is away from the Mac: the board server's own step at each pass of a workspace's
+Inbox turn (`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 3, and its
+decisions 14 and 15).
 
 The step runs first in the pass, before any call of the look (`reconcile.py`), so that no other
 call spends its time, and whether or not the Inbox runs, so that a move the Inbox cannot take

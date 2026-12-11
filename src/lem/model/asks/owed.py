@@ -113,8 +113,8 @@ def settled(
     the stop of each page that runs. A question withdrawn keeps the moment `now`, which ends its
     wait in the weekly digest's count. An ask of the Inbox that the Inbox has not taken yet keeps
     the withdrawal's words instead (`held_withdrawal`): its send may be under way, and its receipt
-    puts the withdrawal due with the keys it gives (`model/asks/held.py`). An ask of a talk
-    (`place` `session`) is never sent, so it owes no withdrawal at all
+    puts the withdrawal due with the keys it gives (`model/asks/held.py`). A line or the criteria
+    of a talk (`place` `session`) are never sent, so they owe no withdrawal at all
     (`docs/plans/2026-12-05-one-question-one-place.md`, task 2). The questions `keep` stay as
     they are, and an ask with no other question that waits is as it was."""
     numbers = tuple(

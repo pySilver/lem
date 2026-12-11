@@ -35,8 +35,8 @@ type Via = Literal["local", "door"]
 ACT = "session"
 SWITCHED = "Switched to the task’s session."
 AT_THE_MAC = (
-    "It runs at the Mac. A question of a talk waits in it there; any other waits in the "
-    "task’s thread in your Inbox."
+    "It runs at the Mac. A line or the criteria of a talk wait in it there; any other "
+    "question waits in the task’s thread in your Inbox, which a talk’s page shows over it."
 )
 RUNS = "The task’s session runs."
 

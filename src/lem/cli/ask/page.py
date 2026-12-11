@@ -59,5 +59,8 @@ COMMAND = click.Command(
         ),
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
-    help="Show an ask's questions on one page over the task's session at the Mac, and wait.",
+    help=(
+        "Show an ask's questions on one page over the task's session at the Mac, a talk's "
+        "page as its Inbox thread, and wait."
+    ),
 )

@@ -17,9 +17,9 @@ task's session when he typed that help there, else the task's thread in his Inbo
 task runs without him, since the change is his own; it is `hold_place_of` with his typed help as the
 talk. The place is kept on the ask (`Ask.place`) and on an owner's hold of a request or an order
 (`OwnerHold.place`) in the write that records them, and no later word moves it. While the owner is
-away from the Mac, a move carries the open questions of a talk to his Inbox in one new ask placed
-there (`moved.py`), and the place kept on each ask and hold stays as it was; while that ask waits
-there, the talk puts no new question (`moved_line.py`).
+away from the Mac, a move carries the open questions of a talk in its session to his Inbox in one
+new ask placed there (`moved.py`), and the place kept on each ask and hold stays as it was; while
+that ask waits there, the talk puts no new question (`moved_line.py`).
 """
 
 from typing import TYPE_CHECKING, Literal
@@ -106,7 +106,8 @@ def hold_place(task: Task, on: OwnerWait) -> HoldPlace:
 
 
 def hold_place_of(*, talk: bool) -> HoldPlace:
-    """The session for a question of a talk, the Inbox otherwise."""
+    """The session in a talk (a hold of a request or an order, or his Yes or No on a criterion
+    his typed help changed), the Inbox otherwise."""
     return IN_SESSION if talk else IN_INBOX
 
 

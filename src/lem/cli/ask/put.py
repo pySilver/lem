@@ -159,6 +159,7 @@ COMMAND = click.Command(
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
     help=(
         "Put a question to the owner: check it, record it in its one place, the task's "
-        "session in a talk or else the task's Inbox, and send it there when that is the Inbox."
+        "session for a line or the criteria of a talk or else the task's Inbox, and send it "
+        "there when that is the Inbox."
     ),
 )
