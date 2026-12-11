@@ -110,7 +110,12 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
 1. **The approval.** Tests only (the tester, run 1). One table test `criteria-approve` over
    `src/lem/app/criteria/approve.py::approved`, with one case for each input of the rows:
    C093 (the bytes of the file changed after the page's mark: refused `shown-changed`, and no
-   approval on record), C095 (a grilling with a seat that has not answered: refused, and no
+   approval on record; two cases. The page's Yes goes through
+   `src/lem/app/criteria/answer_yes.py::taken`, the call `lem criteria approve --shown --question`
+   makes (`src/lem/cli/criteria/approve.py::run`), with the question of the wait that stands and
+   the mark of the bytes the page showed; the wait's question has no mark of its own, so only the
+   `--shown` mark reaches `src/lem/app/criteria/stopped.py::unchanged_since`, and the case also
+   finds no answer on that question. The typed Yes with `--shown` goes through `approved`), C095 (a grilling with a seat that has not answered: refused, and no
    approval), C096 (his No on record: his later Yes and an approval by `alone` are both refused),
    C097 (Lem's approval of the fast track's criterion is the task's first contract only, a second
    one is refused; it is refused for a request somebody else wrote, by `lem` and by `alone`, and
