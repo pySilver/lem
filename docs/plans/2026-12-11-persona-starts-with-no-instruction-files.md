@@ -129,8 +129,12 @@ the plan has no documentation task.
 ## Tests
 
 - Criterion 4 reaches the owner's topic of a plugin that does not load, so it gets a test: Claude
-  Code's own `claude plugin validate` on the branch's plugin passes and lists `lem:lem-persona`.
-  It fails on the base, which has no such agent. It needs Claude Code on the machine, so it
+  Code's own `claude plugin validate` on the branch's plugin passes and lists `lem:lem-persona`
+  beside `lem:lem-builder` in `provides.agents`. That list holds names only (Claude Code
+  2.1.345), so the same case reads the `description` of the front matter of
+  `agents/lem-persona.md` and `agents/lem-builder.md` and finds in each the sentence "It is not
+  an agent a person calls.", which the builder's description holds today. It fails on the base,
+  which has no such agent. It needs Claude Code on the machine, so it
   belongs to the level whose missing Claude Code is a fault of the machine; the tester picks that
   level.
 - Criteria 1, 2, 3, 5 and 6 reach no topic and no compatibility rule, so each says `- no test`:
