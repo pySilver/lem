@@ -45,6 +45,24 @@ flowchart TD
    - a `hash-object` when the checkout is on the base and its working file's bytes differ from the newer copy's committed file: an edit, or a local base older than origin's (`edited`); a deletion starts none.
    The sentence says the usual two first, then names these cases, then the time one more run adds: about 10 ms from Python at a load of 42 on the owner's Mac with 10 cores, 2026-12-11 (`git_files.py`, its docstring), more at a higher load, and the limit of all runs together, `GIT_WAIT`, 2 s, past which the read gives up and the hook holds nothing. The medians after it stay as they are, with one line that they were taken on a repository with none of these cases.
 
+## Plan talk
+
+Who argued the plan, in the order they sat:
+
+- the reviewer: Codex, GPT 6.2 Sol at high, as its pane's status line showed them; the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. Another family than the defender's.
+- the defender: Claude Code, Opus 5.5 at high, as its pane's status line showed them.
+
+The talk had 7 turns (the bound of the rules, 4 × 4 + 2, is 18) and 4 questions, in the reviewer's order:
+
+1. **Can the scan tell an unreadable object from a readable object of another type?** (Task 1; `git_files.py::blobs`, `absent`; `team_file.py::scanned`; `git_cli_refs.py::holds`.) Settled by a repair, 2ed832cc7: only an answer of "missing" goes to `absent` in the scan, and a tree at the file's path is no file there, as `holds` reads it; `shown`, the read of the base, keeps its `absent` for each `None`, since the app's `show` of `git_cli_facts.py` refuses a tree there too. The reviewer: closed, at the cause. Settled by the two, not checked by the review.
+2. **What checks that a successful read keeps the branch-name rule?** (Task 1's test; `team_file.py::others`; `git_cli_refs.py::holders`; `base.py::unset`.) Settled by a repair, f1af79a65: two more hook cases, the checked-out branch's own file with no `origin/HEAD` holds a test run, and a branch at the checked-out commit that holds the file holds no call. The reviewer: closed, at the cause. Settled by the two, not checked by the review.
+3. **What starts the fallback batch?** (Task 2's list and "What it will not verify"; `team_file.py::read`, `committed`, `scanned`; `git_files.py::absent`.) A design choice, after a repair, 007dfe2d5, held a second time. The plan's position: the wording of 007dfe2d5 (a second batch when the default's newer copy holds no file, "`read` reads only the newer tip", one `ls-tree` for each of the checked-out branch's tips with no committed file). The reviewer's position, whose four facts the defender checked and agreed: `read` sends both tips to `answered` when the checkout is on the default, so a lost local blob raises in `shown` before the scan and no second batch starts; after question 1 a tree in the scan adds no `ls-tree`; the base read's `shown` still sends a tree to `absent`, one `ls-tree`; and the scan's `ls-tree` loop runs only when no other tip holds the file. It went to `stages/plan.md`, step 5; the ladder's pick is under "Decisions".
+4. **Which command shows the fault?** (Chart node F and the last decision; `cli/version.py`, `cli/settings/show.py`, `cli/doctor/rows.py::guarded`.) Settled by a repair, 37d60cb40 (the next command that reads the team's settings; a line under the chart), held once for `lem doctor`, then closed on the defender's refutation: `rows.py::guarded` puts the refusal's why, with git's words, and its fix in the row, and `command.py::refused` prints that row. The reviewer: closed, at the cause. Settled by the two, not checked by the review.
+
+Mechanisms that a repair added: in question 1, one distinction in the scan's answers ("missing" against another type than a blob), on the plan's own rule that an answer of "missing" goes to `absent`; the reviewer called it at the cause. No layer stayed. No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by question and by task: task 1 (questions 1, 2 and 3): the scan's two answers, `git_files.py` in its files, the two cases of the branch-name rule, the added `ls-tree`; task 2 (question 3): the trigger of the second batch; "How it works" and the last decision (question 4): the command that shows the fault; "What it will not verify" (question 3): both triggers of the scan and its three ends.
+
 ## Decisions
 
 - The scan reads the checked-out branch's tips in the same batch, not in a run of its own: one batch is the hook's rule for its reads (`git_files.py`, its docstring), and the app reads them in one batch too (`holders` of `git_cli_refs.py`).
