@@ -46,7 +46,7 @@ class Opening(Frozen, frozen=True, kw_only=True):
 
 type Mark = Literal["working", "waiting", "done", "stopped", "none"]
 type ShowMode = Literal["overlay", "companion", "browser"]
-# The words of the program in a session's main pane: empty for a shell that holds it, None while
+# The words of the program in a pane of a session: empty for a shell that holds it, None while
 # the terminal has not drawn the pane.
 type Foreground = tuple[str, ...] | None
 # A pane of a session: the main one on the left, the split one on the right. A task's session

@@ -80,8 +80,9 @@ class AgtermSessions:
 
 
 class AgtermLooks(AgtermSessions):
-    """What the tree says of each session beside the port's list: the program in its main
-    pane, a line to it and a line still in its mailbox, found in any window, and its name."""
+    """What the tree says of each session beside the port's list: the program in a pane of it
+    (the main one unless named), a line to a pane of it and a line still in a pane's mailbox,
+    found in any window, and its name."""
 
     def foregrounds(self, side: Side = "left") -> dict[str, Foreground]:
         """Each session's foreground: the words of the program in its pane `side`, empty for

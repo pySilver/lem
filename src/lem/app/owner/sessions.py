@@ -49,7 +49,8 @@ def demo_session(record: Record, acts: tuple[Act, ...]) -> Session:
 def sessions_of(
     here: Here, now: datetime, records: tuple[Record, ...], *, demo: bool = False
 ) -> tuple[Listed, str | None]:
-    """Each task's newest session by task, or none and why the terminal could not say."""
+    """The session that carries each task, by task, or none and why the terminal could not
+    say."""
     if demo:
         return {}, None
     try:
