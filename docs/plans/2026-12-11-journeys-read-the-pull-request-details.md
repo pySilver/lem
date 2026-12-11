@@ -45,6 +45,8 @@ tester writes both tasks in one run, and no builder starts (decision 6 of the re
      - `test_jev_checks_the_contents_of_an_item_and_requires_its_reason_on_retry`, both forms:
        `Jev: 0.85` in the details (line 700 today reads `forge.bodies[1]`).
      - `test_the_review_sees_the_builders_item_and_files_a_different_defect_at_its_place`: the
+       body on the forge (`world.forge.bodies[1]`) starts with `**Green.**` (criterion 4), beside
+       the result's `green`, which a wrong head would leave true; the
        three backlog paths in the details (line 790); the merge brief's `filed` check stays, and
        the case also reads the brief's `pull_request_details` path and checks that it is the file
        the record names (card O2a).
