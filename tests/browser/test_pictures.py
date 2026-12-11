@@ -1,10 +1,6 @@
-"""A picture of a task opens large in PhotoSwipe over the board (criteria 1 to 5 of
-`docs/plans/2026-12-05-images-open-in-an-overlay.md`): in the four places that show one, with the
-other pictures of its card or document a swipe or an arrow away, closed by Escape, a swipe down or
-its close control with the board where it was, open through the board's redraw, and zoomed on a
-phone by a double tap. A picture that has not opened yet gives the board its keys back at Escape,
-at a move to another tab and at Back, and Cmd-K pressed as soon as the other tab shows opens the
-search, also on a busy computer."""
+"""A picture of a task opens large in PhotoSwipe over the board (criterion 1 of
+`docs/plans/2026-12-05-images-open-in-an-overlay.md`): in each of the four places that show one,
+on the same page, with no tab opened."""
 
 import re
 import struct

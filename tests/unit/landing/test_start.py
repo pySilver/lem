@@ -2,7 +2,7 @@
 begins from a ready task, goes on with a round a stop or a red base cut, and starts an open
 task's new round, whose line names what started it; what it refuses, by its code; the block of
 a project with no command of the checks, and its end (`landing.md` E, "Recovery", "No checks",
-"Relands"; `docs/plans/2026-12-07-new-round-line-names-its-cause.md`, criteria 1 to 5)."""
+"Relands"; `docs/plans/2026-12-07-new-round-line-names-its-cause.md`)."""
 
 from typing import TYPE_CHECKING, Literal
 

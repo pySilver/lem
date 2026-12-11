@@ -1,8 +1,6 @@
 """The merge agent's reads over drawn replies (`model/landing/mergeread.py`, `merge_said.py`;
-`landing.md` C and E, "Two unusable answers", "No answer", "Base moved, open PR"): a reply is
-recorded with a verdict exactly when its first line gives one, and on a moved base a call;
-the second answer that cannot be recorded for one tip and base settles it, so no third read is
-due: the owner on a base that did not move, a new round on a moved one."""
+`landing.md` E, "No answer", "Base moved, open PR"): a reply is recorded with a verdict exactly
+when its first line gives one, and on a moved base a call."""
 
 from hypothesis import given
 from hypothesis import strategies as st

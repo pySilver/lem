@@ -4,8 +4,7 @@ write of the round that stops the task keeps every reason the pull request is no
 his answer "merge with the findings filed" keeps the key of each and the number of his "who
 merges the task" decisions, and the grant at the proposal takes the listed reasons beside the
 must-fix, so that an autonomous task merges on his one answer, a reason that came after it asks
-him again, and his own later word that he reviews the task holds the merge, also in the second
-of Lem's own mark."""
+him again, and his own later word that he reviews the task holds the merge."""
 
 from typing import TYPE_CHECKING
 

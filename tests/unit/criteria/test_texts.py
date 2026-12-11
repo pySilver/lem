@@ -1,4 +1,5 @@
-"""The criteria and decision texts of the plugin use the commands of the tree."""
+"""The agents of the plugin declare their model and effort, and the criteria and decision texts
+carry the rulings of the owner."""
 
 import pytest
 
@@ -121,5 +122,4 @@ def test_each_ruling_the_step_carries_is_in_its_text(
 # test_his_yes_to_the_guess_is_a_direction and test_a_guess_nobody_confirmed_is_a_decision_of_lems.
 # Each pinned sentences of skills/lem/prompts/scout.md or skills/lem/stages/interview.md and held
 # no ruling, and a change of a word of a stage text is no defect (AGENTS.md, "A change to a
-# stage file has no test"). The criteria and decision texts still use the tree's commands
-# (test_each_text_of_the_step_is_carried_in_the_new_form) and carry the rulings above.
+# stage file has no test"). The criteria and decision texts carry the rulings above.

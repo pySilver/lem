@@ -1,6 +1,6 @@
 """The criteria as they stand: from the plan, or the fast track's `criteria.md`; against their
-approval and each recorded change; kept in the record; their mark; the personas' read and its
-skip when each criterion names only the developer; and the commands that print them."""
+approval and each recorded change; kept in the record; their mark; and the personas' read and
+its skip when each criterion names only the developer."""
 
 from datetime import date, timedelta
 from typing import TYPE_CHECKING

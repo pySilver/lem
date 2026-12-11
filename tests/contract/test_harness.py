@@ -1,13 +1,7 @@
-"""The Claude Code adapter against the `Harness` contract, and each of its rules: the launch line
-and the plugin's folder, the transcripts that count for a task, the signs of one transcript and
-the tokens of a task.
+"""The Claude Code adapter's rules for the launch line and the plugin's folder.
 
-Every case reads transcripts, process files and Claude Code's own files that it writes itself, a
-process table it gives the adapter, and a stand-in script named `claude`: never the owner's
-Claude Code. The one case on the machine's process table reads the test's own processes only.
-The forms are the ones `signs.py` and `tokens.py` on `main` read on the owner's Mac (Claude Code
-2.1.294 to 2.1.330, 2026-11-21 to 23): a fork of one task's session logged under another
-(6fe214ec, 2026-11-22), a reply written as one record a block.
+Every case reads a machine's settings and Claude Code's own files that it writes itself, and a
+process table it gives the adapter: never the owner's Claude Code.
 """
 
 import json
@@ -287,12 +281,6 @@ def test_on_a_mac_that_runs_main_each_new_session_loads_the_build_current_names_
         )
         assert plugin == str(link), commit
         assert f"LEM_PLUGIN_COMMIT={commit}" in words, commit
-
-
-# ---- the transcripts of a task ----
-
-
-# ---- the tokens of a task ----
 
 
 # ---- the signs of one transcript ----

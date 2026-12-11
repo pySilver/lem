@@ -1,6 +1,5 @@
 """A base that moves while the checks run, before the pull request (`model/landing/base.py`,
-`checks.py`; the task `moved-base-does-not-starve-a-task`): with no conflict the green run
-counts, and the review and the pull request come with it; with a conflict the branch goes onto
+`checks.py`; the task `moved-base-does-not-starve-a-task`): with a conflict the branch goes onto
 the new base and the checks run again there."""
 
 from histories.story import REBASED, Story

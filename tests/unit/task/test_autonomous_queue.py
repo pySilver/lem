@@ -1,6 +1,5 @@
-"""A task that runs without the owner, queued after a task he drops: no row of his and no note
-in his Inbox, the board's server gives it its turn and its session opens, its start names the session's decision and
-his word nowhere, and its read again lifts the dropped task
+"""A task that runs without the owner, queued after a task he drops and a task that still runs:
+its start waits first for the task that runs
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 2; review 1 of its
 second landing, must-fix 1)."""
 

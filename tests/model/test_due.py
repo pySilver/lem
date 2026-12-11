@@ -1,8 +1,6 @@
 """The due step over drawn records and worlds (`model/landing/phases.py`, `landing.md` B, C and
-H 6): it is total and the same on each call, it names a step or a rest of the known set, a merge
-names who merges, what the record alone decides is the same in every world, the rows of
-`preparing` are taken in their order, an ended task goes only to its cleanup, and a step cut off
-after its effect and before its record is due again or a later one is, never an earlier one."""
+H 6): the rows of `preparing` are taken in their order, and an ended task goes only to its
+cleanup."""
 
 from typing import TYPE_CHECKING
 

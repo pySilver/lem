@@ -1,4 +1,4 @@
-"""The owner's rulings on what Lem is and on its README, guides and logo, each held by the place
+"""The owner's rulings on what Lem is and on its guides and skills, each held by the place
 that says it: the guides, the README, AGENTS.md, the skills and the package."""
 
 import re

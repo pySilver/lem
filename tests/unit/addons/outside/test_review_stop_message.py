@@ -2,8 +2,8 @@
 (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 3; criteria 4 and 5).
 
 The message opens with "Repair, Merge or Drop?" and its three choices, each with what happens
-next; then one line of why the task stopped, which names the round, the run's counts and each open
-must-fix of the newest round with its place in the code. No choice is recommended, and an
+next; then one line of why the task stopped, which names the round, and the run's counts. A round
+of the release before names its count of must-fix and its report. No choice is recommended, and an
 autonomous task gets the same question and no pick. The case is the task
 of PR 242: rounds with 11 and 9 must-fix, a start-over, and round 3 with 2, whose two must-fix are
 those of its review (`reviews/landing-2/review-1.md` of decision-pages-put-the-decision-first).

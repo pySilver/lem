@@ -1,7 +1,5 @@
-"""A fast-track repair with a criterion's test, with or without a builder's backlog item, and a
-test line that names a source file the branch changed, kept at its record: no pattern of a
-test's path refuses it there, and the proof's run names the file when the test passes on the base
-(`tests/journeys/landing/test_checks_red.py`)."""
+"""A fast-track repair with a criterion's test, with or without a builder's backlog item: the
+landing checks its criterion once, and it lands."""
 
 import shlex
 from typing import TYPE_CHECKING

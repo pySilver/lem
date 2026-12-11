@@ -1,11 +1,9 @@
 """The one rule of the owner's approval of a merge (`merge_approval.stands`) over drawn records:
-his approval of a proposal made with the look of now stands for that proposal; a changed wording
-of any reason never changes whether it stands; a new reason or other criteria hold it, and so
-does each change of a fact that changes the words main's digest compared; an approval with no
-keys stands as main's rule says; the merge duty, the line of approved tasks and the owner's
-merge wait follow the rule for the same record; and with his word that he reviews the task, no
-reader gives its merge to the merge agent, and an approval that did not see that word does
-not stand."""
+a new reason or other criteria hold his approval of a proposal made with the look of now, and so
+does each change of a fact that changes the words main's digest compared; the merge duty, the
+line of approved tasks and the owner's merge wait follow the rule for the same record; and with
+his word that he reviews the task, no reader gives its merge to the merge agent, and an
+approval that did not see that word does not stand."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
@@ -175,10 +173,10 @@ def test_a_changed_fact_holds_his_approval_where_the_digest_of_main_ended_it(
     record: Record, world: World, change: Callable[[Record], Record]
 ) -> None:
     """Facts against wording: each change here is of the record's facts (a count, a command, a
-    review, a run, a mode), with the code's templates as they are; the wording property above
-    changes words and no fact. For an approval with keys, whenever the words of now differ from
-    the ones he saw (the digest of main ends it), the rule does not let it stand: read now with
-    the look, and at the next proposal of the changed record."""
+    review, a run, a mode), with the code's templates as they are. For an approval with keys,
+    whenever the words of now differ from the ones he saw (the digest of main ends it), the rule
+    does not let it stand: read now with the look, and at the next proposal of the changed
+    record."""
     found = replace(
         approved(record, world),
         landing=replace(approved(record, world).landing or Landing(), phase="open"),

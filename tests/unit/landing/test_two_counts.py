@@ -239,9 +239,6 @@ def test_a_test_run_starts_at_once_while_two_landings_hold_both_their_places(
     assert (free["act"], free["kind"], free["held"]) == ("free", "test", 0)
 
 
-# Question 8 of the plan's talk: the position a test run tells counts only the runs of its kind.
-
-
 # Criterion 5: what this release writes, read in the types of the release before (0.4.27, its
 # `checks_place.Logged` and `checks_line.Entry`, copied here as they were).
 

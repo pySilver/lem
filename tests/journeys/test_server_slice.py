@@ -1,16 +1,13 @@
 """The board server as a process of its own, in the test's own home folder of Lem, on a free
-port that is never the owner's: `lem serve run` serves the kanban and its stream and stops clean;
-`lem serve ensure` starts one server and keeps it, and another install replaces it only at a
-higher release, which `lem uninstall` of the first install leaves as it is and names to end,
-and once that server ended, the uninstall ends the first install's own server and frees its port;
-`lem serve restart` starts one where none runs and replaces one at the same address; the owner's
-two ports are refused before anything runs; and with a server of the release before this one in the home folder, every command leaves
-it and every file of the home folder as they are.
+port that is never the owner's: `lem serve ensure` starts one server and keeps it, and another
+install replaces it only at a higher release, which `lem uninstall` of the first install leaves
+as it is and names to end, and once that server ended, the uninstall ends the first install's own
+server and frees its port; and with a server of the release before this one in the home folder,
+every command leaves it and every file of the home folder as they are.
 
-Each case holds the servers it starts: the foreground one by its `Popen`, a detached one by a
-supervisor that knows each by its pid, its start time and its command line (its port is the
-case's own), registered from the process table and never from what a command printed, and that
-signals a process only while all three still match.
+Each case holds the servers it starts by a supervisor that knows each by its pid, its start time
+and its command line (its port is the case's own), registered from the process table and never
+from what a command printed, and that signals a process only while all three still match.
 """
 
 import json

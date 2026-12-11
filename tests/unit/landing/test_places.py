@@ -1,23 +1,17 @@
-"""The places of the machine's counted test runs, two counts of `load.slots`, the landings' and
-the test runs': the `lem` process that takes one holds it for the run's whole life, and the
-system frees it when that process ends, a kill too; three runs that ask at one moment with two
-places start two at once and the third when one ends, also while two landings hold both their
-places, and the third says what it waits for; a test run is behind no landing that waits; a `lem
-serial` and a `lem fence` inside each other, a child started with `close_fds` and a worker two
-levels down hold one place, by the holder above them; with `slots = 0` nothing is counted; each
-line of the log holds the count in force, never more holders than places, and at a take the test
-runs that hold none.
+"""The places of the machine's counted test runs: the `lem` process that takes one holds it for
+the run's whole life, and the system frees it when that process ends, a kill too; three runs that
+ask at one moment with two places start two at once and the third when one ends; each line of the
+log holds the count in force and never more holders than places.
 
-The runs are real `lem fence` and `lem serial` processes in a throwaway repository and a home of
-their own, through a runner that looks every fifth of a second, not every 15 seconds, and writes
-each look of a run into the file `TASK.looks` of the repository; a run starts by its place and
-its turn, never by the machine's load. A case waits for the events of the
-runs: a test that marks its start, a look that a run writes, a run's exit. On a loaded Mac, three
-runs did not start two tests in the 60 seconds a case once gave them (a landing of 2026-12-08, in
-a trial where the load was 40 or more in 11% of the minutes). So a case fails at once, with the
-run's own words, when one of them ends before the case lets it, and gives an event that does not
-come `REACH` seconds, ten times that 60, before it fails. With one count of places, all three
-test runs wait beside two landings. The case fails as soon as all three report that wait.
+The runs are real `lem fence` processes in a throwaway repository and a home of their own, through
+a runner that looks every fifth of a second, not every 15 seconds, and writes each look of a run
+into the file `TASK.looks` of the repository; a run starts by its place and its turn, never by the
+machine's load. A case waits for the events of the runs: a test that marks its start, a look that
+a run writes, a run's exit. On a loaded Mac, three runs did not start two tests in the 60 seconds a
+case once gave them (a landing of 2026-12-08, in a trial where the load was 40 or more in 11% of
+the minutes). So a case fails at once, with the run's own words, when one of them ends before the
+case lets it, and gives an event that does not come `REACH` seconds, ten times that 60, before it
+fails.
 """
 
 import os

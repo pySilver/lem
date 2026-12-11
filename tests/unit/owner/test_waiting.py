@@ -1,7 +1,6 @@
-"""The rows of what waits for the owner, from records and the look at the world: each kind, who
-it is his for, and the list's order (`main`: `tests/lem-decisions.sh` "waiting lists in one
-JSON what waits for the owner", `tests/unit/test_board_model.py` `WaitingByTask`, `Breakers`,
-`AfterDropped`, `InterviewTurns`, `SeatThatFailed`)."""
+"""The rows of what waits for the owner, from records and the look at the world: a breaker, his
+criteria, an order and a merge, and who each is his for, and an open card of the release before,
+which is no row (`main`: `tests/unit/test_board_model.py` `Breakers`)."""
 
 from datetime import date, timedelta
 from typing import TYPE_CHECKING

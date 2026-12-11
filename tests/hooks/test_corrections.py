@@ -1,10 +1,9 @@
 """The `corrections` hook: on the machine's yes, in a repository that uses Lem, the owner's message
-is claimed for one judgment, written as one correction (`records.corrections.Correction`, the keys
-msgspec writes, and beside them the transcript and the prompt's id of
-`records.corrections.Waiting`) into the queue's folder of the state, and handed to
-`lem corrections worker PATH`, started detached. A hook registered twice judges each message once.
-With no yes, in a folder of Lem 0.3, or from an app that cannot start its worker, it writes no file
-at all: also no stamp of his last message (`heard`), which went with the pick by time.
+is claimed for one judgment, written as one correction (`records.corrections.Correction`) into the
+queue's folder of the state, and handed to `lem corrections worker PATH`, started detached. A hook
+registered twice judges each message once. With no yes, in a folder of Lem 0.3, or from an app
+that cannot start its worker, it writes no file at all: also no stamp of his last message
+(`heard`), which went with the pick by time.
 
 The worker here is the stand-in `lem` of `claude_code.stand_in`: it writes down its call and the
 correction it was given.

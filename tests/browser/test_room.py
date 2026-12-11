@@ -1,21 +1,11 @@
-"""Hold the room of the board, measured on its look of 2026-11-27 (commit 3aabb543): how many
-cards and items a computer's screen of the long list shows whole, with no text cut; and how large
-each thing the owner taps on the phone is. Beside them, the pictures of the board for a restyle's
-report.
+"""Hold the room of the board, measured on its look of 2026-11-27 (commit 3aabb543): how large
+each thing the owner taps on the phone is.
 
-The measures pass on that commit by design: they guard what must not get worse (criteria 4 and 5
-of the board's views, tight like Linear), and are no criterion's test line. The rows of the
+The measure passes on that commit by design: it guards what must not get worse (criterion 4 of
+the board's views, tight like Linear), and is no criterion's test line. The rows of the
 heads of the Backlog's groups came later, with the groups that fold (task
 board-quirks-copy-mark-and-spacing): 44 px tall on the phone, as the heads of the groups in a
-task's panel. Run
-
-`BOARD_SHOTS=FOLDER BOARD_SHOTS_SIDE=before .venv/bin/python -I -B tests --level browser
-tests/browser/test_room.py`
-
-to write the pictures, `FOLDER/NAME-before.png`, or with `after` once the look changed: the same
-views, sizes and data, named as the board's pairs of pictures (`SIDE` of
-`lem.model.task.media`). Without `BOARD_SHOTS` the case writes them into its temporary
-folder, so that the suite keeps the picture maker working.
+task's panel.
 """
 
 import json

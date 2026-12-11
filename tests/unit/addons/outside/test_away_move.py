@@ -1,6 +1,6 @@
 """The move of a talk's open questions to the Inbox while the owner is away from the Mac: the board
 server's own step at each pass of its Inbox turn (task 3 of
-`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, criteria 1, 2, 3, 7, 8 and 9).
+`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, criteria 1, 7 and 9).
 
 The Mac's idle time and its lock are facts a case gives (`fakes/mac.py`), the Inbox is the fake
 Plannotator, and agterm is the fake terminal: no case reads the owner's Mac or sends to his Inbox.

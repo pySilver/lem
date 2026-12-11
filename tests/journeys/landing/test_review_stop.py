@@ -1,16 +1,13 @@
 """The stop after review rounds that keep leaving a must-fix, on a real repository and
-`LocalForge` (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, tasks 2, 4 and 5; criteria 1, 4,
-6 and 7): the path of PR 242, where round 1 leaves 11 must-fix, round 2 leaves 9, the landing starts
-over, and round 1 of the new landing leaves 2. The record of that round stops the task: no fix,
-round or other step of its landing is due, a move but a drop is refused, and the board's list of
-what waits shows the stop. The owner's "repair once more" gives one fix and one more round,
-whose must-fix stops the task again at round 4. On the same path, his "merge with the findings
-filed" (task 5, criterion 7) files the 2 open must-fix as backlog items, pushes them, and the
-proposal says not green and names each item; his answer is his approval, which waits for the
-merge agent's read, the board's server merges it in his name once that read says merge, and
-both items are on `main` after it. The rule's other inputs, and the other answers, are unit
-cases (`tests/unit/landing/test_review_stop.py`, `tests/unit/landing/test_stop_answer.py`,
-`tests/unit/landing/test_stop_merge.py`)."""
+`LocalForge` (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 5; criterion 7):
+the path of PR 242, where round 1 leaves 11 must-fix, round 2 leaves 9, the landing starts
+over, and round 1 of the new landing leaves 2. The record of that round stops the task. On that
+path, the owner's "merge with the findings filed" files the 2 open must-fix as backlog items,
+pushes them, and the proposal says not green and names each item; his answer is his approval,
+which waits for the merge agent's read, the board's server merges it in his name once that read
+says merge, and both items are on `main` after it. The rule's other inputs, and the other
+answers, are unit cases (`tests/unit/landing/test_review_stop.py`,
+`tests/unit/landing/test_stop_answer.py`, `tests/unit/landing/test_stop_merge.py`)."""
 
 import json
 import os

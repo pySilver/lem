@@ -1,8 +1,5 @@
-"""The lent place of `docs/plans/2026-12-08-test-runs-do-not-wait-behind-landings.md`, task 2: a
-landing that waits for the serial lock gives its place to the next landing in the line, holds
-neither a place nor the lock while it waits, and takes the lock and a place back before any
-landing in the line (criterion 3); who may lend; a wait that ends another way; and what a lend
-tells the journal and the board."""
+"""The lent place of `docs/plans/2026-12-08-test-runs-do-not-wait-behind-landings.md`, task 2:
+the places of a home of the release before, with no folder of lent places, count as before."""
 
 import fcntl
 import json
@@ -32,13 +29,13 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
 
-# The landings of the story: A runs the browser tests first, B waits for them, C and D wait in
-# the line.
+# The landings of the story: A runs the browser tests first, B waits for them, C waits in the
+# line.
 LANDING_A = "gift-note"
 LANDING_B = "export-notes"
 LANDING_C = "receipt"
 RUN = "r1"
-# The processes of the landings A and B, which hold their places; no process of this case.
+# The process of the landing A, which holds its place; no process of this case.
 PID_A = 95001
 # The story's clock: 2026-12-08 10:00 UTC, in seconds of the epoch.
 SINCE = datetime(2026, 12, 8, 10, 0, tzinfo=UTC).timestamp()
@@ -157,14 +154,6 @@ def machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Iterator[Machine
             stream.close()
 
 
-# Criterion 3: a landing that waits for the browser tests gives its place to the next landing in
-# the line, and takes a place and the browser back before any landing in the line.
-
-
-# A wait that ends another way: the lend goes with its process, and the place counts as held
-# again, over the count, never under it.
-
-
 def test_a_place_folder_of_the_release_before_with_no_lent_folder_counts_as_before(
     machine: Machine,
 ) -> None:
@@ -178,10 +167,3 @@ def test_a_place_folder_of_the_release_before_with_no_lent_folder_counts_as_befo
         assert landing_c.place.line.place == 2
     finally:
         landing_c.freed()
-
-
-# Who may lend: a `lem serial` its own place, and under a landing its parent's; Lem's test entry
-# the place of its nearest ancestor, under a landing only.
-
-
-# What the board says of a wait for the browser tests and its end, and what the status gives.

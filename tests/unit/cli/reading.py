@@ -1,23 +1,17 @@
 """Where the texts of Lem give a command line, and whether the tree takes it.
 
-Every `lem NOUN ...` in a code span or a code block of the skills (`skills/**/*.md`), the agents
+Every `lem NOUN ...` in a code span of the skills (`skills/**/*.md`), the agents
 (`agents/*.md`), the guides and the rulings (`docs/**/*.md`, but `docs/plans/`, the work that
-built Lem, and `docs/backlog/`, its deferred items) and README.md, and in a `<code>` of the
-site (`site/*.html`), read against the shape of the tree (`shapes.py`). A complete line of a
-shell block is also parsed by Click itself (`parsing.py`), so a required option it leaves out
-is an old line too.
+built Lem, and `docs/backlog/`, its deferred items) and README.md, read against the shape of
+the tree (`shapes.py`). A complete line of a shell block is also parsed by Click itself
+(`parsing.py`), so a required option it leaves out is an old line too.
 
 Where a command line is:
 
 - a code span whose text starts with `lem` and a word after it; a span may run over a line
   break, never over an empty line (`lem land` at the end of a line and `merge-review SLUG
   --no-answer` on the next are one call);
-- a line of a code block marked `bash`, `sh`, `shell`, `console` or nothing that starts so,
-  with the lines after a trailing backslash joined to it;
-- a code span inside any line of any code block, or inside a span of two backticks. A block
-  marked `text` or anything else is a transcript or an output: its lines are not calls
-  (README.md's `lem  docs: "the footer says Terms"`, where lem is the one who speaks);
-- the text of a `<code>` element of a page of the site, as a span.
+- a code span inside a span of two backticks.
 
 How a line is read:
 

@@ -3,10 +3,11 @@ leaving a must-fix (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, t
 and 8): `lem land answer SLUG --round N merge` writes one backlog item for each open must-fix of
 the round, commits them on the task's branch and pushes it, and only then keeps the answer with
 the tip it pushed and the criteria's contract mark; the review's row holds, not green, and
-`propose` is due, whose approval of the owner's the answer grants for the change he answered.
-When a step fails, nothing merges: no answer is kept, the stop still holds, and its hold is
-written again with the refusal and git's words. Git is the model (`fakes.git.ModelGit`); the
-push's refusal on real git is the contract case `tests/contract/test_stop_merge_push.py`."""
+`propose` is due, and the answer grants the owner's approval for no change but the one he
+answered. When a step fails, nothing merges: no answer is kept, the stop still holds, and its
+hold is written again with the refusal and git's words. Git is the model
+(`fakes.git.ModelGit`); the push's refusal on real git is the contract case
+`tests/contract/test_stop_merge_push.py`."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING

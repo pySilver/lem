@@ -1,11 +1,10 @@
 """`lem task open --auto`: the way a task runs, chosen once at its open and read from its record
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 1; criteria 1 and 2):
 only the exact key opens a task without the owner, a task opened from other words runs with him
-and says so in its first line, a retry asks the way its open wrote, and `--auto` with
-`--plan-only` is refused. Each case reaches the change through a name the base commit has
-too, so that it starts there and fails: the first line's words are written out here, and the two
-facts of `model/owner/way.py` for a task the key or a night opened are in
-`tests/unit/owner/test_way.py`."""
+and says so in its first line, and a retry asks the way its open wrote. Each case reaches the
+change through a name the base commit has too, so that it starts there and fails: the first
+line's words are written out here, and the two facts of `model/owner/way.py` for a task the key
+or a night opened are in `tests/unit/owner/test_way.py`."""
 
 from typing import TYPE_CHECKING
 

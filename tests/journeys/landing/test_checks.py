@@ -1,11 +1,11 @@
 """The checks and the polish pass on a real repository: a fast-track task of the walking skeleton
-(`tests/journeys/test_skeleton.py`) taken to the step `checks`, then each path the step
-`land-checks` proves (`landing.md` E and F; `tests/lem-serial.sh` on `main`).
+(`tests/journeys/test_skeleton.py`) taken to the step `checks`, then paths the step
+`land-checks` proves (`landing.md` E and F).
 
 Every `lem` runs in this process through the tree (`lem.cli.lazy.main`), with the skeleton's
 ports, but where a stop needs a process of its own: then a runner script binds the same ports
 in a child, and the test ends it in a `finally`. The machine has 2 places of each kind, so that
-no case waits at the gate it does not test (`tests/journeys/conftest.py`).
+no case waits at the gate (`tests/journeys/conftest.py`).
 """
 
 import os
@@ -84,7 +84,7 @@ def world(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> World:
     """The skeleton's task, up to the step `checks`, on a machine with 2 places of each kind
-    (`tests/journeys/conftest.py`); a case that tests the gate sets its own count."""
+    (`tests/journeys/conftest.py`)."""
     made_world = made(tmp_path, monkeypatch)
     upto(capsys, made_world, "checks")
     return made_world
@@ -201,8 +201,8 @@ def test_a_command_that_changes_the_tree_it_judges_is_refused(
     assert record_of(world)["landing"]["checked"]["outcome"] == "refused"
 
 
-# A run that waits at the gate, and one whose command runs, each stopped by `--stop` from
-# another process, as a session or the board does.
+# A run whose command runs, stopped by `--stop` from another process, as a session or the
+# board does.
 
 RUNNER = """
 import sys

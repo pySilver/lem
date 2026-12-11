@@ -1,6 +1,5 @@
 """`lem init`, `lem path` and `lem settings show` through the command, in a repository a test
-makes: the team's file init writes, what it refuses, the places Lem reads, and the settings
-where Lem is not set up."""
+makes: the team's file init writes, what it refuses, and the places Lem reads."""
 
 import os
 import re

@@ -1,8 +1,7 @@
-"""The merge agent's answers and the merge call, told against the model (`landing.md` E, "Two
-unusable answers", "No answer", "Stop or lost reply around the merge call", "Forge took the call,
-not merged yet", "GitHub refuses", "Stale tap"): two answers that cannot be recorded settle the
-read, with no third; an intent on record is replaced by the merge, the queue or GitHub's
-refusal, and stays, with the owner asked, while only an open request is visible."""
+"""The merge call, told against the model (`landing.md` E, "Stop or lost reply around the merge
+call", "Forge took the call, not merged yet", "GitHub refuses", "Stale tap"): an intent on record
+is replaced by the merge, the queue or GitHub's refusal, and stays, with the owner asked, while
+only an open request is visible."""
 
 from msgspec.structs import replace
 

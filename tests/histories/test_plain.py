@@ -1,6 +1,5 @@
-"""The plain fast-track landing, from `ready` to `landed` and `ended`, against the model: the due
-step at each point, the record after each step, the forge's calls and the owner's lines
-(`landing.md` B and C; the design's part 8, `histories`)."""
+"""The proposal of the plain fast-track landing, against the model: it holds only while the
+forge has the tip as Lem pushed it (`landing.md` B and C; the design's part 8, `histories`)."""
 
 from msgspec.structs import replace
 

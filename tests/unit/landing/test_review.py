@@ -121,9 +121,6 @@ def careful_task(*topics: str) -> Record:
     return replace(made, task=replace(made.task, shape=shape))
 
 
-# The record's form, against the prompt that tells the agent to write it.
-
-
 # The proof on record: one command under criteria 1 and 2, and one more test of criterion 2.
 SHARED = RedTest(criterion=1, command="sh t/a.sh", files=("t/a.sh",), on_base=1)
 PROOF = Red(
@@ -443,7 +440,7 @@ def test_a_commit_of_one_machine_s_own_settings_is_careful_and_says_how() -> Non
         )
 
 
-# What the review holds: the rounds, the silent attempts, and what it covers.
+# What the review covers.
 
 
 def test_the_review_covers_its_tip_and_the_commit_file_made_after_it() -> None:
@@ -546,9 +543,6 @@ def test_a_resolution_of_a_conflict_gets_one_read_of_what_it_changed() -> None:
     assert changed.landing is not None and changed.landing.resolution is not None
     assert changed.landing.resolution.read == 3
     assert review.holds(changed, world()).why.startswith("the newest review covers")
-
-
-# What a recorded review writes.
 
 
 # The lowered bar: the review finds each one in the diff and gives its verdict.
@@ -710,7 +704,7 @@ def test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decid
     assert bar.reasons(record.landing or Landing()) != ()
 
 
-# The file `--record` names.
+# A change no review read.
 
 
 def test_no_change_is_proposed_without_a_review() -> None:

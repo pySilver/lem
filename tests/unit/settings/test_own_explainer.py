@@ -1,8 +1,7 @@
 """`branch.explainer` (criterion 9 of `docs/plans/2026-12-07-explainer-at-each-approval.md`): no
 setting turns the explainer pages off. An old `branch.explainer = false` line in the developer's
-own two files still loads for one release, nothing reads it (a merge that is his still owes its
-page), and `lem doctor` says that it is ignored and names the line that removes it. The project's
-file refuses the key, as it did."""
+own two files still loads for one release, and nothing reads it (a merge that is his still owes its
+page)."""
 
 from typing import TYPE_CHECKING
 

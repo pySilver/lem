@@ -1,6 +1,5 @@
 """The rules of the plugin's hooks, called as functions: the main checkout from a task's worktree,
-the task's name, the framed line the store reads, the other `lem`, the correction gate, the
-server's start, and the task's state after a compaction."""
+the other `lem`, the correction gate, and the server's start."""
 
 import os
 import shutil

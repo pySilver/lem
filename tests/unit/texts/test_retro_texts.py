@@ -1,9 +1,6 @@
-"""The retro's stage (`stages/learn.md`, "retro"), the queue's question of `stages/init.md` and
-the retro's page of the docs against the owner's words of 2026-12-07: the retro reads his words
-from each channel through `lem corrections said` and the transcripts of this repository's task
-sessions with narrow searches, and proposes each issue that came back ("It should"; "My initil
-retro was about seeing a big picture ... extract repeatable issues"). The keys the stage reads
-are those the session's record and a proposal give; the keys of the command are held with the
+"""The retro's stage (`stages/learn.md`, "retro") against the owner's words of 2026-12-07: the
+retro reads his words from each channel through `lem corrections said` and the transcripts of
+this repository's task sessions with narrow searches. The keys of the command are held with the
 command, in `tests/unit/addons/flow/test_corrections_said.py`.
 
 A real retro is what tests how an agent follows the text.

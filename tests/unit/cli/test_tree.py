@@ -1,7 +1,5 @@
-"""The command tree of `lem`: its help, its two tables, each leaf's words against its `Call`,
-the exit codes of the envelope, `lem version`, and the tree as `tree.json` holds it.
-
-A case that sends a call to a leaf puts a stand-in in the place of `run`.
+"""The command tree of `lem`: its version check, which lets `help`, `version` and `doctor`
+through past `--repo` and refuses a leaf of a Lem behind its plugin.
 """
 
 import os

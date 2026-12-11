@@ -1,8 +1,7 @@
 """Criterion 1 of docs/plans/2026-12-08-landing-stops-at-its-first-red-level.md: a landing stops
 at its first level that fails or has no result, and its last line gives the counts of each level
 that ran, each failed case with its level, each level with no result and why, and each level that
-did not run, the task's own slow case files among them; a full run still runs every level after
-a failure."""
+did not run, the task's own slow case files among them."""
 
 from typing import TYPE_CHECKING
 

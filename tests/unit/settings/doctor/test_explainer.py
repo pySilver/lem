@@ -1,7 +1,7 @@
 """The row of the skill `plannotator-visual-explainer`, required (criterion 8 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`): where Claude Code finds it, and the link
-or the one install line that brings it there; each on a home of its own, never the owner's, and
-with no file written."""
+`docs/plans/2026-12-07-explainer-at-each-approval.md`): in no folder Claude Code reads a skill
+from, it is missing and names the one install line that brings it there; on a home of its own,
+never the owner's, and with no file written."""
 
 from typing import TYPE_CHECKING
 

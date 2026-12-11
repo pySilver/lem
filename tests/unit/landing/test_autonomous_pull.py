@@ -1,13 +1,11 @@
-"""The pull request of a task that runs without the owner (criteria 3 and 4 of
+"""The pull request of a task that runs without the owner (criterion 4 of
 `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 2).
 
 The task `export-notes-in-order` that the key `--auto` opened, and a night's task, new or of Lem
 0.4.26, reach their pull request through `lem land propose` (`app/landing/propose.py:act`, with
-the facts only git shows given as the gates read them): the pull request carries the label
-`autonomous`, its text opens with the line that it ran without the owner from its start and that
-the merge is his, with green or not green directly below it, and the push's write writes his
-merge mark, so that who merges is the owner. The merge rule refuses the merge agent's merge of a
-task that runs without him, mark or not. A task that runs with him gets none of it.
+the facts only git shows given as the gates read them): the push's write writes the owner's merge
+mark, so that who merges is the owner, and the text says that he reviews it before the merge. The
+merge rule refuses the merge agent's merge of a task that runs without him, mark or not.
 """
 
 import dataclasses
@@ -133,9 +131,6 @@ def text_lines(done: Proposed) -> list[str]:
     """The lines of the text of the pull request the forge holds."""
     (pull,) = done.forge.pulls.values()
     return pull.body.splitlines()
-
-
-# ---- criterion 3: the label and the first line ----
 
 
 # ---- criterion 4: the owner's merge ----

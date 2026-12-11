@@ -2,12 +2,10 @@
 (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, task 2; criteria 1 and 3): the
 approval that his answer "merge with the findings filed" granted stands only while the merge
 agent's newest settled read of the proposed tip says merge and no earlier read of it called him
-(`merge_approval_keys.merge_read`), and every reader of an approval asks that one rule: the
-board's server merges it in his name on a read that says merge, and a read that calls him holds
-it, so the merge question comes to him, the merge line passes the task by and a moved base sends
-it to no new round, in a task that runs with the owner too. An approval of any other act keeps
-today's rule. The merge agent's facts
-name his answer, the reasons it listed and each must-fix he accepted with its item."""
+(`merge_approval_keys.merge_read`), in a task that runs with the owner too, and every reader of
+an approval asks that one rule: the merge waits for the read, then for the board's server on a
+read that says merge and for the owner on a read that calls him, and the merge lock refuses a
+standing merge prepared before the call."""
 
 from typing import TYPE_CHECKING
 
@@ -123,6 +121,3 @@ def test_a_standing_merge_prepared_before_the_call_is_refused_under_the_merge_lo
     assert merge_asked.tip_why(called, STANDING, now) == (
         f"no merge of the owner's stands for {AFTER}: {merge_approval_keys.CALLED}"
     )
-
-
-# ---- the merge agent's facts ----

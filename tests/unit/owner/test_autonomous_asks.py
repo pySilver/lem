@@ -1,11 +1,7 @@
 """A task that runs without the owner asks him nothing until its pull request, and Lem takes no
 option for him (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 2
-and task 5): `lem ask put` in it is refused with nothing sent or written, and its criteria take
-the rule of `model/criteria/alone_approval.py`, the personas' read on either track with no skip,
-no `--small`, and `--alone` of the criteria that read read. A night's task asks him nothing
-either (decision 40 of the task), and keeps its own approval, `approvers.by_night`: `--small`
-refused for a request the night opened, and `--alone` with no read of the personas. A task that
-runs with him has no `--alone`."""
+and task 5): `lem ask put` in it is refused with nothing sent or written. A night's task asks him
+nothing either (decision 40 of the task). A task that runs with him has no `--alone`."""
 
 from datetime import UTC, date, datetime
 from typing import TYPE_CHECKING

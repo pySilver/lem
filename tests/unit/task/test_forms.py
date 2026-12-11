@@ -1,7 +1,6 @@
-"""The typed records of a task's investigation and plan talk, in the one form the landing and
-the board read (`InvestigationForm`, `TalkForm` and `TalkStartForm` of `main`): each rule refuses
-with the words of the real command, and the record ends its stage's span. The tester's and the
-writer's runs are jobs of the span `builder`, which the time card draws on the builders' lane."""
+"""The typed record of a task's plan talk, in the one form the landing and the board read
+(`TalkForm` of `main`): a talk that breaks a rule of the talk and not a count is taken, and its
+bound counts its questions."""
 
 from msgspec.structs import replace
 

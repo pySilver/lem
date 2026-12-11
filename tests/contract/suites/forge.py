@@ -3,9 +3,7 @@
 
 A test file subclasses `ForgeContract` as `Test...` and gives `world`: a forge over a remote
 with one commit on `main`, a hand that pushes a branch as someone else, and a look at a branch of
-the remote that does not go through the forge. A forge that merges
-through a queue gives `MergeTaken` where these cases expect `MergeDone`; `settle` then finishes
-the merge, as the queue would.
+the remote that does not go through the forge.
 """
 
 from typing import TYPE_CHECKING, Protocol

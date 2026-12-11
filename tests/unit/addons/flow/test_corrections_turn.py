@@ -1,8 +1,7 @@
 """The correction worker drops a prompt that no person typed before Jev, by the session's
 transcript (`addons/corrections/turn.py`, `adapters/claude_turn_origin.py`): a scheduled prompt,
-a peer's, a plugin's, a task's notification and Lem's first message to a task's session go
-nowhere, and the owner's words are judged. A turn the transcript does not show is judged, with
-one note of the queue's log.
+a peer's, a plugin's and a task's notification go nowhere. A correction that names no transcript
+is judged, with one note of the queue's log.
 
 The transcripts hold the forms of the owner's Claude Code 2.1.332 to 2.1.337 (counted on
 2026-12-07); the waiting file is written by the hook's own writer (`lem.hooks.handoff`).

@@ -1,6 +1,5 @@
 """The panel of the board's picture of one task, `refund-line-on-receipt`, as today's board draws
-it for the owner on this Mac: its header and tabs, its Overview, Criteria and decisions, and
-Checks and review."""
+it for the owner on this Mac: its header and tabs, its Overview, and its Criteria and decisions."""
 
 from fixtures.board import prose
 from fixtures.board.beside import OUTCOME, session

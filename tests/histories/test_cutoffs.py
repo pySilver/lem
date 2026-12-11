@@ -1,8 +1,7 @@
-"""A step cut off after its effect and before its record, at each step of the plain landing
-(`landing.md` E, "Recovery", "Push recorded first", "Stop or lost reply around the merge call"):
-the same step is due again, finds its effect in the world, and goes on with no second effect
-on the forge. A step whose effect is its record and the files it cites (start, checks, read, a
-filing with no item to write) is due again as it was."""
+"""A step cut off after its effect and before its record, at the rebase, the proposal and the
+merge call of the plain landing (`landing.md` E, "Recovery", "Push recorded first", "Stop or lost
+reply around the merge call"): the same step is due again, finds its effect in the world, and
+goes on with no second effect on the forge."""
 
 from histories.story import REBASED, TITLE, Story
 from lem.model.landing import propose

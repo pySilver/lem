@@ -1,4 +1,4 @@
-"""The list Explainers on a task's Overview (criteria 7 and 10 of
+"""The list Explainers on a task's Overview (criterion 7 of
 `docs/plans/2026-12-07-explainer-at-each-approval.md`): every explainer page of the task's
 `explainer/` folder, an approval's `KIND-N.html` and a merge's `TIP/explainer.html` of Lem 0.4.26
 too, newest first, each with its `<title>` and what it is for, linked to its view over the board."""

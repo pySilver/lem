@@ -1,7 +1,7 @@
 """How a landing ends without a merge, and the cleanup of each end (`landing.md` B and E,
 "Closed on GitHub", "Clean, dropped or answered", "Clean, dirty", "Drop during a step"; H 6): a
 request closed on the forge drops the task; a dropped or answered task's worktree goes, its
-branch only when a base holds its tip; no step but the cleanup is due after the end."""
+branch stays when no base holds its tip; no step but the cleanup is due after the end."""
 
 import pytest
 from msgspec.structs import replace

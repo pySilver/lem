@@ -1,10 +1,6 @@
-"""The owner's words "go alone" and "with me" are no commands and no words of the Inbox any more
-(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 4; criteria 5 and 6): a
-reply in a task's thread whose text is one of them is a reply like any other, which `lem ask show`
-lists and `lem ask took --inbox` gives as his words, and the task stays as it was; a reply that
-Lem 0.4.26 took as his word, whose id is on the task's record (`Task.heard`), never comes back as
-a reply to an ask, in `lem ask show`, in `lem ask took --inbox`, in the server's wake or under an
-old note; and the task's threads are still found as before, by its asks' receipts and its name.
+"""The task's threads in the owner's Inbox, which `lem ask took --inbox` reads, are found by its
+asks' receipts and its name (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`,
+task 4): a thread of its name on another computer that the Inbox is linked to is none of them.
 """
 
 from typing import TYPE_CHECKING
@@ -38,18 +34,6 @@ def thread_of(world: World) -> tuple[str, str]:
     receipt = world.read().task.asks[0].receipt
     assert receipt is not None
     return receipt.thread_id, receipt.message_id
-
-
-# ---- criterion 5: the words are replies like any other text ----
-
-
-# ---- criterion 6: a reply that Lem 0.4.26 took as his word never comes back ----
-
-
-# ---- the Inbox record keeps what the look of 0.4.26 kept ----
-
-
-# ---- the stop after the plan of "go alone, plan only" of 0.4.26 ----
 
 
 # ---- the task's threads, which `lem ask took --inbox` reads ----

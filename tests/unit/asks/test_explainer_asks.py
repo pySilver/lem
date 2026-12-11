@@ -1,9 +1,6 @@
 """The asks carry their explainer (task 2 of `docs/plans/2026-12-07-explainer-at-each-approval.md`):
 criterion 1, a page that reaches the owner has its explainer page before it reaches him, and one
-with none is stopped while a line needs none, the ask of a change of a criterion that shows a
-picture among them; criterion 2, the stored question holds one line
-"Explainer:" with the link and the path under its title, and the Inbox's message attaches the
-page; criterion 8, the stop at the put names the skill and `lem doctor`.
+with none is stopped, the ask of a change of a criterion that shows a picture among them.
 
 And the criteria's page opens its explainer as a document (criterion 1 of
 `docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`, task 2): the program of the
@@ -165,12 +162,6 @@ def test_criterion_1_a_change_whose_criterion_holds_a_picture_is_stopped_without
     assert criteria_world.read(pictured) == before
     assert not (world.folder_of(pictured, slug) / "ask").exists()
     assert fake.messages == []
-
-
-# ---- criterion 2: one line under the title, and the page attached in the Inbox ----
-
-
-# ---- criterion 8: the stop at the put names the skill and lem doctor ----
 
 
 # ---- the two-release rule: an ask of the release before names no explainer ----

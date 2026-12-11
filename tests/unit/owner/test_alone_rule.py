@@ -1,10 +1,8 @@
 """The one rule of whether a task goes alone now, read from the task's own word
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, "How it works", its second chart;
-criteria 6 and 8; `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 3), the night's path that his first word on a night's task
-ends (`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1) and that a go-on of this
-release keeps (`docs/plans/2026-12-05-go-alone-second-review-fixes.md`, criterion 1), and the
-record forms its words keep: a record of Lem 0.4.23 or 0.4.24 reads, and what the new code writes
-keeps each of its keys."""
+criteria 6 and 8; `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 3),
+and the night's path that his first word on a night's task ends
+(`docs/plans/2026-12-05-go-alone-review-fixes.md`, criterion 1)."""
 
 from datetime import UTC, date, datetime, timedelta
 

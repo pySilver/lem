@@ -1,4 +1,5 @@
-"""The review stop keeps its Inbox question and reply across the task's sessions."""
+"""The review stop after an update: an open task shows the way to restore it, and the block note
+the release before saved becomes its Inbox question."""
 
 import json
 from dataclasses import dataclass, field

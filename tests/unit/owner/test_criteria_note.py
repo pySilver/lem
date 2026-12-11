@@ -9,8 +9,7 @@ question still open, as 0.4.26 left it under his note (`alone_world.worded_befor
 A talk's criteria wait in the session and never reach his Inbox (the owner's ruling of
 2026-12-05, `docs/plans/2026-12-05-one-question-one-place.md`). So each case builds a criteria
 question that is in his Inbox as an older Lem sent it: the criteria of a request somebody else
-wrote, as the "busy" of Lem 0.4.26 put them there, or a criteria ask of the owner's own request
-as Lem 0.4.23 sent it; each reads as one of the Inbox."""
+wrote, as the "busy" of Lem 0.4.26 put them there; each reads as one of the Inbox."""
 
 from typing import TYPE_CHECKING
 
@@ -244,6 +243,3 @@ def test_an_approval_without_him_whose_withdrawal_fails_is_on_record_and_the_wit
     assert [one.by for one in task.criteria.approvals] == ["alone"]
     assert states(shop) == ["withdrawn"]
     assert [one.body for ask in task.asks for one in ask.due] == [ALONE_LINE]
-
-
-# ---- criterion 6 of the one contract: such a task goes on autonomous ----

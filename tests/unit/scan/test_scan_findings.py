@@ -1,8 +1,6 @@
 """`lem scan end`: the code counts each finding's sessions and files one proposal for a cause that
-comes back, in the repository that owns it, and keeps the rest in the report; a cause the scan
-filed is filed once while its item waits; Lem's own cause goes to the one copy where the owner
-runs Lem's tasks, or stays in the report with an issue link (the plan of 2026-12-08, task 2;
-criteria 2 and 3)."""
+comes back, in the repository that owns it, and keeps the rest in the report (the plan of
+2026-12-08, task 2; criterion 2)."""
 
 import datetime as dt
 from typing import TYPE_CHECKING

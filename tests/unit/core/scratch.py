@@ -1,6 +1,6 @@
 """What the cases of the test entry share: a scratch checkout with a copy of the entry, the real
-.venv and a small suite of its own, the runs of that entry as a caller's shell or a landing starts
-it, and the facts of a landing's choice and last line that its unit cases build on.
+.venv and a small suite of its own, the runs of that entry as a landing starts it, and the facts
+of a landing's choice and last line that its unit cases build on.
 
 A scratch checkout's full run holds a lock of its own tree, so that it never waits for the real
 full run that may run these cases. A landing scratch is in git, with one case in each level and a

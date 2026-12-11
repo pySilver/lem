@@ -9,9 +9,8 @@ up only on the owner's word (`docs/rulings/rulings.md`, "The plan, the build and
 new text's line at its count, and the removal of a removed text's line, need no word of his.
 
 The check fails for a text past its ceiling, a text with no limit, a limit with no text and a sum
-past the ceiling of the total, with one message for each kind. The cases on a tree in a temporary
-folder hold each message and the soft band; the case on the real tree holds the table against the
-checkout.
+past the ceiling of the total, with one message for each kind. The case on the real tree holds
+the table against the checkout.
 """
 
 from pathlib import Path

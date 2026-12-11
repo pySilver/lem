@@ -1,6 +1,5 @@
-"""The correction queue: the worker on the correction the hook writes, the machine's switch, and
-what a retro reads and records (`main`: tests/unit/test_corrections.py and tests/lem-machine.sh,
-`corrections.py`).
+"""The correction queue: the worker on the correction the hook writes, and the machine's switch
+(`main`: tests/unit/test_corrections.py and tests/lem-machine.sh, `corrections.py`).
 
 The waiting correction is written by the hook's own writer (`lem.hooks.handoff.correction`, the
 bytes tests/hooks/test_corrections.py checks), and Jev is a stand-in transport of `httpx`.

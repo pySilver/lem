@@ -1,8 +1,6 @@
 """Criterion 6 of docs/plans/2026-12-08-landing-stops-at-its-first-red-level.md: a landing runs
 the six fast levels and the task's own case files of journeys and browser, those its diff changes
-or adds and the checkout holds, and no whole slow level; its browser case files run under the
-browser lock; and its last line names the levels that ran, each slow one with its case files, and
-says that journeys and browser run each night and before a release."""
+or adds, and no whole slow level."""
 
 from typing import TYPE_CHECKING
 

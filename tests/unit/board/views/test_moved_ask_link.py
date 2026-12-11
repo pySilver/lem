@@ -1,8 +1,7 @@
 """The board links the thread of a moved ask (criterion 4 of
 `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 5): after the Inbox took the
 moved ask of a talk, the task's panel, its row of what waits and the board's address of its
-thread go to that thread, though the server's delivery entries hold no ask; while the moved ask
-has no receipt, its questions are still in the session, and nothing links."""
+thread go to that thread, though the server's delivery entries hold no ask."""
 
 import dataclasses
 from typing import TYPE_CHECKING

@@ -1,7 +1,7 @@
 """The moved ask: the open questions of a talk carried to the task's thread in the owner's Inbox
 while he is away from the Mac, one message for each task, kept on record before its send, and
 settled by its receipt (task 2 of `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`,
-criteria 1 to 6, and the five cases a to e of question 1 of its plan talk).
+criteria 1, 3, 4 and 5, and case b of question 1 of its plan talk).
 
 The Mac's idle time and the board server's pass are other tasks': a case here freezes, sends and
 receives a task's moved ask with the functions the pass calls (`app/asks/moving.py`), against the

@@ -1,7 +1,7 @@
 """Green over drawn records (`model/landing/green.py`, `propose.made`; `landing.md` H 5): one
 function, whose reasons are empty exactly when the proposal says green; who merges follows from
-them; the reasons the checks, the review, a careful fast task and the owner's approval give are
-there whenever their cause is; and a reason's key does not change with its words."""
+them; and the reasons the checks, the review, a careful fast task and the owner's approval give
+are there whenever their cause is."""
 
 from typing import TYPE_CHECKING
 

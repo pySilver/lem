@@ -1,8 +1,8 @@
-"""A task's explainer pages on the board (criteria 7 and 10 of
+"""A task's explainer pages on the board (criterion 7 of
 `docs/plans/2026-12-07-explainer-at-each-approval.md`): the list Explainers on the task's Overview,
 and the view of one page over the whole board at the address the questions and the Inbox
 messages link to, with the page in the sandboxed frame of the raw route, the way back to the
-task, and "Copy path" with the page's absolute path, at the Mac and through the door."""
+task, and "Copy path" with the page's absolute path, at the Mac."""
 
 import json
 from typing import TYPE_CHECKING

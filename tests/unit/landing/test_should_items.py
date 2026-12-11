@@ -1,9 +1,7 @@
-"""A should of the change over the bar, as the review's record lists it under `should_items`:
-`read --record` keeps it as a finding to file (`model/landing/review.py`, `review_outside.py`),
-`file` gives it an item `worth: later` (`model/landing/filing.py`, `filing_place.py`), and the
-pull request names its item and never lists it as seen outside the change
-(`app/landing/pr_words.py`, `pr_outside.py`). An answer of the release before still decodes.
-After the reviewer supplies its `must` list, it files without `should_items` as before."""
+"""A should of the change over the bar, as the review's record lists it under `should_items`
+(`model/landing/review.py`): an answer of the release before still decodes. After the reviewer
+supplies its `must` list, it files without `should_items` as before, and a review with a should
+writes the keys of one without."""
 
 from typing import TYPE_CHECKING
 

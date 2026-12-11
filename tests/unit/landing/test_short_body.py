@@ -1,13 +1,8 @@
-"""The short body of the pull request and of the merge review
-(`docs/plans/2026-12-07-explainer-at-each-approval.md`, criterion 5, and criterion 10's part on a
-body that Lem 0.4.26 wrote): the decision first, then at most five lines of results, then the
-paths of the explainer pages from the repository's root, then the closed folds of the decisions,
-with every decision that no person took in the fold "Decided without a person", by its line, and
-none dropped; a decision Lem takes after the proposal goes into that fold by its line, also one
-whose line an earlier decision has, and into a text of 0.4.26 under its heading, as before. The
-body is a short frame (`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, criteria
-1 and 2): the request, the criteria, the checks, the notes and each decision's story are in the
-details the merge agent reads, under the same head, and in no fold of the body.
+"""The short body of the pull request (`docs/plans/2026-12-07-explainer-at-each-approval.md`,
+criterion 5) on either track: every decision that no person took in the fold "Decided without a
+person", each of the owner's in the fold "Decided with the owner", by its line, and none
+dropped, with its story in the details the merge agent reads
+(`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`).
 
 Of `docs/plans/2026-12-09-second-look-opens-with-what-changed.md`: a criterion's test reads as
 proved only when the newest answered review said that its failure on the base shows the change

@@ -1,14 +1,12 @@
 """The tables `[ask]` and `[auto_pick]` of the home file do nothing
 (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, criterion 7 and task 3): a
-home file that holds them loads with no error and Lem does not change it, and `lem doctor` names
-each such table and its file as a note, an optional row and never a failure, that has no effect
-now, that the owner can remove, and that no other setting replaces. The code of the pick by time
-and of the stamp, which the owner parked on 2026-12-03, stays gone.
+home file that holds them loads with no error and Lem does not change it.
 
 `[handoff]` of the machine's file does nothing too
 (`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, criterion 9 and task 2): a
-`machine.toml` that holds it loads with any number of 0 or more, a set of its key from habit still
-writes it, and `lem doctor` names it in that file the same way, with no row of its number."""
+`machine.toml` that holds it loads with any number of 0 or more, and `lem doctor` names the table
+and its file as a note, an optional row and never a failure, that has no effect now, that the
+owner can remove, and that no other setting replaces, with no row of its number."""
 
 from typing import TYPE_CHECKING
 

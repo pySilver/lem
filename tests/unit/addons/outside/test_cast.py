@@ -1,4 +1,4 @@
-"""The project cast, worktree selection and its scratch folders, on disposable Git."""
+"""The project cast: a persona's frontmatter and its copy."""
 
 import os
 from pathlib import Path

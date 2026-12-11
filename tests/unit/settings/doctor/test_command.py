@@ -1,5 +1,5 @@
-"""`lem doctor` as the owner runs it: its words, its envelope on a machine that has what Lem
-requires and on one that lacks git."""
+"""`lem doctor` as the owner runs it: its envelope on a machine whose mailbox has no waiter and on
+one that lacks git."""
 
 import os
 import re

@@ -1,11 +1,7 @@
 """The place of the question of an owner's hold on a request or an order, fixed by the write that
-puts it (criterion 1 of `docs/plans/2026-12-05-one-question-one-place.md`, "now or later"; task 1):
-put in a talk, it waits in the task's session, and the board's server sends no message for it.
-A task that runs without the owner puts no hold on a request, nor a night's task on an order
-(criterion 2 of `docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`); another task
-that runs without him holds on his order that names no task Lem has, and that hold's question goes
-to his Inbox (criterion 4 of `docs/plans/2026-12-10-after-order-asks-which-task.md`). A hold the
-release before put keeps its message."""
+puts it (`docs/plans/2026-12-05-one-question-one-place.md`, task 1). A hold the release before
+put, with no place, waits in his Inbox and keeps its message, and the next write keeps each of its
+old keys."""
 
 import json
 from datetime import UTC, datetime, timedelta

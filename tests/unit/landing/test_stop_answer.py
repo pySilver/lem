@@ -3,8 +3,8 @@ leaving a must-fix (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, t
 and 9): `lem land answer SLUG --round N repair|merge|drop` keeps a repair against its round and
 lifts the hold, and the landing names the fix and one more round past the limit of two rounds in
 a landing; a drop drops the task as `lem task move SLUG dropped` does, with its pull request left
-open; an answer for another round, with no stop, or behind another hold is refused, and writes
-nothing. The answer "merge" is `tests/unit/landing/test_stop_merge.py`'s."""
+open; an answer for another round or with no stop is refused, and writes nothing. The answer
+"merge" is `tests/unit/landing/test_stop_merge.py`'s."""
 
 from typing import TYPE_CHECKING
 

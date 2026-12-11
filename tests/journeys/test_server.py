@@ -1,12 +1,9 @@
 """The board server as processes of their own, in the case's own home folder of Lem, on free
-ports that are never the owner's, with a stand-in for the `tailscale` CLI: the door opens and
-closes with its entry, a moved port and a door that changes replace the server, a command's look
-starts one, `lem board` gives a task's address and marks example tasks, and the list of
-workspaces changes by hand.
+ports that are never the owner's, with a stand-in for the `tailscale` CLI: a command's look
+starts one, and `lem board` gives a task's address and marks example tasks.
 
-Each case holds the servers it starts: the foreground one by its `Popen`, a detached one by the
-supervisor of `test_server_slice.py`, which signals a process only while its pid, start time and
-command line still match.
+Each case holds the servers it starts by the supervisor of `test_server_slice.py`, which signals
+a process only while its pid, start time and command line still match.
 """
 
 import json

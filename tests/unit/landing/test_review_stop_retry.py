@@ -1,4 +1,5 @@
-"""A saved merge call keeps its result, while a new call needs the review stop's answer."""
+"""A retry of a saved merge call and a new call both need the review stop's answer, and a
+refused retry keeps the saved call."""
 
 from typing import TYPE_CHECKING
 

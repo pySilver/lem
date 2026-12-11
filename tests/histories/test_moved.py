@@ -1,8 +1,7 @@
 """An open pull request whose base moved after the checks (`landing.md` D, "Safe read on a moved
-base", and E, "Base moved, open PR", "Base moved after a safe read", "Relands"): the merge agent
-reads what moved; on `safe` the merge goes on that base and its line says so, and a later move
-reads again; on `another round` a new round runs the base, the checks and the proposal again,
-and edits the request on record."""
+base", and E, "Base moved, open PR", "Base moved after a safe read"): the merge agent reads
+what moved; on `safe` a later move reads again, and a merge on a base no read covered says so
+in its line."""
 
 from histories.story import TITLE, Story
 from lem.model.landing import merge

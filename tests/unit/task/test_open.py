@@ -1,6 +1,5 @@
-"""`lem task open`: the first record, the owner's words written once, the ticket in its one form
-and its claim, the backlog item's claim, the night, the queue, and the dropped task a new one goes
-on from."""
+"""`lem task open`: the first record, the owner's words written once, the ticket's claim and the
+backlog item's claim."""
 
 import threading
 from typing import TYPE_CHECKING

@@ -1,9 +1,8 @@
 """The time limit of a test run that an agent starts (the plan
-`2026-12-10-hung-test-run-frees-its-place`, criteria 1 to 5): past it, `lem fence` and `lem
-serial` stop the command and every process of its group, say so on standard error, exit with
-124 and free their place, so the run that waits in the line takes it and the board's read of the
-line finds no run that waits; a run under Lem's own checks, or inside a run that holds a place,
-has no limit of its own.
+`2026-12-10-hung-test-run-frees-its-place`, criteria 1, 3 and 4): past it, `lem fence` and `lem
+serial` stop the command and every process of its group, exit with 124 and free their place, so
+the next test run starts, and `lem serial` says so on standard error; a run under Lem's own
+checks has no limit of its own.
 
 The runs are real `lem` processes on the machine of `test_places.py` (`machines.py`), whose
 runner also sets the limit of each run from its environment (`LIMIT_KEY`, a few seconds for a

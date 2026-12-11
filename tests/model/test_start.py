@@ -1,9 +1,7 @@
 """The start of a round and the base under it, over drawn tasks and worlds
-(`model/landing/start.py`, `begin.py`, `base.py`, `base_kept.py`, `base_said.py`; `landing.md`
-B, E "Recovery", "Relands", "Teammate commit"): an ended task starts no round; an open task's
-start is the next round, counted, and any other goes on with the round on record; the mark a
-rebase leaves before it is undone whole; and a second rebase is refused only for the tip Lem's
-own rebase made that nobody published."""
+(`model/landing/start.py`, `base.py`, `base_said.py`; `landing.md` B, E "Teammate commit"): an
+ended task starts no round; and a second rebase is refused only for the tip Lem's own rebase made
+that nobody published."""
 
 from typing import TYPE_CHECKING
 

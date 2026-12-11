@@ -1,10 +1,9 @@
 """The session's side of a move of a talk's questions to the owner's Inbox (task 4 of
-`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, criteria 4, 5 and 6).
+`docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, criterion 5).
 
 The move itself is task 2's and the board server's pass task 3's: a case here moves the task's
 open questions with the functions the pass calls (`app/asks/moving.py`, `app/asks/due.py`), then
-runs what the session runs: `lem ask page`, `lem ask show`, `lem ask put`, `lem ask took` and the
-criteria's typed yes and No, against the fake Inbox."""
+runs what the session runs, `lem ask took`, against the fake Inbox."""
 
 from typing import TYPE_CHECKING
 

@@ -1,5 +1,5 @@
 """The rows of the programs on PATH, the agents and the skills: each found or not on a PATH of
-stand-ins, with its need, its version, its guide and what happens without it."""
+stand-ins, with its need, its guide and what happens without it."""
 
 import json
 from typing import TYPE_CHECKING

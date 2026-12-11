@@ -1,8 +1,5 @@
 """A decision Lem took after the pull request opened goes into the fold "Decided without a person"
-(`app/landing/merge_fold.py`): in place of the fold's own `none`, else before the fold's own
-`</details>`, never in place of a `none` of an earlier decision's story, and never before a
-`</details>` inside a code fence of the build's notes (review 2 of explainer-at-each-approval,
-should 1 and nit 2)."""
+(`app/landing/merge_fold.py`): in place of the fold's own `none`."""
 
 from lem.app.landing import merge_fold, pr_folds
 
