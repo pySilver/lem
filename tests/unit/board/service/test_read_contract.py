@@ -151,8 +151,10 @@ def test_door_lets_in_only_the_request_its_listener_reads(
     """C186, C187, C188: the door passes the owner's GET with his one login and refuses Funnel,
     no login, two logins and another login; the main listener refuses a missing, a repeated and
     a foreign `Host` with the Shield's line before any page; a session act from a foreign
-    origin or from a client that is not local gets 403, its function is not called, and the
-    task's record reads the same. Each control row gets the page, or the act."""
+    origin or from a client that is not local gets 403 and its function is not called, which
+    holds the rule, since that function is the act's one writer and a stand-in here; the task's
+    record reads the same, so the door and the route write nothing of it either. Each control
+    row gets the page, or the act."""
     door = Door(name=MAC, port=DOOR, owner=OWNER, reread=lambda before: before)
     board = made(tmp_path, door if knock.door else None)
     before = tasks.create(board.state, noted("The task opened.")(record(SLUG)))
