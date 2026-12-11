@@ -79,7 +79,7 @@ class Reader:
         """Only native human text or the public assistant response goes into the talk."""
         said = codex_messages.message(row)
         if said is not None:
-            origin = self.triggers.origin(said)
+            origin = self.triggers.origin(self.triggers.heard(said))
             self.unknown |= origin == "unseen"
             self.attending = origin == "person"
             if self.attending:

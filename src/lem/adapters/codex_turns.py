@@ -1,11 +1,15 @@
 """Attribute a prompt to its Codex turn. A queue wake also has the role user and user provenance.
 
 The CLI 0.175.0 writes the trigger on task_started, and the turn id and provenance on
-response_item. A CLI argument can also start a user turn. Lem's launch brief never counts
-as the owner's words. Missing attribution stays unknown.
+response_item. A CLI argument can also start a user turn. A queued line waits for the running
+turn's end and starts a turn of its own, so the first attributed text of a turn takes the turn's
+trigger. A later text in the same turn joined it while it ran (Codex's steer, typed into the
+composer): it is the owner's, whatever started the turn (codex-cli 0.177.1, 2026-12-11, every
+user message of the trial's lead rollouts). Lem's launch brief never counts as the owner's words.
+Missing attribution stays unknown.
 """
 
-from typing import TYPE_CHECKING, Literal
+from typing import TYPE_CHECKING, Literal, NamedTuple
 
 import msgspec
 
@@ -76,12 +80,27 @@ class CodexTurns:
             return UNKNOWN
 
 
+class Heard(NamedTuple):
+    """An attributed text, and whether it joined a turn that an earlier text had opened."""
+
+    said: codex_messages.Message
+    joined: bool
+
+
 class Triggers:
-    """The first turn needs proof that the CLI received no initial argument."""
+    """A turn's first attributed text takes the turn's trigger, and a later one is a steer.
+
+    Codex writes no trigger of its own on a steer: it joins the running turn. So the text that
+    opens a turn is judged by the turn's trigger, and the first turn needs proof that the CLI
+    received no initial argument. A text that joins a turn whose start the rollout shows is
+    the owner's, unless its words are Lem's. A turn whose start the rollout does not show
+    keeps every text in it unknown.
+    """
 
     def __init__(self, typed_first: Callable[[], bool]) -> None:
         self.typed_first = typed_first
         self.by_turn: dict[str, str] = {}
+        self.opened: set[str] = set()
 
     def remember(self, row: codex_rollout.Row) -> None:
         """Keep native turn attribution, and distinguish the ambiguous first user turn."""
@@ -92,9 +111,18 @@ class Triggers:
                 trigger = "initial"
             self.by_turn[start.turn_id] = trigger
 
-    def origin(self, said: codex_messages.Message) -> Origin:
-        """Consult the process only for an ambiguous first message."""
+    def heard(self, said: codex_messages.Message) -> Heard:
+        """Read each attributed text in the rollout's order, so the first of a turn is known."""
+        joined = said.turn in self.opened
+        self.opened.add(said.turn)
+        return Heard(said, joined=joined)
+
+    def origin(self, heard: Heard) -> Origin:
+        """A steer is typed; consult the process only for an ambiguous first message."""
+        said = heard.said
         trigger = self.by_turn.get(said.turn)
+        if heard.joined and trigger is not None:
+            return origin_of(USER, said.words)
         if trigger == "initial" and origin_of(None, said.words) != MACHINE:
             trigger = USER if self.typed_first() else None
         return origin_of(trigger, said.words)
@@ -108,18 +136,23 @@ def lookup(
 ) -> Origin:
     """Match the exact turn and native trigger. Without an id use the latest attributed text."""
     triggers = Triggers(typed_first)
-    latest: codex_messages.Message | None = None
+    latest: Heard | None = None
     for row in codex_rollout.rows(lines):
         if row.kind == "event_msg":
             triggers.remember(row)
         elif row.kind == "response_item":
-            latest = matching(row, prompt_id) or latest
-    return triggers.origin(latest) if latest and latest.words == words else UNKNOWN
+            latest = matching(triggers, row, prompt_id) or latest
+    if latest is None or latest.said.words != words:
+        return UNKNOWN
+    return triggers.origin(latest)
 
 
 def matching(
-    row: codex_rollout.Row, prompt_id: str | None
-) -> codex_messages.Message | None:
+    triggers: Triggers, row: codex_rollout.Row, prompt_id: str | None
+) -> Heard | None:
     """The attributed message when its turn matches the requested one."""
     said = codex_messages.message(row)
-    return said if prompt_id is None or (said and said.turn == prompt_id) else None
+    if said is None:
+        return None
+    heard = triggers.heard(said)
+    return heard if prompt_id is None or said.turn == prompt_id else None

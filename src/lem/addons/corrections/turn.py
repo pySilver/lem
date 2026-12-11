@@ -12,9 +12,9 @@ wrong guess is a judgment, never a drop.
 A correction the hook wrote in a Codex session (`agent` of its waiting file) is read in the
 session's rollout (`adapters/codex_turns.py`): a turn the CLI marks as typed is the owner's, and
 a turn it marks as queued, which is how Lem's lines arrive through the agterm mailbox recipe's
-`codex queue`, is not. There a turn whose origin the rollout does not show is never sent
-(`worker.py`). Words the owner types into a turn that a queued line started join that turn, so
-they are dropped with it: a miss, never Lem's words sent as his.
+`codex queue`, is not. Words the owner types while a turn runs join that turn (Codex's steer),
+and the reader gives them to him whatever started the turn. There a turn whose origin the
+rollout does not show is never sent (`worker.py`).
 """
 
 import math
