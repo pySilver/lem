@@ -80,8 +80,10 @@ push) and 33be7d7d1 (the fast-forward repair and a test for each row). A read-on
 checkout) reproduced both defects of the base. A builder takes a file of it with `git -C WORKTREE
 checkout SHA -- PATH` or a hunk by hand, and owns each line it takes: the candidate's tests carry
 the doubts each task below names, and no mutation run of it is on record. Nothing of the
-candidate's plan file, of `src/lem/app/landing/clean.py`, of `src/lem/app/landing/propose_push.py`
-or of the Herdr row (`herdr_commands`) is taken (decisions 2 and 3).
+candidate's plan file, of `src/lem/app/landing/clean.py`, of its second case in
+`tests/contract/test_protected_feature_push.py` but the proposal row, or of the Herdr row
+(`herdr_commands`) is taken (decision 3); its one line in `src/lem/app/landing/propose_push.py`
+is written by hand, since its commit conflicts in that file (decision 2).
 
 The rows that kept tests may hold, each to be proven by its mutation run:
 
