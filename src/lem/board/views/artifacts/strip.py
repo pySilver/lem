@@ -101,7 +101,7 @@ def bullets_of(rows: list[str]) -> list[str]:
         if found is not None:
             bullets.append(found["text"])
         elif wrapped:
-            bullets.append(" ".join((bullets.pop(), row.strip())))
+            bullets.append(f"{bullets.pop()} {row.strip()}")
         inside = found is not None or wrapped
     return [bullet.strip() for bullet in bullets]
 
