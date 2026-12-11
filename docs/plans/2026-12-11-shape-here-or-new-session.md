@@ -1,0 +1,180 @@
+# Shape a task here or in a new session
+
+careful: yes, because the owner called it careful (2026-12-11 17:41 UTC), and it reaches four topics: "Lem writes over something of the developer's" (Lem's close and rename of a task's session would reach his own session), "A task's record is lost or wrong" (the session acts every reader takes as the task's session), "A change bends a ruling of the owner" (the ruling on a session of its own), and "A decision that is the owner's is taken without him" (his here or new).
+
+## Acceptance criteria
+
+Size: full, because the change reaches the open of a task, the session record that every reader of a task's session takes, the hand-over at the end of the shape, and a ruling of the owner.
+
+1. `/lem new WORDS`, typed in a session that shapes no task, asks one line before any other question: "Shape SLUG here or in a new session? (here/new)", with `here` first as Lem's guess. Lem reads no size of the context and no count of turns for it. When the model of his session, as its transcript gives it, is not the model of `seats.session`, the same line names both and tells him to switch with `/model` before he answers; the effort is not compared. Example: in a session on `claude-sonnet-5-5` where the owner talked about releases, with `seats.session` at `claude/opus:high`, `/lem new auto release on merge` asks "Shape auto-release-on-merge here or in a new session? Your session runs claude-sonnet-5-5, the seat is opus: switch with /model first, or type new. (here/new)" before the type, the track or the careful question; in a session on opus the line has no model part.
+2. His `here` runs the whole shape in his session: the questions on the task's form, an investigation, the interview, the criteria and his yes, with his talk as their context. For that time, his session is the task's session: `lem session list` gives its id for the task, and the board's row of the task links to it. Example: he answers `here`; the first line of auto-release-on-merge and its interview questions come in that same session, and `lem session list` gives that session's id for auto-release-on-merge.
+3. His `new` gives what `/lem new` gives today: the task's own session opens with his talk copied into `talk.md`, and his session goes on with its own work. Example: he answers `new`; a session named auto-release-on-merge opens with no focus, and his session shows the task's first line when it comes.
+4. After a `here` shape, the next phase opens in a new session, and his session stays open with its own name: Lem does not rename it and does not close it. A fast-track task asks its one line in his session, then its builder and its landing run in a new session. Example: he approves the criteria of auto-release-on-merge; a session named auto-release-on-merge opens for the lead, and his session keeps its name after he leaves it.
+5. During a `here` shape, his session takes Lem's wakes as a task's session does today, and when he closes it before the shape ends, the task waits as a task whose session is gone: the board shows "no session", and his click on the row opens a new session that goes on from the task's files. The shape runs on the model of his session; the brainstorm keeps its own seat, and the sessions after the shape use `seats.session`. Example: he closes his session before his yes; the board shows auto-release-on-merge with "no session"; his click opens a session that asks the interview's next question.
+6. Lem asks no "here or new" for an autonomous open (`--auto`), for the night, and for `/lem new` typed in a session that shapes a task or is a task's own session: the task opens in a new session as today. Example: `/lem new fix the report dates --auto` opens its session with no question; `/lem new export notes` typed in the session of auto-release-on-merge during its `here` shape opens a session of its own with no question.
+7. His answer is a decision of his on the task's record: `lem decisions list SLUG` holds "where the shape runs" with `here` or `new`, by the owner, and the pull request lists it. Example: after `here`, the decisions of auto-release-on-merge hold "where the shape runs: here, by the owner".
+8. Lem 0.4.29 reads the session record of a task shaped `here` and gives the session where the person typed `/lem new` as the task's session, and the new release reads every session record that 0.4.29 wrote. Example: a task shaped `here` on the new release; `lem session list` of 0.4.29 gives the id of the session where `/lem new` was typed.
+9. The owner's ruling in `docs/rulings/rulings.md` (group "A task's session, and whether he is there") and the docs pages that say the same (`skills/lem/SKILL.md`, `docs/index.md`, `docs/flow.md`) say what the change makes true. The ruling reads: "**Each task lives in a session of its own from its build to its merge, and there is no Lem session; its shape runs where he typed `/lem new` or in a new session, by his answer to one question.** (2026-11-19, 2026-11-20, 2026-12-01, 2026-12-11)".
+
+## How it works
+
+The opener session asks the one line before it opens the task, and the answer decides where the
+shape runs. The shape's end always hands over to a new session, and Lem never closes or renames
+the owner's session.
+
+```mermaid
+flowchart TD
+  A["/lem new WORDS"] --> B{"Autonomous, the night, or typed in a session that shapes a task?"}
+  B -->|"yes"| N["The task opens in a new session, as today"]
+  B -->|"no"| Q["One line: here or new session, with the model part when the models differ"]
+  Q -->|"new"| N
+  Q -->|"here"| H["His session is on record as the task's session, and the shape runs there"]
+  H --> E{"How does the shape end?"}
+  E -->|"his yes, a complete request, the fast track's line"| S["A new session takes the next phase"]
+  E -->|"answered, dropped, queued"| R["The record lets his session go"]
+  S --> K["His session keeps its name and stays open"]
+  R --> K
+```
+
+The record of the session (`session-acts.jsonl`) gets an open act of today's kind, with `why:
+here`, the owner's agterm session and its pane. Each reader of the task's session takes it as
+the task's session while the shape runs. When the shape ends, Lem's close of that session puts
+the close on record and never closes the terminal. From then on the newest open of the task is
+not his session any more: the hand-over's open is newer, or, with no hand-over, a here open that
+a later close of the same session follows counts as no session.
+
+## Tasks
+
+1. **The record of a `here` session, and what Lem does to it.** The open act takes `why: here`
+   (a constant beside the act kinds) and a new key `pane` (`left` or `right`, from
+   `AGTERM_PANE`), a key that 0.4.29 skips (`records/base.py`: `Frozen` sets no
+   `forbid_unknown_fields`). `log.newest_open` gives no session when the newest open is a here
+   open that a later close of the same session follows. `lem session close` of a here session
+   puts the close on record at once and never closes the terminal, whatever its `--why` and
+   `--when-unselected` (`closing.py`, `once`), and its outcome says that the session stays
+   (`kept`). `lem session next` from a here session does not rename it (`handing.handed`), and
+   its close line keeps working through that close. A wake tells the pane the open names, else
+   the left pane, as today (`ports/terminal.py`, `tell`; `adapters/agterm_sessions.py`).
+   Criteria 4, 5, 8. Files: `src/lem/app/sessions/acts.py`, `log.py`, `closing.py`,
+   `handing.py`, `waking.py`, `src/lem/ports/terminal.py`, `src/lem/adapters/agterm_sessions.py`
+   and the test doubles of the terminal port. Tests first: the rules of criteria 4 and 8 are
+   plain facts of the record (an act line in, a session out; a close asked, no terminal close),
+   and a red test tells the builder each one.
+2. **`lem session open SLUG --why here`: his session becomes the task's session.** A new `why`
+   of the open command (`cli/session/open.py`, `Why`). It refuses when the caller runs in no
+   agterm session, when the caller is a task's own session (`LEM_TASK`, or the session that
+   carries a task in its shape), and when the task already has an open on record. Else it
+   writes `session.md` with `opened because: here` (`brief.py`), and puts on record, in this
+   order, the open act of task 1 (the caller's agterm id, its name as agterm gives it, phase
+   `shape`, its workspace, its pane) and a line of `sessions.jsonl` for the caller's Claude Code
+   session (`CLAUDE_CODE_SESSION_ID`, its transcript path as `adapters/claude_talk.py` finds
+   it, source `startup`, the agterm id), at or after the open's moment, so that the Inbox finds
+   a live session for a reply (`addons/inbox/live.py`). It launches nothing, renames nothing and
+   prints no `then`. Its `say` tells the session to read `session.md` and follow it. Criteria 2,
+   5. Files: `src/lem/cli/session/open.py`, `src/lem/app/sessions/opening.py` (or a module of its
+   own beside it), `brief.py`, `src/lem/adapters/claude_talk.py`. Tests after: where the
+   refusals and the two records sit is the builder's shape.
+3. **`lem session place SLUG`: the one line, or none.** A command that the opener runs before
+   `lem task open`, with the slug only. It prints whether to ask (`asks`) and the line. No ask
+   when the caller runs in no agterm session, has `LEM_TASK`, or is the session that carries a
+   task in its shape that has not ended (the newest open of that task, by task 1's rule). The
+   line is "Shape SLUG here or in a new session? (here/new)"; when `seats.session` names a model
+   and the model of the newest assistant turn of the caller's transcript is not that model, the
+   line is the one of criterion 1 with both names. A seat that names a full id compares it
+   whole; a seat that names an alias (`opus`) compares it as a word of the transcript's id
+   (`claude-opus-5-5`); a seat that names no model (`claude:high`) gives no model part. A
+   transcript that does not read gives no model part, and says so in the result. Criteria 1, 6.
+   Files: `src/lem/cli/session/` (a new verb, and `verbs.py`), a rule module in
+   `src/lem/model/` or `src/lem/app/sessions/`, the transcript's model read in
+   `src/lem/adapters/claude_talk.py` (or beside it). Tests first: the place rule takes facts and
+   returns a line, and a red case tells the builder each branch.
+4. **The hooks find the task of a `here` session.** With no `LEM_TASK`, `hooks/where.py` finds
+   the task from `AGTERM_SESSION_ID`: the task of the checkout's state whose newest open is a
+   here open of that session that no later close of it follows, by the rule of task 1, read with
+   the standard library from each task's `session-acts.jsonl`. So the `session-start` hook writes
+   the line of a `/clear`, a compaction and a resume of his Claude Code session, and gives the
+   task's record and handoff back after a compaction (`hooks/session.py`, `hooks/precompact.py`),
+   and the version guard treats his session as the task's while the shape runs (`__main__.py`).
+   The load fence's shell check in `hooks/run` stays: a shape runs no checks. Criterion 5. Files:
+   `src/lem/hooks/where.py`, `src/lem/hooks/session.py`, `src/lem/hooks/precompact.py`,
+   `src/lem/__main__.py` where it calls `where.slug_of`. Tests after: the hook's read of the
+   acts file is shaped by `where.py`.
+5. **The stage texts.** `skills/lem/stages/new.md`, "Open the task": after the slug, `lem
+   session place SLUG`, and when it asks, the one line in the terminal before any other question
+   (a line of the opener, not of `ask-owner`: no task exists yet); then `lem task open`, then
+   `lem decisions log SLUG --by owner --what "where the shape runs" --chose here|new --why ...
+   --words "HIS ANSWER"`; on `new`, steps 4 and 5 as today; on `here`, no copy of the talk, `lem
+   session open SLUG --why here`, and this session reads `session.md` and follows it. No line for
+   `--auto`, the night (`stages/night.md`) or a task's session. `skills/lem/prompts/session.md`:
+   `opened because: here` takes the path of `new`; "A change of phase", step 5, in a here
+   session: the close keeps the session, say the `say`, and the session is the owner's again;
+   "First": words he types in his session after the hand-over that are not about the task are
+   his work, and only words about the task get the line of where it goes on. The ends of a shape
+   that close the task's session today keep his session through task 1's close and need no other
+   step: an answer, a drop, a queue (`new.md` step 7, `investigate.md`, `correct.md`). Two ends
+   change in a here session: a complete request's read hands over to a lead in a new session with
+   `lem session next` in place of "This session is the lead" (`new.md` step 8, `start.md`), and
+   the fast track hands over after its one line (`start.md` step 4) to a session of the phase
+   `fast`. Criteria 1 to 7. Files: `skills/lem/stages/new.md`, `start.md`, `investigate.md`,
+   `night.md`, `correct.md`, `skills/lem/prompts/session.md`, and
+   `skills/lem/harness/claude-code/task-session.md` where it says what a task's session is.
+   No test: a stage file's test is a real task.
+6. **The documentation (the writer).** `docs/rulings/rulings.md`: the bullet "Each task lives in
+   a session of its own, from its shape to its merge" takes the words of criterion 9, word for
+   word. `skills/lem/SKILL.md`: its description, "One session for each task" ("It carries the
+   task from its shape to its merge, and no session holds two tasks") and the row of `new`.
+   `docs/index.md` line 108 and `docs/flow.md` line 8: a request opens its task, and its shape
+   runs in this session or a new one, by one question. `skills/lem/harness/README.md`, the row of
+   `open-task-session`, where it says a task's own session is one `lem session open` starts. Each
+   other page of `docs/` that says a task's shape always runs in a session of its own. Criterion
+   9.
+
+## Decisions of the plan
+
+- **An open act of today's kind with a new `why`, not a new act kind** (grilling obstacles 1 and
+  7). It rests on `log.read`, which skips a line it cannot decode: a new kind would be dropped by
+  0.4.29 without a word, and criterion 8 needs 0.4.29 to give the session. The new key `pane`
+  sits beside the old keys, by the two-release rule. A 0.4.29 that runs `lem session next` or
+  `close` on a task shaped `here` on a newer release would rename or close his session; the input
+  is not realistic: the owner's Mac takes each release first, and no step goes back a release.
+- **Every end of a `here` shape keeps his session through one place, the close** (obstacles 2, 8,
+  10). Today each end closes the task's newest session (`--why ended`, a queue's `--why
+  handoff`, an answer); task 1 makes that close keep a here session and record it, so no stage
+  needs a new branch for those ends, and `newest_open` lets his session go after it.
+- **His session after a `here` shape is no task's session** (obstacle 6). A here open that a
+  later close of the same session follows gives no session; the hand-over's open is newer. So
+  the place rule of task 3, the board's jump (`board/acts/jump.py`) and a wake all see a released
+  session as his.
+- **A released session gets no wake; a queued task's turn opens a new session** (obstacle 8):
+  `waking.sent` reads `newest_open`, which gives none, and opens a session.
+- **The hooks find a `here` task by reading the acts files, with no marker file** (obstacle 3).
+  The acts file is the one truth; a marker beside it could go stale. The read happens only in a
+  session with no `LEM_TASK`, and reads one small file for each task folder: an unmeasured
+  estimate of a few milliseconds for a hundred tasks.
+- **The open writes the `sessions.jsonl` line for his Claude Code session, with source
+  `startup`** (obstacles 4 and 14). `records/sessions.py` holds the sources as a fixed list, and a
+  new one would make 0.4.29 skip the line; the Inbox reads only `source != "fork"`, the task and
+  the moment.
+- **The model part compares a seat's model only when the seat names one, an alias as a word of
+  the transcript's id** (obstacles 5 and 11, Lem's read O5a and O11a).
+- **The line is the opener's, asked in the terminal before `lem task open`** (obstacle 12, Lem's
+  read O12a): the question rule of `model/asks/place.py` is for a task's questions, and no task
+  exists yet.
+- **A wake tells the pane of the open** (obstacle 13, Lem's read O13a).
+- **No change for a closed workspace** (obstacle 15). `placing.workspace_named` already falls
+  back to the repository's newest session's workspace, and its refusal names the owner's fix:
+  `lem session open SLUG` in a session of agterm in the repository.
+- **The scan reads a shared transcript once** (obstacle 16, Lem's read O16b).
+- **The ruling takes the approved words of criterion 9** (obstacle 17). Criterion 6 says when no
+  question comes, and the ruling's words stay the ones he approved; Lem's read O17a would change
+  an approved criterion, which is not the plan's to do.
+
+## What it will not verify
+
+- A real `here` shape with the owner at the terminal, end to end: it needs his session and his
+  answers. The first task he shapes `here` after the release is that test.
+- The model of a Codex session: Lem's harness for Codex has no task's session yet.
+
+## The bar
+
+None planned.
