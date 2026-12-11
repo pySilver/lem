@@ -96,7 +96,13 @@ The rules of every task:
      and the verbs of each noun, never `tree.json`, so that a dead entry of `nouns.py` or of a
      noun's `verbs.py` shows): `lem WORDS --help` exits 0, writes nothing on standard error, and
      prints its usage on standard output. Break: an entry of a noun's verbs that names a module
-     that is not there.
+     that is not there. The list of cases is the tables' names, walked at collection: an entry
+     whose module loads as a group (`lem.cli.group.loaded`) gives its own table's entries, and an
+     entry whose module does not load is still a case, by its words, so that the walk never
+     raises. A dead entry then reaches its own case, whose call exits 1 with the refusal
+     `not-whole`, and goes red on the case's exit assertion. A walk that loads each leaf
+     (`tests/unit/cli/shapes.py::shape_of`, or `LEAVES` of 20a1d4e22) raises at collection for
+     that entry, which is no red, so neither builds this list.
    - C203 and C204, one table test `cli`, its cases through `lem.cli.lazy.main`: a wrong call
      (an option the leaf does not have) exits 2 with Click's error on standard error and nothing
      on standard output; a leaf that raises a refusal exits 1 with an envelope whose refusal has
