@@ -140,6 +140,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   to build before the actual plan", by two models when two are there; the obstacles go on his one
   page, and of the questions that still come back after the plan he said "that’s the price".
   (2026-12-02)
+- **His criteria page gives the code check in one line, "Reachable as written" or each obstacle
+  that stops a criterion with its card of two ways round, and the rest stays in its closed fold.**
+  "I just need to know if my criterias are realistic and reachable". The session that asks him
+  writes the line from the two answers, with no new agent. (2026-12-08)
 - **After he changes the criteria, he approves the changed criteria again, also when the change
   follows his own pick.** The second question shows him the final words and what his pick costs;
   no pick of his stands in for that yes. (2026-12-02, 2026-12-05, 2026-12-07)
@@ -273,10 +277,12 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   taken for him and what is still open, with the files in one closed fold.** A code finding reaches
   him as what a person would meet, and the merge agent stays his reader of the code; on a second
   look, what changed since his last look comes first. (2026-12-08)
-- **A larger feature is a branch of its own, kept in sync with the base, and each step of it lands
-  there by its own pull request and ticks its box in the plan on the issue or the ticket.** No
-  feature flags and no other machinery: one pull request takes the branch to the base at the end, so
-  that "throw away whole thing easily if we decide we don't like it" holds. (2026-11-25)
+- **A larger feature is a branch of its own, kept in sync with the base: Lem proposes the parts of a
+  large ask, his yes runs them, and each part lands there by its own pull request and ticks its box
+  on the issue or the ticket.** "its NOT MY JOB how to handle the development. It's for Lem to
+  properly split". No feature flags and no other machinery: one pull request takes the branch to the
+  base at the end, so that "throw away whole thing easily if we decide we don't like it" holds.
+  (2026-11-25, 2026-12-07)
 - **A review finding blocks the pull request only as a must-fix: it breaks an approved criterion,
   reaches one of the project's topics, or is a defect a person meets in the normal use of the
   change.** "Only what a person meets", "yes, thats must-fix". A weaker test with no reason that
