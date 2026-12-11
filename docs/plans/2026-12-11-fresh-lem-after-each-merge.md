@@ -217,6 +217,15 @@ plugin names the link, not a build); older ones go at the next move.
      the named install. A refused stop is tried again at the next look.
      `successor` for a build of `main` is Homebrew's `lem`, not the `lem` beside the build's own
      Python, which would be the old build's.
+   - The look at the start (decision 16 of the task's log, the plan talk's question 2): on a Mac
+     with a switch, a server asks once at its start, before its loops run, whether it is the
+     install the switch names. While it is not, `memory.start_merge`
+     (`src/lem/board/duties/memory.py`) refuses every merge, under the lock it holds already, and
+     the server hands over at once through the same look. So a server that a late `serve ensure`
+     of another install starts (the stale path of `ensure.kept`, an empty port in
+     `ensure.managed`) serves for a moment and runs no merge. The gate is in `start_merge`, not in
+     the order of the loops: the hand-over's `serve ensure` runs on its own and can end after the
+     duties' first turn (`src/lem/board/duties/runner.py:TICK`, 20 seconds).
    - Files: `src/lem/board/install.py`, `src/lem/board/own.py`, `src/lem/board/halt.py`,
      `src/lem/board/ensure.py`, `src/lem/board/duties/memory.py`, `src/lem/board/replaced.py`,
      `src/lem/board/handover.py`.
@@ -237,16 +246,32 @@ plugin names the link, not a build); older ones go at the next move.
      plugin, since the link always names a whole build. A builder checks this once more on the
      Claude Code of its day and puts the version and the answer in the report; when it finds that
      Claude Code resolves the link, it stops there and says so, since decision 4 rests on it.
-   - `src/lem/hooks/session.py:keep_root` writes, beside `LEM_PLUGIN_ROOT` (the link, as Claude
-     Code gives it), `LEM_PLUGIN_COMMIT`: the commit of the build that `current` named at the
-     session's start, read from the link once. Nothing else reads the plugin's commit. The check of
-     criterion 3 reads `LEM_PLUGIN_COMMIT` of a session opened after the merge, not the stage files
+   - `LEM_PLUGIN_COMMIT`, the commit a session started on, comes from its launch line (decision 17
+     of the task's log, the plan talk's question 4): `lem session open` resolves `current` once
+     (`src/lem/app/sessions/opening.py:launch_line`) and `launch_words`
+     (`src/lem/adapters/claude_launch.py`) puts `LEM_PLUGIN_COMMIT=COMMIT` beside `UNSET` and
+     `LEM_TASK`, while `--plugin-dir` still names the link. `src/lem/hooks/session.py:keep_root`
+     writes `LEM_PLUGIN_ROOT` as today and writes `LEM_PLUGIN_COMMIT` only where it is empty,
+     from the link at that hook; it never writes over a value, at a compaction, a resume, a
+     `/clear` or a fork. A launch line that does not go through `launch_words` (the plan talk's
+     pair, the brainstorm's companion: `skills/lem/harness/claude-code/plan-talk.md` and
+     `brainstorm.md`) sets `LEM_PLUGIN_COMMIT=` empty, so that it never takes the launching
+     session's value. Its readers are the usage-error line of task 2 and the check of criterion
+     3, which reads `LEM_PLUGIN_COMMIT` of a session opened after the merge, not the stage files
      the app gives (`src/lem/kernel/paths.py` reads the app's own files), nor `LEM_PLUGIN_ROOT`,
-     which names the link in every session.
+     which names the link in every session. A merge between the launch and Claude Code's own read
+     of the link leaves the value one commit older than what the session loaded: its cost is a
+     hand-over the session did not need.
+   - A hook list stays as Claude Code loaded it at the session's start, while the hook script
+     follows the link. A change that renames or removes a file under `hooks/` that `hooks.json`
+     names breaks the hooks of each session open before it; such a change keeps the old file until
+     the next release (raised by a persona of the panel, the plan talk's question 4).
    - `plugin_release` and the doctor's rows that read the plugin folder
      (`src/lem/cli/doctor/app_rows.py`, `src/lem/cli/doctor/hook_bin.py`) read the same folder.
    - Files: `src/lem/adapters/harness_claude.py`, `src/lem/cli/session/plugin_dir.py`,
-     `src/lem/cli/doctor/hook_bin.py`, `src/lem/hooks/session.py`.
+     `src/lem/cli/doctor/hook_bin.py`, `src/lem/hooks/session.py`, `src/lem/adapters/claude_launch.py`,
+     `src/lem/app/sessions/opening.py`, `skills/lem/harness/claude-code/plan-talk.md`,
+     `skills/lem/harness/claude-code/brainstorm.md`.
 6. **The documents.** The writer's task. Serves criterion 8.
    - `docs/update.md`: how this Mac runs `main`, `lem use main` and `lem use release`, what `lem
      version` prints for each, and that a merge from another machine or a release push reaches
@@ -304,7 +329,8 @@ plugin names the link, not a build); older ones go at the next move.
 8. **The switch decides which install serves the board** (obstacles 8 and 9, in place of a
    compare of commits), and every stop of the server waits for its merges (obstacle 10, O10a),
    at the stop route that each stop passes, not in one caller of it (question 2 of the plan
-   talk).
+   talk). A server of an install the switch does not name runs no merge from its start and hands
+   over at once (decision 16 of the task's log).
 9. **The main checkout keeps following `origin/main`** (obstacle 7, O7a), as his direction "a
    checkout of its own" asks.
 
@@ -338,7 +364,7 @@ The list, as the reviewer gave it:
    two-release rule guards the read, not a value a task already has, and the way back keeps that
    window open as long as the owner runs the release; a record of 0.4.30 on Homebrew 0.4.29 waits
    for the owner (`src/lem/app/tasks/repair_reads.py:shown_of`,
-   `skills/lem/stages/record.md:62-63`). Goes to `stages/plan.md`, step 5.
+   `skills/lem/stages/record.md:62-63`). Taken by `stages/plan.md`, step 5: decision 13 of the task's log, by the gate (cheap): A, decision 7 as it stands.
 2. **Decision 8: the wait for the board's merges sits in one caller of the stop.** Repaired in
    7ca0a7f3a, a change of decision 8 (root): every stop waits at the stop route, one lock with
    `memory.start_merge`, and on a Mac with a switch only the named install replaces. Held twice:
@@ -346,7 +372,7 @@ The list, as the reviewer gave it:
    of `ensure.kept`, an empty port in `ensure.managed`) hands over at its own look, every 5 seconds
    (`src/lem/board/handover.py:28`). The reviewer: that server can start a merge before its first
    look, and the hand-over waits for it, so the look bounds nothing; the rule must cover
-   `ensure.kept`'s stale path and the empty port. Goes to `stages/plan.md`, step 5.
+   `ensure.kept`'s stale path and the empty port. Taken by `stages/plan.md`, step 5: decision 16, by the dialectic (no break), after both personas chose the look at the start: task 4 gains it.
 3. **Decision 5: `lem use` and a removed command word in a live session.** Repaired in e3924e4bc:
    `use` answers whatever the versions and starts the board in its own process; a Click usage
    error in a session of an older commit names the hand-over; task 2 lists each change of the app.
@@ -354,15 +380,15 @@ The list, as the reviewer gave it:
    (`docs/update.md`, "A live task at an update"), and criterion 4 bars a `version` refusal,
    which does not come. The reviewer: `lem use main` in the Homebrew process starts Homebrew's
    board (`src/lem/board/start.py:command`), and in criterion 4's case the next command still
-   fails, then stops for a hand-over (`docs/update.md:44-55`). Goes to `stages/plan.md`, step 5.
+   fails, then stops for a hand-over (`docs/update.md:44-55`). Taken by `stages/plan.md`, step 5: decision 14, by the personas (2 of 2): B1, task 2 as it stands.
 4. **Decision 4: which plugin a live session holds through the link.** Repaired in 12f37ebb6, with
    a probe in place of task 5's open measurement: Claude Code 2.1.345 keeps the link as
    `CLAUDE_PLUGIN_ROOT`, and `keep_root` writes `LEM_PLUGIN_COMMIT`. Held twice: a design choice.
    The plan: the stamp gates one hint line and criterion 3's check at a session's first start. The
    reviewer: `keep_root` runs again at `compact` and can stamp B over A, and a move before the
    first hook stamps B at a first start, so the check cannot prove which hook and skill lists
-   Claude Code loaded (`src/lem/hooks/session.py:answer, keep_root`). Goes to `stages/plan.md`,
-   step 5.
+   Claude Code loaded (`src/lem/hooks/session.py:answer, keep_root`). Taken by `stages/plan.md`,
+   step 5: decision 17, by the dialectic (no break), after both personas chose C3: the stamp comes from the launch line (task 5).
 5. **Task 1: the first clone's URL.** Repaired in 7176fe118: `repository` of the app's own
    `plugin.json`, the one manifest the wheel carries (`pyproject.toml`, the wheel's
    `force-include`). Settled, closed; settled by the two, not checked by the review.
@@ -374,7 +400,7 @@ The list, as the reviewer gave it:
    talk had called it his), and the
    follow is today's step (`src/lem/app/landing/merged.py:followed`). The reviewer: the approved
    words say "only Lem's own checkout of `main` moves" (`criteria.md:13`), and `followed` moves the
-   owner's clean `main` checkout too. Goes to `stages/plan.md`, step 5.
+   owner's clean `main` checkout too. Taken by `stages/plan.md`, step 5: decision 15, by the personas (2 of 2): D1, decision 9 as it stands, read as card 7's O7a.
 7. **Decision 3: a retry after a stopped build.** Repaired in 955149055: the mark `built`, written
    last after `uv sync --locked` exits 0; a folder without it is made again. Settled, closed;
    settled by the two, not checked by the review.
@@ -428,3 +454,21 @@ What changed in the plan, by task:
 - Task 4: the replace rule by the switch alone, and the wait at the stop route (question 2).
 - Task 5: Claude Code keeps the link, and `LEM_PLUGIN_COMMIT` (question 4).
 - Decisions 4, 7 and 8 (questions 4, 1 and 2).
+
+The ladder of the five design choices (`stages/plan.md`, step 5), after the talk:
+
+- Gate: question 1 cheap; questions 2, 3, 4 and 6 held. The judges added an option to questions
+  2, 3 and 4; the question files are in the task directory, `ladder/`.
+- Personas: the developer and, for these questions, the engineer who builds the next change of
+  Lem, on Opus only (one model family). Their brief was checked by a fresh Opus agent and
+  corrected in 13 sentences before they read it. Panel:
+  `.lem/state/panels/2026-12-11-fresh-lem-after-each-merge/`.
+- Dialectic: questions 2 and 4, where both personas chose against the plan; no break in either.
+  Decisions 16 and 17 make the pull request not green; the owner reads them there.
+- Not added, unpriced: a board problem for a server of an unnamed install whose hand-over finds
+  no installed `lem` (today a line of the server's log, `src/lem/board/handover.py`), a side note
+  of the dialectic of question 2.
+- Criterion 5 is read as card 7's O7a in decision 15: the main checkout reaches no session, and
+  its follow stays. The judge of question 6 noted that the criterion's words "only Lem's own
+  checkout of `main` moves" read the other way; the review before the pull request reads this as
+  a claim.
