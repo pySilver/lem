@@ -1,10 +1,11 @@
 """The launch line of a task's session on Claude Code, for the `Harness` port on Claude Code
 (`harness_claude`).
 
-The line is the plugin's folder of the session it came from, emptied, `LEM_TASK=SLUG`, which the
-`session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir` when the
-project loads no installed plugin, the file of the standing texts with its two flags (below), and
-the first prompt, `Read BRIEF and follow it.`. Each word is
+The line is the plugin's folder of the session it came from, emptied, on a Mac that runs Lem's own
+build of `main` `LEM_PLUGIN_COMMIT=COMMIT`, the build the session starts on, then `LEM_TASK=SLUG`,
+which the `session-start` hook reads, then `claude`, the seat's model and effort, `--plugin-dir`
+when the project loads no installed plugin or the Mac runs `main`, the file of the standing texts
+with its two flags (below), and the first prompt, `Read BRIEF and follow it.`. Each word is
 quoted for sh, zsh and fish alike: bare when it needs no quote, in double quotes when it holds
 nothing those read inside them, so that the usual line stays readable in agterm's tree.
 
@@ -45,6 +46,9 @@ AGENT = "claude"
 # the old plugin. Set empty, not unset: `env -u` would hide the agent from `sessions/agents.py`,
 # which reads the first word after the `NAME=value` words of the line.
 UNSET = ("LEM_PLUGIN_ROOT=", "CLAUDE_PLUGIN_ROOT=")
+# The commit of the build of `main` a session starts on, which only the launch line writes over a
+# value of the session it came from (`hooks/session.py:keep_root` writes it only where it is empty).
+STARTED = "LEM_PLUGIN_COMMIT"
 # A backslash or a line break: no quote carries it to every login shell (fish reads a
 # backslash inside quotes as an escape).
 UNQUOTABLE = re.compile(r"[\\\n]")
@@ -89,12 +93,18 @@ def shell_word(word: str) -> str:
 
 
 def launch_words(
-    seat: Seat, brief: Path, plugin: Path | None, texts: Path
+    seat: Seat,
+    brief: Path,
+    plugin: Path | None,
+    texts: Path,
+    commit: str | None = None,
 ) -> list[str]:
     """The words of the launch line, before their quotes; `texts` is the file of the
-    standing texts."""
+    standing texts, and `commit` the build of `main` whose link `plugin` names, on a Mac that
+    runs `main`."""
     slug = brief.parent.name
-    words = [*UNSET, f"LEM_TASK={slug}", AGENT]
+    started = () if commit is None else (f"{STARTED}={commit}",)
+    words = [*UNSET, *started, f"LEM_TASK={slug}", AGENT]
     if seat.model:
         words.extend(("--model", seat.model))
     if seat.effort:

@@ -12,7 +12,7 @@ A companion session of the lead's, `SLUG · plan talk`, which runs Claude Code w
 
    ```bash
    agtermctl session new --parent "$AGTERM_SESSION_ID" --cwd "MAIN" --name "SLUG · plan talk" --no-select \
-     --command "LOGIN_SHELL -l -c 'claude --model \"MODEL\" --effort \"EFFORT\" --plugin-dir \"PLUGIN\" \"Read BRIEF and follow it.\"'" --socket "$AGTERM_SOCKET"
+     --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_COMMIT= claude --model \"MODEL\" --effort \"EFFORT\" --plugin-dir \"PLUGIN\" \"Read BRIEF and follow it.\"'" --socket "$AGTERM_SOCKET"
    ```
 
    Keep every quote of the line: the login shell reads the inner command, and zsh stops a bare
@@ -34,9 +34,12 @@ A companion session of the lead's, `SLUG · plan talk`, which runs Claude Code w
    `agent` can only be `claude`, since this agent's file is the only one the contract was checked in.
    `PLUGIN` is the `plugin_dir` that `lem --repo MAIN session plugin-dir` prints, so that the
    defender loads the plugin of the same build as the app, as the task's session does
-   (`task-session.md`): when the project has no enabled install of the plugin `lem@lem`, it is the
-   app's own data folder; when it loads the installed plugin, it is null, and the line leaves out
-   `--plugin-dir \"PLUGIN\"`.
+   (`task-session.md`): on a Mac that runs Lem's own build of `main`, it is that build's link
+   `current`, whatever the project installs; else, when the project has no enabled install of the
+   plugin `lem@lem`, it is the app's own data folder; when it loads the installed plugin, it is
+   null, and the line leaves out `--plugin-dir \"PLUGIN\"`.
+   `LEM_PLUGIN_COMMIT=` stays empty on the line, so that the pair never takes this session's
+   commit of `main`: its own `session-start` hook writes the commit its link names when it starts.
 2. **Confirm it runs**: the command prints the new session's id; keep it, since the lead's wait
    takes it (`lem session wait SLUG --until planned,held,blocked --companion ID --quiet
    TASK_DIR/talk-turns.md`). In `agtermctl tree --json` the node with that id has a `foreground`
