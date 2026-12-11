@@ -151,7 +151,7 @@ def bar_cases(name: str, make: Callable[[], Record]) -> list[object]:
     ]
 
 
-# X011 and C001: the personas' reads, beside a pick of the dialectic, whose reason comes after.
+# X011 and C026: the personas' reads, beside a pick of the dialectic, whose reason comes after.
 PICK = picked(1, "Where", "a")
 # C006: a review that left a must-fix, and an attempt nobody answered.
 LEFT = replace(REVIEWED, findings=(), counts=Counts(must_fix=1), to_file=())
