@@ -75,7 +75,7 @@ def feature(tmp_path: Path) -> Feature:
     start = git.store(tree, (main,), "the feature")
     git.branches[BRANCH] = git.remote[BRANCH] = git.fetched[BRANCH] = start
     path = tmp_path / "worktrees" / SLUG
-    git.worktree_add(tmp_path, path, BRANCH, "main")
+    assert git.worktree_add(tmp_path, path, BRANCH, None) is None
     sync = sync_frame.Sync(
         ports=fake_ports(git, LocalForge(remote=git)),
         workspace=space,
