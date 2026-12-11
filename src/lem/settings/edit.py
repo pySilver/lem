@@ -3,9 +3,10 @@
 The edit goes through tomlkit, so every other line of the file stays, its comments too. It runs
 under the file's lock from the read to the rename, so that two writers at one moment each keep
 the other's line; the new text is read back and checked as the file's place reads it before it
-replaces the file, so a wrong value is refused and the file stays as it was. A file left with
-nothing but Lem's own first line goes. Nothing writes the team's file: it is everybody's, edited
-by hand and committed.
+replaces the file, so a wrong value is refused and the file stays as it was. A file that is a
+link is written at its target, so the link stays (`files.write_whole`). A plain file left with
+nothing but Lem's own first line goes; a link stays, and its target keeps that line. Nothing
+writes the team's file: it is everybody's, edited by hand and committed.
 """
 
 import tomllib
@@ -65,9 +66,10 @@ def written(edit: Edit, where: reading.Where) -> Loaded:
     text = lines.text_of(edit.path)
     new = edited_text(text, edit)
     found = loaded_with(where, edit.scope, new)
-    if lines.only_lems(new, edit.scope):
+    emptied = lines.only_lems(new, edit.scope)
+    if emptied and not edit.path.is_symlink():
         edit.path.unlink(missing_ok=True)
-    elif new != text:
+    elif new != text and (text or not emptied):
         files.write_whole(edit.path, new.encode("utf-8"))
     return found
 

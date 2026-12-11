@@ -48,5 +48,8 @@ def only_lems(text: str, scope: places.Scope) -> bool:
 
 
 def text_of(path: Path) -> str:
-    """The text of a settings file; empty when it is not there."""
-    return path.read_text(encoding="utf-8") if path.is_file() else ""
+    """The text of a settings file, each line with the end it has (CRLF too, which tomlkit
+    keeps on each line it does not change); empty when it is not there."""
+    if not path.is_file():
+        return ""
+    return path.read_text(encoding="utf-8", newline="")
