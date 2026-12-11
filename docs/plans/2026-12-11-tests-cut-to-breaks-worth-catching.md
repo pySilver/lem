@@ -151,9 +151,15 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
      as green. A second break of the same part lets through a lowered bar whose reason the
      review does not hold (card O5a). A break of what the reviewer finds is in the code that
      reads the review, not in the reviewer's text (card O13a).
-   - A part for which no kept test fails: a test of that part comes back from the base, its line
-     in the record becomes `kept`, and the break runs again (criterion 8). A topic that had no
-     test on the base is named in `breaks.md` as not guarded.
+   - A part for which no kept test fails: the same break runs once more on the base's tests, in a
+     throwaway worktree of the base commit with the same change laid over it (question 4 of the
+     plan talk). The cases that fail there, by pytest's node ids and not by the record's AST
+     rows, decide. A failed node of the base is lost coverage: the function that runs it comes
+     back from the base, as a case that runs (a function of a base suite with the subclass that
+     runs it, card O9a; a method with its class), its line in the record becomes `kept`, and the
+     break runs again on the branch until a kept test fails (criterion 8). No node of the base
+     fails: the part is named in `breaks.md` as not guarded, with the base's run as its proof,
+     and gets no new test.
    - One mutation run of `src/lem/model/landing` with `mutmut` as `pyproject.toml` sets it, and
      each mutant that lives written into `mutants.md` (card O6a).
    - The branch half of `measures.md`, by the method of task 1, while no other builder runs.
