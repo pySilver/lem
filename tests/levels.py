@@ -68,10 +68,19 @@ LEVELS = ("gates", *FOLDERS, RELEASE, "full", "landing")
 FAST = ("gates", "unit", "model", "histories", "contract", "hooks")
 SLOW = ("journeys", "browser")
 # The budget in seconds of each level a full run takes (`gates` and the levels of `FOLDERS`): the
-# level's time in one timed full run of this suite, named here by its commit and its day, times
-# 1.5, rounded up to the next 10 s. The factor 1.5 is a guess. No timed full run has set a budget
-# yet. A level this table does not name, the release level among them, says `no budget`.
-BUDGETS: tuple[tuple[str, int], ...] = ()
+# level's time in one timed full run of this suite times 1.5, rounded up to the next 10 s. The run
+# was at commit 9829549cb on 2026-12-11, with a one-minute load of 15.2 at its start. The factor
+# 1.5 is a guess. A level this table does not name, the release level among them, says `no budget`.
+BUDGETS: tuple[tuple[str, int], ...] = (
+    ("gates", 50),
+    ("unit", 150),
+    ("model", 40),
+    ("histories", 10),
+    ("contract", 40),
+    ("journeys", 420),
+    ("hooks", 20),
+    ("browser", 120),
+)
 # A case file of a slow level, as `python_files` of pyproject.toml gives pytest it: a file of the
 # level's folder, or below a folder of it, whose name matches. A unit case of
 # tests/unit/core/test_landing_own_cases.py fails when the two differ.
