@@ -101,6 +101,12 @@ checked by its break as any other. No Codex case, and none of its hunks of `pypr
      LEM_PLUGIN_ROOT='ROOT'`, the repository has no new file, and the stand-in `lem` was never
      called. Red when `session.answer` records the session or starts the stand-in in a
      repository without Lem, and when `keep_root` writes nothing.
+     The serve half of "nothing starts" is in-process, with no detached child and so no race:
+     `serve.answer` on a SessionStart event of the same repository without Lem (`raw.event`
+     stood in, `LEM_SERVE` not set), with `serve.start` stood in by a recorder. Asserted: it
+     returns "" and the recorder was never called. Red when `serve.answer` starts on the
+     event's checkout although `wanted` gave None (the kept cases call `wanted` alone, or
+     `answer` only with the team file there).
 2. **The two versions.** Serves criterion 1, rows C163, C164 and C165. Tests first. Files: a new
    `tests/hooks/test_versions.py` (C163, C164) and a new `tests/unit/cli/test_version_refusal.py`
    (C165). Each case writes the two manifests in `tmp_path` and stands in `versions.app_root`
