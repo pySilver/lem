@@ -215,7 +215,7 @@ def switched(
     if flags & DETACHES or len(operands) != 1:
         return None
     if sub == "checkout" and (
-        "--" in args and args[-1] != "--" or "--pathspec-from-file" in flags
+        ("--" in args and args[-1] != "--") or "--pathspec-from-file" in flags
     ):
         return None
     name = operands[0]
@@ -258,8 +258,9 @@ def names(ref: str, name: str) -> bool:
     """Whether the ref `ref` is the branch `name`, local or a remote's."""
     if ref == f"{HEADS}{name}":
         return True
-    remote, slash, branch = ref.removeprefix(f"{REMOTES}/").partition("/")
-    return ref.startswith(f"{REMOTES}/") and bool(remote and slash) and branch == name
+    prefix = f"{REMOTES}/"
+    branch = ref.removeprefix(prefix).partition("/")[2]
+    return ref.startswith(prefix) and branch == name
 
 
 def made(args: Args, makes: frozenset[str]) -> list[str] | None:
