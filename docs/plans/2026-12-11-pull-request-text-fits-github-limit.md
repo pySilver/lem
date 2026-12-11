@@ -44,7 +44,13 @@ Size: full, because the change touches the body of every pull request on both tr
    body. The line `Issue: #42` of a task from an issue of GitHub, which `pr_criteria.request`
    puts under the request today, stays in the frame, after the explainers: it is the link of
    the issue and the pull request that `docs/tickets.md` promises at the open, and
-   `propose_push.asked` sends no other. The results' line on the lowered bars says no more that each reason is "under the
+   `propose_push.asked` sends no other. The fold of each pick by time's event (`pr_events.blocks`,
+   which `pr_head.blocks` puts after the verdict) stays in the head as today: it is a part of
+   the reason that names the pick (`pr_events.py`), criterion 1 keeps each reason, and
+   `pr_decisions.after` still says the event is "below". A record of Lem 0.4.19 can hold one and
+   still propose, since an open task runs on through a release (`d83fde470`,
+   `store/task_file.py::read`); the refusal measures the folds with the head, by its part name,
+   so a frame that one passes the limit is refused, never sent. The results' line on the lowered bars says no more that each reason is "under the
    checks" (`pr_results.py`): each one the review does not hold is at the head already. Lem still
    composes today's whole text, and publishes it in the task's folder as the details of the
    proposal beside the body, for the merge agent (task 2). `merge_fold.placed` puts a later
