@@ -7,7 +7,10 @@ careful: yes, because the task writes the tests that hold topic 4 (the owner's o
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each kept row of area 8 (C126 to C139, with the input X029, and X047) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: `lem settings set seats.reviewer codex/gpt-6.2-sol:high --local` keeps the owner's comments and his other keys in `.lem/settings.local.toml`, and that test goes red when the set writes the file anew.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_uninstall_guards.py::test_a_task_opened_after_the_recheck_keeps_its_state_and_lems_home` in `tests/unit/cli/test_uninstall_guards.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_names.py::test_a_backlog_folder_that_leads_out_of_the_worktree_gets_no_item` in `tests/unit/landing/test_filing_names.py`
 2. When `.lem/settings.local.toml` is a link to `~/dotfiles/lem.toml`, a `lem settings set` call changes `~/dotfiles/lem.toml` and keeps the link.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_set.py::test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link` in `tests/unit/settings/test_set.py`
 
 ## How it works
 
