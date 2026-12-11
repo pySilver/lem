@@ -203,7 +203,10 @@ later, `lem land merged`) adds its lines to the text GitHub holds, and is refuse
 before it is sent: `text`, with a why that gives the size, its larger part (`the text on GitHub`
 or `the merge's lines`) and what to cut. A decision logged later passes that why on. The text waits
 on record, and the merge agent's call to the owner waits with it. Tell the owner in one line, with
-the refusal's why, and wait for his word; do not give the same reply again, which makes the same
-body and the same refusal. The refusal's fix is the step after his word: before the merge,
-`lem land propose SLUG`, which writes the frame in place of a body an earlier release wrote; after
-it, `lem land merged SLUG`, once he shortened the text on GitHub.
+the refusal's why; do not give the same reply again, which makes the same body and the same
+refusal. When the larger part is `the text on GitHub`, the cut is his: he shortens the text on
+GitHub, his own words or a body an earlier release of Lem wrote, since no proposal is due on an
+open pull request or after its merge. The refusal's fix is then the step after his cut: before the
+merge, `lem land next SLUG` and the step it gives; after it, `lem land merged SLUG`. When it is
+`the merge's lines`, they are Lem's own and their size is a defect of Lem: wait for his word, and
+run no step for the edit.

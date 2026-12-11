@@ -356,9 +356,16 @@ def test_the_merge_s_edit_over_the_limit_says_what_to_cut_before_and_after_the_m
     lines = "\n- a line of the merge" * 4000
     open_task, merged_task = opened(), opened(merged=MERGED)
     slug = open_task.task.slug
-    # (the record, the text on GitHub, the edit's body, who cuts in the why, the next step)
+    # (the record, the text on GitHub, the edit's body, who cuts in the why, the next step);
+    # before the merge too the owner cuts on GitHub: no proposal is due on an open pull request
     rows = (
-        (open_task, long, f"{long}\n- a line", "the owner", f"lem land propose {slug}"),
+        (
+            open_task,
+            long,
+            f"{long}\n- a line",
+            "the owner shortens the text on GitHub",
+            f"lem land next {slug}",
+        ),
         (
             merged_task,
             long,
@@ -375,5 +382,7 @@ def test_the_merge_s_edit_over_the_limit_says_what_to_cut_before_and_after_the_m
         assert {len(body), LIMIT} <= numbers(refused.value.why)
         assert why_names in refused.value.why
         assert fix_names in refused.value.fix
-        # never the same reply again, which gives the same body and the same refusal
+        # never the same reply again, which gives the same body and the same refusal, nor a
+        # proposal, which is not due while the pull request is open or after its merge
         assert "merge-review" not in refused.value.fix
+        assert "lem land propose" not in refused.value.fix

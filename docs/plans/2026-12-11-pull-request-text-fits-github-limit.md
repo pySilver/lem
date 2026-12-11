@@ -83,9 +83,10 @@ Size: full, because the change touches the body of every pull request on both tr
    what to cut, as criterion 4 asks, and not "the same reply again" of
    `merge_notes.edit_refusal`, which gives the same body and the same refusal: when its larger
    part is the text on GitHub, the owner's own words there, or a body the release before wrote,
-   which, before the merge, the next `lem land propose` replaces with the frame, and, after the
-   merge (`phases.after` selects `merged`, and `step.allowed` refuses a proposal), the owner
-   shortens on GitHub before `lem land merged` tries the edit again; when it is the merge's
+   the owner shortens it on GitHub, since no proposal is due on an open pull request
+   (`phases.opened`) nor after the merge (`phases.after` selects `merged`, and `step.allowed`
+   refuses a proposal), and then the step `lem land next` gives before the merge, or
+   `lem land merged` after it, follows his cut; when it is the merge's
    lines, a defect of Lem for the owner (decision 26). The cut goes into the refusal's `why`,
    which `text_now.edited` passes on to the session after a later decision. The text stays
    waiting on record (`text_waits`, as today), so the merge agent's call waits with it

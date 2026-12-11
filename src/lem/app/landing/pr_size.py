@@ -8,9 +8,11 @@ and each fold of the decisions (`pr_text.parts`); at the merge's edit the text o
 merge's lines (`merge_text.fits`).
 
 The text on GitHub is the larger part of an edit when the owner wrote long words there, or when
-an earlier release of Lem wrote the body whole: before the merge, the next proposal replaces it
-with the short frame (`pr_text.body`); after it, no proposal runs, and the owner shortens the text
-on GitHub. The merge's lines are Lem's own, and a set of them over the limit is a defect of Lem.
+an earlier release of Lem wrote the body whole. No proposal is due on an open pull request
+(`phases.opened`) nor after the merge (`phases.after`), so no step of Lem's replaces that body:
+the owner shortens the text on GitHub. Then the merge review, the board at its look at GitHub
+(`board/duties/text.py`) or, after the merge, `lem land merged` tries the edit again. The merge's
+lines are Lem's own, and a set of them over the limit is a defect of Lem.
 """
 
 from types import MappingProxyType
@@ -29,26 +31,19 @@ OURS = (
     ),
     "tell the owner, with this refusal, and wait for his word",
 )
-# What to cut from an edit whose larger part is the text on GitHub, and the step after it, by
-# whether GitHub merged the pull request; the step names the task's slug.
-THEIRS = MappingProxyType(
+# What to cut from an edit whose larger part is the text on GitHub.
+THEIRS = (
+    "the owner shortens the text on GitHub, his own words there or a body an earlier "
+    "release of Lem wrote"
+)
+# The step after the owner's cut, by whether GitHub merged the pull request; it names the
+# task's slug.
+STEPS = MappingProxyType(
     {
-        True: (
-            (
-                "the owner shortens the text on GitHub, his own words there or a body an "
-                "earlier release of Lem wrote"
-            ),
-            "after the owner's cut, lem land merged {0} tries the edit again",
-        ),
+        True: "after the owner's cut, lem land merged {0} tries the edit again",
         False: (
-            (
-                "a body an earlier release of Lem wrote goes at the next proposal, which "
-                "writes the short body, and the owner shortens his own words on GitHub"
-            ),
-            (
-                "run lem land propose {0} again, after the owner's cut when his own words "
-                "on GitHub are the long part"
-            ),
+            "after the owner's cut, run lem land next {0} and take the step it gives; "
+            "Lem's board, when it runs, tries the edit again at each look at GitHub"
         ),
     }
 )
@@ -105,7 +100,7 @@ def cut(larger: str, *, merged: bool) -> tuple[str, str]:
     """What to cut from the body of the merge's edit, by its larger part `larger` and whether
     GitHub merged the pull request, and the step after the cut, which may name the slug as
     `{0}`."""
-    return OURS if larger == MERGE else THEIRS[merged]
+    return OURS if larger == MERGE else (THEIRS, STEPS[merged])
 
 
 def edit_refusal(slug: str, edit: tuple[str, str], *, merged: bool) -> Refusal:
