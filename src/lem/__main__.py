@@ -1,11 +1,14 @@
 """The command `lem`: the version check, then the command tree on the arguments it was given.
 
-`help` and `version` answer first, and `doctor` and `uninstall` whatever the versions.
+`help` and `version` answer first, and `doctor`, `uninstall` and `use` whatever the versions.
 The first word is read past the root's `--repo PATH`. In a session whose
 `session-start` hook named Lem's plugin in `LEM_PLUGIN_ROOT`, every other command refuses with
 the one line that names the half that is behind, when the plugin and this app are two versions
 (the design's part 5), but the few commands of the hand-over after an update. In a task's session
-(`LEM_TASK`), the refusal's fix is that hand-over, step by step (`cli/version_guard.py`). Then it
+(`LEM_TASK`), the refusal's fix is that hand-over, step by step (`cli/version_guard.py`). While
+this app is Lem's own build of `main` (`hooks/switch.py`), no command refuses for the versions:
+every plugin a session of this Mac loaded is then of `main` or of the release, and a merge or a
+release commit stops no session (the plan fresh-lem-after-each-merge, decision 5). Then it
 starts the board server when none lives (`board/look.py`).
 """
 
@@ -18,28 +21,19 @@ import msgspec
 
 from lem.board import look
 from lem.cli import lazy, version_guard
-from lem.hooks import versions, where
+from lem.hooks import switch, versions, where
 from lem.kernel import paths
 from lem.kernel.envelope import Envelope, Refused
+from lem.launch import repo_of, words_of
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
 
 # The commands that answer whatever the plugin's version.
-UNCHECKED = ("help", "--help", "-h", "version", "doctor", "uninstall")
+UNCHECKED = ("help", "--help", "-h", "version", "doctor", "uninstall", "use")
 # What follows the owner's update in the line of a task's session: the hand-over, no restart.
 GOES_ON = "the task goes on in a fresh session of the same phase"
 RESTART_FIX = "the owner updates the half that is behind and starts the session again"
-
-
-def words_of(argv: list[str]) -> list[str]:
-    """The command's words, past the root's `--repo PATH` or `--repo=PATH`."""
-    words = list(argv)
-    if words and words[0] == "--repo":
-        return words[2:]
-    if words and words[0].startswith("--repo="):
-        return words[1:]
-    return words
 
 
 def first_word(argv: list[str]) -> str | None:
@@ -50,11 +44,8 @@ def first_word(argv: list[str]) -> str | None:
 
 def start_of(argv: list[str]) -> Path:
     """The folder the command starts in: the root's `--repo PATH`, else the working one."""
-    if len(argv) > 1 and argv[0] == "--repo":
-        return Path(argv[1])
-    if argv and argv[0].startswith("--repo="):
-        return Path(argv[0].partition("=")[2])
-    return Path.cwd()
+    named = repo_of(argv)
+    return Path.cwd() if named is None else Path(named)
 
 
 def answers(words: list[str], environ: Mapping[str, str]) -> bool:
@@ -64,11 +55,17 @@ def answers(words: list[str], environ: Mapping[str, str]) -> bool:
     return version_guard.answers(words, version_guard.pane_of(environ))
 
 
+def on_main(environ: Mapping[str, str]) -> bool:
+    """Whether this app is Lem's own build of `main`, where no command refuses for the
+    versions."""
+    return switch.build_of(str(paths.root()), environ) is not None
+
+
 def refusal(argv: list[str], environ: Mapping[str, str]) -> Envelope | None:
     """The refusal of a command whose session loaded a plugin of another version; in a
     task's session, its fix is the hand-over (`cli/version_guard.py`)."""
     plugin = environ.get("LEM_PLUGIN_ROOT", "")
-    if not plugin or answers(words_of(argv), environ):
+    if not plugin or answers(words_of(argv), environ) or on_main(environ):
         return None
     slug = where.slug_of(environ)
     then = versions.RESTART if slug is None else GOES_ON

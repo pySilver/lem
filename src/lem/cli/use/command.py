@@ -3,10 +3,12 @@
     lem use [main|release]
 
 `lem use main` makes Lem's own clone of its repository in Lem's home folder when it is not
-there, moves its build of `main` to the tip of `origin/main`, switches this Mac to it, and runs
-`lem serve ensure` of that build. `lem use release` switches this Mac to the Homebrew release
-and runs the release's `lem serve ensure`. `lem use` alone says which of the two runs. The main
-checkout of a repository is never read or moved.
+there, moves its build of `main` to the tip of `origin/main`, and switches this Mac to it.
+`lem use release` switches this Mac to the Homebrew release. After either, the board server is
+brought in line in this process (`board.py`). `lem use` alone says which of the two runs. The
+launcher keeps `lem use` in the installed app and the guard lets it answer whatever the
+versions, so the way back works while the build of `main` faults. The main checkout of a
+repository is never read or moved.
 """
 
 import os
@@ -48,11 +50,11 @@ def run(call: Call) -> Envelope:
     which runs."""
     if call.which == switch.MAIN:
         used = using.to_main(os.environ)
-        line = board.of_main(used.build or "", place.folder(), os.environ)
+        line = board.ensured(place.folder(), os.environ)
         return enveloped(used, line, said(used))
     if call.which == switch.RELEASE:
         used = using.to_release(os.environ)
-        line = board.of_release(place.folder(), os.environ)
+        line = board.ensured(place.folder(), os.environ)
         return enveloped(used, line, f"{said(used)} {BACK}")
     now = using.which(os.environ)
     return enveloped(now, None, said(now))

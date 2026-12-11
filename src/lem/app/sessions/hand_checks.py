@@ -10,9 +10,10 @@ on the record goes over to the fresh session, which ends it in its order (in the
 the step `lem land next` names); the handoff says that its builder ended, with its commit.
 """
 
+import os
 from typing import TYPE_CHECKING
 
-from lem.hooks import versions
+from lem.hooks import switch, versions
 from lem.kernel import clock, paths
 from lem.kernel.errors import Refusal
 from lem.store import places, steps
@@ -38,8 +39,11 @@ def at_work(state: Path, slug: str) -> None:
 
 def loads_this_release(here: Here, slug: str) -> None:
     """Refused when a session opened now would load a plugin of another release than this
-    app's: it would meet the version guard at once, and hand the task over again."""
+    app's: it would meet the version guard at once, and hand the task over again. Never while
+    this app is Lem's own build of `main`, whose guard is silent (`lem.__main__`)."""
     root = paths.root()
+    if switch.build_of(str(root), os.environ) is not None:
+        return
     theirs = here.ports.harness.plugin_release(root)
     mine = versions.version_of(str(root))
     if theirs != mine:

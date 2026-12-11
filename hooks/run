@@ -4,9 +4,12 @@
 # Python of its own, so this finds the app: $LEM_HOOK_BIN when it is set (an absolute path: a
 # test, CI, a checkout's .venv/bin/lem-hook, a trial), else Homebrew's on Apple silicon, then on
 # Intel, then uv's tool folder. A PATH is never read: a Claude Code that a GUI app started has
-# /usr/bin:/bin alone. The hook's output is passed on only when it exited 0, and the end is
-# exit 0, with no output for every selector but `reach` (below) when no app is found or the app
-# fails: a hook never fails a session.
+# /usr/bin:/bin alone. On a Mac whose switch in Lem's home folder ($XDG_CONFIG_HOME/lem, else
+# ~/.config/lem) says main, the lem-hook of Lem's own build of main that the link current names
+# comes first, when that build is whole: one Python for a hook, where Homebrew's lem-hook would
+# start the build's in a second one (src/lem/launch.py). The hook's output is passed on only
+# when it exited 0, and the end is exit 0, with no output for every selector but `reach` (below)
+# when no app is found or the app fails: a hook never fails a session.
 # The reach hook holds only a task's session, so in any other it starts no app at all: it runs
 # before every Bash and edit tool's call of every session where the plugin loads.
 #
@@ -27,6 +30,19 @@ else
   set -- "${1:-}" /opt/homebrew/opt/lem/libexec/bin/lem-hook \
     /usr/local/opt/lem/libexec/bin/lem-hook \
     "${XDG_BIN_HOME:-$HOME/.local/bin}/lem-hook"
+  config=${XDG_CONFIG_HOME:-${HOME:-}/.config}
+  case $config in
+    /*)
+      runs=
+      [ -r "$config/lem/runs" ] && read -r runs <"$config/lem/runs"
+      build=$config/lem/main/current
+      if [ "$runs" = main ] && [ -f "$build/built" ]; then
+        name=$1
+        shift
+        set -- "$name" "$build/.venv/bin/lem-hook" "$@"
+      fi
+      ;;
+  esac
 fi
 name=$1
 shift
