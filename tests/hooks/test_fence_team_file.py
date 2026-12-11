@@ -9,15 +9,25 @@ Where Lem refuses the read (no default of origin while `main` holds the file, or
 read is sound, the list of the newer copy of `main` holds a test run with its `lem fence -- `
 line; where the main checkout is on `main` and the developer deleted its file and did not commit
 the deletion, Lem is not set up there, and the hook holds nothing either.
+
+With no default of origin and the main checkout on `main`, the hook reads `main`'s own tips as
+the app does: a lost blob of `main`'s file holds no call, and the app refuses the same
+repository; `main`'s own file that reads holds a test run, and another branch at `main`'s
+commit that holds the file holds none.
 """
 
 import json
 import sys
 from typing import TYPE_CHECKING
 
-from fakes.repo import RealRepo, run_git, write
+import pytest
+
+from fakes.repo import RealRepo, git_env, run_git, write
 from hooks.claude_code import hooked
+from lem.adapters.git_cli import GitCli
 from lem.kernel import folders
+from lem.kernel.errors import Refusal
+from lem.settings.base import team_text
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -133,4 +143,37 @@ def test_a_deletion_of_the_file_on_main_not_committed_holds_no_call(
     repo = repository(tmp_path / "repo", LISTED)
     run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
     (repo.checkout / TEAM).unlink()
+    assert fenced(tmp_path, repo.checkout, RUN) == b""
+
+
+def test_a_lost_blob_of_the_checked_out_branchs_file_holds_no_call(
+    tmp_path: Path,
+) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    assert (repo.checkout / TEAM).read_text() == LISTED
+    blob = run_git(repo.checkout, "rev-parse", f"main:{TEAM}")
+    (repo.checkout / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
+    assert fenced(tmp_path, repo.checkout, RUN) == b""
+    with pytest.raises(Refusal) as refused:
+        team_text(repo.checkout, GitCli(environ=git_env()))
+    assert refused.value.code == "settings-base"
+    assert "git fetch --refetch origin" in refused.value.fix
+
+
+def test_the_checked_out_branchs_own_file_holds_a_test_run_with_no_default(
+    tmp_path: Path,
+) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    said = fenced(tmp_path, repo.checkout, RUN)
+    assert said, "the hook let the test run start"
+    decision = json.loads(said)["hookSpecificOutput"]
+    assert decision["permissionDecision"] == "deny"
+    assert f"`lem fence -- {RUN}`" in decision["permissionDecisionReason"]
+
+
+def test_a_branch_at_the_checked_out_commit_that_holds_the_file_holds_no_call(
+    tmp_path: Path,
+) -> None:
+    repo = repository(tmp_path / "repo", LISTED)
+    run_git(repo.checkout, "branch", "scratch", "main")
     assert fenced(tmp_path, repo.checkout, RUN) == b""
