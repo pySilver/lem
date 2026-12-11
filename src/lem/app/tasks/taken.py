@@ -48,7 +48,8 @@ def held(task: Task) -> tuple[str, ...]:
     if task.branch is not None:
         return (task.branch,)
     if task.shape is not None:
-        return (f"{task.shape.type}/{task.slug}",)
+        kind = task.shape.type
+        return (f"{kind}/{task.slug}",)
     return names(task.slug, None)
 
 
@@ -70,11 +71,23 @@ def refused(
     where: Workspace,
     asked: tuple[str, str | None],
     every: tuple[Record, ...],
-    origin: tuple[str, ...],
+    seen_before: Seen,
 ) -> None:
     """Under the claim lock, refuse a name of the new task (`asked`, its slug and `--branch`)
-    that an open task holds, then one origin has, then a local branch."""
+    that an open task holds, then one origin has (`seen_before`, the fetch's), then a local
+    branch."""
     wanted = names(*asked)
+    held_already(wanted, every)
+    if seen_before.origin:
+        raise origin_refusal(seen_before.origin[0], FIX)
+    git = ports.bound(where).git
+    local = [name for name in wanted if git.tip(where.checkout, HEADS + name)]
+    if local:
+        raise local_refusal(local[0], FIX)
+
+
+def held_already(wanted: tuple[str, ...], every: tuple[Record, ...]) -> None:
+    """Refuse the first of `wanted` that an open task of `every` holds, naming that task."""
     for record in every:
         task = record.task
         if task.status in claim.ENDED:
@@ -86,12 +99,6 @@ def refused(
                 f"{task.slug} holds {both[0]}: a task works on a branch of its own",
                 FIX,
             )
-    if origin:
-        raise origin_refusal(origin[0], FIX)
-    git = ports.bound(where).git
-    local = [name for name in wanted if git.tip(where.checkout, HEADS + name)]
-    if local:
-        raise local_refusal(local[0], FIX)
 
 
 def origin_refusal(branch: str, fix: str) -> Refusal:

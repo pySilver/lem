@@ -103,7 +103,7 @@ def created(
     if retry is not None:
         feature.joined(found, retry, asked, seen[1])
         return made_by(found.state, retry, made=False)
-    taken.refused(found, (asked.slug, asked.branch), every, seen[0].origin)
+    taken.refused(found, (asked.slug, asked.branch), every, seen[0])
     opening = fresh(found, asked, kind, clock.now())
     record = claim.claimed(opening, every, kind)
     pictures_saved.first(places.task_folder(found.state, asked.slug), asked.pictures)
