@@ -91,16 +91,28 @@ later close of the same session follows carries nothing. The newest open on reco
 2. **`lem session open SLUG --why here`: his session becomes the task's session.** A new `why`
    of the open command (`cli/session/open.py`, `Why`). It refuses when the caller runs in no
    agterm session, when the caller is a task's own session (`LEM_TASK`, or the session that
-   carries a task in its shape), and when the task already has an open on record. Else it
-   writes `session.md` with `opened because: here` (`brief.py`), and puts on record, in this
-   order, the open act of task 1 (the caller's agterm id, its name as agterm gives it, phase
-   `shape`, its workspace, its pane) and a line of `sessions.jsonl` for the caller's Claude Code
-   session (`CLAUDE_CODE_SESSION_ID`, its transcript path as `adapters/claude_talk.py` finds
-   it, source `startup`, the agterm id), at or after the open's moment, so that the Inbox finds
-   a live session for a reply (`addons/inbox/live.py`). It launches nothing, renames nothing and
-   prints no `then`. Its `say` tells the session to read `session.md` and follow it. Criteria 2,
-   5. Files: `src/lem/cli/session/open.py`, `src/lem/app/sessions/opening.py` (or a module of its
-   own beside it), `brief.py`, `src/lem/adapters/claude_talk.py`. Tests after: where the
+   carries a task in its shape), and when the task already has an open on record. It reads all
+   that the two records need before it writes any (the caller's agterm id, its name as agterm
+   gives it, its workspace and its pane; `CLAUDE_CODE_SESSION_ID` and its transcript by
+   `claude_talk.own_transcript`), and refuses before any write when one of them does not read;
+   the stage then says the refusal and opens the task as `new` (task 5). Else it writes
+   `session.md` with `opened because: here` (`brief.py`), and puts on record, in this order and
+   at one moment, a line of `sessions.jsonl` for the caller's Claude Code session (its id, its
+   transcript path, source `startup`, the agterm id) and the open act of task 1 (the caller's
+   agterm id, its name, phase `shape`, its workspace, its pane). The line at the open's moment
+   is what the Inbox takes for a reply (`addons/inbox/live.py`, `claude_of`, a line at or after
+   the newest open). A stop between the two writes leaves a line with no open, which nothing
+   reads as the task's session, and the same command again writes both (plan talk, question
+   11). It launches nothing, renames nothing and
+   prints no `then`. Its `say` tells the session to read `session.md` and follow it. A here
+   session's transcript is the owner's own before and after the shape, so the scan reads it only
+   within the shape: the entries whose `timestamp` is from the here open's moment to the close of
+   that session on record, or to now while there is none (`addons/scan/transcripts.py`,
+   `counted` and the read of its entries); a line whose agterm id no here open names reads as
+   today. The retro's read takes the same window (task 5, `stages/learn.md`) (plan talk,
+   question 7). Criteria 2, 5. Files: `src/lem/cli/session/open.py`,
+   `src/lem/app/sessions/opening.py` (or a module of its own beside it), `brief.py`,
+   `src/lem/adapters/claude_talk.py`, `src/lem/addons/scan/transcripts.py`. Tests after: where the
    refusals and the two records sit is the builder's shape.
 3. **`lem session place SLUG`: the one line, or none.** A command that the opener runs before
    `lem task open`, with the slug only. It prints whether to ask (`asks`) and the line. No ask
@@ -132,7 +144,8 @@ later close of the same session follows carries nothing. The newest open on reco
    (a line of the opener, not of `ask-owner`: no task exists yet); then `lem task open`, then
    `lem decisions log SLUG --by owner --what "where the shape runs" --chose here|new --why ...
    --words "HIS ANSWER"`; on `new`, steps 4 and 5 as today; on `here`, no copy of the talk, `lem
-   session open SLUG --why here`, and this session reads `session.md` and follows it. No line for
+   session open SLUG --why here`, and this session reads `session.md` and follows it; when that
+   open refuses, say its `why` in one line and go on as on `new` (plan talk, question 11). No line for
    `--auto`, the night (`stages/night.md`) or a task's session. `skills/lem/prompts/session.md`:
    `opened because: here` takes the path of `new`; "A change of phase", step 5, in a here
    session: the close keeps the session, say the `say`, and the session is the owner's again;
@@ -143,8 +156,10 @@ later close of the same session follows carries nothing. The newest open on reco
    change in a here session: a complete request's read hands over to a lead in a new session with
    `lem session next` in place of "This session is the lead" (`new.md` step 8, `start.md`), and
    the fast track hands over after its one line (`start.md` step 4) to a session of the phase
-   `fast`. Criteria 1 to 7. Files: `skills/lem/stages/new.md`, `start.md`, `investigate.md`,
-   `night.md`, `correct.md`, `skills/lem/prompts/session.md`, and
+   `fast`. `skills/lem/stages/learn.md`, "retro", step 2: a transcript of a here session is
+   searched only within the shape, as task 2 says for the scan (plan talk, question 7).
+   Criteria 1 to 7. Files: `skills/lem/stages/new.md`, `start.md`, `investigate.md`,
+   `night.md`, `correct.md`, `learn.md`, `skills/lem/prompts/session.md`, and
    `skills/lem/harness/claude-code/task-session.md` where it says what a task's session is.
    No test: a stage file's test is a real task.
 6. **The documentation (the writer).** `docs/rulings/rulings.md`: the bullet "Each task lives in
@@ -185,7 +200,10 @@ later close of the same session follows carries nothing. The newest open on reco
 - **The open writes the `sessions.jsonl` line for his Claude Code session, with source
   `startup`** (obstacles 4 and 14). `records/sessions.py` holds the sources as a fixed list, and a
   new one would make 0.4.29 skip the line; the Inbox reads only `source != "fork"`, the task and
-  the moment.
+  the moment. The line goes first and the open after it, at one moment, so that a stop between
+  them leaves nothing that reads as the task's session (plan talk, question 11). The scan and the
+  retro read that transcript only from the here open to the close of the session, since the
+  owner's own work before and after the shape is in the same file (plan talk, question 7).
 - **The model part compares a seat's model only when the seat names one, an alias as a word of
   the transcript's id** (obstacles 5 and 11, Lem's read O5a and O11a).
 - **The line is the opener's, asked in the terminal before `lem task open`** (obstacle 12, Lem's
