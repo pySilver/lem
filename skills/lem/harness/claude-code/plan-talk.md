@@ -4,8 +4,8 @@ A part of `../claude-code.md`, read when a lead opens the pair (`open-task-sessi
 
 ## The plan talk's pair
 
-A companion session of the lead's, `SLUG · plan talk`, which runs Claude Code with
-`talk-brief.md` named in its first prompt; its agent is the plan's defender
+A companion session of the lead's, `SLUG · plan talk`, which runs the planner's agent, Claude
+Code or Codex, with `talk-brief.md` named in its first prompt; its agent is the plan's defender
 (`prompts/defender.md`), and the reviewer sits in its other pane (`second-opinion`).
 
 1. **Open it**:
@@ -31,10 +31,13 @@ A companion session of the lead's, `SLUG · plan talk`, which runs Claude Code w
    prints, the seat in use for the task: a stand-in while one holds that seat, else the settings'
    `seats.planner`, parsed from its one line, `AGENT/MODEL:EFFORT`. Keep its `seat`, the line you
    opened: a failure names it. A defender's seat always names its model and its effort. When its
-   `agent` is `codex`, the inner command is `codex --model \"MODEL\" -c
-   model_reasoning_effort=\"EFFORT\" \"Read BRIEF and follow it.\"`: Codex loads its installed
-   plugin, so the line has no `--plugin-dir`, and `foreground` in step 2 ends in the `codex` line.
-   Not run yet: a defender on Codex in agterm.
+   `agent` is `codex`, the inner command is the `command` that `lem seat show SLUG planner`
+   prints, Lem's one interactive Codex line (`codex --no-daemon`, the seat's model and effort,
+   and `talk-brief.md` in its first prompt), with each `"` of it written `\"`: the mailbox recipe
+   refuses a Codex that the shared daemon runs, so the defender needs `--no-daemon` to get the
+   reviewer's first turn. Codex loads its installed plugin, so the line has no `--plugin-dir`,
+   and `foreground` in step 2 ends in the `codex` line. Not run yet: a defender on Codex in
+   agterm.
    `PLUGIN` is the `plugin_dir` that `lem --repo MAIN session plugin-dir` prints, so that the
    defender loads the plugin of the same build as the app, as the task's session does
    (`task-session.md`): on a Mac that runs Lem's own build of `main`, it is that build's link

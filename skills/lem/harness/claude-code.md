@@ -90,13 +90,31 @@ neither name of one of them, say so, name `lem doctor`, whose rows "lem-tester a
 "lem-writer agent" give the fix, and stop.
 
 **A seat from the settings.** Before the first builder of a task, read `lem seat show SLUG
-builder`, and before the tester or the writer, `lem seat show SLUG tester` or `writer`. When its
-`source` is `Lem's default`, start the agent as above. When a file of the settings names the seat
-(another agent, model or effort), write the brief in the task directory and run `lem seat run SLUG
-ROLE --brief FILE` in the background instead. Lem starts that agent in the task's worktree with
-the role's standing rules before the brief, writes only there and in the task directory, commits
-there by itself, and prints its last text as the reply. A read before the task has a worktree (the scout, the investigator, a persona) stays
-on the `Agent` tool.
+builder`, and before the tester or the writer, `lem seat show SLUG tester` or `writer`; the
+investigator and the scout sit on the builder's seat. Its `source` decides the start. When it is
+`Lem's default`, start the agent as above. When a file of the settings names the seat, on any
+agent and so also `claude/sonnet:low`, or a stand-in holds it, write the brief in the task
+directory and run, with `run-in-background`:
+
+```bash
+lem seat run SLUG ROLE --brief FILE --report REPORT
+```
+
+`ROLE` is `builder`, `tester`, `writer`, `investigator` (in the task's worktree) or `scout` (it
+reads in the main checkout, before the task has a worktree), and `REPORT` the report file the
+stage names. Lem starts the seat's agent, model and effort with the role's standing rules before
+the brief: a Codex worker writes only in the task's worktree, its git folders and the task
+directory, and commits there by itself; a Claude worker keeps the developer's `CLAUDE.md`,
+skills, plugins and hooks. It prints the agent's last text as the reply, and writes the reply
+into `REPORT` when the agent wrote none. A persona of a lead's read of its criteria stays on the
+`Agent` tool (`lem-panel`).
+
+When `lem seat run` exits 1 with `seat-run` and its `why` holds an error of `second-opinion.md`
+(`missing`, `login`, `tokens`, `usage-limit`, `model`), run `lem seat failed SLUG ROLE --seat
+"LINE" --error KIND --said "ITS WORDS"`, with `LINE` the `seat` that `lem seat show` printed. An
+investigator and a scout sit on the builder's seat, so their `ROLE` there is `builder`. It prints
+the fallback that stands in, whose seat the next `lem seat run` takes, or `blocked: true`: then
+the task is blocked, and you take the block as the stage says.
 
 The brief gives the task's worktree as an absolute path; do not pass `isolation: "worktree"`.
 Agents run in the background and you are told when one ends: never predict a builder's report,

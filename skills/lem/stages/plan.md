@@ -93,8 +93,8 @@ met his order: go on.
      approval of this path: its skip, when each criterion names only the developer, belongs to an
      interview (`stages/interview.md`, step 5), and the landing refuses one that comes after a
      lead started. The read is the persona panel's "Reading acceptance criteria" mode
-     (`load-skill`), run while you write the rest of the plan. One family answers, on the Claude
-     seats only: the panel's own persona agents, started the way the `lem-panel` skill starts a
+     (`load-skill`), run while you write the rest of the plan. One family answers, the session's
+     own (`stages/interview.md`, step 5): the panel's own persona agents, started the way the `lem-panel` skill starts a
      persona, never as a builder. Log its start as it starts,
      `lem --repo WORKTREE criteria read SLUG start --by lead`. Write the read the landing reads,
      in the form `stages/interview.md` gives (step 5), with `--by lead`, your one family, and the
