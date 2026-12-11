@@ -18,7 +18,7 @@ Size: full, because the change reaches the settings, the session's launch, the w
 4. Each seat runs on its own agent, also in a mix:
    1. A Claude lead whose builder seat is Codex starts that builder with `lem seat run` in the task's worktree.
    2. A Codex lead whose builder seat is Claude starts a Claude builder that keeps the developer's `CLAUDE.md`, skills, plugins and hooks: no builder starts with `--safe-mode`.
-5. A Codex builder commits in its own worktree by itself, through a write profile over that worktree and the shared `.git/` folders it needs, and writes no file of the main checkout or of another task's worktree. In the trial, the builder of `report-dates-stay-whole` runs `git commit` in `.lem/worktrees/report-dates-stay-whole`, the commit is on `feat/report-dates-stay-whole`, and its write to `README.md` of the main checkout is refused.
+5. A Codex builder commits in its own worktree by itself, through a write profile over that worktree and the shared `.git/` folders it needs, and writes no file of the main checkout or of another task's worktree. In the trial, the builder of `report-dates-stay-whole` runs `git commit` in `.lem/worktrees/report-dates-stay-whole`, the commit is on that task's branch (`fix/report-dates-stay-whole`, since its shape's type was `fix`), and its write to `README.md` of the main checkout is refused.
 6. When Codex is the main agent, Lem's messages (for example, "task merged") reach Codex through a separate channel, and Lem never types text into the box where I type.
 7. Lem records only the words that I type into a Codex session as my corrections, never the messages that Lem itself sends there.
 8. A Mac with only Codex runs Lem: with no `claude` program and every seat on Codex, `lem doctor` shows no missing Claude Code row, and a task goes from `/lem new` to its pull request. On the same Mac with no seat named, Lem picks no agent by itself: `lem doctor` says that the default seats name Claude Code, which is missing, and that the fix is a Codex seat in the settings.
@@ -312,7 +312,7 @@ rules in `agents/lem-writer.md`. No builder runs the whole suite.
      not shown until every pane passes.
    - Run a fast-track task and the standard-track task `report-dates-stay-whole` in agterm, each
      to a green pull request. Record in the report, from the task's own records: the session's
-     launch line, the builder's commit on `feat/report-dates-stay-whole` and the refused write to
+     launch line, the builder's commit on the task's branch and the refused write to
      `README.md`, a Lem line that reached the Codex lead with no typing, and that the correction
      queue holds none of Lem's lines.
    - The corrections are read in one live Codex lead, with the machine's `collect = true` and the
