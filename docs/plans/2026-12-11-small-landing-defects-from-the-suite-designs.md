@@ -11,24 +11,35 @@ Size: full, because the request holds seven defects in five parts of Lem: the op
    2. He asks Lem for the task `report-dates`.
    3. `lem task open` stops with exit 1, the code `branch-taken` and the name `fix/report-dates`.
    4. No task `report-dates` is written, and `fix/report-dates` still points at his second commit.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_taken_branch.py::test_a_local_branch_no_task_holds_refuses_the_open_and_keeps_its_commits` in `tests/unit/task/test_taken_branch.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_taken_branch.py::test_the_cut_of_a_task_with_no_branch_on_record_refuses_a_local_head` in `tests/unit/task/test_taken_branch.py`
 2. When the open task `gift-note` already uses the branch `feat/gift-note`, `lem task open gift-note-twice --branch feat/gift-note` stops with exit 1, the code `branch-taken` and the words "gift-note holds feat/gift-note", also when origin has `feat/gift-note`; it writes no new task, never says that no task here holds the branch, and no later step shows a raw git error.
    1. The open task `gift-note` uses the branch `feat/gift-note`, and origin has that branch.
    2. `lem task open gift-note-twice --branch feat/gift-note` runs.
    3. It stops with exit 1 and the code `branch-taken`, and its reason names `gift-note`.
    4. No task `gift-note-twice` is written.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_taken_branch.py::test_a_branch_an_open_task_holds_is_refused_with_the_task_named` in `tests/unit/task/test_taken_branch.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_taken_branch.py::test_a_task_with_no_branch_yet_holds_the_branch_of_its_type_only` in `tests/unit/task/test_taken_branch.py`
 3. When the checks passed on the tip `abc123` and a new run of `lem criteria red`, the run that tests each criterion on the branch and on the base, then has criterion 2's test fail on the branch of that same tip, the pull request is no longer green, and its reason names criterion 2 and its test.
    1. The checks pass on the tip `abc123`, and the pull request is green.
    2. A new run of `lem criteria red` on the same tip has criterion 2's test fail on the branch.
    3. The pull request is not green, and its reason names criterion 2 and its test.
    4. A later run of `lem criteria red` on which that test passes on the branch, and a review that accepts it, make the pull request green again.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_failed_proof_run.py::test_a_failed_run_on_the_checked_tip_makes_the_checks_due_and_names_criterion_2` in `tests/unit/landing/test_failed_proof_run.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_failed_proof_run.py::test_an_open_pull_request_gets_a_new_round_when_a_run_fails_on_its_tip` in `tests/unit/landing/test_failed_proof_run.py`
 4. The same persona's vote in the same model family counts once: `lem decisions log --chose A` with `--vote "Ania, opus=A"` given twice holds one vote, so the personas do not settle the decision and the ladder goes on; `--vote "Ania, opus=A" --vote "Ania, sol=A"` is one persona in two model families, two votes, and settles it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/criteria/test_persona_votes.py::test_one_persona_in_one_family_typed_three_ways_is_one_vote` in `tests/unit/criteria/test_persona_votes.py`
 5. `lem corrections worker`, the background job that Lem's correction hook starts after a message the owner types, never starts the board's server: with no server running, after the owner ended it, a run of `lem corrections worker` leaves no server running, and the next `lem task list` still starts it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/test_look.py::test_the_corrections_worker_starts_no_server_and_a_task_list_starts_it_once` in `tests/unit/board/test_look.py`
 6. While another approved task holds the front of the merge line, the one approved task that merges next, `lem land next` of an approved task gives the step `wait` and names that task: the owner approved `review-rounds` and then `wemake-limits`, and while `review-rounds` runs its checks again on the moved base, `lem land next wemake-limits` says "review-rounds holds the front of the merge line", never that the board's server merges it now.
    1. The owner approved `review-rounds`, then `wemake-limits`.
    2. Origin's base moved, and `review-rounds` runs its checks again on it, so it holds the front of the merge line.
    3. `lem land next wemake-limits` gives the step `wait` and names `review-rounds`.
    4. When `review-rounds` has merged or left the front, `lem land next wemake-limits` says that the board's server merges it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_wait.py::test_the_merge_agents_merge_waits_behind_the_task_at_the_front` in `tests/unit/landing/test_front_wait.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_front_wait.py::test_the_owners_standing_merge_waits_behind_the_task_at_the_front` in `tests/unit/landing/test_front_wait.py`
 7. The docstring of `tests/unit/guides/test_wemake_limits.py` says that 15 members and 20 imports are the pick of the maintaining session, the agent session that maintains Lem: the owner's ruling took away wemake's limits of 7 members and 12 imports, and named no new numbers.
+   - no test: the criterion is the words of one docstring, which the review reads; no test can fail on its words on the base (the plan talk's question 10)
 
 ## Tasks
 
