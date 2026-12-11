@@ -3,20 +3,44 @@ reach-held-in-code.md`, task 3; criteria 7 and 8): his decision on breaker 1 end
 with his words typed after it, and the decision keeps his whole message, which the pull
 request's list of decisions shows; his yes to the criteria counts only when Lem asked him and
 he typed it after the ask, and with no ask put it is refused whatever proof it gives. Red until
-task 3 is built: `--typed` on these two commands is a flag the change adds."""
+task 3 is built: `--typed` on these two commands is a flag the change adds.
 
+Criterion 9 (decision 42, job 3d of task 3): his decision of the talk with no breaker takes his
+reply to the task's ask that Lem sent to the Inbox, which picks `--chose`, and no reply on
+another task's ask or on another message of the thread; and the line Lem prints for his own
+words on a page that `lem ask page` read is one the branch takes, with the page as the proof."""
+
+import shlex
 from typing import TYPE_CHECKING
 
+from lem.app.asks import explained, put, recorded
 from lem.model.landing import merge_decided
+from lem.ports.plannotator_inbox import Message
+from lem.ports.plannotator_pages import Annotated
+from lem.ports.plannotator_threads import ThreadAnswer
 from lem.records.decisions import Taken
 from lem.records.holds import BreakerHold
-from unit.asks import world
-from unit.owner.word_world import AFTER, BEFORE, SLUG, WHAT, criteria_wait, stopped
+from unit.asks import pages, world
+from unit.asks.test_moved_ask import CELL, FORM
+from unit.landing.test_owner_word_proof import QUESTION as MERGE_QUESTION
+from unit.owner.word_world import (
+    AFTER,
+    BEFORE,
+    SLUG,
+    WHAT,
+    Shaped,
+    criteria_wait,
+    launched,
+    shaped,
+    stopped,
+)
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     import pytest
+
+    from lem.records.asks import Receipt
 
 
 def test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_decision(
@@ -69,3 +93,94 @@ def test_criterion_8_his_yes_counts_only_after_lem_asked_him(
     assert said["ok"] is True, said
     (approval,) = made.record().task.criteria.approvals
     assert approval.by == "owner"
+
+
+OTHER = "invoice-dates"
+
+
+def inbox_asked(made: Shaped, slug: str) -> Receipt:
+    """Lem's ask of one question, Yes or No, sent to the Inbox thread of the task `slug`, whose
+    questions go to the Inbox: the Inbox's receipt of it."""
+    world.inbox_task(made.checkout, slug)
+    path = world.ask_file(made.checkout.parent / slug, world.LINE_ASK)
+    asked = recorded.Asked(
+        path=path, replaces=None, claude=world.SESSION, explainer=explained.NONE
+    )
+    put.put(made.checkout, slug, asked, made.inbox)
+    receipt = world.read(made.checkout, slug).task.asks[-1].receipt
+    assert receipt is not None
+    return receipt
+
+
+def picked(made: Shaped, message: str, thread: str, label: str) -> str:
+    """The owner's reply in `thread` that sends his pick `label` on the first question of
+    Lem's message `message`: its id."""
+    answer = ThreadAnswer(selected=(label,))
+    return made.inbox.owner_answers(thread, {f"{message}/q-1": answer}, label)
+
+
+def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = shaped(tmp_path, monkeypatch)
+    ours = inbox_asked(made, SLUG)
+    theirs = inbox_asked(made, OTHER)
+    launched(made)
+    merge = made.inbox.send(
+        Message(thread=SLUG, body=MERGE_QUESTION, idempotency_key=f"lem-{SLUG}-merge")
+    )
+    refused = (
+        picked(made, theirs.message_id, theirs.thread_id, "Yes"),
+        picked(made, merge.message_id, merge.thread_id, "Yes"),
+    )
+    reply = picked(made, ours.message_id, ours.thread_id, "Yes")
+    log = (
+        *("decisions", "log", SLUG, "--by", "owner", "--what", "the empty cell"),
+        *("--chose", "Yes", "--why", "his answer in the Inbox"),
+    )
+    for other in refused:
+        said = made.run(capsys, *log, "--reply", other)
+        assert (said["code"], said["ok"]) == (1, False), said
+    assert not [one for one in made.record().task.decisions if isinstance(one, Taken)]
+    said = made.run(capsys, *log, "--reply", reply)
+    assert said["ok"] is True, said
+    (taken,) = [one for one in made.record().task.decisions if isinstance(one, Taken)]
+    assert taken.proof is not None
+    assert (taken.by, taken.chose, taken.proof.source, taken.proof.reply) == (
+        "owner",
+        "Yes",
+        "reply",
+        reply,
+    )
+
+
+HIS_WORDS = "only when the note is empty"
+
+
+def test_criterion_9_lems_line_for_his_own_words_on_a_page_takes_them(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = shaped(tmp_path, monkeypatch)
+    world.task(made.checkout)
+    launched(made)
+    fake = pages.pages()
+    mac = pages.mac_of(fake, pages.tree(), tmp_path)
+    world.put_ask(
+        made.checkout, fake, world.ask_file(tmp_path / "drafts", world.TWO_ASK)
+    )
+    ask = world.ask_of(made.checkout)
+    fake.annotate_ends["page"] = Annotated(
+        feedback=world.feedback(
+            world.answer(1, FORM, "Answer: A (your recommendation)"),
+            world.answer(2, CELL, f"Answer: Other: {HIS_WORDS}"),
+        )
+    )
+    paged = pages.shown(made.checkout, ask.id, mac)
+    assert paged.took is not None
+    (told,) = paged.took.unread
+    line = told[told.index("lem ask took") :]
+    said = made.run(capsys, *shlex.split(line)[1:])
+    assert said["ok"] is True, (line, said)
+    answer = world.ask_of(made.checkout).questions[1].answer
+    assert answer is not None
+    assert answer.words == HIS_WORDS
