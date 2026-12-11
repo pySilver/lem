@@ -8,8 +8,11 @@ through. The cases of git's `rebase.updateRefs` are on real git
 (`tests/contract/test_update_refs.py`); a fault of the guard is `tests/hooks/test_reach_faults.py`.
 """
 
+import json
+import sys
 from typing import TYPE_CHECKING
 
+from lem.hooks import main
 from unit.hooks.reach_world import (
     BUILDER,
     OTHER,
@@ -18,6 +21,7 @@ from unit.hooks.reach_world import (
     bash,
     decision,
     edit,
+    pre_tool_use,
     reason,
     session,
 )
@@ -179,9 +183,13 @@ def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_re
         (f"git -C {tree} switch fix/gift-note", main_checkout),
         (f"git -C {tree} switch --detach HEAD", main_checkout),
     )
+    event = tmp_path / "call.json"
     for command, cwd in passed:
-        shown = answered(monkeypatch, made, bash(command, cwd, BUILDER))
-        assert decision(shown) != "deny", (command, cwd, shown)
+        event.write_text(json.dumps(bash(command, cwd, BUILDER)))
+        with event.open() as stdin:
+            monkeypatch.setattr(sys, "stdin", stdin)
+            shown = main.run(pre_tool_use(), made.environ())
+        assert shown == "{}", (command, cwd, shown)
 
 
 def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
