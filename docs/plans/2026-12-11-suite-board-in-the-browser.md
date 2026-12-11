@@ -18,6 +18,16 @@ red runs as its proof, as the parts `suite-merge`, `suite-task-record` and
 A red run is a temporary edit of the one place that holds the screen's rule (a template's
 attribute or loop, a view's list, a line of the page's script), one run of the one test by its
 node id (`FILE::TEST`), and `git -C WORKTREE checkout -- FILE` after it. No such edit is committed.
+The tester makes the red runs, as the proof its rule 1 asks of each test ("Your report says, for
+each test, why it fails on the base"), which a test of behavior the base has can give only so: a
+red run is a probe of its own test, and it leaves no change of the application, which is what the
+tester's "You change no file of the application" guards. Before its report `git -C WORKTREE status
+--short` shows no file of the application (rule 10 of the builder's standing rules, which the
+tester takes). A rule of the page's script is edited where Chromium reads it: the served bundle
+`skills/lem/assets/vendor/board-app.js` (`src/lem/board/pages/assets.py`, `FILES`), never
+`tools/board-kit/` alone, whose edit reaches no page until a build; the red run names the bundle's
+text it changed (for BR7, the silence limit `zc=25e3`, `SILENCE_MS` of
+`tools/board-kit/controllers/stream.js`).
 The tester's report gives, for each screen, the place it broke, the node id, pytest's `FAILED`
 line for that node and its `E` line. A screen whose test holds two rules (BR2, BR7, BR10) gets one
 red run for each rule. A run of a whole file is no proof: one edit can turn another case red.
