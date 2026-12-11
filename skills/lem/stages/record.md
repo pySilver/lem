@@ -84,6 +84,9 @@ For example: `lem task repair export-notes --file TASK_DIR/repair.json --why "th
 the criteria" --blocked "the approval of the criteria, the decisions and the journal are gone; the
 criteria's text is rebuilt from the plan: the owner approves it again, or drops the task"`.
 
+A task that ended (dropped, landed or answered) takes the repair too, and stays as it ended: it
+takes no block, since it waits for nothing. Say the repair's line, and stop.
+
 The task is then `blocked`, and "Waits for you" shows it with the fix "the owner confirms or helps
 in the task's session, or drops it". Every move but a drop is refused (`repair-blocked`) until his
 go on. Mark this session as waiting for him (`mark-waiting`), then say the block's line, the last

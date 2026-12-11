@@ -9,18 +9,24 @@ task, release or revision, and a repaired record that does not read or that name
 (`repair_reads.py`, `repair_file.py`). Each refusal writes nothing. Then the old body stays beside
 the record as `task.json.unread-REVISION`, which git ignores with the rest of the state folder,
 and the repaired record is written at the next revision with the repair's decision by `lem`, and
-with `--blocked` the block only the owner's go on lifts (`model/task/repairs.py`).
+with `--blocked` the block only the owner's go on lifts (`model/task/repairs.py`); a task that
+ended keeps its status and takes no block.
 """
 
 from functools import partial
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from lem.app.decisions import writing
 from lem.app.tasks import repair_file, repair_reads
 from lem.kernel import clock, files, locks, release
+from lem.model.decisions import book
 from lem.model.task import repairs
 from lem.records.base import Frozen
 from lem.store import guard, places, tasks
+
+if TYPE_CHECKING:
+    from lem.records.record import Record
 
 
 class Repaired(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -54,13 +60,21 @@ def held(state: Path, slug: str, given: Given, asked: repairs.Asked) -> Repaired
     kept = kept_path(ready.path, ready.shown.revision)
     files.write_whole(kept, ready.body)
     written = tasks.update_held(ready.path.parent, ready.record, lambda _: made)
+    return repaired_of(written, str(kept), given.blocked)
+
+
+def repaired_of(written: Record, kept: str, blocked: str | None) -> Repaired:
+    """What the repair wrote; a task that ended takes no block."""
+    slug = written.task.slug
+    status = written.task.status
+    waits = None if status in book.ENDED else blocked
     return Repaired(
         task=slug,
         revision=written.revision,
-        kept=str(kept),
+        kept=kept,
         decision=len(written.task.decisions),
-        blocked=given.blocked,
-        says=said_of(slug, written.revision, given.blocked),
+        blocked=waits,
+        says=said_of(slug, written.revision, waits, status),
     )
 
 
@@ -69,8 +83,10 @@ def kept_path(path: Path, revision: int) -> Path:
     return path.with_name(f"{tasks.RECORD}.unread-{revision}")
 
 
-def said_of(slug: str, revision: int, blocked: str | None) -> str:
-    """The line of a repair: the task goes on, or waits for the owner."""
+def said_of(slug: str, revision: int, blocked: str | None, status: str) -> str:
+    """The line of a repair: the task goes on, waits for the owner, or stays as it ended."""
+    if status in book.ENDED:
+        return f"the record of {slug} is repaired at revision {revision}; it stays {status}"
     if blocked is None:
         return (
             f"the record of {slug} is repaired at revision {revision}: the task goes on"

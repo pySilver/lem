@@ -132,6 +132,28 @@ def test_the_repair_writes_the_next_revision_and_keeps_the_old_body(
     assert all(value in decision["chose"] for value in ("/landing/pushed", SHORT, FULL))
 
 
+def test_a_dropped_task_takes_the_repair_and_stays_dropped(tmp_path: Path) -> None:
+    """Review 1, must-fix 2: the refusal names the repair for an ended task too, so the repair
+    writes its decision there, keeps the task dropped, and holds no block."""
+    where = workspace(tmp_path / "shop")
+    body = stored(where)
+    body["task"]["status"] = "dropped"
+    body["landing"]["pushed"] = SHORT
+    written(where, body)
+    asked = repair_file(where)
+    line = ("--blocked", LOST)
+    ran = lem(
+        "task", "repair", SLUG, "--file", asked, "--why", WHY, *line, cwd=where.checkout
+    )
+    done = result(ran)
+    assert (done["revision"], done["blocked"]) == (8, None)
+    after = read(where, SLUG)
+    assert (after.task.status, after.task.hold) == ("dropped", None)
+    decision = after.task.decisions[-1]
+    assert isinstance(decision, Taken)
+    assert (decision.by, decision.why) == ("lem", WHY)
+
+
 def refused_code(where: places.Workspace, given: repair.Given) -> str:
     """The code of the repair's refusal."""
     with pytest.raises(Refusal) as refused:

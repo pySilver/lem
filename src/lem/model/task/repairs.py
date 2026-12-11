@@ -10,7 +10,10 @@ waits for the owner (`app/tasks/repair_file.py`).
 The repair is a decision `Taken` by `lem`, not an unsettled pick of the lead: the pull request
 lists it as Lem's, with what it changed and why. A repair that lost a part of the record holds
 the task `Blocked` with the mark `repaired`, which only the owner's go on lifts
-(`model/task/table.py`, `held_refusal`), and a drop ends.
+(`model/task/table.py`, `held_refusal`), and a drop ends. A task that ended (dropped, landed or
+answered) takes the repair and its decision too, since a step that needs every record refuses
+while one does not read (`store/tasks.py`, `every`); it waits for nothing, so it keeps its status
+and its hold, and takes no block: the repair's why names what is lost.
 """
 
 from typing import TYPE_CHECKING
@@ -59,7 +62,7 @@ class Repair(Frozen, frozen=True, kw_only=True):
 
 def repaired(record: Record, *, repair: Repair, now: Moment) -> Record:
     """The repaired record with the repair's decision by `lem`, and with a block's line the
-    block that waits for the owner's go on."""
+    block that waits for the owner's go on, but on a task that ended."""
     task = record.task
     decision = Taken(
         id=len(task.decisions) + 1,
@@ -69,8 +72,10 @@ def repaired(record: Record, *, repair: Repair, now: Moment) -> Record:
         why=repair.why,
         by="lem",
     )
-    record = book.added(record, decision, now)
-    return record if repair.blocked is None else blocked(record, repair.blocked, now)
+    record = book.appended(record, decision, now)
+    if repair.blocked is None or task.status in book.ENDED:
+        return record
+    return blocked(record, repair.blocked, now)
 
 
 def blocked(record: Record, line: str, now: Moment) -> Record:
