@@ -87,7 +87,15 @@ with each of its lines and that one. Your report says the same. A task he named 
      is `Size: full`, with the reason after `because`, also for a plan of one criterion: a plan
      never puts a task on the fast track. One plain change with nothing careful takes the fast track, which
      has one builder and no plan (`stages/new.md`, "The fast track"). When the code shows you that it is one, still write the plan,
-     and say in the report that the fast track would have fit, for Lem's next call of a track;
+     and say in the report that the fast track would have fit, for Lem's next call of a track.
+     A large request (two or more outcomes, each one pull request a reviewer reads in one
+     sitting) gets its criteria in groups, as "The criteria in groups" of `stages/feature.md`
+     says, so that the page that waits for his yes opens with Lem's proposal. Write them with
+     their headings into `criteria.md` in the task directory, with no test line. After the
+     approval (his yes, `--read` or `--alone` below), with no "One pull request" of his on
+     record and no `plan_only` (step 2), commit no plan: remove the plan file you began, and run
+     "The split" of `stages/feature.md` with that file, whose tick puts Lem's comment of the
+     parts on a ticket;
    - then the personas read the criteria you wrote. Here
      the read always runs, as the only approval of this path: its skip, when each criterion
      names only the developer, belongs to an interview (`stages/interview.md`, step 5), and the
@@ -151,9 +159,9 @@ with each of its lines and that one. Your report says the same. A task he named 
    - `## How it holds the load`, when `load` in `lem criteria approved SLUG` gives numbers: a
      short paragraph of how the plan holds them at that size. The load stays in his approval:
      `lem criteria record` refuses a plan with a `## The load` part;
-   - `## Tasks`: a numbered list of one to seven tasks, each an outcome a reviewer can check
-     alone and one builder can finish in a context of its own, with the criteria it serves and
-     the files it expects to touch. The landing counts the numbered lines under that heading:
+   - `## Tasks`: a numbered list of one to seven tasks, or more only as step 2 says, each an
+     outcome a reviewer can check alone and one builder can finish in a context of its own, with
+     the criteria it serves and the files it expects to touch. The landing counts the numbered lines under that heading:
      a plan of more than three is large, gets a plan talk before any code (step 4) and a review
      round at the least, and a plan with no such list is refused there. Mark each code task
      "tests first" or "tests after", with its reason in one line: tests first when its criteria's
@@ -204,8 +212,18 @@ with each of its lines and that one. Your report says the same. A task he named 
    the full review. Put the reason in the report. Yours is not the last look: the agent
    that reviews the diff before the pull request reads the change against the same topics, and
    a careful call of its own makes the request careful whatever the plan said.
-   An outcome that needs more than seven tasks is two asks: say so in the report, and plan the
-   first.
+   A plan that needs more than seven tasks becomes parts that you make before its commit, with no
+   new question to him ("The lead's split" of `stages/feature.md`), when the split can run: his
+   approved criteria hold two or more outcomes that two parts can hold, the task is no part, and
+   his "One pull request" is not on record (`lem decisions list SLUG`, `directions.md`). When it
+   cannot (one criterion that needs every task, a part of a feature, or his "One pull
+   request"), `## Tasks` holds every task the plan needs, past seven. Log why in one line, which
+   the first lines of the pull request show, `lem decisions log SLUG --by lead --what "the
+   split" --chose "one pull request" --why "WHY"`, and say it in the report; after his "One pull
+   request" his own decision is that line, and you log none. A task whose record holds
+   `plan_only`, with criteria in groups or a plan past seven tasks that the split can take,
+   splits at his Build and not before: its plan is one plan of the whole, whose `## Tasks` names
+   each part with its criteria, one task for each part (step 3).
 
    Commit the plan with its careful call and its task list. Then record it before the talk or
    the build:
@@ -258,7 +276,10 @@ with each of its lines and that one. Your report says the same. A task he named 
    Then wait in this session for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
    "go") takes "His word to build" of `stages/start.md`, his drop `/lem drop SLUG`; each ends the
-   wait.
+   wait. For a plan of the whole (step 2), his build runs the split in the place of the build:
+   after `lem task build SLUG`, "The split" of `stages/feature.md` with his grouped criteria, or
+   "The lead's split" with the groups of the plan's parts, and the fix of its refusal takes the
+   plan's commits onto `feature/SLUG`. No part stops at a plan of its own.
 4. **A careful or large plan gets a plan talk before any code**, in a pair you open under this
    session: its agent, the plan's defender (`prompts/defender.md`), holds the talk with the
    reviewer in its other pane by `stages/talk.md`, and writes its record into the plan as `##
