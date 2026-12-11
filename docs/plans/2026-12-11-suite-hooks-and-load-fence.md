@@ -199,7 +199,7 @@ any other.
    report names it under what is not verified.
 4. The rows C152 and C157 take no case of 3c6f30c58: the candidate's cases check again what
    the kept tests check. Each row gets the one case the kept tests lack instead (the limit's
-   boundary of C152, task 4).
+   boundary of C152, task 4; the wiring of `serve.answer` of C157, task 2).
 
 ## What it will not verify
 
