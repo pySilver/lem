@@ -569,14 +569,19 @@ def owner_pane(world: World) -> Pane:
     return pane
 
 
+def checkout_now(world: World) -> tuple[str, str]:
+    """The main checkout's HEAD and its status."""
+    return (
+        run_git(world.checkout, "rev-parse", "HEAD"),
+        run_git(world.checkout, "status", "--porcelain"),
+    )
+
+
 def kept_his(world: World, owner: Pane, checkout: tuple[str, str]) -> None:
     """At the proposal (C072): the main checkout's HEAD and status are as they were before
     the open, origin has the base and the task's branch only, and the owner's session is
     still the selected one, with no select call of Lem's."""
-    assert (
-        run_git(world.checkout, "rev-parse", "HEAD"),
-        run_git(world.checkout, "status", "--porcelain"),
-    ) == checkout, "the main checkout moved"
+    assert checkout_now(world) == checkout, "the main checkout moved"
     refs = run_git(
         world.repo.origin, "for-each-ref", "--format=%(refname)", "refs/heads"
     )
@@ -591,10 +596,7 @@ def test_a_fast_track_task_lands_and_each_step_is_the_due_one(
     world = made(tmp_path, monkeypatch)
     wip, wip_commit = owner_worktree(world)
     owner = owner_pane(world)
-    checkout = (
-        run_git(world.checkout, "rev-parse", "HEAD"),
-        run_git(world.checkout, "status", "--porcelain"),
-    )
+    checkout = checkout_now(world)
     notes = ""
     for verb, step in JOURNEY:
         if verb is not None or world.task_folder.is_dir():

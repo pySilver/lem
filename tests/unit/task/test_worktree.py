@@ -54,6 +54,14 @@ def held_there(repo: RealRepo, where: Workspace, path: Path) -> tuple[object, ..
     )
 
 
+def status_and_refs(checkout: Path) -> tuple[str, str]:
+    """The status and the refs of `checkout`."""
+    return (
+        run_git(checkout, "status", "--porcelain"),
+        run_git(checkout, "show-ref"),
+    )
+
+
 @pytest.mark.parametrize(
     ("there", "asked", "code"),
     [
@@ -95,17 +103,11 @@ def test_a_worktree_asked_for_another_checkout_is_refused_and_touches_neither(
     repo, where = started(tmp_path)
     path = where.lem / "worktrees" / SLUG
     before = held_there(repo, where, path)
-    theirs = (
-        run_git(repo.teammate, "status", "--porcelain"),
-        run_git(repo.teammate, "show-ref"),
-    )
+    theirs = status_and_refs(repo.teammate)
     found = outcome(where, (None, repo.teammate))
     assert (found, held_there(repo, where, path)) == ("checkout", before)
     assert not path.exists()
-    assert (
-        run_git(repo.teammate, "status", "--porcelain"),
-        run_git(repo.teammate, "show-ref"),
-    ) == theirs
+    assert status_and_refs(repo.teammate) == theirs
 
 
 def test_a_fresh_worktree_is_cut_on_the_tasks_branch_from_origins_base_after_a_fetch(
