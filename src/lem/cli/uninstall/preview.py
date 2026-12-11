@@ -6,8 +6,8 @@ It names each of the owner's settings files in Lem's home folder, `settings.toml
 link: `shutil.rmtree` unlinks a link and does not follow it. The file a link points to, found as
 Lem's whole writes find it (`os.path.realpath` with `ALLOW_MISSING`), stays when it lies outside
 every folder the run removes; inside one of them, the list says it goes with that folder, and
-inside a repository's `.lem/state/` or `.lem/worktrees/`, that it stays with `yes` and goes with
-`all`.
+inside the `.lem/state/` or `.lem/worktrees/` of a repository with no open task, that it stays
+with `yes` and goes with `all`.
 """
 
 import os
