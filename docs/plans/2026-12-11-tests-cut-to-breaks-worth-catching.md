@@ -340,7 +340,7 @@ The list, as the reviewer numbered it:
    reviewer held it: `agents/lem-builder.md` gives a plan section's tests to the tester, and only
    the landing's jobs of rule 3 edit a test; a brief adds no eighth job. The defender had no
    refutation. Kept: the job on the tests by the brief's line (`## Tasks`, first paragraph).
-   Reversed: the work goes to an agent whose job edits tests. `stages/plan.md`, step 5, takes it.
+   Reversed: the work goes to an agent whose job edits tests. Decided by the gate on the ruling "On the standard track a tester, `lem-tester`, writes the tests, and a builder writes code only": the reversed one, the tester's run 2 (decision 15 of `lem decisions list`).
 3. **A file one folder imports from another, or code reads by its path.** Settled at the cause
    (7f0ef9060): decision 3 changed, and such a file is task 7's, listed in `shared.tsv` by task 1.
    Its hold (a picture `tests/fixtures/board/beside.py::lay` reads by a built path) was refuted:
@@ -352,7 +352,7 @@ The list, as the reviewer numbered it:
    Chromium (`tests/browser/conftest.py::window`) and a collection problem has no failed node
    (`tests/conftest.py::Lines`), and neither is a failure of the break. The defender had no
    refutation. Kept: the base run as written. Reversed: the base is run clean first, and only a
-   node that passes clean and fails with the break counts. `stages/plan.md`, step 5, takes it.
+   node that passes clean and fails with the break counts. Decided by the gate, checkable: the reversed one (decision 14).
 5. **Topic 12's parts in the plugin's files.** Settled at the cause (94d7c90c9): the lens's
    places hold `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and
    `hooks/hooks.json`, and `breaks.md` names those breaks apart. The reviewer added that
@@ -376,7 +376,7 @@ The list, as the reviewer numbered it:
     `survived` and `no tests` apart. The reviewer held it: the plan says "no kept test reaches",
     and mutmut's `no tests` means no test of the run's selection (`pyproject.toml`,
     `[tool.mutmut]`). The defender had no refutation. Kept: the plan's words. Reversed: the words
-    of mutmut's selection. `stages/plan.md`, step 5, takes it.
+    of mutmut's selection. Decided by the gate, checkable: the reversed one (decision 13).
 11. **How the evidence reaches the pull request.** A design choice. Repaired once (11481b39d):
     the lead's `report.md` carries the record, the measures, the breaks, the mutants and the
     cleanup of card O15a. The reviewer held it, a layer over `stages/land.md`, step 6: the plan
@@ -384,7 +384,7 @@ The list, as the reviewer numbered it:
     `notes.md` takes. The defender refuted three of the four routes (`pr_criteria.full`,
     `## Worth a look`, `## Not done`) and not the fourth. Kept: the report's parts as written.
     Reversed: the breaks and the measures under a heading of `notes.md`. `stages/plan.md`,
-    step 5, takes it.
+    step 5: decided by the gate, checkable, the reversed one, under the report's "the tests" (decision 12).
 
 Mechanisms a repair added, each with the decision it sits on and the reviewer's word:
 `shared.tsv` (decision 3, changed: at the cause); the run of a break on the base's tests
