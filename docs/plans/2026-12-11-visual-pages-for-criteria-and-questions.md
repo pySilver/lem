@@ -73,6 +73,42 @@ flowchart TD
    - `skills/lem-interview-me/SKILL.md`, only where it says how a question is written for the owner and that contradicts the new form.
 5. **The documentation of the pages.** The writer. `docs/when-lem-needs-you.md` says the criteria's page is one review of the explainer and the criteria, with one Approve, and that a page of questions holds, for each choice, its context, a story in steps, each option's pros and cons and Lem's pick; `docs/phone.md` and `docs/board.md` only where they say what the criteria's page shows. No page says what the change was.
 
+## Plan talk
+
+Who argued the plan:
+
+- Reviewer: Codex, `gpt-6.2-sol` at `high`, as its pane's status line showed it ("GPT 6.2 Sol high"), the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`. One reviewer sat, with no stand-in. Another family than the defender's.
+- Defender: Claude Code, Opus 5.5 at `high`, as its pane's status line showed it.
+
+Seven turns (`talk-turns.md` in the task directory), within the bound of 4 × 8 + 2 = 34.
+
+The list, numbered as the reviewer gave it:
+
+1. **What proves that Approve alone records his yes to the shown bytes?** Settled: task 1 adds the case of an Approve with no pick and no note; the reader takes Plannotator's own lines out of a faulted export before `model/asks/criteria_rule.py`, `reading`; the test checks the mark that `app/asks/criteria_took.py`, `yes_taken`, records. Commit bd56e48ae. Settled by the two, not checked by the review.
+2. **What binds a No with a note to the mark of its own page?** Settled, at the cause: a persona's rewrite keeps the wait's id (`model/criteria/rewrite_taken.py`, `moved`), so the conditional read of `wait_id` was replaced by read O7a itself: the No carries `--shown` from `READ` and `no_taken`, checked by `app/criteria/stopped.py`, `unchanged_since`, as the yes is. Commit 27ebd98a4. Settled by the two, not checked by the review.
+3. **What proves that an old ask keeps its answer across a session's hand-over?** Settled by refutation: the race of a decided page whose `lem ask page` ended before it wrote the end is the same with one document and in one release (`app/asks/page_start.py`, its docstring and `none_runs`); the plan changes no path of a page's end, wait or open; an old interview shows only its open blocks (`model/asks/page_text.py`, `shown`). Settled by the two, not checked by the review.
+4. **Which asks get a second document?** Settled, at the cause: only the criteria's ask (its `criteria` wait set); an interview ask of Lem 0.4.28 with a named explainer opens one document (`app/asks/page.py`, `page`). Commit af8dea753. Settled by the two, not checked by the review.
+5. **Where does the size limit of an explainer apply?** A design choice. Repaired once (commit e2eb6d0de): the limit sits in `app/tasks/explainers.py`, `placed`, for the kind `criteria` on its final bytes, never in `explainer_draft.folded`, which the pull request's explainer shares; and the open refuses an explainer on record past the limit as it refuses a missing one. It held: the open's refusal stops an old criteria ask of Lem 0.4.29 that criterion 10 says still opens (`model/asks/criteria_text.py`, `kept_with`, withdraws the old ask when a new one is put). The defender's refutation: no criteria explainer on this Mac is near the limit (11 of them, the largest 19,494 bytes, against the 2 MiB of card O12; a find over `~/Projects/GitHub`, 2026-12-11), and for such a file the two-document open fails with or without the check. The reviewer kept it as a design choice: the two-document form adds the size dependency, since Lem 0.4.29 gave Plannotator only the Markdown (`adapters/plannotator_page.py`, `arguments`). Positions: the open refuses an old over-limit explainer and the session makes it again (the plan, read O12a), against the open of one document with the link of today for an old ask over the limit. It went to step 5 of the plan stage: see the decision below.
+6. **Which choice syntax keeps an option's label and its trade-offs intact in the Inbox?** Open. Its syntax was repaired and closed at the cause (commit 1d2559793): an option with `Pros:` and `Cons:` is a `- [ ]` choice, which the card shows as a Trade-offs table under Why, and a plain bullet that carries them is refused (`plannotator inbox --help`, "Trade-offs and prototypes", 0.29.29). What the owner sees is not the two agents' to settle: whether the folded Trade-offs table shows him enough, against the pros and cons written in the option's own line on the card. It went to step 5 of the plan stage: see the decision below.
+7. **Which stage texts keep the writers in step with the new check?** Settled: task 4 gives the form to the three blocks of the first interview page (`skills/lem/stages/interview.md`, step 2) and to "Past his yes" (`skills/lem/harness/claude-code/ask-owner.md`), whose own parts check stays. Commit e903b20d1. Settled by the two, not checked by the review.
+8. **Which part owns a chart before question 1, and the text after the last block?** A design choice. Repaired once (commit 36f57b5c6): the page's end counts to the frame with its head, 100 words together, so that three questions hold 460 as criterion 8 says, and the count runs on the text as stored, after the `Explainer:` line and after `lifted`. It held, and the defender gave no refutation: the frame takes all text before the first block, while decision 4 gives the chart just above a block to its question, so a chart just above question 1 belongs to both. Positions: the frame owns everything before block 1 (task 3 as it reads), against the chart just above block 1 counting to question 1 (decision 4 as it reads). It went to step 5 of the plan stage: see the decision below.
+
+Mechanisms that repairs added:
+
+- Question 2: `--shown` on `lem criteria change --typed --question`, checked as the yes's mark is. It sits on Lem's read O7a, which the owner approved (`cards.md`, obstacle 7); the reviewer: closed, at the cause.
+- Question 5: the size check of a criteria explainer at its placing and at its open, only when task 1 measures a limit. It sits on Lem's read O12a, which the owner approved (`cards.md`, obstacle 12), and on the open's refusal of criterion 3; the reviewer: held, at the cause, then a design choice.
+- Question 6: the refusal of a plain bullet that carries `Pros:` or `Cons:`. It sits on decision 5 and on Plannotator's help; the reviewer: closed, at the cause.
+
+No question was raised after the first turn. No addition was refused as unpriced.
+
+What changed in the plan, by question and by task:
+
+- Task 1: case (a) of the probe and the reader of an Approve with no pick (question 1); the No's mark, with `app/asks/criteria_read.py`, `app/asks/criteria_took.py` and `cli/criteria/change.py` among its files (question 2).
+- Task 2: only the criteria's ask opens two documents (question 4); the size limit at the placing of a criteria explainer and at the open (question 5).
+- Task 3: the `- [ ]` form of an option with pros and cons, and the render that shows the page at the Mac only (question 6); the count of the frame and where it runs, with `app/asks/recorded.py` among its places (question 8).
+- Task 4: the first page's three blocks and "Past his yes" (question 7).
+- Decisions 4 and 5 (questions 8 and 6).
+
 ## Decisions
 
 1. **Criterion 4 names the criteria's doubts and obstacles, and the cards keep their form (Lem's reads O1a and O9a, which the owner approved).** The cards keep today's code check and their 80 words; the stage text asks each card for its case as numbered steps, a pro and a cost for each way, and Lem's read with its why. So both the criterion and the reads hold. Rests on: the approved criteria and cards (`cards.md`), and `src/lem/model/asks/criteria_cards.py`.
