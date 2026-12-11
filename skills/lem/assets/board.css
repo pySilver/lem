@@ -1241,7 +1241,10 @@ html:has(.app.plain) { overflow: auto; height: auto; }
   .app .tabbody.arts-panel { height: auto; overflow: visible; }
   .app .arts { height: auto; }
   .app .arts-side, .app .av-body { overflow: visible; }
-  .app .av-body.frame { height: calc(100dvh - 150px); }
+  /* an HTML page among the artifacts is the screen less the tab row, 45 px on a phone (a tab's 12 px, its line of
+     20 px, 12 px and its 1 px line), so the tab row stays in sight over it once the panel scrolls to it, and the page
+     scrolls inside its frame. It takes no share of the column: with `flex: 1` its basis is its frame's own 150 px. */
+  .app .av-body.frame { flex: none; height: calc(100dvh - 45px); }
   /* a picture is no taller than the screen under the tab bar, with the browser's own bars shown */
   .app a.pic img { max-height: calc(100svh - 48px); }
   .app .p-title { font-size: var(--text-xl); }
