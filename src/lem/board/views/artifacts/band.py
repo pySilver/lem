@@ -5,7 +5,8 @@ from the task's record and never from the file alone (Lem's read 1a; decision 10
 A call with a `Gap:` line goes to a builder, a merge with `Base: another round.` goes back to
 the checks, and an open task's file can be of an earlier tip, so the words are:
 
-- for an open task, the head of the Overview's card of the review (`panel/review.py`, `asked`),
+- for an open task, the words of the head of the Overview's card of the review that follow
+  its label "The merge review", which the page prints once (`panel/review.py`, `asked`),
   over the read that counts (`mergeread.another_round`, `merging.counted`); with no read that
   counts, the cause from the record with no words of action: an earlier tip when the newest
   read's tip is not the proposed one, or a moved base when only the base moved under a `merge`
