@@ -19,6 +19,7 @@ if TYPE_CHECKING:
 
     from lem.store.places import Workspace
 
+GITHUB = f'{SETTINGS}[tracker]\nkind = "github"\n'
 LINEAR = f'{SETTINGS}[tracker]\nkind = "linear"\n'
 
 
@@ -59,6 +60,39 @@ def test_a_damaged_record_is_named_in_the_list_and_refuses_a_claim(
     assert refusal(claimed)["code"] == "unread-task-record"
     assert str(damaged) in refusal(claimed)["why"]
     assert not (where.state / "tasks/third-task/task.json").exists()
+
+
+def test_a_missing_record_beside_a_session_log_is_named_and_refuses_the_same_ticket(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path, GITHUB)
+    opened(where, "original", ticket="44", ticket_repo="o/r")
+    folder = where.state / "tasks/original"
+    (folder / "session-acts.jsonl").write_text('{"act": "open"}\n')
+    (folder / "task.json").unlink()
+
+    listed = lem("task", "list", cwd=where.checkout)
+    claimed = lem(
+        "task",
+        "open",
+        "second",
+        "--ask",
+        "fix type",
+        "--ticket",
+        "44",
+        "--ticket-repo",
+        "o/r",
+        cwd=where.checkout,
+    )
+
+    assert listed.code == 0, listed.stdout
+    assert rows(listed) == []
+    assert str(folder / "task.json") in listed.stderr
+    assert refusal(claimed)["code"] == "unread-task-record"
+    assert str(folder / "task.json") in refusal(claimed)["why"]
+    assert not (where.state / "tasks/second").exists()
+    shown = refusal(lem("task", "show", "original", cwd=where.checkout))
+    assert shown["code"] == "unread-task-record"
 
 
 def test_the_same_words_again_are_a_retry_and_other_words_are_refused(

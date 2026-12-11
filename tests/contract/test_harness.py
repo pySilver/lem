@@ -242,6 +242,41 @@ def claude_files(
     return {"CLAUDE_CONFIG_DIR": str(folder)}
 
 
+def project_settings(checkout: Path, name: str, *, on: bool) -> None:
+    """The checkout's settings file `name`, which turns Lem's plugin on or off."""
+    folder = checkout / ".claude"
+    folder.mkdir(exist_ok=True)
+    said = {"enabledPlugins": {"lem@lem": on, "other@market": False}}
+    (folder / name).write_text(json.dumps(said))
+
+
+def test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin(
+    tmp_path: Path,
+) -> None:
+    checkout, root = tmp_path / "shop", tmp_path / "lem-data"
+    checkout.mkdir()
+    (tmp_path / "link").symlink_to(checkout)
+    assert bound(checkout).plugin_folder(root) == root
+    user = claude_files(tmp_path, {"scope": "user"})
+    assert bound(checkout, environ=user).plugin_folder(root) is None
+    other = claude_files(tmp_path, {"scope": "project", "projectPath": str(tmp_path)})
+    assert bound(checkout, environ=other).plugin_folder(root) == root
+    here = claude_files(
+        tmp_path, {"scope": "local", "projectPath": str(tmp_path / "link")}
+    )
+    assert bound(checkout, environ=here).plugin_folder(root) is None
+    project_settings(checkout, "settings.json", on=False)
+    assert bound(checkout, environ=here).plugin_folder(root) == root
+    project_settings(checkout, "settings.local.json", on=True)
+    assert bound(checkout, environ=here).plugin_folder(root) is None
+    off = claude_files(
+        tmp_path, {"scope": "managed"}, enabledPlugins={"lem@lem": False}
+    )
+    assert bound(tmp_path / "elsewhere", environ=off).plugin_folder(root) == root
+    (tmp_path / "claude-config" / "plugins" / "installed_plugins.json").write_text("{")
+    assert bound(checkout, environ=off).plugin_folder(root) == root
+
+
 def test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin(
     tmp_path: Path,
 ) -> None:

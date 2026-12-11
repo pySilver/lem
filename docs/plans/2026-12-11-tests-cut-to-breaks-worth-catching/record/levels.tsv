@@ -109,7 +109,7 @@ tests/contract/test_harness.py::test_the_launch_line_has_no_plugin_dir_where_the
 tests/contract/test_harness.py::test_the_launch_line_holds_no_compaction_word_whatever_the_machine_says	kept: topic 6, Lem sets no number for a session's compaction: the agent compacts it at its own number
 tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_seat_the_plugin_and_the_brief	removed: the words of the launch line, no topic
 tests/contract/test_harness.py::test_the_machines_process_table_gives_the_children_of_a_live_process	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
-tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin	removed: the same break as tests/contract/test_harness.py::test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin
+tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin	kept: topic 12, a session gets the plugin's folder where no install of this project loads Lem: another project's install, a link, settings that turn it off, a managed disable, an unreadable list of installs
 tests/contract/test_harness.py::test_the_release_a_session_loads_is_the_installed_plugins_else_the_plugin_dirs	removed: the release a session loads, no topic
 tests/contract/test_harness.py::test_the_transcript_its_subagents_and_its_process_file	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
 tests/contract/test_stop_merge_push.py::test_criterion_8_a_push_origin_refuses_merges_nothing_and_the_hold_says_gits_words	kept: topic 7, a push origin refuses merges nothing
