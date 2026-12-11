@@ -187,9 +187,13 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    C108: C106 through `src/lem/app/decisions/log.py::logged` with `--by personas`, the caller
    whose `model/decisions/log.py::checked` calls `src/lem/model/decisions/ladder.py::by_personas`
    (one vote and a split each give a refusal, asserted by its code, and no decision on record; a
-   vote of two personas that agree is logged); C107 over
-   `src/lem/model/decisions/experts.py::settled` and `::refused` (two known families settle, one
-   family settles only where `one_lab` allows it, a disagreement stays unsettled); C108 through
+   vote of two personas that agree is logged); C107 through `log.logged` with `--by experts`
+   (a fake harness that has the experts' seats), whose `checked` calls
+   `src/lem/model/decisions/experts.py::refused`: answers that split, or a `--chose` that is not
+   the one option every expert picked, are refused, asserted by the code, with no decision on
+   record; the answers that agree are logged. `experts.settled` gets no direct case: the green
+   test named below holds both `one_lab` settings, a split and an unknown family through the
+   proposal; C108 through
    `log.logged`, one input only: a brief used a second time is refused
    (`model/decisions/log.py::logged` calls `experts.unused`). Held on the branch already, to check
    by a break: the green side of C107 in
