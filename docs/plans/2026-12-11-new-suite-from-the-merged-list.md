@@ -103,6 +103,7 @@ The load is about 159 new test functions for 258 behaviors, and the six fast lev
 2. The landing's `base` merges origin's base into the branch, with the builder of a conflict with the base (`stages/feature.md`, "The end"), and its checks run the landing level on the merged tip.
 3. After those checks pass and before `propose`, the landing's session runs `.venv/bin/python -I -B tests --level full` once on the merged tip, and `.venv/bin/python -I -B tests --level landing` once on origin's base tip, in a throwaway clone in the task directory (`main-tip/`, made with `uv sync --locked` and `npm ci`, removed after), one after the other on the same machine.
 4. The pull request gives each level line of those runs and of the landing's checks as printed, with the two tips they ran on.
+5. The bound of criterion 23 is the sum of the seconds of the six fast levels only (gates, unit, model, histories, contract, hooks), each as its level line prints it, on the merged tip (the landing's checks) against origin's base tip (`main-tip/`). Main's `tests/levels.py` prints those seconds since a46b792c1, and the `base` merge brings it in; the branch's own at 09f933c2d prints counts only. The slow case files that the branch's landing adds from its diff (`tests/browser/test_board_screens.py` and the others) stay out of the sum, since the clone of the base has no diff and runs none.
 
 ## Tasks
 
