@@ -29,8 +29,11 @@ tester takes). A rule of the page's script is edited where Chromium reads it: th
 text it changed (for BR7, the silence limit `zc=25e3`, `SILENCE_MS` of
 `tools/board-kit/controllers/stream.js`).
 The tester's report gives, for each screen, the place it broke, the node id, pytest's `FAILED`
-line for that node and its `E` line. A screen whose test holds two rules (BR2, BR7, BR10) gets one
-red run for each rule. A run of a whole file is no proof: one edit can turn another case red.
+line for that node and its `E` line. A test gets one red run for each part its row names, each in
+the one place that draws that part alone, so that no part of a row stays unproved behind another
+part's red: one edit that takes out a whole tab or a whole row proves none of the parts it holds.
+Each row of the tasks below names its red runs. A run of a whole file is no proof: one edit can
+turn another case red.
 
 Each test writes real records with Lem's own store (`lem.store.tasks`) into the board's temporary
 home (`tests/browser/server.py`), opens the page in Chromium through the `window` fixture of
@@ -72,7 +75,8 @@ level do today; a measure of their time is the full run's, not this part's (deci
    before them (decision 2).
    - BR1: each workspace of the home is listed on `/` and links to its own board. Two workspaces
      (the board's own and one more, registered with `lem.board.workspaces`), each listed once; a
-     click on the board's own goes to its board.
+     click on the board's own goes to its board. Two red runs: the loop of `workspaces.html`
+     drawing one workspace less, and a workspace's link sent to another address.
    - BR2 with C194 and X035: one task in each state of the fixture (`tests/fixtures/board/`), each
      card in its column (`#col-KEY`) with its actor's mark. Then a task named `export-notes`, the
      criterion's example, written with the store in a state of one column, its panel open; one
@@ -86,7 +90,9 @@ level do today; a measure of their time is the full run's, not this part's (deci
    - BR3: each wait of the fixture shows once (each row's id is its own), and every row, not the
      first only, has its link to the task's session and its link to its Inbox thread, when the
      fixture gives the wait a thread. Where no fixture wait has a thread, the test writes one into
-     the server's Inbox record, as the views read it.
+     the server's Inbox record, as the views read it. Three red runs in `waits.html`: a row drawn
+     twice, the session link taken out of the rows after the first, and the Inbox link taken out
+     of the rows after the first.
    - BR4: the items of the workspace's `docs/backlog/` show; a press on the filter chip of a
      worth turns it on and puts its filter into the address, and a second press turns it off and
      takes it out. What the owner sees changes with each press: after the first, each item of
@@ -100,7 +106,8 @@ level do today; a measure of their time is the full run's, not this part's (deci
      (the chip's part of the address taken out of `filter`'s follow, or of the template's `href`,
      whichever holds it).
    - BR5: the Activity feed shows the journal's entries of the fixture's tasks, each linked to its
-     task.
+     task. Two red runs in the `feed` macro of `events.html`: the loop drawing one entry less, and
+     the task's link taken out of the entries.
    - BR6: the Done column and the Done view, which share one order (`kanban_order.ordered`,
      `newest_first`) and split it at `kanban_order.SHOWN`, 20: the column of the board shows the
      newest 20 ended tasks as cards (`column` of `src/lem/board/views/tasks.py`), and the Done view
@@ -142,9 +149,17 @@ level do today; a measure of their time is the full run's, not this part's (deci
      BR7 takes about 25 s of silence by design: an unmeasured estimate of its time, which the full
      run measures.
    - BR8: the Criteria tab shows each criterion of the record and its approval state, and holds no
-     form and no button that answers, starts or merges.
+     form and no button that answers, starts or merges. Three red runs, each in
+     `src/lem/board/templates/task/criteria.html` or the view that feeds it: the criteria's loop
+     drawing one criterion less, the approval state taken out while the rows stay, and a button
+     put into the tab while the rows and the state stay.
    - BR9: the Checks tab shows each check command of the record's run with its outcome, and the
-     Timeline tab shows the time card from the records.
+     Timeline tab shows the time card from the records. Three red runs: the `tab.commands` loop
+     of `src/lem/board/templates/task/checks.html` drawing one command less, a command's outcome
+     taken out while its row stays, and the `tab.time` branch of
+     `src/lem/board/templates/task/timeline.html` taken out while the checks stay. The time card
+     is checked by the part that `tab.time` draws (`#tt` and its marks), not by a selector that
+     another part of the tab also matches.
    - BR10 with X097: the Artifacts tab shows the map of the task's files; a task file that holds a
      script tag, an image with an error handler and a link with a script address shows each as
      text, and none of them runs. Each sample would set a mark on `window` if it ran, and the test
