@@ -35,8 +35,59 @@ decides. A line that you write after that read counts from the next merge.
 For each task, Lem reads `.lem/settings.toml` and `.lem/settings.local.toml` from your main
 checkout, and `branch.land` of `~/.config/lem/settings.toml`.
 A task branch cannot change the topics, the checks, the built files or who merges.
-When your main checkout is on another branch than the base, Lem reads
-`.lem/settings.toml` as the newest commit of your base branch has it.
+
+## The team's file that counts
+
+Lem reads `.lem/settings.toml` as the base branch has it in a commit. The base is usually `main`:
+Lem takes the default branch of origin, as your clone records it in `refs/remotes/origin/HEAD`.
+When the committed file of that branch names another base in `branch.base`, such as `develop`,
+the base is that branch. Lem reads the newer of two copies of the base: your local branch and
+origin's copy. When each copy has commits that the other does not have, Lem reads your local
+branch.
+
+- When your main checkout is on another branch than the base, the file of that branch does not
+  count. An edit counts after you merge it into the base and Lem fetches origin. Lem fetches
+  origin when it starts a task and when it lands one.
+- When your main checkout is on the base, an edit of the file that you did not commit counts
+  immediately.
+- While no other branch has a commit of the file, Lem is not set up yet, and the file of your
+  checkout counts. `/lem init` commits the file on its own branch first.
+
+`lem settings show` shows the values that Lem reads now. In `from`, a value of the base's file
+shows the copy and its commit, such as `main@cafe0d906:.lem/settings.toml`. `notice` tells you
+when Lem reads a commit and not the file of your checkout.
+
+### When Lem cannot read the file
+
+Lem never reads the file of your checkout in place of the base's file. Each command that needs the
+settings stops with the code `settings-base`. Its `why` starts with one of these messages, here
+with example branch names, and its `fix` gives the commands. After the repair, run your command
+again.
+
+- **"Lem cannot tell the main branch: git has no record of origin's default branch"**. A
+  repository that you made with `git init` and a push has no record until a `git fetch origin`
+  with no branch name.
+  Run `git remote set-head origin --auto`. With no origin, run `git remote add origin URL` first.
+  When git answers "Not a valid ref", run `git fetch origin`, then the first command again. When
+  git still gives that answer, your clone fetches only some branches. Run
+  `git remote set-branches --add origin BRANCH`, with the branch that
+  `git ls-remote --symref origin HEAD` names. Then run `git fetch origin` and
+  `git remote set-head origin --auto`.
+- **"origin's default branch is BRANCH, and neither BRANCH nor origin/BRANCH holds a committed
+  .lem/settings.toml"**. Merge the file into that branch, or run
+  `git remote set-head origin OTHER` for the branch that has the file.
+- **"main:.lem/settings.toml names 'gh-pages' as branch.base, and gh-pages holds no
+  .lem/settings.toml"**. Commit the file on the branch that it names, or name a base that has the
+  file.
+- **"main's file names develop as the base, and develop's file names main"**. Commit
+  `branch.base = "develop"` in the file on `develop`, or merge `main` into `develop`.
+- **"git cannot read .lem/settings.toml as main has it committed"**, then the words of git. When
+  git says "dubious ownership", run the `git config --global --add safe.directory PATH` line that
+  git gives. For an object that git lost, run `git fetch --refetch origin`. This command cannot
+  get back a commit that you did not push. `git fsck --full` shows what is lost.
+
+The [load fence](#checks) reads `checks.tests` from the same file. When Lem cannot read the file,
+the fence lets each command run, and the next `lem` command stops with the message.
 
 ## Change a setting
 
