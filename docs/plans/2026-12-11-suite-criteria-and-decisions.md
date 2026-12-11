@@ -142,7 +142,11 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    change whose old words are not the criterion's words now is refused; an added criterion that
    names no decision of the record is refused; a change after a second approval attaches to the
    second one, and the second approval leaves the first one's changes out of the expected
-   criteria, as `src/lem/app/decisions/listing.py::changes_of` gives them); C105 through the
+   criteria, as `src/lem/app/decisions/listing.py::changes_of` gives them; and his direct change
+   after the approval, through `src/lem/app/criteria/change.py::changed`, on a task with a full
+   approval and a criteria hold that stands, so that only the approval check of
+   `src/lem/model/criteria/change.py::changeable` refuses it: refused `approved`, and the
+   criteria and the questions on record unchanged); C105 through the
    path of his No to a breaker's change of a criterion (`src/lem/app/asks/change_put.py`,
    `src/lem/app/asks/took_typed.py`): his No puts back the criterion it names and keeps his other
    approved changes. C102: one more input of the existing
