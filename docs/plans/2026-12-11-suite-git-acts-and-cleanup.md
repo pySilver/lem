@@ -227,6 +227,72 @@ and a test another builder runs at that moment imports the edit (task 3 breaks
 `merge_world.base_checkout`, which task 5's journey runs through `lem land merged`), so its red or
 green says nothing. Task 2 also writes `tests/contract/test_git_acts.py`, which task 1 makes.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.2-sol` at `high` (its pane's status line: "GPT 6.2 Sol high"),
+  the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; one reviewer sat, no stand-in;
+- the defender: Claude Code, Opus 5.5 at `high` (its pane's status line: "Opus 5.5 high").
+
+Six turns, nine questions in the reviewer's first list, none raised after it, no addition
+refused. The bound of the rules is 4 × 9 + 2 = 38 turns.
+
+The list, numbered as the reviewer gave it:
+
+1. **A branch protected after the step read the rules still takes the landing's push** (criterion
+   2, Decision 2; `world.gather`, `propose_push.sent`, `stop_merge.pushed`). Open, a design
+   choice. The defender first refuted it (the gates of `propose_gates.gates` and
+   `stop_files.refusals` read the list in the same step; `world.land_now` reads a settings edit at
+   the next merge); the reviewer held it, since `land_now` gives that cutoff for `branch.land`
+   only and a commit hook of the stop answer can run for minutes after the read. The repair,
+   c1d342f7d, changed Decision 2: the check goes before each of Lem's three pushes, the landing's
+   `propose_push.sent` too. The reviewer held it a second time: the new read still runs before
+   `Rewrite.push` asks origin (`Rewrite.on_origin`, `src/lem/adapters/git_cli_acts.py`), and the
+   owner can protect the branch during that wait; and criterion 2's test line still selects only
+   the feature case, while task 1 puts the landing's check in a second case. The two positions:
+   - the plan as the talk left it: a check of the list just before each of the three pushes,
+     in the app, with the short wait of the adapter's read of origin after it (cite: Decision 2,
+     `propose_push.sent`, `sync_push.pushed`, `split_branch.pushed`);
+   - the reviewer's: a check that leaves no edit of `branch.protected` without a cutoff, and a
+     criterion 2 test line that selects the landing's case too (cite: `Rewrite.push`,
+     `Rewrite.on_origin`, the test line of criterion 2).
+   `stages/plan.md`, step 5, takes it; its decision is below.
+2. **Two builders' mutation runs share one worktree** (tasks 3 and 5, "Tasks"). Settled: the five
+   tasks run one after another (c58e01f04). Settled by the two, not checked by the review.
+3. **C061's cases did not reach the rule of `sync_tip.brought`** (task 4). Settled: four inputs
+   through `brought` on the model git, one of them the merge with a builder's resolution, whose
+   mutation removes the tree comparison of `own_merge` (ace86d18b). Settled by the two, not
+   checked by the review.
+4. **C048 at the model level could not show no push and no forge write** (task 3). Settled: the
+   step `propose.act` on fake ports, with no push and no forge write after the refusal; a forge
+   read is no failure of the row (52ebfa9db). Settled by the two, not checked by the review.
+5. **One red node for rules with separate handlers** (X057, criterion 2; "Each builder"). Settled:
+   one mutation run for each source line that holds a rule (930a329a8). Settled by the two, not
+   checked by the review.
+6. **C060's moved head moved before the reset's first read** (task 2). Settled: the head moves
+   after that read, with the old runner's hook, and the mutation drops the expected value of
+   `reset_prepared` (2b25738f3). Settled by the two, not checked by the review.
+7. **C062's wrong-branch mutation went red at the cleanup's answer** (task 5). Settled: the
+   owner's branch has no worktree, each mutation adds a call beside the code's own, and each red
+   must name an assertion about what the owner keeps (35e298882). Settled by the two, not checked
+   by the review.
+8. **C054 is no refusal** (task 3). Settled: the `Sweep` of `clean.ended` that keeps the branch
+   (84fb81f3d). Settled by the two, not checked by the review.
+9. **A base the protected list also names** (task 3, Decision 5). Settled: a row with
+   `feature/report-notes` as both, refused for a merge (125879faf). Settled by the two, not
+   checked by the review.
+
+Mechanisms a repair added: the check of the protected list before the landing's push
+(`propose_push.sent`, question 1). It sits on Decision 2, which rested only on the planner's
+choice and which the repair reversed; the reviewer's word: "holds, at the cause". No layer
+stayed.
+
+What changed in the plan, by question and by task: task 1 (question 1: the landing's push
+checks the list, the story of criterion 2 has a third push); task 2 (question 6); task 3
+(questions 4, 8, 9); task 4 (question 3); task 5 (question 7); "How it works" and "Each builder"
+(question 5); the order of the tasks (question 2); Decisions 2 (question 1) and 5 (question 9).
+
 ## How it holds the load
 
 The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
