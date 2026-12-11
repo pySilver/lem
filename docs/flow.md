@@ -33,9 +33,10 @@ a rename, a version bump.
    request is then not green, and you merge it. The approval of a ticket's criterion asks the
    same three answers in its line. An autonomous task asks nothing: it takes the fast track and
    not careful as decisions of Lem's. The pull request says each answer, and who gave it.
-3. One builder makes the change. It writes a test only when the change can break a compatibility
-   rule that your `AGENTS.md` names. Otherwise, the criterion tells why it has no test. Before its
-   first edit and its report, it finds the other open tasks on the same files, and its report names them.
+3. One builder makes the change. It writes a test only when the change can affect a
+   [topic](#careful), or break a compatibility rule that your `AGENTS.md` names. Otherwise, the
+   criterion tells why it has no test. Before its first edit and its report, it finds the other
+   open tasks on the same files, and its report names them.
 4. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
 
 When the request does not fit, the builder stops, and the standard track starts.

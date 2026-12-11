@@ -53,7 +53,8 @@ def covers(review: Reviewed, landing: Landing, world: World) -> bool:
 def covering(landing: Landing, world: World) -> Sha | None:
     """The tip of the newest answered review when it covers the tip of `world` on the base
     that tip is on (`landing.based`, else the world's): the tip it read, the tip an earlier
-    clean rebase carried it to, or the commits `file` made after either. `base` reads it
+    clean rebase carried it to, the commit after it that only trims the tests it named out of
+    reach, or the commits `file` made after any of them. `base` reads it
     before the mark of a rebase replaces the record of an earlier carry; None otherwise."""
     review, based = carry.newest(landing), landing.based
     if review is None:
