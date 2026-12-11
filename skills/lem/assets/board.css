@@ -561,7 +561,8 @@ pre.code { margin: 0; font: var(--text-sm)/1.6 var(--mono); white-space: pre-wra
 .ws-item[aria-current="true"] { background: var(--tile); }
 .ws-c { grid-column: 1 / -1; font-size: var(--text-sm); color: var(--dim); }
 .ws-item.a-you .ws-c { color: color-mix(in srgb, var(--you) 58%, var(--fg)); font-weight: 600; }
-/* a workspace of a machine that does not answer (lem serve --join): its last known name, grayed, no link */
+/* a workspace of a machine that does not answer (lem serve join): its last known name over its machine's line, grayed,
+   no link; the one item of a machine that never answered holds the line alone */
 .ws-item.off { opacity: .55; cursor: default; }
 .ws-item.off:hover { background: none; }
 
