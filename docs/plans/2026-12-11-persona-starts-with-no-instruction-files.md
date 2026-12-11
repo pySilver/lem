@@ -64,8 +64,9 @@ would need a copy of the login file, which no agent of Lem makes.
      and 2 keep out (decisions, "Only Lem's own persona agent"). When the session does not list
      `lem:lem-persona`, the panel runs no persona, and no other
      agent type stands in: it says in plain words that the session's Lem plugin is too old or
-     incomplete, and gives the commands that fix it, the update of the plugin (the commands the
-     doctor's fix in `src/lem/cli/doctor/agents.py` gives) and `/reload-plugins` for a session
+     incomplete, and gives the commands that fix it, the update of the plugin in the scope it was
+     installed in (the commands of `Agent.fix` in `src/lem/cli/doctor/agents.py`, which task 2
+     makes name both scopes) and `/reload-plugins` for a session
      that was open during the update, with `lem doctor` as the check (criterion 5). The `codex`
      seat's line takes `-c project_doc_max_bytes=0`. Each output of the panel that carries a
      `codex` seat's answer, the card's persona line, `criteria-read.md`, `review.md`, and the
@@ -91,6 +92,12 @@ would need a copy of the login file, which no agent of Lem makes.
      panel never calls a project's file: `agent_at` without its `own_agent` step for this agent.
      A project's own `lem-persona.md` beside an old plugin would else show the row as found
      while the panel stops.
+   - `Agent.fix`, the text of all four rows: the update of an old plugin names the scope of its
+     install, `claude plugin update lem@lem --scope project` for an install in this repository
+     and `--scope user` for one in every repository, since `docs/install.md` ("Install") allows
+     both and an update in the project scope leaves an old install for the user as it is (Claude
+     Code 2.1.345, `claude plugin update --help`). The project-scope words stay, so the test that
+     reads them holds.
    - `tests/unit/guides/test_install.py`: `WITH_LEM` takes "lem-persona agent", since the row
      comes with Lem and the install guide does not list it.
 
