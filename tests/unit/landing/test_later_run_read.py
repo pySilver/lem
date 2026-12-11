@@ -9,21 +9,32 @@ from datetime import datetime, timedelta
 from typing import TYPE_CHECKING, Literal
 
 import msgspec
+import pytest
 from msgspec.structs import replace
 
+from fakes.forge import LocalForge
+from fakes.git import ModelGit
+from fakes.ports import fake_ports
 from lem.app.landing import checks_criteria
+from lem.app.landing.world import gather
+from lem.app.tasks import where
 from lem.model.landing import green, green_proof, review, review_due
 from lem.model.landing.review_said import Judged, Said
 from lem.model.landing.world import Due, Held
 from lem.records.criteria import Criteria
 from lem.records.landing.record import Landing
-from lem.records.landing.review import Reviewed
+from lem.records.landing.review import Filed, Reviewed
+from lem.records.landing.start import Based
 from lem.records.red import Failed, Proved, Red, RedTest
 from unit.landing.proposals import full, with_landing
 from unit.landing.test_failed_proof_run import FIRST, ITEMS, SECOND, run
 from unit.landing.worlds import MOMENT, REVIEWED, TIP, world
+from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.model.landing.world import World
     from lem.records.record import Record
 
 # The failed run is written an hour after the review, and the short read an hour after that.
@@ -31,6 +42,11 @@ FAILED_AT = MOMENT + timedelta(hours=1)
 READ_AT = MOMENT + timedelta(hours=2)
 FACTS = review_due.Facts()
 SKIPPED = "the test was skipped on the branch"
+# The item Lem filed after round 1 (criterion 1 of
+# `docs/plans/2026-12-11-green-again-after-a-backlog-only-tip.md`), and the file of criterion 2
+# that is no item Lem filed.
+FILED_ITEM = "docs/backlog/the-login-drops-a-word.md"
+CODE = "src/lem/model/landing/checks.py"
 
 
 def verdict(
@@ -122,6 +138,100 @@ def test_a_later_run_on_a_tip_that_only_adds_items_waits_for_the_short_read() ->
     )
     filed = world(tip=ITEMS, item_chain=(TIP, ITEMS), now=READ_AT)
     assert review.holds(record, filed) == Due(step="read", why=review.LATER_RUN)
+
+
+def committed(git: ModelGit, path: Path, name: str, body: bytes) -> str:
+    """The commit on the worktree's branch that writes `body` at `name`."""
+    (path / name).parent.mkdir(parents=True, exist_ok=True)
+    (path / name).write_bytes(body)
+    made = git.commit(path, f"change {name}", (name,))
+    assert isinstance(made, str), made
+    return made
+
+
+def after_the_checks_ran_again(
+    tmp_path: Path, added: str, *, rebased: bool
+) -> tuple[Record, World]:
+    """Round 1 read the tip `abc123` and left no must-fix; when `rebased`, a clean rebase
+    carried it onto a newer base; then the tip `def456` adds `added` and nothing else. A run
+    of the criteria's tests failed on `def456`, the checks ran again there (no items after
+    them), and a later run passed. The record, and the world `gather` gives for it from the
+    task's worktree in git's model."""
+    space = workspace(tmp_path / "checkout")
+    made = reviewed(failed=False)
+    path = where.worktree(space, made.task.slug)
+    git = ModelGit.init(path, {"login.py": b"enabled = True\n"})
+    read_tip = committed(git, path, "login.py", b"enabled = False\n")
+    carried_tip = read_tip
+    if rebased:
+        git.outside_commit("main", {"README.md": b"# Shop\n"})
+        git.fetch(path)
+        rebase = git.rebase(path, "origin/main", reapply=False)
+        assert isinstance(rebase, str), rebase
+        carried_tip = rebase
+    new_tip = committed(git, path, added, b"# The login drops a word\n")
+    base = git.fetched["main"]
+    landing = made.landing or Landing()
+    assert landing.checked is not None
+    round_one = replace(REVIEWED, tip=read_tip, proof=(verdict(FIRST), verdict(SECOND)))
+    made = with_landing(
+        made,
+        reviews=(round_one,),
+        based=Based(
+            tip=carried_tip,
+            base=base,
+            before=read_tip,
+            carried=rebased,
+            reviewed=read_tip if rebased else None,
+            at=MOMENT,
+        ),
+        checked=replace(landing.checked, tip=new_tip, base=base, items_after=()),
+        filed=(Filed(finding="r1.1", disposition="item", path=FILED_ITEM),),
+    )
+    criteria = replace(
+        made.task.criteria,
+        red=run(ok=True, tip=new_tip),
+        failed=Failed(tip=new_tip, at=FAILED_AT),
+    )
+    record = replace(made, task=replace(made.task, criteria=criteria))
+    ports = fake_ports(git, LocalForge(remote=git))
+    seen = gather(ports, space, record, READ_AT, fetch=False)
+    assert seen.tip == new_tip
+    return record, seen
+
+
+@pytest.mark.parametrize(
+    ("added", "rebased", "due"),
+    [
+        pytest.param(FILED_ITEM, False, review.LATER_RUN, id="items-after-the-review"),
+        pytest.param(
+            FILED_ITEM, True, review.LATER_RUN, id="items-after-a-clean-rebase"
+        ),
+        pytest.param(CODE, False, review.STALE, id="code-after-the-review"),
+    ],
+)
+def test_a_later_run_after_the_checks_ran_again_on_lem_s_items_waits_for_the_short_read(
+    tmp_path: Path, added: str, due: str, *, rebased: bool
+) -> None:
+    """Criterion 1: round 1 still covers a tip that only adds the items Lem filed after it,
+    also after the checks ran again there, so the short read of the later run is due, and
+    its answer makes the request green again. Criterion 2, the last row: a tip that changes
+    code after round 1 leaves the review stale, and a review of the change is due."""
+    record, seen = after_the_checks_ran_again(tmp_path, added, rebased=rebased)
+    covered = due == review.LATER_RUN
+    later = record.task.criteria.red if covered else None
+    assert review.later_run(record, seen) == later
+    assert review.holds(record, seen) == Due(step="read", why=due)
+    stale = [] if covered else [("uncovered", "stale")]
+    unjudged = [("base-failure", str(one.criterion)) for one in (FIRST, SECOND)]
+    keys = [(one.key.kind, one.key.subject) for one in green.found(record, (), seen)]
+    assert keys == stale + unjudged
+    if not covered:
+        return
+    read = review.decide(record, seen, said(tip=seen.tip), FACTS)
+    assert isinstance(read, Reviewed), read
+    after = with_landing(record, reviews=(*reviews_of(record), read))
+    assert green.reasons(after, (), seen) == ()
 
 
 def test_the_short_read_that_says_each_test_ran_makes_it_green_again() -> None:
