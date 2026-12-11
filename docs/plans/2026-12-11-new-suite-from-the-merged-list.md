@@ -68,7 +68,7 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 
 15. Each kept row of area 7 (C111 to C125 without C120, and X027) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a branch that adds a topic to `flow.topics` in its `.lem/settings.toml` does not change the topics its landing reads, and that test goes red when the landing reads the branch's file.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_a_read_of_the_bases_file_that_git_cannot_answer_is_refused` in `tests/contract/test_settings_source.py`
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_settings_source.py::test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read` in `tests/contract/test_settings_source.py`
+   - no test: main holds this rule since 5a5637d4d, so `tests/contract/test_settings_source.py::test_show_tells_a_name_that_is_not_there_from_an_object_git_cannot_read` passes on main's tip a46b792c1 too (decision 3, run in a clone of that tip, 2026-12-11); it fails on 5a5637d4d~1 and on 776b700f6, the base of the part's recorded red run, and the part landed as 50040a63f
 
 ### suite-owners-files: the owner's files have their tests
 
@@ -76,7 +76,7 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_uninstall_guards.py::test_a_task_opened_after_the_recheck_keeps_its_state_and_lems_home` in `tests/unit/cli/test_uninstall_guards.py`
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_filing_names.py::test_a_backlog_folder_that_leads_out_of_the_worktree_gets_no_item` in `tests/unit/landing/test_filing_names.py`
 17. When `.lem/settings.local.toml` is a link to `~/dotfiles/lem.toml`, a `lem settings set` call changes `~/dotfiles/lem.toml` and keeps the link.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/settings/test_set.py::test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link` in `tests/unit/settings/test_set.py`
+   - no test: main holds this rule since f3bf096b7, so `tests/unit/settings/test_set.py::test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link` passes on main's tip a46b792c1 too (decision 3, run in a clone of that tip, 2026-12-11); it fails on f3bf096b7~1 and on 57d56e288, the base of the part's recorded red run, and the part landed as 6fc5adffb
 
 ### suite-hooks-and-load-fence: the correction hook and the load fence have their tests, rows C140 to C158 of the list with the input X072
 
@@ -91,9 +91,13 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 ### The whole feature
 
 20. Each of the thirteen review topics has at least one test that the task showed red once on a deliberate break of its rule, for example the `collect` test, red when `"yes"` counted as true.
+   - no test: the witnesses are tests of the branch that the parts wrote or kept; each passes on the base too, since main keeps the same rules, so the proof is the break and show of each topic's rule (decision 11 of the task, decision 1 of the plan): 16 breaks, one or more for each of the thirteen topics, each with its diff, node id and the test's own failed `assert`, in the tester's report `reports/tests-first.md` of the task directory
 21. An old test that guards none of the kept rules is deleted, and each guard test that the rulings history names still exists or is replaced in the same commit, so `tests/unit/guides/test_rulings.py` passes on the branch.
+   - no test: the change is the deletion of 284 old cases that hold no kept row and no guard (732a1fcdc, each under `## The bar`); no guard of `docs/rulings/history.md` moved or went, and `tests/unit/guides/test_rulings.py` passes on the branch (`total: collected 2, passed 2, skipped 0, failed 0`) and on the base too, so it proves nothing as a line of the check
 22. No new test waits a fixed time, or pins a sentence, a layout detail or a version number: the test of C087 compares `BEFORE` with the plugin's version and holds no number such as `0.4.27`.
+   - no test: the change is an edit of the tests themselves (38 pinned sentences and 2 styling classes read as a code, a key or a constant, 2e0a1c249); no test can fail on the base for it
 23. The six fast levels of a landing and one full run pass on the feature branch before its merge, and the fast levels take at most 2 minutes longer than on main today.
+   - no test: a measure of the suite's runs, not a rule of the code: the landing's session runs `--level full` on the tip after its `base` merge and `--level landing` on origin's base tip in `main-tip/`, and the pull request gives each level line ("How it holds the load", steps 2 to 5)
 
 ## How it holds the load
 
