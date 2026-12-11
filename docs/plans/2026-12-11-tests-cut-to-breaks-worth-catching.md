@@ -108,8 +108,12 @@ it in the plan is `- no test: REASON`, with the check that holds it instead (`ch
      `tests/levels.py` (`gates`, `unit`, `model`, `histories`, `contract`, `journeys`, `hooks`,
      `browser`, `release`) its collected count and its wall time, each level by its own
      `.venv/bin/python -I -B tests --level NAME` (card O16a), each run started through `lem
-     fence --` so that it starts below the load gate, with the load at its start. The same
-     method runs again in task 7.
+     fence --` so that it starts below the load gate, with the load at its start. The clock and
+     the load are read inside the fence, after its wait (question 9 of the plan talk), as one
+     quoted line for the shell: `lem fence -- 'sysctl -n vm.loadavg; /usr/bin/time -p
+     .venv/bin/python -I -B tests --level NAME'`. `measures.md` gives the load that line
+     printed and the `real` of `time`, never a clock around `lem fence`. The same method runs
+     again in task 7.
    - The backlog item: the later read of `feature/new-suite-from-the-merged-list` by the same
      lens, after the suite's last part lands; it names the queued task `suite-tests-read-by-the-lens`,
      which holds that read.
