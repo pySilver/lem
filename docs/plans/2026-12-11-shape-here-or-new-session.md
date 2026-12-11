@@ -217,14 +217,14 @@ in the task directory.
    `version_guard.answers` (`own_close`) and reaches the old `closing.once`. The defender: only
    the newer app writes a here open (`lem session open --why here`, `lem session place`), and a
    0.4.29 app with the newer plugin refuses all but the hand-over, so the old writer needs two
-   installs of Lem on one Mac (the plan's first decision). The ladder's decision is below.
+   installs of Lem on one Mac (the plan's first decision). The ladder's decision is under "The ladder's decisions".
 3. **A here investigation's test runs outside the load fence.** Repaired (c5823c9f6,
    b1f07df01): the file `here/AGTERM_SESSION_ID` in Lem's home lets the shell line of
    `hooks/run` start the load fence. Then a design choice. The reviewer: the open act is written
    before the file, so a stop between them leaves a shape the fence skips, and a retry refuses;
    a background close's start does not prove its record. The defender refuted the race of two
    tasks in one session (the release is on record at once, in the same turn as `lem session
-   next`) and had no refutation of the order. The ladder's decision is below.
+   next`) and had no refutation of the order. The ladder's decision is under "The ladder's decisions".
 4. **Both panes of one session claim the shape.** Settled: the hooks match `AGTERM_PANE` to the
    open's pane (ea4351a3e). Settled by the two, not checked by the review.
 5. **The left pane decides whether a right-pane shape is live.** Settled: the pane of the open
@@ -241,7 +241,7 @@ in the task directory.
    The reviewer: a board click after he closes the terminal opens a replacement with no close of
    the old session (`board/acts/going.py:fresh`), so a later resume stays in the window; two
    tasks shaped in one transcript get one task (`addons/scan/counting.py:spots_of`). The defender
-   had no refutation. The ladder's decision is below.
+   had no refutation. The ladder's decision is under "The ladder's decisions".
 8. **A `/clear` records an id with no task context.** Settled as refuted: `hooks/session.py`
    gives context only after `compact`, in a task's own session today too, and criterion 5 asks
    for parity. Settled by the two, not checked by the review.
@@ -255,7 +255,7 @@ in the task directory.
     the act, one moment. Then a design choice. The reviewer: a stop before the act leaves a
     `startup` line that `adapters/harness_claude.py:logged` reads as an ordinary task transcript
     (task 2's own text), and the refusal path opens a new session while "here" is his decision on
-    record. The defender had no refutation. The ladder's decision is below.
+    record. The defender had no refutation. The ladder's decision is under "The ladder's decisions".
 12. **A released session loses the task's workspace.** Settled: `log.newest_open` keeps its
     meaning and `log.carrier` is the read of who carries the task (7b1c3d0bb). Settled by the two,
     not checked by the review.
@@ -264,7 +264,35 @@ in the task directory.
 14. **A ticket with no tracker asks before the place line.** Design choice. The reviewer:
     criterion 1 says "before any other question". The defender: the approved line names SLUG,
     which `stages/new.md` step 2 makes from the ask, and with no tracker the ask is not known; a
-    line of another text would change an approved criterion. The ladder's decision is below.
+    line of another text would change an approved criterion. The ladder's decision is under "The ladder's decisions".
+
+### The ladder's decisions
+
+Each design choice climbed the ladder after the talk (`stages/plan.md`, step 5), and each kept the
+plan as the talk left it, so the plan's text did not change for them. The decisions are on the
+task's record (`lem decisions list shape-here-or-new-session`):
+
+- Question 2, decision 5, by the gate (checkable): the two-release rule of `AGENTS.md` and
+  criterion 8 rule out a form 0.4.29 does not read.
+- Question 3, decision 6, by the gate (decided): the owner's rulings on the counted place and the
+  30-minute limit of a test run (2026-12-10) rule out a here shape with no load fence. The judge
+  named a write order inside the kept decision, the file before the open act, so that a stop
+  between them leaves a file with no open and the same command again succeeds; the review before
+  the pull request reads it as a claim.
+- Question 6, decision 8, by the gate (checkable): no path of the stages closes a woken session
+  while the task stays queued in the same wait, so the rule never opens a second session.
+- Question 7, decision 9, by the dialectic: the personas split (the developer for the kept
+  decision, the teammate against, both leaning), and the antithesis found no break; criteria 2 and
+  8 and the retro ruling of 2026-12-07 hold it. A decision of the dialectic makes the pull request
+  not green, so the owner reads it there. The judge of the gate named a repair inside the kept
+  decision: a replacement session puts a close of the old one on record, and the scan reads a
+  shared transcript once for each task within its own window; the review reads it as a claim.
+- Question 11, decision 4, by the gate (cheap): a reverse costs one edit of the command and its
+  stage text. The judge named a repair inside the kept decision: log "here" only after the open,
+  and a retry that repairs an orphan line, or a scan that skips a line no open names; the review
+  reads it as a claim.
+- Question 14, decision 7, by the gate (cheap): the approved line names the slug, which needs the
+  ask; the other option changes approved criterion 1.
 
 ### Mechanisms the repairs added
 
