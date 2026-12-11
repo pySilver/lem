@@ -20,7 +20,7 @@ tests/unit/board/duties/test_wakes.py::test_a_refused_merge_wakes_the_session_on
 tests/unit/board/duties/test_wakes.py::test_a_task_queued_after_the_tick_began_gets_its_turn_once	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_a_task_queued_again_behind_a_second_task_gets_its_turn_when_that_one_ends	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_a_task_the_forge_closed_is_woken_and_one_dropped_otherwise_is_not	removed: a detail of when the server wakes a task's session, no topic
-tests/unit/board/duties/test_wakes.py::test_a_task_two_releases_back_is_not_woken	kept: topic 6, No word of a Lem before is kept; a release reads the records of the release just before it, and no older ones (a task two releases back is not woken)
+tests/unit/board/duties/test_wakes.py::test_a_task_two_releases_back_is_not_woken	kept: topic 6, "The task runs on": an open task goes on when a new release of Lem comes (a task an older Lem stopped is woken for its conflict) (renamed on the base to tests/unit/board/duties/test_wakes.py::test_a_task_an_older_lem_stopped_is_woken_for_its_conflict)
 tests/unit/board/duties/test_wakes.py::test_after_a_merge_an_open_task_with_no_conflict_waits_as_it_is	kept: guard of history.md
 tests/unit/board/duties/test_wakes.py::test_an_autonomous_turn_after_a_drop_waits_for_load_and_shows_a_failed_open	removed: a detail of when the server wakes a task's session, no topic
 tests/unit/board/duties/test_wakes.py::test_an_end_wake_counts_when_the_tick_stamp_is_at_or_before_the_end	removed: a detail of when the server wakes a task's session, no topic
