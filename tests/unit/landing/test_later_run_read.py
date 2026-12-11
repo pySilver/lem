@@ -18,7 +18,14 @@ from fakes.ports import fake_ports
 from lem.app.landing import checks_criteria
 from lem.app.landing.world import gather
 from lem.app.tasks import where
-from lem.model.landing import green, green_proof, review, review_due
+from lem.model.landing import (
+    begin_cause,
+    green,
+    green_proof,
+    phases,
+    review,
+    review_due,
+)
 from lem.model.landing.review_said import Judged, Said
 from lem.model.landing.world import Due, Held
 from lem.records.criteria import Criteria
@@ -27,8 +34,16 @@ from lem.records.landing.review import Filed, Reviewed
 from lem.records.landing.start import Based
 from lem.records.red import Failed, Proved, Red, RedTest
 from unit.landing.proposals import full, with_landing
-from unit.landing.test_failed_proof_run import FIRST, ITEMS, SECOND, run
-from unit.landing.worlds import MOMENT, REVIEWED, TIP, world
+from unit.landing.test_failed_proof_run import FIRST, ITEMS, SECOND, run, with_run
+from unit.landing.worlds import (
+    MOMENT,
+    OPENED,
+    PREPARED,
+    PROPOSED,
+    REVIEWED,
+    TIP,
+    world,
+)
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -283,6 +298,35 @@ def test_a_careful_request_takes_one_read_of_the_later_run() -> None:
     made = review.decide(record, now, careful, FACTS)
     assert isinstance(made, Reviewed), made
     assert made.kind == "read"
+
+
+def with_failure(record: Record) -> Record:
+    """The record with a run on `TIP` that failed after its review, as the newest failure."""
+    criteria = replace(record.task.criteria, failed=Failed(tip=TIP, at=FAILED_AT))
+    return replace(record, task=replace(record.task, criteria=criteria))
+
+
+def test_an_open_pull_request_gets_a_new_round_for_the_short_read_of_a_later_run() -> (
+    None
+):
+    """Criterion 3, step 4, on an open pull request: a run failed on its tip after the proposal,
+    and a later run passed before any step of the landing ran. Only a round gives the short
+    read of what the later run printed, so a new round is due, and its line says why; once a
+    round proposed the tip after the failure, no other is."""
+    later = with_failure(with_run(OPENED, run(ok=True)))
+    found = phases.due(later, world(now=READ_AT))
+    assert found == Due(step="start", why=f"{review.LATER_RUN}: a new round")
+    landing = later.landing
+    assert landing is not None
+    line = begin_cause.cause_of(later, landing, world(now=READ_AT))
+    assert line == review.LATER_RUN
+    proposed = replace(PROPOSED, at=READ_AT)
+    again = with_failure(with_run({**OPENED, "proposed": proposed}, run(ok=True)))
+    assert phases.due(again, world(now=READ_AT)).step != "start"
+    round_two = with_failure(with_run(PREPARED, run(ok=True)))
+    assert phases.due(round_two, world(now=READ_AT)) == Due(
+        step="read", why=review.LATER_RUN
+    )
 
 
 def test_the_record_keeps_the_newest_failed_run_past_a_later_one_that_holds() -> None:
