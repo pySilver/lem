@@ -13,7 +13,7 @@ from fakes.command import lem
 from fakes.repo import RealRepo, run_git
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
-from lem.settings import edit, lines, reading
+from lem.settings import allowed, edit, lines, reading
 from lem.settings.places import LOCAL, TEAM, Scope
 from lem.settings.write import Asked, set_setting
 from unit.settings.given import Given, given, slug
@@ -168,7 +168,7 @@ def test_default_gives_the_machines_number_back_to_lem(tmp_path: Path) -> None:
     assert (setup.home / "machine.toml").read_text() == "[load]\nstart = 9\n"
 
 
-BY_HAND = "edit .lem/settings.toml by hand"
+BY_HAND = allowed.HAND
 # A team's file whose guards a set must leave as they are, byte for byte.
 GUARDS = (
     "[checks]\ncommands = ['make test']\n"

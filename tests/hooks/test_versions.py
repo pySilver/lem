@@ -4,7 +4,8 @@ task's context (`main.run`, `versions.behind`).
 
 Each case writes the two manifests in `tmp_path`; the cases of `main.run` stand in
 `versions.app_root` for the app's folder, and the cases of `versions.behind` name both folders.
-Each line is written out whole, with the case's paths, so that a line that names the wrong half
+A line is checked by what it must carry, never by its words: the folder of the half behind and
+its update command, and neither of the other half, so that a line that names the wrong half
 goes red."""
 
 import json
@@ -36,12 +37,22 @@ def version(number: str) -> str:
     return json.dumps({"name": "lem", "version": number})
 
 
-def plugin_behind(plugin: Path) -> str:
-    """The line of a plugin 0.4.1 at `plugin` under an app 0.4.2."""
-    return (
-        f"lem: Lem's plugin 0.4.1 ({plugin}) is behind Lem's app 0.4.2; the owner runs "
-        "`claude plugin update lem@lem` and starts the session again"
-    )
+# The update command of each half, which the line that names it behind carries.
+UPDATES = {
+    "plugin": "claude plugin update lem@lem",
+    "app": "brew upgrade pySilver/tap/lem",
+}
+
+
+def names_behind(line: str | None, half: str, folders: dict[str, Path]) -> None:
+    """`line` names `half` behind: its folder and its update command, and neither of the
+    other half."""
+    assert line is not None
+    other = "app" if half == "plugin" else "plugin"
+    assert str(folders[half]) in line, line
+    assert UPDATES[half] in line, line
+    assert str(folders[other]) not in line, line
+    assert UPDATES[other] not in line, line
 
 
 def test_on_two_versions_only_session_start_runs_and_it_gets_the_line(
@@ -62,7 +73,9 @@ def test_on_two_versions_only_session_start_runs_and_it_gets_the_line(
         monkeypatch.setattr(f"{module}.answer", recorder(selector))
     environ = {"CLAUDE_PLUGIN_ROOT": str(plugin)}
     said = {selector: main.run(selector, environ) for selector, _ in main.SELECTORS}
-    assert calls == [("session-start", plugin_behind(plugin))]
+    line = versions.behind(str(plugin), str(app))
+    names_behind(line, "plugin", {"plugin": plugin, "app": app})
+    assert calls == [("session-start", line)]
     assert said == {
         selector: SAID if selector == "session-start" else ""
         for selector, _ in main.SELECTORS
@@ -90,7 +103,9 @@ def test_on_two_versions_the_real_session_start_says_the_line_and_records_nothin
     }
     said = main.run("session-start", environ)
     assert said.endswith("\n")
-    assert json.loads(said) == {"systemMessage": plugin_behind(plugin)}
+    line = versions.behind(str(plugin), str(app))
+    names_behind(line, "plugin", {"plugin": plugin, "app": app})
+    assert json.loads(said) == {"systemMessage": line}
     assert not (folder / sessions.SESSIONS).exists()
     manifests(tmp_path, version("0.4.2"), version("0.4.2"))
     assert main.run("session-start", environ) == ""
@@ -100,49 +115,42 @@ def test_on_two_versions_the_real_session_start_says_the_line_and_records_nothin
 
 
 @pytest.mark.parametrize(
-    ("plugin_version", "app_version", "line"),
+    ("plugin_version", "app_version", "half"),
     [
-        pytest.param(
-            "0.4.1",
-            "0.4.2",
-            "lem: Lem's plugin 0.4.1 ({plugin}) is behind Lem's app 0.4.2; the owner runs "
-            "`claude plugin update lem@lem` and starts the session again",
-            id="older-plugin",
-        ),
-        pytest.param(
-            "0.4.2",
-            "0.4.1",
-            "lem: Lem's app 0.4.1 ({app}) is behind Lem's plugin 0.4.2; the owner runs "
-            "`brew upgrade pySilver/tap/lem` and starts the session again",
-            id="older-app",
-        ),
+        pytest.param("0.4.1", "0.4.2", "plugin", id="older-plugin"),
+        pytest.param("0.4.2", "0.4.1", "app", id="older-app"),
         pytest.param("0.4.2", "0.4.2", None, id="one-version"),
     ],
 )
 def test_the_line_names_the_half_behind_with_its_update(
-    tmp_path: Path, plugin_version: str, app_version: str, line: str | None
+    tmp_path: Path, plugin_version: str, app_version: str, half: str | None
 ) -> None:
     plugin, app = manifests(tmp_path, version(plugin_version), version(app_version))
-    expected = line.format(plugin=plugin, app=app) if line else None
-    assert versions.behind(str(plugin), str(app)) == expected
+    line = versions.behind(str(plugin), str(app))
+    if half is None:
+        assert line is None
+        return
+    names_behind(line, half, {"plugin": plugin, "app": app})
 
 
 @pytest.mark.parametrize(
-    ("damaged", "half", "fix"),
+    ("damaged", "whole"),
     [
-        pytest.param(
-            "plugin", "the plugin's manifest", "Lem's plugin again", id="plugin"
-        ),
-        pytest.param("app", "the app's manifest", "Lem again", id="app"),
+        pytest.param("plugin", "app", id="plugin"),
+        pytest.param("app", "plugin", id="app"),
     ],
 )
 def test_a_manifest_that_does_not_read_names_its_half_and_the_install_again(
-    tmp_path: Path, damaged: str, half: str, fix: str
+    tmp_path: Path, damaged: str, whole: str
 ) -> None:
     texts = {"plugin": version("0.4.2"), "app": version("0.4.2"), damaged: "{"}
     plugin, app = manifests(tmp_path, texts["plugin"], texts["app"])
+    folders = {"plugin": plugin, "app": app}
     line = versions.behind(str(plugin), str(app))
     assert line is not None
-    assert line.startswith("lem: Lem cannot tell")
-    assert f"{half} is unreadable" in line
-    assert line.endswith(f"the owner installs {fix} and starts the session again")
+    # the damaged half's manifest by its path, and that half's fix by the app's table of fixes
+    fixes = dict(versions.AGAIN)
+    assert str(folders[damaged] / versions.MANIFEST) in line, line
+    assert str(folders[whole] / versions.MANIFEST) not in line, line
+    assert fixes[damaged] in line, line
+    assert fixes[whole] not in line, line

@@ -14,6 +14,7 @@ from lem.app.tasks import shape, start
 from lem.kernel.errors import Refusal
 from lem.model.owner import held
 from lem.model.owner.looks import Look, Session
+from lem.model.task import behind
 from lem.model.task.read import ORDER_WAIT, Queue
 from lem.records.holds import OwnerHold, Parked
 from lem.records.task import Shape
@@ -499,10 +500,10 @@ def test_the_refusal_of_a_task_behind_two_names_each_that_it_waits_for(
     moved_to(where, "first", "landed")
     with pytest.raises(Refusal) as one:
         start.may(tmp_path, SLUG)
-    assert one.value.why == (
-        f"{SLUG} is queued after second, which is building: it starts when second is "
-        "landed or answered"
-    )
+    # the one task it still waits for, with its status, and not the one that landed
+    assert one.value.code == "queued"
+    assert behind.described(("second", "building")) in one.value.why
+    assert "first" not in one.value.why
 
 
 def test_after_given_twice_queues_the_read_behind_both(tmp_path: Path) -> None:

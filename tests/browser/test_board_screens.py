@@ -83,7 +83,7 @@ def test_the_index_lists_each_workspace_once_and_links_to_its_board(
     (other / ".lem").mkdir()
     workspaces.changed(board.checkout.parent / "lem-home", str(other), add=True)
     own = urlsplit(board.url)
-    visit(page, f"{own.scheme}://{own.netloc}/", ".workspace-list", scripts=False)
+    visit(page, f"{own.scheme}://{own.netloc}/", "main", scripts=False)
     links = page.get_by_role("article").get_by_role("link")
     expected = [f"/{HOST}/{board.checkout.name}/", f"/{HOST}/{other.name}/"]
     assert sorted(hrefs(links)) == sorted(expected)

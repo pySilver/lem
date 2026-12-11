@@ -12,6 +12,7 @@ Each row runs on a state folder in the case's own temporary folder, with no thre
 see the lock held.
 """
 
+import re
 from pathlib import Path
 from typing import TYPE_CHECKING
 
@@ -161,7 +162,7 @@ def row_c080_an_artifact_keeps_its_first_bytes_and_the_same_bytes_again_pass(
     path = state / "artifacts" / "review-1.md"
     first = files.publish(path, b"the first review\n")
 
-    with pytest.raises(Fault, match="published already, with other bytes"):
+    with pytest.raises(Fault, match=re.escape(str(path))):
         files.publish(path, b"another review\n")
 
     assert path.read_bytes() == b"the first review\n"
@@ -178,7 +179,7 @@ def row_c081_a_corrupt_record_is_a_fault_for_its_task_and_every_refuses(
     whole = record_path(state).read_bytes()
     record_path(state).write_bytes(whole[: len(whole) // 2])
 
-    with pytest.raises(Fault, match="is no task record"):
+    with pytest.raises(Fault, match=re.escape(str(record_path(state)))):
         tasks.read(state, SLUG)
     assert tasks.read(state, OTHER).task.slug == OTHER
     with pytest.raises(Refusal) as refused:
@@ -196,7 +197,7 @@ def row_c082_a_short_commit_id_is_a_fault_and_the_record_keeps_its_bytes(
     def abbreviated(found: Record) -> Record:
         return replace(found, landing=Landing(pushed="abc1234"))
 
-    with pytest.raises(Fault, match=r"would not read back: .*\$\.landing\.pushed"):
+    with pytest.raises(Fault, match=r"\$\.landing\.pushed"):
         tasks.update(state, SLUG, abbreviated, before.revision)
 
     assert record_path(state).read_bytes() == kept
@@ -206,7 +207,7 @@ def row_c082_a_naive_time_is_a_fault_and_no_record_is_written(state: Path) -> No
     made = record(SLUG)
     naive = replace(made, task=replace(made.task, opened=MOMENT.replace(tzinfo=None)))
 
-    with pytest.raises(Fault, match=r"would not read back: .*\$\.task\.opened"):
+    with pytest.raises(Fault, match=r"\$\.task\.opened"):
         tasks.create(state, naive)
 
     assert not record_path(state).exists()

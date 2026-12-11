@@ -23,6 +23,7 @@ from lem.adapters import terminal_agterm
 from lem.adapters.agterm_tree import nodes_of
 from lem.adapters.claude_talk import Turn
 from lem.app.sessions import acts, closing, closing_job, handing, log, opening, talking
+from lem.app.sessions.seen import Unmarked
 from lem.board.acts import going
 from lem.board.duties import runner
 from lem.board.duties.memory import Kept
@@ -71,8 +72,6 @@ none
 none
 """
 OWNER = {"id": "S-MINE", "name": "main", "workspace": "W-1", "active": True}
-# The words of a refusal of a close whose session agterm gave no selected mark.
-NO_MARK = "agterm gave no selected mark for the session"
 
 
 def never_waits(every: float) -> None:
@@ -173,8 +172,9 @@ def row_c181_board(tmp_path: Path) -> None:
     here = here_of(tmp_path, terminal)
     made(here, status="shaping")
     first = going.gone_to(here, SLUG, "local", MOMENT)
-    assert "A session of the task opened in agterm" in first
     assert len(terminal.openings) == 1
+    assert first != going.SWITCHED
+    assert terminal.openings[0].name in first
     assert going.gone_to(here, SLUG, "local", LATER) == going.SWITCHED
     assert len(terminal.openings) == 1
     assert owner_acts(here) == 1
@@ -311,7 +311,7 @@ def row_c184_unmarked(tmp_path: Path) -> None:
 def row_x100(_tmp_path: Path) -> None:
     """agterm's answer with no `result` is "cannot read", never a tree of no sessions; an
     answer with an empty tree is no sessions."""
-    with pytest.raises(Unanswered, match="printed no tree"):
+    with pytest.raises(Unanswered):
         nodes_of('{"ok": true}')
     assert nodes_of('{"result": {"tree": {"workspaces": []}}}') == ()
 
@@ -359,8 +359,8 @@ def row_c2_task(tmp_path: Path) -> None:
     with pytest.raises(Refusal) as refused:
         closing.close_session(here, asked, never_waits, lambda: LATER)
     assert refused.value.code == "terminal"
-    assert NO_MARK in refused.value.why
-    assert "S-1" in refused.value.why
+    assert isinstance(refused.value, Unmarked)
+    assert refused.value.session == "S-1"
     unclosed(standin, "S-1")
     assert closes_of(here, EXPORT) == []
 
@@ -374,7 +374,8 @@ def row_c2_job(tmp_path: Path) -> None:
     with pytest.raises(Refusal) as refused:
         closing_job.closed(here.ports.terminal, "S-JOB", 5.0, never_waits)
     assert refused.value.code == "terminal"
-    assert NO_MARK in refused.value.why
+    assert isinstance(refused.value, Unmarked)
+    assert refused.value.session == "S-JOB"
     unclosed(standin, "S-JOB")
 
 

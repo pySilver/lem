@@ -105,7 +105,7 @@ def test_an_open_task_refuses_the_read_before_the_question_unless_force(
     with pytest.raises(Refusal) as refused:
         found.gathered(stub_git(), Report(), force=False)
     assert refused.value.code == "uninstall-open-tasks"
-    assert f"{OPEN} in {root}" in refused.value.why
+    assert (OPEN in refused.value.why, str(root) in refused.value.why) == (True, True)
     report = Report()
     seen = found.gathered(stub_git(), report, force=True)
     assert [(one.root, one.open) for one in seen.repos] == [(root, (OPEN,))]
@@ -230,7 +230,8 @@ def test_the_state_stays_when_its_task_data_is_kept_or_a_removal_failed(
     repos.cleaned(git, repo, report, remove=case != "no removal")
     assert path.read_bytes() == before
     assert str(state) in report.kept
-    assert f"the branch lem/{slug} of {repo.root}" in report.kept
+    branch = f"lem/{slug}"
+    assert any(branch in one and str(repo.root) in one for one in report.kept)
     git.branch_delete.assert_not_called()
     assert all("branch" not in call.args for call in git.said.call_args_list)
     assert tree.is_dir() == (case != "his file")

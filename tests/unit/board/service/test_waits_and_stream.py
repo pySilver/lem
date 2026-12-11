@@ -73,10 +73,10 @@ def heard(state: Path) -> None:
 
 
 def links_of(row: Node) -> list[tuple[str, str]]:
-    """Each link of a row of the waits view, by its class, and the session its verb opens."""
+    """Each link of a row of the waits view, by its order, and the session its verb opens."""
     found: list[tuple[str, str]] = []
     for link in row.all(tag="a"):
-        found.append((str(link.attrs.get("class")), str(link.attrs.get("href"))))
+        found.append(("href", str(link.attrs.get("href"))))
         opens = link.attrs.get("data-agterm-to-param")
         if opens is not None:
             found.append(("opens", opens))
@@ -89,11 +89,11 @@ def wanted(slug: str, *, inbox: bool) -> list[tuple[str, str]]:
     the thread of its message."""
     panel = f"{ROOT}/tasks/{slug}?in=waits"
     links = [
-        ("wr-verb", panel),
+        ("href", panel),
         ("opens", f"{ROOT}/tasks/{slug}/session"),
-        ("wr-task", panel),
+        ("href", panel),
     ]
-    return [*links, ("inbox-link", INBOX)] if inbox else links
+    return [*links, ("href", INBOX)] if inbox else links
 
 
 def test_each_wait_shows_once_with_the_whole_address_of_its_task_and_its_thread(

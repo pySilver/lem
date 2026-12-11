@@ -21,7 +21,14 @@ import pytest
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge, merge_approval, merge_call, merge_front, propose
+from lem.model.landing import (
+    green_review,
+    merge,
+    merge_approval,
+    merge_call,
+    merge_front,
+    propose,
+)
 from lem.model.landing.merge_asked import Asked
 from lem.records.landing.merge import Refused
 from lem.records.landing.review import Counts
@@ -46,7 +53,6 @@ if TYPE_CHECKING:
 LATER = MOMENT + timedelta(minutes=5)
 # The tip of a builder's fix after a red recheck.
 FIX = "7" * 40
-RECHECK = "the base moved after the checks ran: the approved change needs checks on its new base"
 # His standing merge, which the board's server carries out.
 STANDING = Asked(by="owner", via="server", standing=True, subject=SUBJECT)
 # Two decisions taken without him, each a reason the request is not green.
@@ -101,6 +107,8 @@ def recheck(green: Record = GREEN, **landing: object) -> Record:
 
 
 # Each ask of an approved task on a moved base, and the code of its refusal; None: it merges.
+# The refusal's fix names `lem land next`, the steps that rebase and check it, where the base
+# refusal of a merge with no approval names `lem land merge-review`.
 RECHECKS: dict[str, tuple[Record, Asked, str | None]] = {
     "his word": (GREEN, BY_OWNER, "base"),
     "his standing merge": (GREEN, STANDING, "base"),
@@ -122,7 +130,8 @@ def test_approval_an_approved_task_on_a_moved_base_waits_for_checks_on_it(
         assert isinstance(found, merge_call.Merging), found
         return
     assert isinstance(found, Refusal), found
-    assert (found.code, found.why) == (code, RECHECK)
+    next_step = f"lem land next {record.task.slug}"
+    assert (found.code, next_step in found.fix) == (code, True)
 
 
 # Each point of the recheck, and whether the approval waits in the merge line there.
@@ -190,19 +199,16 @@ TWO = approved(
 MUST_FIX = replace(
     REVIEWED, attempt=9, at=MOMENT + timedelta(days=1), counts=Counts(must_fix=2)
 )
-NOT_APPROVED = "a reason it is not green is not one the owner approved"
-# Each change after his approval, and why it does not stand then; None: it stands.
+# Each change after his approval, and the one value the why it does not stand then carries:
+# the new key's subject, or GitHub's line; None: it stands.
 STANDS: dict[str, tuple[Record, str | None]] = {
     "the approved reasons": (TWO, None),
     "a subset of the approved reasons": (one_decision(TWO), None),
     "a new must-fix key": (
         landed(GREEN, reviews=(REVIEWED, MUST_FIX)),
-        f"{NOT_APPROVED} (must-fix: {TIP} 9 {MUST_FIX.at.isoformat()})",
+        green_review.identity(MUST_FIX),
     ),
-    "GitHub's refusal of the tip": (
-        landed(GREEN, refused=GITHUB),
-        f"the merge of {TIP} was refused: a required check failed",
-    ),
+    "GitHub's refusal of the tip": (landed(GREEN, refused=GITHUB), GITHUB.line),
     "Lem's own refusal for a moved base": (
         landed(
             GREEN,
@@ -217,7 +223,8 @@ STANDS: dict[str, tuple[Record, str | None]] = {
 
 @pytest.mark.parametrize("row", STANDS)
 def test_approval_what_his_approval_stands_through_and_what_ends_it(row: str) -> None:
-    record, why = STANDS[row]
+    record, carries = STANDS[row]
     answer = merge_approval.stands(record, facing())
-    assert answer.why == why
-    assert (answer.standing is None) is (why is not None)
+    assert (answer.why is None) is (carries is None), answer.why
+    assert carries is None or carries in (answer.why or "")
+    assert (answer.standing is None) is (carries is not None)

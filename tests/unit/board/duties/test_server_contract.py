@@ -62,9 +62,8 @@ def a_failed_duty_leaves_the_next_its_turn(
     monkeypatch.setattr(clean, "tick", following)
     runner.ticked(duty)
     following.assert_called_once_with(duty)
-    assert duty.kept.problems == {
-        "text": "the board's duty text failed: RuntimeError: text broke"
-    }
+    assert list(duty.kept.problems) == ["text"]
+    assert "text broke" in duty.kept.problems["text"]
 
 
 def one_inbox_fault_leaves_the_next_look(

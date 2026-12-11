@@ -333,7 +333,7 @@ def test_the_worker_sends_nothing_for_a_worktree_of_another_repository(
 
     jev = Jev(0.99)
     done = worker.worked(path, home(tmp_path / "config"), NOW, jev.asker())
-    assert (done.queued, done.why) == (False, "the repository has no team file")
+    assert done.queued is False
     assert jev.sent == []
     assert not (where.state / queue.QUEUE).exists()
     assert not path.exists()

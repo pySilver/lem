@@ -26,60 +26,63 @@ if TYPE_CHECKING:
     from lem.model.landing.world import World
     from lem.records.record import Record
 
-COVERS = f"no passed run of the checks covers {TIP} with the checks as they are now: "
 PROTECTED = Rules(base="main", commands=("true",), protected=("main",))
-PROTECTED_WHY = "main is in branch.protected of .lem/settings.toml: Lem merges nothing"
 
 # Each piece of evidence that does not hold: the record and the world that give it, and the
-# code and the words of the refusal.
-ROWS: dict[str, tuple[Record, World, str, str]] = {
+# code of the refusal and the values its why must carry.
+ROWS: dict[str, tuple[Record, World, str, tuple[str, ...]]] = {
     "red checks": (
         opened(checked=replace(CHECKED, outcome="red")),
         facing(),
         "checks-changed",
-        f"{COVERS}the checks of this tip are red",
+        (TIP,),
     ),
     "checks of another tip": (
         opened(checked=replace(CHECKED, tip=OTHER)),
         facing(),
         "checks-changed",
-        f"{COVERS}no run of the checks covers this tip on its base",
+        (TIP,),
     ),
     "a protected base": (
         opened(),
         facing(rules=PROTECTED),
         "protected",
-        PROTECTED_WHY,
+        (PROTECTED.base,),
     ),
     "another number at the same URL": (
         opened(),
         facing(pull=replace(SEEN, number=2)),
         "no-pull",
-        f"the forge shows {SEEN.url}, not the pull request on record",
+        (SEEN.url,),
     ),
     "another head": (
         opened(),
         facing(pull=replace(SEEN, head=OTHER)),
         "tip",
-        f"the pull request's head is {OTHER}, not the proposed {TIP}",
+        (OTHER, TIP),
     ),
 }
+
+
+def missing(found: Refusal, values: tuple[str, ...]) -> list[str]:
+    """The values that the refusal's why does not carry."""
+    return [value for value in values if value not in found.why]
 
 
 @pytest.mark.parametrize("row", ROWS)
 def test_merge_evidence_his_word_is_refused_on_evidence_that_does_not_hold(
     row: str,
 ) -> None:
-    record, world, code, why = ROWS[row]
+    record, world, code, values = ROWS[row]
     found = merge.decide(record, world, BY_OWNER, TREE)
     assert isinstance(found, Refusal), found
-    assert (found.code, found.why) == (code, why)
+    assert (found.code, missing(found, values)) == (code, [])
 
 
 def test_merge_evidence_the_merge_agent_merges_nothing_into_a_protected_base() -> None:
     found = merge.decide(opened(), facing(rules=PROTECTED), BY_MERGER, TREE)
     assert isinstance(found, Refusal), found
-    assert (found.code, found.why) == ("protected", PROTECTED_WHY)
+    assert (found.code, missing(found, (PROTECTED.base,))) == ("protected", [])
 
 
 def test_merge_evidence_his_word_merges_when_the_evidence_holds() -> None:

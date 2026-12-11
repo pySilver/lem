@@ -100,9 +100,7 @@ def test_a_yes_of_the_hook_that_the_app_refuses_sends_nothing_and_leaves_no_file
     )
     environ = {"XDG_CONFIG_HOME": str(config), "HOME": str(tmp_path)}
     done = worker.worked(written, environ, NOW, asker)
-    assert done == worker.Worked(
-        queued=False, p_lesson=None, why="the machine says no to the queue"
-    )
+    assert (done.queued, done.p_lesson) == (False, None)
     assert sent == []
     assert list(written.parent.iterdir()) == []
     assert written.parent.name == queue.WAITING

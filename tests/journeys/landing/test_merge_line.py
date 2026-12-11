@@ -107,7 +107,7 @@ def test_two_approved_tasks_on_a_moved_base_merge_one_at_a_time_in_the_order_of_
     # while the first's run holds the front, his own word on the second merges nothing
     behind = merge(capsys, second)
     assert behind["refusal"]["code"] == "front", behind
-    assert behind["refusal"]["why"].startswith(f"{FIRST} holds the front")
+    assert FIRST in behind["refusal"]["why"], behind
     assert second.record()["landing"].get("intent") is None
     assert not first.forge.merge_calls
     assert first.repo.head_of("main") == moved

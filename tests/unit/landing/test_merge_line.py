@@ -13,7 +13,6 @@ from msgspec.structs import replace
 from lem.kernel.errors import Refusal
 from lem.model.criteria import contract
 from lem.model.landing import merge, merge_call, merge_front, merge_texts, phases
-from lem.model.landing.world import Due
 from lem.records.journal.landing import CheckEnd
 from lem.records.landing.propose import Standing
 from lem.records.work import Span
@@ -22,17 +21,10 @@ from unit.landing.worlds import BASED, CHECKED, MOMENT, READ
 
 if TYPE_CHECKING:
     from lem.model.landing.merge_asked import Asked
+    from lem.model.landing.world import Due
     from lem.records.record import Record
 
 LATER = MOMENT + timedelta(minutes=5)
-HELD = (
-    "task-z holds the front of the merge line: no other task merges until its run of the "
-    "checks on the moved base ends and it merges, or it leaves the front: nothing was merged"
-)
-WAITS = (
-    "task-z holds the front of the merge line: this task's run of the checks on the moved "
-    "base starts when task-z has merged or left the front"
-)
 
 
 def named(record: Record, slug: str, status: str = "open") -> Record:
@@ -137,14 +129,12 @@ def ready() -> Record:
     return named(record, "task-c")
 
 
-STANDS = (
-    f"{HELD}; the owner's approval of task-c stands, and keeps its place in the merge line "
-    "by its moment"
-)
-# Each merge of task-c, the task at the front, and the refusal's why; None: it merges.
-OTHERS: dict[str, tuple[Asked, str | None, str | None]] = {
-    "the merge agent's merge behind the front": (BY_MERGER, "task-z", HELD),
-    "his own word behind the front": (BY_OWNER, "task-z", STANDS),
+# Each merge of task-c, the task at the front, and whether the refusal's why, which names the
+# task at the front, names task-c too, to say that the owner's approval of it stands; None: it
+# merges.
+OTHERS: dict[str, tuple[Asked, str | None, bool | None]] = {
+    "the merge agent's merge behind the front": (BY_MERGER, "task-z", False),
+    "his own word behind the front": (BY_OWNER, "task-z", True),
     "the merge agent's merge at the front": (BY_MERGER, "task-c", None),
     "the merge agent's merge with no front": (BY_MERGER, None, None),
 }
@@ -152,18 +142,21 @@ OTHERS: dict[str, tuple[Asked, str | None, str | None]] = {
 
 @pytest.mark.parametrize("row", OTHERS)
 def test_merge_line_every_other_merge_waits_for_the_front(row: str) -> None:
-    asked, holder, why = OTHERS[row]
+    asked, holder, stands = OTHERS[row]
     found = merge.decide(ready(), moved(front=holder), asked, MOVED_TREE)
-    if why is None:
+    if stands is None:
         assert isinstance(found, merge_call.Merging), found
         return
     assert isinstance(found, Refusal), found
-    assert (found.code, found.why) == ("front", why)
+    assert holder is not None
+    named = (holder in found.why, "task-c" in found.why)
+    assert (found.code, named) == ("front", (True, stands))
 
 
-# The task at the front, and the due step of an approved task on the moved base.
-BEHIND: dict[str, tuple[str | None, Due]] = {
-    "behind another task": ("task-z", Due(step="wait", why=WAITS)),
+# The task at the front, and the due step of an approved task on the moved base; None: it
+# waits, on the step `wait`, whose why names the task at the front.
+BEHIND: dict[str, tuple[str | None, Due | None]] = {
+    "behind another task": ("task-z", None),
     "at the front": ("task-a", merge_front.RESUMES),
     "with no front": (None, merge_front.RESUMES),
 }
@@ -172,4 +165,9 @@ BEHIND: dict[str, tuple[str | None, Due]] = {
 @pytest.mark.parametrize("row", BEHIND)
 def test_merge_line_an_approval_behind_the_front_starts_no_run(row: str) -> None:
     holder, due = BEHIND[row]
-    assert phases.due(waiting("task-a", LATER), moved(front=holder)) == due
+    found = phases.due(waiting("task-a", LATER), moved(front=holder))
+    if due is not None:
+        assert found == due
+        return
+    assert holder is not None
+    assert (found.step, holder in found.why) == ("wait", True)

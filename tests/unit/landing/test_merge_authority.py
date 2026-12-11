@@ -123,10 +123,7 @@ def test_merge_authority_each_reason_refuses_the_merge_agent_in_its_own_words(
     record, world, words = REASONS[reason]
     assert merge.authority(record, world) == words
     found = refused(merge.decide(record, world, BY_MERGER, TREE))
-    assert (found.code, found.why) == (
-        "merger-rule",
-        f"the merge agent may not merge: {words}",
-    )
+    assert (found.code, words in found.why) == ("merger-rule", True)
 
 
 def test_merge_authority_with_no_reason_the_merge_agent_merges() -> None:
@@ -142,7 +139,8 @@ def test_a_features_merge_waits_while_a_pull_request_goes_into_its_branch(
     world = facing(feature=Feature(targeting=(INTO,)))
     found = refused(merge.decide(opened(), world, asked, TREE))
     assert found.code == "pulls-into-feature"
-    assert found.why.startswith(f"1 open pull request(s) go into {BRANCH}: #7 ")
+    named = (BRANCH in found.why, f"#{INTO.number}" in found.why)
+    assert named == (True, True)
 
 
 @dataclass
@@ -229,14 +227,13 @@ def merged_by_merger(
 
 
 def merger_rule(envelope: dict[str, object], words: str) -> None:
-    """The envelope is the refusal `merger-rule` with `words`."""
+    """The envelope is the refusal `merger-rule` whose why carries `words`, the reason."""
     assert envelope.get("refusal") is not None, envelope
     refusal = envelope["refusal"]
     assert isinstance(refusal, dict)
-    assert (refusal["code"], refusal["why"]) == (
-        "merger-rule",
-        f"the merge agent may not merge: {words}",
-    )
+    why = refusal["why"]
+    assert isinstance(why, str)
+    assert (refusal["code"], words in why) == ("merger-rule", True)
 
 
 def test_his_local_file_refuses_the_merge_agents_merge_and_no_call_reaches_the_forge(
@@ -315,10 +312,8 @@ def test_a_home_line_written_under_the_merge_lock_refuses_the_merge_agent(
     monkeypatch.setattr(frame, "gather", gathered)
     with pytest.raises(Refusal) as stopped:
         merge_app.act(context, asked=BY_MERGER, say=lambda line: None)
-    assert (stopped.value.code, stopped.value.why) == (
-        "merger-rule",
-        f"the merge agent may not merge: {merge.LAND_OWN}",
-    )
+    refusal = stopped.value
+    assert (refusal.code, merge.LAND_OWN in refusal.why) == ("merger-rule", True)
     assert not armed
     assert shop.forge.merge_calls == []
     assert (shop.record.landing or Landing()).intent is None

@@ -256,17 +256,21 @@ def test_built_as_a_list_is_refused_with_what_the_table_takes(tmp_path: Path) ->
         ("[paths]\nplans = '/tmp/plans'\n", "is absolute"),
         ("[paths]\nplans = '../elsewhere'\n", "leaves the checkout"),
         ("[paths]\nplans = '.'\n", "is its root"),
-        (
+        # C124: the refusal names the key and the value it refused
+        pytest.param(
             "[paths]\nrulings = '/tmp/rulings.md'\n",
-            "paths.rulings = '/tmp/rulings.md' is absolute",
+            "paths.rulings = '/tmp/rulings.md'",
+            id="paths-rulings-tmp-rulings-md-paths-rulings-tmp-rulings-md-is-absolute",
         ),
-        (
+        pytest.param(
             "[paths]\nrulings = '../rulings.md'\n",
-            "paths.rulings = '../rulings.md' leaves the checkout",
+            "paths.rulings = '../rulings.md'",
+            id="paths-rulings-rulings-md-paths-rulings-rulings-md-leaves-the-chec",
         ),
-        (
+        pytest.param(
             "[paths]\nrulings = 'docs/../../rulings.md'\n",
-            "paths.rulings = 'docs/../../rulings.md' leaves the checkout",
+            "paths.rulings = 'docs/../../rulings.md'",
+            id="paths-rulings-docs-rulings-md-paths-rulings-docs-rulings-md-leaves-the",
         ),
         ("[paths]\nrulings = 'docs/rulings'\n", "no markdown file"),
         ("[paths]\nplan_file = 'YYYY-MM-DD.md'\n", "<slug> not once"),

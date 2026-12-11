@@ -62,12 +62,7 @@ def test_a_change_of_his_help_and_its_one_yes_or_no_are_one_write(
     )
     where = [
         stored.find(part)
-        for part in (
-            "Before: ",
-            change_ask.flat(change.was),
-            "After: ",
-            change_ask.flat(change.now),
-        )
+        for part in (change_ask.flat(change.was), change_ask.flat(change.now))
     ]
     assert -1 not in where
     assert where == sorted(where)

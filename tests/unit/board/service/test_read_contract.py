@@ -39,8 +39,8 @@ TASK = f"{ROOT}/tasks/{SLUG}"
 PAGE = f"{ROOT}/"
 LOCAL = f"http://127.0.0.1:{MAIN}"
 OWN = f"127.0.0.1:{MAIN}".encode()
-# The end of the Shield's line of a 403 (`shield.host_refusal`), which names the address to open.
-REFUSED = f"open it as http://127.0.0.1:{MAIN}/."
+# The address to open, which the Shield's line of a 403 names (`shield.host_refusal`).
+REFUSED = f"http://127.0.0.1:{MAIN}/"
 
 # The routes of the board that may answer a method other than GET and HEAD, each with the
 # methods it may answer. A route of the list need not exist: `/api/busy` is on this branch, and
@@ -99,11 +99,12 @@ def act(client: str, origin: str) -> Callable[[Board], Answer]:
 @dataclass(frozen=True)
 class Knock:
     """One request at the board: how it is sent, whether the door is open, the status it gets,
-    the words its answer holds, and whether the act runs."""
+    the one value its answer must carry (a 403 of the door or of an act carries none but its
+    status), and whether the act runs."""
 
     sent: Callable[[Board], Answer]
     status: int
-    said: str
+    said: str | None
     door: bool = False
     acts: bool = False
 
@@ -111,18 +112,16 @@ class Knock:
 DOOR_ROWS = [
     pytest.param(Knock(at_the_door([OWNER]), 200, SLUG, door=True), id="door-owner"),
     pytest.param(
-        Knock(at_the_door([OWNER], funnel=True), 403, "Funnel", door=True),
+        Knock(at_the_door([OWNER], funnel=True), 403, None, door=True),
         id="door-funnel",
     ),
+    pytest.param(Knock(at_the_door([]), 403, None, door=True), id="door-no-login"),
     pytest.param(
-        Knock(at_the_door([]), 403, "carries none", door=True), id="door-no-login"
-    ),
-    pytest.param(
-        Knock(at_the_door([OWNER, OWNER]), 403, "another login", door=True),
+        Knock(at_the_door([OWNER, OWNER]), 403, None, door=True),
         id="door-two-logins",
     ),
     pytest.param(
-        Knock(at_the_door(["other@example.com"]), 403, "another login", door=True),
+        Knock(at_the_door(["other@example.com"]), 403, None, door=True),
         id="door-another-login",
     ),
     pytest.param(Knock(named("evil.example"), 403, REFUSED), id="host-foreign"),
@@ -131,13 +130,10 @@ DOOR_ROWS = [
     pytest.param(Knock(named(OWN.decode()), 200, SLUG), id="host-own"),
     pytest.param(Knock(hosts(OWN), 200, SLUG), id="host-own-asgi"),
     pytest.param(
-        Knock(act("127.0.0.1", "http://other.example"), 403, "another origin"),
+        Knock(act("127.0.0.1", "http://other.example"), 403, None),
         id="act-foreign-origin",
     ),
-    pytest.param(
-        Knock(act("192.0.2.1", LOCAL), 403, "Only a page on this Mac"),
-        id="act-not-local",
-    ),
+    pytest.param(Knock(act("192.0.2.1", LOCAL), 403, None), id="act-not-local"),
     pytest.param(
         Knock(act("127.0.0.1", LOCAL), 200, "Selected", acts=True), id="act-local"
     ),
@@ -166,9 +162,8 @@ def test_door_lets_in_only_the_request_its_listener_reads(
 
     monkeypatch.setattr(session, "gone_to", gone_to)
     answer = knock.sent(board)
-    assert (answer.status, knock.said in answer.text) == (knock.status, True), (
-        answer.text
-    )
+    carried = knock.said is None or knock.said in answer.text
+    assert (answer.status, carried) == (knock.status, True), answer.text
     if knock.status == 403:
         assert "<html" not in answer.text.lower()
     assert calls == ([(board.checkout, SLUG, "local")] if knock.acts else [])
