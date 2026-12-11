@@ -48,7 +48,12 @@ Size: full, because the change touches the body of every pull request on both tr
    decision's line in its fold as today, with no story: `merge_fold.stories`, and the stories
    `merge_notes.body_of` passes to `merge_picks.placed`, go. The story of a decision logged
    after the proposal is in no file the proposal wrote; the merge agent reads it from the
-   record (task 2). The refusal of a body over 65,536
+   record (task 2). The frame is the body of each proposal this change writes. An edit after
+   the proposal (`merge_text.edited`) adds its lines to the body GitHub holds, as today, and
+   rebuilds nothing: a pull request whose body the release before wrote keeps its folds until
+   its next proposal, as a body of Lem 0.4.26 keeps the rule of its heading
+   (`tests/unit/landing/test_short_body.py`, its criterion 10 case), and a later decision's line
+   goes into its old fold with no story. The refusal of a body over 65,536
    characters (`pr_size.refusal`, `propose.written`) stays, measured on the frame alone, with
    its part names where it still names a part of the body; each name, function and module only
    the old folds used goes. The edit's refusal of a body over the limit (`merge_text.fits`) says
