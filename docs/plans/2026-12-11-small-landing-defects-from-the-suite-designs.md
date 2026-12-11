@@ -32,14 +32,14 @@ Size: full, because the request holds seven defects in five parts of Lem: the op
 
 ## Tasks
 
-Each task is tests first: the ask says that nobody ran these defects, so each test fails on the base before its fix. A Codex candidate for every task is the commit `5af2cc176` (the local tag `archive/portable-lem`); a builder may start from its part, and reads it as a draft of somebody else, not as a decision.
+Tasks 1 to 5 are tests first: the ask says that nobody ran these defects, so each test fails on the base before its fix. Task 6 changes one docstring and no test: the ask says "No test changes for it", and the "Done when" of `task.md` names a test for h, i, j, k, l and n only. A Codex candidate for every task is the commit `5af2cc176` (the local tag `archive/portable-lem`); a builder may start from its part, and reads it as a draft of somebody else, not as a decision.
 
 1. **The open refuses a branch that is taken** (criteria 1 and 2). Under the claim lock of the open, a branch that an open task holds, or a local branch that no open task holds, refuses the open before its record is written; the check of open tasks comes first, so that its refusal names the task also when origin has the branch. Files: `src/lem/app/tasks/open.py`, `src/lem/app/tasks/taken.py`, a test in `tests/unit/task/`.
 2. **A failed branch run of the proof makes the request not green** (criterion 3). The verdict of a review binds no test whose newest run failed on the branch, and the reason names the criterion and its test. Files: `src/lem/model/landing/green_proof.py`, perhaps `src/lem/app/landing/checks_criteria.py`, a test in `tests/model/` or `tests/unit/landing/`.
 3. **A repeated vote counts once** (criterion 4). Files: `src/lem/model/decisions/ladder.py`, a test of `by_personas`.
 4. **The corrections worker starts no server** (criterion 5). Files: `src/lem/__main__.py` or `src/lem/board/look.py`, a test in `tests/unit/cli/` or `tests/unit/board/`.
 5. **`lem land next` names the task at the front** (criterion 6). Files: `src/lem/model/landing/merge.py`, a test of `due` with two approvals.
-6. **The docstring of the wemake limits** (criterion 7). File: `tests/unit/guides/test_wemake_limits.py`.
+6. **The docstring of the wemake limits** (criterion 7). The docstring only; no test is written or changed for it. File: `tests/unit/guides/test_wemake_limits.py`.
 
 Tasks 2 to 6 share no file, and run beside each other; task 1 runs alone first, since it is the largest.
 
