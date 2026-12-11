@@ -625,9 +625,7 @@ def test_the_hooks_reach_no_writer_of_lems_home(tmp_path: Path) -> None:
     walked = [imported(path) for path in HOOKS.glob("*.py")]
     names = {name for lines, _ in walked for name in lines}
     lems = {name for name in names if name.split(".")[0] == "lem"}
-    assert lems <= {"lem.hooks"} | {
-        name for name in lems if name.startswith("lem.hooks.")
-    }
+    assert all(in_hooks(name) for name in lems)
     assert not any(name.startswith(("lem.settings", "lem.store")) for name in lems)
     # the standard library and `lem.hooks` alone: no package outside them
     outside = {
