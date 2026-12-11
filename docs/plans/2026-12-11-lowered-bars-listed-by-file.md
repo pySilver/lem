@@ -60,19 +60,25 @@ flowchart TD
    or a refusal, and a red unit case says what to make. `src/lem/model/landing/bar.py` puts the
    entries of one `name` together (one group for each file, in the review's order); its count
    is its entries, and it holds only when each of its entries holds (`holds` true; None and
-   false do not). `bar.reasons` gives one reason for each file not
-   held, with its subject the file and its facts the `(name, what)` of each of its entries, in
-   sorted order: a file of one entry gives the facts `(name, what)` of today, so its key is
-   today's key; `src/lem/app/landing/pr_checks.py` (`lowered_lines`,
+   false do not). `bar.reasons` keeps one key for each entry not held,
+   today's key (kind `lowered`, subject the file, facts `(name, what)`), and one text for each
+   file: the first entry not held of a file carries the file's text, and the others carry no
+   text (`green_reason.Reason.text` None), so the head names each file once and every approval
+   keeps today's keys (decision 3; plan talk, question 2, the gate's pick).
+   `src/lem/app/landing/pr_checks.py` (`lowered_lines`,
    `reasoned`) writes one line for each group, with its count, how many reasons the review does
    not hold, and the reason and the review's sentence of its first entry not held (else its
    first entry). `src/lem/model/landing/review_form.py` (`bar_refused`) counts the files not
-   held against `must_fix`, not the entries, and refuses a record in which a file not held has
-   no entry of `must` whose `where` is that file or `FILE:SYMBOL` (plan talk, question 3): the
-   stop files one item for each entry of `must` (`stop_merged.placed`), so a count alone lets a
-   `must` of another defect stand in for a file, and the stop leaves that file out. A stop that
-   0.4.28 recorded keeps its own `must` list, one for each test, and files it as it is. A file of one entry keeps the words and the key
-   facts of today, so that an approval of the owner over such a bar still stands.
+   held against `must_fix`, not the entries. The stop's items for the lowered bars come from
+   the `bar` list, not from the review's words (plan talk, question 3, the gate's pick):
+   `src/lem/model/landing/stop_merged.py` (`placed`) writes one item for each file whose entries
+   do not all hold, and one item for each entry of `must` that is not a bar's must-fix; a bar's
+   must-fix is one whose title has the form task 3 fixes ("lowered bar in FILE"). So a `must` of
+   another defect in the same file never stands in for the file's bar. A stop of a review that
+   0.4.28 recorded has must-fix titles of no fixed form: it files each of them and the item of
+   each file too, so it can file more items than its must-fix, never fewer. A file of one entry
+   keeps the words and the key of today, so that an approval of the owner over such a bar still
+   stands.
 2. **The body's size before the send** (criteria 5, 6). Tests first: criterion 5 is the
    propose step run on a made-up record of 1,667 lowered bars in 168 files with a fake forge,
    which shows the body under the limit reach `open_pull`, so that a gate that refuses every
@@ -86,11 +92,13 @@ flowchart TD
    text (`merge_text.sent`, `update_pull`), which adds the merge's lines to the body the forge
    holds: the same check refuses there before the edit, by the refusal of that step
    (`merge_notes.edit_refusal`). The refusal gives the body's size, the limit and the part of
-   the body with the most characters. A part is a block of the text (`pr_inputs.Block`) by its
-   heading, with one exception: the lines of the bar (`pr_checks.lowered_lines`) are a part of
-   their own, "the bar", measured apart from the Checks fold that holds them (`pr_standard.checks`,
-   `pr_fast.checks`), so that criterion 6's case names the bar; the body the owner reads does not
-   change for it (plan talk, question 6). When the text of task 1 does not bring the sample of criterion 5
+   the body with the most characters. A part is named where it is made (plan talk, question 6,
+   the gate's pick): the lines of the bar (`pr_checks.lowered_lines`) are "the bar", measured
+   apart from the Checks fold that holds them (`pr_standard.checks`, `pr_fast.checks`); each
+   fold by the summary `pr_folds.fold` takes; a block with a heading by its heading; the head
+   (`pr_head`) by "the head". At the merge's edit, whose body is the forge's string, the parts
+   are "the text on GitHub" and "the merge's lines". The body the owner reads does not change
+   for it. When the text of task 1 does not bring the sample of criterion 5
    under the limit, shorten the head's reason for a lowered bar (the body holds the sentences),
    and say so in the report.
 3. **The review's prompt asks one must-fix for each file** (criterion 4). No tests: a stage file
@@ -99,9 +107,11 @@ flowchart TD
    deleted test), each with its own `holds` and `why`, as today, so that a file with one test
    held and one not keeps both verdicts (criterion 3) and a read of a resolution keeps the
    verdict of each (step 1); the `what` of a deleted or skipped test names the test
-   ("`test_c` deleted"), so that the key of decision 3 tells one test from another; the must-fix of the lowered bars is one for each file whose entries
-   do not all hold, its `where` the file and its title naming it, never one for each test. The
-   text of `review_form.py`'s refusals (`UNCOUNTED` and its fix) says the same.
+   ("`test_c` deleted"), so that the key of decision 3 tells one test from another; the
+   must-fix of the lowered bars is one for each file whose entries do not all hold, its `where`
+   the file and its title in the fixed form "lowered bar in FILE", which the stop reads (task
+   1), never one for each test. The text of `review_form.py`'s refusals (`UNCOUNTED` and its
+   fix) says the same.
 
 ## Plan talk
 
@@ -157,11 +167,29 @@ directory):
    (`pr_folds.fold`), and the merge's edit has only the forge's string (`merge_text.sent`). The
    defender did not refute it. **A design choice**, open; the ladder takes it; its pick is below.
 
+The picks of the ladder (`stages/plan.md`, step 5), each settled at its first level, the
+question gate, and logged in the task's decisions; each is written into the tasks and decisions
+above:
+
+- Question 2, decision 3 of the log: **C**, one key for each test not held, as today, and one
+  text for each file. The gate: cheap; option A breaks the ruling "A fresh merge agent reads
+  every proposed task ... unless his Merge at the review's stop approved each of its reasons"
+  (`docs/rulings/rulings.md`, "The review, the pull request and the merge"), and C keeps every
+  approval of 0.4.28.
+- Question 3, decision 2 of the log: **B**, the stop's items for the lowered bars come from the
+  `bar` list in code, and a bar's must-fix has the fixed title "lowered bar in FILE". The gate:
+  checkable; criterion 4 and the ruling "A merge files each open must-fix as a backlog item"
+  (the form is the session's) rule out A; C changes the record's form.
+- Question 6, decision 1 of the log: **B**, a part is named where it is made, at both sends.
+  The gate: cheap; A fails criterion 6 for a fold, and B and C differ in the words of one
+  refusal.
+
 Each mechanism a repair added, with the decision it sits on and the reviewer's word:
 
-- The record check that each file not held is the `where` of a `must` (question 3): it sits on
+- The record check that each file not held is the `where` of a `must` (question 3): it sat on
   decision 1 (the stop follows `must`), which rests on existing code (`stop_merged.placed`);
-  the reviewer: holds, a layer over decision 1.
+  the reviewer: holds, a layer over decision 1. The ladder's pick replaced it: the stop's bar
+  items now come from the `bar` list.
 - The size check before the merge's text edit (question 5): it sits on decision 4 (refuse, never
   cut), which rests on criterion 6 ("never sent"); the reviewer held it as a layer over decision
   4, then closed it after the refutation.
@@ -196,21 +224,23 @@ as a claim.
    of 0.4.28 too, which the two-release rule makes this release read. The record keeps one
    entry for each test because one `holds` and one `why` cannot say that one of a file's two
    tests is held and the other not (criterion 3), and a count read from `what` would be words,
-   not a number (plan talk, question 1). The must-fix and the stop's items follow the review's
-   `must` list, which only the prompt can make one for each file, so the prompt's must-fix
-   changes (task 3) and its `bar` list does not.
+   not a number (plan talk, question 1). The count of must-fix follows the review's `must`
+   list, which only the prompt can make one for each file, so the prompt's must-fix changes
+   (task 3) and its `bar` list does not; the stop's items for the lowered bars come from the
+   `bar` list in code, so they never rest on the review's words (plan talk, question 3, the
+   gate's pick, decision 2 of the task's log).
 2. **The record's form stays.** `Named` keeps its keys; nothing new is written. The two-release
    rule asks nothing more.
-3. **The head keeps one reason for each file**, keyed by the file, as the ask says, and its
-   facts are the `(name, what)` of each entry of the file, sorted, so that the owner's approval
-   keeps the grain of today's keys (`bar.reason`, which keys by name and what and leaves out the
-   line): a new lowered bar in another file asks him again, and so does one in a file he
-   approved, since its `what` names the test (task 3). Where a review writes the same `what` for
-   two tests, today's keys could not tell them apart either. The release step: an approval or a
-   stop answer given under 0.4.28 over a file of two or more entries held two keys, and the one
-   key of now matches neither (`merge_approval_keys.new`, `stop_grant.reasons_held`), so the
-   request stays held and the owner is asked again; it never lets a bar through. A file of one
-   entry keeps today's key, and his approval of it stands (plan talk, question 2).
+3. **The head says one text for each file, and the keys stay one for each test not held.** The
+   keys are today's (`bar.reason`: kind `lowered`, subject the file, facts `(name, what)`), one
+   for each entry not held; the first of a file carries the file's text and the others carry
+   none (`green_reason.Reason.text` None), so the head names each file once (criterion 2). A
+   test that moves from held to not held adds a key, and a new test in a file he approved adds
+   one too, since its `what` names the test (task 3): each asks the owner again, as the merge
+   agent's ruling asks ("unless his Merge at the review's stop approved each of its reasons").
+   Every approval and stop answer of 0.4.28 keeps its keys across the update. Where a review
+   writes the same `what` for two tests, today's keys could not tell them apart either (plan
+   talk, question 2, the gate's pick, decision 3 of the task's log).
 4. **A body over the limit is refused, not cut.** A cut body hides a part of what the owner
    reads, and the shared rules say "no silent fallbacks, no quiet degradation". The refusal
    names the largest part, so a later task can shorten it.
