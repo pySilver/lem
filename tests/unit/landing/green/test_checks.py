@@ -35,6 +35,7 @@ from unit.landing.proposals import (
     UNTESTED,
     approval,
     changed,
+    checked,
     full,
     small,
     with_landing,
@@ -49,14 +50,6 @@ if TYPE_CHECKING:
     from lem.records.approvals import Size
     from lem.records.criterion import Criterion
     from lem.records.record import Record
-
-
-def checked(record: Record, **fields: object) -> Record:
-    """The record with `fields` over its run of the checks."""
-    landing = record.landing
-    assert landing is not None
-    assert landing.checked is not None
-    return with_landing(record, checked=replace(landing.checked, **fields))
 
 
 def with_criteria(record: Record, **fields: object) -> Record:

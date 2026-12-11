@@ -114,6 +114,14 @@ def with_landing(record: Record, **fields: object) -> Record:
     return replace(record, landing=replace(landing, **fields))
 
 
+def checked(record: Record, **fields: object) -> Record:
+    """The record with `fields` over its run of the checks."""
+    landing = record.landing
+    assert landing is not None
+    assert landing.checked is not None
+    return with_landing(record, checked=replace(landing.checked, **fields))
+
+
 SHOWN = CriterionCheck(criterion=1, red_on_base=True, green_on_tip=True)
 FACTS = Facts(notes=FULL_NOTES)
 

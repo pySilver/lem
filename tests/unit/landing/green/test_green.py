@@ -24,6 +24,7 @@ from unit.landing.proposals import (
     approval,
     breaker,
     changed,
+    checked,
     full,
     picked,
     read,
@@ -59,14 +60,6 @@ class Case(NamedTuple):
 
 
 TRACKS: dict[str, Callable[[], Record]] = {"fast": small, "standard": full}
-
-
-def checked(record: Record, **fields: object) -> Record:
-    """The record with `fields` over its run of the checks."""
-    landing = record.landing
-    assert landing is not None
-    assert landing.checked is not None
-    return with_landing(record, checked=replace(landing.checked, **fields))
 
 
 def reviewed(record: Record, *reviews: Reviewed) -> Record:

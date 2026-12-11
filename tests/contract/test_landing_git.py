@@ -41,7 +41,7 @@ from lem.ports.place import Place
 from lem.records.red import Inputs
 from lem.store import tasks
 from unit.criteria.world import FULL, SMALL
-from unit.landing.proposals import full, with_landing
+from unit.landing.proposals import checked, full
 from unit.landing.worlds import BRANCH, world
 from unit.task.spaces import workspace
 
@@ -231,12 +231,7 @@ CARRIES = [
 def carried(checked_tip: str, items: tuple[str, ...]) -> Record:
     """A standard-track record whose checks passed on `checked_tip`, with `items` filed after
     them."""
-    made = full()
-    landing = made.landing
-    assert landing is not None
-    assert landing.checked is not None
-    ran = replace(landing.checked, tip=checked_tip, items_after=items)
-    return with_landing(made, checked=ran)
+    return checked(full(), tip=checked_tip, items_after=items)
 
 
 @pytest.mark.parametrize("case", CARRIES)

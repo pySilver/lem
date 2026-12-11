@@ -35,7 +35,16 @@ from lem.records.decisions import Answered, Taken
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
 from lem.records.red import Inputs, Red, RedTest
-from unit.landing.proposals import FACTS, TESTED, full, small, taken, with_landing
+from unit.landing.proposals import (
+    FACTS,
+    LATER,
+    TESTED,
+    checked,
+    full,
+    small,
+    taken,
+    with_landing,
+)
 from unit.landing.worlds import BASE, MOMENT, OTHER, REVIEWED, TIP, TREE, world
 
 if TYPE_CHECKING:
@@ -50,14 +59,6 @@ def keys_of(record: Record, facing: World) -> tuple[Key, ...]:
     """The kind and subject of each reason the green verdict gives for `record` now."""
     found = green.found(record, (), facing, facing.rules.one_lab)
     return tuple((one.key.kind, one.key.subject) for one in found)
-
-
-def checked(record: Record, **fields: object) -> Record:
-    """The record with `fields` over its run of the checks."""
-    landing = record.landing
-    assert landing is not None
-    assert landing.checked is not None
-    return with_landing(record, checked=replace(landing.checked, **fields))
 
 
 def unreviewed(record: Record) -> Record:
@@ -223,7 +224,6 @@ def test_an_edit_of_the_settings_gets_the_full_set_at_the_least(
 
 NEW = "2" * 40
 MOVED = "4" * 40
-LATER = MOMENT + timedelta(hours=1)
 ON_MOVED = world(tip=NEW, base=MOVED)
 LATER_REVIEW = replace(REVIEWED, attempt=2, tip=OTHER, at=LATER + timedelta(minutes=1))
 SILENT_READ = replace(REVIEWED, attempt=2, tip=OTHER, answered=())
