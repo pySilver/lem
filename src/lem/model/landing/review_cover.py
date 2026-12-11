@@ -3,7 +3,9 @@ the request goes on without one (`land.due_of` on `main`).
 
 A review covers the tip it read, the tip a clean rebase made of it (`model/landing/carry.py`),
 and the commits that only add items `file` named in `items_after`, when Git proves their
-history from the checked tip.
+history from the checked tip, or only add the items Lem filed in this landing (`landing.filed`),
+when Git proves their history from the review's tip or the tip a clean rebase carried it to
+(`filed_since`), so that a new run of the checks on those items keeps the cover.
 """
 
 from typing import TYPE_CHECKING, get_args
@@ -28,17 +30,18 @@ QUIET = "not reviewed: two attempts in a row, and no source answered"
 def covers(review: Reviewed, landing: Landing, world: World) -> bool:
     """Whether the review covers the tip: the tip it read, the tip `base` showed by git's
     merge to be that tip on this base (`carry.source`), or the commit `file` made after it
-    with only the items of its defects."""
+    with only the items of its defects, also after a new run of the checks (`filed_since`)."""
     if review.tip == world.own_item_removed_from:
         return True
     if review.tip in {world.tip, carry.source(landing, world)}:
         return True
     checked = landing.checked
     if checked is None or not world.items_from(checked.tip):
-        return False
+        return filed_since(review, landing, world)
     if review.tip in world.item_chain:
         return True
-    return review.tip == carry.source(landing, replace(world, tip=checked.tip))
+    carried = carry.source(landing, replace(world, tip=checked.tip))
+    return review.tip == carried or filed_since(review, landing, world)
 
 
 def covering(landing: Landing, world: World) -> Sha | None:
@@ -101,3 +104,14 @@ def gone_on(
     if review_due.silent_run(landing) >= review_due.SILENT_REVIEWS:
         return Held(why=f"{QUIET}: the review of the change")
     return None
+
+
+def filed_since(review: Reviewed, landing: Landing, world: World) -> bool:
+    """Whether git proved that the tip now is the review's tip, or the tip a clean rebase
+    carried it to (`carry.source`), with only the items Lem filed in this landing after it
+    (`World.filed_items_from`): a new run of the checks on those items keeps the cover."""
+    start = world.filed_items_from
+    if start is None:
+        return False
+    carried = carry.source(landing, replace(world, tip=start))
+    return review.tip in {start, carried}

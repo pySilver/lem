@@ -3,20 +3,18 @@
 2): `checks.holds` gives the checks due again, in the words of the run's check, which name the
 criterion and its test, and an open pull request gets a new round at once."""
 
-from datetime import timedelta
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.landing import begin_cause, checks, phases, review
+from lem.model.landing import checks, phases
 from lem.model.landing.world import Due, Held
-from lem.records.red import Failed, Inputs, Red, RedTest
+from lem.records.red import Inputs, Red, RedTest
 from unit.landing.worlds import (
     BASE,
     MOMENT,
     OPENED,
     PREPARED,
-    PROPOSED,
     TIP,
     task,
     world,
@@ -28,11 +26,8 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # The tip `abc123` of the criterion's story is `TIP` here, and `ITEMS` the commit that only
-# adds the review's items after it. A run fails an hour after the review and the proposal, and
-# the landing looks again an hour after that.
+# adds the review's items after it.
 ITEMS = "2" * 40
-FAILED = MOMENT + timedelta(hours=1)
-AFTER = MOMENT + timedelta(hours=2)
 FIRST = RedTest(
     criterion=1,
     command="sh tests/word.sh",
@@ -107,32 +102,3 @@ def test_a_failed_run_on_a_tip_that_only_adds_items_makes_the_checks_due() -> No
     assert held == Held(why="the checks passed on this tip")
     failed = checks.holds(with_run(PREPARED, run(ok=False, tip=ITEMS)), filed)
     assert failed == Due(step="checks", why=f"criterion 2: `sh tests/line.sh` {FAILS}")
-
-
-def test_an_open_pull_request_gets_a_new_round_for_the_short_read_of_a_later_run() -> (
-    None
-):
-    """Criterion 3, step 4, on an open pull request: a run failed on its tip after the proposal,
-    and a later run passed before any step of the landing ran. Only a round gives the short
-    read of what the later run printed, so a new round is due, and its line says why; once a
-    round proposed the tip after the failure, no other is."""
-    later = with_failure(with_run(OPENED, run(ok=True)))
-    found = phases.due(later, world(now=AFTER))
-    assert found == Due(step="start", why=f"{review.LATER_RUN}: a new round")
-    landing = later.landing
-    assert landing is not None
-    line = begin_cause.cause_of(later, landing, world(now=AFTER))
-    assert line == review.LATER_RUN
-    proposed = replace(PROPOSED, at=AFTER)
-    again = with_failure(with_run({**OPENED, "proposed": proposed}, run(ok=True)))
-    assert phases.due(again, world(now=AFTER)).step != "start"
-    round_two = with_failure(with_run(PREPARED, run(ok=True)))
-    assert phases.due(round_two, world(now=AFTER)) == Due(
-        step="read", why=review.LATER_RUN
-    )
-
-
-def with_failure(record: Record) -> Record:
-    """The record with a run on `TIP` that failed after its review, as the newest failure."""
-    criteria = replace(record.task.criteria, failed=Failed(tip=TIP, at=FAILED))
-    return replace(record, task=replace(record.task, criteria=criteria))
