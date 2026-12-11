@@ -3,7 +3,10 @@ or opened since a moment, and the wake itself, which `lem session wake` makes (`
 with its failure kept so that it waits `memory.RETRY` (`serve.run_duties` on `main`).
 
 The server never types into a session, never selects one and never closes one: a wake is a
-pane message, and with no live session it opens one with no focus.
+pane message, and with no live session it opens one with no focus. A wake that would open a
+session while a task's session waits for the plan limit is refused by the open
+(`app/sessions/limit_hold.py`), and waits for a later tick with no line in the server's log and
+no retry's wait.
 """
 
 from typing import TYPE_CHECKING
@@ -22,6 +25,9 @@ if TYPE_CHECKING:
 
 # The problem of the board that the look at the sessions leaves.
 SESSIONS = "sessions"
+# The code of the refusal of an open while a session waits for the plan limit
+# (`limit_hold.CODE`).
+HELD = "plan-limit"
 
 
 def known(duty: Duty) -> bool:
@@ -96,7 +102,8 @@ def aimed(
     """Wake the task's session for `aim`, whole with its `since`, as `woken` says: the wake
     of a record (a refusal, a proposal, a wait in the queue) names the record's moment as its
     `since`, so that its acts are never before the record. When `problem` names a board problem,
-    keep the actual refusal there until a wake succeeds."""
+    keep the actual refusal there until a wake succeeds. An open that the wait for the plan
+    limit holds is no failure: the wake comes at a later tick."""
     why = aim.why
     key = ("wake", slug, why)
     if not duty.kept.due(key, duty.now):
@@ -104,6 +111,8 @@ def aimed(
     try:
         said = waking.sent(duty.here, slug, aim, duty.now).say
     except (Refusal, Fault) as error:
+        if held(error):
+            return False
         duty.kept.ended(key, duty.now, ran=False)
         if problem is None:
             duty.say(f"lem session wake {slug} --why {why} failed: {error}")
@@ -115,3 +124,9 @@ def aimed(
         duty.kept.problems.pop(problem, None)
     duty.say(f"lem session wake {slug} --why {why}: {said}")
     return True
+
+
+def held(error: Refusal | Fault) -> bool:
+    """Whether the error is the refusal of an open while a session waits for the plan
+    limit."""
+    return isinstance(error, Refusal) and error.code == HELD

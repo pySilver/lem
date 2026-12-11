@@ -7,13 +7,16 @@ no sign of work (by the task's own work when the session's signs do not read), a
 10 minutes after it when the signs read, else the stop, once, which the owner's "Waits for you"
 shows; and the turn the session took after a message sent while its signs did not read. The
 step names the session it is for, and looks once more in the task's lock before it acts
-(`guard_steps.stepped`): one that acts on nothing says why, and the next tick asks again.
+(`guard_steps.stepped`): one that acts on nothing says why, and the next tick asks again. While
+the record of the wait for the plan limit lists a pane, no fresh session of any task opens: the
+restart stays due, and the first look after the wait takes it (`limit_hold.holds`). A session
+whose own newest turn is the plan limit gets no step at all (`guard_due.due`).
 """
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import guard_look, guard_steps
+from lem.app.sessions import guard_look, guard_steps, limit_hold
 from lem.app.sessions.guard_due import due
 from lem.app.sessions.guard_rule import GUARDED
 from lem.board.duties import wakes
@@ -48,10 +51,12 @@ def tick(duty: Duty) -> None:
 
 def guarded(duty: Duty, slug: str) -> None:
     """Take the step due for the task now, for its newest session, unless that step failed
-    within the retry's wait."""
+    within the retry's wait, or it is a restart while the wait for the plan limit holds."""
     looked = guard_look.looked(duty.here, slug, duty.now)
     found = due(looked.line, looked.facts, duty.now)
     if found is None or looked.session is None:
+        return
+    if found.step == "restart" and limit_hold.holds(duty.here):
         return
     key = ("guard", slug, found.step)
     if duty.kept.due(key, duty.now):

@@ -48,7 +48,12 @@ def facts_of(here: Here, record: Record, newest: Open | None, now: datetime) -> 
         return Facts(guarded=guarded, alive=False)
     read = signs.read_signs(here, task.slug, pane.id)
     return Facts(
-        guarded=guarded, alive=True, shell=read.shell, read=read.signs, sign=read.sign
+        guarded=guarded,
+        alive=True,
+        shell=read.shell,
+        read=read.signs,
+        sign=read.sign,
+        limit=read.limit is not None,
     )
 
 

@@ -9,12 +9,14 @@ the session log, `build` when the log names none, in the workspace of that open
 opens as every other does (`opening.py`), and the session that still carries the task is given
 as there, but the one the open replaces: after an update of Lem, the hand-over of the session
 that met the version guard (`handing.py`) opens the fresh one through here, since the old one
-lives on and the guard refuses it the repair.
+lives on and the guard refuses it the repair. Its launch waits, as `opening.py`'s does, while a
+task's session waits for the plan limit and Lem starts the open by itself (`limit_hold.checked`),
+the update's hand-over too.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import brief, log, opening, placing
+from lem.app.sessions import brief, limit_hold, log, opening, placing
 from lem.app.sessions.acts import Open
 from lem.app.sessions.phase import BUILD, Phase
 from lem.kernel import locks
@@ -71,7 +73,10 @@ def unread_held(here: Here, asked: Asked, now: datetime) -> opening.Opened:
     under the task's lock."""
     phase = logged_phase(here.folder(asked.slug))
     running = opening.already(here, asked.slug, phase, asked.replacing, now)
-    return running or launched(here, asked, phase, now)
+    if running is not None:
+        return running
+    limit_hold.checked(here, asked.why, now)
+    return launched(here, asked, phase, now)
 
 
 def briefed(here: Here, asked: Asked, phase: Phase) -> str:
