@@ -54,9 +54,13 @@ Size: full, because the change touches the body of every pull request on both tr
    blocks are split.
 2. **The merge agent reads the details** (criterion 3). The merge agent's facts
    (`merge_facts.texts_of`) name the details of task 1 under a new key, `pull_request_details`,
-   beside `pull_request_text`, and `skills/lem/prompts/merge.md` (its step 1 and its list of
-   files) says to read them for the request, the criteria, the checks with each lowered bar, the
-   notes and the decisions' stories. The details have a name and a key of their own: the
+   beside `pull_request_text`, and `skills/lem/prompts/merge.md` says to read them for the
+   request, the criteria, the checks with each lowered bar, the notes and the decisions'
+   stories, at each place it now sends the agent to the pull request's text for one of them: the
+   list of files and the note on `ask` of a brief of Lem 0.4.1; step 1 of "Read" (the folds it
+   lists); step 3 (the test the text cites for a criterion); step 4 (the decisions' lines); and
+   step 6 (`## Filed in the backlog`, `## Filed as not worth it`, `## Fixed on the way` and
+   `## Seen, not filed`, which are the notes'). The details have a name and a key of their own: the
    proposal publishes them at `pr-details-ROUND-DIGEST.md`, DIGEST the details' own digest, so a
    second proposal of the round whose frame is the same and whose details are not (a changed
    "Worth a look" note) publishes a second file, never other bytes at a published path
