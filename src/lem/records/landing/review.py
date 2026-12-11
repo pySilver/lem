@@ -65,7 +65,12 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     Lem 0.4.17 reads past; none in a review of that release, whose list held only the files its
     checks found, so that its empty list says nothing); and its verdict on each test's failure
     on the base (`proof`, a key the release before reads past; none in a review of that release,
-    which leaves each test's verdict unknown)."""
+    which leaves each test's verdict unknown); and, for the short read of a later run of the
+    criteria's tests on a tip where one failed after the review before it, the moment of the run
+    whose branch output it read (`later_run`, `Red.at`; a key the release before reads past).
+    That read is kept apart from the rounds as the read of a resolution is, so it is written
+    `of: resolution`, a value the release before reads, and `later_run` tells the two apart;
+    a later release may give it a value of `of` of its own."""
 
     attempt: int
     tip: Sha
@@ -87,6 +92,7 @@ class Reviewed(Frozen, frozen=True, kw_only=True):
     lowered: tuple[Named, ...] = ()
     bar_listed: bool = False
     proof: tuple[Proved, ...] = ()
+    later_run: Moment | None = None
     at: Moment
 
 

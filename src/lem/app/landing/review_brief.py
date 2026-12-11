@@ -18,9 +18,9 @@ from lem.app.landing import (
     review_proof,
 )
 from lem.kernel import files
-from lem.model.landing import review_due
+from lem.model.landing import review, review_due
 from lem.ports.git_changes import Gone
-from lem.records.base import Frozen
+from lem.records.base import Frozen, Moment
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Reviewed
 from lem.records.landing.start import Resolution
@@ -73,8 +73,10 @@ class Inputs(Frozen, frozen=True, kw_only=True):
 class Brief(Frozen, frozen=True, kw_only=True):
     """The review that is due: its attempt and round, the tip it reads, its floor and why, the
     kinds, each reason the request is careful, the track, the plan's tasks, the change's lines
-    and whether it is read in parts, a conflict's resolution, the reviews before it, the
-    inputs, where the record goes, and for a feature what its review reads beside them."""
+    and whether it is read in parts, a conflict's resolution, the moment of the later run of the
+    criteria's tests whose branch output a short read reads (`later_run`, after a run on the
+    same tip failed; `prompts/review.md`, step 1), the reviews before it, the inputs, where the
+    record goes, and for a feature what its review reads beside them."""
 
     task: str
     attempt: int
@@ -89,6 +91,7 @@ class Brief(Frozen, frozen=True, kw_only=True):
     in_parts: bool
     resolution: Resolution | None = None
     range_diff: str | None = None
+    later_run: Moment | None = None
     reads: tuple[Reviewed, ...] = ()
     inputs: Inputs
     record: str
@@ -135,12 +138,14 @@ def made(
     """The brief of the review that is due now."""
     landing, task = context.record.landing or Landing(), context.record.task
     resolution = review_due.resolution_due(landing, context.world)
+    later = review.short(context.record, context.world)
     attempt = len(landing.reviews) + 1
-    least = review_due.floor(context.record, facts.careful, resolution=bool(resolution))
+    least = review.floor_of(context.record, context.world, facts)
+    new_round = resolution is None and later is None
     return Brief(
         task=task.slug,
         attempt=attempt,
-        round=max(len(review_due.rounds(landing)) + (resolution is None), 1),
+        round=max(len(review_due.rounds(landing)) + new_round, 1),
         tip=context.world.tip or "",
         floor=least.kind,
         floor_why=least.why,
@@ -151,6 +156,7 @@ def made(
         in_parts=found.lines > READ_AT,
         resolution=resolution,
         range_diff=range_of(context, resolution),
+        later_run=later.at if later else None,
         reads=landing.reviews,
         inputs=inputs(context, found, topics),
         record=RECORD.format(attempt),

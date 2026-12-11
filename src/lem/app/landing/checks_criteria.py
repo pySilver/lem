@@ -19,9 +19,9 @@ from lem.app.landing import (
     checks_red_words,
 )
 from lem.app.tasks import bases, where
-from lem.kernel import errors, files
+from lem.kernel import clock, errors, files
 from lem.model.landing import checks, checks_red
-from lem.records.red import Inputs, Red
+from lem.records.red import Failed, Inputs, Red
 from lem.settings.load import team_of
 from lem.store import places, tasks
 
@@ -131,13 +131,18 @@ def prepared(workspace: places.Workspace, record: Record) -> checks_red_run.Run:
     )
 
 
-def with_red(record: Record, *, made: Red, ran: Record) -> Record:
-    """The record with this run as the newest of its criteria's check; refused when the
-    criteria changed while it ran (`ran` is the record it ran on)."""
+def with_red(record: Record, *, made: Red, ran: Record, now: Moment) -> Record:
+    """The record with this run as the newest of its criteria's check, and, for a run that did
+    not hold, its tip and the moment `now` it is written as the newest failure, which a later
+    run that holds keeps (`green_proof.fenced`); refused when the criteria changed while it ran
+    (`ran` is the record it ran on)."""
     refused = checks.moved(ran.task.criteria, record.task.criteria)
     if refused is not None:
         raise refused
-    criteria = msgspec.structs.replace(record.task.criteria, red=made)
+    failed = record.task.criteria.failed
+    if not made.ok:
+        failed = Failed(tip=made.inputs.tip, at=now)
+    criteria = msgspec.structs.replace(record.task.criteria, red=made, failed=failed)
     task = msgspec.structs.replace(record.task, criteria=criteria)
     return msgspec.structs.replace(record, task=task)
 
@@ -159,7 +164,7 @@ def red(workspace: places.Workspace, record: Record, now: Moment) -> Red:
     tasks.update(
         workspace.state,
         slug,
-        lambda before: with_red(before, made=made, ran=record),
+        lambda before: with_red(before, made=made, ran=record, now=clock.now()),
         tasks.read(workspace.state, slug).revision,
     )
     return made

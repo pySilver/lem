@@ -14,7 +14,10 @@ digest (`evidence`) to the criterion, the command, the files of its line, its ex
 and whether the run kept the test's branch output: one command under two criteria is judged for
 each criterion's own behavior, so each has its own verdict. A run with the same five keeps it,
 after a clean rebase too, and when a run on the same tip replaces the proof on record; a changed
-line or another exit drops it. The words of both sides are kept and given to the reviewer
+line or another exit drops it. Once a run failed on a tip, a later run on that tip that holds is
+bound by no verdict given before that failure, whatever its digest: the newest review answered
+after it binds, the short read of what the later run printed on the branch
+(`review.later_run`) among them, and until one answers each test is unknown (`fenced`). The words of both sides are kept and given to the reviewer
 (`app/landing/checks_red_words.py`), and are no part of the digest, since they change from run
 to run; whether the branch output was kept is, so that a verdict given on a run of the release
 before, which kept none, binds no run that keeps one. A review of the release before gave no
@@ -46,6 +49,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
 
     from lem.model.landing.review_said import Said
+    from lem.records.base import Moment
     from lem.records.record import Record
     from lem.records.red import Proved, RedTest
 
@@ -81,9 +85,28 @@ def evidence(test: RedTest) -> str:
     return files.digest(msgspec.json.encode(read))
 
 
-def verdicts(landing: Landing) -> dict[str, Proved]:
-    """The newest answered review's verdict on each test, by the digest of its evidence."""
-    answered = [one for one in landing.reviews if one.answered]
+def fenced(record: Record) -> Moment | None:
+    """When the run of the criteria's tests on record holds on the tip where an earlier run
+    failed, the moment that failure was written: no review before it read what the later run
+    printed on the branch. None otherwise: no failure on record, one of another tip, or the
+    run on record is the failed one."""
+    criteria = record.task.criteria
+    red, failed = criteria.red, criteria.failed
+    if red is None or failed is None or not red.ok or red.inputs.tip != failed.tip:
+        return None
+    return failed.at
+
+
+def verdicts(record: Record) -> dict[str, Proved]:
+    """The verdict on each test, by the digest of its evidence, of the newest answered review
+    that binds the run on record: after a failed run on its tip (`fenced`), only a review
+    answered after that failure, and none until one is."""
+    since = fenced(record)
+    answered = [
+        one
+        for one in (record.landing or Landing()).reviews
+        if one.answered and (since is None or one.at > since)
+    ]
     if not answered:
         return {}
     return {one.evidence: one for one in answered[-1].proof}
@@ -113,10 +136,10 @@ def tests_of(record: Record) -> tuple[RedTest, ...]:
 
 def reasons(record: Record) -> tuple[green_reason.Reason, ...]:
     """The reason of each test of the run on record whose failure on the base the newest
-    answered review did not say shows the change's absence, one time for each evidence: the
-    same line two times under one criterion is one question, with one verdict. A criterion
-    with no test has no test in the run."""
-    said = verdicts(record.landing or Landing())
+    answered review that binds it (`verdicts`) did not say shows the change's absence, one
+    time for each evidence: the same line two times under one criterion is one question, with
+    one verdict. A criterion with no test has no test in the run."""
+    said = verdicts(record)
     asked = {evidence(one): one for one in tests_of(record)}
     found = (reason(test, said) for test in asked.values())
     return tuple(one for one in found if one is not None)

@@ -76,6 +76,14 @@ def resolution_held(landing: Landing) -> Held | None:
     return Held(why=f"{QUIET}: the read of a conflict's resolution")
 
 
+def later_held(landing: Landing) -> Held | None:
+    """The request goes on, not reviewed, after two silent short reads of a later run's
+    output; None while the read is due."""
+    if review_due.silent_run(landing) < review_due.SILENT_REVIEWS:
+        return None
+    return Held(why=f"{QUIET}: the read of a later run's output")
+
+
 def gone_on(
     landing: Landing, left: tuple[str, ...], *, floor: review_said.Kind | None = None
 ) -> Held | None:
