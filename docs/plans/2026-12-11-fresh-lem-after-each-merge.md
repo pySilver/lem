@@ -92,8 +92,10 @@ process or a session that still runs from one keeps its files); older ones go at
      ever linked. It never reads, writes or moves the main checkout of any repository.
    - `lem use main`: makes the clone when it is not there, runs the move, writes `runs = main`,
      then runs `lem serve ensure` of the build. `lem use release`: writes `runs = release`, runs
-     `lem serve ensure` of the release, and its `say` names the path of a record that the release
-     cannot read: the task's own session repairs it (`skills/lem/stages/record.md`). `lem use` alone
+     `lem serve ensure` of the release, and its `say` names the two cases of decision 7: a record
+     that the release cannot read, which the task's own session repairs
+     (`skills/lem/stages/record.md`), and a key that `main` added, which the release's next save of
+     that record drops. `lem use` alone
      says which of the two runs. It is answered by the release's own code (task 2 keeps it there).
    - `lem version` prints one more key, `runs`: `main` for a build of `main`, `release` for an
      installed app, and null for any other checkout (a worktree's `.venv`). The commit of a build is
@@ -210,10 +212,20 @@ process or a session that still runs from one keeps its files); older ones go at
    a merge from another machine reaches this Mac at the next merge here or at `lem use main`, and
    with the guard silent nothing stops meanwhile; a timer would add a fetch to the server's loop
    every few minutes for that case. The release steps get `lem use main` (task 6).
-7. **The way back lists no tasks** (obstacles 3 and 17). A task begun on `main` and one begun on
-   the release name the same release, so nothing tells them apart without a new record key, which
-   takes two releases. The way back is rare, and a record the release cannot read takes the repair
-   path that exists (`skills/lem/stages/record.md`); `lem use release` names it.
+7. **The way back lists no tasks, and a key that `main` added can go** (obstacles 3 and 17;
+   question 1 of the plan talk). A task begun on `main` and one begun on the release name the same
+   release, so nothing tells them apart without a new record key, which takes two releases. Two
+   cases follow on the way back. A record the release cannot read takes the repair path that
+   exists (`skills/lem/stages/record.md`). A record it can read, it writes whole at its next save,
+   and a key that a build of `main` added after the release goes with that save: `forms.refusal`
+   lets it through, since the task began on the same release (`src/lem/store/forms.py:refusal`).
+   That is the gap of the backlog item
+   `docs/backlog/a-whole-record-write-of-the-release-before-drops-the-keys-it-does-not-know.md`
+   (`worth: later`), which each update has today in the window before the new server; the way back
+   holds it open while this Mac runs the release. The plan takes that cost: the way back is for a
+   `main` that faults, criterion 6 needs it to work whatever is open, and a guard against it would
+   need the record key above. `lem use release` says it in its `say`: the open tasks may lose a key
+   that `main` added, and the backlog item names the gap.
 8. **The switch decides which install serves the board** (obstacles 8 and 9, in place of a
    compare of commits), and a hand-over waits for the server's merges (obstacle 10, O10a).
 9. **The main checkout keeps following `origin/main`** (obstacle 7, O7a), as his direction "a
