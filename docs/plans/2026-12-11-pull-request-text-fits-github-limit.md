@@ -41,7 +41,10 @@ Size: full, because the change touches the body of every pull request on both tr
    (`pr_folds.told`) and no story (`pr_stories`), and the build notes' `## Decisions` lines stay
    in the first of them. The request (`pr_criteria.request`), the parts, and the track's folds of
    the criteria, the checks and the notes (`pr_standard.blocks`, `pr_fast.blocks`) leave the
-   body. The results' line on the lowered bars says no more that each reason is "under the
+   body. The line `Issue: #42` of a task from an issue of GitHub, which `pr_criteria.request`
+   puts under the request today, stays in the frame, after the explainers: it is the link of
+   the issue and the pull request that `docs/tickets.md` promises at the open, and
+   `propose_push.asked` sends no other. The results' line on the lowered bars says no more that each reason is "under the
    checks" (`pr_results.py`): each one the review does not hold is at the head already. Lem still
    composes today's whole text, and publishes it in the task's folder as the details of the
    proposal beside the body, for the merge agent (task 2). `merge_fold.placed` puts a later
