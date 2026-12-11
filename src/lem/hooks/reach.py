@@ -2,11 +2,12 @@
 process before each Bash and edit tool's call (`PreToolUse`, matcher
 `Bash|Edit|Write|MultiEdit|NotebookEdit`).
 
-It holds only a task's session (`LEM_TASK`; `hooks/run` starts no app without it) and every agent
-of it, the lead and every agent it starts alike. Claude Code marks a subagent with the event's
-`agent_id`; `agent_type` is no such mark, since `claude --agent NAME` gives it to the session's own
-agent too (its hooks reference, read 2026-12-12; a probe of 2026-12-11 with Claude Code 2.1.345
-found `agent_id` in a subagent's event, and none in the session's own). In this order:
+It holds only a task's session (`LEM_TASK`; `hooks/run` starts no app without it or the file of
+a here shape) and every agent of it, the lead and every agent it starts alike. Claude Code marks a
+subagent with the event's `agent_id`; `agent_type` is no such mark, since `claude --agent NAME`
+gives it to the session's own agent too (its hooks reference, read 2026-12-12; a probe of
+2026-12-11 with Claude Code 2.1.345 found `agent_id` in a subagent's event, and none in the
+session's own). In this order:
 
 1. A command in the owner's name from an agent the session started, of any type, is refused
    (`reach_owner`): only the session's own agent runs his word.
@@ -23,9 +24,21 @@ empty output for a fault. When its rule fails (an exception after it read the ev
 and an app of two versions), it answers as `hooks/run` answers a fault: the text match of
 `reach_owner.matched` refuses a subagent's command in the owner's name, and every other call goes
 through with a warning, `systemMessage` for the person and `additionalContext` for the agent.
+
+The owner's own session while a task's shape runs there has no `LEM_TASK` (`hooks/run` starts the
+app for it by the file of a here shape): the rule above is not his, and only the load fence holds
+its calls, with `{}` for every other call and on any failure (`shaped`).
 """
 
-from lem.hooks import load_fence, raw, reach_bash, reach_edit, reach_owner, reach_place
+from lem.hooks import (
+    load_fence,
+    raw,
+    reach_bash,
+    reach_edit,
+    reach_owner,
+    reach_place,
+    where,
+)
 from lem.hooks.main import FAILURES
 
 TYPE_CHECKING = False
@@ -46,12 +59,22 @@ def answer(environ: Mapping[str, str], behind: str | None) -> str:
     """Claude Code's answer to the call of the event on stdin: a deny with its reason, the
     load fence's deny, a warning when the guard did not run, or `{}`."""
     received = raw.received()
+    if where.slug_of(environ) is None:
+        return shaped(received, environ)
     if behind:
         return faulted(received, behind)
     try:
         return ruled(received, environ)
     except FAILURES as error:
         return faulted(received, f"{type(error).__name__}: {error}")
+
+
+def shaped(received: bytes, environ: Mapping[str, str]) -> str:
+    """The answer in the owner's own session while a task's shape runs there: the load
+    fence's deny of a test run, else `{}`, and `{}` for an event that is no JSON."""
+    found = raw.parsed(received)
+    held = "" if found is None else fenced(found, environ)
+    return held or PASSED
 
 
 def ruled(received: bytes, environ: Mapping[str, str]) -> str:

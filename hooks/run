@@ -11,15 +11,26 @@
 # when it exited 0, and the end is exit 0, with no output for every selector but `reach` (below)
 # when no app is found or the app fails: a hook never fails a session.
 # The reach hook holds only a task's session, so in any other it starts no app at all: it runs
-# before every Bash and edit tool's call of every session where the plugin loads.
+# before every Bash and edit tool's call of every session where the plugin loads. A task's
+# session has LEM_TASK; the owner's own session, while a task's shape runs there, has the empty
+# file here/AGTERM_SESSION_ID in Lem's home, which `lem session open SLUG --why here` writes and
+# the close that lets the session go removes. The app then reads the task from its record, and
+# only the load fence holds a call of that session: the reach rule is a task's own session's.
 #
 # The reach hook always answers. Its event is read once into a variable and given to the app, and
 # the app's output is passed on only when it exited 0 and printed one JSON object. When no app is
 # found, it fails, or it prints anything else, the guard did not run, and this script answers from
 # its copy of the event with the text match of lem.hooks.reach_owner: a subagent's command in the
-# owner's name is refused, and every other call goes through with a warning.
+# owner's name is refused, and every other call goes through with a warning. In the owner's own
+# session it says nothing then, as the load fence's own failure says nothing.
 case ${1:-} in
-  reach) [ -n "${LEM_TASK:-}" ] || exit 0 ;;
+  reach)
+    if [ -z "${LEM_TASK:-}" ]; then
+      config=${XDG_CONFIG_HOME:-${HOME:-}/.config}
+      case $config in /*) ;; *) exit 0 ;; esac
+      case ${AGTERM_SESSION_ID:-} in ''|*[!A-Za-z0-9-]*) exit 0 ;; esac
+      [ -e "$config/lem/here/$AGTERM_SESSION_ID" ] || exit 0
+    fi ;;
 esac
 if [ -n "${LEM_HOOK_BIN:-}" ]; then
   case $LEM_HOOK_BIN in
@@ -66,6 +77,7 @@ for app do
   fi
   break
 done
+[ -n "${LEM_TASK:-}" ] || exit 0
 flat=$(printf '%s' "$event" | tr '\n\r\t' '   ' | sed 's/\\[nrt]/ /g')
 found() {
   printf '%s' "$flat" | grep -Eq -e "$1"
