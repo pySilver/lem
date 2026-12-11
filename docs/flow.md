@@ -58,8 +58,8 @@ When the request does not fit, the builder stops, and the standard track starts.
    answers. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) asks none of them, and
    it has no brainstorm. When it has an interview, it takes the careful guess and builds, also
    when the request sets a design, and the pull request lists both as decisions of Lem's. A
-   [night task](night.md) or another complete request has no interview: its plan makes the
-   careful decision, and the pull request lists the stop "build" as a decision of Lem's.
+   [night task](night.md) or another autonomous task from a complete request has no interview: its
+   plan makes the careful decision, and the pull request lists the stop "build" as a decision of Lem's.
    Then the interview is a meeting about what the change is, if you need it, why, for
    whom, what it affects, and its load. Each question comes with its guess. The questions that are ready at one time come together.
    Lem asks for the load figures that are missing, for example rows or requests and how fast
