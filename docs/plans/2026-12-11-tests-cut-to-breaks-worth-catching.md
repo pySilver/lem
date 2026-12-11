@@ -295,5 +295,93 @@ over the whole checkout; task 7 runs the gates whole.
 - Times taken at two moments of the machine's load: both runs start below the load gate, and
   `measures.md` gives the load at each start, but other work of the machine may still differ.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them
+  (the seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`); another family than the
+  defender's;
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+Seven turns, eleven questions in the reviewer's first list; the turns are in `talk-turns.md` of
+the task directory.
+
+The list, as the reviewer numbered it:
+
+1. **The body of the pull request for about 1,500 deletions.** Open. The reviewer:
+   `src/lem/app/landing/pr_checks.py::lowered_lines` writes one line for each entry of the
+   review's list, `pr_head.verdict` repeats each reason the review does not hold, and a sample
+   of 600 such entries came to 82,199 characters, past GitHub's 65,536. The defender confirmed it
+   in the code: `forge_gh_pulls.py` sends the body whole, and `prompts/review.md` step 7 makes
+   each function removed from a file that stays an entry of its own (168 test files, 1,667
+   functions on the base). Every way out changes direction O4a or needs a change under `src/`,
+   which `task.md` puts out of this task, so `stages/plan.md`, step 5, takes it.
+2. **Who can do the cuts under the build rules.** A design choice. Repaired once (c2b37e214):
+   each task became a job on the tests, by a line of its brief, with no tester run. The
+   reviewer held it: `agents/lem-builder.md` gives a plan section's tests to the tester, and only
+   the landing's jobs of rule 3 edit a test; a brief adds no eighth job. The defender had no
+   refutation. Kept: the job on the tests by the brief's line (`## Tasks`, first paragraph).
+   Reversed: the work goes to an agent whose job edits tests. `stages/plan.md`, step 5, takes it.
+3. **A file one folder imports from another, or code reads by its path.** Settled at the cause
+   (7f0ef9060): decision 3 changed, and such a file is task 7's, listed in `shared.tsv` by task 1.
+   Its hold (a picture `tests/fixtures/board/beside.py::lay` reads by a built path) was refuted:
+   `PICTURES` names both files as literal strings, and `tests/fixtures/**` is task 7's. Settled
+   by the two, not checked by the review.
+4. **Lost coverage against a break the base never caught.** A design choice. Repaired once
+   (89d8f445a): a break no kept test fails runs on the base's tests, and the failed nodes decide.
+   The reviewer held it, a layer over criterion 8's restore rule: a node can fail for a missing
+   Chromium (`tests/browser/conftest.py::window`) and a collection problem has no failed node
+   (`tests/conftest.py::Lines`), and neither is a failure of the break. The defender had no
+   refutation. Kept: the base run as written. Reversed: the base is run clean first, and only a
+   node that passes clean and fails with the break counts. `stages/plan.md`, step 5, takes it.
+5. **Topic 12's parts in the plugin's files.** Settled at the cause (94d7c90c9): the lens's
+   places hold `.claude-plugin/plugin.json`, `.claude-plugin/marketplace.json` and
+   `hooks/hooks.json`, and `breaks.md` names those breaks apart. The reviewer added that
+   `src/lem/kernel/release.py::running` gives topic 12 a break under `src/` too. Settled by the
+   two, not checked by the review.
+6. **Topic 6 and the tests of an active ruling.** Settled at the cause (dcec4aff3): decision 1
+   changed, and topic 6 keeps a test that fails when a change breaks the rule of a bullet of
+   `docs/rulings/rulings.md`. Its hold (two word-count cases of one bullet) was refuted:
+   criterion 6 removes one only for the same break, and the two catch two
+   (`tests/words.py::findings`). Settled by the two, not checked by the review.
+7. **The last browser case of a screen.** Settled at the cause (8696713f6): the survivor of
+   each screen and of each level is picked against the kept set first. Settled by the two, not
+   checked by the review.
+8. **The kept test that fails criterion 7's break.** Settled (4f42c8bde): decision 6 names both
+   filters of `bar.reasons` and the kept test that fails on each,
+   `test_a_reason_the_review_did_not_find_is_named_as_none_given` for the bar with no reason.
+   Settled by the two, not checked by the review.
+9. **What the clock measures.** Settled at the cause (7fd809b48): the load and `time` run inside
+   the fence, as one quoted line for the shell. Settled by the two, not checked by the review.
+10. **A mutant with no tests.** A design choice. Repaired once (9d0a29457): `mutants.md` lists
+    `survived` and `no tests` apart. The reviewer held it: the plan says "no kept test reaches",
+    and mutmut's `no tests` means no test of the run's selection (`pyproject.toml`,
+    `[tool.mutmut]`). The defender had no refutation. Kept: the plan's words. Reversed: the words
+    of mutmut's selection. `stages/plan.md`, step 5, takes it.
+11. **How the evidence reaches the pull request.** A design choice. Repaired once (11481b39d):
+    the lead's `report.md` carries the record, the measures, the breaks, the mutants and the
+    cleanup of card O15a. The reviewer held it, a layer over `stages/land.md`, step 6: the plan
+    puts the breaks and the measures under "what the owner gets", which no heading of
+    `notes.md` takes. The defender refuted three of the four routes (`pr_criteria.full`,
+    `## Worth a look`, `## Not done`) and not the fourth. Kept: the report's parts as written.
+    Reversed: the breaks and the measures under a heading of `notes.md`. `stages/plan.md`,
+    step 5, takes it.
+
+Mechanisms a repair added, each with the decision it sits on and the reviewer's word:
+`shared.tsv` (decision 3, changed: at the cause); the run of a break on the base's tests
+(criterion 8: held, a layer over it); the breaks of the plugin's files (card O14a and topic 12:
+at the cause); the report's lines for the pull request (`stages/land.md`, step 6: held, a layer
+over it).
+
+No question was raised after the first turn, and no addition was refused as unpriced.
+
+What changed in the plan, by question and by task: `## Tasks`, its first paragraph and each
+task's mark (2); task 1's `shared.tsv`, task 7's helpers and collection, "What each cut task
+holds to" and decision 3 (3); task 7's restore of a part with no failing test (4); the lens in
+"How it works" and task 7's break of the plugin's files (5); decision 1 (6); the browser bullet
+of "What each cut task holds to" (7); decision 6 (8); task 1's measures (9); task 7's mutants (10);
+the report's lines after task 7 (11).
+
 ## The bar
 - Each file the cut changes gets its line here after the build, from the reports of tasks 2 to 7, with the record of its folder linked.
