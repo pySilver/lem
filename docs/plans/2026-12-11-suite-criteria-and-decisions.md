@@ -7,6 +7,7 @@ careful: yes, because the change writes the tests that guard three of the owner'
 Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
 
 1. Each rule of the criteria approval and the decisions has a test: when the criteria text changed after my page showed it, my Yes approves nothing, and the test goes red when the approval does not compare the text.
+   - no test: every new test passes on the base, which holds the rules already, so `lem criteria red` cannot show it; the tester broke the rule of each case in the code (77 breaks), ran that one case by its node id, saw it red on its own assertion and put the code back, each listed in its reports (tests-first.md and tests-after.md of the task)
 
 ## How it works
 
@@ -299,7 +300,8 @@ cases of C093, C094, C098 and C110 (questions 2, 9, 12, 4); task 2, the cases of
 - C094 is written in this part's own file. The candidate's two C094 tests were in
   `tests/unit/asks/test_criteria_answer.py`, a file the branch does not have.
 - The tests go into `tests/unit/criteria/`, the area's folder, which holds its fixtures
-  (`world.py`, `asking.py`); X004 and C105 go beside the asks' fixtures in `tests/unit/asks/`.
+  (`world.py`, `asking.py`); X004 goes beside the asks' tests in `tests/unit/asks/`, and C105 is
+  a case of the `criteria-change` table, as task 2 says (decision 4 of the task).
 
 ## What it will not verify
 
