@@ -10,13 +10,21 @@ Size: full, because the rule changes the tester, the fast-track builder, the bui
    1. The board fix `unreachable-board-card-queue-count` has 6 criteria.
    2. One says that an older Lem reads the new optional `queued` key: it reaches the two-release rule, and it gets one test that fails on the base commit.
    3. The other 5 (a card's layout, a count line) reach no topic, and get no test.
+   - no test: a text for agents (rule 2 of agents/lem-tester.md, and the texts that point to it); it reaches the topics "A criterion's test is taken as its proof when it is not" and "A decision that is the owner's is taken without him", and its test is a real task, as AGENTS.md, "Checks", says
 2. A criterion with no test carries the line `- no test: REASON`, and the pull request shows that reason under its criterion. Example: `- no test: a layout of the board, no topic`, proven by the review's pictures before and after.
+   - no test: a text for agents (rule 2 of agents/lem-tester.md, step 7 of prompts/review.md); the pull request shows the reason under its criterion already (src/lem/app/landing/pr_criteria.py::criterion_lines, which this change does not touch); it reaches "A criterion's test is taken as its proof when it is not", and its test is a real task, as AGENTS.md, "Checks", says
 3. A fix keeps the test that reproduces its bug by the same rule. A fix of a board card that cuts its title keeps no test in its pull request; a fix where `lem land merge` merges a tip whose checks failed reaches the topic "The landing lets through a change that should not land", and its test stays.
+   - no test: a text for agents (rule 10 of agents/lem-tester.md, prompts/investigator.md, stages/investigate.md, prompts/small.md); it reaches "The landing lets through a change that should not land", and its test is a real task, as AGENTS.md, "Checks", says
 4. The review reads each `no test` reason against the topics. A criterion that reaches a topic and says `- no test` is a must-fix: a criterion "a merge waits for the owner's word" with `- no test: a small change` keeps the pull request not green.
+   - no test: a text for agents (step 7 of prompts/review.md, step 3 of prompts/merge.md); it reaches "A pull request says green when it should not", and its test is a real task, as AGENTS.md, "Checks", says
 5. A test that this pull request adds for a criterion with no listed risk is a review finding but no blocker: the repair deletes only that new test, leaves every older test as it is, and the pull request stays green.
+   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_review_trim.py` in `tests/contract/test_review_trim.py`
 6. When a criterion has no test line and no `- no test: REASON` line, Lem stops the task and tells you the rule, which file holds your topics, and the line to add.
+   - no test: the change is only the words of a refusal and a help text that the base has (its code criteria and its check do not change), so it reaches no topic, and a test of a message's words is what rule 5 refuses; tests/journeys/landing/test_checks.py::test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_command still holds the refusal
 7. Each level of Lem's own test suite prints its time against a budget set from the last full run, and a level over its budget gives a warning but does not fail.
+   - no test: the time and the budget are a note of Lem's own test entry that fails nothing; Ended.failed and each exit status do not read the time, so the change reaches no topic and no compatibility rule; the level lines of full-run-times.log show the times, and the cases of tests/unit/core/test_landing_stops.py still see a failed level fail the run through the timed entry
 8. `docs/rulings/rulings.md` holds the owner's ruling of 2026-12-11 as one bullet, and no text of Lem asks for a test for each criterion: a search of `AGENTS.md`, `agents/`, `skills/` and `docs/` for that rule finds none.
+   - no test: a sentence of docs/rulings/rulings.md and a search of AGENTS.md, agents/, skills/ and docs/; a document, which no test can hold
 
 ## How it works
 
