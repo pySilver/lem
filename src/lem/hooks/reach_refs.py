@@ -12,13 +12,14 @@ refspec writes a local ref (`main:main`). A plain `fetch` writes only origin's c
 through anywhere. Any `tag` but a list of tags, and any `worktree` but `list`, is refused.
 """
 
-from pathlib import Path
 from types import MappingProxyType
 
 from lem.hooks import reach_words, where
 
 TYPE_CHECKING = False
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.hooks.reach_place import Task
 
 type Args = tuple[str, ...]
@@ -230,6 +231,8 @@ def switched(
 def is_branch(task: Task, name: str) -> bool:
     """Whether `name` is a branch of the task's repository, local or a remote's, as a file of
     git's folder or a line of its `packed-refs`; OSError when a file of git does not read."""
+    from pathlib import Path
+
     common = Path(where.common_dir(f"{task.main}/.git"))
     remotes = common / REMOTES
     found = [f"{HEADS}{name}"]
