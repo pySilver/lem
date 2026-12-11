@@ -6,15 +6,30 @@ its key. Then each record of `night/` and `retros/`, of any day, whose proposals
 verdict and some of which no told file names yet: one new file `KIND-DAY-N.md` with those
 proposals, `N` after the sends of that record already there. A record with a proposal that has
 no verdict yet sends nothing and says which ones wait, so a night judged a day later is told by
-the first retro after its verdicts. A record with no proposal sends nothing; the newest record
-of each kind says so, and an older one is still. A record of `scans/` is not told here: the scan
-that filed its proposals tells them in its own one message, so none reaches the owner twice.
+the first retro after its verdicts.
+
+A retro's file also carries, at its head, the line of builder decisions of the record's newest
+run (`told_files.line_of`) when no told file of the record carries that run's line yet (the plan
+of 2026-12-11, task 2). When the newest retro record has no proposal left to tell and that line
+is not told yet, a file with the line only goes, so that each retro's count reaches the owner,
+also from a retro with no proposal or the second retro of a day. Otherwise a record with nothing
+to tell sends nothing; the newest record of each kind with no proposal says so, and an older one
+is still, and so is a newest retro whose run carries no line, as one written before this
+change. A night's file carries no line. A record of `scans/` is not told here: the scan that
+filed its proposals tells them in its own one message, so none reaches the owner twice.
 """
 
 from typing import TYPE_CHECKING
 
-from lem.addons.proposals import days, heads, item_files, names, told_sends, told_text
-from lem.addons.proposals.told_files import FOLDER
+from lem.addons.proposals import (
+    days,
+    heads,
+    item_files,
+    names,
+    told_files,
+    told_sends,
+    told_text,
+)
 from lem.kernel import files
 from lem.records.base import Frozen
 from lem.store import reviewer_items
@@ -48,34 +63,69 @@ def refuted_paths(state: Path) -> dict[str, str]:
     return recorded
 
 
-def held_of(record: DayRecord, told: set[int], *, newest: bool) -> Held | None:
-    """Why the record sends nothing now, or None when it may tell its proposals."""
-    named = f"{record.kind} of {record.date}"
+def held_of(record: DayRecord, told: set[int]) -> Held | None:
+    """Why the record sends nothing now, a proposal with no verdict yet, or None when it may
+    tell its proposals."""
     judged = told.union(one.number for one in record.refuted)
     judged.update(one.number for one in record.passed)
     untold = [one for one in record.proposals if one.number not in judged]
     waiting = [names.name_of(record.kind, record.date, one.number) for one in untold]
-    if waiting:
-        listed = ", ".join(waiting)
-        return Held(record=named, why=f"no verdict yet on {listed}")
-    if newest and not record.proposals:
-        return Held(record=named, why="it holds no proposal")
-    return None
+    if not waiting:
+        return None
+    listed = ", ".join(waiting)
+    return Held(
+        record=f"{record.kind} of {record.date}", why=f"no verdict yet on {listed}"
+    )
+
+
+def counted_of(record: DayRecord, sends: list[told_sends.Send]) -> str | None:
+    """The told file's line of builder decisions of the retro record's newest run, when its
+    read carries one that no told file `sends` of the record carries yet; None for a night."""
+    if record.kind != "retro" or not record.runs:
+        return None
+    run = record.runs[-1]
+    line = told_files.line_of(run.read)
+    if line is None or run.at in told_sends.told_runs(sends):
+        return None
+    return told_files.counted_of(run.at, line)
 
 
 def written(
-    state: Path, record: DayRecord, sends: list[told_sends.Send], told: set[int]
-) -> told_sends.Send | None:
-    """Write the told file of the record's proposals that no told file names yet, after the
-    sends of the record already there; None when every one is told."""
-    numbers = tuple(one.number for one in record.proposals if one.number not in told)
-    if not numbers:
-        return None
+    state: Path,
+    record: DayRecord,
+    sends: list[told_sends.Send],
+    numbers: tuple[int, ...],
+    counted: str | None,
+) -> told_sends.Send:
+    """Write the told file of the proposals `numbers` of the record, with its line `counted`
+    of builder decisions when there is one, after the sends of the record already there."""
     stem = told_sends.next_of(record, sends)
-    path = state / FOLDER / f"{stem.text}.md"
-    text = told_text.text_of(stem, record, numbers, refuted_paths(state))
+    path = state / told_files.FOLDER / f"{stem.text}.md"
+    text = told_text.text_of(stem, record, numbers, refuted_paths(state), counted)
     files.write_whole(path, text.encode())
     return stem, path
+
+
+def made_of(
+    state: Path,
+    record: DayRecord,
+    sends: list[told_sends.Send],
+    told: set[int],
+    *,
+    newest: bool,
+) -> told_sends.Send | Held | None:
+    """The new told file of a record with no proposal waiting for a verdict: its proposals not
+    told yet, with its line of builder decisions, or that line alone for the newest record; why
+    the newest record with no proposal sends nothing; None when all of it is told."""
+    numbers = tuple(one.number for one in record.proposals if one.number not in told)
+    counted = counted_of(record, sends)
+    if numbers or (newest and counted is not None):
+        return written(state, record, sends, numbers, counted)
+    if newest and not record.proposals:
+        return Held(
+            record=f"{record.kind} of {record.date}", why="it holds no proposal"
+        )
+    return None
 
 
 def told_of(
@@ -86,8 +136,10 @@ def told_of(
     path, record = found[1:]
     mine = sends[record.kind, record.date]
     told = told_sends.told_numbers(mine)
-    held = held_of(record, told, newest=path in latest)
-    return held or written(state, record, mine, told)
+    held = held_of(record, told)
+    if held is not None:
+        return held
+    return made_of(state, record, mine, told, newest=path in latest)
 
 
 def outcomes_of(
