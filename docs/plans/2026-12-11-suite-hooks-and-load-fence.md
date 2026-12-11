@@ -58,8 +58,10 @@ flowchart TD
 
 The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
 of a landing in their time on main plus 1 to 2 minutes. This part adds about 10 functions
-(unmeasured estimate), in `tmp_path`, with no Claude Code, `gh`, agterm or network. No case waits
-on a clock: the stdin case of C150 sets `raw.WAIT` small and asserts the result, never a time, and
+(unmeasured estimate), in `tmp_path`, with no Claude Code, `gh`, agterm or network. No case asserts
+a time: the stdin case of C150 sets `raw.WAIT` to 0.2 and asserts the result, and its join bound
+of 10 seconds only turns a hang into a red (about 0.6 seconds for its three inputs, an unmeasured
+estimate), and
 the detached start of C151 is checked on the arguments of `subprocess.Popen`, with no worker run.
 Each case runs in-process but those of the real `hooks/run`, which are there already. The tester
 reports the time of the files it runs.
@@ -109,11 +111,21 @@ any other.
 2. **The hook's entry and its event.** Serves criterion 1, rows C150, C155 and C158. Tests first.
    Files: a new `tests/hooks/test_entry.py`, and `tests/unit/addons/flow/test_corrections.py` for
    C158.
-   - C150: `raw.event` on a pipe that stays open: a whole JSON object with no end of file comes
-     back as the event; half an object gives `{}` once `raw.WAIT` (set small in the case) has
-     passed. Take the case of 3c6f30c58
-     (`test_stdin_returns_one_whole_event_or_stops_at_deadline`). Red when the parse waits for
-     the end of the file, and when the deadline guard is taken out.
+   - C150: `raw.event` on an OS pipe whose write end stays open, with `raw.WAIT` set to 0.2 in
+     the case and the real clock (no stand-in clock: the candidate's makes `select` return at
+     once, so its half-object case stays green with the guard taken out). `raw.event` runs in a
+     thread that the case joins with a bound of 10 seconds, and the case asserts that the thread
+     ended and what it returned. The bound is no timing assertion: it only turns a hang into a
+     red. Three inputs:
+     - a whole JSON object and no end of file: that object;
+     - half an object, then nothing: `{}`. Red when the read waits for the end of the file, or
+       when `select` gets no time limit: the thread is still alive at the bound;
+     - half an object, then one space every 20 ms from a writer thread until the case ends: `{}`.
+       Each chunk comes before the deadline, so only the deadline guard of `next_chunk` (`left
+       <= 0`) ends the loop. Red when that guard is taken out: `select` then gets a negative
+       time limit and raises ValueError, and the thread returns no event.
+     The case of 3c6f30c58 (`test_stdin_returns_one_whole_event_or_stops_at_deadline`) gives
+     only the first input.
    - C155: `main.main` in-process, with `sys.argv` and `os._exit` stood in: a selector whose
      `answer` raises one of `FAILURES` exits 0 with no output; with `versions.app_root` giving
      None, a selector that would print says nothing. The case of 3c6f30c58 for the absent app uses
