@@ -192,12 +192,21 @@ none of them is a kept test (decision 4).
    `tests/unit/landing/test_tool_answers.py`.
 5. **One journey of the landing's end** (C062). The kept journey
    `tests/journeys/test_skeleton.py::test_a_fast_track_task_lands_and_each_step_is_the_due_one`
-   runs the merge, `lem land merged` and the cleanup on real git; it gets the owner's own branch
-   and its own linked worktree beside the task, made before the landing, and asserts after the
-   cleanup that the task's worktree, its branch and origin's branch are gone, the owner's branch
-   and worktree are at their commits, and the main checkout is at origin's `main`. Two mutation
-   runs: the follow step skipped (`merged.followed` returns at once), and the cleanup's branch
-   delete aimed at the owner's branch. Files: `tests/journeys/test_skeleton.py`.
+   runs the merge, `lem land merged` and the cleanup on real git; it gets, made before the
+   landing, the owner's own branch `owner-notes` at the task's tip with no worktree (so that git
+   deletes it when a delete names it with the cleanup's expected commit, and
+   `Branches.branch_delete` does not refuse it for a worktree), and the owner's own linked
+   worktree on a branch of its own, `owner-wip`, at another commit. After the cleanup it asserts
+   that the task's worktree, its branch and origin's branch are gone, `owner-notes` and
+   `owner-wip` and that worktree are at their commits, and the main checkout is at origin's
+   `main`. Three mutation runs, each a call added beside the code's own, never one that replaces
+   it, so that the steps before the owner's checks still pass: the follow step skipped
+   (`merged.followed` returns at once); a second `branch_delete` in `clean.swept` that names
+   `owner-notes` with the task's expected commit; a second `worktree_remove` in `clean.swept`
+   that names the owner's worktree. The `E` line of each run names an assertion about what the
+   owner keeps (the main checkout, `owner-notes`, the owner's worktree); a run that goes red at a
+   check of the cleanup's answer or of the task's own branches is no proof, and the builder
+   changes the journey until it goes red there. Files: `tests/journeys/test_skeleton.py`.
 
 Each builder: the red run on the base commit where its task says so; one mutation run for each
 row it holds, new test or kept, with the source line it broke, the node id it ran, and pytest's
