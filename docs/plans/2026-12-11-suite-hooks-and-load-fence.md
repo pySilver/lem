@@ -88,9 +88,12 @@ any other.
      `.lem/settings.toml`: the worker sends nothing (`switch.repository_uses_lem` compares
      `common_dir(...).parent` with the checkout). The case goes red when that comparison is taken
      out; the kept cases do not, since they only remove the team file.
-   - C146: a link in the workspace's own waiting folder that points at a file of the owner's: the
-     worker refuses it (`worker.state_of`, `given.is_symlink()`), and the link's target keeps its
-     bytes. Red when the `is_symlink` check is taken out.
+   - C146: a link in the workspace's own waiting folder that points at an ordinary text file of
+     the owner's: the worker refuses it with the code `not-waiting` (`worker.state_of`,
+     `given.is_symlink()`), the link is still there, and its target keeps its bytes. Without the
+     `is_symlink` check the worker reads the target, removes the link and refuses with
+     `correction-form` (`worker.taken`), so the case asserts the code and the link, not only
+     a refusal and the target's bytes. Red when the `is_symlink` check is taken out.
    - C147: the hand-off write (`handoff.py`, `O_CREAT | O_EXCL`) on a path where a file is already
      there, and on a path that is a link to a file of the owner's: each refused, and the file or
      the link's target keeps its bytes; the mode 0600 is checked already. Take the case of
