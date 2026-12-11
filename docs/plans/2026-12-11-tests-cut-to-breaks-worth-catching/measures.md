@@ -6,8 +6,9 @@ branch, by the same commands.
 
 ## The base
 
-Measured on 2026-12-11, the last level done by 04:40 UTC, in the task's worktree at b11843e06, whose
-`tests/` is the base's, 2c698fcc4 (`git diff --stat 2c698fcc4 HEAD -- tests` prints nothing). No
+Measured on 2026-12-11, the last level done by 04:40 UTC, in the task's worktree at f8ef5c6ab (gates)
+and b11843e06 (the other levels), whose `tests/` is the base's, 2c698fcc4 (`git diff --stat
+2c698fcc4 HEAD -- tests` prints nothing). No
 other agent of the task ran meanwhile; other tasks of the machine did, and the load gives that.
 
 **Test functions: 1,667**, from the checkout's root:
