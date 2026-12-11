@@ -70,7 +70,10 @@ Size: full, because the change touches the body of every pull request on both tr
    `pr_results.py`, `pr_size.py`, `propose.py`, `merge_fold.py`, `merge_text.py`,
    `merge_notes.py`, and the modules the removal
    leaves with no reader. Tests after: where the frame's tests belong depends on how the body's
-   blocks are split.
+   blocks are split. The cases of `tests/unit/landing/test_short_body.py` and
+   `tests/unit/landing/test_body_size.py` that find a story or a held lowered bar in the body
+   change in this task to find it out of the body and in the details file; none is removed
+   alone.
 2. **The merge agent reads the details** (criterion 3). The merge agent's facts
    (`merge_facts.texts_of`) name the details of task 1 under a new key, `pull_request_details`,
    beside `pull_request_text`, and `skills/lem/prompts/merge.md` says to read them for the
@@ -98,7 +101,13 @@ Size: full, because the change touches the body of every pull request on both tr
    which `merge_brief.FOLLOW` sends to the current prompt) has every one of those parts in
    `pull_request_text`, as before. Files:
    `src/lem/app/landing/merge_facts.py`, `skills/lem/prompts/merge.md`, `propose.py` and
-   `src/lem/records/landing/propose.py`. Tests after: they follow task 1's details.
+   `src/lem/records/landing/propose.py`. Tests after: they follow task 1's details. This task's
+   tests own the handoff between the two tasks (criterion 3, and the topic "A pull request says
+   green when it should not"): a proposal from a record with a decision's story, a lowered bar
+   the review does not hold and a `## Seen, not filed` line in its notes gives a merge brief
+   whose `files.pull_request_details` names a file that holds all three, while its
+   `pull_request_text` holds none of them; and a `Proposed` of the old form, with no `details`,
+   gives a brief with no `pull_request_details` (the two-release rule).
 3. **The documents** (the writer). `skills/lem/stages/land-repair.md`, the paragraph "Last, it
    refuses a body of the pull request over GitHub's limit" (from line 186): the notes and the
    other folds are no part of the body any more, so the paragraph says that the refusal comes
