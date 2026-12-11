@@ -48,6 +48,23 @@ flowchart TD
 
 Task 2 shares `tests/unit/landing/test_later_run_read.py` with task 1, so task 2 runs after task 1.
 
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, model GPT 6.2 Sol, effort high (its pane's status line; seat `codex/gpt-6.2-sol:high` from `.lem/settings.toml`, another family than the defender); the defender, Claude Code, Opus 5.5, effort high (its pane's status line). Seven turns, within the bound of 18.
+
+The list, as the reviewer gave it:
+
+1. **How does the proof identify the commit Lem made?** (task 1, decision 1). A builder amends Lem's item commit with other text; the path in `Landing.filed` still matches, and `item_carry.added` checks only the path and that it is new. A design choice. The plan's position: the proof is the base's own proof (path and newness, `item_carry.added`), and the base already covers an amended note at a path of `items_after` with no retry (`item_carry.gathered`, `model/landing/checks.py:89`), so the plan gives back the cover the same tip had before the failed run. The reviewer's position: after a change of the check commands, `checks_record.checked` replaces the record with empty `items_after`, and an amend after that has no item proof on the base, while task 1 accepts it through the path in `Landing.filed`; the proof should identify the filing Lem made. `stages/plan.md`, step 5, takes it; the decision it logs is below.
+2. **Which tip starts the proof after an earlier clean rebase?** (task 1). Settled: the proof starts at the review's tip or at the tip a clean rebase carried it to (`carry.source`, `review_cover.covers`), repaired in e3f0f426b; the reviewer: closed, at the cause. Settled by the two, not checked by the review.
+3. **What test checks that the landing builds the proof after the retry?** (task 1, tests first). A design choice. The plan's position after its repair (e3f0f426b): the case gathers the world through `item_carry` over `ModelGit` and passes it to `review.later_run`, `review.holds` and `green.reasons`, as `tests/unit/landing/test_review.py::test_only_new_items_recorded_by_filing_keep_review_coverage` does. The reviewer's position, which the defender did not refute: such a case still passes when the new call is left out of `app/landing/world.py::gather`, and a case that calls a new helper fails on `94cb3225a` at its import, which `checks_red.problem_of` names "does not start on the base commit"; the case should go through `gather`. `stages/plan.md`, step 5, takes it; the decision it logs is below.
+4. **How does criterion 2 pass this task's own proof check?** (task 1, decision 2). Settled: criteria 2 and 3 get `- no test:` lines with their reasons, since criterion 2 holds on the base and criterion 3's proof is the run on `d783eb4e9` (`checks_red.precondition`, `checks_red.problem_of`), repaired in e3f0f426b; the reviewer: closed. Settled by the two, not checked by the review.
+
+Mechanisms a repair added: none. The repair of question 2 changes where the proof of decision 1 starts; the reviewer called it at the cause.
+
+Raised, not argued: none. Refused as unpriced: a tie of the cover to the version of the item Lem filed (a new key on `Filed`, a commit or a digest), offered in the defender's first answer to question 1 and named by the reviewer's last turn; it went to the ladder with question 1.
+
+What changed in the plan: task 1 (question 2) names the two starts of the proof; task 1 (question 3) says how the tests gather the world and that criterion 1's case has a row for a rebase between the review and the items; task 1 (question 4) gives criterion 2's line; task 2 (question 4) gives criterion 3's line.
+
 ## Decisions of the plan
 
 - The cover of the items after a review rests on git's proof, never on a record alone. It rests on the code: `item_carry.chain` already proves item-only commits by git (`added`: each changed path is a new item, its parent has no such file), and a review that covers code it never read would make a request green that should not be (the first topic).
