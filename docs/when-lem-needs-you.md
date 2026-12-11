@@ -395,8 +395,14 @@ Three messages in your Inbox ask you nothing:
 - **The proposals.** After its reviewer agent, each [retro](night.md#the-retro) sends one
     message for each night and retro whose proposals all have a verdict. The message attaches a
     file: each proposal, the verdict of the reviewer agent, and the Backlog item that the proposal
-    became. A note on a line of the file goes to the item of that proposal on the board, and the
-    next retro reads it. A note starts no task and drops no item.
+    became. A note on the lines of a proposal goes to the item of that proposal on the board, and
+    the next retro reads it. A note starts no task and drops no item. The message of a retro also
+    gives one line: the decisions that the agents of the build took and the plan did not, from
+    their reports, for each task of the standard track:
+
+    > builder decisions the plan did not take: 23 in 9 tasks (gift-note-in-export 3, ...)
+
+    A retro with no new proposal sends a message with this line only.
 
 - **The proposals of the scan.** Each run of [the scan](scan.md) that filed proposals sends one
     message when all its proposals have a verdict. Its file lists each repository with its
