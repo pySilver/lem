@@ -49,6 +49,7 @@ def repository(folder: Path, team: str) -> RealRepo:
     """A repository that uses this Lem, with the team's file `team` on `main`, pushed; origin
     names no default branch, as after `git init`, `git remote add origin` and a push."""
     repo = RealRepo.init(folder, {TEAM: team.encode()})
+    run_git(repo.checkout, "remote", "set-head", "origin", "--delete")
     (repo.checkout / ".lem" / "state").mkdir(parents=True)
     (repo.checkout / ".lem" / "state" / folders.MARKER).write_bytes(folders.FORM)
     return repo
