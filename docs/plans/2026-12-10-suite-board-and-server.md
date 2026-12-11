@@ -218,7 +218,7 @@ is read from the response the stream builds, or from a run whose interval the te
        second successor for the same reason).
    - X094, in the same file: the server's start drops the variables of the session that started it
      (`src/lem/board/opening.py:detached`, its pattern `SESSION`): an environment with
-     `AGTERM_SESSION_ID`, `AGT_SOCKET`, `LEM_TASK`, `LEM_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` and
+     `AGTERM_SESSION_ID`, `AGT_SESSION_ID`, `AGT_SOCKET`, `LEM_TASK`, `LEM_PLUGIN_ROOT`, `CLAUDE_PLUGIN_ROOT` and
      `PATH` loses each of the six names and keeps `PATH` and every other name with its value (the
      gate's pick on question 9 of the talk: `detached` removes only the names of `SESSION`, and the
      test's environment holds more than the seven it sets). The candidate's case expects variables
