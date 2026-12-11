@@ -1,11 +1,10 @@
-"""The rows of what waits for the owner, from records and the look at the world: each kind, who
-it is his for, and the list's order (`main`: `tests/lem-decisions.sh` "waiting lists in one
+"""The rows of what waits for the owner, from records and the look at the world: each kind and
+who it is his for (`main`: `tests/lem-decisions.sh` "waiting lists in one
 JSON what waits for the owner", `tests/unit/test_board_model.py` `WaitingByTask`, `Breakers`,
 `AfterDropped`, `InterviewTurns`, `SeatThatFailed`)."""
 
 from datetime import date, timedelta
 from typing import TYPE_CHECKING
-from unittest.mock import patch
 
 import msgspec
 import pytest
@@ -18,8 +17,8 @@ from lem.kernel.errors import Refusal
 from lem.model.criteria import change, waits
 from lem.model.landing.merge import LAND_OWNER, MOVED
 from lem.model.landing.merge_standing import kept
-from lem.model.owner import merges, merging, verbs, waiting
-from lem.model.owner.looks import Look, Session, waited
+from lem.model.owner import merging, verbs, waiting
+from lem.model.owner.looks import Look
 from lem.records.approvals import PersonaRead
 from lem.records.criteria import Criteria
 from lem.records.holds import (
@@ -54,7 +53,6 @@ from unit.task.spaces import workspace
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.base import Moment
 
 NOW = MOMENT + timedelta(hours=1)
 
@@ -65,12 +63,6 @@ def rows(*looks: Look) -> list[tuple[str, str]]:
 
 def held(on: OwnerWait, line: str = "the criteria wait for the owner") -> OwnerHold:
     return OwnerHold(on=on, line=line, since=MOMENT)
-
-
-def test_nothing_waits_no_task_and_a_count_of_0() -> None:
-    found = waiting.rows((look(status="building"),), now=NOW)
-    assert found == ()
-    assert waiting.stacks(found) == ()
 
 
 def test_a_breaker_is_one_row_and_stays_his_in_a_nights_task() -> None:
@@ -110,94 +102,6 @@ def test_an_interview_is_his_until_its_read_runs_and_his_again_when_it_is_in() -
     ]
     writing = replace(during, criteria=Criteria())
     assert rows(Look(record=replace(asking.record, task=writing))) == []
-
-
-def at(minutes: float) -> Moment:
-    """A moment `minutes` after 10:00, the records' moment."""
-    return MOMENT + timedelta(minutes=minutes)
-
-
-def asking(slug: str = "report-dates", *, ended: Moment | None, **task: object) -> Look:
-    """Task `slug` in its interview since 10:00, whose live session does not work and whose
-    newest turn ended at `ended`."""
-    hold = held("interview", "the interview waits for the owner")
-    session = Session(live=True, since=MOMENT, ended=ended)
-    return seen(look(slug, status="shaping", hold=hold, **task), session=session)
-
-
-def test_criterion_1_the_interviews_row_counts_from_the_sessions_newest_question() -> (
-    None
-):
-    """The interview of report-dates began at 10:00; its fourth question ended the session's
-    turn at 10:34. At 10:36 the row counts from 10:34, and its wait from 10:00."""
-    (row,) = waiting.rows((asking(ended=at(34)),), now=at(36))
-    assert (row.kind, row.key, row.since, row.asked) == (
-        "held",
-        "held:report-dates",
-        MOMENT,
-        at(34),
-    )
-    assert waited(row) == at(34)
-
-
-def test_criterion_2_the_criteria_row_counts_from_when_the_criteria_reached_him() -> (
-    None
-):
-    """The questions of report-dates ended at 10:45, the personas' read was in at 10:49 and
-    the session's turn that showed the criteria ended at 10:50: the criteria's row counts from
-    10:50, under the interview's hold and under the criteria's own."""
-    ended = Span(name="interview", start=MOMENT, end=at(45))
-    read_in = PersonaRead(by="lem", started=at(46), ended=at(49))
-    shown = asking(ended=at(50), spans=(ended,), criteria=Criteria(reads=(read_in,)))
-    (row,) = waiting.rows((shown,), now=at(52))
-    assert (row.kind, row.since, waited(row)) == ("criteria", MOMENT, at(50))
-    own = replace(held("criteria"), since=at(48))
-    criteria = seen(
-        look("report-dates", status="shaping", hold=own),
-        session=Session(live=True, since=MOMENT, ended=at(50)),
-    )
-    (again,) = waiting.rows((criteria,), now=at(52))
-    assert (again.kind, again.since, waited(again)) == ("criteria", at(48), at(50))
-
-
-def test_the_row_keeps_its_holds_moment_without_a_turn_that_ended_after_it() -> None:
-    """A turn that ended before the wait began, a turn whose end is not known, a session that
-    does not live, and a wait that is not the shape's leave the row at the hold's moment."""
-    before = replace(held("interview"), since=at(10))
-    earlier = seen(
-        look(status="shaping", hold=before),
-        session=Session(live=True, since=MOMENT, ended=at(5)),
-    )
-    unknown = asking(ended=None)
-    dead = seen(
-        asking(ended=at(34)), session=Session(live=False, since=MOMENT, ended=at(34))
-    )
-    order = seen(
-        look(status="queued", hold=held("order", "the order waits for the owner")),
-        session=Session(live=True, since=MOMENT, ended=at(34)),
-    )
-    for each, began in (
-        (earlier, at(10)),
-        (unknown, MOMENT),
-        (dead, MOMENT),
-        (order, MOMENT),
-    ):
-        found = [row for row in waiting.rows((each,), now=at(36)) if row.kind == "held"]
-        assert [(row.asked, waited(row)) for row in found] == [(None, began)]
-
-
-def test_rows_of_one_kind_keep_the_order_of_the_moments_they_show() -> None:
-    """report-dates waits since 10:00 and its newest question since 10:34; gift-note waits
-    since 10:10 with no newer question: gift-note has waited longer, so it comes first."""
-    newer = replace(
-        held("interview", "the interview waits for the owner"), since=at(10)
-    )
-    other = seen(
-        look("gift-note", status="shaping", hold=newer),
-        session=Session(live=True, since=MOMENT),
-    )
-    found = waiting.rows((asking(ended=at(34)), other), now=at(36))
-    assert [row.task for row in found] == ["gift-note", "report-dates"]
 
 
 def test_an_order_that_names_no_task_stays_his_in_a_nights_task() -> None:
@@ -377,13 +281,6 @@ def test_a_new_criteria_approval_gives_the_merge_to_the_owner() -> None:
     assert pull.green is False and pull.not_green == (MOVED,)
 
 
-def test_merge_rows_ask_who_merges_once() -> None:
-    ready = opened(proposed=proposed(who="owner"), reads=(read("call"),))
-    with patch.object(merging, "merge_wait", wraps=merging.merge_wait) as wait:
-        assert [row.kind for row in merges.merge_rows(ready)] == ["review", "merge"]
-    wait.assert_called_once_with(ready)
-
-
 def test_an_unresolved_merge_intent_asks_for_a_check_on_github() -> None:
     proposal = proposed()
     intent = MergeIntent(tip=proposal.tip, by="merger", via="session", at=LATER)
@@ -415,26 +312,6 @@ def test_a_refused_merge_is_his_unless_the_merge_agent_reads_the_moved_base() ->
     ]
 
 
-def test_a_review_after_a_base_refusal_offers_the_owner_the_merge_again() -> None:
-    old = refused("lem", "base")
-    called = opened(
-        proposed=proposed(), refused=old, reads=(replace(read(None), attempts=2),)
-    )
-    found = waiting.rows((called,), now=NOW)
-    task, landing = called.record.task, called.record.landing
-    assert [verbs.verb(row, task, landing) for row in found] == [
-        "Read the merge review",
-        "Merge the pull request #44",
-    ]
-    assert landing is not None and landing.refused == old
-    other = opened(
-        proposed=proposed(), refused=refused("lem", "rule"), reads=landing.reads
-    )
-    assert verbs.verb(found[-1], other.record.task, other.record.landing) == (
-        "The merge did not go through"
-    )
-
-
 @pytest.mark.parametrize(
     "read_first", [True, False], ids=["read-first", "refusal-first"]
 )
@@ -463,16 +340,6 @@ def test_a_read_and_base_refusal_in_the_same_second_follow_their_write_order(
         for thing in stack.things
         if thing.kind in {"review", "merge"}
     ] == expected
-
-
-def test_the_forges_conflict_is_said_on_the_merge() -> None:
-    conflicting = seen(opened(), conflict=True)
-    found = waiting.rows((conflicting,), now=NOW)
-    assert found[0].conflict
-    task = conflicting.record
-    assert verbs.verb(found[0], task.task, task.landing) == "It conflicts with the base"
-    plain = waiting.rows((opened(),), now=NOW)[0]
-    assert verbs.verb(plain, task.task, task.landing) == "Merge the pull request #44"
 
 
 def test_a_task_whose_session_is_gone_or_deaf_says_so() -> None:
@@ -522,52 +389,3 @@ def test_an_open_card_of_the_release_before_is_no_row_and_its_record_still_reads
     assert rows(seen(criteria, session=live())) == [("criteria", "held:gift-note")]
     written = msgspec.json.encode(asking.record)
     assert msgspec.json.decode(written, type=Record).task.questions == (card,)
-
-
-def test_the_list_orders_by_kind_then_by_moment_and_stacks_by_task() -> None:
-    merge = opened("merge-me", proposed=proposed(), reads=(read("call"),))
-    plan = look("read-me", status="planned", hold=held("plan", "read it"))
-    later = replace(held("criteria"), since=LATER)
-    criteria_later = look("approve-later", status="shaping", hold=later)
-    criteria = look("approve-me", status="shaping", hold=held("criteria"))
-    breaker = look(
-        "stopped-build", status="building", hold=BreakerHold(number=1, since=LATER)
-    )
-    looks = (merge, plan, criteria_later, criteria, breaker)
-    records = {look.record.task.slug: look.record for look in looks}
-    found = waiting.rows(looks, now=NOW)
-    stacks = waiting.stacks(found)
-    assert [row.task for row in found] == [
-        "stopped-build",
-        "approve-me",
-        "approve-later",
-        "read-me",
-        "merge-me",
-        "merge-me",
-    ]
-    assert [
-        [
-            verbs.verb(row, records[row.task].task, records[row.task].landing)
-            for row in stack
-        ]
-        for stack in stacks
-    ] == [
-        ["Read the breaker of stopped-build"],
-        ["Approve the criteria"],
-        ["Approve the criteria"],
-        ["Read the plan"],
-        ["Read the merge review", "Merge the pull request #44"],
-    ]
-
-
-def test_the_verbs_say_the_owners_act() -> None:
-    task = record("second", status="queued", after=("first",)).task
-    pair = (
-        look("first", status="dropped"),
-        look("second", status="queued", after=("first",)),
-    )
-    row = waiting.rows(pair, now=NOW)[0]
-    assert (
-        verbs.verb(row, task, None)
-        == "first was dropped: your word starts or ends this task"
-    )

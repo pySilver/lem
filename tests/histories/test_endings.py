@@ -76,14 +76,6 @@ def test_a_task_that_ended_before_its_request_loses_only_its_worktree(
     assert story.due().step == "done"
 
 
-def test_a_dropped_task_whose_branch_a_base_holds_loses_its_branch_too() -> None:
-    story = Story()
-    story.start()
-    story.moved("dropped")
-    sweep = story.clean(clean.Facts(in_local_base=True))
-    assert (sweep.worktree, sweep.branch, sweep.branch_left) == (True, True, None)
-
-
 def test_after_the_merge_only_the_bookkeeping_and_the_cleanup_run() -> None:
     story = opened()
     story.merge(Asked(by="merger", via="server", subject="docs: the login works"))

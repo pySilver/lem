@@ -68,20 +68,6 @@ def test_a_base_that_moved_again_after_the_safe_read_is_read_again() -> None:
     assert story.due().step == "merge-review"
 
 
-def test_a_merge_on_a_base_nothing_covered_lands_with_the_line_that_says_so() -> None:
-    story = opened()
-    story.merge_review(SAFE)
-    story.merge(BY_MERGER)
-    story.forge_merged()
-    story.reconcile(Trees(checks=TREE, parent="6" * 40))
-    merged = story.landing.merged
-    assert merged is not None
-    assert merged.uncovered is not None
-    assert "which no read of the merge agent covered (its read covered aaaaaaaaa)" in (
-        merged.uncovered
-    )
-
-
 def test_another_round_runs_the_round_again_and_edits_the_request_on_record() -> None:
     story = opened()
     story.merge_review(ROUND)

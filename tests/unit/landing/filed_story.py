@@ -14,13 +14,13 @@ from typing import TYPE_CHECKING, cast
 from msgspec.structs import replace
 
 from fakes.git import ModelGit
-from lem.app.landing import base, item_carry, propose_onto
+from lem.app.landing import base, frame, item_carry, propose_onto
 from lem.model.landing import merge_texts, proposal_carry, propose
 from lem.records.landing.merge import Refused
 from lem.records.landing.propose import MergeRead, Standing
+from lem.records.landing.record import Landing
 from lem.records.landing.review import Filed
 from unit.landing.merges import opened
-from unit.landing.test_base_rebuild import Here
 from unit.landing.worlds import (
     BASED,
     BRANCH,
@@ -35,6 +35,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app import wiring
+    from lem.app.landing.frame import Change
     from lem.model.landing.world import World
     from lem.records.landing.propose import Proposed
     from lem.records.record import Record
@@ -44,6 +45,35 @@ ITEM = "docs/backlog/a-defect-the-review-saw-outside.md"
 HAND = "src/form.py"
 # What `file` records of the review's one defect outside the change: an item, in its commit.
 FILED = Filed(finding="r1.1", disposition="item", path=ITEM, worth="no")
+
+
+@dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
+class Here(frame.Context):
+    """A landing's context in a test's folder, whose writes are kept in order."""
+
+    place: Path
+    written: list[Record] = dataclasses.field(default_factory=list)
+
+    @property
+    def folder(self) -> Path:
+        return self.place / "task"
+
+    @property
+    def worktree(self) -> Path:
+        return self.place / "worktree"
+
+    def write(self, record: Record, change: Change) -> Record:
+        made = replace(change(record), revision=record.revision + 1)
+        self.written.append(made)
+        return made
+
+    @property
+    def git(self) -> ModelGit:
+        return cast("ModelGit", self.ports.git)
+
+    def last(self) -> Landing:
+        """The landing as the last write left it."""
+        return self.written[-1].landing or Landing()
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)

@@ -89,20 +89,6 @@ class Stage:
         """A stand-in program on the PATH that prints `said` and exits `code`."""
         return script(self.bin / name, said or DEFAULTS.get(name, f"{name} 1.0"), code)
 
-    def signed_out_gh(self) -> Path:
-        """A gh on the PATH that prints its release, as gh does signed in or not, and is
-        signed in to no host: `gh auth status` exits 1."""
-        path = self.bin / "gh"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            '#!/bin/sh\nif [ "$1" = auth ]; then\n'
-            "  echo 'You are not logged into any GitHub hosts.' >&2\n  exit 1\nfi\n"
-            f"echo '{GH_SAID}'\n",
-            encoding="utf-8",
-        )
-        path.chmod(EXECUTABLE)
-        return path
-
     def status(self, port: int) -> bool:
         """The stand-in of cronn's status: records the port, answers as told."""
         self.asked.append(port)
@@ -212,8 +198,3 @@ def named(rows: tuple[Row, ...], name: str) -> Row:
     found = [row for row in rows if row.name == name]
     assert len(found) == 1, (name, [row.name for row in rows])
     return found[0]
-
-
-def names(rows: tuple[Row, ...]) -> list[str]:
-    """The name of each row."""
-    return [row.name for row in rows]

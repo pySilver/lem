@@ -14,8 +14,14 @@ STREAM_WAIT = 180_000
 RECEIPT = "refund-line-on-receipt"
 STOCK = "stock-on-product-page"
 GIFT = "gift-note-in-export"
-CART = "cart-total-after-coupon"
 ROUNDING = "refund-rounding"
+# A page is settled when each text the board draws in the browser is drawn: every markdown block,
+# every chart.
+SETTLED = """() => document.fonts.status === 'loaded' &&
+  [...document.querySelectorAll('[data-controller~=markdown]')]
+    .every(block => block.querySelector(':scope > .md-out')) &&
+  [...document.querySelectorAll('.chart[data-src]')]
+    .every(chart => chart.dataset.drawn && chart.dataset.drawn !== 'loading')"""
 
 
 def visit(page: Page, url: str, ready: str = "#stage", *, scripts: bool = True) -> None:

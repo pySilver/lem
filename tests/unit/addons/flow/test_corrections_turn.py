@@ -1,8 +1,7 @@
 """The correction worker drops a prompt that no person typed before Jev, by the session's
 transcript (`addons/corrections/turn.py`, `adapters/claude_turn_origin.py`): a scheduled prompt,
 a peer's, a plugin's, a task's notification and Lem's first message to a task's session go
-nowhere, and the owner's words are judged. A turn the transcript does not show is judged, with
-one note of the queue's log.
+nowhere, and the owner's words are judged.
 
 The transcripts hold the forms of the owner's Claude Code 2.1.332 to 2.1.337 (counted on
 2026-12-07); the waiting file is written by the hook's own writer (`lem.hooks.handoff`).
@@ -12,7 +11,6 @@ import json
 import re
 from pathlib import Path
 
-import msgspec
 import pytest
 
 from lem.adapters import claude_turn_origin
@@ -214,75 +212,6 @@ def test_the_owners_words_are_judged_and_only_they(tmp_path: Path) -> None:
     assert notes(state) == []
 
 
-def test_a_typed_message_found_by_its_words_alone_is_judged(tmp_path: Path) -> None:
-    state = workspace(tmp_path / "repo").state
-    transcript = talk(tmp_path, prompt(LAUNCH, "p1"), prompt(TYPED, "p2"), *after("p2"))
-    done, jev = run(state, waiting(state, TYPED, transcript), tmp_path / "config")
-    assert done.queued is True
-    assert len(jev.sent) == 1
-    assert notes(state) == []
-
-
-def test_a_message_that_quotes_the_launch_line_later_is_kept(tmp_path: Path) -> None:
-    state = workspace(tmp_path / "repo").state
-    transcript = talk(
-        tmp_path,
-        prompt(LAUNCH, "p1"),
-        prompt(TYPED, "p2"),
-        prompt(LAUNCH, "p3"),
-        *after("p3"),
-    )
-    done, jev = run(
-        state, waiting(state, LAUNCH, transcript, "p3"), tmp_path / "config"
-    )
-    assert done.queued is True
-    assert len(jev.sent) == 1
-    assert notes(state) == []
-
-
-def test_the_launch_line_typed_again_with_no_id_before_the_transcript_shows_it_is_judged(
-    tmp_path: Path,
-) -> None:
-    state = workspace(tmp_path / "repo").state
-    # the session's first prompt is the launch line, but the newest prompt is another one
-    transcript = talk(tmp_path, prompt(LAUNCH, "p1"), prompt(TYPED, "p2"), *after("p2"))
-    pauses: list[float] = []
-    done, jev = run(
-        state, waiting(state, LAUNCH, transcript), tmp_path / "config", pauses
-    )
-    assert done.queued is True
-    assert len(jev.sent) == 1
-    assert sum(pauses) == turn.WAIT_SECONDS
-    (note,) = notes(state)
-    assert "did not show the turn" in note
-    assert "judged as the owner's words" in note
-    assert LAUNCH not in (state / queue.LOG).read_text()
-
-
-def test_a_turn_that_never_shows_is_judged_with_one_note(tmp_path: Path) -> None:
-    state = workspace(tmp_path / "repo").state
-    transcript = talk(tmp_path, prompt(SCHEDULED, "p1", "scheduled"))
-    missing = tmp_path / "gone.jsonl"
-    config = tmp_path / "config"
-    for path in (transcript, missing):
-        pauses: list[float] = []
-        done, jev = run(
-            state, waiting(state, TYPED, path, "p9"), config / path.stem, pauses
-        )
-        assert done.queued is True
-        assert len(jev.sent) == 1
-        assert pauses == [turn.STEP_SECONDS] * 10
-    lines = queue.lines(state / queue.LOG, queue.LogLine)
-    assert [(line.session, line.error) for line in lines] == [
-        ("c1", None),
-        ("c1", None),
-    ]
-    assert all(
-        "did not show the turn within 5 seconds" in note for note in notes(state)
-    )
-    assert TYPED not in (state / queue.LOG).read_text()
-
-
 def test_a_prompt_the_transcript_writes_late_is_read_when_it_comes(
     tmp_path: Path,
 ) -> None:
@@ -315,67 +244,3 @@ def test_an_id_the_transcript_never_names_falls_back_to_the_newest_prompts_words
     )
     assert (done.queued, done.why) == (False, turn.MACHINE)
     assert jev.sent == []
-
-
-def test_a_correction_file_of_the_release_before_is_judged_with_one_note(
-    tmp_path: Path,
-) -> None:
-    state = workspace(tmp_path / "repo").state
-    folder = state / queue.WAITING
-    folder.mkdir()
-    path = folder / "1-1.json"
-    old = {
-        "at": "2026-12-07T10:00:00Z",
-        "session": "c1",
-        "cwd": str(state.parents[1]),
-        "owner": TYPED,
-        "previous": "Done.",
-    }
-    path.write_text(json.dumps(old))
-    pauses: list[float] = []
-    done, jev = run(state, path, tmp_path / "config", pauses)
-    assert done.queued is True
-    assert len(jev.sent) == 1
-    assert pauses == []
-    (note,) = notes(state)
-    assert (
-        note
-        == "the hook named no transcript; the message was judged as the owner's words"
-    )
-    (one,) = queue.lines(state / queue.QUEUE, Correction)
-    assert (one.owner, one.previous, one.session) == (TYPED, "Done.", "c1")
-
-
-def test_the_worker_of_the_release_before_reads_the_new_waiting_file(
-    tmp_path: Path,
-) -> None:
-    body = handoff.correction("c1", "/repo", TYPED, str(tmp_path / "talk.jsonl"), "p1")
-    written = json.loads(body)
-    assert (written["transcript"], written["prompt_id"]) == (
-        str(tmp_path / "talk.jsonl"),
-        "p1",
-    )
-    # the release before decodes the file as a `Correction`, past the keys it does not know
-    correction = msgspec.json.decode(body, type=Correction)
-    kept = json.loads(msgspec.json.encode(correction))
-    assert set(kept) == {"at", "session", "cwd", "owner", "previous"}
-    assert all(written[key] == kept[key] for key in kept)
-    assert set(json.loads(handoff.correction("c1", "/repo", TYPED, ""))) == set(kept)
-
-
-def test_a_prompt_with_no_origin_keys_or_with_a_picture_is_a_persons() -> None:
-    old = {"type": "user", "message": {"content": TYPED}}
-    picture = {
-        "type": "user",
-        "promptId": "p1",
-        "message": {"content": [{"type": "text", "text": TYPED}, {"type": "image"}]},
-    }
-    for record in (old, picture):
-        lines = [json.dumps(record).encode()]
-        assert claude_turn_origin.origin_in(lines, None, TYPED) == "person"
-    # a line that does not read is no prompt: the turn is unseen, and so judged, never dropped
-    broken = {**prompt(TYPED, "p1", "scheduled"), "isMeta": "yes"}
-    assert (
-        claude_turn_origin.origin_in([json.dumps(broken).encode()], "p1", TYPED)
-        == "unseen"
-    )

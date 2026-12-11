@@ -10,11 +10,6 @@ PHONE = (390, 844)
 INSTALL = ".venv/bin/playwright install chromium"
 
 
-def dimensions(shot: bytes) -> tuple[int, int]:
-    assert shot[:8] == b"\x89PNG\r\n\x1a\n"
-    return int.from_bytes(shot[16:20]), int.from_bytes(shot[20:24])
-
-
 def installed(launch_dir: Path) -> str:
     """Locate Playwright's installed browser, even when the test entry gives us a new home."""
     cache_path = os.environ.get("PLAYWRIGHT_BROWSERS_PATH")

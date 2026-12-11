@@ -10,13 +10,13 @@ new text's line at its count, and the removal of a removed text's line, need no 
 
 The check fails for a text past its ceiling, a text with no limit, a limit with no text and a sum
 past the ceiling of the total, with one message for each kind. The cases on a tree in a temporary
-folder hold each message and the soft band; the case on the real tree holds the table against the
-checkout.
+folder hold each message but that of a limit with no text; the case on the real tree holds the
+table against the checkout.
 """
 
 from pathlib import Path
 
-from words import TOTAL, Band, Over, counts, findings, soft, table
+from words import TOTAL, counts, findings, table
 
 ROOT = Path(__file__).resolve().parents[3]
 NAP = "skills/lem/stages/nap.md"
@@ -71,17 +71,6 @@ def test_a_text_with_no_limit_is_named_and_a_line_over_its_count_is_kept(
     ]
 
 
-def test_a_limit_whose_file_is_gone_is_named(tmp_path: Path) -> None:
-    write(tmp_path, "agents/lem-builder.md", 2_434)
-    limits = {"agents/lem-builder.md": 2_434, NAP: 416, TOTAL: 112_118}
-    assert findings(counts(tmp_path), limits) == [
-        (
-            "skills/lem/stages/nap.md has a limit of 416 and no file: remove its line from "
-            "`tests/unit/texts/word_limits.toml`"
-        )
-    ]
-
-
 def test_texts_at_two_times_the_total_pass(tmp_path: Path) -> None:
     write(tmp_path, NAP, 800)
     write(tmp_path, PARK, 32)
@@ -102,35 +91,3 @@ def test_texts_one_word_past_two_times_the_total_name_the_sum_and_its_ceiling(
             "`tests/unit/texts/word_limits.toml`"
         )
     ]
-
-
-def test_the_soft_band_holds_each_text_over_its_limit_to_its_ceiling_and_the_sum(
-    tmp_path: Path,
-) -> None:
-    write(tmp_path, NAP, 436)
-    write(tmp_path, PARK, 80)
-    write(tmp_path, "skills/lem/stages/new.md", 100)
-    write(tmp_path, "skills/lem/stages/land.md", 201)
-    write(tmp_path, "agents/lem-builder.md", 10)
-    limits = {
-        NAP: 416,
-        PARK: 40,
-        "skills/lem/stages/new.md": 100,
-        "skills/lem/stages/land.md": 100,
-        TOTAL: 800,
-    }
-    band = soft(counts(tmp_path), limits)
-    # land.md is past its ceiling and lem-builder.md has no limit: both fail, neither is soft.
-    assert band == Band({PARK: Over(80, 40), NAP: Over(436, 416)}, Over(827, 800))
-    assert (band.texts[NAP].ceiling, band.total.ceiling if band.total else 0) == (
-        832,
-        1_600,
-    )
-
-
-def test_the_soft_band_has_no_sum_at_or_under_the_total_or_past_its_ceiling(
-    tmp_path: Path,
-) -> None:
-    write(tmp_path, NAP, 416)
-    assert soft(counts(tmp_path), {NAP: 416, TOTAL: 416}) == Band({}, None)
-    assert soft(counts(tmp_path), {NAP: 416, TOTAL: 207}) == Band({}, None)

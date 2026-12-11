@@ -3,8 +3,7 @@
 The entry gives each pytest process one home (`tests/conftest.py`). The gate keeps the machine's
 line and its places there (`app/landing/checks_gate.py`), so one journey could wait behind
 another on the same worker. Each journey starts with a home of its own whose `machine.toml` sets
-`[load] start = 0`; its places are its own. A journey that tests the gate sets its own number
-there (`tests/journeys/landing/test_checks.py`, `machine`).
+`[load] start = 0`; its places are its own.
 
 Each journey's Claude Code loads the skill plannotator-visual-explainer from its own folder
 (`CLAUDE_CONFIG_DIR`), as on a machine that `lem doctor` finds whole, so that the step

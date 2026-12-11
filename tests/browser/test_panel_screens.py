@@ -16,8 +16,7 @@ import msgspec
 import pytest
 from playwright.sync_api import expect
 
-from browser.board_ui import GIFT, RECEIPT, ROUNDING, STREAM_WAIT, visit
-from browser.test_kept import SETTLED
+from browser.board_ui import GIFT, RECEIPT, ROUNDING, SETTLED, STREAM_WAIT, visit
 from fixtures.board import beside
 from lem.store import places, tasks
 

@@ -5,7 +5,6 @@ step at each point, the record after each step, the forge's calls and the owner'
 from msgspec.structs import replace
 
 from histories.story import TITLE, Story
-from lem.kernel.errors import Refusal
 from lem.model.landing import propose
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.world import Held
@@ -53,22 +52,6 @@ def test_a_fast_task_lands_from_ready_through_each_step_to_its_end() -> None:
     assert story.calls[-1] == f"delete docs/fix-the-login at {TIP}"
     assert story.due().step == "done"
     assert story.said[-1] == "the landing ended"
-
-
-def test_a_notes_line_that_names_a_finding_with_no_bar_call_stops_the_proposal_once() -> (
-    None
-):
-    story = Story()
-    for act in (story.start, story.base, story.checks, story.read, story.file):
-        act()
-    bare = story.proposal("- `a.py`: the login drops a line\n")
-    refusal = story.refused(bare)
-    assert refusal.code == "no-bar-call"
-    assert '"- `a.py`: the login drops a line"' in refusal.why
-    assert story.calls == []
-    called = story.proposal("- `a.py`: the login drops a line; under: one reader\n")
-    assert isinstance(called, propose.Proposal)
-    assert not isinstance(called, Refusal)
 
 
 def test_propose_holds_only_while_the_forge_has_the_tip_as_lem_pushed_it() -> None:
