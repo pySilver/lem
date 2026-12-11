@@ -7,9 +7,11 @@ in the main checkout changed `branch.land` and the topics for every task), so th
 read as the base has it, through the `Git` port's `show`. The base is the one the committed file
 names, read first from origin's default branch, so that a branch checked out there cannot name
 itself the base (`project.committed_settings` on `main`). Before any commit of the base holds the
-file (an onboarding), the working tree's counts. The branch the checkout is on and origin's
-default branch are read from the files git keeps, with no git started, since every command reads
-the settings.
+file (an onboarding), the working tree's counts. A read that git cannot answer (a lost object,
+a repository git refuses as another owner's) is refused as `settings-base`, with git's words and
+the command that repairs it, and never gives the working tree's file in its place. The branch
+the checkout is on and origin's default branch are read from the files git keeps, with no git
+started, since every command reads the settings.
 """
 
 import os
@@ -19,6 +21,7 @@ from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli import GitCli
 from lem.kernel.errors import Refusal
+from lem.ports.faults import Unanswered
 from lem.settings import places
 
 if TYPE_CHECKING:
@@ -30,6 +33,12 @@ REF = "ref: refs/heads/"
 ORIGIN = "ref: refs/remotes/origin/"
 OWN = places.TEAM.as_posix()
 HEADS = "refs/heads/"
+# What git names in the line that repairs a repository of another owner.
+SAFE = "safe.directory"
+REFETCH = "git fetch --refetch origin"
+FSCK = "git fsck --full"
+# How the name of origin's copy of a branch opens.
+ORIGIN_COPY = "origin/"
 # The digits of a commit that a name shows.
 SHORT = 9
 # The name of the base's committed file: BASE@COMMIT:.lem/settings.toml.
@@ -87,7 +96,7 @@ def committed(
     the file, followed to the base that file names; None when no candidate holds it (an
     onboarding)."""
     for start in candidates:
-        body = git.show(checkout, f"{HEADS}{start}", OWN)
+        body = shown(checkout, start, git)
         if body is not None:
             return followed(checkout, (start, body), git)
     return None
@@ -101,7 +110,7 @@ def followed(
     start, body = found
     named = named_base(body) or start
     if named != start:
-        body = git.show(checkout, f"{HEADS}{named}", OWN)
+        body = shown(checkout, named, git)
     if body is None:
         raise Refusal(
             "settings-base",
@@ -111,6 +120,43 @@ def followed(
     tip = git.tip(checkout, f"{HEADS}{named}") or ""
     short = tip[:SHORT]
     return body, f"{named}@{short}:{OWN}"
+
+
+def shown(checkout: Path, branch: str, git: GitFacts) -> bytes | None:
+    """The team's file as the local `branch` has it committed; None when the branch or its file
+    is not there; refused when git cannot read it, since no other text stands in for it."""
+    try:
+        return git.show(checkout, f"{HEADS}{branch}", OWN)
+    except Unanswered as failed:
+        raise unread(branch, failed.said) from failed
+
+
+def unread(copy: str, said: str) -> Refusal:
+    """The refusal of a read of the team's file as the branch `copy` (`main`, or `origin/main`
+    for origin's copy) has it committed that git could not answer: git's words `said` in its
+    why, and the repair in its fix."""
+    return Refusal(
+        "settings-base",
+        f"git cannot read {OWN} as {copy} has it committed, so Lem has no team's settings "
+        f"to go by: {said}",
+        repair(copy, said),
+    )
+
+
+def repair(copy: str, said: str) -> str:
+    """What repairs a read that git could not answer: git's own `safe.directory` line for a
+    repository of another owner, else a fetch of every object of origin again, which cannot
+    give back what only a local branch's commits that were never pushed hold."""
+    line = said.rpartition(" / ")[2]
+    if SAFE in line:
+        return f"run {line}, as git says, then the command again"
+    fix = f"run {REFETCH}, which fetches every object from origin again, then the command again"
+    if copy.startswith(ORIGIN_COPY):
+        return fix
+    return (
+        f"{fix}; origin cannot give back what only commits of {copy} that were never "
+        f"pushed hold, and {FSCK} lists what is lost"
+    )
 
 
 def branch_of(said: str) -> str | None:

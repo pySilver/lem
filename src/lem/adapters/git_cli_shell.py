@@ -20,6 +20,8 @@ if TYPE_CHECKING:
 TIMEOUT = 300
 GIT = "git"
 QUIET = "--quiet"
+# How git opens the line that names its fault.
+FAULTS = ("fatal:", "error:")
 AIMED = frozenset(("GIT_DIR", "GIT_WORK_TREE", "GIT_COMMON_DIR", "GIT_INDEX_FILE"))
 
 
@@ -104,5 +106,17 @@ def all_words(said: str) -> str:
 
 def last_words(ran: subprocess.CompletedProcess[str]) -> str:
     """What git said last: the last line of its errors, else of its output, else its code."""
-    lines = (ran.stderr or ran.stdout).strip().splitlines()
-    return lines[-1].strip() if lines else f"git exited {ran.returncode}"
+    return fault_words(ran.stderr or ran.stdout, ran.returncode)
+
+
+def fault_words(said: str, code: int) -> str:
+    """Git's last line, with its first `fatal:` or `error:` line before it when that is
+    another line, joined by " / ": git names the fault first and its repair last (for a
+    repository of another owner, its `safe.directory` line), so both stay; `git exited CODE`
+    when it said nothing."""
+    lines = [line.strip() for line in said.splitlines() if line.strip()]
+    if not lines:
+        return f"git exited {code}"
+    last = lines[-1]
+    first = next((line for line in lines if line.startswith(FAULTS)), last)
+    return last if first == last else f"{first} / {last}"

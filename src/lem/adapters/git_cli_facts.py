@@ -7,7 +7,7 @@ from os import fsdecode
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli_names import listed
-from lem.adapters.git_cli_shell import GIT, Shell, last_words
+from lem.adapters.git_cli_shell import GIT, QUIET, Shell, fault_words, last_words
 from lem.adapters.git_cli_stops import conflicted, rebase_folder, too_old
 from lem.ports.faults import Unanswered
 from lem.ports.git_facts import Commit, Conflict, DiffStat, RebaseState
@@ -16,6 +16,7 @@ from lem.ports.git_facts import Commit, Conflict, DiffStat, RebaseState
 # fields.
 LOG_FIELDS = "%H%x00%P%x00%an%x00%ct%x00%s"
 if TYPE_CHECKING:
+    import subprocess
     from collections.abc import Iterator
     from pathlib import Path
 
@@ -86,10 +87,23 @@ class Places(Shell):
         return clean(self, where, untracked=untracked)
 
     def show(self, where: Path, rev: str, path: str) -> bytes | None:
-        spec = f"{rev}:{path}"
-        if self.tried(where, "cat-file", "-e", spec).returncode:
+        # Absent only by these two answers: `rev-parse` exits 1 for a name that is not there,
+        # and `ls-tree` exits 0 with no line for a path the tree does not hold. A lost commit,
+        # tree or blob, or a repository git refuses, fails one of the three with another exit.
+        named = self.tried(where, "rev-parse", "--verify", QUIET, rev)
+        if named.returncode == 1:
             return None
-        return self.output(where, "cat-file", "blob", spec)
+        if named.returncode:
+            raise Unanswered(GIT, last_words(named))
+        listed = self.raw(where, "ls-tree", "--full-tree", rev, "--", path)
+        if listed.returncode:
+            raise Unanswered(GIT, said_by(listed))
+        if not listed.stdout:
+            return None
+        read = self.raw(where, "cat-file", "blob", f"{rev}:{path}")
+        if read.returncode:
+            raise Unanswered(GIT, said_by(read))
+        return read.stdout
 
     def rebase_state(self, where: Path) -> RebaseState | None:
         folder = rebase_folder(self, where)
@@ -118,6 +132,11 @@ def commit_of(line: str) -> Commit:
         subject=committed[2],
         committed=int(committed[0]),
     )
+
+
+def said_by(ran: subprocess.CompletedProcess[bytes]) -> str:
+    """What a git that wrote bytes said of its fault, as `last_words` gives it."""
+    return fault_words(ran.stderr.decode(errors="replace"), ran.returncode)
 
 
 def counted(number: bytes) -> int:
