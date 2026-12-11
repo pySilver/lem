@@ -127,8 +127,8 @@ reaches the agent as the call's result: one line, the agent's own with `lem fenc
 each test part, so `cd DIR && TEST | tail -5` comes back as `cd DIR && lem fence -- TEST | tail
 -5`, and `timeout 900 TEST` as `lem fence -- timeout 900 TEST`. With `slots = 0` the hook denies
 a test run only while the load average of the last minute is at or above `[load] start` (40 when
-the file names none; 0 is no fence). With no list, any other line or any failure, it prints
-nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
+the file names none; 0 is no fence). With no list, any other line or any failure of the fence,
+it holds nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
 name goes past the hook; each take of a place counts such runs in `places.log` (`outside`).
 Each Bash call of a task's agent pays the hook's read of the team's file, usually two runs of git
 that start together, `for-each-ref` and `cat-file --batch`. These cases start more, each after
