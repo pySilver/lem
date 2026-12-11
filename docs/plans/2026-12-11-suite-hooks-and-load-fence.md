@@ -30,7 +30,7 @@ from the code).
 | C149 | one message is claimed once | kept: `tests/hooks/test_corrections.py::test_a_hook_registered_twice_judges_each_message_once` (a guard of `docs/rulings/history.md`), `::test_a_claim_older_than_its_time_gives_way`, `::test_claims_distinguish_the_session_and_prompt_and_skip_an_unknown_session` |
 | C150 | stdin: a whole event needs no end of file; no event at the deadline | none; new, task 2 |
 | C151 | the hook returns at once; the worker is detached | none that can fail; new, task 1 |
-| C152 | no key, or a request over 32,000 bytes, makes no HTTP call | kept: `tests/unit/addons/flow/test_corrections.py::test_a_low_score_queues_nothing_and_a_message_too_long_for_jev_is_queued_unjudged`, `::test_a_failure_of_jev_is_a_line_of_the_log_and_the_list_counts_it_first` |
+| C152 | no key, or a request over 32,000 bytes, makes no HTTP call | partial: `tests/unit/addons/flow/test_corrections.py::test_a_low_score_queues_nothing_and_a_message_too_long_for_jev_is_queued_unjudged` and `::test_a_failure_of_jev_is_a_line_of_the_log_and_the_list_counts_it_first` hold "no key"; the long case is 41,108 bytes (the reviewer's probe with `judge_jev_wire.size_of`), so a limit of 33,000 stays green; new boundary case, task 4 |
 | C153 | only the agreed fields go out; a 500 or a time-out is a log line | partial: the `state` is checked, the top-level and `questions` keys and a time-out are not; new, task 4 |
 | C154 | the real `hooks/run` exits 0 and passes output only after exit 0 | kept: `tests/hooks/test_manifest.py::test_the_output_is_passed_on_only_when_the_app_exited_0` |
 | C155 | a raised failure, an unknown selector or an absent app: exit 0, no output | partial: only a missing binary is checked; new, task 2 |
@@ -138,8 +138,13 @@ any other.
      joined by `&&`, a test run after a pipe, and a line with no test run (None). Take the rows of
      3c6f30c58 (`test_load_fence_inserts_one_prefix_at_each_test`) and add the rest. Red when
      `fenced` puts the prefix once only, and when `test_start` drops the walk past the wrapper.
-4. **The request to Jev.** Serves criterion 1, row C153. Tests first. File:
+4. **The request to Jev.** Serves criterion 1, rows C152 and C153. Tests first. File:
    `tests/unit/addons/flow/test_corrections.py`.
+   - C152, the limit: two corrections whose requests are, by `judge_jev_wire.size_of`, exactly
+     32,000 and 32,001 bytes (the owner's text padded to the size). The first goes to the
+     stand-in Jev once; the second makes no call and is queued with no probability. The test
+     writes the number 32,000 itself, never `wire.LIMIT_BYTES`, so a moved limit or a `>=` for
+     `>` in `question.asked` goes red.
    - The request the worker sends is exactly the agreed one: its whole JSON body equals a value
      the test writes out, `{"model": M, "state": {"the agent's last message": PREVIOUS, "the
      owner's reply": OWNER}, "questions": {"lesson": {"instructions": ASKED, "criteria":
@@ -166,8 +171,9 @@ any other.
    stays in one folder.
 3. C147 claims no case for `O_NOFOLLOW`: no test can tell it apart while `O_EXCL` is there. The
    report names it under what is not verified.
-4. The kept rows C152 and C157 take no case of 3c6f30c58: the read of 2026-12-11 found that each
-   kept test goes red when its rule breaks, and the candidate's cases check the same thing again.
+4. The rows C152 and C157 take no case of 3c6f30c58: the candidate's cases check again what
+   the kept tests check. Each row gets the one case the kept tests lack instead (the limit's
+   boundary of C152, task 4).
 
 ## What it will not verify
 
