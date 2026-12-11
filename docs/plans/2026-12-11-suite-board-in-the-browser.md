@@ -87,8 +87,18 @@ level do today; a measure of their time is the full run's, not this part's (deci
      first only, has its link to the task's session and its link to its Inbox thread, when the
      fixture gives the wait a thread. Where no fixture wait has a thread, the test writes one into
      the server's Inbox record, as the views read it.
-   - BR4: the items of the workspace's `docs/backlog/` show; a press on the filter chip turns it on
-     and puts its filter into the address, and a second press turns it off and takes it out.
+   - BR4: the items of the workspace's `docs/backlog/` show; a press on the filter chip of a
+     worth turns it on and puts its filter into the address, and a second press turns it off and
+     takes it out. What the owner sees changes with each press: after the first, each item of
+     another worth is hidden (`data-js-out`, set by `filter` of
+     `tools/board-kit/controllers/backlog.js`, and not visible) and each item of the chip's worth
+     is visible; after the second, every item is visible again. The afternoon's items have two
+     worths (`later` and `no`, `tests/fixtures/board/beside.py`), so each press has an item to
+     hide. The chip and the address alone are the unit guard's (decision 3); the hidden items are
+     what only the page's script does. Two red runs: the worth's test taken out of `filter`'s
+     `hit` in the bundle, so no item hides, and the chip's address left unchanged by its press
+     (the chip's part of the address taken out of `filter`'s follow, or of the template's `href`,
+     whichever holds it).
    - BR5: the Activity feed shows the journal's entries of the fixture's tasks, each linked to its
      task.
    - BR6: the Done column and the Done view, which share one order (`kanban_order.ordered`,
