@@ -122,8 +122,11 @@ a test run only while the load average of the last minute is at or above `[load]
 the file names none; 0 is no fence). With no list, any other line or any failure, it prints
 nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
 name goes past the hook; each take of a place counts such runs in `places.log` (`outside`).
-Each Bash call of a task's agent pays the hook's read of the team's file: 49 ms against 31 ms
-with no count, a median of 30 runs at a load of 11 on the owner's Mac (2026-12-01).
+Each Bash call of a task's agent pays the hook's read of the team's file, two runs of git with
+the main checkout off the base and three on it: off the base 205 to 326 ms against 70 to 128 ms
+with no count, on the base 265 ms against 99 ms, each a median of 30 runs of `hooks/run` at a
+load of 37 to 46 on the owner's Mac (2026-12-11); Lem 0.4.28, whose read is at most two runs, took 123
+to 199 ms against 87 to 189 ms in the same sets off the base.
 
 So a builder writes `lem fence -- ` before each test command from its first run, and is not denied:
 the briefs say so. `lem fence -- COMMAND` waits in the gate's line, behind the test runs that wait
