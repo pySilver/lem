@@ -86,10 +86,12 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
 
 A release is one commit on `main` and its tag, made by hand on the owner's word; no merge makes
 one, and a merge writes no version, no tag and no marketplace entry. In the release, `version` in
-`.claude-plugin/plugin.json` and in the `lem` entry of `.claude-plugin/marketplace.json` is
-`NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is the HTTPS clone URL, so an
-update needs no SSH key for GitHub. The session that makes the release takes each step, in this
-order:
+`.claude-plugin/plugin.json`, in the `lem` entry of `.claude-plugin/marketplace.json` and in
+`.codex-plugin/plugin.json` is `NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is
+the HTTPS clone URL, so an update needs no SSH key for GitHub. The Codex marketplace,
+`.agents/plugins/marketplace.json`, names the plugin by its folder and carries no version: a Codex
+install takes the tag with `--ref vNUMBER`. The session that makes the release takes each step, in
+this order:
 
 1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green.
    A landing runs the fast levels and the task's own case files of journeys and browser. This
@@ -246,6 +248,9 @@ Each module's docstring says what it does and why, and `ls` shows where each thi
   install lines of `docs/install.md` and links into the docs, with no guide text.
 - `.claude-plugin/` and `hooks/`: the plugin `lem`. Every text and message says `lem NAME`, so one
   permission rule, `Bash(lem *)`, covers them on every machine and after every update.
+- `.codex-plugin/`, `.agents/plugins/` and `hooks/codex.json`: the same plugin for Codex, its
+  marketplace and its hooks, with the skills of `skills/`. One Codex rule,
+  `prefix_rule(pattern=["lem"], decision="allow")`, lets Codex run every `lem` command.
 
 ## The shipped skills are copies, not yet under the rules above
 

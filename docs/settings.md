@@ -221,23 +221,43 @@ This table is optional, and it is empty when no file names it. `/lem init` write
 
 ### `[seats]`
 
-A seat is one string, `agent/model:effort`. `seats.reviewer`, `seats.merger`, `seats.fallback` and
-each of `seats.experts` take `claude` or `codex`. `seats.planner`, `seats.session` and
-`seats.brainstorm` take only `claude`. Write all three parts, except in `seats.merger` and
-`seats.session`, where a part that you leave out takes the default of the agent. A persona names
-its own seats in the frontmatter of its file, in the same form: `seats: ["claude/opus:high"]`. A
-persona file without it uses the seats of the panel.
+A seat is one string, `agent/model:effort`, and the agent is `claude` for Claude Code or `codex`
+for Codex. Each job of a task has its own seat, and each seat can name its own agent and model.
+Each seat takes `claude` or `codex`, except `seats.brainstorm`, which takes only `claude`. A seat
+that you leave out keeps Lem's default, on Claude Code. Write all three parts, except in
+`seats.session`, `seats.merger`, `seats.builder`, `seats.tester` and `seats.writer`, where a part
+that you leave out takes the default of the agent. A persona names its own seats in the
+frontmatter of its file, in the same form: `seats: ["claude/opus:high"]`. A persona file without
+it uses the seats of the panel.
+
+This example puts the session of each task and its builder on Codex, and its writer on Claude
+Code. The other jobs keep Lem's default:
+
+```toml
+[seats]
+session = "codex/gpt-6.2-sol:high"
+builder = "codex/gpt-6.2-sol:high"
+writer = "claude/opus:high"
+```
+
+A Codex seat needs the parts of [Codex as the agent of a task](install.md#codex-as-the-agent-of-a-task).
+`lem seat show <task> builder` gives the agent, the model and the effort of the builder of a task,
+and where its seat comes from. In place of `builder`, the command also takes `session`,
+`planner`, `tester`, `writer`, `reviewer`, `merger` and `brainstorm`. With no line for the builder, the tester or the writer, Claude Code starts that
+agent with the model and the effort of its agent file: your own `.claude/agents/lem-builder.md`,
+`lem-tester.md` or `lem-writer.md` when the repository has it, else Lem's. A line in a settings
+file takes the place of that model. The investigator and the scout use the seat of the builder.
 
 The **plan talk** comes before the build of a careful plan, or of a plan with more than three
 parts. The planner defends the plan, and the reviewer argues against it.
 
-When the reviewer, the planner or the merge agent gives an error, `seats.fallback` starts in its
-place, and the task goes on. An error is a missing program, login or model, no tokens, or a usage
-limit. A slow agent is not an error. The
+When the reviewer, the planner, the merge agent, the builder, the tester or the writer gives an
+error, `seats.fallback` starts in its place, and the task goes on. An error is a missing program,
+login or model, no tokens, or a usage limit. A slow agent is not an error. The
 [details of the pull request](pull-request.md#what-it-says) name the seat that stood in, the seat
 that failed and the error. For the merge agent, the pull request names them too. Green does not
-change. With `fallback = false`, or when the fallback
-cannot stand in, the task waits for you. Type "go on" in its session, and Lem tries the seat again.
+change. With `fallback = false`, or when the fallback is the seat that failed, the task waits for
+you. Type "go on" in its session, and Lem tries the seat again.
 
 The [brainstorm](flow.md#the-brainstorm) runs on `seats.brainstorm` in a session beside the session
 of the task. When its agent gives an error as it starts, for example because your account cannot
@@ -245,21 +265,26 @@ use its model, `seats.fallback` starts it one more time, if the fallback is a `c
 the same seat. Its first line names the model that runs it. Otherwise no brainstorm runs, the
 session of the task tells you why, and the interview continues.
 
-A `seats.brainstorm` line in `.lem/settings.toml` sets the seat of the brainstorm for each person
-of the repository. It also takes the place of the line in your `~/.config/lem/settings.toml`. Only
-your `.lem/settings.local.toml` can change it for you. Lem 0.4.27 does not know this key: it stops
-with an error when one of its settings files holds it. Thus a line in the file of the team stops
-each person of the repository who has Lem 0.4.27, until that person [updates](update.md).
+A seat line in `.lem/settings.toml` sets that seat for each person of the repository. It also
+takes the place of the line in your `~/.config/lem/settings.toml`. Only your
+`.lem/settings.local.toml` can change it for you. Lem 0.4.27 stops with an error when one of its
+settings files holds `seats.brainstorm`, `seats.builder`, `seats.tester` or `seats.writer`, or a
+`codex` seat in `seats.session` or `seats.planner`. Thus such a line in the file of the team stops
+each person of the repository who has Lem 0.4.27, until that person [updates](update.md). Before
+you commit such a line, make sure that each computer of the team has the newer release.
 
 | Setting | Default | Use |
 | --- | --- | --- |
 | `seats.reviewer` | `"claude/opus:high"` | the reviewer of the plan talk. `/lem init` writes `"codex/gpt-6.3-astra:high"`, or `"claude/opus:high"` without Codex |
 | `seats.planner` | `"claude/opus:high"` | the planner of the plan talk |
 | `seats.merger` | `"claude/opus:high"` | the merge agent |
-| `seats.session` | `"claude/opus:high"` | the agent of the session of each task. A shape that runs `here`, in your own session, uses the model of your session |
+| `seats.session` | `"claude/opus:high"` | the agent of the session of each task, which leads the task in its agterm session. A shape that runs `here`, in your own session, uses the model of your session |
+| `seats.builder` | none: the model and the effort of `lem-builder.md`, on Claude Code | the builder of each part of a plan, the builder of the fast track, the investigator and the scout |
+| `seats.tester` | none: the model and the effort of `lem-tester.md`, on Claude Code | the tester, which writes the tests of a task |
+| `seats.writer` | none: the model and the effort of `lem-writer.md`, on Claude Code | the writer, which brings the documents of a task in line with its change |
 | `seats.experts` | `["claude/fable:high", "codex/gpt-6.3-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab`. The same seats check the acceptance criteria against the code before your yes |
 | `seats.brainstorm` | `"claude/fable:high"` | the agent of the [brainstorm](flow.md#the-brainstorm) before the interview. Only `claude`: Lem refuses another agent, because the brainstorm runs in Claude Code only |
-| `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner or merge agent that gives an error. In the check of the criteria, it takes the place of an expert that cannot start or that fails. As a `claude` seat, it also starts a brainstorm whose seat cannot start. `false` turns it off |
+| `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner, merge agent, builder, tester or writer that gives an error. In the check of the criteria, it takes the place of an expert that cannot start or that fails. As a `claude` seat, it also starts a brainstorm whose seat cannot start. `false` turns it off |
 
 ### `[naps]`
 
@@ -329,7 +354,7 @@ Your settings for every repository on this computer.
 
 | Setting | Default | Use |
 | --- | --- | --- |
-| `seats.reviewer`, `seats.planner`, `seats.merger`, `seats.session`, `seats.experts`, `seats.brainstorm`, `seats.fallback` | as in [`[seats]`](#seats) | each seat and the fallback, in the form of [`[seats]`](#seats) |
+| `seats.reviewer`, `seats.planner`, `seats.merger`, `seats.session`, `seats.builder`, `seats.tester`, `seats.writer`, `seats.experts`, `seats.brainstorm`, `seats.fallback` | as in [`[seats]`](#seats) | each seat and the fallback, in the form of [`[seats]`](#seats) |
 | `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. A question of a task has one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)), and no other setting takes the place of this table. You can remove it |
 | `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. No time makes Lem take an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)), and no other setting takes the place of this table. You can remove it |
 | `branch.land` | none | `"owner"`, the one value here: you merge every task of every repository on this computer. `lem settings set branch.land owner --home` writes it |

@@ -15,7 +15,8 @@ Lem is a plugin for Claude Code that works closely with the [agterm](https://agt
 each task gets its own agterm session and its own worktree. Agents plan, build, test and review
 the change. A fresh merge agent reviews each pull request. Lem merges a safe green change. You
 merge the others. [The merge](https://pysilver.github.io/lem/docs/merge/) tells which change is
-safe.
+safe. Codex can also run each agent of a task in place of Claude Code, as
+[Settings](https://pysilver.github.io/lem/docs/settings/) tells.
 
 [Plannotator](https://plannotator.ai) is where you answer,
 [Lem's board](https://pysilver.github.io/lem/docs/board/) is where you look, and the terminal is

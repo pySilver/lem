@@ -112,7 +112,8 @@ not change this file.
 ### Recommended
 
 - [Codex](https://github.com/openai/codex) for a second model family. It reviews the larger
-  changes and answers as a second expert. Codex is optional and highly recommended.
+  changes and answers as a second expert. Codex is optional and highly recommended. It can also
+  [run a task](#codex-as-the-agent-of-a-task).
 - [Plannotator Inbox on the tailnet](https://plannotator.ai/inbox/), so that your phone opens the
   Inbox. With no Tailscale address, Lem still sends to the Inbox. Then `lem doctor` warns that your
   phone cannot open it, unless you set up Cloudflare Access for it.
@@ -172,6 +173,48 @@ A task's worktree has no `.env` file or test database. Put the commands that mak
 [`checks.setup`](settings.md#checks). Lem runs them again each time it brings new commits of the
 base into the worktree. Each command must be safe to run again.
 
+## Codex as the agent of a task
+
+Claude Code in agterm is the default. Each job of a task can also run on Codex: the session of the
+task, the planner, the builder, the tester and the writer, as well as the reviewer, the merge agent
+and the experts. [`[seats]`](settings.md#seats) tells how to name a seat. When each seat names
+Codex, Lem runs on a computer with no Claude Code. Lem does not change to Codex by itself: on a
+computer with no Claude Code and no seat named, `lem doctor` gives the lines that name a Codex seat
+for each job.
+
+`lem doctor` shows each part that a Codex seat needs and that is absent, with the line that adds
+it. Lem changes no file of your Codex settings. Each step below is yours.
+
+1. Install the `codex` program, for each Codex seat: `brew install --cask codex`.
+2. Let Codex run `lem`, for a Codex session, planner, builder, tester or writer. This line adds
+   the rule:
+
+    ```bash
+    mkdir -p ~/.codex/rules && printf '%s\n' 'prefix_rule(pattern=["lem"], decision="allow")' >> ~/.codex/rules/default.rules
+    ```
+
+3. Install Lem's plugin for Codex, for a Codex session or planner. `VERSION` is the release that
+   `lem version` gives:
+
+    ```bash
+    codex plugin marketplace add pySilver/lem --ref vVERSION
+    codex plugin add lem@lem
+    ```
+
+4. Open `/hooks` in Codex, and trust Lem's three hooks: `SessionStart`, `UserPromptSubmit` and
+   `PreToolUse`. Codex runs no hook of a plugin before you trust it. When `/plugins` shows Lem as
+   off, turn it on there.
+5. Set up the Codex side of the
+   [mailbox-chat recipe](https://github.com/umputun/agterm/tree/master/cookbook/two-agent-mailbox-chat#setup),
+   for a Codex session, planner or reviewer: its `SessionStart` hook in Codex, trusted in
+   `/hooks`, its rule that sends a reply, and the `on message` hook of agterm. `lem doctor` gives
+   the line of each part, with the path of `mailbox-chat.py` on your computer.
+
+Lem sends its messages to a Codex session through the mailbox recipe, and types nothing into the
+box where you type. A Codex builder, tester or writer starts with `codex exec`, with no plugin and
+no hooks, so it needs only steps 1 and 2. It writes only in the worktree of its task, in the git
+folders of that worktree and in the folder of the task.
+
 ## What Lem keeps
 
 [The files of Lem](settings.md#other-files-of-lem) lists what Lem keeps in git, outside git and in
@@ -182,9 +225,10 @@ base into the worktree. Each command must be safe to run again.
 With this optional queue, a retro finds a correction that you gave more than one time. A hook sends
 each message that you type, with the agent's message before it, to the Jev decision model. Commands
 that start with `/` stay local. A message that you did not type also stays local, such as a
-scheduled prompt or the first message of Lem to a task. When Lem cannot tell who wrote a message,
-it sends it, and writes one line in its log. Without the queue, the retro still reads your words on
-this computer.
+scheduled prompt or the first message of Lem to a task. In Claude Code, when Lem cannot tell who
+wrote a message, it sends it, and writes one line in its log. In Codex, Lem sends only a message
+that you typed in the terminal of the session. Without the queue, the retro still reads your words
+on this computer.
 
 The queue is on or off for your computer, in every repository on it. `/lem init` asks you one time
 for each computer. When the queue is on, it needs `JEV_API_KEY` in the environment. The default
