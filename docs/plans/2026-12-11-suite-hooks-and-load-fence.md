@@ -11,8 +11,8 @@ Size: full, because it writes the tests of thirteen areas and the browser set of
 ## How it works
 
 Area 9 of the merged list has nineteen rows, C140 to C158, and the input X072. The feature
-branch at 91630d727 holds ten of them whole. The other ten get a new test, or a new case in a test
-that is there. Each "kept" test was read against a one-line break of its rule, and goes red on it
+branch at 91630d727 holds seven of them whole. The other twelve rows and the input get a new test,
+or a new case or assert in a test that is there. Each "kept" test was read against a one-line break of its rule, and goes red on it
 (the read of 2026-12-11, in the task directory as the lead's map; one break run, the others read
 from the code).
 
@@ -57,7 +57,7 @@ flowchart TD
 ## How it holds the load
 
 The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
-of a landing in their time on main plus 1 to 2 minutes. This part adds about 10 functions
+of a landing in their time on main plus 1 to 2 minutes. This part adds about 13 functions
 (unmeasured estimate), in `tmp_path`, with no Claude Code, `gh`, agterm or network. No case asserts
 a time: the stdin case of C150 sets `raw.WAIT` to 0.2 and asserts the result, and its join bound
 of 10 seconds only turns a hang into a red (about 0.6 seconds for its three inputs, an unmeasured
