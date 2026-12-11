@@ -29,6 +29,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.landing.frame import Context
+    from lem.records.red import Red
 
 
 # How many changed lines one reader takes as one piece; a larger change is read task by task,
@@ -139,13 +140,11 @@ def made(
     landing, task = context.record.landing or Landing(), context.record.task
     resolution = review_due.resolution_due(landing, context.world)
     later = review.short(context.record, context.world)
-    attempt = len(landing.reviews) + 1
     least = review.floor_of(context.record, context.world, facts)
-    new_round = resolution is None and later is None
     return Brief(
         task=task.slug,
-        attempt=attempt,
-        round=max(len(review_due.rounds(landing)) + new_round, 1),
+        attempt=len(landing.reviews) + 1,
+        round=round_of(landing, resolution, later),
         tip=context.world.tip or "",
         floor=least.kind,
         floor_why=least.why,
@@ -159,9 +158,16 @@ def made(
         later_run=later.at if later else None,
         reads=landing.reviews,
         inputs=inputs(context, found, topics),
-        record=RECORD.format(attempt),
+        record=RECORD.format(len(landing.reviews) + 1),
         feature=review_feature.read_of(context),
     )
+
+
+def round_of(landing: Landing, resolution: Resolution | None, later: Red | None) -> int:
+    """The round the review that is due counts in: a new one, unless it is a read kept apart
+    from the rounds (a conflict's resolution, or the short read of a later run's output)."""
+    new_round = resolution is None and later is None
+    return max(len(review_due.rounds(landing)) + new_round, 1)
 
 
 def range_of(context: Context, resolution: Resolution | None) -> str | None:

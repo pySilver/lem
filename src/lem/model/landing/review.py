@@ -93,8 +93,10 @@ def later_run(record: Record, world: World) -> Red | None:
     None otherwise."""
     since = green_proof.fenced(record)
     red = record.task.criteria.red
+    if since is None or red is None or red.inputs.tip != world.tip:
+        return None
     answered = [one for one in (record.landing or Landing()).reviews if one.answered]
-    if since is None or red is None or red.inputs.tip != world.tip or not answered:
+    if not answered:
         return None
     last = answered[-1]
     if last.at > since or unmet(record, last, world):
@@ -105,10 +107,22 @@ def later_run(record: Record, world: World) -> Red | None:
 def holds(record: Record, world: World) -> Held | Due:
     """Whether a review covers the change as it is now, or the request goes on without one."""
     landing = record.landing or Landing()
+    return kept_apart(record, landing, world) or rounds(record, landing, world)
+
+
+def kept_apart(record: Record, landing: Landing, world: World) -> Held | Due | None:
+    """The read kept apart from the rounds, when one is due: of a conflict's resolution, or the
+    short read of a later run's output (`later_run`). None when neither is."""
     if review_due.resolution_due(landing, world) is not None:
         return review_cover.resolution_held(landing) or Due(step=STEP, why=RESOLVED)
     if later_run(record, world) is not None:
         return review_cover.later_held(landing) or Due(step=STEP, why=LATER_RUN)
+    return None
+
+
+def rounds(record: Record, landing: Landing, world: World) -> Held | Due:
+    """Whether the newest answered round covers the change as it is now, or the request goes
+    on without one."""
     left = unmet(record, newest(landing), world)
     if not left:
         return Held(why="the newest review covers this change, with no must-fix")

@@ -21,6 +21,7 @@ from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
     from lem.records.criteria import Criteria
+    from lem.records.landing.checks import Checked
     from lem.records.record import Record
     from lem.records.red import Red
 
@@ -102,15 +103,22 @@ def holds(record: Record, world: World) -> Held | Due:
         )
     if checked.outcome != "passed":
         return Due(step=STEP, why=f"the checks of this tip are {checked.outcome}")
-    red = record.task.criteria.red
-    if checked.criteria_digest != record.task.criteria.digest:
-        return Due(step=STEP, why=MOVED)
-    failed = refuted(red, checked.tip)
-    if failed is not None:
-        return Due(step=STEP, why=failed)
-    if unheard(red):
-        return Due(step=STEP, why=UNHEARD)
+    why = undone(record.task.criteria, checked)
+    if why is not None:
+        return Due(step=STEP, why=why)
     return Held(why="the checks passed on this tip")
+
+
+def undone(criteria: Criteria, checked: Checked) -> str | None:
+    """Why the criteria's tests undo the passed checks: they changed since the checks ran, a
+    run of them on the checked tip did not hold (`refuted`), or the run on record kept no
+    branch output (`unheard`). None when none of these is so."""
+    if checked.criteria_digest != criteria.digest:
+        return MOVED
+    failed = refuted(criteria.red, checked.tip)
+    if failed is not None:
+        return failed
+    return UNHEARD if unheard(criteria.red) else None
 
 
 def refuted(red: Red | None, tip: str) -> str | None:

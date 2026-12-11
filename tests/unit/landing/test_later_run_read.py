@@ -96,7 +96,9 @@ def said(**fields: object) -> Said:
     return replace(made, **fields)
 
 
-def test_a_later_passing_run_is_not_green_until_a_short_read_of_what_it_printed() -> None:
+def test_a_later_passing_run_is_not_green_until_a_short_read_of_what_it_printed() -> (
+    None
+):
     assert green.reasons(reviewed(failed=False), ()) == ()
     unread = green.reasons(reviewed(failed=True), ())
     assert unread == tuple(
@@ -112,9 +114,13 @@ def test_the_short_read_that_says_each_test_ran_makes_it_green_again() -> None:
     assert green.reasons(record, ()) == ()
 
 
-def test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it() -> None:
+def test_the_short_read_that_says_a_test_was_skipped_is_not_green_and_names_it() -> (
+    None
+):
     before = reviewed(failed=True)
-    record = with_landing(before, reviews=(*reviews_of(before), short_read(second=False)))
+    record = with_landing(
+        before, reviews=(*reviews_of(before), short_read(second=False))
+    )
     assert green.reasons(record, ()) == (
         f"criterion 2: no proof, {SKIPPED} (`sh tests/line.sh`)",
     )
@@ -206,7 +212,9 @@ def test_the_release_before_reads_the_short_read_and_the_failed_run() -> None:
 def test_this_release_reads_a_review_and_criteria_of_the_release_before() -> None:
     old_review = msgspec.json.decode(msgspec.json.encode(REVIEWED), type=dict)
     assert "later_run" not in old_review
-    assert msgspec.json.decode(msgspec.json.encode(old_review), type=Reviewed) == REVIEWED
+    assert (
+        msgspec.json.decode(msgspec.json.encode(old_review), type=Reviewed) == REVIEWED
+    )
     old_criteria = {"red": msgspec.to_builtins(run(ok=True))}
     read = msgspec.json.decode(msgspec.json.encode(old_criteria), type=Criteria)
     assert (read.red, read.failed) == (run(ok=True), None)

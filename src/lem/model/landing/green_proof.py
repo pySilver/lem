@@ -17,10 +17,11 @@ after a clean rebase too, and when a run on the same tip replaces the proof on r
 line or another exit drops it. Once a run failed on a tip, a later run on that tip that holds is
 bound by no verdict given before that failure, whatever its digest: the newest review answered
 after it binds, the short read of what the later run printed on the branch
-(`review.later_run`) among them, and until one answers each test is unknown (`fenced`). The words of both sides are kept and given to the reviewer
-(`app/landing/checks_red_words.py`), and are no part of the digest, since they change from run
-to run; whether the branch output was kept is, so that a verdict given on a run of the release
-before, which kept none, binds no run that keeps one. A review of the release before gave no
+(`review.later_run`) among them, and until one answers each test is unknown (`fenced`). The
+words of both sides are kept and given to the reviewer (`app/landing/checks_red_words.py`), and
+are no part of the digest, since they change from run to run; whether the branch output was
+kept is, so that a verdict given on a run of the release before, which kept none, binds no run
+that keeps one. A review of the release before gave no
 verdict: each test is then unknown, and not green until the next review.
 
 An answered review must hold one verdict for each test of the proof on record, and none for
@@ -92,9 +93,9 @@ def fenced(record: Record) -> Moment | None:
     run on record is the failed one."""
     criteria = record.task.criteria
     red, failed = criteria.red, criteria.failed
-    if red is None or failed is None or not red.ok or red.inputs.tip != failed.tip:
+    if red is None or failed is None or not red.ok:
         return None
-    return failed.at
+    return failed.at if red.inputs.tip == failed.tip else None
 
 
 def verdicts(record: Record) -> dict[str, Proved]:

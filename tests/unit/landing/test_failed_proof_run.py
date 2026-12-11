@@ -13,6 +13,8 @@ from lem.records.red import Inputs, Red, RedTest
 from unit.landing.worlds import BASE, MOMENT, OPENED, PREPARED, TIP, task, world
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.records.record import Record
 
 # The tip `abc123` of the criterion's story is `TIP` here.
@@ -51,9 +53,9 @@ def run(*, ok: bool, tip: str = TIP) -> Red:
     )
 
 
-def with_run(fields: dict[str, object], red: Red) -> Record:
+def with_run(fields: Mapping[str, object], red: Red) -> Record:
     """A task at the landing's `fields`, with `red` as the run of its criteria on record."""
-    made = task(**fields)
+    made = task("landing", **fields)
     criteria = replace(made.task.criteria, red=red)
     return replace(made, task=replace(made.task, criteria=criteria))
 
@@ -64,9 +66,7 @@ def test_a_failed_run_on_the_checked_tip_makes_the_checks_due_and_names_criterio
     passed = with_run(PREPARED, run(ok=True))
     assert checks.holds(passed, world()) == Held(why="the checks passed on this tip")
     failed = checks.holds(with_run(PREPARED, run(ok=False)), world())
-    assert failed == Due(
-        step="checks", why=f"criterion 2: `sh tests/line.sh` {FAILS}"
-    )
+    assert failed == Due(step="checks", why=f"criterion 2: `sh tests/line.sh` {FAILS}")
 
 
 def test_a_failed_run_of_another_tip_leaves_the_checks_of_this_one() -> None:

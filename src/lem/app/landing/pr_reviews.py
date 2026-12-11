@@ -60,10 +60,11 @@ def review_line(review: Reviewed, landing: Landing, fixed: str, *, full: bool) -
     kind, answered = KIND_SAYS[review.kind], who(review, full=full)
     if review.later_run is not None:
         said = found(review)
-        return (
-            f"- the read of what a later run of the tests printed on the branch ({kind}; "
-            f"{answered}): {said}",
+        line = (
+            "- the read of what a later run of the tests printed on the branch "
+            f"({kind}; {answered}): {said}"
         )
+        return (line,)
     if review.of == "resolution":
         said = found(review)
         return (
