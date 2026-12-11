@@ -112,6 +112,13 @@ flowchart TD
    the file and its title in the fixed form "lowered bar in FILE", which the stop reads (task
    1), never one for each test. The text of `review_form.py`'s refusals (`UNCOUNTED` and its
    fix) says the same.
+4. **The landing's stage files know the refusal `size`** (the documentation task, added in the
+   build from the report of task 2). `skills/lem/stages/land.md`, step 6, lists the refusals of
+   `propose` that send the session to `stages/land-repair.md`, and `size` is not among them;
+   `skills/lem/stages/land-repair.md` says nothing of it. The refusal names the body's largest
+   part and says "make that part shorter where it is written (the notes are the session's file;
+   a part Lem writes from the record is a defect of Lem for the owner)": the stage files say the
+   same, which part is the session's to shorten and which one stops the task for the owner.
 
 ## Plan talk
 
