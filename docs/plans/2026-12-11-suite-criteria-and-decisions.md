@@ -215,6 +215,67 @@ end with `git -C WORKTREE status --short -- src` and its empty output.
    stale one made again). A `committed` that stops after one try goes red.
    Serves criterion 1. Files: `tests/unit/criteria/test_decisions.py` (new).
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, model GPT 6.2 Sol, effort high, as its pane's status line showed them
+  (the seat `codex/gpt-6.2-sol:high` of `.lem/settings.toml`; another family than the defender);
+- the defender: Claude Code, model Opus 5.5, effort high, as its pane's status line showed them.
+
+The talk had 5 turns and 12 questions, each repaired once and closed by the reviewer. The bound
+is 50 turns. Each settled question below was settled by the two, not checked by the review.
+
+1. The tester's runs: `stages/build.md` starts the tester only for code tasks, and
+   `agents/lem-tester.md` forbids edits to application files, which the break needs. Settled
+   by a repair (8181a513a): a paragraph after the rules of every task says how the lead starts
+   run 1 (tasks 1 and 2) and run 2 (task 3), and the two lines each brief adds. A layer over
+   decision 2, the tester writes the tests, which cites the feature's ask ("The tester writes it
+   area by area"; "when that agent exists, it takes the later areas"). Settled by the two, not
+   checked by the review.
+2. C093 tested only the typed path. Settled by a repair (1affe7512): a case of the page's Yes
+   through `answer_yes.py::taken` with the shown mark. Settled by the two, not checked by the
+   review.
+3. C101 left out his direct change after a full approval. Settled by a repair (90971c862): a
+   case through `app/criteria/change.py::changed` with the hold in place. Settled by the two,
+   not checked by the review.
+4. C110 tested only the approval without him. Settled by a repair (864166a60): his Yes through
+   `answer_yes.py::taken` too. Settled by the two, not checked by the review.
+5. C104 called `propose_gates.waiting` alone. Settled by a repair (7f31bf345): the case goes
+   through `propose.py::decide` with every other gate passed. Settled by the two, not checked by
+   the review.
+6. C109's threads could write one after the other. Settled by a repair (0c7224a18): a barrier
+   at each thread's first `tasks.update`, two decisions with their own values, three update
+   calls. A layer over C109's decision to test concurrent writes through the decision writer,
+   which cites row C109 of the merged list. Settled by the two, not checked by the review.
+7. C106 called `by_personas` alone. Settled by a repair (634be78cc): the case goes through
+   `log.logged`. Settled by the two, not checked by the review.
+8. C108's first three inputs are refused in the experts' record, before `log.logged`. Settled by
+   a repair (801a111af): those three stay with the guard `test_brief_and_shared_pick`, checked
+   by a break each; the ladder table keeps the brief used twice. Settled by the two, not checked
+   by the review.
+9. C094 used a made-up question id. Settled by a repair (29667c7d2): both cases start from a
+   real change, and the retry names approval 1. Settled by the two, not checked by the review.
+10. X004 did not show one write, nor the criterion before and after. Settled by a repair
+    (c93e837ab): through `change_ask.py::written`, the revision moves by one, and the stored ask
+    holds the change's `was` and `now`. Settled by the two, not checked by the review.
+11. C107's direct cases repeated `test_green` and missed the writer. Settled by a repair
+    (825f92861): `experts.refused` through `log.logged`; `settled` stays with `test_green`.
+    Settled by the two, not checked by the review.
+12. C098 did not show that the newest read decides. Settled by a repair (637f3962b): a clear
+    read followed by a split read of the same text is refused. Settled by the two, not checked
+    by the review.
+
+Mechanisms a repair added: the brief lines of question 1, a layer over decision 2 with its cite;
+the barrier of question 6, a test's mechanism, a layer over C109's decision with its cite. No
+repair changed a decision of the plan. No question was raised after the first turn, no addition
+was refused, and no question stays open.
+
+What changed, by task: the paragraph after the rules of every task (question 1); task 1, the
+cases of C093, C094, C098 and C110 (questions 2, 9, 12, 4); task 2, the cases of C101 and X004
+(questions 3, 10); task 3, the cases of C104, C106, C107, C108 and C109 (questions 5, 7, 11, 8,
+6).
+
 ## Decisions
 
 - The criterion takes `- no test:` and a break of each rule in the tester's reports, not test
