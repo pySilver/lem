@@ -1,0 +1,107 @@
+# The lowered bars, one entry for each file
+
+careful: yes, because the change rewrites how the pull request lists its lowered bars and how
+the review counts their must-fix, and a defect there reaches the owner's topic "A pull request
+says green when it should not: ... or the bar went lower".
+
+## Acceptance criteria
+
+Size: full, because the change touches the review's record check, the pull request's text, its send and the review's prompt, and a topic of the owner's is in reach.
+
+1. The pull request lists each file with a lowered bar once, under the bar, with the count of
+   its lowered bars, also when the review lists one entry for each test.
+   1. The branch deletes `test_a` and `test_b` from `tests/unit/test_dates.py`, and `test_c`
+      from `tests/unit/test_refunds.py`.
+   2. The review's record lists three lowered bars, one for each test, and holds none.
+   3. The body's bar part has two lines: `tests/unit/test_dates.py` (2 lowered bars) and
+      `tests/unit/test_refunds.py` (1 lowered bar), each with the builder's reason and the
+      review's verdict.
+2. The head of the pull request names each file with a lowered bar that the review does not
+   hold once: in the case of criterion 1, the head has one line for `tests/unit/test_dates.py`
+   and one for `tests/unit/test_refunds.py`, and no line for each test.
+3. When the review accepts the reason for one removed test in a file and does not accept it for
+   another, the file stays flagged at the top and the pull request is not green.
+   1. The review holds `test_a` of `tests/unit/test_dates.py` (its code is gone) and does not
+      hold `test_b`.
+   2. The body's line for `tests/unit/test_dates.py` says that 1 of its 2 lowered bars has a
+      reason the review does not hold.
+   3. The head names `tests/unit/test_dates.py`, and the pull request is not green.
+4. The review counts one must-fix for each file whose lowered bars it does not hold, so the
+   stop's answer "merge with the findings filed" writes one backlog item for each such file: a
+   review that does not hold three lowered bars in two files and counts 2 must-fix is taken, and
+   one that counts 1 is refused.
+5. A pull request whose bar is lowered in 168 files, with 1,667 lowered bars among them, has a
+   body under GitHub's limit of 65,536 characters, and opens.
+6. A body over GitHub's limit is never sent: `lem land propose` stops with a refusal that gives
+   the body's size, the limit and its largest part, and it does not send the same body again.
+   1. A branch's body comes to 70,000 characters.
+   2. `lem land propose` refuses before it calls GitHub: "the body of the pull request is 70,000
+      characters, GitHub takes 65,536; its largest part is the bar".
+   3. The task's session reads the refusal, and Lem sends nothing to GitHub with that body.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["The review lists the lowered bars"] --> B["Lem puts the entries of one file together"]
+  B --> C{"Does the review hold every bar of the file?"}
+  C -->|"yes"| D["One line under the bar, the request can stay green"]
+  C -->|"no"| E["One line under the bar and one at the head, not green"]
+  D --> F{"Is the body under 65,536 characters?"}
+  E --> F
+  F -->|"yes"| G["The pull request opens"]
+  F -->|"no"| H["Lem refuses before the send and names the largest part"]
+```
+
+## Tasks
+
+1. **The lowered bars by file in the model and the text** (criteria 1, 2, 3, 4). Tests first:
+   each criterion is a rule of a function that takes a review record and gives lines, reasons
+   or a refusal, and a red unit case says what to make. `src/lem/model/landing/bar.py` puts the
+   entries of one `name` together (one group for each file, in the review's order); a group
+   holds only when each of its entries holds. `bar.reasons` gives one reason for each file not
+   held, with its subject the file; `src/lem/app/landing/pr_checks.py` (`lowered_lines`,
+   `reasoned`) writes one line for each group, with its count, how many reasons the review does
+   not hold, and the reason and the review's sentence of its first entry not held (else its
+   first entry). `src/lem/model/landing/review_form.py` (`bar_refused`) counts the files not
+   held against `must_fix`, not the entries. A file of one entry keeps the words and the key
+   facts of today, so that an approval of the owner over such a bar still stands.
+2. **The body's size before the send** (criteria 5, 6). Tests first: criterion 5 is a body built
+   from a record, and criterion 6 a refusal before a port call that a fake forge shows. Find the
+   one place where the propose step hands the body to the forge
+   (`src/lem/adapters/forge_gh_pulls.py` is the adapter; the call is in `src/lem/app/landing/`),
+   and refuse there, with the body's size, the limit and the part of the body with the most
+   characters, before any send. When the text of task 1 does not bring the sample of criterion 5
+   under the limit, shorten the head's reason for a lowered bar (the body holds the sentences),
+   and say so in the report.
+3. **The review's prompt lists one entry for each file** (criterion 4). No tests: a stage file
+   (`AGENTS.md`, "Checks"). `skills/lem/prompts/review.md`, step 7 and the `bar` key of step 8:
+   one entry for each file whose bar the change lowers, `what` saying what and how many ("12
+   tests deleted"), never one name for each test, `line` null when the entry spans more than one
+   place; one must-fix for each file whose reason does not hold, its title naming the file. The
+   text of `review_form.py`'s refusals (`NO_LIST` and its kin) says the same.
+
+## Decisions of the plan
+
+1. **The grouping is in code, and the prompt asks for it too.** Code alone keeps the body right
+   for a review that still lists each test (and for a record of 0.4.28, which the two-release
+   rule makes this release read); the prompt alone would leave criterion 1 to one agent's
+   reading. The must-fix and the stop's items follow the review's `must` list, which only the
+   prompt can make one for each file, so the prompt changes too.
+2. **The record's form stays.** `Named` keeps its keys; nothing new is written. The two-release
+   rule asks nothing more.
+3. **The head keeps one reason for each file**, keyed by the file, as the ask says, so that the
+   owner's approval keeps its grain: a new lowered bar in another file asks him again, one in a
+   file he approved changes that file's facts and asks him again too.
+4. **A body over the limit is refused, not cut.** A cut body hides a part of what the owner
+   reads, and the shared rules say "no silent fallbacks, no quiet degradation". The refusal
+   names the largest part, so a later task can shorten it.
+
+## What it will not verify
+
+- The size of a real body from the tests-cut branch: its review has not run. Criterion 5 uses a
+  made-up record of 1,667 entries in 168 files, the counts of `main` at 2c698fcc4 from the
+  plan of tests-cut-to-breaks-worth-catching; the length of each reason and sentence is an
+  unmeasured estimate that the test names.
+- That a reviewer follows the new step 7: a stage file has no test; the next landing with a
+  lowered bar is its test.
