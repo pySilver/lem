@@ -70,6 +70,7 @@ COPIES = (
     "lem.model.task.holds",
     "lem.model.task.queue",
     "lem.model.task.table",
+    "lem.store.old_stop",
     "lem.store.retention.rules",
     "lem.store.tasks",
 )
