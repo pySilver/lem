@@ -60,6 +60,7 @@ DUTIES = (
     "lem.board.duties.text",
     "lem.board.duties.clean",
     "lem.board.duties.merge",
+    "lem.board.duties.moved",
     "lem.board.duties.conflict",
     "lem.board.duties.queue",
     "lem.board.duties.sync",

@@ -8,13 +8,15 @@ the `uv` that `lem use main` kept, then the mark `built`, written last); switch 
 `current` to it in one rename; then remove the old builds (`old.py`). A folder of the commit
 with no mark, which a stopped move left, is removed and made again. Only a whole build is ever
 linked, and a call that fails leaves `current` where it was, refused with git's or uv's words.
-The move never reads, writes or moves the main checkout of any repository.
+Each move writes its end into `main/moved` (`ended.py`), done or failed, before its lock goes, so
+that the board and `lem version` say how the last one ended (task 3). The move never reads,
+writes or moves the main checkout of any repository.
 """
 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.app.main_build import calls, clone, old
+from lem.app.main_build import calls, clone, ended, old
 from lem.hooks import switch
 from lem.kernel import fence, files, locks
 from lem.kernel.errors import Refusal
@@ -53,15 +55,39 @@ def moved(home: Path, environ: Mapping[str, str]) -> Moved:
 
 
 def held(home: Path, environ: Mapping[str, str]) -> Moved:
-    """The move, under its lock."""
+    """The move, under its lock, with its end written into `main/moved`: failed, with the
+    commit it went for once its fetch told it, or done."""
     own = home / switch.MAIN / switch.CLONE
+    try:
+        commit = tip(own, environ)
+    except (Refusal, OSError) as error:
+        ended.failed(home, None, error)
+        raise
+    try:
+        done = placed(home, own, commit, environ)
+    except (Refusal, OSError) as error:
+        ended.failed(home, commit, error)
+        raise
+    ended.done(home, done.commit)
+    return done
+
+
+def tip(own: Path, environ: Mapping[str, str]) -> str:
+    """The full commit of the tip of `origin/main`, fetched into the clone `own`; refused when
+    the clone is not there."""
     if not (own / ".git").is_dir():
         raise Refusal(
             "no-main-clone",
             f"Lem has no clone of its repository at {own}, so its build of main cannot move",
             "the owner runs `lem use main`, which makes the clone",
         )
-    folder = Path(switch.build(str(home), fetched(own, environ)))
+    return fetched(own, environ)
+
+
+def placed(home: Path, own: Path, commit: str, environ: Mapping[str, str]) -> Moved:
+    """Make the build of `commit` whole when it is not, link it as `current`, and remove the
+    old builds."""
+    folder = Path(switch.build(str(home), commit))
     made = not switch.whole(str(folder))
     if made:
         built(own, folder, clone.uv_of(home), environ)
