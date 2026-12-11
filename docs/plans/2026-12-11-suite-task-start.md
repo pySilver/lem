@@ -1,0 +1,197 @@
+# The start of a task has its tests
+
+careful: yes, because the topic "A pull request says green when it should not: ... the bar went
+lower" reaches every task of this part (a new test of a start rule that cannot fail lowers Lem's
+own bar while the landing says green), and task 1 changes what `lem task open` refuses, the rule
+behind the topics "Lem changes a developer's repository without his word: ... a protected branch
+touched" and "A builder or a lead works outside its brief: it edits ... a branch it does not own".
+
+## Acceptance criteria
+
+Size: full, because it writes the tests of thirteen areas and the browser set of the merged list (`.claude/reviews/2026-12-08/minimal-suite/merged-list.md` of the main checkout), in fourteen parts.
+
+1. Each kept row of area 4 (C063 to C072, without C068, and X020) has one test that fails when its rule breaks, or a kept test that holds it, named in the part's report: a task whose branch would be `main` is refused at its open and leaves no record, and that test goes red when the open skips the check of the base.
+
+## How it works
+
+Each row of area 4 ends in one of two places, and each rule of it has one run that shows its
+test fail when that rule breaks.
+
+```mermaid
+flowchart TD
+  R["A row of area 4"] --> K{"Does a kept test fail when this rule breaks?"}
+  K -->|"yes, for the whole row"| N["The report names the kept test"]
+  K -->|"no, or only for a part"| W["The tester writes a test for the row or its missing part"]
+  N --> M["One mutation run for each source line of the rule: break it, the test goes red, put it back"]
+  W --> M
+  M --> L["The report has the row's lines: the test and each red run"]
+```
+
+A mutation run is a temporary edit of the source line that holds the rule (a condition made
+false, a call removed, a word added), one run of the one case that holds the row, by its node id
+(`FILE::TEST`, and a table test's row by its id, `FILE::TEST[ROW]`), and `git -C WORKTREE checkout
+-- FILE` after it. No mutation is committed. The report gives, for each run, the source line it
+broke, the node id, pytest's `FAILED` line for that node and the assertion line it names (the `E`
+line). A run of a whole file is no proof: the same edit can turn another case red.
+
+The story of criterion 1's example:
+
+1. A workspace on `main` with the settings `base = "main"` and `protected = ["release"]`, and no
+   origin that answers.
+2. The owner's ask opens the task `gift-note` with `--branch main`.
+3. Today: the open checks only whether origin has the branch. With no origin it cannot tell, says
+   so in one line, and writes the record of `gift-note` with the branch `main`. Its worktree is
+   refused later, but the record stays and holds the base as its branch.
+4. After: the open refuses with the code `protected` before origin's check and before any record, and the folder
+   `.lem/state/tasks/gift-note` does not exist. `--branch release` is refused the same way.
+5. The mutation run: the call of the base check in `open.recorded` removed, and the case goes red,
+   since the task opens.
+
+## Tasks
+
+The level of each row is the cheapest one that shows its failure (AGENTS.md, "Checks"); the merged
+list gives unit for every row but C072, a journey. Rows with the same key in the list's "One test"
+column (`task-branch`: C063 to C067) go into one file and, where the inputs share a call, one
+table test.
+
+**A candidate to start from.** A Codex session wrote code for this part outside Lem, on the local
+tag `archive/portable-lem` of this Mac (not on origin): 10605facb. A read-only check of 2026-12-10
+(`.claude/reviews/2026-12-10/codex-extraction/verdicts-suite-and-building.md` of the main
+checkout, "suite-task-start") found that its `open.py` and `where.py` repair the defect of
+criterion 1, that six mutations each fail their case, and two gaps: C069 is not held whole (with
+the `ENDED` check removed from `claim.item_holder`, every level stays green), and its plan file
+names a test that does not exist here. Its source hunks go to the builder, its test cases to the
+tester, each a start that the agent owns line by line: `git -C WORKTREE show
+10605facb:PATH`. Nothing of its plan file is taken. Its hunk of `tests/journeys/test_skeleton.py`
+was written against a journey without the owner's branch and worktree that
+`docs/plans/2026-12-11-suite-git-acts-and-cleanup.md` (task 5) added since: the tester takes its
+checks, not its lines.
+
+The rows that kept tests may hold, each to be proven by its mutation run:
+
+| Row | Kept test that may hold it | What may still be missing |
+| --- | --- | --- |
+| C064 | `tests/unit/task/test_open.py::test_a_branch_origin_has_is_refused_before_the_task_is_written` | nothing named; the mutation of `taken.checked` shows it |
+| C069 | `tests/unit/task/test_open.py`: `test_an_open_task_holds_its_ticket`, `test_a_ticket_given_back_goes_to_the_new_task`, `test_a_landed_task_keeps_its_ticket_and_the_refusal_names_it`, `test_a_backlog_item_is_claimed_by_an_open_task_and_a_gone_one_is_refused` | an ended task that held a backlog item frees it |
+| C071 | `tests/unit/task/test_queue.py`: `test_a_task_queued_behind_another_waits_for_its_end_or_his_word`, `test_a_task_queued_behind_two_waits_for_each_and_a_dropped_one_for_his_word`, `test_a_task_behind_one_that_landed_may_start_and_names_the_running_ones` | each input its mutation run leaves green |
+| X020 | `tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_the_brief` | nothing named; it compares the whole word list |
+
+1. **The open refuses the base and a protected branch** (criterion 1, C063). Tests first: the
+   tester's case of criterion 1's story is red on the base commit, and the code makes it pass.
+   `src/lem/app/tasks/where.py`: the check of `named` (the chosen branch is the base or in
+   `branch.protected`, refused with the code `protected`) becomes a function of its own,
+   `own_branch(chosen, rules)`, which `named` calls. `src/lem/app/tasks/open.py: recorded`
+   calls it for `asked.branch` when the open names one, after the retry check and before
+   `published`, so that the refusal comes before origin's check and before any record, with the
+   team's settings it reads already (`settings_of(found.checkout).settings.branch`). An open with
+   no `--branch` checks nothing new: its branch is TYPE/SLUG, which the worktree checks. The
+   candidate's two hunks are this change. It goes in a `fix(task)` commit of its own (decision 2).
+   Files: `src/lem/app/tasks/where.py`, `src/lem/app/tasks/open.py`.
+
+   The tester's run 1 writes every test of criterion 1, the rows of the kept tests above
+   included, since criterion 1 holds them all:
+   - **C063**, at the open: one table test in `tests/unit/task/test_open.py`, beside
+     `test_a_branch_origin_has_is_refused_before_the_task_is_written`, with the rows `main` (the
+     base) and `release` (protected), each refused with the code `protected` and no folder
+     `tasks/gift-note` after it. The workspace has no origin, so that origin's check cannot
+     refuse it first. Red on the base commit. Two mutation runs: the call in `open.recorded`
+     removed (the `main` row goes red), and the protected part of `own_branch` removed (the
+     `release` row goes red). The worktree's own refusal of the base (`where.named`) is the row
+     `main` of C065 below.
+   - **C065, C066, C067**, the worktree, in a new file `tests/unit/task/test_worktree.py` over
+     `lem.app.tasks.worktree.worktree` on a real repository (`tests/fakes/repo.py: RealRepo`),
+     each refusal by its code with the refs (`git show-ref`), the files at the path and the task's
+     record as they were before it:
+     - C065, one table test over a path `.lem/worktrees/gift-note` that is there already: on a
+       detached HEAD, on the branch another task of the workspace records (`fix/other`, so the
+       row is the row's "another task's branch"), and on `main`; each refused with
+       `worktree-branch`. One more row asks `--branch main` for a fresh task and is refused with
+       `protected` (`where.named`). Mutation runs: `heads.on_branch` returns at once (the three
+       path rows), and the base part of `where.own_branch` removed (the `--branch main` row).
+     - C066: `--checkout` naming another repository (the teammate's clone of `RealRepo`) is
+       refused with `checkout`; the task's record, the worktree's path and the teammate's
+       `git status` and branches are as they were. Mutation run: `where.checkout_refusal` returns at once.
+     - C067: a fresh task's worktree is `.lem/worktrees/gift-note` on the branch the record names,
+       cut at origin's `main`, and the main checkout stays on `main`; a path that is there as a
+       plain folder is refused with `worktree-branch` and git makes no worktree and no branch
+       (`git worktree list` and `git show-ref` as they were). Mutation runs: the path of
+       `where.worktree` changed, and `worktree.made` cuts a worktree although the path is there
+       (`fresh` read as true).
+   - **C069**: one more case in `tests/unit/task/test_open.py`, or rows of the existing item case:
+     a backlog item that a `landed`, a `dropped` or an `answered` task started from is claimed by
+     the new task, which opens `shaping`. Mutation run: the `ENDED` condition of
+     `claim.item_holder` removed. The ticket's half is the kept cases of the table above, each
+     with its mutation run in `claim.released` and `claim.ticket_claim`.
+   - **C070**: a case of the git runner, `lem.adapters.git_cli_shell.Shell`, with `GIT_DIR`,
+     `GIT_WORK_TREE`, `GIT_COMMON_DIR` and `GIT_INDEX_FILE` in its `environ` naming another real
+     repository: `git rev-parse --absolute-git-dir` run in the first repository gives the first
+     repository's git folder. Real git, no `Mock` of `subprocess` (decision 4). File: a new
+     `tests/unit/task/test_git_environment.py`. Mutation run: `own(...)` in `Shell.tried`
+     replaced by the environment as it came.
+   - **C071**: the kept cases of the table above. The owner's order and a need wait the same way:
+     both are names in `Task.after`, and `src/lem/model/task/behind.py` reads only their
+     statuses. Mutation runs, one for each source line of that rule: `STARTED` takes `open` too
+     (a task behind an open one starts), `STARTED` takes `dropped` too (a task behind a dropped
+     one starts with no word of his), the dropped branch of `behind` removed (a dropped
+     dependency reads as `queued`, not `after-dropped`), and `waited` gives no wait for a name no
+     record has. An input that a run leaves green gets a row of the existing table, never a new
+     file.
+   - **X020**: the kept case. Two mutation runs in `src/lem/adapters/claude_launch.py`: the
+     `LEM_TASK=` word dropped, and the word `--dangerously-skip-permissions` added after
+     `claude`.
+   - **C064**: the kept case. Mutation run: `taken.checked` returns None before its refusal.
+   - **C072**, the journey `tests/journeys/test_skeleton.py::test_a_fast_track_task_lands_and_each_step_is_the_due_one`:
+     the owner's own session is a pane of the fake terminal, selected, and the session's caller;
+     after the open the journey runs `lem session open SLUG --why new`, and one session opens.
+     At the proposal it asserts: the main checkout's `HEAD` and its `git status --porcelain` are
+     as they were before the open; origin's branches are `main` and the task's branch only; the
+     owner's pane is still the selected one, and the terminal got no select call. The existing
+     checks of the owner's branch and worktree stay as they are. Three mutation runs, each a call
+     added beside the code's own: `lem session open` selects the session it opened; the
+     proposal's push also sends the task's tip to a second branch of origin; the start of the
+     landing checks out the task's branch in the main checkout. Each `E` line names one of the
+     new assertions; a run that goes red elsewhere is no proof, and the tester changes the
+     mutation or the case until it goes red there.
+
+   The tester writes no file of the application: a mutation run is a temporary edit that `git
+   checkout -- FILE` takes back before the next run, never a commit. The builder of task 1 runs
+   after the tester, so no mutation run meets its edit.
+
+## How it holds the load
+
+The approval's load is the whole feature's: about 159 new test functions, and the six fast levels
+of a landing in about the time of main plus 1 to 2 minutes (the list's unmeasured estimates). This
+part adds about 6 test functions (an unmeasured estimate): four unit files' cases on a real
+repository in a temporary folder with no network (C063, C065 to C067, C069, C070) and no new
+journey. The journey edit makes this landing run `tests/journeys/test_skeleton.py` once, since
+the diff reaches it; after the merge it runs at night and before a release only.
+
+## Decisions
+
+1. **Criterion 1's test line is the case of its example, and the other rows are proven by their
+   mutation runs.** The case of C063 at the open is red on the base commit, so `lem criteria red`
+   can check it. The cases of the other rows check behavior the base has already, so they pass
+   on the base too, and such a line would be refused there; the criterion names its own proof for
+   each row ("a test that fails when its rule breaks"), which the mutation runs in the report give.
+   Undo: test lines for the other rows, once Lem has a proof run for a change that adds tests only.
+2. **A repair of Lem's behavior in a part of tests.** The shape says this part changes no
+   behavior, but criterion 1's example fails on the base: an open with `--branch main` and no
+   origin that answers writes its record. It goes in a `fix(task)` commit of its own. Undo: revert
+   that commit, and the case of C063 goes red.
+3. **C065's "another task's branch" is a branch another task of the workspace records.** The
+   worktree's check (`heads.on_branch`) refuses every branch that is not the task's own, so a
+   branch of another task is one input of it, and the case uses that input, as the row says.
+   Undo: another row of the table.
+4. **C070 runs real git through the runner.** A `Mock` of `subprocess.run` checks the words of the
+   call, and goes green when the runner gives git the variables another way; a real git that
+   answers from the first repository shows the effect the row is about. Undo: the candidate's
+   case.
+5. **C068 is left out**, as criterion 1 says: the merged list holds it until the owner answers
+   Opus Doubt 6 and Fable Doubt 4.
+
+## Not verified
+
+- An open with no `--branch` whose TYPE/SLUG is a protected name: the type comes after the open,
+  and the worktree refuses that name (C065's `--branch main` row holds the same check).
+- A branch of the protected list given as a pattern: `own_branch` matches names exactly, and no
+  row asks for more.
