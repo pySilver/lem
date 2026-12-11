@@ -3,7 +3,11 @@ the facts of the change, the reviews before it, and its inputs, with nothing of 
 reasoning (`land.cmd_read` on `main`, its output with no record). The brief is published as
 `reviews/read-N-DIGEST.json` in the task's folder, N being the attempt, and the agent reads it as
 `prompts/review.md` says; a feature's brief holds what its review reads beside it, which
-`prompts/feature-review.md` says (`review_feature.py`).
+`prompts/feature-review.md` says (`review_feature.py`). The base's backlog items and those of
+other open tasks' branches go beside it, in `reviews/lists-DIGEST.json`, which the brief names:
+the agent reads the brief whole, and it needs these lists only for the `open` of a should or of a
+defect outside the change (`prompts/review.md`, step 6); 65 briefs held 2,620,491 characters of
+them (four-token-cuts-with-no-trial, `token-report/report.md`, 2026-12-11).
 """
 
 from typing import TYPE_CHECKING
@@ -42,17 +46,29 @@ SHORT = 12
 REVIEW_TOOL = ".revmux"
 # Where the review agent writes its record, in the task's folder, by the attempt.
 RECORD = "reviews/review-{0}.json"
+# The backlog's lists beside the brief, in the task's folder, by their digest: the same lists
+# in a later attempt are the same file.
+LISTS = "reviews/lists-{0}.json"
+
+
+class Lists(Frozen, frozen=True, kw_only=True):
+    """The backlog items a reviewer reads only for an `open`: the base's items (`backlog`) and
+    the items other open tasks' branches add, each with its task, its `open` and its whole text
+    (`elsewhere`)."""
+
+    backlog: tuple[review_facts.Seen, ...] = ()
+    elsewhere: tuple[review_facts.Seen, ...] = ()
 
 
 class Inputs(Frozen, frozen=True, kw_only=True):
     """What a reviewer gets: the owner's words as he gave them (the record's `ask`) and the
     request, the plan or the criterion's file, the range and the worktree, the topics, the
-    items the branch adds, the base's items, the items other open tasks' branches add, each
-    with its task and its `open`, each path the change deleted or moved (`gone`), the review
-    tool's folder, the load the owner approved (`load_part.py`), read as a criterion, and each
-    test of the proof on record with the files laid over the base that the branch changed
-    (`review_proof.py`). No list of the lowered bar: the reviewer finds each one in the diff
-    (`prompts/review.md`, step 7)."""
+    items the branch adds, the path of the file of the base's items and of those other open
+    tasks' branches add (`lists`, null when both are empty), each path the change deleted or
+    moved (`gone`), the review tool's folder, the load the owner approved (`load_part.py`), read
+    as a criterion, and each test of the proof on record with the files laid over the base that
+    the branch changed (`review_proof.py`). No list of the lowered bar: the reviewer finds each
+    one in the diff (`prompts/review.md`, step 7)."""
 
     ask: str
     request: str | None = None
@@ -62,8 +78,7 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     worktree: str
     topics: tuple[str, ...] = ()
     filed: tuple[review_facts.Seen, ...] = ()
-    backlog: tuple[review_facts.Seen, ...] = ()
-    elsewhere: tuple[review_facts.Seen, ...] = ()
+    lists: str | None = None
     gone: tuple[Gone, ...] = ()
     review: str = REVIEW_TOOL
     load: str | None = None
@@ -104,14 +119,26 @@ def there(path: Path) -> str | None:
     return str(path) if path.is_file() else None
 
 
+def listed(found: review_facts.Gathered) -> tuple[str, bytes] | None:
+    """The file of the backlog's lists, its name in the task's folder and its bytes, or None
+    when both lists are empty."""
+    if not (found.backlog or found.elsewhere):
+        return None
+    lists = Lists(backlog=found.backlog, elsewhere=found.elsewhere)
+    encoded = msgspec.json.format(msgspec.json.encode(lists))
+    return LISTS.format(files.digest(encoded)[:SHORT]), encoded
+
+
 def inputs(
     context: Context, found: review_facts.Gathered, topics: tuple[str, ...]
 ) -> Inputs:
     """The reviewer's inputs, each file of the task's folder that is there; the plan, or the
-    fast track's criterion file."""
+    fast track's criterion file; and the path of the backlog's lists, which `published`
+    writes."""
     folder, task = context.folder, context.record.task
     approvals = task.criteria.approvals
     span = "..".join(propose_seen.span(context))
+    lists = listed(found)
     return Inputs(
         ask=task.ask,
         request=there(folder / "task.md"),
@@ -121,8 +148,7 @@ def inputs(
         worktree=str(context.worktree),
         topics=topics,
         filed=found.filed,
-        backlog=found.backlog,
-        elsewhere=found.elsewhere,
+        lists=str(folder / lists[0]) if lists else None,
         gone=found.gone,
         load=approvals[-1].load if approvals else None,
         proof=found.proof.tests,
@@ -186,8 +212,12 @@ def range_of(context: Context, resolution: Resolution | None) -> str | None:
     return RANGE_DIFF.format(*(one[:SHORT] for one in commits))
 
 
-def published(context: Context, brief: Brief) -> str:
-    """Publish the brief in the task's folder, once for its attempt, and give its path."""
+def published(context: Context, brief: Brief, found: review_facts.Gathered) -> str:
+    """Publish the brief in the task's folder, once for its attempt, with the backlog's lists
+    of `found` beside it at the path its inputs name, and give the brief's path."""
+    lists = listed(found)
+    if lists:
+        files.publish(context.folder / lists[0], lists[1])
     encoded = msgspec.json.format(msgspec.json.encode(brief))
     short = files.digest(encoded)[:SHORT]
     named = f"reviews/read-{brief.attempt}-{short}.json"
