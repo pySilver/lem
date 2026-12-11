@@ -17,8 +17,10 @@ from lem.records.holds import Blocked, Parked
 from lem.records.journal.merge import LandAgain
 from lem.records.journal.task import StateNoted
 from lem.records.landing.merge import Refused
+from lem.records.landing.start import Started
 from unit.landing.worlds import (
     BRANCH,
+    CHECKED,
     MOMENT,
     OPENED,
     PREPARED,
@@ -29,7 +31,6 @@ from unit.landing.worlds import (
 )
 
 if TYPE_CHECKING:
-    from lem.records.landing.start import Started
     from lem.records.record import Record
 
 FACTS = start.Facts()
@@ -191,3 +192,26 @@ def test_a_new_round_only_clears_lems_refusal_of_the_old_tip(
     after = begin.begun(record, started_of(record, conflicting=True), world())
     assert after.landing is not None
     assert after.landing.refused == (refused if keep else None)
+
+
+def line_of_round(
+    record: Record, *, conflicting: bool = False, **fields: object
+) -> str:
+    """The state line of the new round that `start` begins for the open task `record` in the
+    world of `fields`."""
+    seen = world(**fields)
+    made = start.decide(record, seen, FACTS, conflicting=conflicting)
+    assert isinstance(made, Started), made
+    last = begin.begun(record, made, seen).journal[-1]
+    assert isinstance(last, StateNoted)
+    assert last.line is not None
+    return last.line
+
+
+def test_any_other_run_that_holds_no_more_on_the_tip_names_its_why() -> None:
+    red = task("open", **{**OPENED, "checked": replace(CHECKED, outcome="red")})
+    assert line_of_round(red) == "the checks of this tip are red: the checks run again"
+    none = task("open", **{**OPENED, "checked": None})
+    assert line_of_round(none) == (
+        "no run of the checks covers this tip on its base: the checks run again"
+    )

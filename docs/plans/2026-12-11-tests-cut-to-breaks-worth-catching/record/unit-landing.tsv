@@ -296,7 +296,7 @@ tests/unit/landing/test_start.py::test_an_open_landing_with_no_proposal_says_so	
 tests/unit/landing/test_start.py::test_an_open_task_starts_a_new_round_counted_and_noted	removed: the count of an open task's rounds, no topic
 tests/unit/landing/test_start.py::test_another_hold_keeps_the_task_where_it_is	kept: topic 9, a hold that waits for him keeps the landing from starting
 tests/unit/landing/test_start.py::test_any_other_new_commit_names_the_commit	removed: the line that names what started a round, no topic
-tests/unit/landing/test_start.py::test_any_other_run_that_holds_no_more_on_the_tip_names_its_why	removed: the same break as tests/journeys/landing/test_checks.py::test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped
+tests/unit/landing/test_start.py::test_any_other_run_that_holds_no_more_on_the_tip_names_its_why	kept: topic 7, a run of the checks that did not pass starts them again (back from the base by criterion 8: the one test that fails when checks.holds takes a red run)
 tests/unit/landing/test_start.py::test_conflicting_is_for_an_open_task	removed: the status conflicting, no topic
 tests/unit/landing/test_start.py::test_start_refuses_a_status_a_dirty_or_gone_worktree_and_another_branch	kept: topic 7, a landing does not start on a dirty worktree or another branch
 tests/unit/landing/test_start.py::test_the_close_of_a_gap_names_the_gap_also_on_a_moved_base	removed: the line that names what started a round, no topic
