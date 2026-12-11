@@ -7,27 +7,31 @@ FILE is the ask in Plannotator's own form (`plannotator inbox --help`, "Asking t
 questions"): a first heading of its own, then one question block or more (`:::question`,
 `:::question-multi`, `:::question-text`), each closed by `:::`, with its question as its first
 line, and each choice question with two options or more and one `Recommended:` line, the
-session's guess. Past the owner's yes a page also holds the agreed outcome (`Agreed: ...`), a
-numbered case, what he would see with each option, and `Holds up:` or `Stopped:` in each block.
+session's guess. Past the owner's yes a page that is no talk's also holds the agreed outcome
+(`Agreed: ...`), a numbered case, what he would see with each option, and `Holds up:` or
+`Stopped:` in each block.
 
 Lem checks the file, tells its kind from its parts (a line: one bare Yes and No, or one question
 in words, with nothing that draws; a page: every other file), copies it with its pictures to
 `ask/ID/question.md` of the task's folder, and records it with its idempotency key in its one
 place, which the moment decides. In a talk (the task runs with the owner, and his request, his
-order, its interview or its criteria wait for his answer) the ask waits in the task's session
-alone: nothing is sent, no Inbox need run, and `say` is the line's question or the `lem ask page`
-line of its page. Otherwise it is sent to the task's thread in the Plannotator Inbox alone, as
-the session that runs it, and `say` is one line with the questions, the thread's link and "or
-type your answer here"; with no Inbox that runs it is refused, and nothing is written.
+order, its interview or its criteria wait for his answer) a line waits in the task's session
+alone: nothing is sent, no Inbox need run, and `say` is the line's question. A page of a talk is
+sent to the task's thread in the Plannotator Inbox, as the session that runs it, and `say` is one
+line with the thread's link and the `lem ask page` line that shows the thread over the session,
+with none of its questions. Every other ask is sent to the task's thread in the Plannotator Inbox
+alone, as the session that runs it, and `say` is one line with the questions, the thread's link
+and "or type your answer here". With no Inbox that runs, an ask for the Inbox is refused, and
+nothing is written.
 `--replaces` names an open card question of the release before that this ask asks again.
 
 `--explainer NAME` is the explainer page the task's session made for the ask and kept with
 `lem task explainer`, by the name that command printed. A page that reaches the owner, in a talk
 or in the Inbox, is refused without one (`explainer-missing`), and so is an ask that names a page
-whose file is not there; a line needs none, and an ask Lem takes for the owner is not checked.
-The stored question holds one line under its title, "Explainer:" with the board's link (its
-address at the Mac in a talk, on the tailnet for the Inbox) and the page's absolute path; an ask
-of the Inbox attaches the page.
+whose file is not there; a line needs none.
+The stored question holds one line under its title, "Explainer:" with the board's link (its address
+at the Mac for an ask in the session, on the tailnet for the Inbox) and the page's absolute path; an
+ask of the Inbox attaches the page.
 
 `--criteria`: Lem writes the ask itself, for the criteria that wait for the owner's yes, the
 decision first: one question with Yes and No, bound to the wait's own question, with Lem's line
@@ -44,12 +48,12 @@ text that flagged or split a criterion refuses the ask without its card, and so 
 of a grilling of this text. His answer is recorded by `lem criteria approve` or `change --typed`
 with `--question`.
 
-In a task that goes alone now, by the owner's word on it or his "busy", the ask is not sent and
-not recorded: each question takes its recommended option as a decision of Lem's, and the result
-gives the picks back; a question with no recommended option refuses the ask, for the session's
-own guess with `lem decisions log SLUG --by lem`. The criteria's ask is refused there, unless
-the criteria wait for the owner's yes under "busy": they take the personas' read and
-`lem criteria approve SLUG --file FILE --alone`.
+In a task that runs without the owner (the key `--auto` or the night opened it, or it went alone
+by his word on the release before), the ask is refused, and nothing is sent or written: the
+session decides each question from the project's settings and notes and logs it with `lem
+decisions log SLUG --by lem`. The criteria's ask is refused there too, but in a night's task,
+whose criteria keep the night's rule; either way the session approves them with `lem criteria
+approve SLUG --file FILE --alone` and asks nothing.
 """
 
 import os
@@ -58,14 +62,7 @@ from pathlib import Path
 import click
 import msgspec
 
-from lem.app.asks import (
-    criteria_ask,
-    criteria_put,
-    inbox,
-    put,
-    put_alone,
-    recorded,
-)
+from lem.app.asks import criteria_ask, criteria_put, inbox, put, recorded
 from lem.cli import board_bases, place
 from lem.cli.checks import Given, exactly_one
 
@@ -92,7 +89,7 @@ def given_of(folder: Path, call: Call) -> criteria_ask.Given:
     )
 
 
-def run(call: Call) -> put.Put | put_alone.Took:
+def run(call: Call) -> put.Put:
     """Check the ask, write it once in its place, and send it when that is the Inbox."""
     folder = place.folder()
     claude = os.environ.get(SESSION)
@@ -162,6 +159,7 @@ COMMAND = click.Command(
     callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
     help=(
         "Put a question to the owner: check it, record it in its one place, the task's "
-        "session in a talk or else the task's Inbox, and send it there when that is the Inbox."
+        "session for a line or the criteria of a talk or else the task's Inbox, and send it "
+        "there when that is the Inbox."
     ),
 )

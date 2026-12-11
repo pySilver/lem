@@ -6,13 +6,17 @@ comes after.
 ## What it says
 
 The pull request starts with the decision: green or not green, each reason for "not green", and
-what you must do. Then come the results in five lines or fewer, and the path of each explainer page
-of the task from the root of the repository. Each other part is in a closed fold: your request, the
-acceptance criteria with their tests, the checks (your test commands), and the decisions. The fold
-"Decided without a person" holds each decision that you did not make, with who made it, why, and
-its story. In a task that went alone, it holds each option that Lem took for you, also after the
-pull request opened. The checks also list each obstacle that agents found in the criteria before
-your yes.
+what you must do. An [autonomous task](when-lem-needs-you.md#an-autonomous-task) has the GitHub
+label `autonomous`. In it, the line "Autonomous: it ran without the owner from its start; the merge
+is the owner's." comes before green or not green. Then come the results in five lines or fewer, and
+the path of each explainer page of the task from the root of the repository. Each other part is in
+a closed fold: your request, the acceptance criteria with their tests or the reason for no test, the checks (your test
+commands), and the decisions. The fold "Decided without a person" holds each decision that you
+did not make, with who made it, why, and its story. In an autonomous task, it holds each choice
+that Lem made without you. The fold "Decided with the owner" holds your answers: careful or not,
+the track of the fast track's line, the stop after the plan or build, the brainstorm or the
+interview, and the pick of a brainstorm with each way that you refused. The checks also list each obstacle that agents found in the criteria
+before your yes.
 
 Before the pull request opens, a builder makes its
 [explainer page](when-lem-needs-you.md#the-explainer-page) and one picture of that page. Lem does
@@ -27,10 +31,10 @@ names each failed run, with the commands that failed and the commits after it.
 
 A pull request is not green when one of these is true:
 
-- your tests got less strict, and the review did not agree with the reason that the builder gave.
-  For example, a test that is skipped, or a comment that tells a checker to skip a line. When the
-  review agrees with the reason, the pull request lists the file with the reason and the review's
-  word, and it stays green;
+- your tests got less strict, and the review did not agree with the reason of the builder or the
+  [tester](flow.md#the-standard-track). For example, a test that is skipped, or a comment that
+  tells a checker to skip a line. When the review agrees, the pull request lists the file with the
+  reason and the review's word, and it stays green;
 - the review left a must-fix after two rounds, or no reviewer answered;
 - you answered Merge at [the review's stop](when-lem-needs-you.md#the-reviews-stop), and each open
   must-fix is an item of the backlog;
@@ -48,9 +52,9 @@ A pull request is not green when one of these is true:
   `"owner"`, only experts of two model families that chose the same option settle it;
 - the lead made a choice that the ladder could not settle. The lead is the agent that plans the
   build;
-- Lem approved the criteria without you, in a night task or in a task that
-  [went alone](when-lem-needs-you.md#when-you-go-away). The pull request says "approved while the
-  task ran without the owner";
+- Lem approved the criteria without you, in a night task or in an
+  [autonomous task](when-lem-needs-you.md#an-autonomous-task). The pull request says "approved
+  while the task ran without the owner";
 - the task holds a decision that an older release of Lem took for you when you did not
   answer. The pull request holds the document of that event;
 - the personas did not answer, two times, when they read the criteria;

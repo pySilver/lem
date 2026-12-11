@@ -189,15 +189,20 @@ def test_all_drops_in_queue_order_give_the_owner_one_action() -> None:
     ]
 
 
-def test_a_queued_task_needs_a_session_when_each_predecessor_finished() -> None:
+def test_a_queued_task_needs_a_session_once_the_server_gave_its_turn() -> None:
+    """Until the server gave its turn, the step is the server's, so no row says that no
+    session runs it: while a task before it has no record or runs, with no `after`, and once
+    each task before it ended but runs wait in the load line."""
     queue = seen(look("last", status="queued", after=("first", "next")), session=gone())
     first = look("first", status="landed")
     assert rows(first, queue) == []
     assert rows(first, look("next", status="building"), queue) == []
-    assert rows(first, look("next", status="answered"), queue) == [
+    assert rows(seen(look("last", status="queued"), session=gone())) == []
+    answered = look("next", status="answered")
+    assert rows(first, answered, queue) == []
+    assert rows(first, answered, seen(queue, turned=True)) == [
         ("session", "session:last")
     ]
-    assert rows(seen(look("last", status="queued"), session=gone())) == []
 
 
 def test_a_task_two_releases_back_has_the_stops_one_row_only() -> None:
@@ -330,7 +335,7 @@ def test_a_read_and_base_refusal_in_the_same_second_follow_their_write_order(
         record = mergeread.noted(record, read=review)
 
     tasks.create(workspace(tmp_path).state, record)
-    found = listing.listed(tmp_path, None, NOW, NOW.date())
+    found = listing.told(tmp_path, None, NOW, None).waiting
     expected = (
         [] if read_first else ["Read the merge review", "Merge the pull request #44"]
     )

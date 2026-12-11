@@ -27,7 +27,8 @@ class Pull(Frozen, frozen=True, kw_only=True):
     for a squash or a merge, the parent before the first replayed commit for a rebase,
     `land.moved_line` on `main`). `behind` says that a rule of the base branch wants the head
     up to date with the base, and it is not (GitHub's `BEHIND`); the forge reads it again at
-    each look, and no record keeps it."""
+    each look, and no record keeps it. `labels` are the names of its labels as they stand,
+    with one the owner removed on GitHub gone."""
 
     number: int
     url: str
@@ -47,6 +48,7 @@ class Pull(Frozen, frozen=True, kw_only=True):
     merged_head: Sha | None = None
     base_parent: Sha | None = None
     behind: bool = False
+    labels: tuple[str, ...] = ()
 
 
 class MergeText(Frozen, frozen=True, kw_only=True):

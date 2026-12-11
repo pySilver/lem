@@ -16,6 +16,7 @@ import msgspec
 
 from fakes.forge import LocalForge
 from fakes.repo import RealRepo, git_env, run_git
+from lem.model.landing.autonomous import Label
 from lem.ports.faults import Unanswered
 from lem.ports.forge_comment import Comment
 from lem.ports.forge_facts import (
@@ -60,6 +61,8 @@ class State(msgspec.Struct, kw_only=True):
     # The comments of each pull request's conversation, and the last id given.
     notes: dict[int, list[Comment]] = {}
     comment_ids: int = 0
+    # Each label made on the repository by `gh label create`, by its name.
+    labels: dict[str, Label] = {}
 
 
 def option(words: list[str], name: str) -> str | None:
@@ -82,6 +85,7 @@ def shaped(pull: Pull) -> dict[str, object]:
         "mergeable": pull.mergeable.upper(),
         "mergeCommit": {"oid": pull.merge_commit} if pull.merge_commit else None,
         "autoMergeRequest": {"enabledBy": "lem"} if pull.queued else None,
+        "labels": [{"name": name} for name in pull.labels],
     }
 
 
@@ -99,6 +103,7 @@ def graphql(forge: LocalForge, state: State, words: list[str]) -> object:
     assert option(words, "--jq") == ".data.repository.pullRequest"
     return {
         **shaped(pull),
+        "labels": {"nodes": [{"name": name} for name in pull.labels]},
         "mergeStateStatus": "BEHIND" if pull.behind else "CLEAN",
         "mergeQueueEntry": {
             "__typename": "MergeQueueEntry",
@@ -180,6 +185,35 @@ def commit_answer(state: State, words: list[str]) -> object:
     return ran.stdout.strip()
 
 
+def options(words: list[str], name: str) -> list[str]:
+    """Each value after `name` in `words`."""
+    return [words[at + 1] for at, word in enumerate(words[:-1]) if word == name]
+
+
+def labels_of(state: State, words: list[str], flag: str) -> tuple[Label, ...]:
+    """The labels a call gives with `flag`; one the repository does not have fails, as
+    GitHub's answer to gh does."""
+    names = options(words, flag)
+    missing = [name for name in names if name not in state.labels]
+    if missing:
+        raise Unanswered("gh", f"could not add label: '{missing[0]}' not found")
+    return tuple(state.labels[name] for name in names)
+
+
+def labelled(state: State, words: list[str]) -> str:
+    """What gh does for `label create NAME`: make the label, or with `--force` set the one
+    that is there again; without it, one that is there fails."""
+    name = words[2]
+    if name in state.labels and "--force" not in words:
+        raise Unanswered("gh", f'label with name "{name}" already exists')
+    state.labels[name] = Label(
+        name=name,
+        color=option(words, "--color") or "",
+        description=option(words, "--description") or "",
+    )
+    return ""
+
+
 def body_of(words: list[str]) -> str:
     """The text a call gives: on standard input with `--body-file -`, as the adapter sends
     it, else after `--body`."""
@@ -226,7 +260,7 @@ def counted(state: State, pull: Pull) -> int:
     return int(ran.stdout.strip())
 
 
-def listed(forge: LocalForge, words: list[str]) -> object:
+def listed(forge: LocalForge, state: State, words: list[str]) -> object:
     """What gh prints for `pr list` and `pr create`."""
     if words[1] == "list":
         base = option(words, "--base")
@@ -236,7 +270,8 @@ def listed(forge: LocalForge, words: list[str]) -> object:
         return [shaped(pull) for pull in found]
     head, base = option(words, "--head") or "", option(words, "--base") or ""
     title = option(words, "--title") or ""
-    return forge.open_pull(head, base, title, body_of(words)).url
+    given = labels_of(state, words, "--label")
+    return forge.open_pull(head, base, title, body_of(words), labels=given).url
 
 
 def merged(forge: LocalForge, state: State, number: int, words: list[str]) -> object:
@@ -302,19 +337,23 @@ def answered(forge: LocalForge, state: State, words: list[str]) -> object:
         return commented(forge, words)
     if words[0] in {"repo", "api"}:
         return outside(forge, state, words)
+    if words[0] == "label":
+        return labelled(state, words)
     if words[1] in {"list", "create"}:
-        return listed(forge, words)
+        return listed(forge, state, words)
     return one_pull(forge, state, int(words[2]), words)
 
 
 def one_pull(forge: LocalForge, state: State, number: int, words: list[str]) -> object:
     """What gh prints for a call of `gh pr` on the pull request `number`."""
-    if words[1] == "view" and option(words, "--json") == "commits":
-        return counted(state, forge.pull(number))
     if words[1] == "view":
-        return shaped(forge.pull(number))
+        pull = forge.pull(number)
+        commits = option(words, "--json") == "commits"
+        return counted(state, pull) if commits else shaped(pull)
     if words[1] == "edit":
-        return forge.update_pull(number, option(words, "--title"), body_of(words)).url
+        given = labels_of(state, words, "--add-label")
+        title = option(words, "--title")
+        return forge.update_pull(number, title, body_of(words), labels=given).url
     if words[1] == "merge":
         return merged(forge, state, number, words)
     if words[1] == "comment":

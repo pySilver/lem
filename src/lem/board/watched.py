@@ -8,7 +8,6 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.settings import places
-from lem.store import busy
 
 if TYPE_CHECKING:
     from collections.abc import Iterable
@@ -26,8 +25,8 @@ SHARED = (
     "tasks/*/sessions.jsonl",
     "tasks/*/session-acts.jsonl",
 )
-# The list of workspaces, and the owner's word on the machine, which the sidebar's head shows.
-HOME = ("workspaces.json", busy.BUSY)
+# The list of workspaces.
+HOME = ("workspaces.json",)
 # The files git keeps that name the branch the main checkout is on and origin's default branch,
 # which say whose copy of the team's settings counts (`settings/base.py`).
 GIT_HEADS = ("HEAD", "refs/remotes/origin/HEAD")

@@ -15,7 +15,7 @@ that runs with `already: true`. It writes `session.md` into the task directory a
 agterm's own words:
 
 ```bash
-agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG CLAUDE_CODE_AUTO_COMPACT_WINDOW=N claude \"Read TASK_DIR/session.md and follow it.\"'"
+agtermctl session new --workspace WS --cwd DIR --name SLUG --no-select --command "LOGIN_SHELL -l -c 'LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=SLUG claude \"Read TASK_DIR/session.md and follow it.\"'"
 ```
 
 then `agtermctl session move --to bottom`, and never `agtermctl session select`: the task's session
@@ -31,8 +31,8 @@ installed, Claude Code 2.1.330) showed:
   session and its companions, and `--to top` before the owner's first session. A companion,
   `session new --parent` or `session overlay open --companion` (`lem board`), went after the last
   companion of its session with no move.
-- `session new` takes no environment, so the two variables are in the launch line, and `ps eww`
-  showed the variable in the Claude process. A builder inherits both.
+- `session new` takes no environment, so `LEM_TASK` is in the launch line, and `ps eww`
+  showed the variable in the Claude process. A builder inherits it.
 - `LOGIN_SHELL` is the owner's login shell by absolute path (`dscl . -read /Users/NAME UserShell`):
   agterm starts the command with its own `PATH`, and only the login shell finds `claude` the way
   the owner's terminal does. The line passes no flag that widens the session's permissions.
@@ -80,15 +80,14 @@ started and typed `/lem retro` into keeps its session. With no `AGTERM_SESSION_I
 `--session` it refuses with "no session to close", and a session gone from agterm's tree is exit 0
 with `"closed": false`. Not run yet in a session a real job opened.
 
-## The context's number
+## The compaction
 
-`N` is `[handoff] tokens` of `~/.config/lem/machine.toml`, the owner's number for all his
-repositories: 600,000 when the file has none, written with `lem settings set handoff.tokens N --machine`
-and shown by `lem doctor`. With 0 Lem sets nothing, and Claude Code compacts at its own trigger,
-"at about 967K tokens by default" on a 1M window (Claude Code's model-config page, read
-2026-11-21). Claude Code refuses a window under 100,000, and so does Lem. Past the number Claude
-Code compacts the session by itself; background commands and background subagents keep running
-through it (the context-window page, read 2026-11-21). The plugin brings two hooks for it, which
+The launch line sets no number for the compaction: Claude Code compacts the session at its own
+trigger, "at about 967K tokens by default" on a 1M window (Claude Code's model-config page, read
+2026-11-21), and Lem sets none (the owner, 2026-12-07: "Lets not be smarter than model providers
+here"). A `[handoff]` table that `~/.config/lem/machine.toml` still holds loads and does nothing,
+and `lem doctor` names it. Background commands and background subagents keep running through a
+compaction (the context-window page, read 2026-11-21). The plugin brings two hooks for it, which
 read no transcript and do nothing without `LEM_TASK`:
 
 - `PreCompact` prints the summary's form, the five headings of `handoff.md`. Its output "becomes
@@ -99,7 +98,7 @@ read no transcript and do nothing without `LEM_TASK`:
 
 Both hooks ran in a compaction the owner's `/compact` started, in a landing session that waited for
 a merge: the summary took the handoff's form, and the state came back after it (lem-scratch,
-2026-11-21). Not run yet: a compaction at the number.
+2026-11-21). Not run yet: a compaction at Claude Code's own trigger.
 
 ## The load fence
 
@@ -126,16 +125,38 @@ a test run only while the load average of the last minute is at or above `[load]
 the file names none; 0 is no fence). With no list, any other line or any failure, it prints
 nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
 name goes past the hook; each take of a place counts such runs in `places.log` (`outside`).
-Each Bash call of a task's agent pays the hook's read of the team's file: 49 ms against 31 ms
-with no count, a median of 30 runs at a load of 11 on the owner's Mac (2026-12-01).
+Each Bash call of a task's agent pays the hook's read of the team's file, usually two runs of git
+that start together, `for-each-ref` and `cat-file --batch`. These cases start more, each after
+the one before (`src/lem/hooks/git_files.py`): a `merge-base` for each branch it reads, origin's
+default or the base its file names, whose local tip and origin's differ, to find the newer copy
+(the one that contains the other, the local one when they diverge); a second `cat-file --batch`,
+a scan of every branch's tip, when the newer copy of origin's default holds no team's file (with
+no default named, the scan takes the first batch); an `ls-tree` for each commit in which git
+answers that the file is missing, one a commit in each read, which the read of the default or the
+base starts for an object of another type at the file's path too, and the scan only while no
+branch but the checked-out one holds the file; the reads once more for a base that the default's
+file names; and a `hash-object` when the checkout is on the base and its working file's bytes
+differ from the newer copy's committed file, after an edit or with a local base older than
+origin's, and none for a deletion. One more run adds about 10 ms from Python at a load of 42 on the owner's Mac
+with 10 cores, and more at a higher load (2026-12-11, the docstring of `git_files.py`); all the
+runs of one read have 2 s together, `GIT_WAIT`, past which the read gives up and the hook holds
+nothing. The medians come from a throwaway repository with origin's default recorded, which meets
+none of these cases: off the base 87 and 142 ms against 44 and 77 ms with no count, on the base
+164 and 171 ms against 89 and 89 ms, each a median of 30 runs of `hooks/run` with the app's
+bytecode compiled, as an install has it, at a load of 40 to 50 on the owner's Mac (2026-12-11);
+Lem 0.4.28, whose read is at most two runs, took 68 and 124 ms against 41 and 75 ms off the base
+and 144 and 161 ms against 80 and 94 ms on the base, in the same sets.
 
 So a builder writes `lem fence -- ` before each test command from its first run, and is not denied:
 the briefs say so. `lem fence -- COMMAND` waits in the gate's line, behind the test runs that wait
 before it and no landing, for a free place of the test runs and a load below the number; it writes
 one line on standard error with what it waits for and the runs before it, when that changes and
 again every 5 minutes; then it takes the place, runs the command, whose output and exit are its
-own, ends what the command left in its process group, and frees the place. When a place is free it
-starts at once, in the foreground. When it may wait, the agent runs it as a background command and
+own, ends what the command left in its process group, and frees the place. Past 30 minutes it
+stops the command's group, writes "lem fence: the test ran past its time limit of 30 minutes, so
+Lem stopped it" (`lem serial` the same, under its name) and exits 124; a run inside Lem's own
+checks has no limit. When a place is free it starts at once, in the foreground. When it may
+wait, the agent runs it as a background command and
 goes on with the rest of its task; a foreground call that waits longer than the tool's limit ends
 before the test runs. A stop of the background command, a term or the end of any process above the
 fence, ends the wait and takes it out of the line. At the end of a process above, it writes one
@@ -147,7 +168,7 @@ tool.
 ## A wake-up
 
 Nothing of a task's session watches GitHub or another task. The board's server runs `lem session
-wake SLUG --why merged|conflict|refused|queue|owner|inbox|status` (`owner` after his approval or his park on
+wake SLUG --why merged|conflict|refused|queue|owner|inbox|status` (`owner` after his approval on
 the board, `inbox` after his reply in an Inbox thread whose session is gone,
 `status` the guard's status message after 45 minutes with no sign of work, or with no event of the task when the signs do not read), which sends `agtermctl msg send "lem: SLUG WHY" --to
 ID:left` to the task's live session, or opens one when none lives (never for `inbox` or `status`). `replaced`

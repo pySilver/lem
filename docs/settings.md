@@ -12,7 +12,7 @@ stops Lem, and the message names the fix.
 | `.lem/settings.toml` | the team's, for this repository | yes | the rules that guard a change, and the team's seats. `/lem init` writes it |
 | `.lem/settings.local.toml` | yours, for this repository | no | your seats, a no to the [naps](#naps), the days of the old files on this computer, and whether you merge every task |
 | `~/.config/lem/settings.toml` | yours, for every repository on this computer | no | your seats, and whether you merge every task |
-| `~/.config/lem/machine.toml` | this computer's | no | what is true for the whole computer: the load limit, the board server, the other computers, the compaction and the correction queue |
+| `~/.config/lem/machine.toml` | this computer's | no | what is true for the whole computer: the load limit, the board server, the other computers and the correction queue |
 
 ## Which file wins
 
@@ -35,8 +35,60 @@ decides. A line that you write after that read counts from the next merge.
 For each task, Lem reads `.lem/settings.toml` and `.lem/settings.local.toml` from your main
 checkout, and `branch.land` of `~/.config/lem/settings.toml`.
 A task branch cannot change the topics, the checks, the built files or who merges.
-When your main checkout is on another branch than the base, Lem reads
-`.lem/settings.toml` as the newest commit of your base branch has it.
+
+## The team's file that counts
+
+Lem reads `.lem/settings.toml` as the base branch has it in a commit. The base is usually `main`:
+Lem takes the default branch of origin, as your clone records it in `refs/remotes/origin/HEAD`.
+When the committed file of that branch names another base in `branch.base`, such as `develop`,
+the base is that branch. Lem reads the newer of two copies of the base: your local branch and
+origin's copy. When each copy has commits that the other does not have, Lem reads your local
+branch.
+
+- When your main checkout is on another branch than the base, the file of that branch does not
+  count. An edit counts after you merge it into the base and Lem fetches origin. Lem fetches
+  origin when it starts a task and when it lands one.
+- When your main checkout is on the base, an edit of the file that you did not commit counts
+  immediately.
+- While no other branch has a commit of the file, Lem is not set up yet, and the file of your
+  checkout counts. `/lem init` commits the file on its own branch first.
+
+`lem settings show` shows the values that Lem reads now. In `from`, a value of the base's file
+shows the copy and its commit, such as `main@cafe0d906:.lem/settings.toml`. `notice` tells you
+when Lem reads a commit and not the file of your checkout.
+
+### When Lem cannot read the file
+
+Lem never reads the file of your checkout in place of the base's file. Each command that needs the
+settings stops with the code `settings-base`. Its `why` starts with one of these messages, here
+with example branch names, and its `fix` gives the commands. After the repair, run your command
+again.
+
+- **"Lem cannot tell the main branch: git has no record of origin's default branch"**. A
+  repository that you made with `git init` and a push has no record until a `git fetch origin`
+  with no branch name.
+  Run `git remote set-head origin --auto`. With no origin, run `git remote add origin URL` first.
+  When git answers "Not a valid ref", run `git fetch origin`, then the first command again. When
+  git still gives that answer, your clone fetches only some branches. Run
+  `git remote set-branches --add origin BRANCH`, with the branch that
+  `git ls-remote --symref origin HEAD` names. Then run `git fetch origin` and
+  `git remote set-head origin --auto`.
+- **"origin's default branch is BRANCH, and neither BRANCH nor origin/BRANCH holds a committed
+  .lem/settings.toml"**. Merge the file into that branch, or run
+  `git remote set-head origin OTHER` for the branch that has the file.
+- **"main:.lem/settings.toml names 'gh-pages' as branch.base, and gh-pages holds no
+  .lem/settings.toml"**. Commit the file on the branch that it names, or name a base that has the
+  file.
+- **"main's file names develop as the base, and develop's file names main"**. Commit
+  `branch.base = "develop"` in the file on `develop`, or merge `main` into `develop`.
+- **"git cannot read .lem/settings.toml as main has it committed"**, then the words of git. When
+  git says "dubious ownership", run the `git config --global --add safe.directory PATH` line that
+  git gives. For an object that git lost, run `git fetch --refetch origin`. This command cannot
+  get back a commit that you did not push. `git fsck --full` shows what is lost.
+
+The [load fence](#checks) reads `checks.tests` from the same file. When Lem cannot read the file,
+the fence lets each command run, and the next `lem` command that reads the file stops with the
+message.
 
 ## Change a setting
 
@@ -46,8 +98,13 @@ Edit and commit `.lem/settings.toml` yourself. For the other three files,
 `TABLE.KEY`, as in the tables below, such as `load.start`. VALUE `default` removes the line. The
 other lines and the comments of the file stay. Lem checks all the settings with the new line
 before it writes it. A wrong value in any file stops the command, and the file stays as it was.
-For a seat, you can also tell Lem in your words: "use codex/gpt-6.2-sol:high as the reviewer
-here". Lem writes the line, and tells you the seat and the file.
+When the file is a link, for example to your dotfiles, Lem writes into the file that the link
+points to, and the link stays. If the folder of that file is not there, Lem stops and writes
+nothing. Make that folder or remove the link, then run the command again.
+To set a [seat](#seats) for this repository on this computer, write its line under `[seats]` in
+`.lem/settings.local.toml`. For every repository on this computer, write it in
+`~/.config/lem/settings.toml`. `lem settings set seats.reviewer codex/gpt-6.2-sol:high --local`
+writes the same line.
 
 ## Where each table is valid
 
@@ -83,14 +140,14 @@ Paths are relative to the root of the repository.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `branch.base` | `/lem init` writes the default branch | the branch that a task starts from and lands on |
-| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request. Your own file can also say `"owner"` ([Which file wins](#which-file-wins)). For one task, `/lem i-review` gives the merge to you |
+| `branch.land` | `"agent"` | who merges. With `"agent"`, Lem merges a [safe change](merge.md#the-merge-review). With `"owner"`, you merge every pull request. Your own file can also say `"owner"` ([Which file wins](#which-file-wins)). For one task, `/lem hold-merge` gives the merge to you |
 | `branch.one_lab` | `"agent"` | who merges when experts of one model family, and no second family, settled a [decision in doubt](when-lem-needs-you.md#a-decision-in-doubt). This is one expert alone, as on a computer with no Codex, or two seats of one lab. With `"agent"`, the pull request stays green and says that one lab settled it. With `"owner"`, it is not green, and you merge it. `branch.land = "owner"` still makes each merge yours. A change of the value counts from the next proposal of a pull request. Lem does not check that the experts use other models than the builder |
 | `branch.history` | `"squash"` | what lands. `"squash"`: one commit. `"keep"`: the commits of the branch |
 | `branch.protected` | `[]` | the branches where Lem lands, pushes and deletes nothing, also a task's own branch that you add later |
 
 ### `[checks]`
 
-During the build, each builder runs only the tests of its own change. Before the pull request, Lem
+During the build, each agent runs only the tests of its own change. Before the pull request, Lem
 runs the commands below one time, in the worktree of the task. When you change `checks.commands` or
 `checks.serial`, a task whose checks passed runs them again before its pull request and its merge.
 
@@ -116,7 +173,7 @@ message of the agent:
 
 - a question in the folder of the task in `.lem/state/`
 - the thread of the task in your Inbox
-- the [pull request](pull-request.md#what-it-says) of a task that goes alone
+- the [pull request](pull-request.md#what-it-says) of an autonomous task
 - when [the correction queue](install.md#the-correction-queue) is on, `corrections.jsonl` in
   `.lem/state/` and the Jev model
 
@@ -165,11 +222,11 @@ This table is optional, and it is empty when no file names it. `/lem init` write
 ### `[seats]`
 
 A seat is one string, `agent/model:effort`. `seats.reviewer`, `seats.merger`, `seats.fallback` and
-each of `seats.experts` take `claude` or `codex`. `seats.planner` and `seats.session` take only
-`claude`. Write all three parts, except in `seats.merger` and `seats.session`, where a part that
-you leave out takes the default of the agent. A persona names its own seats in the frontmatter of
-its file, in the same form: `seats: ["claude/opus:high"]`. A persona file without it uses the
-seats of the panel.
+each of `seats.experts` take `claude` or `codex`. `seats.planner`, `seats.session` and
+`seats.brainstorm` take only `claude`. Write all three parts, except in `seats.merger` and
+`seats.session`, where a part that you leave out takes the default of the agent. A persona names
+its own seats in the frontmatter of its file, in the same form: `seats: ["claude/opus:high"]`. A
+persona file without it uses the seats of the panel.
 
 The **plan talk** comes before the build of a careful plan, or of a plan with more than three
 parts. The planner defends the plan, and the reviewer argues against it.
@@ -180,6 +237,18 @@ limit. A slow agent is not an error. The pull request names the seat that stood 
 failed and the error, and green does not change. With `fallback = false`, or when the fallback
 cannot stand in, the task waits for you. Type "go on" in its session, and Lem tries the seat again.
 
+The [brainstorm](flow.md#the-brainstorm) runs on `seats.brainstorm` in a session beside the session
+of the task. When its agent gives an error as it starts, for example because your account cannot
+use its model, `seats.fallback` starts it one more time, if the fallback is a `claude` seat and not
+the same seat. Its first line names the model that runs it. Otherwise no brainstorm runs, the
+session of the task tells you why, and the interview continues.
+
+A `seats.brainstorm` line in `.lem/settings.toml` sets the seat of the brainstorm for each person
+of the repository. It also takes the place of the line in your `~/.config/lem/settings.toml`. Only
+your `.lem/settings.local.toml` can change it for you. Lem 0.4.27 does not know this key: it stops
+with an error when one of its settings files holds it. Thus a line in the file of the team stops
+each person of the repository who has Lem 0.4.27, until that person [updates](update.md).
+
 | Setting | Default | Use |
 | --- | --- | --- |
 | `seats.reviewer` | `"claude/opus:high"` | the reviewer of the plan talk. `/lem init` writes `"codex/gpt-6.2-sol:high"`, or `"claude/opus:high"` without Codex |
@@ -187,7 +256,8 @@ cannot stand in, the task waits for you. Type "go on" in its session, and Lem tr
 | `seats.merger` | `"claude/opus:high"` | the merge agent |
 | `seats.session` | `"claude/opus:high"` | the agent of the session of each task |
 | `seats.experts` | `["claude/fable:high", "codex/gpt-6.2-astra:high"]` | one or two experts for a decision in doubt. Without Codex, one answers alone. Experts of one lab, also one alone, settle a decision by `branch.one_lab`. The same seats check the acceptance criteria against the code before your yes |
-| `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner or merge agent that gives an error. In the check of the criteria, it takes the place of an expert that cannot start or that fails. `false` turns it off |
+| `seats.brainstorm` | `"claude/fable:high"` | the agent of the [brainstorm](flow.md#the-brainstorm) before the interview. Only `claude`: Lem refuses another agent, because the brainstorm runs in Claude Code only |
+| `seats.fallback` | `"claude/opus:high"` | the seat in place of a reviewer, planner or merge agent that gives an error. In the check of the criteria, it takes the place of an expert that cannot start or that fails. As a `claude` seat, it also starts a brainstorm whose seat cannot start. `false` turns it off |
 
 ### `[naps]`
 
@@ -255,9 +325,9 @@ Your settings for every repository on this computer.
 
 | Setting | Default | Use |
 | --- | --- | --- |
-| `seats.reviewer`, `seats.planner`, `seats.merger`, `seats.session`, `seats.experts`, `seats.fallback` | as in [`[seats]`](#seats) | each seat and the fallback, in the form of [`[seats]`](#seats) |
-| `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | parked. Lem reads the table and does nothing with it. A question of a task has one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a talk, it is a line or a page at the Mac, and else your Inbox. Remove the table |
-| `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | parked. Lem reads the table and does nothing with it: no time makes Lem take an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)). Only your "go alone" or "busy" does ([When you go away](when-lem-needs-you.md#when-you-go-away)). While `auto_pick.on = true`, `lem doctor` says so and gives `lem settings set auto_pick.on false --home` |
+| `seats.reviewer`, `seats.planner`, `seats.merger`, `seats.session`, `seats.experts`, `seats.brainstorm`, `seats.fallback` | as in [`[seats]`](#seats) | each seat and the fallback, in the form of [`[seats]`](#seats) |
+| `ask.style`, `ask.size`, `ask.review`, `ask.browser`, `ask.status` | `"refined"`, `"auto"`, `"auto"`, `false`, `{asking = ["blocked"], answered = ["active"]}` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. A question of a task has one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)), and no other setting takes the place of this table. You can remove it |
+| `auto_pick.on`, `auto_pick.minutes`, `auto_pick.while_active` | `false`, none, `false` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. No time makes Lem take an option for you ([When you do not answer](when-lem-needs-you.md#when-you-do-not-answer)), and no other setting takes the place of this table. You can remove it |
 | `branch.land` | none | `"owner"`, the one value here: you merge every task of every repository on this computer. `lem settings set branch.land owner --home` writes it |
 | `branch.explainer` | none | ignored. Lem reads `false`, the one value here, and does nothing with it: each approval and each pull request gets its [explainer page](when-lem-needs-you.md#the-explainer-page). Only this file and `.lem/settings.local.toml` can hold it. While it is there, `lem doctor` says so and gives `lem settings set branch.explainer default --home`, or `--local` for `.lem/settings.local.toml`. Remove the line |
 
@@ -268,12 +338,12 @@ The settings of this computer, for every repository on it.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `load.start` | `40` | the load average under which a landing or a test run starts (see `load.slots`). Under this number, a landing also starts 60 seconds or more after the last landing started. Its card says "Waits for its turn to start" with the seconds left. The 60 seconds are a guess from the load average of one minute, not a measurement. A test run starts with no gap. `none` writes `0`, which removes the limit and the gap. `lem settings show` gives the load now |
-| `load.slots` | `2` | how many landings go at one time on this computer, and how many test runs: two counts of this one number. The landings are the checks of a landing or a sync and the polish pass's check of the criteria. The test runs are `lem fence` and `lem serial`. Each kind waits only for its own places. A run holds its place until it ends. A landing's serial step lends its place while it waits for the serial lock. A feature sync keeps its place during a serial wait. A `lem serial` run that holds its own place also lends it. A landing's card then says "Its checks wait for the tests that run one at a time". When the lock and a place are free, the run takes both before the runs of its kind that wait. A test that runs another way is not counted. `2` is a guess for 10 cores, where a run starts 4 test workers; measure your own. `none` writes `0`, which removes the two counts. Each take, free, loan and return of a place is one line of `places.log` in Lem's home folder. A take also counts the test runs of the repository that hold no place |
+| `load.slots` | `2` | how many landings go at one time on this computer, and how many test runs: two counts of this one number. The landings are the checks of a landing or a sync and the polish pass's check of the criteria. The test runs are `lem fence` and `lem serial`. Each kind waits only for its own places. A landing holds its place until its checks end. A test run that an agent starts holds its place until it ends or until its time limit of 30 minutes. At the limit, Lem stops the run and each process that it started, and the run fails with exit 124. A test run in Lem's own checks, such as the serial step of a landing, has no limit of its own. A landing's serial step lends its place while it waits for the serial lock. A feature sync keeps its place during a serial wait. A `lem serial` run that holds its own place also lends it. A landing's card then says "Its checks wait for the tests that run one at a time". When the lock and a place are free, the run takes both before the runs of its kind that wait. A test that runs another way is not counted. `2` is a guess for 10 cores, where a run starts 4 test workers; measure your own. `none` writes `0`, which removes the two counts but not the time limit of a test run. Each take, free, loan and return of a place is one line of `places.log` in Lem's home folder. A take also counts the test runs of the repository that hold no place |
 | `serve.port` | `4536` | the port of the board server |
 | `serve.tailscale` | `false` | `true` opens the door: a second port of the board server, which only your Tailscale login reaches. `lem serve door on` and `lem serve door off` set it |
 | `serve.tailscale_port` | `4537` | the port of that door |
 | `peers.HOST` | none | the door port of another computer of the board, by its Tailscale name. `lem serve join HOST` and `lem serve leave HOST` write it |
-| `handoff.tokens` | `600000` | the tokens at which the session of a task compacts. `0` lets Claude Code compact at its own limit |
+| `handoff.tokens` | `600000` | no effect. Lem loads the table and reads none of its keys, and `lem doctor` names it as a note. Claude Code compacts the session of a task at its own limit, and no other setting takes the place of this table. You can remove it |
 | `corrections.collect` | `false` | `true` turns on [the correction queue](install.md#the-correction-queue) in every repository on this computer |
 
 ## Other files of Lem
@@ -307,6 +377,3 @@ In `~/.config/lem/`, for all repositories:
   shows, the server, its output and the faults of Lem.
 - `scan/`: the reports and records of [the scan](scan.md#what-it-writes). Lem does not remove
   them.
-- `busy.json`: your last "busy" or "back" on this computer, with its time and the computer that
-  heard it first ([When you go away](when-lem-needs-you.md#when-you-go-away)). Each joined
-  computer keeps the newer of the two words.

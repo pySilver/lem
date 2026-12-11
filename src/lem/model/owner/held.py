@@ -1,6 +1,6 @@
 """The rows of a task that did not end, beside its session and its merge
 (`board_model.held_row` and `waits_of` on `main`): a breaker that waits, the owner's wait in his
-turn, a task queued after a dropped one, and a block that is his.
+turn, a task queued after a dropped one that runs with him, and a block that is his.
 
 A breaker is one row, and the hold it set is not a second. His wait is a row while it is his turn
 and no answer of his is on record for the session to take. A block that waits for
@@ -15,7 +15,7 @@ interview's start; the wait's own moment stays the hold's.
 
 from typing import TYPE_CHECKING
 
-from lem.model.owner import answers, turns
+from lem.model.owner import answers, turns, way
 from lem.model.owner.looks import Row
 from lem.model.task import feature_parts
 from lem.records.holds import Blocked, BreakerHold, OwnerHold
@@ -38,7 +38,7 @@ def hold_rows(look: Look) -> tuple[Row, ...]:
     hold = task.hold
     if isinstance(hold, BreakerHold):
         return () if working else breaker_rows(task, hold)
-    if not isinstance(hold, OwnerHold) or not turns.his_turn(task, look.busy):
+    if not isinstance(hold, OwnerHold) or not turns.his_turn(task):
         return ()
     kind = kind_of(task, hold)
     if (working and kind != PLAN) or answers.answered_hold(task, hold):
@@ -90,9 +90,10 @@ def kind_of(task: Task, hold: OwnerHold) -> Kind:
 
 
 def after_rows(look: Look, tasks: Mapping[str, Task]) -> tuple[Row, ...]:
-    """One row of a queued task, with each dropped task it waits for."""
+    """One row of a queued task, with each dropped task it waits for; none for a task that runs
+    without the owner, whose session decides a dropped one (`decide_dropped.py`)."""
     task = look.record.task
-    if task.status != "queued":
+    if task.status != "queued" or way.autonomous(task):
         return ()
     dropped = feature_parts.dropped_before(task, tasks)
     if not dropped:

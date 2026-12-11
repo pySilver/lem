@@ -2,12 +2,18 @@
 other words, another ticket or another feature under that slug are another request, refused. A
 part found again before its feature waits for it goes on to the open's fetch and its join
 (`feature.py`).
+
+The way a task runs is chosen once, at its open, and read from its record: a retry whose way
+(without the owner for `--auto` or `--night`, `opening.autonomous_of`) is not the one its open
+wrote is refused, so a night's retry of its own open passes and a retry with no key of a task
+`--auto` opened does not (`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`,
+task 1, decision 22).
 """
 
 from typing import TYPE_CHECKING
 
 from lem.app.tasks import feature
-from lem.app.tasks.opening import ticket_of, words_of
+from lem.app.tasks.opening import autonomous_of, ticket_of, words_of
 from lem.kernel import errors
 from lem.model.task import claim, part_of
 
@@ -47,7 +53,29 @@ def again(
             f"the task {task.slug} holds another ticket than {ticket.id}",
             f"give the task for {ticket.id} another slug",
         )
+    way_kept(task, asked)
     return found
+
+
+def opened_without_him(task: Task) -> bool:
+    """Whether the task's open wrote the way without the owner: the key `--auto` or a night,
+    on this release or on Lem 0.4.26, whose night's open wrote no `autonomous`."""
+    return task.autonomous or task.night is not None
+
+
+def way_kept(task: Task, asked: Asked) -> None:
+    """Refused when the retry asks another way than the one the task's open wrote."""
+    if autonomous_of(asked) == opened_without_him(task):
+        return
+    way = "without the owner" if opened_without_him(task) else "with the owner"
+    raise errors.Refusal(
+        "task-way",
+        f"the task {task.slug} runs {way}, as its open chose, and a task's way is chosen "
+        "once, at its open",
+        f"to run it the other way, drop it with /lem drop {task.slug} and open a new task "
+        "under another slug, with --auto for a task that runs without the owner or without "
+        "it for one that runs with the owner",
+    )
 
 
 def existing(

@@ -34,5 +34,9 @@ def change(home: Path, name: str, port: int | None) -> dict[str, int]:
     with locks.held(chosen.lock):
         before = read(home)
         if port is None and name not in before:
-            raise Refusal("peer-absent", f"{name} is not joined", "run lem serve peers")
+            raise Refusal(
+                "peer-absent",
+                f"{name} is not joined",
+                "lem doctor names each machine joined",
+            )
         return edit.written(chosen, where).settings.peers

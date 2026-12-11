@@ -40,10 +40,8 @@ def repository(
         run_git(repo.checkout, "remote", "remove", "origin")
     else:
         run_git(repo.checkout, "remote", "set-url", "origin", url)
-    if head and url is not None:
-        remotes = repo.checkout / ".git" / "refs" / "remotes" / "origin"
-        remotes.mkdir(parents=True, exist_ok=True)
-        (remotes / "HEAD").write_text("ref: refs/remotes/origin/main\n")
+    if not head and url is not None:
+        run_git(repo.checkout, "remote", "set-head", "origin", "--delete")
     return repo
 
 
@@ -173,9 +171,11 @@ def test_the_file_init_writes_holds_every_key_of_the_teams_file() -> None:
         for key in described.keys_of(Team, field.name)
     }
     assert written | set(held) == keys
-    assert len(keys) == 23
+    assert len(keys) == 24
     assert "careful" not in written | set(held)
     assert "one_lab" in held
+    assert "brainstorm" in held
+    assert "brainstorm" not in tables["seats"]
     assert set(tables["checks"]) == {"commands", "setup", "serial"}
     assert "tests" in held
     assert "built" not in tables

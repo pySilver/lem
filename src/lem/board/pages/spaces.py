@@ -21,19 +21,25 @@ if TYPE_CHECKING:
 # How old a joined computer's last answer may be before its rows say so, in seconds: the
 # peers' look interval (5 s, `addons/peers/look.py`, `LIST_FRESH`), the limit of one look (4 s,
 # `LIST_TIMEOUT`) and the watch's tick (1 s, `pages/observations.py`), so that a computer that
-# answers each look never shows the sign; `tests/unit/board/pages/test_peer_rows.py` holds
-# the sum.
+# answers each look never shows the sign. No test holds the sum: a change of one of the three
+# numbers checks it here.
 OLD_AFTER = 10
 
 
 def says(row: Row) -> str:
-    """The workspace's counts, or the reason they could not be read."""
+    """The workspace's counts, or the reason they could not be read; the queued part only
+    when the row carries it, which a row of an older Lem does not. A row of a machine that
+    does not answer says so by its name and whether it answered once, never by the error of
+    its look, which stays only in the row's `said`, in the board's memory: no log line keeps
+    it."""
     if row.reachable is False:
-        return f"Not reachable: {row.said}"
+        state = "has not answered yet" if row.answered is None else "does not answer"
+        return f"{row.host} {state}"
     if row.problem and row.waits is None:
         return row.problem
+    queued = "" if row.queued is None else f" · {row.queued} queued"
     counts = (
-        f"{row.waits} wait for you · {row.building} building"
+        f"{row.waits} wait for you · {row.building} building{queued}"
         f" · {row.checks} in checks and review"
     )
     return f"{counts} · {row.problem}" if row.problem else counts
@@ -43,7 +49,7 @@ def look(row: Row) -> Look | None:
     """The owner's color when something waits, the color of trouble when the counts are missing."""
     if row.waits:
         return "you"
-    if row.reachable is False or (row.problem and row.waits is None):
+    if row.problem and row.waits is None:
         return "bad"
     return None
 
@@ -60,28 +66,62 @@ def answer_of(row: Row, now: datetime) -> switcher.Answer | None:
     )
 
 
+def silent(row: Row, now: datetime) -> switcher.Silent | None:
+    """The line of the row's machine when it does not answer, at the page's moment `now`:
+    `studio does not answer · last answer 34h 00m ago`, or `studio has not answered yet`; none
+    for a machine that answers."""
+    if row.reachable is not False:
+        return None
+    answer = answer_of(row, now)
+    return switcher.Silent(words=says(row), last=answer.when if answer else None)
+
+
 def index(
     rows: Rows, host: str, *, now: datetime, problem: str | None = None
 ) -> switcher.Workspaces:
-    """The index at the moment `now`, with workspaces that wait for the owner first. With two
-    or more machines, each box names its machine, under which the page groups it, and its
-    workspace alone."""
+    """The index at the moment `now`, each machine in the order of its first row, so with
+    workspaces that wait for the owner first. With two or more machines, each names itself
+    over its workspaces."""
     joined = any(row.host != host for row in rows)
-    boxes = tuple(
-        switcher.Box(
-            id=row.url or row.host,
-            name=(row.name or row.host) if joined else row.name,
-            host=row.host if joined else None,
-            path=row.path,
-            href=None if row.reachable is False else row.url,
-            waits=bool(row.waits),
-            chips=(Chip(label=says(row), look=look(row)),),
-            answer=answer_of(row, now),
+    hosts = dict.fromkeys(row.host for row in rows)
+    machines = tuple(
+        machine(
+            tuple(row for row in rows if row.host == name),
+            name if joined else None,
+            now,
         )
-        for row in rows
+        for name in hosts
     )
     return switcher.Workspaces(
-        host=host, ask=problem or "Select a workspace.", boxes=boxes
+        host=host, ask=problem or "Select a workspace.", machines=machines
+    )
+
+
+def machine(rows: Rows, host: str | None, now: datetime) -> switcher.Machine:
+    """One machine of the index: a machine that does not answer has its line over its last
+    rows, which keep their name and path and no counts, and the row with no name that stands
+    for a machine with no known workspace gives the line alone."""
+    return switcher.Machine(
+        host=host,
+        silent=silent(rows[0], now),
+        boxes=tuple(box(row, now) for row in rows if row.name),
+    )
+
+
+def box(row: Row, now: datetime) -> switcher.Box:
+    """A workspace of the index: its counts and its link, or, when its machine does not
+    answer, its name and path alone."""
+    place = row.url or row.host
+    if row.reachable is False:
+        return switcher.Box(id=place, name=row.name, path=row.path)
+    return switcher.Box(
+        id=place,
+        name=row.name,
+        path=row.path,
+        href=row.url,
+        waits=bool(row.waits),
+        chips=(Chip(label=says(row), look=look(row)),),
+        answer=answer_of(row, now),
     )
 
 
@@ -106,8 +146,9 @@ def menu(
             href=row.url,
             here=(row.name, row.host) == (current, host),
             says=says(row),
+            silent=silent(row, now),
             waits=bool(row.waits),
-            answer=answer_of(row, now),
+            answer=None if row.reachable is False else answer_of(row, now),
         )
         for row in rows
     )
@@ -138,6 +179,7 @@ def current(world: World) -> Row:
         url=f"{viewer.base}/",
         waits=found.waits,
         building=building,
+        queued=found.queued,
         checks=checks,
         running=building + checks,
     )

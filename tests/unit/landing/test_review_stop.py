@@ -17,6 +17,7 @@ from lem.app.tasks import building, move, planned, start
 from lem.kernel.errors import Refusal
 from lem.model.landing import phases, review_run
 from lem.model.landing import review_stop as stop_hold
+from lem.model.landing.careful import Edits
 from lem.model.landing.world import Due
 from lem.model.owner import due as owner_due
 from lem.model.owner.held import blocked_rows
@@ -132,11 +133,16 @@ def test_criterion_1_the_record_of_the_third_round_puts_the_hold_in_its_own_writ
     None
 ):
     before = pr_242(reviews=())
-    after = review_changes.recorded(before, review=attempt(3, 2))
+    after = review_changes.recorded(
+        before, review=attempt(3, 2), world=world(), edits=Edits()
+    )
     assert after.task.hold == Blocked(why=WHY, fix=FIX, since=at(3))
     assert (after.landing or Landing()).reviews == (attempt(3, 2),)
     second = review_changes.recorded(
-        pr_242(archived=(), reviews=()), review=attempt(1, 11)
+        pr_242(archived=(), reviews=()),
+        review=attempt(1, 11),
+        world=world(),
+        edits=Edits(),
     )
     assert second.task.hold is None
 

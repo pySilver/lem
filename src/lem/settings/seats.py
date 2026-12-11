@@ -1,10 +1,10 @@
 """A seat, `agent/model:effort`, read into its parts by the rule of the seat it stands in.
 
-The reviewer, the planner, each expert and the fallback are written whole (the owner,
-2026-11-18: "explicitly `agent/model:effort` in all 3"); a part left out of the merge agent's or a
-task session's seat is the agent's own default. A model and an effort are not checked against a
-list: their names change with each release of an agent, whose command refuses a wrong one when
-it starts. The agents of a seat are the ones its harness was checked with.
+The reviewer, the planner, each expert, the fallback and the brainstorm are written whole (the
+owner, 2026-11-18: "explicitly `agent/model:effort` in all 3"); a part left out of the merge
+agent's or a task session's seat is the agent's own default. A model and an effort are not
+checked against a list: their names change with each release of an agent, whose command refuses
+a wrong one when it starts. The agents of a seat are the ones its harness was checked with.
 """
 
 import re
@@ -19,6 +19,8 @@ CLAUDE = ("claude",)
 PARTS = re.compile(r"([^/:]*)(?:/([^:]*))?(?::(.*))?", re.DOTALL)
 # An expert's place in a record, whatever model sits there.
 PLACES = ("fable", "astra")
+# The brainstorm is a session of Claude Code beside the task's; no other agent was checked there.
+BRAINSTORM_WHY = "the brainstorm runs in Claude Code only"
 
 
 class Rule(Frozen, frozen=True, kw_only=True):
@@ -66,6 +68,7 @@ RULES = (
     Rule(
         name="fallback", agents=BOTH, why="the agents Lem can start in a seat's place"
     ),
+    Rule(name="brainstorm", agents=CLAUDE, why=BRAINSTORM_WHY),
 )
 NAMES = tuple(found.name for found in RULES)
 

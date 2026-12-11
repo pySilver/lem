@@ -7,17 +7,18 @@ step.
 
 `/lem` and a request opens the task in an agterm session of its own. A picture that you paste
 with the request goes to the task too, in `.lem/state/tasks/<task>/media/`. A task has one session
-at a time. On the standard track, Lem opens a new session for each phase: the shape with you, the
-build, the landing. The fast track is one session to its merge. Say "hand off" for a fresh session
-at any time. Inside a phase, Claude Code compacts the session at 600,000 tokens of context, or at the
-number of [`handoff.tokens`](settings.md#configlemmachinetoml).
+of its own at a time. On the standard track, Lem opens a new session for each phase: the shape
+with you, the build, the landing. The fast track is one session to its merge. Say "hand off" for a
+fresh session at any time. Inside a phase, Claude Code compacts the session at its own limit. Lem sets no limit.
 
 ## The first line
 
 The session of the task, and the one where you typed the request, first say the type, the track,
 and what you must do. The type is a Conventional Commits type such as `feat`, or
-`question`, which commits nothing. In doubt, Lem asks one question, with its guess.
-`/lem standard-track` and `/lem be-careful` correct the line.
+`question`, which commits nothing. In doubt, Lem asks one question, with its guess. The line ends
+with "Wrong read? Say so here." Your own words correct it: "make it careful" makes the task careful
+until its merge, and "take the standard track" gives it an interview. Lem says the change back in
+one line.
 
 ## The fast track
 
@@ -26,15 +27,35 @@ a rename, a version bump.
 
 1. Lem writes the rule as one acceptance criterion, and approves it for you. When another person
    wrote the ticket, the criterion waits for your yes, except in a night task.
-2. One builder makes the change, with a test when the behavior changes. Before its first edit and
-   its report, it finds the other open tasks on the same files, and its report names them.
-3. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
+2. Before the builder starts, Lem asks one line: "I read this as one plain change, not careful:
+   the fast track. Go? (y / n / careful)". "y" starts the builder. "n" gives the task the
+   standard track. "careful" keeps the one builder and gives the change the full review. Its pull
+   request is then not green, and you merge it. The approval of a ticket's criterion asks the
+   same three answers in its line. An autonomous task asks nothing: it takes the fast track and
+   not careful as decisions of Lem's. The pull request says each answer, and who gave it.
+3. One builder makes the change. It writes a test only when the change can affect a
+   [topic](#careful), or break a compatibility rule that your `AGENTS.md` names. Otherwise, the
+   criterion tells why it has no test. Before its first edit and its report, it finds the other
+   open tasks on the same files, and its report names them.
+4. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
 
 When the request does not fit, the builder stops, and the standard track starts.
 
 ## The standard track
 
-1. **Interview, if needed.** It is a meeting about what the change is, if you need it, why, for
+1. **Interview, if needed.** Its first three questions come before all others, each with Lem's
+   guess. "Careful (a talk on the plan before any code, and the full review before the merge)?"
+   has the guess yes when Lem's read names a topic of what must never go wrong. "Stop after the
+   plan for your read, or build?" has the guess build, the default, or stop when your request
+   said "plan only". "Brainstorm first, or the interview?" has the guess brainstorm first when
+   your request names a result and no way to it, or a way where more ways are possible, and the
+   guess interview when it names the thing to build ([The brainstorm](#the-brainstorm)). One
+   answer, such as "yes", keeps the three guesses. You can change one in the same answer:
+   "careful, and build". The pull request says your three answers. An
+   [autonomous task](when-lem-needs-you.md#an-autonomous-task) asks none of them: it takes the
+   first two guesses as decisions of Lem's, the pull request lists both, and it has no
+   brainstorm.
+   Then the interview is a meeting about what the change is, if you need it, why, for
    whom, what it affects, and its load. Each question comes with its guess. The questions that are ready at one time come together.
    Lem asks for the load figures that are missing, for example rows or requests and how fast
    they grow. A change with no load gets "No load" and the reason. Lem keeps the load with the
@@ -45,9 +66,13 @@ When the request does not fit, the builder stops, and the standard track starts.
    yes makes the plan build the change the same way. When Lem does not ask that question, or asked
    it before it found that code, Lem asks nothing more. A question that you already see keeps its
    guess. The agent that writes the plan then reads that code in the report of the scout, the
-   agent that reads your code during the interview. A guess that Lem takes for you when the task
-   goes alone does not make the plan build the change that way.
-2. **Acceptance criteria.** Each is a rule in plain words with one real example, and gets a test.
+   agent that reads your code during the interview. In an autonomous task, Lem records its
+   guess. Your approval makes a guess a direction for the plan.
+2. **Acceptance criteria.** Each is a rule in plain words with one real example. A criterion gets
+   a test only when its change can affect a [topic](#careful), or a compatibility rule that your
+   `AGENTS.md` names. An example of such a rule: an older release still reads what
+   a new release writes. Each other criterion has the line `- no test:` with its reason, for
+   example `- no test: a layout of the board, no topic`. The review then proves it.
 3. **The personas read them**, as each person that the change affects. When each criterion
    names only you, the personas do not read them, and Lem asks you nothing about it. Before your page
    of the criteria, the session says so in one line, and you can ask for the read.
@@ -63,12 +88,12 @@ When the request does not fit, the builder stops, and the standard track starts.
    minutes at most. Then it says which agent failed, and why.
 5. **Your yes, if needed.** If you are present, an interview, a disputed criterion or a request
    from another person needs your yes. Lem can build your complete request without a wait if the
-   personas agree. A [night task](night.md), and a task that you send
-   [alone](when-lem-needs-you.md#when-you-go-away), go on without your yes.
+   personas agree. A [night task](night.md), and a task that you open with
+   [`--auto`](when-lem-needs-you.md#an-autonomous-task), go on without your yes.
 6. **The plan.** A short plan goes to `docs/plans/`, and a new builder makes each part. The brief
-   of each builder names each other open task on the same files, with its stage, the files and the
-   lines. The builder keeps to its own part and tells where the two changes meet, and the pull
-   request names those tasks. The
+   of each builder names the other open tasks on its files. The builder writes only code in its
+   own part and tells where the changes meet, and the pull request names them. The tester writes
+   the tests, and the writer writes the documents. The
    [ladder](when-lem-needs-you.md#a-decision-in-doubt) decides each choice, and asks you nothing.
 7. **The polish pass.** A new builder removes leftovers. Outside the task, it fixes a wrong
    comment, docstring or sentence of a document. It files each other defect in `docs/backlog/`
@@ -77,10 +102,52 @@ When the request does not fit, the builder stops, and the standard track starts.
 A ticket or a backlog item that already says what you want skips the interview. Say "interview
 me" to get it.
 
+## The brainstorm
+
+A brainstorm is a talk before the interview. A fresh agent reads your code, wider than your
+request, and asks you about the result that you want. Then it shows you two to four ways to that
+result, from the cheapest to the largest. "As you asked" and "do nothing" are always two of them,
+and one or more ways are a different type of change. You pick one. The interview then asks nothing
+that the brainstorm answered, and the plan follows your pick.
+
+Lem offers it only in a task that runs with you on the standard track, as the third of the first
+questions of the interview. The fast track, a [night task](night.md) and an autonomous task have no
+brainstorm. To skip it, answer "interview". To stop it early, say "just build it".
+
+What it costs:
+
+- One more agterm session beside the session of the task, `<task> · brainstorm`. The session of
+  the task tells you in one line that the task waits for you there, and agterm marks that session
+  as waiting.
+- The model of the [`brainstorm` seat](settings.md#seats), `claude/fable:high` by default. The
+  question names the seat of your settings.
+- Some minutes of talk. This is a guess, because no run measured it. The board counts these
+  minutes as part of the interview.
+
+The ways go to the thread of the task in your Inbox, and the thread shows over the session of the
+brainstorm. Answer there, at the Mac or on your phone.
+After your pick, Lem closes that session, and the interview goes on in the session of the task. When you pick "do nothing", Lem asks `Drop <task>, as your pick says?
+(y/n)`. The pull request names your pick and each way that you refused, with your reason.
+
+The brainstorm writes no file into your repository. Its record, `brainstorm.md`, is in
+`.lem/state/tasks/<task>/`, which git does not see.
+
+When the agent of the seat cannot start, for example because your account cannot use its model,
+the brainstorm starts one more time on the [fallback seat](settings.md#seats), if that is a Claude
+seat and not the same seat. Its first line tells you which model runs it. Without such a seat, or
+when the fallback also cannot start, the session of the task tells you in one line that no
+brainstorm can run, and why, and the interview continues. The pull request and the task panel of
+the board show the fallback that ran it, or that no brainstorm ran, with the error.
+
+Outside a task, `/lem brainstorm <request>` starts a brainstorm in the same session, on the model
+of that session. After a `/lem` in a session, "let's brainstorm this" also starts it. It shows its
+record in the conversation, and writes a file only where you tell it.
+
 ## A bug or a question
 
 An investigator looks first at a question, and at a bug whose cause your words do not show. It
-writes a test that fails, and finds the cause. Then:
+writes a test that fails, and finds the cause. The fix keeps that test only when the bug can
+affect a topic or a compatibility rule, the same rule as for a criterion. Then:
 
 - one rule removes the cause: the fast track;
 - the fix needs more: the standard track, with an interview that starts from the cause;
@@ -92,16 +159,20 @@ writes a test that fails, and finds the cause. Then:
 
 Your settings list what must never go wrong as topics, such as "a customer is charged the wrong
 amount". A change that can affect one is careful, also in doubt. Every reviewer reads a careful
-change. The merge agent merges it when it finds it right, as any green change
+change. Your "not careful" in the interview takes off the read of your request. The plan and the
+review still read the change against the topics. When one of them finds a topic, the task is
+careful, and the pull request says your answer and why the task became careful. The merge agent merges it when it finds it right, as any green change
 ([The merge review](merge.md#the-merge-review)). Then you read it after the merge.
 
 ## The checks and the review
 
-The checks run your test commands. The test of each criterion must pass on the branch and fail
-on the old code. The reviewer reads what the test printed on the old code and on the branch. It
+The checks run your test commands. Each test of a criterion must pass on the branch and fail on
+the old code. The reviewer reads what the test printed on the old code and on the branch. It
 says if the test ran on the branch, and if it failed on the old code because the change is
-absent. The reviewer also finds each place where your tests got less
-strict, in any language, and says if the builder's reason holds. The review is as large as the change: one read on the fast track,
+absent. For a criterion with no test, the reviewer reads the change against your topics and your
+compatibility rule, not only the words of the reason. Then it writes the evidence that it read:
+the pictures before and after the change, a run that it made, or the lines of code. The reviewer also finds each place where your tests got less
+strict, in any language, and says if its reason holds. The review is as large as the change: one read on the fast track,
 more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes the must-fix findings. A landing usually allows two review rounds. Then Lem opens
 [the pull request](pull-request.md). When three rounds in a row find a must-fix, also across a new
@@ -120,15 +191,21 @@ In the first round, each other finding is a must-fix only when one of these is t
   [`flow.topics`](settings.md#flow);
 - a person meets the defect in the normal use of the change. For example, the board cuts its
   cards at the width of a phone;
-- a test got less strict, and the builder's reason does not hold;
-- the test of a criterion does not prove its criterion.
+- a test got less strict, and its reason does not hold;
+- the test of a criterion does not prove its criterion;
+- a criterion has no test, but its change can affect a topic or your compatibility rule;
+- a criterion about what a person sees has no test and no pictures, and no `No picture:` line
+  tells why;
+- the evidence of a criterion with no test shows that the change does not do what the criterion
+  says.
 
 After a builder's fix, the next round reads the lines that the fix changed with the same rules. In
 the other lines, a new finding also blocks when one of these is true:
 
 - it stops the fix;
 - it breaks a criterion, or it can affect a topic of your list;
-- it is a test that got less strict with no good reason, or a test that proves nothing.
+- it is a test that got less strict with no good reason, or a test that proves nothing;
+- it is a criterion with no test that the list above makes a must-fix.
 
 Each other finding is a should or a nit:
 
@@ -136,6 +213,12 @@ Each other finding is a should or a nit:
   green or not green. When it is [over the bar](pull-request.md#what-lem-saw-outside-the-task),
   the line names its item in the backlog. A defect that occurs only when a person clicks two
   times in the same second is a should.
+- A should can also be a test that the branch adds for a criterion that can affect no topic and
+  no compatibility rule. It is not a line in the pull request. The landing deletes only that test
+  and the imports and helpers that only that test used, and puts the `- no test:` line in its
+  place. When the review found no must-fix, the checks run
+  again, but no new review round runs. That should alone does not make the pull request not
+  green.
 - A nit is a small point. The pull request only counts the nits.
 
 The reviewer decides what the normal use is and if a reason is good. Its review file names the
@@ -151,10 +234,25 @@ starts in a free place of its kind. If `load.start` is greater than zero, a run 
 that load. Lem also waits at least 60 seconds between landing starts. With `load.start` set to
 zero, Lem removes the load limit and the gap between starts.
 
-A run holds its place until it ends. A test run and a landing can wait for the same serial
+A landing holds its place until its checks end. A test run that an agent starts holds its
+place until it ends or until its time limit of 30 minutes. At the limit, Lem stops the run and
+each process that it started. The run fails with exit 124, and its place is free. A test run in
+Lem's own checks has no limit of its own. A test run and a landing can wait for the same serial
 lock. If a landing holds a place when it waits for that lock, it lends the place to the next
 landing. When the lock and a place are free, it takes both before the landings that wait.
 
 A command of a task's agent that starts with an entry of
 [`checks.tests`](settings.md#checks) runs as `lem fence -- COMMAND`, which takes a test run's
 place. Other commands, and tests in your own sessions, start at once.
+
+The board starts a queued task only when no Lem checks or test runs wait on your Mac.
+This includes all projects. A run waits for a free place or for the load.
+A landing also waits for 60 seconds after the last landing starts.
+So a queued task can wait when a place is free and the load is low.
+If test runs that do not end hold all the places, a run behind them waits, and so does a queued task.
+At 30 minutes, Lem stops each of these runs, and a stop takes some seconds.
+The run that waits takes the free place at its next check, and the board starts the queued task at its next check.
+If the load stays at or above `load.start`, the run continues to wait, and so does the queued task.
+Your own start of a task does not wait for these runs.
+Until the board starts the task, its panel says "It starts when no checks or test runs wait on this Mac".
+If the start fails, the panel shows the cause. If a hold stops the start, the panel shows that hold.

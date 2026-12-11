@@ -5,7 +5,8 @@ A feature carries no key of its own: its parts are the tasks its `after` names w
 names it (`feature_parts.named_parts`, `read.parts_of`). A read keeps them in `after` whatever
 `--after` says, since the feature's landing finds them there (`app/tasks/parts.py`), and the
 feature waits for each part that has not landed nor been answered: only the ends of its parts, or
-the owner's word, lift that wait.
+the owner's word, lift that wait, but in a feature that runs without him, where a dropped part is
+its session's to decide (`decide_dropped.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -22,8 +23,8 @@ if TYPE_CHECKING:
 class Parts(Frozen, frozen=True, kw_only=True):
     """A feature's parts, as the tasks its `after` names show them: each part in the order of
     `after`, and those it still waits for. A task with no parts has neither. Beside them, each
-    task of `after` that has not landed nor been answered, part or not (`unended`): while one
-    stays, the owner's order stays (`read_again.order_kept`)."""
+    task of `after` that can still hold the owner's order, part or not (`unended`): while
+    one stays, the order stays (`read_again.order_kept`)."""
 
     slugs: tuple[str, ...] = ()
     waits: tuple[str, ...] = ()

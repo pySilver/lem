@@ -55,13 +55,25 @@ class Judged(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     why: Line
 
 
+class Reach(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
+    """A test the branch adds out of reach of the topics and the compatibility rule: its
+    criterion's number, its file, its name, and for a case under two criteria the first line
+    of this criterion's check in it (`records.OutOfReach`)."""
+
+    criterion: Annotated[int, msgspec.Meta(ge=1)]
+    path: Line = msgspec.field(name="file")
+    test: Line
+    check: Line | None = None
+
+
 class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     """`review-N.json` as the review agent writes it. `outside` is a list; 0 says none, as
     `main` took it. `bar` lists each lowered bar the review found (`bar.Found`), `[]` for none;
     an answered record with no `bar` (None) is refused when it is recorded
     (`review_form.bar_refused`), and so is one with no `must`, or a `must` that does not hold
     one entry for each must-fix `must_fix` counts (`review_must.refused`).
-    `proof` holds one verdict for each test of the proof the brief gave."""
+    `proof` holds one verdict for each test of the proof the brief gave, and `out_of_reach`
+    each test out of reach that a should of the change asks the repair to delete."""
 
     attempt: int
     tip: str
@@ -83,6 +95,7 @@ class Said(Frozen, frozen=True, kw_only=True, forbid_unknown_fields=True):
     # and numbered on after them (`review_outside.entries`), so that `file` gives each its
     # item as it does those defects. A record of the release before has no such key: none.
     should_items: tuple[Outside, ...] = ()
+    out_of_reach: tuple[Reach, ...] = ()
 
 
 def kept(
@@ -92,6 +105,13 @@ def kept(
     them; none for a record that gives no list."""
     return msgspec.convert(
         entries or (), tuple[records.Named, ...], from_attributes=True
+    )
+
+
+def reached(said: Said) -> tuple[records.OutOfReach, ...]:
+    """Each test out of reach, as the task's record keeps it."""
+    return msgspec.convert(
+        said.out_of_reach, tuple[records.OutOfReach, ...], from_attributes=True
     )
 
 

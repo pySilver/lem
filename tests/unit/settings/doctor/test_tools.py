@@ -1,21 +1,74 @@
-"""The row of Lem's builder agent on a machine of stand-ins: a builder file in the home is not
-Lem's, and a task's worktree finds the project's own builder in the main checkout."""
+"""The rows of the agents and the skills on a machine of stand-ins: no row for agdoc nor a task
+picker, a builder file in the home is not Lem's, and a task's worktree finds the project's own
+builder in the main checkout."""
 
 from typing import TYPE_CHECKING
 
 import pytest
 
 from lem.cli.doctor import agents
-from unit.settings.doctor.stage import Stage
+from lem.cli.doctor.browser import CHROME
+from lem.cli.doctor.rows import gathered
+from unit.settings.doctor.stage import Stage, script
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+# Every program a machine that runs Lem has, but git.
+TOOLS = (
+    "revmux",
+    "agtermctl",
+    "gh",
+    "plannotator-tui",
+    "codex",
+    "claude",
+    "mailbox-chat.py",
+    "cronn",
+)
+SKILLS = (
+    "revmux",
+    "agterm",
+    "agdoc",
+    "backlog",
+    "mailbox-chat",
+    "plannotator-visual-explainer",
+)
 
 
 @pytest.fixture
 def stage(tmp_path: Path) -> Stage:
     """A machine of its own for each case."""
     return Stage(tmp_path)
+
+
+def furnished(stage: Stage) -> Stage:
+    """Every tool, Plannotator with its Inbox, every skill in the home, and Lem's builder,
+    tester and writer from a plugin for the user."""
+    for name in TOOLS:
+        stage.tool(name)
+    stage.plannotator()
+    for name in SKILLS:
+        stage.write(f"home/.claude/skills/{name}/SKILL.md", "x")
+    script(stage.apps / CHROME, "Google Chrome 157.0.8103.51")
+    stage.mailbox_settings()
+    stage.plugins(
+        {
+            "plugins": {
+                "lem@lem": [{"scope": "user", "installPath": str(stage.lem_plugin())}]
+            }
+        }
+    )
+    return stage
+
+
+def test_criterion_10_no_row_for_agdoc_nor_the_task_picker_on_a_machine_that_has_both(
+    stage: Stage,
+) -> None:
+    """agdoc's skill is in the home and agterm is on PATH: `lem doctor` names neither agdoc nor
+    a task picker."""
+    rows = [row.name for row in gathered(furnished(stage).look())]
+    assert "agterm skill" in rows
+    assert [name for name in rows if "agdoc" in name or "picker" in name] == []
 
 
 def test_claude_code_without_the_builder_fails_and_a_builder_file_in_the_home_is_not_lems(

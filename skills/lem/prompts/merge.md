@@ -31,8 +31,12 @@ the task's `media/` folder by paths relative to `task_directory`, `filed`, the p
 item the branch adds to the backlog folder, relative to the repository root, `stand_ins`, each
 seat that stood in for another in this task (the reviewer, the
 planner or the merger) and what took its place, `try`, the two ways the owner gets the branch to
-try it himself (`worktree` and `checkout`), the `base` your read is against, and `moved`, what
-moved on that base since the checks ran, or null when nothing did. A brief that also gives
+try it himself (`worktree` and `checkout`), the `base` your read is against, `moved`, what
+moved on that base since the checks ran, or null when nothing did, and `stop_answer`, the
+owner's answer "merge with the findings filed" to the review's stop, or null when he gave none:
+the review `round` it answers, the words of each reason the stop's question `listed`, and each
+`must_fix` of that round he accepted as a backlog item (its `finding`, `where` and `title`, and
+the `path` of its item from the repository's root). A brief that also gives
 `time` and `tokens` says how long the task took against what was expected, and what its
 sessions used.
 
@@ -44,12 +48,13 @@ is that file.
 ## Read
 
 1. The pull request's text first (`files.pull_request_text`): it opens with green or not green,
-   each reason and what the owner does, then the results and the explainer pages, then closed
-   folds: the request, the criteria with their tests, the checks, every decision. Read each
-   explainer page it names by its Markdown version: `lem task explainer SLUG --read NAME`, NAME
-   the page's path after `explainer/` (`criteria-1.html`, `TIP/explainer.html`), prints it word
-   for word; a page it refuses for having none, read as it is. Then the owner's words and the
-   criteria: what he asked for and what he approved.
+   each reason and what the owner does, after the line of a task that ran without the owner from
+   its start, then the results and the explainer pages, then closed folds: the request, the
+   criteria with their tests, the checks, every decision. Read each explainer page it names by
+   its Markdown version: `lem task explainer SLUG --read NAME`, NAME the page's path after
+   `explainer/` (`criteria-1.html`, `TIP/explainer.html`), prints it word for word; a page it
+   refuses for having none, read as it is. Then the owner's words and the criteria: what he asked
+   for and what he approved.
 2. The diff of `range` in the worktree, against the criteria and `load`, when it gives
    numbers. If a recorded review answered, open its files in `reviews` and say only
    what that review covered. If `not_green` says the review started twice with no answer, tell
@@ -60,11 +65,16 @@ is that file.
    that no longer runs, a weaker assertion) and that the review's `bar` list does not name is a
    reason to call. A sketch in a criteria explainer page ("Sketch, not the product") is what the
    owner saw before the build, never a picture of the change.
-3. Each criterion's evidence. For each approved criterion, open the test the pull request's text
-   cites for it and check that the test holds the assertion the criterion requires: the outcome
+3. Each criterion's evidence. For each approved criterion with a test, open the test the pull
+   request's text cites for it and check that the test holds the assertion the criterion requires: the outcome
    its sentence names, with its values, asserted where the change makes it. A test that runs the
    code and asserts less (that it does not fail, that a value is there but not what it is, a
-   neighbor of the outcome) proves less than its criterion says. When a criterion asks for an
+   neighbor of the outcome) proves less than its criterion says. For a criterion with
+   `- no test: REASON`, the evidence is its reason and the review's line for it in
+   `review-N.md` (its pictures, its run or its lines of code); a reason that denies the reach of
+   a topic (`flow.topics` of `lem --repo WORKTREE settings show`), or of the compatibility rule
+   the project's `AGENTS.md` names, is a reason to call.
+   When that line names an observation as unsettled, or a criterion asks for an
    observation the evidence cannot settle (how a page looks on a phone, a run against a service
    the tests stand in for), name that observation and who can make it: the owner on the branch
    (`try`), or a person the request names.
@@ -119,7 +129,7 @@ read. In doubt, another round: it costs one more run of the checks, which runs w
 while a wrong "safe" lands a change that no check ran on.
 
 The call on the base stands beside your verdict, not in its place: a change whose `owner_merges`
-is not null still gets `Verdict: call.`, and its base line says whether his merge may go through
+is not null and whose `stop_answer` is null still gets `Verdict: call.`, and its base line says whether his merge may go through
 on this base. On `Base: another round.` nothing merges: the task lands again and its checks run on
 the new base, and your verdict goes on to the new tip when the rebase meets no conflict, or when a
 builder resolves one, or Lem rebuilds its built files, and the one read of the resolution finds
@@ -132,9 +142,17 @@ nothing, as your verdict does.
 
 ## Decide
 
-- **Call** when `owner_merges` is not null: a request that is not green for any reason, a
-  project whose settings say the owner merges every task (`land` is `owner`), the owner's word
-  that he reviews this task or that it goes alone ("go alone", or "busy"), or no careful call from
+- **Merge** when `stop_answer` is not null and you found nothing that a person must see by the
+  calls below: the owner's answer to the review's stop approved the merge, not green, with the
+  reasons its question listed, also in an autonomous task, so `owner_merges` is no reason to call
+  then. The board's server merges it in his name. A finding that is one of `stop_answer.must_fix`
+  is no call: he saw it and accepted it as its item, as a line under "Seen, not filed" that names
+  an open item of the same defect is no call. A finding of another defect is a call, and his
+  approval waits for him.
+- **Call** when `owner_merges` is not null and `stop_answer` is null: a request that is not
+  green for any reason, a project whose settings say the owner merges every task (`land` is `owner`), the owner's word
+  that he reviews this task, an autonomous task (opened with `--auto`, or a night's), or no
+  careful call from
   the review. Then the merge is his whatever
   you find, and your review is what he reads first. Say in your first line what you found, also
   when it is "nothing wrong".

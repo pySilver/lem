@@ -161,6 +161,7 @@ def test_the_record_names_each_key_the_prompt_tells_the_review_to_write() -> Non
         "bar",
         "proof",
         "should_items",
+        "out_of_reach",
     } == keys
     assert outside == {"where", "title", "what", "bar", "why", "open"}
     assert outside - {"bar"} <= told | {"where", "title", "what"}
@@ -775,7 +776,9 @@ def test_a_resolution_of_a_conflict_gets_one_read_of_what_it_changed() -> None:
     made = review.decide(record, world(), said(attempt=3), FACTS)
     assert not isinstance(made, Refusal)
     assert (made.of, made.scope, made.floor) == ("resolution", "resolution", "read")
-    changed = review_changes.recorded(record, review=made)
+    changed = review_changes.recorded(
+        record, review=made, world=world(), edits=careful.Edits()
+    )
     assert changed.landing is not None and changed.landing.resolution is not None
     assert changed.landing.resolution.read == 3
     assert review.holds(changed, world()).why.startswith("the newest review covers")
@@ -793,7 +796,9 @@ def test_the_brief_starts_the_review_s_span_once_and_the_record_ends_it() -> Non
     ]
     made = review.decide(started, world(), said(), FACTS)
     assert not isinstance(made, Refusal)
-    done = review_changes.recorded(started, review=made)
+    done = review_changes.recorded(
+        started, review=made, world=world(), edits=careful.Edits()
+    )
     assert done.task.spans[0].end == made.at
     kinds = [type(entry) for entry in done.journal]
     assert kinds == [SpanMark, ReviewRound, SpanMark]
@@ -809,7 +814,9 @@ def test_a_careful_call_the_plan_did_not_make_is_noted_once() -> None:
     )
     made = review.decide(record, world(), full, FACTS)
     assert not isinstance(made, Refusal)
-    once = review_changes.recorded(record, review=made)
+    once = review_changes.recorded(
+        record, review=made, world=world(), edits=careful.Edits()
+    )
     missed = [entry for entry in once.journal if isinstance(entry, CarefulMissed)]
     assert [(entry.round, entry.why) for entry in missed] == [
         (1, "billing/total sets the price")
@@ -821,7 +828,9 @@ def test_a_careful_call_the_plan_did_not_make_is_noted_once() -> None:
     )
     assert not [
         entry
-        for entry in review_changes.recorded(planned, review=made).journal
+        for entry in review_changes.recorded(
+            planned, review=made, world=world(), edits=careful.Edits()
+        ).journal
         if isinstance(entry, CarefulMissed)
     ]
 
@@ -872,7 +881,9 @@ def test_the_review_s_list_of_lowered_bars_is_decoded_and_kept() -> None:
         with pytest.raises(msgspec.ValidationError):
             decoded({**form, "bar": [wrong]})
     # the review attempt keeps the list, which green reads; the checks keep no word of it
-    kept = review_changes.recorded(fresh(), review=made)
+    kept = review_changes.recorded(
+        fresh(), review=made, world=world(), edits=careful.Edits()
+    )
     assert kept.landing is not None
     assert kept.landing.reviews[-1].lowered == made.lowered
 

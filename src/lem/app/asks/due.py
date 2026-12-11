@@ -4,9 +4,10 @@
 Each effect runs, and each that ran is taken out of its ask in a write of its own. One that fails
 (the Inbox stopped between the answer and its withdrawal) stays due, and its failure is said; the
 next `lem ask took`, `lem ask show`, `lem criteria approve` or `change --typed` with a question, or
-the look of Lem's board server at a task with no live session, runs it again, with the same
-idempotency key and the same words, so a second withdrawal changes nothing. A task with nothing
-due makes no call.
+the look of Lem's board server at a task with no live session, or at a task whose session lives
+once a move took its questions to the Inbox (`addons/inbox/moves.py`), runs it again, with the
+same idempotency key and the same words, so a second withdrawal changes nothing. A task with
+nothing due makes no call.
 """
 
 from functools import partial
@@ -53,9 +54,13 @@ def page_of(folder: Path, ask: Ask, number: int | None) -> Page | None:
 
 
 def run(plannotator: Effects, folder: Path, ask: Ask, due: Due) -> None:
-    """Run one effect: send the withdrawal, or stop the page."""
+    """Run one effect: send the withdrawal, or stop the page. A talk's page in the Inbox
+    (`at_mac`) is stopped by its end on record alone: its pid is its own `lem ask page`, which
+    reads that end, closes its overlay and removes its mark, so no signal goes to it."""
     if due.effect == "withdraw":
         plannotator.send(message_of(ask, due))
+        return
+    if ask.at_mac:
         return
     page = page_of(folder, ask, due.page)
     if page is not None:

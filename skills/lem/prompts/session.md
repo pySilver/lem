@@ -45,17 +45,14 @@ after this session handed over: say where the task goes on, and do nothing of th
    left open, tried and changed. A session that died leaves an old one: where its `written:` time
    is older than the record's newest state line, follow the record.
 5. **The questions to the owner**: `lem ask show SLUG` (`ask-owner`). It sends each question of
-   his Inbox that a session before you wrote and did not send (a question of a talk waits in this
-   session, and you ask it here again), and lists each reply of his in the
+   his Inbox that a session before you wrote and did not send (a line or the criteria of a talk
+   wait in this session, and you ask them here again, unless a move took them to his Inbox: then
+   its moved ask comes with its line, as "While the owner is needed" says; a talk's page waits in
+   his Inbox, and you show its thread again with `lem ask page`), and lists each reply of his in the
    task's Inbox thread that no session took yet, the waits that no question carries, and each old
    note of the release before that holds his words. Before anything else with a question, take
    his words there: the old notes first, as his answer to the wait each names, then each reply
-   with `lem ask took` (`ask-owner` says how). Ask nothing again that he answered there. Read
-   `words` in the output of `lem ask show` and of `lem ask took` too: each reply of his whose whole
-   text is one of his words ("go alone", "go alone, plan only", "with me", "busy", "back"), which
-   the command ran already, with its line. Such a reply is no answer: take it for no question,
-   run nothing for it again, say its line once, and read `lem task show SLUG` again, since the
-   task may go alone now (`SKILL_DIR/stages/correct.md`).
+   with `lem ask took` (`ask-owner` says how). Ask nothing again that he answered there.
 6. The texts of what the record says comes next, below, and nothing else.
 
 `opened because:` says why the session opened: `new` (a new request), `handoff` (the agent before
@@ -76,7 +73,9 @@ you to `SKILL_DIR/stages/feature.md` first.
 
 - **The shape**: no shape on the record yet, a new request, or the owner's hold whose line starts
   `the request waits for the owner`: "The request" of `SKILL_DIR/stages/new.md`, whose one question
-  is the rest of that line. Opened because `new`,
+  is the rest of that line; but such a hold on a task whose shape's `then` is `fast` is the fast
+  track's one line, which `SKILL_DIR/stages/start.md`, step 4, asks again and takes on from his
+  answer. Opened because `new`,
   your first words to the owner are the `say` that `lem task read` prints for the task's shape (its
   step 8), said as it is (after its step 1's one question, when the read needs it), before any
   scout, investigator or builder starts: the branch, the track and a careful topic are in no other
@@ -90,12 +89,15 @@ you to `SKILL_DIR/stages/feature.md` first.
   hold on a fact (`the investigation waits for one more fact`): his answer, then a fresh
   investigator (`SKILL_DIR/stages/investigate.md`, step 4, *not reproduced*). The owner's hold on
   the order (`the order waits for the owner`): step 1 of "The request" for its one question on
-  the order, and on from there.
+  the order, and on from there. In an autonomous task that question waits in his Inbox, where the
+  board's server sent it: ask nothing, say in one line that it waits there, and take his reply in
+  the task's thread as step 1 says for an autonomous task.
 - **A queued task**: `queued`, whatever else its files hold. While the task its `after` names
   has not landed or been answered, it still waits: write `handoff.md` and close this session as step
   7 of "The request" says. When that task was dropped, it stays `queued` for his word, "start SLUG
   now" or `/lem drop SLUG`, as step 7 says: tell him so in one line, and run nothing that `lem
-  task may-start SLUG` printed before his word. When that task landed or was answered, or its
+  task may-start SLUG` printed before his word; in an autonomous task, decide it as step 7 says,
+  with no word of his. When that task landed or was answered, or its
   record names no `after` (his word removed his order or started it past a dropped task,
   `SKILL_DIR/stages/start.md`, "His word to build"), it goes on where it stopped. A task its lead queued
   (its record names a `lead`) takes `SKILL_DIR/stages/start.md`. A task no lead started is in the
@@ -114,7 +116,7 @@ you to `SKILL_DIR/stages/feature.md` first.
      track", steps 1 and 2), take `SKILL_DIR/stages/start.md`, which starts its one builder, and
      never the fast track's step 1 or step 7 again, but for one part of step 1: a ticket or an item
      somebody else wrote whose criterion has no approval yet waits for his yes there first, or
-     takes its `--alone` in a task of the night or one that goes alone.
+     takes its `--alone` in an autonomous task.
 - **The fast track**: the phase `fast`, a task whose shape has the track `small`: "The fast
   track" of `SKILL_DIR/stages/new.md`. It stays one session up to the merge: its builder is a
   subagent, and the landing runs here, step by step as `lem land next SLUG` gives it.
@@ -193,9 +195,9 @@ YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the r
 and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
 that this session handed the task over, and it does nothing more but close itself.
 
-Inside a phase you do not restart. When the context passes the owner's number, Claude Code
-compacts this session by itself, with the handoff's headings as the summary's form, and puts the
-record's newest state and `handoff.md` back after it: go on from the record. A builder or a check that runs in the
+Inside a phase you do not restart. Claude Code compacts this session by itself at its own number
+(Lem sets none), with the handoff's headings as the summary's form, and puts the record's newest
+state and `handoff.md` back after it: go on from the record. A builder or a check that runs in the
 background runs on through it.
 
 ## While the owner is needed
@@ -204,9 +206,21 @@ A question of the interview, his yes, a breaker's document, a plan he asked to r
 is his to do, a question after his yes: mark this session as waiting for him (`mark-waiting`)
 first, then say it in one line. Each question you put to him goes through `ask-owner`, and it has
 one place, which the moment decides. In a talk (the task runs with him while his request, his
-order, its interview or its criteria wait for his answer) it waits in this session alone: one line
-in the terminal or one page over this session, and nothing goes to his Inbox; when he leaves the
-Mac, it waits here. Every other question (past his yes, a fact or a step of his) you send to the
+order, its interview or its criteria wait for his answer) a line and the criteria wait in this
+session alone: one line in the terminal or the criteria's page over this session, and nothing of
+them goes to his Inbox until he is away from the Mac. A page of the talk (several questions,
+options, a picture or a chart) goes at once to the task's thread in his Inbox, and `lem ask page`
+shows that thread alone over this session until no question of it waits: its one line here is the
+thread's link, never its questions. With no Inbox that runs, `lem ask put` refuses it and says how
+he starts the Inbox: say that in one line, and the task waits. When he is away from the Mac, Lem's
+board server moves the lines and the criteria that wait here once to the task's thread in his
+Inbox, as one message, closes the criteria's page, and wakes you with `lem: SLUG inbox`. The page's end
+(`lem ask page`) or the moved ask that `lem ask show` lists gives one line, as its `say`: "The
+questions moved to your Inbox while you were away: LINK. You may type your answer here too." Say
+it once, whichever of the two brings it first. From then on the Inbox is the questions' one place:
+nothing moves back when he is back, `lem ask page` opens none of them again (`ask-in-inbox`), and
+the talk asks nothing new until he answered them, there or typed here (`lem ask put` refuses it,
+`moved-waits`). Every other question (past his yes, a fact or a step of his) you send to the
 task's thread in his Inbox alone, as this session, so that his reply comes back here; its one line
 here says the question, the thread's link, and that he may type his answer here, and no page
 opens. A question after his yes that is more than a bare line holds the whole picture.
@@ -223,21 +237,18 @@ to do stops only what needs it.
 When his answer makes a piece of work that went on wrong, put it right yourself, and say so in
 one line of your report. Nobody answers for him: a question waits for his own answer in its one
 place, and his words typed here also answer a question of his Inbox, the one exception, which
-withdraws it there (`ask-owner`). That holds while the task runs with him. A task that goes alone
-(`alone` in `lem task show SLUG`: his "go alone" on it, which sends it on without him to a pull
-request whose merge is his, or his "busy", the same word on every task of the machine) sends him
-no question: `lem ask put` takes the recommended option of each question itself, logged as a
-decision of Lem's, and gives the picks back; a page of a talk that is open when his word comes
-ends, and its questions take their recommended options the same way; a question with no
-recommended option is your own guess, logged with `lem decisions log SLUG --by lem`
-(`SKILL_DIR/stages/correct.md`). Its shape goes on as "Without him" of
-`SKILL_DIR/stages/interview.md`; a breaker, a plan he reads and a block still wait for him, in his
-Inbox. A task of the night (the scheduled night opened it) runs without him the same way until it
-ends or his "with me". A page he closes with no answer sends you back to the conversation: say so
+withdraws it there (`ask-owner`). That holds while the task runs with him. An autonomous task
+(`autonomous` in `lem task show SLUG`: the key `--auto` or the scheduled night opened it, and it
+runs without him to a pull request whose merge is his) decides each question from the project's
+settings and notes. Log each decision with `lem decisions log SLUG --by lem` (`ask-owner`).
+Its shape goes on as "Without him" of `SKILL_DIR/stages/interview.md`. A breaker, the review's stop,
+a plan he asked to read (only a task of the release before holds one), a block, and his order that
+names a task Lem does not have and that he has not answered (`SKILL_DIR/stages/new.md`, "The
+request", step 1) still wait for him in his Inbox. A page he closes with no answer sends you back to the conversation: say so
 in one line, go on there, and open that page again only on his word. Nothing needs a watch of
-yours. The board's server sends his Inbox its own things that wait (a breaker, a plan, a merge, a
-block, a fact), and each command that puts the task in such a wait prints its one line as its
-`say`: say it as it is, and ask nothing more. Send no copy of them, and nothing to his Inbox but
+yours. The board's server sends his Inbox its own things that wait (a breaker, the review's
+stop, a plan, a merge, a block, a fact), and each command that puts the task in such a wait prints
+its one line as its `say`: say it as it is, and ask nothing more. Send no copy of them, and nothing to his Inbox but
 your own questions of the Inbox, whatever a hook or a personal rule asks. `lem ask close` is only for a question whose wait left another way (the task was
 dropped or parked, a breaker took its place, the stage asks again with another text): never at a
 session's start, before `lem ask show` and the replies it lists.
@@ -297,16 +308,13 @@ read of that base is on record already and the merge is the board's server's: ru
 one line that the server merges it, and wait for the wake-up; if it names a wait behind the task at
 the front, wait for the next wake. A red run takes the repair builder of `SKILL_DIR/stages/land-repair.md`. A `queued` task whose wait ended goes on where it stopped, as "A queued task" above
 says. `owner` follows his word: his
-"start SLUG now" (`SKILL_DIR/stages/start.md`, "His word to build"), or his "go alone", "go alone, plan
-only", "with me" or "busy" said outside this session, which ran already: read `alone`,
-`plan_only`, `criteria_his` and `guesses_due` in `lem task show SLUG`, log your guess for each
-question of `guesses_due`, take each reply that `lem ask show SLUG` lists with `lem ask took SLUG
---inbox REPLY` (his note on the criteria from before the word is one, which step 1 of "Without
-him" in `SKILL_DIR/stages/interview.md` reads), and go on where the task stands (`SKILL_DIR/stages/correct.md`). An approval of the criteria that
+"start SLUG now" (`SKILL_DIR/stages/start.md`, "His word to build"). An approval of the criteria that
 counts (step 6 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the
-start of the build; a task he parked ends this session ("The end"). `inbox` says that his reply
-came to the owner's Inbox in a thread whose session no longer runs the task: run `lem ask show
-SLUG` and take each reply it lists with `lem ask took` before anything else; a reply to a
+start of the build. `inbox` says that his reply
+came to the owner's Inbox in a thread whose session no longer runs the task, or that Lem's board
+server moved the talk's open lines and criteria there while he was away from the Mac: run `lem ask show
+SLUG` and take each reply it lists with `lem ask took` before anything else, and say the line of a
+moved ask it lists, as "While the owner is needed" says; a reply to a
 message of the server, which it does not list, `inbox-reply` reads in the task's thread. `status` is Lem's guard of a
 stopped session: in `building`, `ready` or `landing`, this session showed no sign of work for 45
 minutes (no event of the task, no turn, no subagent that writes, no shell command that runs; the
@@ -345,12 +353,12 @@ as that step does.
 
 When the task ended (`landed` and clean, `dropped`, `answered`) or is `parked`, your last act is
 `lem session close SLUG --why ended --when-unselected` with `run-in-background` (`--why owner` for
-a park or a drop he asked for). It closes this session once the owner has left it.
+a drop he asked for). It closes this session once the owner has left it.
 
 ## What you never do
 
 Work of another task: read no file of its directory and write none, start none of its agents, and
 merge no pull request but this task's. A `/lem WORDS` the owner types here is his as anywhere: a
 new request opens its own session (`SKILL_DIR/stages/new.md`, "Open the task"), and a command that
-names another task (`/lem land OTHER`, `/lem drop OTHER`, `/lem status OTHER`) runs as its stage
+names another task (`/lem land OTHER`, `/lem drop OTHER`, `/lem hold-merge OTHER`) runs as its stage
 says. Never type into another session.

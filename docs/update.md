@@ -45,7 +45,7 @@ A task session that runs during an update keeps the plugin of the old release. I
 command stops. The message tells the agent of that session what to do, so you do not restart
 the session. The agent does these steps:
 
-1. It waits until its builders and its test runs stop.
+1. It waits until its agents and its test runs stop.
 2. It commits the work that is complete.
 3. It writes `handoff.md` in the task directory.
 4. It runs `lem session next <task> --update`.
@@ -58,9 +58,11 @@ it only tells you where the task continues.
 
 A question of the release before that you did not answer is asked again. The new session writes
 it again in its one place ([How a task asks you](when-lem-needs-you.md#how-a-task-asks-you)). In a
-talk, that is a line or a page at the Mac. Else it is your Inbox. You can answer the interview or the
-criteria in the Inbox before the update. Then the new session reads your answer first and does
-not ask again. Then the board server takes the old question out of the Inbox.
+talk, a line or the criteria wait at the Mac, and move to your Inbox
+[when you leave the Mac](when-lem-needs-you.md#when-you-leave-the-mac). Else, and for a page of
+questions of a talk, it is your Inbox.
+You can answer the interview or the criteria in the Inbox before the update. Then the new session
+reads your answer first and does not ask again. Then the board server takes the old question out of the Inbox.
 
 `lem session next --update` stops while a step of the landing holds the task, for example a check
 run. It also stops when the new session would load a plugin of a different release than the app.
@@ -87,15 +89,23 @@ lem uninstall
 ```
 
 1. Lem reads the repositories of the board, their tasks, the Claude Code settings and the cronn
-   jobs. It shows what it will remove.
+   jobs. It shows a list of what it will remove and what stays.
 2. Type `yes` or `all`.
     - `yes` keeps `.lem/state/` and `.lem/worktrees/` of each repository.
     - `all` also removes them. Lem removes each worktree with `git worktree remove`.
 3. Lem does the steps in this order, and it shows each step:
     1. It stops the board server and closes the tailnet door.
-    2. It removes the plugin `lem@lem` and the marketplace `lem` from each Claude Code scope.
+    2. It removes the plugin `lem@lem` and the marketplace `lem` from each Claude Code scope
+       where their source is Lem's own GitHub repository, `pySilver/lem`. In a scope where the
+       source is a different repository, such as your fork, the plugin and the marketplace stay.
+       The list names each one that stays, its source, and the `claude` commands that remove it.
+       While a plugin `lem@lem` stays, Lem removes no marketplace `lem`.
     3. It removes `Bash(lem *)` and the `Read` rule of `lem doctor` from the Claude Code settings.
-    4. It removes the home folder of Lem, `~/.config/lem/`, and `$TMPDIR/lem-ask/`.
+    4. It removes the home folder of Lem, `~/.config/lem/`, and `$TMPDIR/lem-ask/`. Your
+       `settings.toml` and `machine.toml` in the home folder go with it, and the list names each
+       one. If one of them is a link, Lem removes only the link. The file that the link points to
+       stays, and the list names it. If that file is in a folder that Lem removes, it goes with
+       that folder.
 4. Do the steps that Lem gives at the end:
     - Commit each `.claude/settings.json` that Lem names.
     - Delete the cronn jobs that Lem names from the `crontab.yml` of cronn.

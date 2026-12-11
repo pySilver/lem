@@ -1,76 +1,28 @@
-"""The holds a task's own commands set and clear: the owner's wait, his park and its resume,
-and what a move or a drop leaves of a hold (the design's part 3, "The task: a status and a hold").
+"""The holds a task's own commands set and clear: the owner's wait, the resume of a park, and
+what a move or a drop leaves of a hold (the design's part 3, "The task: a status and a hold").
 
-Only a task no agent works on is parked: one that waits (queued, planned), or one that a hold
-keeps still (the owner's answer, a breaker, a block). The resume gives back the hold the park put
-aside. A move clears the owner's wait, a breaker and a block, which the move answers; a drop
-keeps only the release stop, which the resume of a dropped task reads.
+No command of this release parks a task: a park is a hold that a release before wrote, and the
+resume gives back the hold that park put aside. A move clears the owner's wait, a breaker and a
+block, which the move answers; a drop keeps only the release stop, which the resume of a dropped
+task reads.
 """
 
-from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.kernel.errors import Refusal
 from lem.model.task import breaker_question, owner_question
 from lem.records.criteria import Waited
-from lem.records.holds import Blocked, BreakerHold, OwnerHold, Parked, ReleaseHold
+from lem.records.holds import BreakerHold, OwnerHold, ReleaseHold
 from lem.records.journal.task import StateNoted
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
     from lem.records.holds import Hold, OwnerWait
     from lem.records.record import Record
-    from lem.records.task import Status, Task
+    from lem.records.task import Status
 
-STILL = frozenset(("queued", "planned"))
 ENDED = frozenset(("landed", "dropped", "answered"))
-DONE = frozenset(("ready", "landing", "open"))
-WHY = MappingProxyType(
-    {
-        "building": "its lead or its investigator works now: park it once it stops, or "
-        "drop it",
-        "shaping": "its session shapes it now: park it once it waits for him, or drop it",
-    }
-)
-
-
-def park_refusal(task: Task) -> Refusal | None:
-    """Why `task` may not be parked now, or None; a task parked already is no refusal."""
-    hold, status = task.hold, task.status
-    keeps_still = isinstance(hold, (OwnerHold, BreakerHold, Blocked, Parked))
-    if status not in ENDED and (status in STILL or keeps_still):
-        return None
-    if status in ENDED:
-        why = "an ended task stays ended"
-    elif status in DONE:
-        why = "its build is done: its landing goes on, or the owner drops it"
-    else:
-        why = WHY.get(status, "nothing of it runs to put aside")
-    return Refusal(
-        "park",
-        f"{task.slug} is {status}, and only a task that no agent works on is parked: {why}",
-        f"lem task move {task.slug} dropped --line WHY drops it",
-    )
-
-
-def parked(record: Record, *, words: str, now: Moment) -> Record:
-    """The record with the hold `parked`; a task parked already keeps its park."""
-    task = record.task
-    if isinstance(task.hold, Parked):
-        return record
-    refusal = park_refusal(task)
-    if refusal is not None:
-        raise refusal
-    entry = StateNoted(at=now, status=task.status, hold="parked", line=words)
-    saved = task.hold
-    if not isinstance(saved, (OwnerHold, BreakerHold, Blocked)):
-        saved = None
-    hold = Parked(since=now, words=words, held=saved)
-    return replace(
-        record, task=replace(task, hold=hold), journal=(*record.journal, entry)
-    )
 
 
 def resumed(record: Record, *, before: Hold | None, now: Moment) -> Record:

@@ -1,6 +1,6 @@
 ---
 name: lem
-description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro`, `scan` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review and, by default, a person's merge. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"lem scan\", \"ask Lem\" or \"tell Lem\"."
+description: "Lem coordinates the work of coding agents in one repository: `/lem new`, `land`, `night`, `status`, `serve`, `learn`, `retro`, `scan` and `init`, or `/lem` followed by an ask in plain words. Each task gets an agterm session of its own, from its shape with the owner to its merge, with a fresh agent at each change of phase: a lead and its builders on the standard track, one builder on the fast track. Each branch goes through the machine checks and a review to a pull request that says green or not green, many at the same time, and a merge agent reads it. It reads the repository's own settings (`.lem/settings.toml`: checks, what must never go wrong, who lands) and its personas, lessons, rulings and rules, and gives a change that reaches what must never go wrong the full review. Use when the user says \"lem\", \"/lem\", \"lem new\", \"lem status\", \"lem serve\", \"put the board on my phone\", \"lem land\", \"lem night\", \"lem init\", \"lem retro\", \"lem scan\", \"ask Lem\" or \"tell Lem\"."
 ---
 
 # Lem
@@ -21,15 +21,19 @@ the bar. The machine
 checks and one read review it. It has no polish pass, and the merge agent reads it and merges it. Every other request takes the standard track, and the flow asks for his attention at
 three touches: the shape, an interview while a scout reads the code around his ask, which ends
 with the criteria that the personas read and agents grill against the code before he does and
-that he approves, so that they are the contract in plain language and become the tests; a circuit breaker, the one stop of a build,
-which asks him nothing else, with a document for him; and the merge, which is his only when a fresh merge agent, which
+that he approves, so that they are the contract in plain language, each with a test where it
+reaches what must never go wrong or a compatibility rule, else a line of why it needs none; a stop,
+from a circuit breaker during the build or a third review round in a row with a must-fix;
+and the merge, which is his only when a fresh merge agent, which
 reads every proposed task, calls him with its review: for a request that is not green, for what
-it found, for a task he said he reviews ("I review this one") or sent alone ("go alone", or
-"busy"), or in every task where the settings say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
+it found, for a task he said he reviews ("I review this one") or an autonomous one (opened
+with `--auto`, or a night's), or in every task where the settings say `branch.land = "owner"`. A careful topic alone does not call him. A careful change it merged he
 reads afterwards, on its panel of the board, which shows the merge agent's review.
 Each question has one place, which the moment decides: the shape, while the task runs with him,
-in the task's own session; a breaker and each question past his yes in its thread in his Inbox,
-where his words typed in that session answer too. The
+a line or the criteria in the task's own session, until he is away from the Mac, when Lem's board
+server moves them once to the task's thread in his Inbox and nothing moves back, and a page of
+questions in the task's thread in his Inbox, shown alone over that session; a stop and each question
+past his yes in its thread in his Inbox, where his words typed in that session answer too. The
 board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
 backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
 somebody else wrote the request.
@@ -40,8 +44,9 @@ track and `full` for the standard track (the `Size:` line of the criteria, `size
 `call` of an investigation), and the state line `small change: one builder` for the fast track's
 builder. Keep those tokens where a command needs them, and say the track's name to a person. A bug whose cause the request does not show is investigated
 before any criterion: a fresh builder reproduces it as a failing test and finds its cause, and its
-report sets the track. A question is the same work, and ends `answered`. Between the touches a task builds without him. A plan whose change makes a document
-false ends with a documentation task. After the last task a fresh builder makes the polish pass, a
+report sets the track. A question is the same work, and ends `answered`. Between the touches a task builds without him: builders write the code of the plan's tasks, a
+tester their tests, and a writer the documentation task that ends a plan whose change makes a
+document false. After the last task a fresh builder makes the polish pass, a
 short fixed list of what a build leaves behind (a comment made false, a leftover, code that reads
 badly, a document made false, the defects outside the task, each by the bar of rule 6 of the
 builder's standing rules: fixed when cheap, filed otherwise, `worth: no` under the bar), and
@@ -60,7 +65,7 @@ starts (`open-task-session`) with no focus: the owner stays where he is, and the
 takes the focus, also when it has a question only he can answer (`prompts/session.md`). It carries the task from its shape to its merge, and no session holds
 two tasks: a session that holds many tasks fills with their code and loses them. Its phases are the
 shape (the request read, an investigation, the interview and the criteria, with the owner), the
-build (the lead and its builders), and the landing (the checks, the review, the pull request, the
+build (the lead, its builders, the tester and the writer), and the landing (the checks, the review, the pull request, the
 merge agent, the cleanup). A fresh agent takes over at each change of phase: the one that leaves
 writes `handoff.md` and runs `lem session next`, which opens the next session and closes the old
 one once the owner left it. A live session that meets Lem's version guard after an update hands
@@ -68,8 +73,7 @@ its task over the same way inside its phase, with `lem session next SLUG --updat
 builders and checks ended; the guard's refusal gives the steps (`prompts/session.md`, "An
 update"). The fast track is one session from the request to the merge, since a
 fresh session starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20).
-Inside a phase, past the owner's number of tokens, Claude Code compacts the session by itself, with
-the handoff's headings as its summary. Its standing brief is `prompts/session.md`.
+Its standing brief is `prompts/session.md`.
 
 **A task's lead** is that session's agent in the build: it writes the plan, starts one fresh builder
 for each task of it, also for a plan of one task, reads their reports and writes no code. A task on
@@ -87,9 +91,12 @@ it notices a merge or a close on GitHub and runs `lem land merged`; it runs `lem
 landed task itself, one at a time, with no session (not for a task with a ticket, a feature or a
 part of one; a worktree with changes of its own, or in use, stays, as the task's row of "Waits for
 you", and the server tries again until it can); after that cleanup it wakes a live session of the
-task for its own part, and it wakes a task's session for a pull request that became conflicting, opens the session of a queued task when the
-task it waited for landed or was answered (or wakes it, when it still runs), and shows a task whose
-session is gone as "no session" for the owner. It guards a task in
+task for its own part. It also wakes a task's session for a pull request that became conflicting.
+It gives a queued task its turn when the tasks it waits for landed or were answered, or in an
+autonomous task were dropped. It opens or wakes the queued task's session only when no checks or
+test runs Lem started, of any repository, wait on this machine for a place, for the load or for
+the gap between landing starts. It shows a task whose session is gone as "no session" for the owner.
+It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
 shell command, no event of the task): after 45 minutes it sends that session `lem: SLUG status`, 10
 minutes later with still no sign it opens a fresh session beside the old pane, once for one stop,
@@ -164,87 +171,69 @@ named means that session's task, as "When his words could mean two things" below
 | Subcommand | Does | Read |
 | --- | --- | --- |
 | `new <what>` | opens the task (its directory, the ask in the owner's words, the talk that led to it) in a session of its own, which says its type and its track in one line and runs it; the session he typed it in says that line too, when it comes. The fast track: one builder and the landing, and nothing waits. The standard track: the interview there, where a scout reads the code, the personas read the criteria, agents grill them against the code for obstacles and he gives his yes, then a fresh lead; a ticket or an item whose whole context is written skips the interview. A bug whose cause the ask does not show is investigated first, and a question ends with its answer. `<what>` may be a tracker's ticket, by its id or its URL | `stages/new.md` |
-| `be-careful`, `standard-track`, `drop`, `i-review` `[<task>]` | the owner corrects a task: careful until its merge (the full review), the standard track until its pull request exists, not wanted, or his merge after the merge agent's read ("I review this one"); plain words say each too | `stages/correct.md` |
-| `go-alone`, `with-me` `[<task>]` | the owner lets a task go, or takes it back, at any stage: "go alone" sends it on without him to a pull request whose merge is his, each question of it taking its recommended option as a decision of Lem's; "go alone, plan only" stops it after the committed plan for his read; "with me" brings its questions back to him. Typed in the task's session, as `/lem go-alone SLUG` or `/lem with-me SLUG` in any session, or replied in the task's thread of his Inbox | `stages/correct.md` |
-| `busy`, `back` | the owner's word on every task of this machine and of each machine joined to its board: "busy" sends each task alone as "go alone" does, but a ticket or an item somebody else wrote keeps its criteria for his yes; "back" brings back each task that went alone only by "busy". Typed as `/lem busy` or `/lem back` in any session, or replied in any task's thread | `stages/correct.md` |
-| `park`, `resume` `[<task>]` | the owner puts a task aside, a breaker's answer with his help and `drop`, or goes back to it: a parked task goes on in its own worktree, a dropped one in a new task from its handoff and its branch, and a dropped one the release stop blocked in a new request from its notes and its branch | `stages/park.md` |
+| `drop`, `hold-merge` `[<task>]` | the owner corrects a task: not wanted, or his merge after the merge agent's read ("I review this one"); `i-review`, the old name of `hold-merge`, still reaches it in this release. His plain words make a task careful until its merge, or take the standard track until its pull request exists | `stages/correct.md` |
+| `resume` `[<task>]` | the owner goes back to a task: a dropped one in a new task from its handoff and its branch, a dropped one the release stop blocked in a new request from its notes and its branch, and one parked with a release before this one in its own worktree | `stages/park.md` |
 | `land [<task>]` | in a task's session, its landing; for a task that is `open`, the owner's word to merge it (`lem land merge --by owner`) | `stages/land.md` |
 | `learn`, `retro` | a correction becomes an edit of the file that owns the step; the retro changes no file and asks nothing: it writes what came back as proposals, a fresh reviewer refutes the weak ones and files the rest as items of the board's "Backlog", and the session closes itself | `stages/learn.md` |
 | `init` | onboarding: checks the machine, examines the project, interviews the owner, writes the settings and the draft profiles | `stages/init.md` |
 | `night` | unattended: opens the smallest backlog item, or N one after another (`/lem night N`), each in its own session that runs it without the owner to its pull request, and opens nothing while another task builds; never an item of the reviewer's that the owner did not start. Where the project's `AGENTS.md` says its night proposes, it writes proposals for the morning's reviewer. Its session closes itself at its end | `stages/night.md` |
 | `scan` | Lem's one read across repositories, unattended or by hand, in any folder: one scan at a time on this Mac reads the task sessions of every repository Lem knows here since its last scan, and files what came back as one proposal for its cause in the repository that owns it; a fresh reviewer refutes the weak ones and files the rest as items, the owner gets one message, and the rest stays in the scan's report in Lem's home folder. Its session closes itself at its end | `stages/scan.md` |
-| bare `/lem`, `status` | the one list of what waits for the owner, the board's own entries of "Waits for you" in the board's order, one for each task with its things under it, as the board's stacks: each breaker of a task, each task with no session, each task whose session the guard logged as stopped, each task whose criteria wait for his yes, each step of his, each task queued after a dropped task with "start SLUG now" and `/lem drop SLUG`, each blocked task, each plan to read, each merge review that calls him, each pull request with green or not, those of the night with the night's report, and where he answers each, with one line when the sessions are not known; and the board of all tasks. In a task's session, that task's line first | `stages/status.md` |
-| `status <task>` | the board of one task, and its session when something of it waits for him and none runs | `stages/status.md` |
+| bare `/lem`, `status` | the one list of what waits for the owner, at once: `lem waiting` writes one line for each thing that waits, in the board's order, with the task, what waits and the session, the Inbox thread or the pull request where he answers it, and a line when the sessions or the forge are not known; the session says those lines as they are and writes nothing of its own. `status` says the same lines, then what builds and what ended today | `stages/status.md` |
 | a reviewer's item, his word to drop it | `lem proposals drop PATH` drops it from the backlog for good; `/lem new PATH` starts a task from it instead | `stages/status.md`, "A reviewer's item" |
 | `serve` | the board's server: `lem serve ensure` starts it when none runs, and you say where the board is, its `url`, and its `tailscale` address when the door is open | `stages/status.md`, "The board's server" |
 | `serve tailscale`, or "put the board on my phone" | opens the tailnet door from now on (`lem serve door on`) and says the address the phone opens; `serve tailscale off` closes it (`lem serve door off`) | `stages/status.md`, "The board's server" |
 | `serve join HOST`, `serve leave HOST` | another computer's boards on this one's address, under its name: `lem serve join HOST` or `lem serve leave HOST`; say the JSON's `said` | `stages/status.md`, "The board's server" |
 | `serve restart` | ends the server and starts it again at the same address, in one serve lock (`lem serve restart`); with no server that runs, it starts one. Say the new `pid` and the `url` | `stages/status.md`, "The board's server" |
-| a helper | `/lem interview-me` loads `lem-interview-me` (`load-skill`): read `SKILL_DIR/../lem-interview-me/SKILL.md` by its path and follow it, with the rest of the line as its arguments. Plain words start one too, with or without `/lem`: "let's brainstorm this" or "interview me about X" (`interview-me`), "argue both sides of ..." (`dialectic`), "why does this keep breaking" (`root-cause`), "what would the experts say" (`ask-expert`), "how would the users take this" (`panel`). Outside a session where `/lem` was typed a shipped skill never starts by itself. Lem's stages load `ask-expert`, `panel`, the tracker's skill (`linear` or `github`, the one `tracker.kind` names) and `lem-gate` themselves: the gate is the first level of the ladder | that skill |
+| a helper | `/lem interview-me` loads `lem-interview-me` (`load-skill`): read `SKILL_DIR/../lem-interview-me/SKILL.md` by its path and follow it, with the rest of the line as its arguments. `/lem brainstorm` loads `lem-brainstorm` the same way, outside a task's session: it runs on this session's model and ends with his pick and its record in the conversation, written to a file only where he says; in a task's session the brainstorm comes from the interview's first ask (`stages/interview.md`, step 2). Plain words start one too, with or without `/lem`, in a session where `/lem` was typed once: "let's brainstorm this" (`brainstorm`), "interview me about X" (`interview-me`), "argue both sides of ..." (`dialectic`), "why does this keep breaking" (`root-cause`), "what would the experts say" (`ask-expert`), "how would the users take this" (`panel`). Outside a session where `/lem` was typed a shipped skill never starts by itself. Lem's stages load `ask-expert`, `panel`, the tracker's skill (`linear` or `github`, the one `tracker.kind` names) and `lem-gate` themselves: the gate is the first level of the ladder | that skill |
 | anything else | an ask in plain words: `/lem the report dates must stay whole` is `new` with that sentence, also in another task's session. Words that plainly say one of the rows above go there, and so do the words of "What his plain words reach" below | `stages/new.md` |
 
 ### What his plain words reach
 
 The owner learns no command for these: his plain words reach each, with or without `/lem`, and
 the app keeps its commands for the agents. An old command typed from habit (`/lem plan WORDS`,
-`/lem build`, `/lem read MBZ-12`, `/lem set local reviewer ...`, `/lem serve stop`) reads as plain
-words, and still does what it did.
+`/lem build`) reads as plain words, and still does what it did.
 
 - **A plan only.** An ask with words that want its plan and no build yet ("plan only", "just the
   plan", "stop at the plan"; `/lem plan WORDS` too) is `new` with those words: the open records
   his wish (`stages/new.md`, "Open the task", step 3), the task takes the standard track, and its
-  lead stops at the committed plan for his read.
+  lead stops at the committed plan for his read. The interview's first questions ask it again,
+  with that stop as Lem's guess (`stages/interview.md`, step 2).
 - **His build.** In the session of a task whose lead stopped at the plan for his read (the state
   `planned` with the line `the owner reads the plan`), his "build it", "yes, build it", or a bare
   "yes" or "go", starts its build, with no task named. A "yes" to a question of the lead is the
   answer to that question, never his build. Elsewhere his words name the task, or a plan file of
   it, or get the one question below. His "start SLUG now" starts a queued task. Each is
   `stages/start.md`, "His word to build".
-- **A ticket to see.** Words that ask to see one ticket of the tracker, by its id or its URL ("show
-  me MBZ-12", "read MBZ-12"), read it and open no task: `load-skill` the tracker's skill (the one
-  `settings.tracker.kind` of `lem settings show` names), take its "read", and say what the ticket
-  holds; nothing is written to the ticket. With no `settings.tracker`, say that the project has
-  none. A ticket's id or URL alone, or with words of work ("MBZ-12, plan only"), is `new` from
-  that ticket.
-- **A seat.** Words that put an agent in a seat ("use codex/gpt-6.2-sol:high as the reviewer
-  here") set who sits in it, or the seat that stands in when one fails. NAME is `reviewer`,
-  `planner`, `merger`, `session`, `experts` or `fallback`; VALUE is a whole seat,
-  `AGENT/MODEL:EFFORT`, one or two whole seats joined by a comma for `experts`, `false` for
-  `fallback` only, or `default`, which removes the line. Words that name the place set it there:
-  "here" or "this repository" is `lem settings set seats.NAME VALUE --local`, which writes this
-  repository's `.lem/settings.local.toml`, for this machine only; "every repository" or "all
-  repositories" is `lem settings set seats.NAME VALUE --home`, which writes
-  `~/.config/lem/settings.toml`, for each repository on this machine that names none. Words with
-  no place, and "this machine" alone, which fits both places, get the one question below, with
-  this repository on this machine as the guess: "Set the reviewer to codex/gpt-6.2-sol:high for
-  this repository on this machine? (y/n)". The two places differ when the repository's own file
-  names that seat. A seat with no model or no effort is refused, so words that leave a part out
-  get one line that asks for it. Every other line of the file stays, and nothing writes
-  `.lem/settings.toml`. Say the seat the command prints and the file it wrote (`from`).
-- **The joined computers.** Words that ask which computers are joined to this board ("which
-  computers are joined", "does my other computer answer") run `lem serve peers`:
-  `stages/status.md`, "The board's server", says what to say from it.
-- **The server's stop.** Words that ask to stop the board's server run `lem serve stop`; the next
-  `lem` command of any session starts it again. `stages/status.md`, "The board's server", says
-  what to say from it.
+- **His careful word.** His "make it careful", "be careful with this one", or a correction of the
+  first line that says the same, makes the task careful until its merge: the full review, not his
+  merge (`stages/correct.md`, "His careful word"). The session says so back in one line.
+- **The standard track.** His "not the fast track", "take the standard track", or "standard" to a
+  task on the fast track takes the standard track with an interview until its pull request exists
+  (`stages/correct.md`, "His word for the standard track"). The session says so back in one line.
+- **A task set aside.** Lem keeps no task aside: words that ask to put one away for later ("park
+  gift-note-in-export", "put it aside") run nothing and get one line, "Lem sets no task aside:
+  gift-note-in-export goes on as it is, and what of it waits for you waits for your answer. /lem
+  drop gift-note-in-export ends it.", also outside the task's session, where they would else read
+  as a new request.
 
 ### When his words could mean two things
 
 Take his words in this order, in any session:
 
-1. **Words that name their target act on it.** A task by its name, the board's server, a ticket,
-   a seat or the joined computers settle which thing the words act on, with no question about it:
-   "stop the board's server", typed in a task's session, stops the server.
+1. **Words that name their target act on it.** A task by its name or the board's server settle
+   which thing the words act on, with no question about it: "restart the board's server", typed in
+   a task's session, restarts the server.
 2. **In a task's session, an order with no task named means that task.** Words that fit one row
-   of a task's own (`be-careful`, `standard-track`, `drop`, `i-review`, `park`, `land`, `status`,
-   or his build) or one of his words on a task ("go alone", "go alone, plan only", "with me";
-   `stages/correct.md`) act on that session's task, with no question: in the session of
+   of a task's own (`drop`, `hold-merge`, `land`, `resume`, his careful word, the standard track,
+   or his build) act on that session's task, with no question: in the session of
    gift-note-in-export, "drop it" drops gift-note-in-export.
 3. **One question in one line, with your guess first, for the rest.** Words whose action fits two
-   rows get it, also when they name their target: "stop gift-note-in-export" fits `drop` and
-   `park`, so ask "Park gift-note-in-export, or drop it? (park/drop)". So do words that fit a
-   command and name no target outside a task's session: "/lem stop" there gets "Stop the board's
-   server? (y/n)". Nothing runs before his answer, and his answer settles it.
+   rows get it, also when they name their target: "I merge gift-note-in-export" fits `land`, his
+   merge now, and `hold-merge`, his merge later, so ask "Keep the merge of gift-note-in-export for
+   you, or merge it now? (hold/now)". So do words that fit a row of a task's own and name no target
+   outside a task's session: "/lem drop" there gets "Drop gift-note-in-export? (y/n)", with the task
+   the talk is about as the guess (`stages/correct.md`, "Which task"). Nothing runs before his
+   answer, and his answer settles it.
 
 A helper's name at the start of a line does not make the line its call: `/lem root-cause analysis
 of the logs is slow`, `/lem panel layout breaks on a phone` and `/lem ask the payment provider for
@@ -257,11 +246,11 @@ A question that waits for him stops only the work that needs its answer: the ses
 the rest, and waits when nothing else is left (`prompts/session.md`, "While the owner is needed").
 These waits keep their own stop: the interview and his yes to the criteria (nothing is built
 before his yes), a breaker or the review's stop (each stops its task), a plan he asked to read,
-and a block of the machine, which waits for his "go on". A task that goes alone (`alone` in
-`lem task show SLUG`) asks him nothing: its interview and its criteria take the night's path
-(`stages/interview.md`, "Without him"), and only a breaker, the review's stop, a plan he asked to
-read and a block still wait for him, and,
-under his "busy", the criteria of a request somebody else wrote.
+and a block of the machine, which waits for his "go on". An autonomous task (`autonomous` in
+`lem task show SLUG`) takes the night's path for its interview and criteria
+(`stages/interview.md`, "Without him"). A breaker, the review's stop, a plan he asked to read
+(only a task of the release before holds one), a block, and his order that names a task Lem does
+not have and that he has not answered (`stages/new.md`, "The request", step 1) still wait for him.
 While it waits, a builder that stops wakes it, and so do the end of a command it runs in the
 background and a wake-up from the board's server.
 
@@ -270,7 +259,9 @@ background and a wake-up from the board's server.
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   stop, and the pull request when the merge agent calls him; a task on the fast track needs him
   at its pull request and the review's stop only. He answers each question in its one place (`ask-owner`): in the
-  task's own session while its shape waits for him in a task that runs with him, else in its
+  task's own session while its shape waits for him in a task that runs with him (a line or the
+  criteria, until he is away from the Mac and they move once to his inbox; a page of questions in
+  its thread in his inbox, shown alone over that session), else in its
   thread in his inbox (`inbox-reply`), where his words typed in the session answer too. A question
   that comes back to him after his yes goes through `ask-owner`, to his inbox, with the whole
   picture unless it is a bare yes or no, and the task goes on with the work that does not need its answer. The
@@ -278,17 +269,18 @@ background and a wake-up from the board's server.
   dialectic, the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in
   one line in the task's session. A pick of the dialectic, or one that no level settled, makes
   the pull request not green; experts of two families keep it green, and experts of one lab, one
-  alone too, do where `branch.one_lab` says `agent`, the default. Two
-  stops each hold only their own task: the circuit breaker, when the next step cannot be reversed
-  by a later "no", or no option keeps the criteria he approved (`stages/breaker.md`), which leaves
-  him a document, and he helps, parks the task or drops it; and the review's, at its third round in
-  a row with a must-fix, which he answers repair, merge or drop (`stages/land.md`, step 5). No
-  question of his is answered for him while the task runs with him: it waits for his own answer,
-  and only the work that needs it waits with it. A night's task runs without him until it ends or his "with me", and a task of the day goes alone
-  from his "go alone" on it, or his "busy" on the machine, until his "with me" or "back"
-  (`stages/correct.md`): each of its questions then takes its recommended option, logged as a
-  decision of Lem's, and is never sent. A task he sent alone is his to merge, also when its pull
-  request is green: the merge agent writes its review and calls him.
+  alone too, do where `branch.one_lab` says `agent`, the default. Two stops hold only their own
+  task: the circuit breaker, when the next step cannot be reversed by a later "no" or no option
+  keeps the criteria he approved (`stages/breaker.md`), and the review's stop, at its third round
+  in a row with a must-fix (`stages/land.md`, step 5). At the breaker he helps or drops the task. At the review's stop he answers repair, merge or drop. No question of his is answered
+  for him while the task runs with him: it waits for his own answer, and only the work that needs
+  it waits with it. A task runs with him or autonomously, and only its open decides it: the bare
+  key `--auto` at the end of `/lem new` (`stages/new.md`, "Open the task"), or a night, opens an
+  autonomous task, and no later word changes the way a task runs (`stages/correct.md`, "A word to
+  go alone"). An autonomous task decides its questions from the project's settings and notes,
+  and logs them with `lem decisions log SLUG --by lem`. It sends none of those questions
+  (`ask-owner`). It is his to merge, also when its pull request is green: the merge agent writes
+  its review and calls him.
   Every other decision is the session's: decide from the code, the settings and the rulings, write
   it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
   work, never a reason to stop.
@@ -313,9 +305,9 @@ background and a wake-up from the board's server.
   calls the owner. A careful change still gets the project's full review, and the agent calls him
   for it for the reasons of any change (`prompts/merge.md`, "Decide"): a look that is his, a
   criterion that must change, a change he did not ask for, and the rest of its Call list. `branch.land = "owner"`, in the project's file or a developer's own, makes each merge his,
-  and his word that he reviews a task (`/lem i-review`) makes that task's merge his, as his "go
-  alone" on it and his "busy" do; his careful
-  word (`/lem be-careful`) gives the full review, not his merge. A gap a builder can
+  and his word that he reviews a task (`/lem hold-merge`) makes that task's merge his, as an
+  autonomous open does; his careful
+  word ("make it careful") gives the full review, not his merge. A gap a builder can
   close in a careful change goes to one builder, once (`stages/land-again.md`, step 7); in any other
   change a gap is a call. A careful change the agent merged is in Done, and waits for nothing;
   its panel shows the agent's review.
@@ -330,7 +322,9 @@ background and a wake-up from the board's server.
   that guards it. Whether a change is careful is a judgment against the topics, made three times
   by three agents, and in doubt the answer is careful. The task's session reads the ask's words and
   the scout's facts against them, and names a topic in reach in the first line it says to the owner
-  (`stages/new.md`); an ask in reach of one never takes the fast track. The fast track's builder
+  (`stages/new.md`); an ask in reach of one never takes the fast track. The interview's first
+  question puts that read to the owner as Lem's guess, and his "not careful" takes the read's topics
+  off; the plan's call and the review's still stand (`stages/interview.md`, step 2). The fast track's builder
   reads its own change against them before it commits (`prompts/small.md`). The lead reads its plan
   against them (`stages/plan.md`, step 2). The fresh agent that reviews the diff before the pull
   request reads the change itself against them and writes its call into the review's record
@@ -342,8 +336,8 @@ background and a wake-up from the board's server.
   at the least. The lead writes its call and the one sentence of why into the plan, its state and
   its report, and the owner may overrule a "no" at any time before the landing. The `[flow]`
   table is read from the main checkout's settings, also in a task's worktree (as the base branch's
-  commit has them while another branch is checked out there), so a branch cannot lift what guards
-  it, and a change that edits `.lem/settings.toml` at all, or puts the
+  newer commit, local or origin's, has them, unless the main checkout is on the base with an edit
+  not yet committed), so a branch cannot lift what guards it, and a change that edits `.lem/settings.toml` at all, or puts the
   machine's own `.lem/settings.local.toml` into git, is careful by the landing's own rule: the file is Lem's, it says who merges and where a task lands as well
   as what is careful and what the checks run, and a task rarely edits it.
 - **A task's backlog item leaves only with the item's whole work.** A task that holds an item
@@ -357,7 +351,8 @@ background and a wake-up from the board's server.
   him?" (2026-11-18). `lem task may-start SLUG` refuses only a task that gets no lead (in
   `landing`, `open` or ended) and one queued after a task that has not landed or been answered:
   behind a dropped one it prints the commands of his "start SLUG now", which an agent runs only as
-  `may-start` printed them after his word.
+  `may-start` printed them after his word; in an autonomous task it names the session's own
+  decision (`stages/new.md`, step 7 of "The request").
 - **What the owner has to understand is told as one run.** A decision you bring and a confusion
   the owner brings ("I thought X did Y", "why is this happening") get the same form: one
   concrete case in numbered steps, with real names and values, and where each step was read. For
@@ -371,7 +366,7 @@ background and a wake-up from the board's server.
   looked for first.
 - **Only the skills a stage names.** While a stage runs, load only the skills that stage names
   (`load-skill`). An instruction to load every skill that may be relevant, from a hook or a
-  personal rule of the developer's, does not apply to a task's session, its lead and its builders:
+  personal rule of the developer's, does not apply to a task's session, its lead, its builders, its tester and its writer:
   a planning or debugging skill loaded beside a stage has the session read code and plans by itself,
   which is the work of a lead and its builders (the compatibility audit, 2026-11-17).
 - **Capabilities, not tools.** A stage says `spawn-builder`, `open-task-session`, `mark-waiting`,
@@ -389,7 +384,7 @@ acts next and the phase of the task's session:
 
 | Status | Means | Who acts |
 | --- | --- | --- |
-| `queued` | the ask is written and nothing builds it: it needs the result of the task it is queued after, or the owner's words put it after that task | the board's server opens its session when that task is `landed` or `answered`, or wakes it when it still runs; the owner, when that task was dropped: the queued task's row of "Waits for you" names "start SLUG now" and `/lem drop SLUG` |
+| `queued` | the ask is written and nothing builds it: it needs the result of the task it is queued after, or the owner's words put it after that task | the board's server opens or wakes its session when its dependencies end and no checks or test runs wait on this machine; for a dropped dependency, "Waits for you" names "start SLUG now" and `/lem drop SLUG`, or the autonomous task's session decides after its turn |
 | `shaping` | its session reads the request: an investigation, the interview, the criteria | the task's session |
 | `building` | a lead plans or builds, or the fast track's builder works | the task's session |
 | `planned` | the plan is committed and nothing builds it: the plan talk runs, or the owner reads the plan | the defender, or the owner |
@@ -405,9 +400,9 @@ Beside its status, a hold keeps a task where it is:
 | Hold | Means | Who clears it |
 | --- | --- | --- |
 | `owner` | it waits for the owner: the interview, the criteria that wait for his yes, one more fact an investigation needs, a step that is his to do, a plan to read, or an order that names no task Lem can tell; no choice of a build waits for him | the owner: in the task's session while it runs with him and waits on its interview, its criteria, a request or an order; else in its thread in his Inbox, or typed in that session |
-| `breaker` | breaker N waits for his help, park or drop, with its document | the owner |
+| `breaker` | breaker N waits for his help or his drop, with its document | the owner |
 | `blocked` | the task's session stopped on something it could not settle (a builder that ended twice with no report, a refused start, a seat that failed with no fallback), the base is red and it waits for the task that repairs it, or the review's stop waits for his answer; its one line names what to do and it leaves no breaker's document | the owner, from "Waits for you" or in the task's session; for a red base, the landing of the task that repairs it |
-| `parked` | the owner put it aside (`/lem park`): its worktree, branch and files stay | nobody, until his `/lem resume` |
+| `parked` | the owner put it aside with a release before this one: its worktree, branch and files stay | nobody, until his `/lem resume` |
 | `release` | it began two releases of Lem back: every command of Lem for it stops with the way on | his `/lem drop`, then `/lem resume` |
 
 Nothing else keeps a task's place. A session that was compacted or opened fresh reads the record

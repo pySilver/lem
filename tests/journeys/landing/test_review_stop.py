@@ -6,11 +6,14 @@ round or other step of its landing is due, a move but a drop is refused, and the
 what waits shows the stop. The owner's "repair once more" gives one fix and one more round,
 whose must-fix stops the task again at round 4. On the same path, his "merge with the findings
 filed" (task 5, criterion 7) files the 2 open must-fix as backlog items, pushes them, and the
-proposal says not green and names each item; his answer is his approval, the merge is his, and
+proposal says not green and names each item; his answer is his approval, which waits for the
+merge agent's read, the board's server merges it in his name once that read says merge, and
 both items are on `main` after it. The rule's other inputs, and the other answers, are unit
 cases (`tests/unit/landing/test_review_stop.py`, `tests/unit/landing/test_stop_answer.py`,
 `tests/unit/landing/test_stop_merge.py`)."""
 
+import json
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -21,8 +24,6 @@ from journeys.board import Board
 from journeys.test_skeleton import BRANCH, REVIEW, SLUG, SUBJECT, explained, made, upto
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     from journeys.test_skeleton import Envelope, World
 
 type Capsys = pytest.CaptureFixture[str]
@@ -204,9 +205,17 @@ def test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_ite
     )
     standing = world.record()["landing"]["standing"]
     assert (standing["tip"], standing["by_act"]) == (pushed, "stop-answer")
-    # the merge agent reads it, and the merge is the owner's by his answer
+    # his approval waits for the merge agent's read, whose brief names his answer and items
+    assert due(capsys, world)["step"] == "merge-review"
     told = ok(capsys, world, "land", "merge-review", SLUG)["result"]
-    reply = world.written("reply.md", "Verdict: call\n\nTwo must-fix are open.\n")
+    brief = Path(told["brief"]).read_text()
+    facts = json.loads(brief.split("```json\n")[1].split("\n```")[0])
+    accepted = facts["stop_answer"]["must_fix"]
+    assert [one["path"] for one in accepted] == list(ITEMS)
+    # the read says merge: the board's server merges it in his name
+    reply = world.written(
+        "reply.md", "Verdict: merge. The two must-fix are the items he accepted.\n"
+    )
     pinned = ("--tip", told["tip"], "--base", told["base"])
     words = ("--file", reply, *pinned, "--dispatch", str(told["dispatch"]))
     ok(capsys, world, "land", "merge-review", SLUG, *words)

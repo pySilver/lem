@@ -91,7 +91,7 @@ def main() -> None:
         sys.exit(1)
     first = first_word(argv)
     if first in dict(lazy.ROOT.table):
-        look.looked(first, os.environ)
+        look.looked(words_of(argv), os.environ)
     sys.exit(lazy.main(argv))
 
 

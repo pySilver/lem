@@ -9,6 +9,7 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.app.owner import sessions
 from lem.model.owner import waiting
 
 if TYPE_CHECKING:
@@ -24,6 +25,7 @@ def look_of(seen: Seen, conflicts: frozenset[str]) -> Look:
         stop=seen.stop,
         worktree=seen.worktree,
         conflict=seen.record.task.slug in conflicts,
+        turned=sessions.turned_of(seen.record, seen.acts),
     )
 
 

@@ -24,8 +24,8 @@ if TYPE_CHECKING:
 PRESENT = ""
 
 
-def edits(facts: Facts) -> tuple[str, ...]:
-    """The reasons of the change's edits of Lem's own settings."""
+def edited(facts: Facts) -> careful.Edits:
+    """The change's edits of Lem's own settings, as the proposal's facts show them."""
     found = facts.settings
     team = careful.Seen(
         touched=careful.SETTINGS_FILE in facts.changed,
@@ -38,15 +38,30 @@ def edits(facts: Facts) -> tuple[str, ...]:
         base=PRESENT if was or not now else None,
         tip=PRESENT if now or not was else None,
     )
-    return careful.settings_reasons(careful.Edits(settings=team, local=local))
+    return careful.Edits(settings=team, local=local)
+
+
+def edits(facts: Facts) -> tuple[str, ...]:
+    """The reasons of the change's edits of Lem's own settings."""
+    return careful.settings_reasons(edited(facts))
 
 
 def why(
     record: Record, facts: Facts, feature: Feature | None = None
 ) -> tuple[str, ...]:
-    """Each reason the request is careful; none when it is not: the shape's topics, the
-    owner's word, the plan's call, an edit of Lem's settings, the newest review's call, and
-    each careful part of a feature."""
+    """Each reason the request is careful; none when it is not (`recorded`, with the edits
+    of the proposal's facts)."""
+    return recorded(record, edited(facts), feature)
+
+
+def recorded(
+    record: Record, found: careful.Edits, feature: Feature | None = None
+) -> tuple[str, ...]:
+    """Each reason the request is careful, from the record, the change's edits of Lem's
+    settings `found` and the feature; none when it is not: the owner's word, the shape's
+    topics, the plan's call, an edit of Lem's settings, the newest review's call, and each
+    careful part of a feature. The proposal (`why`) and the list of reasons at the review's
+    stop, whose round's write reads the edits itself (`stop_list.made`), both call it."""
     task = record.task
     topics = task.shape.careful if task.shape else ()
     plan = ("the plan says so",) if task.plan and task.plan.careful else ()
@@ -54,7 +69,7 @@ def why(
         careful_words.owner_says(record)
         + topics
         + plan
-        + edits(facts)
+        + careful.settings_reasons(found)
         + review_call(record)
         + careful_parts(feature)
     )

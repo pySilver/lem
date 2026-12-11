@@ -114,9 +114,10 @@ def under_floor(said: Said, least: Floor, slug: str) -> Refusal | None:
     )
 
 
-def call_refused(said: Said, slug: str) -> Refusal | None:
+def call_refused(said: Said, slug: str, *, short: bool = False) -> Refusal | None:
     """Why the careful call is missing, or a careful change was not given the full set. A
-    silent attempt makes no call."""
+    silent attempt makes no call, and the short read of a later run's output (`short`) is one
+    read of that output whatever the call it carries from the review before it."""
     if said.careful is None or said.careful_why is None:
         if silent(said) and said.careful is None and said.careful_why is None:
             return None
@@ -128,7 +129,7 @@ def call_refused(said: Said, slug: str) -> Refusal | None:
             "checked to say that it reaches none",
             f"the review writes careful and careful_why in its record of {slug}",
         )
-    if said.careful and said.kind != "full":
+    if said.careful and said.kind != "full" and not short:
         given = dict(KIND_SAYS)[said.kind]
         return Refusal(
             "careful-not-full",

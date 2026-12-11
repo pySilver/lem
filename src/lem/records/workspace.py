@@ -12,6 +12,7 @@ class Row(Frozen, frozen=True, kw_only=True):
     url: str = ""
     waits: int | None = None
     building: int | None = None
+    queued: int | None = None
     checks: int | None = None
     running: int | None = None
     problem: str | None = None

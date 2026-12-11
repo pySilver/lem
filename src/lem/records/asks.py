@@ -1,8 +1,8 @@
 """A task's asks: each question Lem puts to the owner, written once as one Markdown file with
 Plannotator's question blocks (`docs/plans/2026-12-04-questions-on-plannotator.md`, "One
 question, one record"), in one place (`docs/plans/2026-12-05-one-question-one-place.md`): in a
-talk, shown in the task's session as a page or a line; otherwise, sent to the task's thread in
-the Plannotator Inbox.
+talk, a line or the criteria shown in the task's session; a page of a talk, and every other ask,
+sent to the task's thread in the Plannotator Inbox.
 
 An ask of the Inbox is written with its idempotency key before its send, and gets its receipt
 after it, so a send that the Inbox took just before the session stopped comes back as the first
@@ -28,7 +28,8 @@ type Kind = Literal["page", "line"]
 type Block = Literal["question", "question-multi", "question-text"]
 type State = Literal["open", "answered", "withdrawn"]
 type Source = Literal["page", "inbox", "typed"]
-# Where an ask waits: in the task's session (a talk), or in the task's thread in the Inbox.
+# Where an ask waits: in the task's session (a talk's line or criteria), or in the task's thread
+# in the Inbox.
 type Place = Literal["session", "inbox"]
 SOURCES: tuple[Source, ...] = get_args(Source.__value__)
 
@@ -56,10 +57,10 @@ class Question(Frozen, frozen=True, kw_only=True):
     `Recommended:` line says it), its key in the Inbox's message once the Inbox took it, its
     state, its first answer, and the Inbox replies that answered it after it was answered or
     withdrawn and that a take read (`late`), so that no later read gives them again;
-    `went_alone` when the task's "go alone" or the owner's "busy" withdrew it, for the pick Lem
-    takes in his place (`model/asks/alone_picks.py`); and the moment Lem withdrew it
-    (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends its wait in
-    the weekly digest's count (`addons/inbox/waited.py`)."""
+    `went_alone` when the task's "go alone", or the owner's "busy", of Lem 0.4.26 withdrew it,
+    for the pick Lem took in his place, which nothing writes now; and the moment Lem
+    withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends
+    its wait in the weekly digest's count (`addons/inbox/waited.py`)."""
 
     number: int
     block: Block
@@ -70,6 +71,8 @@ class Question(Frozen, frozen=True, kw_only=True):
     state: State = "open"
     answer: Answer | None = None
     late: tuple[str, ...] = ()
+    # Written by "go alone" and "busy" up to 0.4.27, read by no code now; 0.4.29 or later may
+    # drop it.
     went_alone: bool = False
     withdrawn: Moment | None = None
 
@@ -112,16 +115,24 @@ class Ask(Frozen, frozen=True, kw_only=True):
     of the task's folder its message attaches, and the withdrawal decided before the Inbox took
     it, which its receipt puts due (`held_withdrawal`); and whether it reached the owner's
     Inbox, with a question that waited there, after his own yes to the task's criteria, and is
-    no criteria's ask (`after_yes`, written by its receipt, `model/asks/kept.py`), so that the
-    weekly digest counts its wait even after the prune cleared the criteria; and where it waits
-    (`place`, `model/asks/place.py`): `session` for an ask of a talk, which nothing sends, and
-    `inbox` for every other, which is each ask of the release before; and the number of the
-    criterion's change it is about (`change`): the change it asks the owner to confirm
+    no criteria's ask and no talk's page (`after_yes`, written by its receipt,
+    `model/asks/kept.py`), so that the weekly digest counts its wait even after the prune
+    cleared the criteria; and where it waits
+    (`place`, `model/asks/place.py`): `session` for a line or the criteria of a talk, which nothing
+    sends, and `inbox` for every other, which is each ask of the release before; and the number of
+    the criterion's change it is about (`change`): the change it asks the owner to confirm
     (`model/asks/change_ask.py`), or the change his No set back, whose new words Lem's question
     after that No asks (`model/asks/change_follow.py`); none for every other ask and for each
     ask of the release before; and the explainer page it carries (`explainer`), the file's name
     in the task's `explainer/` folder (`model/asks/explaining.py`), none for an ask that carries
-    none and for each ask of the release before."""
+    none and for each ask of the release before; and, for the moved ask that carries the open
+    questions of a talk to the Inbox while the owner is away from the Mac
+    (`model/asks/moved.py`), the question each of its questions carries, in their order
+    (`moved_from`): the key `ASK/N` of a question of the session, or the `on` of the owner's hold
+    of a request or an order; empty for every other ask and for each ask of the release
+    before; and whether it is a talk's page (`at_mac`, `model/asks/place.py`): placed in the
+    task's Inbox thread, which shows alone over the task's session at the Mac; false for every
+    other ask and for each ask of the release before."""
 
     id: str
     kind: Kind
@@ -146,3 +157,5 @@ class Ask(Frozen, frozen=True, kw_only=True):
     place: Place = "inbox"
     change: int | None = None
     explainer: str | None = None
+    moved_from: tuple[str, ...] = ()
+    at_mac: bool = False

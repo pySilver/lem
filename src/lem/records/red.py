@@ -58,6 +58,16 @@ class Inputs(Frozen, frozen=True, kw_only=True):
     serial: tuple[str, ...] = ()
 
 
+class Failed(Frozen, frozen=True, kw_only=True):
+    """The newest run of the check that did not hold: the tip it ran on, and when it was
+    written (`checks_criteria.with_red`). A run that holds after it, on the same tip or with the
+    failure on the checked tip, is a later run, and a review before `at` read none of what that
+    run printed (`green_proof.fenced`)."""
+
+    tip: Sha
+    at: Moment
+
+
 class Red(Frozen, frozen=True, kw_only=True):
     """One run of the check: whether it holds, its tests, the criteria without a test, the
     changed files not laid over the base, every setup run, and the inputs. A run of the release

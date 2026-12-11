@@ -2,7 +2,8 @@
 home folder, and the marker that tells this Lem's folder from the Lem before's.
 
 A folder this Lem made holds the marker `lem-state.json`, which its first write publishes into
-the folder when it is absent or empty. A folder that holds anything else and no marker holds the
+the folder when it is absent or empty; a home folder that holds only the owner's own settings
+files (`OWNERS`) counts as empty. A folder that holds anything else and no marker holds the
 files of Lem 0.3 (`events.jsonl` and task folders with no `task.json`; `owner.jsonl`,
 `serve.lock`, `serve.log`, `push.json` in the home): this Lem writes nothing into it. The owner's
 ruling: "The release of the reshape reads no record of the Lem before it: his repositories start
@@ -22,6 +23,10 @@ if TYPE_CHECKING:
 
 MARKER = "lem-state.json"
 FORM = b'{"form": 1}\n'
+# The owner's own files of the home folder (`HOME` and `MACHINE` of `lem.settings.places`, which
+# the kernel does not import): a home that holds only them, as plain files or as links, as a
+# dotfiles setup on a new Mac or his own hand leaves it, is an empty home, not one of Lem 0.3.
+OWNERS = frozenset(("settings.toml", "machine.toml"))
 
 
 def form(folder: Path, empty: frozenset[str]) -> str:
@@ -59,8 +64,9 @@ def marked(folder: Path, empty: frozenset[str], what: str) -> None:
 
 
 def home_marked(home: Path) -> Path:
-    """`home`, made a home folder of this Lem before a write, else refused."""
-    marked(home, frozenset(), "Lem's home folder")
+    """`home`, made a home folder of this Lem before a write, else refused; a home that holds
+    only the owner's own files is marked."""
+    marked(home, OWNERS, "Lem's home folder")
     return home
 
 

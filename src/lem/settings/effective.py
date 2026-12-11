@@ -55,11 +55,13 @@ class Effective(Table, frozen=True, kw_only=True):
     state: State = State()
     jev: Jev = Jev()
     built: Built = msgspec.field(default_factory=dict)
+    # Read by nothing, so that a home file that holds them loads; 0.4.29 or later may drop them.
     ask: Ask = Ask()
     auto_pick: AutoPick = AutoPick()
     load: Load = Load()
     serve: Serve = Serve()
     peers: dict[Host, Port] = msgspec.field(default_factory=dict)
+    # Read by nothing, so that a machine's file that holds it loads; 0.4.29 or later may drop it.
     handoff: Handoff = Handoff()
     corrections: Corrections = Corrections()
 

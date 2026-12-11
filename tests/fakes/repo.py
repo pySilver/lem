@@ -85,7 +85,9 @@ class RealRepo:
     def init(
         cls, folder: Path, files: dict[str, bytes], branch: str = "main"
     ) -> RealRepo:
-        """A repository in `folder` with one commit of `files` on `branch`, pushed."""
+        """A repository in `folder` with one commit of `files` on `branch`, pushed, and
+        origin's default branch recorded in the main checkout, as a clone of a repository with
+        commits records it: the checkout clones `origin` while it is empty, which records none."""
         origin, checkout, teammate = (
             folder / "origin.git",
             folder / "checkout",
@@ -105,6 +107,7 @@ class RealRepo:
         run_git(checkout, "add", "--all")
         run_git(checkout, "commit", "--quiet", "--message", "the first commit")
         run_git(checkout, "push", "--quiet", "origin", branch)
+        run_git(checkout, "remote", "set-head", "origin", "--auto")
         run_git(folder, "clone", "--quiet", str(origin), str(teammate))
         return cls(origin=origin, checkout=checkout, teammate=teammate, branch=branch)
 

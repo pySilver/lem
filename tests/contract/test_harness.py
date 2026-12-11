@@ -154,7 +154,7 @@ def launch_line(
     return shlex.split(said)
 
 
-def test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_the_brief(
+def test_the_launch_line_names_the_task_the_seat_the_plugin_and_the_brief(
     tmp_path: Path,
 ) -> None:
     brief = (
@@ -166,7 +166,6 @@ def test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_t
         "LEM_PLUGIN_ROOT=",
         "CLAUDE_PLUGIN_ROOT=",
         "LEM_TASK=gift-note",
-        "CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000",
         "claude",
         "--model",
         "opus[1m]",
@@ -178,8 +177,7 @@ def test_the_launch_line_names_the_task_the_compaction_the_seat_the_plugin_and_t
     ]
     said = bound(tmp_path).launch(Seat(agent="claude"), str(brief), tmp_path, None)
     assert said == (
-        "LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=gift-note "
-        "CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000 claude "
+        "LEM_PLUGIN_ROOT= CLAUDE_PLUGIN_ROOT= LEM_TASK=gift-note claude "
         f'"Read {brief} and follow it."'
     )
     with pytest.raises(Refusal, match="backslash or a line break"):
@@ -204,34 +202,19 @@ def compaction_word(tmp_path: Path) -> list[str]:
     return [word for word in words if word.startswith("CLAUDE_CODE_AUTO_COMPACT")]
 
 
-def test_the_compaction_number_is_the_machines_and_zero_leaves_it_out(
+def test_the_launch_line_holds_no_compaction_word_whatever_the_machine_says(
     tmp_path: Path,
 ) -> None:
-    machine(tmp_path, "[load]\nstart = 40\n")
-    assert compaction_word(tmp_path) == ["CLAUDE_CODE_AUTO_COMPACT_WINDOW=600000"]
-    machine(tmp_path, "[handoff]\ntokens = 250_000\n")
-    assert compaction_word(tmp_path) == ["CLAUDE_CODE_AUTO_COMPACT_WINDOW=250000"]
-    machine(tmp_path, "[handoff]\ntokens = 0\n")
-    assert compaction_word(tmp_path) == []
-
-
-def test_a_compaction_number_claude_code_would_refuse_is_refused(
-    tmp_path: Path,
-) -> None:
+    """Lem sets no number for a session's compaction: Claude Code compacts at its own. A
+    machine's file that still holds `[handoff]`, under the old floor too, changes nothing."""
     for text in (
-        "[handoff]\ntokens = 99_999\n",
-        "[handoff]\ntokens = -1\n",
-        "[handoff]\ntokens = true\n",
-        "[handoff]\ntokens = 2.5e5\n",
-        "[handoff\n",
+        "[load]\nstart = 40\n",
+        "[handoff]\ntokens = 250_000\n",
+        "[handoff]\ntokens = 5\n",
+        "[handoff]\ntokens = 0\n",
     ):
         machine(tmp_path, text)
-        with pytest.raises(Refusal) as refused:
-            compaction_word(tmp_path)
-        # the machine's file is read and checked by the settings (`settings.load.machine_of`)
-        assert refused.value.code in {"settings", "settings-toml"}, text
-        if refused.value.code == "settings":
-            assert "0 (Claude Code's own trigger)" in refused.value.fix
+        assert compaction_word(tmp_path) == [], text
 
 
 def claude_files(

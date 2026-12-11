@@ -3,7 +3,9 @@
 `main`).
 
 `help` and `version` answer before it, and `serve`, `board`, `doctor`, `ask`, `jev` and `uninstall`
-take no look: they ask the server their own way, or need none. `LEM_SERVE=off` stops it.
+take no look: they ask the server their own way, or need none. `corrections worker` takes none
+either: the correction hook starts it in the background after each message the owner types, so a
+server it started would come back against the owner's stop. `LEM_SERVE=off` stops it.
 The start is `lem serve ensure` of this install, with its output in `serve.log`, so that the
 replace rule decides; every failure is silent, since no command waits for the board or fails by it.
 """
@@ -20,7 +22,7 @@ from lem.kernel import folders, paths
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
 
 NO_LOOK = (
@@ -35,6 +37,8 @@ NO_LOOK = (
     "-h",
     "version",
 )
+# The commands, by their first two words, that take no look although their first word does.
+QUIET = (("corrections", "worker"),)
 SERVE = "serve.json"
 LOG = "serve.log"
 
@@ -67,14 +71,18 @@ def command() -> list[str]:
     return [sys.executable, "-B", "-P", "-s", "-m", "lem", "serve", "ensure"]
 
 
-def wanted(first: str | None, environ: Mapping[str, str]) -> bool:
-    """Whether the command of the first word `first` takes the look."""
-    return environ.get("LEM_SERVE") != "off" and first not in NO_LOOK
+def wanted(words: Sequence[str], environ: Mapping[str, str]) -> bool:
+    """Whether the command of the words `words` takes the look."""
+    if environ.get("LEM_SERVE") == "off":
+        return False
+    first = words[0] if words else None
+    return first not in NO_LOOK and tuple(words[:2]) not in QUIET
 
 
-def looked(first: str | None, environ: Mapping[str, str]) -> None:
-    """Start the server detached when the command takes the look and none lives."""
-    if not wanted(first, environ):
+def looked(words: Sequence[str], environ: Mapping[str, str]) -> None:
+    """Start the server detached when the command of the words `words` takes the look and none
+    lives."""
+    if not wanted(words, environ):
         return
     with contextlib.suppress(Refusal, OSError):
         home = paths.home(environ)

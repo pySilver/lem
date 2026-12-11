@@ -22,7 +22,11 @@ config:
 ---
 flowchart TD
     A["A merge agent reads the pull request"] --> D{"Is it green?"}
-    D -->|"no"| Y["You read the review and merge"]
+    D -->|"no"| S{"Your Merge at the review's stop?"}
+    S -->|"no"| Y["You read the review and merge"]
+    S -->|"yes"| R{"The verdict"}
+    R -->|"merge"| O["Lem merges in your name"]
+    R -->|"call,<br>or a gap"| Y
     D -->|"yes"| L{"branch.land"}
     L -->|"owner"| Y
     L -->|"agent"| V{"The verdict"}
@@ -44,10 +48,14 @@ A [careful](flow.md#careful) change gets the full review. The merge agent merges
 finds it right, as any green change. It calls you for the same reasons as for any change. Some
 of these reasons are a defect that the review missed, your eye, a criterion to change, and a
 change you did not ask for. A builder closes its first gap, such as a missing test, and a fresh
-merge agent reads the checked commit. A second gap calls you. After `/lem be-careful <task>`,
-that task gets the full review. After "I review this one" or `/lem i-review <task>`, you merge
-that task, but its review and its checks do not change. Nothing removes this word. You also
-merge a task that [went alone](when-lem-needs-you.md#when-you-go-away), also when it is green.
+merge agent reads the checked commit. A second gap calls you. After your "make it careful",
+that task gets the full review. After "I review this one" or `/lem hold-merge <task>`, you merge
+that task, but its review and its checks do not change. Nothing removes this word. In this
+release, `/lem i-review <task>` still does the same, and Lem gives you its new name. You also
+merge each [autonomous task](when-lem-needs-you.md#an-autonomous-task). Your Merge at
+[the review's stop](when-lem-needs-you.md#the-reviews-stop) is your merge too, also of a pull
+request that is not green or autonomous. After a read that says merge, Lem merges it in your name.
+A call sends you the merge question.
 A careful
 change that the merge agent merged is in **Done**, and its Overview shows the merge review.
 

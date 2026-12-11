@@ -2,14 +2,16 @@
 the task has a row of what waits for him and the server's record says something of it. Then
 the address of the task's thread, whether a question went there (its one place, but for his
 words typed in the session) or only a note no session can take a reply to, or why there is no
-link. The merge review and the merge of a task are its merge's one thing."""
+link. The merge review and the merge of a task are its merge's one thing. The thread of an ask
+the Inbox received, such as the moved ask of a talk, stands in when no delivery entry of the
+server's names one (`inbox_sent.held_of`)."""
 
 import re
 from typing import TYPE_CHECKING, NamedTuple
 from urllib.parse import quote
 
 from lem.board.views.panel import inbox_words
-from lem.board.views.panel.inbox_sent import sent_of
+from lem.board.views.panel.inbox_sent import held_of
 
 if TYPE_CHECKING:
     from lem.board.views.inbox_read import Inbox, Sent
@@ -42,7 +44,7 @@ def inbox_of(world: World, slug: str, rows: Rows) -> Said | None:
     record = world.inbox
     if not rows or record is None:
         return None
-    sent = sent_of(record, slug, rows)
+    sent = held_of(world, record, slug, rows)
     if not record.running or record.tailnet_url is None:
         return closed(record, there=any(one.thread_id for one in sent))
     here = world.viewer.local and not world.viewer.relayed

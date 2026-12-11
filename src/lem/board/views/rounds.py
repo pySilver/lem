@@ -32,7 +32,9 @@ def verdict(review: Reviewed) -> str:
 
 
 def head(review: Reviewed) -> str:
-    """`round 2`, or the conflict's resolution."""
+    """`round 2`, the later run's output, or the conflict's resolution."""
+    if review.later_run is not None:
+        return "the later run’s output"
     if review.of == "resolution":
         return "the conflict’s resolution"
     return f"round {review.attempt}"

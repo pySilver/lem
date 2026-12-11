@@ -1,10 +1,13 @@
-"""wemake's limits of a module, by the owner's ruling of 2026-12-08: 15 members and 20 imports.
+"""wemake's limits of a module: 15 members and 20 imports, the maintaining session's pick.
 
-He took away wemake's own limits of 7 members and 12 imports a module, and all its other rules
-stay ("Keep wemake, drop two limits"). Each case writes one module into a folder of its own and runs the
-checkout's flake8 on it with the checkout's .flake8, so the cases read the bound from the one place
-that sets it. Each module has an ordinary name: wemake counts no imports in an `__init__.py` that
-only re-exports, and that exception stays.
+The owner's ruling of 2026-12-08 took away wemake's own limits of 7 members and 12 imports a
+module and kept all its other rules ("The limit of 7 members and of 12 imports for a module goes.
+All other rules stay."). It named no new numbers: 15 and 20 are the pick of the maintaining
+session, the agent session that maintains Lem, and the comment of `.flake8` gives their ground.
+Each case writes one module into a folder of its own and runs the checkout's flake8 on it with the
+checkout's .flake8, so the cases read the bound from the one place that sets it. Each module
+has an ordinary name: wemake counts no imports in an `__init__.py` that only re-exports, and that
+exception stays.
 """
 
 import subprocess

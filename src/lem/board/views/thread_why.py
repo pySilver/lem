@@ -1,9 +1,10 @@
 """Where the board's address of a task's thread in the owner's Inbox goes (`board/thread.py`): the
 thread at the address the viewer reaches, found by the task alone in the server's record of the
-Inbox (any message of the task with a thread, whether a row of the task waits or not), or why
-there is none: the message is on its way while a wait of the owner's is on the task, nothing of
-the task waits for him once none is (the server withdrew the last question, which drops its
-entry), or the Inbox has no address the viewer reaches, in the words of the task's page
+Inbox (any message of the task with a thread, whether a row of the task waits or not), else in
+the receipt of its ask whose questions wait there (the moved ask of a talk, `panel/inbox_sent.py`),
+or why there is none: the message is on its way while a wait of the owner's is on the task,
+nothing of the task waits for him once none is (the server withdrew the last question, which
+drops its entry), or the Inbox has no address the viewer reaches, in the words of the task's page
 (`panel/inbox.py`).
 
 A read that a joined board relays gets the thread as a page's button, never as a redirect: the
@@ -13,7 +14,7 @@ thread's tailnet address is off it."""
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.board.views import owed
-from lem.board.views.panel import inbox, inbox_words
+from lem.board.views.panel import inbox, inbox_sent, inbox_words
 
 if TYPE_CHECKING:
     from lem.board.views.inbox_read import Inbox
@@ -40,7 +41,7 @@ def linked(world: World, slug: str) -> str | Why:
     there is none; for a read a joined board relays, the page that shows the thread's
     address as its button."""
     record = world.inbox
-    found = thread_of(record, slug)
+    found = thread_of(world, slug)
     if record is None or found is None:
         return unsent(world, slug)
     here = world.viewer.local and not world.viewer.relayed
@@ -73,12 +74,14 @@ def closed_why(record: Inbox, *, here: bool) -> str:
     return UNREACHED if here else inbox_words.NO_ADDRESS
 
 
-def thread_of(record: Inbox | None, slug: str) -> str | None:
-    """The thread of any message of task `slug` that the Inbox received, or None."""
+def thread_of(world: World, slug: str) -> str | None:
+    """The thread of any message of task `slug` that the Inbox received, by the server's
+    record, else by the receipt of the task's ask whose questions wait there, or None."""
+    record = world.inbox
     sent = () if record is None else record.sent
-    return next(
-        (one.thread_id for one in sent if one.task == slug and one.thread_id), None
-    )
+    held = [one for one in sent if one.task == slug]
+    held.extend(inbox_sent.received(world, slug))
+    return next((one.thread_id for one in held if one.thread_id), None)
 
 
 def unsent(world: World, slug: str) -> Why:

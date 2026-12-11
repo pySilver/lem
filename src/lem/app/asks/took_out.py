@@ -6,7 +6,6 @@ that still wait, the owner's own words for the session's read, and for the crite
 his answer and what it recorded.
 """
 
-from lem.app.asks.inbox_heard import WordTaken
 from lem.model.asks.answering import Taken
 from lem.model.asks.criteria_rule import Reading
 from lem.ports.plannotator_pages import AnnotateEnd
@@ -101,8 +100,8 @@ class Took(Frozen, frozen=True, kw_only=True):
     """What `lem ask took` says: the task, each answer it recorded, each answer given before,
     the questions that still wait, the owner's notes, the answers Lem could not read, and of
     them each question, by its key `ASK/N`, whose answer is his own words for the session's take
-    (`held`), the criteria's answer, and each word of his from the Inbox that `--inbox` took
-    first (`app/owner/heard.py`)."""
+    (`held`), the criteria's answer, and for each answer given before to a moved question, the
+    line the session says of the one that stands (`moved_said.py`)."""
 
     task: str
     recorded: tuple[Taken, ...] = ()
@@ -112,7 +111,7 @@ class Took(Frozen, frozen=True, kw_only=True):
     unread: tuple[str, ...] = ()
     held: tuple[str, ...] = ()
     criteria: CriteriaTook | None = None
-    words: tuple[WordTaken, ...] = ()
+    stands: tuple[str, ...] = ()
 
     def noted(self) -> str:
         """The owner's notes, each with where it came from, as the refusal of an effect that

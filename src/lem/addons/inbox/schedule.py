@@ -3,7 +3,8 @@
 import logging
 from typing import TYPE_CHECKING
 
-from lem.addons.inbox import busy_retry, week, words, workspace
+from lem.addons.inbox import week, workspace
+from lem.addons.inbox.away_read import Away
 from lem.board.duties import seams
 from lem.kernel import clock
 from lem.kernel.errors import Fault, Refusal
@@ -13,13 +14,12 @@ from lem.store.places import Workspace
 if TYPE_CHECKING:
     from collections.abc import Callable
 
+    from lem.ports.mac import Mac
     from lem.records.base import Moment
 
 
 type Targets = Callable[[], tuple[Target, ...]]
 type Report = Callable[[str, str | None], None]
-# The problem line of each workspace, None for one with none.
-type Problems = tuple[str | None, ...]
 
 # The Inbox poll interval on main, 2026-11-25.
 INTERVAL = 10
@@ -41,12 +41,10 @@ class Target(Frozen, frozen=True, kw_only=True):
     name: str | None = None
 
 
-def cycle(targets: Targets, report: Report) -> None:
-    """One failure does not keep another workspace from its Inbox. The owner's words of every
-    workspace are taken first, before the look of any (`words.py`), so of the "busy" and "back"
-    he said in all of them only the newest runs. After the look of every workspace, a "busy" in
-    force is tried again (`busy_retry.py`). The look's moment is the kernel's clock, and the
-    weekly digest reads it in the machine's local time.
+def cycle(targets: Targets, report: Report, *, mac: Mac) -> None:
+    """One failure does not keep another workspace from its Inbox. The look's moment is the
+    kernel's clock, and the weekly digest reads it in the machine's local time; the Mac `mac`
+    is read once for the pass, at the first workspace that needs it (`away_read.py`).
 
     Last, the first error of a look that is not `EXPECTED` goes up unchanged, after it was its
     workspace's line: the server's loop (`board/turns.py`, `kept_up`) logs its traceback."""
@@ -56,55 +54,28 @@ def cycle(targets: Targets, report: Report) -> None:
         report("*", str(error))
         return
     report("*", None)
+    now = clock.now()
+    away = Away(mac=mac, now=now)
     unexpected: list[Exception] = []
-    busy_retry.passed(listed, looked_at(listed, report, unexpected), report)
+    for target in listed:
+        report(
+            target.name or target.where.checkout.name,
+            problem_of(target, now, away, unexpected),
+        )
     if unexpected:
         raise unexpected[0]
 
 
-def looked_at(
-    listed: tuple[Target, ...], report: Report, unexpected: list[Exception]
-) -> Problems:
-    """Look at each workspace of `listed`, at one moment of the clock: the line reported for
-    each, by their order."""
-    now = clock.now()
-    return tuple(
-        reported(report, target, now, said, unexpected)
-        for target, said in zip(listed, heard_of(listed, now), strict=True)
-    )
-
-
-def reported(
-    report: Report,
-    target: Target,
-    now: Moment,
-    said: str | None,
-    unexpected: list[Exception],
+def problem_of(
+    target: Target, now: Moment, away: Away, unexpected: list[Exception]
 ) -> str | None:
-    """Look at one workspace, and report its problem beside the line `said` of the owner's
-    words in it: the line reported, which the try again of "busy" keeps beside its own."""
-    line = workspace.joined_line(problem_of(target, now, unexpected), said)
-    report(target.name or target.where.checkout.name, line)
-    return line
-
-
-def heard_of(listed: tuple[Target, ...], now: Moment) -> Problems:
-    """The problem line of the owner's words in each workspace of `listed`, by their order: a
-    fault of the whole step is the line of each."""
-    try:
-        return words.steps(tuple(target.where for target in listed), now)
-    except (Fault, Refusal, OSError) as error:
-        return tuple(str(error) for _ in listed)
-
-
-def problem_of(target: Target, now: Moment, unexpected: list[Exception]) -> str | None:
     """The look's problem at one workspace, or None when it had none. Any failure of the look
     is that workspace's problem line, so that the next workspace is still looked at, as the
     duties' runner keeps each duty's failure apart (`board/duties/seams.py`, `attempt`); one
     that is not `EXPECTED` goes into `unexpected` too, for `cycle` to raise."""
     local = week.Local(host=target.host, at=now.astimezone())
     try:
-        saved = workspace.tick(target.where, now, target.url, local=local)
+        saved = workspace.tick(target.where, now, target.url, local=local, away=away)
     except Exception as error:
         # At debug level, which the server's log does not show: an error that is not
         # `EXPECTED` reaches that log through `cycle`, as `seams.traced` does for a duty's.

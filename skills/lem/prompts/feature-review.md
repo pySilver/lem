@@ -36,6 +36,10 @@ hold for this review too, with the differences below. The brief has one key more
    count the whole feature, so read them as its size, not as yours.
 4. Steps 4 to 8 of `review.md` hold as they are. A defect that you see in a part's code is a
    finding of this review like any other, since the feature merges it; step 5 says which defects
-   of the base stay outside the change.
+   of the base stay outside the change. A part's criterion that keeps its part's
+   `- no test: REASON` line was proven by that part's review, whose line `parts` gives: read the
+   reason against the topics and the compatibility rule, as step 7 says, and take the part's
+   `reviews/review-N.md` in its task directory (`lem task dir PART`) as the evidence, with no
+   pictures of your own for that criterion.
 
 Your reply is the one `review.md` gives.

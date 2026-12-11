@@ -18,6 +18,7 @@ from lem.records.landing.propose import (
     MergeDispatch,
     MergeRead,
     Proposed,
+    ReasonKey,
     Standing,
 )
 from lem.records.landing.review import Filed, JevRead, Reviewed
@@ -36,6 +37,25 @@ class Pull(Frozen, frozen=True, kw_only=True):
     title: str
 
 
+class Listed(Frozen, frozen=True, kw_only=True):
+    """One reason the pull request was not green at the stop, as `green.found` gave it: its key,
+    and the owner's words for it (none where another reason's words say it)."""
+
+    key: ReasonKey
+    text: str | None = None
+
+
+class StopList(Frozen, frozen=True, kw_only=True):
+    """The list of every reason the pull request was not green when the review's round `round`
+    stopped the task, in the order the owner reads them, written once in the write of that
+    round (`model/landing/stop_list.py`): what the stop's question shows him, and what his
+    answer "merge with the findings filed" approves."""
+
+    round: int
+    reasons: tuple[Listed, ...]
+    at: Moment
+
+
 class StopAnswer(Frozen, frozen=True, kw_only=True):
     """The owner's answer to the stop after review rounds that keep leaving a must-fix
     (`model/landing/review_run.py`): the round it names, numbered across the task's landings,
@@ -46,7 +66,15 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     answer (`review_seen`, the task's `owner_review`), which the grant gives the approval, so
     that a word after his answer holds it. Each is a key Lem 0.4.27 reads past, and none is in
     another answer. A repair keeps the paths of items a refused merge answer filed, so
-    the fix builder can remove them after a restart."""
+    the fix builder can remove them after a restart.
+
+    Beside them, a merge answer keeps the key of each reason on the list of its round
+    (`listed`, `Landing.stop_lists`), which the grant takes as approved too, and the number of
+    the owner's "who merges the task" decisions on record at his answer (`review_count`), which
+    the grant gives the approval, so that a word of his after his answer holds it also in the
+    same second: keys Lem 0.4.27 reads past too. An answer with no `listed` (a round with no list,
+    which only a build of `main` before them recorded) approves the must-fix only, and one with
+    no `review_count` is judged by `review_seen`."""
 
     round: int
     answer: StopWord
@@ -55,6 +83,8 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     contract: str | None = None
     review_seen: Moment | None = None
     kept_paths: tuple[str, ...] = ()
+    listed: tuple[ReasonKey, ...] | None = None
+    review_count: int | None = None
 
 
 class Landing(Frozen, frozen=True, kw_only=True):
@@ -78,7 +108,9 @@ class Landing(Frozen, frozen=True, kw_only=True):
     is the board server's cleanup that refused, the owner's or the session's to finish;
     `answers` keeps the owner's answers to the stop after review rounds that keep leaving a
     must-fix, each against the round it names, which no new round and no start over clears (a
-    key Lem 0.4.27 reads past; none in a record of that release)."""
+    key Lem 0.4.27 reads past; none in a record of that release); `stop_lists` keeps the list
+    of reasons the pull request was not green at each stop, one for each stopped round, which
+    nothing clears either (a key Lem 0.4.27 reads past too)."""
 
     round: int = 1
     relands: int = 0
@@ -111,3 +143,4 @@ class Landing(Frozen, frozen=True, kw_only=True):
     setup_due: Sha | None = None
     unclean: Unclean | None = None
     answers: tuple[StopAnswer, ...] = ()
+    stop_lists: tuple[StopList, ...] = ()

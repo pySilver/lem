@@ -31,12 +31,15 @@ class Band(Input, frozen=True, kw_only=True):
 
 
 class Spell(Input, frozen=True, kw_only=True):
-    """A stretch a lane held the work: its id, where it starts and how wide it is, whether it
-    runs, the head and line of its tip, and the moments it spans."""
+    """A stretch a lane held the work: its id, where it starts and how wide it is, its band among
+    the stretches it overlaps on the lane and their count of bands (each drawn in its share of
+    the lane's height), whether it runs, the head and line of its tip, and the moments it spans."""
 
     id: Plain
     left: float
     width: float
+    band: int = 0
+    bands: int = 1
     live: bool = False
     head: Plain
     sub: Plain | None = None
@@ -56,13 +59,15 @@ class Mark(Input, frozen=True, kw_only=True):
 
 class Track(Input, frozen=True, kw_only=True):
     """A lane (you, the lead, a builder, the checks, the review, the merge agent): its key and
-    label, its color, its spells and its marks; and on the legend, how long it held the work, its
-    share and the legend's hover (none for a lane that held nothing)."""
+    label, its color, its spells, the most bands one of them shares the lane with (the lane grows
+    with it) and its marks; and on the legend, how long it held the work, its share and the
+    legend's hover (none for a lane that held nothing)."""
 
     key: Plain
     label: Plain
     fill: Plain
     spells: tuple[Spell, ...] = ()
+    bands: int = 1
     marks: tuple[Mark, ...] = ()
     held: Plain | None = None
     held_title: Plain | None = None

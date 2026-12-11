@@ -5,15 +5,17 @@ A merge is an intent written before the forge's call; under the merge lock an in
 is reconciled before any new call (`reconcile.py`), and the evidence is read again
 (`merge_evidence.py`). The merge agent merges a green request, which the newest review made the
 careful call on, where the settings let it, on its read's `merge` for the tip and base, careful
-or not, and never one the owner said he reviews before the merge (`Task.owner_review`), which
-the rule reads from the record under the merge lock, before an intent goes on record, nor a tip
-that an earlier read called the owner on (`kept_read.called`).
+or not, and never one the owner said he reviews before the merge (`Task.owner_review`) nor one
+that runs without him (`way.autonomous`), which the rule reads from the record under the merge
+lock, before an intent goes on record, nor a tip that an earlier read called the owner on
+(`kept_read.called`).
 The owner's word merges the tip he saw (`merge_asked.py`). On a moved base, it stands while the
 rebased change takes its checks. While another task holds the front of the merge line, no merge
-of this one goes (`merge_front.py`), whoever asks; the owner's own word refused for it stands,
-as his approval in the line. `branch.history` squashes the branch into one commit, or lands its
-own commits (a rebase on the forge). A feature is the owner's to merge, as one squashed commit,
-and not while an open pull request goes into its branch (`feature.py`).
+of this one goes (`merge_front.py`), whoever asks, and its next step is the wait that names that
+task; the owner's own word refused for it stands, as his approval in the line.
+`branch.history` squashes the branch into one commit, or lands its own commits (a rebase on the
+forge). A feature is the owner's to merge, as one squashed commit, and not while an open pull
+request goes into its branch (`feature.py`).
 """
 
 from typing import TYPE_CHECKING
@@ -45,6 +47,7 @@ STEP = "merge"
 NOT_GREEN = "the request is not green, so the owner merges it"
 NO_CALL = "no review that answered made the careful call for this change"
 REVIEWS = "the owner said he reviews this one before the merge"
+WITHOUT = "the task ran without the owner, so he reviews it before the merge"
 LAND_OWNER = 'branch.land is "owner" in .lem/settings.toml: the owner merges every task'
 LAND_OWN = (
     'the owner\'s own settings make each merge his: branch.land is "owner" in his home or '
@@ -76,19 +79,20 @@ def authority(
     verdict: bool = True,
     known: merge_careful.Known = KNOWN_NONE,
 ) -> str | None:
-    """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`):
-    a feature, the owner's word that he reviews this one (`Task.owner_review`), the reasons it
-    is not green read again now, no careful call, the settings, an earlier read of the tip
-    that called him (`kept_read.called`), which no later read of any base undoes, and, with
-    `verdict`, the read that counts on origin's base now (`kept_read.counts`: the read that
-    covers it, else the read kept there), one read for the tip and that base, which an open gap
-    round on the tip holds (`merge_gap.held`). A careful request is no reason by itself. Without
-    `verdict` it is what the merge agent's brief says before it reads. With no world, the
-    owner list passes what it read of the settings (`known`): who lands, and whether a part
-    names the task. Who lands is `branch.land` as the team's, the local and the developer's
-    home file join, and its words say whose file it is (`merge_careful.own_land`). This is the
-    one place that decides whether the merge agent may merge: the server's merge, the merge
-    under its lock, the owner's wait and the merge agent's brief all ask it."""
+    """Why the merge agent may not merge, or None when it may (`main:land.merger_refusal`): a
+    feature, a task that runs without him (`way.autonomous`), mark or not, the owner's word
+    that he reviews this one (`Task.owner_review`), the reasons it is not green read again now, no
+    careful call, the settings, an earlier read of the tip that called him (`kept_read.called`),
+    which no later read of any base undoes, and, with `verdict`, the read that counts on origin's
+    base now (`kept_read.counts`: the read that covers it, else the read kept there), one read for
+    the tip and that base, which an open gap round on the tip holds (`merge_gap.held`). A careful
+    request is no reason by itself. Without `verdict` it is what the merge agent's brief says before
+    it reads. With no world, the owner list passes what it read of the settings (`known`): who
+    lands, and whether a part names the task. Who lands is `branch.land` as the team's, the local
+    and the developer's home file join, and its words say whose file it is
+    (`merge_careful.own_land`). This is the one place that decides whether the merge agent may
+    merge: the server's merge, the merge under its lock, the owner's wait and the merge agent's
+    brief all ask it."""
     landing = record.landing or Landing()
     last = newest(landing)
     # the read that counts with no reason of the owner's, since each such reason comes first
@@ -96,6 +100,7 @@ def authority(
     current_land = world.rules.land if world else known.land
     found = (
         (known.feature or bool(world and world.feature is not None), feature.OWNER),
+        (merge_careful.runs_without(record), WITHOUT),
         (record.task.owner_review is not None, REVIEWS),
         (
             landing.proposed is None or bool(reasons_now(record, world)),
@@ -133,7 +138,30 @@ def due(record: Record, world: World) -> Due:
     board's server carries out, or the owner's word; in place of his word, in a careful change,
     the gap a builder closes that a read names when nothing but its call makes him merge
     (`merge_gap.py`), and the wait while its builder works. The gap is the one the read that
-    counts names: the read that covers origin's base, else the read kept there."""
+    counts names: the read that covers origin's base, else the read kept there. While another
+    task holds the front of the merge line, for which `decide` refuses every merge, the wait
+    that names that task (`front_wait`) comes in place of each merge; the gap and its builder's
+    wait stay as they are, since the gap's builder reads no base."""
+    found = lined(record, world)
+    if found.step != STEP:
+        return found
+    return front_wait(record, world) or found
+
+
+def front_wait(record: Record, world: World) -> Due | None:
+    """The wait of this task's merge while another task holds the front of the merge line, in
+    the words of the merge's refusal for it (`merge_front.refusal`), which name that task and
+    say whether the owner's approval stands; None while no other task holds it."""
+    standing = merge_approval.stands(record, world).standing is not None
+    refused = front_refusal(record, world, stands=standing)
+    if refused is None:
+        return None
+    return Due(step="wait", why=f"{refused.why}; {refused.fix}")
+
+
+def lined(record: Record, world: World) -> Due:
+    """The merge step of `due`, or the gap and its builder's wait, as if no other task held
+    the front of the merge line."""
     why = authority(record, world)
     if why is None:
         return Due(step=STEP, why="the merge agent's read says merge", by="merger")

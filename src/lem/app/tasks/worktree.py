@@ -4,7 +4,8 @@ once in it; or its path alone. A part's base is its feature's branch (`bases.py`
 
 A worktree that is there already is taken as it is, so a run cut off after git made it makes no
 second one. A branch that is the base or a protected one is refused, and so is a new branch that
-origin has already and no task here holds: somebody's work, or a task of another machine.
+origin has already and no task here holds (somebody's work, or a task of another machine), or a
+local branch the task's record does not name (the owner's own work, `heads.cut`).
 """
 
 from functools import partial
@@ -84,7 +85,10 @@ def cut(
     """Cut the worktree at its path on its branch, from its start (`start_of`)."""
     path, branch, start = todo
     source = start_of(given, workspace, record, start)
-    return heads.cut(given, workspace.checkout, path, (branch, source))
+    recorded = record.task.branch == branch
+    return heads.cut(
+        given, workspace.checkout, path, (branch, source), recorded=recorded
+    )
 
 
 def start_of(

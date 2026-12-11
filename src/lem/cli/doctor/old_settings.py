@@ -1,10 +1,13 @@
 """The rows of settings an older Lem left: the repository's file that only onboarding imports,
-the pick by time, which the owner parked on 2026-12-03, and `branch.explainer = false`. While his
-home file still sets `on = true` under `[auto_pick]`, a row says that the pick by time is parked
-and that a question waits for his answer; with the table off, or not there, no row. While his
-local or home file still says `branch.explainer = false`, a row says that Lem ignores it, since
-every approval and every pull request gets its explainer page, and names the line that removes
-it; with no such line, no row.
+the tables `[ask]` and `[auto_pick]` of the home file
+(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 3) and `[handoff]` of the
+machine's file (`docs/plans/2026-12-10-fewer-commands-first-packet-asks.md`, task 2), which load
+and do nothing, and `branch.explainer = false`. Each such table, read in its own file, is one
+optional row, a note and never a failure: it has no effect now, the owner can remove it, and no
+other setting takes its place. With none of the tables in its file, no row. While his local or
+home file still says `branch.explainer = false`, a row says that Lem ignores it, since every
+approval and every pull request gets its explainer page, and names the line that removes it; with
+no such line, no row.
 """
 
 from typing import TYPE_CHECKING
@@ -12,15 +15,22 @@ from typing import TYPE_CHECKING
 from lem.adapters.claude_checkouts import main_checkout
 from lem.cli.doctor.row import OPTIONAL, PROJECT, Row
 from lem.kernel import paths
-from lem.settings import places
-from lem.settings.load import settings_of
+from lem.settings import files, places
+from lem.settings.load import onboarded, settings_of
 
 if TYPE_CHECKING:
     from lem.cli.doctor.look import Look
 
 NAME = "settings of Lem 0.3"
-PARKED = "pick by time"
-PARKED_LINE = "lem settings set auto_pick.on false --home"
+PARKED = "old settings tables"
+# The tables that load and do nothing, each with the file of Lem's home folder that holds it;
+# release 0.4.29 or later may drop them with their classes (`settings/shared.py:Ask`,
+# `settings/personal.py:AutoPick`, `settings/machine.py:Handoff`).
+TABLES = (
+    ("ask", places.HOME),
+    ("auto_pick", places.HOME),
+    ("handoff", places.MACHINE),
+)
 IGNORED = "branch.explainer"
 
 
@@ -48,28 +58,31 @@ def settings_rows(look: Look) -> tuple[Row, ...]:
 
 
 def parked_rows(look: Look) -> tuple[Row, ...]:
-    """The row of a home file that still turns the pick by time on; none for one that does
-    not."""
-    if not settings_of(None, look.environ).settings.auto_pick.on:
-        return ()
-    path = paths.home(look.environ) / places.HOME
-    home = places.shown(path, look.environ)
-    return (
-        Row(
-            name=PARKED,
-            need=OPTIONAL,
-            found=False,
-            detail=(
-                f"auto_pick.on = true in {home}, and the pick by time is parked: Lem takes "
-                "no option for the owner, whatever the table says"
-            ),
-            used_for=(
-                "nothing: a question that waits for the owner waits for his answer, and "
-                "the table loads for one more release only"
-            ),
-            without_it=None,
-            line=PARKED_LINE,
+    """One row for each of `TABLES` that its file holds, with the file; none for a table its
+    file does not hold, or no file."""
+    found = (parked_in(look, table, name) for table, name in TABLES)
+    return tuple(row for row in found if row is not None)
+
+
+def parked_in(look: Look, table: str, name: str) -> Row | None:
+    """The note of the table `table` when the file `name` of Lem's home folder holds it."""
+    path = paths.home(look.environ) / name
+    shown = places.shown(path, look.environ)
+    return parked_row(table, shown) if table in files.read(path, shown) else None
+
+
+def parked_row(table: str, shown: str) -> Row:
+    """The note of the table `table` in the file `shown`, as a person writes it."""
+    return Row(
+        name=f"settings table [{table}]",
+        need=OPTIONAL,
+        found=False,
+        detail=(
+            f"[{table}] in {shown} has no effect now. The owner can remove it, and no other "
+            "setting takes its place."
         ),
+        used_for="nothing: Lem loads the table and reads none of its keys",
+        without_it=None,
     )
 
 
@@ -77,7 +90,7 @@ def explainer_rows(look: Look) -> tuple[Row, ...]:
     """The row of a local or home file that still says `branch.explainer = false`; none
     without it."""
     checkout = main_checkout(look.folder)
-    if checkout is not None and not (checkout / places.TEAM).is_file():
+    if checkout is not None and not onboarded(checkout):
         checkout = None
     loaded = settings_of(checkout, look.environ)
     if loaded.settings.branch.explainer:

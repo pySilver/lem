@@ -90,10 +90,13 @@ def woken(
     return aimed(duty, slug, waking.Aim(why=why, head=head, base=base))
 
 
-def aimed(duty: Duty, slug: str, aim: waking.Aim) -> bool:
+def aimed(
+    duty: Duty, slug: str, aim: waking.Aim, *, problem: str | None = None
+) -> bool:
     """Wake the task's session for `aim`, whole with its `since`, as `woken` says: the wake
     of a record (a refusal, a proposal, a wait in the queue) names the record's moment as its
-    `since`, so that its acts are never before the record."""
+    `since`, so that its acts are never before the record. When `problem` names a board problem,
+    keep the actual refusal there until a wake succeeds."""
     why = aim.why
     key = ("wake", slug, why)
     if not duty.kept.due(key, duty.now):
@@ -102,8 +105,13 @@ def aimed(duty: Duty, slug: str, aim: waking.Aim) -> bool:
         said = waking.sent(duty.here, slug, aim, duty.now).say
     except (Refusal, Fault) as error:
         duty.kept.ended(key, duty.now, ran=False)
-        duty.say(f"lem session wake {slug} --why {why} failed: {error}")
+        if problem is None:
+            duty.say(f"lem session wake {slug} --why {why} failed: {error}")
+        else:
+            duty.show(problem, f"the board could not start {slug} because {error}")
         return False
     duty.kept.ended(key, duty.now, ran=True)
+    if problem is not None:
+        duty.kept.problems.pop(problem, None)
     duty.say(f"lem session wake {slug} --why {why}: {said}")
     return True

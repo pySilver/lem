@@ -149,9 +149,7 @@ def test_a_moved_port_and_an_opened_door_replace_the_server_and_one_serves_the_m
     assert opened["server"]["started"] is True
     assert opened["server"]["pid"] != moved["pid"]
     assert facts_of(second)["door"] is not None
-    stopped = result(lem("serve", "stop", cwd=repo, env=serving(env)))
-    assert stopped["stopped"] is True
-    assert supervisor.ended_within(WAIT)
+    assert [one.pid for one in supervisor.running()] == [opened["server"]["pid"]]
 
 
 def test_lem_board_gives_a_tasks_address_and_marks_example_tasks_for_good(

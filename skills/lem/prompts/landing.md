@@ -6,6 +6,12 @@ write is relative to the repository's root, never a path inside the worktree: th
 removed after the landing.
 `load` in `lem criteria approved SLUG` is the load the owner approved: no job here breaks it.
 
+A test that a job below writes (the repair of a failed check, the fix of a review's findings, the
+close of a gap) follows "The rules of a test" in the tester's file: `.claude/agents/lem-tester.md`
+in the main checkout when the project has its own, else `agents/lem-tester.md` in the folder that
+`lem version` prints as `root`. A test you find wrong, you leave as it is, and your reply names it
+as `disputed test: PATH NAME` with why.
+
 ## The repair of a conflict with the base
 
 The brief gives the branch to rebase onto, the rebase the step named, and the files git named as
@@ -145,9 +151,11 @@ and say in your reply which test, what it expects and why that is wrong.
   its criterion. When it passes there, the refusal names the files of the test lines that the
   branch changed and laid over the base commit: a file among them that carries the change and not
   the test comes off its line, and a test that lives in a file with the change goes into a file of
-  its own. Otherwise write the test that fails without the change. Name it under the criterion in
-  the plan, or in `criteria.md` in the task directory on the fast track, with the files of the test
-  only. The next checks take the new test line into the record themselves.
+  its own. Otherwise write the test that fails without the change, when rule 2 of "The rules of a
+  test" in the tester's file gives the criterion one. Name it under the criterion in the plan, or
+  in `criteria.md` in the task directory on the fast track, with the files of the test only. When
+  that rule gives it none, delete the test and put `- no test: REASON` in the place of its line.
+  The next checks take the new line into the record themselves.
 - *A criterion's words* that are not the approved ones (`criteria-differ`). Put each back, word for
   word, to the text that `lem --repo WORKTREE decisions changes SLUG` gives, in the plan or in
   `criteria.md`, and change no other line. A criterion that must say something else is the
@@ -162,14 +170,21 @@ The brief gives the review's file (`reviews/review-N.md` in the task directory) 
 plan. Each finding there was confirmed against the code, and each must-fix names the input that
 fails, the criterion it breaks or the topic it reaches.
 
-1. For each must-fix: write the test that fails on that input, then the fix. A must-fix you
+1. For each must-fix: write the test that fails on that input when rule 2 of "The rules of a
+   test" in the tester's file gives it one, then the fix. A must-fix you
    find to be wrong, you do not fix and do not drop: say why, with the lines that show it.
    A must-fix that names a lowered bar (a comment that tells a checker to skip a line, a skipped
    or deleted test, a weaker assertion) has no failing input: take the mark out and fix what it
    hid. Only when the mark is right do you keep it, with the reason for that file in the plan
    under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line or,
    for a deleted file, in the commit's message; the next review judges that reason.
-2. A should that is cheap you fix too; the others you leave, and say which.
+2. A should that is cheap you fix too; the others you leave, and say which. Each should titled
+   "a test out of reach:" you fix by deleting only the test it names, or only the check inside a
+   case and that criterion's test line, with each import, helper or local that only they used,
+   and a class or an `if` that is empty without them, and you put `- no test: REASON` in the
+   place of each test line you took, in one commit that changes nothing else. When the review left no must-fix, that
+   commit is all you do: the review that named the tests covers it, and a commit with any other
+   line needs a round of its own.
 3. Of what the file lists under "Outside this change", the brief names the entries the review
    marked cheap, each by its number (`r1.3`), its place and its title. You fix each of them, each
    in a commit of its own: by rule 6 of your standing rules you are the agent at work on the
@@ -179,7 +194,8 @@ fails, the criterion it breaks or the topic it reaches.
    after the review, by the review's call, or `worth: later` where Jev read one the review called
    under the bar as over it, and the pull request names under "Seen, not filed" each
    one that an open item holds. An item of the backlog folder you leave as it is.
-4. Change nothing else. The next round reviews what you changed, and it is the last one.
+4. Change nothing else. The next round reviews what you changed, and it is the last one; a
+   trim alone (step 2) gets none.
 5. Hold your own lines to the list of "The polish pass" above, items 1 to 4: the polish pass ran
    before the review, and no second one follows your fix. Before you commit, read your diff for
    a comment it made false, a leftover, a name that says another thing, and a document it made
@@ -197,7 +213,8 @@ agent from its merge. A task gets one such job: a second gap goes to the owner.
 
 1. Read the review, the plan or the criterion the gap names, and the code it names. Do what the
    sentence asks and nothing else: the test it says is missing, the assertion a test leaves out,
-   the plain fix of a defect, each with the test that holds it.
+   the plain fix of a defect, each with the test that holds it where rule 2 of "The rules of a
+   test" in the tester's file gives one.
 2. When the gap asks for a choice that is not yours (a criterion that would change, a look that
    only the owner can give), change nothing: stop, and say why. The owner then reads the review.
 3. Run the tests of the files you touched, and commit on the task's branch, in the project's form

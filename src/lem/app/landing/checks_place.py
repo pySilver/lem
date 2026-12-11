@@ -6,8 +6,9 @@ test run's.
 
 A place is a file of Lem's home folder, `places/N.lock` for a landing and `places/test/N.lock`
 for a test run, held with `flock` by the one `lem` process that took it, which writes its
-process id into the file. That process waits for its command and ends the command's process
-group, as Lem ends a check's group, before it gives the place back; the system frees the place
+process id into the file. That process waits for its command, up to the time limit of a test
+run that an agent started (`checks_group.LIMIT`), and ends the command's process group, as Lem
+ends a check's group, before it gives the place back; the system frees the place
 when that process ends, however it ends. No descriptor goes to the commands, so a server a test
 leaves running holds no place. A process the run started and a kill left behind runs on with the
 place free: the smaller failure of the two. The release before reads `places/*.lock` only, so

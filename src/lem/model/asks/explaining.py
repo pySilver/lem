@@ -8,14 +8,16 @@ the page's absolute path, and an ask of the Inbox attaches the page. The check i
 write that decides the ask's place (`placed.py`; for the ask of a change of a criterion, whose
 place his help decides, before its file is stored, `app/asks/change_ask.py`): a page placed in
 the session or the Inbox with no explainer is refused, and so is any ask that names a page whose
-file is not there. An ask Lem takes for the owner reaches nobody and is not checked. A line, one
-bare yes or no or one question for his words, needs no explainer. Lem's question after his No on
+file is not there. A task that runs without the owner puts no ordinary ask, and its
+refusal comes before this check (`place.placed`). A line, one bare yes or no or one question for
+his words, needs no explainer. Lem's question after his No on
 a change carries the explainer of the change's ask, with its line and its attachment
 (`change_follow.py`): it is written in the write of his answer, where no session makes a page.
 
 The link is chosen before that write, from the place the task stands in then (decision 19 of the
-plan): the board's local address for a page over the session at the Mac, its tailnet address for
-a message of the Inbox, which he reads on his phone, and the path alone when there is no such
+plan): the board's local address for the criteria's page over the session at the Mac, its
+tailnet address for a message of the Inbox, a talk's page too, which he may read on his phone,
+and the path alone when there is no such
 address (no board that runs, or its door closed for the Inbox); the attachment carries the page.
 """
 

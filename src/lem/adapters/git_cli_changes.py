@@ -1,7 +1,8 @@
 """The facts of paths of the `Git` port through real git (`GitChanges`): the paths a range
-changed, those it deleted or moved, and the lines of its hunks in one path, the commits a base
-holds already by their patch and the commits of a tip after an earlier one (`GitPatches`), a
-merge commit's diff against git's own merge of its parents, and the tip of every local branch.
+changed, those it deleted or moved, the lines of its hunks in one path and its whole diff, the
+commits a base holds already by their patch and the commits of a tip after an earlier one
+(`GitPatches`), a merge commit's diff against git's own merge of its parents, and the tip of
+every local branch.
 Paths keep the names git wrote (`-z`), so they can name a file again."""
 
 import os
@@ -23,16 +24,11 @@ if TYPE_CHECKING:
 # A hunk's header in a diff: the older side's first line and count (1 when git leaves it out),
 # the newer side's, and the line git names after the second `@@`, if any.
 HUNK = re.compile(rb"^@@ -(\d+)(?:,(\d+))? \+\d+(?:,\d+)? @@(?: (.*))?$")
-# A diff whose lines are the file's own: no context, no rename folded, no color, no external
-# diff and no text conversion, which would number another text than the file's.
-BARE_DIFF = (
-    "diff",
-    "-U0",
-    "--no-renames",
-    "--no-color",
-    "--no-ext-diff",
-    "--no-textconv",
-)
+# A diff of the files' own text: no color, no external diff and no text conversion, which would
+# show and number another text than the file's.
+PATCH = ("diff", "--no-color", "--no-ext-diff", "--no-textconv")
+# A diff whose lines are the file's own, with no context and no rename folded.
+BARE_DIFF = (*PATCH, "-U0", "--no-renames")
 
 # The rows of a range's deleted and moved paths, a move paired by git's rename detection.
 GONE = ("diff", "--name-status", "-M", "--diff-filter=DR", "-z")
@@ -88,6 +84,9 @@ class Changes(Patches):
         named = (*BARE_DIFF, since, until, "--", f":(literal){path}")
         found = self.output(where, *named).split(b"\n")
         return tuple(hunk_of(match) for match in map(HUNK.match, found) if match)
+
+    def patch(self, where: Path, since: str, until: str) -> str:
+        return self.output(where, *PATCH, since, until).decode(errors="replace")
 
     def remerge(self, where: Path, commit: str) -> str:
         shown = ("show", "--remerge-diff", "--format=", "--no-color", "--no-ext-diff")

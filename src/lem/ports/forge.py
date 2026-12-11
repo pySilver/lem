@@ -3,7 +3,9 @@
 `merge` pins only the head: a retarget after the read is a race no client can close, so the
 caller checks the destination `pull` reports after every merge (`landing.md` H 2). An update with
 no title changes the body alone, so that a title the owner gave on the forge stays, and gives
-the pull request as the forge holds it after the edit. `at_call` runs once, after every read the
+the pull request as the forge holds it after the edit. A create or an update gives the pull
+request each label of `labels`, which the forge makes on the repository first, its color and
+description set again, and an update removes no label. `at_call` runs once, after every read the
 merge needs and right before the request that merges, so that what it records (the count of the
 merge line) stands for a request that went. A ref is deleted by its full name, only
 at the commit named. A comment of a pull request's conversation goes with one picture attached,
@@ -17,6 +19,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from pathlib import Path
 
+    from lem.model.landing.autonomous import Label
     from lem.ports.forge_comment import Comment
     from lem.ports.forge_facts import (
         MergeMethod,
@@ -33,8 +36,23 @@ class ForgePulls(Protocol):
 
     def repo(self) -> Repo: ...
     def find_pulls(self, head: str, base: str | None) -> tuple[Pull, ...]: ...
-    def open_pull(self, head: str, base: str, title: str, body: str) -> Pull: ...
-    def update_pull(self, number: int, title: str | None, body: str) -> Pull: ...
+    def open_pull(
+        self,
+        head: str,
+        base: str,
+        title: str,
+        body: str,
+        *,
+        labels: tuple[Label, ...] = (),
+    ) -> Pull: ...
+    def update_pull(
+        self,
+        number: int,
+        title: str | None,
+        body: str,
+        *,
+        labels: tuple[Label, ...] = (),
+    ) -> Pull: ...
     def pull(self, number: int) -> Pull: ...
     def merge(
         self,

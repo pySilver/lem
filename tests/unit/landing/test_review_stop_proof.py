@@ -11,6 +11,7 @@ from msgspec.structs import replace
 
 from lem.app.landing import review_changes
 from lem.model.landing import phases
+from lem.model.landing.careful import Edits
 from lem.records.holds import Blocked
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Reviewed
@@ -36,7 +37,7 @@ def test_the_third_round_after_a_start_over_stops_the_landing() -> None:
     before = task(**{**PREPARED, "archived": archived, "reviews": ()})
     assert before.task.hold is None
     third = reviewed(1, 3, 2)
-    after = review_changes.recorded(before, review=third)
+    after = review_changes.recorded(before, review=third, world=world(), edits=Edits())
     assert (after.landing or Landing()).reviews == (third,)
     hold = after.task.hold
     assert isinstance(hold, Blocked)
@@ -68,9 +69,13 @@ def test_a_clean_round_ends_the_run_across_a_start_over() -> None:
 def test_a_silent_attempt_neither_counts_nor_ends_the_run() -> None:
     reviews = (reviewed(1, 1, 3), reviewed(2, 2, 2))
     before = task(**{**PREPARED, "reviews": reviews})
-    silent = review_changes.recorded(before, review=reviewed(3, 3, None))
+    silent = review_changes.recorded(
+        before, review=reviewed(3, 3, None), world=world(), edits=Edits()
+    )
     assert silent.task.hold is None
-    after = review_changes.recorded(silent, review=reviewed(4, 4, 1))
+    after = review_changes.recorded(
+        silent, review=reviewed(4, 4, 1), world=world(), edits=Edits()
+    )
     hold = after.task.hold
     assert isinstance(hold, Blocked)
     assert hold.why == (

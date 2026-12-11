@@ -11,7 +11,7 @@ from lem.records.approvals import Approval, PersonaRead, Rewrite, Size
 from lem.records.base import Frozen, Moment
 from lem.records.criterion import Criterion
 from lem.records.grilling import Grilling
-from lem.records.red import Red
+from lem.records.red import Failed, Red
 
 
 class Pair(Frozen, frozen=True, kw_only=True):
@@ -49,10 +49,12 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     the change works, the approvals and the newest wait for one, the persona reads, the skip of
     a read, when it was written and which approval of the owner made it count, the change that
     waits and the moment of each change from his notes, the newest run that the tests pass on
-    the branch and fail on the base, and the newest grilling of the criteria against the code
-    before his yes (none when no agent grilled them: the fast track, a task of the night,
-    criteria a lead wrote, or no seat that starts on the machine); and each persona's rewrite
-    taken before his first yes, in their order, none in a record of the release before."""
+    the branch and fail on the base, the newest such run that did not hold (`failed`, a key the
+    release before reads past; none in a record of that release), and the newest grilling of
+    the criteria against the code before his yes (none when no agent grilled them: the fast
+    track, a task of the night, criteria a lead wrote, or no seat that starts on the machine);
+    and each persona's rewrite taken before his first yes, in their order, none in a record of
+    the release before."""
 
     size: Size | None = None
     why: str | None = None
@@ -68,5 +70,6 @@ class Criteria(Frozen, frozen=True, kw_only=True):
     change: Change | None = None
     changed: tuple[Moment, ...] = ()
     red: Red | None = None
+    failed: Failed | None = None
     grilling: Grilling | None = None
     rewrites: tuple[Rewrite, ...] = ()

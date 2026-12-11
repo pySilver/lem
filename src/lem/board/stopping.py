@@ -1,8 +1,10 @@
-"""`lem serve stop`: the end of the board server of this install and home folder.
+"""The end of the board server of this install and home folder, for `lem uninstall` (`stop`)
+and `lem serve restart` (`stop_held`).
 
 It reads first its port and who serves there; a server of another install, or none, changes
-nothing. Only then it takes the serve lock, reads the port again under it, and sends the stop on
-the connection that asked who serves.
+nothing, and `left` names that server's process and install, which the owner ends with `kill`.
+Only then it takes the serve lock, reads the port again under it, and sends the stop on the
+connection that asked who serves.
 """
 
 import os

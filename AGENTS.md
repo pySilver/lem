@@ -46,11 +46,14 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
   him, the waits, the agents it starts) as well as by what it guards.
 - **Lem's own tasks take the same landing steps as any other project's tasks.** The landing
   runs the checks in the task's worktree.
-- **Documentation describes the current state.** No changelog paragraphs, no "previously". The
-  pages of `docs/` are the one source of the docs, in ASD-STE100, each with one job and an aim of
-  under 800 words; the landing page and `README.md` hold only what a visitor needs before them.
-  A chart writes each node's and each edge's text in double quotes, and is drawn once on the built
-  site before it is committed.
+- **Documentation describes the current state.** No changelog paragraphs, no "previously". Lem's
+  docs pages are the pages of `docs/` that the site builds (not `docs/plans/`, `docs/backlog/`,
+  `docs/rulings/` or `docs/free-hour.md`), `README.md` and `landing/`. The pages of `docs/` are
+  the one source of the docs, in ASD-STE100, each with one job and an aim of under 800 words; the
+  landing page and `README.md` hold only what a visitor needs before them. A chart writes each
+  node's and each edge's text in double quotes, and is drawn once on the built site before it is
+  committed. A page that changes is looked at on the built site at the phone widths 375, 390 and
+  430, at a tablet's width and at a desktop's.
 - **A maintainer's session with nobody at the terminal reads `docs/free-hour.md` first.** It changes
   no file that git tracks, makes no branch and no worktree, and never pushes ("A release"); a task's
   own session is not one. The scheduled `/lem night` of this repository takes its free hour as a
@@ -146,6 +149,10 @@ and what a run counts. A landing runs the six fast levels, then the task's own c
 journeys and browser, those its diff changes or adds. It stops at the first failed level.
 Journeys and browser run whole in the full level each night on `main` and before a release.
 A level that reaches its 30-minute time limit fails. The test entry does not enforce that limit.
+Each level's line ends with its time against its budget (`in 41 s, budget 60 s`, and `over its
+budget` past it), and the last line of a full run or a landing names each level over its budget:
+a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each level's time in
+one timed full run times 1.5, a guess; the release level has none.
 
 The loop: the unit level of the files a change touches after each edit; the levels of the folders
 it touches once at its end; `--level landing` once before `main` moves, which the landing's check
@@ -156,11 +163,9 @@ gates, the guard tests that `docs/rulings/history.md` names with the files they 
 model and histories levels. The task new-suite-from-the-merged-list writes the new suite area by
 area from `.claude/reviews/2026-12-08/minimal-suite/merged-list.md`; an old case is read at
 2b0b24b0c, the commit before the deletion. A new test proves one criterion at the cheapest level
-that can show its failure: a criterion about a rule of `tests/levels.py` gets a unit case of that
-rule, or an edit of the unit case that holds it already, and no new journey; a new journey or
-browser case is only for an effect no faster level can show; one case proves two criteria only
-when the review names the check of each and shows that each fails on the code before the change;
-and the review flags a new case that repeats a check a faster case already makes.
+that can show its failure: a new journey or browser case is only for an effect no faster level
+can show; one case proves two criteria only when the review names the check of each and shows
+that each fails on the code before the change; and the review flags a new case that repeats a check a faster case already makes.
 Run one journey for the path. Test its other inputs at a lower level.
 A rule that takes facts and returns a result is a unit
 case, a call of its function; a fact only git can show is a contract or journey case, in a
@@ -168,8 +173,20 @@ throwaway repository. A check that makes a dated name or reads the time keeps th
 checks that value. Never make a timing assertion depend on a step that finishes in less than
 one second.
 
-A change to the app comes with its test. A change to a stage file has no test: its test is a real
-task, so say in the commit which task showed the need.
+A browser case covers one of the board's ten main screens, a fixed set: the workspaces index; the
+board with its columns; the waits, backlog, activity and done views; and the task panel's
+overview, criteria, checks with timeline, and artifacts tabs. A change of the board edits the case
+of the screen it touches, and adds a browser case only when it adds a main screen. The list of
+guards is the first part of `docs/rulings/history.md`, "Held by a test or by the code": a guard
+named there goes only when its replacement guards the same rule, and the commit that removes it
+names the replacement on its line, or `tests/unit/guides/test_rulings.py` fails.
+
+A change gets a test only for a break worth catching: a criterion whose change reaches a topic of
+`flow.topics` in `.lem/settings.toml`, or Lem's compatibility rule, the two-release rule of "Rules
+for a change here" (an older release still reads what a new one writes). Each other criterion says
+`- no test: REASON`; rule 2 of "The rules of a test" in `agents/lem-tester.md` holds the rule. A
+change to a stage file has no test: its test is a real task, so say in the commit which task
+showed the need.
 
 To run a clone of Lem in one session, load its folder as the plugin
 (Claude Code 2.1.325, 2026-11-17: the session listed every `lem:` skill and `lem:lem-builder`):
@@ -207,8 +224,8 @@ Each was copied from where it worked and changed only as far as the new layout n
 still names Claude Code's tools. Bring one under the capability rule when a second agent has to run
 it, not before.
 
-The set is deliberately small. A tool with its own life (revmux, agterm, the mailbox chat, agdoc,
-the backlog recipe, cronn, plannotator-tui, Plannotator, Codex) is checked for by
-`lem doctor` and never copied in. The backlog's item format is the recipe's, and Lem's builders read
+The set is deliberately small. A tool with its own life (revmux, agterm, the mailbox chat, the
+backlog recipe, cronn, plannotator-tui, Plannotator, Codex) is checked for by `lem doctor` and
+never copied in. The backlog's item format is the recipe's, and Lem's builders read
 it in rule 6 of `agents/lem-builder.md`; no builder loads the recipe's skill, which is the owner's
 own tool.

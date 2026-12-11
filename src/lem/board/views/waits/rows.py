@@ -5,8 +5,10 @@ facts, and where he answers.
 On a page of this Mac a click on the verb goes to the task's session, opened first when none
 carries it; through the tailnet door only the row of a session the task lacks opens one, at the
 Mac. A row links the task's thread in the Inbox only when the server's record holds a message of
-that row (`ways.inbox_link`): a talk's wait, whose question has its one place in the task's
-session, makes no message (`addons/inbox/source.py`, `shaped`), so its row links no thread.
+that row, or the Inbox received an ask of the task whose questions wait there (`ways.inbox_link`):
+a talk's wait, whose question has its one place in the task's session, makes no message
+(`addons/inbox/source.py`, `shaped`), so its row links no thread until a move carries its
+questions to the Inbox while the owner is away from the Mac (`model/asks/moved.py`).
 """
 
 from typing import TYPE_CHECKING

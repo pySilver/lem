@@ -2,31 +2,37 @@
 record, and put in its one place (`docs/plans/2026-12-05-one-question-one-place.md`, "How it
 works"; `model/asks/place.py`).
 
-The file's Markdown is checked first (`checked.py`), and its kind told from its parts. In a talk
-the ask waits in the task's session alone: it is recorded with its place, nothing sends it, and
-no Inbox need run; the session says a line's question in the terminal, or opens its page with
-`lem ask page`. Every other ask goes to the task's thread in the owner's Inbox only, sent as the
-session that runs it: the Inbox must run, the ask, its stored file and its idempotency key go on
-record before the send, and the receipt after it, so an ask whose send did not happen is sent by
-the next `lem ask show`; the session says one line with the questions, the thread's link and that
-the owner may type his answer there. The sender is the session that runs the command, with its
-Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compares with the live
-session's.
+The file's Markdown is checked first (`checked.py`), and its kind told from its parts. In a talk a
+line waits in the task's session alone: it is recorded with its place, nothing sends it, and no
+Inbox need run; the session says its question in the terminal. A page of a talk goes to the task's
+thread in the owner's Inbox, as below, marked as a talk's page (`Ask.at_mac`): the session says one
+line with the thread's link and `lem ask page SLUG ID`, which shows that thread over the session,
+and none of its questions, which he reads there; with no Inbox that runs, the put refuses it with
+the words that start the Inbox (`inbox.running`). While the owner is away from the Mac, a move
+carries its open questions to his Inbox in a moved ask
+of their own (`model/asks/moved.py`), and while that one waits there the talk puts no new ask
+(`model/asks/moved_line.py`, `moved-waits`). Every other ask goes to the task's thread in the
+owner's Inbox only, sent as the session that runs it: the Inbox must run, the ask, its stored file
+and its idempotency key go on record before the send, and the receipt after it, so an ask whose send
+did not happen is sent by the next `lem ask show`; the session says one line with the questions, the
+thread's link and that the owner may type his answer there. The sender is the session that runs the
+command, with its Claude Code id (`CLAUDE_CODE_SESSION_ID` of its shell), which the server compares
+with the live session's.
 
-The place is read again in the write that records the ask (`recorded.py`). In a task that goes
-alone now, by the owner's word on it or his "busy", the checked ask is not sent and not recorded:
-each question takes its recommended option as a decision of Lem's (`put_alone.py`), and the Inbox
-need not run; when the task went alone after that first check, the write records the ask already
-taken.
+The place is read again in the write that records the ask (`recorded.py`). A task that runs
+without the owner, a night's too (`model/owner/alone.py`, `unasked`), asks him nothing until its
+pull request: the place refuses the ask before its check, with nothing sent or written and no
+Inbox that must run, and refuses it again in the write
+(`docs/plans/2026-12-07-one-contract-autonomous-from-the-start.md`, task 5).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import checked, put_alone, put_taken, recorded, send
+from lem.app.asks import checked, recorded, send
 from lem.app.asks import inbox as inboxes
-from lem.app.tasks import alone_read, release
+from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import made, place
+from lem.model.asks import kind, made, place
 from lem.records.asks import Kind
 from lem.records.base import Frozen
 from lem.store import places
@@ -38,8 +44,15 @@ if TYPE_CHECKING:
     from lem.records.asks import Ask
 
 
-# What the session says of an ask of a talk that opens a page over it.
+# What the session says of a page that waits in the session (the criteria's of a talk, or the
+# ask of a change after his typed help): where its page opens.
 PAGE = "A page over the session: lem ask page {0} {1}"
+# What the session says of a talk's page: the thread's link, and the command that shows that
+# thread over the session.
+AT_MAC = (
+    "The questions wait in the task's Inbox thread ({2}); show it over the session: "
+    "lem ask page {0} {1}"
+)
 
 
 class Put(Frozen, frozen=True, kw_only=True):
@@ -65,33 +78,32 @@ def questions_of(ask: Ask) -> str:
 
 
 def said(slug: str, ask: Ask) -> str:
-    """The line the session says in the terminal: in a talk, a line's question, or where its
-    page opens; in the Inbox, the questions, the thread's link, and that the owner may type his
-    answer here."""
+    """The line the session says in the terminal: in the session, a line's question, or where
+    its page opens (the criteria's page); for a talk's page in the Inbox, the thread's link and
+    the command that shows it over the session, and none of its questions; for every other ask,
+    the questions, the thread's link, and that the owner may type his answer here."""
     if ask.place == place.IN_SESSION:
         if ask.kind == "line":
             return ask.questions[0].prompt
         return PAGE.format(slug, ask.id)
     link = ask.receipt.url if ask.receipt else ""
+    if ask.at_mac:
+        return AT_MAC.format(slug, ask.id, link)
     asked = questions_of(ask)
     return f"{asked} Answer in the Inbox ({link}), or type your answer here."
 
 
-def put(
-    folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox
-) -> Put | put_alone.Took:
+def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     """Check the ask, write it in its place, and send it as the session when its place is the
-    Inbox, which must run then, before anything is written. In a task that goes alone, take its
-    questions for the owner instead."""
+    Inbox, which must run then, before anything is written; refused in a task that runs without
+    the owner, a night's too, which asks him nothing."""
     workspace = places.workspace(folder)
     text = checked.text_of(asked.path)
     record = release.checked(workspace.state, slug)
+    talk = place.talk_asked(record.task)
     parsed = checked.checked(record, asked.path, text, asked.replaces)
-    busy = alone_read.word()
-    if alone_read.takes_options(record.task, busy):
-        return put_alone.took(workspace, slug, parsed, busy)
-    if place.placed(record.task, busy) == "inbox":
-        inboxes.running(inbox)
+    if place.ask_place_of(talk=talk, kind=kind.kind_of(parsed)) == place.IN_INBOX:
+        inboxes.running(inbox, talk=talk)
     return put_in_place(workspace, slug, asked, text, inbox)
 
 
@@ -101,13 +113,11 @@ def put_in_place(
     asked: recorded.Asked,
     text: str,
     inbox: Inbox,
-) -> Put | put_alone.Took:
+) -> Put:
     """Write the checked ask `text` in its place, which its write reads, and send it to the
     Inbox `inbox` as the session when that is its place; what the command says of it."""
     where = (workspace.state, slug)
     done = recorded.written(*where, asked, text)
-    if done.taken:
-        return put_taken.took(workspace, slug, done)
     if done.ask.place == place.IN_SESSION:
         return put_of(where, done.ask)
     sender = made.sender_of(asked.claude)

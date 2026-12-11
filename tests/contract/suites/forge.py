@@ -13,6 +13,7 @@ from typing import TYPE_CHECKING, Protocol
 
 import pytest
 
+from lem.model.landing.autonomous import LABEL
 from lem.ports.forge_facts import MergeDenied, MergeDone, MergeOutcome, MergeText
 
 if TYPE_CHECKING:
@@ -96,6 +97,28 @@ class ForgeContract:
         assert (alone.title, alone.body) == ("Fixed", "the body alone")
         with pytest.raises(Exception, match="already exists"):
             world.forge.open_pull("fix-the-login", "main", "Again", "body")
+
+    def test_a_label_given_at_the_open_or_an_edit_is_reported_and_none_is_removed(
+        self, tmp_path: Path
+    ) -> None:
+        world = self.world(tmp_path)
+        world.push("fix-the-login", {"a.txt": b"a\n"})
+        world.push("docs/other", {"o.txt": b"o\n"})
+        labelled = world.forge.open_pull(
+            "fix-the-login", "main", "Fix", "body", labels=(LABEL,)
+        )
+        assert labelled.labels == ("autonomous",)
+        assert world.forge.pull(labelled.number).labels == ("autonomous",)
+        (found,) = world.forge.find_pulls("fix-the-login", "main")
+        assert found.labels == ("autonomous",)
+        again = world.forge.update_pull(labelled.number, None, "body", labels=(LABEL,))
+        assert again.labels == ("autonomous",)
+        kept = world.forge.update_pull(labelled.number, "Fixed", "the body alone")
+        assert kept.labels == ("autonomous",)
+        plain = world.forge.open_pull("docs/other", "main", "Other", "body")
+        assert plain.labels == ()
+        edited = world.forge.update_pull(plain.number, None, "body", labels=(LABEL,))
+        assert edited.labels == ("autonomous",)
 
     def test_a_merge_with_a_head_that_moved_is_refused_and_merges_nothing(
         self, tmp_path: Path

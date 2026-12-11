@@ -75,5 +75,5 @@ def taken_out(path: Path, rules: Rules, report: Report) -> None:
         if isinstance(permissions, dict):
             permissions["allow"] = left
         body = msgspec.json.format(msgspec.json.encode(settings), indent=2)
-        files.write_whole(path.resolve(), b"%b\n" % body)
+        files.write_whole(path, b"%b\n" % body)
         report.gone(f"Lem's allow rules in {path}")

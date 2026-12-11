@@ -3,7 +3,8 @@
     lem seat show SLUG ROLE
 
 The fallback while it stands in for the task, else the seat the settings name, with where it
-comes from (`app/sessions/seats.py`).
+comes from (`app/sessions/seats.py`). The brainstorm's seat comes with its `fallback`, the seat
+that opens the brainstorm when its own gives an error, or null when none may.
 """
 
 from typing import Literal
@@ -15,7 +16,7 @@ from lem.app.sessions import here, seating, seats
 from lem.cli import place
 from lem.cli.words import choice
 
-type Role = Literal["reviewer", "planner", "merger", "session"]
+type Role = Literal["reviewer", "planner", "merger", "session", "brainstorm"]
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -26,8 +27,11 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> seating.Shown:
-    """The seat in use for the task's role."""
-    return seats.shown(here.bound(place.folder()), call.slug, call.role)
+    """The seat in use for the task's role; the brainstorm's with its fallback."""
+    bound = here.bound(place.folder())
+    if call.role == "brainstorm":
+        return seats.brainstorm_seat(bound, call.slug)
+    return seats.shown(bound, call.slug, call.role)
 
 
 COMMAND = click.Command(

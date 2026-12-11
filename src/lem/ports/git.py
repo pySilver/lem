@@ -2,15 +2,17 @@
 
 Every path is a checkout or a worktree on disk; every commit is a full sha. A fact never
 changes the repository. An act that git refuses (a conflict, a hook, a lease) gives its typed
-refusal; one that could not run raises `Unanswered`. The port is seven parts of seven methods or
+refusal; one that could not run raises `Unanswered`. The port is eight parts of seven methods or
 fewer, joined in `GitFacts`, `GitActs` and `Git`; the paths of a commit and a range and the
 commits of a tip by their patch (`ports/git_changes.py`) are two parts of `GitHistory`, and the
-go-on of a stopped rebase (`ports/git_resolve.py`) a part of `GitRewrite`.
+go-on of a stopped rebase (`ports/git_resolve.py`) a part of `GitRewrite`, and the facts of the
+refs that the reader of the team's file asks (`ports/git_refs.py`) a part of `GitPlaces`.
 """
 
 from typing import TYPE_CHECKING, Protocol
 
 from lem.ports.git_changes import GitChanges
+from lem.ports.git_refs import GitRefs
 from lem.ports.git_resolve import GitResolve
 
 if TYPE_CHECKING:
@@ -34,13 +36,13 @@ class GitHistory(GitChanges, Protocol):
     def merge_tree(self, where: Path, base: str, tip: str) -> Sha | Conflict: ...
 
 
-class GitPlaces(Protocol):
+class GitPlaces(GitRefs, Protocol):
     """Facts of the checkouts: the branch one is on, its cleanness (with its untracked files,
     or of what git tracks only) and its rebase, a file at a commit, the remote's branch as last
     fetched, and origin's address as the checkout's own configuration names it.
 
-    `show` gives None only when the rev names no object or its commit holds no such path; a
-    commit or a file that git cannot read raises `Unanswered`, so that no other text stands in
+    `show` gives None only when the rev names nothing or its tree holds no such path; a commit,
+    a tree or a file that git cannot read raises `Unanswered`, so that no other text stands in
     for a file that is there."""
 
     def branch_of(self, where: Path) -> str | None: ...
@@ -80,15 +82,16 @@ class GitRewrite(GitResolve, Protocol):
 
 
 class GitBranches(Protocol):
-    """The acts on worktrees and branches: add and remove a worktree, add a branch with no
-    worktree, move a worktree's branch back to a commit and delete a branch, each only at the
-    commit named, and fast-forward a checkout; and the worktree git still registers for a task
-    (at its path, or any, the main checkout too, that holds its branch), which the cleanup reads
-    before it deletes anything."""
+    """The acts on worktrees and branches: add and remove a worktree (with a `start`, on a new
+    branch cut from it, refused when the branch is there; with None, on the branch as it is),
+    add a branch with no worktree, move a worktree's branch back to a commit and delete a
+    branch, each only at the commit named, and fast-forward a checkout; and the worktree git
+    still registers for a task (at its path, or any, the main checkout too, that holds its
+    branch), which the cleanup reads before it deletes anything."""
 
     def worktree_add(
-        self, checkout: Path, path: Path, branch: str, start: str
-    ) -> None: ...
+        self, checkout: Path, path: Path, branch: str, start: str | None
+    ) -> GitRefused | None: ...
     def worktree_remove(self, checkout: Path, path: Path) -> None: ...
     def branch_add(
         self, checkout: Path, branch: str, start: str

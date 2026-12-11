@@ -1,19 +1,25 @@
 """What a task waits for, in words (`board_model.waits_for` on `main`): each thing the owner
-does in it with where he answers, else what its landing waits for, else the task it starts
-after; the header's fact "Waits for" and its key line say it."""
+does in it with where he answers, else what its landing waits for, else, for a queued task,
+the task it starts after, or, once its dependencies allow its session to open, the runs that
+wait on the Mac, since the board's server gives it its turn only when no
+checks or test runs wait in the load line and it has no hold (`board/duties/queue.py`); the cause
+when the server fails to give its turn; nothing once its session starts it. The header's fact
+"Waits for" and its key line say it."""
 
 from typing import TYPE_CHECKING, NamedTuple
 
+from lem.app.owner import sessions
 from lem.board.inputs.names import title_of
 from lem.board.views import telling, words
 from lem.board.views.panel import pulls
 from lem.board.views.panel.answer import answer, dropped_before
 from lem.board.views.panel.common import closed, pull_of
+from lem.board.views.panel.opening import after_ready
 from lem.board.views.where import recovery, where
 from lem.model.owner import verbs
 
 if TYPE_CHECKING:
-    from lem.board.views.world import Seen
+    from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
 
 
@@ -25,9 +31,14 @@ class Waiting(NamedTuple):
     where: str | None = None
 
 
-def waits_for(seen: Seen, rows: Rows) -> Waiting | None:
-    """What the task of `seen` waits for, with the rows of what waits for the owner of it;
-    None when it waits for nothing."""
+# What a queued task with no hold waits for once its dependencies allow its session to open
+# (`board/duties/queue.py`).
+RUNS_WAIT = "It starts when no checks or test runs wait on this Mac"
+
+
+def waits_for(world: World, seen: Seen, rows: Rows) -> Waiting | None:
+    """What the task of `seen` in `world` waits for, with the rows of what waits for the
+    owner of it; None when it waits for nothing."""
     record = seen.record
     if rows:
         return Waiting(
@@ -37,12 +48,24 @@ def waits_for(seen: Seen, rows: Rows) -> Waiting | None:
     if landing is not None:
         return Waiting(text=landing, yours=False)
     task = record.task
-    if task.status == "queued" and task.after:
-        named = title_of(task.after[0])
-        return Waiting(
-            text=words.capital(f"it starts after “{named}” ends"), yours=False
+    # A queued task whose turn the server gave waits for nothing: it stays queued until its
+    # session moves it.
+    if (
+        task.status != "queued"
+        or not task.after
+        or sessions.turned_of(record, seen.acts)
+    ):
+        return None
+    if after_ready(world, seen):
+        # The server gives no turn to a task with a hold, so its park or block says it.
+        line = world.queue_failures.get(task.slug, RUNS_WAIT)
+        return (
+            Waiting(text=words.capital(line), yours=False)
+            if task.hold is None
+            else None
         )
-    return None
+    named = title_of(task.after[0])
+    return Waiting(text=words.capital(f"it starts after “{named}” ends"), yours=False)
 
 
 def verbs_of(seen: Seen, rows: Rows) -> str:
@@ -80,4 +103,4 @@ def answered(seen: Seen, rows: Rows) -> str:
 
 def elsewhere(seen: Seen, rows: Rows) -> str:
     """Where he answers his rows but a session's: where the task says."""
-    return answer(seen.record.task, dropped_before(rows), busy=seen.busy)
+    return answer(seen.record.task, dropped_before(rows))

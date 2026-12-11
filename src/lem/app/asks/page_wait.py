@@ -5,9 +5,12 @@ Mac"; decision 5 of the plan's ladder):
 - Plannotator's own end: the owner answered, approved, sent his notes or closed the page inside
   it, and its program printed its decision line.
 - Lem's stop: his answer typed in the terminal (or, for an ask of Lem 0.4.23, sent from the
-  Inbox), a withdrawal, or "go alone" or "busy" wrote the page's end as `stopped` before it
-  stopped the program, which then ends with no decision; the page is read as stopped, with no
-  read of a decision and no fault, and `lem ask page` reports the cause (`page.py`).
+  Inbox), or a withdrawal, wrote the page's end as `stopped` before it stopped the program, which
+  then ends with no decision; the page is read as stopped, with no read of a decision and no
+  fault, and `lem ask page` reports the cause (`page.py`). But a page that a move of its questions
+  to the Inbox stopped, after its program printed his decision, is read by that decision: his
+  answer came first, and `lem ask took` writes it on the moved ask's questions
+  (`model/asks/moved_page.py`).
 - His close of agterm's overlay, which leaves the program running: while the page runs, the
   session's tree is read every `TREE_SECONDS` for the overlay it opened. When that overlay is
   gone and no end of the page is on record, a whole decision line on disk is his answer, as by
@@ -21,7 +24,7 @@ from dataclasses import dataclass, replace
 from typing import TYPE_CHECKING, Literal
 
 from lem.app.asks import taking
-from lem.model.asks import page_end
+from lem.model.asks import moved_page, page_end
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Unreadable
 from lem.store import tasks
@@ -59,9 +62,18 @@ def ended_on_record(where: Where, started: Started) -> Ended | None:
     return None if page is None else page.ended
 
 
+def moved_away(where: Where, started: Started) -> bool:
+    """Whether a move took the questions of the page `started` names to the Inbox."""
+    record = tasks.read(where.state, where.slug)
+    ask = taking.found(record, started.ask)
+    return moved_page.took_page(record.task, ask, started.page.number) is not None
+
+
 def program_ended(where: Where, started: Started, end: AnnotateEnd | None) -> Waited:
-    """The wait's end once the page's program ended, with its decision or none."""
-    if ended_on_record(where, started) == "stopped":
+    """The wait's end once the page's program ended, with its decision or none; Lem's stop
+    reads none, but for a stop of a move that came after his decision."""
+    stopped = ended_on_record(where, started) == "stopped"
+    if stopped and (end is None or not moved_away(where, started)):
         return Waited(how="stopped")
     if end is None:
         raise Unanswered(

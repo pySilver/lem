@@ -72,6 +72,11 @@
               "value": false,
               "required": false
             },
+            "--auto": {
+              "aliases": [],
+              "value": false,
+              "required": false
+            },
             "--item": {
               "aliases": [],
               "value": true,
@@ -367,6 +372,11 @@
               "aliases": [],
               "value": false,
               "required": false
+            },
+            "--plan-only": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [
@@ -549,67 +559,6 @@
               ],
               "value": false,
               "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "slug",
-              "count": "1"
-            }
-          ]
-        },
-        "alone": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--plan-only": {
-              "aliases": [],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "slug",
-              "count": "1"
-            }
-          ]
-        },
-        "with-me": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": [
-            {
-              "name": "slug",
-              "count": "1"
-            }
-          ]
-        },
-        "park": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            },
-            "--why": {
-              "aliases": [],
-              "value": true,
-              "required": true
             }
           },
           "positionals": [
@@ -2788,7 +2737,8 @@
                 "reviewer",
                 "planner",
                 "merger",
-                "session"
+                "session",
+                "brainstorm"
               ]
             }
           ]
@@ -2857,45 +2807,6 @@
               "count": "1"
             }
           ]
-        }
-      },
-      "subcommand_required": true
-    },
-    "owner": {
-      "options": {
-        "--help": {
-          "aliases": [
-            "-h"
-          ],
-          "value": false,
-          "required": false
-        }
-      },
-      "positionals": [],
-      "subcommands": {
-        "busy": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
-        "back": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
         }
       },
       "subcommand_required": true
@@ -2972,18 +2883,6 @@
       "positionals": [],
       "subcommands": {
         "ensure": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
-        },
-        "stop": {
           "options": {
             "--help": {
               "aliases": [
@@ -3135,18 +3034,6 @@
               "count": "1"
             }
           ]
-        },
-        "peers": {
-          "options": {
-            "--help": {
-              "aliases": [
-                "-h"
-              ],
-              "value": false,
-              "required": false
-            }
-          },
-          "positionals": []
         }
       },
       "subcommand_required": true
@@ -4050,23 +3937,6 @@
       },
       "subcommand_required": true,
       "default": "ask"
-    },
-    "picker": {
-      "options": {
-        "--help": {
-          "aliases": [
-            "-h"
-          ],
-          "value": false,
-          "required": false
-        },
-        "--list": {
-          "aliases": [],
-          "value": false,
-          "required": false
-        }
-      },
-      "positionals": []
     },
     "help": {
       "options": {

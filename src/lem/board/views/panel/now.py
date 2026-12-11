@@ -16,9 +16,7 @@ if TYPE_CHECKING:
     from lem.board.views.world import Seen, World
     from lem.model.owner.looks import Rows
 
-BREAKER = (
-    "Its document is the first card above: read it, then help, park or drop the task."
-)
+BREAKER = "Its document is the first card above: read it, then help or drop the task."
 
 
 def now(world: World, seen: Seen, rows: Rows, standing: Standing) -> Now:
@@ -69,7 +67,7 @@ def where_of(
     task = seen.record.task
     if standing.column != "you" or isinstance(task.hold, BreakerHold):
         return None
-    said = recovery(seen.record) or answer(task, after, busy=seen.busy)
+    said = recovery(seen.record) or answer(task, after)
     return None if said == line else said
 
 

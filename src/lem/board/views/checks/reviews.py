@@ -67,14 +67,23 @@ def rows(world: World, rounds: tuple[Reviewed, ...]) -> tuple[Row, ...]:
 
 
 def said_of(reviews: tuple[Reviewed, ...]) -> str | None:
-    """The card's line: how many rounds, and a read of a conflict's resolution."""
+    """The card's line: how many rounds, a read of a conflict's resolution, and a read of a
+    later run's output."""
     if not reviews:
         return None
     count = sum(1 for review in reviews if review.of != "resolution")
     parts = [plural(count, "round")]
-    if any(review.of == "resolution" for review in reviews):
+    if any(map(of_resolution, reviews)):
         parts.append("a read of a resolution")
+    if any(review.later_run is not None for review in reviews):
+        parts.append("a read of a later run’s output")
     return " · ".join(parts)
+
+
+def of_resolution(review: Reviewed) -> bool:
+    """Whether the read is of a conflict's resolution, not the short read of a later run's
+    output, which is kept as one too."""
+    return review.of == "resolution" and review.later_run is None
 
 
 def proposal(world: World, record: Record) -> Proposal | None:

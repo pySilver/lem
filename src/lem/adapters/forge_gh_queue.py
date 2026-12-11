@@ -16,6 +16,7 @@ QUERY = """query($owner: String!, $repo: String!, $number: Int!) {
       number url title body state author { login }
       headRefOid headRefName baseRefName mergeable mergeStateStatus mergeCommit { oid }
       autoMergeRequest { enabledAt }
+      labels(first: 100) { nodes { name } }
       mergeQueueEntry { __typename id createdAt: enqueuedAt head: headCommit { oid } }
       timelineItems(last: 2, itemTypes: [
         ADDED_TO_MERGE_QUEUE_EVENT, REMOVED_FROM_MERGE_QUEUE_EVENT,

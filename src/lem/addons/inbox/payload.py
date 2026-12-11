@@ -46,7 +46,8 @@ class Material(Frozen, frozen=True, kw_only=True):
     Lem's own lines from the task's record, unblocked too (`alone_plan.py`). The explainer page
     of a breaker's or a plan's stop is `page`, attached, and `opening` the lines that open the
     message: its "Explainer:" line, and its `Missing:` line when the page does not go
-    (`stop_page.py`)."""
+    (`stop_page.py`). The review's stop's message attaches the diff of the commit its round
+    reviewed (`stop_diff`), whose line stands under its question (`stop_parts.py`)."""
 
     plan: str | None = None
     summary: str | None = None
@@ -57,11 +58,12 @@ class Material(Frozen, frozen=True, kw_only=True):
     page: Attached | None = None
     opening: tuple[str, ...] = ()
     stop_report: str | None = None
+    stop_diff: Attached | None = None
 
     def paths(self) -> tuple[str, ...]:
         """The files to attach: those that pass the Inbox's checks, as one refused file refuses
         the whole send."""
-        own = () if self.page is None else (self.page,)
+        own = tuple(filter(None, (self.page, self.stop_diff)))
         found = (one.part.path for one in (*self.files, *own))
         return tuple(path for path in found if path)
 
@@ -119,13 +121,14 @@ def asked(wait: Wait, found: RowFacts, written: Material) -> tuple[str | None, .
     options (`breaker_ask.py`); above a plan's, the first paragraph of the lead's summary, and
     under it the rest, then in a task that went alone the options Lem took for the owner, and
     the criteria and the other decisions folded (`alone_plan.py`). The review's stop's
-    question comes first, and under it why it stopped, the run's counts and the open must-fix
-    (`stop_parts.py`). Any other question follows the line of each file."""
+    question comes first, and under it why it stopped, the run's counts, the open must-fix, the
+    other reasons of its list and the line of the diff of its commit (`stop_parts.py`). Any
+    other question follows the line of each file."""
     places = framed.places(written.pictures)
     if wait.kind == "breaker":
         return breaker_ask.asked(found, written.breaker, places)
     said = body.question(found, places)
-    stopped = stop_parts.under(found, written.stop_report)
+    stopped = stop_parts.under(found, written.stop_report, written.stop_diff)
     if stopped:
         return (said, *stopped)
     if wait.kind == "plan":

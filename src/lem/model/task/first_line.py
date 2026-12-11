@@ -3,7 +3,7 @@ session says as it is (the owner's rulings "The first line of a task is composed
 session says it as it is" and "The first line is where he corrects Lem's read of a request").
 
 It says the type with his words, the branch, the track with its steps, what waits for him, and
-the commands that correct the read (`opening_line_facts` and `compose_opening_line` on `main`).
+that his own words correct the read (`opening_line_facts` and `compose_opening_line` on `main`).
 In three of four real tasks on 2026-11-21 (lem-trial and lem-scratch) a session told to say the
 line in a form the stage gave said "The builder runs now" instead, so Lem composes it.
 
@@ -13,7 +13,8 @@ item's title, else his ask, without the `/lem` that carried it.
 
 import re
 
-from lem.model.task import first_steps, first_words, quotes
+from lem.model.owner import way
+from lem.model.task import first_steps, first_without, first_words, quotes
 from lem.model.task.outcome import outcome_of
 from lem.records.base import Frozen
 from lem.records.holds import OwnerHold
@@ -86,10 +87,12 @@ def line_of(task: Task, read: Read) -> Line | None:
 
 def composed(line: Line, named: str | None) -> str:
     """The first line itself. With `named`, the line as another session says it: the task
-    named first, and its name in each command."""
+    named first, and its name in the line that says his words correct the read. A task that
+    runs without the owner names its steps without him (`first_without.py`)."""
+    paths = first_without if way.autonomous(line.task) else first_steps
     words = (
         *first_words.head(line, named),
         *first_words.waits(line, named),
-        *first_steps.steps(line, named),
+        *paths.steps(line, named),
     )
     return " ".join(word for word in words if word)

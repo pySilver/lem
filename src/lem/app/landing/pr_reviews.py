@@ -1,5 +1,6 @@
 """The reviews in the pull request's checks (`main:land.pr_text`, `resolution_line`): each
-attempt with its kind, who answered and who did not, what it found in the change and what it
+attempt with its kind, who answered and who did not (the short read of a later run's output
+and the read of a resolution in their own words), what it found in the change and what it
 saw outside it, and on the standard track why each profile ran or was left out."""
 
 from types import MappingProxyType
@@ -54,8 +55,16 @@ def profiles(review: Reviewed) -> Lines:
 
 
 def review_line(review: Reviewed, landing: Landing, fixed: str, *, full: bool) -> Lines:
-    """One review attempt, or the read of a conflict's resolution."""
+    """One review attempt, the short read of a later run's output, or the read of a
+    conflict's resolution."""
     kind, answered = KIND_SAYS[review.kind], who(review, full=full)
+    if review.later_run is not None:
+        said = found(review)
+        line = (
+            "- the read of what a later run of the tests printed on the branch "
+            f"({kind}; {answered}): {said}"
+        )
+        return (line,)
     if review.of == "resolution":
         said = found(review)
         return (

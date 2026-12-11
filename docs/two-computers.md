@@ -15,7 +15,8 @@ An example with a MacBook and a Mac mini:
 3. In a session of that window, type `/lem the footer says Terms`.
 4. The task, its worktree and its checks are on the Mac mini. A question of a
    [talk](when-lem-needs-you.md#how-a-task-asks-you) shows in the session of the task, in that
-   window. Each other question goes to the Inbox of the Mac mini.
+   window. While that window shows the session, the questions of the talk stay there, also when
+   the Mac mini is idle. Each other question goes to the Inbox of the Mac mini.
 5. The board of the Mac mini shows the task. The board of the MacBook shows it too after you type
    `/lem serve join mac-mini` on the MacBook one time.
 
@@ -35,12 +36,12 @@ omit `:PORT`.
 
 That address then lists the repositories of both computers. The board never waits for the other
 computer, and shows its last answer. After 10 seconds, the rows of that computer
-show the age of that answer, for example "last answer 2m 05s ago". A computer that does not answer shows "Not reachable".
-`/lem serve leave HOST` removes it.
+show the age of that answer, for example "last answer 2m 05s ago".
 
-Your "busy" and your "back" ([When you go away](when-lem-needs-you.md#when-you-go-away)) go to
-each joined computer, in the two directions. The tasks there go alone, or ask you again, as on the
-computer where you said the word. A computer that sleeps gets the newer word when it answers again.
+A computer that does not answer shows one line over its rows, for example "mac-mini does not
+answer · last answer 34h 00m ago". Its rows show only the name and the path of each repository,
+dimmed, with no counts. A computer that did not answer since the board server started shows
+"mac-mini has not answered yet", and no rows. `/lem serve leave HOST` removes the computer.
 
 The browser tab, the sidebar header and the switcher show the computer and the repository. Each
 repository has its own `/HOST/REPOSITORY/` address, even when two repositories have the same name.

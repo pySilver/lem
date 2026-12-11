@@ -9,7 +9,6 @@ NOUNS = (
     ("land", "lem.cli.land.verbs"),
     ("session", "lem.cli.session.verbs"),
     ("seat", "lem.cli.seat.verbs"),
-    ("owner", "lem.cli.owner.verbs"),
     ("waiting", "lem.cli.waiting.command"),
     ("board", "lem.cli.board.command"),
     ("serve", "lem.cli.serve.verbs"),
@@ -30,5 +29,4 @@ NOUNS = (
     ("experts", "lem.cli.experts.verbs"),
     ("cast", "lem.cli.cast.verbs"),
     ("jev", "lem.cli.jev.verbs"),
-    ("picker", "lem.cli.picker.command"),
 )

@@ -1,6 +1,6 @@
 """The rules of a settings value that its type alone does not hold: a path stays inside the
-checkout, a plan's file name holds its slug once, the base is not protected, the compaction
-number is one Claude Code takes.
+checkout, a plan's file name holds its slug once, the base is not protected, and the board's two
+ports are not one.
 """
 
 import re
@@ -10,7 +10,6 @@ from typing import TYPE_CHECKING
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
-    from lem.settings.machine import Handoff
     from lem.settings.team import Branch, Paths
 
 TOKENS = ("YYYY", "MM", "DD", "<slug>")
@@ -77,16 +76,6 @@ def branch(given: Branch, name: str) -> None:
             "protected",
             f"{name}: branch.base = {given.base!r} is in branch.protected, so no task could land",
             "take the base out of branch.protected",
-        )
-
-
-def handoff(given: Handoff, name: str, floor: int) -> None:
-    """Refuse a compaction number under the floor Claude Code takes, but 0."""
-    if 0 < given.tokens < floor:
-        raise wrong(
-            f"{name}: handoff.tokens = {given.tokens}",
-            f"is under {floor}, which Claude Code refuses",
-            f"write 0 (Claude Code's own trigger), or {floor} or more",
         )
 
 

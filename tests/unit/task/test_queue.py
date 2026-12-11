@@ -252,8 +252,8 @@ def test_a_fast_read_that_waits_for_his_yes_to_its_criterion_says_so(
     assert hold.line == "the criteria wait for the owner"
     assert "Its criterion waits for your yes before the builder starts." in waits
     assert "Nothing waits for you" not in waits
-    # with no wait, nothing waits for him
-    assert "Nothing waits for you." in said(
+    # with no wait, only the fast track's one question to him comes before the builder
+    assert "One question to you comes before the builder starts" in said(
         lem("task", "read", "plain", *fast, cwd=tmp_path)
     )
 

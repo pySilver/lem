@@ -3,12 +3,10 @@ pictures, and the ask on record with its digest, its idempotency key and its pla
 time for the task, so two asks never take one id
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
 
-The place is read in that write, from the record it changes and the owner's word on the machine
-read inside it (`model/asks/placed.py`): an ask of a talk waits in the session, and any other in
-the Inbox; one that a "go alone" or a sweep of "busy" said since the session's first check
-reaches goes on record already taken for the owner. A page placed in the session or the Inbox
-carries the explainer it names, whose line its stored file holds under its title
-(`explained.py`)."""
+The place is read in that write, from the record it changes (`model/asks/placed.py`): a line of a
+talk waits in the session, and any other ask, a talk's page too, in the Inbox. A page carries the
+explainer it names, whose line its stored file holds under its title with the link of the place
+the same rule gives (`explained.py`, `ask_shown`)."""
 
 from dataclasses import dataclass
 from functools import partial
@@ -54,14 +52,13 @@ def ask_of(record: Record, asked: Asked, text: str) -> Ask:
 
 def written(state: Path, slug: str, asked: Asked, text: str) -> placing.Placed:
     """The ask on record with its stored file, its digest, its idempotency key and its place,
-    before any send; taken for the owner when the task goes alone in that write. A write that
-    refuses it for its explainer leaves no stored file."""
+    before any send. A write that refuses it for its explainer leaves no stored file."""
     folder = places.task_folder(state, slug)
     with locks.held(folder / LOCK):
         record = release.checked(state, slug)
         ask = ask_of(record, asked, text)
         digest = stored.stored(
-            explained.shown(text, record, folder, asked.explainer),
+            explained.ask_shown(text, record, ask, folder, asked.explainer),
             asked.path,
             folder,
             ask,

@@ -1,6 +1,6 @@
 """The marks that a word of the owner's sets on a task, as `lem decisions log --by owner` writes
-it: careful until its merge (`/lem be-careful`, `Task.owner_careful`), which gives the change
-the project's full review, and that he reviews the task before its merge (`/lem i-review`,
+it: careful until its merge (his "make it careful", `Task.owner_careful`), which gives the change
+the project's full review, and that he reviews the task before its merge (`/lem hold-merge`,
 `Task.owner_review`), which makes the merge his.
 
 An agent writes a mark on his word, and the record keeps no proof of that word: a typed prompt
@@ -13,11 +13,13 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.records.decisions import Taken
+
 if TYPE_CHECKING:
     from datetime import datetime
 
-    from lem.records.decisions import Taken
     from lem.records.record import Record
+    from lem.records.task import Task
 
 CAREFUL = "whether the task is careful"
 REVIEW = "who merges the task"
@@ -42,6 +44,18 @@ def marked(record: Record, taken: Taken, now: datetime) -> Record:
     elif taken.what == REVIEW and taken.chose == REVIEWER:
         task = replace(task, owner_review=now)
     return replace(record, task=task)
+
+
+def reviews(task: Task) -> int:
+    """The number of the owner's words on record that he reviews the task before its merge
+    ("who merges the task": "the owner", by the owner), Lem's own mark of a task that runs
+    without him among them: one more is a word after any moment, also in the same second."""
+    return sum(
+        1
+        for decision in task.decisions
+        if isinstance(decision, Taken)
+        and (decision.by, decision.what, decision.chose) == ("owner", REVIEW, REVIEWER)
+    )
 
 
 def said(record: Record, taken: Taken) -> str | None:

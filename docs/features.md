@@ -49,14 +49,19 @@ own criteria for your yes.
 
 After the last part ends, the session of the feature starts its end:
 
-1. A builder writes the tests of the criteria of the whole feature.
+1. The [tester](flow.md#the-standard-track) writes the tests of the criteria of the whole feature
+   that get a test. Then a builder writes the code that is missing. The tester's report shows what
+   is missing. It names each test that fails on the branch, and each criterion with no test that
+   the branch does not do yet.
 2. The review reads the commits that no review of a part read, and each
    [careful](flow.md#careful) part. A careful part can affect what must never go wrong.
 3. Lem opens the pull request of the feature into the base.
 4. You approve it. The merge agent never merges a feature.
 
 Lem refuses the merge while an open pull request goes into `feature/<name>`. When you drop a part,
-the feature waits for you: type `start <name> now`, or `/lem drop <name>`.
+the feature waits for you: type `start <name> now`, or `/lem drop <name>`. An autonomous feature
+does not wait for you. Its session decides if the feature continues without that part, and
+records the decision.
 
 ## Throw it away
 

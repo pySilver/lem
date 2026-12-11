@@ -76,7 +76,7 @@ def one_inbox_fault_leaves_the_next_look(
     """X086: the first workspace's look at the Inbox raises `error`, the second workspace is
     still looked at, and each workspace's report names its own result; then the cycle raises
     that same `error` when `raised`, for the server's loop to log its traceback, and nothing
-    otherwise. The owner's words step is a stand-in, so that no Inbox command runs."""
+    otherwise. The look is a stand-in, so that no Inbox command runs and the Mac is not read."""
     listed = tuple(
         schedule.Target(
             where=here_of(tmp_path / name).where, url=None, host="studio", name=name
@@ -85,10 +85,12 @@ def one_inbox_fault_leaves_the_next_look(
     )
     looks = Mock(side_effect=(error, InboxRecord()))
     monkeypatch.setattr(schedule.workspace, "tick", looks)
-    monkeypatch.setattr(schedule, "heard_of", lambda found, _now: (None,) * len(found))
     reports: list[tuple[str, str | None]] = []
     looked_at_all = partial(
-        schedule.cycle, lambda: listed, lambda name, line: reports.append((name, line))
+        schedule.cycle,
+        lambda: listed,
+        lambda name, line: reports.append((name, line)),
+        mac=Mock(),
     )
     if raised:
         with pytest.raises(type(error)) as caught:

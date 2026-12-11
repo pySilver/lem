@@ -5,11 +5,9 @@ The load average under which the checks of a landing start is the owner's 40 for
 user (2026-11-22), and 0 takes the gate away. Two landings and two test runs go at one time, two
 counts of the one number, a guess that the owner measures: a run of Lem's own suite starts four
 workers, and two runs fit the ten cores of his Mac (the plan of 2026-12-01, step 1a, not a
-measurement); 0 takes both counts away. A
-task's session compacts past 600,000 tokens (the owner, 2026-11-21); 0 leaves it to Claude Code,
-which refuses a window under 100,000 (`research-compaction.md`, read 2026-11-21). The board's
-ports are a pick of the proof of concept, not a measurement. The correction queue is off unless
-the machine says yes.
+measurement); 0 takes both counts away. Lem sets no number for a task's session's compaction,
+and `[handoff]` loads and does nothing. The board's ports are a pick of the proof of concept, not
+a measurement. The correction queue is off unless the machine says yes.
 """
 
 from typing import Annotated
@@ -23,7 +21,6 @@ LOAD_SLOTS = 2
 PORT = 4536
 DOOR_PORT = 4537
 HANDOFF_TOKENS = 600_000
-HANDOFF_FLOOR = 100_000
 HIGHEST_PORT = 65535
 
 type Port = Annotated[int, msgspec.Meta(ge=1, le=HIGHEST_PORT)]
@@ -73,15 +70,17 @@ class Serve(Table, frozen=True, kw_only=True):
 
 
 class Handoff(Table, frozen=True, kw_only=True):
-    """`[handoff]`: the tokens past which a task's session compacts; 0, Claude Code's own."""
+    """`[handoff]` of the machine's file: the tokens past which a task's session compacted, up to
+    Lem 0.4.27. Lem sets no compaction number now, and Claude Code compacts at its own. A file
+    that holds the table still loads, with any number of 0 or more, Lem does not change it, and
+    nothing reads it; `lem doctor` names it as a note (`cli/doctor/old_settings.py`). Release
+    0.4.29 or later may drop the class and the table."""
 
     tokens: Annotated[
         int,
         msgspec.Meta(
             ge=0,
-            description="handoff.tokens: 0 (Claude Code's own trigger), or a whole number "
-            "of 100000 or more "
-            "(lem settings set handoff.tokens N --machine)",
+            description="handoff.tokens: a whole number, which Lem does not read",
         ),
     ] = HANDOFF_TOKENS
 

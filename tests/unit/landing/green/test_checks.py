@@ -161,7 +161,9 @@ def test_a_run_whose_criteria_changed_while_it_ran_is_not_written(
     case: WriteCase,
 ) -> None:
     try:
-        written = checks_criteria.with_red(case.now, made=PROOF, ran=case.ran)
+        written = checks_criteria.with_red(
+            case.now, made=PROOF, ran=case.ran, now=MOMENT
+        )
     except Refusal as refusal:
         code, red = refusal.code, None
     else:

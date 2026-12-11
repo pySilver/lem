@@ -1,6 +1,6 @@
 ---
 name: lem-linear
-description: "Lem's tracker skill for Linear: reads a ticket into a task, moves it and comments the landing. Lem's stages load it, and so does a session when the owner asks to see one ticket."
+description: "Lem's tracker skill for Linear: reads a ticket into a task, moves it and comments the landing. Lem's stages load it."
 disable-model-invocation: true
 ---
 
@@ -88,8 +88,7 @@ after `/issue/`.
    part of the ask, and neither is an attachment or a picture: when the description points at
    one, say so to the owner, who says whether it counts.
 
-Reading writes nothing to Linear. When the owner asks to see one ticket ("show me KEY", by an id
-or a URL), this procedure is all: give him what step 1 gives, in a few lines, and start nothing.
+Reading writes nothing to Linear.
 
 ## What was done to a ticket is written down
 

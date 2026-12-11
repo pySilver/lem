@@ -1,5 +1,6 @@
 """The workspaces of the machines, as the switcher at the foot of the sidebar and the page at
-`/` show them: each with what waits and what runs there, or why it does not answer."""
+`/` show them: each with what waits and what runs there, or the line of its machine when that
+machine does not answer."""
 
 from lem.board.inputs.parts import Chip, Input, When
 from lem.board.inputs.text import Href, Plain
@@ -16,19 +17,31 @@ class Answer(Input, frozen=True, kw_only=True):
     old: bool = False
 
 
+class Silent(Input, frozen=True, kw_only=True):
+    """The line of a joined machine that does not answer, made from its name and its last
+    answer only, never from what the look's HTTP library said: its words (`studio does not
+    answer`, `studio has not answered yet`) and, when it answered once, the
+    moment of that answer, which the browser's clock moves on (`last answer 34h 00m ago`)."""
+
+    words: Plain
+    last: When | None = None
+
+
 class Space(Input, frozen=True, kw_only=True):
-    """A workspace of a machine: its id, its name (`studio/shop` with two machines), its path,
-    what it says (`2 wait for you · 3 building · 1 in checks and review`,
-    `Not reachable: no answer in time (ConnectTimeout)`), its hover
-    with the fix when its machine does not answer, the address of its board, whether it is
-    this board, whether something waits there, whether its machine answers, and, for another
-    machine's workspace, when that machine last answered."""
+    """A workspace of a machine: its id, its name (`studio/shop` with two machines; none for
+    the one item of a machine that has not answered yet), its path, what it says (`2 wait for
+    you · 3 building · 1 queued · 1 in checks and review`), the line of its machine when that
+    machine does not answer, which it says in place of the counts, its hover, the address of
+    its board, whether it is this board, whether something waits there, whether its machine
+    answers, and, for another machine's workspace that answers, when that machine last
+    answered."""
 
     id: Plain
     name: Plain
     host: Plain | None = None
     path: Plain | None = None
     says: Plain
+    silent: Silent | None = None
     title: Plain | None = None
     href: Href | None = None
     here: bool = False
@@ -61,16 +74,15 @@ class Switcher(Input, frozen=True, kw_only=True):
 
 
 class Box(Input, frozen=True, kw_only=True):
-    """A workspace on the page of every workspace: its id, its name, its machine (only when the
-    page lists two or more, which it groups the boxes by), its path, its board's address (none
-    when its machine does not answer), whether something waits there, its chips (one, with what
-    its row of the switcher says: `2 wait for you · 3 building · 1 in checks and review`,
-    `Not reachable: no answer in time (ConnectTimeout)`), and, for another machine's workspace,
-    when that machine last answered."""
+    """A workspace on the page of every workspace: its id, its name, its path, its board's
+    address (none when its machine does not answer), whether something waits there, its chips
+    (one, with what its row of the switcher says: `2 wait for you · 3 building · 1 queued · 1
+    in checks and review`; none when its machine does not answer, whose line stands over its
+    rows), and, for another machine's workspace that answers, when that machine last
+    answered."""
 
     id: Plain
     name: Plain
-    host: Plain | None = None
     path: Plain
     href: Href | None = None
     waits: bool = False
@@ -79,13 +91,24 @@ class Box(Input, frozen=True, kw_only=True):
     answer: Answer | None = None
 
 
+class Machine(Input, frozen=True, kw_only=True):
+    """One machine on the page of every workspace: its name (only when the page lists two or
+    more), the line of a machine that does not answer, and its workspaces, the last it gave for
+    a machine that does not answer, and none for one that never answered or gave none."""
+
+    host: Plain | None = None
+    silent: Silent | None = None
+    boxes: tuple[Box, ...] = ()
+
+
 class Workspaces(Input, frozen=True, kw_only=True):
-    """The page at `/`: the machine, the line of how many repositories use Lem and where, the
-    workspaces, the waiting first and the unreachable last, or none yet."""
+    """The page at `/`: the machine, the line of how many repositories use Lem and where, and
+    each machine with its workspaces, the waiting first and the machines that do not answer
+    last, or none yet."""
 
     host: Plain
     ask: Plain
-    boxes: tuple[Box, ...] = ()
+    machines: tuple[Machine, ...] = ()
 
 
 class Failure(Input, frozen=True, kw_only=True):

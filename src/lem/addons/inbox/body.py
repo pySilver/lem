@@ -4,7 +4,8 @@ from types import MappingProxyType
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import merge_reasons, merges, recommend, stops
-from lem.model.landing.merge import REVIEWS
+from lem.model.landing import merge_careful
+from lem.model.landing.merge import REVIEWS, WITHOUT
 from lem.records.holds import Blocked, OwnerHold
 
 if TYPE_CHECKING:
@@ -14,8 +15,7 @@ if TYPE_CHECKING:
 type Lines = tuple[str, ...]
 
 # The question of a breaker whose document names no option (`breaker_ask.py` asks the options
-# of one that does), and what Help does. Park left the card (criterion 13 of
-# `docs/plans/2026-12-07-explainer-at-each-approval.md`); `/lem park SLUG` stays a command.
+# of one that does), and what Help does. A breaker offers help and drop only.
 BREAKER = "Help or Drop?"
 HELP = (
     "Help — you talk it through with the task's session, and the task goes on from what you "
@@ -27,9 +27,15 @@ DROP = "Drop — the task ends, and nothing is merged"
 # of its choices, in small letters, is the answer word of `lem land answer`.
 STOP = "Repair, Merge or Drop?"
 REPAIR = "Repair — once more: one builder fixes the open must-fix, and one more review round runs"
+# What Merge does (`docs/plans/2026-12-10-stop-merge-answer-merges-once.md`, criterion 4): the one
+# answer merges the pull request in his name with the reasons the message lists under the block
+# (`stop_parts.py`), also in an autonomous task, and a reason it did not list asks him again.
 FILED = (
     "Merge — with the findings filed: each open must-fix is written as an item in "
-    "docs/backlog/, and the change merges on the owner's word, not green"
+    "docs/backlog/, and this answer merges the pull request in the owner's name, not green, "
+    "with the reasons listed below, also in an autonomous task; a reason not listed below (a "
+    "new one after this answer, or a call of the merge agent) brings the merge question to "
+    "the owner"
 )
 # The choices of each question with a choice, each with what happens next (criteria 7 and 8 of
 # `docs/plans/2026-12-06-decision-pages-put-the-decision-first.md`, in their words). The Inbox
@@ -123,9 +129,10 @@ def merge_said(found: RowFacts) -> str:
     """Why the merge is the owner's, in lines Lem writes: the merge agent's call with its own
     reason folded into Lem's one line (`merge_reasons.reason`), or, for a review that would
     merge, the rule of Lem's that gives the merge to him (`model/owner/merge_calls.calling`), and
-    his word that he reviews the task beside a call; then each reason the pull request is not
-    green, and last, under a safe read on a moved base, the move of the base in a line of its
-    own (`merge_reasons.after`). No text of a file stands in the block."""
+    his mark that he reviews the task beside a call, with its reason (a task that ran without
+    him, or his word); then each reason the pull request is not green, and last, under a safe
+    read on a moved base, the move of the base in a line of its own (`merge_reasons.after`). No
+    text of a file stands in the block."""
     read = merges.review_of(found)
     record = found.look.record
     reads = record.landing.reads if record.landing else ()
@@ -135,7 +142,8 @@ def merge_said(found: RowFacts) -> str:
         why = "" if read is None else f" {merge_reasons.reason(read, reads)}"
         said = f"The merge agent calls the owner.{why}"
         if record.task.owner_review is not None:
-            said = f"{said}\n\nThe merge is the owner's: {REVIEWS}."
+            why = WITHOUT if merge_careful.runs_without(record) else REVIEWS
+            said = f"{said}\n\nThe merge is the owner's: {why}."
     return "\n\n".join((said, *merge_reasons.after(found.look)))
 
 

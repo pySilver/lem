@@ -4,16 +4,18 @@
 
 A page of questions is read by its own list of keys (`page_took.py`); the criteria's page by the
 criteria's rule (`criteria_took.py`); a page the owner closed with no answer is written as
-`dismissed`, and the ask too, and nothing is recorded.
+`dismissed`, and the ask too, and nothing is recorded. A page that Lem stopped when a move took its
+questions to the Inbox, and that printed his decision just before, is read as his answers to the
+moved ask's questions that carry its own (`took_moved.py`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.app.asks import criteria_took, page_took, taking
+from lem.app.asks import criteria_took, page_took, taking, took_moved
 from lem.app.asks.took_out import Took
 from lem.app.tasks import release
 from lem.kernel.errors import Refusal
-from lem.model.asks import page_end
+from lem.model.asks import moved_page, page_end
 from lem.ports.plannotator_pages import Dismissed
 from lem.store import places
 
@@ -22,6 +24,17 @@ if TYPE_CHECKING:
 
     from lem.app.asks.took_out import PageEnd
     from lem.ports.plannotator import Plannotator
+    from lem.records.asks import Ask
+
+
+def moved_away(folder: Path, slug: str, asked: PageEnd) -> Ask | None:
+    """The moved ask whose receipt took the questions of the page `asked` names, when the page
+    printed his decision and asks no criteria; None otherwise."""
+    record = release.checked(places.workspace(folder).state, slug)
+    ask = taking.found(record, asked.ask)
+    if isinstance(asked.end, Dismissed) or ask.criteria is not None:
+        return None
+    return moved_page.took_page(record.task, ask, asked.page)
 
 
 def took(folder: Path, slug: str, asked: PageEnd, plannotator: Plannotator) -> Took:
@@ -35,6 +48,11 @@ def took(folder: Path, slug: str, asked: PageEnd, plannotator: Plannotator) -> T
             f"lem ask show {slug} lists its asks; lem ask page opens a page",
         )
     end = asked.end
+    target = moved_away(folder, slug, asked)
+    if target is not None and not isinstance(end, Dismissed):
+        return took_moved.took(
+            folder, slug, (target, asked, end.feedback or ""), plannotator
+        )
     if isinstance(end, Dismissed):
         page_took.ended((state, slug), asked, page_end.DISMISSED)
         return Took(task=slug, waiting=page_end.waiting(ask))

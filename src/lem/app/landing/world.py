@@ -2,12 +2,14 @@
 (`landing.md` C).
 
 Origin is fetched first, from the main checkout, so origin's base and the task's branch there
-are as they are now. The pull request is the one on record, by its number, else every open one
-on the task's branch (a run cut off after the forge made it wrote none down). An open pull
-request's world names the task that holds the front of the merge line (`front_seen.py`). A
-feature's world holds its parts too (`app/tasks/parts.py`), and every world the round of the
-explainer page of its tip (`explainer_world.py`). The cleanup of a task that ended
-reads less, in `app/landing/cleanup_world.py`.
+are as they are now; the settings are read before the fetch, so that a read of the base's team
+file that git cannot answer refuses the step with its repair (`settings/base.py`). The pull
+request is the one on record, by its number, else every open one on the task's branch (a run
+cut off after the forge made it wrote none down). An open pull request's world names the task
+that holds the front of the merge line (`front_seen.py`). A feature's world holds its parts too
+(`app/tasks/parts.py`), and every world the round of the explainer page of its tip
+(`explainer_world.py`). The cleanup of a task that ended reads less, in
+`app/landing/cleanup_world.py`.
 """
 
 from typing import TYPE_CHECKING
@@ -22,6 +24,7 @@ from lem.app.landing import (
     item_carry,
     pull_identity,
     review_item,
+    trim_carry,
 )
 from lem.app.landing.review_repair import gathered as repair_seen
 from lem.app.tasks import bases, parts, where
@@ -134,8 +137,11 @@ def branches(ports: Ports, checkout: Path, world: facts.World) -> facts.World:
 def gather(
     ports: Ports, workspace: Workspace, record: Record, now: Moment, *, fetch: bool
 ) -> facts.World:
-    """The world now, for the task of `record`; with `fetch`, after a fetch of origin."""
+    """The world now, for the task of `record`; with `fetch`, after a fetch of origin, and
+    before it a read of the settings that is a check only: a repository git cannot read meets
+    the settings' refusal, with git's words and its repair, and not the fetch's fault."""
     if fetch:
+        landing_of(workspace.checkout)
         ports.git.fetch(workspace.checkout)
     world = origin(ports, workspace, record, now)
     path = where.worktree(workspace, record.task.slug)
@@ -143,8 +149,10 @@ def gather(
     world = branch_checks.gathered(ports.git, path, world)
     checked = record.landing.checked if record.landing else None
     world = item_carry.gathered(ports.git, path, checked, world)
+    world = item_carry.filed(ports.git, path, record.landing, world)
     world = item_carry.proposed(ports.git, path, record.landing, world)
     world = review_item.gathered(ports.git, path, record, world)
+    world = trim_carry.gathered(ports.git, path, record, world)
     world = repair_seen(ports.git, path, record, world)
     world = branches(ports, workspace.checkout, world)
     world = pull_identity.in_world(ports.forge, record, world)

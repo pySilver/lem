@@ -3,14 +3,13 @@
 The edit goes through tomlkit, so every other line of the file stays, its comments too. It runs
 under the file's lock from the read to the rename, so that two writers at one moment each keep
 the other's line; the new text is read back and checked as the file's place reads it before it
-replaces the file, so a wrong value is refused and the file stays as it was. A file left with
-nothing but Lem's own first line goes. Nothing writes the team's file: it is everybody's, edited
-by hand and committed.
-
-A file that is a link (the owner's `.lem/settings.local.toml` kept in his dotfiles) is written
-through: its target takes the new text, whole and under the same lock, and the link stays, also
-when only Lem's line is left. A link that ends in no folder, that loops, or that leads to the
-team's file is refused before anything is written; no folder is made and no link is removed.
+replaces the file, so a wrong value is refused and the file stays as it was. A file that is a
+link (the owner's `.lem/settings.local.toml` kept in his dotfiles) is written at its target, so
+the link stays (`files.write_whole`); a link that loops or ends in no folder is refused there, and
+no folder is made and no link is removed. A plain file left with nothing but Lem's own first line
+goes; a link stays, and its target keeps that line. Nothing writes the team's file: it is
+everybody's, edited by hand and committed, and a link that leads to it is refused before anything
+is written.
 """
 
 import tomllib
@@ -29,7 +28,7 @@ if TYPE_CHECKING:
 
     from tomlkit.toml_document import TOMLDocument
 
-# The refusal of a settings file that is a link a set may not write through.
+# The refusal of a settings file that is a link to the team's file.
 LINK = "settings-link"
 
 
@@ -71,43 +70,30 @@ def written(edit: Edit, where: reading.Where) -> Loaded:
     """Write `edit` into its file, and give the settings then in force. The settings are
     loaded whole with the file as the edit leaves it before anything is written: a refusal of
     any file leaves this one byte for byte as it was."""
-    target = target_of(edit.path, where)
-    text = lines.text_of(target)
+    unshared(edit.path, where)
+    text = lines.text_of(edit.path)
     new = edited_text(text, edit)
     found = loaded_with(where, edit.scope, new)
-    empty = lines.only_lems(new, edit.scope)
-    if empty and target == edit.path:
+    emptied = lines.only_lems(new, edit.scope)
+    if emptied and not edit.path.is_symlink():
         edit.path.unlink(missing_ok=True)
-    elif new != text and (target.is_file() or not empty):
-        files.write_whole(target, new.encode("utf-8"))
+    elif new != text and (text or not emptied):
+        files.write_whole(edit.path, new.encode("utf-8"))
     return found
 
 
-def target_of(path: Path, where: reading.Where) -> Path:
-    """The file a set writes: `path`, or the file its link leads to. A link that ends in no
-    folder or loops is refused, and so is one that leads to the checkout's team file."""
-    if not path.is_symlink():
-        return path
-    target = path.resolve()
-    if target.is_symlink() or not target.parent.is_dir():
-        raise Refusal(
-            LINK,
-            f"{path} is a link that leads to {target}, where no file can be written: the "
-            "folder is not there, or the link loops",
-            "the owner points the link at a file in a folder that exists, or puts a file in "
-            "its place; Lem makes no folder and removes no link",
-        )
-    if (
-        where.checkout is not None
-        and target == (where.checkout / places.TEAM).resolve()
-    ):
+def unshared(path: Path, where: reading.Where) -> None:
+    """Refuse a settings file `path` that is a link to the checkout's team file, which a set
+    never writes; a link that loops is refused by `files.link_target`."""
+    if where.checkout is None or not path.is_symlink():
+        return
+    if files.link_target(path) == (where.checkout / places.TEAM).resolve():
         raise Refusal(
             LINK,
             f"{path} is a link to the team's file {places.TEAM}, which a set never writes",
             "the owner edits .lem/settings.toml by hand and commits it, or points the link "
             "at a file of his own",
         )
-    return target
 
 
 def edited_text(text: str, edit: Edit) -> str:

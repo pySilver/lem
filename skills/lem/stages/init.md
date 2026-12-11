@@ -38,7 +38,7 @@ A required tool that is absent stops the onboarding: say which, what it is used 
 installed, and end. A required row that a recipe installs comes first, below. Every other row is
 no question now: an optional tool that is absent is one line of the hand-over page (the row's
 `without_it`), except cronn, which step 7 checks only when the owner wants the night or the retro;
-a recommended tool that is absent and the task picker are offers in the short list at the end of
+a recommended tool that is absent is an offer in the short list at the end of
 that page, and the correction queue is one question of step 6, on the first onboarding of a
 machine only. A `correction hook` row (a settings file that also names the hook) is one line of
 that page too, with each file and the entry its guide says to delete by hand.
@@ -284,7 +284,7 @@ persona file that is there is overwritten.
 - **A paragraph for the project's agent document**, as a proposal: that the rules are in
   `.claude/rules`, that a file's `paths:` says which files it covers and a file without it covers
   all, and that an agent reads the ones that cover what it changes. With it an agent that runs
-  without Lem finds the rules; with Lem, the picker hands them over. Show the paragraph on the hand-over page and put
+  without Lem finds the rules; with Lem, `lem rules` hands them over. Show the paragraph on the hand-over page and put
   it into the agent document, on the onboarding's branch, only on the owner's yes.
 - **The checks of a new project** do not exist yet. When neither file named `checks.commands`,
   leave it empty and name "set up the checks" (formatter, linter, type checker, a first test)
@@ -356,9 +356,12 @@ the closed
 branches, the tracker (`linear`, `github`, or none with the fact that left it out), the reviewer and the defender with their models, and each command of the
 checks. Three more lines are always there. How Lem asks: "Each question of a task has one place.
 While the task talks with you (its request, its order, its interview or its criteria wait for your
-answer), it asks in its session at the Mac, as one line in the terminal or one Plannotator page over
-the session, and nothing goes to your Inbox. Every other question goes to the task's thread in your
-Plannotator Inbox alone, and you may also type your answer in the task's session", with no word that
+answer), it asks one line in the terminal of its session at the Mac, or its criteria on one
+Plannotator page over the session, and nothing of them goes to your Inbox until you are away from
+the Mac: then they move once to the task's thread in your Inbox, and nothing moves back. A page of
+questions goes to the task's thread in your Inbox, which shows alone over the session. Every other question goes to
+the task's thread in your Plannotator Inbox alone, and you may also type your answer in the task's
+session", with no word that
 changes it, since a personal rule of his that names another asker would otherwise meet Lem's
 questions turn by turn and wonder which one holds. The three models a task runs on: the builder on Opus at high effort
 (`agents/lem-builder.md`; a project's own `lem-builder.md` in `.claude/agents/` replaces it), and
@@ -395,10 +398,6 @@ as corrections: edit, commit on the same branch, say for each file what changed.
 - **each recommended tool that is absent**: what it gives and its guide (the row's `guide`). Lem
   brings none of them, and installs one only on his yes; a guide copies a skill into the owner's
   own skills folder, so where your agent refuses you the step, give him the guide's commands;
-- **the task picker**, when the check's `task picker` row is not found: a chord in agterm that
-  lists this repository's tasks, what waits for him first, and goes to the session of the one he
-  picks, or opens its board when no session runs it. The keymap is agterm's file, and he adds the row's `line` to it himself, as the harness
-  file says. A row with no `line` is no offer: its `without_it` says why;
 - **the night and the retro on a schedule** (step 7), whatever step 1 showed of cronn;
 - **a paragraph for the project's agent document** (step 5);
 - **the allow rules**, only when the `permission mode` row shows no auto mode: their count, what they

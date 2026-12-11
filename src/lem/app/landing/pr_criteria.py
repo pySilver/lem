@@ -1,18 +1,23 @@
 """The request and the criteria in the pull request's text (`main:land.pr_text`,
 `criteria_lines`, `change_line`, `issue_line`): the owner's words, the issue it came from, the
-track and why, each criterion with its case and what its tests gave, and each change of a
-criterion during the build."""
+track and why, each criterion with its case, what its tests gave and why the newest answered
+review took each test's failure on the base as its proof or not, and each change of a criterion
+during the build."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_changes, pr_folds
 from lem.model.criteria import load_part
+from lem.model.landing import green_proof
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.app.landing.pr_inputs import Block, Lines
-    from lem.records.criterion import Criterion
+    from lem.records.criterion import Criterion, CriterionTest
     from lem.records.record import Record
+    from lem.records.red import Proved
 
 PROVED = "passes on the branch, fails on the base commit"
 UNKEPT = "(the owner's words were not kept for this task)"
@@ -20,6 +25,13 @@ NO_REASON = "no reason is on record"
 CHANGED = "Criteria that changed during the build, in the order of the record:"
 REQUEST = "The request"
 CRITERIA = "Acceptance criteria"
+# The newest answered review's word on why one test of the proof on record failed on the base,
+# under that test's line.
+SHOWS = (
+    "     - the review: yes, it fails on the base because the change is absent. {0}."
+)
+NO_PROOF = "     - the review: no, its failure on the base is no proof. {0}."
+UNJUDGED = "     - the review: no review said why it fails on the base"
 
 
 def request(record: Record) -> Block:
@@ -46,12 +58,48 @@ def proved(record: Record, number: int) -> bool:
     )
 
 
+def judged(said: Proved | None) -> str:
+    """The line of the review's verdict on one test's failure on the base: yes or no with its
+    sentence of why, or that no review judged it."""
+    if said is None:
+        return UNJUDGED
+    why = said.why.strip().rstrip(".")
+    return (SHOWS if said.shows else NO_PROOF).format(why)
+
+
+def verdict_lines(
+    record: Record, number: int, test: CriterionTest, said: Mapping[str, Proved]
+) -> Lines:
+    """Under one test of criterion `number`, the review's verdict on each run of it in the
+    proof on record, one time for each evidence; none before a run."""
+    runs = {
+        green_proof.evidence(one): one
+        for one in green_proof.tests_of(record)
+        if one.criterion == number and one.command == test.command
+    }
+    return tuple(judged(said.get(key)) for key in runs)
+
+
+def proof_lines(record: Record, criterion: Criterion) -> Lines:
+    """Each test of one criterion with what the check gave, and under it the review's verdict
+    on why it failed on the base."""
+    gave = PROVED if proved(record, criterion.number) else "not checked"
+    said = green_proof.verdicts(record)
+    return tuple(
+        line
+        for test in criterion.tests
+        for line in (
+            f"   - `{test.command}`: {gave}",
+            *verdict_lines(record, criterion.number, test, said),
+        )
+    )
+
+
 def criterion_lines(record: Record, criterion: Criterion) -> Lines:
     """One criterion: its sentence, the steps of its case, each test with what the check
-    gave, or why it has none."""
-    gave = PROVED if proved(record, criterion.number) else "not checked"
+    gave and the review's verdict on why it failed on the base, or why it has none."""
     steps = tuple(f"   {step}" for step in criterion.case)
-    tests = tuple(f"   - `{test.command}`: {gave}" for test in criterion.tests)
+    tests = proof_lines(record, criterion)
     untested = (f"   - no test: {criterion.no_test}",) if criterion.no_test else ()
     first = f"{criterion.number}. {criterion.text}"
     return (first, *steps, *tests, *untested)

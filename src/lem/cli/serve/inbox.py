@@ -1,8 +1,11 @@
-"""Connect the board's lifespan to the owner's Inbox: its look, and the problems it reports."""
+"""Connect the board's lifespan to the owner's Inbox: its look, the problems it reports, and this
+Mac's read of its idle time and its lock, which moves a talk's questions to the Inbox while the
+owner is away (`addons/inbox/moves.py`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING
 
+from lem.adapters.ioreg_mac import Ioreg
 from lem.addons.inbox import schedule
 from lem.board.duties import runner
 from lem.board.turns import Turn
@@ -55,5 +58,6 @@ def bind(app: Starlette) -> None:
             schedule.cycle,
             partial(targets, state.home, state.facts),
             partial(reported, state.inbox_problems),
+            mac=Ioreg(),
         ),
     )

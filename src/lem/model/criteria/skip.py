@@ -4,12 +4,11 @@ question").
 
 The interview writes the skip before his yes and asks him nothing: his criteria page, the
 criteria's message in his Inbox and the pull request say it in one line. A skip is refused once a
-lead of the task started, in a task of the night until his first word on it, and in a task of
-the day that goes alone now and whose criteria do not wait for his yes (`model/owner/alone.py`).
-His "No, read them", a change of the criteria's text, or his "go alone" or "busy" while the
-criteria still wait for an approval, takes the skip back, and the read runs. A skip with an
-approval of his after it stays as it was when the task goes alone later: the landing counts it
-(`model/landing/propose_criteria.py`).
+lead of the task started, in a task on the night's path (`alone.night_path`), and in any other
+task that runs without him (`model/owner/alone.py`).
+His "No, read them", or a change of the criteria's text, takes the skip back, and the read runs.
+A skip with an approval of his after it stays as it was when a task of Lem 0.4.26 went alone
+later: the landing counts it (`model/landing/propose_criteria.py`).
 """
 
 from typing import TYPE_CHECKING, Final, Literal
@@ -17,14 +16,12 @@ from typing import TYPE_CHECKING, Final, Literal
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.criteria import waits
 from lem.model.owner import alone
 
 if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.records.approvals import Approval
-    from lem.records.busy import Busy
     from lem.records.criteria import Criteria
     from lem.records.task import Task
 
@@ -53,8 +50,8 @@ def told(criteria: Criteria) -> str | None:
 
 def refused(task: Task) -> Refusal | None:
     """Why the read of `task` may not be skipped: a lead of it started, or it takes the night's
-    path (a task of the night with no word of his on it since its open); the landing refuses
-    such a skip for the same reason."""
+    path (`alone.night_path`: a task of the night that runs without him from its open); the
+    landing refuses such a skip for the same reason."""
     slug = task.slug
     if any(span.name == "lead" for span in task.spans):
         return Refusal(
@@ -74,29 +71,27 @@ def refused(task: Task) -> Refusal | None:
 
 
 def alone_refused(task: Task, rule: alone.Alone) -> Refusal | None:
-    """Why the read of a task off the night's path that goes alone now (the rule `rule`) may
-    not be skipped: its criteria take the night's path, read by the personas, unless they wait
-    for his yes."""
-    if alone.night_path(task) or not rule.alone or rule.criteria_his:
+    """Why the read of a task off the night's path that runs without the owner (the rule
+    `rule`) may not be skipped: its criteria take the night's path, read by the personas."""
+    if alone.night_path(task) or not rule.alone:
         return None
     slug = task.slug
     return Refusal(
         "skip-alone",
-        f"{slug} goes alone: the personas' read of its criteria always runs, as in a task of "
-        "the night",
+        f"{slug} runs without the owner: the personas' read of its criteria always runs, as in "
+        "a task of the night",
         f"run the read and record it with lem criteria read {slug} done ({WITHOUT_HIM})",
     )
 
 
-def skipped(task: Task, word: Word, now: datetime, busy: Busy | None) -> Task:
-    """The task with the read skipped (`yes`), or with the skip taken back (`no`), with the
-    owner's word `busy` on the machine. A skip that stands stays as it is; a new one is refused
-    where `refused` and `alone_refused` say."""
+def skipped(task: Task, word: Word, now: datetime) -> Task:
+    """The task with the read skipped (`yes`), or with the skip taken back (`no`). A skip that
+    stands stays as it is; a new one is refused where `refused` and `alone_refused` say."""
     if word == SKIPPED and task.criteria.skip == SKIPPED:
         return task
     refusal = None
     if word == SKIPPED:
-        refusal = refused(task) or alone_refused(task, alone.alone(task, busy))
+        refusal = refused(task) or alone_refused(task, alone.alone(task))
     if refusal is not None:
         raise refusal
     criteria = replace(
@@ -114,15 +109,6 @@ def taken_back(criteria: Criteria) -> Criteria:
     if criteria.skip != SKIPPED:
         return criteria
     return replace(criteria, skip="no", skip_at=None, skip_approval=None)
-
-
-def gone_alone(task: Task) -> Task:
-    """The task with a skip that stands taken back by the owner's "go alone" or "busy", while
-    its criteria still wait for an approval (none on record, or a wait of his that stands); as
-    it is after an approval, which counts the skip."""
-    if task.criteria.approvals and waits.hold_of(task) is None:
-        return task
-    return replace(task, criteria=taken_back(task.criteria))
 
 
 def approval_of(task: Task, approval: Approval) -> int | None:

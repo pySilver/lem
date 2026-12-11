@@ -15,17 +15,14 @@ with no selected mark (`selected=None`), as the agterm adapter keeps it.
 """
 
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+# The module, not its `Load`: a criterion's test laid over a base whose port has no `Load` still
+# imports this fake, and fails on what the base does.
+from lem.ports import terminal_pages
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Foreground, Mark, Opening, Pane, ShowMode, Unreadable
-
-if TYPE_CHECKING:
-    from pathlib import Path
-
-    from lem.ports.terminal import PickRow
 
 
 @dataclass
@@ -39,7 +36,6 @@ class FakeTerminal:
     shown: list[tuple[str, str, ShowMode]] = field(default_factory=list)
     closed: list[str] = field(default_factory=list)
     unreadable: str | None = None
-    picked: str | None = None
     read: set[tuple[str, str]] = field(default_factory=set)
     grounds: dict[str, Foreground] = field(default_factory=dict)
     caller: str | None = None
@@ -49,6 +45,8 @@ class FakeTerminal:
     elsewhere: dict[str, Foreground] = field(default_factory=dict)
     select_calls: list[str] = field(default_factory=list)
     close_calls: list[tuple[str, bool]] = field(default_factory=list)
+    # The load of a page in an overlay by its page id: `loaded` unless the test sets another.
+    loads: dict[str, terminal_pages.Load] = field(default_factory=dict)
 
     def known(self, session: str) -> Pane:
         """The session `session`, or the fault agtermctl gives for one that is gone."""
@@ -106,9 +104,6 @@ class FakeTerminal:
         for name, pane in self.panes.items():
             self.panes[name] = replace(pane, selected=name == session)
 
-    def picker(self, rows: tuple[PickRow, ...], cwd: Path) -> str | None:
-        return self.picked if any(row.row_id == self.picked for row in rows) else None
-
     def foregrounds(self) -> dict[str, Foreground]:
         return {session: self.grounds.get(session) for session in self.panes}
 
@@ -132,6 +127,14 @@ class FakeTerminal:
             return Unreadable(why=self.unreadable)
         self.known(session)
         return tuple(self.overlaid.get(session, ()))
+
+    def load(self, session: str, page: str) -> terminal_pages.Load | Unreadable | None:
+        shown = self.overlays(session)
+        if isinstance(shown, Unreadable):
+            return shown
+        if page not in shown:
+            return None
+        return self.loads.get(page, terminal_pages.Load(state="loaded"))
 
     def close_overlay(self, session: str, page: str) -> None:
         shown = self.overlaid.get(self.known(session).id, [])

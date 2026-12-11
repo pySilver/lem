@@ -204,10 +204,14 @@ turns true, say its `say` once.
      record at the brief's `record` (`reviews/review-N.json`), naming the brief's `tip`, and
      replies with their paths. It records nothing: when it replies, you run `lem land read SLUG
      --record reviews/review-N.json` (a relative path the working directory lacks is read in the
-     task directory), which writes the review down. The step refuses a record under the floor
-     (`under-floor`), one with no careful call (`no-careful-call`), a careful call with less than
-     the full set (`careful-not-full`), one whose `attempt` is not the number the brief gave
-     (`attempt`; a record that is sent twice counts once), an answered one with no `bar`, `must`
+     task directory), which writes the review down. A brief whose `later_run` is not null is the
+     short read of what a later run of the criteria's tests printed, after a run on the same tip,
+     or on the checked tip that it only adds items to, failed: you start the same agent, which
+     reads only that run's output, and the read uses up no round. The step refuses a record
+     under the floor (`under-floor`), one with no careful call (`no-careful-call`), a careful
+     call with less than the full set (`careful-not-full`; not in the short read), one whose
+     `attempt` is not the number the brief gave (`attempt`; a record that is sent twice counts
+     once), an answered one with no `bar`, `must`
      or verdict for each test of the proof (`bar`, `must`, `proof`), and one whose `tip` is not the
      branch's now (`tip`): that review read another change, and `lem land next SLUG` says what is
      due. A careful call the plan did not make is written down as a `careful-missed` entry of the
@@ -218,7 +222,15 @@ turns true, say its `say` once.
      `say` of `--record`, and wait while `next` names the wait; a `lem land stop SLUG` it names
      puts the hold back. His answer, from his Inbox (`inbox-reply`) or typed here, is `lem land
      answer SLUG --round N repair|merge|drop`, the round his question names: say its `say`.
-     After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
+     The stop's `say` names each other reason on the stop's list, which his Merge typed here
+     approves too, the commit the round reviewed and the path of its diff against the base
+     (`stops/round-N.diff` in the task's folder), which his Inbox question attaches under the
+     open must-fix and the same list: each other reason the pull request is not green now, a
+     decision with its pick. His Merge pushes an item for each open must-fix and approves the
+     merge in his name with the reasons of that list, in an autonomous task too: once the merge
+     agent's read of the tip says `merge`, the board's server merges it (step 7). A reason not
+     on the list, a read that calls him, or his later word that he reviews the task makes the
+     merge his merge question. After Repair, run `lem land next SLUG`. If it names `start` for an open pull request,
      start that round. When `next` names `review-fix`, take the *a must-fix* path of
      `stages/land-repair.md`, step 5. Take that path on a restart too. After a drop, take the rest of "drop" in
      `stages/correct.md`.
@@ -226,7 +238,14 @@ turns true, say its `say` once.
      `stages/land-repair.md` now and follow it.
    - *no must-fix*: step 6, once the defects outside the change and the shoulds over the bar
      have their place (below). The should findings stay open and go into the notes: a fix now
-     would be a change nobody reviewed.
+     would be a change nobody reviewed. Tests out of reach are the one exception, before `file`:
+     when the record names any in `out_of_reach`, `spawn-builder` with the brief at the end of
+     this file, the job "the fix of a review's findings", and as its paths `reviews/review-N.md`
+     and the plan. It deletes only those tests, with each import, helper or local that only they
+     used, and puts `- no test: REASON` in the place of each test line it took, in one commit
+     that changes nothing else. Then `lem land next SLUG` names
+     the checks of the new tip and no new round: the review that named the tests covers that
+     commit. Such a should alone keeps the request green, and it is no line of `## Left open`.
    - *defects outside the change, and shoulds over the bar*: When `next` names `file`, file the
      recorded ones. The review saw defects the base already has, and called each one by the bar of
      rule 6 of the builder's standing rules; it called each should of the change by the same bar,
@@ -272,7 +291,8 @@ turns true, say its `say` once.
    the rounds before it that is still left. Add the shoulds of a read of a resolution after it.
    The fast track's notes are the should findings the review left, one line each
    with its file and its bar call, or the one word `none`, `## Fixed on the way` and `## Seen, not filed` from the
-   builder's reply when it gave those lists, `## Worth a look` with its line on where its change
+   builder's reply when it gave those lists, `## The tests` from its line of removed cases when
+   that line is not `none`, `## Worth a look` with its line on where its change
    meets another open task's when it gave one, and `## Migration` when it is careful. That line
    goes under its own heading, never before the notes' first heading, where `propose` reads each
    line as a should finding that needs a bar call; the pull request carries it as it carries
@@ -306,13 +326,18 @@ turns true, say its `say` once.
    - `## Migration`, for a careful request only: whether the change holds a migration, and how
      to revert it.
 
+   `## The tests`, when the part "the tests" of `report.md` is not empty, holds that part. A
+   disputed test that a builder of the landing names in its reply (the repair of a failed check,
+   the fix of a review's findings, the close of a gap) goes under it too, with its reason, in
+   `notes.md` before the next `propose`, and stays in each later one.
+
    A bar call ends the line: `under: REASON` or `cheap: REASON`, by the bar of rule 6 of the
    builder's standing rules. A should finding takes the same calls: a missing test is `under:` with
    why a test is not worth it now, or an item.
 
    The step writes the text of the pull request (its `result.text`, a file of the task directory):
-   the first line says green or not green, and each reason it is not green stands before
-   everything else; then the request in the owner's words, the criteria with their tests, each
+   an autonomous task's line comes first when it has one. Then come green or not green and each
+   reason it is not green, the request in the owner's words, the criteria with their tests, each
    check with what it returned, each decision of the record (`lem decisions list SLUG`) with who
    took it and why, and your notes. Green means seven things, the seven the step checks: the
    checks passed with the bar where it was, or lowered only where the review holds the reason;
@@ -322,16 +347,16 @@ turns true, say its `say` once.
    (two families, or one lab, one expert alone too, where it says `agent`), or by no level
    (`stages/ladder.md`), and no criteria were approved without him;
    the checks were the main checkout's own; no read of the criteria went unanswered twice; and a
-   task on the fast track is not careful. A green request, careful or not, needs no read from
-   the owner: the merge agent reads it for him (step 7). A careful request says
+   task on the fast track is not careful. The merge agent reads a green request. Step 7 names
+   when it calls the owner. A careful request says
    so in the line after green or not green, with each reason, and its checks hold the careful call
    with the review's reason.
    A refusal of `propose` (`no-bar-call`, `jev-over`, `breaker`, `event-document`, `plan-talk`,
    `criteria-silent`, `own-item`, `teammate`): read `stages/land-repair.md` now and follow it.
    The step pushes the task's branch and opens the pull request on GitHub, or updates the one that
    is there. Run it without a question: the settings the owner approved at onboarding are his
-   standing word for this push and this pull request, and asking here stops the task one step
-   before its end (`SKILL.md`, "The pull request is no step to ask about"). The text is what the
+   standing word for this push and this pull request (`SKILL.md`, "The pull request is no step to
+   ask about"). The text is what the
    owner reads on GitHub. The task is `open`.
    Tell the owner once, in two lines at most, the step's `say`: the pull request's address, and
    green, or not green with the reasons. The text is the report; do not say it again in your own
@@ -367,8 +392,10 @@ turns true, say its `say` once.
    is read again, as `stages/land-again.md` says. Act on the `next` it prints:
    - It names `start` (`Base: another round.`) or `lem land gap SLUG`: read
      `stages/land-again.md` now and follow it.
-   - It names the owner's standing merge after the rebased tip passed its checks. The board's
-     server carries it out. Say that in one line and wait for the wake-up.
+   - It names the owner's standing merge: after the rebased tip passed its checks, or after his
+     Merge at the review's stop and a read that says merge, which that approval waits for (a call
+     holds it, and the merge is his). The board's server carries it out. Say that in one line and
+     wait for the wake-up.
    - It names `lem land merge SLUG --by merger`: the merge agent read it and found nothing for the
      owner. That merge is the board's server's, within a minute, and you do not run it. Say its
      `why` in one line ("the merge agent read it and found nothing for you; the board's server
@@ -508,6 +535,8 @@ SLUG builder end --job "JOB"` with the same job. The polish pass is the one buil
 takes only the end: `lem land gap` marks its start, and when its builder committed, the end
 comes after `lem land start` (`stages/land-again.md`).
 
-A task queued `after` this one starts by itself when this one is `landed` or `answered`: the
-board's server opens its session, or wakes it when it still runs. When this one is dropped, it
-waits for the owner's word.
+A task queued `after` this one starts by itself when this one is `landed` or `answered` and no
+checks or test runs wait on this machine: the board's server opens its session, or wakes it when
+it still runs. When this one is dropped, step 7 of "The request" (`stages/new.md`) gives the
+next step. An autonomous task's session takes its turn when no checks or test runs wait, then
+decides what to do without that result.

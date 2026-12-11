@@ -5,7 +5,16 @@ from typing import TYPE_CHECKING
 import httpx
 import msgspec
 
-from lem.addons.inbox import asks, before, door, reconcile, source, store, week
+from lem.addons.inbox import (
+    asks,
+    before,
+    door,
+    move_step,
+    reconcile,
+    source,
+    store,
+    week,
+)
 from lem.app.owner import looking
 from lem.app.sessions import here
 from lem.kernel import locks
@@ -13,6 +22,7 @@ from lem.model.owner import waiting
 from lem.store import guard
 
 if TYPE_CHECKING:
+    from lem.addons.inbox.away_read import Away
     from lem.addons.inbox.records import Record
     from lem.records.base import Moment
     from lem.store.places import Workspace
@@ -22,17 +32,16 @@ def tick(
     workspace: Workspace,
     now: Moment,
     link: str | None,
-    transport: httpx.BaseTransport | None = None,
     *,
     local: week.Local,
+    away: Away,
 ) -> Record:
     """Send the weekly digest when it is due and take the owner's notes on the told files,
-    before the look and whatever waits (`before.py`), then look at the workspace; the fault of
-    each step is the problem of the look's record beside the look's own, and stops no merge
-    question. His words in the tasks' threads were taken before, for every workspace at once
-    (`schedule.py`, `words.py`)."""
-    problems = before.steps(workspace, local, transport)
-    record = looked(workspace, now, link, transport)
+    before the look and whatever waits (`before.py`), then look at the workspace, read the Mac
+    as `away` does once for the pass; the fault of each step is the problem of the look's
+    record beside the look's own, and stops no merge question."""
+    problems = before.steps(workspace, local)
+    record = looked(workspace, now, link, away=away)
     for problem in problems:
         record = joined(record, problem)
     return record
@@ -43,16 +52,33 @@ def looked(
     now: Moment,
     link: str | None,
     transport: httpx.BaseTransport | None = None,
+    *,
+    away: Away,
 ) -> Record:
-    """Look at a real workspace, with an independent client and a lock for the Inbox effects;
-    an idle Inbox (nothing waits for the owner, no task's ask needs the server, and the record
-    holds nothing) needs no complete look and no call of the Inbox's status, a reconciliation
-    does."""
+    """Look at a real workspace: first the move of the talks whose owner is away from the Mac
+    (`moves.py`), whose problem is the record's beside the look's; then, with an independent
+    client and a lock for the Inbox effects, the look. An idle Inbox (nothing waits for the
+    owner, no task's ask needs the server, and the record holds nothing) needs no complete look
+    and no call of the Inbox's status, a reconciliation does."""
     called = here.bound(workspace.checkout)
     seen = looking.current(called, now)
-    saved = store.read(workspace.state)
     if seen.unknown is not None:
-        return saved
+        return store.read(workspace.state)
+    moved = move_step.step(called, seen, link, transport, away=away)
+    return joined(watched(called, seen, now, link, transport), moved)
+
+
+def watched(
+    called: here.Here,
+    seen: looking.Looked,
+    now: Moment,
+    link: str | None,
+    transport: httpx.BaseTransport | None,
+) -> Record:
+    """The look at the workspace `called` binds, after the move: the record as it is when the
+    Inbox is idle, else its reconciliation under the lock of its effects."""
+    workspace = called.where
+    saved = store.read(workspace.state)
     rows = waiting.rows(seen.looks, now=now)
     if not (
         any(row.kind not in source.UNSENT for row in rows)

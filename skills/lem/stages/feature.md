@@ -60,7 +60,7 @@ Size: full, because the server and both apps save an item, in three parts.
   free: no task has it. The words are the part's ask.
 - Each part waits for the part before it. A heading that ends in `(independent)` waits for none
   and starts at once.
-- `### The whole feature` holds at least one criterion. The lead of the end builds its tests.
+- `### The whole feature` holds at least one criterion. The tester of the end writes its tests ("The end").
 - A part is one pull request a reviewer reads in one sitting (a guess, not a measurement). A part
   that holds two outcomes is two parts.
 
@@ -119,7 +119,9 @@ feature's (`lem criteria approved PART`). It runs no read, no interview and no p
 From there the part is a task as any other: its build, its landing into `feature/NAME`, and its
 merge by the merge agent or by the owner as step 7 of `stages/land.md` says. After its merge, the
 tick ("The ticks"). The owner may drop a part (`/lem drop PART`). NAME then waits for his "start
-NAME now" (`stages/start.md`, "His word to build"), as behind any dropped task.
+NAME now" (`stages/start.md`, "His word to build"), as behind any dropped task. For an autonomous
+NAME, the session takes its turn once no part runs and no checks or test runs wait on this
+machine. The session decides as step 7 of "The request" says.
 
 ## A part added later
 
@@ -167,17 +169,24 @@ handoff --when-unselected` with `run-in-background`. NAME stays `queued`.
 
 ## The end
 
-When the last part ended, the board's server gives NAME its turn, `lem: NAME queue`, and its
+When the last part ended and no checks or test runs wait on this machine, the board's server gives
+NAME its turn, `lem: NAME queue`, and its
 session takes it as any queued task whose lead comes next: step 8 of "The request", the standard
 track from a complete request, and you are the lead of the end. A read keeps the parts in NAME's
 `after`, where its landing finds them, and lifts the queue only once each part landed or was
 answered. Behind a dropped part NAME waits for his word, as step 7 of "The request" says; his
-"start NAME now" (`stages/start.md`, "His word to build") keeps the parts too.
+"start NAME now" (`stages/start.md`, "His word to build") keeps the parts too. An autonomous
+NAME's session decides that part as the same step says: its read again keeps the parts, and the
+dropped part holds NAME no more.
 
 - The plan's criteria are his approval, with the headings and the numbers it has. Under a part's
   criterion goes the test line of that part's plan, which `feature/NAME` holds.
-- One task: a builder writes the tests of the whole-feature criteria and builds what they show is
-  missing. A criterion the build must change takes `lem decisions criterion`, as in every build.
+- One task, "tests first": the tester's run 1 writes the tests of the whole-feature criteria, and
+  then one builder builds what they show is missing, code only (`stages/build.md`). `feature/NAME`
+  holds every part already, so the tester's brief says that a test may pass on the branch: each
+  test must still fail on the base, and its report names those that fail on the branch and each
+  criterion with `- no test` that the branch does not do yet. Either starts the builder; when the
+  report names none, no builder starts. A criterion the build must change takes `lem decisions criterion`, as in every build.
 
 The landing is `stages/land.md`, with these differences:
 

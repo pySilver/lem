@@ -7,7 +7,6 @@ page; criterion 8, the stop at the put names the skill and `lem doctor`."""
 
 import json
 import re
-from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -15,7 +14,7 @@ import pytest
 
 from fakes.plannotator import FakePlannotator
 from fakes.records import record
-from lem.app.asks import criteria_ask, criteria_put, explained, page_start
+from lem.app.asks import criteria_put, explained, page_start
 from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
 from lem.app.criteria import approve
@@ -27,7 +26,6 @@ from lem.model.asks import placed
 from lem.model.decisions.criterion import Asked
 from lem.model.task.explainer_address import Bases
 from lem.records.asks import Ask, Question
-from lem.records.busy import Busy
 from lem.records.decisions import Breaker, Taken
 from lem.store import places
 from unit.asks import world
@@ -52,7 +50,8 @@ LINE = re.compile(r"^Explainer: .*$", re.MULTILINE)
 
 @pytest.fixture
 def checkout(tmp_path: Path) -> Path:
-    """The task in its interview, a talk: its asks wait in the session."""
+    """The task in its interview, a talk: a line waits in the session, and a page goes to
+    the task's Inbox thread."""
     found = world.workspace(tmp_path / "shop")
     world.task(found)
     return found
@@ -92,10 +91,9 @@ def put_refused(
 def criteria_body(checkout: Path, fake: FakePlannotator, bases: Bases) -> Message:
     """The Inbox's message of the criteria's ask of FULL, with its explainer `criteria-1.html`
     and the board's base addresses `bases`."""
-    world.inbox_criteria_task(checkout, FULL)
+    world.criteria_task(checkout, FULL, shape=world.SOMEONE, **world.NIGHTS)
     name = world.explainer(checkout, kind="criteria").name
-    given = criteria_ask.Given(explainer=explained.Named(name=name, bases=bases))
-    criteria_put.put(checkout, world.SLUG, world.SESSION, fake, given)
+    world.past_criteria_ask(checkout, fake, explained.Named(name=name, bases=bases))
     ((_, message),) = fake.messages
     return message
 
@@ -103,23 +101,32 @@ def criteria_body(checkout: Path, fake: FakePlannotator, bases: Bases) -> Messag
 # ---- criterion 1: the interview's page has its explainer before it reaches him ----
 
 
-def test_criterion_1_the_interviews_page_carries_its_explainer_and_opens(
+def test_criterion_1_the_interviews_page_carries_its_explainer_to_the_tasks_thread(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     name = world.explainer(checkout, kind="interview").name
     assert name == "interview-1.html"
     path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
     named = explained.Named(name=name, bases=BASES)
-    said = world.put_ask(checkout, fake, path, named=named)
+    world.put_ask(checkout, fake, path, named=named)
     ask = world.ask_of(checkout)
-    assert (ask.kind, ask.place, ask.explainer, ask.attachments) == (
+    assert (ask.kind, ask.place, ask.at_mac, ask.explainer, ask.attachments) == (
         "page",
-        "session",
+        "inbox",
+        True,
         "interview-1.html",
-        (),
+        ("explainer/interview-1.html",),
     )
-    assert said.say == f"A page over the session: lem ask page {world.SLUG} {ask.id}"
-    assert fake.messages == []
+    ((_, message),) = fake.messages
+    assert message.attachments == (str(page_path(checkout, name)),)
+
+
+def test_criterion_1_a_page_of_the_release_before_in_the_session_opens(
+    checkout: Path, fake: FakePlannotator
+) -> None:
+    path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
+    ask = world.session_page(checkout, path)
+    assert (ask.place, ask.explainer) == ("session", "question-1.html")
     opened = page_start.checked(where_of(checkout), ask.id, fake, again=False)
     assert opened.id == ask.id
 
@@ -166,7 +173,7 @@ def test_criterion_1_a_line_needs_no_explainer(
     assert LINE.search(stored_text(checkout, ask)) is None
 
 
-def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
+def test_criterion_1_a_task_without_the_owner_is_refused_before_its_explainer() -> None:
     task_record = record(world.SLUG, status="shaping", hold=world.INTERVIEW)
     question = Question(
         number=1,
@@ -186,12 +193,18 @@ def test_criterion_1_an_ask_taken_for_him_in_its_write_is_not_checked() -> None:
         asked=world.EARLY,
         questions=(question,),
     )
-    busy = Busy(word="busy", at=world.EARLY, machine="macbook")
-    now = datetime(2026, 12, 7, 9, tzinfo=UTC)
-    _, done = placed.placed(task_record, ask, busy, now, found=False)
-    assert done.taken
+    alone_record = record(
+        world.SLUG,
+        status="shaping",
+        hold=world.INTERVIEW,
+        autonomous=True,
+        mode="alone",
+    )
+    with pytest.raises(Refusal) as unasked:
+        placed.placed(alone_record, ask, found=False)
+    assert unasked.value.code == "autonomous"
     with pytest.raises(Refusal) as refused:
-        placed.placed(task_record, ask, None, now, found=False)
+        placed.placed(task_record, ask, found=False)
     assert refused.value.code == "explainer-missing"
 
 
@@ -199,8 +212,7 @@ def test_criterion_1_a_page_whose_explainer_is_gone_does_not_open(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     path = world.ask_file(checkout.parent / "session", world.INTERVIEW_ASK)
-    world.put_ask(checkout, fake, path)
-    ask = world.ask_of(checkout)
+    ask = world.session_page(checkout, path)
     assert ask.explainer is not None
     page_path(checkout, ask.explainer).unlink()
     with pytest.raises(Refusal) as refused:
@@ -358,7 +370,7 @@ def test_criterion_2_with_the_door_closed_the_inbox_line_holds_the_path_alone(
     assert message.attachments[-1] == str(path)
 
 
-def test_criterion_2_a_page_at_the_mac_links_the_boards_local_address(
+def test_criterion_2_a_talks_page_links_the_boards_tailnet_address(
     checkout: Path, fake: FakePlannotator
 ) -> None:
     name = world.explainer(checkout, kind="interview").name
@@ -367,7 +379,7 @@ def test_criterion_2_a_page_at_the_mac_links_the_boards_local_address(
     named = explained.Named(name=name, bases=BASES)
     world.put_ask(checkout, fake, path, named=named)
     text = stored_text(checkout, world.ask_of(checkout))
-    link = f"{BASES.local}/{TASK_PAGES}/{name}"
+    link = f"{BASES.tailnet}/{TASK_PAGES}/{name}"
     lines = text.split("\n")
     assert lines[:3] == [
         "# The export of notes in order",

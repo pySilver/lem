@@ -13,11 +13,14 @@
 total = 115260
 
 "agents/lem-builder.md" = 2434
+"agents/lem-tester.md" = 1827
+"agents/lem-writer.md" = 746
 "skills/lem/SKILL.md" = 7191
 "skills/lem/harness/README.md" = 1640
 "skills/lem/harness/claude-code/ask-experts.md" = 658
 "skills/lem/harness/claude-code/ask-merger.md" = 712
 "skills/lem/harness/claude-code/ask-owner.md" = 4855
+"skills/lem/harness/claude-code/brainstorm.md" = 601
 "skills/lem/harness/claude-code/correction-hook.md" = 482
 "skills/lem/harness/claude-code/onboarding.md" = 483
 "skills/lem/harness/claude-code/owner-steps.md" = 315
@@ -45,7 +48,9 @@ total = 115260
 "skills/lem/prompts/session.md" = 5021
 "skills/lem/prompts/small.md" = 1693
 "skills/lem/prompts/writing.md" = 1310
+"skills/lem/stages/brainstorm.md" = 1623
 "skills/lem/stages/breaker.md" = 959
+"skills/lem/stages/build-repair.md" = 750
 "skills/lem/stages/build.md" = 2756
 "skills/lem/stages/conflict.md" = 475
 "skills/lem/stages/correct.md" = 3467

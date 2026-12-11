@@ -30,7 +30,7 @@ CRITERION = "The acceptance criterion"
 
 def why_alone(record: Record) -> str:
     """Why Lem approved the criterion without the owner: the night opened the task, or it ran
-    without him by his word or his "busy", the one way a task of the day is approved without
+    without him by its way, the one way a task of the day is approved without
     him, also when someone else wrote its request (`model/criteria/alone_approval.py`)."""
     if record.task.night:
         return "the night opened the task"

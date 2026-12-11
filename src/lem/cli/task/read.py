@@ -1,13 +1,15 @@
 """`lem task read`: record the read of a request: type, track and what comes next.
 
-    lem task read SLUG --type T --why W --track small|full ...
+    lem task read SLUG --type T --why W --track small|full [--plan-only|--build] ...
 
 The read replaces the fixed lines of a request (`type:`, `then:`, `careful:`, `after:`, the
 owner's order); `--fits` says the owner's words fit one open task, `--someone-else` that someone
 else wrote the request, and `--owner-wrote` that the owner did (`model/task/read.py`). A read
 again keeps who wrote the request when it names neither, and the fit while it names the same
-order and tasks (`model/task/read_again.py`); its careful topics are its own. Its `say` is the
-task's first line.
+order and tasks (`model/task/read_again.py`); its careful topics are its own. `--plan-only` or
+`--build` records the owner's answer to the stop after the plan, and a read with neither keeps the
+record's stop; `--plan-only` is refused for a task that runs without him. Its `say` is the task's
+first line.
 """
 
 from typing import Literal
@@ -44,6 +46,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     question: str | None = None
     fits: bool = False
     someone_else: bool | None = None
+    plan_only: bool | None = None
 
 
 def run(call: Call) -> Envelope:
@@ -58,7 +61,11 @@ def run(call: Call) -> Envelope:
         someone_else=bool(call.someone_else),
     )
     queue = Queue(
-        after=call.after, order=call.order, wait=call.wait, question=call.question
+        after=call.after,
+        order=call.order,
+        wait=call.wait,
+        question=call.question,
+        stop=call.plan_only,
     )
     record = shaping.shaped(
         place.folder(), call.slug, shape, queue, owner_wrote=call.someone_else is False
@@ -101,8 +108,9 @@ COMMAND = click.Command(
         click.Option(
             ["--question"],
             help=(
-                "with --wait request: the read's one question, on one line, the guess first; "
-                "the hold's line keeps it"
+                "with --wait request: the read's one question, or with --order and no "
+                "--after: the question on the order; on one line, the guess first; the "
+                "hold's line keeps it"
             ),
         ),
         click.Option(
@@ -120,6 +128,14 @@ COMMAND = click.Command(
                 "someone else wrote the request, and its criterion waits for the owner's "
                 "yes; or the owner wrote it. A read again that names neither keeps the "
                 "read before"
+            ),
+        ),
+        click.Option(
+            ["--plan-only/--build", "plan_only"],
+            default=None,
+            help=(
+                "the owner's answer to the stop after the plan: the lead stops at the plan "
+                "for his read, or builds after it. A read with neither keeps the stop as it is"
             ),
         ),
     ],

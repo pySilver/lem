@@ -44,8 +44,8 @@ def sidebar(
 
 
 def flags(found: tuple[Notice, ...]) -> tuple[Flag, ...]:
-    """The marks of the folded rail: demo data, the owner busy, the tasks stopped."""
-    marks = [flag_of(notice) for notice in found if notice.kind in {"demo", "busy"}]
+    """The marks of the folded rail: demo data, the tasks stopped."""
+    marks = [flag_of(notice) for notice in found if notice.kind == "demo"]
     bad = sum(1 for notice in found if notice.kind == "blocked")
     if bad:
         title = f"{plural(bad, 'task')} stopped: unfold the sidebar"
@@ -54,30 +54,30 @@ def flags(found: tuple[Notice, ...]) -> tuple[Flag, ...]:
 
 
 def flag_of(notice: Notice) -> Flag:
-    """The rail's mark of demo data or of the owner's busy."""
+    """The rail's mark of demo data."""
     said = notice.said
-    if notice.kind == "demo":
-        lowered = said[:1].lower() + said[1:]
-        return Flag(kind="demo", title=f"Demo data: {lowered}")
-    title = f"{notice.head} {said}"
-    return Flag(kind="busy", look="you", icon="moon", title=title)
+    lowered = said[:1].lower() + said[1:]
+    return Flag(kind="demo", title=f"Demo data: {lowered}")
 
 
 def says(counts: counted.Counted) -> str:
     """What the workspace's tasks do, as the switcher says it: `5 wait for you · 2 build ·
-    1 in checks and review`."""
+    1 queued · 1 in checks and review`."""
     waits = counts.waits
     head = counted.waits_said(waits) if waits else "nothing waits for you"
     return f"{head} · {runs(counts)}"
 
 
 def runs(counts: counted.Counted) -> str:
-    """What builds and what is checked: `2 build · 1 in checks and review`."""
+    """What builds, what is queued and what is checked, each part only when it is not zero:
+    `2 build · 1 queued · 1 in checks and review`."""
     building = counts.count("build", "building")
+    queued = counts.queued
     checks = counts.count("checks")
     verb = "builds" if building == 1 else "build"
     parts = (
         f"{building} {verb}" if building else "",
+        f"{queued} queued" if queued else "",
         f"{checks} in checks and review" if checks else "",
     )
     return " · ".join(part for part in parts if part) or "nothing runs"

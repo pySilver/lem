@@ -1,11 +1,11 @@
 """`ModelGit`: the `Git` port over a repository held in memory, for the model level and the
 contract suite (`tests/contract/suites/git.py`).
 
-The commits, the branches, the remote's branches and the ones last fetched live in memory; a
-worktree's files live on disk, so a test writes a file and commits it through the port as it
-would with real git. A tree is a mapping of path to bytes, and its id and a commit's sha are
-sha1 digests, 40 hex characters. A merge and a rebase are three-way, path by path: a path both
-sides changed to different bytes is a conflict.
+The commits, the branches, the remote's branches, the ones last fetched and origin's default
+branch live in memory; a worktree's files live on disk, so a test writes a file and commits it
+through the port as it would with real git. A tree is a mapping of path to bytes, and its id
+and a commit's sha are sha1 digests, 40 hex characters. A merge and a rebase are three-way,
+path by path: a path both sides changed to different bytes is a conflict.
 
 `outside_commit` and `outside_merge` stand for what someone else does on the remote: a
 teammate's push, under the teammate's name, a merge on GitHub. `Remote` is what `LocalForge`
@@ -158,6 +158,16 @@ def hunk_lines(before: list[bytes], start: int, end: int) -> Lines:
     return Lines(first=start + 1, last=end, function=function)
 
 
+def file_diff(path: str, before: bytes | None, after: bytes | None) -> str:
+    """One file of a range's diff: its header, as git writes it, and its unified hunks."""
+    was = (before or b"").decode(errors="replace").splitlines(keepends=True)
+    now = (after or b"").decode(errors="replace").splitlines(keepends=True)
+    old = "/dev/null" if before is None else f"a/{path}"
+    new = "/dev/null" if after is None else f"b/{path}"
+    hunks = difflib.unified_diff(was, now, old, new)
+    return f"diff --git a/{path} b/{path}\n" + "".join(hunks)
+
+
 def three_way(base: Tree, ours: Tree, theirs: Tree) -> tuple[Tree, tuple[str, ...]]:
     """The three-way merge of two trees over their base, path by path, and the paths both
     sides changed to different bytes, which keep our side in the tree."""
@@ -208,6 +218,8 @@ class ModelGit:
     worktrees: dict[Path, Worktree] = field(default_factory=dict)
     count: int = 0
     origin: str | None = "git@github.com:acme/shop.git"
+    # origin's default branch as the clone records it (`origin/HEAD`); `init` names its branch
+    default: str | None = None
     refused_commit: str | None = None
     ignored: set[str] = field(default_factory=set)
 
@@ -217,7 +229,7 @@ class ModelGit:
     def init(cls, checkout: Path, files: Tree, branch: str = "main") -> ModelGit:
         """A repository at `checkout` with one commit of `files` on `branch`, pushed and
         fetched."""
-        model = cls(checkout=checkout)
+        model = cls(checkout=checkout, default=branch)
         first = model.store(dict(files), (), "the first commit")
         model.branches[branch] = model.remote[branch] = model.fetched[branch] = first
         model.worktrees[checkout] = Worktree(branch=branch)
@@ -518,6 +530,20 @@ class ModelGit:
             if tag != "equal"
         )
 
+    def patch(self, where: Path, since: str, until: str) -> str:
+        # The form of git's diff in its file headers and hunks; the line of each file's blob
+        # ids (`index`) is left out.
+        before = self.objects[self.must(where, since)].tree
+        after = self.objects[self.must(where, until)].tree
+        changed = sorted(
+            path
+            for path in before.keys() | after.keys()
+            if before.get(path) != after.get(path)
+        )
+        return "".join(
+            file_diff(path, before.get(path), after.get(path)) for path in changed
+        )
+
     def left_out(self, where: Path, onto: str, tip: str) -> tuple[Commit, ...]:
         base, head = self.must(where, onto), self.must(where, tip)
         theirs = [
@@ -617,6 +643,26 @@ class ModelGit:
 
     def origin_url(self, where: Path) -> str | None:
         return self.origin
+
+    # ---- GitRefs ----
+
+    def origin_default(self, where: Path) -> str | None:
+        return self.default
+
+    def ref_of(self, where: Path, ref: str) -> str | None:
+        if ref.startswith(FETCHED):
+            return self.fetched.get(ref.removeprefix(FETCHED))
+        return self.branches.get(ref.removeprefix(HEADS))
+
+    def holding(self, where: Path, path: str) -> tuple[str, ...]:
+        named = (
+            *self.branches.items(),
+            *((f"origin/{branch}", sha) for branch, sha in self.fetched.items()),
+        )
+        return tuple(name for name, sha in named if path in self.objects[sha].tree)
+
+    def unchanged(self, where: Path, path: str, body: bytes) -> bool:
+        return self.on_disk(where).get(path) == body
 
     # ---- GitRewrite ----
 
@@ -794,13 +840,20 @@ class ModelGit:
 
     # ---- GitBranches ----
 
-    def worktree_add(self, checkout: Path, path: Path, branch: str, start: str) -> None:
+    def worktree_add(
+        self, checkout: Path, path: Path, branch: str, start: str | None
+    ) -> GitRefused | None:
         if path in self.worktrees or path.exists():
             raise Unanswered("git", f"{path} already exists")
-        if branch not in self.branches:
+        if start is not None and branch in self.branches:
+            return GitRefused(said=f"fatal: a branch named '{branch}' already exists")
+        if start is None and branch not in self.branches:
+            raise Unanswered("git", f"invalid reference: {branch}")
+        if start is not None:
             self.branches[branch] = self.must(checkout, start)
         self.worktrees[path] = Worktree(branch=branch)
         self.lay(path, self.objects[self.branches[branch]].tree)
+        return None
 
     def registered(self, checkout: Path, path: Path, branch: str) -> Registered | None:
         for where, place in self.worktrees.items():

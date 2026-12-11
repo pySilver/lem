@@ -4,9 +4,11 @@ the gate.
     lem fence -- COMMAND...
 
 The command's own output is the output, and its exit status is the exit, with no envelope, as a
-test runner's caller expects; the wait's lines go to standard error with `lem fence: ` before
-them. A refusal before the wait prints its envelope with exit 1. The run's use case and the
-process table it reads load only when the command runs (`app/landing/fence_run.py`).
+test runner's caller expects; past its time limit of 30 minutes, when an agent started it, Lem
+stops the command and the exit is 124 (`app/landing/checks_group.py`); the wait's lines go to
+standard error with `lem fence: ` before them. A refusal before the wait prints its envelope
+with exit 1. The run's use case and the process table it reads load only when the command runs
+(`app/landing/fence_run.py`).
 """
 
 import importlib

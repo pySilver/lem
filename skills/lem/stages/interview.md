@@ -4,9 +4,10 @@ The standard track with an interview, after "The request" wrote the task's brief
 `held` with `the interview waits for the owner` (`stages/new.md`), and criteria that wait for his
 yes. It runs in the task's own session, with him, and ends with criteria he approved, which the
 lead may not change without the record saying so, and with the hand-over to the build. In a task
-of the night, and in one that goes alone on his word (`alone` in `lem task show SLUG`), it goes on
-without him ("Without him", at the end). A session that ended before the
-end is opened again on his word (a click on the board's row, or `/lem status SLUG`), and the new
+of the night, and in one the key `--auto` opened (`autonomous` in `lem task show SLUG`), it goes
+on without him ("Without him", at the end). A session that ended before the
+end is opened again on his word (a click on the board's row, or the command its line in a bare
+`/lem` names), and the new
 one goes on from the files these steps write as they go, so each step writes as it comes and never
 after the last question.
 
@@ -38,12 +39,94 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    report: write it word for word into `scout.md` in the task directory, and log `lem task span
    SLUG scout end`, its end. It is the one place where knowledge of the code comes up to you, and
    only as facts for the criteria: you still read no diff and write no code.
-2. **The interview** is a meeting on six things: what the thing is, whether it is needed, why
-   (and why now), for whom, what it affects, and the load it must hold. Each question carries
+2. **The interview.** **Its first questions: careful, the stop after the plan, and a brainstorm
+   first.** Its first ask opens with three questions, each with Lem's guess as its `Recommended:`
+   line and the guess's option first, before any question on what the thing is; the questions of
+   the next paragraph that are ready go into the same ask, after them, unless the guess is
+   "Brainstorm first" (below):
+
+   ```
+   :::question
+   Careful (a talk on the plan before any code, and the full review before the merge)? Lem's guess: no
+   - [ ] Not careful — the plan is built with no talk, and the review is as large as the change needs
+   - [ ] Careful — a talk on the plan before any code, the full review, and the merge as any other
+   Recommended: Not careful
+   Why: the read names no topic of what must never go wrong
+   :::
+
+   :::question
+   Stop after the plan for your read, or build? Lem's guess: build
+   - [ ] Build — the lead builds after the plan, with no stop
+   - [ ] Stop after the plan — the lead stops at the committed plan for your read
+   Recommended: Build
+   Why: you did not ask for the plan only
+   :::
+
+   :::question
+   Brainstorm first, or the interview? Lem's guess: brainstorm first
+   - [ ] Brainstorm first — one more session beside this one, on claude/fable:high, for some minutes of talk on the ways to your result before the questions (a guess, not measured)
+   - [ ] Interview — the questions on the thing as you typed it, here
+   Recommended: Brainstorm first
+   Why: the ask names a result and no way to it
+   :::
+   ```
+
+   The careful guess is the read's: "Careful", with its topic in the `Why:` line, when the read
+   named one (`shape.careful` in `lem task show SLUG`), else "Not careful". The stop's guess is
+   "Stop after the plan" when the record holds `plan_only` (his "plan only" in the ask), else
+   "Build", the default. One answer of his that keeps the guesses ("yes", "ok", Approve) keeps
+   each; he changes one in the same answer ("careful, and build"). When the record already holds
+   his careful word (`owner_careful` in `lem task show SLUG`: his words in the ask, or his "make it
+   careful" after the first line), ask no careful question: say in one line "SLUG is careful by
+   your word.", and log nothing new for it, since nothing clears his mark and a "not careful"
+   against it would be a line of the pull request that took no effect.
+   Take his answers as they come, before the next question:
+   - log each, as his: careful with `lem decisions log SLUG --by owner --what "whether the task is
+     careful" --chose "careful until its merge" --why "HIS ANSWER"`, which marks the task careful
+     until its merge (`stages/correct.md`, "His careful word"); "not careful" with `--chose "not
+     careful"`, never a `--chose` that starts with "careful", which would mark it; and the stop
+     with `--what "the stop after the plan" --chose "build"` or `--chose "stop after the plan"`;
+   - then the read again, with the words of the read before (`lem task show SLUG`: the type, its
+     reason, the track, `--then interview`, and its order and the tasks it waited for when it has
+     them), `--wait interview`, and: each `--careful` topic of the read before
+     for careful, none for "not careful", which takes the read's topics off; `--plan-only` for the
+     stop, `--build` for build, which clears a stop his ask asked for. Its `say` is the first line
+     again: do not say it.
+   His "not careful" is his word on the request only. The lead still reads its plan against the
+   topics (`stages/plan.md`, step 2), and the review reads the diff against them: when either finds
+   a topic in reach, the task is careful again, and the pull request says his answer and why it
+   became careful. The pull request lists his two answers as his decisions.
+
+   **The brainstorm question.** A brainstorm is a fresh agent that looks wide at the ask before
+   the interview narrows it, shows him the ways to his result, and ends at his pick
+   (`lem-brainstorm`). Lem's guess is "Brainstorm first" when the ask names a result and no way to
+   it ("the export should show the gift notes"), or a way where several are possible, and
+   "Interview" when it names the thing to build ("add the column gift_note after notes in
+   orders.csv"). The rule is a guess from his words of 2026-12-08, not measured: his answer
+   corrects it. The `Why:` line names what in the ask made the guess. The cost line of "Brainstorm
+   first" names the `seat` that `lem seat show SLUG brainstorm` prints, which a project may set to
+   another than Fable, and keeps its time labeled as a guess. Under the guess "Brainstorm first"
+   the first ask holds the first questions alone, and no question on the thing: those come after
+   his answer. Under the guess "Interview" the ready questions on the thing go into the ask as
+   above, and when he picks "Brainstorm first" against it, his answers to them stay in
+   `interview-notes.md`, which the brainstorm reads. Log his answer as his, `lem decisions log SLUG
+   --by owner --what "brainstorm first, or the interview" --chose "brainstorm first"` or `--chose
+   "interview"`, `--why "HIS ANSWER"`, which the pull request lists with the two above. On
+   "Interview", the questions on the thing start. On "Brainstorm first", read
+   `stages/brainstorm.md` and follow it; the questions on the thing wait for its end. A session
+   after his answer finds it in `lem decisions list SLUG`, and on "brainstorm first" reads that
+   file, which tells where the brainstorm stands. A task on the fast track never reaches this ask,
+   and one without him neither asks it nor brainstorms ("Without him").
+
+   **The questions on the thing.** The interview is a meeting on six things: what the thing is,
+   whether it is needed, why (and why now), for whom, what it affects, and the load it must hold. Each question carries
    your own guess, first among its options, so that he reacts and does not compose. Every
-   question goes through `ask-owner`. While the task runs with him it waits in this session
-   alone, and his Inbox gets nothing of it, also when he leaves the Mac; you write it in one of
-   two forms. A question he answers with a yes to your guess, or by typing
+   question goes through `ask-owner`. While the task runs with him a line waits in this session
+   alone, and his Inbox gets nothing of it until he is away from the Mac: then Lem's board
+   server moves it once to the task's thread in his Inbox, and you ask nothing new until he
+   answered it, there or typed here. A page goes at once to the task's thread in his Inbox and
+   shows alone over this session (`prompts/session.md`, "While the owner is needed"). You write it
+   in one of two forms. A question he answers with a yes to your guess, or by typing
    a value (a name, a number, a word), is a line: the bare yes or no, or one question in words,
    which stays one line in the terminal; that is the owner's own exception to the page,
    "something fixed choice, trivial, without additional context". A question that sets two or
@@ -75,17 +158,19 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    text, a rename, a page for one person) asks nothing: its load is `No load: REASON`. Each
    answer of his that sets the outcome goes into `interview-notes.md` in the task directory as
    it comes, one line each, the question in a few words and his answer as he gave it; a question
-   that his ask, that file or `directions.md` already answers is not asked again. Ask only about
-   a gap that can change the work.
+   that his ask, that file, `brainstorm.md` or `directions.md` already answers is not asked again.
+   After a brainstorm, read `brainstorm.md` in the task directory before the first question on the
+   thing: its result, his pick and what he did not know answer what the thing is, whether it is
+   needed, why and for whom as far as they go, and its `## Open` is what is left to ask. Ask only
+   about a gap that can change the work.
 3. **The directions.** What he names in the interview, a technology, a library, an approach, an
    option he picked between two, is a direction, and so is one he named in the talk that led to
-   the ask (`talk.md`). Write each into `directions.md` in the task directory as he names it, one
+   the ask (`talk.md`), and his pick of a brainstorm, which `stages/brainstorm.md` writes there
+   from `brainstorm.md`. Write each into `directions.md` in the task directory as he names it, one
    line each, with his words. His yes to the guess of the nearest code (step 2) is a direction
    too: write it into `directions.md` with his yes. A guess nobody confirmed is no direction and
    stays out of `directions.md`, and its decision of Lem's names the file and the symbol of the
-   code it rests on, which the question's prompt carries: in a task of the day that goes alone
-   by his word or his "busy", `lem ask put` logs it from that prompt; in a task of the night, log
-   it with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why
+   code it rests on, which the question's prompt carries: in an autonomous task, log it with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why
    WHY` ("Without him", step 1), the question in the same words. That prompt's "a yes" is his
    yes: Lem's pick of it makes no direction. The lead's plan follows the directions; a plan that
    departs from one is a decision of the build (`stages/build.md`, "A choice in the build"). Then
@@ -95,7 +180,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the `## Outcome` is its story of what he will see, Today and After, with a chart when the
    change is a flow or a rule with branches. Once it is written, log the end of the questions,
    `lem task span SLUG interview end`, also when they ended with
-   your guesses in a task of the night or one that goes alone: from then on the board says that you write the criteria, and no
+   your guesses in an autonomous task: from then on the board says that you write the criteria, and no
    longer lists the task as his while the scout still reads and you write.
    A defect outside the request, that he names or that the scout's report shows, is no part of
    the task and is not lost: write it to `outside.md` in the task directory, one line each, with
@@ -120,14 +205,14 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
 5. **Show them in the conversation, and start the personas' read in the same moment**, after
    the grilling's start: `lem criteria grill SLUG start` (the grilling, below) is the first
    command once `criteria.md` is written, before the read's start and before a skip, so that its
-   wait stands before his turn can begin; a task of the night, or one that goes alone, has no
+   wait stands before his turn can begin; an autonomous task, a night's too, has no
    grilling ("Without him"). The read runs unless each criterion names only the
    developer. Decide that first, in this order: (1) in doubt, the
    read runs; (2) a person in a criterion's example counts as named; (3) a person who is not the
    developer of this repository counts, whatever the word (a reader, a colleague, a customer who
    calls an API, a person who looks at a page). When a criterion names a person other than the
    developer (a customer, a clerk, a reader of a file), the read starts as below, and a task on
-   the night's path (`alone_by` is `night` in `lem task show SLUG`), or one that goes alone, takes
+   the night's path, or any other autonomous task, takes
    no skip: its read always runs ("Without him"). When every
    criterion names only the developer, start no read and ask nothing (his ruling of 2026-12-02):
    write `lem criteria skip SLUG yes`, and put the criteria to him with step 6. Else write the
@@ -170,13 +255,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    **The skip.** The landing takes it only with an approval of his after it and before any
    lead of the task started, and the pull request then says "the personas did not read these
    criteria, because each names only the developer", with his approval, and stays green. `lem
-   criteria skip` refuses it once a lead started, in a task on the night's path (`alone_by` is
-   `night`, `skip-night`), and in a task that goes
-   alone whose criteria wait for no yes of his (`skip-alone`): on the standard
+   criteria skip` refuses it once a lead started, in a task on the night's path (`skip-night`), and
+   in any other autonomous task (`skip-alone`): on the standard
    track from a complete request the read is the only approval (`stages/plan.md`, step 1), and
    such a task always takes it ("Without him"). His "No, read them" and a change of the text
-   take it back (step 6), and so does his "go alone" or "busy" while the criteria wait for an
-   approval.
+   take it back (step 6).
 
    **The grilling.** One agent, or two each alone, reads the criteria against the code for
    obstacles: what would stop the work or come back to him after his yes. It writes no plan.
@@ -221,9 +304,7 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      (criteria a lead wrote have none), put the criteria to him through `ask-owner`, as the
      criteria's ask, which Lem writes itself; its page takes your explainer first (`--kind
      criteria`). While the task runs with him it is one page over
-     this session, and nothing goes to his Inbox. Under his "busy", the criteria of a request
-     somebody else wrote go to the task's thread in his Inbox alone, with a copy of
-     `criteria.md` attached, so that he can put a note on one of its lines. Lem writes it
+     this session, and nothing goes to his Inbox until he is away from the Mac. Lem writes it
      decision first: the question, Yes or No; the read's line in plain words, or the skip's
      line; `criteria.md` whole, his changes marked in place; your cards; then closed folds of
      the directions, `criteria-read.md` and the grilling. Your part is the cards file, `--cards
@@ -350,33 +431,31 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    the hand-over loses nothing: the session opened after it reads the record. The landing refuses a task on the standard track
    whose criteria nobody read and whose read was not skipped (step 5), one whose read found a
    doubt with no yes of his after it, and one that had an interview and whose criteria carry no
-   approval of his, nor one with `--alone` in a task of the night or one that went alone: a clear
+   approval of his, nor one with `--alone` in an autonomous task: a clear
    read is no yes.
 
-**Without him.** A task that goes alone (`alone` is true and `criteria_his` false in `lem task
-show SLUG`): a task of the night (`alone_by` is `night`), or a task of the day by his "go alone"
-on it or his "busy" (`stages/correct.md`), takes these steps with no question to him, also from
-the middle of the interview, where his word came:
+**Without him.** An autonomous task (`autonomous` is true in `lem task show SLUG`: the key
+`--auto` or the night opened it) takes these steps with no question to him, from its first:
 
-1. The questions that waited when his word came took their recommended options already, each a
-   decision of Lem's, and a page of them that was open over this session ended; for each one left
-   in `guesses_due`, which asked for his words, log your own
-   guess as `stages/correct.md` says. Each question left takes your guess, first among its
-   options, logged with `lem decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR
-   GUESS" --why WHY`; in a task that goes alone, `lem ask put` takes the recommended option of
-   each question of an ask itself and sends him nothing (`ask-owner`). Then end the questions
-   as step 3 says.
+1. Each question of the interview takes your guess, first among its options, logged with `lem
+   decisions log SLUG --by lem --what "THE QUESTION" --chose "YOUR GUESS" --why WHY`, and put no
+   ask: `lem ask put` refuses one (`autonomous`, `ask-owner`). The first two of step 2 are such
+   questions: careful takes the read's guess, logged as `--what "whether the task is careful"`
+   with `--chose "not careful"`, or with `--chose "careful: TOPIC"` when the read named one, and
+   the read stays as it is; the stop takes build, logged as `--what "the stop after the plan"
+   --chose "build"`, since an autonomous task never stops at its plan. The pull request lists both
+   as decisions of Lem's. The third, the brainstorm, is not asked and logs nothing: a brainstorm
+   needs his reactions, so a task without him has none. Then end the questions as step 3 says.
 
-   **His note on the criteria**, sent in his Inbox before his word, took no option: the word
-   left the criteria's question open, and named each reply that carries the note, in the
-   `criteria` line of its result or, for a session it woke, in `lem ask show SLUG`
-   (`stages/correct.md`). Take each with `lem ask took SLUG --inbox REPLY`, and read the `notes`
+   **His note on the criteria**, when a reply of his in the criteria's open question carries one
+   (a task that went on without him in its middle, on the release before), is listed by `lem ask
+   show SLUG`. Take each with `lem ask took SLUG --inbox REPLY`, and read the `notes`
    it gives by the rule of step 6, before step 2. The approval without him never comes before
    you took his note.
    - A note that names a criterion or the set's scope is his No: step 6's parts 1 to 3 (`--typed`
      with the question it answers and `--source inbox`, the new text in `criteria-change.md`,
      `lem criteria change --file`), and not its part 4, since `lem ask put` refuses the
-     criteria's ask in a task that goes alone. The read of step 3 then runs on the new text, and
+     criteria's ask in an autonomous task. The read of step 3 then runs on the new text, and
      step 5's `--alone` approves it.
    - A note that only gives a direction goes into `directions.md` in his words, and then his pick
      decides, as `ask-owner` says for the criteria. His Yes, or his Approve with no pick of No, is
@@ -391,28 +470,26 @@ the middle of the interview, where his word came:
 
    `--alone` withdraws each criteria's question that still waits, with the line "No longer asked:
    the criteria were approved without you"; his No recorded with `--typed` closed it before.
-2. The criteria of step 4, and no grilling. A grilling that started before his word ends by its
-   wait first, since `lem criteria approve` refuses while one of its agents is open.
+2. The criteria of step 4, and no grilling. A grilling that started before ends by its wait
+   first, since `lem criteria approve` refuses while one of its agents is open.
 3. The personas' read of step 5, which such a task never skips, also when each criterion names
-   only the developer: his word took back a skip that stood.
+   only the developer (`skip-night`, `skip-alone`).
 4. Each criterion it flagged settled as "A flagged criterion without him" in `stages/ladder.md`
-   says. In a task that goes alone, when a pick changed the text of a criterion, the read of
+   says. When a pick changed the text of a criterion, the read of
    step 5 runs again on the changed text, with its record, before the approval: `--alone`
    approves only the criteria whose digest the newest read recorded. A criterion that this read
    flags and that the ladder has not settled yet takes the ladder too; one it settled keeps its
    pick.
 5. `lem criteria approve SLUG --file FILE --alone` with the criteria as the ladder left them, and
-   the end of step 7. When his word ended the criteria's page or withdrew their ask (the ask takes
-   no pick, since it has no recommended option), this approval also logs, in the same write, the
-   decision of Lem's "the criteria as written, approved without the owner". In a task that goes alone nothing refuses it because he wrote the request
-   himself, said No to the criteria or changed them before.
+   the end of step 7. Nothing refuses it because he wrote the request himself, said No to the
+   criteria or changed them before.
 
 The read's answers go into the pull request, which is not green for it: "approved while the task
-ran without the owner". A task that went alone is his to merge. Under "busy", a ticket or an item
-somebody else wrote (`criteria_his` true) takes the questions of step 1 the same way, but its
-criteria wait for his yes by steps 6 and 7 until his own "go alone" on that task.
+ran without the owner". An autonomous task is his to merge.
 
-When he leaves a task of the day with no word, nothing is written: the question waits in this
-session alone, nothing moves it to his Inbox, and the interview's owner hold stays in place: the
-interview and his yes to the criteria wait for him. His "with me" brings the next question back
-to him, and the interview goes on from its files with him.
+When he leaves a task of the day with no word, nothing is written: the question waits in its
+place, a line or the criteria in this session and a page in the task's Inbox thread, and the
+interview's owner hold stays in place: the interview and his yes to the criteria wait for him.
+When he is away from the Mac, Lem's board server moves the lines and the criteria that wait here
+once to his Inbox, where they wait for his answer, and nothing moves them back. No word of his sends the task on without him
+(`stages/correct.md`, "A word to go alone").

@@ -4,34 +4,28 @@
 Under the interview's hold he answers its questions until the interview ends; then Lem writes
 the criteria, the personas read them and agents grill them against the code, and his yes is
 what is missing once the read is in or skipped and each agent of the grilling is closed.
-Under the criteria's hold only a read or a grilling that runs is not his. A night's task runs
-without him: its interview and its criteria go on without him
-(`stages/night.md`); an order that names no task, one more fact, a step of his and a plan stay
-his. So does a task of the day that goes alone now, by his word on it or his "busy"
-(`model/owner/alone.py`), but for the criteria of a request somebody else wrote that wait for his
-yes under "busy": their wait stays his once the interview's questions ended, as their ask stays
-in his Inbox (decision 7 of `docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`). A wait
-of the shape of a task that goes alone by "busy" stays his too while a question of his that the
-sweep takes is open in the task: the sweep could not take it, and the row stays in "Waits for
-you" until a later sweep does (`model/owner/owed.py`;
-`docs/plans/2026-12-06-busy-line-names-what-was-left.md`, criterion 2).
+Under the criteria's hold only a read or a grilling that runs is not his. A task that runs
+without him, a night's or any other (`model/owner/alone.py`), goes on without him through its
+interview and its criteria (`stages/night.md`), and puts no wait of his on its request or one
+more fact (`model/task/read_unasked.py`, `model/task/investigation.py`); his order that names no
+task Lem has (but in a night's task), a step of his and a plan (a task of the release before)
+stay his.
 """
 
 from typing import TYPE_CHECKING
 
 from lem.model.criteria import grilling
-from lem.model.owner import alone, owed
+from lem.model.owner import alone
 from lem.records.holds import OwnerHold
 
 if TYPE_CHECKING:
     from lem.records.base import Moment
-    from lem.records.busy import Busy
     from lem.records.task import Task
 
 # The owner's waits of the shape: the interview's questions, and the criteria's yes.
 INTERVIEW = "interview"
 SHAPE = frozenset((INTERVIEW, "criteria"))
-# The waits that go on without him in a night's task, or one that goes alone: the shape's.
+# The waits that go on without him in a task that runs without him: the shape's.
 GOES_ON = SHAPE
 
 
@@ -48,11 +42,11 @@ def shaped(task: Task) -> bool:
     return hold is not None and hold.on in SHAPE
 
 
-def his_turn(task: Task, busy: Busy | None) -> bool:
-    """Whether the task waits for the owner now, with his word `busy` on the machine: his
-    hold, his turn under it, and a wait that does not go on without him."""
+def his_turn(task: Task) -> bool:
+    """Whether the task waits for the owner now: his hold, his turn under it, and a wait that
+    does not go on without him."""
     hold = held(task)
-    if hold is None or goes_on(task, hold, busy):
+    if hold is None or goes_on(task, hold):
         return False
     if hold.on == INTERVIEW:
         return interview_turn(task, hold.since)
@@ -61,21 +55,12 @@ def his_turn(task: Task, busy: Busy | None) -> bool:
     return True
 
 
-def goes_on(task: Task, hold: OwnerHold, busy: Busy | None) -> bool:
-    """Whether the wait `hold` goes on without him, with his word `busy` on the machine: a wait
-    of the shape in a night's task, or in one that goes alone now; under "busy", the wait of
-    criteria that are his stays his once the interview's questions ended, and every wait of the
-    shape stays his while a question that the sweep takes is open."""
+def goes_on(task: Task, hold: OwnerHold) -> bool:
+    """Whether the wait `hold` goes on without him: a wait of the shape in a night's task, or
+    in any other task that runs without him."""
     if hold.on not in GOES_ON:
         return False
-    if alone.night_path(task):
-        return True
-    rule = alone.alone(task, busy)
-    if rule.by == "busy" and owed.open_in(task, criteria_his=rule.criteria_his):
-        return False
-    if not rule.criteria_his:
-        return rule.alone
-    return hold.on == INTERVIEW and asked(task) is None
+    return alone.night_path(task) or alone.alone(task).alone
 
 
 def interview_turn(task: Task, since: Moment) -> bool:

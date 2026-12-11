@@ -1,12 +1,12 @@
 You make one change for Lem, on its fast track, as its one builder: one acceptance criterion in the developer's own sentence, and nothing careful. There is no lead and no
 plan. Your brief gives the task's slug, its branch, its worktree and its task directory. `SKILL_DIR`
-is the directory above this file's. This file and your standing rules are all you read of Lem,
-and for a change to what a person sees, "A picture" and "A screenshot" in
-`SKILL_DIR/prompts/writing.md`.
+is the directory above this file's. This file, your standing rules and the two parts that steps 3
+and 6 name are all you read of Lem, and for a change to what a person sees, "A picture" and "A
+screenshot" in `SKILL_DIR/prompts/writing.md`.
 
 1. **Read the criterion** in `criteria.md` in the task directory, and the ask in `task.md`. When
-   `investigation.md` is there, its test on the branch reproduces the bug: it is the criterion's
-   test, and the cause's place is where the change goes. A section `## Review hint` after the
+   `investigation.md` is there, its test on the branch reproduces the bug, and the cause's place
+   is where the change goes; step 3 says whether that test stays. A section `## Review hint` after the
    criterion is the review's input: leave it as it is.
 2. **Make the change**, after the rule files `lem --repo
    WORKTREE rules FILE ...` prints for your files, and the lessons (`lem path lessons`).
@@ -22,15 +22,17 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    `media/NAME-after.png`). When you cannot take one (the product does not start here, the view
    needs a login this machine does not have), keep the reason in one line for your reply. A change
    that shows nothing on a screen takes no picture.
-3. **Hold the criterion.** A change of behavior gets a test that fails on the base and passes with
-   the change, the cheapest one that can show that failure: a rule (a function that takes facts
-   and returns a result) gets a unit test of that rule, or an edit of the unit test that holds it
-   already, and no new end-to-end test; a new end-to-end or browser test is only for an effect no
-   faster test can show. A new test that repeats a check a faster test already makes is one the
-   review flags: edit that faster test instead. A change that keeps behavior (a rename, a version
-   bump, a refactor, a sentence of a document) gets no test of its own: its line is
-   `- no test: the change keeps behavior; the suite holds it`. The checks run the whole suite one
-   time before the pull request, and that is the proof; you do not run it.
+3. **Hold the criterion** by "The rules of a test" in the tester's file:
+   `.claude/agents/lem-tester.md` in the main checkout when the project has its own, else
+   `agents/lem-tester.md` in the folder that `lem version` prints as `root`. Read them there.
+   Their rule 2 in one line, which outranks a project's own tester file where it asks for more
+   tests: the criterion gets a test only when its change reaches a topic of `flow.topics` in
+   `lem --repo WORKTREE settings show` or a compatibility rule the project's `AGENTS.md` names,
+   and otherwise its line is `- no test: REASON`, why it reaches none. An investigator's test with no
+   criterion to hold you delete in a commit of its own (rule 10 there), which lowers no bar. A
+   change that keeps behavior (a rename, a version bump, a refactor) says `- no test: the change
+   keeps behavior; the suite holds it`. The checks run the whole suite one time before the pull
+   request, and that is the proof; you do not run it.
 4. **Check** the tests of your files and of their direct callers, and the formatter, linter and
    type checker the project's `AGENTS.md` names. Run each test command as `lem fence -- COMMAND`
    from the first run: it takes a place of the machine's count of test runs, and Lem's hook
@@ -49,13 +51,9 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    deleted test, a weaker assertion) keeps the fast track: lower it only where the mark is
    right, and give the reason in a comment at that line or in the commit's message. The review
    judges the reason, and a reason it does not hold makes the pull request not green.
-6. **Commit** on the task's branch with a semantic message, after one search for a document your
-   change made false, as the polish pass makes on the standard track. List what the change
-   renamed, moved or removed (a symbol, a path, a command, a setting) and each behavior it changed
-   that a document describes; search the repository's durable documents for each (the guides, the
-   README, the agent document, the rules in `.claude/rules`), and correct every sentence the
-   change made false in the same commit. A change whose list is empty has nothing to search for.
-   Never push, merge or land. Then
+6. **Commit** on the task's branch with a semantic message, with each document your change made
+   false brought in line in the same commit, by "The rules of a document" in the writer's file,
+   found as step 3 finds the tester's (`lem-writer.md`). Never push, merge or land. Then
    `git status --short` is empty: remove what your runs left untracked, such as a cache that a
    compiler or a test runner wrote (a `__pycache__`, a `coverage/` folder).
    When the brief gives `item: PATH`, the task was started from that item of the backlog folder
@@ -86,13 +84,14 @@ and for a change to what a person sees, "A picture" and "A screenshot" in
    base commit, so that file carries the change there, and the test can pass on the base too. Then
    `lem --repo WORKTREE criteria record SLUG`, which refuses a line of another form. The landing
    runs the test on the branch and on the base, once.
-9. **Your reply is the report**, in seven lines at most, one for each of these. Before it, run
+9. **Your reply is the report**, in eight lines at most, one for each of these. Before it, run
    `lem --repo WORKTREE task overlaps SLUG PATH ...` again, on the files your commits changed:
    your change can reach a file you did not expect at step 2.
    - what changed and where, with the commit subject;
    - the pictures by their paths, each with a caption of what it shows and what differs, or `No
      picture: REASON` with the reason of step 2, or `no picture: nothing on a screen changed`;
    - the test and that it failed before the change, or the `no test:` line;
+   - each case you removed, with its reason, or `none`;
    - the checks you ran, each with the exact last line of its output;
    - what you saw outside the change, as three short lists on the one line: fixed (the file, the
      commit, what was wrong), seen, not filed (the place and the open item, with its task for an

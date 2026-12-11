@@ -11,6 +11,14 @@ it holds one only while the load average of the last minute, rounded as the load
 (`checks_gate.load_now`), is at or above `[load] start` (40 when it names none, the gate's
 `LOAD_START`; 0 is no fence). With neither, a call reads no event, no team's file and no git.
 
+With either, each Bash call of a task's agent in a repository that uses Lem reads the team's file
+with git, by the rules of `lem settings show` (`team_file`), in the runs that `git_files` lists,
+two at the least, which take at most `git_files.GIT_WAIT` together. A read that git cannot
+answer, or that Lem refuses (origin names no default branch while another branch holds the
+file), raises, and the hook takes it as no fence: the call runs, and the next `lem` command
+that reads the team's settings refuses with the fault, so the hook never holds the command that
+repairs it.
+
 A held call does not start: the hook prints Claude Code's deny, and its reason reaches the agent
 as the call's result: one line, its own with `lem fence -- ` before each test part, which waits
 for a place of the test runs in the gate's line, behind no landing. In every other case, and on
@@ -124,7 +132,8 @@ def denied(load: float, start: float, slots: int, offer: str) -> str:
     reason = (
         f"{held}, so a test run of a task's agent goes through `lem fence -- `: run "
         f"`{offer}`. It waits {waits}, behind no landing, then gives the test's own "
-        "output and exit code. When it may wait, run it as a background command and work on "
+        "output and exit code; past 30 minutes Lem stops the test, and the exit is 124. "
+        "When it may wait, run it as a background command and work on "
         "meanwhile; a stop of the background command ends the wait."
     )
     decision = {

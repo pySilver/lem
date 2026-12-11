@@ -14,16 +14,30 @@ the approval (`merge_approval_keys.heard`), only for a proposal that is the chan
   that no commit he did not see is in it;
 - its contract mark is the one his answer kept, as a changed contract ends a standing approval
   (`merge_approval.judgment`);
-- each reason it is not green is the `must-fix` of the review his answer names
-  (`green_review.identity`).
+- each reason it is not green is the `must-fix` of the review his answer names, by kind and
+  subject (`green_review.identity`), or a reason on the list of reasons that the stop's
+  question showed him (`StopAnswer.listed`, `stop_list.py`), by its whole key and as many times
+  as the list has it (`merge_approval_keys.new`); an answer with no list, which only a build of
+  `main` before the list writes, approves the must-fix only.
+
+The approval keeps the number of his "who merges the task" decisions that his answer saw
+(`StopAnswer.review_count`), so that a word of his after his answer holds it, also in the second
+of Lem's own mark (`merge_approval_keys.heard`).
 
 Any other proposal gets no approval from his answer: the merge agent reads it and calls him, as
-for any request that is not green, with his answer on the record.
+for any request that is not green, with his answer on the record. The approval it gives stands
+only once the merge agent's read of the proposed tip says merge, and a read that calls him holds
+it (`merge_approval_keys.merge_read`).
 """
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_review, merge_approval, stop_merged
+from lem.model.landing import (
+    green_review,
+    merge_approval,
+    merge_approval_keys,
+    stop_merged,
+)
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -33,7 +47,7 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 # His act, as the approval names it: his answer to the stop.
-VIA = "stop-answer"
+VIA = merge_approval_keys.STOP_ANSWER
 
 
 def seen(answer: StopAnswer, world: World) -> bool:
@@ -47,12 +61,22 @@ def seen(answer: StopAnswer, world: World) -> bool:
     return answer.tip in chain and world.items_from(chain[0])
 
 
-def reasons_held(keys: tuple[ReasonKey, ...] | None, subject: str) -> bool:
-    """Whether the proposal has reasons, and each is the `must-fix` of the review `subject`."""
+def reasons_held(
+    keys: tuple[ReasonKey, ...] | None,
+    subject: str,
+    listed: tuple[ReasonKey, ...] | None,
+) -> bool:
+    """Whether the proposal has reasons, and each is the `must-fix` of the review `subject` or
+    a reason of the stop's list `listed`; with no list, the must-fix only."""
     found = keys or ()
-    return bool(found) and all(
-        key.kind == "must-fix" and key.subject == subject for key in found
+    others = tuple(
+        key for key in found if (key.kind, key.subject) != ("must-fix", subject)
     )
+    if not found:
+        return False
+    if listed is None:
+        return not others
+    return merge_approval_keys.new(listed, others) is None
 
 
 def granted(record: Record, world: World, proposed: Proposed) -> Standing | None:
@@ -65,8 +89,13 @@ def granted(record: Record, world: World, proposed: Proposed) -> Standing | None
         return None
     if proposed.tip != world.tip or proposed.contract != answer.contract:
         return None
-    if not reasons_held(proposed.reason_keys, green_review.identity(review)):
+    subject = green_review.identity(review)
+    if not reasons_held(proposed.reason_keys, subject, answer.listed):
         return None
     return merge_approval.granted(
-        proposed, VIA, world.now, review_seen=answer.review_seen
+        proposed,
+        VIA,
+        world.now,
+        review_seen=answer.review_seen,
+        review_count=answer.review_count,
     )

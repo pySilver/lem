@@ -3,8 +3,8 @@
 
 The message opens with "Repair, Merge or Drop?" and its three choices, each with what happens
 next; then one line of why the task stopped, which names the round, the run's counts and each open
-must-fix of the newest round with its place in the code. No choice is recommended, and a task that
-goes alone, under the owner's "busy" too, gets the same question and no pick. The case is the task
+must-fix of the newest round with its place in the code. No choice is recommended, and an
+autonomous task gets the same question and no pick. The case is the task
 of PR 242: rounds with 11 and 9 must-fix, a start-over, and round 3 with 2, whose two must-fix are
 those of its review (`reviews/landing-2/review-1.md` of decision-pages-put-the-decision-first).
 """
@@ -23,9 +23,8 @@ from fakes.ports import fake_ports
 from lem.addons.inbox import body, payload, prepare, source, stops
 from lem.app.landing import review_answer
 from lem.app.sessions.here import Here
-from lem.model.owner import owed, waiting
+from lem.model.owner import waiting
 from lem.model.owner.looks import Look, Row, Session
-from lem.records.busy import Busy
 from lem.records.holds import Blocked
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
@@ -63,7 +62,10 @@ CHOICES = (
     "- [ ] Repair — once more: one builder fixes the open must-fix, and one more review "
     "round runs\n"
     "- [ ] Merge — with the findings filed: each open must-fix is written as an item in "
-    "docs/backlog/, and the change merges on the owner's word, not green\n"
+    "docs/backlog/, and this answer merges the pull request in the owner's name, not green, "
+    "with the reasons listed below, also in an autonomous task; a reason not listed below (a "
+    "new one after this answer, or a call of the merge agent) brings the merge question to "
+    "the owner\n"
     "- [ ] Drop — the task ends, and its pull request stays open for the owner to close"
 )
 QUESTION = f":::question\nRepair, Merge or Drop?\n\n{CHOICES}\n:::"
@@ -80,6 +82,13 @@ OPEN = (
     "his No resolve pictures from the wrong folder"
 )
 BOARD = f"[Open the task on the board]({LINK})"
+# The commit round 3 reviewed and the line of its diff, which a message the server prepares
+# with no diff in the task's folder names as missing.
+CHANGE = (
+    f"Round 3 reviewed commit {'1' * 40}: the change the owner answers.\n"
+    "Missing: the diff of that commit against the base, `stops/round-3.diff`, because it is "
+    "not in the task's folder."
+)
 
 
 def at(minute: int) -> Moment:
@@ -143,9 +152,9 @@ def held(record: Record) -> Blocked:
     return hold
 
 
-def facts_of(record: Record, busy: Busy | None = None) -> source.RowFacts:
+def facts_of(record: Record) -> source.RowFacts:
     """The row of the task's stop, as the list of waits gives it, beside its live session."""
-    look = Look(record=record, session=Session(live=True, since=MOMENT), busy=busy)
+    look = Look(record=record, session=Session(live=True, since=MOMENT))
     rows = waiting.rows((look,), now=at(4))
     row = next(one for one in rows if one.kind == "blocked")
     return source.RowFacts(row=row, look=look, claude="first", now=at(4))
@@ -213,7 +222,8 @@ def test_criterion_5_a_round_of_the_release_before_reports_its_count_and_file(
     )
     assert said.endswith(
         "Round 3 left 2 must-fix, which the release of Lem before this one recorded with "
-        f"no place in the code. {path} The answer Merge cannot file them.\n\n{BOARD}"
+        f"no place in the code. {path} The answer Merge cannot file them.\n\n{CHANGE}\n\n"
+        f"{BOARD}"
     )
     assert said.startswith(f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n")
 
@@ -267,19 +277,20 @@ def test_criterion_5_a_hold_written_again_with_a_refusal_shows_its_words_under_w
     assert said.endswith(f"{COUNTS}\n\n{OPEN}\n\n{BOARD}")
 
 
-def test_criterion_4_no_choice_is_recommended_and_nothing_picks_one_alone_or_busy() -> (
-    None
-):
+@pytest.mark.parametrize(
+    "autonomous", [True, False], ids=["autonomous", "legacy-alone"]
+)
+def test_criterion_4_no_choice_is_recommended_or_picked_without_the_owner(
+    *, autonomous: bool
+) -> None:
     said = sent(facts_of(stopped()))
     assert "recommend" not in said.lower()
-    busy = Busy(word="busy", at=at(0), machine="studio")
-    record = stopped(mode="alone", mode_since=at(0))
-    alone = facts_of(record, busy)
-    asked = sent(alone)
+    record = stopped(autonomous=autonomous, mode="alone", mode_since=at(0))
+    asked = sent(facts_of(record))
     assert asked.startswith(f"{QUESTION}\n\n")
     assert asked == said
-    # the sweep of "busy" takes only the asks of a task, and the stop puts none
-    assert not owed.owes(record, busy)
+    assert record.landing is not None
+    assert record.landing.answers == ()
     assert record.task.asks == ()
 
 

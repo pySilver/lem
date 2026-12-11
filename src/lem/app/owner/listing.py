@@ -3,14 +3,15 @@ here decides or writes (`project.cmd_waiting` on `main`).
 
 Its rows are the rows of the board's "Waits for you", so that the terminal and the phone list the
 same; each group holds the rows of one kind, `tasks` the same rows grouped by task as the board's
-stacks, and `count` the tasks that wait. With a task named, only that task's.
+stacks, and `count` the tasks that wait. With a task named, only that task's. `told` gives them
+with the lines of a bare `/lem` beside them (`said.py`).
 """
 
 from datetime import timedelta
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, NamedTuple
 
 from lem.app import task_reads
-from lem.app.owner import looking, scope, stacks
+from lem.app.owner import looking, said, scope, stacks
 from lem.app.owner.listed import ForgeSeen, Known, NightReport, Waiting
 from lem.app.sessions import here as session_here
 from lem.settings.load import settings_of
@@ -23,8 +24,34 @@ if TYPE_CHECKING:
 NIGHTS = "night"
 
 
-def listed(folder: Path, slug: str | None, now: datetime, today: date) -> Waiting:
-    """What waits for the owner in the workspace of `folder`, or for its task `slug`."""
+class Told(NamedTuple):
+    """What waits for the owner, and its lines as a bare `/lem` says them."""
+
+    waiting: Waiting
+    say: str
+
+
+def told(
+    folder: Path,
+    slug: str | None,
+    now: datetime,
+    link: said.Link | None,
+) -> Told:
+    """What waits for the owner in the workspace of `folder`, or for its task `slug`, at the
+    moment `now` and its local day, and its lines with each thread's address by `link` (with
+    none, a line names the thread by its task). A task record that does not read is a line of
+    what Lem cannot see, so that the `say` does not call the list whole."""
+    today = now.astimezone().date()
+    found, mine, unread = gathered(folder, slug, now, today)
+    unseen = said.unseen_of(found.sessions, found.forge, unread)
+    return Told(waiting=found, say=said.said(mine, unseen, link))
+
+
+def gathered(
+    folder: Path, slug: str | None, now: datetime, today: date
+) -> tuple[Waiting, scope.Scope, tuple[str, ...]]:
+    """What waits for the owner, the rows and looks it is made of, and the line of each task
+    record that does not read, which standard error says too."""
     here = session_here.bound(folder)
     loaded = settings_of(here.where.checkout, git=here.ports.git, home=here.home)
     if slug is not None:
@@ -32,6 +59,15 @@ def listed(folder: Path, slug: str | None, now: datetime, today: date) -> Waitin
     seen = looking.looked(here, now, loaded.settings.branch, own_land=loaded.own_land)
     task_reads.warned(seen.unread)
     mine = scope.scoped(seen, slug, now)
+    found = waiting_of(mine, seen, night_report(here.where.state, today))
+    return found, mine, seen.unread
+
+
+def waiting_of(
+    mine: scope.Scope, seen: looking.Looked, report: NightReport | None
+) -> Waiting:
+    """Each group of what waits in `mine`, the board's rows and stacks, what the look `seen`
+    knows of the sessions and the forge, last night's report and the parked tasks."""
     stacked = stacks.stacked(mine)
     return Waiting(
         breakers=scope.breakers(mine),
@@ -39,7 +75,7 @@ def listed(folder: Path, slug: str | None, now: datetime, today: date) -> Waitin
         tasks=stacked,
         sessions=Known(known=seen.unknown is None, said=seen.unknown),
         forge=ForgeSeen(looked=seen.forge.looked, said=seen.forge.said),
-        night_report=night_report(here.where.state, today),
+        night_report=report,
         parked=stacks.parked(mine),
         count=len(stacked),
         **scope.grouped(mine),

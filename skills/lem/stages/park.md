@@ -1,28 +1,10 @@
-# `park`, `resume`
+# `resume`
 
-Read when the owner puts a task aside, `/lem park [task]`, or goes back to one, `/lem resume
-[task]`, or says the same in plain words ("put the gift note aside", "let's go back to the gift
-note"). Parking is one of his three answers to a breaker, with his help and `/lem drop`: "abandon /
-return the task and keep the context or help" (2026-11-20). Which task: as `stages/correct.md` says
-under "Which task", and a breaker that waits is the guess.
-
-## park
-
-A task that no agent works on is parked: one that waits for him (a breaker, criteria for his yes,
-a step of his), one blocked, and one `planned` or `queued`. Its status, its worktree, its branch
-and its files stay; the hold `parked` stands in place of the hold it had, and it leaves "Waits for
-you".
-
-```bash
-lem task park SLUG --why "HIS REASON, IN HIS WORDS, OR: the owner parked it"
-```
-
-`lem task park` refuses a task whose lead or investigator works now (park it once it stops, or
-drop it), one with its landing, and an ended one. Say in one line that the task is parked, since
-when (`lem task show SLUG`), and
-that `/lem resume SLUG` brings it back. Then its session closes: typed in the task's own session,
-as its last act (`prompts/session.md`, "The end"); typed elsewhere, `lem session close SLUG --why
-owner`. A parked task gets no lead, takes no state of a lead that woke late, and waits for nobody.
+Read when the owner goes back to a task, `/lem resume [task]`, or says the same in plain words
+("let's go back to the gift note"). Which task: as `stages/correct.md` says under "Which task", and
+a dropped task with a breaker is the guess. Lem sets no task aside: his words to park one get the
+one line of `SKILL.md`, "What his plain words reach". A task parked with a release before this one
+still holds the hold `parked`, waits for nobody, gets no lead, and comes back here.
 
 ## resume
 
@@ -30,8 +12,10 @@ owner`. A parked task gets no lead, takes no state of a lead that woke late, and
 lem task resume SLUG
 ```
 
-- **A parked task** is the same task again, with the hold it had before the park, in its own
-  worktree: a breaker's wait, criteria for his yes, a step of his. Then `lem session open SLUG --why owner`: its session
+- **A parked task**, parked with a release before this one, is the same task again, with the hold
+  it had before the park, in its own worktree: a breaker's wait, criteria for his yes, a step of
+  his. A breaker that comes back offers his help and drop only, also when its document, written
+  before, names a park (`stages/breaker.md`, "After it"). Then `lem session open SLUG --why owner`: its session
   reads the record, `handoff.md` and the breaker's document (`breaker-N.md`), so the talk goes on
   where it stopped.
   A parked task begun two releases back stops at its resume with the message of its release stop:

@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from fakes.records import record
+from fakes.repo import run_git
 from lem.kernel.errors import Refusal
 from lem.records.decisions import Breaker, Taken
 from lem.records.holds import OwnerHold
@@ -53,8 +54,11 @@ TESTED = """   - test: `python3 -m unittest tests.test_export.GiftNote` in `test
 
 
 def workspace(folder: Path) -> Path:
-    """A main checkout in `folder` with Lem set up."""
-    (folder / ".git").mkdir(parents=True, exist_ok=True)
+    """A main checkout in `folder` with Lem set up: an empty repository on `main`, which git
+    opens when the reader of the team's file asks it."""
+    if not (folder / ".git").exists():
+        folder.mkdir(parents=True, exist_ok=True)
+        run_git(folder, "init", "--quiet", "--initial-branch=main")
     (folder / ".lem").mkdir(exist_ok=True)
     places.state_of(folder)
     return folder

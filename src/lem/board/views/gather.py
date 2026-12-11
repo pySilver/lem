@@ -2,8 +2,7 @@
 lies beside it, the Inbox's record, and the mark of example tasks.
 
 This module reads the workspace through the store, the backlog (as the board server keeps it,
-`backlog/kept.py`), the Inbox, the git port and the owner's word on the machine (`busy.json` of
-Lem's home folder). `previews.py` reads what the requested page uses
+`backlog/kept.py`), the Inbox and the git port. `previews.py` reads what the requested page uses
 of each task's folder: the files of the task it opens, and the bodies it shows. The views render
 the `World` they make. The
 terminal's list of sessions comes in from the server (`ask.Ask.listed`); with none, a board of
@@ -12,8 +11,6 @@ board says that the sessions are not known.
 """
 
 from typing import TYPE_CHECKING
-
-from msgspec.structs import replace
 
 from lem.app.owner import releases
 from lem.app.sessions import log
@@ -26,7 +23,7 @@ from lem.board.views import (
     world,
 )
 from lem.board.views.backlog import kept as shelves
-from lem.store import busy, places, survey
+from lem.store import places, survey
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -44,19 +41,13 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
     state = checkout / places.STATE
     demo = (state / DEMO).is_file()
     records, unread = records_of(state, read)
-    said = busy.read(ask.home)
     return world.World(
         viewer=ask.viewer,
         clock=ask.clock,
         version=ask.version,
         place=ask.place,
         tasks=tuple(
-            replace(
-                seen_of(
-                    checkout, record, ask, branch_of(checkout, record, ask), demo=demo
-                ),
-                busy=said,
-            )
+            seen_of(checkout, record, ask, branch_of(checkout, record, ask), demo=demo)
             for record in records
         ),
         unknown=None if demo or ask.listed is not None else UNKNOWN,
@@ -66,7 +57,6 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         demo=demo,
         problems=unread,
         unread=unread,
-        busy=said,
     )
 
 

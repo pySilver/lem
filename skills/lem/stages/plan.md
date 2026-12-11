@@ -1,7 +1,8 @@
 # plan
 
 The lead's first stage. A plan here is short and written by the task's lead, which then gives
-each of its tasks to a fresh builder. It exists so the builder has thought before typing and so a reviewer can tell what was meant; it is not argued line
+each of its code tasks to a fresh builder, their tests to the tester and its documentation task to
+the writer (`stages/build.md`). It exists so the builder has thought before typing and so a reviewer can tell what was meant; it is not argued line
 by line before the build. Only a careful or large plan is talked through with the reviewer, over
 a list of questions that closes with the reviewer's first turn, by its defender and not by you
 (`stages/talk.md`).
@@ -22,17 +23,19 @@ Take `TYPE`, `WHY` and each `--careful` topic from `shape` in `lem task show SLU
 who wrote the request. Keep any other dependencies and the owner's `--order`. End the lead's span with `lem task span SLUG lead end`, then
 write `report.md` as `stages/build.md` gives it and `handoff.md`, and close this session as step 7
 of "The request" (`stages/new.md`) says. `lem task may-start` keeps the task in the queue until
-that task is landed or answered, and the board's server opens its session then, or wakes it when
+that task is landed or answered, and once no checks or test runs wait on this machine the board's server opens its session, or wakes it when
 it still runs; its lead finds the base with the other task's change in it. When that task is
-dropped, it stays queued for the owner's word (step 7 of "The request"). A dropped task is no task
+dropped, it stays queued for the owner's word, or in an autonomous task for its session's
+decision (step 7 of "The request"). A dropped task is no task
 to queue behind again: what a task started past a dropped task still needs of it, its plan builds
 inside it. Two tasks that only touch the same file each go on: when the first one merges, the
 later pull request is brought onto the base if the forge calls it conflicting.
 
 An order that the owner gave stays. Read `order` and `after` in `lem task show SLUG`, and the
 words in the ask of `task.md` that put the whole task
-after another task ("After gift-note-in-export: ...", "when the gift note task lands"). You never
-remove it, also when the code shows that this task needs nothing of the other one. The owner's
+after another task ("After gift-note-in-export: ...", "when the gift note task lands"). Keep
+that order even if the task does not need the result. For a dropped dependency of an autonomous
+task, follow step 7 of "The request". The owner's
 `lem task start` command clears `order` and `after` and writes `the owner's word` in the task's
 journal (`stages/start.md`, "His word to build"). Read that record before the ask, so his words in
 `task.md` do not bring back an order he removed. A task that started all the same while the task
@@ -52,15 +55,16 @@ with each of its lines and that one. Your report says the same. A task he named 
 1. **Write the plan** as one file at the path `lem --repo WORKTREE task plan-file SLUG`
    prints (`path`; its name is the settings' `paths.plan_file`, `YYYY-MM-DD-<slug>.md` unless they say otherwise).
    Step 2 commits and records it. After a bug, the investigator's test comes before it. It opens with the acceptance criteria, because they are the
-   owner's document: he reads them and not the rest of the plan, and they become the tests. Read
+   owner's document: he reads them and not the rest of the plan, and each takes a test or a
+   `- no test: REASON` line by rule 2 of "The rules of a test" in the tester's file. Read
    `SKILL_DIR/prompts/writing.md` before you write it; the plan and your report take its forms.
    - `## Acceptance criteria`, in the form `lem criteria show --help` shows.
      First run `lem criteria approved SLUG`. When the owner approved
      criteria at his interview, they are your criteria: copy the section word for word, numbered the
      same, and add only the test lines under each, at the end of the build. A criterion whose change
-     keeps behavior (a rename, a version bump, a refactor) is held by the suite: its line is `- no
-     test: the change keeps behavior; the suite holds it`, and the checks before the pull request
-     run the whole suite, which proves it. Its builder runs the tests of the files it changes and
+     keeps behavior (a rename, a version bump, a refactor) gets no test by that rule 2: its line is
+     `- no test: the change keeps behavior; the suite holds it`, and the checks before the pull
+     request run the whole suite, which proves it. Its builder runs the tests of the files it changes and
      of their direct callers, as every builder does, and no builder runs the whole suite. You may break a criterion's
      text into other lines; you may not change a word of it. The plan follows the task's
      `directions.md` too, when the task directory has one. A criterion or a direction the code shows
@@ -102,8 +106,8 @@ with each of its lines and that one. Your report says the same. A task he named 
      were not read: nobody answered twice`, and build: the pull request is not green for it. Nobody
      confused, and your brief says `request by: someone else`: the criteria wait for his yes all
      the same, since nobody at the terminal read that request; stop as for a doubt, below, with
-     the line `the criteria wait for the owner` and `nobody confused` beside it. In a task that
-     goes alone, as below, nothing waits: freeze them with `lem --repo WORKTREE criteria approve
+     the line `the criteria wait for the owner` and `nobody confused` beside it. In an autonomous
+     task, as below, nothing waits: freeze them with `lem --repo WORKTREE criteria approve
      SLUG --file PLAN --alone`, and build. Nobody
      confused otherwise: freeze the criteria they read, `lem --repo WORKTREE criteria
      approve SLUG --read`, which takes the plan's criteria and refuses any other text than the one
@@ -125,23 +129,19 @@ with each of its lines and that one. Your report says the same. A task he named 
      bullet says of criteria approved at an interview, before `lem criteria record`, and you build
      on. Leave a flagged criterion as you wrote it, but for a persona's rewrite that keeps its rule
      (step 6 there): what you would change goes
-     beside it, as a proposal, and he decides. A task that runs without him (`alone` is true and
-     `criteria_his` false in `lem --repo WORKTREE task show SLUG`: a task of the night, or his "go
-     alone" on it or his "busy", also one said while you wait here) waits for nothing of this, a
-     request somebody else wrote among it: each flagged criterion is a
+     beside it, as a proposal, and he decides. An autonomous task (`autonomous` is true in `lem
+     --repo WORKTREE task show SLUG`: the key `--auto` or the night opened it) waits for nothing
+     of this, a request somebody else wrote among it: each flagged criterion is a
      decision in doubt whose personas split, and it climbs `stages/ladder.md` from the dialectic,
      level 3. Write it as the level that settled it picked, log it with that level (`--option` as
-     you wrote it, `--option` as the persona expected it). In a task off the night's path
-     (`alone_by` is not `night`: a task of the day, or a task of the night after his word on it),
-     when a pick
+     you wrote it, `--option` as the persona expected it). In a task off the night's path (the key opened
+     it), when a pick
      changed the text of a criterion, run the read again on the changed text and write its
      record before the freeze: `--alone` approves only the criteria whose digest the newest read
      recorded. A criterion that this read flags and that the ladder has not settled yet takes the
      ladder too; one it settled keeps its pick. Then freeze the criteria with `lem --repo WORKTREE
      criteria approve SLUG --file PLAN --alone`, and build. The pull request is not green
-     for it, and a task that went alone is his to merge. Under "busy", the criteria of a request
-     somebody else wrote (`criteria_his` true) still wait for his yes, as above, until his own "go
-     alone" on the task;
+     for it, and an autonomous task is his to merge;
    - run `lem criteria record SLUG`: it refuses a section that does not
      have the form, or that departs from the approved criteria, and it puts the criteria where
      the board and Lem's status show them;
@@ -155,18 +155,24 @@ with each of its lines and that one. Your report says the same. A task he named 
      alone and one builder can finish in a context of its own, with the criteria it serves and
      the files it expects to touch. The landing counts the numbered lines under that heading:
      a plan of more than three is large, gets a plan talk before any code (step 4) and a review
-     round at the least, and a plan with no such list is refused there;
+     round at the least, and a plan with no such list is refused there. Mark each code task
+     "tests first" or "tests after", with its reason in one line: tests first when its criteria's
+     tests can be written before its code and a red test tells its builder what to make, tests
+     after when the code's shape decides where its tests belong. The tester starts by these
+     marks, at most twice whatever the count of tasks, and one time more for the repair run of
+     a test the check of the criteria refuses (`stages/build-repair.md`);
    - the documentation task, last, when the change makes a document false: a guide, the README,
      the agent document, the rules in `.claude/rules`, a page of help. Write it like any other task, with the
      documents it corrects by path and what in each one the change makes false; it serves no
-     criterion unless a criterion is about a document. The landing's polish pass checks that no
+     criterion unless a criterion is about a document, and it carries no mark of the tests. The
+     writer takes it, never a builder. The landing's polish pass checks that no
      document the change made false was missed; it is the check, not the place where documents are
      written;
    - the decisions the plan takes, each with the answer it assumes and what the answer rests on;
    - what it will not verify, and why;
    - `## The bar`, only when the change has to lower it (a comment that tells a checker to skip
      a line, a skipped or deleted test, a weaker assertion): one line for each such file,
-     `- PATH: REASON`. The review finds each lowered bar in the diff and judges its reason: when
+     `- PATH: REASON`; the tester adds one for each case it removes. The review finds each lowered bar in the diff and judges its reason: when
      it holds, the pull request stays green; when it does not, or no reason is given, the pull
      request is not green and the owner reads that line himself. So lower it only where the
      mark is right.
@@ -221,33 +227,25 @@ with each of its lines and that one. Your report says the same. A task he named 
    - *a record*: the talk is done, and you lead the build of the plan it left: skip step 4, take
      the questions it left open at step 5, and go on. Read the `## Plan talk` section first: a
      repair changed the plan after you wrote it.
-   Read `plan_only` and `alone` in `lem --repo WORKTREE task show SLUG` here, after the commit
-   and not at the start: the record alone says whether you stop at the plan. The open of a plan
-   only wrote it, his "go alone, plan only" may write it after your brief was written, and his
-   build clears it. His later "go alone" clears it too when his "go alone, plan only" wrote it,
-   and leaves the open's stop as it is. A lead that waits at the plan (below) and reads
-   `plan_only` false after his "go alone" (typed here, or the wake `lem: SLUG owner`), or a lead
-   of a task in the state `planned` with the line `the owner reads the plan` that reads it false
-   (his "go alone" opens a session when none carries the task), stands after decisions taken
-   through step 5 before the stop: it logs none of them again and goes on at step 6, the build,
-   with no "build it". A `planned` with any other line (step 2's, the plan talk's end, a
-   landing's `needs a session`) is no stop, and the rest of this step holds for it. When `plan_only` is true, take the plan's decisions through
-   step 5 first, then read `plan_only` once more just before the stop: when his "go alone"
-   cleared it meanwhile, write no stop and go on at step 6. Still true: make its page with
-   `load-skill` of plannotator-visual-explainer, the parts he is likeliest to change first (the
-   data model, an interface, what a user sees) and the mechanical tasks last; keep it with
-   `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`, and run
-   `lem --repo WORKTREE task plan-waits SLUG --summary FILE --explainer NAME`, NAME the name it
-   printed, FILE your summary of the plan (what it builds, its number of tasks, whether it gets
-   the full review, a chart where it branches). Its first paragraph is the case in plain words,
-   what the plan builds, in prose with no heading, chart, table or fold: it opens his message.
-   The task stays `planned`, held for the owner with the line `the owner reads the plan`. The
-   plan to read has one place, the task's thread in his Inbox: the server's message there opens
-   with the line of the page and your summary's first paragraph, then Build and Drop, then the
-   rest of your summary, the plan attached. The command's `say` is your one line: the plan that
-   waits, the thread's link, and that he may type his answer here; say it, and ask nothing more.
-   With the skill missing, run it without `--explainer`: it blocks the task, and its `say` names
-   `lem doctor`.
+   Read `plan_only` in `lem --repo WORKTREE task show SLUG` here, after the commit and not at the
+   start: the record alone says whether you stop at the plan. The open of a plan only wrote it,
+   and his build clears it. A `planned` with a line other than `the owner reads the plan` (step
+   2's, the plan talk's end, a landing's `needs a session`) is no stop, and the rest of this step
+   holds for it. When `plan_only` is true, take the plan's decisions through step 5 first, then
+   make its page with `load-skill` of plannotator-visual-explainer, the parts he is likeliest to
+   change first (the data model, an interface, what a user sees) and the mechanical tasks last;
+   keep it with `lem --repo WORKTREE task explainer SLUG --kind plan --page HTML --markdown MD`,
+   and run `lem --repo WORKTREE task plan-waits SLUG --summary FILE --explainer NAME`, NAME the
+   name it printed, FILE your summary of the plan (what it builds, its number of tasks, whether it
+   gets the full review, a chart where it branches). Its first paragraph is the case in plain
+   words, what the plan builds, in prose with no heading, chart, table or fold: it opens his
+   message. The task stays `planned`, held for the owner with the line `the owner reads the plan`.
+   The plan to read has one place, the task's thread in his Inbox: the server's message there
+   opens with the line of the page and your summary's first paragraph, then Build and Drop, then
+   the rest of your summary, the plan attached. The command's `say` is your one line: the plan
+   that waits, the thread's link, and that he may type his answer here; say it, and ask nothing
+   more. With the skill missing, run it without `--explainer`: it blocks the task, and its `say`
+   names `lem doctor`.
    Then wait in this session for his build or his "drop", replied in the thread
    (`inbox-reply`) or typed here, the one exception: his build ("build it", or a bare "yes" or
    "go") takes "His word to build" of `stages/start.md`, his drop `/lem drop SLUG`; each ends the

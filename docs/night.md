@@ -9,9 +9,12 @@ while two or more pull requests of earlier nights wait for your merge. A night a
 while another task builds, and its report names that task. A task that waits for you or for its
 merge does not stop a night. A task whose session stopped still builds, so it stops each night
 until you look at it ([Three points](when-lem-needs-you.md#three-points)). A night leaves out an
-item that can affect what must never go wrong. A task of the day takes the same path after your
-"go alone" or "busy" ([When you go away](when-lem-needs-you.md#when-you-go-away)). Your "with me"
-on a night task makes it ask you again.
+item that can affect what must never go wrong. A night task is an
+[autonomous task](when-lem-needs-you.md#an-autonomous-task), and no word of yours changes that.
+Lem decides the task's ordinary questions. The circuit breaker, the review's stop or a block of
+the computer can still wait for you. Its pull request has the GitHub label `autonomous`. The
+line "Autonomous: it ran without the owner from its start; the merge is the owner's." comes
+first in it. The merge waits for you.
 
 ## The retro
 

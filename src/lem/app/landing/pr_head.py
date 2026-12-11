@@ -1,20 +1,23 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
-(`main:land.head_lines`): green, or not green with each reason, the owner's choice to merge with
-the must-fix filed first; the document of each pick by
-time, folded (`pr_events.py`); the time the task ran without
-him; why it is careful, which makes no one merge it by itself; that the owner
-reviews it before the merge, by his word (`Task.owner_review`; a word said after the text
-was written reaches it at the merge review, `merge_notes.reviewed`); that he merges it by his
-own settings, which the project's file does not say (`Proposal.own_land`); each built
-file Lem rebuilt at a rebase, with the command that ran; and where its checks ran when that is
-not origin's base now or came after his approval (`model/landing/runs_said.py`)."""
+(`main:land.head_lines`): for a task that ran without him from its start (`way.from_start`: the key
+`--auto` or a night opened it), the line `autonomous.LINE` first; green, or not green with each
+reason, the owner's choice to merge with the must-fix filed first; the document of each pick by
+time, folded (`pr_events.py`); for a task that went alone in
+its middle on Lem 0.4.26, the time it first ran without him; why it is careful, which makes no one
+merge it by itself; that the owner reviews it before the merge (`Task.owner_review`), because it
+ran without him from its start or by his word (`autonomous.reviews`; a word said after the text
+was written reaches it at the merge review, `merge_notes.reviewed`); that he merges it by his own
+settings, which the project's file does not say (`Proposal.own_land`); each built file Lem rebuilt
+at a rebase, with the command that ran; and where its checks ran when that is not origin's base
+now or came after his approval (`model/landing/runs_said.py`)."""
 
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_events, pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
-from lem.model.landing import green, runs_said, stop_merged
+from lem.model.landing import autonomous, green, runs_said, stop_merged
 from lem.model.landing.green_words import reason
+from lem.model.owner import way
 from lem.model.task import went_alone
 
 if TYPE_CHECKING:
@@ -24,7 +27,6 @@ if TYPE_CHECKING:
 
 GREEN = f"**Green.** {green.MEANS}."
 
-REVIEWS = "The owner reviews this one before the merge, by his word."
 OWN_MERGES = (
     'The owner merges it, by his own settings: branch.land is "owner" in his home or local '
     "file, not in .lem/settings.toml."
@@ -42,24 +44,32 @@ def verdict(proposal: Proposal) -> Block:
     return Block(lines=("**Not green.**", "", *(f"- {why}" for why in ordered)))
 
 
+def started(record: Record) -> tuple[Block, ...]:
+    """The first block of a task that ran without the owner from its start, the key `--auto`'s
+    or a night's (`way.from_start`), else none."""
+    return block(None, (autonomous.LINE,) if way.from_start(record.task) else ())
+
+
 def alone(record: Record) -> tuple[str, ...]:
     """The line that says the task ran without the owner, and since when it first did, by his
-    "go alone", his "busy" or a night, also after his "with me" or his "back"
+    "go alone" or his "busy" on Lem 0.4.26, also after his "with me" or his "back"
     (`model/task/went_alone.py`): a cause of not green only through what was decided then,
-    which the reasons name."""
+    which the reasons name. A task that ran without him from its start has the line
+    `autonomous.LINE` in its place (`started`), and no date is compared."""
     since = went_alone.since(record.task)
-    if since is None:
+    if since is None or way.from_start(record.task):
         return ()
     stamp = since.strftime("%Y-%m-%d %H:%M UTC")
     return (f"It ran without the owner from {stamp}.",)
 
 
 def careful(record: Record, proposal: Proposal) -> tuple[str, ...]:
-    """Why the request is careful, read first, then the owner's merge by his word that he
-    reviews this one or by his own settings. A careful request names no one who merges it: the
-    merge is his for those, for not green, or for `branch.land` alone, as for any request."""
+    """Why the request is careful, read first, then the owner's merge by his mark that he
+    reviews this one (`autonomous.reviews`) or by his own settings. A careful request names no
+    one who merges it: the merge is his for those, for not green, or for `branch.land` alone, as
+    for any request."""
     his = (
-        *(() if record.task.owner_review is None else (REVIEWS,)),
+        *autonomous.reviews(record.task),
         *((OWN_MERGES,) if proposal.own_land else ()),
     )
     if not proposal.careful:
@@ -95,7 +105,8 @@ def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...
     without = block(None, alone(record))
     synced = pr_sync.summary(record, proposal.proposed)
     account = (pr_sync.sentence(synced),) if synced else ()
-    head = (verdict(proposal), *pr_events.blocks(facts))
+    opening = started(record)
+    head = (*opening, verdict(proposal), *pr_events.blocks(facts))
     return (
         *head,
         *without,
