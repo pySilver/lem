@@ -85,3 +85,19 @@ def after(decision: Taken, one_lab: experts.OneLab) -> str:
 def line_of(decision: Taken, one_lab: experts.OneLab) -> str:
     """One decision's line: what it decided, the option it took, and what follows it."""
     return f'- {decision.what}: "{decision.chose}"{after(decision, one_lab)}'
+
+
+def taken_for(task: Task) -> tuple[Taken, ...]:
+    """Each decision of the record that the owner did not take, in the order of the record: the
+    ones the pull request lists as decided without a person (`pr_folds.without`)."""
+    return tuple(
+        found
+        for found in task.decisions
+        if isinstance(found, Taken) and found.by != "owner"
+    )
+
+
+def taken_lines(task: Task, one_lab: experts.OneLab) -> tuple[str, ...]:
+    """The line of each decision taken for the owner (`taken_for`), as the pull request writes
+    it with `one_lab`, the `branch.one_lab` of the proposal."""
+    return tuple(line_of(found, one_lab) for found in taken_for(task))

@@ -280,16 +280,25 @@ turns true, say its `say` once.
    - *a source did not answer* (a usage limit, a model at capacity): the review counts. The
      record says who answered and who did not, and the pull request's details show both. Do not
      run it again for that.
-6. **`explainer`, then `propose`.** When `lem land next SLUG` names `explainer`, run `lem land
-   explainer SLUG`, and `spawn-builder` as its `next` says, with the brief at the end of this file,
-   the job "the explainer page" and its `paths`. When the builder replies, run the `--made` command,
-   else `--missing "WHY"` with its reason. A second give-up blocks the task: say its line and wait.
-   Then `propose`, with `--title` and `--notes`. The title is the report's commit subject. The
-   notes are a file you write in the task directory, `notes.md`. Pass its full path with
-   `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's full path. Write it from
-   `report.md` and the file of the newest review of the change that a source answered (its
-   `review-N.json` names one in `answered`), never a silent attempt's: it carries each should of
-   the rounds before it that is still left. Add the shoulds of a read of a resolution after it.
+6. **`explainer`, then `propose`.** First write the notes, a file of the task directory,
+   `notes.md`, as below: the page's builder reads them, so they come before `lem land explainer
+   SLUG`. When `lem land next SLUG` names `explainer`, run `lem land explainer SLUG`, which writes
+   the lines Lem gives the page (`explainer-draft/TIP-lines.md`: each criterion with what proves
+   it, each decision taken for the owner, and what keeps the request from green), and
+   `spawn-builder` as its `next` says, with the brief at the end of this file, the job "the
+   explainer page" and its `paths`. When its `why` names the owner's last look, add the line `last
+   look:` to the brief, with the sentence of the `why` that starts "The owner's last look", word for
+   word. When the builder replies, run the `--made` command, else `--missing "WHY"` with its reason.
+   A second give-up blocks the task: say its line and wait. A refusal `explainer-decisions` of
+   `--made` names each decision a draft leaves out: start the builder once more, with the line
+   `refused:` and that refusal's why and fix; when its drafts are refused again, run `--missing`
+   with the refusal's why.
+   Then `propose`, with `--title` and `--notes`. The title is the report's commit subject. Pass the
+   notes' full path with `--notes "TASK_DIR/notes.md"`, where `TASK_DIR` is the task directory's
+   full path. Write them from `report.md` and the file of the newest review of the change that a
+   source answered (its `review-N.json` names one in `answered`), never a silent attempt's: it
+   carries each should of the rounds before it that is still left. Add the shoulds of a read of a
+   resolution after it.
    The fast track's notes are the should findings the review left, one line each
    with its file and its bar call, or the one word `none`, `## Fixed on the way` and `## Seen, not filed` from the
    builder's reply when it gave those lists, `## The tests` from its line of removed cases when
@@ -532,6 +541,8 @@ task: SLUG
 worktree: the worktree's absolute path
 task directory: the task directory's absolute path
 paths: what its step gives this job
+last look: for the explainer page only, when step 6 names it
+refused: for the explainer page only, when step 6 names it
 ```
 
 Such a builder moves no status of the task, because the task stays in its landing, and its reply

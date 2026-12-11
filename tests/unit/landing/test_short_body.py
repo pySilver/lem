@@ -7,38 +7,48 @@ none dropped; a decision Lem takes after the proposal goes into that fold by its
 whose line an earlier decision has, and into a text of 0.4.26 under its heading, as before. The
 body is a short frame (`docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, criteria
 1 and 2): the request, the criteria, the checks, the notes and each decision's story are in the
-details the merge agent reads, under the same head, and in no fold of the body."""
+details the merge agent reads, under the same head, and in no fold of the body.
+
+Of `docs/plans/2026-12-09-second-look-opens-with-what-changed.md`: a criterion's test reads as
+proved only when the newest answered review said that its failure on the base shows the change
+(criterion 1), and a decision of any level but the owner's, taken after the proposal, goes into
+that fold too (criterion 2)."""
 
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
+import pytest
 from msgspec.structs import replace
 
+from fakes.records import MOMENT
 from lem.app.landing import (
     frame,
     merge_brief,
     merge_notes,
     merge_picks,
+    pr_criteria,
     pr_decisions,
     pr_explainers,
     pr_stories,
     pr_text,
 )
 from lem.kernel.errors import Refusal
-from lem.model.landing import propose, propose_careful, propose_notes
+from lem.model.landing import green_proof, propose, propose_careful, propose_notes
 from lem.model.landing.propose_facts import Facts
 from lem.records.decisions import Breaker, Taken
+from lem.records.red import Inputs, Proved, Red, RedTest
 from lem.store import tasks
 from unit.landing.merges import facing
 from unit.landing.proposals import (
     FULL_NOTES,
+    TESTED,
     breaker,
     full,
     picked,
     small,
     taken,
 )
-from unit.landing.worlds import BASE, PROPOSED, PULL, TIP, task, world
+from unit.landing.worlds import BASE, PROPOSED, PULL, REVIEWED, TIP, task, world
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -264,6 +274,64 @@ def test_criterion_5_a_decision_after_the_proposal_goes_into_the_fold_as_its_lin
     assert inside.count(yes) == 2
     assert inside.index(said_no) < len(inside) - 1 - inside[::-1].index(yes)
     assert merge_notes.body_of(last, turned, None) is None
+
+
+def test_criterion_2_a_decision_of_the_lead_after_the_proposal_goes_into_the_fold() -> (
+    None
+):
+    body = body_of(full(), Facts(notes=NOTES))
+    after = full(decisions=(picked(1, "Where a date is cut", "at the day", "lead"),))
+    edited = merge_notes.body_of(body, after, None)
+    assert edited is not None
+    (lead,) = after.task.decisions
+    assert isinstance(lead, Taken)
+    line = pr_decisions.line_of(lead, merge_picks.one_lab_of(after))
+    assert line in fold_of(edited.splitlines(), WITHOUT)
+
+
+RUN = RedTest(
+    criterion=1, command="sh tests/t.sh", files=("tests/t.sh",), on_branch=0, on_base=1
+)
+
+
+def proof_of(*verdicts: Proved) -> Record:
+    """The task whose criterion 1 the checks saw fail on the base and pass on the tip, by
+    the run `RUN`, and whose newest answered review gave `verdicts`."""
+    record = full()
+    red = Red(
+        ok=True, at=MOMENT, digest="r", inputs=Inputs(tip=TIP, base=BASE), tests=(RUN,)
+    )
+    criteria = replace(record.task.criteria, red=red)
+    assert record.landing is not None
+    landing = replace(record.landing, reviews=(replace(REVIEWED, proof=verdicts),))
+    return replace(
+        record, task=replace(record.task, criteria=criteria), landing=landing
+    )
+
+
+def judged(*, shows: bool) -> Proved:
+    """The review's verdict on `RUN`."""
+    return Proved(evidence=green_proof.evidence(RUN), shows=shows, why="SAID")
+
+
+@pytest.mark.parametrize(
+    ("verdicts", "proved"),
+    [
+        ((judged(shows=True),), True),
+        ((judged(shows=False),), False),
+        ((), False),
+    ],
+    ids=["the review took the proof", "the review took none", "no review judged it"],
+)
+def test_criterion_1_a_test_reads_as_proved_only_when_the_review_took_its_proof(
+    verdicts: tuple[Proved, ...], *, proved: bool
+) -> None:
+    record = proof_of(*verdicts)
+    line = pr_criteria.criterion_lines(record, TESTED)[1]
+    assert (pr_criteria.PROVED in line) == proved
+    assert (not green_proof.reasons(record)) == proved
+    if verdicts and not proved:
+        assert "SAID" in line
 
 
 def test_criterion_10_a_body_of_0_4_26_keeps_the_rule_of_its_heading_until_its_next_proposal() -> (

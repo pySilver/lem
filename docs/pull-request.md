@@ -15,8 +15,8 @@ for each decision. The fold "Decided without a person" holds each decision that 
 with who made it, what it picked and why. In an autonomous task, it holds each choice that Lem made
 without you. The fold "Decided with the owner" holds your answers: careful or not, the track of the
 fast track's line, the stop after the plan or build, the brainstorm or the interview, and the pick
-of a brainstorm with each way that you refused. A decision that Lem makes after the pull request
-opens gets its line in its fold too.
+of a brainstorm with each way that you refused. A decision that is taken for you after the pull
+request opens gets its line in its fold at once.
 
 The pull request holds no other text. The details of the pull request hold all the text: your
 request, the acceptance criteria with their tests or the reason for no test, the checks (your test

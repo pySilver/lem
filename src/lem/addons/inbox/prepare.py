@@ -12,7 +12,8 @@ plan with the "Explainer:" line of the page its stop accepted, and attach that p
 closed. A merge with no live session gets the same parts around its note, as the board server
 sends it either way. A part that does not go has its `Missing:` line with why (`shown.py`). The
 criteria that wait for his yes are the session's ask (`lem ask put --criteria`), not a message of
-the server's (`source.shaped`)."""
+the server's (`source.shaped`). A merge on a second look opens with the line that says its page
+opens with what changed since his last look (`second_look.py`)."""
 
 from typing import TYPE_CHECKING
 
@@ -28,6 +29,7 @@ from lem.addons.inbox import (
     stops,
     summary,
 )
+from lem.addons.inbox.second_look import opening_of
 from lem.addons.inbox.stop_parts import diff as stopped_diff
 from lem.addons.inbox.stop_parts import report as stopped_report
 from lem.app.tasks import lineage, plans
@@ -81,14 +83,16 @@ def material(called: Here, found: RowFacts, wait: Wait) -> payload.Material:
 
 
 def merged(called: Here, found: RowFacts) -> payload.Material:
-    """A merge's files, its explainer page or the line that says why it is missing, and the
-    pictures of its `media/` folder."""
+    """A merge's files, its explainer page or the line that says why it is missing, the
+    pictures of its `media/` folder, and the lines that open its message on a second look
+    (`second_look.py`)."""
     folder = called.folder(found.row.task)
     page, missing = explaining.part(folder, found, explaining.skill_of(called))
     return payload.Material(
         files=(*files_of(folder, found), *filter(None, (page,))),
         missing=tuple(filter(None, (missing,))),
         pictures=shown.pictures(folder),
+        opening=opening_of(folder, found, page),
     )
 
 

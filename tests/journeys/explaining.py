@@ -1,8 +1,10 @@
 """The builder of a pull request's explainer page in a journey: what `lem land explainer SLUG`
 names it, its three drafts written where the command says (a page, its Markdown version and a
-small PNG picture of it), and the words of the `--made` command that keeps them
-(`app/landing/explainer_round.py`)."""
+small PNG picture of it), each with the lines Lem gives the page copied in, as `--made` keeps no
+page that leaves out a decision taken for the owner (`app/landing/explainer_held.py`), and the
+words of the `--made` command that keeps them (`app/landing/explainer_round.py`)."""
 
+import html
 import io
 import shlex
 from pathlib import Path
@@ -31,9 +33,12 @@ def drafted(envelope: dict[str, Any]) -> tuple[str, ...]:
     give the words of its `--made` command after the slug."""
     assert envelope["next"]["do"] == "spawn", envelope
     found = envelope["result"]
+    given = found.get("lines")
+    lines = Path(given).read_text(encoding="utf-8") if given else ""
+    page = PAGE.replace("</main>", f"<pre>{html.escape(lines)}</pre></main>")
     Path(found["draft"]).parent.mkdir(parents=True, exist_ok=True)
-    Path(found["draft"]).write_text(PAGE, encoding="utf-8")
-    Path(found["markdown"]).write_text(MARKDOWN, encoding="utf-8")
+    Path(found["draft"]).write_text(page, encoding="utf-8")
+    Path(found["markdown"]).write_text(f"{MARKDOWN}\n{lines}", encoding="utf-8")
     Path(found["picture"]).write_bytes(png())
     words = shlex.split(envelope["next"]["command"])
     assert words[:3] == ["lem", "land", "explainer"], words

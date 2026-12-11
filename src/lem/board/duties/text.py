@@ -1,17 +1,17 @@
 """A duty of the board server: the edit of a pull request's text that failed, tried again
 (`docs/plans/2026-12-05-go-alone-and-the-count-of-waits.md`, decision 30 of the task's record).
 
-A command that writes a decision of Lem's while a pull request is on record edits its text at
-once, and a failed edit leaves the newer text waiting on record (`text_waits`,
-`app/landing/text_now.py`). While it waits, the merge agent's call to the owner waits too
-(`model/owner/merge_calls.calling`), so the edit must not wait for a session that may never
-come. So for each
-task whose pull request is on record with a text that waits, the server tries the edit again,
-by `text_now.edited`, as the command did: at once, and after a failure once at each look at the
-forge (`forge_open.LOOK_SECONDS`). The edit writes the task's record at the revision it read
-under the record's lock (`frame.Context.write`), so a session's edit at the same moment makes one
-of the two stale, and that one is tried again. Never for a task whose merge this server runs: the
-merge's own steps edit its text. A retry that fails is the board's problem until a try holds.
+A command that writes a decision taken for the owner (by Lem or by any level of the ladder but his)
+while a pull request is on record edits its text at once, and a failed edit leaves the newer text
+waiting on record (`text_waits`, `app/landing/text_now.py`). While it waits, the merge agent's call
+to the owner waits too (`model/owner/merge_calls.calling`), so the edit must not wait for a session
+that may never come. So for each task whose pull request is on record with a text that waits, the
+server tries the edit again, by `text_now.edited`, as the command did: at once, and after a failure
+once at each look at the forge (`forge_open.LOOK_SECONDS`). The edit writes the task's record at
+the revision it read under the record's lock (`frame.Context.write`), so a session's edit at the
+same moment makes one of the two stale, and that one is tried again. Never for a task whose merge
+this server runs: the merge's own steps edit its text. A retry that fails is the board's problem
+until a try holds.
 """
 
 from typing import TYPE_CHECKING

@@ -6,6 +6,9 @@ installed, a pull request that Lem 0.4.26 opened); a page made after the send wi
 page of an earlier tip reaches no message of a later one; and a page the Inbox refuses is a
 `Missing:` line in place of its `Attached:` line.
 
+Of `docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, criterion 6: every merge
+question gives each decision taken for the owner, and none of his own.
+
 Each moment comes from the kernel's clock, as the other Inbox cases take theirs."""
 
 from datetime import timedelta
@@ -22,7 +25,7 @@ from fakes.records import MOMENT
 from lem.addons.inbox import prepare, refused, rules, snapshot, source
 from lem.addons.inbox.messages import Door, Sent
 from lem.addons.inbox.records import Entry, Look
-from lem.app.landing import explainer_files
+from lem.app.landing import explainer_files, merge_picks, pr_decisions
 from lem.app.owner import forge
 from lem.app.owner.looking import Looked
 from lem.app.sessions.here import Here
@@ -34,6 +37,7 @@ from lem.model.owner.looks import MergeBasis, Session
 from lem.records.landing.explainer import Page
 from lem.store import guard, places
 from unit.landing.merges import alone, opened
+from unit.landing.proposals import taken
 from unit.landing.worlds import BASE, READ, TIP, TREE
 
 if TYPE_CHECKING:
@@ -334,3 +338,24 @@ def test_a_page_the_inbox_refuses_is_missing_and_no_longer_said_attached(
         f"{page}: changed while it was read."
     ) in body.splitlines()
     assert "Attached: the explainer page" not in body
+
+
+@pytest.mark.usefixtures("skill")
+def test_criterion_6_his_merge_question_gives_each_decision_taken_for_him_and_not_his_own(
+    tmp_path: Path,
+) -> None:
+    decisions = (
+        taken(2, "out of scope: the CSV export", "left out of this task", "lem"),
+        taken(3, "where a date is cut", "at the day", "lead"),
+        taken(4, "who merges the task", "the owner", "owner"),
+    )
+    record = called()
+    record = replace(record, task=replace(record.task, decisions=decisions))
+    found = facts_of(look_of(record))
+    here = here_of(tmp_path, found.look.record)
+    lines = drafted(here, found).body.splitlines()
+    one_lab = merge_picks.one_lab_of(found.look.record)
+    lem, lead, his = (pr_decisions.line_of(one, one_lab) for one in decisions)
+    assert lem in lines
+    assert lead in lines
+    assert his not in lines
