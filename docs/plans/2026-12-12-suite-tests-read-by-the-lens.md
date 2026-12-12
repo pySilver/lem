@@ -152,10 +152,23 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
      journeys and browser too, `check_record.py` passes, and the branch half of `measures.md` is
      written by the method of task 1.
 
-The lead's `report.md`, after task 5, carries what the criteria ask the pull request to give:
-under "the tests", the record's folder by its path, the table of `measures.md` with its commands,
-and the list of `breaks.md`, each break with its topic and part, its file and line and the test that
-failed, then each part named as not guarded.
+What the criteria ask the pull request to give (criteria 1, 6, 7 and 11) reaches the pull request
+on GitHub in two ways, since the body that `lem land propose` sends there is the short frame of
+`src/lem/app/landing/pr_text.py::framed`: of the build's notes it takes only the lines of `##
+Decisions` (`pr_folds.parted`, `pr_text.decided`), and the part `## The tests` goes only into the
+details file in the task directory, which the merge agent reads (`pr_standard.blocks`,
+`propose.act`, which sends `texts[0]` alone) (the plan talk, question 3).
+
+- The record's folder is committed on the branch, so the pull request's files hold it: `record/`
+  with the line of each test (criterion 1), `breaks.md` with each break's topic and part, its file
+  and line, the test that failed and the last line of its run, and each part named as not guarded
+  (criteria 6 and 7), and `measures.md` with the counts of base and branch and each command that
+  gave them (criterion 11).
+- The lead's notes for `propose` carry, under `## Decisions`, the line of decision 2 with the
+  record folder's path, the totals of the record (kept for each reason, and removed), and the
+  names of `breaks.md` and `measures.md`: that line is in the body on GitHub, which so links the
+  record. The lead's `report.md` keeps the same under "the tests", which the landing copies into
+  `## The tests` of the details for the merge agent.
 
 ## What each read task holds to
 
