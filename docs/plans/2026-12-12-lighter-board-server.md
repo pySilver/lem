@@ -94,7 +94,7 @@ Each mechanism a repair added, with the decision it sits on and the reviewer's w
 
 No question was raised after the first turn, and no addition was refused.
 
-What changed in the plan: task 1 (questions 2, 3, 10), task 2 (question 4), task 3 (questions 5, 6, 12), task 4 (questions 6, 8), task 5 (questions 8, 9), decision 3 (question 7), the table and the load's paragraph (questions 4, 5, 6, 12), the test lines of criteria 5 and 6 (question 11).
+What changed in the plan: task 1 (questions 2, 3, 10), task 2 (question 4), task 3 (questions 5, 6, 12), task 4 (questions 6, 8), task 5 (questions 8, 9), decision 3 (question 7), the table and the load's paragraph (questions 4, 5, 6, 12), the test lines of criteria 5 and 6 (question 11). After the talk, the ladder's gate settled the four design choices, and each pick is written in: decision 9 (question 8) in task 4 and criterion 3's line, decision 8 (question 10) in task 1 and "What this plan does not verify", decision 10 (question 11) in the lines of criteria 5 and 6 and tasks 2 and 3, decision 11 (question 12) in task 3.
 
 ## Decisions
 
