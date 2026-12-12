@@ -314,7 +314,10 @@ def test_only_a_refused_overlay_runs_the_round_as_before_and_never_twice(
     no_bar = result.get("no_bar")
     shown = result.get("shown")
     if isinstance(answer.open, OpenRefused):
-        assert no_bar is not None and answer.open.why in no_bar, said
+        # The whole line criterion 6 quotes, then agterm's words: not only agterm's words.
+        assert no_bar == (
+            f"the row showed no bar: agterm did not open the round's overlay: {answer.open.why}"
+        ), said
     else:
         assert no_bar is None, said
     if isinstance(answer.open, Opened) and answer.open.shown is not None:
