@@ -12,21 +12,28 @@ Size: full, because the fast track's landing gets a new command, the two briefs 
    3. While they wait or run, the early read reads the diff of a1b2c3 against 7d8e9f, decides how much review the change needs, replays each criterion's line that says another test catches its break, and writes its findings.
    4. The checks pass. The review reads what each test of the criteria printed in that run, takes the early read's findings, and writes the review's record.
    5. The board's activity shows that the early read began before the checks ended.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_read_starts.py::test_the_checks_of_a_fast_task_tell_its_session_to_read_early_and_run_to_their_end` in `tests/unit/landing/test_early_read_starts.py`
 2. On the fast track, a builder drafts the pull request's page while the checks run, and the page says green or not green only from Lem's lines written after the review.
    1. While the checks of a1b2c3 run, a builder drafts the page's story of the change, its list of files and its pictures.
    2. After the review, a builder finishes the page from that draft with the verdict, the checks, each criterion with its proof, each decision and what is open, as Lem's lines give them.
    3. The page says "Green." only when Lem's lines say green; no line of the draft stands in for a line of the verdict or the checks.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_work_of_its_run.py::test_the_early_page_s_draft_goes_to_the_folder_of_its_run` in `tests/unit/landing/test_early_work_of_its_run.py`
 3. When a check fails, the fix starts at once with no wait for the early read or the draft, and nothing those two produced reaches a pull request, also when the checks of the same commit run again and pass.
    1. The checks of a1b2c3 fail because the machine lacks a tool.
    2. The owner installs the tool, and the checks of a1b2c3 run again and pass.
    3. The second run brings its own early read and draft. The review and the page take those, never the ones of the failed run.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_work_of_its_run.py::test_the_review_s_brief_takes_the_early_read_only_of_the_run_that_passed` in `tests/unit/landing/test_early_work_of_its_run.py`
 4. An early read and a draft count only for the commit and the base of the run of the checks they began with: when either moved, they are dropped.
    1. The early read and the draft are made for a1b2c3 on base 7d8e9f.
    2. A repair moves the tip to d4e5f6, and the checks of d4e5f6 run with their own early read and draft.
    3. The review and the page of d4e5f6 take only those of d4e5f6; nothing made for a1b2c3 reaches its pull request.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_work_of_its_run.py::test_the_review_s_brief_takes_the_early_read_only_of_the_run_that_passed` in `tests/unit/landing/test_early_work_of_its_run.py`
 5. The early read's own answer is never taken as a review's record: `lem land read SLUG --record` refuses it, also for a task whose criterion has no test, so each pull request rests on a review written after its checks passed.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_work_of_its_run.py::test_a_copy_of_the_early_answer_is_refused_as_the_review_s_record` in `tests/unit/landing/test_early_work_of_its_run.py`
 6. Every guard of the landing stays as it is: the review's record cannot be written before the checks pass, a repair still gets a new review, and the merge agent reads each proposed pull request, as today. The early read takes no step of the landing and holds none of its locks.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_early_read_starts.py::test_a_write_of_the_session_during_the_checks_is_kept_beside_the_checks_own` in `tests/unit/landing/test_early_read_starts.py`
 7. On the standard track nothing changes: Lem refuses the early read for its task in one line that names the track and says that nothing is wrong, and the landing runs the polish pass, then the checks, then the review, as today.
+   - no test: a scope limit of the early work, which reaches "The landing lets through a change that should not land" only through the early work that a review takes; that rule is the run id, the tip and the base of the run that passed, which the test of criteria 3 and 4 holds; the standard track's order of polish, checks and review keeps its code and its cases on the base
 
 ## How it works
 
