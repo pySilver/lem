@@ -60,6 +60,10 @@ The results reach the pull request through the two places the landing reads, the
 - `total` becomes the sum of the lines after the change, as criterion 6 says. On `main` it is 115,260 and the lines add up to 125,144 (`bc`, 2026-12-12), so this raises it. The owner approved criterion 6 as written in the Inbox on 2026-12-12, after the criteria's explainer told him that its sentence raises `total` (options 6a and 6b, no pick): that approval is his word for the raise, and the commit of task 6 says so.
 - No documentation task: no page of `docs/` quotes these texts, and criterion 4 keeps their headings, which other texts cite. The landing's polish pass checks for a document made false.
 
+## The bar
+
+- tests/unit/texts/word_limits.toml: `total` goes up from 115,260 to the sum of the lines, which raises the ceiling of the sum that `tests/words.py` checks. The owner approved criterion 6 as written in his Inbox on 2026-12-12, after its explainer said that this sentence raises `total`; no line of a text goes up (the plan talk, question 6). Task 6 writes the new `total` into this line before its commit.
+
 ## Not verified
 
 - That an agent that reads a shorter text acts the same: the blind test's reader judged each rule by its words, and no task ran on the new texts before the merge. A change to a stage file has its test in a real task (`AGENTS.md`, "Checks").
