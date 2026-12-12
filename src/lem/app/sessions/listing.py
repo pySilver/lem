@@ -12,7 +12,10 @@ A session that no longer carries its task (gone, or a shell its agent left) has 
 `turn`, `ended` (the moment its newest turn ended) and `limit` (the plan limit that ended it, with
 its moment and the model its words name) null, `shell`, `signs`, `api_error` (an API error
 ended its newest turn, the limit's or another) and `interrupted` (an interrupt ended it) false.
-The terminal is asked only when a task has a session on record.
+The terminal is asked only when a task has a session on record. The transcripts of every task
+are read once in a list, at the first session that carries its task (`Look`), from the harness's
+map, which reads again only the files whose stamps moved; each session's ends and processes are
+read at its own entry.
 
 `waits` is since when the session waits for the plan limit, and `next_try` the next try of that
 wait, null when it does not wait. The record of the wait (`store/plan_limit.py`) decides it for a
@@ -22,6 +25,8 @@ newest turn is the plan limit, with the next try that the board's server sets at
 (`waits_of`).
 """
 
+import functools
+from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -38,13 +43,16 @@ from lem.records.base import Frozen, Moment
 from lem.store import plan_limit, tasks
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from datetime import datetime
 
     from lem.app.sessions.acts import Open
     from lem.app.sessions.here import Here
+    from lem.ports.harness import Transcript
     from lem.records.record import Record
 
 type Opened = tuple[Record, Open]
+type Counted = Callable[[], dict[str, tuple[Transcript, ...]]]
 
 
 class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -76,6 +84,22 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     next_try: Moment | None = None
 
 
+@dataclass(frozen=True, slots=True)
+class Look:
+    """What a list reads once for all its entries: the terminal's sessions, and the
+    transcripts of every task, read at the first call and kept for the rest of the list."""
+
+    shown: seen.Seen
+    counted: Counted
+
+
+def look_of(here: Here) -> Look:
+    """The terminal's sessions now, and the transcripts of every task, read when an entry
+    first asks for them."""
+    counted = functools.cache(here.ports.harness.transcripts_by_task)
+    return Look(shown=seen.look(here), counted=counted)
+
+
 def list_sessions(
     here: Here, now: datetime, *, records: tuple[Record, ...] | None = None
 ) -> tuple[Listed, ...]:
@@ -85,8 +109,8 @@ def list_sessions(
     opened = opened_tasks(here, snapshot)
     if not opened:
         return ()
-    shown = seen.look(here)
-    entries = (entry(here, shown, *pair, now) for pair in opened)
+    look = look_of(here)
+    entries = (entry(here, look, *pair, now) for pair in opened)
     return waited(here, tuple(entries))
 
 
@@ -136,7 +160,7 @@ def task_session(here: Here, slug: str, now: datetime) -> tuple[Listed]:
             f"the task {slug} has no session that Lem opened",
             f"lem session open {slug} opens the task's session",
         )
-    listed = entry(here, seen.look(here), record, opened, now)
+    listed = entry(here, look_of(here), record, opened, now)
     return (waits_of(listed, str(here.where.checkout), wait_of(here)),)
 
 
@@ -153,12 +177,13 @@ def newest(here: Here, record: Record) -> Open | None:
 
 
 def entry(
-    here: Here, shown: seen.Seen, record: Record, opened: Open, now: datetime
+    here: Here, look: Look, record: Record, opened: Open, now: datetime
 ) -> Listed:
     """The entry of the task of `record`, whose newest session is `opened`."""
     slug = record.task.slug
+    shown = look.shown
     pane = shown.pane(opened.session)
-    read = read_now(here, shown, slug, opened, now)
+    read = read_now(here, look, slug, opened, now)
     heard = unheard_of(here, slug, opened.session, read, now) if pane else None
     return Listed(
         task=slug,
@@ -182,12 +207,13 @@ def entry(
 
 
 def read_now(
-    here: Here, shown: seen.Seen, slug: str, opened: Open, now: datetime
+    here: Here, look: Look, slug: str, opened: Open, now: datetime
 ) -> signs.Read:
     """The signs of the session while it carries its task, else none."""
-    if shown.carries(opened, now) is None:
+    if look.shown.carries(opened, now) is None:
         return signs.Read()
-    return signs.read_signs(here, slug, opened.session)
+    counted = look.counted().get(slug, ())
+    return signs.read_signs(here, slug, opened.session, counted)
 
 
 def closed_why(here: Here, slug: str, session: str) -> str | None:

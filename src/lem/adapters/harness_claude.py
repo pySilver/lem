@@ -13,9 +13,11 @@ A transcript counts for a task by the rule of the design's part 3: read across e
 `sessions.jsonl`, each path once, by its first prompt, and by the line's task when the prompt
 names none, so that a fork logged under another task counts for the task its first prompt
 names (`claude_transcript`). A task that ended keeps its `sessions.jsonl`, so its forks still
-count. `transcripts_by_task` gives that rule's answer for every task at once, in one pass. The
-signs of one transcript read its end, its subagents and its process (`claude_signs`); the
-tokens read every reply once (`claude_tokens`).
+count. `transcripts_by_task` gives that rule's answer for every task at once, and `transcripts`
+one task's, both from the workspace's map in this process, which reads again only the files whose
+stamps moved (`claude_task_map`). The signs of one transcript read its end, its subagents and its
+process, fresh at each read (`claude_signs`); the tokens read every reply once
+(`claude_tokens`).
 """
 
 import shutil
@@ -28,9 +30,9 @@ from lem.adapters import (
     claude_processes,
     claude_signs,
     claude_tail,
+    claude_task_map,
     claude_texts,
     claude_tokens,
-    claude_transcript,
 )
 from lem.adapters.main_plugin import of_main
 from lem.hooks import versions
@@ -81,15 +83,7 @@ class ClaudeHarness:
     def transcripts(self, task: str) -> tuple[Transcript, ...]:
         """The transcripts that count for `task`, each once, by the time its first session
         started."""
-        named: dict[str, str | None] = {}
-        found: dict[str, Transcript] = {}
-        for line in logged(self.place.checkout / places.STATE):
-            path = line.transcript
-            if path not in named:
-                named[path] = claude_transcript.task_named(Path(path))
-            if (named[path] or line.task) == task:
-                found.setdefault(path, Transcript(path=path, claude=line.claude))
-        return tuple(found.values())
+        return claude_task_map.by_task(self.place.checkout / places.STATE).get(task, ())
 
     def signs(self, transcript: Transcript) -> Signs:
         """The newest sign of the transcript and its subagents, whether a shell command of its
@@ -137,20 +131,11 @@ class ClaudeHarnessLooks(ClaudeHarness):
 
     def transcripts_by_task(self) -> dict[str, tuple[Transcript, ...]]:
         """The transcripts that count for each task of the workspace, by the rule of
-        `transcripts`, in one pass of every `sessions.jsonl` and one read of each transcript's
-        first prompt: a look over all the tasks at once reads each file once, not once a
-        task. A task with no transcript is not in it."""
-        named: dict[str, str | None] = {}
-        found: dict[str, dict[str, Transcript]] = {}
-        for line in logged(self.place.checkout / places.STATE):
-            if line.transcript not in named:
-                named[line.transcript] = claude_transcript.task_named(
-                    Path(line.transcript)
-                )
-            found.setdefault(named[line.transcript] or line.task, {}).setdefault(
-                line.transcript, Transcript(path=line.transcript, claude=line.claude)
-            )
-        return {task: tuple(paths.values()) for task, paths in found.items()}
+        `transcripts`, from one read of the workspace's map, which reads again each
+        `sessions.jsonl` and each transcript's first prompt whose stamp moved: a look over all
+        the tasks at once reads the map once, not once a task. A task with no transcript is
+        not in it."""
+        return claude_task_map.by_task(self.place.checkout / places.STATE)
 
 
 def logged(state: Path) -> list[SessionLine]:

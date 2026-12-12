@@ -9,6 +9,8 @@ matched in no regard to case: an old pane's `/clear`, or a line with no pane, co
 The newest sign is the newest of all transcripts. The turn and shell come from transcripts
 whose process the harness could read, and the turn's end, its limit, its API error and its
 interrupt from the same transcript as the turn.
+A list of every task's session reads the transcripts of every task once for its pass and gives
+each task its own (`listing`); each transcript's end and process are read at each session's read.
 With no process that reads, the guard reads the task's record alone.
 """
 
@@ -28,6 +30,7 @@ if TYPE_CHECKING:
 
 
 type Pairs = tuple[tuple[Transcript, Signs], ...]
+type Counted = tuple[Transcript, ...]
 
 
 class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -46,20 +49,26 @@ class Read(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     interrupted: bool = False
 
 
-def own_transcripts(here: Here, slug: str, session: str) -> tuple[Transcript, ...]:
+def own_transcripts(
+    here: Here, slug: str, session: str, counted: Counted | None = None
+) -> tuple[Transcript, ...]:
     """The task's transcripts whose Claude Code session started in the agterm session
-    `session`."""
+    `session`, among `counted`, the task's transcripts as one read of every task's gave them
+    (`Harness.transcripts_by_task`); the harness reads them now with none."""
     lines = sessions.read(here.folder(slug))
     claudes = {line.claude for line in lines if log.same(line.pane, session)}
-    found = here.ports.harness.transcripts(slug)
+    found = here.ports.harness.transcripts(slug) if counted is None else counted
     return tuple(one for one in found if one.claude in claudes)
 
 
-def read_signs(here: Here, slug: str, session: str) -> Read:
-    """The signs of the agterm session `session` of the task; not read when none of its
-    transcripts reads."""
+def read_signs(
+    here: Here, slug: str, session: str, counted: Counted | None = None
+) -> Read:
+    """The signs of the agterm session `session` of the task, among `counted` when it is given
+    (`own_transcripts`); not read when none of its transcripts reads. Each transcript's end
+    and process are read now."""
     harness = here.ports.harness
-    found = own_transcripts(here, slug, session)
+    found = own_transcripts(here, slug, session, counted)
     pairs = tuple((one, harness.signs(one)) for one in found)
     return combined(pairs, harness)
 
