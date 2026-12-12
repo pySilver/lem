@@ -66,6 +66,13 @@ message to each other session that waits for that model. Each task then continue
 session. The message wakes a session only with the `StopFailure` hook of the
 [mailbox chat](install.md#the-stopfailure-hook).
 
+While a message waits unread in the mailbox of a session, the server sends that session no second
+message. The card and the header of the task then show "waits for the plan limit since 15:10, wake
+unread in session gift-note" in place of the next try. Look at the session gift-note in agterm.
+The task gets no row in "Waits for you" and no note in the Inbox for this, on purpose, also when
+the message stays unread for hours. When the message leaves the mailbox, the card and the header
+show the next try again.
+
 ## The views
 
 - **Tasks** (`T`): who acts next? One column for each actor. A line under the name of a column

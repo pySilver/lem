@@ -4,7 +4,9 @@ say; the guard's stop that stands, only over a task the guard watches whose sess
 lives, since a stopped session that is gone from the terminal is a task with no session
 instead; and whether the board's server gave a queued task its turn, from Lem's acts on its
 sessions. Since when a session waits for the plan limit, and the next try, come from the session
-list, which reads them from the record of the wait (`listing.waits_of`)."""
+list, which reads them from the record of the wait (`listing.waits_of`); so does whether the wake
+line of that wait waits unread in the session's mailbox, which the session's name as the list
+gives it says (`Session.wake_unread_in`)."""
 
 from typing import TYPE_CHECKING
 
@@ -95,6 +97,7 @@ def session_of(
         ended=entry.ended,
         waits=entry.waits,
         next_try=entry.next_try,
+        wake_unread_in=entry.name if entry.wake_unread else None,
     )
 
 

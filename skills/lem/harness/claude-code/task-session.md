@@ -127,8 +127,8 @@ the newest turn of its main thread runs (`runs`), ended (`ended`), or cannot be 
 `ended`, the time that turn ended (null while it runs or when it cannot be told), `limit`, the
 plan's usage limit that ended that turn (Claude Code's 429 record: its moment, and the model its
 words name or null; null for any other turn), `api_error`, whether an API error ended that turn,
-the limit's or another, and `waits` and `next_try`, since when the session waits for the plan
-limit and the next try of that wait (null when it does not wait).
+the limit's or another, and `waits`, `next_try` and `wake_unread`: since when it waits for the
+plan limit, its next try, and whether its wake line waits unread (null and false otherwise).
 
 `lem session close-job [--session ID]` closes the session of a scheduled night, retro or scan,
 which no task owns, with the same wait, `terminal` refusal and `--undoable`. In a repository it refuses the id of a task's session,
