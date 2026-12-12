@@ -16,7 +16,7 @@ from lem.cli.doctor.rows import gathered
 from lem.kernel import paths
 from lem.settings import show
 from lem.settings.load import settings_of
-from unit.settings.doctor.stage import Stage, names, script
+from unit.settings.doctor.stage import Stage, script
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -147,7 +147,7 @@ def test_a_machine_file_that_still_names_a_start_loads_and_show_and_the_rows_nam
     assert load.get("gate") is None, load
     assert load["places"] == 3
     rows = gathered(look)
-    assert "load gate" not in names(rows)
+    assert "load gate" not in [row.name for row in rows]
     assert f"{LOAD_START} N --machine" not in [row.line for row in rows]
     [counted] = [row for row in rows if row.line == LOAD_SLOTS]
     detail = (counted.detail or "").replace(str(stage.root), "")
