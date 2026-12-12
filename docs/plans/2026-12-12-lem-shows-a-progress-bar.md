@@ -7,14 +7,20 @@ careful: yes, because the change reaches the topic "A pull request says green wh
 Size: full, because a review round moves from a background command into an overlay of the task's session, and the way Lem reads the round's end changes with it.
 
 1. While a review round of a task runs, the task's row in agterm's sidebar shows revmux's own progress bar: the round `01-initial` of the task `gift-note` pulses at its start, then shows 16%, then 50%, as its agents end.
+   - no test: revmux's bar on the task's row is what the owner sees, and no check, verdict, record or branch reads it, so it reaches no topic; the review's one live round proves it by agterm's tree (the session's progress with pane overlay during the round), as the plan's "What it will not verify" says, and the builder's live run shows it (reports/02-land-round.md, percent 42 in the tree)
 2. Once a round ended, the task's row shows no bar of it: after `01-initial` of `gift-note` ends, the row of `gift-note` shows its mark and no bar.
+   - no test: the row with no bar after the round is what the owner sees, and it reaches no topic; the review's live round proves it by agterm's tree (no progress for the session after the round), as the builder's live run shows (reports/02-land-round.md, progress null at 05:07:57)
 3. The round runs in an overlay of the task's own session that stays hidden and takes no focus, and the owner can open it while the round runs and read revmux's log lines as they come: he opens the overlay of `gift-note` during `01-initial` and reads its lines, and he never sees it open by itself.
+   - no test: a hidden overlay that takes no focus, and that the owner can open, is what he sees, and it reaches no topic (the round's result is criterion 4's); the review's live round proves it by the tree's hiddenOverlays and selected session and two reads of the shown overlay's screen, as the plan's "What it will not verify" says
 4. A round's result reads the same as before this change, whatever revmux says:
    1. revmux ends `01-initial` of `gift-note` with findings: the review reads them from the output file, as before, and the row shows `completed`.
    2. revmux ends `02-fix` with no findings: the review goes on, as before.
    3. revmux fails, or is not found: the review sees a failed round, as before, and the row shows `blocked`.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_round.py::test_a_round_in_the_overlay_reads_as_revmux_ended_it` in `tests/unit/landing/test_review_round.py`
 5. A round comes back to its review whatever its length: a round of `gift-note` that runs 25 minutes ends with its result read, and no time limit of the agent that started it stops it.
+   - no test: it reaches the topic "A pull request says green when it should not" only through the review agent's text, which starts the round in the background (review-tool.md, task 4), a text for agents whose test is a real task (AGENTS.md); the command's own wait has no time limit (round_wait.ended), and a test of it would assert how long a step took, which rule 6 of "The rules of a test" forbids
 6. When agterm does not open the overlay, the round runs as before this change, in the background with no bar, and its review file says why in one line: the owner has a page open over the session `gift-note`, so `01-initial` runs with no bar, and `review-1.md` says "the row showed no bar: agterm did not open the round's overlay" with agterm's words.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_review_round.py::test_only_a_refused_overlay_runs_the_round_as_before_and_never_twice` in `tests/unit/landing/test_review_round.py`
 
 ## How it works
 
