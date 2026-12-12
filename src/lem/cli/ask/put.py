@@ -73,11 +73,9 @@ import click
 import msgspec
 
 from lem.app.asks import criteria_ask, criteria_put, inbox, put, recorded
+from lem.app.sessions import identity
 from lem.cli import board_bases, place
 from lem.cli.checks import Given, exactly_one
-
-# The variable Claude Code sets in each command its session runs: the session's id.
-SESSION = "CLAUDE_CODE_SESSION_ID"
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -102,7 +100,7 @@ def given_of(folder: Path, call: Call) -> criteria_ask.Given:
 def run(call: Call) -> put.Put:
     """Check the ask, write it once in its place, and send it when that is the Inbox."""
     folder = place.folder()
-    claude = os.environ.get(SESSION)
+    claude = identity.current(os.environ)
     bound = inbox.bound(folder, os.environ)
     if call.criteria:
         return criteria_put.put(

@@ -13,6 +13,7 @@ session started is the event's `agent_id`.
 """
 
 import json
+import re
 import sys
 from typing import TYPE_CHECKING
 
@@ -24,8 +25,11 @@ from unit.hooks.reach_world import (
     Session,
     answered,
     bash,
+    codex_environ,
+    codex_pre_tool_use,
     decision,
     edit,
+    patch,
     pre_tool_use,
     reason,
     session,
@@ -137,6 +141,51 @@ def test_criterion_12_no_edit_tool_writes_outside_the_task_or_into_lems_records(
     for command in shell_writes:
         shown = answered(monkeypatch, made, bash(command, made.worktree, BUILDER))
         assert decision(shown) != "deny", (command, shown)
+
+
+def test_a_codex_leads_patch_meets_the_rule_of_an_edit_tool(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A Codex lead, started in the main checkout, edits with `apply_patch`: Lem's Codex hooks
+    run the reach rule before it, and each file the patch adds, updates, deletes or moves to
+    meets the rule of a Claude lead's edit tool."""
+    made = session(tmp_path, monkeypatch)
+    matcher, selector = codex_pre_tool_use()
+    assert re.search(matcher, "apply_patch"), matcher
+    assert re.search(matcher, "Bash"), matcher
+    environ = codex_environ(made)
+    tree = made.worktree
+    refused = (
+        (f"*** Update File: {made.main}/README.md", made.main / "README.md"),
+        ("*** Add File: notes.md\n+x", made.main / "notes.md"),
+        (f"*** Delete File: {made.other}/a.py", made.other / "a.py"),
+        (f"*** Update File: {made.folder}/task.json", made.folder / "task.json"),
+        (
+            f"*** Add File: {made.folder}/sessions.jsonl\n+x",
+            made.folder / "sessions.jsonl",
+        ),
+        (
+            f"*** Update File: {tree}/src/a.py\n*** Move to: {made.main}/src/a.py",
+            made.main / "src" / "a.py",
+        ),
+        (
+            f"*** Add File: {tree}/src/b.py\n+x\n*** Update File: {made.main}/setup.cfg",
+            made.main / "setup.cfg",
+        ),
+    )
+    for text, path in refused:
+        shown = answered(monkeypatch, made, patch(text, made.main), environ, selector)
+        assert decision(shown) == "deny", (text, shown)
+        assert str(path) in reason(shown), (text, shown)
+    passed = (
+        (f"*** Update File: {tree}/src/export.py", made.main),
+        ("*** Add File: src/b.py\n+x", tree),
+        (f"*** Add File: {made.folder}/report.md\n+x", made.main),
+        (f"*** Add File: {tmp_path.resolve()}/notes/draft.md\n+x", made.main),
+    )
+    for text, cwd in passed:
+        shown = answered(monkeypatch, made, patch(text, cwd), environ, selector)
+        assert decision(shown) != "deny", (text, shown)
 
 
 def test_criterion_13_a_git_change_runs_only_in_the_tasks_worktree_on_its_own_refs(

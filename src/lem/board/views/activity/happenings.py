@@ -72,7 +72,7 @@ def by_question(record: Record) -> Iterator[Happening]:
 
 def by_seat(task: Task) -> Iterator[Happening]:
     """The rows of the task's seats."""
-    for stood in task.stand_ins:
+    for stood in task.every_stand_in:
         for at, told in tell_seats.seat(stood, task):
             yield Happening(at, SEAT, told)
 

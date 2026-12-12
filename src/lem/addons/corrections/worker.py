@@ -5,7 +5,9 @@ The hook writes the owner's message into a file of its own in `corrections-waiti
 state folder and starts this command detached, so the session never waits for Jev. The file is
 read and removed first, so the owner's words stay in no file nobody removes. A message no person
 typed (a scheduled prompt, a peer's or a plugin's, Lem's first message to a task's session) is
-dropped then, by the session's transcript (`turn.py`). The machine's yes is read again after
+dropped then, by the session's transcript (`turn.py`); in a Codex session, so is one whose
+rollout does not show that a person typed it, such as each line of Lem's that the mailbox
+recipe queued there. The machine's yes is read again after
 that, at the last moment before anything is sent: the owner may have turned the queue off since
 the hook looked. A message Jev calls a lesson with a probability of FLAG_AT or more is
 queued; one too long for Jev is queued with no probability, for the retro to read; a failure is
@@ -55,6 +57,8 @@ def worked(
     origin = turn.origin_of(waiting, correction.owner, look or turn.Look())
     if origin == "machine":
         return Worked(queued=False, p_lesson=None, why=turn.MACHINE)
+    if waiting.agent != "claude" and origin != "person":
+        return Worked(queued=False, p_lesson=None, why=turn.UNVERIFIED)
     if not switch.says_yes(environ):
         return Worked(
             queued=False, p_lesson=None, why="the machine says no to the queue"

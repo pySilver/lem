@@ -21,6 +21,9 @@ SEATS = MappingProxyType(
         "reviewer": "the reviewer",
         "planner": "the planner",
         "merger": "the merge agent",
+        "builder": "the builder",
+        "tester": "the tester",
+        "writer": "the writer",
     }
 )
 

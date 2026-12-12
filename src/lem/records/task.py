@@ -10,7 +10,7 @@ from lem.records.decisions import Decision
 from lem.records.holds import Hold
 from lem.records.questions import Question
 from lem.records.tickets import Ticket
-from lem.records.work import Investigation, Plan, Span, StandIn, Talk
+from lem.records.work import FirstStandIn, Investigation, Plan, Span, StandIn, Talk
 
 type Status = Literal[
     "queued",
@@ -100,10 +100,19 @@ class Task(Frozen, frozen=True, kw_only=True):
     investigation: Investigation | None = None
     talk: Talk | None = None
     spans: tuple[Span, ...] = ()
-    stand_ins: tuple[StandIn, ...] = ()
+    stand_ins: tuple[FirstStandIn, ...] = ()
+    # A worker's seat that failed (`work.WORKER_SEATS`), beside `stand_ins`, whose seat Lem
+    # 0.4.27 reads as only the reviewer, the planner or the merge agent.
+    worker_stand_ins: tuple[StandIn, ...] = ()
     criteria: Criteria = Criteria()
     decisions: tuple[Decision, ...] = ()
     questions: tuple[Question, ...] = ()
     asks: tuple[Ask, ...] = ()
     # Written up to Lem 0.4.27 only, read by the reply search; 0.4.29 or later may drop it.
     heard: tuple[str, ...] = ()
+
+    @property
+    def every_stand_in(self) -> tuple[StandIn, ...]:
+        """The stand-ins of the task's every seat: the reviewer's, the planner's and the merge
+        agent's, then the workers'."""
+        return (*self.stand_ins, *self.worker_stand_ins)

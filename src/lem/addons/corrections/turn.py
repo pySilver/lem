@@ -8,6 +8,13 @@ hook fires, and may lag, so the worker waits for the prompt up to WAIT_SECONDS. 
 never shows, or a correction whose file names no transcript (one of the release before), is
 judged as the owner's words, as before this test, and one note of the queue's log says so: a
 wrong guess is a judgment, never a drop.
+
+A correction the hook wrote in a Codex session (`agent` of its waiting file) is read in the
+session's rollout (`adapters/codex_turns.py`): a turn the CLI marks as typed is the owner's, and
+a turn it marks as queued, which is how Lem's lines arrive through the agterm mailbox recipe's
+`codex queue`, is not. Words the owner types while a turn runs join that turn (Codex's steer),
+and the reader gives them to him whatever started the turn. There a turn whose origin the
+rollout does not show is never sent (`worker.py`).
 """
 
 import math
@@ -18,7 +25,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import claude_turn_origin
+from lem.adapters import claude_turn_origin, codex_turns
 from lem.addons.corrections import queue
 from lem.records.corrections import Correction, Waiting
 
@@ -35,15 +42,23 @@ STEP_SECONDS = 0.5
 MACHINE = (
     "no person typed it: the session's transcript gives it to the agent's machinery"
 )
+UNVERIFIED = "the session's transcript does not show that a person typed it"
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Look:
-    """Where the worker reads who wrote a prompt, and how it waits between two reads."""
+    """Where the worker reads who wrote a prompt, in the transcript of Claude Code (`turns`) or
+    the rollout of Codex (`codex`), and how it waits between two reads."""
 
     turns: Turns = field(default_factory=claude_turn_origin.ClaudeTurns)
+    codex: Turns = field(default_factory=codex_turns.CodexTurns)
     pause: Callable[[float], object] = time.sleep
     wait: float = WAIT_SECONDS
+
+    def reader(self, agent: str) -> Turns:
+        """The reader of the transcript of the session's agent `agent`, the hook's word; a
+        waiting file of the release before names none and is Claude Code's."""
+        return self.codex if agent == "codex" else self.turns
 
 
 def waiting_of(body: bytes) -> Waiting:
@@ -57,19 +72,21 @@ def waiting_of(body: bytes) -> Waiting:
 
 def origin_of(waiting: Waiting, words: str, look: Look) -> Origin:
     """Who wrote the message `words`: read again every STEP_SECONDS until the transcript shows
-    it or the wait is over, then once more by its words alone, in case the transcript names
-    the prompt by another id than the hook's."""
+    it or the wait is over, then once more by its words alone, in case Claude Code's
+    transcript names the prompt by another id than the hook's; a Codex rollout names each turn
+    by the hook's own id, so its words alone prove nothing there."""
     if not waiting.transcript:
         return "unseen"
     transcript = Path(waiting.transcript)
+    turns = look.reader(waiting.agent)
     for _ in range(math.ceil(look.wait / STEP_SECONDS)):
-        found = look.turns.origin(transcript, waiting.prompt_id, words)
+        found = turns.origin(transcript, waiting.prompt_id, words)
         if found != "unseen":
             return found
         look.pause(STEP_SECONDS)
-    found = look.turns.origin(transcript, waiting.prompt_id, words)
-    if found == "unseen" and waiting.prompt_id:
-        return look.turns.origin(transcript, None, words)
+    found = turns.origin(transcript, waiting.prompt_id, words)
+    if found == "unseen" and waiting.prompt_id and waiting.agent != "codex":
+        return turns.origin(transcript, None, words)
     return found
 
 

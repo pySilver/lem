@@ -86,11 +86,16 @@ class FailedToo(Frozen, frozen=True, kw_only=True):
     said: str | None = None
 
 
+# The workers' seats: their stand-ins go into `Task.worker_stand_ins`, since Lem 0.4.27 reads
+# a seat of `Task.stand_ins` as only the reviewer, the planner or the merge agent.
+WORKER_SEATS = ("builder", "tester", "writer")
+
+
 class StandIn(Frozen, frozen=True, kw_only=True):
     """A seat whose agent failed, and the fallback that stood in, until the owner's go on;
     `failed_too` when the fallback failed in turn."""
 
-    seat: Literal["reviewer", "planner", "merger"]
+    seat: Literal["reviewer", "planner", "merger", "builder", "tester", "writer"]
     failed: str
     error: SeatError
     said: str | None = None
@@ -98,3 +103,10 @@ class StandIn(Frozen, frozen=True, kw_only=True):
     at: Moment
     again: Moment | None = None
     failed_too: FailedToo | None = None
+
+
+class FirstStandIn(StandIn, frozen=True, kw_only=True):
+    """A stand-in of `Task.stand_ins`: its seat is only one of the first three, the one type of
+    the release before, which refuses a record whose seat there is another."""
+
+    seat: Literal["reviewer", "planner", "merger"]

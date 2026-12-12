@@ -6,7 +6,10 @@ appends one framed line to `tasks/SLUG/sessions.jsonl` (the design's part 3): a 
 of `records.sessions.SessionLine` and a line end, in one write on a file opened to append, so
 that two writers never mix their bytes. The line says what the hook saw: the Claude Code session
 (`session_id`), its transcript (`transcript_path`), the source, and the agterm session it runs in
-(`AGTERM_SESSION_ID`). A hook never writes `task.json` and never waits on a lock. Under the
+(`AGTERM_SESSION_ID`); the agent, `codex` where Codex's hooks set `LEM_AGENT`, else `claude`;
+and the seat a Codex lead's launch line names in `LEM_SEAT`, which the criteria read on the
+session's own family takes its model from (Claude Code's line names none, and its line has no
+`seat`). A hook never writes `task.json` and never waits on a lock. Under the
 tests it appends no line to a task folder outside the run's root (`hooks.fence`, through
 `where.task_folder`). After
 a compaction it gives the task's record and handoff (`precompact.restored`). The owner's own
@@ -24,11 +27,14 @@ talk's pair, the brainstorm's companion) sets it empty. Claude Code keeps that f
 session and appends to it at each start (seen in `~/.claude/session-env/`, 2026-12-11), so a
 compaction or a resume never writes a newer commit over the one the session started on. And it
 says, as a `systemMessage` shown to the owner, the version line
-and the line of another `lem` first on the PATH (`other.py`). Claude Code's hooks reference, read
+and the line of another `lem` first on the PATH (`other.py`): the hook's own PATH in Claude Code,
+whose Bash tool inherits it, and in Codex the PATH Codex's shell tool gives the agent
+(`codex_path.py`), with no line when that PATH cannot be known. Claude Code's hooks reference, read
 2026-11-25: a SessionStart hook's plain stdout is context for Claude, and `systemMessage` of its
 JSON is a warning shown to the user.
 """
 
+import os
 import time
 
 from lem.hooks import other, precompact, raw, switch, where
@@ -50,10 +56,22 @@ def answer(environ: Mapping[str, str], behind: str | None) -> str:
     plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
     if plugin:
         keep_root(environ.get("CLAUDE_ENV_FILE", ""), plugin, environ)
-    another = other.other_lem(environ, other.own_command())
+    seen = agent_environ(environ)
+    another = None if seen is None else other.other_lem(seen, other.own_command())
     lines = [line for line in (behind, another) if line]
     said = "" if behind else recorded(environ)
     return shown(lines, said) if lines else said
+
+
+def agent_environ(environ: Mapping[str, str]) -> Mapping[str, str] | None:
+    """The environment whose PATH the agent's shell commands search: the hook's own in Claude
+    Code, whose Bash tool inherits it; in Codex, whose hooks set `LEM_AGENT=codex`, the one
+    Codex's shell tool builds (`codex_path`), None when it cannot be known."""
+    if environ.get("LEM_AGENT") != "codex":
+        return environ
+    from lem.hooks import codex_path
+
+    return codex_path.agent_environ(environ, os.path.realpath("."))
 
 
 def shown(lines: list[str], said: str) -> str:
@@ -106,6 +124,7 @@ def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes |
         "v": VERSION,
         "at": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         SOURCE: raw.text(found, SOURCE),
+        "agent": environ.get("LEM_AGENT", "claude"),
         "claude": raw.text(found, "session_id"),
         "transcript": raw.text(found, "transcript_path"),
         "task": folder.rpartition("/")[2],
@@ -115,7 +134,11 @@ def framed(found: raw.Event, folder: str, environ: Mapping[str, str]) -> bytes |
     import json
 
     pane = environ.get("AGTERM_SESSION_ID", "").strip() or None
-    return frame(json.dumps({**line, "pane": pane}, ensure_ascii=False).encode())
+    kept = {**line, "pane": pane}
+    seat = environ.get("LEM_SEAT", "").strip()
+    if seat:
+        kept["seat"] = seat
+    return frame(json.dumps(kept, ensure_ascii=False).encode())
 
 
 def frame(encoded: bytes) -> bytes:

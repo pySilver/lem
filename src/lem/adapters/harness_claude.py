@@ -38,13 +38,12 @@ from lem.adapters.main_plugin import of_main
 from lem.hooks import versions
 from lem.kernel import paths
 from lem.ports.harness import Missing, Seat, Signs, Tokens, Transcript
-from lem.store import places, sessions
+from lem.store import places
 
 if TYPE_CHECKING:
     from datetime import datetime
 
     from lem.ports.place import Place
-    from lem.records.sessions import SessionLine
 
 
 class ClaudeHarness:
@@ -107,7 +106,7 @@ class ClaudeHarnessLooks(ClaudeHarness):
     """The port whole, with the release of the plugin a session loads, and what a task's
     session reads beside it."""
 
-    def plugin_release(self, plugin_dir: Path) -> str:
+    def plugin_release(self, plugin_dir: Path, agent: str = "claude") -> str:
         """The release of the plugin a session launched in this checkout loads: the
         installed plugin's, by its folder's manifest, else by the version Claude Code's list
         names; `plugin_dir`'s, which `--plugin-dir` names, where the project loads none; on a
@@ -136,17 +135,6 @@ class ClaudeHarnessLooks(ClaudeHarness):
         the tasks at once reads the map once, not once a task. A task with no transcript is
         not in it."""
         return claude_task_map.by_task(self.place.checkout / places.STATE)
-
-
-def logged(state: Path) -> list[SessionLine]:
-    """Every session line of every task of the workspace, by the time each started."""
-    folder = state / "tasks"
-    if not folder.is_dir():
-        return []
-    named = (path.name for path in folder.iterdir())
-    slugs = sorted(name for name in named if places.SLUG.fullmatch(name))
-    lines = [line for slug in slugs for line in sessions.read(folder / slug)]
-    return sorted(lines, key=lambda line: line.at)
 
 
 def bind(place: Place) -> ClaudeHarnessLooks:

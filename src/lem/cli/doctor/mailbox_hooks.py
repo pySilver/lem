@@ -1,38 +1,27 @@
-"""The mailbox recipe's hook declarations in the files of agterm and Codex."""
+"""The mailbox recipe's hook declarations: the command a hook runs, and agterm's `on message`
+hook. Codex's own SessionStart hook is read from the hooks Codex lists (`codex_mailbox.py`)."""
 
 import shlex
-import tomllib
 from typing import TYPE_CHECKING
 
-import msgspec
+from lem.cli.doctor.mailbox_rules import real
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 
-class StartHook(msgspec.Struct, frozen=True):
-    """The command of a Codex SessionStart hook, if it has one."""
-
-    kind: str = msgspec.field(name="type", default="")
-    command: str = ""
-
-
-class StartGroup(msgspec.Struct, frozen=True):
-    """The hooks Codex can run for a SessionStart matcher."""
-
-    hooks: tuple[StartHook, ...] = ()
-
-
 def matches(
     command: str, selector: str, programs: set[str], option: str | None = None
 ) -> bool:
-    """The recipe's command and selector, with the quoting read by the shell. A selector whose
-    parser in `mailbox-chat.py` takes an option (`agterm-hook --codex PATH`) may carry it once."""
+    """The recipe's command and selector, with the quoting read by the shell. `programs` holds
+    the program's name and the real file of its path, which the command's own path reaches
+    through any link. A selector whose parser in `mailbox-chat.py` takes an option
+    (`agterm-hook --codex PATH`) may carry it once."""
     try:
         program, action, *rest = shlex.split(command, comments=True)
     except ValueError:
         return False
-    return program in programs and action == selector and optional(rest, option)
+    return real(program) in programs and action == selector and optional(rest, option)
 
 
 def optional(words: list[str], option: str | None) -> bool:
@@ -51,40 +40,43 @@ def optional(words: list[str], option: str | None) -> bool:
             return False
 
 
-def start_groups(path: Path) -> tuple[StartGroup, ...]:
-    """The groups of the SessionStart event in Codex's configuration. Only that event is
-    read: Codex keeps a table of its own beside the events (`hooks.state`, the hooks the owner
-    trusted), which is no list of groups."""
-    config = tomllib.loads(path.read_text(encoding="utf-8"))
-    events = config.get("hooks", {})
-    return msgspec.convert(events.get("SessionStart", ()), tuple[StartGroup, ...])
-
-
-def start_hook(path: Path, program: Path) -> bool:
-    """Codex's SessionStart has the hook that registers the pane's thread."""
-    try:
-        groups = start_groups(path)
-    except OSError, ValueError:
-        return False
-    return any(
-        hook.kind == "command"
-        and matches(hook.command, "codex-hook", {program.name, str(program)})
-        for group in groups
-        for hook in group.hooks
-    )
-
-
-def message_hook(path: Path, program: Path) -> bool:
-    """agterm runs the recipe on mail, with the script's full path and, for a Codex that
-    agterm's own PATH cannot run, the path of that Codex."""
+def message_commands(path: Path) -> list[str]:
+    """The command of each `on message` hook in agterm's hooks file."""
     try:
         lines = path.read_text(encoding="utf-8").splitlines()
     except OSError, UnicodeError:
-        return False
-    hooks = [line.split(maxsplit=2) for line in lines]
+        return []
+    hooks = (line.split(maxsplit=2) for line in lines)
+    return [words[2] for words in hooks if is_message(words)]
+
+
+def is_message(words: list[str]) -> bool:
+    """The words of an `on message` hook with a command after them."""
+    head, command = words[:2], words[2:]
+    return head == ["on", "message"] and bool(command)
+
+
+def message_hook(path: Path, program: Path) -> bool:
+    """agterm runs the recipe on mail, with the full path of the script's file and, for a
+    Codex that agterm's own PATH cannot run, the path of that Codex."""
+    script = {real(str(program))}
     return any(
-        words[:2] == ["on", "message"]
-        and bool(words[2:])
-        and matches(words[2], "agterm-hook", {str(program)}, "--codex")
-        for words in hooks
+        matches(command, "agterm-hook", script, "--codex")
+        for command in message_commands(path)
     )
+
+
+def runs_file(path: Path, program: Path) -> bool:
+    """An `on message` hook runs the script's file, in any form: a second one would deliver
+    each mail twice."""
+    script = real(str(program))
+    return any(first(command) == script for command in message_commands(path))
+
+
+def first(command: str) -> str | None:
+    """The real file of the program a command runs, with the quoting read by the shell."""
+    try:
+        words = shlex.split(command, comments=True)
+    except ValueError:
+        return None
+    return real(words[0]) if words else None

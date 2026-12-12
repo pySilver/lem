@@ -336,7 +336,7 @@ background and a wake-up from the board's server.
   `second-opinion`, `ask-owner`, `inbox-reply`, `ask-experts`, `ask-merger`, `fan-out`, `run-in-background`,
   `start-nap` (for a nap), `show-page` or `load-skill`, and
   names the question gate, the persona panel and the review tool by role. Read, once per session, the file in this skill's `harness/` folder named
-  after the agent you run in (`harness/claude-code.md`): it says what each means there, or names
+  after the agent you run in (`harness/claude-code.md` in Claude Code, `harness/codex.md` in Codex): it says what each means there, or names
   the part beside it that does, which you read at the first use of that capability. When
   there is no file for your agent, say so and stop.
   When your system prompt holds that file, that copy is the read, and you read it with no tool.

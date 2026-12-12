@@ -125,9 +125,7 @@ CLAUDE = Tool(
     name="claude",
     need=REQUIRED,
     used_for="the agent that runs `/lem`, and a reviewer of the same family",
-    without_it=(
-        "nothing runs `/lem`: Claude Code is the one agent Lem has a harness file for"
-    ),
+    without_it="the configured Claude Code seat cannot start",
     program="claude",
     cask="claude-code",
 )

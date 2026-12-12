@@ -1,5 +1,5 @@
-"""The `serve` hook: start this machine's board server when a Claude Code session starts or
-resumes in a repository that uses Lem.
+"""The `serve` hook: start this machine's board server when a session of Claude Code or of Codex
+starts or resumes in a repository that uses Lem (`hooks/hooks.json`, `hooks/codex.json`).
 
 In a repository whose main checkout holds `.lem/settings.toml`, a fresh clone with no state
 folder too, it starts `lem --repo CHECKOUT serve ensure`, the `lem` beside this hook's Python, as

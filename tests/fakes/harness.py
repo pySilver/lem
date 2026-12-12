@@ -53,5 +53,5 @@ class FakeHarness:
     def available(self, seat: Seat) -> Missing | None:
         return self.missing.get(seat.agent)
 
-    def plugin_release(self, plugin_dir: Path) -> str:
+    def plugin_release(self, plugin_dir: Path, agent: str = "claude") -> str:
         return versions.version_of(str(self.installed or plugin_dir))

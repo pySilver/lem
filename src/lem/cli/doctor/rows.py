@@ -7,6 +7,7 @@ relative path) becomes its row, with the refusal's why and fix, and every other 
 
 from typing import TYPE_CHECKING
 
+from lem.cli.doctor import active
 from lem.cli.doctor.machine_parts import MACHINE_PARTS
 from lem.cli.doctor.row import Row
 from lem.cli.doctor.tool_parts import TOOL_PARTS
@@ -39,5 +40,5 @@ def guarded(part: Part, look: Look) -> tuple[Row, ...]:
 
 def gathered(look: Look) -> tuple[Row, ...]:
     """Every row, each part guarded."""
-    parts = (*TOOL_PARTS, *MACHINE_PARTS)
+    parts = active.parts(look, (*TOOL_PARTS, *MACHINE_PARTS))
     return tuple(row for part in parts for row in guarded(part, look))

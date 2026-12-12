@@ -24,8 +24,9 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
   another machine as a remote window of agterm.** "work happens where it start; and we start it
   from agterm window". No coordinator, no queue and no move of a task that runs; each machine has
   its own tasks, and they meet on GitHub. (2026-12-05, 2026-12-07)
-- **Claude Code and agterm first, and Codex for reviews.** The reviewer may be Codex or a second
-  Claude, and the harness file for Codex comes after Claude Code works. (2026-11-14, 2026-11-20)
+- **Each seat of a task can run on its own agent and model, and agterm and Claude Code stay the
+  default.** A project that names no seat keeps agterm and Claude Code: "Yes, but agterm stays
+  the default". (2026-11-14, 2026-11-20, 2026-12-10)
 - **Opinionated.** Out of scope: a peer-planning flow, a skill-activation hook, language-server
   plugins, output styles, clipboard helpers, a writing-style skill, a decision-brief skill: the
   ladder's story, case and cause already do its work.

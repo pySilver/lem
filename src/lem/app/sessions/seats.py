@@ -21,9 +21,13 @@ from typing import TYPE_CHECKING, Literal
 import msgspec
 from msgspec.structs import replace
 
+from lem.adapters import builder_definition
 from lem.app.sessions import seat_lines, seating
 from lem.kernel.errors import Refusal
 from lem.records.journal.task import StateNoted
+from lem.records.work import WORKER_SEATS, FirstStandIn
+from lem.settings.places import DEFAULT
+from lem.settings.seats import joined, rule
 from lem.store import tasks
 
 if TYPE_CHECKING:
@@ -39,7 +43,7 @@ ENDED = frozenset(("landed", "answered", "dropped"))
 
 def standing(record: Record, role: str) -> StandIn | None:
     """The stand-in that holds `role` for the task: its newest with no go on since."""
-    held = [one for one in record.task.stand_ins if one.seat == role]
+    held = [one for one in record.task.every_stand_in if one.seat == role]
     newest = held[-1] if held else None
     return newest if newest and newest.again is None and newest.took else None
 
@@ -57,7 +61,7 @@ def effective(
 ) -> seating.Shown:
     """The seat in use in this record, with the settings as its default."""
     held = standing(record, role)
-    if held is None:
+    if held is None or held.took is None:
         return seating.seat_of(role, checkout, home)
     return seating.parsed(
         held.took, role, f"the stand-in of {role}", seat_lines.STAND_IN
@@ -79,6 +83,34 @@ def brainstorm_seat(here: Here, slug: str) -> WithFallback:
     return WithFallback(
         **msgspec.structs.asdict(seat),
         fallback=standing_in("brainstorm", seat.seat, fallback),
+    )
+
+
+class WorkerShown(seating.Shown, frozen=True, kw_only=True, omit_defaults=False):
+    """A worker's seat in use, and the agent file Claude Code's Agent tool starts for it while
+    the seat is Lem's default; None when a file of the settings or a stand-in names it, and
+    `lem seat run` starts it."""
+
+    definition: str | None
+
+
+def worker_seat(here: Here, slug: str, role: seating.Role) -> WorkerShown:
+    """The worker's seat in the task; at Lem's default, the model and the effort of the agent
+    file the Agent tool starts, which decides them there."""
+    seat = shown(here, slug, role)
+    if seat.agent != "claude" or seat.source != DEFAULT:
+        return WorkerShown(**msgspec.structs.asdict(seat), definition=None)
+    path = builder_definition.definition(
+        here.worktree(slug) or here.where.checkout, role
+    )
+    model, effort = builder_definition.named(path)
+    return WorkerShown(
+        agent=seat.agent,
+        model=model,
+        effort=effort,
+        seat=joined(seat.agent, model, effort),
+        source=seat.source,
+        definition=str(path),
     )
 
 
@@ -105,7 +137,7 @@ def standing_in(
 ) -> str | None:
     """The fallback's seat when it may stand in for `role`'s seat `failed_seat`, else None: it
     is off, it is that seat, or its agent may not sit in the role."""
-    agents, _, _ = seating.ROLES[role]
+    agents = rule(role).agents
     if fallback.seat is False or fallback.seat == failed_seat:
         return None
     allowed = fallback.agent is not None and fallback.agent in agents
@@ -129,5 +161,9 @@ def with_failure(record: Record, *, failure: StandIn) -> Record:
     )
     if held and task.hold is None:
         task = replace(task, hold=seat_lines.blocked(task.slug, failure))
-    changed = replace(task, stand_ins=(*task.stand_ins, failure))
+    if failure.seat in WORKER_SEATS:
+        changed = replace(task, worker_stand_ins=(*task.worker_stand_ins, failure))
+    else:
+        first = msgspec.convert(failure, FirstStandIn, from_attributes=True)
+        changed = replace(task, stand_ins=(*task.stand_ins, first))
     return replace(record, task=changed, journal=(*record.journal, entry))

@@ -2,7 +2,9 @@
 
 The reviewer, the planner, each expert, the fallback and the brainstorm are written whole (the
 owner, 2026-11-18: "explicitly `agent/model:effort` in all 3"); a part left out of the merge
-agent's or a task session's seat is the agent's own default. A model and an effort are not
+agent's, a task session's or a worker's seat (the builder's, the tester's, the writer's) is the
+agent's own default. This is the one copy of each seat's rule: `lem.app.sessions.seating` reads
+it too. A model and an effort are not
 checked against a list: their names change with each release of an agent, whose command refuses
 a wrong one when it starts. The agents of a seat are the ones its harness was checked with.
 """
@@ -47,9 +49,7 @@ RULES = (
         agents=BOTH,
         why="the agents that can sit in the reviewer's pane",
     ),
-    Rule(
-        name="planner", agents=CLAUDE, why="the harness was checked in Claude Code only"
-    ),
+    Rule(name="planner", agents=BOTH, why="the agents that can defend a plan"),
     Rule(
         name="merger",
         agents=BOTH,
@@ -58,10 +58,18 @@ RULES = (
     ),
     Rule(
         name="session",
-        agents=CLAUDE,
-        why="a task's session runs Claude Code only for now",
+        agents=BOTH,
+        why="the agents that can lead a task",
         whole=False,
     ),
+    Rule(
+        name="builder",
+        agents=BOTH,
+        why="the agents that can build in a task's worktree",
+        whole=False,
+    ),
+    Rule(name="tester", agents=BOTH, why="the agents that write tests", whole=False),
+    Rule(name="writer", agents=BOTH, why="the agents that write docs", whole=False),
     Rule(
         name="experts", agents=BOTH, why="the agents the harness starts an expert with"
     ),
@@ -83,6 +91,13 @@ def split(line: str) -> Seat:
     found = PARTS.fullmatch(line)
     agent, model, effort = found.groups() if found else (line, None, None)
     return Seat(agent=agent, model=model, effort=effort, seat=line)
+
+
+def joined(agent: str, model: str | None, effort: str | None) -> str:
+    """The line of a seat's parts, `agent/model:effort`, each part it does not name left out:
+    the other way of `split`."""
+    named = f"/{model}" if model else ""
+    return f"{agent}{named}:{effort}" if effort else f"{agent}{named}"
 
 
 def form_flaw(line: str) -> str | None:

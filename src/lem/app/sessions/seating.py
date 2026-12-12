@@ -5,48 +5,37 @@ for each, from the first of three files that names it, else Lem's own (`project.
 The three files are this machine's own for the repository (`.lem/settings.local.toml`), the
 team's (`.lem/settings.toml`), and the developer's for all his repositories (`settings.toml` in
 Lem's home folder). The reviewer's, the planner's and the brainstorm's seat, and the fallback,
-are written whole; a part the merge agent's or the session's seat leaves out is that agent's own
-default. The fallback stands in for the reviewer, the planner or the merge agent whose agent
-gives an error and for an expert of the grilling (`lem.app.criteria.grill_seats`), and opens a
-brainstorm whose seat cannot start; `false` turns it off. The
-settings read the files and give each seat with its place (`lem.settings.load.settings_of`);
-this module reads a seat's line into the parts a stage opens.
+are written whole; a part the merge agent's, the session's or a worker's seat (the builder's,
+the tester's, the writer's) leaves out is that agent's own default. The fallback stands in for
+the reviewer, the planner, the merge agent or a worker whose agent gives an error and for an
+expert of the grilling (`lem.app.criteria.grill_seats`), and opens a brainstorm whose seat cannot
+start; `false` turns it off. The settings read the files and give each seat with its place
+(`lem.settings.load.settings_of`); this module reads a seat's line into the parts a stage opens,
+by the one rule of each seat in `lem.settings.seats`.
 """
 
-import re
-from types import MappingProxyType
 from typing import TYPE_CHECKING, Literal
 
-from lem.kernel.errors import Refusal
+from lem.kernel.errors import Fault
+from lem.ports.harness import Seat
 from lem.records.base import Frozen
+from lem.settings import seats as rules
 from lem.settings.load import settings_of
 
 if TYPE_CHECKING:
     from pathlib import Path
 
 type Role = Literal[
-    "reviewer", "planner", "merger", "session", "fallback", "brainstorm"
+    "reviewer",
+    "planner",
+    "merger",
+    "session",
+    "builder",
+    "tester",
+    "writer",
+    "fallback",
+    "brainstorm",
 ]
-
-# Each role: the agents that may sit in it, whether its seat is written whole, and why.
-BOTH = ("claude", "codex")
-CLAUDE = ("claude",)
-ROLES = MappingProxyType(
-    {
-        "reviewer": (BOTH, True, "the agents that can sit in the reviewer's pane"),
-        "planner": (CLAUDE, True, "the harness was checked in Claude Code only"),
-        "merger": (BOTH, False, "the agents a merge agent starts with, read-only"),
-        "session": (CLAUDE, False, "a task's session runs Claude Code only for now"),
-        "fallback": (BOTH, True, "the agents Lem can start in a seat's place"),
-        "brainstorm": (CLAUDE, True, "the brainstorm runs in Claude Code only"),
-    }
-)
-FORM = '"agent/model:effort", or "agent:effort" or "agent"'
-WHOLE = '"agent/model:effort", written whole'
-# A seat: the agent, then its model after a `/`, then its effort after a `:`, with no space.
-SEAT = re.compile(
-    r"(?P<agent>[a-z]+)(?:/(?P<model>[^/:\s]+))?(?::(?P<effort>[^/:\s]+))?"
-)
 
 
 class Shown(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -59,39 +48,19 @@ class Shown(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     seat: str | Literal[False]
     source: str
 
+    def selected(self) -> Seat:
+        """The seat to launch. Only the fallback can be off."""
+        if self.agent is None:
+            raise Fault("a disabled fallback has no agent to launch")
+        return Seat(agent=self.agent, model=self.model, effort=self.effort)
 
-def parsed(text: object, role: Role, where: str, source: str) -> Shown:
-    """The seat `text` names for `role`, from the place `source`; refused for an agent that
-    may not sit there."""
-    agents, whole, why = ROLES[role]
-    found = matched(text, where, whole=whole)
-    if found["agent"] not in agents:
-        names = ", ".join(agents)
-        raise Refusal(
-            "seat-agent",
-            f"{where} = {text!r}: the agent {found['agent']!r} may not sit there: {why}",
-            f"name one of {names}",
-        )
+
+def parsed(text: str, role: Role, where: str, source: str) -> Shown:
+    """The settings parser also checks a seat taken from the task's record."""
+    seat = rules.parsed(text, role, where)
     return Shown(
-        agent=found["agent"],
-        model=found["model"],
-        effort=found["effort"],
-        seat=found[0],
-        source=source,
+        agent=seat.agent, model=seat.model, effort=seat.effort, seat=text, source=source
     )
-
-
-def matched(text: object, where: str, *, whole: bool) -> re.Match[str]:
-    """The parts of the seat `text`; refused for a seat not in the form, or one written whole
-    that leaves a part out."""
-    found = SEAT.fullmatch(text) if isinstance(text, str) else None
-    complete = bool(found and found["model"] and found["effort"])
-    if found is None or (whole and not complete):
-        form = WHOLE if whole else FORM
-        raise Refusal(
-            "seat", f"{where} = {text!r} is not {form}", f"write it as {form}"
-        )
-    return found
 
 
 def seat_of(role: Role, checkout: Path, home: Path | None) -> Shown:

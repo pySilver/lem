@@ -1,0 +1,192 @@
+"""`lem seat run`: one seat's agent on a brief, in the task's worktree.
+
+    lem seat run SLUG ROLE --brief FILE [--report FILE]
+
+The seat is the one `lem seat show SLUG ROLE` prints; an investigator and a scout sit on the
+builder's seat, since each is a builder. A builder, a tester, a writer and an investigator get
+their standing rules before the brief (`agents/lem-ROLE.md`, the builder's for an investigator,
+or the project's own `.claude/agents/lem-ROLE.md` while the seat is Lem's default) and write
+within their reach in the task's worktree (`adapters/seat_profile.py`); a scout gets the
+builder's rules and reads, in the main checkout, before the task has a worktree; a planner, a
+reviewer and a merge agent only read, the merge agent with a shell for its read-only commands.
+The agent runs once, with no terminal, and its last text is the reply
+(`adapters/seat_process.py`), which goes into the report file `--report` names, inside the
+task's folder, when the agent ended without writing that file.
+"""
+
+import os
+from pathlib import Path
+from typing import TYPE_CHECKING, Literal
+
+import click
+import msgspec
+
+from lem.adapters import builder_definition, seat_process, seat_profile, seat_reply
+from lem.adapters.seat_command import Access
+from lem.app.sessions import here, seating, seats
+from lem.cli import place
+from lem.cli.words import choice
+from lem.kernel import paths
+from lem.kernel.errors import Refusal
+
+if TYPE_CHECKING:
+    from lem.ports.harness import Seat
+
+type Role = Literal[
+    "builder",
+    "tester",
+    "writer",
+    "investigator",
+    "scout",
+    "planner",
+    "reviewer",
+    "merger",
+]
+
+
+# The role that reads in the main checkout before the task's worktree is made.
+SCOUT = "scout"
+# The roles that write within their reach; a role whose seat is one of them takes that seat's
+# standing rules before the brief.
+WORKERS = frozenset(("builder", "tester", "writer", "investigator"))
+
+
+class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
+    """The words of `lem seat run`."""
+
+    slug: str
+    role: Role
+    brief: str
+    report: str | None = None
+
+
+def seat_role(role: Role) -> seating.Role:
+    """The seat a role sits on: the builder's for an investigator and a scout, which are
+    builders."""
+    if role in {"investigator", "scout"}:
+        return "builder"
+    return role
+
+
+def prompt_of(call: Call, task: Path, tree: Path, own: Path | None = None) -> str:
+    """Only a brief belonging to the addressed task can go to the child: in its folder, or in
+    its worktree; a scout's, which runs in the main checkout, in its folder only."""
+    path = brief_file(call.brief)
+    roots = (task,) if call.role == SCOUT else (task, tree)
+    if not any(path.is_relative_to(root.resolve()) for root in roots):
+        raise Refusal(
+            "seat-brief",
+            "the brief is outside the task",
+            "put the owner's brief in the task folder or its worktree",
+        )
+    body = path.read_text(encoding="utf-8")
+    if seat_role(call.role) in WORKERS:
+        name = f"lem-{seat_role(call.role)}.md"
+        rules = own or paths.root() / "agents" / name
+        body = f"{rules.read_text(encoding='utf-8')}\n\n{body}"
+    return body
+
+
+def brief_file(brief: str) -> Path:
+    """The brief's file, resolved; refused when it is no file."""
+    path = Path(brief).resolve()
+    if not path.is_file():
+        raise Refusal(
+            "seat-brief",
+            f"the brief {brief} is no file",
+            "write the brief in the task folder and name its path",
+        )
+    return path
+
+
+def report_file(report: str | None, task: Path) -> Path | None:
+    """The report file, resolved; refused outside the task's folder."""
+    if report is None:
+        return None
+    path = Path(report).resolve()
+    if not path.is_relative_to(task.resolve()):
+        raise Refusal(
+            "seat-report",
+            f"the report {report} is outside the task's folder",
+            "name a report file in the task's folder, as lem task dir SLUG prints it",
+        )
+    return path
+
+
+def where_of(bound: here.Here, call: Call) -> Path:
+    """The folder the agent runs in: the task's worktree, or the main checkout for a scout,
+    which reads before the worktree is made."""
+    if call.role == SCOUT:
+        return bound.where.checkout
+    tree = bound.worktree(call.slug)
+    if tree is None:
+        raise Refusal(
+            "seat-worktree",
+            "the task has no worktree",
+            "open the task's worktree before its seat",
+        )
+    return tree
+
+
+def access_of(call: Call, tree: Path, task: Path) -> Access:
+    """A worker's reach in the task's worktree, with the folders of its branch's ref made; a
+    merge agent's shell in the worktree, which it reads and does not write; another reader's
+    none."""
+    if call.role == "merger":
+        return Access(shell=str(tree))
+    if call.role not in WORKERS:
+        return Access()
+    reach = seat_profile.reach_of(tree, task, os.environ)
+    return Access(reach=seat_profile.prepared(reach))
+
+
+def reported(report: Path | None, reply: seat_reply.Reply) -> seat_reply.Reply:
+    """Write the reply into the report file when the agent left it empty or wrote none."""
+    if report is not None and not (report.is_file() and report.stat().st_size):
+        report.parent.mkdir(parents=True, exist_ok=True)
+        report.write_text(reply.text, encoding="utf-8")
+    return reply
+
+
+def seat_of(bound: here.Here, call: Call, tree: Path) -> tuple[Seat, Path | None]:
+    """The seat the role sits on, and the project's own agent file of a default Claude worker,
+    whose model and effort that seat takes."""
+    role = seat_role(call.role)
+    configured = seats.shown(bound, call.slug, role)
+    own = builder_definition.own(tree, role, configured.agent, configured.source)
+    return builder_definition.selection(own, configured.selected()), own
+
+
+def run(call: Call) -> seat_reply.Reply:
+    """A reviewer, a merger and a scout read. A worker writes within its reach."""
+    bound = here.local(place.folder())
+    task = bound.folder(call.slug)
+    report_file(call.report, task)
+    tree = where_of(bound, call)
+    seat, own = seat_of(bound, call, tree)
+    return reported(
+        report_file(call.report, task),
+        seat_process.run(
+            seat,
+            tree,
+            prompt_of(call, task, tree, own),
+            access=access_of(call, tree, task),
+            slug=call.slug,
+        ),
+    )
+
+
+COMMAND = click.Command(
+    "run",
+    params=[
+        click.Argument(["slug"]),
+        click.Argument(["role"], type=choice(Role)),
+        click.Option(["--brief"], required=True),
+        click.Option(["--report"]),
+    ],
+    callback=lambda **given: run(msgspec.convert(given, Call)),
+    help=(
+        "Run the configured seat in the task's worktree; the reply goes into the report file "
+        "when the agent wrote none."
+    ),
+)

@@ -283,8 +283,10 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    put to him before the read is in.
    Log its start, `lem criteria read SLUG start --by lem`; the record below is its end. The read
    is the persona panel's "Reading acceptance criteria" mode (`load-skill`). It runs on one model
-   family, the Claude seats only: a second family would add a wait to the criteria page of every
-   standard-track task that nobody has measured against what it finds. So the record's `families`
+   family, the session's own: the agent of the task's newest session line, which runs now (the
+   Claude seats in a Claude Code session, the Codex seats in a Codex session), never the settings'
+   seat, which may change while it runs. A second family would add a wait to the criteria page of
+   every standard-track task that nobody has measured against what it finds. So the record's `families`
    has one entry and the panel says that one family answered. A persona agent that does not answer
    leaves a partial read, which counts by his word of 2026-11-16 ("Thats fine - just log and
    proceed"): the record says who did not answer and why. A read in which nobody answered is

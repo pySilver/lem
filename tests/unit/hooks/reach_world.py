@@ -27,6 +27,8 @@ if TYPE_CHECKING:
 
 # The plugin's manifest, whose one `PreToolUse` entry names the selector each call runs.
 MANIFEST = Path(__file__).resolve().parents[3] / "hooks" / "hooks.json"
+# Lem's hooks for Codex, whose one `PreToolUse` entry runs the same selector.
+CODEX_MANIFEST = MANIFEST.with_name("codex.json")
 SLUG = "gift-note-in-export"
 OTHER = "invoice-dates"
 BRANCH = "fix/gift-note"
@@ -113,6 +115,45 @@ def edit(
     return event(tool, given, cwd, agent)
 
 
+def patch(text: str, cwd: Path) -> dict[str, Any]:
+    """The `PreToolUse` event of a Codex lead's `apply_patch` call in the folder `cwd`, as
+    Codex gives it: the tool's own name and the patch's text as `command`
+    (`codex-rs/core/src/tools/handlers/apply_patch.rs`, `pre_tool_use_payload`, and the fields
+    of `codex-rs/hooks/src/schema.rs`, `PreToolUseCommandInput`, at rust-v0.176.1)."""
+    return {
+        "session_id": "019b0c1e-9a7b-7d2c-8e9a-1f0d2b3c4e5f",
+        "turn_id": "019b0c1e-9a7b-7d2c-8e9a-1f0d2b3c4e60",
+        "transcript_path": None,
+        "cwd": str(cwd),
+        "hook_event_name": "PreToolUse",
+        "model": "gpt-6.2-sol",
+        "permission_mode": "bypassPermissions",
+        "tool_name": "apply_patch",
+        "tool_input": {"command": f"*** Begin Patch\n{text}\n*** End Patch\n"},
+        "tool_use_id": "call_01",
+    }
+
+
+def codex_environ(made: Session) -> dict[str, str]:
+    """The environment of a hook of a Codex lead's session: Lem's Codex hooks set
+    `LEM_AGENT=codex`, and Codex sets no `CLAUDE_PROJECT_DIR`, so the main checkout is the
+    event's `cwd`, the folder `lem session open` started Codex in."""
+    found = {**made.environ(), "LEM_AGENT": "codex"}
+    found.pop("CLAUDE_PROJECT_DIR")
+    return found
+
+
+def codex_pre_tool_use() -> tuple[str, str]:
+    """The matcher and the selector of the one `PreToolUse` entry of Lem's Codex hooks."""
+    import shlex
+
+    (entry,) = json.loads(CODEX_MANIFEST.read_text())["hooks"]["PreToolUse"]
+    (hook,) = entry["hooks"]
+    words = shlex.split(hook["command"])
+    at = next(at for at, word in enumerate(words) if word.endswith("hooks/run"))
+    return entry["matcher"], words[at + 1]
+
+
 def event(
     tool: str, given: dict[str, object], cwd: Path, agent: str | None
 ) -> dict[str, Any]:
@@ -134,10 +175,15 @@ def event(
 
 
 def answered(
-    monkeypatch: pytest.MonkeyPatch, made: Session, found: dict[str, Any]
+    monkeypatch: pytest.MonkeyPatch,
+    made: Session,
+    found: dict[str, Any],
+    environ: dict[str, str] | None = None,
+    selector: str | None = None,
 ) -> dict[str, Any]:
-    """What the hook answers the call `found`: its JSON object, or an empty one for no
-    output, as `lem-hook` gives it when the hook fails too."""
+    """What the hook answers the call `found` in the session's environment, or in `environ`,
+    by the selector of the plugin's `PreToolUse` entry, or by `selector`: its JSON object, or
+    an empty one for no output, as `lem-hook` gives it when the hook fails too."""
     import sys
 
     path = made.home / "event.json"
@@ -145,7 +191,7 @@ def answered(
     with path.open() as stdin:
         monkeypatch.setattr(sys, "stdin", stdin)
         try:
-            said = main.run(pre_tool_use(), made.environ())
+            said = main.run(selector or pre_tool_use(), environ or made.environ())
         except main.FAILURES:
             # `lem-hook` (`main.main`) prints nothing when its hook fails, so Claude Code
             # reads no answer.

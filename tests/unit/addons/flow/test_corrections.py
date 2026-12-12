@@ -70,7 +70,9 @@ def waiting(state: Path, prompt: str = PROMPT, session: str = "c1") -> Path:
     folder = state / queue.WAITING
     folder.mkdir(exist_ok=True)
     path = folder / f"{len(list(folder.iterdir()))}-1.json"
-    path.write_bytes(handoff.correction(session, str(state.parents[1]), prompt, ""))
+    path.write_bytes(
+        handoff.correction({"session_id": session}, str(state.parents[1]), prompt)
+    )
     return path
 
 
@@ -197,7 +199,9 @@ def test_the_worker_checks_the_origin_worktree_before_it_sends(
     team = older / ".lem" / "settings.toml"
     team.write_text("")
     path = waiting(where.state)
-    path.write_bytes(handoff.correction("c1", str(older / "sub"), PROMPT, ""))
+    path.write_bytes(
+        handoff.correction({"session_id": "c1"}, str(older / "sub"), PROMPT)
+    )
     if not team_exists:
         team.unlink()
 
@@ -223,7 +227,7 @@ def test_the_worker_sends_nothing_for_a_worktree_of_another_repository(
     (theirs / ".lem" / "settings.toml").write_text("")
     (theirs / ".git").write_text(f"gitdir: {gitdir}\n")
     path = waiting(where.state)
-    path.write_bytes(handoff.correction("c1", str(theirs), PROMPT, ""))
+    path.write_bytes(handoff.correction({"session_id": "c1"}, str(theirs), PROMPT))
 
     jev = Jev(0.99)
     done = worker.worked(path, home(tmp_path / "config"), NOW, jev.asker())

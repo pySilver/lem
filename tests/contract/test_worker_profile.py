@@ -1,0 +1,105 @@
+"""A Codex worker's write profile against the installed `codex` (criterion 5 of the plan
+`2026-12-10-codex-can-drive-a-task`): a worker commits in its own worktree, and writes no file of
+the main checkout or of another task's worktree, by itself or through `lem fence`.
+
+Each case runs `codex sandbox` with the profile Lem builds (`seat_profile`), in a throwaway
+repository with two linked worktrees under `.lem/worktrees/`, as Lem makes them. `codex sandbox`
+runs no model. A case skips where no `codex` is on the PATH.
+"""
+
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+from fakes.command import lem
+from fakes.repo import RealRepo, git_env, run_git
+from lem.adapters import seat_profile
+from lem.store import places
+
+pytestmark = pytest.mark.skipif(
+    shutil.which("codex") is None,
+    reason="no codex on PATH: npm install -g @openai/codex",
+)
+
+
+def repository(tmp_path: Path) -> tuple[RealRepo, Path, Path, seat_profile.Reach]:
+    """A repository whose state is Lem's, the task's worktree and a second task's, and the
+    task's reach; the task's branch packed, so its loose ref has no folder until Lem makes one."""
+    repo = RealRepo.init(tmp_path / "repo", {"README.md": b"base\n"})
+    trees = repo.checkout / ".lem/worktrees"
+    run_git(
+        repo.checkout, "worktree", "add", "-q", "-b", "feat/one", str(trees / "one")
+    )
+    run_git(
+        repo.checkout, "worktree", "add", "-q", "-b", "feat/two", str(trees / "two")
+    )
+    run_git(repo.checkout, "pack-refs", "--all")
+    task = places.state_of(repo.checkout) / "tasks/one"
+    task.mkdir(parents=True)
+    reach = seat_profile.reach_of(trees / "one", task, git_env())
+    return repo, trees / "one", trees / "two", seat_profile.prepared(reach)
+
+
+def scratch(tmp_path: Path) -> dict[str, str]:
+    """The environment of a worker: its own temporary folder, as `seat_process.run` gives it,
+    and no ancestor of the repository, which the run's TMPDIR is."""
+    folder = tmp_path / "scratch"
+    folder.mkdir(exist_ok=True)
+    return {**git_env(), "TMPDIR": str(folder)}
+
+
+def sandboxed(reach: seat_profile.Reach, cwd: Path, *argv: str) -> int:
+    """The exit of `argv` in `codex sandbox` with the worker's profile, in a worker's
+    environment (`scratch`) beside the repository's folder."""
+    table = seat_profile.filesystem(reach)
+    words = ["codex", "sandbox", "-P", seat_profile.NAME]
+    words.extend(seat_profile.config(table, network=False))
+    ran = subprocess.run(
+        [*words, "-C", str(cwd), "--", *argv],
+        cwd=cwd,
+        env=scratch(Path(reach.common).parents[2]),
+        capture_output=True,
+        check=False,
+        timeout=120,
+    )
+    return ran.returncode
+
+
+def test_a_codex_worker_commits_in_its_worktree_and_writes_nothing_of_the_checkout(
+    tmp_path: Path,
+) -> None:
+    repo, tree, other, reach = repository(tmp_path)
+    (tree / "README.md").write_text("changed\n")
+    assert sandboxed(reach, tree, "git", "commit", "-q", "-am", "worker") == 0
+    assert run_git(tree, "log", "-1", "--format=%s", "feat/one") == "worker"
+    assert sandboxed(reach, tree, "sh", "-c", f"echo x >> {reach.task}/report.md") == 0
+    for target in (repo.checkout / "README.md", other / "README.md"):
+        assert sandboxed(reach, tree, "sh", "-c", f"echo x >> {target}") != 0
+        assert target.read_text() == "base\n"
+    moved = sandboxed(reach, tree, "git", "update-ref", "refs/heads/feat/two", "HEAD")
+    assert moved != 0
+    assert run_git(repo.checkout, "rev-parse", "feat/two") == run_git(
+        repo.checkout, "rev-parse", "main"
+    )
+
+
+def test_lem_fence_runs_a_codex_workers_command_in_its_profile(tmp_path: Path) -> None:
+    repo, tree, _, reach = repository(tmp_path)
+    environ = {
+        **scratch(tmp_path),
+        seat_profile.ENV: seat_profile.filesystem(reach),
+        "LEM_TASK": "one",
+    }
+    readme = repo.checkout / "README.md"
+    refused = lem(
+        "fence", "--", "sh", "-c", f"echo x >> {readme}", cwd=tree, env=environ
+    )
+    assert refused.code != 0
+    assert readme.read_text() == "base\n"
+    wrote = lem(
+        "fence", "--", "sh", "-c", "echo x >> fenced.txt", cwd=tree, env=environ
+    )
+    assert wrote.code == 0
+    assert (tree / "fenced.txt").read_text() == "x\n"

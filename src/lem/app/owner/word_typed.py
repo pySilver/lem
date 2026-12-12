@@ -1,16 +1,21 @@
 """The typed proof of the owner's word: one whole sentence of a message he typed in the Claude Code
-session that runs the command (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`,
-task 1; criteria 2, 3 and 5, decisions 5, 24 and 28).
+session or the Codex CLI thread that runs the command
+(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 1; criteria 2, 3 and 5,
+decisions 5, 24 and 28).
 
 The session's turns are his typed prompts and the messages he sent while a turn ran, read as the
 reader of his words reads them (`adapters/claude_typed.py`, `own_turns`): no scheduled, peer or
 plugin turn, no task's notification, not Lem's launch line, and no prompt that holds only a
-command's output. The quote must be one whole sentence of one of them (`model/owner/sentences.py`).
+command's output. In a Codex lead's shell, which has `CODEX_THREAD_ID` and no Claude Code session
+id, they are the turns he typed in the thread's rollout (`adapters/codex_talk.py`, `own_turns`):
+never Lem's launch brief or a line the mailbox recipe queued. The quote must be one whole sentence
+of one of them (`model/owner/sentences.py`).
 
 A session holds a task when Lem's own record names it (the task whose `sessions.jsonl` names the
-session's Claude Code id) or when `LEM_TASK` names one (the launch line of a task's session sets
-it, `claude_launch.launch_words`), so that neither a cleared `LEM_TASK` nor a missed line of the
-record makes a task's session read as one with no task (decision 24). Such a session proves only
+session's Claude Code id, or the Codex thread's) or when `LEM_TASK` names one (the launch line of a
+task's session sets it, `claude_launch.launch_words`, `codex_launch`), so that neither a cleared
+`LEM_TASK` nor a missed line of the record makes a task's session read as one with no task
+(decision 24). Such a session proves only
 an act on its own task, and only with a message after the moment Lem put the act to him. A session
 that neither names holds no task: there any message of his proves a merge, as his standing word
 (criterion 5), and every other act still takes its moment.
@@ -18,7 +23,7 @@ that neither names holds no task: there any message of his proves a merge, as hi
 
 from typing import TYPE_CHECKING
 
-from lem.adapters import claude_typed
+from lem.adapters import claude_typed, codex_talk
 from lem.kernel.errors import Refusal
 from lem.model.owner.sentences import sentence_of
 from lem.records.owner_word import OwnerWord, shown
@@ -77,33 +82,42 @@ def newest(turns: tuple[Said, ...], quote: str, *, standing: bool) -> OwnerWord 
 
 def held(state: Path, environ: Mapping[str, str]) -> frozenset[str]:
     """The tasks the session `environ` names holds: the task `LEM_TASK` names, and each task
-    whose `sessions.jsonl` names the session's Claude Code id; none for a session of no task."""
+    whose `sessions.jsonl` names the session's id; none for a session of no task."""
     named = environ.get("LEM_TASK", "").strip()
+    on_record = recorded(state, session_of(environ))
+    return frozenset({named} - {""}) | on_record
+
+
+def session_of(environ: Mapping[str, str]) -> str:
+    """The id of the session the command runs in: Claude Code's, else the Codex thread's (a
+    session line keeps either under its key `claude`); empty in neither."""
     claude = environ.get("CLAUDE_CODE_SESSION_ID", "").strip()
-    return frozenset({named} - {""}) | recorded(state, claude)
+    return claude or environ.get("CODEX_THREAD_ID", "").strip()
 
 
-def recorded(state: Path, claude: str) -> frozenset[str]:
-    """Each task of the workspace whose `sessions.jsonl` names the Claude Code session
-    `claude`."""
+def recorded(state: Path, session: str) -> frozenset[str]:
+    """Each task of the workspace whose `sessions.jsonl` names the session `session`."""
     folder = state / "tasks"
-    if not claude or not folder.is_dir():
+    if not session or not folder.is_dir():
         return frozenset()
-    return frozenset(task.name for task in folder.iterdir() if names(task, claude))
+    return frozenset(task.name for task in folder.iterdir() if names(task, session))
 
 
-def names(task: Path, claude: str) -> bool:
-    """Whether the task folder `task` has the Claude Code session `claude` on record."""
+def names(task: Path, session: str) -> bool:
+    """Whether the task folder `task` has the session `session` on record."""
     if not task.is_dir():
         return False
-    return any(line.claude == claude for line in sessions.read(task))
+    return any(line.claude == session for line in sessions.read(task))
 
 
 def own_turns(environ: Mapping[str, str]) -> tuple[Said, ...]:
-    """The messages he typed in the session, or a refusal that says where to run the command
-    when Lem cannot read the session."""
+    """The messages he typed in the session, Claude Code's or, in a Codex thread's shell with
+    no Claude Code session id, the Codex thread's; or a refusal that says where to run the
+    command when Lem cannot read the session."""
+    codex = environ.get("CODEX_THREAD_ID") and not environ.get("CLAUDE_CODE_SESSION_ID")
+    reader = codex_talk.own_turns if codex else claude_typed.own_turns
     try:
-        return claude_typed.own_turns(environ)
+        return reader(environ)
     except Refusal as refusal:
         raise Refusal(refusal.code, refusal.why, FIX) from refusal
 

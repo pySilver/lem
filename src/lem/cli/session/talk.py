@@ -2,8 +2,8 @@
 
     lem session talk SLUG --from WORDS [--leave WORDS]...
 
-It copies the turns of the Claude Code session it runs in, from the owner's turn that the words
-of `--from` start, into the task's `talk.md` (`app/sessions/talking.py`).
+It copies the turns of the Claude Code session or the Codex thread it runs in, from the owner's
+turn that the words of `--from` start, into the task's `talk.md` (`app/sessions/talking.py`).
 """
 
 import os
@@ -11,8 +11,8 @@ import os
 import click
 import msgspec
 
-from lem.adapters import claude_talk, claude_talk_turns
-from lem.app.sessions import here, talking
+from lem.adapters import claude_talk, claude_talk_turns, codex_talk
+from lem.app.sessions import here, identity, talking
 from lem.cli import place
 
 
@@ -26,9 +26,11 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def run(call: Call) -> talking.Copied:
     """Copy the turns about the task's ask into its talk.md."""
-    bound = here.bound(place.folder())
-    source = claude_talk.own_transcript(os.environ)
-    turns = claude_talk_turns.turns(source)
+    bound = here.local(place.folder())
+    if identity.codex(os.environ):
+        turns = codex_talk.talk(os.environ)
+    else:
+        turns = claude_talk_turns.turns(claude_talk.own_transcript(os.environ))
     return talking.copied(bound, call.slug, turns, (call.start, call.leave))
 
 

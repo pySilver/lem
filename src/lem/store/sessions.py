@@ -15,7 +15,7 @@ import msgspec
 
 from lem.kernel import files
 from lem.records.sessions import VERSION, SessionLine
-from lem.store import guard
+from lem.store import guard, places
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -48,3 +48,20 @@ def append(folder: Path, line: SessionLine) -> None:
     state folder of the Lem before."""
     guard.writable(folder.parents[1])
     files.append_frame(folder / SESSIONS, msgspec.json.encode(line))
+
+
+def logged(state: Path, agent: str | None = None) -> list[SessionLine]:
+    """Every session line of every task of the workspace, by the time each started; only the
+    lines of the agent `agent` when one is given."""
+    folder = state / "tasks"
+    if not folder.is_dir():
+        return []
+    named = (path.name for path in folder.iterdir())
+    slugs = sorted(name for name in named if places.SLUG.fullmatch(name))
+    lines = [
+        line
+        for slug in slugs
+        for line in read(folder / slug)
+        if agent is None or line.agent == agent
+    ]
+    return sorted(lines, key=lambda line: line.at)

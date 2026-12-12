@@ -1,8 +1,9 @@
 """The load fence: a test run of a task's agent goes through `lem fence`, which counts it.
 
 The `reach` hook runs it in its own process before each Bash call that its rule lets through
-(`PreToolUse`), in a task's session and in its subagents alike. It holds a call only in a task's
-session: `LEM_TASK`, or the owner's own session while a task's shape runs there
+(`PreToolUse`), in a task's session and in its subagents alike, and Lem's Codex plugin runs the
+`reach` hook the same way before each Bash call (`hooks/codex.json`). It holds a call only in a
+task's session: `LEM_TASK`, or the owner's own session while a task's shape runs there
 (`where.task_folder`), which `hooks/run` knows by the file of a here shape in Lem's home; it
 starts no Python without one of them. And it holds one only when a part of the command starts
 with an entry of `[checks] tests` (`test_runs`) of the team's file that counts for the main

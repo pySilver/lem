@@ -106,11 +106,7 @@ def handed(
         raw.text(found, "cwd") or environ.get("CLAUDE_PROJECT_DIR") or "."
     )
     body = handoff.correction(
-        session,
-        cwd,
-        prompt,
-        raw.text(found, "transcript_path"),
-        raw.text(found, "prompt_id"),
+        found, cwd, prompt, agent=environ.get("LEM_AGENT", "claude")
     )
     claim = claimed(state, session, prompt)
     if claim is None:

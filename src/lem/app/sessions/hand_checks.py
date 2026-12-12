@@ -18,6 +18,7 @@ whole task: no builder of the session runs any more at that step.
 import os
 from typing import TYPE_CHECKING
 
+from lem.app.sessions import seating
 from lem.app.tasks import probes_gone
 from lem.hooks import switch, versions
 from lem.kernel import clock, paths
@@ -65,13 +66,19 @@ def loads_this_release(here: Here, slug: str) -> None:
     root = paths.root()
     if switch.build_of(str(root), os.environ) is not None:
         return
-    theirs = here.ports.harness.plugin_release(root)
+    agent = seating.seat_of("session", here.where.checkout, here.home).selected().agent
+    theirs = here.ports.harness.plugin_release(root, agent)
     mine = versions.version_of(str(root))
     if theirs != mine:
+        plugin = (
+            versions.codex_update(mine)
+            if agent == "codex"
+            else f"{versions.PLUGIN_UPDATE} --scope project"
+        )
         raise Refusal(
             "update-unfinished",
             f"a fresh session of {slug} would load Lem's plugin {theirs}, and this app is "
             f"Lem {mine}: it would meet the same refusal",
-            f"the owner finishes the update (`{versions.APP_UPDATE}`, "
-            f"`{versions.PLUGIN_UPDATE} --scope project`), then this runs again",
+            f"the owner finishes the update (`{versions.APP_UPDATE}`, `{plugin}`), then "
+            "this runs again",
         )

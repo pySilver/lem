@@ -83,8 +83,9 @@ class Question(Frozen, frozen=True, kw_only=True):
 
 
 class Sender(Frozen, frozen=True, kw_only=True):
-    """Who sent an ask: a session of the task, with its Claude Code id when its shell named one
-    (`CLAUDE_CODE_SESSION_ID`), or Lem's server."""
+    """Who sent an ask: a session of the task, with its name when its shell gave one (Claude
+    Code's `CLAUDE_CODE_SESSION_ID`, or `codex:` and the Codex thread's id; the key keeps its
+    name of the release before), or Lem's server."""
 
     by: Literal["session", "server"]
     claude: str | None = None

@@ -3,6 +3,7 @@
 from lem.cli.group import LazyGroup
 
 VERBS = (
+    ("run", "lem.cli.seat.run"),
     ("show", "lem.cli.seat.show"),
     ("failed", "lem.cli.seat.failed"),
     ("again", "lem.cli.seat.again"),

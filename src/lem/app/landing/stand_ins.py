@@ -7,7 +7,14 @@ if TYPE_CHECKING:
     from lem.records.work import SeatError, StandIn
 
 SEATS = MappingProxyType(
-    {"reviewer": "the reviewer", "planner": "the planner", "merger": "the merge agent"}
+    {
+        "reviewer": "the reviewer",
+        "planner": "the planner",
+        "merger": "the merge agent",
+        "builder": "the builder",
+        "tester": "the tester",
+        "writer": "the writer",
+    }
 )
 AGENTS = MappingProxyType({"claude": "Claude Code", "codex": "Codex"})
 ERRORS = MappingProxyType(

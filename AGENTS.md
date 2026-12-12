@@ -86,10 +86,12 @@ built from the pages of `docs/`, say what it does and how it works; the site's l
 
 A release is one commit on `main` and its tag, made by hand on the owner's word; no merge makes
 one, and a merge writes no version, no tag and no marketplace entry. In the release, `version` in
-`.claude-plugin/plugin.json` and in the `lem` entry of `.claude-plugin/marketplace.json` is
-`NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is the HTTPS clone URL, so an
-update needs no SSH key for GitHub. The session that makes the release takes each step, in this
-order:
+`.claude-plugin/plugin.json`, in the `lem` entry of `.claude-plugin/marketplace.json` and in
+`.codex-plugin/plugin.json` is `NUMBER`, and the entry's `ref` is `vNUMBER`. The entry's source is
+the HTTPS clone URL, so an update needs no SSH key for GitHub. The Codex marketplace,
+`.agents/plugins/marketplace.json`, names the plugin by its folder and carries no version: a Codex
+install takes the tag with `--ref vNUMBER`. The session that makes the release takes each step, in
+this order:
 
 1. Run `.venv/bin/python -I -B tests --level full` on `main`, and go on only when it is green.
    A landing runs the fast levels and the task's own case files of journeys and browser. This
@@ -217,7 +219,11 @@ claude --plugin-dir /path/to/lem   # for this session only
 
 The `lem` on that session's `PATH` is still the installed app, which starts Lem's own build of
 `main` on a Mac that runs `main`: put the checkout's `.venv/bin` first on the `PATH` to try the
-app of the clone.
+app of the clone. Codex runs each shell command as `/bin/zsh -lc`, whose `path_helper` puts
+`/opt/homebrew/bin` first again (codex-cli 0.176.0, 2026-12-11): there the project's own
+`.codex/config.toml` does it, with `shell_environment_policy.set` naming `PATH` and a `ZDOTDIR`
+whose `.zprofile` puts the `.venv/bin` first, and Codex reads that file only in a folder the owner
+trusts.
 
 On a Mac that runs `main`, `lem session open` always adds `--plugin-dir` with the link `current`
 of Lem's own build, and `LEM_PLUGIN_COMMIT=COMMIT` beside `LEM_TASK`. Elsewhere, when the project
@@ -246,6 +252,9 @@ Each module's docstring says what it does and why, and `ls` shows where each thi
   install lines of `docs/install.md` and links into the docs, with no guide text.
 - `.claude-plugin/` and `hooks/`: the plugin `lem`. Every text and message says `lem NAME`, so one
   permission rule, `Bash(lem *)`, covers them on every machine and after every update.
+- `.codex-plugin/`, `.agents/plugins/` and `hooks/codex.json`: the same plugin for Codex, its
+  marketplace and its hooks, with the skills of `skills/`. One Codex rule,
+  `prefix_rule(pattern=["lem"], decision="allow")`, lets Codex run every `lem` command.
 
 ## The shipped skills are copies, not yet under the rules above
 

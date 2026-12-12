@@ -2,12 +2,14 @@
 
     lem seat failed SLUG ROLE --seat SEAT --error KIND [--said LINE]
 
-This command takes the reviewer, the planner and the merge agent; the brainstorm's fallback is
-in `lem seat show SLUG brainstorm`, and an expert's in the grilling. The fallback stands in from
-then on, or the task is blocked with the seat named
-(`app/sessions/seats.py`). A block's one place is the board's server's message in the owner's
-Inbox: then the command's `say` is the one line the session shows, with the board's address of
-the task's thread and that he may type his answer in the session.
+This command takes the reviewer, the planner, the merge agent and the three workers (the builder,
+whose seat the investigator and the scout take too, the tester and the writer); the brainstorm's
+fallback is in `lem seat show SLUG brainstorm`, and an expert's in the grilling. A worker's
+stand-in goes into the task's own list of them, beside the other seats'
+(`Task.worker_stand_ins`). The fallback stands in from then on, or the task is blocked with the
+seat named (`app/sessions/seats.py`). A block's one place is the board's server's message in the
+owner's Inbox: then the command's `say` is the one line the session shows, with the board's
+address of the task's thread and that he may type his answer in the session.
 """
 
 from typing import Literal
@@ -25,7 +27,7 @@ from lem.kernel.errors import Refusal
 from lem.records.work import SeatError, StandIn
 from lem.store import places
 
-type Role = Literal["reviewer", "planner", "merger"]
+type Role = Literal["reviewer", "planner", "merger", "builder", "tester", "writer"]
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -55,7 +57,7 @@ def run(call: Call) -> Envelope:
         at=clock.now(),
     )
     folder = place.folder()
-    decided = seats.failed(here.bound(folder), call.slug, failure)
+    decided = seats.failed(here.local(folder), call.slug, failure)
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(decided)),

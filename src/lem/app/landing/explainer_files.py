@@ -14,7 +14,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import claude_skill
+from lem.app import skill_folder
 from lem.kernel import files
 from lem.model.landing import explainer
 from lem.records.landing.explainer import Page
@@ -66,8 +66,9 @@ def written(folder: Path, page: Page) -> Path:
 
 
 def skill_found(checkout: Path) -> bool:
-    """Whether Claude Code, started with this process's environment, loads the skill
-    `plannotator-visual-explainer` in the repository of `checkout` (`adapters/claude_skill.py`,
-    the rule of `lem doctor`'s row)."""
+    """Whether the agent of the task's session, started with this process's environment, loads
+    the skill `plannotator-visual-explainer` in the repository of `checkout`: Claude Code by
+    `adapters/claude_skill.py`, the rule of `lem doctor`'s row, and Codex by its own inventory
+    (`app/skill_folder.py`)."""
     home = Path(os.environ.get("HOME") or Path.home())
-    return claude_skill.found(os.environ, home, checkout).place is not None
+    return skill_folder.found(os.environ, home, checkout).place is not None

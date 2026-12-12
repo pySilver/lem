@@ -2960,6 +2960,47 @@
       },
       "positionals": [],
       "subcommands": {
+        "run": {
+          "options": {
+            "--help": {
+              "aliases": [
+                "-h"
+              ],
+              "value": false,
+              "required": false
+            },
+            "--brief": {
+              "aliases": [],
+              "value": true,
+              "required": true
+            },
+            "--report": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            }
+          },
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "1"
+            },
+            {
+              "name": "role",
+              "count": "1",
+              "choices": [
+                "builder",
+                "tester",
+                "writer",
+                "investigator",
+                "scout",
+                "planner",
+                "reviewer",
+                "merger"
+              ]
+            }
+          ]
+        },
         "show": {
           "options": {
             "--help": {
@@ -2983,6 +3024,9 @@
                 "planner",
                 "merger",
                 "session",
+                "builder",
+                "tester",
+                "writer",
                 "brainstorm"
               ]
             }
@@ -3031,7 +3075,10 @@
               "choices": [
                 "reviewer",
                 "planner",
-                "merger"
+                "merger",
+                "builder",
+                "tester",
+                "writer"
               ]
             }
           ]

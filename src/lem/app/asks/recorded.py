@@ -35,7 +35,8 @@ LOCK = "ask.lock"
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Asked:
     """What `lem ask put` asks: the session's file, the old card question it asks again, the
-    Claude Code id of the session's shell, and the explainer page it names."""
+    name of the session its shell gives (`app/sessions/identity.py`), and the explainer page it
+    names."""
 
     path: Path
     replaces: str | None = None

@@ -39,7 +39,8 @@ Mac**.
 The [Plannotator Inbox](https://plannotator.ai/inbox/) is [required](install.md#required). Each
 task has a thread there with its name. Lem sends to the Inbox while it runs on this computer.
 Your phone opens it through its Tailscale address. With no such address, Lem still sends, and
-`lem doctor` warns that the phone cannot open the Inbox.
+`lem doctor` warns that the phone cannot open the Inbox. Then only Cloudflare Access, when you set
+it up for the Inbox, lets the phone open it.
 
 - The session of a task sends there each question that is not a line or the criteria of a talk,
   as [When Lem needs you](when-lem-needs-you.md#how-a-task-asks-you) tells. At the Mac, a page of

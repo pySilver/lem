@@ -29,6 +29,6 @@ The candidates, none of them started:
   a pull request like any night run.
 - **Adapters.** Jira, and GitLab as a forge. His ruling of 2026-11-20 makes GitHub pull requests
   the one way to land ("we can assume that we fully use Github"), so a forge adapter needs his word
-  first. Codex in each role left this list with his ruling "Claude Code and agterm first, and Codex
-  for reviews" (2026-11-20).
+  first. Codex in each role is not on this list: each seat of a task takes Codex, by his ruling
+  of 2026-12-10.
 - **Pictures.** For a change of a page, the pull request shows the page before and after.

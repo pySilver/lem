@@ -1,7 +1,7 @@
 """The panels of a task that has not ended, which retention keeps whatever their date.
 
-`lem cast run-dir SLUG` names a task's panel `panels/DAY-SLUG`, and a second panel of the task
-`DAY-SLUG-SUFFIX` (its refusal of a repeat says "add a suffix to the slug"). A task has ended
+`lem cast run-dir SLUG` names a task's panel `panels/DAY-SLUG`, and a further panel of the task
+that day `DAY-SLUG-2`, `DAY-SLUG-3` and on, a slug and a suffix after `-`. A task has ended
 only when its record reads, this Lem may write it, and it says landed, answered or dropped: a
 task folder whose record does not read, or that a newer release or another form wrote, may be
 live, so its panels stay until a Lem that reads it says it ended. This is why the set is taken

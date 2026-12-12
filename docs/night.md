@@ -56,6 +56,28 @@ note on the lines of a proposal in the file. The board server takes the note, al
 session of the retro is closed. The item on the Backlog shows it under "The owner's notes", and the
 next retro reads it. A note starts no task and drops no item.
 
+## The correction queue
+
+With this optional queue, a retro finds a correction that you gave more than one time. A hook sends
+each message that you type, with the agent's message before it, to the Jev decision model. Commands
+that start with `/` stay local. A message that you did not type also stays local, such as a
+scheduled prompt or the first message of Lem to a task. In Claude Code, when Lem cannot tell who
+wrote a message, it sends it, and writes one line in its log. In Codex, Lem sends only a message
+that you typed in the terminal of the session. Without the queue, the retro still reads your words
+on this computer.
+
+The queue is on or off for your computer, in every repository on it. `/lem init` asks you one time
+for each computer. When the queue is on, it needs `JEV_API_KEY` in the environment. The default
+provider is [OpenRouter](https://openrouter.ai); `JEV_API_URL` names another.
+
+Run one command to set `collect` in `[corrections]` of `~/.config/lem/machine.toml`.
+The other lines stay. A repository file cannot control the queue.
+
+```bash
+lem settings set corrections.collect no --machine
+lem settings set corrections.collect yes --machine
+```
+
 ## When they run
 
 Both run when you type them. [cronn](https://cronn.umputun.dev) can also start them on a schedule:

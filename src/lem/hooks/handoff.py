@@ -33,18 +33,32 @@ def moment() -> str:
 
 
 def correction(
-    session: str, cwd: str, prompt: str, talk: str, prompt_id: str = ""
+    event: raw.Event,
+    cwd: str,
+    prompt: str,
+    *,
+    agent: str = "claude",
 ) -> bytes:
-    """The correction of the message `prompt`, typed in `cwd` in the Claude Code session
-    `session`, after the agent's last text in the transcript `talk`, with that transcript and
-    the prompt's id `prompt_id` when the event gave them."""
+    """The correction of the message `prompt`, typed in `cwd` in the session of the hook's
+    `event`, after the agent's last text in the event's transcript, with that transcript and
+    the prompt's id when the event gave them: Claude Code's `prompt_id`, or for `agent`
+    `codex` the turn's `turn_id` and the key `agent`, which the worker reads."""
+    talk = raw.text(event, "transcript_path")
+    prompt_id = raw.text(event, "turn_id" if agent == "codex" else "prompt_id")
     body = {
         "at": moment(),
-        "session": session,
+        "session": raw.text(event, "session_id"),
         "cwd": cwd,
         "owner": prompt,
-        "previous": transcript.last_text(talk) or NO_PREVIOUS,
+        "previous": NO_PREVIOUS,
     }
+    if agent == "codex":
+        from lem.hooks import codex_transcript
+
+        body["agent"] = agent
+        body["previous"] = codex_transcript.last_text(talk) or NO_PREVIOUS
+    else:
+        body["previous"] = transcript.last_text(talk) or NO_PREVIOUS
     if talk:
         body["transcript"] = talk
     if prompt_id:

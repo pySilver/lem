@@ -1,6 +1,7 @@
 """The rules of the plugin's hooks, called as functions: the main checkout from a task's worktree,
 the other `lem`, the correction gate, and the server's start."""
 
+import json
 import os
 import shutil
 import subprocess
@@ -10,6 +11,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING
 from unittest.mock import Mock
 
+import msgspec
 import pytest
 
 from fakes.trips import tripped
@@ -20,10 +22,12 @@ from lem.hooks import (
     marker,
     other,
     serve,
+    session,
     where,
 )
 from lem.hooks import fence as hook_fence
 from lem.kernel import fence, folders
+from lem.store import sessions
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -212,3 +216,99 @@ def test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_i
     gitdir = repo / ".git" / "worktrees" / "fix-the-login"
     (worktree / ".git").write_text(f"gitdir: {gitdir}\n")
     assert serve.wanted({"cwd": str(worktree)}, {}) == main
+
+
+def test_a_codex_session_judges_the_path_of_the_agents_shell_not_the_hooks(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A Codex hook runs with the `codex` process's PATH, and the agent's shell gets the one
+    Codex's `shell_environment_policy` gives: the line names the first `lem` of the agent's
+    PATH, and there is none where the hook cannot know that PATH."""
+    own = lem_file(tmp_path / "app")
+    old = lem_file(tmp_path / "old")
+    monkeypatch.setattr(other, "own_command", lambda: own)
+    monkeypatch.chdir(tmp_path)
+    codex = tmp_path / "codex"
+    codex.mkdir()
+
+    def started(hooks: str, agents: str, policy: str = "") -> str:
+        # `-c`, not a login shell, so that no startup file of the machine changes the PATH
+        (codex / "config.toml").write_text(
+            "allow_login_shell = false\n[shell_environment_policy]\n"
+            f"set = {{ PATH = {json.dumps(agents)} }}\n{policy}"
+        )
+        environ = {
+            "LEM_AGENT": "codex",
+            "PATH": hooks,
+            "HOME": str(tmp_path),
+            "CODEX_HOME": str(codex),
+        }
+        return session.answer(environ, None)
+
+    old_first = f"{tmp_path / 'old'}:{tmp_path / 'app'}:/usr/bin:/bin"
+    own_first = f"{tmp_path / 'app'}:{tmp_path / 'old'}:/usr/bin:/bin"
+    assert started(old_first, own_first) == ""
+    assert old in json.loads(started(own_first, old_first))["systemMessage"]
+    assert started(old_first, own_first, 'exclude = ["SOME_NAME"]\n') == ""
+
+
+def test_a_codex_session_line_names_its_agent_and_an_older_release_reads_it() -> None:
+    found: dict[str, object] = {
+        "session_id": "thread",
+        "transcript_path": "/t",
+        "source": "startup",
+    }
+    environ = {"LEM_AGENT": "codex", "AGTERM_SESSION_ID": "pane-1"}
+    encoded = session.framed(found, "/s/tasks/gift-note", environ)
+    assert encoded is not None
+    wire = json.loads(encoded)
+    assert (wire["claude"], wire["pane"]) == ("thread", "pane-1")
+    old_keys = {"v", "at", "source", "claude", "transcript", "pane", "task"}
+    assert old_keys <= set(wire)
+    line = sessions.decoded(json.dumps(wire).encode())
+    assert line is not None
+    assert (line.agent, line.session_id) == ("codex", "thread")
+    assert wire.pop("agent") == "codex"
+    old = sessions.decoded(json.dumps(wire).encode())
+    assert old is not None
+    assert (old.agent, old.session_id) == ("claude", "thread")
+    claude = session.framed(found, "/s/tasks/gift-note", {"AGTERM_SESSION_ID": "p"})
+    assert claude is not None
+    assert json.loads(claude)["agent"] == "claude"
+
+
+class OldSessionLine(msgspec.Struct, frozen=True, kw_only=True):
+    """A session line as Lem 0.4.27 reads it: no `agent` and no `seat`, and every other key
+    of a line read past."""
+
+    version: int = msgspec.field(name="v")
+    at: str
+    source: str
+    claude: str
+    transcript: str
+    pane: str | None = None
+    task: str
+
+
+def test_a_codex_leads_line_keeps_its_seat_and_a_claude_line_names_none() -> None:
+    """The criteria read runs on the session's own family with the model of its line's seat;
+    the release before reads the line past the new key, and Claude Code's line is as before."""
+    found: dict[str, object] = {
+        "session_id": "thread",
+        "transcript_path": "/t",
+        "source": "startup",
+    }
+    environ = {"LEM_AGENT": "codex", "LEM_SEAT": "codex/gpt-6.2-sol:high"}
+    encoded = session.framed(found, "/s/tasks/gift-note", environ)
+    assert encoded is not None
+    line = sessions.decoded(encoded.strip())
+    assert line is not None
+    assert (line.agent, line.seat) == ("codex", "codex/gpt-6.2-sol:high")
+    old = msgspec.json.decode(encoded.strip(), type=OldSessionLine)
+    assert (old.claude, old.task) == ("thread", "gift-note")
+    claude = session.framed(found, "/s/tasks/gift-note", {})
+    assert claude is not None
+    assert "seat" not in json.loads(claude)
+    read = sessions.decoded(claude.strip())
+    assert read is not None
+    assert read.seat is None

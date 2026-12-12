@@ -38,7 +38,7 @@ def again(here: Here, slug: str, now: datetime) -> Record:
 
 def waiting_seats(record: Record) -> frozenset[str]:
     """The seats whose agent failed with no fallback, and no go on since."""
-    failures = (one for one in record.task.stand_ins if one.again is None)
+    failures = (one for one in record.task.every_stand_in if one.again is None)
     return frozenset(one.seat for one in failures if one.took is None)
 
 
@@ -48,8 +48,12 @@ def with_again(record: Record, *, seats: frozenset[str], now: datetime) -> Recor
     task = record.task
     end = partial(ending, seats=seats, now=now)
     entry = StateNoted(at=now, status=task.status, line=go_on(seats))
-    ended = tuple(map(end, task.stand_ins))
-    changed = replace(task, hold=kept_hold(task.hold, seats), stand_ins=ended)
+    changed = replace(
+        task,
+        hold=kept_hold(task.hold, seats),
+        stand_ins=tuple(map(end, task.stand_ins)),
+        worker_stand_ins=tuple(map(end, task.worker_stand_ins)),
+    )
     return replace(record, task=changed, journal=(*record.journal, entry))
 
 
@@ -64,7 +68,9 @@ def kept_hold(hold: Hold | None, seats: frozenset[str]) -> Hold | None:
     return None if isinstance(hold, Blocked) and hold.seat in seats else hold
 
 
-def ending(stand_in: StandIn, *, seats: frozenset[str], now: datetime) -> StandIn:
+def ending[Stood: StandIn](
+    stand_in: Stood, *, seats: frozenset[str], now: datetime
+) -> Stood:
     """A stand-in of those seats that still holds, ended at `now`; any other as it is."""
     holds = stand_in.seat in seats and stand_in.again is None
     return replace(stand_in, again=now) if holds else stand_in

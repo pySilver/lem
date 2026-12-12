@@ -80,7 +80,7 @@ def received(ask: Ask, keys: tuple[str, ...], receipt: Receipt) -> Ask:
 
 
 def sender_of(claude: str | None) -> Sender:
-    """A session of the task as the sender, with its Claude Code id when its shell named one."""
+    """A session of the task as the sender, with its name when its shell gave one."""
     return Sender(by="session", claude=claude or None)
 
 

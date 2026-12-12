@@ -2,9 +2,10 @@
 by the stamps of the files they were read from, for the `Harness` port on Claude Code
 (`harness_claude`).
 
-The rule is the design's part 3: every task's `sessions.jsonl`, each transcript once, counted
-for the task its first prompt names, else for the task of its line (`claude_transcript`). Each
-read stamps every `sessions.jsonl` and every transcript their lines name (inode, size and
+The rule is the design's part 3: every task's `sessions.jsonl`, the lines of Claude Code's
+sessions alone (a line of another agent names a transcript of that agent), each transcript once,
+counted for the task its first prompt names, else for the task of its line (`claude_transcript`).
+Each read stamps every `sessions.jsonl` and every transcript their lines name (inode, size and
 modification time) and reads again only what moved: the task folders when the stamp of their
 folder `tasks/` moved, the lines of a `sessions.jsonl` whose stamp moved, and the first prompt
 of a transcript whose stamp moved. The hook logs a transcript before
@@ -25,7 +26,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import TYPE_CHECKING
 
-from lem.adapters import claude_transcript
+from lem.adapters import claude_launch, claude_transcript
 from lem.ports.harness import Transcript
 from lem.store import guard, places, sessions
 from lem.store.survey import FolderStamp, folder_stamp, stamped
@@ -117,7 +118,8 @@ def counted(lines: Lines, named: Mapping[str, NameKept]) -> ByTask:
 @dataclass
 class Kept:
     """One workspace's map: each `sessions.jsonl` with its stamp and lines, the names of the
-    task folders with the stamp of `tasks/`, every line by the time it started, each transcript
+    task folders with the stamp of `tasks/`, every line of Claude Code's sessions by the time it
+    started, each transcript
     with its stamp and the task its first prompt names, and the transcripts of each task they
     give."""
 
@@ -146,7 +148,12 @@ class Kept:
         self.files = files_now(state, names, before)
         if stamps(before) == stamps(self.files):
             return False
-        every = (line for kept in self.files.values() for line in kept[2])
+        every = (
+            line
+            for kept in self.files.values()
+            for line in kept[2]
+            if line.agent == claude_launch.AGENT
+        )
         self.lines = tuple(sorted(every, key=lambda line: line.at))
         return True
 

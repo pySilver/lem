@@ -29,14 +29,12 @@ import msgspec
 from lem.app.asks import inbox
 from lem.app.asks.change_put import Asking
 from lem.app.decisions import criterion
+from lem.app.sessions import identity
 from lem.cli import board_bases, place
 from lem.cli.checks import exactly_one
 from lem.cli.words import choice
 from lem.kernel.envelope import Envelope
 from lem.model.decisions.criterion import Asked
-
-# The variable Claude Code sets in each command its session runs: the session's id.
-SESSION = "CLAUDE_CODE_SESSION_ID"
 
 type By = Literal["lead", "personas"]
 
@@ -84,7 +82,7 @@ def run(call: Call) -> criterion.Criteria | Envelope:
     folder = place.folder()
     asking = Asking(
         typed=call.typed,
-        claude=os.environ.get(SESSION),
+        claude=identity.current(os.environ),
         explainer=board_bases.named_of(folder, call.explainer),
     )
     bound = inbox.bound(folder, os.environ)

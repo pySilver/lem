@@ -14,7 +14,9 @@ proof; these hold the rest of each rule:
   or the breaker, as the board's record of the Inbox holds it (criterion 4, decision 30).
 """
 
-from datetime import timedelta
+import shutil
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
@@ -32,12 +34,11 @@ from lem.model.owner.sentences import sentence_of
 from lem.ports.plannotator_inbox import Message
 from lem.ports.plannotator_messages import Put
 from lem.ports.plannotator_threads import ThreadAnswer
+from lem.records.sessions import SessionLine
+from lem.store import places, sessions
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
-    from datetime import datetime
-    from pathlib import Path
-
     from lem.addons.inbox.records import Stored
     from lem.app.owner.word import Kind
 
@@ -134,6 +135,86 @@ def test_criteria_3_and_5_his_typed_word_counts_by_the_task_the_session_holds_an
         then == "standing",
     )
     assert word.message == f"I read the diff. {WORDS}"
+
+
+# A Codex lead's rollout (`tests/fixtures/codex/rollout-typed-and-queued.jsonl`): Lem's launch
+# brief, a turn the owner typed, then a turn the mailbox recipe queued with Lem's line.
+ROLLOUT = (
+    Path(__file__).resolve().parents[2]
+    / "fixtures/codex/rollout-typed-and-queued.jsonl"
+)
+THREAD = "019b0d1e-5a00-7d81-b2f6-0000000000a1"
+CODEX_TASK = "export-notes-in-order"
+CODEX_TYPED = "no, the export keeps one file for every note"
+CODEX_QUEUED = "The checks of export-notes-in-order are green; run lem land next."
+CODEX_ASKED = datetime(2026, 12, 10, 22, 11, 40, tzinfo=UTC)
+
+
+def codex_lead(tmp_path: Path, state: Path, *, named: bool) -> dict[str, str]:
+    """The environment of a Codex lead's shell, whose thread's rollout Codex keeps under
+    `CODEX_HOME`: `CODEX_THREAD_ID` and no Claude Code session id, and `LEM_TASK` when `named`;
+    with no `LEM_TASK`, the task's record names the thread, as the session-start hook writes
+    it."""
+    home = tmp_path / "codex"
+    day = home / "sessions" / "2026" / "12" / "10"
+    day.mkdir(parents=True)
+    shutil.copy(ROLLOUT, day / f"rollout-2026-12-10T22-11-11-{THREAD}.jsonl")
+    environ = {
+        "HOME": str(tmp_path),
+        "CODEX_HOME": str(home),
+        "CODEX_THREAD_ID": THREAD,
+    }
+    if named:
+        return {**environ, "LEM_TASK": CODEX_TASK}
+    line = SessionLine(
+        at=CODEX_ASKED,
+        source="startup",
+        claude=THREAD,
+        transcript=str(day),
+        task=CODEX_TASK,
+        agent="codex",
+    )
+    folder = places.task_folder(state, CODEX_TASK)
+    folder.mkdir(parents=True, exist_ok=True)
+    sessions.append(folder, line)
+    return environ
+
+
+@pytest.mark.parametrize("names", ["lem-task", "record"])
+def test_his_answer_typed_in_a_codex_leads_terminal_proves_his_word_and_lems_line_does_not(
+    tmp_path: Path, names: str
+) -> None:
+    """A Codex lead runs `lem ask took --typed` in its shell: his words are a turn he typed in
+    the lead's own rollout, never Lem's launch brief or a line the mailbox recipe queued, and
+    the lead's session holds its task by `LEM_TASK` or by its record."""
+    state = workspace(tmp_path / "shop").state
+    environ = codex_lead(tmp_path, state, named=names == "lem-task")
+    asked = Act(
+        task=CODEX_TASK,
+        kind="question",
+        since=CODEX_ASKED,
+        what="the answer",
+        pick=None,
+    )
+    word = word_typed.typed_word(asked, CODEX_TYPED, state=state, environ=environ)
+    assert (word.source, word.quote, word.session, word.standing) == (
+        "typed",
+        CODEX_TYPED,
+        THREAD,
+        False,
+    )
+    assert word.at == datetime(2026, 12, 10, 22, 12, 2, 180000, tzinfo=UTC)
+    brief = f"Read /repo/.lem/state/tasks/{CODEX_TASK}/session.md and follow it."
+    for lems in (CODEX_QUEUED, brief):
+        whole = Act(task=CODEX_TASK, kind="question", since=MOMENT, what="x", pick=None)
+        with pytest.raises(Refusal) as refused:
+            word_typed.typed_word(whole, lems, state=state, environ=environ)
+        assert refused.value.code == "owner-word-typed", lems
+    with pytest.raises(Refusal) as other:
+        word_typed.typed_word(
+            act(task=OTHER), CODEX_TYPED, state=state, environ=environ
+        )
+    assert other.value.code == "owner-word-other-task"
 
 
 QUESTION = f":::question\nMerge the pull request of {SLUG}?\n\n- [ ] Merge\n- [ ] Not now\n:::\n"

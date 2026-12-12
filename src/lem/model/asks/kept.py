@@ -92,8 +92,8 @@ def received(
 
 
 def sent_by(ask: Ask, claude: str) -> bool:
-    """Whether the session of the Claude Code id `claude` sent the ask: never one the server
-    sent, nor one a session sent with no id."""
+    """Whether the session named `claude` (`app/sessions/identity.py`) sent the ask: never one
+    the server sent, nor one a session sent with no id."""
     sender = ask.receipt.sender if ask.receipt else made.SERVER
     return sender.by == "session" and sender.claude == claude
 

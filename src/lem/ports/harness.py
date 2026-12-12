@@ -36,6 +36,12 @@ class Transcript(Frozen, frozen=True, kw_only=True):
 
     path: str
     claude: str
+    agent: str = "claude"
+
+    @property
+    def session_id(self) -> str:
+        """The harness session id, stored under the original wire key."""
+        return self.claude
 
 
 class Limit(Frozen, frozen=True, kw_only=True):
@@ -92,7 +98,7 @@ class Harness(Protocol):
     def signs(self, transcript: Transcript) -> Signs: ...
     def tokens(self, transcripts: tuple[Transcript, ...]) -> Tokens: ...
     def available(self, seat: Seat) -> Missing | None: ...
-    def plugin_release(self, plugin_dir: Path) -> str: ...
+    def plugin_release(self, plugin_dir: Path, agent: str = "claude") -> str: ...
 
 
 # Who wrote a prompt: a person, the agent's machinery (a scheduler, a peer, a plugin, a task's

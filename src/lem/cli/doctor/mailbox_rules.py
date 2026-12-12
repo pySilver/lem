@@ -1,11 +1,11 @@
 """The two declarations the mailbox recipe needs in Codex's rules to send a reply."""
 
 import ast
+from pathlib import Path
 from typing import TYPE_CHECKING
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
-    from pathlib import Path
 
 PROGRAM = "mailbox-chat.py"
 SEND = (PROGRAM, "say", "--file")
@@ -35,11 +35,23 @@ def arguments(call: ast.Call) -> dict[str, object]:
         return {}
 
 
+def real(word: str) -> str:
+    """The file a program's path names, each link followed, so that a link on the PATH and the
+    path a rule or a hook names count as one program when both reach the same file. A bare name
+    stays as it is."""
+    if "/" not in word:
+        return word
+    return str(Path(word).resolve())
+
+
 def pins(words: dict[str, object], program: Path) -> bool:
-    """The host executable names the copy found on PATH."""
+    """The host executable names the file of the copy found on PATH, by any path to it."""
     paths = words.get("paths")
     named = words.get("name") == PROGRAM
-    return named and isinstance(paths, list) and str(program) in paths
+    if not named or not isinstance(paths, list):
+        return False
+    files = {real(path) for path in paths if isinstance(path, str)}
+    return real(str(program)) in files
 
 
 def configured(folder: Path, program: Path) -> bool:

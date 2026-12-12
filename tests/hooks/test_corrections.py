@@ -11,13 +11,16 @@ correction it was given.
 
 import json
 import os
+import subprocess
 import time
-from typing import TYPE_CHECKING
+from pathlib import Path
 
 import msgspec
 
 from hooks.claude_code import (
+    ROOT,
     calls_of,
+    claude_environ,
     files_of,
     hooked,
     launched,
@@ -26,12 +29,9 @@ from hooks.claude_code import (
     stand_in,
     workspace,
 )
-from lem.hooks import claims
+from lem.hooks import claims, versions
 from lem.kernel import folders
 from lem.records.corrections import Correction
-
-if TYPE_CHECKING:
-    from pathlib import Path
 
 PROMPT = "never push without asking"
 # The agent's newest text holds a line separator of Unicode, which is no line end of the
@@ -306,3 +306,64 @@ def test_a_machine_file_main_would_refuse_says_no(tmp_path: Path) -> None:
     time.sleep(0.5)
     assert not worker_calls(recorded(calls))
     assert not (tmp_path / "repo" / ".lem" / "state" / "corrections-waiting").exists()
+
+
+def codex_plugin(folder: Path) -> Path:
+    """Lem's plugin as Codex loads it: this checkout's hooks, and a Codex manifest of the app's
+    own version, so that no release of the app's manifest alone stops the hook."""
+    folder.mkdir()
+    (folder / "hooks").symlink_to(ROOT / "hooks")
+    manifest = json.loads((ROOT / versions.CODEX_MANIFEST).read_text())
+    manifest["version"] = versions.version_of(str(ROOT))
+    path = folder / versions.CODEX_MANIFEST
+    path.parent.mkdir()
+    path.write_text(json.dumps(manifest))
+    return folder
+
+
+def test_a_codex_lead_hands_on_its_turn_id_and_agent_for_the_rollouts_read(
+    tmp_path: Path,
+) -> None:
+    hook, calls = stand_in(tmp_path / "app")
+    workspace(tmp_path / "repo")
+    rollout = ROOT / "tests/fixtures/codex/rollout-typed-and-queued.jsonl"
+    turn = "019b0d1e-5b10-78f0-ac83-0000000000b2"
+    # the UserPromptSubmit event of codex-cli 0.176.0 (its schema, `user-prompt-submit.command
+    # .input`): the turn's id, and no prompt id
+    event = {
+        "hook_event_name": "UserPromptSubmit",
+        "prompt": PROMPT,
+        "cwd": str(tmp_path / "repo"),
+        "session_id": "019b0d1e-5a00-7d81-b2f6-0000000000a1",
+        "transcript_path": str(rollout),
+        "turn_id": turn,
+        "model": "gpt-6.2-sol",
+        "permission_mode": "default",
+    }
+    plugin = json.loads((ROOT / "hooks/codex.json").read_text())
+    (prompt_hook,) = plugin["hooks"]["UserPromptSubmit"][0]["hooks"]
+    ran = subprocess.run(
+        ["/bin/sh", "-c", prompt_hook["command"]],
+        input=json.dumps(event).encode(),
+        env=claude_environ(
+            {
+                "PLUGIN_ROOT": str(codex_plugin(tmp_path / "plugin")),
+                "LEM_HOOK_BIN": str(hook),
+                "XDG_CONFIG_HOME": yes_home(tmp_path / "config"),
+            }
+        ),
+        cwd=tmp_path,
+        capture_output=True,
+        timeout=30,
+        check=False,
+    )
+    assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
+    (call,) = worker_calls(calls_of(calls, 1))
+    written = json.loads(Path(call.rpartition(" ")[2]).read_bytes())
+    turn_keys = {key: written.get(key) for key in ("agent", "transcript", "prompt_id")}
+    assert turn_keys == {
+        "agent": "codex",
+        "transcript": str(rollout),
+        "prompt_id": turn,
+    }
+    assert written["previous"] == "The landing starts now."

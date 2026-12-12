@@ -67,7 +67,7 @@ ruling:a-guide-of-docs-aims-at-under-800-words-or-a-196afe5b7d8fa945	changed	uni
 ruling:a-shipped-skill-s-name-follows-lem-4e466cba55f32b1d	kept	unit.guides.test_rulings_held.test_a_shipped_skills_name_follows_lem_as_agents_md_says	
 ruling:an-example-in-the-readme-that-no-run-produce-3daa599851734864	kept	unit.guides.test_guides.test_each_example_dialog_says_it_is_an_illustration	
 ruling:another-program-s-settings-stay-where-that-p-ff5e85122e34892a	kept	unit.guides.test_rulings_held.test_the_rules_of_a_project_and_another_programs_settings_stay_where_they_are	
-ruling:claude-code-and-agterm-first-and-codex-for-r-5570e3425d90ddeb	kept	unit.guides.test_rulings_held.test_claude_code_and_agterm_first_and_codex_for_reviews	
+ruling:claude-code-and-agterm-first-and-codex-for-r-5570e3425d90ddeb	changed	unit.guides.test_rulings_held.test_each_seat_runs_on_its_own_agent_and_agterm_and_claude_code_stay_the_default	the owner's ruling of 2026-12-10 takes the bullet's place: each seat of a task can run on its own agent and model, and agterm and Claude Code stay the default
 ruling:lem-is-an-app-and-its-skills-and-may-take-tw-9cafc1151353cf6a	kept	unit.guides.test_rulings_held.test_lem_is_an_app_and_its_plugin_installed_in_two_steps	
 ruling:lem-is-for-experienced-developers-and-every-2e2452f5cefdc631	kept	unit.guides.test_rulings_held.test_lem_is_for_experienced_developers_and_a_change_is_measured_on_a_small_task	
 ruling:lem-is-his-one-desk-for-work-in-a-repository-0abe2f32e3623cb0	kept	unit.guides.test_rulings_held.test_lem_is_his_one_desk_from_a_request_to_a_merged_pull_request	

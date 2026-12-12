@@ -4,7 +4,13 @@
 
 The fallback while it stands in for the task, else the seat the settings name, with where it
 comes from (`app/sessions/seats.py`). The brainstorm's seat comes with its `fallback`, the seat
-that opens the brainstorm when its own gives an error, or null when none may.
+that opens the brainstorm when its own gives an error, or null when none may. A worker's seat
+(the builder's, the tester's, the writer's) comes with its `definition`: at Lem's default, the
+agent file Claude Code's Agent tool starts for it, whose model and effort the seat shows (the
+project's own `.claude/agents/lem-ROLE.md`, else the plugin's); null when a file of the settings
+or a stand-in names the seat, which `lem seat run` starts. The planner's seat comes with its
+`command`: on Codex, the line the plan talk's pair runs for its defender, Lem's one interactive
+Codex line; null on Claude Code.
 """
 
 from typing import Literal
@@ -12,11 +18,21 @@ from typing import Literal
 import click
 import msgspec
 
-from lem.app.sessions import here, seating, seats
+from lem.app.sessions import here, pair_seat, seating, seats
 from lem.cli import place
 from lem.cli.words import choice
+from lem.records.work import WORKER_SEATS
 
-type Role = Literal["reviewer", "planner", "merger", "session", "brainstorm"]
+type Role = Literal[
+    "reviewer",
+    "planner",
+    "merger",
+    "session",
+    "builder",
+    "tester",
+    "writer",
+    "brainstorm",
+]
 
 
 class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True):
@@ -27,10 +43,16 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 
 def run(call: Call) -> seating.Shown:
-    """The seat in use for the task's role; the brainstorm's with its fallback."""
-    bound = here.bound(place.folder())
+    """The seat in use for the task's role; the brainstorm's with its fallback, a worker's
+    with the agent file that decides its model and effort at Lem's default, and the planner's
+    with a Codex defender's line."""
+    bound = here.local(place.folder())
     if call.role == "brainstorm":
         return seats.brainstorm_seat(bound, call.slug)
+    if call.role == "planner":
+        return pair_seat.planner_seat(bound, call.slug)
+    if call.role in WORKER_SEATS:
+        return seats.worker_seat(bound, call.slug, call.role)
     return seats.shown(bound, call.slug, call.role)
 
 

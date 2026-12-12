@@ -27,7 +27,7 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
 
 def run(call: Call) -> Task:
     """Try the seat the settings name again."""
-    bound = here.bound(place.folder())
+    bound = here.local(place.folder())
     return seats_again.again(bound, call.slug, clock.now()).task
 
 

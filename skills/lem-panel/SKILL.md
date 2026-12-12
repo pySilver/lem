@@ -85,7 +85,8 @@ they are, what they want, what they notice, what they never see.
 
 The panel's files live in one directory, `PANEL_DIR`: the folder `lem cast run-dir SLUG` makes and
 prints in `result.dir`, `panels/<YYYY-MM-DD>-<slug>/` in Lem's state folder (`.lem/state/` of the
-main checkout), which git never shows.
+main checkout), which git never shows, and `<YYYY-MM-DD>-<slug>-2/` and on for a further panel of
+the task that day.
 
 ### 1. Evidence first
 
@@ -129,10 +130,11 @@ that rest on the false sentence.
 
 After the brief check, start every seat of every persona and the scout at once, then end the turn;
 the answers wake you. A seat in `left_out` does not run: on a machine with no Codex, `lem cast`
-puts each `codex` seat there, and the default seats run on Opus alone. A persona with every seat
-left out gives no answer, and the card's persona line names it. When every answer that came in is
-from one agent, `claude` or `codex` (a persona's own seats on one agent, or its `codex` seats left
-out), the card's persona line says "one model family only; agreement between families unmeasured".
+puts each `codex` seat there, and the default seats run on Opus alone; on one with no `claude`, it
+puts each `claude` seat there. A persona with every seat left out gives no answer, and the card's
+persona line names it. When every answer that came in is from one agent, `claude` or `codex` (a
+persona's own seats on one agent, or its `codex` seats left out), the card's persona line says
+"one model family only; agreement between families unmeasured".
 
 Each answer, on every seat, takes the "Persona" prompt from `references/messages.md` and goes to
 `PANEL_DIR/answers/<persona>.<name>.md`, by the seat's `name` (`<persona>.opus.md` and
@@ -260,13 +262,18 @@ whether it reads right to them before the user approves it.
    block, and for each the personas it concerns: the actor it names, plus anyone else an option
    of it changes something for. Two personas per criterion is the floor, as for a question.
 2. Run each persona with the "Criteria read" prompt from `references/messages.md`, as in step 2
-   above but on its `claude` seats only, saving the answers as
-   `PANEL_DIR/answers/<persona>.criteria.<name>.md` (`.criteria.opus.md` on the default seats).
-   The caller waits for this read on every standard-track task, and a `codex` seat would add a
-   second family's wait that nobody has measured against what it finds. A persona with no
-   `claude` seat gives no answer, and `criteria-read.md` names it. Each one answers every
-   criterion it concerns: is the outcome what they would expect, and is anything confusing,
-   missing or wrong for them?
+   above but on the seats of one family only, the session's own: the `family` that `lem cast
+   run-dir SLUG` printed with `PANEL_DIR`, the agent of the task's newest session line (`claude`
+   for a line of Claude Code's), never the settings' seat, which the owner may change while it
+   runs. Save the answers as `PANEL_DIR/answers/<persona>.criteria.<name>.md`
+   (`.criteria.opus.md` on the default seats of a Claude Code session). The caller waits for this
+   read on every standard-track task, and a seat of the other family would add a second family's
+   wait that nobody has measured against what it finds. A persona with no seat of that family
+   answers on that family's agent with the `seat` that `lem cast run-dir` printed, its model and
+   effort, its answer named by that model; where that `seat` is null (a session of Claude Code's),
+   it gives no answer, and `criteria-read.md` names it. Each one answers every criterion it
+   concerns: is the outcome what they would expect, and is anything confusing, missing or wrong
+   for them?
 3. A criterion is **flagged** when any answer says it is unexpected, confusing or wrong. Write
    `PANEL_DIR/criteria-read.md`: the flagged criteria first, each with the answers that flagged
    it, quoted, then one line naming the criteria nobody flagged, then the layer and source the
