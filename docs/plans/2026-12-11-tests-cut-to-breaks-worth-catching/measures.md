@@ -4,14 +4,15 @@ Criterion 10 of `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching.md`: t
 `def test_*` functions, and the collected cases and the time of each level, for the base and the
 branch, by the same commands.
 
-## The base
+The task has two bases. Its first, 2c698fcc4, is the one criterion 10 names ("the base has 1,667
+functions"); the branch was rebased onto 20d124433 (Lem 0.4.29), the base it merges onto, which
+holds 1,813 functions and which the record reads (criterion 1). Both are measured, by the same
+commands, and so is the branch (decision 27).
 
-Measured on 2026-12-11, the last level done by 04:40 UTC, in the task's worktree at f8ef5c6ab (gates)
-and b11843e06 (the other levels), whose `tests/` is the base's, 2c698fcc4 (`git diff --stat
-2c698fcc4 HEAD -- tests` prints nothing). No
-other agent of the task ran meanwhile; other tasks of the machine did, and the load gives that.
+## The commands
 
-**Test functions: 1,667**, from the checkout's root:
+**Test functions**, from the checkout's root (for a copy of a base, `list FOLDER` reads
+`FOLDER/tests`):
 
 ```bash
 .venv/bin/python -I -B docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/inventory.py list | wc -l
@@ -26,7 +27,16 @@ lem fence -- 'sysctl -n vm.loadavg; /usr/bin/time -p .venv/bin/python -I -B test
 
 The load is the line `sysctl -n vm.loadavg` printed inside the fence, after its wait (the load
 averages of 1, 5 and 15 minutes). The time is the `real` of `time`, in seconds. The counts are
-the level's last line, `total: collected N, passed N, skipped N, failed N`.
+the level's last line, `total: collected N, passed N, skipped N, failed N`. No other agent of the
+task ran a test while a level ran; other tasks of the machine did, and the load gives that.
+
+## The first base, 2c698fcc4
+
+Measured on 2026-12-11, the last level done by 04:40 UTC, in the task's worktree at f8ef5c6ab
+(gates) and b11843e06 (the other levels), whose `tests/` is the base's, 2c698fcc4 (`git diff
+--stat 2c698fcc4 HEAD -- tests` prints nothing).
+
+**Test functions: 1,667.**
 
 | Level | Load at start (1, 5, 15 min) | Collected | Passed | Skipped | Failed | `real` (s) | Result |
 |---|---|---:|---:|---:|---:|---:|---|
@@ -46,48 +56,73 @@ All nine levels: 2,602 collected cases and 551.63 s of `real`, the sums of the t
 The gates level ran on the branch's checkout, with `inventory.py` and `check_record.py` in it,
 which ruff and pyrefly hold; its eight cases are the base's.
 
-## The branch
+## The base the branch merges onto, 20d124433
 
-Measured on 2026-12-11 by task 7, in the task's worktree at a00c70297, by the same two commands,
-one level at a time, each started through `lem fence --`. No other agent of the task ran
-meanwhile; other tasks of the machine did, and the load gives that.
+Measured on 2026-12-11, the first level started after 18:00 UTC and the last done by 19:32 UTC,
+in a clone of the repository at 20d124433, detached, with its own `.venv` (`uv sync --locked`)
+and its own `node_modules` (`npm ci`): the levels and the gates are the base's whole. The count
+of functions read that clone's `tests/` with `inventory.py list FOLDER`; it is the count of
+`inventory.tsv`.
 
-**Test functions: 463**, by the same `inventory.py list | wc -l`: the 463 lines `kept` of the
-record. The unit level ran again at 39624e5eb, after the unit case of decision 22 came back;
-the other levels are as at a00c70297.
+**Test functions: 1,813.**
 
 | Level | Load at start (1, 5, 15 min) | Collected | Passed | Skipped | Failed | `real` (s) | Result |
 |---|---|---:|---:|---:|---:|---:|---|
-| gates | 6.07 5.67 6.74 | 8 | 8 | 0 | 0 | 11.94 | passed |
-| unit | 12.20 12.02 12.54 | 531 | 531 | 0 | 0 | 23.54 | passed |
-| model | 8.23 7.12 7.25 | 35 | 35 | 0 | 0 | 11.22 | passed |
-| histories | 5.91 6.71 7.08 | 18 | 18 | 0 | 0 | 0.86 | passed |
-| contract | 5.33 6.48 6.98 | 6 | 6 | 0 | 0 | 5.05 | passed |
-| journeys | 9.45 7.30 7.26 | 75 | 75 | 0 | 0 | 75.77 | passed |
-| hooks | 9.52 8.06 7.56 | 14 | 14 | 0 | 0 | 6.73 | passed |
-| browser | 9.83 8.29 7.66 | 7 | 7 | 0 | 0 | 19.33 | passed |
-| release | 13.50 9.45 8.11 | 2 | 2 | 0 | 0 | 1.38 | passed |
+| gates | 20.23 17.14 13.32 | 8 | 8 | 0 | 0 | 30.46 | passed |
+| unit | 19.56 16.51 14.82 | 2,430 | 2,430 | 0 | 0 | 161.07 | passed |
+| model | 18.83 25.26 22.62 | 59 | 59 | 0 | 0 | 23.83 | passed |
+| histories | 12.15 17.84 20.26 | 34 | 34 | 0 | 0 | 2.32 | passed |
+| contract | 36.76 25.35 21.79 | 64 | 64 | 0 | 0 | 42.27 | passed |
+| journeys | 20.16 21.11 20.85 | 134 | 134 | 0 | 0 | 500.82 | passed |
+| hooks | 9.61 15.03 19.34 | 26 | 26 | 0 | 0 | 12.78 | passed |
+| browser | 6.49 12.57 16.72 | 30 | 30 | 0 | 0 | 74.85 | passed |
+| release | 8.46 8.61 12.80 | 2 | 2 | 0 | 0 | 0.69 | passed |
 
-All nine levels: 696 collected cases and 155.82 s of `real`, the sums of the table. Without
-`release`: 694 cases.
+All nine levels: 2,787 collected cases and 849.09 s of `real`, the sums of the table. Without
+`release`: 2,785 cases.
 
-The base ran at a load of 9.67 to 24.09 (1 minute) and the branch at 5.33 to 13.50, both below
-the load gate of 40: a part of each level's drop in time is the lower load, and these two runs do
-not tell how much. The counts do not depend on the load.
+## The branch
 
-## Base and branch
+Measured on 2026-12-12, the first level started after 01:00 UTC and the last done by 02:06 UTC,
+in the task's worktree at 6933162c8. The commits after it change only `measures.md`, `breaks.md`
+and the plan's criteria lines, which no level reads as a test.
 
-| Level | Cases, base | Cases, branch | `real` (s), base | `real` (s), branch |
-|---|---:|---:|---:|---:|
-| gates | 8 | 8 | 33.70 | 11.94 |
-| unit | 2,271 | 531 | 94.46 | 23.54 |
-| model | 59 | 35 | 17.45 | 11.22 |
-| histories | 34 | 18 | 1.89 | 0.86 |
-| contract | 45 | 6 | 21.58 | 5.05 |
-| journeys | 134 | 75 | 300.92 | 75.77 |
-| hooks | 19 | 14 | 10.63 | 6.73 |
-| browser | 30 | 7 | 70.26 | 19.33 |
-| release | 2 | 2 | 0.74 | 1.38 |
-| all nine | 2,602 | 696 | 551.63 | 155.82 |
+**Test functions: 580**, the 580 lines `kept` of the record.
 
-Test functions: 1,667 on the base, 463 on the branch.
+| Level | Load at start (1, 5, 15 min) | Collected | Passed | Skipped | Failed | `real` (s) | Result |
+|---|---|---:|---:|---:|---:|---:|---|
+| gates | 39.30 42.29 43.43 | 8 | 8 | 0 | 0 | 21.71 | passed |
+| unit | 35.22 42.32 43.48 | 666 | 666 | 0 | 0 | 40.61 | passed |
+| model | 39.45 44.54 44.65 | 35 | 35 | 0 | 0 | 13.16 | passed |
+| histories | 34.10 41.86 43.86 | 18 | 18 | 0 | 0 | 0.98 | passed |
+| contract | 37.69 60.93 58.62 | 18 | 18 | 0 | 0 | 51.34 | passed |
+| journeys | 29.22 66.27 67.85 | 77 | 77 | 0 | 0 | 189.16 | passed |
+| hooks | 31.72 46.72 58.47 | 17 | 17 | 0 | 0 | 10.57 | passed |
+| browser | 30.53 39.66 51.92 | 7 | 7 | 0 | 0 | 25.58 | passed |
+| release | 24.54 31.81 46.19 | 2 | 2 | 0 | 0 | 3.58 | passed |
+
+All nine levels: 848 collected cases and 356.69 s of `real`, the sums of the table. Without
+`release`: 846 cases.
+
+The fence starts a run when the load of the last minute is below the gate of 40, and each level of
+the branch started so (24.54 to 39.45). The averages of 5 and 15 minutes were above 40 for most of
+them: other tasks of the machine ran their own tests, and the branch's times are slower for it by
+an amount these runs do not tell. The bases ran at 6.49 to 36.76. The counts do not depend on the
+load.
+
+## Bases and branch
+
+| Level | Cases, 2c698fcc4 | Cases, 20d124433 | Cases, branch | `real` (s), 2c698fcc4 | `real` (s), 20d124433 | `real` (s), branch |
+|---|---:|---:|---:|---:|---:|---:|
+| gates | 8 | 8 | 8 | 33.70 | 30.46 | 21.71 |
+| unit | 2,271 | 2,430 | 666 | 94.46 | 161.07 | 40.61 |
+| model | 59 | 59 | 35 | 17.45 | 23.83 | 13.16 |
+| histories | 34 | 34 | 18 | 1.89 | 2.32 | 0.98 |
+| contract | 45 | 64 | 18 | 21.58 | 42.27 | 51.34 |
+| journeys | 134 | 134 | 77 | 300.92 | 500.82 | 189.16 |
+| hooks | 19 | 26 | 17 | 10.63 | 12.78 | 10.57 |
+| browser | 30 | 30 | 7 | 70.26 | 74.85 | 25.58 |
+| release | 2 | 2 | 2 | 0.74 | 0.69 | 3.58 |
+| all nine | 2,602 | 2,787 | 848 | 551.63 | 849.09 | 356.69 |
+
+Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 580 on the branch.

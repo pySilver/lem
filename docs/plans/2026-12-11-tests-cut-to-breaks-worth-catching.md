@@ -18,24 +18,24 @@ Size: full, because the cut reads 1,667 test functions in 22 folders and decides
 4. Each main screen of the board keeps one browser case, whatever the lens says: a second case of the same screen goes by the lens like any other test.
    - no test: the browser level keeps 3 cases, `kept: main screen NAME` in `record/levels.tsv`, for the 7 screens a case of the base reached; the done view, the Checks tab and the Criteria tab had no case on the base, and `breaks.md` names them as not guarded
 5. Each test level keeps at least one case, because a level with no case fails: the release level keeps its 2 tests.
-   - no test: every level keeps cases on the branch, `measures.md`: gates 8, unit 531, model 35, histories 18, contract 6, journeys 75, hooks 14, browser 7, release 2
+   - no test: every level keeps cases on the branch, `measures.md`: gates 8, unit 666, model 35, histories 18, contract 18, journeys 77, hooks 17, browser 7, release 2
 6. When two remaining tests catch the same break, one stays and the other goes with the reason "the same break as TEST".
    - no test: 15 lines of the record say "removed: the same break as TEST", each one whose kept test covers its inputs and its assertions, and `check_record.py` checks that each names a kept test; of two tests of one break, the one a landing runs stays (decision 22)
 7. For each topic that a remaining test guards, at least one deliberate break of the code under `src/` makes a remaining test fail, and the break is reverted, so the branch changes no file under `src/`. The pull request lists each break: the topic, the file and line broken, and the test that failed.
    1. A builder makes `src/lem/model/landing/bar.py` read a deleted test with no reason as green.
    2. A remaining test of the bar fails.
    3. The builder reverts the line, and the pull request lists the break under topic 1.
-   - no test: each break is reverted before a commit, so no test can hold it; `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/breaks.md` lists the 43 breaks, each with its topic, file and line, the kept tests that failed and the run's last line. The case is the break of `src/lem/model/landing/bar.py:97`, which fails `tests/unit/landing/test_bar.py::test_a_reason_the_review_did_not_find_is_named_as_none_given`
+   - no test: each break is reverted before a commit, so no test can hold it; `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/breaks.md` lists the 43 breaks, made at 54253d421, each with its topic, file and line, the kept tests that failed and the run's last line. The case is the break of `src/lem/model/landing/bar.py:100` (`Group.rejected`, which `reasons` reads), which fails `tests/unit/landing/test_bar.py::test_a_reason_the_review_did_not_find_is_named_as_none_given`
 8. A topic for which no deliberate break makes a remaining test fail is a defect of the cut: the lead puts back a test of that topic before the landing. A topic that had no test before the cut is named in the pull request as not guarded, with no new test.
    - no test: `breaks.md`, its second and third parts: each part no kept test catches, run on the base clean first (decision 14); the one base test that caught a break came back (decision 22), and the rest are named as not guarded
 9. Each removed test carries its lens reason under `## The bar` of the plan, so the review reads why it went; the pull request may be not green for these deletions, by the owner's word of 2026-12-11.
    - no test: `## The bar` of this plan has a line for each of the 172 files with a removed test and each of the 97 files deleted under `tests/`, 223 lines, which a script compared to the record and to the diff from 20d124433: 0 missing
 10. The pull request gives, for the base and the branch, the count of `def test_*` functions, the count of collected cases of each level, and the time of each level, each with the command that gave it, measured the same way on both, at a load below the load gate: the base has 1,667 functions.
-   - no test: `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/measures.md`, base and branch, by the same commands: 1,667 functions and 2,602 cases in 551.63 s on the base, 463 functions and 696 cases in 155.82 s on the branch
+   - no test: `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/measures.md`, both bases and the branch, by the same commands: 1,667 functions and 2,602 cases in 551.63 s on the first base 2c698fcc4, 1,813 functions and 2,787 cases in 849.09 s on the base 20d124433, 580 functions and 848 cases in 356.69 s on the branch at 6933162c8
 11. The branch adds a backlog item for the later read of `feature/new-suite-from-the-merged-list` by the same lens, to start after the suite's last part lands.
    - no test: the item is a file, `docs/backlog/the-tests-of-the-new-suite-read-by-the-lens-of-a-break-worth-catching.md`, which the branch's diff shows
 12. The landing level, `.venv/bin/python -I -B tests --level landing`, is green on the branch, the gates over `tests/` too: a helper module that only removed tests used goes with them, and one that a kept test imports stays.
-   - no test: the landing level itself, run by the lead on the branch through `lem fence -- '.venv/bin/python -I -B tests --level landing'`: "total: collected 684, passed 684, skipped 0, failed 0", the gates 8 of 8 among them
+   - no test: the landing level itself, run on the branch at 6933162c8 through `lem fence -- '.venv/bin/python -I -B tests --level landing'`: "total: collected 836, passed 836, skipped 0, failed 0", the gates 8 of 8 among them
 
 
 ## How it works
