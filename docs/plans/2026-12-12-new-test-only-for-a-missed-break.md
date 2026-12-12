@@ -217,3 +217,74 @@ must-fixes writes the new test with no second break, and its `- test:` line take
   under it comes after a release. The measurement of `task.md` ("Done when", its last bullet)
   waits for that task.
 - The time a copy's setup takes on another project than Lem.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.3-astra` at `high` (its pane's status line: "GPT 6.3 Astra high"),
+  the seat `codex/gpt-6.3-astra:high` from `origin/main@1d26d3571:.lem/settings.toml`; another
+  family than the defender's. It sat alone.
+- the defender: Claude Code, Opus 5.5 at high (its pane's status line: "Opus 5.5 high").
+
+Seven turns; the bound is 4 × 12 + 2 = 50. The say-back agreed with the criteria and the code,
+so there is no question 1.
+
+The list, as the reviewer gave it, and how each ended:
+
+2. **How a catch differs from a test that fails at the tip already** (decision 4). Repaired
+   (2d95b08bb): a catch passes at the tip before the break and fails after it. Design choice:
+   the reviewer held that the clean run makes two runs of NAME per line against "once per
+   `caught by NAME` line" (`directions.md`) and the load line of the criteria; the defender's
+   refutation (a `- test:` line runs twice too, `checks_red_run.py`, `Run.side`) did not close
+   it. The ladder takes it (decision 10).
+3. **Which code the fast track's builder breaks** (decision 3). Repaired (0b778d1b7): the break
+   comes after the change's commit. Design choice: the reviewer held that a new test written then
+   misses step 4's check of `small.md`, and that a first refusal of the check of the criteria on
+   the fast track has no repair builder (`stages/land-repair.md`, step 4); the defender's
+   refutation (`checks_red.failed`, small.md step 8) did not close it. The ladder takes it
+   (decision 11).
+4. **The break of a change that only deletes lines** (decision 4). Repaired (7561fa50d): the
+   deleted lines go back, with no run; an emptied block gets `pass`. Design choice, the same
+   decision as 2: restoring one deletion need not restore the base when another criterion
+   changed a caller, so the skipped run can miss a catch. The ladder takes it (decision 12).
+5. **How the fix of a rejected line gives a proof** (decision 8). Repaired (ff1e1c5c8,
+   d464c3038): a new test with no second break, whose `- test:` line takes the place of the
+   `caught by` line (`src/lem/model/criteria/read.py`, `refused`). Settled, at the cause; settled
+   by the two, not checked by the review.
+6. **Which patch and base a feature's end replays** (task 2). Repaired (e7e4af6a7): no replay at
+   the end; the part's review is the evidence. Design choice: O6a names "a later part", and a
+   later part can move the code so the earlier review proves nothing; the defender had no
+   refutation. The ladder takes it (decision 13).
+7. **How every writer of a test reaches the rule** (task 2). Repaired (95b9a0666): one line of
+   the break in `landing-findings.md`, step 1. Design choice, a layer over the project's own
+   tester (`skills/lem/harness/README.md`, `spawn-builder`): `landing-gap.md`, step 1, and
+   `landing-check.md`, "A criterion's test", write tests too and get no line; the defender had
+   no refutation. The ladder takes it (decision 14).
+8. **Which writes task 1 allows** (tasks 1 and 2). Repaired (317e586ae): the rule names the copy
+   and the patch as the one exception to "Work only in the worktree", and `review.md` names its
+   copy. Settled, at the cause; settled by the two, not checked by the review.
+9. **A new row in an old test** (decision 4). Repaired (3d67084da): NAME's file is unchanged by
+   the branch. Design choice, the same decision as 2: the file rule also rejects an unchanged
+   test when another criterion adds a case to its file, and can force a duplicate. The ladder
+   takes it (decision 15).
+10. **What authorizes COMMAND** (decision 1). Repaired (69be74dc4): the owner's pick authorizes
+    the run; COMMAND is relative to the root and runs from the copy. Settled, at the cause;
+    settled by the two, not checked by the review.
+11. **A test of `checks.serial` in the replay** (decision 5). Repaired (13e731193): `lem serial`
+    for such a test. Settled, at the cause; settled by the two, not checked by the review.
+12. **Which failure the example shows** (decision 4). Repaired (8cfa18ce7): the unpack of the
+    result counts as a catch. Design choice, the same decision as 2: O4a says "fails on an
+    assertion", and the unpack raises before the assertion. The ladder takes it (decision 16).
+13. **The refusal of a criterion with no line** (task 3). Repaired (9e656c582): the refusal names
+    the `caught by` path and keeps "or why no test can hold it". Settled, at the cause; settled
+    by the two, not checked by the review.
+
+Mechanisms the repairs added: the clean run before the break (2, on decision 4, at the cause);
+the file check of NAME (9, on decision 4, at the cause); the one line of the break in
+`landing-findings.md` (7, a layer over the project's own tester file, `skills/lem/harness/README.md`,
+`spawn-builder`). Raised after the first turn: none. Additions refused as unpriced: none.
+
+What changed in the plan: "After" steps 2, 3, 4 and 7, and "One failure" (2, 5, 11, 12); task 1
+(5, 8); task 2 (5, 6, 7, 8); task 3 (13); decisions 1 (10), 3 (3), 4 (2, 4, 9, 12), 5 (11), 6
+(6) and 8 (5).
