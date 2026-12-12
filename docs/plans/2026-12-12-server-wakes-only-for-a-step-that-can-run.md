@@ -80,7 +80,7 @@ The questions, as the reviewer numbered them:
 3. **Design choice** (087dbd262 kept). The repair stops every merge-duty wake while a refusal of the proposed tip is on record, except the recheck of an approval that stands. That is a layer over decision 1, and decision 1 cites Lem's decision 13. Positions:
    - Kept (the plan): today's test of `merge_wakes.reads` and `gaps`, so a refusal that `conflict.refused` wakes gets no second wake.
    - Other side (reviewer): narrow the test to a refusal that `conflict.refused` wakes (`conflict.answered_by_session`, with no approval that stands). With the plan's test, the following gets no wake from either duty: GitHub refuses the owner's merge for a rule, then his careful word comes, and the turn stops before `start`.
-   - The ladder's pick: see "The ladder's picks".
+   - The ladder's pick: the other side, decision 21 (see "The ladder's picks").
 4. **Settled** (2cfa2032b). `merge_bases.needs_base` takes each open task with a proposal, so a first proposal, or one whose read was lost, gets its base and its `merge-review` wake. At the cause. Settled by the two, not checked by the review.
 5. **Settled** (03c98e5fa). "At rest" is now judged for each task, so the task that holds the front gets the wake for its own read. Today's code never wakes it. At the cause. Settled by the two, not checked by the review.
 6. **Design choice** (6df134073 kept). The repair changed decision 3, at the cause: a merge agent whose dispatch has no read is a job. Positions:
@@ -117,7 +117,13 @@ What changed in the plan, by task:
 
 ### The ladder's picks
 
-Pending: the five design choices climb the ladder (`stages/plan.md`, step 5).
+The five design choices climbed the ladder (`stages/plan.md`, step 5). Level 0, the question gate, settled each one as `checkable`, and each pick is the reviewer's side. The picks are written into the tasks above (e6c38d595, bfbf9d174), and each is logged with `--by gate`. A gate decision keeps the pull request green.
+
+- Question 3, decision 21: no merge-duty wake only while the refusal on record is one that `conflict.refused` wakes (`conflict.answered_by_session`, with no approval that stands). Cite: criterion 4. With the old test, a refusal that no duty wakes got no wake at all.
+- Question 6, decision 25: a merge agent is at work while no *settled* read names its dispatch. Cite: criterion 2. A refused first reply names the dispatch, and the agent starts again on the same brief.
+- Question 8, decision 22: the job is any step that holds the task's step lock, and a red end counts only when `fixed.holding` holds it. Cite: criterion 6, `checks_watch.status` and `fixed.holding`.
+- Question 10, decision 23: the step and the actor come only from the basis whose tree is on record, never from a wake. A landing that prepares names the step that `phases.PREPARING` gives. Cite: criterion 8 and `due.due_of` in the gap case.
+- Question 11, decision 24: with no `Seen`, the answer makes no claim about this pull request. It gives the workspace's last look, and it says when the file is damaged. Cite: "Lem is a companion, not a gate" in `docs/rulings/rulings.md`, and the code of `forge_look.written`, `forge_open.watched` and `forge.read`.
 
 ## Decisions of the plan
 
