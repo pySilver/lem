@@ -5,7 +5,7 @@ added: 2026-12-11
 ---
 # The tests of the new suite read by the lens of a break worth catching
 
-The task tests-cut-to-breaks-worth-catching reads each test function on `main` at 2d18132a2, 1,873
+The task tests-cut-to-breaks-worth-catching reads each test function on `main` at 788fb5050, 1,892
 of them by the AST count of `def test_*`, and keeps one only when it catches a break of a topic of
 `flow.topics`, reads a record of the release before (the two-release rule), or is a guard that
 `docs/rulings/history.md` names; every other test goes

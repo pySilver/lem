@@ -196,38 +196,6 @@ def test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed
     assert "--plugin-dir" not in words
 
 
-def build_of_main(home: Path, commit: str) -> Path:
-    """Lem's home folder `home` on a Mac that runs `main`, its link `current` at the whole build
-    of `commit`; the link."""
-    build = home / "main" / "builds" / commit
-    build.mkdir(parents=True, exist_ok=True)
-    (build / "built").write_text(f"{commit}\n")
-    (home / "runs").write_text("main\n")
-    link = home / "main" / "current"
-    link.unlink(missing_ok=True)
-    link.symlink_to(build)
-    return link
-
-
-def test_on_a_mac_that_runs_main_each_new_session_loads_the_build_current_names_now(
-    tmp_path: Path,
-) -> None:
-    """Criterion 3: a new task session loads the link `current`, also where the project loads
-    the installed `lem@lem`, and its line names the build's commit. Criterion 4, step 4: after
-    the next merge moves `current`, the next session of an open task loads the new build."""
-    brief = tmp_path / ".lem" / "state" / "tasks" / "gift-note" / "session.md"
-    home = brief.parent / "home"
-    user = claude_files(tmp_path, {"scope": "user"})
-    for commit in ("abc1234" * 5 + "abcde", "def5678" * 5 + "defab"):
-        link = build_of_main(home, commit)
-        words = launch_line(brief, Seat(agent="claude"), tmp_path / "lem-data", user)
-        plugin = (
-            words[words.index("--plugin-dir") + 1] if "--plugin-dir" in words else None
-        )
-        assert plugin == str(link), commit
-        assert f"LEM_PLUGIN_COMMIT={commit}" in words, commit
-
-
 # ---- the signs of one transcript ----
 
 

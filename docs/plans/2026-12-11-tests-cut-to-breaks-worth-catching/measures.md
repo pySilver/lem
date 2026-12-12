@@ -6,10 +6,10 @@ branch, by the same commands.
 
 Its first base, 2c698fcc4, is the one criterion 10 names ("the base has 1,667 functions"); the
 branch was rebased onto 20d124433 (Lem 0.4.29), which holds 1,813 functions, then onto 1d26d3571,
-297610555, d213bc014 (Lem 0.4.30) and 86534c506, and last onto 2d18132a2, the base it merges
-onto, which holds 1,873 functions and which the record reads (criterion 1). The first two are
-measured by the same commands, and so is the branch (decision 27); of 2d18132a2 only the
-functions are counted, with no run of its levels (decisions 28 to 32).
+297610555, d213bc014 (Lem 0.4.30), 86534c506 and 2d18132a2, and last onto 788fb5050, the base it
+merges onto, which holds 1,892 functions and which the record reads (criterion 1). The first two
+are measured by the same commands, and so is the branch (decision 27); of 788fb5050 only the
+functions are counted, with no run of its levels (decisions 28 to 33).
 
 ## The commands
 
@@ -83,12 +83,12 @@ of functions read that clone's `tests/` with `inventory.py list FOLDER`; it is t
 All nine levels: 2,787 collected cases and 849.09 s of `real`, the sums of the table. Without
 `release`: 2,785 cases.
 
-## The base the branch merges onto, 2d18132a2
+## The base the branch merges onto, 788fb5050
 
 Counted on 2026-12-12 with `inventory.py list FOLDER` on a copy of its `tests/` (`git archive
-2d18132a2 tests`); it is the count of `inventory.tsv`. Its levels did not run (decisions 31 and 32).
+788fb5050 tests`); it is the count of `inventory.tsv`. Its levels did not run (decisions 31 to 33).
 
-**Test functions: 1,873.**
+**Test functions: 1,892.**
 
 ## The branch
 
@@ -115,8 +115,8 @@ All nine levels: 923 collected cases and 296.94 s of `real`, the sums of the tab
 `release`: 921 cases.
 
 After this measure the branch was rebased onto 86534c506 (decision 31), then onto 2d18132a2
-(decision 32), with no new run of its levels: its tip holds 634 functions, the 634 lines `kept`
-of the record.
+(decision 32), then onto 788fb5050 (decision 33), with no new run of its levels: its tip holds 644
+functions, the 644 lines `kept` of the record.
 
 The fence starts a run when the load of the last minute is below the gate of 40, and each level of
 the branch started so (13.41 to 35.42). Other tasks of the machine ran their own tests, and the
@@ -138,5 +138,5 @@ branch's times are slower for it by an amount these runs do not tell. The bases 
 | release | 2 | 2 | 2 | 0.74 | 0.69 | 0.66 |
 | all nine | 2,602 | 2,787 | 923 | 551.63 | 849.09 | 296.94 |
 
-Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,873 on 2d18132a2, 626 on the branch at
-139fd938e, 634 on its tip after the rebase onto 2d18132a2.
+Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,892 on 788fb5050, 626 on the branch at
+139fd938e, 644 on its tip after the rebase onto 788fb5050.

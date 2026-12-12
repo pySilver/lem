@@ -257,7 +257,7 @@ tests/journeys/test_server.py::test_the_door_lets_the_owner_in_publishes_its_ent
 tests/journeys/test_server.py::test_the_list_of_workspaces_changes_by_hand_and_lists_its_counts	removed: a detail of the board's server and door, no topic
 tests/journeys/test_server_slice.py::test_a_home_of_lem_0_3_with_nothing_serving_is_refused_and_kept_as_it_is	kept: topic 4, a home of another Lem is refused and kept as it is
 tests/journeys/test_server_slice.py::test_a_server_of_the_release_before_keeps_its_port_and_every_file_of_its_home	kept: two-release rule, a record in the form the release before writes
-tests/journeys/test_server_slice.py::test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when_higher	kept: topic 6, A newer install replaces Lem's server at once, with no note of its own (only a higher install replaces it, and one server stays)
+tests/journeys/test_server_slice.py::test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when_higher	kept: topic 6, A newer install replaces Lem's server, and on a Mac with a switch the install the switch names replaces it, once the server's merges end, with no note of its own (with no switch only a higher install replaces it, and one server stays)
 tests/journeys/test_server_slice.py::test_serve_restart_starts_a_new_server_at_the_same_address_and_one_where_none_runs	removed: a detail of the server's commands, no topic
 tests/journeys/test_server_slice.py::test_serve_run_serves_the_kanban_and_its_stream_and_stops_clean	removed: a detail of the server's commands, no topic
 tests/journeys/test_server_slice.py::test_the_owners_ports_are_refused_before_anything_runs	removed: a detail of the server's commands, no topic
