@@ -66,8 +66,9 @@ waits for him as `stages/land-owner.md` says: "Waits for you" shows "Read the me
   with no conflict before the gap round starts, the read that names the gap stays in force on the
   new base: no merge agent reads the tip again. While the gap's builder works, the board's server
   sends no wake for it; with no builder at work and no turn of yours that runs, it wakes you once
-  for that tip and that base, and `lem land next SLUG --record` names `lem land gap SLUG` again
-  (`prompts/session.md`, "A wake-up").
+  for that tip and that base. `lem land next SLUG --record` then says that the base moved since
+  the read, and `lem land next SLUG`, which reads the base as it is now, names `lem land gap SLUG`
+  again (`prompts/session.md`, "A wake-up").
 
 On a moved base, a second answer of that brief that cannot be recorded is recorded as
 `another round`, with that reason as its `why`: the checks decide, and the owner is not asked.
