@@ -92,13 +92,13 @@ def failed(duty: Duty, key: Key, state: str, error: Refusal | Fault) -> None:
         f"{number} {state}: {why}; the board tries it again in a few minutes"
     )
     duty.kept.ended(key, duty.now, ran=False)
-    if released(duty, slug):
+    if held_for_release(duty, slug):
         duty.kept.problems.pop(problem_key(key), None)
         return
     duty.show(problem_key(key), line)
 
 
-def released(duty: Duty, slug: str) -> bool:
+def held_for_release(duty: Duty, slug: str) -> bool:
     """Whether the hold of a release keeps the task; not for a record that does not read."""
     try:
         record = tasks.read(duty.state, slug)

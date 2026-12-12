@@ -67,9 +67,9 @@ def blocked(hold: Blocked) -> str:
             "The review stopped it after rounds that kept leaving a must-fix: it waits for "
             "your answer"
         )
-    released = release_wait.waited(hold)
-    if released is not None:
-        return f"It waits for a release of Lem after {released}"
+    version = release_wait.waited(hold)
+    if version is not None:
+        return f"It waits for a release of Lem after {version}"
     if hold.why.startswith(f"{waits_for.STEP} "):
         return "It waits for your step"
     return "Its session stopped: it waits for your word"
