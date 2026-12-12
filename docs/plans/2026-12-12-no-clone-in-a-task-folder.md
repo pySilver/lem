@@ -133,7 +133,10 @@ flowchart TD
      release, only while this pane still carries the task: for the head `["probe", "remove"]`,
      `refusal` in `src/lem/__main__.py` reads `guarded.seen` for the task and the pane first, and a
      pane that handed the task over (`carried_by`) or a task whose cleanup ran (`done`) gets the
-     refusal with GONE or DONE, as for any other command; otherwise the command answers. A replaced
+     refusal with GONE or DONE, as for any other command; and when `seen` is None (the task's
+     files do not read) it gets the guard's refusal too, fail closed (decision 13, the ladder's
+     gate on question 8: `version_guard.fix` refuses on a None today). Only a `seen` that shows
+     this pane still carries the task lets the command answer. A replaced
      pane so never removes the probe of the pane that took the task over (question 8 of the
      talk). The read of the task's files stays on the guard's path, for this one head. The
      steps of its refusal (`STEPS`) say, before the run of `lem session next SLUG --update`: "Run
@@ -192,13 +195,18 @@ flowchart TD
      scratch file of it", which the tester's and the writer's briefs take with the lines of step 2.
      A project's own builder (`harness/claude-code.md`, "spawn-builder") reads the brief and not
      Lem's agent file (question 10 of the talk).
-   - `skills/lem/prompts/small.md` and `skills/lem/prompts/scout.md`, when either tells its agent
-     where scratch or a copy goes; else no change.
+   - The same line in the two other briefs that start a builder (decision 14, the ladder's gate on
+     question 10, by criterion 6): `skills/lem/prompts/small.md`, the fast track's builder's
+     brief, and the brief of each builder of the landing in `skills/lem/stages/land.md` (line 534,
+     "The brief for each builder of this stage is these lines and nothing more"), which a builder
+     that repairs a failed check takes.
+   - `skills/lem/prompts/scout.md`, when it tells its agent where scratch or a copy goes; else no
+     change.
    - Each text keeps its voice and stays inside its soft word limit in
      `tests/unit/texts/word_limits.toml` (twice its line at most).
    - Files: `skills/lem/prompts/session.md`, `skills/lem/prompts/investigator.md`,
-     `skills/lem/stages/build.md`, `agents/lem-builder.md`, `agents/lem-tester.md`, `agents/lem-writer.md`, and maybe
-     `skills/lem/prompts/small.md` and `skills/lem/prompts/scout.md`.
+     `skills/lem/stages/build.md`, `skills/lem/stages/land.md`, `skills/lem/prompts/small.md`, `agents/lem-builder.md`, `agents/lem-tester.md`, `agents/lem-writer.md`, and maybe
+     `skills/lem/prompts/scout.md`.
 4. **Documentation**: `docs/settings.md`, line 367, says that `.lem/worktrees/` holds "the
    worktrees of the tasks"; it also holds a task's probes, `SLUG.probe-N`, which `lem probe
    remove` and the task's cleanup remove. The writer reads `docs/update.md`, lines 118 and 141
@@ -351,3 +359,15 @@ What changed in the plan:
 
 Agreement carries no authority: the review before the pull request reads each settled position as
 a claim.
+
+The ladder on the design choices (`stages/plan.md`, step 5), each logged in `lem decisions list
+no-clone-in-a-task-folder`:
+
+- question 5: the gate, `cheap`: A, the plan as the talk left it (decision 11);
+- question 6: the gate, `checkable` by `stages/land.md`, step 9: A, the plan as the talk left it
+  (decision 12);
+- question 8: the gate, `checkable` by `guarded.py` and `version_guard.fix`: B, a `seen` of None
+  refuses, fail closed; written into task 2 (decision 13);
+- question 10: the gate, `checkable` by criterion 6: B, the line in each of the three briefs;
+  written into task 3 (decision 14);
+- question 7: the gate, `held`; it goes on to the personas.
