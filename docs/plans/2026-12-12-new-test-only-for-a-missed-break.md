@@ -12,18 +12,25 @@ Size: full, because the tester's rules, the fast track's rules, the review and a
    1. Criterion 2 of a task changes the rule "a criterion the build changed makes the request not green".
    2. The tester deletes the changed lines in a throwaway copy of the branch and runs the tests in the copy.
    3. `git status` in the task's worktree shows no change of the tester's.
+   - no test: a text for agents (rule 2 of "The rules of a test" in `agents/lem-tester.md`, "The break first", the copy and its removal; the tester's brief in `skills/lem/stages/build.md`) that reaches the topic "A criterion's test is taken as its proof when it is not"; no test can hold a text for agents, its test is a real task (`AGENTS.md`, "Checks")
 2. When a test that is on the base fails on the break, the criterion gets no new test: it says `- no test: caught by NAME`, and the tester keeps the break as a patch file in the task directory.
    1. The test `test_a_criterion_the_build_changed_is_not_green_with_its_reason` in `tests/unit/landing/test_green.py`, on `main` before the task, fails on the break of criterion 2.
    2. Criterion 2 says `- no test: caught by test_a_criterion_the_build_changed_is_not_green_with_its_reason`, and the patch of the break is kept.
    3. The task adds no test for criterion 2.
+   - no test: a text for agents (`agents/lem-tester.md`, rule 2, "A catch", "With a catch" and the patch `TASK_DIR/breaks/criterion-N.patch`) that reaches the topic "A criterion's test is taken as its proof when it is not", since a `caught by` line stands in for a criterion's proof; no test can hold a text for agents, its test is a real task (`AGENTS.md`, "Checks")
 3. When no test fails on the break, the tester writes a new test for the criterion, as today.
+   - no test: a text for agents (`agents/lem-tester.md`, rule 2, "With no catch") that reaches the topic "A criterion's test is taken as its proof when it is not"; no test can hold a text for agents, its test is a real task (`AGENTS.md`, "Checks")
 4. The review applies each kept patch to a throwaway copy of the branch and runs NAME. The line stands as the criterion's proof only when NAME is on the base and fails on the break; else it is a must-fix.
    1. The review applies the patch of criterion 2 and runs that test.
    2. The test passes on the break.
    3. The review writes a must-fix: criterion 2 has no proof, and the tester writes a new test for it.
+   - no test: a text for agents (`skills/lem/prompts/review.md`, step 7's replay and step 5's must-fix; `skills/lem/prompts/feature-review.md`, step 4; `skills/lem/prompts/landing-findings.md`, step 1) that reaches the topics "A criterion's test is taken as its proof when it is not" and "A pull request says green when it should not"; no test can hold a text for agents, its test is a real task (`AGENTS.md`, "Checks")
 5. A plan task marked tests first keeps a new test for each criterion that reaches a topic, as today: the tester writes it before any code of the task exists, so it breaks nothing.
+   - no test: a text for agents (`agents/lem-tester.md`, rule 2, "No break" for a plan task "tests first") that reaches the topic "A criterion's test is taken as its proof when it is not"; no test can hold a text for agents, its test is a real task (`AGENTS.md`, "Checks")
 6. The fast track's builder takes the same break first, through its own rules (`prompts/small.md`): a small fix that reaches a topic and whose break a test on the base catches says `- no test: caught by NAME` and adds no test.
+   - no test: a text for agents (`skills/lem/prompts/small.md`, step 3, the break's one line) that reaches the topic "A criterion's test is taken as its proof when it is not"; no test can hold a text for agents, its test is a real task (`AGENTS.md`, "Checks")
 7. The owner's ruling "A test only for a break worth catching" in `docs/rulings/rulings.md` says the narrower rule: a new test only for a break that no test on the base catches.
+   - no test: the words of the owner's ruling "A test only for a break worth catching" in `docs/rulings/rulings.md`, which reach the topic "A change bends a ruling of the owner"; no test may check a ruling's words (rule 5 of "The rules of a test"), `tests/unit/guides/test_rulings.py` already holds the bullet's form, and the owner's pick of 2026-12-12 (`directions.md`) is what he reads at the pull request
 
 ## How it works
 
