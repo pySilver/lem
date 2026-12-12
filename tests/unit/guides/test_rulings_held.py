@@ -34,7 +34,17 @@ def test_the_command_keeps_the_name_lem() -> None:
     assert project["project"]["scripts"]["lem"] == "lem.launch:lem"
 
 
-def test_claude_code_and_agterm_first_and_codex_for_reviews() -> None:
+def test_each_seat_runs_on_its_own_agent_and_agterm_and_claude_code_stay_the_default() -> (
+    None
+):
+    rulings = flat("docs/rulings/rulings.md")
+    head = (
+        "Each seat of a task can run on its own agent and model, and agterm and Claude"
+    )
+    assert f"- **{head} Code stay the default.**" in rulings
+    assert '"Yes, but agterm stays the default"' in bullet(
+        "docs/rulings/rulings.md", head
+    )
     harness = {path.name for path in (SKILLS / "lem/harness").iterdir()}
     assert harness == {
         "README.md",
