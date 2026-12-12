@@ -31,6 +31,8 @@ if TYPE_CHECKING:
 SHORT = 9
 # The backlog's one place in a repository (`land.backlog_of` on `main`).
 BACKLOG = "docs/backlog"
+# The refusal of a red run whose tests the base broke, and not the polish pass.
+BASE_BROKE = "base-broke"
 
 
 def small(record: Record) -> Refusal | None:
@@ -52,14 +54,14 @@ def frozen(
     record: Record, *, start: str | None = None, tip: str | None = None
 ) -> tuple[str, ...]:
     """What the pass may not change: each file that holds a criterion's test, and the plan.
-    A test Lem named as broken by the base leaves out the files its entry keeps; given the
-    plan's texts at the pass's start and at the tip, a plan whose one change is files added to
-    the line of a named test is left out too, with each added file that was no file of a
-    criterion's test at the start (`polish_plan.opened`)."""
+    A test Lem named as broken by the base during this pass (`current`) leaves out the files
+    its entry keeps; given the plan's texts at the pass's start and at the tip, a plan whose
+    one change is files added to the line of a named test is left out too, with each added
+    file that was no file of a criterion's test at the start (`polish_plan.opened`)."""
     plan = record.task.plan
     added = plan_opened(record, start, tip)
-    named = (record.landing or Landing()).base_broken
-    opened = {name for entry in named for name in entry.files}.union(added or ())
+    opened = {name for entry in current(record) for name in entry.files}
+    opened.update(added or ())
     kept = tuple(sorted(contract_of(record) - opened))
     if plan is None or added is not None:
         return kept
@@ -74,8 +76,22 @@ def plan_opened(
     plan = record.task.plan
     if plan is None or start is None or tip is None:
         return None
-    named = (record.landing or Landing()).base_broken
-    return polish_plan.opened(start, tip, named, plan.path)
+    return polish_plan.opened(start, tip, current(record), plan.path)
+
+
+def current(record: Record) -> tuple[BaseBroken, ...]:
+    """The tests Lem named as broken by the base during the polish pass on record: each entry
+    named at its start or later (`Polished.at`, which keeps the pass's start until `--done`
+    keeps it done, and which a rebase during the pass leaves as it is). A test named in an
+    earlier pass of the landing, green since its repair, is frozen again (decision 16 of the
+    task base-broken-criteria-tests-get-repaired). The clock keeps whole seconds: an entry
+    named in the second the pass started counts as named during it, since the steps that name
+    one and start a pass are two calls of `lem`, and no pass starts while a step names one."""
+    landing = record.landing or Landing()
+    polished = landing.polished
+    if polished is None:
+        return ()
+    return tuple(entry for entry in landing.base_broken if entry.at >= polished.at)
 
 
 def contract_of(record: Record) -> set[str]:
@@ -217,7 +233,7 @@ def base_broke(named: Sequence[BaseBroken]) -> Refusal:
     too: the base broke them, and not the polish pass."""
     listed = "; ".join(broke_line(one) for one in named)
     return Refusal(
-        "base-broke",
+        BASE_BROKE,
         "the base broke these tests of the criteria, and not the polish pass: each fails on "
         f"the branch and at the commit it ran at again too: {listed}",
         "the landing's repair builder repairs only these tests, so that each tests its "

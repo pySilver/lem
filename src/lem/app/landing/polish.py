@@ -8,9 +8,11 @@ the plan, the report and the defects outside the task it names, the backlog, the
 started from, and what the pass may not change. `--done`, after the builder, checks what it
 committed: a worktree with changes nobody committed, a branch that no longer holds the start, a
 change of a criterion's test or of the plan, and tests of the criteria that no longer pass on
-the branch and fail on the base are each refused. Then it keeps the pass, with its run of the
-criteria's tests, which `checks` takes while that run's five inputs stay the same. A feature
-takes no pass: each of its parts had its own.
+the branch and fail on the base are each refused; a test that fails at the pass's start too is
+the base's, named on the landing's record and refused `base-broke`, and its repair is no change
+of the contract (`polish_done.py`). Then it keeps the pass, with its run of the criteria's
+tests, which `checks` takes while that run's five inputs stay the same. A feature takes no
+pass: each of its parts had its own.
 """
 
 import copy

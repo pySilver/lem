@@ -4,7 +4,9 @@ and the five inputs a run depends on (`criteria.cmd_red`, `cmd_inputs` and `inpu
 A run that does not hold is written to the record and returned; a run that may not start, or
 that was cut off, is refused, and what it started is ended and its worktrees removed first
 (`checks_red_places.py`, `checks_red_run.py`). The settings are the main checkout's, so that a
-branch cannot change what it is judged by.
+branch cannot change what it is judged by. A test of a red run that fails on the branch may run
+again at a commit before the tip (`again`), which tells a test the base broke from one the
+polish pass or the change broke (`checks_again.py`); that run writes nothing of the record.
 
 A git of the run that fails (`checks_red_run.GitFailed`) holds the task for the owner's step,
 with its status kept, before the refusal goes on (`waits_for.stepped`, the owner's O1a and O10a):
@@ -26,7 +28,7 @@ from lem.app.landing import (
 from lem.app.tasks import bases, where
 from lem.kernel import clock, errors, files
 from lem.model.landing import checks, checks_red, waits_for
-from lem.records.red import Failed, Inputs, Red
+from lem.records.red import Failed, Inputs, Red, RedTest
 from lem.settings.load import team_of
 from lem.store import places, tasks
 
@@ -41,6 +43,10 @@ if TYPE_CHECKING:
 CODE = "criteria"
 # The owner's step after a git of the run failed.
 GIT_STEP = "read git's words, put the repository right, then say go on"
+type Tests = tuple[RedTest, ...]
+# The folder of the task where a run of red tests again at another commit keeps what they
+# printed, apart from the files of the run at the tip.
+AGAIN = "again"
 
 
 def worktree_of(workspace: places.Workspace, record: Record) -> Path:
@@ -62,12 +68,14 @@ def worktree_of(workspace: places.Workspace, record: Record) -> Path:
     return worktree
 
 
-def inputs(workspace: places.Workspace, record: Record) -> Inputs:
-    """The five inputs a run depends on, as they stand now: the tip, the base commit, the plan
-    file, and the main checkout's `checks.setup` and `checks.serial`."""
+def inputs(
+    workspace: places.Workspace, record: Record, at: str | None = None
+) -> Inputs:
+    """The five inputs a run depends on, as they stand now: the tip (or the commit `at`), the
+    base commit, the plan file, and the main checkout's `checks.setup` and `checks.serial`."""
     worktree = worktree_of(workspace, record)
     team = team_of(workspace.checkout)
-    tip = checks_git.text(worktree, "rev-parse", "HEAD").strip()
+    tip = at or checks_git.text(worktree, "rev-parse", "HEAD").strip()
     base = bases.bound(workspace, record)
     plan = record.task.plan
     return Inputs(
@@ -212,13 +220,57 @@ def held(
     state, now = workspace.state, clock.now()
     change = partial(waits_for.stepped, why=failure.why, fix=GIT_STEP, now=now)
     written = tasks.update(state, slug, change, tasks.read(state, slug).revision)
-    return again(failure, waits_for.step_of(written.task))
+    return refusal_of(failure, waits_for.step_of(written.task))
 
 
-def again(
+def refusal_of(
     failure: checks_red_run.GitFailed, hold: Blocked | None
 ) -> checks_red_run.GitFailed:
     """The refusal of a git of the run that failed, with the fix of the task's hold of the
     owner's step `hold`, or its own with none."""
     fix = failure.fix if hold is None else hold.fix
     return checks_red_run.GitFailed(failure.code, failure.why, fix)
+
+
+def again(
+    workspace: places.Workspace, record: Record, tests: Tests, reference: str
+) -> Tests:
+    """Run `tests` again on the branch at the commit `reference`, against the base of that
+    commit, in a fresh worktree as a run makes it, with `checks.setup` first, and give each
+    with its exit there as `on_branch` and no other outcome. Only the branch side runs: what
+    names a test as broken by the base is its exit at `reference`. It writes nothing of the
+    record, so that the run at the tip stays the newest run and the evidence of the review;
+    what a test printed when it failed there, and a command of `checks.setup` that failed,
+    are kept under `again/` of the task's folder, never in a file the run at the tip keeps
+    (`checks_red_words.kept_files`)."""
+    run = again_run(workspace, record, tests, reference)
+    with checks_red_places.ready(workspace, record.task.slug) as both:
+        side = run.side(checks_red_run.BRANCH, both[0], [])
+    return tuple(
+        RedTest(
+            criterion=test.criterion,
+            command=test.command,
+            files=test.files,
+            on_branch=code,
+        )
+        for test, code in zip(tests, side.codes, strict=True)
+    )
+
+
+def again_run(
+    workspace: places.Workspace, record: Record, tests: Tests, reference: str
+) -> checks_red_run.Run:
+    """What the run of `tests` again at `reference` needs: its inputs at that commit, and the
+    files under `again/` of the task's folder that keep what a test printed when it failed."""
+    folder = places.task_folder(workspace.state, record.task.slug) / AGAIN
+    return checks_red_run.Run(
+        checkout=workspace.checkout,
+        folder=folder,
+        found=inputs(workspace, record, reference),
+        tests=tests,
+        without=(),
+        digest="",
+        laid=(),
+        changed=(),
+        kept=checks_red_words.kept_files(folder, reference, tests),
+    )

@@ -5,7 +5,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import merge_approval_given
+from lem.model.landing import merge_approval_given, polish
 from lem.model.landing.world import Due
 from lem.model.task import red_base
 from lem.records.holds import Blocked
@@ -26,15 +26,26 @@ def waiting(task: Task) -> Blocked | None:
 
 
 def allowed(record: Record) -> bool:
-    """Only a failed run in an ordinary landing takes this hold."""
+    """Only a failed run in an ordinary landing takes this hold, or a polish pass that is not
+    done and whose `--done` named a test the base broke (`polish.current`), which comes before
+    any run of the checks of the round: two builders could not repair that test either."""
     landing = record.landing
     if landing is None or merge_approval_given.given(landing) is not None:
         return False
+    if record.task.status != "landing" or record.task.hold is not None:
+        return False
+    checked = landing.checked
+    failed = checked is not None and checked.outcome in {"red", "refused"}
+    return failed or broke_in_pass(record)
+
+
+def broke_in_pass(record: Record) -> bool:
+    """Whether the polish pass on record is not done and its `--done` named a test the base
+    broke, whose repair the landing's repair builder makes before the pass ends."""
+    landing = record.landing
+    polished = landing.polished if landing else None
     return (
-        record.task.status == "landing"
-        and record.task.hold is None
-        and landing.checked is not None
-        and landing.checked.outcome in {"red", "refused"}
+        polished is not None and polished.after is None and bool(polish.current(record))
     )
 
 

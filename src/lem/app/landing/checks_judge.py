@@ -15,13 +15,14 @@ from typing import TYPE_CHECKING
 
 from lem.app.landing import (
     changes,
+    checks_again,
     checks_criteria,
     checks_git,
     checks_plan,
     checks_ready,
 )
 from lem.kernel import clock
-from lem.model.landing import checks, checks_ended, checks_red
+from lem.model.landing import checks, checks_ended
 from lem.records.journal.criteria import CriteriaRun
 from lem.records.landing.checks import ChangeSize, CriterionCheck
 
@@ -113,8 +114,11 @@ def criteria_of(found: Red | None, taken: str | None) -> tuple[CriterionCheck, .
     )
 
 
-def criteria_refusal(found: Red | None) -> Refusal | None:
-    """The run of the criteria that does not hold, in the words its check gives."""
+def criteria_refusal(context: frame.Context, found: Red | None) -> Refusal | None:
+    """The run of the criteria that does not hold, in the words its check gives; after a
+    polish pass and a rebase onto a new base, or a pass with no commit, a run whose red tests
+    fail at the pass's end too refuses `base-broke`, with those tests on the landing's record
+    (`checks_again.in_checks`)."""
     if found is None:
         return None
-    return checks_red.failed(found)
+    return checks_again.in_checks(context, found)
