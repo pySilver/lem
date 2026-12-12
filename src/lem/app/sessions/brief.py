@@ -2,8 +2,11 @@
 
 Its first line names `prompts/session.md` by its place under the root that `lem version` prints,
 never by the folder of the Lem that wrote it: the plugin's folder changes with each update, and
-a session reads the texts of the Lem whose `lem` it runs. The lines after it are the facts the
-session starts from; `phase:` is also what the PreCompact hook reads (`hooks/precompact.py`).
+a session reads the texts of the Lem whose `lem` it runs. A session that Lem launched with the
+standing texts in its system prompt (`harness/claude-code/system-prompt.md`) takes that copy
+instead, and its header checks that copy against `lem version`. The lines after it are the
+facts the session starts from; `phase:` is also what the PreCompact hook reads
+(`hooks/precompact.py`).
 `read first:` names the record and the handoff for a session that a hand-over opened, so that
 its first text says where the task stands. `feature:` says that the task is a part of a feature,
 or a feature in parts with its parts, so that the session reads the feature's stage
@@ -33,9 +36,10 @@ HANDED = frozenset(("handoff", "update"))
 # The stage a session reads when the task's record does not read.
 RECORD_STAGE = "`skills/lem/stages/record.md`"
 FIRST = (
-    "Read `skills/lem/prompts/session.md` in the folder that `lem version` prints as `root`, "
-    "and follow it; when `lem version` fails, stop and say that `lem` is not on the PATH, "
-    "with `lem doctor` as the check."
+    "Follow `skills/lem/prompts/session.md`: when your system prompt holds it below the "
+    "header `# Lem's standing texts`, that copy is the read; otherwise read it in the folder "
+    "that `lem version` prints as `root`. When `lem version` fails, stop and say that `lem` "
+    "is not on the PATH, with `lem doctor` as the check."
 )
 
 

@@ -7,7 +7,7 @@ directory; whether you stop after the plan is the task's record (`stages/plan.md
 `SKILL_DIR` is the directory above this file's.
 
 1. **Read `SKILL_DIR/SKILL.md`** for what holds in every stage, and the file in
-   `SKILL_DIR/harness/` named after the agent you run in, when this session has not read them yet.
+   `SKILL_DIR/harness/` named after the agent you run in, when they are not in your system prompt.
 2. **Read where the task stands**: `lem --repo WORKTREE task show SLUG`
    for its status, then `task.md` in the task directory, with `directions.md`, `brainstorm.md`,
    `scout.md` and `investigation.md` when it has them: what the owner named in his interview, which

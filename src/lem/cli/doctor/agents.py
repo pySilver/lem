@@ -10,7 +10,7 @@ from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.adapters import claude_installs
+from lem.adapters import claude_installs, claude_launch
 from lem.adapters.claude_checkouts import roots
 from lem.cli.doctor import tool_words
 from lem.cli.doctor.row import REQUIRED, Row
@@ -168,8 +168,23 @@ def agent_row(look: Look, found: tuple[Path, ...], agent: Agent) -> Row:
     )
 
 
+def claude_dated(look: Look, row: Row) -> Row:
+    """`row` of a Claude Code found, failed when its release is older than the first that takes
+    the flags of a task's launch line, or names none, with the update line as its fix. It names
+    no cask, so the report's `brew install --cask` line leaves it out: the update line covers
+    the cask and the native install alike, where that line would put a second Claude Code
+    beside a native one."""
+    refused = claude_launch.floor_refusal(look.environ)
+    if refused is None:
+        return row
+    return msgspec.structs.replace(
+        row, found=False, detail=refused.why, without_it=refused.fix, cask=None
+    )
+
+
 def claude_rows(look: Look) -> tuple[Row, ...]:
-    """Claude Code, and Lem's builder, tester, writer and persona agent in it."""
+    """Claude Code, whether it takes the flags of a task's launch line, and Lem's builder,
+    tester, writer and persona agent in it."""
     row = tool_row(look, tool_words.CLAUDE)
     if not row.found:
         return (row,)
@@ -177,4 +192,4 @@ def claude_rows(look: Look) -> tuple[Row, ...]:
     rows = (
         agent_row(look, found, agent) for agent in (BUILDER, TESTER, WRITER, PERSONA)
     )
-    return (row, *rows)
+    return (claude_dated(look, row), *rows)
