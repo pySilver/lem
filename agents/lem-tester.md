@@ -127,10 +127,12 @@ and a builder of the landing that writes a test read them here, by this part's n
      must-fix. *With no catch*, delete the patch and write a new test by the rules below.
    - *No break*, and a new test as before it, for a criterion of a plan task "tests first" (its
      test comes before its code, so there is nothing to break), for a fix's test of its bug (rule
-     10: the base has the bug, and its tests pass with it), for a criterion whose proof is a real
-     task (it has no test), for a change that only deletes lines (its break would put back lines
-     that each test on the base passed with), and for the fix of a must-fix on a `caught by` line:
-     its new test's `- test:` line takes the place of that line, and its patch file goes.
+     10: the base has the bug, and its tests pass with it), for the test of the input that a
+     review's must-fix names (no test caught that input, so it is a break no test catches), for a
+     criterion whose proof is a real task (it has no test), for a change that only deletes lines
+     (its break would put back lines that each test on the base passed with), and for the fix of
+     a must-fix on a `caught by` line: its new test's `- test:` line takes the place of that line,
+     and its patch file goes.
 3. **The cheapest level that can show the failure.** A unit case (a call of a function with its
    facts, and a check of its result) comes before a contract case (one real tool, such as git or a
    database, in a throwaway place), and a contract case before a journey (a whole flow through the

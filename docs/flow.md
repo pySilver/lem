@@ -216,7 +216,8 @@ In the first round, each other finding is a must-fix only when one of these is t
   cards at the width of a phone;
 - a test got less strict, and its reason does not hold;
 - the test of a criterion does not prove its criterion;
-- a criterion has no test, but its change can affect a topic or your compatibility rule;
+- a criterion has no test and no `caught by NAME` line, but its change can affect a topic or your
+  compatibility rule;
 - a criterion has the line `- no test: caught by NAME`, but NAME does not fail on the patch. The
   criterion then gets a new test;
 - a criterion about what a person sees has no test and no pictures, and no `No picture:` line
