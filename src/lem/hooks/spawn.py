@@ -1,7 +1,10 @@
 """A short call of a program, started by the system's `posix_spawn` and not by a copy of the
-calling process: `git` and `agtermctl`, of which the board's server made 10,541 in an hour with
-40 timed cases (7,469 `agtermctl`, 3,072 `git`: the kit of task lighter-board-server, window
-after-hour-2, 2026-12-12).
+calling process. It serves the short reads alone: every `agtermctl` call (`agterm_process.py`),
+the git calls that only read the local repository (`adapters/git_cli_reads.py`), and the
+Inbox's status command (`addons/inbox/door.py`). Of the 11,247 children the board's server made
+in an hour with 40 timed cases, 7,469 were `agtermctl` and 3,072 `git`, nearly all of them reads
+(the kit of task lighter-board-server, window after-hour-2, 2026-12-12). A git call that writes
+or reaches a remote never comes here (`git_cli_shell.forked`).
 
 `subprocess` starts a child with `fork` whenever it must close every descriptor the child would
 inherit, and `fork` copies the page tables of the whole process: in a process of 240 MB that cost
@@ -13,9 +16,11 @@ child is started with `close_fds` off. Python makes every descriptor it opens on
 inherits, but on macOS a pipe or a socket is made first and marked after (the system has no
 `pipe2`), so a child started between the two would hold it. Each start of this module takes one
 lock around the making of its pipes and the start of its child, so no call of it gives its pipes
-to another's child; a descriptor that other code of the process makes in that moment can still
-reach a child, which holds it open until the child ends. A program found nowhere on the `PATH`
-goes to `subprocess` by its name, which fails as before.
+to another's child. A descriptor that other code of the process makes in that moment can still
+reach a child, which holds it open until the child ends; the child's own time limit bounds that:
+30 s for `agtermctl` (`agterm_ctl.TIMEOUT`), 10 s for the Inbox's status (`door.SECONDS`), and
+`git_cli_shell.TIMEOUT` for a git read of the local repository. A
+program found nowhere on the `PATH` goes to `subprocess` by its name, which fails as before.
 
 Standard library only: the Stop hook's agterm call runs it too (`agterm_process.py`).
 """
