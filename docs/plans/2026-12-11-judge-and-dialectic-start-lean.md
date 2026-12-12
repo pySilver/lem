@@ -7,13 +7,17 @@ careful: yes, because the owner called it careful (2026-12-11), and task 3 reach
 Size: full, because two skills change the agent they start, a new agent of Lem may ship, and a replay of past questions decides it.
 
 1. A replay runs past questions of real tasks on today's checkout, before anything switches: 30 questions to the gate, 15 of them with the verdict "held" on record, and 10 questions to the dialectic, each one four times: today's agent two times, `Plan` one time and Lem's own agent one time. The gate's question of `merge-messages-in-inbox-no-web-push` whose decision says "checkable" is one of the 30 when its file is still there.
+   - no test: a measurement run once from the task directory, with no code of the repository; it reaches no topic, and its proof is the task directory's `replay/report.md` (30 gate questions, 15 held on record, q16 the checkable question of `merge-messages-in-inbox-no-web-push`, and 10 dialectic questions)
 2. The replay's report compares, for each question, each candidate's answer with today's two answers on four points: the verdict, the cited exception, the evidence, and whether the question goes on toward the owner.
    1. A question to the gate goes on toward the owner when the judge says "held"; a question to the dialectic goes on when the antithesis names a break that sends it to the experts.
    2. Today's run 1 says "held", and today's run 2 says "held".
    3. `Plan` says "held". Lem's own agent says "checkable".
    4. The report shows Lem's own agent different from today on the verdict and on "goes on toward the owner" for that question.
+   - no test: the replay's report, made once by its scripts in the task directory, no code of the repository; it reaches no topic, and its proof is the task directory's `replay/report.md` (each candidate against today's run 1 and run 2, and run 2 against run 1)
 3. A candidate passes when, on each of the four points, it differs from today's run 1 on no more questions than today's run 2 does, and it sends on toward the owner every question that both of today's runs sent on. When today's run 2 differs from run 1 on the verdict of 3 questions of the 30, a candidate that differs on 3 passes that point, and one that differs on 4 fails it.
+   - no test: the pass rule, applied once by the replay's scripts, no code of the repository; it reaches no topic, and its proof is the task directory's `replay/report.md`, "The result": both candidates fail the gate on the verdict, the cited exception and goes on
 4. The report gives the first context of each agent in tokens, read from the transcripts of the replay: today's judge near 36,950, `Plan` near 14,500, and Lem's own agent as measured.
+   - no test: a measurement read from the replay's transcripts, no code of the repository; it reaches no topic, and its proof is the task directory's `replay/report.md`: the gate's `general-purpose` 40,018 tokens, `Plan` 15,429, `lem-reader` 5,203
 5. The judge of the gate and the two agents of the dialectic start as the candidate that passed, with the model Opus and their prompts unchanged, at level 0 and level 3 of the ladder and in the owner's own `/lem dialectic`. When both candidates pass, Lem's own agent wins. When none passes, they keep `general-purpose`, and the pull request says on which point and on how many questions each candidate failed.
    ```mermaid
    flowchart TD
@@ -23,8 +27,11 @@ Size: full, because two skills change the agent they start, a new agent of Lem m
      D -->|"yes"| E["The judge and the dialectic start as Plan"]
      D -->|"no"| F["They keep general-purpose, and the pull request says where each failed"]
    ```
+   - no test: a skill text, `skills/lem-dialectic/SKILL.md`, now names `general-purpose`, the type the gate already names; it reaches the topic "A decision that is the owner's is taken without him", and a text for agents takes no test (`AGENTS.md`, "Checks"): its proof is the headless runs of the task directory's `proof/` (`gate/agents.txt`, `dialectic-load/agents.txt`: `agentType` `general-purpose`, model `opus`)
 6. Lem's own agent, `lem-reader`, ships with the plugin only when it wins. It reads no instruction file of the developer or of the repository, has the tools Read, Grep, Glob and Bash, and changes no file: after the replay, `git status` of the checkout shows no change that a candidate made. When it ships, `lem doctor` lists it as it lists `lem-persona`.
+   - no test: `lem-reader` did not win and left the branch in cabb3d24f, so `agents/`, the doctor and the plugin are as on `main`; the suite holds them. Its "changes no file" and "reads no instruction file" parts are measured in the task directory's `replay/report.md`, "The proof of no write" and "The proof of the start"
 7. The pull request holds the replay's result: for each agent its four points against today's own difference and its first context in tokens, and the agent that the judge and the dialectic start as.
+   - no test: the pull request's text, no code of the repository; it reaches no topic, and its source is the task's `report.md`, from the task directory's `replay/report.md` and `reports/03-switch.md`
 
 ## How it works
 
@@ -127,3 +134,7 @@ What changed in the plan, by task:
 - The judges of other repositories: the questions are this repository's, and the instruction files and the memory are this Mac's.
 - The question in its own day: every agent reads today's checkout, the owner's pick, so a past verdict that differs from today's is not counted against an agent; the comparison is of today's runs with each other.
 - The owner's own `/lem dialectic` conclusion: the replay scores the two agents only, and the conclusion is the session's, from the same text.
+
+## Status
+
+Built in 0be9ca9d3 and cabb3d24f. The replay of 30 gate and 10 dialectic questions passed no candidate: `Plan` and `lem-reader` passed the dialectic and failed the gate on the verdict, the cited exception and goes on. The judge and the dialectic keep `general-purpose`, which the dialectic skill now names, and `lem-reader` left the branch.
