@@ -40,7 +40,9 @@ def hold_of(slug: str, found: review_run.Stop, now: Moment) -> Blocked:
     fix = (
         f"the owner answers with lem land answer {slug} --round {found.round} "
         "repair|merge|drop: repair once more, merge with the findings filed as backlog "
-        "items, or drop"
+        "items, or drop; the answer carries his word given after this stop, one whole "
+        "sentence he typed in the session (--typed SENTENCE) or his reply in the Inbox "
+        "(--reply ID)"
     )
     return Blocked(why=why, fix=fix, since=now)
 

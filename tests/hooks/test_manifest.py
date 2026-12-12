@@ -38,7 +38,13 @@ def test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags() -
     assert registered == sorted(
         [
             ("PreCompact", "auto|manual", LINE.format("precompact"), 5, False),
-            ("PreToolUse", "Bash", LINE.format("load-fence"), 5, False),
+            (
+                "PreToolUse",
+                "Bash|Edit|Write|MultiEdit|NotebookEdit",
+                LINE.format("reach"),
+                5,
+                False,
+            ),
             ("SessionStart", "startup|resume", LINE.format("serve"), 5, False),
             (
                 "SessionStart",
@@ -55,7 +61,8 @@ def test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags() -
 
 def test_with_no_app_every_selector_says_nothing_and_exits_0(tmp_path: Path) -> None:
     folder = workspace(tmp_path / "repo")
-    for selector in SELECTORS:
+    # the reach line warns with no app (tests/hooks/test_reach_faults.py, criterion 15)
+    for selector in (one for one in SELECTORS if one != "reach"):
         ran = hooked(
             selector,
             started(tmp_path / "repo"),

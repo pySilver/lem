@@ -45,6 +45,7 @@ if TYPE_CHECKING:
     from lem.model.landing.world import World
     from lem.records.base import Moment
     from lem.records.landing.propose import Proposed
+    from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
 
 
@@ -63,18 +64,26 @@ def stands(record: Record, world: World | None = None) -> merge_approval_keys.An
 
 def granted(
     proposed: Proposed,
-    via: str,
+    act: tuple[str, OwnerWord | None],
     now: Moment,
     *,
     review_seen: Moment | None,
     review_count: int | None = None,
 ) -> Standing:
-    """His approval of the proposed tip since `now`, by his act `via`, with the reasons and
+    """His approval of the proposed tip since `now`, by his act (`act`: how he gave it, and the
+    proof of his word), with the reasons and
     criteria of the proposal he saw: their digest, and the keys of the reasons beside it; and
     his word that he reviews the task as the record holds it now (`review_seen`, the task's
     `owner_review`), which each carry to a new tip keeps; for his stop answer, also the number
     of those words that it saw (`review_count`), which `merge_approval_keys.heard` reads in place
-    of the moment."""
+    of the moment.
+
+    The proof is his word that grants it, as Lem checked it, a required part of `act`, so that
+    each caller passes the word it carries from the call (`merge_standing.kept`,
+    `front_kept.kept`, `behind_kept.behind`) or from the record it continues
+    (`stop_grant.granted`, his stop answer's); None only where that record is of a release
+    before Lem kept his words."""
+    via, proof = act
     return Standing(
         tip=proposed.tip,
         reasons_digest=merge_texts.digest_of(proposed.reasons, proposed.contract),
@@ -83,6 +92,7 @@ def granted(
         reason_keys=proposed.reason_keys,
         review_seen=review_seen,
         review_count=review_count,
+        proof=proof,
     )
 
 

@@ -97,6 +97,13 @@ The session shows one line: the question, the link to the thread, and "or type y
 here". When you type your answer in the session, Lem records it and takes the question out
 of the Inbox. A second answer to the same question changes nothing.
 
+Lem records an answer in your name only when you give it after Lem asks, in one of three forms:
+your reply in the thread of the task, a complete sentence that you type in the session of the
+task, or your answer on the page of the criteria. An answer that you typed before the question
+does not count, and the session asks you again. The pull request shows your words and their time.
+An agent that builds the task cannot act in your name, also with your words.
+[Your word on a merge](merge.md#your-word-on-a-merge) gives the rule for a merge.
+
 Your reply goes to the session that sent the question, or to the next session of the task. When the
 session of a task that ended closes before your answer, type `/lem new` with the path of the report
 of the investigation. When the Inbox does not run, a task cannot ask you a question of the Inbox,

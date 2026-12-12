@@ -970,6 +970,16 @@
                 "inbox",
                 "typed"
               ]
+            },
+            "--typed": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
@@ -1046,6 +1056,11 @@
               ]
             },
             "--shown": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
               "aliases": [],
               "value": true,
               "required": false
@@ -1514,6 +1529,11 @@
               "aliases": [],
               "value": true,
               "required": false
+            },
+            "--from-page": {
+              "aliases": [],
+              "value": false,
+              "required": false
             }
           },
           "positionals": [
@@ -1667,6 +1687,16 @@
               "required": false
             },
             "--experts": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--typed": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
               "aliases": [],
               "value": true,
               "required": false
@@ -2072,6 +2102,16 @@
               "value": true,
               "required": true,
               "type": "int"
+            },
+            "--typed": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
+              "aliases": [],
+              "value": true,
+              "required": false
             }
           },
           "positionals": [
@@ -2308,6 +2348,16 @@
               "required": false
             },
             "--checked": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--typed": {
+              "aliases": [],
+              "value": true,
+              "required": false
+            },
+            "--reply": {
               "aliases": [],
               "value": true,
               "required": false

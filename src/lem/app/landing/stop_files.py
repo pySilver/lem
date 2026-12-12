@@ -42,7 +42,13 @@ if TYPE_CHECKING:
     from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
-ANSWER = "lem land answer {0} --round {1} {2}"
+ANSWER = "lem land answer {0} --round {1} {2} --typed SENTENCE|--reply ID"
+# What the proof of `ANSWER` is: the refusal wrote the stop's hold again, so an answer takes a
+# word of the owner's given after it.
+WORD = (
+    "SENTENCE is one whole sentence of a message the owner typed in the session after this "
+    "refusal, ID the id of his reply in the Inbox after it"
+)
 DIRTY = (
     "the worktree of {0} has a change nobody committed, where the items of the must-fix "
     "would be written"

@@ -18,6 +18,7 @@ from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
+from fakes.owner_turns import SAID, heard
 from fakes.ports import fake_ports
 from lem.app.landing import merge_facts, pr_head, stop_answer, stop_merge
 from lem.app.landing.pull_identity import seen
@@ -191,18 +192,27 @@ def pull_of(ports: wiring.Ports) -> tuple[PullSeen, ...]:
 
 def answer(space: Workspace, ports: wiring.Ports) -> Record:
     """The owner's merge answer to round 3, and the record after it."""
-    stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+    stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     return tasks.read(space.state, SLUG)
 
 
 def refused_answer(space: Workspace, ports: wiring.Ports) -> Refusal:
     """The owner's merge answer to round 3, refused."""
     with pytest.raises(Refusal) as error:
-        stop_answer.run(space.checkout, SLUG, 3, "merge", ports)
+        stop_answer.run(space.checkout, SLUG, (3, "merge"), ports, hear=heard)
     return error.value
 
 
 # ---- criterion 7: the items, the push, the answer ----
+
+
+def answer_named(fix: str, answers: str) -> None:
+    """The refusal's fix names the owner's answer to the stop again, and the proof of his word
+    it takes (criterion 17 of
+    docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md)."""
+    assert f"lem land answer {SLUG} --round 3 {answers}" in fix, fix
+    assert "--typed" in fix, fix
+    assert "--reply" in fix, fix
 
 
 def test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_the_answer(
@@ -210,7 +220,9 @@ def test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_t
 ) -> None:
     git, made = landed(tmp_path)
     facing(monkeypatch, git)
-    said = stop_answer.run(made.space.checkout, SLUG, 3, "merge", ports_of(git))
+    said = stop_answer.run(
+        made.space.checkout, SLUG, (3, "merge"), ports_of(git), hear=heard
+    )
     after = tasks.read(made.space.state, SLUG)
     landing = after.landing or Landing()
     tip = git.branches[BRANCH]
@@ -228,15 +240,18 @@ def test_criterion_7_each_open_must_fix_is_an_item_committed_and_pushed_before_t
     ]
     assert landing.checked is not None
     assert landing.checked.items_after == ITEMS
-    assert landing.answers == (
-        StopAnswer(
-            round=3,
-            answer="merge",
-            at=ANSWERED,
-            tip=tip,
-            contract=contract.mark(after.task),
-            review_count=0,
-        ),
+    # the answer keeps his word for it (`StopAnswer.proof`, task 2 of
+    # docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md)
+    (kept,) = landing.answers
+    assert kept.proof is not None
+    assert kept.proof.quote == SAID
+    assert replace(kept, proof=None) == StopAnswer(
+        round=3,
+        answer="merge",
+        at=ANSWERED,
+        tip=tip,
+        contract=contract.mark(after.task),
+        review_count=0,
     )
     assert after.task.hold is None
     assert review_run.stop(landing) is None
@@ -553,9 +568,7 @@ def test_criterion_8_a_refused_push_keeps_no_answer_and_writes_the_hold_again(
         f"the answer merge with the findings filed was refused: git refused the push of "
         f"{BRANCH}: "
     )
-    assert error.fix.endswith(
-        f"then the owner answers: lem land answer {SLUG} --round 3 repair|merge|drop"
-    )
+    answer_named(error.fix, "repair|merge|drop")
     after = tasks.read(made.space.state, SLUG)
     landing = after.landing or Landing()
     assert git.remote[BRANCH] == theirs
@@ -656,7 +669,7 @@ def test_a_commit_hook_s_refusal_leaves_the_items_written_and_names_the_answer_a
     error = refused_answer(made.space, ports_of(git))
     assert error.code == "commit"
     assert "the hook wants a ticket number in the message" in error.why
-    assert f"`lem land answer {SLUG} --round 3 merge` finds each item" in error.fix
+    answer_named(error.fix, "merge")
     worktree = places_of_tasks.worktree(made.space, SLUG)
     assert all((worktree / path).is_file() for path in ITEMS)
     assert git.branches[BRANCH] == made.tip
@@ -681,9 +694,7 @@ def test_criterion_8_an_item_the_disk_refuses_names_its_finding_and_writes_the_h
     )
     assert error.code == "item-write"
     assert unwritten in error.why
-    assert error.fix.endswith(
-        f"then the owner answers: lem land answer {SLUG} --round 3 repair|merge|drop"
-    )
+    answer_named(error.fix, "repair|merge|drop")
     assert git.branches[BRANCH] == made.tip
     after = tasks.read(made.space.state, SLUG)
     assert (after.landing or Landing()).answers == ()
@@ -833,7 +844,7 @@ def test_repair_after_a_refused_push_keeps_the_items_and_drops_their_places(
     git.outside_commit(BRANCH, {"other.py": b"theirs\n"})
     facing(monkeypatch, git)
     refused_answer(made.space, ports_of(git))
-    said = stop_answer.run(made.space.checkout, SLUG, 3, "repair")
+    said = stop_answer.run(made.space.checkout, SLUG, (3, "repair"), hear=heard)
     after = tasks.read(made.space.state, SLUG)
     assert (after.landing or Landing()).filed == ()
     assert (after.landing or Landing()).answers[-1].kept_paths == ITEMS

@@ -86,16 +86,20 @@ def kept(
     record: Record, refusal: Refusal, asked: Asked, now: Moment
 ) -> tuple[Refused, Standing | None] | None:
     """What a refusal keeps, to write together: its `Refused`, and for the owner's own word
-    refused for the base his merge standing, with the reasons and criteria he saw."""
+    refused for the base, with the proof Lem checked, his merge standing, with the reasons and
+    criteria he saw and that proof."""
     refused = refused_of(record, refusal, asked, now)
     if refused is None:
         return None
-    if refused.kind != BASE or not word(asked):
+    if refused.kind != BASE or not word(asked) or asked.proof is None:
         return refused, None
     # refused_of already found the proposal in this record.
     proposed = record.landing.proposed if record.landing else None  # pragma: no mutate
     if proposed is None:
         return refused, None
     return refused, merge_approval.granted(
-        proposed, asked.via, now, review_seen=record.task.owner_review
+        proposed,
+        (asked.via, asked.proof),
+        now,
+        review_seen=record.task.owner_review,
     )

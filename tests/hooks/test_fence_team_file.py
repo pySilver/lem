@@ -96,7 +96,7 @@ def fenced(tmp_path: Path, folder: Path, command: str) -> bytes:
     (home / folders.MARKER).write_bytes(folders.FORM)
     (home / "machine.toml").write_text("[load]\nslots = 1\n")
     ran = hooked(
-        "load-fence",
+        "reach",
         bash(folder, command),
         LEM_HOOK_BIN=str(loaded(tmp_path / "bin")),
         XDG_CONFIG_HOME=str(tmp_path / "config"),
@@ -110,7 +110,7 @@ def test_with_no_default_of_origin_the_branchs_own_list_holds_no_call(
 ) -> None:
     repo = repository(tmp_path / "repo", LISTED)
     on_fix(repo, OWN)
-    assert fenced(tmp_path, repo.checkout, LISTING) == b""
+    assert json.loads(fenced(tmp_path, repo.checkout, LISTING)) == {}
 
 
 def test_a_blob_of_mains_file_that_git_cannot_read_holds_no_call(
@@ -121,7 +121,7 @@ def test_a_blob_of_mains_file_that_git_cannot_read_holds_no_call(
     blob = run_git(repo.checkout, "rev-parse", f"main:{TEAM}")
     on_fix(repo, OWN)
     (repo.checkout / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
-    assert fenced(tmp_path, repo.checkout, LISTING) == b""
+    assert json.loads(fenced(tmp_path, repo.checkout, LISTING)) == {}
 
 
 def test_the_list_of_the_newer_copy_of_main_holds_a_test_run(tmp_path: Path) -> None:
@@ -143,7 +143,7 @@ def test_a_deletion_of_the_file_on_main_not_committed_holds_no_call(
     repo = repository(tmp_path / "repo", LISTED)
     run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
     (repo.checkout / TEAM).unlink()
-    assert fenced(tmp_path, repo.checkout, RUN) == b""
+    assert json.loads(fenced(tmp_path, repo.checkout, RUN)) == {}
 
 
 def test_a_lost_blob_of_the_checked_out_branchs_file_holds_no_call(
@@ -153,7 +153,7 @@ def test_a_lost_blob_of_the_checked_out_branchs_file_holds_no_call(
     assert (repo.checkout / TEAM).read_text() == LISTED
     blob = run_git(repo.checkout, "rev-parse", f"main:{TEAM}")
     (repo.checkout / ".git" / "objects" / blob[:2] / blob[2:]).unlink()
-    assert fenced(tmp_path, repo.checkout, RUN) == b""
+    assert json.loads(fenced(tmp_path, repo.checkout, RUN)) == {}
     with pytest.raises(Refusal) as refused:
         team_text(repo.checkout, GitCli(environ=git_env()))
     assert refused.value.code == "settings-base"
@@ -176,4 +176,4 @@ def test_a_branch_at_the_checked_out_commit_that_holds_the_file_holds_no_call(
 ) -> None:
     repo = repository(tmp_path / "repo", LISTED)
     run_git(repo.checkout, "branch", "scratch", "main")
-    assert fenced(tmp_path, repo.checkout, RUN) == b""
+    assert json.loads(fenced(tmp_path, repo.checkout, RUN)) == {}

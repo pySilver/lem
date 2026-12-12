@@ -76,7 +76,7 @@ and approval that is lost, so that the pull request says so.
   slug, release and revision, and with no approval of the criteria. Take the criteria's text from the plan on the task's branch, in the
   plans folder of the settings (`[paths] plans`), the file whose name holds the slug: `git -C
   WORKTREE show HEAD:PATH`, a read that commits nothing and rewrites nothing (`lem task plan-file`
-  reads the record, and refuses until the repair). Write that text to `criteria-rebuilt.md` in the
+  reads the record, and refuses until the repair). Copy the size, criteria, cases, charts and load, without the plan's test lines, to `criteria.md` in the
   task directory. Rebuilt criteria carry no approval, so the pull request is not green for them
   until he approves them again.
 
@@ -89,11 +89,16 @@ takes no block, since it waits for nothing. Say the repair's line, and stop.
 
 The task is then `blocked`, and "Waits for you" shows it with the fix "the owner confirms or helps
 in the task's session, or drops it". Every move but a drop is refused (`repair-blocked`) until his
-go on. Mark this session as waiting for him (`mark-waiting`), then say the block's line, the last
-text of your turn. His one step is his answer here:
+go on. When the criteria lost their approval, put the ask before waiting: follow `ask-owner`
+with `lem ask put SLUG --criteria` on the rebuilt `TASK_DIR/criteria.md`, with its explainer
+for a standard-track page. The ask shows those bytes. Otherwise mark this session as waiting
+for him (`mark-waiting`) and say the block's line.
 
-- His yes to the rebuilt criteria: `lem criteria approve SLUG --file
-  TASK_DIR/criteria-rebuilt.md`, then `lem task repair SLUG --confirmed`.
+- His yes to the rebuilt criteria: take the answer on that ask. For a typed yes, run
+  `lem criteria approve SLUG --file TASK_DIR/criteria.md --typed "SENTENCE"`, with his whole
+  sentence after the ask. For the Inbox or the page, take its answer as `ask-owner` says.
+  After the approval, run `lem task repair SLUG --confirmed`. The approval leaves the block
+  in place until that confirmation.
 - His "go on", with no criteria lost: `lem task repair SLUG --confirmed`.
 - His help: do what he says through `lem`, then `--confirmed` on his go on.
 - His drop: `stages/correct.md`, "drop".

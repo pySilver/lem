@@ -77,8 +77,13 @@ there would, and the server withdraws the question in the Inbox at its next look
   ladder; his "ask them again" is `load-skill` of `lem-ask-expert` with the question in words, and
   the dialectic and the panel are his to call the same way.
 - **His decision** is one record: `lem decisions log SLUG --by owner --breaker N --what WHAT
-  --chose "WHAT HE DECIDED" --why "HIS REASON, IN HIS WORDS"`, with `--words` for his own words
-  when they are not the `--chose` text. When you cannot tell what he decided, ask him again. Then
+  --chose "WHAT HE DECIDED" --why "HIS REASON, IN HIS WORDS" --typed "SENTENCE"`, with `--words`
+  for his own words when they are not the `--chose` text. `SENTENCE` is the proof of his word: one
+  whole sentence of a message he typed here after the breaker stopped the task, as he typed it.
+  His pick of an option in his Inbox takes `--reply ID` in place of `--typed`, with that option's
+  label as `--chose`; his pick of Help names no choice, and the talk's decision takes a sentence he
+  types. Lem refuses the record with no proof, or with his word from before the stop: then ask
+  him. When you cannot tell what he decided, ask him again. Then
   build what he decided, in this session, from `handoff.md`, the breaker's document and that
   record. A
   criterion his decision changes gets its record, `lem decisions criterion ... --decision ID`, and

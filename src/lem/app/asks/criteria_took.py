@@ -8,7 +8,9 @@ mark the ask shows as his yes is, and on the fast track records nothing (the ses
 the thread what the criterion should say); a note is printed for the session's read, which runs
 one of the two commands, each with that mark; a closed page, or no pick and no note, is neither.
 The session's read of a note, a direction or his No, is its judgment: Lem records what the
-session's command says.
+session's command says. A page's pick and notes are kept on that page in the write of its end
+(`Page.said`), and are the proof of his word that the session's command takes with `--source
+page` (`app/owner/word_page.py`).
 """
 
 from dataclasses import dataclass
@@ -17,10 +19,11 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.app.asks import criteria_read
+from lem.app.asks import criteria_read, page_took
 from lem.app.asks.took_out import CriteriaTook, Took, words_of
 from lem.app.criteria import answer_no, answer_yes, approve
 from lem.model.asks import criteria_rule
+from lem.store import places
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -33,12 +36,32 @@ SAID_NO = "no"
 READ = (
     "the owner {said}; read each note, and say in the thread, in one line, how you read it: "
     "one that names a criterion or the set's scope is the owner's No (lem criteria change "
-    '{slug} --typed --words "HIS NOTE" --question {question} --source {came} --shown {shown}); '
-    "one that only gives a direction goes into directions.md, and is his yes only with his "
-    "Yes, or his Approve with no pick of No (lem criteria approve {slug} --shown {shown} "
-    "--question {question} --source {came}); with his No it is his No with that note, then "
-    "lem criteria change {slug} --unchanged; with no pick and no Approve the criteria still "
-    "wait for his Yes"
+    '{slug} --typed --words "HIS NOTE" --question {question} --source {came} --shown {shown}'
+    "{after_no}); one that only gives a direction goes into directions.md, and is his yes only "
+    "with his Yes, or his Approve with no pick of No (lem criteria approve {slug} --shown {shown} "
+    "--question {question} --source {came}{after_yes}); with his No it is his No with that "
+    "note, then lem criteria change {slug} --unchanged; with no pick and no Approve the "
+    "criteria still wait for his Yes; {proof}"
+)
+# The proof of the owner's word that the commands of `READ` take: the end of his No's command,
+# the end of his yes's command, and the words that say what the proof is; for a note from the
+# Inbox, and for one from a page.
+INBOX_PROOF = (
+    " --reply ID",
+    " --reply ID",
+    (
+        "ID is the id of the owner's reply in the Inbox that carries the note, the proof of "
+        "his word"
+    ),
+)
+PAGE_PROOF = (
+    "",
+    "",
+    (
+        "the proof of the owner's word is his answer on this page, which Lem kept: HIS NOTE of "
+        "his No is one whole sentence of a note he wrote on the page, as he wrote it, and his "
+        "yes is his pick of Yes, or his Approve with no pick"
+    ),
 )
 SAYS = MappingProxyType(
     {
@@ -119,6 +142,22 @@ def no_taken(
     )
 
 
+def read_of(where: Where, wait: CriteriaWait, answer: Answered, came: Source) -> str:
+    """The line `READ` for his answer `answer`, which came from `came`, with the proof of his
+    word that each of its commands takes."""
+    after_no, after_yes, proof = INBOX_PROOF if came == "inbox" else PAGE_PROOF
+    return READ.format(
+        said=answer.said,
+        slug=where.slug,
+        question=wait.question,
+        shown=wait.shown,
+        came=came,
+        after_no=after_no,
+        after_yes=after_yes,
+        proof=proof,
+    )
+
+
 def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaTook:
     """Do what the rule says with his answer `answer` to the criteria's ask `ask`."""
     wait = ask.criteria
@@ -130,13 +169,7 @@ def acted(where: Where, ask: Ask, answer: Answered, came: Source) -> CriteriaToo
     if reading == SAID_NO and ask.kind == "page":
         return no_taken(where, wait, answer, came)
     words = SAYS["fast"] if reading == SAID_NO else SAYS.get(reading)
-    said = words or READ.format(
-        said=answer.said,
-        slug=where.slug,
-        question=wait.question,
-        shown=wait.shown,
-        came=came,
-    )
+    said = words or read_of(where, wait, answer, came)
     return CriteriaTook(
         question=wait.question,
         reading=reading,
@@ -168,7 +201,12 @@ def took(where: Where, ask: Ask, read: criteria_read.Read, came: Source) -> Took
 def from_page(
     folder: Path, slug: str, given: tuple[Ask, PageEnd], plannotator: Plannotator
 ) -> Took:
-    """His answer on the criteria's page whose end `given` names."""
+    """His answer on the criteria's page whose end `given` names: the page's end written as
+    answered with what it ended with (`Page.said`, the proof of his word that the session's
+    command reads), then taken by the criteria's rule."""
     ask, asked = given
+    read = criteria_read.of_page(ask, asked)
+    state = places.workspace(folder).state
+    page_took.criteria_ended((state, slug), asked, criteria_read.kept_of(read))
     where = Where(folder=folder, slug=slug, plannotator=plannotator)
-    return took(where, ask, criteria_read.of_page(ask, asked), "page")
+    return took(where, ask, read, "page")

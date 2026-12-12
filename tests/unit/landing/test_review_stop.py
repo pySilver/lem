@@ -12,6 +12,7 @@ import msgspec
 import pytest
 from msgspec.structs import replace
 
+from fakes.owner_turns import heard
 from lem.app.landing import following, review_changes, review_stop, stop_answer
 from lem.app.tasks import building, move, planned, start
 from lem.kernel.errors import Refusal
@@ -59,7 +60,9 @@ WHY = (
 )
 FIX = (
     f"the owner answers with lem land answer {SLUG} --round 3 repair|merge|drop: repair "
-    "once more, merge with the findings filed as backlog items, or drop"
+    "once more, merge with the findings filed as backlog items, or drop; the answer carries "
+    "his word given after this stop, one whole sentence he typed in the session (--typed "
+    "SENTENCE) or his reply in the Inbox (--reply ID)"
 )
 # The way on of a move that the stop refuses while its hold is not on the task.
 UNHELD_FIX = f"lem land stop {SLUG} puts the stop's hold back for the owner's answer; a drop ends it"
@@ -451,7 +454,7 @@ def test_a_planned_task_under_the_stop_with_no_hold_takes_its_hold_and_his_answe
     assert owner_due.due_of(Look(record=stopped)) == Due(
         step="wait", why=f"{WHY}; {FIX}"
     )
-    stop_answer.run(where.checkout, SLUG, 3, "repair")
+    stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
     after = tasks.read(where.state, SLUG)
     assert after.task.hold is None
     assert phases.settled(after) == Due(
@@ -500,7 +503,7 @@ def test_the_plans_wait_with_the_stop_refuses_the_build_and_gives_way_to_the_sto
     stopped = tasks.read(where.state, SLUG)
     assert isinstance(stopped.task.hold, Blocked)
     assert (stopped.task.hold.why, stopped.task.hold.fix) == (WHY, FIX)
-    stop_answer.run(where.checkout, SLUG, 3, "repair")
+    stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
     assert building.refusal(tasks.read(where.state, SLUG), where) is None
 
 
@@ -509,7 +512,7 @@ def test_his_answer_to_the_stop_keeps_the_plans_wait_for_his_build(
 ) -> None:
     where = workspace(tmp_path / "repo")
     wait = planned_waiting(where)
-    stop_answer.run(where.checkout, SLUG, 3, "repair")
+    stop_answer.run(where.checkout, SLUG, (3, "repair"), hear=heard)
     answered = tasks.read(where.state, SLUG)
     assert (answered.task.status, answered.task.hold) == ("planned", wait)
     assert building.refusal(answered, where) is None

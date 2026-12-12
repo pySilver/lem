@@ -2,7 +2,8 @@
 `owners_no` and `new_wait` on `main`).
 
 The criteria wait for his yes while the task's hold is the owner's, on the interview or on the
-criteria. The wait is one question of the task, of the topic `criterion`, "Approve the
+criteria, and while the block of a repair holds criteria that lost their approval
+(`pending`). The wait is one question of the task, of the topic `criterion`, "Approve the
 criteria?": asked when the wait began, or when a change of the criteria asked again, and answered
 once, on the board or typed in the task's session; the first answer counts. A question asked
 again is a new one, with an id of its own, so his No to the text before never answers the text
@@ -15,7 +16,7 @@ from msgspec.structs import replace
 
 from lem.model.task import owner_question, question_keys
 from lem.records.criteria import Waited
-from lem.records.holds import Hold, OwnerHold
+from lem.records.holds import Blocked, Hold, OwnerHold
 from lem.records.questions import Answer, Question
 
 if TYPE_CHECKING:
@@ -76,6 +77,20 @@ def question(task: Task, now: datetime, shown: str | None) -> Question:
         digest=shown,
         asked=since,
     )
+
+
+def pending(task: Task, shown: str | None = None) -> Question | None:
+    """The question an ask of these criteria answers. A repair with a lost approval has a
+    question of its own, even when the previous wait began in the same second. Its yes settles
+    that question while the block waits for confirmation."""
+    hold = task.hold
+    if isinstance(hold, Blocked) and hold.repaired and not task.criteria.approvals:
+        initial = question(task, hold.since, shown)
+        return replace(initial, id=f"{initial.id}:repair")
+    owner = hold_of(task)
+    if owner is None:
+        return None
+    return question_of(task) or question(task, owner.since, shown)
 
 
 def asked(task: Task, now: datetime, line: str, shown: str | None) -> Task:

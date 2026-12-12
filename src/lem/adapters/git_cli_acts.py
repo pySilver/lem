@@ -31,6 +31,7 @@ MERGE_IN_PROGRESS = (
     "a merge is in progress (MERGE_HEAD exists), and it was left as it is"
 )
 WORKTREE = "worktree"
+NO_UPDATE_REFS = "--no-update-refs"
 
 
 class Rewrite(Shell):
@@ -42,8 +43,12 @@ class Rewrite(Shell):
     def rebase(
         self, worktree: Path, onto: str, *, reapply: bool
     ) -> str | Conflict | GitRefused:
+        # a developer's `rebase.updateRefs = true` would move each other branch that points
+        # into the replayed commits: only the task's branch moves
         chosen = ("--reapply-cherry-picks",) if reapply else ()
-        ran = self.tried(worktree, *UNRECORDED, "rebase", QUIET, *chosen, onto)
+        ran = self.tried(
+            worktree, *UNRECORDED, "rebase", QUIET, NO_UPDATE_REFS, *chosen, onto
+        )
         if not ran.returncode:
             return self.head(worktree)
         return stop_of(self, worktree, ran)

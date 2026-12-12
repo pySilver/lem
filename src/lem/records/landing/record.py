@@ -23,6 +23,7 @@ from lem.records.landing.propose import (
 )
 from lem.records.landing.review import Filed, JevRead, Reviewed
 from lem.records.landing.start import Based, Polished, Rebuilt, Resolution, Started
+from lem.records.owner_word import OwnerWord
 
 type Phase = Literal["preparing", "open", "merged", "ended"]
 # The owner's three answers to the stop after review rounds that keep leaving a must-fix.
@@ -74,7 +75,11 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     the grant gives the approval, so that a word of his after his answer holds it also in the
     same second: keys Lem 0.4.27 reads past too. An answer with no `listed` (a round with no list,
     which only a build of `main` before them recorded) approves the must-fix only, and one with
-    no `review_count` is judged by `review_seen`."""
+    no `review_count` is judged by `review_seen`.
+
+    `proof` is the owner's word the answer took, as Lem checked it, which the grant of his
+    approval copies into the `Standing` it gives (`stop_grant.granted`): a key the release
+    before reads past, and None in an answer kept before Lem kept his words."""
 
     round: int
     answer: StopWord
@@ -85,6 +90,7 @@ class StopAnswer(Frozen, frozen=True, kw_only=True):
     kept_paths: tuple[str, ...] = ()
     listed: tuple[ReasonKey, ...] | None = None
     review_count: int | None = None
+    proof: OwnerWord | None = None
 
 
 class Landing(Frozen, frozen=True, kw_only=True):

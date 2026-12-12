@@ -30,7 +30,9 @@ Careful at any time before the merge, whatever its lead called it: his "make it 
 "careful" to the fast track's one line (`stages/start.md`, step 4), or his answer to the
 interview's careful question (`stages/interview.md`, step 2). Log his words with
 `lem decisions log SLUG --by owner --what "whether the task is careful" --chose
-"careful until its merge" --why "HIS WORDS, AS HE TYPED THEM"`. This sets `owner_careful`
+"careful until its merge" --why "HIS WORDS, AS HE TYPED THEM" --typed "SENTENCE"`, `SENTENCE` one
+whole sentence of his words, as he typed them in this session: the proof of his word (`SKILL.md`,
+"His word carries its proof"). This sets `owner_careful`
 on the task's record, which the lead reads with `lem task show SLUG`. The change gets the
 project's full review set, and its notes say whether it holds a migration (`stages/land.md`).
 The word does not make the merge his: whoever merges in the project merges it, as any task,
@@ -66,7 +68,7 @@ line that its name is `/lem hold-merge` now. "Careful with this one" is his care
 other mark: the full review, not his merge. With no task
 named and no task of this session, ask for its name in one line. Log his words once with `lem
 decisions log SLUG --by owner --what "who merges the task" --chose "the owner" --why "HIS WORDS,
-AS HE TYPED THEM"`, and only when it succeeded say its `say` line, not your own: it says that the
+AS HE TYPED THEM" --typed "SENTENCE"`, the sentence of his word as above, and only when it succeeded say its `say` line, not your own: it says that the
 merge is his, or that a merge call is already on its way. When you cannot tell whether it was
 written, read `lem decisions list SLUG` before you run it again: each new log of the word holds
 an approval he gave since. The word sets `owner_review`, which the merge rule reads when it
@@ -91,7 +93,8 @@ His "take the standard track", his "standard", or his "n" to the fast track's on
 (`stages/start.md`, step 4): a task on the fast track takes the standard track with an interview,
 until its pull request exists. Say so back in one line, "SLUG takes the standard track: an
 interview here first.", and log it, `lem decisions log SLUG --by owner --what "the track" --chose
-"standard track" --why "HIS WORDS, AS HE TYPED THEM"`. It is:
+"standard track" --why "HIS WORDS, AS HE TYPED THEM" --typed "SENTENCE"`, the sentence of his word
+as above. It is:
 the interview (`stages/interview.md`), the personas' read, and his approval, which replaces the
 fast track's. A builder that runs then finishes, and its commits stay on the branch for the lead;
 wait for its stop (its reply wakes you), since its last state would stand over yours. Then move

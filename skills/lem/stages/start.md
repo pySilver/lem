@@ -69,8 +69,9 @@ session), his word to build a plan he read, and a task he resumed. The investiga
      its last two options; its `say` was said already, so say nothing of it), then the move of
      step 3:
      - "y": `lem decisions log SLUG --by owner --what "the track" --chose "fast track" --why "HIS
-       ANSWER"`, and `--what "whether the task is careful" --chose "not careful"` the same way;
-       then the read again, the move, and the builder starts;
+       ANSWER" --typed "HIS ANSWER"`, his answer as he typed it, which is the proof of his word,
+       and `--what "whether the task is careful" --chose "not careful"` the same way; then the
+       read again, the move, and the builder starts;
      - "careful": the track as for "y", and `--what "whether the task is careful" --chose "careful
        until its merge"`, which marks the task careful until its merge (`stages/correct.md`, "His
        careful word"): the one builder stays, the change gets the full review, and its pull

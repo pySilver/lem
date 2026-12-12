@@ -174,12 +174,24 @@ reads this file, asks nothing that it answers, and takes his pick as a direction
 
 End with one line: his pick, and what the interview takes up next.
 
-In a task, one more act comes after that line, once `brainstorm.md` is whole, and it is your last:
-the decision of his pick, with his words.
+In a task, more acts come after that line, once `brainstorm.md` is whole. First each way he
+refused is his decision, one for each, with his why as the file gives it:
 
 ```bash
-lem decisions log SLUG --by owner --what "the brainstorm's pick" --chose "HIS PICK" --words "HIS WORDS" --why "HIS WHY"
+lem decisions log SLUG --by owner --what "a way of the brainstorm he refused" --chose "THE WAY'S NAME" --why "HIS WHY" --typed "SENTENCE"
 ```
+
+Your last act is the decision of his pick, with his words:
+
+```bash
+lem decisions log SLUG --by owner --what "the brainstorm's pick" --chose "HIS PICK" --words "HIS WORDS" --why "HIS WHY" --typed "SENTENCE"
+```
+
+`SENTENCE` is the proof of his word: one whole sentence of a message he typed in this session, as
+he typed it, never a part of one. Lem reads it in this session only, so the task's session cannot
+log these for you. His pick on the page alone is no sentence typed here: when he gave no word in
+the session, ask him to say his pick here, and log it with that sentence. A way he refused with no
+sentence of his gets no decision; its line in `brainstorm.md` keeps his why.
 
 Every end of yours in a task is that one line. When he ended the brainstorm ("just build it"), its
 `--chose` is "no pick: the owner ended the brainstorm"; after his second refusal, "no pick: the

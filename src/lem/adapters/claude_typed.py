@@ -8,6 +8,10 @@ a session's first prompt are none of his. A slash command is kept as he typed it
 (`claude_talk.typed`). The output of a shell command or a local command that Claude Code puts
 into a prompt of his (`<bash-stdout>`, `<local-command-stdout>`, read in the owner's transcripts
 of 2026-12-07) is no words of his, and is left out.
+
+The proof of his typed word on a command in his name reads the same turns of the session the
+command runs in, whatever folder they name and at any moment (`own_turns`): the session is the
+command's own, and the moment is the proof's to judge.
 """
 
 from typing import TYPE_CHECKING
@@ -15,12 +19,14 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.adapters import claude_prompts, claude_talk
+from lem.adapters.said_reach import Window
+from lem.kernel.errors import Refusal
 from lem.ports.said import Said
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable, Iterator
+    from collections.abc import Iterable, Iterator, Mapping
 
-    from lem.adapters.said_reach import Window, Within
+    from lem.adapters.said_reach import Within
 
 # How a prompt starts that holds only a command's output.
 OUTPUTS = (
@@ -62,10 +68,42 @@ def said_of(
 ) -> Said | None:
     """The entry of the prompt `prompt` with the words `words`, or None for one out of the
     window or the repository, or with no words of his."""
+    said = heard_of(prompt, words, window)
+    return said if said and within.holds(prompt.cwd) else None
+
+
+def heard_of(prompt: claude_prompts.Prompt, words: str, window: Window) -> Said | None:
+    """The entry of the prompt `prompt` with the words `words`, wherever its session ran, or
+    None for one out of the window or with no words of his."""
     at = window.kept(prompt.timestamp)
     text, _ = claude_talk.typed(words)
     if at is None or not text or text.startswith(OUTPUTS):
         return None
-    if not within.holds(prompt.cwd):
-        return None
     return Said(channel="typed", at=at, text=text, session=prompt.session)
+
+
+def own_turns(environ: Mapping[str, str]) -> tuple[Said, ...]:
+    """Each message the owner typed in the Claude Code session this command runs in
+    (`claude_talk.own_transcript`), and each he sent while a turn ran, in order, read as
+    `said_of` reads them, at any moment and in any folder: the proof of his typed word on a
+    command in his name (`app/owner/word_typed.py`). Refused when the command runs in no
+    session whose transcript Lem can read."""
+    every = Window(since=None)
+    heard = (
+        heard_of(prompt, words, every)
+        for prompt, words in persons(transcript_lines(environ))
+    )
+    return tuple(said for said in heard if said is not None)
+
+
+def transcript_lines(environ: Mapping[str, str]) -> list[bytes]:
+    """The lines of the transcript of the session this command runs in."""
+    path = claude_talk.own_transcript(environ)
+    try:
+        return path.read_bytes().splitlines()
+    except OSError as error:
+        raise Refusal(
+            "no-transcript",
+            f"the transcript of this Claude Code session, {path}, does not read: {error}",
+            "run this from the Claude Code session where the owner typed his words",
+        ) from error

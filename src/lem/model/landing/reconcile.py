@@ -95,7 +95,9 @@ def made(
     trees: Trees,
 ) -> Merged | None:
     """The record of a merge the forge reports whole, into the task's base, by `who` (who
-    merged and through what), judged by `trees`. None until the forge reports all fields."""
+    merged and through what), with the owner's word of the call that named its head
+    (`reconcile_queue.word_of`), judged by `trees`. None until the forge reports all
+    fields."""
     if not (pull.merge_commit and pull.merged_head and pull.base_parent):
         return None
     parent = pull.base_parent
@@ -109,6 +111,7 @@ def made(
         base_checked=landing.checked.base if landing.checked else None,
         base_merged=parent,
         at=world.now,
+        proof=reconcile_queue.word_of(landing, pull),
     )
     judged = reconcile_coverage.judged(landing, merged, trees, merged.destination)
     return replace(

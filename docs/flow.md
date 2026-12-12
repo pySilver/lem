@@ -263,3 +263,25 @@ If the load stays at or above `load.start`, the run continues to wait, and so do
 Your own start of a task does not wait for these runs.
 Until the board starts the task, its panel says "It starts when no checks or test runs wait on this Mac".
 If the start fails, the panel shows the cause. If a hold stops the start, the panel shows that hold.
+
+## What the agents of a task can do
+
+In the session of a task, a hook of Lem reads each shell command and each change of a file by an
+agent before it runs. The hook refuses these acts, and tells the agent what to do instead:
+
+- a push or a merge on GitHub: Lem pushes the branch of the task itself;
+- a change of a file in your main checkout or in the worktree of another task, or of a record of
+  Lem in the folder of the task;
+- a git command that changes your main checkout or another worktree, or a branch, a tag or a
+  worktree that is not of the task;
+- `git stash`, because all worktrees share one stash;
+- a rebase that also moves your other branches: `--update-refs`, or `rebase.updateRefs` in your
+  git settings without `--no-update-refs`;
+- a command in your name from an agent that builds the task, also with your words.
+
+Lem does not check your own commands, or a session that holds no task. The hook does not check a
+file that a shell command writes, such as `sed -i` or `cat >`. When the hook fails, it still
+refuses a command in your name from a builder, and lets each other act continue with a warning to
+you and to the agent. When Claude Code stops the hook at its time limit of 5 seconds, the act
+continues with no warning. This is the one case where the hook does not refuse a command in
+your name from a builder.

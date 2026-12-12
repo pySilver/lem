@@ -13,7 +13,7 @@ follows in the same thread.
 from typing import TYPE_CHECKING
 
 from lem.kernel.errors import Refusal
-from lem.model.asks import kept, made, moved_criteria, owed, waits
+from lem.model.asks import kept, made, moved_criteria, owed
 from lem.model.criteria import waits as criteria_waits
 from lem.model.criteria.unblocked import unblocked
 from lem.records.asks import CriteriaWait
@@ -50,15 +50,15 @@ def wait_of(task: Task, shown: str) -> CriteriaWait:
     """The criteria's wait that stands, with the mark `shown` of the bytes the ask shows;
     refused when the criteria wait for nothing, or when an ask of the same wait and bytes still
     waits."""
-    hold = criteria_waits.hold_of(task)
-    if hold is None:
+    question = criteria_waits.pending(task)
+    if question is None:
         raise Refusal(
             "not-waiting",
             f"the criteria of {task.slug} wait for nothing",
             "the criteria's ask is put while the interview's criteria, or a wait of the "
             "criteria, are held for the owner's yes",
         )
-    wait = CriteriaWait(question=waits.wait_id(task, hold), shown=shown)
+    wait = CriteriaWait(question=question.id, shown=shown)
     waiting = [one for one in task.asks if made.waiting(one)]
     same = [one.id for one in waiting if one.criteria == wait]
     if same:

@@ -26,11 +26,13 @@ if TYPE_CHECKING:
 
 
 def keeps(record: Record, refused: Refusal, asked: Asked) -> bool:
-    """Whether this refusal keeps the owner's word: his own, refused for the front, with no
-    approval of his that stands already (`merge_approval.stands`)."""
+    """Whether this refusal keeps the owner's word: his own, with the proof Lem checked,
+    refused for the front, with no approval of his that stands already
+    (`merge_approval.stands`)."""
     return (
         refused.code == merge_front.CODE
         and merge_standing.word(asked)
+        and asked.proof is not None
         and merge_approval.stands(record).standing is None
     )
 
@@ -43,7 +45,10 @@ def kept(record: Record, refused: Refusal, asked: Asked, now: Moment) -> Landing
     if landing is None or proposed is None or not keeps(record, refused, asked):
         return None
     standing = merge_approval.granted(
-        proposed, asked.via, now, review_seen=record.task.owner_review
+        proposed,
+        (asked.via, asked.proof),
+        now,
+        review_seen=record.task.owner_review,
     )
     old = landing.refused
     left = None if old is not None and old.tip == proposed.tip else old

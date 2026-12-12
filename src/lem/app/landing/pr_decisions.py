@@ -59,8 +59,9 @@ def who(decision: Taken) -> str:
 
 
 def after(decision: Taken, one_lab: experts.OneLab) -> str:
-    """What follows the option a decision took: by whom, why, each level's word, and the
-    owner's own words; for a pick by time, how long its card waited and its event's document.
+    """What follows the option a decision took: by whom, why, each level's word, the
+    owner's own words, and his word as Lem kept it for a decision in his name, his whole
+    message too; for a pick by time, how long its card waited and its event's document.
     `one_lab` is `branch.one_lab` as the proposal took it."""
     line = f", by {who(decision)}"
     if decision.unsettled:
@@ -79,6 +80,9 @@ def after(decision: Taken, one_lab: experts.OneLab) -> str:
         line = f"{line} Each level: {levels}."
     if decision.words and decision.words != decision.chose:
         line = f'{line} The owner\'s words: "{decision.words}"'
+    proof = decision.proof
+    if proof is not None:
+        line = f"{line} His word: {proof.line()}"
     return line
 
 

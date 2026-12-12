@@ -4,7 +4,11 @@ review rounds that keep leaving a must-fix
 
 Every answer first passes `model/landing/stop_answer.refused`: a task that ended, a stop that
 waits on another round (`stale`), no stop, or another hold first is refused, and nothing is
-written. Then:
+written. Under its lock, each answer then takes the proof of the owner's word given after the
+stop, his typed sentence or his reply that picks that answer (`owner_proof.stop_heard`;
+`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 2, criterion 6): with
+none, or one that does not hold, it is refused and nothing is written. The answer keeps his word
+(`StopAnswer.proof`), and a drop's line in the journal names it. Then:
 
 - "repair" keeps the answer against its round and lifts the stop's hold, in one write under the
   task's step lock. The session starts the fix of the open must-fix before the next review
@@ -27,6 +31,7 @@ import msgspec
 
 from lem.app.landing import (
     frame,
+    owner_proof,
     review_repair,
     review_stop,
     say,
@@ -45,7 +50,9 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.wiring import Ports
+    from lem.records.base import Moment
     from lem.records.landing.record import StopWord
+    from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
 
 # The step's name on the task's step lock: the command, in the words of the stop's `fix`.
@@ -69,6 +76,15 @@ def checked(record: Record, number: int, answer: StopWord) -> None:
     refusal = stop_answer.refused(record, number, answer)
     if refusal is not None:
         raise refusal
+
+
+def heard_checked(
+    record: Record, number: int, answer: StopWord, hear: owner_proof.Hear
+) -> OwnerWord:
+    """Refuse the `answer` for the round `number` as `checked` does, then give the owner's
+    word for it after the stop, as `hear` checks it (`owner_proof.stop_heard`)."""
+    checked(record, number, answer)
+    return owner_proof.stop_heard(record, number, answer, hear)
 
 
 def enveloped(outcome: object, line: str, *, following: Next | None = None) -> Envelope:
@@ -99,71 +115,119 @@ def manual_items(
     )
 
 
+def repair_kept(
+    space: places.Workspace,
+    asked: tuple[str, int],
+    given: Ports | None,
+    hear: owner_proof.Hear,
+    now: Moment,
+) -> Record:
+    """Under the task's step lock, keep the owner's "repair once more" to the stop of the
+    round `asked` names, of its task, at `now`, with the proof of his word that `hear` checks,
+    and the items a builder committed for that round (`manual_items`)."""
+    slug, number = asked
+    record = release.checked(space.state, slug)
+    proof = heard_checked(record, number, "repair", hear)
+    manual = manual_items(space, record, number, given)
+    return tasks.update(
+        space.state,
+        slug,
+        lambda _: stop_answer.repaired(record, number, now, manual=manual, proof=proof),
+        record.revision,
+    )
+
+
 def repaired(
-    space: places.Workspace, slug: str, number: int, given: Ports | None
+    space: places.Workspace,
+    slug: str,
+    number: int,
+    given: Ports | None,
+    hear: owner_proof.Hear,
 ) -> Envelope:
-    """Keep the owner's "repair once more" to the stop of round `number`, and lift its
-    hold, under the task's step lock."""
+    """Keep the owner's "repair once more" to the stop of round `number`, with the proof of
+    his word that `hear` checks, and lift its hold, under the task's step lock."""
     now = clock.now()
     with steps.step(space.state, slug, STEP, now):
-        record = release.checked(space.state, slug)
-        checked(record, number, "repair")
-        manual = manual_items(space, record, number, given)
-        updated = tasks.update(
-            space.state,
-            slug,
-            lambda _: stop_answer.repaired(record, number, now, manual=manual),
-            record.revision,
-        )
-    answer = (updated.landing or Landing()).answers[-1]
+        updated = repair_kept(space, (slug, number), given, hear, now)
+    kept = (updated.landing or Landing()).answers[-1].kept_paths
     return enveloped(
         updated.task,
-        REPAIRED.format(round=number) + stop_files.kept(answer.kept_paths),
+        REPAIRED.format(round=number) + stop_files.kept(kept),
         following=review_repair.following(space.state, updated),
     )
 
 
 def merged(
-    where: places.Workspace, slug: str, number: int, given: Ports | None
+    where: places.Workspace,
+    slug: str,
+    number: int,
+    given: Ports | None,
+    hear: owner_proof.Hear,
 ) -> Envelope:
-    """Take the owner's "merge with the findings filed" to the stop of round `number`, under
-    the task's step lock; `given` are the ports a test holds."""
+    """Take the owner's "merge with the findings filed" to the stop of round `number`, with
+    the proof of his word that `hear` checks, under the task's step lock; `given` are the
+    ports a test holds."""
     now = clock.now()
     with steps.step(where.state, slug, STEP, now):
         record = release.checked(where.state, slug)
-        checked(record, number, "merge")
-        updated = stop_merge.answered(where, record, number, given, now)
+        proof = heard_checked(record, number, "merge", hear)
+        updated = stop_merge.answered(where, record, number, given, (now, proof))
     return enveloped(updated.task, stop_files.said(updated, number))
 
 
 def dropped(
-    where: places.Workspace, slug: str, number: int, given: Ports | None
+    where: places.Workspace,
+    slug: str,
+    number: int,
+    given: Ports | None,
+    hear: owner_proof.Hear,
 ) -> Envelope:
     """Wait for the task's step lock without interrupting another step, then drop on the
-    owner's answer to the stop of round `number`; `given` are the ports a test holds."""
+    owner's answer to the stop of round `number`, with the proof of his word that `hear`
+    checks, which the drop's line names; `given` are the ports a test holds."""
     checked(tasks.read(where.state, slug), number, "drop")
     now = clock.now()
     with steps.waited(where.state, slug, STEP, now):
         record = tasks.read(where.state, slug)
-        checked(record, number, "drop")
+        line = drop_line(record, number, hear)
         record = release.checked(where.state, slug)
-        moved = drop_feature.locked(where, record, DROP_LINE.format(number), given, now)
+        moved = drop_feature.locked(where, record, line, given, now)
     if isinstance(moved, Envelope):
         return moved
+    return enveloped(moved, dropped_said(record, number))
+
+
+def drop_line(record: Record, number: int, hear: owner_proof.Hear) -> str:
+    """The journal's line of the owner's drop at the stop of round `number`, with his word for
+    it after the stop, as `hear` checks it; refused as `heard_checked` refuses."""
+    proof = heard_checked(record, number, "drop", hear)
+    return f"{DROP_LINE.format(number)}: {proof.line()}"
+
+
+def dropped_said(record: Record, number: int) -> str:
+    """The session's line of the task dropped at the stop of round `number`: its pull request
+    stays open for the owner, or its branch keeps its commits."""
     pull = record.landing.pull if record.landing else None
     rest = NO_PULL if pull is None else OPEN_PULL.format(pull.url)
-    return enveloped(moved, DROPPED.format(slug=slug, round=number) + rest)
+    return DROPPED.format(slug=record.task.slug, round=number) + rest
 
 
 def run(
-    folder: Path, slug: str, number: int, answer: StopWord, given: Ports | None = None
+    folder: Path,
+    slug: str,
+    said: tuple[int, StopWord],
+    given: Ports | None = None,
+    *,
+    hear: owner_proof.Hear = owner_proof.unheard,
 ) -> Envelope:
-    """Take the owner's `answer` to the stop of round `number` of the task `slug`; `given`
-    are the ports a test holds."""
+    """Take the owner's answer to the stop of a round of the task `slug` (`said`: the round's
+    number and his answer), with the proof of his word that `hear` checks (none by default:
+    refused); `given` are the ports a test holds."""
+    number, answer = said
     space = places.workspace(folder)
     tasks.read(space.state, slug)
     if answer == "drop":
-        return dropped(space, slug, number, given)
+        return dropped(space, slug, number, given, hear)
     if answer == "repair":
-        return repaired(space, slug, number, given)
-    return merged(space, slug, number, given)
+        return repaired(space, slug, number, given, hear)
+    return merged(space, slug, number, given, hear)

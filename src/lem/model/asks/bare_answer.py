@@ -72,4 +72,5 @@ def worded(
         why=unread.why_of(question, found),
         typed=unread.LABEL,
         reply=reply,
+        words=words,
     )

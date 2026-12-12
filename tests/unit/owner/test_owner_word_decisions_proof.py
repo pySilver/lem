@@ -1,0 +1,309 @@
+"""The proof of the owner's word on his decisions (`docs/plans/2026-12-11-owner-word-and-builder-
+reach-held-in-code.md`, task 3; criteria 7 and 8): his decision on breaker 1 ends the stop only
+with his words typed after it, and the decision keeps his whole message, which the pull
+request's list of decisions shows; his yes to the criteria counts only when Lem asked him and
+he typed it after the ask, and with no ask put it is refused whatever proof it gives, none too.
+Each case fails first on the code before the change, and not on the flags `--typed` and
+`--reply` that the change adds to commands that exist: criterion 7's and the reply's at the
+import of the record of his word that the change adds (`lem.records.owner_word`), which they read
+on the decision, and criterion 8's at an approval with no proof and no ask, which that code
+records.
+
+Criterion 9 (decision 42, job 3d of task 3): his decision of the talk with no breaker takes his
+reply to the task's ask that Lem sent to the Inbox, which picks `--chose`, and no reply on
+another task's ask or on another message of the thread, and his reply proves only the answer it
+picks on the ask's question (`lem ask took --typed W --reply ID`); and the line Lem prints for
+his own words on a page that `lem ask page` read is one the branch takes, with the page as the
+proof."""
+
+import shlex
+from functools import partial
+from typing import TYPE_CHECKING
+
+import pytest
+
+from lem.app.asks import explained, put, recorded
+from lem.app.decisions.writing import updated
+from lem.model.landing import merge_decided
+from lem.model.task import repairs
+from lem.ports.plannotator_inbox import Message
+from lem.ports.plannotator_pages import Annotated
+from lem.ports.plannotator_threads import ThreadAnswer
+from lem.records.decisions import Taken
+from lem.records.holds import BreakerHold
+from unit.asks import pages, world
+from unit.asks.test_moved_ask import CELL, FORM
+from unit.landing.test_owner_word_proof import QUESTION as MERGE_QUESTION
+from unit.owner.test_owner_word_decisions import FULL
+from unit.owner.word_world import (
+    AFTER,
+    ASKED,
+    BEFORE,
+    SLUG,
+    WHAT,
+    Shaped,
+    criteria_wait,
+    launched,
+    put_at,
+    shaped,
+    stopped,
+)
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.records.asks import Receipt
+
+
+def test_criterion_7_his_typed_words_after_the_stop_end_it_and_stay_with_the_decision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from lem.records.owner_word import OwnerWord
+
+    made = stopped(tmp_path, monkeypatch)
+    log = (
+        *("decisions", "log", SLUG, "--by", "owner", "--breaker", "1"),
+        *("--what", WHAT, "--chose", "drop the column", "--why", "his word"),
+        *("--typed", "drop the column"),
+    )
+    made.talk.typed(BEFORE, "drop the column")
+    said = made.run(capsys, *log)
+    assert (said["code"], said["ok"]) == (1, False), said
+    assert isinstance(made.record().task.hold, BreakerHold)
+    message = "I read the breaker. drop the column"
+    made.talk.typed(AFTER, message)
+    said = made.run(capsys, *log)
+    assert said["ok"] is True, said
+    task = made.record().task
+    assert task.hold is None
+    (taken,) = [one for one in task.decisions if isinstance(one, Taken)]
+    assert (taken.by, taken.chose) == ("owner", "drop the column")
+    assert isinstance(taken.proof, OwnerWord), taken
+    assert (taken.proof.source, taken.proof.message) == ("typed", message)
+    assert message in made.raw()
+    listed = merge_decided.block(task.decisions) or ""
+    assert message in listed, listed
+
+
+def test_criterion_8_his_yes_counts_only_after_lem_asked_him(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    unasked = criteria_wait(tmp_path / "unasked", monkeypatch, asked=False)
+    unasked.talk.typed(AFTER, "yes")
+    sheet = world.folder_of(unasked.checkout) / "criteria.md"
+    bare = ("criteria", "approve", SLUG, "--file", str(sheet))
+    for approve in (bare, (*bare, "--typed", "yes")):
+        said = unasked.run(capsys, *approve)
+        assert (said["code"], said["ok"]) == (1, False), (approve, said)
+        assert said["refusal"]["code"] == "owner-word-unasked", said
+        assert "lem ask put" in said["refusal"]["fix"], said
+        assert unasked.record().task.criteria.approvals == ()
+
+    made = criteria_wait(tmp_path / "asked", monkeypatch, asked=True)
+    made.talk.typed(BEFORE, "yes")
+    sheet = world.folder_of(made.checkout) / "criteria.md"
+    approve = ("criteria", "approve", SLUG, "--file", str(sheet), "--typed", "yes")
+    said = made.run(capsys, *approve)
+    assert (said["code"], said["ok"]) == (1, False), said
+    assert made.record().task.criteria.approvals == ()
+    made.talk.typed(AFTER, "yes")
+    said = made.run(capsys, *approve)
+    assert said["ok"] is True, said
+    (approval,) = made.record().task.criteria.approvals
+    assert approval.by == "owner"
+
+
+def test_only_his_yes_to_the_rebuilt_criteria_approves_them_under_the_repair_block(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=True)
+    blocked = partial(repairs.blocked, line="the approval was lost", now=ASKED)
+    hold = updated(made.state, SLUG, blocked).task.hold
+    sheet = world.folder_of(made.checkout) / "criteria.md"
+    sheet.write_text(sheet.read_text().replace("README", "guide"))
+    approve = ("criteria", "approve", SLUG, "--file", str(sheet), "--typed", "yes")
+    made.talk.typed(AFTER, "yes")
+    refused = made.run(capsys, *approve)
+    assert refused["refusal"]["code"] == "owner-word-unasked", refused
+    put = put_at(
+        monkeypatch, ASKED, lambda: made.run(capsys, "ask", "put", SLUG, "--criteria")
+    )
+    assert put["ok"] is True, put
+    said = made.run(capsys, *approve)
+    assert said["ok"] is True, said
+    task = made.record().task
+    assert task.hold == hold
+    (approval,) = task.criteria.approvals
+    assert approval.by == "owner"
+    assert "guide" in approval.criteria[0].text
+    assert task.asks[-1].questions[0].state == "answered"
+
+
+OTHER = "invoice-dates"
+
+
+def inbox_asked(made: Shaped, slug: str) -> Receipt:
+    """Lem's ask of one question, Yes or No, sent to the Inbox thread of the task `slug`, whose
+    questions go to the Inbox: the Inbox's receipt of it."""
+    world.inbox_task(made.checkout, slug)
+    path = world.ask_file(made.checkout.parent / slug, world.LINE_ASK)
+    asked = recorded.Asked(
+        path=path, replaces=None, claude=world.SESSION, explainer=explained.NONE
+    )
+    put.put(made.checkout, slug, asked, made.inbox)
+    receipt = world.read(made.checkout, slug).task.asks[-1].receipt
+    assert receipt is not None
+    return receipt
+
+
+def picked(made: Shaped, message: str, thread: str, label: str) -> str:
+    """The owner's reply in `thread` that sends his pick `label` on the first question of
+    Lem's message `message`: its id."""
+    answer = ThreadAnswer(selected=(label,))
+    return made.inbox.owner_answers(thread, {f"{message}/q-1": answer}, label)
+
+
+def test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from lem.records.owner_word import OwnerWord
+
+    made = shaped(tmp_path, monkeypatch)
+    ours = inbox_asked(made, SLUG)
+    theirs = inbox_asked(made, OTHER)
+    launched(made)
+    merge = made.inbox.send(
+        Message(thread=SLUG, body=MERGE_QUESTION, idempotency_key=f"lem-{SLUG}-merge")
+    )
+    refused = (
+        picked(made, theirs.message_id, theirs.thread_id, "Yes"),
+        picked(made, merge.message_id, merge.thread_id, "Yes"),
+    )
+    reply = picked(made, ours.message_id, ours.thread_id, "Yes")
+    log = (
+        *("decisions", "log", SLUG, "--by", "owner", "--what", "the empty cell"),
+        *("--chose", "Yes", "--why", "his answer in the Inbox"),
+    )
+    for other in refused:
+        said = made.run(capsys, *log, "--reply", other)
+        assert (said["code"], said["ok"]) == (1, False), said
+    assert not [one for one in made.record().task.decisions if isinstance(one, Taken)]
+    said = made.run(capsys, *log, "--reply", reply)
+    assert said["ok"] is True, said
+    (taken,) = [one for one in made.record().task.decisions if isinstance(one, Taken)]
+    assert isinstance(taken.proof, OwnerWord), taken
+    assert (taken.by, taken.chose, taken.proof.source, taken.proof.reply) == (
+        "owner",
+        "Yes",
+        "reply",
+        reply,
+    )
+    # His reply proves his answer to the ask's question only in the words it gives.
+    answers = shaped(tmp_path / "answers", monkeypatch)
+    asked = inbox_asked(answers, SLUG)
+    question = f"{world.read(answers.checkout, SLUG).task.asks[-1].id}/1"
+    launched(answers)
+    answers.inbox.clock = asked.at
+    yes = picked(answers, asked.message_id, asked.thread_id, "Yes")
+    took = ("ask", "took", SLUG, "--question", question, "--reply", yes, "--typed")
+    said = answers.run(capsys, *took, "No")
+    assert (said["code"], said["ok"]) == (1, False), said
+    assert said["refusal"]["code"] == "owner-word-reply", said
+    assert answers.record().task.asks[-1].questions[0].answer is None
+    said = answers.run(capsys, *took, "Yes")
+    assert said["ok"] is True, said
+    answer = answers.record().task.asks[-1].questions[0].answer
+    assert answer is not None
+    assert answer.words == "Yes"
+
+
+@pytest.mark.parametrize(
+    "pick, note, words, accepted",
+    (
+        ("Yes", None, "Drop the column.", False),
+        ("No", None, "Drop the column.", False),
+        ("No", None, "No, with no note", True),
+        ("Yes", "Drop the column.", "Drop the column.", True),
+    ),
+)
+def test_his_no_to_the_criteria_records_only_the_words_his_inbox_reply_gives(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    pick: str,
+    note: str | None,
+    words: str,
+    *,
+    accepted: bool,
+) -> None:
+    made = criteria_wait(tmp_path, monkeypatch, asked=False, text=FULL)
+    ask = world.past_criteria_ask(
+        made.checkout, made.inbox, world.criteria_named(made.checkout)
+    )
+    receipt = ask.receipt
+    assert receipt is not None and ask.criteria is not None
+    made.inbox.clock = receipt.at
+    change = (
+        "criteria",
+        "change",
+        SLUG,
+        "--typed",
+        "--words",
+        words,
+        "--question",
+        ask.criteria.question,
+        "--source",
+        "inbox",
+        "--reply",
+    )
+    answer = ThreadAnswer(selected=(pick,), note=note)
+    reply = made.inbox.owner_answers(
+        receipt.thread_id, {f"{receipt.message_id}/q-1": answer}, pick
+    )
+    said = made.run(capsys, *change, reply)
+    assert said["ok"] is accepted, said
+    if accepted:
+        recorded_no = made.record().task.questions[-1].answer
+        assert recorded_no is not None and recorded_no.note == words
+    else:
+        assert said["refusal"]["code"] == "owner-word-reply", said
+        assert words not in made.raw()
+
+
+HIS_WORDS = "only when the note is empty"
+
+
+def test_criterion_9_lems_line_for_his_own_words_on_a_page_takes_them(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    made = shaped(tmp_path, monkeypatch)
+    world.task(made.checkout)
+    launched(made)
+    fake = pages.pages()
+    mac = pages.mac_of(fake, pages.tree(), tmp_path)
+    world.session_page(
+        made.checkout, world.ask_file(tmp_path / "drafts", world.TWO_ASK)
+    )
+    ask = world.ask_of(made.checkout)
+    fake.annotate_ends["page"] = Annotated(
+        feedback=world.feedback(
+            world.answer(1, FORM, "Answer: A (your recommendation)"),
+            world.answer(2, CELL, f"Answer: Other: {HIS_WORDS}"),
+        )
+    )
+    paged = pages.shown(made.checkout, ask.id, mac)
+    assert paged.took is not None
+    (told,) = paged.took.unread
+    line = told[told.index("lem ask took") :]
+    words = shlex.split(line)[1:]
+    # His words from the page with no proof of his word: they are in no turn he typed in the
+    # session, so Lem refuses them and records no answer.
+    bare = words[: words.index("--question") + 2]
+    said = made.run(capsys, *bare)
+    assert (said["code"], said["ok"]) == (1, False), (bare, said)
+    assert world.ask_of(made.checkout).questions[1].answer is None
+    said = made.run(capsys, *words)
+    assert said["ok"] is True, (line, said)
+    answer = world.ask_of(made.checkout).questions[1].answer
+    assert answer is not None
+    assert answer.words == HIS_WORDS

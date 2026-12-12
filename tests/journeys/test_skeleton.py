@@ -134,6 +134,9 @@ ONCE = Counter(
         "open_pull",
         "comment",
         "merge",
+        # the line of the rule Lem merged by, put on the merged pull request (criterion 10 of
+        # docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md)
+        "update_pull",
         "fast_forward",
         "worktree_remove",
         "branch_delete",
@@ -609,6 +612,7 @@ CUTS = (
     ("open_pull", 1),
     ("comment", 1),
     ("merge", 1),
+    ("update_pull", 1),
     ("fast_forward", 1),
     ("worktree_remove", 1),
     ("branch_delete", 1),

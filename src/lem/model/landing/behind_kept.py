@@ -33,16 +33,20 @@ def cleared(landing: Landing) -> Landing:
 
 def behind(record: Record, asked: Asked, now: Moment) -> Landing:
     """The landing after GitHub refused the merge call of `asked` because the head is behind
-    its base: cleared, and with the owner's own word standing as his approval since `now`."""
+    its base: cleared, and with the owner's own word, with the proof Lem checked, standing as
+    his approval since `now`, with that proof."""
     landing = cleared(record.landing or Landing())
     proposed = landing.proposed
-    word = merge_standing.word(asked)
+    word = merge_standing.word(asked) and asked.proof is not None
     held = merge_approval.stands(record).standing
     if proposed is None or not word or held is not None:
         return landing
     return replace(
         landing,
         standing=merge_approval.granted(
-            proposed, asked.via, now, review_seen=record.task.owner_review
+            proposed,
+            (asked.via, asked.proof),
+            now,
+            review_seen=record.task.owner_review,
         ),
     )

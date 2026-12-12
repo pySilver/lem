@@ -81,7 +81,8 @@ def reasons_held(
 
 def granted(record: Record, world: World, proposed: Proposed) -> Standing | None:
     """His approval of the proposal `proposed` from his answer "merge with the findings
-    filed", when it is the change he answered; else None."""
+    filed", when it is the change he answered, with the proof of his word that the answer
+    took (`StopAnswer.proof`); else None."""
     landing = record.landing or Landing()
     answer = stop_merged.merged(landing)
     review = stop_merged.answered(landing)
@@ -94,7 +95,7 @@ def granted(record: Record, world: World, proposed: Proposed) -> Standing | None
         return None
     return merge_approval.granted(
         proposed,
-        VIA,
+        (VIA, answer.proof),
         world.now,
         review_seen=answer.review_seen,
         review_count=answer.review_count,

@@ -16,6 +16,7 @@ from lem.app.landing import (
     merge_behind,
     merge_count,
     merge_reply,
+    merge_text,
     pull_identity,
     reconcile,
 )
@@ -38,7 +39,8 @@ def answered(
     said: tuple[int, forge_facts.MergeOutcome],
 ) -> object:
     """Write what the forge answered the merge `call` (its intent, and the merge asked for;
-    `said`: the pull request's number and the answer): the merge, the queue that took it,
+    `said`: the pull request's number and the answer): the merge, with the line of who gave it
+    its word in the pull request's text (`merge_text.merged_shown`), the queue that took it,
     GitHub's refusal of a head behind its base, or GitHub's refusal."""
     intent, asked = call
     number, outcome = said
@@ -50,9 +52,10 @@ def answered(
         return reconcile.written(
             context, record, merge_reply.held(intent, outcome, context), intent.by
         )
-    return reconcile.adopted(
+    merged = reconcile.adopted(
         context, record, merge_reply.merged_pull(context, number, outcome)
     )
+    return merge_text.merged_shown(context, merged)
 
 
 def called(
