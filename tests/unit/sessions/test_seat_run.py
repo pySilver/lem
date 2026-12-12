@@ -165,6 +165,27 @@ def test_a_claude_builder_keeps_the_owners_rules_and_each_flag_is_claudes() -> N
     assert "--safe-mode" not in reader
 
 
+def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
+    tmp_path: Path,
+) -> None:
+    """A merge agent that `lem seat run SLUG merger` starts runs `lem version`, `git diff` and
+    `lem decisions list` (`merge_brief.FOLLOW`, `prompts/merge.md`), so it gets the shell, held
+    by Claude Code's sandbox from writing its working directory, and no edit tool (review 1,
+    must-fix 8)."""
+    tree = tmp_path / "tree"
+    call = seat_cli.Call(slug="one", role="merger", brief="brief.md")
+    access = seat_cli.access_of(call, tree, tmp_path / "task")
+    merger = seat_command.claude(Seat(agent="claude"), access)
+    assert merger[merger.index("--tools") + 1] == "Read,Glob,Grep,Bash"
+    assert "--restricted" in merger
+    sandbox = msgspec.json.decode(merger[merger.index("--settings") + 1])["sandbox"]
+    assert sandbox["enabled"] is True
+    assert sandbox["autoAllowBashIfSandboxed"] is True
+    assert sandbox["allowUnsandboxedCommands"] is False
+    assert sandbox["filesystem"]["denyWrite"] == [str(tree)]
+    assert "excludedCommands" not in sandbox
+
+
 def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

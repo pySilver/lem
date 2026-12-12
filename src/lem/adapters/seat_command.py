@@ -14,9 +14,12 @@ if TYPE_CHECKING:
 
 
 class Access(Frozen, frozen=True, kw_only=True):
-    """A one-shot read by default, or a worker with its reach, or a persistent pair seat."""
+    """A one-shot read by default, or a worker with its reach, or a persistent pair seat. A
+    reader that runs read-only commands (the merge agent) names its working directory in
+    `shell`, which its shell may read and not write."""
 
     reach: seat_profile.Reach | None = None
+    shell: str | None = None
     keep: bool = False
     resume: str | None = None
 
@@ -119,7 +122,7 @@ def claude_reach(access: Access) -> list[str]:
     Code's sandbox, which writes its worktree and the shared git folder of a linked worktree, and
     the task's folder that `--add-dir` adds (Claude Code's sandboxing docs, read 2026-12-11)."""
     if access.reach is None:
-        return ["--restricted", *CLAUDE_COMMON, "--tools", "Read,Glob,Grep"]
+        return ["--restricted", *CLAUDE_COMMON, *claude_reader(access.shell)]
     return [
         *CLAUDE_COMMON,
         "--permission-mode",
@@ -128,6 +131,27 @@ def claude_reach(access: Access) -> list[str]:
         CLAUDE_SANDBOX,
         "--add-dir",
         access.reach.task,
+    ]
+
+
+def claude_reader(shell: str | None) -> list[str]:
+    """A reader's tools: the file tools, and for a reader with a shell the shell too, in Claude
+    Code's sandbox, which allows each command and writes no file of `shell`; with no
+    `excludedCommands`, its `lem` runs in the sandbox too, as a Codex reader's does."""
+    if shell is None:
+        return ["--tools", "Read,Glob,Grep"]
+    sandbox = {
+        "enabled": True,
+        "failIfUnavailable": True,
+        "allowUnsandboxedCommands": False,
+        "autoAllowBashIfSandboxed": True,
+        "filesystem": {"denyWrite": [shell]},
+    }
+    return [
+        "--tools",
+        "Read,Glob,Grep,Bash",
+        "--settings",
+        json.dumps({"sandbox": sandbox}),
     ]
 
 

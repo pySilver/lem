@@ -8,9 +8,10 @@ their standing rules before the brief (`agents/lem-ROLE.md`, the builder's for a
 or the project's own `.claude/agents/lem-ROLE.md` while the seat is Lem's default) and write
 within their reach in the task's worktree (`adapters/seat_profile.py`); a scout gets the
 builder's rules and reads, in the main checkout, before the task has a worktree; a planner, a
-reviewer and a merge agent only read. The agent runs once, with no terminal, and its last text is
-the reply (`adapters/seat_process.py`), which goes into the report file `--report` names, inside
-the task's folder, when the agent ended without writing that file.
+reviewer and a merge agent only read, the merge agent with a shell for its read-only commands.
+The agent runs once, with no terminal, and its last text is the reply
+(`adapters/seat_process.py`), which goes into the report file `--report` names, inside the
+task's folder, when the agent ended without writing that file.
 """
 
 import os
@@ -129,7 +130,10 @@ def where_of(bound: here.Here, call: Call) -> Path:
 
 def access_of(call: Call, tree: Path, task: Path) -> Access:
     """A worker's reach in the task's worktree, with the folders of its branch's ref made; a
-    reader's none."""
+    merge agent's shell in the worktree, which it reads and does not write; another reader's
+    none."""
+    if call.role == "merger":
+        return Access(shell=str(tree))
     if call.role not in WORKERS:
         return Access()
     reach = seat_profile.reach_of(tree, task, os.environ)
