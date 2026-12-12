@@ -3,7 +3,8 @@
 the plan first in its section while the task's worktree holds it, and the pictures each of its
 documents names.
 
-`count` is the number of files the tab bar shows beside Artifacts.
+`count` is the number of files the tab bar shows beside Artifacts and the Artifacts page's link
+to the list of all of them shows.
 """
 
 from typing import TYPE_CHECKING
@@ -62,5 +63,11 @@ def map_of(seen: Seen) -> Map:
 
 
 def count(seen: Seen) -> int:
-    """Count each listed file once, even when its document preview is not loaded."""
-    return len(entries_of(seen))
+    """The number of entries `entries_of` gives, each listed file once and the plan, with no
+    file placed on the map and no order taken: the panel draws it on every tab, and the
+    folder of `codex-can-drive-a-task-twin` in the measuring world of task
+    lighter-board-server lists 3,307 such files (2026-12-12)."""
+    files = sum(1 for path in seen.files if listed(path))
+    if seen.plan_file is None:
+        return files
+    return files + 1

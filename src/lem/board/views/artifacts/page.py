@@ -7,8 +7,9 @@ Each part takes one of three forms: one line in its place when the task has no s
 (`No merge review yet`), the part in its parts, or the document's text whole with its file name
 when the board cannot read its parts. The page reads three documents and the explainer pages'
 titles whatever the count of files (`reads.py`); its count is the length of the list the tab
-builds today (`listing.entries_of`), so that the sample task of 155 files in its folder shows
-`All 153 files`, the list leaving out `task.json` and `session-acts.jsonl` (decision 9).
+builds (`listing.count`, which counts the entries of `listing.entries_of` with none placed), so
+that the sample task of 155 files in its folder shows `All 153 files`, the list leaving out
+`task.json` and `session-acts.jsonl` (decision 9).
 """
 
 from typing import TYPE_CHECKING
@@ -27,7 +28,7 @@ def page_of(world: World, seen: Seen) -> Page:
     """The page of the task `seen` (a task whose folder the page read, `previews.py`)."""
     review = band.review_of(world, seen)
     shown = cards.cards_of(world, seen)
-    count = len(listing.entries_of(seen))
+    count = listing.count(seen)
     return Page(
         band=review if isinstance(review, Band) else None,
         review=None if review is None or isinstance(review, Band) else review,
