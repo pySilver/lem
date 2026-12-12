@@ -1,10 +1,11 @@
 """The reasons of green that the checks give (`main:land.not_green`): commands the branch
-brought, a run that did not pass, and a criterion whose test nobody saw fail on the base and
-pass on the tip. A lowered bar is the review's (`bar.py`)."""
+brought, a run that did not pass, a criterion whose test nobody saw fail on the base and pass on
+the tip, and a criterion's test that the base broke whose command is no longer on its line
+(`repaired.gone`). A lowered bar is the review's (`bar.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.model.landing import green_reason
+from lem.model.landing import green_reason, repaired
 from lem.records.landing.record import Landing
 
 if TYPE_CHECKING:
@@ -12,6 +13,9 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 NOT_PASSED = "the checks did not pass"
+DROPPED = (
+    "the test of criterion {0} that the base broke, `{1}`, is no longer on its line"
+)
 
 
 def own(checked: Checked) -> tuple[green_reason.Reason, ...]:
@@ -55,4 +59,18 @@ def shown(record: Record) -> tuple[green_reason.Reason, ...]:
         )
         for criterion in record.task.criteria.criteria
         if criterion.tests and criterion.number not in seen
+    )
+
+
+def dropped(record: Record) -> tuple[green_reason.Reason, ...]:
+    """A criterion's test that Lem named as broken by the base whose command is no longer on
+    its criterion's test lines: a repair that dropped the proof Lem named."""
+    return tuple(
+        green_reason.made(
+            "dropped",
+            DROPPED.format(test.criterion, test.command),
+            str(test.criterion),
+            facts=(test.criterion, test.command),
+        )
+        for test in repaired.gone(record)
     )

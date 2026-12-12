@@ -4,9 +4,10 @@ first (`main:land.not_green`).
 
 The seven: the checks passed with the bar where it was, or lowered only where the review holds
 the reason, and the review said of each test of the criteria that its failure on the base shows
-the change's absence; a review with at least one source left no must-fix; no criterion changed
-during the build, but by the owner's help on a breaker whose Yes or No is on record, and by a
-change and the change back of his No; nothing of the owner's was decided without him by the
+the change's absence, and each test of the criteria that the base broke is still on its line;
+a review with at least one source left no must-fix; no criterion changed during the build, but
+by the owner's help on a breaker whose Yes or No is on record, and by a change and the change
+back of his No; nothing of the owner's was decided without him by the
 dialectic, by experts that did not settle it by `branch.one_lab` or by no level, and no criteria
 were approved without him; the checks were the main checkout's own; no read of the criteria
 went unanswered twice; a task on the fast track is not careful.
@@ -163,6 +164,7 @@ def found(
     made += green_checks.checks(landing) + bar.reasons(landing)
     made += green_review.review(record, world)
     made += green_checks.shown(record) + green_proof.reasons(record)
+    made += green_checks.dropped(record)
     made += changed(record)
     lab = one_lab or green_owner.one_lab(landing.proposed)
     return made + green_owner.approval(task) + green_owner.decisions(task, lab)
