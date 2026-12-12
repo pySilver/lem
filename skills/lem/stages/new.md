@@ -581,7 +581,7 @@ task").
 
    Steps 1 and 2 come at step 5 of "The request", then
    its steps 7 and 8: its builder starts as `stages/start.md` says, after the move to `building`.
-3. **When it stops**, run `lem task span SLUG small end`. Its reply is its report, of seven lines
+3. **When it stops**, run `lem task span SLUG small end`. Its reply is its report, of eight lines
    at most, and you write `report.md` in the task directory from it word for word, but for its line
    of pictures: each picture it names goes in as a paragraph of its own, its link and its caption
    under it (`![WHAT IT SHOWS](media/NAME-before.png)`, then `*WHAT DIFFERS*` on the next line). A
