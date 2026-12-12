@@ -121,8 +121,15 @@ flowchart TD
      release (`answers` in `src/lem/cli/version_guard.py`: the head `["probe", "remove"]`), and the
      steps of its refusal (`STEPS`) say, before the run of `lem session next SLUG --update`: "Run
      `lem probe remove SLUG` when this session made a probe; when it refuses, stop what holds the
-     probe the way it was started, and run it again." Its module docstring names the command beside
-     the reads.
+     probe the way it was started, and run it again." Step 4 of `STEPS` names the refusal of
+     `next --update` with the code `probe` as one whose fix the session runs itself, an exception
+     to its rule that a fix naming another `lem` command is the owner's; so a probe of a builder
+     that the session forgot never reaches the owner. Its module docstring names the command
+     beside the reads. `lem probe remove` reads no task record: it needs only the slug
+     (`places.task_folder`) and the folder of the worktrees, so it works where this release
+     cannot read the task's record and `unread_handed` refuses for a probe (question 9 of the
+     talk). `prompts/session.md`, "An update" (task 3), adds `lem probe remove SLUG` to its list
+     of the commands that answer.
    - `lem land clean SLUG` removes the task's probes (task 1's removal) before its worktree, in
      `src/lem/app/landing/clean.py`, `act`, before `swept`. A probe that stays refuses the clean
      with task 1's refusal, and the cleanup stays due, as for any refusal of the clean; nothing is
