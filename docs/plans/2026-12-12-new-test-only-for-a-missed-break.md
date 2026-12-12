@@ -55,10 +55,12 @@ flowchart TD
 1. The tester makes a throwaway copy of the branch in the task directory:
    `git -C WORKTREE worktree add --detach TASK_DIR/break-copy HEAD`, then each command of
    `checks.setup`.
-2. It runs the tests of the changed files and of their direct callers in the copy, through
-   `lem fence` (or `lem serial` for a test of `checks.serial`, decision 5), and they pass there.
-3. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
-   still loads, and runs the same tests again.
+2. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
+   still loads, and runs the tests of the changed files and of their direct callers there,
+   through `lem fence` (or `lem serial` for a test of `checks.serial`, decision 5).
+3. It keeps the break as a patch, puts the copy back to the tip, and runs once more each test
+   that failed on the break: `test_a_criterion_the_build_changed_is_not_green_with_its_reason`
+   passes there (decision 10).
 4. `test_a_criterion_the_build_changed_is_not_green_with_its_reason` fails on the green verdict:
    `[reason] = green.reasons(...)` gets no reason and raises `ValueError`, a check of the count of
    what the function under test returned. The branch changes no line of that test's file.
@@ -157,7 +159,9 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    same way (`src/lem/app/landing/checks_red_run.py:235`, `checks.setup` in each).
    The copy holds the committed tip only. So on the fast track the break comes after the change's
    commit (`prompts/small.md`, step 6) and before the criterion's line (step 8), and a new test,
-   when no test catches the break, is a commit of its own after the change's. Step 5, the check
+   when no test catches the break, is a commit of its own after the change's, after the builder
+   runs its whole check of step 4 again on it (the tests of its files and their callers, the
+   formatter, the linter, the type checker; decision 11). Step 5, the check
    that the fast track still fits, comes before the commit, so a change that leaves the fast
    track has no break, and its uncommitted diff stays as step 5 says. The one-line copy of task 1
    goes into step 3 of `small.md`, which names when the break runs (plan talk, question 3).
@@ -177,10 +181,11 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    new case of the branch's, not a test on the base, though the function's body stays the same;
    a test whose file the branch changes is never NAME, and its criterion gets a new test, as
    today (plan talk, question 9).
-   A catch is a test that passes in the copy at the tip before the break and fails after it: the
-   tester runs the tests of decision 5 in the copy once before the break, and the review runs NAME
-   in its copy once before it applies the patch. A test that fails at the tip already (a journey
-   the landing does not run, `tests/levels.py`) shows no catch (plan talk, question 2).
+   A catch is a test that passes in the copy at the tip and fails on the break. The writer runs the
+   tests of decision 5 on each break, and once more on the copy at the tip only each test that
+   failed on a break; the review runs NAME in its copy once before it applies the patch and once
+   on the patch. A test that fails at the tip already (a journey the landing does not run,
+   `tests/levels.py`) shows no catch (plan talk, question 2; decision 10).
 5. **Which tests run on the break**: the tests of the changed files and of their direct callers,
    as every builder runs them (`agents/lem-builder.md`, rule 4), named in the report (direction
    O2a). A break that those tests miss gets a new test, as today; the whole suite is not run.
@@ -210,6 +215,27 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    realistic: rare, since it needs two tasks in flight and the other one deleting exactly NAME.
    What breaks with no guard: the criterion's behavior has no test on the base, the state of every
    test a cut deletes on purpose, whose own review judges that deletion as a lowered bar.
+
+The ladder's picks on the design choices the plan talk left (`stages/plan.md`, step 5), each
+logged in `lem decisions list new-test-only-for-a-missed-break`:
+
+10. **The clean run** (design choice 2, log 12, the dialectic): the writer runs its tests on each
+    break, and once more on the copy at the tip only each test that failed on a break; the review
+    runs NAME on its clean copy and on the patch. Over the plan's A, it drops the writer's clean
+    run of every chosen test; over B, it keeps a test red at the tip from standing as a proof.
+    The personas were sure against B; the dialectic found no break. Not green by the ladder's
+    end rule: a pick of the dialectic.
+11. **The fast track's second check** (design choice 3, log 11, the dialectic): after the change's
+    commit and the break, a new test gets the builder's whole check of step 4 again before the
+    line. The personas split between B (the break before the commit) and C; the dialectic on C
+    found no break. Not green by the ladder's end rule.
+12. **A change that only deletes lines** (design choice 4, log 7, the gate: cheap): decision 4 as
+    it stands, no run on the put-back lines.
+14. **Which texts carry the break's one line** (design choice 7, log 10, the gate: cheap): the
+    tester's brief, `small.md` step 3 and `landing-findings.md` step 1, as task 2 stands.
+15. **NAME's file unchanged** (design choice 9, log 8, the gate: cheap): decision 4 as it stands.
+16. **An unpack of the result is a catch** (design choice 12, log 9, the gate: checkable by rule 1
+    of "The rules of a test"): decision 4 as it stands.
 
 ## Not verified
 
