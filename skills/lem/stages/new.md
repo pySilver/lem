@@ -565,7 +565,21 @@ task").
    For a ticket or an item somebody else wrote, add `request by: someone else`, as step 6 of "The
    request" says. For a task whose record holds an item of `docs/backlog/` (`backlog_item` in `lem
    task show SLUG`), add `item: PATH`, with that path; a reviewer's item under `.lem/state/backlog/` is no file of the
-   branch, and Lem removes it after the merge. Steps 1 and 2 come at step 5 of "The request", then
+   branch, and Lem removes it after the merge.
+   For a change of one of four kinds, add the one line of its kind below, word for word: each is
+   the check a builder missed for that kind in the replay of ten tasks on 2026-12-12, where a fresh
+   judge refused the change. A change of none of them gets no such line, and a brief gets one at
+   most: a change of two kinds takes the line of the first of them in this list.
+   - *Marks alone*, where words stay and only their marks change (bold, a heading, a list):
+     `check: remove the new marks from a copy and compare its words with the base; no word may differ (the replay of 2026-12-12, task stop-ruling-marks-the-sessions-form, PR 282: a builder added a word to a ruling)`
+   - *A process stop*, where a process or its children stop on a signal:
+     `check: send real stop signals to the parent at startup and during the wait, and see that every child exits (the replay of 2026-12-12, task rebuild-stops-with-its-landing, PR 120: a SIGTERM left a child alive)`
+   - *A removal* of something a user saw (a note, a command, a key, a view):
+     `check: search the guides for what the user saw and correct each false sentence (the replay of 2026-12-12, task board-update-note-goes, PR 210: a guide still promised the removed note)`
+   - *A view*, a change that shows on a page or a screen:
+     `check: prove the result in each view, width and theme the criterion names (the replay of 2026-12-12, task board-shows-plugin-version, PR 136: a fixture changed with no test of its views)`
+
+   Steps 1 and 2 come at step 5 of "The request", then
    its steps 7 and 8: its builder starts as `stages/start.md` says, after the move to `building`.
 3. **When it stops**, run `lem task span SLUG small end`. Its reply is its report, of seven lines
    at most, and you write `report.md` in the task directory from it word for word, but for its line
