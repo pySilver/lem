@@ -18,13 +18,13 @@ Size: full, because the cut reaches several loops of the board server and the du
 4. A card still opens at once: a click on a task's card shows its panel in under 250 ms, as the card plan of 2026-11-29 asks.
    - no test: task 5 times the click on the measured server at the load's size; a timing case would rest on a step under one second.
 5. Each duty of the server acts at the same times as today: a pull request merged on GitHub at 12:00:00 is recorded as landed at the first duty tick after it, as today, and the cleanup of its worktree, the wake of its session and the move of questions to the Inbox while the Mac is away each start at the tick they start today.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_same_times.py` in `tests/unit/board/duties/test_same_times.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_same_times.py` in `tests/unit/board/duties/test_same_times.py`. The case runs the duties of one tick through the shared read that task 3 adds, with a task's record that a merge thread writes as landed between the forge duty and the clean duty, and asserts that the clean duty of that tick starts its cleanup. On the base it fails on the import of that unit, which rule 1 of `agents/lem-tester.md` allows for a unit the change adds; the base keeps the behavior, and the branch's assertion is what holds it.
 6. The guard never opens a second session on a task whose session works.
    1. Task `export-notes-in-order` is `building`, and its session runs a shell command.
    2. The guard reads the session's signs at its tick, as fresh as today.
    3. It sends no `status` wake and opens no fresh session for that task.
    4. A session with no sign of work for 45 minutes still gets its `status` wake, and a fresh session 10 minutes later, as today.
-   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_guard_fresh_signs.py` in `tests/unit/sessions/test_guard_fresh_signs.py`
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_guard_fresh_signs.py` in `tests/unit/sessions/test_guard_fresh_signs.py`. The case reads one session's signs twice through the kept map that task 2 adds, with a shell command that starts between the two reads and no `sessions.jsonl` that moves, and asserts that the second read shows the shell and that the guard has no step due; with no sign for 45 minutes, the status step is due. On the base it fails on the import of the kept map, which rule 1 of `agents/lem-tester.md` allows for a unit the change adds; the base keeps the behavior, and the branch's assertion is what holds it.
 
 ## How it works
 
