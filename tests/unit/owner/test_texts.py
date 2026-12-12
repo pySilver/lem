@@ -90,4 +90,4 @@ def test_no_text_for_agents_moves_a_task_by_a_word_and_go_alone_gets_one_answer(
 def test_a_helper_starts_from_plain_words() -> None:
     helper = row("commands.md", "a helper")
     assert "Plain words start one too, with or without `/lem`" in helper
-    assert "Never a page for this." in text("SKILL.md")
+    assert "Never a page for this." in text("commands.md")
