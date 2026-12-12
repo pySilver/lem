@@ -2729,7 +2729,12 @@
               "required": false
             }
           },
-          "positionals": []
+          "positionals": [
+            {
+              "name": "slug",
+              "count": "?"
+            }
+          ]
         },
         "plugin-dir": {
           "options": {
