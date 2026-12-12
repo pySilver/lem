@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "release": "0.4.28",
+  "release": "0.4.29",
   "revision": 3,
   "task": {
     "slug": "export-notes",
@@ -1374,5 +1374,5 @@
       "turn": "2026-11-25T10:00:00Z"
     }
   ],
-  "went_on": "0.4.28"
+  "went_on": "0.4.29"
 }

@@ -8,4 +8,4 @@ release") and takes the three files of `records/` again from its tag; C087 of
 `test_release_pair.py` and X027 of `tests/contract/test_settings_source.py` read the tag it names.
 """
 
-BEFORE = "0.4.28"
+BEFORE = "0.4.29"
