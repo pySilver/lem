@@ -23,7 +23,8 @@ when you type `install`.
 - [agterm skill](https://agterm.com) from the agterm Help menu.
 - [Claude Code](https://code.claude.com/docs) for the agents. Use release 2.1.98 or newer. With
   an older release, `lem doctor` fails and Lem opens no task session. To update it, run
-  `brew upgrade --cask claude-code`, or `claude update` for the native install.
+  `brew upgrade --cask claude-code`, or `claude update` for the native install. When each seat
+  names Codex, Lem needs no Claude Code ([Codex as the agent of a task](codex.md)).
 - [git](https://git-scm.com) for branches and worktrees.
 - [GitHub CLI](https://cli.github.com) 2.99.0 or newer for pull requests and issues. Sign in with
   `gh auth login`. Lem uses `gh pr comment --attach` to put the picture of the explainer page on
@@ -125,14 +126,15 @@ not change this file.
 
 ## Install
 
-Lem has two parts: the app, with the command `lem`, and the plugin for Claude Code.
+Lem has two parts: the app, with the command `lem`, and the plugin for Claude Code or for Codex.
 Install the app once.
 
 ```bash
 brew install pySilver/tap/lem
 ```
 
-Install the plugin from the root of your repository.
+Install the plugin for Claude Code from the root of your repository.
+[Set up Codex](#set-up-codex) gives the plugin for Codex.
 
 ```bash
 claude plugin marketplace add pySilver/lem --scope project
@@ -150,8 +152,9 @@ working directories. Answer it one time, or put the rule that `lem doctor` gives
 
 ## Set up the repository
 
-1. Start Claude Code in agterm, at the root of the repository.
-2. Type `/lem init`.
+1. Start Claude Code in agterm, at the root of the repository. When each seat names Codex, start
+   Codex there.
+2. Type `/lem init`, or `$lem init` in Codex.
 3. If a required recipe is absent, Lem names each recipe and the files that it writes. Type
    `install` to install them. Lem changes no recipe that you have.
 4. Answer three questions: the product and its users, who a change affects, and what must never go
