@@ -17,26 +17,33 @@ Size: full, because the guard reaches one of the project's topics, a decision th
 
 ## Tasks
 
-1. The guard: a check in `src/lem/model/task/split_records.py` refuses a task whose newest decision by the owner on "the split" chose "one pull request" (the `what` and the `chose` compared with case and the spaces at either end left out). Newest is by the moment of his word, the decision's `proof.at` (`OwnerWord.at`: the time of the message he typed or of his reply in the Inbox), and by the decision's own `at` for one with no proof (a record of the release before); two of the same moment go by their id. The log's order is not his order: a session may log his earlier word after a later one (`owner_word.act_of` takes a typed sentence of any time, `ANY_TIME`). The refusal comes with the code `split`, a `why` that names his decision's id and his choice, and a `fix` that says only the owner's newer word on the split lifts it. It reads the owner's decisions alone, never the newest decision of any level, since the lead logs its own split (`stages/feature.md`, "The split", step 2) before it runs `lem task split`. It is the first check on the task's record, before any check of the split's file: `split_records.planned` runs it before `part_criteria.stale`, `parts.parts_of` and `splittable`, so that a file with two headings of one slug, or an approval that does not match, is refused with his decision and not with the file's fault; and `app/tasks/split.py`, `split`, runs it on the record `release.checked` reads before `texts.sheet_at` reads the file, so that a file that does not read is refused with his decision too. `planned` keeps it under the claim lock, on the records as they are then, as it keeps `splittable` now. The matching of "the split" moves from `src/lem/app/landing/pr_feature.py` to the model layer, so that `split_records.py` can use it under import-linter, and `pr_feature.py` imports it from there with its behavior kept. Serves criteria 1 and 2. Files: `src/lem/model/task/split_records.py`, a small module beside it or `src/lem/model/task/` as fits, `src/lem/app/tasks/split.py`, `src/lem/app/landing/pr_feature.py`. Tests first, for criterion 1 alone: the refusal is a rule of facts that a red unit case states before the code exists, with his decision on record and a split's file of valid headings, called with `--file` as criterion 1's case is (criterion 2's cases leave the file out; the command needs it). Criterion 2 has no test: `- no test: it reaches the topic, and no test can hold it, since on the base every split runs and its two cases pass there (rules 1 and 5 of "The rules of a test", `agents/lem-tester.md`); the review reads the guard's two limits in the code, `by: owner` and the newest word by its moment.
+1. The guard: a check in `src/lem/model/task/split_records.py` refuses a task whose newest decision by the owner on "the split" chose "one pull request" (the `what` and the `chose` compared with case and the spaces at either end left out). Newest is by the moment of his word, the decision's `proof.at` (`OwnerWord.at`: the time of the message he typed or of his reply in the Inbox), and by the decision's own `at` for one with no proof (a record of the release before); two of the same moment go by their id. The log's order is not his order: a session may log his earlier word after a later one (`owner_word.act_of` takes a typed sentence of any time, `ANY_TIME`). The refusal comes with the code `split`, a `why` that names his decision's id and his choice, and a `fix` that says only the owner's newer word on the split lifts it. It reads the owner's decisions alone, never the newest decision of any level, since the lead logs its own split (`stages/feature.md`, "The split", step 2) before it runs `lem task split`. It is the first check on the task's record, before any check of the split's file: `split_records.planned` runs it before `part_criteria.stale`, `parts.parts_of` and `splittable`, so that a file with two headings of one slug, or an approval that does not match, is refused with his decision and not with the file's fault; and `app/tasks/split.py`, `split`, runs it on the record `release.checked` reads before `texts.sheet_at` reads the file, so that a file that does not read is refused with his decision too. `planned` keeps it under the claim lock, on the records as they are then, as it keeps `splittable` now. The matching of "the split" moves from `src/lem/app/landing/pr_feature.py` to the model layer, so that `split_records.py` can use it under import-linter, and `pr_feature.py` imports it from there with its behavior kept. Serves criteria 1 and 2. Files: `src/lem/model/task/split_records.py`, a small module beside it or `src/lem/model/task/` as fits, `src/lem/app/tasks/split.py`, `src/lem/app/landing/pr_feature.py`. Tests first, one test for each criterion (rule 2 of "The rules of a test", `agents/lem-tester.md`). Criterion 1: one case from his Inbox reply, Yes with the note "One pull request" on the criteria's ask, through `lem decisions log --by owner --reply` to the refusal of the split, with a split's file of valid headings, called with `--file` as criterion 1's case is; at the lowest level that can show it (a call of the functions with the Inbox's replies given, no journey). It fails on the base where the log refuses the reply, and is red until tasks 1 and 2 are both built. Criterion 2: the reverse-time case, his "one pull request" given at 12:00 and logged as decision 3, his earlier "two parts" given at 11:00 and logged as decision 9: the split is refused, while the base splits. Criterion 2's cases leave the file out; the command needs it, and the test gives it.
 
 2. His note proves his decision: `lem decisions log SLUG --by owner --what "the split" --chose
-   "one pull request" --reply ID` on no breaker takes his reply whose answer on the criteria's ask
-   picks Yes with the note "One pull request" (`stages/feature.md`, step 6, "One pull request"),
-   so that the decision the guard reads is on record from his approval in the Inbox. Today the
-   command refuses it: `word_reply.picks_of` reads `selected`, `other` and `text` of his answer
-   and never its `note`, so `word_reply.choice` finds no pick "one pull request", and
-   `asked_reply.picks` finds no ask whose answers pick it. For an act of kind `question` (a
-   decision on no breaker, `owner_word.act_of`), a whole sentence of his answer's note counts as
-   his word beside his picks, compared as `criteria_note` compares a note (`sentence_of`); the
-   proof's `quote` is that sentence and its `message` his whole reply, as now. A breaker's act,
-   a merge, `lem land answer` and `lem ask took` keep their picks alone. Serves criterion 1.
-   The two texts that say a reply proves only his pick say the note too: `skills/lem/SKILL.md`,
-   "His word carries its proof" ("on no breaker, the ask of the task whose message his reply
-   answers"), and the docstring of `src/lem/cli/decisions/log.py`.
-   Files: `src/lem/app/owner/word_reply.py`, `src/lem/app/owner/asked_reply.py`,
-   `skills/lem/SKILL.md`, `src/lem/cli/decisions/log.py`. Tests first: a
-   unit case of `word_reply.replied_word` (or `asked_reply`) with his Yes and the note "One pull
-   request" fails on the base with the refusal `owner-word-reply`.
+   "one pull request" --why "HIS NOTE" --reply ID` on no breaker takes his reply whose answer on
+   the criteria's ask picks Yes with the note "One pull request" (`stages/feature.md`, step 6,
+   "One pull request"), so that the decision the guard reads is on record from his approval in
+   the Inbox. Today the command refuses it: `word_reply.picks_of` reads `selected`, `other` and
+   `text` of his answer and never its `note`, so `word_reply.choice` finds no pick "one pull
+   request", and `asked_reply.picks` finds no ask whose answers pick it. A whole sentence of his
+   answer's note counts as his word beside his picks only for the act of that command on no
+   breaker: the act `owner_word.act_of` builds when `asked.breaker` is None carries a mark of its
+   own, and the check reads that mark, never the act's kind, since `asked.question` and `lem ask
+   took` (`reads=True`) make acts of kind `question` too. The note is compared as
+   `criteria_note` compares one (`sentence_of`: case, spaces and the end mark left out, so "One
+   pull request." passes and "Not one pull request" does not); the proof's `quote` is that
+   sentence and its `message` his whole reply, as now. `asked_reply.bound`, which finds the ask
+   whose answers pick `--chose`, reads the note the same way for that act, and
+   `cli/decisions/log.py` takes only `since` from the act `asked_reply` builds, so the mark goes
+   on the act of `owner_word.act_of`. A breaker's act, a merge, `lem land answer`, `lem ask took`
+   and a talk's question keep their picks alone. Serves criterion 1. The two texts that say a
+   reply proves only his pick say the note too: `skills/lem/SKILL.md`, "His word carries its
+   proof" ("on no breaker, the ask of the task whose message his reply answers"), and the
+   docstring of `src/lem/cli/decisions/log.py`. Files: `src/lem/app/owner/word.py` (the mark on
+   `Act`, a call's value that no record keeps), `src/lem/app/owner/word_reply.py`,
+   `src/lem/app/owner/asked_reply.py`, `src/lem/app/decisions/owner_word.py`,
+   `skills/lem/SKILL.md`, `src/lem/cli/decisions/log.py`. Its test is criterion 1's one test
+   (task 1): no test of its own (rule 2 of "The rules of a test": one test for a criterion).
 
 ## Plan talk
 
@@ -63,7 +70,7 @@ The list, as the reviewer gave it:
    and an `asked_reply` test alone misses the mismatch. The defender checked it and had no
    refutation. **A design choice**: the kept decision (task 2 as the talk left it) against the
    decision reversed (no task 2: the guard holds from his typed word only). The ladder's pick is
-   under "Decisions in doubt" below.
+   under "Decisions in doubt" below: option 2, decision 2, by the experts.
 3. **The log's order is not his order.** A session may log his earlier word after a later one
    (`owner_word.act_of`, `ANY_TIME`). Repaired in 6342a57c1: newest by `proof.at`, else the
    decision's `at`, a tie by id. Settled, `closed, at the cause` (`word_typed.newest` and
@@ -82,7 +89,7 @@ The list, as the reviewer gave it:
    test" ("Such a criterion gets one test"). The defender checked it and had no refutation.
    **A design choice**: the kept line (criterion 2 untested, criterion 1 tested in tasks 1 and 2)
    against the reversed one (criterion 2's reverse-time test, one test for criterion 1). The
-   ladder's pick is under "Decisions in doubt" below.
+   ladder's pick is under "Decisions in doubt" below: C, decision 1, by the gate.
 
 Each mechanism a repair added: task 2's proof of a decision by his note sits on the decision to
 read the decision log with no new key, which rests on the owner's ask (task.md: "A guard needs no
@@ -96,7 +103,7 @@ What changed in the plan: task 1 orders his decisions by the moment of his word 
 first in `planned` and in `split.split` before the file, with `app/tasks/split.py` among its files
 (question 4), and tests criterion 1 first, criterion 2 with `- no test` (question 5); task 2 is
 new (question 2); the decisions on the newest word and on the guard's place say so, a decision
-on the note's proof is new, and "What it will not verify" names the page's path.
+on the note's proof is new, and "What it will not verify" names the page's path. After the talk, the ladder's picks ("Decisions in doubt") rewrote task 2's mark and the tests of both tasks.
 
 ## Decisions
 
@@ -110,7 +117,28 @@ on the note's proof is new, and "What it will not verify" names the page's path.
   no new key"), and reaches the reply proof of `lem decisions log --by owner` on no breaker
   alone. A note is his own words on the very question Lem sent, as strong as a pick; the
   criteria's No already takes a note as its proof (`word_reply.criteria_note`).
+  The act of that command carries a mark of its own, never its kind (question 2 of the talk).
 - No page of the docs is made false: `docs/features.md` step 4 says "no lead splits it later", which the guard now holds in code. The one text task 2 makes false, the proof's sentence of `skills/lem/SKILL.md`, task 2 changes itself. No documentation task.
+
+## Decisions in doubt
+
+The two design choices of the plan talk, each taken up the ladder after the talk
+(`stages/plan.md`, step 5), with its pick written into the tasks above:
+
+- **Question 2: how his note in the Inbox reaches the record.** Picked: option 2, a whole
+  sentence of his note proves a decision logged by `lem decisions log --by owner --reply` on no
+  breaker only, marked as that command's act; decision 2, `--by experts` (Fable and GPT 6.3 Astra,
+  two families, both option 2). The gate held it (no ruling; option A by kind broken by `lem ask
+  took`); the personas (the developer and the teammate, Opus) leaned to a third choice "One pull
+  request" on the criteria's question; the dialectic confirmed two breaks of that choice
+  (criterion 1 and its case 1.2 name his note, and so does the ask), and the experts took option
+  2. Options against it: a second Inbox question (a window with no guard and one more touch), and
+  the third choice (his note stays unproved, the yes rule changes).
+- **Question 5: which tests.** Picked: C, one test for each criterion, criterion 1's from his
+  Inbox Yes with the note to the refusal, criterion 2's the reverse-time case; decision 1, `--by
+  gate` (checkable: rule 2 of "The rules of a test" excludes two tests for criterion 1 and a
+  `no test` where a test can hold it; B or C cheap to reverse, C runs criterion 1's whole
+  sentence).
 
 ## What it will not verify
 
