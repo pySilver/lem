@@ -13,15 +13,17 @@ stream with no address of a page) takes the stamp of every file of the task's fo
 The tip is in the stamp because a page reads it live, never from the kept board: a commit that
 comes between a panel's draw and its stream's open moves no version, and only the tip in the
 panel's token tells the stream at its open that the tab shows an older commit (`stream.py`,
-`behind`)."""
+`behind`). It is the tip the watch reads (`ref_files.py`), kept while the ref files stay, so a
+poll starts no git while no ref moved."""
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.board import watched
-from lem.board.pages import viewer
+from lem.board.pages import ref_files, viewer
 from lem.board.views import gather, previews
 from lem.kernel.stamps import sealed
+from lem.ports.faults import Unanswered
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -30,6 +32,7 @@ if TYPE_CHECKING:
 
     from starlette.requests import Request
 
+    from lem.app.sessions.here import Here
     from lem.board.inputs.layout import Viewer
     from lem.board.pages.kept import Kept
     from lem.board.pages.observations import Observations
@@ -133,9 +136,19 @@ def tip_of(kept: Kept, slug: str) -> Tip | None:
     record = record_of(kept, slug)
     if record is None or not record.task.branch:
         return None
-    here = kept.found.here
-    sha = here.ports.git.tip(here.where.checkout, record.task.branch)
-    return Tip(slug=slug, sha=sha)
+    return Tip(slug=slug, sha=branch_tip(kept.found.here, record.task.branch))
+
+
+def branch_tip(here: Here, branch: str) -> str | None:
+    """The tip of the local branch `branch`, as the watch reads every branch's tip: kept while
+    the ref files stay (`ref_files.py`), so that a poll of an open panel starts no git; one
+    read of git's when those do not read."""
+    checkout = here.where.checkout
+    try:
+        tips = ref_files.REFS.tips(here.ports.git, checkout)
+    except Unanswered:
+        return here.ports.git.tip(checkout, branch)
+    return tips.local.get(branch)
 
 
 def slug_of(request: Request) -> str | None:
