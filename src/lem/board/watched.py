@@ -134,7 +134,10 @@ def entries(folder: Path) -> tuple[str, ...]:
 
 
 def task_files(state: Path, slug: str | None) -> Iterable[Path]:
-    """The additional files watched when a task is open."""
+    """Every path of the folder of the open task `slug`: its stamp in an app with no kept
+    boards (`look`), and for a request that names no panel of it (`pages/stamps.py`
+    `opened`); a panel's own stamp takes only what it reads (`views/previews.py`
+    `watched`)."""
     if slug and SLUG.fullmatch(slug):
         task = state / "tasks" / slug
         if not task.is_symlink():

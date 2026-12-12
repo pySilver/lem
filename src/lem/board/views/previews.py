@@ -1,7 +1,13 @@
-"""Read what a page reads of a task's folder: every file of the task the page opens, with its
-size and time, and the plan in its worktree; of any other task, none. Then the bodies the page
-shows, and the title of each explainer page the Overview and the Artifacts page list; the other
-files stay metadata. What each view of the tab Artifacts reads, `artifacts/reads.py` says.
+"""Read what a page reads of a task's folder: the names of every file of the task the page opens
+(`folder_names.py`) and the plan in its worktree; of any other task, none. Then, of those files,
+the bodies the page shows, the title of each explainer page the Overview and the Artifacts page
+list, and the size and time of each file the page shows them of (`wanted_of`); the other files
+stay names. What each view of the tab Artifacts reads, `artifacts/reads.py` says.
+
+The open task's stamp (`pages/stamps.py`) is `watched`: the stamps of the folders the names come
+from and of each file `wanted_of` names, by the same functions the read takes, so that a file the
+panel shows moves the stamp, and a file it does not show moves nothing. A view reads the task's
+files only through what this module puts in its `Seen`.
 
 So the walks of task folders that a page makes grow with the files of the task it opens, never
 with every task that ever ended: a panel's request listed every task's folder, 82 of its 113 ms
@@ -10,11 +16,14 @@ session acts and looks for its worktree (`gather.py`)."""
 
 from typing import TYPE_CHECKING
 
+import msgspec
 from msgspec.structs import replace
 
-from lem.board.views import explainer_titles, folder
-from lem.board.views.artifacts import listing, pictures, reads, spots
+from lem.board.views import explainer_titles, folder, folder_names
+from lem.board.views.artifacts import kinds, listing, pictures, reads, spots
 from lem.board.views.panel import merged, review, stopped
+from lem.board.views.world import Seen
+from lem.kernel.stamps import stamped
 from lem.model.criteria import waits
 
 if TYPE_CHECKING:
@@ -22,7 +31,27 @@ if TYPE_CHECKING:
 
     from lem.board.inputs.layout import Viewer
     from lem.board.views.artifacts.mapped import Entry
-    from lem.board.views.world import Seen
+    from lem.board.views.facts import Stat
+    from lem.kernel.stamps import Stamp
+    from lem.records.record import Record
+
+# The entry that makes a folder a git worktree, whose plan the page reads.
+CHECKOUT = ".git"
+
+
+class Wanted(msgspec.Struct, frozen=True, kw_only=True):
+    """What a page reads of the files of the task it opens, by their paths in its folder: the
+    bodies it shows (`texts`), the explainer pages whose title and facts it shows (`pages`),
+    and the file whose size and time it shows (`stated`)."""
+
+    texts: tuple[str, ...] = ()
+    pages: tuple[str, ...] = ()
+    stated: tuple[str, ...] = ()
+
+    @property
+    def read(self) -> tuple[str, ...]:
+        """Every file whose body, first bytes or facts the page reads."""
+        return (*self.texts, *self.pages, *self.stated)
 
 
 def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
@@ -32,7 +61,7 @@ def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
     if seen.record.task.slug != viewer.task:
         return seen
     seen = listed(seen, where, worktree)
-    names = names_of(seen, viewer)
+    wanted = wanted_of(seen, viewer)
     plan = seen.plan_file
     if plan is not None and viewer.tab == "artifacts":
         entry = picked(seen, viewer.path)
@@ -40,21 +69,74 @@ def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
             plan = replace(plan, text=folder.text_of(worktree, plan.stat.path))
     return replace(
         seen,
-        prose=folder.prose_of(where, names),
+        stats=stats_of(where, wanted),
+        prose=folder.prose_of(where, wanted.texts),
         plan_file=plan,
-        titles=explainer_titles.titles_of(seen, viewer, where),
+        titles=explainer_titles.titles_at(where, wanted.pages),
     )
 
 
+def watched(
+    record: Record, viewer: Viewer, where: Path, worktree: Path
+) -> tuple[Stamp | None, ...]:
+    """The stamps of what a page that opens the task of `record` reads of its folder `where`
+    and of its worktree: each folder its files' names come from, each file whose body, first
+    bytes or facts it reads (`wanted_of`, as `read` takes it), the worktree's `.git` and the
+    plan the record names. None stands for a path that is not there."""
+    walked = folder_names.TREES.walked(where)
+    plan = record.task.plan
+    seen = Seen(
+        record=record,
+        files=walked.files,
+        plan_file=folder.plan_of(worktree, plan),
+    )
+    paths = [
+        worktree / CHECKOUT,
+        *(where / name for name in wanted_of(seen, viewer).read),
+    ]
+    if plan is not None:
+        paths.append(worktree / plan.path)
+    return (*walked.stamps, *map(stamped, paths))
+
+
 def listed(seen: Seen, where: Path, worktree: Path) -> Seen:
-    """The task of `seen` that the page opens, with its folder's files."""
+    """The task of `seen` that the page opens, with the names of its folder's files."""
     task = seen.record.task
-    stats = folder.listed(where)
     return replace(
         seen,
-        files=tuple(stat.path for stat in stats),
-        stats=stats,
+        files=folder_names.TREES.walked(where).files,
         plan_file=folder.plan_of(worktree, task.plan),
+    )
+
+
+def wanted_of(seen: Seen, viewer: Viewer) -> Wanted:
+    """What the page of `viewer` reads of the files of the task `seen` (its record, the names
+    of its folder's files and its plan): the bodies it shows, the explainer pages it lists,
+    and the file the tab Artifacts shows with its size and time."""
+    entry = picked(seen, viewer.path) if viewer.tab == "artifacts" else None
+    shown = entry.path if entry is not None and not entry.first else None
+    return Wanted(
+        texts=shown_texts(names_of(seen, viewer)),
+        pages=explainer_titles.pages_of(seen, viewer),
+        stated=(shown,) if shown else (),
+    )
+
+
+def stats_of(where: Path, wanted: Wanted) -> tuple[Stat, ...]:
+    """The size and time of each file of the folder `where` that the page shows them of: the
+    explainer pages it lists and the file it shows, in order."""
+    names = sorted({*wanted.pages, *wanted.stated})
+    found = (folder.stat_of(where / name, name) for name in names)
+    return tuple(stat for stat in found if stat is not None)
+
+
+def shown_texts(names: tuple[str, ...]) -> tuple[str, ...]:
+    """The files of `names` whose text the board shows: no hidden file, no lock, and no
+    picture or other file it shows by link or image only (`folder.prose_of`)."""
+    return tuple(
+        name
+        for name in names
+        if listing.listed(name) and kinds.kind_of(name) not in folder.UNSHOWN
     )
 
 

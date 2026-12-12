@@ -47,6 +47,12 @@ def digest(paths: Iterable[Path], revision: str = "") -> str:
     written as JSON, which msgspec writes in a sixth of the time `repr` takes: 0.18 ms against
     1.09 ms for the 1,679 files the watch stamps each second (the measuring world of task
     lighter-board-server, 300 runs, 2026-12-12)."""
-    found = sorted(filter(None, map(stamped, paths)))
+    return sealed(map(stamped, paths), revision)
+
+
+def sealed(stamps: Iterable[Stamp | None], revision: str = "") -> str:
+    """A version of the stamps `stamps`, read already, and of the words `revision` beside them;
+    a path that was not there (None) counts as nothing, as in `digest`."""
+    found = sorted(filter(None, stamps))
     shown = msgspec.json.encode((found, revision))
     return hashlib.sha256(shown).hexdigest()[:DIGITS]

@@ -1,6 +1,14 @@
 """The stamps of the workspace and task shown by a request: the version of the board the server
-keeps (`observations.py`), and the stamp of the open task, read at the request: its own files, and
-the tip of its branch, which the page then draws that task's branch at (`workspace.py`).
+keeps (`observations.py`), and the stamp of the open task, read at the request: what its panel
+reads of its folder and its worktree, and the tip of its branch, which the page then draws that
+task's branch at (`workspace.py`).
+
+What the panel reads is `views/previews.py`'s to say, for the draw and for this stamp alike
+(`previews.watched`): the stamp of each folder whose files' names the panel lists, and of each
+file whose body, title or facts the tab of the request reads, so that a file the panel shows
+moves the stamp, and a file it does not show moves nothing. A stream polls it every 0.5 s while
+its panel is open (`stream.py`). A request that names no panel of a task on the board (a
+stream with no address of a page) takes the stamp of every file of the task's folder.
 
 The tip is in the stamp because a page reads it live, never from the kept board: a commit that
 comes between a panel's draw and its stream's open moves no version, and only the tip in the
@@ -11,6 +19,10 @@ from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.board import watched
+from lem.board.pages import viewer
+from lem.board.views import gather, previews
+from lem.kernel.stamps import sealed
+from lem.store import places
 
 if TYPE_CHECKING:
     from collections.abc import Callable
@@ -18,9 +30,14 @@ if TYPE_CHECKING:
 
     from starlette.requests import Request
 
+    from lem.board.inputs.layout import Viewer
     from lem.board.pages.kept import Kept
     from lem.board.pages.observations import Observations
-    from lem.store.places import Workspace
+    from lem.kernel.stamps import Stamp
+    from lem.records.record import Record
+
+
+type Stamps = tuple[Stamp | None, ...]
 
 
 @dataclass(frozen=True, slots=True)
@@ -33,7 +50,7 @@ class Tip:
 
 
 def shown(
-    request: Request, state: Path, space: Workspace | None = None
+    request: Request, state: Path, space: places.Workspace | None = None
 ) -> watched.ViewStamp:
     """The kept board's version, which the page then draws from, and the open task's stamp;
     the files' stamps alone in an app with no kept boards."""
@@ -48,7 +65,7 @@ def shown(
     request.state.tip = tip_of(kept, slug) if slug else None
     return watched.ViewStamp(
         version=kept.version,
-        watched=opened(state, slug, request.state.tip) if slug else "",
+        watched=opened(request, kept, slug, request.state.tip) if slug else "",
     )
 
 
@@ -71,26 +88,52 @@ def moved(request: Request, state: Path, stamp: watched.ViewStamp) -> bool:
         return True
     if not slug:
         return False
-    return opened(state, slug, request.state.tip) != stamp.watched
+    return opened(request, kept, slug, request.state.tip) != stamp.watched
 
 
-def opened(state: Path, slug: str, tip: Tip | None) -> str:
-    """The stamp of the open task: its files', with the tip of its branch when it was read."""
-    files = watched.task_files(state, slug)
-    if tip is None:
-        return watched.digest(files)
-    return watched.digest(files, f"tip {tip.sha}")
+def opened(request: Request, kept: Kept, slug: str, tip: Tip | None) -> str:
+    """The stamp of the open task `slug`: of what the panel of the request reads of its
+    folder and its worktree (`previews.watched`), else of every file of its folder; with the
+    tip of its branch when it was read."""
+    revision = "" if tip is None else f"tip {tip.sha}"
+    space = kept.found.here.where
+    record = record_of(kept, slug)
+    looked = panel_of(request)
+    if record is None or looked is None or looked.task != slug:
+        return watched.digest(watched.task_files(space.state, slug), revision)
+    return sealed(read_by(space, record, looked), revision)
+
+
+def read_by(space: places.Workspace, record: Record, looked: Viewer) -> Stamps:
+    """The stamps of what the panel of `looked` reads of the folder and the worktree of the
+    task of `record`, where the board's draw finds them (`gather.py`)."""
+    slug = record.task.slug
+    where = places.task_folder(space.state, slug)
+    worktree = space.checkout / gather.WORKTREES / slug
+    return previews.watched(record, looked, where, worktree)
+
+
+def panel_of(request: Request) -> Viewer | None:
+    """Who asks for the page of `request`, and its task, tab and file; None for a request of
+    no page, such as a stream whose open names no address of one."""
+    if getattr(request.state, "page_route", None) is None:
+        return None
+    return viewer.viewer_of(request)
+
+
+def record_of(kept: Kept, slug: str) -> Record | None:
+    """The readable record of the task `slug` on the board, or None."""
+    named = (one for one in kept.found.read.readable if one.task.slug == slug)
+    return next(named, None)
 
 
 def tip_of(kept: Kept, slug: str) -> Tip | None:
     """The tip of the branch of the task `slug`, read now; None when the board holds no
     readable record of it, or its record names no branch."""
-    found = kept.found
-    named = (one for one in found.read.readable if one.task.slug == slug)
-    record = next(named, None)
+    record = record_of(kept, slug)
     if record is None or not record.task.branch:
         return None
-    here = found.here
+    here = kept.found.here
     sha = here.ports.git.tip(here.where.checkout, record.task.branch)
     return Tip(slug=slug, sha=sha)
 
