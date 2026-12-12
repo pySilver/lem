@@ -31,8 +31,8 @@ from lem.adapters import (
     claude_texts,
     claude_tokens,
     claude_transcript,
-    main_plugin,
 )
+from lem.adapters.main_plugin import of_main
 from lem.hooks import versions
 from lem.kernel import paths
 from lem.ports.harness import Missing, Seat, Signs, Tokens, Transcript
@@ -61,7 +61,7 @@ class ClaudeHarness:
         if refused is not None:
             raise refused
         texts = claude_texts.file_of(paths.root(), self.place.home)
-        main = main_plugin.of_main(self.place.home) if plugin_dir else None
+        main = of_main(self.place.home) if plugin_dir else None
         if main is None:
             plugin = installed_or(self.place, plugin_dir)
             words = claude_launch.launch_words(seat, Path(brief), plugin, texts)
@@ -75,7 +75,7 @@ class ClaudeHarness:
         """The folder `--plugin-dir` names for this checkout: on a Mac that runs `main`, the
         link `current` of Lem's own build; else `plugin_dir`, or None when the project loads
         the installed plugin."""
-        main = main_plugin.of_main(self.place.home)
+        main = of_main(self.place.home)
         return installed_or(self.place, plugin_dir) if main is None else main.folder
 
     def transcripts(self, task: str) -> tuple[Transcript, ...]:
@@ -118,7 +118,7 @@ class ClaudeHarnessLooks(ClaudeHarness):
         installed plugin's, by its folder's manifest, else by the version Claude Code's list
         names; `plugin_dir`'s, which `--plugin-dir` names, where the project loads none; on a
         Mac that runs `main`, that of the link `current` of Lem's own build."""
-        main = main_plugin.of_main(self.place.home)
+        main = of_main(self.place.home)
         if main is not None:
             return versions.version_of(str(main.folder))
         install = claude_plugin.selected(self.place.checkout, self.place.environ)
