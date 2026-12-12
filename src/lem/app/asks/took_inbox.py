@@ -20,9 +20,13 @@ The criteria's ask takes his answer by the criteria's rule (`criteria_took.py`):
 a Yes and no note anywhere, so a note in one reply is read before a Yes in a later one can approve.
 A moved ask that carries the criteria's question beside others (`model/asks/moved.py`) gives that
 question alone to the criteria's rule, and its other questions are taken as any ask's.
+His words that ask for an explainer of the page record no answer: the take keeps the reply as read
+on that question, which still waits, hands the reply, and gives the question as one that asks for
+an explainer (`Took.explain`; `model/asks/explain_asked.py`).
 """
 
 from dataclasses import dataclass
+from functools import partial
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
@@ -31,7 +35,7 @@ from lem.app.asks import criteria_read, criteria_took, inbox_read, inbox_thread,
 from lem.app.asks.took_out import Note, Took
 from lem.app.tasks import release
 from lem.kernel import clock
-from lem.model.asks import answering, made, moved_criteria, page_end
+from lem.model.asks import answering, explain_asked, made, moved_criteria, page_end
 from lem.store import places
 
 if TYPE_CHECKING:
@@ -64,10 +68,13 @@ class Taking:
 
     def step(self, ask: Ask, read: inbox_read.InboxRead) -> taking.Step:
         """The step that records the answers `read` on `ask`, each with the moment the Inbox
-        took the reply that sent it."""
+        took the reply that sent it, and keeps each of his requests for an explainer as
+        read."""
         picks = read.dated(self.taken_at)
         came = ("inbox", clock.now(), None)
-        return taking.answered(picks, came, self.handled(ask, read))
+        handled = self.handled(ask, read)
+        answered = taking.answered(picks, came, handled)
+        return partial(explain_asked.step_with, answered, read.explain, handled)
 
 
 def criteria_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
@@ -117,6 +124,7 @@ def questions_of(now: Taking, ask: Ask, message: ThreadMessage) -> Took:
         waiting=page_end.waiting(done.ask),
         unread=read.told(now.where.slug, ask.id),
         held=held_of(ask, read),
+        explain=explain_asked.keys_of(ask.id, read.explain),
     )
 
 
@@ -133,6 +141,7 @@ def merged(slug: str, parts: list[Took], notes: tuple[Note, ...]) -> Took:
         unread=tuple(fault for one in parts for fault in one.unread),
         held=tuple(key for one in parts for key in one.held),
         criteria=criteria,
+        explain=tuple(key for one in parts for key in one.explain),
     )
 
 

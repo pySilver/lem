@@ -7,7 +7,9 @@ his words, the page's end and its answers are written in one write, with what th
 question with his words stays open, and its fault comes back as `unread` with the line of
 `lem ask took --typed --from-page` that takes them, his words kept on the question as the proof
 of his word (`Question.page_words`). Any other fault leaves the whole page unread: its end is
-written as `unread`, and the command is refused with what Lem could not read.
+written as `unread`, and the command is refused with what Lem could not read. His words that ask
+for an explainer of the page record no answer, and their question comes back as `explain`
+(`model/asks/explain_asked.py`).
 
 Each heading is read against the question as the page showed it: the ask's stored file, which
 names each local picture by the absolute path of its copy (`stored.py`), where the record keeps
@@ -24,7 +26,7 @@ from lem.app.asks.took_out import Took, notes_of
 from lem.app.tasks import release
 from lem.kernel import clock
 from lem.kernel.errors import Refusal
-from lem.model.asks import page_end, page_read, shown_prompts
+from lem.model.asks import explain_asked, page_end, page_read, shown_prompts
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -81,8 +83,8 @@ def answered(read: page_read.PageRead, page: int) -> taking.Step:
 
 
 def took_of(slug: str, done: Applied, read: page_read.PageRead, page: int) -> Took:
-    """What the command says of the answers the page recorded, and of his words it left for
-    the session."""
+    """What the command says of the answers the page recorded, of his words it left for the
+    session, and of each question whose answer asks for an explainer."""
     ask = done.ask.id
     return Took(
         task=slug,
@@ -91,6 +93,7 @@ def took_of(slug: str, done: Applied, read: page_read.PageRead, page: int) -> To
         waiting=page_end.waiting(done.ask),
         notes=notes_of(read.notes, page=page),
         unread=tuple(one.told(slug, ask, paged=True) for one in read.worded),
+        explain=explain_asked.keys_of(ask, read.explain),
     )
 
 

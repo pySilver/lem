@@ -6,7 +6,10 @@ hold the whole picture.
 A line is a file of one block and nothing else that draws: a `:::question` whose choices are
 exactly a bare `Yes` and a bare `No`, or one `:::question-text`; and no picture, no drawn fence,
 no table. Every other file is a page: more than one block, a choice with a description or a
-picture, any choice but a bare `Yes` and `No`, a picture or a chart.
+picture, any choice but a bare `Yes` and `No`, a picture or a chart. An ask put with an explainer
+is a page whatever its file holds (`asked_kind`): a line says only its prompt in the session, so
+the explainer the owner asked for would not reach him
+(`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, decision 4).
 """
 
 from typing import TYPE_CHECKING
@@ -49,6 +52,12 @@ def kind_of(parsed: Parsed) -> Kind:
     block = parsed.blocks[0]
     plain = block.block == "question-text" or bare_yes_no(block)
     return "line" if plain else "page"
+
+
+def asked_kind(parsed: Parsed, *, explainer: str | None) -> Kind:
+    """The kind of an ask of the file `parsed` that names the explainer `explainer`: a page
+    when it names one, else the file's kind (`kind_of`)."""
+    return kind_of(parsed) if explainer is None else "page"
 
 
 def past_yes(task: Task) -> bool:

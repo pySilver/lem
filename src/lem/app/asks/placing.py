@@ -4,8 +4,9 @@ comes from the record that write changes, never from one read before it.
 
 `lem ask put` makes its write, and what the command says of it, from the record read before the
 task's lock; a write that another write came before is refused as stale, so the write is made
-again from the record read then (`app/decisions/writing.py`). A page that lacks its explainer is
-refused in the make, before anything is written (`model/asks/explaining.py`)."""
+again from the record read then (`app/decisions/writing.py`). The criteria's page that lacks its
+explainer, and an ask that names one whose file is not there, are refused in the make, before
+anything is written (`model/asks/explaining.py`)."""
 
 from functools import partial
 from typing import TYPE_CHECKING

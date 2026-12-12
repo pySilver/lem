@@ -2,8 +2,10 @@
 record, and put in its one place (`docs/plans/2026-12-05-one-question-one-place.md`, "How it
 works"; `model/asks/place.py`).
 
-The file's Markdown is checked first (`checked.py`), and its kind told from its parts. In a talk a
-line waits in the task's session alone: it is recorded with its place, nothing sends it, and no
+The file's Markdown is checked first (`checked.py`), and its kind told from its parts; an ask put
+with `--explainer` is a page whatever its file holds (`model/asks/kind.py`, `asked_kind`), so the
+explainer reaches the owner where a page goes, and an ask of a file needs none. In a talk a line
+waits in the task's session alone: it is recorded with its place, nothing sends it, and no
 Inbox need run; the session says its question in the terminal. A page of a talk goes to the task's
 thread in the owner's Inbox, as below, marked as a talk's page (`Ask.at_mac`): the session says one
 line with the thread's link and `lem ask page SLUG ID`, which shows that thread over the session,
@@ -40,6 +42,7 @@ from lem.store import places
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.model.asks.reading import Parsed
     from lem.ports.plannotator import Inbox
     from lem.records.asks import Ask
 
@@ -93,6 +96,12 @@ def said(slug: str, ask: Ask) -> str:
     return f"{asked} Answer in the Inbox ({link}), or type your answer here."
 
 
+def kind_of(parsed: Parsed, asked: recorded.Asked) -> Kind:
+    """The kind of the ask of the checked file `parsed`: a page when it names an explainer,
+    else the file's kind (`kind.asked_kind`)."""
+    return kind.asked_kind(parsed, explainer=asked.explainer.name)
+
+
 def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     """Check the ask, write it in its place, and send it as the session when its place is the
     Inbox, which must run then, before anything is written; refused in a task that runs without
@@ -102,7 +111,7 @@ def put(folder: Path, slug: str, asked: recorded.Asked, inbox: Inbox) -> Put:
     record = release.checked(workspace.state, slug)
     talk = place.talk_asked(record.task)
     parsed = checked.checked(record, asked.path, text, asked.replaces)
-    if place.ask_place_of(talk=talk, kind=kind.kind_of(parsed)) == place.IN_INBOX:
+    if place.ask_place_of(talk=talk, kind=kind_of(parsed, asked)) == place.IN_INBOX:
         inboxes.running(inbox, talk=talk)
     return put_in_place(workspace, slug, asked, text, inbox)
 

@@ -4,9 +4,10 @@ time for the task, so two asks never take one id
 (`docs/plans/2026-12-04-questions-on-plannotator.md`, "Who sends").
 
 The place is read in that write, from the record it changes (`model/asks/placed.py`): a line of a
-talk waits in the session, and any other ask, a talk's page too, in the Inbox. A page carries the
-explainer it names, whose line its stored file holds under its title with the link of the place
-the same rule gives (`explained.py`, `ask_shown`). The words of each part of the ask are counted
+talk waits in the session, and any other ask, a talk's page too, in the Inbox. An ask that names
+an explainer is a page (`model/asks/kind.py`, `asked_kind`), and its stored file holds the
+explainer's line under its title with the link of the place the same rule gives (`explained.py`,
+`ask_shown`). The words of each part of the ask are counted
 on that text, with each chart out of its fold as `stored.py` writes it, before anything is written
 (`checked.py`, `within`)."""
 
@@ -44,11 +45,11 @@ class Asked:
 
 def ask_of(record: Record, asked: Asked, text: str) -> Ask:
     """The task's next ask, of the checked file `text`, written now, with the explainer it
-    names."""
+    names, which makes it a page."""
     parsed = checked.checked(record, asked.path, text, asked.replaces)
     number = len(record.task.asks) + 1
     slug = record.task.slug
-    ask_kind = kind.kind_of(parsed)
+    ask_kind = kind.asked_kind(parsed, explainer=asked.explainer.name)
     ask = made.made(slug, number, parsed, ask_kind, clock.now())
     return explained.on(ask, asked.explainer)
 

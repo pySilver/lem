@@ -22,8 +22,8 @@ type Late = dict[int, Pick]
 
 def read_before(question: Question, reply: str | None) -> bool:
     """Whether a take read the answer the Inbox reply `reply` gave `question`: its answer on
-    record came from that reply, or that reply answered it late and a take read it
-    (`Question.late`)."""
+    record came from that reply, or a take read that reply for it with no answer to record, a
+    late answer or a request for an explainer (`Question.late`; `explain_asked.py`)."""
     if reply is None:
         return False
     answer = question.answer
