@@ -49,8 +49,8 @@ protected = []
 # name every text over its soft word limit, the sum over the total and every sentence over 25
 # words. The entry runs the browser case files one landing at a time, under the lock file of
 # `lem serial`, so it is no serial command here. Lem reads this table from the main checkout, so
-# a change of it counts for the landings that start after its merge; the machine's load gate keeps
-# a run from starting on a loaded machine.
+# a change of it counts for the landings that start after its merge; the machine's count of places
+# (load.slots of machine.toml) keeps more landings from starting at one time.
 commands = [".venv/bin/python -I -B tests --level landing"]
 # What a new worktree needs before its tests can run ("uv sync", "npm ci"). Lem runs these one
 # time in each worktree it makes for a task, in this order, and again after each act of Lem that
@@ -66,9 +66,9 @@ setup = ["uv sync --locked", "npm ci"]
 # browser lock itself for its browser case files.
 serial = []
 # The start of each command that runs the tests. A Bash command of a task's agent, or a part
-# of its shell line, that starts with one waits while the machine's load is at or above
-# load.start (the load fence); a builder's `.venv/bin/python -I -B tests --level unit PATHS`
-# starts with it. Lem does not run these.
+# of its shell line, that starts with one runs as `lem fence -- COMMAND` and waits for a place of
+# the test runs and its turn (the load fence); a builder's
+# `.venv/bin/python -I -B tests --level unit PATHS` starts with it. Lem does not run these.
 tests = [".venv/bin/python -I -B tests"]
 
 # The board's script. A task's worktree has no tools/board-kit/node_modules (its setup runs

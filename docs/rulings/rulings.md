@@ -241,11 +241,10 @@ day he ruled it, or the days of the rulings a bullet joins. What a test or one p
 - **The review is routed by an agent that knows what each profile is for.** It picks the profiles
   from the diff, "So documentation does not trigger security or architecture checks"; no code and no
   list of words routes, and `land.py` holds only the floor. (2026-11-16)
-- **Landings run in parallel, and a counted place decides when checks and a task's test runs start,
-  with the load as a second condition.** Landing, sync and polish checks share one `[load] slots`
-  count. `[checks] tests` (`lem fence`, `lem serial`) have their own. Merges go one at a time.
-  Landings start a minute apart with `[load] start` above 0 (the form is the session's).
-  (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01)
+- **Landings run in parallel, and a counted place decides when checks and a task's test runs start;
+  the load does not.** Landing, sync and polish checks share one `[load] slots` count.
+  `[checks] tests` (`lem fence`, `lem serial`) have their own. Merges go one at a time.
+  (2026-11-20, 2026-11-22, 2026-11-30, 2026-12-01, 2026-12-12)
 - **A test run that an agent starts gets a time limit of 30 minutes, "as a test level", then it
   ends, counts as failed and frees its place.** Lem stops each process the run started; a run
   inside Lem's own checks has no limit of its own. (2026-12-10)
