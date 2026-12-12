@@ -56,7 +56,15 @@ flowchart TD
      `src/lem/cli/probe/` (as the other nouns with verbs), and the work in the app layer, a module
      of `src/lem/app/tasks/` (for example `probes.py`), within the import-linter layers.
    - `lem probe add SLUG [--at COMMIT]`: refuses a slug that is no task (`places.task_folder`,
-     `tasks.read`); the name is `SLUG.probe-N` beside the task's worktree, N one more than the
+     `tasks.read`), and a task that ended (`landed`, `answered` or `dropped`, the `ENDED` of
+     `src/lem/model/landing/invariants.py`), with `--at` too: its cleanup ran or comes next, and
+     `lem land clean` gives its stored result on a later call without a sweep (`clean_done.stored`
+     in `clean.run`), so a probe made then would have nobody to remove it (question 7 of the
+     talk). The add takes no lock against the cleanup: a probe the cleanup misses needs the
+     record's move to `landed` (`lem land merged`) and the whole cleanup to fall between the
+     add's read of the status and its `git worktree add`, a window of one git call (an
+     unmeasured estimate), while the server's cleanup reads origin and the forge in a thread of its
+     own (`src/lem/board/duties/clean.py`). The name is `SLUG.probe-N` beside the task's worktree, N one more than the
      highest `SLUG.probe-N` that stands (a slug holds no dot, so no task can have the name, the
      same reason as `SLUG.red-*` in `src/lem/app/landing/checks_red_places.py`). `git worktree add
      --detach PATH COMMIT`: no branch is made. COMMIT is `--at`, else the HEAD of the task's
