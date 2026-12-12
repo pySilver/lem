@@ -48,6 +48,31 @@ flowchart TD
    - `agents/lem-tester.md` and `agents/lem-writer.md`: one short rule each, as `agents/lem-builder.md` has in its list, that a command in the owner's name is refused to it and is the session's.
    - the brief of each other agent a task's session starts with a shell (question 4 of the talk): one sentence beside its read-only line, that a command in the owner's name is refused to it and is the session's. The gate's judge (`skills/lem-gate/references/judge.md`); the dialectic's two agents (`skills/lem-dialectic/SKILL.md`, the prompt of step 1); the merge agent (`skills/lem/prompts/merge.md`); the experts (`src/lem/addons/experts/brief.py`, the brief's "Read only" line, a text of the app, so it says "the owner"); the grilling agent (`skills/lem/prompts/grilling.md`); the panel's practice scout (`skills/lem-panel/SKILL.md`, its prompt). The persona has the `Read` tool alone (`agents/lem-persona.md`) and gets no line. The scout, the investigator and the fast track's builder are `lem-builder`, whose rule is there. Before it writes, the writer runs `grep -rn subagent_type skills agents` and gives the brief of an agent this list misses the same sentence.
 
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.3-astra` at `high` effort, as its pane's status line showed (`GPT 6.3 Astra high`); the seat `codex/gpt-6.3-astra:high` from `.lem/settings.toml`. Another family than the defender.
+- the defender: Claude Code, Opus 5.5 at `high` effort, as its pane's status line showed.
+
+The reviewer's say-back agreed with the criteria and the code, so there is no question 1. The list, as the reviewer gave it:
+
+2. **The fault path misses a quoted path with spaces** (criterion 4; `reach_owner.NOUN_TEXT`, `hooks/run`'s `lem` pattern). Repaired in 1b1377675: the bound of four words between `lem` and the noun goes. Held, at the cause: `"/Users/Silver/Client Work/.venv/bin/lem" land answer ...` misses both new patterns, since the `\"` after `lem` breaks the space. No refutation. A design choice: the plan's pattern after the repair against one that also takes a quoted path to the program. Step 5 takes it.
+3. **The tests of criteria 3 and 5 pass on the base** (`reach_world.event`; `checks_red_places.laid`; `prompts/review.md`, step 7). Repaired in 945165106: one test function for each criterion, by node id, with `reach_world.py` on its lines; criterion 3's red check is the session's own agent named `lem-builder`; criterion 5 is `no test`. Held: the reason of criterion 5 says `lems_own` covers `lem task show`, which it does not hold, and task 1 says each criterion has a failing test. No refutation. A design choice on the repair's words. Step 5 takes it.
+4. **The gate's judge and the dialectic's agents read no rule of criterion 6** (`skills/lem-gate/references/judge.md`, `skills/lem-dialectic/SKILL.md`). Repaired in b364d3a8e: task 2 lists each brief of a helper with a shell. Held: `src/lem/addons/experts/brief.py` is code, which the writer does not change (`agents/lem-writer.md`, line 20); the practice scout, the Brief check and the review writer are prompts of `skills/lem-panel/references/messages.md` (lines 127, 16, 96); the `subagent_type` grep misses a start written as "a fresh Opus subagent". No refutation. A design choice on the repair's words. Step 5 takes it.
+5. **Decision 2 says a quoted `agent_id` is refused, which is false** (`hooks/run`, `reach_owner.matched`). Repaired in 3daa5d573. Held: "every other value of the event is a JSON string" is false, since `tool_input` is an object. Refuted as to the effect: the inputs of `Bash|Edit|Write|MultiEdit|NotebookEdit` (`hooks/hooks.json`, line 50) have no key `agent_id`, and each text in them is a string whose quotes are `\"`. The reviewer took the refutation of the effect, and held on the words a second time. A design choice on the repair's words. Step 5 takes it.
+
+No question was settled by the two. Every question ended as a design choice, so the review before the pull request reads each repair as a claim.
+
+The mechanisms a repair added or changed: question 2's pattern with no bound sits on #330's bound of four words (`OPTION_WORDS`, "a few more for a later option", the planner's choice with no cite), and the repair changed that decision (root). No other repair added a mechanism. No addition was refused, and no question was raised after the first turn.
+
+What changed in the plan, by question and by task:
+
+- question 2, task 1: the fault path's `lem` pattern loses its bound in `reach_owner` and `hooks/run`; criterion 4's case holds the quoted `--repo` path; a decision of its own.
+- question 3, the criteria's test lines and task 1: a test function of its own for criteria 1 to 4, by node id, with `reach_world.py` on its lines; criterion 4 gets a second line for `reach_owner.matched`; criterion 5 is `no test`; the helpers take `agent_id` apart from `agent_type`.
+- question 4, task 2: the list of the helpers' briefs.
+- question 5, decision 2: the effect of a quoted `agent_id`.
+
 ## The decisions of the plan
 
 - **The mark of an agent the session started is `agent_id`, not `agent_type`.** Claude Code's hooks reference (code.claude.com/docs/en/hooks, read through Context7 on 2026-12-12) gives `agent_id` as "Unique identifier for the subagent or in-process teammate the hook fires in", and `agent_type` as "Present when the session uses `--agent` or the hook fires inside a subagent". A rule on `agent_type` would refuse the lead itself in a session that a developer runs as a named agent (criterion 3); `agent_id` is in a subagent's event and in a teammate's, and in no event of the session's own agent. The probe of 2026-12-11 (Claude Code 2.1.345) found `agent_id` and `agent_type` in a subagent's event and neither in the session's own.
