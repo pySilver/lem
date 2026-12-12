@@ -130,7 +130,12 @@ flowchart TD
      it, and `lem land clean` removes it or puts its refusal on the record (question 5 of the
      talk).
    - The version guard lets `lem probe remove` answer in a session whose plugin is of another
-     release (`answers` in `src/lem/cli/version_guard.py`: the head `["probe", "remove"]`), and the
+     release, only while this pane still carries the task: for the head `["probe", "remove"]`,
+     `refusal` in `src/lem/__main__.py` reads `guarded.seen` for the task and the pane first, and a
+     pane that handed the task over (`carried_by`) or a task whose cleanup ran (`done`) gets the
+     refusal with GONE or DONE, as for any other command; otherwise the command answers. A replaced
+     pane so never removes the probe of the pane that took the task over (question 8 of the
+     talk). The read of the task's files stays on the guard's path, for this one head. The
      steps of its refusal (`STEPS`) say, before the run of `lem session next SLUG --update`: "Run
      `lem probe remove SLUG` when this session made a probe; when it refuses, stop what holds the
      probe the way it was started, and run it again." Step 4 of `STEPS` names the refusal of
@@ -156,7 +161,7 @@ flowchart TD
      the decision that the cleanup removes the probes, which rests on criterion 4; it is the
      place the server already gives every cleanup refusal that waits for a person.
    - Files: `src/lem/app/sessions/hand_checks.py`, `src/lem/app/sessions/handing.py`,
-     `src/lem/cli/version_guard.py`, `src/lem/app/landing/clean.py`,
+     `src/lem/cli/version_guard.py`, `src/lem/__main__.py`, `src/lem/app/landing/clean.py`,
      `src/lem/app/landing/clean_server.py`.
 3. **The standing texts** (criterion 6). No code; its proof is a real task. It runs beside task 1:
    the two touch no common file.
