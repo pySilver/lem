@@ -33,6 +33,16 @@ def review_of(said: Owed) -> str | None:
     return said.review or said.review_line
 
 
+def early_told(said: Owed) -> str:
+    """The sentence on the early page's draft the builder finishes the page from, or none."""
+    if said.early is None:
+        return ""
+    return (
+        f" It starts from the draft made while the checks ran, in {said.early}, and takes "
+        "no verdict, checks line or decision from it: Lem's lines give those."
+    )
+
+
 def round_builder(said: Owed) -> Next:
     """The builder that makes the page and the picture of the proposal of the tip, with the
     commands that write its end."""
@@ -52,6 +62,7 @@ def round_builder(said: Owed) -> Next:
         said.report,
         said.notes,
         said.lines,
+        said.early,
         last.page if last else None,
     )
     return Next(
@@ -66,11 +77,11 @@ def round_builder(said: Owed) -> Next:
             f"gives the page ({said.lines}), whose verdict, checks line and decisions "
             "taken for the owner both drafts hold word for word; it writes the "
             f"page to {said.draft}, its Markdown version to {said.markdown} and its picture "
-            f"to {said.picture} only.{since_told} When it replies that they are there, "
-            f"run {made}, which keeps the page whole at {said.page} with its picture beside "
-            f"it; when it gives up or ends with no page, run {missing} with its reason: the "
-            "first give-up leaves the page due, and the second holds the task blocked with "
-            "that reason"
+            f"to {said.picture} only.{early_told(said)}{since_told} When it replies that "
+            f"they are there, run {made}, which keeps the page whole at {said.page} with its "
+            f"picture beside it; when it gives up or ends with no page, run {missing} with "
+            "its reason: the first give-up leaves the page due, and the second holds the task "
+            "blocked with that reason"
         ),
     )
 

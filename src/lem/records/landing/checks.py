@@ -79,7 +79,10 @@ class Checked(Frozen, frozen=True, kw_only=True):
     the size, whether the change brought its own checks, what was removed, and the backlog items
     `file` committed after, and the landing's round the run was of (`round`, None in a run of
     Lem 0.4.18 or before, which reads past it), by which a passed run answers a read of its tip
-    that asked another round (`read_round.answered`). `lowered`, `bar_base`, `edited` and
+    that asked another round (`read_round.answered`), and the run id of the checks' step lock
+    the run held (`run`, `store/steps.py:Holder.run`, None in a run of Lem 0.4.31 or before,
+    which reads past it), by which the briefs after the checks take only the early work of
+    that run (`model/landing/early_taken.py`). `lowered`, `bar_base`, `edited` and
     `not_covered` are the bar of the checks of Lem 0.4.17: this release writes them empty and
     reads none of them, which a record of that release keeps for its round trip, and the
     release after this one may drop all four."""
@@ -103,4 +106,5 @@ class Checked(Frozen, frozen=True, kw_only=True):
     items_after: tuple[str, ...] = ()
     criteria_digest: str | None = None
     round: int | None = None
+    run: str | None = None
     at: Moment

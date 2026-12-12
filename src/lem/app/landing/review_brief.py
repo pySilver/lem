@@ -17,12 +17,13 @@ import msgspec
 from lem.app.landing import (
     feature_brief,
     propose_seen,
+    review_early,
     review_facts,
     review_feature,
     review_proof,
 )
 from lem.kernel import files
-from lem.model.landing import review, review_due
+from lem.model.landing import early_taken, review, review_due
 from lem.ports.git_changes import Gone
 from lem.records.base import Frozen, Moment
 from lem.records.landing.record import Landing
@@ -92,7 +93,9 @@ class Brief(Frozen, frozen=True, kw_only=True):
     and whether it is read in parts, a conflict's resolution, the moment of the later run of the
     criteria's tests whose output a short read reads (`later_run`, after a run on the same tip
     or the checked tip failed; `prompts/review.md`, step 1), the reviews before it, the inputs,
-    where the record goes, and for a feature what its review reads beside them."""
+    where the record goes, for a feature what its review reads beside them, and on the fast
+    track the early read it takes (`early`: its answer, its run, and that run's tip and base,
+    `review_early.py`), null when none counts, which the JSON keeps."""
 
     task: str
     attempt: int
@@ -112,6 +115,7 @@ class Brief(Frozen, frozen=True, kw_only=True):
     inputs: Inputs
     record: str
     feature: feature_brief.FeatureRead | None = None
+    early: early_taken.Early | None
 
 
 def there(path: Path) -> str | None:
@@ -186,6 +190,9 @@ def made(
         inputs=inputs(context, found, topics),
         record=RECORD.format(len(landing.reviews) + 1),
         feature=review_feature.read_of(context),
+        early=review_early.taken(
+            context, of_change=resolution is None and later is None, floor=least.kind
+        ),
     )
 
 
