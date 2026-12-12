@@ -26,11 +26,15 @@ a compatibility rule, else a line of why it needs none; a stop; and the merge, w
 when a fresh merge agent, which reads every proposed task, calls him with its review: for a
 request that is not green, for what it found, for a task he said he reviews ("I review this one")
 or an autonomous one (opened with `--auto`, or a night's), or in every task where the settings say
-`branch.land = "owner"`. A task on the standard
-track from a complete request (a ticket that says what is wanted, a settled backlog item) has no
-interview, and its criteria wait for him only when a persona doubts them or somebody else wrote the
-request.
-
+`branch.land = "owner"`.
+Each question has one place, which the moment decides: the shape, while the task runs with him,
+a line or the criteria in the task's session, until he is away from the Mac, when Lem's board
+server moves them once to the task's thread in his Inbox and nothing moves back, and a page of
+questions in the task's thread in his Inbox, shown alone over that session; a stop and each question
+past his yes in its thread in his Inbox, where his words typed in that session answer too. The
+board only shows, and a click on a row there goes to the task's session. A task on the standard track from a complete request (a ticket that says what is wanted, a settled
+backlog item) has no interview, and its criteria wait for him only when a persona doubts them or
+somebody else wrote the request.
 Lem names the type of each request from its words, a Conventional Commits type (`feat`, `fix`,
 `docs`, `refactor`, `perf`, `test`, `chore`) or `question`, and its track, and says both in one
 line before anything runs. The records name the two tracks by their own words: `small` for the fast
@@ -45,7 +49,8 @@ Between the touches, builders write the code of the plan's tasks, a tester their
 the documentation task that ends a plan whose change makes a document false. After the last task a
 fresh builder makes the polish pass, a short fixed list of what a build leaves behind (a comment
 made false, a leftover, code that reads badly, a document made false, the defects outside the task,
-taken as the fast track's builder takes them), and changes no behavior. Then the change passes the
+each by the bar of rule 6 of the builder's standing rules: fixed when cheap, filed otherwise,
+`worth: no` under the bar), and changes no behavior. Then the change passes the
 machine checks and a review by an agent that did not build it, as large as the change needs.
 Nothing is reviewed after the merge, since reviews queued after a landing stay open (43 of 48 about
 28 hours later: convertiser-server, 2026-11-14), and nothing is argued task by task. Only a careful
@@ -196,14 +201,13 @@ background and a wake-up from the board's server.
 
 - **The owner is needed at three points.** The interview and his yes to the criteria (`new`), a
   stop, and the pull request when the merge agent calls him; a task on the fast track needs him at
-  its pull request and the review's stop only. He answers each question in its
-  one place, which the moment decides (`ask-owner`): in the task's session while its shape
-  waits for him in a task that runs with him (a line or the criteria, until he is away from the
-  Mac, when Lem's board server moves them once to the task's thread in his Inbox and nothing moves
-  back; a page of questions in that thread, shown alone over that session), else in its thread in
-  his Inbox (`inbox-reply`), where his words typed in that session answer too. The board only
-  shows, and a click on a row there goes to the task's session. A question that comes back to him
-  after his yes has the whole picture unless it is a bare yes or no. The build asks him nothing. A
+  its pull request and the review's stop only. He answers each question in its one place
+  (`ask-owner`): in the task's session while its shape waits for him in a task that runs with
+  him (a line or the criteria, until he is away from the Mac and they move once to his inbox; a
+  page of questions in its thread in his inbox, shown alone over that session), else in its thread
+  in his inbox (`inbox-reply`), where his words typed in the session answer too. A question that
+  comes back to him after his yes has the whole picture unless it is a bare yes or no. The build
+  asks him nothing. A
   lead takes a decision in doubt up a ladder of opinions (the gate, the personas, the dialectic,
   the experts; `stages/ladder.md`), and its pick is taken at once, logged, and said in one line in
   the task's session. A pick of the
@@ -217,12 +221,12 @@ background and a wake-up from the board's server.
   answer. A task runs with him or autonomously, and only its open decides it: the bare key `--auto`
   at the end of `/lem new` (`stages/new.md`, "Open the task"), or a night, opens an autonomous
   task, and no later word changes the way a task runs (`stages/correct.md`, "A word to go alone").
-  An autonomous task decides its questions from the project's settings and notes, logs them with
-  `lem decisions log SLUG --by lem`, and sends none of them (`ask-owner`). It is his to merge, also
-  when its pull request is green: the merge agent writes its review and calls him. Every other
-  decision is the session's: decide from the code, the settings and the rulings, write it in the
-  decisions log, and go on. A red test, a failed command or a moving base branch is the work, never
-  a reason to stop.
+  An autonomous task decides its questions from the project's settings and notes, and logs them
+  with `lem decisions log SLUG --by lem`. It sends none of those questions (`ask-owner`). It is his
+  to merge, also when its pull request is green: the merge agent writes its review and calls him.
+  Every other decision is the session's: decide from the code, the settings and the rulings, write
+  it in the decisions log, and go on. A red test, a failed command or a moving base branch is the
+  work, never a reason to stop.
 - **Decisions are logged, and the owner can overturn each.** Each decision made without the
   owner, each breaker and his help on it, through `lem decisions`: what, what
   was chosen, by whom, why, and what it would take to undo. It writes the decision into the
