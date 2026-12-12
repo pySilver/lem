@@ -17,7 +17,7 @@ from lem.adapters.agterm_group_forms import Windows
 from lem.adapters.agterm_reply import decoded
 from lem.adapters.agterm_tree import Node, nodes_of
 from lem.ports.faults import Unanswered
-from lem.ports.terminal import Foreground, Mark, Pane, Side, Unreadable
+from lem.ports.terminal import Foreground, Listing, Mark, Pane, Side, Unreadable
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -56,6 +56,17 @@ class AgtermSessions:
         if known is None:
             raise Unanswered(TOOL, f"no session {session}")
         return known
+
+    def listing(self) -> Listing | Unreadable:
+        """Every session of the command's window with the program in its main pane, from
+        one `tree`, as `sessions` and `AgtermLooks.foregrounds` read them; why, when it
+        could not be read."""
+        try:
+            nodes = self.nodes()
+        except Unanswered as unanswered:
+            return Unreadable(why=unanswered.said)
+        grounds = {node.id: node.ground() for node in nodes}
+        return Listing(panes=tuple(node.pane() for node in nodes), grounds=grounds)
 
     def sessions(self) -> tuple[Pane, ...] | Unreadable:
         """Every session of agterm, or why it could not be read."""

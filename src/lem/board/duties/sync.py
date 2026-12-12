@@ -16,7 +16,6 @@ from typing import TYPE_CHECKING
 
 from lem.app.tasks import bases
 from lem.board.duties import queue, wakes
-from lem.store import survey
 
 if TYPE_CHECKING:
     from collections.abc import Collection
@@ -44,7 +43,7 @@ def tick(duty: Duty) -> None:
 def waiting(duty: Duty) -> list[Record]:
     """The features that wait for their parts; none, with no git call, when no part names a
     feature."""
-    records = survey.records(duty.state).readable
+    records = duty.records().readable
     named = {record.task.part_of for record in records} - {None}
     if not named:
         return []

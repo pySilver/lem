@@ -142,6 +142,12 @@ def grounds_of(terminal: Terminal, side: Side = "left") -> dict[str, Foreground]
 
 
 def look(here: Here) -> Seen:
-    """The terminal's sessions and their programs, now."""
+    """The terminal's sessions and their programs, now, from one read of the terminal;
+    refused when the terminal cannot say."""
     terminal = here.ports.terminal
-    return Seen(panes=listed(here), grounds=grounds_of(terminal), terminal=terminal)
+    found = terminal.listing()
+    if isinstance(found, Unreadable):
+        raise Unlisted(found.why)
+    panes = {pane.id.upper(): pane for pane in found.panes}
+    grounds = {key.upper(): words for key, words in found.grounds.items()}
+    return Seen(panes=panes, grounds=grounds, terminal=terminal)

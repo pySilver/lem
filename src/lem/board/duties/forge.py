@@ -19,7 +19,7 @@ from lem.app.landing.pull_identity import seen
 from lem.app.owner import forge_open
 from lem.board.duties import forge_book, forge_look
 from lem.model.landing import phases, queue_evidence
-from lem.store import survey, tasks
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from lem.board.duties.context import Duty
@@ -32,7 +32,7 @@ def tick(duty: Duty) -> None:
     ended there. The merges this server runs are read before the look and again at each pull
     request: a merge that ends during the look is still left to itself."""
     running = duty.kept.running()
-    records, unread = survey.records(duty.state)
+    records, unread = duty.records()
     numbers = forge_open.watched(records)
     forge_book.forgotten(duty, {*numbers.keys(), *unread})
     recorded(duty, records, numbers, running)

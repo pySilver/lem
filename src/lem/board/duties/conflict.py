@@ -28,7 +28,6 @@ from lem.app.owner import forge
 from lem.app.sessions import waking
 from lem.board.duties import forge_look, wakes
 from lem.model.landing import merge_approval, merge_front
-from lem.store import survey
 from lem.store.retention.fold import last_state_of, past_of
 
 if TYPE_CHECKING:
@@ -40,7 +39,7 @@ if TYPE_CHECKING:
 def tick(duty: Duty) -> None:
     """Wake each task whose pull request owes its session a wake."""
     look = forge_look.current(duty)
-    records, _ = survey.records(duty.state)
+    records, _ = duty.records()
     holder = merge_front.front(records)
     for record in records:
         if ended(record):
@@ -72,13 +71,17 @@ def ended(record: Record) -> bool:
 def cleaned(duty: Duty, record: Record) -> None:
     """Wake the ended task once while its worktree stays, so that its session cleans up; a
     task whose cleanup the server takes, only after that cleanup and only in a session that
-    still lives, for its own part, and none while the cleanup is due."""
+    still lives, for its own part, and none while the cleanup is due. Its acts are read before
+    the look at the terminal, so a task whose wake is on record costs no look, and once more
+    after it, so a wake that lands during the look (an Inbox reply's) still stops this one."""
     slug = record.task.slug
     if clean_taken.due(duty.state, record):
         return
     landing = record.landing
     ended = landing is not None and landing.phase == "ended"
     if ended and clean_taken.takes(duty.state, record):
+        if wakes.after_end(duty, slug):
+            return
         if not waking.carried(duty.here, slug, duty.now):
             return
     elif duty.here.worktree(slug) is None:

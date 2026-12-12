@@ -36,7 +36,6 @@ from lem.app.sessions import limit_hold, waking
 from lem.board.duties import wakes
 from lem.kernel.errors import Fault
 from lem.model.task import behind
-from lem.store import survey
 
 if TYPE_CHECKING:
     from collections.abc import Mapping, Sequence
@@ -57,7 +56,7 @@ def tick(duty: Duty, patience: checks_queue.Patience = PATIENCE) -> None:
     """Give its turn to each queued task whose tasks before it ended, while no run waits in
     the machine's load line. A tick that gives each turn it owes, or owes none, leaves no
     problem `LINE` on the board."""
-    records = survey.records(duty.state).readable
+    records = duty.records().readable
     owed = [record for record in records if turn(record, records)]
     forgotten(duty, owed)
     if owed and not wakes.known(duty):

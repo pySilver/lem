@@ -32,6 +32,14 @@ class Unreadable(Frozen, frozen=True, kw_only=True):
     why: str
 
 
+class Listing(Frozen, frozen=True, kw_only=True):
+    """The sessions and the program in each one's main pane by its id, from one read of the
+    terminal, so that the two say the same moment."""
+
+    panes: tuple[Pane, ...]
+    grounds: dict[str, Foreground]
+
+
 class Opening(Frozen, frozen=True, kw_only=True):
     """A session to open: its name, folder and command, its workspace, and the session it is a
     companion of. The command's words run joined by spaces in the owner's login shell, so a
@@ -86,4 +94,7 @@ class TerminalScreens(TerminalPages, Protocol):
 
 
 class Terminal(TerminalSessions, TerminalScreens, Protocol):
-    """The whole port."""
+    """The whole port, and the one read that gives the sessions and their programs together
+    (`listing`), for a look that needs both."""
+
+    def listing(self) -> Listing | Unreadable: ...

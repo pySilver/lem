@@ -1,7 +1,8 @@
 """What the board server keeps of each workspace between two ticks of its duties, in memory
 only: the files hold the truth, and a server that starts again starts with none of this.
 
-For each workspace: when it last looked at the forge and pruned, each bookkeeping of a pull
+For each workspace: when it last looked at the forge and pruned, every task's record as its
+duties last parsed it (`survey.Parsed`), each bookkeeping of a pull
 request the forge ended that ran, each duty that failed with when (it waits RETRY before its next
 try), the merges and the cleanups this server runs (and the last failure of each cleanup, said
 once), the line of each merge's end, the problems its board shows (`serve.Workspace.forge`,
@@ -23,6 +24,8 @@ import threading
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from typing import TYPE_CHECKING
+
+from lem.store.survey import Parsed
 
 if TYPE_CHECKING:
     from pathlib import Path
@@ -80,6 +83,7 @@ class Kept:
     looked: datetime | None = None
     look: Look | None = None
     pruned: datetime | None = None
+    records: Parsed = field(default_factory=Parsed)
     done: set[Key] = field(default_factory=set)
     failed: dict[Key, datetime] = field(default_factory=dict)
     merging: dict[str, threading.Thread] = field(default_factory=dict)
