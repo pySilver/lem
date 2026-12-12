@@ -13,7 +13,7 @@ in one of the forms of the plan's chart. A `kept:` verdict may carry more words 
 - `removed: WHAT, no topic`
 - `removed: the same break as TEST`, TEST the id of a test the record keeps
 
-`inventory.tsv` is the list of the base, 297610555. The check reads it both ways: from the base
+`inventory.tsv` is the list of the base, d213bc014. The check reads it both ways: from the base
 to the branch, each test of the base has one line, and the branch holds each kept one and none
 removed; from the branch to the base, each test of the branch's `tests/` is a test of the base
 with a line.

@@ -201,3 +201,10 @@ tests/unit/task/test_unread_record.py::test_the_release_before_reads_a_repairs_b
 tests/unit/task/test_unread_record.py::test_the_repair_writes_the_next_revision_and_keeps_the_old_body	kept: topic 5, the repair keeps the old body and each value no change names
 tests/unit/task/test_unread_record.py::test_the_repairs_block_refuses_every_move_but_a_drop_until_his_go_on	kept: topic 9, the repair's block holds every move but a drop until his go on
 tests/unit/task/test_unread_refusal.py::test_a_record_with_a_value_this_lem_does_not_know_refuses_and_changes_nothing	kept: topic 5, a record with a value this Lem does not know is refused and left as it is
+tests/contract/test_harness.py::test_the_file_of_the_texts_outlives_the_release_that_wrote_it	removed: where the file of a session's standing texts lives across an upgrade, no topic
+tests/contract/test_harness.py::test_the_launch_refuses_a_claude_code_older_than_the_flags_of_its_line	removed: the floor of Claude Code's release at a task's launch, no topic
+tests/unit/asks/test_criteria_page.py::test_grouped_criteria_open_with_lems_proposal_and_the_way_to_refuse_it	kept: topic 9, the criteria page of a large ask names Lem's proposal of the parts and the way to refuse it, so his yes that runs the split is his
+tests/unit/asks/test_criteria_page.py::test_the_obstacle_that_stops_a_criterion_has_its_card_and_the_other_is_folded	kept: topic 9, an obstacle that stops a criterion reaches his criteria page as a card with its two ways round, never in the fold alone
+tests/unit/task/test_split.py::test_a_flat_approval_split_by_the_lead_makes_two_parts_with_his_approval	kept: topic 5, the lead's split gives each part his approval of its own criteria and leaves the feature's approval as he gave it
+tests/unit/task/test_split.py::test_a_grouping_that_changes_a_word_of_criterion_9_is_refused_and_splits_nothing	kept: topic 5, a split that changes a word of his approved criteria is refused and splits nothing
+tests/unit/task/test_split.py::test_a_plan_only_feature_splits_at_his_build_and_not_before	kept: topic 9, a feature he asked as plan only splits at his Build and not before

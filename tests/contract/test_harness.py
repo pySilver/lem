@@ -6,7 +6,6 @@ process table it gives the adapter: never the owner's Claude Code.
 
 import json
 import shlex
-import shutil
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -15,8 +14,6 @@ import pytest
 
 from fakes import sessions as on_record
 from lem.adapters import claude_processes, harness_claude
-from lem.kernel import paths
-from lem.kernel.errors import Refusal
 from lem.ports.harness import Seat, Signs, Transcript
 from lem.ports.place import Place
 from lem.records.sessions import SessionLine
@@ -140,93 +137,6 @@ def test_the_launch_line_holds_no_compaction_word_whatever_the_machine_says(
     ):
         machine(tmp_path, text)
         assert compaction_word(tmp_path) == [], text
-
-
-# The standing texts a task's session gets in its system prompt, from the running Lem's root.
-STANDING = (
-    "skills/lem/SKILL.md",
-    "skills/lem/harness/claude-code.md",
-    "skills/lem/prompts/session.md",
-)
-TEXTS_FLAG = "--append-system-prompt-file"
-
-
-def claude_saying(folder: Path, said: str) -> str:
-    """A PATH whose first `claude` prints `said`, as `claude --version` does."""
-    folder.mkdir(parents=True)
-    standin = folder / "claude"
-    standin.write_text(f"#!/bin/sh\necho '{said}'\n")
-    standin.chmod(0o755)
-    return f"{folder}:/usr/bin:/bin"
-
-
-def test_the_launch_refuses_a_claude_code_older_than_the_flags_of_its_line(
-    tmp_path: Path,
-) -> None:
-    """A Claude Code that lacks a flag of the line ends at its start, and its pane closes with
-    the error: the launch refuses it first, with the update line. 2.1.98 takes both flags."""
-    brief = tmp_path / ".lem" / "state" / "tasks" / "gift-note" / "session.md"
-    old = claude_saying(tmp_path / "old", "2.1.97 (Claude Code)")
-    harness = harness_claude.ClaudeHarness(place(tmp_path, old), FakeTable({PID: ()}))
-    with pytest.raises(Refusal) as refused:
-        harness.launch(Seat(agent="claude"), str(brief), tmp_path, None)
-    assert refused.value.code == "claude-too-old"
-    assert "brew upgrade --cask claude-code" in refused.value.fix
-    floor = claude_saying(tmp_path / "floor", "2.1.98 (Claude Code)")
-    harness = harness_claude.ClaudeHarness(place(tmp_path, floor), FakeTable({PID: ()}))
-    said = harness.launch(Seat(agent="claude"), str(brief), tmp_path, None)
-    assert TEXTS_FLAG in shlex.split(said)
-
-
-def lem_files(folder: Path, release: str) -> Path:
-    """The plugin's files of `release` in `folder`: its manifest, the header of the file of the
-    texts and the standing texts, each naming the release."""
-    manifest = folder / ".claude-plugin" / "plugin.json"
-    manifest.parent.mkdir(parents=True)
-    manifest.write_text(json.dumps({"version": release}))
-    header = "skills/lem/harness/claude-code/system-prompt.md"
-    for name in (header, *STANDING):
-        (folder / name).parent.mkdir(parents=True, exist_ok=True)
-        (folder / name).write_text(f"{name} of {release}\n")
-    (folder / header).write_text("Lem {release} from {root}.\n")
-    return folder
-
-
-def texts_file(harness: harness_claude.ClaudeHarness, brief: Path) -> Path:
-    """The file of the texts that the launch line of `brief` names."""
-    words = shlex.split(
-        harness.launch(Seat(agent="claude"), str(brief), brief.parent, None)
-    )
-    assert TEXTS_FLAG in words
-    return Path(words[words.index(TEXTS_FLAG) + 1])
-
-
-def test_the_file_of_the_texts_outlives_the_release_that_wrote_it(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    """`brew upgrade` removes the folder of the release before, and agterm runs a session's
-    saved launch line again after it: the line's file is in Lem's home folder, still there,
-    and names the release and the folder it came from, which the session compares with
-    `lem version` to hand over. A later release's launch writes a file of its own and removes
-    none."""
-    brief = (
-        tmp_path / ".lem" / "state" / "tasks" / "report-dates-stay-whole" / "session.md"
-    )
-    harness = bound(tmp_path)
-    old = lem_files(tmp_path / "Cellar" / "0.4.30", "0.4.30")
-    monkeypatch.setattr(paths, "root", lambda: old)
-    kept = texts_file(harness, brief)
-    assert kept.is_relative_to(tmp_path / "home")
-    shutil.rmtree(old)
-    text = kept.read_text(encoding="utf-8")
-    assert f"Lem 0.4.30 from {old}." in text
-    assert "skills/lem/prompts/session.md of 0.4.30" in text
-    new = lem_files(tmp_path / "Cellar" / "0.4.31", "0.4.31")
-    monkeypatch.setattr(paths, "root", lambda: new)
-    made = texts_file(harness, brief)
-    assert made != kept
-    assert "0.4.31" in made.read_text(encoding="utf-8")
-    assert kept.read_text(encoding="utf-8") == text
 
 
 def claude_files(
