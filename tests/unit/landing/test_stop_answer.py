@@ -3,9 +3,11 @@ leaving a must-fix (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, t
 and 9): `lem land answer SLUG --round N repair|merge|drop` keeps a repair against its round and
 lifts the hold, and the landing names the fix and one more round past the limit of two rounds in
 a landing; a drop drops the task as `lem task move SLUG dropped` does, with its pull request left
-open; an answer for another round or with no stop is refused, and writes nothing. The answer
-"merge" is `tests/unit/landing/test_stop_merge.py`'s."""
+open, and a drop checks the round again after it waits for the step lock; an answer for another
+round or with no stop is refused, and writes nothing. The answer "merge" is
+`tests/unit/landing/test_stop_merge.py`'s."""
 
+from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -32,7 +34,7 @@ from lem.ports.forge_facts import Pull
 from lem.records.holds import Blocked
 from lem.records.journal.task import StateNoted
 from lem.records.landing.record import Landing, StopAnswer
-from lem.store import tasks
+from lem.store import steps, tasks
 from unit.landing.test_review_stop import (
     SLUG,
     at,
@@ -51,8 +53,10 @@ from unit.landing.worlds import (
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
+    from collections.abc import Iterator
     from pathlib import Path
 
+    from lem.records.base import Moment
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -232,6 +236,53 @@ def test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open(
 
 
 # ---- what is refused ----
+
+
+@pytest.mark.parametrize(
+    ("part", "expected"),
+    [(None, "no-stop"), ("first-part", "no-stop"), ("first-part", "stale")],
+)
+def test_drop_checks_the_round_again_after_it_waits_for_the_step_lock(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    part: str | None,
+    expected: str,
+) -> None:
+    stopped = held(pr_242())
+    if part is not None:
+        stopped = replace(stopped, task=replace(stopped.task, after=(part,)))
+    where = stored(tmp_path, stopped)
+    if part is not None:
+        planned = task("planned")
+        tasks.create(
+            where.state,
+            replace(planned, task=replace(planned.task, slug=part, part_of=SLUG)),
+        )
+    waited = steps.waited
+    winner = (
+        answer_rule.merged(stopped, 3, at(4), TIP)
+        if expected == "no-stop"
+        else held(with_reviews(answered(stopped, 3, 4), attempt(5, 1)))
+    )
+
+    @contextmanager
+    def after_answer(state: Path, slug: str, step: str, now: Moment) -> Iterator[None]:
+        if slug == SLUG:
+            with steps.step(state, slug, stop_answer.STEP, at(4)):
+                before = tasks.read(state, slug)
+                tasks.update(state, slug, lambda _: winner, before.revision)
+        with waited(state, slug, step, now):
+            yield
+
+    monkeypatch.setattr(steps, "waited", after_answer)
+    with pytest.raises(Refusal) as error:
+        stop_answer.run(where.checkout, SLUG, (3, "drop"), hear=heard)
+
+    assert error.value.code == expected
+    after = tasks.read(where.state, SLUG)
+    assert replace(after, revision=winner.revision) == winner
+    if part is not None:
+        assert tasks.read(where.state, part).task.status == "planned"
 
 
 def test_an_answer_to_an_older_round_is_stale_and_answers_nothing(

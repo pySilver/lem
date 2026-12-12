@@ -310,7 +310,7 @@ tests/unit/landing/test_stop_answer.py::test_criterion_6_repair_keeps_the_answer
 tests/unit/landing/test_stop_answer.py::test_criterion_9_drop_drops_the_task_and_leaves_its_pull_request_open	kept: topic 2, a drop at the stop leaves his pull request open
 tests/unit/landing/test_stop_answer.py::test_criterion_9_drop_of_a_task_with_no_pull_request_says_so	removed: the lines and holds around his answer at the stop, no topic
 tests/unit/landing/test_stop_answer.py::test_design_choice_7_a_reviewer_silent_twice_after_repair_sends_it_on_not_reviewed	removed: the lines and holds around his answer at the stop, no topic
-tests/unit/landing/test_stop_answer.py::test_drop_checks_the_round_again_after_it_waits_for_the_step_lock	removed: the lines and holds around his answer at the stop, no topic
+tests/unit/landing/test_stop_answer.py::test_drop_checks_the_round_again_after_it_waits_for_the_step_lock	kept: topic 5, a drop that waits for the step lock judges the round again on the record it reads after the wait, so it never drops a task another answer merged or moved on, nor its planned part (review 2, must-fix 2)
 tests/unit/landing/test_stop_answer.py::test_the_release_before_reads_past_a_repair_answer	kept: two-release rule, a record of Lem 0.4.27
 tests/unit/landing/test_stop_answer.py::test_the_review_reasons_count_the_rounds_after_his_repair	removed: the lines and holds around his answer at the stop, no topic
 tests/unit/landing/test_stop_diff.py::test_lem_land_stop_keeps_the_diff_the_record_of_the_round_wrote	removed: the diff the stop writes for his answer, no topic
