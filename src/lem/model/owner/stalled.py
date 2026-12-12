@@ -10,8 +10,11 @@ guard's time, QUIET_SECONDS: no turn that runs, no shell command, no sign of the
 event of the task but the owner's acts, and no open of a session. Signs that do not read are
 unknown, and unknown gives no row, as does a session that waits for the plan limit (the card's chip
 says that wait). Its row is the stop's kind with no stop logged, and names the
-step; it goes when the step moves or a sign of work shows. Lem sends nothing for it and opens
-nothing: the row is all. The owner's number, 2026-11-22: "lets try 45min".
+step; it goes when the step moves or a sign of work shows. The row sends nothing and opens
+nothing: the board's server wakes an open task's session once for its own step that is free to
+run, for its tip and base, when no turn of it runs (`board/duties/merge_wakes.py`), and the row
+is for a step that still did not move after that. The owner's number, 2026-11-22: "lets try
+45min".
 """
 
 from datetime import timedelta
