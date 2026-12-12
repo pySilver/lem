@@ -71,7 +71,10 @@ flowchart TD
      one or more refuses for that probe, with its name, each process's pid and command line, and
      the fix "stop each process the way it was started, then run lem probe remove SLUG again";
      nothing of that probe is removed. With none, `git worktree remove --force PATH` (one force:
-     what is in a probe is scratch by the rule of criterion 6) and `git worktree prune`. A probe
+     what is in a probe is scratch by the rule of criterion 6), which removes git's entry of that
+     worktree with it. No `git worktree prune`: it acts on every worktree of the repository, and
+     one whose folder is on a volume that is not mounted would lose its entry and its index
+     (`src/lem/adapters/git_cli_worktrees.py`, its docstring), against criterion 3. A probe
      git does not remove (a locked one, an error) is refused with its name and git's words; no
      `shutil.rmtree`, no second `--force`. Every other probe is still tried, and the refusal names
      each probe that stays. The result names each probe removed. No probe at all is no refusal:
