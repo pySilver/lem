@@ -31,7 +31,7 @@ if TYPE_CHECKING:
     from lem.app.landing.frame import Context
 
 # The standing text of the builder's job, by its place in the plugin.
-JOB = 'prompts/landing.md, "The close of a gap"'
+JOB = 'prompts/landing-gap.md, "The close of a gap"'
 
 
 class Gapped(Frozen, frozen=True, kw_only=True):

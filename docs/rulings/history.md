@@ -114,7 +114,7 @@ bullet.
   `skills/lem/stages/start.md` ("His word to build"). (decided 2026-11-14 and 2026-11-15)
 - **The size of a change decides its path.** `skills/lem/SKILL.md` (its opening, the fast track);
   `skills/lem/prompts/small.md`. (decided 2026-11-17)
-- **`/lem drop [task]` stays a command of a task.** `skills/lem/SKILL.md` ("Subcommands", the row
+- **`/lem drop [task]` stays a command of a task.** `skills/lem/commands.md` ("Subcommands", the row
   `drop`). (2026-11-18, 2026-12-07)
 - **The investigation of a bug keeps its method.** `skills/lem/prompts/investigator.md` (step 2,
   "Find the cause", the `lem-root-cause` method). (2026-11-18)
@@ -161,7 +161,7 @@ bullet.
   owner answers). (2026-11-14)
 - **The time card gets exact start times.**
   `src/lem/model/task/spans.py` (the start and end of a span); `src/lem/board/views/timeline/` (the time card). (2026-11-17)
-- **What waits for the owner is one list, with a decision for each item.** `skills/lem/SKILL.md`
+- **What waits for the owner is one list, with a decision for each item.** `skills/lem/commands.md`
   ("Subcommands", the row bare `/lem`, `status`); `skills/lem/stages/status.md`. (2026-11-17)
 - **A page to read opens as a companion.**
   `src/lem/cli/board/command.py` (the call of the board); `skills/lem/harness/claude-code/show-page.md` (a page to read). (2026-11-18)

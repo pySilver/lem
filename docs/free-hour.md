@@ -38,7 +38,8 @@ paths"). So the hour writes one thing: its proposals, into the night's file of t
 - **Compare one part of the documents with the code.** The day of the month of the night's date,
   modulo 5, picks the part, so that an hour reads under about 40,000 words (a guess, from `wc -w`
   of 2026-12-11): 0, the pages of `docs/` that the site builds, `README.md` and `landing/`; 1,
-  `skills/lem/SKILL.md` and the files of `skills/lem/stages/` from `a` to `k`; 2, those from `l`
+  `skills/lem/SKILL.md`, `skills/lem/commands.md` and the files of `skills/lem/stages/` from `a`
+  to `k`; 2, those from `l`
   to `z`; 3, `skills/lem/prompts/`, `skills/lem/harness/` and `skills/lem/templates/`; 4, the
   other skills of `skills/`, and `agents/`. A finished plan of `docs/plans/` is history, not a
   document to compare. A difference is a sentence that names a command, a key, a file, a setting

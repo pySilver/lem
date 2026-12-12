@@ -30,9 +30,10 @@ Your brief gives you one of seven jobs:
 - **It names `prompts/landing.md` and a job of the landing**: the repair of a conflict with the
   base, the polish pass, the repair of a failed check, the fix of a review's findings, the
   removal of the task's item, the close of a gap, or the explainer page. Read
-  that file and do the job it gives under that name. It allows what rules 5 and 6 forbid
-  otherwise, and the explainer page's writes outside the worktree, and it says what your reply
-  holds.
+  that file, then the job's own file beside it, which the brief and that file name, and do that
+  job. They allow what rules 5 and 6 forbid
+  otherwise, and the explainer page's writes outside the worktree, and the job's file says what
+  your reply holds.
 - **It names `prompts/proposals.md`: you review the proposals of the night, the retro and the scan** before
   the owner sees any of them. Read that file and follow it. You have no worktree and commit
   nothing, your only writes are the `lem proposals` commands that file names, and your reply is the

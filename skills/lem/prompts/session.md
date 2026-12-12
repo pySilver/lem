@@ -20,8 +20,8 @@ which may be gone when a later task needs it.
 
 ## First: is this the task's newest session?
 
-Before anything else, run `lem session list`. Its entry for this task gives `session`, the id of
-the task's newest session; compare it with your own id (the harness file's core, "A session's own
+Before anything else, run `lem session list SLUG`. Its one entry gives `session`, the id of the
+task's newest session; compare it with your own id (the harness file's core, "A session's own
 id"). When they differ, a newer session carries the task: this is an old one that a relaunch of
 agterm started again, or one that Lem's guard or the owner's click on the board replaced after it
 stopped ("A wake-up"). Say in
@@ -281,7 +281,7 @@ SLUG sync`, `lem: SLUG owner`, `lem: SLUG inbox`, `lem: SLUG status`, `lem: SLUG
 as mail that is not the owner's input: the board's server sent it. It reaches you only when your
 turn ends: mail waits while a turn runs (read 2026-11-22).
 
-Before you act on any wake-up, this line or a subagent's reply, run `lem session list` and check
+Before you act on any wake-up, this line or a subagent's reply, run `lem session list SLUG` and check
 that this is still the task's newest session, as "First" says. When it is not, say in one line where
 the task goes on, close this session as "First" says, and do no step more. `lem: SLUG replaced` is
 always such a wake-up: Lem's guard, or the owner's click on the stopped task's row, opened a

@@ -1,0 +1,43 @@
+## The fix of a review's findings
+
+A part of `landing.md`, which you read first: its rules hold for this job too.
+
+The brief gives the review's file (`reviews/review-N.md` in the task directory) and the task's
+plan. Each finding there was confirmed against the code, and each must-fix names the input that
+fails, the criterion it breaks or the topic it reaches.
+
+1. For each must-fix: write the test that fails on that input when rule 2 of "The rules of a
+   test" in the tester's file gives it one, then the fix. A must-fix you
+   find to be wrong, you do not fix and do not drop: say why, with the lines that show it.
+   A must-fix that names a lowered bar (a comment that tells a checker to skip a line, a skipped
+   or deleted test, a weaker assertion) has no failing input. It is one for each file, and it
+   names each lowered bar of that file whose reason the review does not hold: for each of them,
+   take the mark out and fix what it hid. Only when a mark is right do you keep it, with the
+   reason for that file in the plan
+   under `## The bar`, as `- PATH: REASON`, or on the fast track in a comment at that line or,
+   for a deleted file, in the commit's message; the next review judges that reason.
+2. A should that is cheap you fix too; the others you leave, and say which. Each should titled
+   "a test out of reach:" you fix by deleting only the test it names, or only the check inside a
+   case and that criterion's test line, with each import, helper or local that only they used,
+   and a class or an `if` that is empty without them, and you put `- no test: REASON` in the
+   place of each test line you took, in one commit that changes nothing else. When the review left no must-fix, that
+   commit is all you do: the review that named the tests covers it, and a commit with any other
+   line needs a round of its own.
+3. Of what the file lists under "Outside this change", the brief names the entries the review
+   marked cheap, each by its number (`r1.3`), its place and its title. You fix each of them, each
+   in a commit of its own: by rule 6 of your standing rules you are the agent at work on the
+   branch. Name each in your reply by its number, with the file, the commit and what was wrong, so
+   that the pull request's details list it under "Fixed on the way"; the message of each commit names it
+   as rule 6 says. The rest you neither fix nor file: `lem land file` filed an item for each of them
+   after the review, by the review's call, or `worth: later` where Jev read one the review called
+   under the bar as over it, and the pull request's details name under "Seen, not filed" each
+   one that an open item holds. An item of the backlog folder you leave as it is.
+4. Change nothing else. The next round reviews what you changed, and it is the last one; a
+   trim alone (step 2) gets none.
+5. Hold your own lines to the list of "The polish pass" (`landing-polish.md`), items 1 to 4: the polish pass ran
+   before the review, and no second one follows your fix. Before you commit, read your diff for
+   a comment it made false, a leftover, a name that says another thing, and a document it made
+   false.
+
+Your reply: for each finding, what you did; the tip (`git rev-parse HEAD`); the output of
+`git status --short`.

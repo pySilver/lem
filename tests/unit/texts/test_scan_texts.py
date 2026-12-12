@@ -1,4 +1,4 @@
-"""The scan's stage (`stages/scan.md`), its row in `SKILL.md` and the reviewer's text, against the plan of 2026-12-08 (`docs/plans/2026-12-08-global-scan-
+"""The scan's stage (`stages/scan.md`), its row in `commands.md` and the reviewer's text, against the plan of 2026-12-08 (`docs/plans/2026-12-08-global-scan-
 across-projects.md`, task 3, criteria 1 to 5 as texts) and the commands as task 2 built them.
 
 The stage names its commands in the order it runs them, with `lem scan begin` first and no read
@@ -27,6 +27,8 @@ from lem.records.scan_reads import Cause, Checkout, Held, Transcript
 ROOT = Path(__file__).resolve().parents[3]
 SCAN = "skills/lem/stages/scan.md"
 SKILL = "skills/lem/SKILL.md"
+# The subcommands' table, which `SKILL.md` sends a session to when the owner types a command.
+COMMANDS_TABLE = "skills/lem/commands.md"
 LEARN = "skills/lem/stages/learn.md"
 REVIEWER = "skills/lem/prompts/proposals.md"
 # Names of real projects and of this Mac's folders, which no text of the skill holds but as the
@@ -102,7 +104,7 @@ def test_the_scan_begins_with_lem_scan_begin_and_reads_no_projects_settings() ->
     assert stage.index("`lem ") == stage.index("`lem scan begin`")
     assert "`lem scan begin` is the first command, with nothing before it." in stage
     assert "reads no project's settings and no lessons file" in stage
-    before = part(SKILL, "## Before any subcommand", "## Subcommands")
+    before = part(SKILL, "## Before any subcommand", "## What holds in every stage")
     assert (
         "`scan` takes no project's settings: it runs in any folder, a folder outside git too,"
         " since a scheduled job may start it there, and its first command is"
@@ -205,7 +207,7 @@ def test_a_reviewer_runs_for_each_repository_with_a_scans_proposal() -> None:
 
 
 def test_the_skill_lists_the_scan_and_its_stage() -> None:
-    scan = row(SKILL, "`scan`")
+    scan = row(COMMANDS_TABLE, "`scan`")
     assert scan.endswith("| `stages/scan.md` |")
     assert "Lem's read across repositories" in scan
     head = raw(SKILL).split("---", 2)[1]
@@ -216,7 +218,7 @@ def test_the_skill_lists_the_scan_and_its_stage() -> None:
 def test_the_scans_texts_name_no_project() -> None:
     texts = (
         raw(SCAN),
-        row(SKILL, "`scan`"),
+        row(COMMANDS_TABLE, "`scan`"),
         part(SKILL, "`scan` takes no project's settings", "lem settings show"),
     )
     assert [(name, one[:40]) for one in texts for name in PROJECTS if name in one] == []
