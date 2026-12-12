@@ -4,7 +4,7 @@
 
 Every `lem` runs in this process through the tree (`lem.cli.lazy.main`), with the skeleton's
 ports, but where a stop needs a process of its own: then a runner script binds the same ports
-in a child, and the test ends it in a `finally`. The machine counts no places, so that
+in a child, and the test ends it in a `finally`. The machine has 2 places of each kind, so that
 no case waits at the gate it does not test (`tests/journeys/conftest.py`).
 """
 
@@ -55,6 +55,7 @@ from lem.board.views.timeline.shapes import Held
 from lem.cli import lazy
 from lem.kernel import clock, folders, locks
 from lem.model.criteria import digest, read
+from lem.model.landing import checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -94,7 +95,7 @@ def settings(world: World, commands: str, serial: str = "[]") -> None:
 def world(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> World:
-    """The skeleton's task, up to the step `checks`, on a machine that counts no places
+    """The skeleton's task, up to the step `checks`, on a machine with 2 places of each kind
     (`tests/journeys/conftest.py`); a case that tests the gate sets its own count."""
     made_world = made(tmp_path, monkeypatch)
     upto(capsys, made_world, "checks")
@@ -520,7 +521,9 @@ def test_status_names_a_run_that_waits_and_a_stop_there_ends_it_before_its_first
         status = checks(capsys, world, "--status")["result"]
         wait = status["waits"]["wait"]
         assert (wait["held"], wait["places"]) == (1, 1), status
-        assert "the load" not in status["waits"]["say"]
+        assert status["waits"]["say"] == (
+            f"{SLUG}: the checks wait for a place: 1 of 1 are held; they start {checks_said.FREE}"
+        )
         stopped = checks(capsys, world, "--stop")["result"]
         out, _ = proc.communicate(timeout=REACH)
     assert (stopped["stopped"], stopped["pid"]) == (True, proc.pid)
