@@ -205,6 +205,13 @@ When the project has no enabled install of `lem@lem`, `lem session open` adds `-
 with the app's own data folder. The lead reads the folder for the plan talk's pair from
 `lem session plugin-dir`.
 
+A task session that the clone's `lem session open` opens gets the clone's `skills/lem/SKILL.md`,
+`skills/lem/harness/claude-code.md` and `skills/lem/prompts/session.md` in its system prompt,
+from a file in `system-prompts/` of Lem's home folder whose name holds the release and a digest of
+its bytes (`skills/lem/harness/claude-code/task-session.md`). An edit of those texts reaches the
+next task session the clone opens; a session already open keeps the texts it started with, also
+when agterm starts it again.
+
 ## Layout
 
 Each module's docstring says what it does and why, and `ls` shows where each thing is. Part 2 of

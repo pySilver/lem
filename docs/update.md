@@ -64,6 +64,10 @@ questions of a talk, it is your Inbox.
 You can answer the interview or the criteria in the Inbox before the update. Then the new session
 reads your answer first and does not ask again. Then the board server takes the old question out of the Inbox.
 
+After an update, agterm can start a task session again, for example when you start agterm again.
+When that session has the instructions of the release before, it does the same steps, and Lem
+opens a new session for the task. When the task has a newer session, the old session only closes.
+
 `lem session next --update` stops while a step of the landing holds the task, for example a check
 run. It also stops when the new session would load a plugin of a different release than the app.
 Then update the part that is behind, as the message tells you. It also stops while a session on

@@ -336,6 +336,7 @@ background and a wake-up from the board's server.
   after the agent you run in (`harness/claude-code.md`): it says what each means there, or names
   the part beside it that does, which you read at the first use of that capability. When
   there is no file for your agent, say so and stop: the contract was not checked in it.
+  When your system prompt holds that file, that copy is the read, and you read it with no tool.
 
 ## Where a task keeps its state
 

@@ -26,9 +26,12 @@ EXECUTABLE = 0o755
 MAILBOX_EVENTS = ("SessionStart", "Stop", "StopFailure", "UserPromptSubmit")
 # What the gh of Lem's tests prints first for `gh --version` (2026-12-07).
 GH_SAID = "gh version 2.101.0 (2026-09-15)"
-# What a stand-in prints when a case gives it nothing: its name and a release, as `gh` does for
-# gh, whose row reads the release.
-DEFAULTS = MappingProxyType({"gh": GH_SAID})
+# What the claude of Lem's tests prints for `claude --version`: a release at or above the floor
+# of a task's launch line (`claude_launch.FLOOR`), as Claude Code 2.1.346 printed it (2026-12-11).
+CLAUDE_SAID = "2.1.346 (Claude Code)"
+# What a stand-in prints when a case gives it nothing: its name and a release, as `gh` and
+# `claude` do for the two rows that read the release.
+DEFAULTS = MappingProxyType({"gh": GH_SAID, "claude": CLAUDE_SAID})
 # The agents Lem's plugin brings.
 LEM_AGENTS = ("lem-builder", "lem-tester", "lem-writer", "lem-persona")
 
