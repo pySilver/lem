@@ -143,8 +143,9 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    - log each, as his, with `--typed "SENTENCE"`, one whole sentence of his answer as he typed it
      here, the proof of his word (`SKILL.md`, "His word carries its proof"). For his answer in his
      Inbox, `--reply ID` in place of `--typed`, and `--chose` the label he picked ("careful", "not
-     careful", "build", "stop after the plan"), since a reply proves only his pick. His answer on
-     a page proves no decision: ask him to type it here. His careful is `lem
+     careful", "build", "stop after the plan") or a whole sentence of his note on that answer,
+     since a reply proves only those. His answer on a page proves no decision: ask him to type it
+     here. His careful is `lem
      decisions log SLUG --by owner --what "whether the task is careful" --chose "careful until its
      merge" --why "HIS ANSWER" --typed "SENTENCE"`, which marks the task careful
      until its merge (`stages/correct.md`, "His careful word"); "not careful" with `--chose "not

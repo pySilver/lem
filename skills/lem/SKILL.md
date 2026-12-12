@@ -238,15 +238,18 @@ background and a wake-up from the board's server.
   --typed`) and `lem ask took --typed`. The proof is `--typed "SENTENCE"`, one whole sentence of a
   message he typed in the session that runs the command, as he typed it, never a part of one; or
   `--reply ID`, the id of his reply in the task's Inbox thread that picks the act's option on the
-  question Lem sent for that act. His answer on Lem's page of the criteria is the proof of
-  `--source page`. He gives it after Lem put the act to him (the proposal of a merge or a later
+  question Lem sent for that act, or for a decision on no breaker writes it in his note. His
+  answer on Lem's page of the criteria is the proof of `--source page`. He gives it after Lem put the act to him (the proposal of a merge or a later
   refusal of it, the stop, the breaker, the ask): his word from before does not count, and the
   question to him says so. A session that holds a task proves only an act of that task. Two
   exceptions: a decision on no breaker takes any sentence of his in the session, and a merge run
   from a session that holds no task takes his standing word typed there before. With `--reply`, a
   decision's `--chose` is the option he picked, as its label says: on a breaker, its question; on
-  no breaker, the ask of the task whose message his reply answers. His answer on Lem's page proves
-  no decision: ask him to type it in the session. With no proof that holds, the refusal says what Lem searched: ask
+  no breaker, the ask of the task whose message his reply answers, or one whole sentence of his
+  note on his answer to it, with case, spaces and the end mark left out: his Yes to the criteria
+  with the note "One pull request" proves `--chose "one pull request"`. A sentence of his note
+  proves no breaker's decision, no merge, and no `lem land answer` or `lem ask took`. His answer
+  on Lem's page proves no decision: ask him to type it in the session. With no proof that holds, the refusal says what Lem searched: ask
   him, and wait for his answer. Lem keeps his words, and the pull request shows them with their
   time. Only the session runs a command in his name, and Lem refuses one from any agent the session
   starts, a builder, a tester, a writer or any other, also with his words. What Lem does by its
