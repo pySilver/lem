@@ -216,7 +216,8 @@ asks a fresh agent again; a second such reply counts as another round. The sente
 call goes word for word into the pull request's text and, with a squash merge, into the merge
 commit: write it for someone who reads the history a year later, with the files by name.
 
-When `moved` is not null, the lines right after the base line name each commit of
+When `moved` is not null, the lines right after the base line, or after the `Gap:` line when your
+reply names a gap, name each commit of
 `moved.commits`, one line each, as `- SHORT SUBJECT: WHY`, SHORT being the first 9 characters of
 the commit and WHY whether it touches this change ("- 4f2a9c1e0 docs: the board's colors: touches
 no file this change reads"). Name every commit, also when the call is another round.
