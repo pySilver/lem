@@ -1,6 +1,7 @@
 """Who hears of a run's wait at the load gate (`checks_gate.py`): the task's journal, for a
-landing's checks, which the owner and the board read; or one line on standard error, for a test
-run that `lem fence` holds, which its agent reads in the command's output.
+landing's checks, which the owner and the board read; or one line on standard error, for a run
+that `lem fence`, `lem serial`, `lem criteria red` or `lem land polish` holds, which its agent
+reads in the command's output.
 
 The gate tells a wait when why it waits or its place in the line changes, and after five minutes
 of the same (`told_as`); a teller only says it.
