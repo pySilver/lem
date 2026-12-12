@@ -1,6 +1,7 @@
 """The `reach` hook: what an agent of a task's session may reach, and the load fence, in one
 process before each Bash and edit tool's call (`PreToolUse`, matcher
-`Bash|Edit|Write|MultiEdit|NotebookEdit`).
+`Bash|Edit|Write|MultiEdit|NotebookEdit` in Claude Code, `^(Bash|apply_patch)$` in Lem's Codex
+hooks, `hooks/codex.json`).
 
 It holds only a task's session (`LEM_TASK`; `hooks/run` starts no app without it or the file of
 a here shape) and every agent of it, the lead and every agent it starts alike. Claude Code marks a
@@ -14,8 +15,8 @@ session's own). In this order:
 2. A Bash line (`reach_bash`): no `git push`, `gh pr merge` or `gh api` write (`reach_gh`), no
    `git stash`, and a git command that changes a repository only in the task's worktree and on
    its own branch (`reach_git`, `reach_refs`, `reach_rebase`).
-3. An edit tool's file (`reach_edit`): the task's worktree, its folder but for Lem's records, or
-   outside the repository.
+3. An edit tool's file, or each file of a Codex patch (`reach_edit`): the task's worktree, its
+   folder but for Lem's records, or outside the repository.
 4. The load fence (`load_fence`), for a Bash call that goes through: a failure of its own says
    nothing, as before.
 

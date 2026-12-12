@@ -1,24 +1,44 @@
-"""The reach rule of an edit tool's call (Edit, Write, MultiEdit, NotebookEdit) in a task's
-session: an agent edits a file of the task's worktree, of the task's folder, or outside the
-repository's main checkout, and no file of the main checkout or of another task's worktree. In the
-task's folder, Lem's own records are the app's alone: `task.json`, a `.jsonl` journal and a
-`.lock` file. A file that a shell command writes (`sed -i`, `cat >`) is no edit tool's, and this
-rule does not see it.
+"""The reach rule of an edit tool's call (Edit, Write, MultiEdit, NotebookEdit, and Codex's
+`apply_patch`) in a task's session: an agent edits a file of the task's worktree, of the task's
+folder, or outside the repository's main checkout, and no file of the main checkout or of another
+task's worktree. In the task's folder, Lem's own records are the app's alone: `task.json`, a
+`.jsonl` journal and a `.lock` file. A patch of Codex names each file it adds, updates, deletes or
+moves to on a line of its own, and each of them meets the rule. A file that a shell command writes
+(`sed -i`, `cat >`) is no edit tool's, and this rule does not see it.
 """
 
 from lem.hooks import raw, reach_place, where
 
-EDITS = frozenset(("Edit", "Write", "MultiEdit", "NotebookEdit"))
+# Codex's edit tool, by the name its hook gives, with the patch's text as `command`
+# (`codex-rs/core/src/tools/handlers/apply_patch.rs`, `pre_tool_use_payload`, rust-v0.176.1).
+PATCH = "apply_patch"
+EDITS = frozenset(("Edit", "Write", "MultiEdit", "NotebookEdit", PATCH))
 # The keys of the file an edit tool writes, by the tool's input (Claude Code's tools reference).
 PATHS = ("file_path", "notebook_path")
+# The lines of a patch that name a file it writes, each before the file's path.
+PATCH_HEADS = (
+    "*** Add File: ",
+    "*** Update File: ",
+    "*** Delete File: ",
+    "*** Move to: ",
+)
 # Lem's own records in a task's folder, which only `lem` writes.
 RECORD_ENDS = (".jsonl", ".lock")
 
 
 def refusal(found: raw.Event, task: reach_place.Task) -> str | None:
-    """Why the edit of the event is refused; None when it goes through."""
-    path = path_of(found, task)
-    if path is None or free(path, task):
+    """Why the edit of the event is refused, by the first file it writes that the rule
+    refuses; None when it goes through."""
+    for path in paths_of(found, task):
+        said = path_refusal(path, task)
+        if said:
+            return said
+    return None
+
+
+def path_refusal(path: str, task: reach_place.Task) -> str | None:
+    """Why an edit of the file `path` is refused; None when it goes through."""
+    if free(path, task):
         return None
     if reach_place.inside(path, task.folder):
         return recorded(path)
@@ -30,16 +50,28 @@ def refusal(found: raw.Event, task: reach_place.Task) -> str | None:
     )
 
 
-def path_of(found: raw.Event, task: reach_place.Task) -> str | None:
-    """The real path of the file the event's edit tool writes; None when it names none."""
+def paths_of(found: raw.Event, task: reach_place.Task) -> tuple[str, ...]:
+    """The real paths of the files the event's edit tool writes: the one its input names, or
+    each one a patch of Codex names; none when it names none."""
     given = found.get("tool_input")
     if not isinstance(given, dict):
-        return None
-    for key in PATHS:
-        named = raw.text(given, key)
-        if named:
-            return where.resolved(raw.text(found, "cwd") or task.main, named)
-    return None
+        return ()
+    base = raw.text(found, "cwd") or task.main
+    if raw.text(found, "tool_name") == PATCH:
+        named = patched(raw.text(given, "command"))
+    else:
+        named = tuple(raw.text(given, key) for key in PATHS)
+    return tuple(where.resolved(base, one) for one in named if one)
+
+
+def patched(text: str) -> tuple[str, ...]:
+    """The paths a patch of Codex names, each after one of `PATCH_HEADS`."""
+    return tuple(
+        line.removeprefix(head).strip()
+        for line in text.splitlines()
+        for head in PATCH_HEADS
+        if line.startswith(head)
+    )
 
 
 def free(path: str, task: reach_place.Task) -> bool:
