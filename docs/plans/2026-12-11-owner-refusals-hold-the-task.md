@@ -11,21 +11,30 @@ Size: full, because four refusals of the landing, the task's record, the board's
    2. Its body has 71,732 characters, and GitHub takes 65,536.
    3. Without the notes' own `## Decisions` lines, Lem's lines alone still make the body longer than 65,536 characters.
    4. The command refuses with `size`, as today, and the task now has a hold whose line says that it waits for a release of Lem after 0.4.29.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_body_size.py::test_a_body_over_the_limit_is_refused_before_the_push_and_the_send` in `tests/unit/landing/test_body_size.py`
 2. A `size` refusal that the session can clear by its own notes puts no hold, as today.
    1. A task's body has 70,000 characters, and 10,000 of them are the notes' own `## Decisions` lines.
    2. Without them the body has 60,000 characters, which GitHub takes.
    3. The command refuses with `size`, as today, the task has no hold, and the session cuts its notes.
+   - no test: it reaches "A task's record is lost or wrong" (a hold where none belongs), but it keeps the base's behavior, which puts no hold on any `size` refusal, so a test of it passes on the base; the line between it and criterion 1, the body without the notes' decisions, is held by criterion 1's case, whose decisions are the record's
 3. The merge's edit of the body that refuses with `text` because of Lem's own lines puts the same hold, which waits for a release after the one that refused. The `text` refusal that the owner's own words on GitHub cause puts no hold, as today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_body_size.py::test_the_merge_s_edit_over_the_limit_by_lem_s_own_lines_holds_the_task_for_a_release` in `tests/unit/landing/test_body_size.py`
 4. A `review-archive` refusal and the git failure of the red run each put a hold on the task whose line names the owner's step, and his "go on" lifts it, as for `explainer_block` today: a reviews folder Lem cannot read gives the line "put the reviews folder right, then say go on".
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_owner_step_hold.py` in `tests/unit/landing/test_owner_step_hold.py`
 5. "Waits for you" and `lem waiting` list a task with such a hold as the owner's turn, in the look of the review's stop, with the hold's line, and never as "since Lem stopped it". The board's server sends one message to the task's thread in his Inbox.
+   - no test: a view of the board, `lem waiting` and one note to the owner's Inbox, which reach no topic; the pictures media/waits-hold-release-before.png, media/waits-hold-release-after.png, media/waits-hold-step-before.png and media/waits-hold-step-after.png prove it
 6. Lem's guard sends no `status` wake to the session of a task with such a hold: lem-proposes-the-split, held from 20:00 UTC, gets no wake at 20:45 or at any later look while the hold stands.
+   - no test: the change keeps behavior, since the guard of the base already watches no task with a hold (`guard_rule.watched`: `task.hold is None`); that these refusals put the hold is the test of criteria 1, 3 and 4
 7. While such a hold stands, the landing does not go on past it: `lem land next` names the wait, not `propose` or `merge`, and `lem land start` refuses with the hold's line.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_held_landing.py` in `tests/unit/landing/test_held_landing.py`
 8. A newer Lem lifts a hold that waits for a release, and the task's session runs the refused step again.
    1. lem-proposes-the-split holds for a release after 0.4.29.
    2. The owner releases 0.4.30, and Lem 0.4.30 runs on his Mac.
    3. The hold is gone, and the task's session runs `lem land propose` again with no word of his.
    4. When 0.4.30 still refuses for Lem's own lines, the task gets a new hold that waits for a release after 0.4.30, and "Waits for you" lists it again.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/board/duties/test_wakes.py::test_a_newer_lem_lifts_the_hold_of_a_release_and_the_session_is_woken_once` in `tests/unit/board/duties/test_wakes.py`
 9. Lem 0.4.29 reads a task's record that holds the new hold, and the new release reads each hold that 0.4.29 wrote: a record with a hold for a release after 0.4.29, written by the new release, opens with `lem task show` on 0.4.29.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_hold_old_reader.py` in `tests/unit/landing/test_hold_old_reader.py`
 
 ## How it works
 
