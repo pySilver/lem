@@ -74,7 +74,7 @@ def seen_of(
     """One task, what lies beside its record, and its branch's facts `branched`."""
     worktree = checkout / WORKTREES / record.task.slug
     where = places.task_folder(checkout / places.STATE, record.task.slug)
-    acts = log.read(where)
+    acts = log.kept(where)
     session = sessions.of(record, acts, ask.listed, demo=demo)
     return previews.read(
         world.Seen(

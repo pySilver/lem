@@ -67,6 +67,6 @@ def taken(wake: Wake, signs: Read) -> Unheard | None:
 
 def newest_wake(here: Here, slug: str, session: str) -> Wake | None:
     """The newest wake Lem sent to the session."""
-    acts = log.of_session(log.read(here.folder(slug)), session)
+    acts = log.of_session(log.kept(here.folder(slug)), session)
     wakes = [act for act in acts if isinstance(act, Wake)]
     return wakes[-1] if wakes else None

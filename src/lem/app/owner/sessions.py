@@ -109,7 +109,7 @@ def stop_of(here: Here, record: Record, session: Session | None) -> Stop | None:
     task = record.task
     if not guard_rule.watched(task) or session is None or not session.live:
         return None
-    line = guard_look.timeline(record, log.read(here.folder(task.slug)))
+    line = guard_look.timeline(record, log.kept(here.folder(task.slug)))
     place = line.stop_stands()
     if place is None:
         return None
@@ -122,7 +122,7 @@ def turned(here: Here, record: Record) -> bool:
     its folder; a task that is not queued reads none."""
     if record.task.status != "queued":
         return False
-    return turned_of(record, log.read(here.folder(record.task.slug)))
+    return turned_of(record, log.kept(here.folder(record.task.slug)))
 
 
 def turned_of(record: Record, acts: tuple[Act, ...]) -> bool:
