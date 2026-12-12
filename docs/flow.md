@@ -186,6 +186,13 @@ more reviewers for a larger change. A reviewer marks each finding as a must-fix,
 start of the landing, the task [stops for your answer](when-lem-needs-you.md#the-reviews-stop).
 Each Repair answer permits one more fix and review round.
 
+While a review round runs, the row of the task in the sidebar of agterm shows the progress bar of
+revmux. The round runs in an overlay of the session of the task. The overlay stays hidden and does
+not take the focus. To read the log of revmux while the round runs, show the hidden overlay of the
+session in agterm. When the round ends, the overlay closes and the bar goes. When agterm cannot
+open the overlay, for example because a page shows over the session, the round runs with no bar,
+and the review file says why.
+
 The pull request says green or not green. Green means that nothing blocks the merge. It does not
 mean that the review found nothing.
 
