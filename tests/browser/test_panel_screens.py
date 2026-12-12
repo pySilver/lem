@@ -139,14 +139,17 @@ def test_the_checks_show_each_command_with_its_outcome_and_the_timeline_its_time
 def test_the_artifacts_map_each_file_and_show_its_raw_html_as_text(
     board: Board, page: Page
 ) -> None:
-    """BR10 with X097: the Artifacts tab maps each file of the task, and a Markdown file with a
-    script, an image with an error handler and a link with a script address shows each as
-    text: none of them is an element, and none runs."""
+    """BR10 with X097: the Artifacts tab opens on the task's page, whose link to all the files
+    opens the map of each file of the task, and a Markdown file with a script, an image with an
+    error handler and a link with a script address shows each as text: none of them is an
+    element, and none runs."""
     folder = places.task_folder(board.state, GIFT)
     (folder / NOTES).write_text("# Samples\n\n" + "\n\n".join(SAMPLES) + "\n", "utf-8")
-    visit(page, board.task(GIFT, "/artifacts"), "#tb-artifacts")
+    visit(page, board.task(GIFT, "/artifacts"), "#tb-artifacts #apage")
+    page.locator("#apage #ap-all").click()
     names = [name for slug, name, _ in beside.FILES if slug == GIFT]
     files = page.locator("#tb-artifacts").get_by_role("navigation").get_by_role("link")
+    expect(files).to_have_count(len(names) + 1)
     base = urlsplit(board.task(GIFT, "/artifacts")).path
     shown = files.evaluate_all("links => links.map(link => link.getAttribute('href'))")
     assert sorted(shown) == sorted(f"{base}/{name}/" for name in (*names, NOTES))
