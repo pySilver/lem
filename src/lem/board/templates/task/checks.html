@@ -5,7 +5,7 @@
 {% if tab.commands or tab.ended_run or tab.commands_empty %}
 <section class="card" id="checks-card"><header class="card-head"><h2>Checks</h2>{% if tab.commands_said %}<p>{{ tab.commands_said }}</p>{% endif %}</header>
 {% for command in tab.commands %}
-<div class="row ev a-{{ command.look }}" id="{{ command.id }}">{{ p.mark(command.icon) }}<div class="rtext"><b>{{ command.word }}</b> <code>{{ command.command }}</code>
+<div class="row ev a-{{ command.look }}" id="{{ command.id }}" data-command="{{ command.command }}">{{ p.mark(command.icon) }}<div class="rtext"><b data-outcome="{{ command.word }}">{{ command.word }}</b> <code>{{ command.command }}</code>
 {% if command.output %}{{ p.href(command.output, native) }}{% endif %}
 {% if command.last %}<div class="sub ev-sub">{{ command.last }}</div>{% endif %}
 {% if command.tip %}<div class="sub ev-sub"><code>{{ command.tip }}</code></div>{% endif %}</div>

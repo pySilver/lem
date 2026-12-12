@@ -280,7 +280,8 @@ board still shows the task in Done and its whole [Artifacts page](board.md#the-v
 Overview tells you what stayed. A retro or a nap then finds no report of the task, and of its
 decisions only the changes to its criteria. `/lem resume` cannot start a dropped task again. Type `/lem` and its request to start
 a new task. The same limit applies to unused files of expert questions, persona panels, naps and
-copies of personas. `lem prune --dry-run --days 7` shows what a number removes, and changes nothing.
+copies of personas. A persona panel of a task that is not ended stays.
+`lem prune --dry-run --days 7` shows what a number removes, and changes nothing.
 
 | Setting | Default | Use |
 | --- | --- | --- |

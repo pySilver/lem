@@ -3,10 +3,10 @@
     lem prune [--dry-run] [--days N]
 
 Each task that ended with nothing new for `state.keep_days` keeps only its small record, its
-journal folded into one summary, and the old folders of the experts, the panels, the naps and
-the cast's copies go (`store/retention/`). A dry run removes nothing and says what would go; with
-`--days N` it says what would go if the number were N. A removal that failed is a refusal that
-names it: the next run finishes it.
+journal folded into one summary. The old folders of the experts, the panels, the naps and the
+cast's copies go (`store/retention/`). Panels of tasks that have not ended stay. A dry run
+removes nothing and says what would go; with `--days N` it says what would go if the number
+were N. A removal that failed is a refusal that names it: the next run finishes it.
 """
 
 from typing import TYPE_CHECKING

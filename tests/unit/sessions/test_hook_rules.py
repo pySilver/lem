@@ -3,10 +3,12 @@ the other `lem`, the correction gate, and the server's start."""
 
 import os
 import shutil
+import subprocess
 import tempfile
 import time
 from pathlib import Path
 from typing import TYPE_CHECKING
+from unittest.mock import Mock
 
 import pytest
 
@@ -14,6 +16,7 @@ from fakes.trips import tripped
 from lem.hooks import (
     claims,
     corrections,
+    handoff,
     marker,
     other,
     serve,
@@ -111,6 +114,9 @@ def test_corrections_need_the_machines_yes_in_a_home_of_this_lem(
     assert corrections.machine_says_yes(environ) is False
     (home / "lem" / "machine.toml").write_text("[corrections]\ncollect = 1\n")
     assert corrections.machine_says_yes(environ) is False
+    # the word yes is a text, not the boolean: only `collect = true` is his yes
+    (home / "lem" / "machine.toml").write_text('[corrections]\ncollect = "yes"\n')
+    assert corrections.machine_says_yes(environ) is False
     assert corrections.machine_says_yes({"XDG_CONFIG_HOME": "relative"}) is False
 
 
@@ -138,6 +144,44 @@ def test_one_message_is_claimed_once_and_a_stale_claim_gives_way(
     os.utime(first, (then, then))
     assert claims.claim(state, "c1", "fix the login") == first
     assert all("fix" not in path.name for path in (tmp_path / claims.CLAIMS).iterdir())
+
+
+def test_the_hand_off_file_is_a_new_file_and_never_written_through_a_link(
+    tmp_path: Path,
+) -> None:
+    there = tmp_path / "1-1.json"
+    there.write_bytes(b"there before")
+    with pytest.raises(FileExistsError):
+        handoff.written(str(there), b"never push without asking")
+    notes = tmp_path / "notes.txt"
+    notes.write_bytes(b"the owner's own notes")
+    link = tmp_path / "2-1.json"
+    link.symlink_to(notes)
+    with pytest.raises(FileExistsError):
+        handoff.written(str(link), b"never push without asking")
+    assert there.read_bytes() == b"there before"
+    assert notes.read_bytes() == b"the owner's own notes"
+    assert link.is_symlink()
+
+
+def test_the_hook_starts_its_worker_detached_and_waits_for_nothing(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    popen = Mock()
+    waits = {name: Mock() for name in ("run", "call", "check_call")}
+    monkeypatch.setattr(subprocess, "Popen", popen)
+    for name, waited in waits.items():
+        monkeypatch.setattr(subprocess, name, waited)
+    assert handoff.handed(str(tmp_path), b"{}", "/app/bin/lem") is True
+    (path,) = (tmp_path / handoff.WAITING).iterdir()
+    (started,) = popen.call_args_list
+    assert started.args == (["/app/bin/lem", "corrections", "worker", str(path)],)
+    streams = {started.kwargs[name] for name in ("stdin", "stdout", "stderr")}
+    assert streams == {subprocess.DEVNULL}
+    assert started.kwargs["start_new_session"] is True
+    # no `wait`, `communicate` or other call on the child: the hook returns at once
+    assert popen.return_value.mock_calls == []
+    assert [name for name, waited in waits.items() if waited.called] == []
 
 
 def test_the_server_starts_for_the_main_checkout_of_a_repository_of_lem_unless_it_is_off(

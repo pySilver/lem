@@ -12,7 +12,7 @@
 <section class="card" id="criteria"><header class="card-head"><h2>Criteria</h2>{% if tab.criteria_said %}<p>{{ tab.criteria_said }}</p>{% endif %}</header>
 {% for read in tab.reads %}{{ p.row(read) }}{% endfor %}
 {% for criterion in tab.criteria %}
-<details class="dec a-{{ criterion.look }}" id="{{ criterion.id }}">
+<details class="dec a-{{ criterion.look }}" id="{{ criterion.id }}" data-state="{{ criterion.look }}">
 <summary>{{ p.icon(criterion.icon) }} <b>{{ criterion.number }}.</b> <span class="dec-what">{{ criterion.text | inline | safe }}</span>{% if criterion.label %}<small>{{ criterion.label }}</small>{% endif %}</summary>
 <div class="dec-body">
 {% if criterion.note %}<p>{{ criterion.note }}</p>{% endif %}

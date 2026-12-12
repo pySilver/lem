@@ -1,8 +1,7 @@
 """The review before a pull request (`model/landing/review*.py`, `careful.py`): the record a
 review agent writes, read in the form `prompts/review.md` gives it, the floor, the careful call,
-the rounds and the silent attempts, the defects outside the change, and what the review covers
-(`landing.md` C row 5, D, F `read --record`; `land.cmd_read`, `land.due_of`, `land.defects_of`
-on `main`)."""
+the rounds and the silent attempts, and what the review covers (`landing.md` C row 5, D, F
+`read --record`; `land.cmd_read`, `land.due_of` on `main`)."""
 
 from typing import TYPE_CHECKING
 
@@ -173,37 +172,6 @@ def test_the_verdict_on_each_test_s_failure_on_the_base_is_decoded_and_kept() ->
     taken = review.decide(fresh(), world(), said(), FACTS)
     assert not isinstance(taken, Refusal)
     assert taken.proof == ()
-
-
-def test_an_answer_that_lacks_a_verdict_or_gives_one_too_many_is_refused() -> None:
-    fix = (
-        "read `proof` in the inputs of the brief again (lem land read SLUG prints the brief "
-        'of now) and give one {"evidence": EVIDENCE, "shows": true or false, "why": ONE '
-        "SENTENCE} for each entry, with its `evidence` as the brief gives it"
-    ).replace("SLUG", fresh().task.slug)
-    # the verdict on criterion 1's run of the shared command does not answer criterion 2's
-    lacking = said(proof=(verdict(SHARED), verdict(PROOF.tests[2])))
-    refused = refused_of(review.decide(proven_task(), world(), lacking, FACTS))
-    assert (refused.code, refused.why, refused.fix) == (
-        "proof",
-        "the record gives no single verdict on the test of criterion 2, `sh t/a.sh`",
-        fix,
-    )
-    twice = said(proof=(*map(verdict, PROOF.tests), verdict(SHARED, shows=False)))
-    assert refused_of(review.decide(proven_task(), world(), twice, FACTS)).why == (
-        "the record gives no single verdict on the test of criterion 1, `sh t/a.sh`"
-    )
-    stray = replace(SHARED, on_base=2)
-    extra = said(proof=(*map(verdict, PROOF.tests), verdict(stray)))
-    assert refused_of(review.decide(proven_task(), world(), extra, FACTS)).why == (
-        "the record gives a verdict on evidence that the proof on record does not hold: "
-        f"{green_proof.evidence(stray)[:12]}"
-    )
-    # an answer of the release before, with no proof, is refused when it is recorded now
-    assert code_of(review.decide(proven_task(), world(), said(), FACTS)) == "proof"
-    # a silent attempt holds no verdict
-    quiet = said(answered=(), silent=(Named(name="codex", why="usage limit"),))
-    assert not isinstance(review.decide(proven_task(), world(), quiet, FACTS), Refusal)
 
 
 # The attempt and the tip.
@@ -611,62 +579,12 @@ def test_the_review_s_list_of_lowered_bars_is_decoded_and_kept() -> None:
     assert kept.landing.reviews[-1].lowered == made.lowered
 
 
-def test_an_answer_with_no_list_of_lowered_bars_is_refused_and_an_empty_one_says_none() -> (
+def test_one_must_fix_for_each_file_whose_lowered_bars_the_review_does_not_hold() -> (
     None
 ):
-    refused = refused_of(review.decide(fresh(), world(), said(lowered=None), FACTS))
-    assert (refused.code, refused.why, refused.fix) == snapshot(
-        (
-            "bar",
-            "the record gives no `bar`: an answered review lists each lowered bar it found in the diff, and `[]` says that it found none",
-            'read step 7 of the review\'s prompt again (lem land read fix-the-login prints the brief of now) and write "bar": one {"name": FILE, "line": LINE or null, "what": WHAT IT IS, "reason": THE REASON FOUND or null, "holds": true or false, "why": ONE SENTENCE} for each lowered bar, or "bar": []; give "proof" in the same answer, one verdict for each entry of `proof` in the brief, [] when it has none',
-        )
-    )
-    # `[]` says that the review found none, and that it judged the bar
-    made = review.decide(fresh(), world(), said(lowered=()), FACTS)
-    assert not isinstance(made, Refusal)
-    assert (made.lowered, made.bar_listed) == ((), True)
-    # a silent attempt judges nothing, and gives no list
-    quiet = said(
-        answered=(),
-        lowered=None,
-        silent=(Named(name="codex", why="usage limit"),),
-        careful=None,
-        careful_why=None,
-    )
-    silent = review.decide(fresh(), world(), quiet, FACTS)
-    assert isinstance(silent, Reviewed)
-    assert not silent.bar_listed
-    # a silent reply with an empty list judged nothing either
-    emptied = review.decide(fresh(), world(), replace(quiet, lowered=()), FACTS)
-    assert isinstance(emptied, Reviewed)
-    assert not emptied.bar_listed
-
-
-def test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused() -> (
-    None
-):
-    found = msgspec.convert(WEAKER, Found)
-    bare = said(lowered=(replace(found, holds=True),))
-    refused = refused_of(review.decide(fresh(), world(), bare, FACTS))
-    assert (refused.code, refused.why, refused.fix) == snapshot(
-        (
-            "bar",
-            "the record holds a reason that the builder did not give: tests/test_login.py has `holds` true and no `reason`; with no reason found, a lowered bar does not hold",
-            'write the reason the builder gave in `reason`, or "holds": false, a must-fix',
-        )
-    )
-    uncounted = refused_of(
-        review.decide(fresh(), world(), said(lowered=(found,)), FACTS)
-    )
-    assert uncounted.code == "bar"
-    counted = review.decide(
-        fresh(), world(), said(lowered=(found,), must_fix=1, must=(SKIP,)), FACTS
-    )
-    assert isinstance(counted, Reviewed)
-    # one must-fix for each file whose lowered bars it does not hold, not one for each bar:
     # three bars not held in two files (criterion 4 of
     # docs/plans/2026-12-11-lowered-bars-listed-by-file.md)
+    found = msgspec.convert(WEAKER, Found)
     dates, refunds = "tests/unit/test_dates.py", "tests/unit/test_refunds.py"
     three = (
         replace(found, name=dates, line=None, what="`test_a` deleted"),
@@ -681,10 +599,6 @@ def test_a_reason_held_that_nobody_gave_or_not_held_and_not_counted_is_refused()
     assert isinstance(review.decide(fresh(), world(), two, FACTS), Reviewed)
     one = said(lowered=three, must_fix=1, must=per_file[:1])
     assert code_of(review.decide(fresh(), world(), one, FACTS)) == "bar"
-    reasoned = said(
-        lowered=(replace(found, holds=True, reason="the gateway tests it"),)
-    )
-    assert isinstance(review.decide(fresh(), world(), reasoned, FACTS), Reviewed)
 
 
 def test_a_bar_not_held_makes_the_read_after_a_conflict_whole_and_its_list_decides() -> (

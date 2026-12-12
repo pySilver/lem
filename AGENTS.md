@@ -95,10 +95,15 @@ order:
    A landing runs the fast levels and the task's own case files of journeys and browser. This
    run and the night's run those two levels whole on every change since the release before.
 2. Change the version, then run `uv sync --locked`, so that the Lem of the checkout's `.venv` says
-   `NUMBER` too. Then run `.venv/bin/python -I -B tests --level release`, which checks that the
-   installed package and the running release say the plugin's version and that the marketplace
-   entry clones its tag, and go on only when it is green. Neither a landing nor a full run runs
-   this level.
+   `NUMBER` too. A release that moves `BEFORE`, the release before in
+   `tests/unit/store/before.py`, takes the three files of
+   `tests/unit/store/records/` again from the tag of the new `BEFORE`, as the docstring of
+   `tests/unit/store/test_release_pair.py` says.
+   Then run `.venv/bin/python -I -B tests --level release`. It checks that the installed package
+   and the running release say the plugin's version, the marketplace entry clones its tag,
+   and `BEFORE` names the previous release tag; and, with `uv build`, that the sdist and the
+   wheel carry the plugin's files and the wheel installs `lem` and `lem-hook`. Go on only when
+   it is green. Neither a landing nor a full run runs this level.
 3. Commit it as `chore(release): Lem NUMBER`, tag it `vNUMBER`, and run
    `git push --atomic origin main vNUMBER`. Then run `lem use main` on this Mac when `lem use`
    says that it runs `main`: a push moves no build of `main`, and a merge of Lem or `lem use main`
@@ -145,7 +150,7 @@ uv sync --locked                                     # .venv: Lem from this chec
 npm ci                                               # ESLint and neostandard, for the gate of the JavaScript
 .venv/bin/python -I -B tests --level gates           # ruff, pyrefly, wemake, import-linter, ESLint
 .venv/bin/python -I -B tests --level unit [PATHS]    # the unit level, or the files of it named
-.venv/bin/python -I -B tests --level release         # the version checks of step 2 of "A release" only
+.venv/bin/python -I -B tests --level release         # the version and archive checks of step 2 of "A release" only
 .venv/bin/zensical build --clean                     # the docs into _site/docs/, which git ignores
 ```
 
@@ -165,10 +170,10 @@ The loop: the unit level of the files a change touches after each edit; the leve
 it touches once at its end; `--level landing` once before `main` moves, which the landing's check
 runs; `--level full` once on `main` before a release ("A release"), one at a time on a machine
 (the entry takes `/tmp/lem-full-run.lock`). Use the counts of the last full run as the baseline.
-The suite is small on purpose since 2026-12-08, on the owner's word ("Delete now, write after"): the
-gates, the guard tests that `docs/rulings/history.md` names with the files they need, and the
-model and histories levels. The task new-suite-from-the-merged-list writes the new suite area by
-area from `.claude/reviews/2026-12-08/minimal-suite/merged-list.md`; an old case is read at
+The suite is the one the owner's word of 2026-12-08 asked for ("Delete now, write after"): the
+gates, the guard tests that `docs/rulings/history.md` names with the files they need, the model
+and histories levels, and the cases of the merged list,
+`.claude/reviews/2026-12-08/minimal-suite/merged-list.md`, area by area; an old case is read at
 2b0b24b0c, the commit before the deletion. A new test proves one criterion at the cheapest level
 that can show its failure: a new journey or browser case is only for an effect no faster level
 can show; one case proves two criteria only when the review names the check of each and shows

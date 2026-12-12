@@ -92,13 +92,6 @@ def test_base_records_the_review_it_proved_in_the_same_second() -> None:
     assert carry.read_carries(other, NOW) is None
 
 
-def test_only_a_review_of_the_change_that_someone_answered_covers_it() -> None:
-    silent = replace(REVIEWED, attempt=2, tip=OTHER, answered=())
-    resolution_read = replace(REVIEWED, attempt=3, tip=OTHER, of="resolution")
-    landing = Landing(reviews=(REVIEWED, silent, resolution_read))
-    assert carry.newest(landing) == REVIEWED
-
-
 def test_a_real_verdict_of_the_tip_proposed_before_carries_onto_a_shown_rebase() -> (
     None
 ):

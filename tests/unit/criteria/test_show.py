@@ -63,6 +63,9 @@ def test_the_plans_criteria_against_the_approved_ones(checkout: Path) -> None:
     world.plan(checkout, PLANNED.replace("1042", "1043"))
     differs = refused(show.shown, checkout, world.SLUG)
     assert (differs.code, "criterion 1 of" in differs.why) == ("criteria-differ", True)
+    stepped = PLANNED.replace('"None".\n', '"None".\n   1. Order 1043 has no note.\n')
+    world.plan(checkout, stepped)
+    assert refused(show.shown, checkout, world.SLUG).code == "criteria-differ"
     world.plan(checkout, world.SMALL)
     assert refused(show.shown, checkout, world.SLUG).code == "track"
 

@@ -65,6 +65,12 @@ def named(record: Record, asked: str | None, rules: Branch) -> str:
             "the task has no type yet, so no branch TYPE/SLUG",
             "lem task read SLUG gives its type first, or --branch names the branch",
         )
+    return own_branch(chosen, rules)
+
+
+def own_branch(chosen: str, rules: Branch) -> str:
+    """`chosen`, the branch a task may claim at its open or take at its worktree; refused
+    when it is the base or a protected one (`rules`)."""
     if chosen == rules.base or chosen in rules.protected:
         raise Refusal(
             "protected",

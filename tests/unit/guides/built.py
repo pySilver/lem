@@ -29,19 +29,17 @@ INPUTS = (
     "landing",
     "assets",
 )
-# The whole site, and the docs in it, as zensical.toml's site_dir names them.
+# The whole site, whose docs go into the folder zensical.toml's site_dir names.
 SITE_DIR = "_site"
-DOCS_DIR = "_site/docs"
 BUILD_SECONDS = 120
 
 
 @dataclass(frozen=True)
 class Build:
-    """A finished build: the folder of the copy, the built docs, the whole site with the landing
-    page, and what the build said."""
+    """A finished build: the folder of the copy, the whole site with the landing page, and what
+    the build said."""
 
     folder: Path
-    site: Path
     root: Path
     said: str
     code: int
@@ -86,14 +84,7 @@ def build(into: Path) -> Build:
         code = ran.returncode
         if code:
             break
-    return Build(
-        folder=into, site=into / DOCS_DIR, root=into / SITE_DIR, said=said, code=code
-    )
-
-
-def pages(site: Path) -> list[Path]:
-    """Every HTML page of the site."""
-    return sorted(site.rglob("*.html"))
+    return Build(folder=into, root=into / SITE_DIR, said=said, code=code)
 
 
 def leads(page: Path) -> bool:
@@ -116,20 +107,15 @@ class Tag:
 
 
 class Reader(HTMLParser):
-    """The start tags of a page, the ids it gives, the text of each <pre> block and of each
-    <code> outside one."""
+    """The start tags of a page, the ids it gives and the text of each <code> outside a <pre>."""
 
     def __init__(self) -> None:
         super().__init__(convert_charrefs=True)
         self.tags: list[Tag] = []
         self.ids: set[str] = set()
-        self.blocks: list[tuple[str, str]] = []
         self.spans: list[str] = []
         self.depth_pre = 0
         self.code: list[str] | None = None
-        self.block: list[str] | None = None
-        self.block_class = ""
-        self.language = ""
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         attributes = {key: value or "" for key, value in attrs}
@@ -138,29 +124,19 @@ class Reader(HTMLParser):
             self.ids.add(attributes["id"])
         if "name" in attributes and tag == "a":
             self.ids.add(attributes["name"])
-        if tag == "div" and "language-" in attributes.get("class", ""):
-            self.language = attributes["class"]
         if tag == "pre":
             self.depth_pre += 1
-            self.block = []
-            self.block_class = f"{attributes.get('class', '')} {self.language}".strip()
-            self.language = ""
         elif tag == "code" and self.depth_pre == 0:
             self.code = []
 
     def handle_endtag(self, tag: str) -> None:
         if tag == "pre" and self.depth_pre:
             self.depth_pre -= 1
-            if self.block is not None:
-                self.blocks.append((self.block_class, "".join(self.block)))
-            self.block = None
         elif tag == "code" and self.code is not None:
             self.spans.append("".join(self.code))
             self.code = None
 
     def handle_data(self, data: str) -> None:
-        if self.block is not None:
-            self.block.append(data)
         if self.code is not None:
             self.code.append(data)
 

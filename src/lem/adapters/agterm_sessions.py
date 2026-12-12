@@ -66,9 +66,10 @@ class AgtermSessions:
         return tuple(node.pane() for node in nodes)
 
     def close(self, session: str, *, when_unselected: bool) -> None:
-        """Close the session with agterm's undo, but one the owner looks at when told so."""
+        """Close the session with agterm's undo, but, when told so, one the owner looks at or
+        one agterm gives no selected mark for."""
         node = self.node(session)
-        if when_unselected and node.active:
+        if when_unselected and node.active is not False:
             return
         said(self.environ, SESSION, "close", TARGET, node.id, "--undoable")
 

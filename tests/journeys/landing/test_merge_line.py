@@ -1,0 +1,151 @@
+"""The merge line end to end (C046 of the merged list): two tasks of one repository, each with
+its pull request and the merge agent's read, then a teammate's commit on the base. The owner
+approves both, in the order that the slugs do not give; each runs its checks again on the
+rebased change, one at a time, and merges in the order of his approvals. His own word on the
+task behind the front, while the front's run goes, is refused with `front` and merges nothing.
+
+The ports are the skeleton's (`journeys/test_skeleton.py`): real git and `LocalForge` over the
+test's origin. The clock runs two seconds ahead from the second approval on, so that the two
+approvals never fall in one second of a record's moment, where the slug decides the order.
+"""
+
+import os
+from dataclasses import replace
+from datetime import timedelta
+from pathlib import Path
+from typing import TYPE_CHECKING
+
+from fakes.owner_turns import SAID, Session
+from fakes.repo import run_git
+from journeys.test_skeleton import (
+    JOURNEY,
+    SUBJECT,
+    World,
+    built,
+    due,
+    lem,
+    made,
+    teammate,
+)
+from lem.kernel import clock
+
+if TYPE_CHECKING:
+    import pytest
+
+    from journeys.test_skeleton import Envelope
+
+# The task the owner approves first; its slug sorts after the skeleton's own.
+FIRST = "the-approved-first"
+
+
+def proposed(capsys: pytest.CaptureFixture[str], task: World) -> None:
+    """The task's journey up to its merge: its pull request and the merge agent's read, with a
+    file of its own beside the skeleton's change, so that the two merges differ."""
+    for verb, step in JOURNEY:
+        if verb == "merge":
+            break
+        if step is teammate:
+            continue
+        if step is built:
+            path = task.worktree / f"{task.slug}.md"
+            path.write_text(task.slug)
+            run_git(task.worktree, "add", path.name)
+        envelope = step(capsys, task)
+        assert envelope["ok"], envelope
+
+
+def tip(task: World) -> str:
+    """The proposed tip of the task's pull request."""
+    return task.record()["landing"]["proposed"]["tip"]
+
+
+def merge(capsys: pytest.CaptureFixture[str], task: World, *more: str) -> Envelope:
+    """`lem land merge SLUG --by owner --tip TIP`: the owner's own word for the tip he saw,
+    or with `--via server --standing` the server's carrying out of his approval."""
+    words = ("--by", "owner", "--tip", tip(task), "--message", SUBJECT, *more)
+    return lem(capsys, task.checkout, "land", "merge", task.slug, *words)
+
+
+def his_merge(
+    capsys: pytest.CaptureFixture[str], task: World, monkeypatch: pytest.MonkeyPatch
+) -> Envelope:
+    """`merge` on the owner's own word, with its proof: the sentence he typed a second after
+    now in the session of `task`, given as `--typed` (`fakes.owner_turns`), and that session's
+    environment for this call only."""
+    talk = Session(
+        config=Path(os.environ["CLAUDE_CONFIG_DIR"]), cwd=task.checkout, task=task.slug
+    )
+    talk.typed(clock.now() + timedelta(seconds=1), SAID)
+    with monkeypatch.context() as scoped:
+        for name, value in talk.environ().items():
+            scoped.setenv(name, value)
+        return merge(capsys, task, "--typed", SAID)
+
+
+def rechecked(capsys: pytest.CaptureFixture[str], task: World, base: str) -> None:
+    """The task's round on the moved base, from the step after `start` to its merge on his
+    standing approval, and the merge's bookkeeping."""
+    for verb, step in JOURNEY:
+        if verb == "merge":
+            break
+        if verb is not None and due(capsys, task) == verb:
+            envelope = step(capsys, task)
+            assert envelope["ok"], envelope
+    found = task.record()["landing"]
+    assert (found["checked"]["outcome"], found["checked"]["base"]) == ("passed", base)
+    assert due(capsys, task) == "merge"
+    done = merge(capsys, task, "--via", "server", "--standing")
+    assert done["ok"], done
+    for verb in ("merged", "clean"):
+        assert due(capsys, task) == verb
+        ended = lem(capsys, task.checkout, "land", verb, task.slug)
+        assert ended["ok"], ended
+
+
+def test_two_approved_tasks_on_a_moved_base_merge_one_at_a_time_in_the_order_of_his_approvals(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    second = made(tmp_path, monkeypatch)
+    first = replace(second, slug=FIRST, told={})
+    ahead = timedelta()
+    now = clock.now
+    monkeypatch.setattr(clock, "now", lambda: now() + ahead)
+    proposed(capsys, first)
+    proposed(capsys, second)
+    moved = first.repo.outside_commit("main", {"order.md": b"a teammate's base\n"})
+    # his word on each, first then second, refused for the moved base and kept as his approval
+    for task in (first, second):
+        refused = his_merge(capsys, task, monkeypatch)
+        assert refused["refusal"]["code"] == "base", refused
+        assert task.record()["landing"]["standing"]["tip"] == tip(task)
+        ahead = timedelta(seconds=2)
+    assert (due(capsys, first), due(capsys, second)) == ("start", "wait")
+    assert lem(capsys, first.checkout, "land", "start", FIRST)["ok"]
+    # while the first's run holds the front, his own word on the second merges nothing
+    behind = his_merge(capsys, second, monkeypatch)
+    assert behind["refusal"]["code"] == "front", behind
+    assert FIRST in behind["refusal"]["why"], behind
+    assert second.record()["landing"].get("intent") is None
+    assert not first.forge.merge_calls
+    assert first.repo.head_of("main") == moved
+    rechecked(capsys, first, moved)
+    numbers = {
+        task.slug: task.record()["landing"]["pull"]["number"]
+        for task in (first, second)
+    }
+    assert [number for number, _ in first.forge.merge_calls] == [numbers[FIRST]]
+    after_first = first.repo.head_of("main")
+    assert after_first is not None
+    assert after_first != moved
+    assert due(capsys, second) == "start"
+    assert lem(capsys, second.checkout, "land", "start", second.slug)["ok"]
+    rechecked(capsys, second, after_first)
+    merged = [number for number, _ in first.forge.merge_calls]
+    assert merged == [numbers[FIRST], numbers[second.slug]]
+    for task in (first, second):
+        found = task.record()
+        assert (found["task"]["status"], found["landing"]["merged"]["by"]) == (
+            "landed",
+            "owner",
+        )
+        assert run_git(first.repo.origin, "show", f"main:{task.slug}.md") == task.slug

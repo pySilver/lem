@@ -51,7 +51,8 @@ def held(found: raw.Event, environ: Mapping[str, str]) -> str:
 def slots_of(environ: Mapping[str, str]) -> int:
     """`[load] slots` of Lem's home `machine.toml`: `LOAD_SLOTS` when the file names none, when
     it is not there, or in a home of Lem 0.3; 0 for a relative XDG_CONFIG_HOME, which the app
-    refuses; ValueError or TypeError for a file that does not read."""
+    refuses; ValueError or TypeError for a file that does not read, or whose `load` or `slots`
+    is of a kind the app refuses."""
     import tomllib
 
     home = marker.home_of(environ)
@@ -62,7 +63,8 @@ def slots_of(environ: Mapping[str, str]) -> int:
     except FileNotFoundError:
         body = b""
     load = tomllib.loads(body.decode()).get("load", {})
-    load = load if isinstance(load, dict) else {}
+    if not isinstance(load, dict):
+        raise TypeError(f"load is {load!r}, not a table")
     slots = load.get("slots", LOAD_SLOTS)
     if isinstance(slots, bool) or not isinstance(slots, int):
         raise TypeError(f"load.slots is {slots!r}, not a whole number")

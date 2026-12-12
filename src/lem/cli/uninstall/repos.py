@@ -3,7 +3,9 @@ tasks, the task worktrees under `.lem/worktrees/` and the task branches that sti
 
 A worktree goes by `git worktree remove`, never by a removal of its folder, and then `git
 worktree prune`, so git keeps no record of it; git refuses one with changes no commit holds.
-The worktree of an open task, the state of its repository and every task branch stay.
+The worktree of an open task, the state of its repository and every task branch stay. The
+state goes only when no step of its repository failed, and only when its open tasks, read again
+just before, are those the owner read: a task opened after his answer keeps its record.
 """
 
 from pathlib import Path
@@ -20,8 +22,11 @@ from lem.store import places, tasks
 from lem.store.retention.rules import ENDED
 
 if TYPE_CHECKING:
+    from collections.abc import Iterable
+
     from lem.adapters.git_cli import GitCli
     from lem.cli.uninstall.report import Report
+    from lem.records.task import Task
 
 
 class Repo(msgspec.Struct, frozen=True, kw_only=True):
@@ -72,12 +77,17 @@ def read(root: Path, git: GitCli) -> Repo:
     )
     return Repo(
         root=root,
-        open=tuple(task.slug for task in records if task.status not in ENDED),
+        open=still_open(records),
         trees=tuple(trees),
         branches=tuple(
             one for one in named if git.commit_at(root, f"refs/heads/{one}")
         ),
     )
+
+
+def still_open(records: Iterable[Task]) -> tuple[str, ...]:
+    """The slugs of the tasks of `records` that have not ended."""
+    return tuple(task.slug for task in records if task.status not in ENDED)
 
 
 def guarded(repos: tuple[Repo, ...], *, force: bool) -> None:
@@ -95,20 +105,47 @@ def guarded(repos: tuple[Repo, ...], *, force: bool) -> None:
 
 
 def cleaned(git: GitCli, repo: Repo, report: Report, *, remove: bool) -> None:
-    """The repository's task branches stay; its state and worktrees go when `remove`."""
+    """The repository's task branches stay; its state and worktrees go when `remove`, when
+    none of its tasks is open and no step of it failed."""
     for branch in repo.branches:
         report.stays(f"the branch {branch} of {repo.root}")
     failed = len(report.failed)
     if remove:
         removed_trees(git, repo, report)
-    if not remove or repo.open or len(report.failed) > failed:
-        for place in (repo.state, repo.worktrees):
-            if place.exists():
-                report.stays(str(place))
-        return
+    if remove and not repo.open and len(report.failed) == failed:
+        emptied(repo, report)
+        if len(report.failed) == failed:
+            computer.removed(repo.state, report)
+            return
+    for place in (repo.state, repo.worktrees):
+        if place.exists():
+            report.stays(str(place))
+
+
+def emptied(repo: Repo, report: Report) -> None:
+    """The worktrees' folder emptied, then the open tasks read again; each is a step that fails
+    on its own, and a failed one keeps the state."""
     with report.step(str(repo.worktrees), f"the owner looks into {repo.worktrees}"):
         computer.emptied(repo.worktrees)
-    computer.removed(repo.state, report)
+    with report.step(str(repo.state), "the owner runs lem uninstall again"):
+        unchanged(repo)
+
+
+def unchanged(repo: Repo) -> None:
+    """Refused when the open tasks of the repository's state are not those the owner read."""
+    now = still_open(record.task for record in tasks.every(repo.state))
+    if now != repo.open:
+        raise Refusal(
+            "uninstall-changed",
+            f"the open tasks of {repo.root} changed after the owner's answer, from "
+            f"{in_words(repo.open)} to {in_words(now)}, so {repo.state} stays",
+            "the owner runs lem uninstall again and reads the new list",
+        )
+
+
+def in_words(slugs: tuple[str, ...]) -> str:
+    """The slugs in words: `none` for no slug."""
+    return ", ".join(slugs) or "none"
 
 
 def removed_trees(git: GitCli, repo: Repo, report: Report) -> None:

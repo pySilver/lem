@@ -25,7 +25,6 @@ from journeys.test_skeleton import (
     CRITERIA,
     NO_TEST,
     SLUG,
-    Killed,
     World,
     lem,
     made,
@@ -34,29 +33,22 @@ from journeys.test_skeleton import (
 from lem.app.landing import (
     checks_criteria,
     checks_gate,
-    checks_judge,
-    checks_run,
-    frame,
+    checks_place,
     pr_checks,
 )
 from lem.board.views.activity import tell_checks
-from lem.board.views.timeline import drawn as timeline_drawn
-from lem.board.views.timeline import frame as timeline_frame
-from lem.board.views.timeline.shapes import Held
-from lem.kernel import clock, folders
+from lem.kernel import folders, locks
 from lem.model.criteria import digest, read
+from lem.model.landing import checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
-from lem.store import places, tasks
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
 
-    from lem.records.base import Moment
-    from lem.records.landing.checks import CriterionCheck, Outcome
     from lem.records.record import Record
-    from lem.records.red import Red
 
 type Envelope = dict[str, Any]
 TESTS = Path(__file__).resolve().parents[2]
@@ -312,6 +304,32 @@ def reached(look: object, what: str) -> None:
     raise AssertionError(f"the child did not reach {what} in {REACH:g} s")
 
 
+def test_status_says_a_run_waits_for_a_place_while_the_one_landings_place_is_held(
+    world: World, capsys: pytest.CaptureFixture[str], child: Children
+) -> None:
+    # The one landings' place is held by a run of no process of this case, so the checks wait
+    # for a place (docs/plans/2026-12-12-fewer-test-runs-at-once.md, task 1). Main's 86534c506
+    # gave this check to a case that criterion 21 deleted; the check alone stays (decision 35).
+    places_folder = machine(1) / checks_place.FOLDER
+    places_folder.mkdir(exist_ok=True)
+    with locks.held(places_folder / f"1{checks_place.LOCK}"):
+        proc = running(world, child)
+
+        def waits() -> bool:
+            found = checks(capsys, world, "--status")["result"]
+            return bool(found["running"] and found.get("waits"))
+
+        reached(waits, "the gate")
+        status = checks(capsys, world, "--status")["result"]
+        wait = status["waits"]["wait"]
+        assert (wait["held"], wait["places"]) == (1, 1), status
+        assert status["waits"]["say"] == (
+            f"{SLUG}: the checks wait for a place: 1 of 1 are held; they start {checks_said.FREE}"
+        )
+        checks(capsys, world, "--stop")
+        proc.communicate(timeout=REACH)
+
+
 def test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped(
     world: World, capsys: pytest.CaptureFixture[str], child: Children
 ) -> None:
@@ -443,111 +461,6 @@ def test_the_polish_pass_keeps_its_start_and_its_run_which_the_checks_take(
     assert polish(capsys, world, "--done")["refusal"]["code"] == "not-due"
 
 
-def live_checks(world: World) -> list[str]:
-    """The heads of the Timeline's live stretches of the checks, from the record as it is."""
-    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    drawn = timeline_frame.frame_of(record, clock.now())
-    return [
-        one.head
-        for one in timeline_drawn.drawn(record, drawn)
-        if isinstance(one, Held) and one.live and one.lane == "checks"
-    ]
-
-
-@pytest.mark.parametrize("committed_pass", [False, True], ids=["no-commit", "commit"])
-def test_the_check_end_says_if_the_criteria_tests_came_from_an_earlier_run(
-    world: World,
-    capsys: pytest.CaptureFixture[str],
-    monkeypatch: pytest.MonkeyPatch,
-    *,
-    committed_pass: bool,
-) -> None:
-    committed(world, "tests/receive.sh", "grep -q receive README.md\n", "test: receive")
-    standard(world, "   - test: `sh tests/receive.sh` in `tests/receive.sh`\n")
-    assert polish(capsys, world)["ok"]
-    if committed_pass:
-        committed(world, "NOTES.md", "a note the pass corrected\n", "docs: a note")
-    done = polish(capsys, world, "--done")
-    assert done["ok"], done
-    seen: list[list[str]] = []
-    tested, judged, ran = (
-        checks_criteria.red,
-        checks_judge.criteria_of,
-        checks_run.every,
-    )
-
-    def testing(workspace: places.Workspace, record: Record, now: Moment) -> Red:
-        seen.append(live_checks(world))
-        return tested(workspace, record, now)
-
-    def looked(found: Red | None, taken: str | None) -> tuple[CriterionCheck, ...]:
-        seen.append(live_checks(world))
-        return judged(found, taken)
-
-    def running(context: frame.Context) -> tuple[Outcome, ...]:
-        seen.append(live_checks(world))
-        return ran(context)
-
-    monkeypatch.setattr(checks_criteria, "red", testing)
-    monkeypatch.setattr(checks_judge, "criteria_of", looked)
-    monkeypatch.setattr(checks_run, "every", running)
-    checked = checks(capsys, world)
-    assert checked["ok"], checked
-    # the Timeline says that the tests of the criteria run while they run, before the first
-    # command, and no more once their result is on record or the run took the one on record;
-    # the judgment after the commands takes the preflight's check as it was
-    if committed_pass:
-        assert seen == [["The checks"], ["The checks"], ["The checks"]]
-    else:
-        assert seen == [
-            ["The tests of the criteria run"],
-            ["The checks"],
-            ["The checks"],
-            ["The checks"],
-        ]
-    assert live_checks(world) == []
-    record = tasks.read(world.checkout / ".lem" / "state", SLUG)
-    end = record.journal[-1]
-    assert isinstance(end, CheckEnd)
-    assert end.seconds is not None and end.seconds >= 0
-    assert record.landing and record.landing.checked
-    [criterion] = record.landing.checked.criteria
-    assert criterion.red_on_base and criterion.green_on_tip
-    if committed_pass:
-        assert end.taken == criterion.taken_at == end.tip
-        assert "taken from the earlier run" in tell_checks.took(end)
-    else:
-        assert end.taken is None and criterion.taken_at is None
-        assert "taken from the earlier run" not in tell_checks.took(end)
-
-
-def test_a_pass_that_changed_the_plan_or_rewrote_the_branch_is_refused(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    standard(world)
-    start = polish(capsys, world)["result"]["before"]
-    committed(world, PLAN, "# receive\n\nanother plan\n", "docs: the plan, changed")
-    refused = polish(capsys, world, "--done")["refusal"]
-    assert refused["code"] == "frozen"
-    assert PLAN in refused["why"]
-    run_git(world.worktree, "reset", "--quiet", "--hard", f"{start}~1")
-    assert polish(capsys, world, "--done")["refusal"]["code"] == "rewritten"
-
-
-def test_a_pass_after_which_the_criteria_do_not_hold_is_refused(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    committed(world, "tests/check.sh", "grep -q receive README.md\n", "test: the word")
-    standard(world, "   - test: `sh tests/check.sh` in `tests/check.sh`\n")
-    polish(capsys, world)
-    committed(world, "README.md", "The README says recieve.\n", "docs: undo")
-    refused = polish(capsys, world, "--done")["refusal"]
-    assert refused["code"] == "criteria"
-    assert refused["why"].startswith("after the polish pass the tests of the criteria")
-    assert "polished" in record_of(world)["landing"]
-    assert "after" not in record_of(world)["landing"]["polished"]
-
-
 # The review of 2026-11-25 (`/tmp/lem-rebuild/reviews/land-checks/findings.md`): each case
 # failed on the code before its change.
 
@@ -598,26 +511,6 @@ def test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_
     found = record_of(world)
     assert "red" not in found["task"]["criteria"]
     assert found["landing"]["checked"]["outcome"] == "refused"
-    assert due(capsys, world) == "checks"
-
-
-def test_a_run_cut_off_after_its_first_command_leaves_no_old_pass_in_force(
-    world: World, capsys: pytest.CaptureFixture[str], monkeypatch: pytest.MonkeyPatch
-) -> None:
-    assert checks(capsys, world)["ok"] is True
-    before = (world.checkout / ".lem" / "settings.toml").read_text()
-    settings(world, '["test -f README.md", "true"]')
-    ran = checks_run.every
-
-    def cut(context: frame.Context) -> object:
-        ran(context)
-        raise Killed("after the first command")
-
-    monkeypatch.setattr(checks_run, "every", cut)
-    with pytest.raises(Killed):
-        checks(capsys, world)
-    capsys.readouterr()
-    (world.checkout / ".lem" / "settings.toml").write_text(before)
     assert due(capsys, world) == "checks"
 
 

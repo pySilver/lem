@@ -1,5 +1,5 @@
-"""The afternoon's backlog as the views read it and show it: the chips of the Backlog view's
-filter, on the fixture of `tests/fixtures/board/`.
+"""The afternoon's backlog as the Backlog view shows it: the filter that the page's address
+names.
 
 `lay` writes the items and the reviewer's items, not the code they name: each case writes
 `invoice/footer.py`, `AGENTS.md` and `tests/test_export.py` as `main`'s showcase did, so that

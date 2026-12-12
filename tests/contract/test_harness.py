@@ -185,6 +185,15 @@ def test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_pl
     assert bound(tmp_path / "elsewhere", environ=off).plugin_folder(root) == root
     (tmp_path / "claude-config" / "plugins" / "installed_plugins.json").write_text("{")
     assert bound(checkout, environ=off).plugin_folder(root) == root
+    # a local opt-out wins over a user install, and over the shared settings' on
+    cafe = tmp_path / "cafe"
+    cafe.mkdir()
+    user = claude_files(tmp_path, {"scope": "user"})
+    assert bound(cafe, environ=user).plugin_folder(root) is None
+    project_settings(cafe, "settings.local.json", on=False)
+    assert bound(cafe, environ=user).plugin_folder(root) == root
+    project_settings(cafe, "settings.json", on=True)
+    assert bound(cafe, environ=user).plugin_folder(root) == root
 
 
 def test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin(

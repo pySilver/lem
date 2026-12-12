@@ -1,0 +1,1378 @@
+{
+  "schema": 1,
+  "release": "0.4.29",
+  "revision": 3,
+  "task": {
+    "slug": "export-notes",
+    "ask": "export the notes as Markdown",
+    "opened": "2026-11-25T10:00:00Z",
+    "status": "building",
+    "since": "2026-11-25T10:00:00Z",
+    "hold": {
+      "kind": "owner",
+      "on": "step",
+      "line": "the line",
+      "since": "2026-11-25T10:00:00Z",
+      "place": "session"
+    },
+    "branch": "the branch",
+    "backlog_item": "the backlog item",
+    "resumed_from": "the resumed from",
+    "ticket": {
+      "tracker": "linear",
+      "id": "the id",
+      "repo": "the repo",
+      "steps": [
+        {
+          "act": "unassigned",
+          "at": "2026-11-25T10:00:00Z",
+          "login": "the login",
+          "url": "the url"
+        }
+      ]
+    },
+    "night": "2026-11-25",
+    "plan_only": true,
+    "plan_only_word": true,
+    "after": [
+      "the after"
+    ],
+    "order": "the order",
+    "part_of": "the part of",
+    "mode_since": "2026-11-25T10:00:00Z",
+    "shape": {
+      "type": "test",
+      "why": "the why",
+      "track": "small",
+      "careful": [
+        "the careful"
+      ],
+      "then": "lead",
+      "fits": true,
+      "someone_else": true,
+      "first_line": "the first line"
+    },
+    "owner_careful": "2026-11-25T10:00:00Z",
+    "owner_review": "2026-11-25T10:00:00Z",
+    "lead": "small",
+    "plan": {
+      "path": "the path",
+      "tasks": 2,
+      "careful": "the careful",
+      "large": true
+    },
+    "investigation": {
+      "kind": "question",
+      "found": "unreproduced",
+      "call": "small",
+      "line": "the line",
+      "where": "the where",
+      "reproduced": true,
+      "report": "the report",
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "talk": {
+      "reviewer": "the reviewer",
+      "turns": 2,
+      "questions": 2,
+      "settled": 2,
+      "open": 2,
+      "repaired": 2,
+      "design": 2,
+      "unargued": 2,
+      "root": 2,
+      "layer": 2,
+      "shared": 2,
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "spans": [
+      {
+        "name": "task",
+        "job": "the job",
+        "by": "the by",
+        "start": "2026-11-25T10:00:00Z",
+        "end": "2026-11-25T10:00:00Z"
+      }
+    ],
+    "stand_ins": [
+      {
+        "seat": "reviewer",
+        "failed": "the failed",
+        "error": "usage-limit",
+        "said": "the said",
+        "took": "the took",
+        "at": "2026-11-25T10:00:00Z",
+        "again": "2026-11-25T10:00:00Z",
+        "failed_too": {
+          "error": "usage-limit",
+          "said": "the said"
+        }
+      }
+    ],
+    "criteria": {
+      "size": "small",
+      "why": "the why",
+      "criteria": [
+        {
+          "number": 2,
+          "text": "the text",
+          "case": [
+            "the case"
+          ],
+          "chart": "the chart",
+          "tests": [
+            {
+              "command": "the command",
+              "files": [
+                "the files"
+              ]
+            }
+          ],
+          "no_test": "the no test",
+          "part": "the part"
+        }
+      ],
+      "how": "the how",
+      "digest": "the digest",
+      "approvals": [
+        {
+          "number": 2,
+          "at": "2026-11-25T10:00:00Z",
+          "by": "read",
+          "size": "small",
+          "why": "the why",
+          "digest": "the digest",
+          "criteria": [
+            {
+              "number": 2,
+              "text": "the text",
+              "case": [
+                "the case"
+              ],
+              "chart": "the chart",
+              "tests": [
+                {
+                  "command": "the command",
+                  "files": [
+                    "the files"
+                  ]
+                }
+              ],
+              "no_test": "the no test",
+              "part": "the part"
+            }
+          ],
+          "how": "the how",
+          "replaces": 2,
+          "load": "the load"
+        }
+      ],
+      "waited": {
+        "since": "2026-11-25T10:00:00Z",
+        "ended_by": 2
+      },
+      "reads": [
+        {
+          "by": "lem",
+          "started": "2026-11-25T10:00:00Z",
+          "ended": "2026-11-25T10:00:00Z",
+          "asked": 2,
+          "answered": 2,
+          "families": [
+            "the families"
+          ],
+          "silent": [
+            {
+              "name": "the name",
+              "why": "the why"
+            }
+          ],
+          "criteria": 2,
+          "flagged": 2,
+          "split": true,
+          "digest": "the digest",
+          "changes": 2,
+          "flagged_on": [
+            2
+          ],
+          "split_on": [
+            2
+          ]
+        }
+      ],
+      "skip": "yes",
+      "skip_at": "2026-11-25T10:00:00Z",
+      "skip_approval": 2,
+      "change": {
+        "at": "2026-11-25T10:00:00Z",
+        "text": "the text",
+        "words": "the words",
+        "pairs": [
+          {
+            "change": "removed",
+            "before": {
+              "number": 2,
+              "text": "the text",
+              "case": [
+                "the case"
+              ],
+              "chart": "the chart",
+              "tests": [
+                {
+                  "command": "the command",
+                  "files": [
+                    "the files"
+                  ]
+                }
+              ],
+              "no_test": "the no test",
+              "part": "the part"
+            },
+            "after": {
+              "number": 2,
+              "text": "the text",
+              "case": [
+                "the case"
+              ],
+              "chart": "the chart",
+              "tests": [
+                {
+                  "command": "the command",
+                  "files": [
+                    "the files"
+                  ]
+                }
+              ],
+              "no_test": "the no test",
+              "part": "the part"
+            }
+          }
+        ],
+        "before": "the before",
+        "after": "the after"
+      },
+      "changed": [
+        "2026-11-25T10:00:00Z"
+      ],
+      "red": {
+        "ok": true,
+        "at": "2026-11-25T10:00:00Z",
+        "digest": "the digest",
+        "inputs": {
+          "tip": "0123456789abcdef0123456789abcdef01234567",
+          "base": "0123456789abcdef0123456789abcdef01234567",
+          "plan": "the plan",
+          "setup": [
+            "the setup"
+          ],
+          "serial": [
+            "the serial"
+          ]
+        },
+        "tests": [
+          {
+            "criterion": 2,
+            "command": "the command",
+            "files": [
+              "the files"
+            ],
+            "on_branch": 2,
+            "on_base": 2,
+            "problem": "the problem",
+            "base_output": "the base output"
+          }
+        ],
+        "without_a_test": [
+          {
+            "criterion": 2,
+            "why": "the why"
+          }
+        ],
+        "run_without": [
+          "the run without"
+        ],
+        "setup": [
+          {
+            "on": "the on",
+            "command": "the command",
+            "exit": 2
+          }
+        ]
+      },
+      "grilling": {
+        "started": "2026-11-25T10:00:00Z",
+        "digest": "the digest",
+        "load": "the load",
+        "criteria": 2,
+        "grills": [
+          {
+            "number": 2,
+            "name": "the name",
+            "seat": "the seat",
+            "agent": "the agent",
+            "stood_in_for": 2,
+            "started": "2026-11-25T10:00:00Z",
+            "ended": "2026-11-25T10:00:00Z",
+            "failed": "the failed",
+            "obstacles": [
+              {
+                "criteria": [
+                  2
+                ],
+                "load": true,
+                "place": "the place",
+                "means": "the means"
+              }
+            ],
+            "view": [
+              "the view"
+            ]
+          }
+        ]
+      },
+      "rewrites": [
+        {
+          "number": 2,
+          "was": "the was",
+          "now": "the now",
+          "by": "the by",
+          "at": "2026-11-25T10:00:00Z"
+        }
+      ]
+    },
+    "decisions": [
+      {
+        "kind": "taken",
+        "id": 2,
+        "at": "2026-11-25T10:00:00Z",
+        "what": "the what",
+        "chose": "the chose",
+        "why": "the why",
+        "by": "personas",
+        "said": "the said",
+        "undo": "the undo",
+        "options": [
+          "the options"
+        ],
+        "votes": [
+          [
+            "the votes 0",
+            "the votes 1"
+          ]
+        ],
+        "levels": [
+          [
+            "the levels 0",
+            "the levels 1"
+          ]
+        ],
+        "unsettled": true,
+        "chart": "the chart",
+        "words": "the words",
+        "breaker": 2,
+        "advisers": [
+          "the advisers"
+        ],
+        "story": {
+          "case": [
+            "the case"
+          ],
+          "case_was": "reproduced",
+          "cause": "the cause"
+        },
+        "waited": 2,
+        "answered": [
+          {
+            "family": "the family",
+            "pick": "the pick"
+          }
+        ],
+        "brief": "the brief"
+      },
+      {
+        "kind": "criterion",
+        "id": 2,
+        "at": "2026-11-25T10:00:00Z",
+        "how": "removed",
+        "criterion": 2,
+        "why": "the why",
+        "approval": 2,
+        "was": "the was",
+        "now": "the now",
+        "decision": 2,
+        "by": "personas",
+        "said": "the said"
+      },
+      {
+        "kind": "breaker",
+        "id": 2,
+        "at": "2026-11-25T10:00:00Z",
+        "cause": "irreversible",
+        "what": "the what",
+        "document": "the document",
+        "handoff": "the handoff",
+        "irreversible": "system"
+      }
+    ],
+    "questions": [
+      {
+        "id": "the id",
+        "topic": "skip",
+        "question": "the question",
+        "options": [
+          "the options"
+        ],
+        "note": "the note",
+        "digest": "the digest",
+        "asked": "2026-11-25T10:00:00Z",
+        "answer": {
+          "option": "the option",
+          "label": "the label",
+          "note": "the note",
+          "source": "session",
+          "via": "local",
+          "device": "phone",
+          "agent": "the agent",
+          "at": "2026-11-25T10:00:00Z",
+          "decision": 2,
+          "came": "typed"
+        },
+        "took_effect": "the took effect",
+        "meanwhile": "the meanwhile",
+        "undo": "the undo",
+        "irreversible": "the irreversible"
+      }
+    ],
+    "asks": [
+      {
+        "id": "the id",
+        "kind": "page",
+        "path": "the path",
+        "digest": "the digest",
+        "title": "the title",
+        "thread": "the thread",
+        "idempotency_key": "the idempotency key",
+        "asked": "2026-11-25T10:00:00Z",
+        "questions": [
+          {
+            "number": 2,
+            "block": "question-text",
+            "prompt": "the prompt",
+            "options": [
+              "the options"
+            ],
+            "recommended": "the recommended",
+            "key": "the key",
+            "state": "withdrawn",
+            "answer": {
+              "words": "the words",
+              "picked": [
+                "the picked"
+              ],
+              "note": "the note",
+              "source": "typed",
+              "at": "2026-11-25T10:00:00Z",
+              "page": 2,
+              "reply": "the reply",
+              "sent_at": "2026-11-25T10:00:00Z"
+            },
+            "late": [
+              "the late"
+            ],
+            "went_alone": true,
+            "withdrawn": "2026-11-25T10:00:00Z"
+          }
+        ],
+        "receipt": {
+          "message_id": "the message id",
+          "thread_id": "the thread id",
+          "url": "the url",
+          "at": "2026-11-25T10:00:00Z",
+          "sender": {
+            "by": "session",
+            "claude": "the claude"
+          }
+        },
+        "pages": [
+          {
+            "number": 2,
+            "keys": [
+              "the keys"
+            ],
+            "pid": 2,
+            "address": "the address",
+            "path": "the path",
+            "opened": "2026-11-25T10:00:00Z",
+            "ended": "unread",
+            "ended_at": "2026-11-25T10:00:00Z"
+          }
+        ],
+        "due": [
+          {
+            "effect": "withdraw",
+            "supersedes": [
+              "the supersedes"
+            ],
+            "idempotency_key": "the idempotency key",
+            "body": "the body",
+            "page": 2,
+            "since": "2026-11-25T10:00:00Z"
+          }
+        ],
+        "handled": [
+          "the handled"
+        ],
+        "woken": [
+          "the woken"
+        ],
+        "dismissed": "2026-11-25T10:00:00Z",
+        "criteria": {
+          "question": "the question",
+          "shown": "the shown"
+        },
+        "replaces": "the replaces",
+        "attachments": [
+          "the attachments"
+        ],
+        "held_withdrawal": {
+          "body": "the body",
+          "named": "the named",
+          "since": "2026-11-25T10:00:00Z"
+        },
+        "after_yes": true,
+        "place": "session",
+        "change": 2
+      }
+    ],
+    "heard": [
+      "the heard"
+    ]
+  },
+  "landing": {
+    "round": 2,
+    "relands": 2,
+    "pull": {
+      "number": 2,
+      "url": "the url",
+      "title": "the title"
+    },
+    "pushed": "0123456789abcdef0123456789abcdef01234567",
+    "unconfirmed": [
+      "0123456789abcdef0123456789abcdef01234567"
+    ],
+    "taken": "0123456789abcdef0123456789abcdef01234567",
+    "started": {
+      "round": 2,
+      "branch": "the branch",
+      "base_ref": "the base ref",
+      "conflicting": true,
+      "start_over": "the start over",
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "based": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "base": "0123456789abcdef0123456789abcdef01234567",
+      "before": "0123456789abcdef0123456789abcdef01234567",
+      "carried": true,
+      "reviewed": "0123456789abcdef0123456789abcdef01234567",
+      "unshown_paths": [
+        "the unshown paths"
+      ],
+      "unshown_commits": [
+        "0123456789abcdef0123456789abcdef01234567"
+      ],
+      "at": "2026-11-25T10:00:00Z",
+      "rebuilt": [
+        {
+          "path": "the path",
+          "command": "the command",
+          "beside": true
+        }
+      ]
+    },
+    "polished": {
+      "before": "0123456789abcdef0123456789abcdef01234567",
+      "after": "0123456789abcdef0123456789abcdef01234567",
+      "commits": 2,
+      "filed": [
+        "the filed"
+      ],
+      "run": {
+        "inputs": "the inputs",
+        "outcome": "stopped",
+        "tip": "0123456789abcdef0123456789abcdef01234567"
+      },
+      "report": "the report",
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "checked": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "tree": "0123456789abcdef0123456789abcdef01234567",
+      "base": "0123456789abcdef0123456789abcdef01234567",
+      "base_tree": "0123456789abcdef0123456789abcdef01234567",
+      "inputs": "the inputs",
+      "contract": "the contract",
+      "outcome": "stopped",
+      "outcomes": [
+        {
+          "command": "the command",
+          "exit": 2,
+          "last": "the last",
+          "output": "the output",
+          "passed": true,
+          "serial": true
+        }
+      ],
+      "criteria": [
+        {
+          "criterion": 2,
+          "red_on_base": true,
+          "green_on_tip": true,
+          "taken_at": "0123456789abcdef0123456789abcdef01234567"
+        }
+      ],
+      "lowered": [
+        {
+          "path": "the path",
+          "how": "the how",
+          "line": "the line",
+          "reason": "the reason",
+          "reviewer": "the reviewer",
+          "holds": true
+        }
+      ],
+      "bar_base": "0123456789abcdef0123456789abcdef01234567",
+      "edited": [
+        {
+          "path": "the path",
+          "kind": "test configuration"
+        }
+      ],
+      "not_covered": [
+        "the not covered"
+      ],
+      "size": {
+        "files": 2,
+        "lines": 2,
+        "in_parts": true
+      },
+      "own_checks": true,
+      "removed": {
+        "untracked": [
+          "the untracked"
+        ],
+        "bytecode": [
+          "the bytecode"
+        ]
+      },
+      "items_after": [
+        "the items after"
+      ],
+      "criteria_digest": "the criteria digest",
+      "round": 2,
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "reviews": [
+      {
+        "attempt": 2,
+        "tip": "0123456789abcdef0123456789abcdef01234567",
+        "of": "resolution",
+        "scope": "whole",
+        "floor": "round",
+        "kind": "round",
+        "careful": true,
+        "careful_why": "the careful why",
+        "answered": [
+          "the answered"
+        ],
+        "silent": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "ran": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "left_out": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "findings": [
+          {
+            "id": "the id",
+            "level": "should",
+            "where": "the where",
+            "title": "the title",
+            "what": "the what",
+            "against": "under",
+            "why": "the why",
+            "open": "the open"
+          }
+        ],
+        "counts": {
+          "must_fix": 2,
+          "should": 2,
+          "nit": 2,
+          "outside": 2
+        },
+        "to_file": [
+          "the to file"
+        ],
+        "review": "the review",
+        "lowered": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "bar_listed": true,
+        "proof": [
+          {
+            "evidence": "the evidence",
+            "shows": true,
+            "why": "the why"
+          }
+        ],
+        "at": "2026-11-25T10:00:00Z"
+      }
+    ],
+    "filed": [
+      {
+        "finding": "the finding",
+        "disposition": "seen",
+        "path": "the path",
+        "worth": "no",
+        "cites": "the cites",
+        "jev": {
+          "score": 1.5,
+          "not_asked": "the not asked",
+          "at": "2026-11-25T10:00:00Z"
+        },
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "line": "the line",
+        "task": "the task"
+      }
+    ],
+    "resolution": {
+      "files": [
+        "the files"
+      ],
+      "before": "0123456789abcdef0123456789abcdef01234567",
+      "after": "0123456789abcdef0123456789abcdef01234567",
+      "base": "0123456789abcdef0123456789abcdef01234567",
+      "read": 2
+    },
+    "proposed": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "base": "0123456789abcdef0123456789abcdef01234567",
+      "contract": "the contract",
+      "green": true,
+      "reasons": [
+        "the reasons"
+      ],
+      "careful": true,
+      "owner_careful": true,
+      "notes_path": "the notes path",
+      "text": "the text",
+      "text_waits": "the text waits",
+      "merge_review": "carried",
+      "merge_review_why": "the merge review why",
+      "owner_merge": {
+        "state": "stands",
+        "why": "the why"
+      },
+      "who_acts": "owner",
+      "at": "2026-11-25T10:00:00Z",
+      "one_lab": "owner",
+      "reason_keys": [
+        {
+          "kind": "the kind",
+          "subject": "the subject",
+          "unproven": true,
+          "facts": "the facts"
+        }
+      ]
+    },
+    "reads": [
+      {
+        "tip": "0123456789abcdef0123456789abcdef01234567",
+        "base": "0123456789abcdef0123456789abcdef01234567",
+        "base_tree": "0123456789abcdef0123456789abcdef01234567",
+        "verdict": "merge",
+        "base_call": "safe",
+        "why": "the why",
+        "verdict_why": "the verdict why",
+        "carried_from": "0123456789abcdef0123456789abcdef01234567",
+        "attempts": 2,
+        "no_answer": true,
+        "by": "the by",
+        "brief": "the brief",
+        "dispatch": 2,
+        "gap": "the gap",
+        "review": "the review",
+        "owner_careful": true,
+        "at": "2026-11-25T10:00:00Z"
+      }
+    ],
+    "dispatches": [
+      {
+        "number": 2,
+        "tip": "0123456789abcdef0123456789abcdef01234567",
+        "base": "0123456789abcdef0123456789abcdef01234567",
+        "round": 2,
+        "seat": "the seat",
+        "brief": "the brief",
+        "at": "2026-11-25T10:00:00Z"
+      }
+    ],
+    "standing": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "reasons_digest": "the reasons digest",
+      "by_act": "the by act",
+      "at": "2026-11-25T10:00:00Z",
+      "reason_keys": [
+        {
+          "kind": "the kind",
+          "subject": "the subject",
+          "unproven": true,
+          "facts": "the facts"
+        }
+      ],
+      "review_seen": "2026-11-25T10:00:00Z"
+    },
+    "refused": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "source": "lem",
+      "kind": "tip",
+      "line": "the line",
+      "by": "owner",
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "intent": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "by": "owner",
+      "via": "session",
+      "at": "2026-11-25T10:00:00Z",
+      "queue_before": "the queue before"
+    },
+    "accepted": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "at": "2026-11-25T10:00:00Z",
+      "queued": "the queued",
+      "by": "owner",
+      "via": "session",
+      "queue_before": "the queue before"
+    },
+    "merged": {
+      "by": "owner",
+      "via": "session",
+      "commit": "0123456789abcdef0123456789abcdef01234567",
+      "merged_head": "0123456789abcdef0123456789abcdef01234567",
+      "parent": "0123456789abcdef0123456789abcdef01234567",
+      "destination": "the destination",
+      "base_checked": "0123456789abcdef0123456789abcdef01234567",
+      "base_merged": "0123456789abcdef0123456789abcdef01234567",
+      "base_read": "0123456789abcdef0123456789abcdef01234567",
+      "uncovered": "the uncovered",
+      "left_behind": "the left behind",
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "cleaned": {
+      "worktree_gone": true,
+      "branch_gone": true,
+      "forge_branch_gone": true,
+      "branch_left": "the branch left",
+      "rebased": true,
+      "at": "2026-11-25T10:00:00Z",
+      "by": "session"
+    },
+    "jev": [
+      {
+        "key": "the key",
+        "path": "the path",
+        "score": 1.5,
+        "not_asked": "the not asked",
+        "refused": true,
+        "at": "2026-11-25T10:00:00Z"
+      }
+    ],
+    "archived": [
+      {
+        "attempt": 2,
+        "tip": "0123456789abcdef0123456789abcdef01234567",
+        "of": "resolution",
+        "scope": "whole",
+        "floor": "round",
+        "kind": "round",
+        "careful": true,
+        "careful_why": "the careful why",
+        "answered": [
+          "the answered"
+        ],
+        "silent": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "ran": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "left_out": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "findings": [
+          {
+            "id": "the id",
+            "level": "should",
+            "where": "the where",
+            "title": "the title",
+            "what": "the what",
+            "against": "under",
+            "why": "the why",
+            "open": "the open"
+          }
+        ],
+        "counts": {
+          "must_fix": 2,
+          "should": 2,
+          "nit": 2,
+          "outside": 2
+        },
+        "to_file": [
+          "the to file"
+        ],
+        "review": "the review",
+        "lowered": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "bar_listed": true,
+        "proof": [
+          {
+            "evidence": "the evidence",
+            "shows": true,
+            "why": "the why"
+          }
+        ],
+        "at": "2026-11-25T10:00:00Z"
+      }
+    ],
+    "rebuilt": [
+      {
+        "path": "the path",
+        "command": "the command",
+        "beside": true
+      }
+    ],
+    "gap_round": {
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "gap": "the gap",
+      "at": "2026-11-25T10:00:00Z"
+    },
+    "seen": "2026-11-25T10:00:00Z",
+    "setup_due": "0123456789abcdef0123456789abcdef01234567",
+    "unclean": {
+      "code": "the code",
+      "why": "the why",
+      "fix": "the fix",
+      "at": "2026-11-25T10:00:00Z"
+    }
+  },
+  "journal": [
+    {
+      "kind": "span",
+      "at": "2026-11-25T10:00:00Z",
+      "name": "task",
+      "edge": "start",
+      "job": "the job",
+      "by": "the by",
+      "carried_from": "the carried from"
+    },
+    {
+      "kind": "state",
+      "at": "2026-11-25T10:00:00Z",
+      "status": "building",
+      "hold": "the hold",
+      "line": "the line",
+      "opening": "the opening",
+      "branch": "the branch",
+      "head": "0123456789abcdef0123456789abcdef01234567",
+      "subject": "the subject"
+    },
+    {
+      "kind": "decision",
+      "at": "2026-11-25T10:00:00Z",
+      "id": 2,
+      "what": "the what",
+      "carried_from": "the carried from"
+    },
+    {
+      "kind": "owner-act",
+      "at": "2026-11-25T10:00:00Z",
+      "act": "the act",
+      "question": "the question",
+      "option": "the option",
+      "via": "session"
+    },
+    {
+      "kind": "criteria",
+      "at": "2026-11-25T10:00:00Z",
+      "event": "skip-yes",
+      "by": "read",
+      "number": 2,
+      "size": "small",
+      "asked": 2,
+      "answered": 2,
+      "flagged": 2,
+      "split": true,
+      "carried_from": "the carried from"
+    },
+    {
+      "kind": "summary",
+      "at": "2026-11-25T10:00:00Z",
+      "statuses": [
+        "the statuses"
+      ],
+      "last_state": {
+        "kind": "state",
+        "at": "2026-11-25T10:00:00Z",
+        "status": "building",
+        "hold": "the hold",
+        "line": "the line",
+        "opening": "the opening",
+        "branch": "the branch",
+        "head": "0123456789abcdef0123456789abcdef01234567",
+        "subject": "the subject"
+      },
+      "first": "2026-11-25T10:00:00Z",
+      "last": "2026-11-25T10:00:00Z",
+      "entries": 2,
+      "pull": 2,
+      "green": true,
+      "reasons": [
+        "the reasons"
+      ],
+      "talked": true,
+      "spans": [
+        {
+          "name": "the name",
+          "seconds": 2
+        }
+      ],
+      "waits": [
+        {
+          "name": "the name",
+          "seconds": 2
+        }
+      ]
+    },
+    {
+      "kind": "review-round",
+      "at": "2026-11-25T10:00:00Z",
+      "review": {
+        "attempt": 2,
+        "tip": "0123456789abcdef0123456789abcdef01234567",
+        "of": "resolution",
+        "scope": "whole",
+        "floor": "round",
+        "kind": "round",
+        "careful": true,
+        "careful_why": "the careful why",
+        "answered": [
+          "the answered"
+        ],
+        "silent": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "ran": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "left_out": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "findings": [
+          {
+            "id": "the id",
+            "level": "should",
+            "where": "the where",
+            "title": "the title",
+            "what": "the what",
+            "against": "under",
+            "why": "the why",
+            "open": "the open"
+          }
+        ],
+        "counts": {
+          "must_fix": 2,
+          "should": 2,
+          "nit": 2,
+          "outside": 2
+        },
+        "to_file": [
+          "the to file"
+        ],
+        "review": "the review",
+        "lowered": [
+          {
+            "name": "the name",
+            "why": "the why",
+            "holds": true,
+            "line": 2,
+            "what": "the what",
+            "reason": "the reason"
+          }
+        ],
+        "bar_listed": true,
+        "proof": [
+          {
+            "evidence": "the evidence",
+            "shows": true,
+            "why": "the why"
+          }
+        ],
+        "at": "2026-11-25T10:00:00Z"
+      }
+    },
+    {
+      "kind": "careful-missed",
+      "at": "2026-11-25T10:00:00Z",
+      "round": 2,
+      "why": "the why"
+    },
+    {
+      "kind": "proposed",
+      "at": "2026-11-25T10:00:00Z",
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "green": true,
+      "reasons": [
+        "the reasons"
+      ],
+      "review_carry": "the review carry",
+      "merge_review": "carried",
+      "owner_merge": {
+        "state": "stands",
+        "why": "the why"
+      }
+    },
+    {
+      "kind": "not-green",
+      "at": "2026-11-25T10:00:00Z",
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "reasons": [
+        "the reasons"
+      ]
+    },
+    {
+      "kind": "check-wait",
+      "at": "2026-11-25T10:00:00Z",
+      "reason": "load",
+      "load": 1.5,
+      "start_below": 1.5,
+      "behind": "the behind",
+      "position": 2,
+      "after": "the after",
+      "behind_repo": "the behind repo",
+      "why": "wanted",
+      "unread": [
+        "the unread"
+      ],
+      "say": "the say",
+      "run": "the run",
+      "test": true,
+      "places": 2,
+      "held": 2
+    },
+    {
+      "kind": "criteria-run",
+      "at": "2026-11-25T10:00:00Z",
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "taken": "0123456789abcdef0123456789abcdef01234567"
+    },
+    {
+      "kind": "check-end",
+      "at": "2026-11-25T10:00:00Z",
+      "outcome": "stopped",
+      "say": "the say",
+      "commands": [
+        {
+          "name": "the name",
+          "passed": true,
+          "last": "the last",
+          "output": "the output"
+        }
+      ],
+      "seconds": 2,
+      "tip": "0123456789abcdef0123456789abcdef01234567",
+      "taken": "0123456789abcdef0123456789abcdef01234567"
+    },
+    {
+      "kind": "merge-wait",
+      "at": "2026-11-25T10:00:00Z",
+      "behind": "the behind"
+    },
+    {
+      "kind": "merge-read",
+      "at": "2026-11-25T10:00:00Z",
+      "read": {
+        "tip": "0123456789abcdef0123456789abcdef01234567",
+        "base": "0123456789abcdef0123456789abcdef01234567",
+        "base_tree": "0123456789abcdef0123456789abcdef01234567",
+        "verdict": "merge",
+        "base_call": "safe",
+        "why": "the why",
+        "verdict_why": "the verdict why",
+        "carried_from": "0123456789abcdef0123456789abcdef01234567",
+        "attempts": 2,
+        "no_answer": true,
+        "by": "the by",
+        "brief": "the brief",
+        "dispatch": 2,
+        "gap": "the gap",
+        "review": "the review",
+        "owner_careful": true,
+        "at": "2026-11-25T10:00:00Z"
+      }
+    },
+    {
+      "kind": "refused",
+      "at": "2026-11-25T10:00:00Z",
+      "refusal": {
+        "tip": "0123456789abcdef0123456789abcdef01234567",
+        "source": "lem",
+        "kind": "tip",
+        "line": "the line",
+        "by": "owner",
+        "at": "2026-11-25T10:00:00Z"
+      }
+    },
+    {
+      "kind": "merged",
+      "at": "2026-11-25T10:00:00Z",
+      "merged": {
+        "by": "owner",
+        "via": "session",
+        "commit": "0123456789abcdef0123456789abcdef01234567",
+        "merged_head": "0123456789abcdef0123456789abcdef01234567",
+        "parent": "0123456789abcdef0123456789abcdef01234567",
+        "destination": "the destination",
+        "base_checked": "0123456789abcdef0123456789abcdef01234567",
+        "base_merged": "0123456789abcdef0123456789abcdef01234567",
+        "base_read": "0123456789abcdef0123456789abcdef01234567",
+        "uncovered": "the uncovered",
+        "left_behind": "the left behind",
+        "at": "2026-11-25T10:00:00Z"
+      }
+    },
+    {
+      "kind": "land-again",
+      "at": "2026-11-25T10:00:00Z",
+      "round": 2,
+      "relands": 2,
+      "conflicting": true
+    },
+    {
+      "kind": "session-open",
+      "at": "2026-11-25T10:00:00Z",
+      "session": "the session",
+      "name": "the name",
+      "phase": "the phase",
+      "why": "the why",
+      "workspace": "the workspace"
+    },
+    {
+      "kind": "session-close",
+      "at": "2026-11-25T10:00:00Z",
+      "session": "the session",
+      "why": "owner"
+    },
+    {
+      "kind": "session-wake",
+      "at": "2026-11-25T10:00:00Z",
+      "session": "the session",
+      "why": "status",
+      "head": "the head",
+      "unread": true
+    },
+    {
+      "kind": "session-stopped",
+      "at": "2026-11-25T10:00:00Z",
+      "session": "the session",
+      "unread": true
+    },
+    {
+      "kind": "session-worked",
+      "at": "2026-11-25T10:00:00Z",
+      "session": "the session",
+      "turn": "2026-11-25T10:00:00Z"
+    }
+  ],
+  "went_on": "0.4.29"
+}

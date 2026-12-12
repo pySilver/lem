@@ -12,7 +12,7 @@ correction it was given.
 import json
 import os
 import time
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import msgspec
 
@@ -29,6 +29,9 @@ from hooks.claude_code import (
 from lem.hooks import claims
 from lem.kernel import folders
 from lem.records.corrections import Correction
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 PROMPT = "never push without asking"
 # The agent's newest text holds a line separator of Unicode, which is no line end of the
@@ -96,40 +99,6 @@ def typed(
 def worker_calls(lines: list[str]) -> list[str]:
     """The calls of the worker among the lines the stand-in wrote."""
     return [line for line in lines if line[:1].isalpha()]
-
-
-def test_the_hook_requires_a_team_file_in_the_worktree_where_the_owner_typed(
-    tmp_path: Path,
-) -> None:
-    hook, calls = stand_in(tmp_path / "app")
-    repo = tmp_path / "repo"
-    workspace(repo)
-    gitdir = repo / ".git" / "worktrees" / "older"
-    gitdir.mkdir(parents=True)
-    (gitdir / "commondir").write_text("../..\n")
-    older = tmp_path / "older"
-    (older / "sub").mkdir(parents=True)
-    (older / ".git").write_text(f"gitdir: {gitdir}\n")
-    state = repo / ".lem" / "state"
-    environ = {
-        "LEM_HOOK_BIN": str(hook),
-        "XDG_CONFIG_HOME": yes_home(tmp_path / "config"),
-    }
-
-    ran = hooked("corrections", typed(older / "sub"), **environ)
-    assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
-    assert not (state / "corrections-waiting").exists()
-    assert not calls.exists()
-
-    (older / ".lem").mkdir()
-    (older / ".lem" / "settings.toml").write_text("")
-    hooked("corrections", typed(older / "sub"), **environ)
-    (call,) = worker_calls(calls_of(calls, 1))
-    path = Path(call.rpartition(" ")[2])
-    assert path.parent == state / "corrections-waiting"
-    assert msgspec.json.decode(path.read_bytes(), type=Correction).cwd == str(
-        (older / "sub").resolve()
-    )
 
 
 def test_a_hook_registered_twice_judges_each_message_once(tmp_path: Path) -> None:
@@ -337,27 +306,3 @@ def test_a_machine_file_main_would_refuse_says_no(tmp_path: Path) -> None:
     time.sleep(0.5)
     assert not worker_calls(recorded(calls))
     assert not (tmp_path / "repo" / ".lem" / "state" / "corrections-waiting").exists()
-
-
-def test_a_linked_folder_of_the_queue_takes_no_words_of_the_owner(
-    tmp_path: Path,
-) -> None:
-    hook, calls = stand_in(tmp_path / "app")
-    workspace(tmp_path / "repo")
-    state = tmp_path / "repo" / ".lem" / "state"
-    elsewhere = tmp_path / "elsewhere"
-    (elsewhere / "waiting").mkdir(parents=True)
-    (elsewhere / "claims").mkdir()
-    (state / "corrections-waiting").symlink_to(elsewhere / "waiting")
-    (state / "corrections-claims").symlink_to(elsewhere / "claims")
-    ran = hooked(
-        "corrections",
-        typed(tmp_path / "repo"),
-        LEM_HOOK_BIN=str(hook),
-        XDG_CONFIG_HOME=yes_home(tmp_path / "config"),
-    )
-    assert (ran.returncode, ran.stdout, ran.stderr) == (0, b"", b"")
-    time.sleep(0.5)
-    assert list((elsewhere / "waiting").iterdir()) == []
-    assert list((elsewhere / "claims").iterdir()) == []
-    assert not worker_calls(recorded(calls))

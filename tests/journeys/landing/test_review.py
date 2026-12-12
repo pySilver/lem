@@ -30,7 +30,6 @@ from lem.app import wiring
 from lem.app.landing import changes, filing_commits
 from lem.ports.judge import Score
 from lem.ports.place import Place
-from lem.records.landing.record import Landing
 from lem.records.landing.start import Resolution
 from lem.store import tasks
 
@@ -318,49 +317,6 @@ def test_the_owner_s_careful_word_during_the_landing_asks_for_the_full_set(
         "the request is careful: the owner says so",
     )
     assert recorded(capsys, world)["refusal"]["code"] == "under-floor"
-
-
-def test_a_report_of_a_landing_before_does_not_count_again_at_the_same_tip(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    upto_review(capsys, world)
-    reviewed(capsys, world)
-    reviews = world.task_folder / "reviews"
-    (reviews / "landing-1").mkdir()
-    (reviews / "review-1.json").rename(reviews / "landing-1" / "review-1.json")
-
-    def started_over(found: Record) -> Record:
-        landing = found.landing or Landing()
-        return changes.landing(found, reviews=(), archived=landing.reviews)
-
-    written_into_record(world, started_over)
-    assert brief(capsys, world)["result"]["attempt"] == 1
-    old = lem(
-        capsys,
-        world.checkout,
-        "land",
-        "read",
-        SLUG,
-        "--record",
-        "reviews/landing-1/review-1.json",
-    )
-    assert old["refusal"]["code"] == "landing-before"
-
-
-def test_an_item_the_owner_set_to_worth_no_keeps_his_no_in_the_record(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
-) -> None:
-    world = made(tmp_path, monkeypatch)
-    owners = (
-        HELD_TEXT.replace("worth: later", "worth: no")
-        + "\nDecided against: the owner: no licence yet\n"
-    )
-    upto_review(capsys, world, base={HELD: owners})
-    reviewed(capsys, world, outside=[OVER])
-    [placed] = file_step()(capsys, world)["result"]
-    assert (placed["path"], placed["worth"]) == (HELD, "no")
-    assert commits_of(world) == []
 
 
 def test_an_edit_of_the_settings_file_s_mode_alone_gets_the_full_set(

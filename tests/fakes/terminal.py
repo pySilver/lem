@@ -8,6 +8,10 @@ shown in a session's overlay is listed there by its page id (`overlaid`) until i
 closes it as the owner does by taking it off that list, and `presenting` names the sessions
 another Mac presents. `panes` are the sessions of the command's window; `elsewhere` holds the
 programs of the sessions of this Mac's other windows, which only `everywhere` reads.
+`select_calls` and `close_calls` hold each call of `select` and of `close` as it comes, before any
+check of its session, while `closed` holds only the sessions a close removed: a close of a
+selected session with `when_unselected` is a call and no removal, and so is one of a session
+with no selected mark (`selected=None`), as the agterm adapter keeps it.
 """
 
 from dataclasses import dataclass, field
@@ -39,6 +43,8 @@ class FakeTerminal:
     pages_opened: list[tuple[str, str]] = field(default_factory=list)
     presenting: set[str] = field(default_factory=set)
     elsewhere: dict[str, Foreground] = field(default_factory=dict)
+    select_calls: list[str] = field(default_factory=list)
+    close_calls: list[tuple[str, bool]] = field(default_factory=list)
     # The load of a page in an overlay by its page id: `loaded` unless the test sets another.
     loads: dict[str, terminal_pages.Load] = field(default_factory=dict)
 
@@ -65,8 +71,9 @@ class FakeTerminal:
         return session
 
     def close(self, session: str, *, when_unselected: bool) -> None:
+        self.close_calls.append((session, when_unselected))
         pane = self.known(session)
-        if when_unselected and pane.selected:
+        if when_unselected and pane.selected is not False:
             return
         del self.panes[session]
         self.closed.append(session)
@@ -96,6 +103,7 @@ class FakeTerminal:
         self.shown.append((session, url, mode))
 
     def select(self, session: str) -> None:
+        self.select_calls.append(session)
         self.known(session)
         for name, pane in self.panes.items():
             self.panes[name] = replace(pane, selected=name == session)

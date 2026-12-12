@@ -12,7 +12,7 @@ from fakes.records import MOMENT, record
 from lem.app.owner import briefs
 from lem.model.landing.merge import MOVED
 from lem.model.owner import merging, waiting
-from lem.model.owner.looks import Look, Session
+from lem.model.owner.looks import Look
 from lem.records.holds import (
     BreakerHold,
     OwnerHold,
@@ -37,7 +37,6 @@ from unit.task.spaces import workspace
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.base import Moment
 
 NOW = MOMENT + timedelta(hours=1)
 
@@ -67,19 +66,6 @@ def test_criteria_that_wait_for_his_yes_are_his_and_a_nights_go_on_without_him()
     )
     assert rows(criteria) == [("criteria", "held:gift-note")]
     assert rows(night) == []
-
-
-def at(minutes: float) -> Moment:
-    """A moment `minutes` after 10:00, the records' moment."""
-    return MOMENT + timedelta(minutes=minutes)
-
-
-def asking(slug: str = "report-dates", *, ended: Moment | None, **task: object) -> Look:
-    """Task `slug` in its interview since 10:00, whose live session does not work and whose
-    newest turn ended at `ended`."""
-    hold = held("interview", "the interview waits for the owner")
-    session = Session(live=True, since=MOMENT, ended=ended)
-    return seen(look(slug, status="shaping", hold=hold, **task), session=session)
 
 
 def test_an_order_that_names_no_task_stays_his_in_a_nights_task() -> None:

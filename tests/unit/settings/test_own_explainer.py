@@ -14,7 +14,7 @@ from lem.settings.places import LOCAL
 from lem.store import places, tasks
 from unit.landing.merges import opened
 from unit.landing.worlds import READ, TIP
-from unit.settings.given import given, slug
+from unit.settings.given import committed, given, slug
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -30,8 +30,9 @@ SKILL = "plannotator-visual-explainer"
     ("place", "named_file"), [("local", LOCAL_NAME), ("home", HOME)], ids=slug
 )
 def test_criterion_9_an_old_line_still_loads(
-    tmp_path: Path, place: str, named_file: str
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, place: str, named_file: str
 ) -> None:
+    committed(monkeypatch, {})
     found = given(tmp_path, team="[branch]\nbase = 'main'\n", **{place: OFF}).loaded()
     assert found.settings.branch.explainer is False
     assert found.sources["branch.explainer"] == named_file

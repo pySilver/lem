@@ -1,7 +1,8 @@
 """The folders of the state folder whose old entries go whole (`project.PRUNED` on `main`): a
 question to the experts and a panel (folders named by their day, dated by their last write), a
 nap (dated by the time in its name), and the cast's copies (dated by their last write: the cast
-writes the time of each read on its copy, so a copy that a panel reads stays).
+writes the time of each read on its copy, so a copy that a panel reads stays). A panel of a task
+that has not ended stays whatever its date (`live.py`).
 """
 
 import re
@@ -9,6 +10,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING, Literal
 
 from lem.records.base import Frozen, Moment
+from lem.store.retention import live
 from lem.store.retention.trees import newest_write, tree
 
 if TYPE_CHECKING:
@@ -22,11 +24,12 @@ type Kind = Literal["experts", "panels", "naps", "cast"]
 type Dated = Literal["named", "day", "written", "question"]
 
 CAST: Kind = "cast"
+PANELS: Kind = "panels"
 WRITTEN: Dated = "written"
 DAY: Dated = "day"
 PRUNED: tuple[tuple[Kind, str, Dated], ...] = (
     ("experts", "experts", "question"),
-    ("panels", "panels", DAY),
+    (PANELS, "panels", DAY),
     ("naps", "naps", "named"),
     (CAST, "personas-cast", WRITTEN),
     (CAST, "personas-profile", WRITTEN),
@@ -83,10 +86,13 @@ def entries_of(removal: Removal, top: Path) -> list[Path]:
 
 
 def old_folders(removal: Removal, cutoff: datetime) -> tuple[Folder, ...]:
-    """Remove each entry of PRUNED older than `cutoff`."""
+    """Remove each entry of PRUNED older than `cutoff`, but a panel of a task that has not
+    ended."""
     gone: list[Folder] = []
     for kind, name, dated in PRUNED:
         entries = entries_of(removal, removal.top / name)
+        if kind == PANELS:
+            entries = live.unowned(removal.top, entries)
         gone.extend(old_of(removal, kind, entries, dated, cutoff))
     return tuple(gone)
 
