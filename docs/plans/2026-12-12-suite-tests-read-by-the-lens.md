@@ -155,13 +155,19 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
      went, and a part the lens found not guarded that a suite case may now guard (a write over
      another that came first, `src/lem/store/tasks.py::update`), each get a break.
    - The breaks: one for each of those parts, each a change of one place under `src/` (or of the
-     plugin's file for topic 12) that harms that part, the kept suite tests of that topic run on
-     it, the test that failed and the last line of its run written down, and the change reverted.
-     Criterion 6's case is one of them.
+     plugin's file for topic 12) that harms that part, every test that remains on the branch run
+     on it, the test that failed and the last line of its run written down, and the change
+     reverted. Criterion 6's case is one of them. The run is the lens task's line, the five fast
+     levels whole (`lem fence -- 'env -u PYTEST_ADDOPTS .venv/bin/python -I -B -m pytest -q -p
+     no:cacheprovider -rfE --no-header tests/unit tests/model tests/histories tests/contract
+     tests/hooks'`), with the files of `tests/release` or of a kept journey added when the break
+     reaches them: the tests from before the suite run too, so a part an older test still catches
+     brings no suite case back against criterion 5 (the plan talk, question 6).
    - A part that no kept test fails on: the same break runs on the suite's tests at `887ac9dae` in
      a probe of that commit (`lem probe add`), clean first and then with the break. Only a test
      that passes clean and fails with the break counts; it comes back, its line becomes `kept`,
-     and the break runs again on the branch. No such test: `breaks.md` names the part as not
+     and the break runs again on the branch. A probe node that is a row of a table function comes
+     back as that row, in its function on the branch, which may still be there. No such test: `breaks.md` names the part as not
      guarded, with that run as its proof; a part the suite never guarded is so listed as
      unprotected (criterion 7).
    - Last, each level's folder collects with no error (`--collect-only` through `lem fence --`),
