@@ -6,17 +6,22 @@ on its own branch, tag and worktree, no stash, and no builder runs a command in 
 Each refused call is Claude Code's deny with a reason the agent reads; each other call goes
 through. The cases of git's `rebase.updateRefs` are on real git
 (`tests/contract/test_update_refs.py`); a fault of the guard is `tests/hooks/test_reach_faults.py`.
+
+Criteria 1 to 4 of `docs/plans/2026-12-12-every-agent-held-to-owner-word.md` hold every agent
+the session starts to the owner's word, whatever its type, and no agent of the session's own,
+whatever its name: the mark of an agent the session started is the event's `agent_id`.
 """
 
 import json
 import sys
 from typing import TYPE_CHECKING
 
-from lem.hooks import main
+from lem.hooks import main, reach, reach_owner
 from unit.hooks.reach_world import (
     BUILDER,
     OTHER,
     SLUG,
+    Session,
     answered,
     bash,
     decision,
@@ -38,6 +43,13 @@ MUTATION = (
 )
 # The tip the owner's merge names in the stories of the criteria, whole.
 TIP = "4f2a91c" + "0" * 33
+# The agents a task's session starts beside its builders (`agent_type` of a plugin's agent is
+# `PLUGIN:NAME`, a probe of 2026-12-11), and one Lem has never heard of: a project's own.
+TESTER = "lem:lem-tester"
+WRITER = "lem:lem-writer"
+DIALECTIC = "general-purpose"
+PROJECTS_OWN = "release-helper"
+HELPERS = (TESTER, WRITER, DIALECTIC)
 
 
 def test_criterion_11_no_agent_pushes_or_merges_on_github_and_a_read_goes_through(
@@ -196,7 +208,30 @@ def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     made = session(tmp_path, monkeypatch)
-    in_his_name = (
+    in_his_name = his_commands(made)
+    for agent in (BUILDER, "lem-builder"):
+        for command in in_his_name:
+            for cwd in (made.main, made.worktree):
+                shown = answered(monkeypatch, made, bash(command, cwd, agent))
+                assert decision(shown) == "deny", (agent, command, shown)
+    session_merge = answered(monkeypatch, made, bash(in_his_name[0], made.main))
+    assert decision(session_merge) != "deny", session_merge
+    lems_own = (
+        f"lem land next {OTHER}",
+        f"lem --repo {made.worktree} land next {SLUG}",
+        f"lem criteria approve {SLUG} --file criteria.md --alone",
+        f"lem task show {SLUG}",
+    )
+    for agent in (BUILDER, *HELPERS):
+        for command in lems_own:
+            others = answered(monkeypatch, made, bash(command, made.main, agent))
+            assert decision(others) != "deny", (agent, command, others)
+
+
+def his_commands(made: Session) -> tuple[str, ...]:
+    """The commands in the owner's name that the reach rule refuses an agent the session
+    started, in each form it reads."""
+    return (
         f'lem land merge {SLUG} --by owner --tip {TIP} --typed "ok, merge it please"',
         f"lem land merge {SLUG} --by owner --tip {TIP}",
         f'lem land answer {SLUG} --round 3 merge --typed "merge anyway"',
@@ -211,18 +246,69 @@ def test_criterion_14_a_builder_never_runs_a_command_in_the_owners_name(
         f"if lem land merge {SLUG} --by owner --tip {TIP}; then echo; fi",
         f"lem criteria approve {SLUG} --shown D --question Q --source page",
     )
-    for agent in (BUILDER, "lem-builder"):
-        for command in in_his_name:
+
+
+def test_criterion_1_no_agent_the_session_starts_runs_his_word(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made = session(tmp_path, monkeypatch)
+    merge = f'lem land merge {SLUG} --by owner --tip 4f2a91c --typed "Yes."'
+    for agent in HELPERS:
+        for command in (merge, *his_commands(made)):
             for cwd in (made.main, made.worktree):
                 shown = answered(monkeypatch, made, bash(command, cwd, agent))
                 assert decision(shown) == "deny", (agent, command, shown)
-    session_merge = answered(monkeypatch, made, bash(in_his_name[0], made.main))
-    assert decision(session_merge) != "deny", session_merge
-    lems_own = (
-        f"lem land next {OTHER}",
-        f"lem --repo {made.worktree} land next {SLUG}",
-        f"lem criteria approve {SLUG} --file criteria.md --alone",
+                assert reason(shown) == reach.OWNER, (agent, command, shown)
+
+
+def test_criterion_2_an_agent_lem_never_heard_of_is_refused_too(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made = session(tmp_path, monkeypatch)
+    answer = f'lem land answer {SLUG} --round 3 merge --typed "Yes."'
+    for cwd in (made.main, made.worktree):
+        shown = answered(monkeypatch, made, bash(answer, cwd, PROJECTS_OWN))
+        assert decision(shown) == "deny", (cwd, shown)
+        assert reason(shown) == reach.OWNER, (cwd, shown)
+
+
+def test_criterion_3_the_sessions_own_agent_under_any_name_runs_his_word(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made = session(tmp_path, monkeypatch)
+    merge = f'lem land merge {SLUG} --by owner --tip 4f2a91c --typed "Yes."'
+    # `claude --agent NAME`: the event has the name in `agent_type` and no `agent_id`.
+    for name in ("reviewer", "lem-builder"):
+        found = bash(merge, made.main, name, started=False)
+        shown = answered(monkeypatch, made, found)
+        assert decision(shown) != "deny", (name, shown)
+        # When the guard fails, its text match takes no agent of the session's own either.
+        assert not reach_owner.matched(json.dumps(found)), name
+
+
+def test_criterion_4_the_text_match_of_a_fault_takes_every_helper(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    made = session(tmp_path, monkeypatch)
+    # A quoted path with spaces, to the repository and to Lem itself (question 2 of the talk).
+    quoted = (
+        (
+            f'lem --repo "/Users/dev/Client Work/Acme Shop Team" land answer {SLUG} --round 3 '
+            'merge --typed "Yes."'
+        ),
+        (
+            f'"/Users/dev/Client Work/.venv/bin/lem" land answer {SLUG} --round 3 merge '
+            '--typed "Yes."'
+        ),
+        (
+            f"'/Users/dev/Client Work/.venv/bin/lem' land answer {SLUG} --round 3 merge "
+            '--typed "Yes."'
+        ),
     )
-    for command in lems_own:
-        others = answered(monkeypatch, made, bash(command, made.main, BUILDER))
-        assert decision(others) != "deny", (command, others)
+    log = f"lem decisions log {SLUG} --by owner --breaker 1 --what W --chose C --why Y"
+    for agent in (*HELPERS, PROJECTS_OWN, BUILDER):
+        for command in (log, *quoted, *his_commands(made)):
+            text = json.dumps(bash(command, made.worktree, agent), indent=2)
+            assert reach_owner.matched(text), (agent, command)
+            shown = json.loads(reach.faulted(text.encode(), "a stand-in fault"))
+            assert decision(shown) == "deny", (agent, command, shown)

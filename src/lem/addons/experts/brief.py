@@ -15,6 +15,8 @@ def render(asked: Record, people: str) -> str:
 
 {asked_by} The owner decides.
 Read only. Change no file, run nothing that writes, and commit nothing.
+Run no command in the owner's name: it is the task's session's alone,
+and Lem refuses it to each agent that session starts.
 The checkout is `{asked.checkout}`.
 
 ## The question

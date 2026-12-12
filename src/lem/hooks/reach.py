@@ -3,12 +3,13 @@ process before each Bash and edit tool's call (`PreToolUse`, matcher
 `Bash|Edit|Write|MultiEdit|NotebookEdit`).
 
 It holds only a task's session (`LEM_TASK`; `hooks/run` starts no app without it) and every agent
-of it, the lead and its builders alike. Claude Code names a subagent's type in the event's
-`agent_type` (`lem:lem-builder` for the plugin's builder: a probe of 2026-12-11 with Claude Code
-2.1.345 found it in a subagent's event, and none in the session's own). In this order:
+of it, the lead and every agent it starts alike. Claude Code marks a subagent with the event's
+`agent_id`; `agent_type` is no such mark, since `claude --agent NAME` gives it to the session's own
+agent too (its hooks reference, read 2026-12-12; a probe of 2026-12-11 with Claude Code 2.1.345
+found `agent_id` in a subagent's event, and none in the session's own). In this order:
 
-1. A builder's command in the owner's name is refused (`reach_owner`): only the session runs his
-   word.
+1. A command in the owner's name from an agent the session started, of any type, is refused
+   (`reach_owner`): only the session's own agent runs his word.
 2. A Bash line (`reach_bash`): no `git push`, `gh pr merge` or `gh api` write (`reach_gh`), no
    `git stash`, and a git command that changes a repository only in the task's worktree and on
    its own branch (`reach_git`, `reach_refs`, `reach_rebase`).
@@ -20,7 +21,7 @@ of it, the lead and its builders alike. Claude Code names a subagent's type in t
 It always prints one JSON object, `{}` for a call that goes through, so that `hooks/run` takes an
 empty output for a fault. When its rule fails (an exception after it read the event, or a plugin
 and an app of two versions), it answers as `hooks/run` answers a fault: the text match of
-`reach_owner.matched` refuses a builder's command in the owner's name, and every other call goes
+`reach_owner.matched` refuses a subagent's command in the owner's name, and every other call goes
 through with a warning, `systemMessage` for the person and `additionalContext` for the agent.
 """
 
@@ -35,9 +36,9 @@ EVENT = "PreToolUse"
 BASH = "Bash"
 PASSED = "{}"
 OWNER = (
-    "Lem refused this command: it acts in the owner's name, and a builder never runs his word; "
-    "only the task's session runs it, with his typed words or his reply as proof. Say in your "
-    "report what the command was for, and leave it to the session."
+    "Lem refused this command: it acts in the owner's name, and only the task's session runs "
+    "his word, with his typed words or his reply as proof. Say in your report what the command "
+    "was for, and leave it to the session."
 )
 
 
@@ -77,12 +78,12 @@ def refusal(found: raw.Event, environ: Mapping[str, str]) -> str | None:
 
 
 def bash_refusal(found: raw.Event, environ: Mapping[str, str]) -> str | None:
-    """Why the Bash call of the event `found` is refused: a builder's command in the owner's
-    name first, then the line's reach; None when it goes through."""
+    """Why the Bash call of the event `found` is refused: a command in the owner's name from an
+    agent the session started first, then the line's reach; None when it goes through."""
     given = found.get("tool_input")
     line = raw.text(given, "command") if isinstance(given, dict) else ""
-    builder = raw.text(found, "agent_type") in reach_owner.BUILDERS
-    if builder and reach_bash.in_his_name(line):
+    started = bool(raw.text(found, "agent_id"))
+    if started and reach_bash.in_his_name(line):
         return OWNER
     task = reach_place.task_of(found, environ)
     return reach_bash.refusal(line, raw.text(found, "cwd") or None, task, environ)
@@ -98,16 +99,17 @@ def fenced(found: raw.Event, environ: Mapping[str, str]) -> str:
 
 
 def faulted(received: bytes, why: str) -> str:
-    """The answer when the guard did not run: a builder's command in the owner's name is
-    refused by the text match, and every other call goes through with a warning."""
+    """The answer when the guard did not run: a command in the owner's name from an agent the
+    session started is refused by the text match, and every other call goes through with a
+    warning."""
     import json
 
     if reach_owner.matched(received.decode(errors="replace")):
         return denied(
-            f"Lem's guard failed ({why}), and this call names a builder and a command in the "
-            "owner's name, so Lem refused it: a builder never runs his word. When the "
-            "command is only quoted, as in a commit message, write the message in a file "
-            "and run `git commit -F FILE`."
+            f"Lem's guard failed ({why}), and this call comes from an agent the session started "
+            "and names a command in the owner's name, so Lem refused it: only the task's "
+            "session runs his word. When the command is only quoted, as in a commit message, "
+            "write the message in a file and run `git commit -F FILE`."
         )
     warning = f"lem: the reach guard of this task's session did not run ({why})."
     context = (

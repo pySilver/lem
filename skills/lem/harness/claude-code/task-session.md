@@ -206,13 +206,16 @@ tool.
 ## The reach rule
 
 The same hook holds what an agent of a task's session reaches, the session's own agent and every
-builder alike; Claude Code names a subagent's type in the event's `agent_type` (`lem:lem-builder`
-for the plugin's builder; a probe of 2026-12-11 with Claude Code 2.1.345 found `PLUGIN:NAME` in a
-subagent's event and no `agent_type` in the session's own). The worktree is
+agent it starts alike. Claude Code marks an agent the session started with the event's `agent_id`,
+whatever its type; `agent_type` is no such mark, since `claude --agent NAME` gives it to the
+session's own agent too (its hooks reference, read 2026-12-12; a probe of 2026-12-11 with Claude
+Code 2.1.345 found `agent_id` and `agent_type` in a subagent's event and neither in the session's
+own). The worktree is
 `MAIN/.lem/worktrees/$LEM_TASK`, with `MAIN` from `CLAUDE_PROJECT_DIR`, else from the event's
 `cwd`. The hook denies, with a reason that names the act and the step to take in its place:
 
-- a builder's command in the owner's name, first and also when the rest of the rule fails:
+- a command in the owner's name from an agent the session started, of any type, first and also
+  when the rest of the rule fails:
   `lem land answer` and `lem ask took` in any form, `lem criteria approve` with no `--small`,
   `--read` or `--alone`, and `lem land merge`, `lem decisions log` and `lem criteria change` with
   `--by owner`, `--typed` or `--reply`, wherever a word that names `lem` stands in the command
@@ -243,14 +246,16 @@ command writes (`sed -i`, `cat >`) is not checked.
 
 A fault of the guard (no app found, an exit that is not 0, an answer that is not one JSON object,
 an exception of the rule, or a plugin and an app of two versions) is answered by a plain text
-match of the event: a builder's call that names a command in the owner's name is denied, a `git
-commit -m` that quotes one too, with `git commit -F FILE` as the fix, and every other call goes
-through with a warning, `systemMessage` for the person and `additionalContext` for the agent.
+match of the event: a call whose event holds the key `"agent_id"` with a value, and that names a
+command in the owner's name, is denied, a `git commit -m` that quotes one too, with `git commit -F
+FILE` as the fix, and every other call goes through with a warning, `systemMessage` for the person
+and `additionalContext` for the agent. The match reads Lem's noun past any number of words after
+`lem`, and after a quoted path that ends in `lem`.
 When Claude Code stops the hook at its time limit of 5 s (`timeout` in `hooks/hooks.json`), the
-call goes through with no warning: that is the one case where a builder's command in the owner's
-name is not refused. A `git rebase` or `git pull` line adds one `git config` run of 2 s at most.
-Not run yet: the hook in a live session of Lem's own plugin, and a deny in every permission
-mode.
+call goes through with no warning: that is the one case where a command in the owner's name from
+an agent the session started is not refused. A `git rebase` or `git pull` line adds one `git
+config` run of 2 s at most. Not run yet: the hook in a live session of Lem's own plugin, and a
+deny in every permission mode.
 
 ## A wake-up
 
@@ -307,5 +312,5 @@ same transcript, but for Lem's launch line and brief, and for a turn that opens 
 a `!` shell line or of a local command. So a sentence he typed in another session, or wrote on a
 page or in a reply, is not there. A subagent's shell carries its session's
 `CLAUDE_CODE_SESSION_ID` (a probe on 2026-12-11 printed the parent's id in a subagent), so the
-transcript cannot tell a builder from its session, and "The reach rule" refuses a builder's command
-in the owner's name.
+transcript cannot tell a subagent from its session, and "The reach rule" refuses a command in the
+owner's name from every agent the session starts.

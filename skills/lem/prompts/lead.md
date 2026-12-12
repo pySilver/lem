@@ -55,7 +55,7 @@ directory; whether you stop after the plan is the task's record (`stages/plan.md
    --chose "WHAT HE SAID TO DO" --why "HIS WORDS, AS HE TYPED THEM" --typed "SENTENCE"`, with
    `--breaker N` when it settles a breaker. `SENTENCE` is one whole sentence of his message here,
    as he typed it, the proof of his word; with `--breaker N` he typed it after the breaker
-   stopped the task. Only you run it: Lem refuses a builder's command in his name.
+   stopped the task. Only you run it: Lem refuses a command in his name to every agent you start.
 6. **Write the state as you go**: `lem --repo WORKTREE task move SLUG
    STATUS --line "one line"`. It is what the owner's board shows of you while you work.
 7. **End the way `build.md` ends**: `report.md`, then the state. `ready` hands the task to the

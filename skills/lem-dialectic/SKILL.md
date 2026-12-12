@@ -28,6 +28,9 @@ Objective analysis of a statement by running two agents with opposing goals in p
 
 Both agents must provide specific file paths and line numbers when analyzing code.
 
+Each agent's prompt also says: "Run no command in the owner's name: it is the task's session's
+alone, and Lem refuses it to each agent that session starts."
+
 ### Step 2: Synthesize
 
 After both agents complete, synthesize findings into an objective conclusion:
