@@ -1,5 +1,6 @@
-"""The contract of the `Forge` port: what every implementation does, `LocalForge` now and the
-`gh` adapter when `land-propose` builds it (against a scratch repository, trial S3).
+"""The contract of the `Forge` port: what every implementation does, `LocalForge` and the `gh`
+adapter (`test_forge_gh.py`, against the stand-in for `gh`; trial S3, against a scratch
+repository on GitHub, did not run).
 
 A test file subclasses `ForgeContract` as `Test...` and gives `world`: a forge over a remote
 with one commit on `main`, a hand that pushes a branch as someone else, and a look at a branch of

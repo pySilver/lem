@@ -17,13 +17,13 @@ if TYPE_CHECKING:
 
 class Pane(Frozen, frozen=True, kw_only=True):
     """A session of the terminal: its id, name, folder, workspace, and whether it is the one
-    the owner looks at."""
+    the owner looks at, None when the terminal gave no mark for it."""
 
     id: str
     name: str
     cwd: str | None = None
     workspace: str | None = None
-    selected: bool = False
+    selected: bool | None = False
 
 
 class Unreadable(Frozen, frozen=True, kw_only=True):

@@ -1,8 +1,8 @@
-"""One run of retention over a state folder (`project.cmd_prune` on `main`): each old ended
-task kept to its small record (`old.py`), then the old folders of the experts, the panels, the
-naps and the cast's copies (`folders.py`); or, in a dry run, what would go, with no file
-changed. A task whose journal is its summary already is folded no more, and its files are
-removed again only when some are left, so a second run changes nothing.
+"""One run of retention over a state folder, for `lem prune` and the board server. Keep each old
+ended task to its small record (`old.py`), then remove old expert, panel, nap and cast folders
+(`folders.py`). Panels of tasks that have not ended stay (`live.py`). A dry run says what would
+go, with no file changed. A task whose journal is its summary already is folded no more, and its
+files are removed again only when some are left, so a second run changes nothing.
 """
 
 from datetime import timedelta

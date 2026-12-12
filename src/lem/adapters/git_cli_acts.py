@@ -116,7 +116,8 @@ class Branches(Shell):
     """Add and remove a worktree (on a new branch, which git refuses over a head that is there,
     or on a head as it is), add a branch, move a branch back and delete one at the
     commit named, and fast-forward a checkout that is on the branch of the ref (`origin/main`
-    moves `main` only)."""
+    moves `main` only) to the commit the ref named when the call read it; a checkout that
+    ends anywhere else, as one with a commit of its own does, is refused."""
 
     def worktree_add(
         self, checkout: Path, path: Path, branch: str, start: str | None
@@ -171,10 +172,15 @@ class Branches(Shell):
         if current.stdout.strip() != named:
             on = current.stdout.strip() or "a detached HEAD"
             return GitRefused(said=f"the checkout is on {on}, not on {named}")
-        ran = self.tried(checkout, "merge", "--ff-only", QUIET, ref)
+        target = self.commit_at(checkout, ref)
+        if target is None:
+            return GitRefused(said=f"{ref} names no commit")
+        ran = self.tried(checkout, "merge", "--ff-only", QUIET, target)
         if ran.returncode:
             return GitRefused(said=last_words(ran))
-        return self.head(checkout)
+        if self.head(checkout) != target:
+            return GitRefused(said=f"{named} has commits that {ref} lacks")
+        return target
 
     def registered(self, checkout: Path, path: Path, branch: str) -> Registered | None:
         return worktrees.registered(self, checkout, path, branch)

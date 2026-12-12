@@ -1,13 +1,14 @@
 """`lem session close-job`: the last step of a scheduled night, retro or scan, whose session no
 task owns: close it once the owner has left it.
 
-Its session is the caller's or the one named. In a repository it refuses a session that Lem
-opened for a task, with the line that closes it under its task. Anywhere it refuses a session
-whose agent no job started with the job's line as its last word (`agents.job_line`): a session
-where the owner typed `/lem retro` into an agent he started himself stays his. A scan runs in any
-folder, one outside git too, where no task's session can be: there only the terminal is read
-(`close_job_anywhere`). It puts nothing on record: a record names its task, and a job's session
-has none.
+Its session is the caller's or the one named. In a repository it refuses a session that Lem opened
+for a task, with the line that closes it under its task. Anywhere it refuses a session whose agent
+no job started with the job's line as its last word (`agents.job_line`): a session where the owner
+typed `/lem retro` into an agent he started himself stays his. It refuses a session the terminal
+gives no selected mark for, as a task's close does (`seen.Unmarked`). A scan runs in any folder,
+one outside git too, where no task's session can be: there only the terminal is read
+(`close_job_anywhere`). It puts nothing on record: a record names its task, and a job's session has
+none.
 """
 
 from typing import TYPE_CHECKING
@@ -22,7 +23,7 @@ if TYPE_CHECKING:
     from collections.abc import Callable
 
     from lem.app.sessions.here import Here
-    from lem.ports.terminal import Terminal
+    from lem.ports.terminal import Pane, Terminal
 
 
 class JobClosed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
@@ -67,14 +68,21 @@ def close_job_anywhere(
 def closed(terminal: Terminal, session: str, every: float, pause: Pause) -> JobClosed:
     """Close the job's session `session` once the owner has left it."""
     line = job_of(terminal, session)
-    pane = seen.panes_of(terminal).get(session.upper())
+    pane = looked(terminal, session)
     while pane is not None and pane.selected:
         pause(every)
-        pane = seen.panes_of(terminal).get(session.upper())
+        pane = looked(terminal, session)
     if pane is None or line is None:
         return JobClosed(session=session, job=line, closed=False)
     terminal.close(pane.id, when_unselected=True)
     return JobClosed(session=session, job=line, closed=True)
+
+
+def looked(terminal: Terminal, session: str) -> Pane | None:
+    """The session as the terminal lists it now, None when it is gone; refused when the
+    terminal gives no selected mark for it (`seen.Unmarked`)."""
+    listed = seen.panes_of(terminal).get(session.upper())
+    return seen.marked(listed, session)
 
 
 def owned(here: Here, session: str) -> None:

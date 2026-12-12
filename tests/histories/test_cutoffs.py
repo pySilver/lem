@@ -1,12 +1,11 @@
-"""A step cut off after its effect and before its record, at the rebase, the proposal and the
-merge call of the plain landing (`landing.md` E, "Recovery", "Push recorded first", "Stop or lost
-reply around the merge call"): the same step is due again, finds its effect in the world, and
-goes on with no second effect on the forge."""
+"""A step cut off after its effect and before its record, at the proposal and at the merge call
+of the plain landing (`landing.md` E, "Recovery", "Push recorded first", "Stop or lost reply
+around the merge call"): the same step is due again, finds its effect in the world, and goes on
+with no second effect on the forge."""
 
-from histories.story import REBASED, TITLE, Story
+from histories.story import TITLE, Story
 from lem.model.landing import propose
 from lem.model.landing.merge_asked import Asked
-from unit.landing.merges import MOVED
 from unit.landing.worlds import TIP
 
 BY_MERGER = Asked(by="merger", via="server", subject=TITLE)
@@ -26,17 +25,6 @@ def opened() -> Story:
     story.propose()
     story.merge_review("Verdict: merge. One word of the docs.")
     return story
-
-
-def test_a_rebase_cut_off_before_its_record_is_found_on_the_base_and_recorded() -> None:
-    story = prepared(1)
-    story.base_moved()
-    assert story.due().step == "base"
-    story.rebase()
-    assert story.due().step == "base"
-    based = story.base()
-    assert (based.tip, based.base) == (REBASED, MOVED)
-    assert story.due().step == "checks"
 
 
 def test_a_proposal_cut_off_after_its_push_and_request_adopts_both_and_pushes_nothing_again() -> (

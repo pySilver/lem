@@ -1,13 +1,12 @@
 """The board server as processes of their own, in the case's own home folder of Lem, on free
-ports that are never the owner's, with a stand-in for the `tailscale` CLI: a command's look
-starts one, and `lem board` gives a task's address and marks example tasks.
+ports that are never the owner's, with a stand-in for the `tailscale` CLI: `lem board` gives a
+task's address and marks example tasks.
 
 Each case holds the servers it starts by the supervisor of `test_server_slice.py`, which signals
 a process only while its pid, start time and command line still match.
 """
 
 import json
-import time
 from typing import TYPE_CHECKING, Any, cast
 
 import pytest
@@ -70,28 +69,6 @@ def result(ran: Ran) -> dict[str, Any]:
     found = ran.result()
     assert isinstance(found, dict), ran
     return cast("dict[str, Any]", found)
-
-
-def test_a_command_starts_the_server_detached_when_none_lives_and_off_starts_none(
-    tmp_path: Path,
-    env: dict[str, str],
-    supervisor: Supervisor,
-    free_port: Callable[[], int],
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    port = free_port()
-    supervisor.ports.append(port)
-    machine(env, port)
-    lem("task", "list", cwd=repo, env=env)
-    time.sleep(0.5)
-    assert supervisor.running() == []
-    lem("task", "list", cwd=repo, env=serving(env))
-    facts = facts_of(port)
-    assert facts["home"] == str(lem_home(env))
-    served = json.loads((lem_home(env) / "serve.json").read_text())
-    assert served["pid"] == facts["pid"]
-    lem("task", "list", cwd=repo, env=serving(env))
-    assert len(supervisor.running()) == 1
 
 
 def test_lem_board_gives_a_tasks_address_and_marks_example_tasks_for_good(

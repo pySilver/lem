@@ -1,19 +1,23 @@
-"""Whether the tree takes a command line of Lem, and where the texts of Lem give one.
+"""Where the texts of Lem give a command line, and whether the tree takes it.
 
-`verdict` reads one `lem NOUN ...` line against the shape of the tree (`shapes.py`), and
-`parsing.py` parses a complete line with Click itself, so that a required option it leaves out
-is an old line too. `tests/journeys/test_skeleton.py` reads through both the next command that
-each envelope of a landing names. The scan of the texts for their lines (`texts`, `prose`,
-`spans`, `marked`: the code spans of `skills/**/*.md`, `agents/*.md`, `docs/**/*.md` but
-`docs/plans/` and `docs/backlog/`, and README.md) has no caller: no test reads the texts of Lem
-for their command lines or for the mark below.
+Every `lem NOUN ...` in a code span or a code block of the skills (`skills/**/*.md`), the agents
+(`agents/*.md`), the guides and the rulings (`docs/**/*.md`, but `docs/plans/`, the work that
+built Lem, and `docs/backlog/`, its deferred items) and README.md, and in a `<code>` of the
+site (`site/*.html`), read against the shape of the tree (`shapes.py`). A complete line of a
+shell block is also parsed by Click itself (`parsing.py`), so a required option it leaves out
+is an old line too.
 
 Where a command line is:
 
 - a code span whose text starts with `lem` and a word after it; a span may run over a line
   break, never over an empty line (`lem land` at the end of a line and `merge-review SLUG
   --no-answer` on the next are one call);
-- a code span inside a span of two backticks.
+- a line of a code block marked `bash`, `sh`, `shell`, `console` or nothing that starts so,
+  with the lines after a trailing backslash joined to it;
+- a code span inside any line of any code block, or inside a span of two backticks. A block
+  marked `text` or anything else is a transcript or an output: its lines are not calls
+  (README.md's `lem  docs: "the footer says Terms"`, where lem is the one who speaks);
+- the text of a `<code>` element of a page of the site, as a span.
 
 How a line is read:
 
@@ -48,6 +52,7 @@ its first line, or as the first line after its front matter, which must stay fir
 Code to read a skill. The step that rewrites the text removes the mark.
 """
 
+import html
 import re
 import shlex
 from dataclasses import dataclass
@@ -59,11 +64,15 @@ TEXTS = ("skills/**/*.md", "agents/*.md", "docs/**/*.md", "README.md", "site/*.h
 # The folders of `docs/` whose texts give no command line to follow.
 APART = ("docs/plans", "docs/backlog")
 MARK = "<!-- lem: old form -->"
+# The marks of a code block whose lines are shell lines.
+SHELL = ("", "bash", "sh", "shell", "console")
 CALL = re.compile(r"lem\s+\S")
+FENCE = re.compile(r"^\s*(`{3,}|~{3,})\s*([\w+-]*)")
 # A code span, over line breaks but not over an empty line (the paragraph is cut at them
 # first).
 SPAN = re.compile(r"(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", re.DOTALL)
 CODE = re.compile(r"<code[^>]*>(.*?)</code>", re.DOTALL)
+TAG = re.compile(r"<[^>]+>")
 PLACEHOLDER = re.compile(r"[^a-z]*[A-Z][^a-z]*|<[^<>\s]+>")
 # a placeholder in angle brackets, which is no redirection
 ANGLE = re.compile(r"<[^<>\s]+>")
@@ -125,6 +134,52 @@ def prose(lines: list[tuple[int, str]], path: str) -> list[Line]:
     return found
 
 
+def lines_of(text: str, path: str) -> list[Line]:
+    """Every command line of the Markdown TEXT, in its order."""
+    found: list[Line] = []
+    outside: list[tuple[int, str]] = []
+    rows = text.split("\n")
+    fence: tuple[str, str] | None = None
+    index = 0
+    while index < len(rows):
+        number, row = index + 1, rows[index]
+        index += 1
+        opened = FENCE.match(row)
+        if fence is None and opened:
+            fence = (opened.group(1), opened.group(2).lower())
+            outside.append((number, ""))
+            continue
+        if fence is not None and row.strip().startswith(fence[0][0] * len(fence[0])):
+            fence = None
+            outside.append((number, ""))
+            continue
+        if fence is None:
+            outside.append((number, row))
+            continue
+        outside.append((number, ""))
+        whole = row.strip()
+        while whole.endswith("\\") and index < len(rows):
+            whole = whole[:-1] + " " + rows[index].strip()
+            index += 1
+        if fence[1] in SHELL and is_call(whole):
+            found.append(Line(path, number, " ".join(whole.split()), span=False))
+        else:
+            found += spans(row, path, number)
+    found += prose(outside, path)
+    return sorted(found, key=lambda line: line.number)
+
+
+def page_lines(text: str, path: str) -> list[Line]:
+    """Every command line of the HTML page TEXT: the text of each `<code>`, as a span."""
+    found = []
+    for match in CODE.finditer(text):
+        said = " ".join(html.unescape(TAG.sub("", match.group(1))).split())
+        if is_call(said):
+            number = 1 + text.count("\n", 0, match.start())
+            found.append(Line(path, number, said, span=True))
+    return found
+
+
 def texts() -> list[Path]:
     found: set[Path] = set()
     for pattern in TEXTS:
@@ -133,6 +188,13 @@ def texts() -> list[Path]:
     return sorted(
         path for path in found if not any(path.is_relative_to(at) for at in apart)
     )
+
+
+def lines_in(path: Path) -> list[Line]:
+    """Every command line of the text at PATH."""
+    text = path.read_text(encoding="utf-8")
+    named = str(path.relative_to(ROOT))
+    return page_lines(text, named) if path.suffix == ".html" else lines_of(text, named)
 
 
 def mark_line(text: str) -> int:

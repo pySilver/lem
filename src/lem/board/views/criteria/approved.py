@@ -67,6 +67,7 @@ def approval_row(world: World, seen: Seen) -> Row | None:
         text=after or None,
         subs=subs_of(approval),
         time=stamp(approval.at, world.clock.now, world.clock.zone),
+        approved=approval.by,
     )
 
 

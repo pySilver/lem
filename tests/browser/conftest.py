@@ -24,8 +24,6 @@ class OpenWindow(Protocol):
         screen: tuple[int, int] = chromium.DESKTOP,
         *,
         phone: bool = False,
-        dark: bool = False,
-        scale: int = 1,
         scripts: bool = True,
     ) -> BrowserContext: ...
 
@@ -48,8 +46,6 @@ def window(tmp_path: Path, playwright: Playwright) -> Iterator[OpenWindow]:
             screen: tuple[int, int] = chromium.DESKTOP,
             *,
             phone: bool = False,
-            dark: bool = False,
-            scale: int = 1,
             scripts: bool = True,
         ) -> BrowserContext:
             width, height = screen
@@ -70,8 +66,7 @@ def window(tmp_path: Path, playwright: Playwright) -> Iterator[OpenWindow]:
                     else None,
                     is_mobile=phone,
                     has_touch=phone,
-                    color_scheme="dark" if dark else "light",
-                    device_scale_factor=scale,
+                    color_scheme="light",
                     java_script_enabled=scripts,
                     timezone_id="UTC",
                 )

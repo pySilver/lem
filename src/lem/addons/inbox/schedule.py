@@ -1,9 +1,11 @@
 """Poll the Inbox beside the board's other duties, at its own interval."""
 
+import logging
 from typing import TYPE_CHECKING
 
 from lem.addons.inbox import week, workspace
 from lem.addons.inbox.away_read import Away
+from lem.board.duties import seams
 from lem.kernel import clock
 from lem.kernel.errors import Fault, Refusal
 from lem.records.base import Frozen
@@ -21,6 +23,10 @@ type Report = Callable[[str, str | None], None]
 
 # The Inbox poll interval on main, 2026-11-25.
 INTERVAL = 10
+# The errors of a look that are its problem line only: any other is a defect of Lem, whose
+# traceback the server's log keeps (`cycle`).
+EXPECTED = (Fault, Refusal, OSError)
+LOGGER = logging.getLogger(__name__)
 
 
 class Target(Frozen, frozen=True, kw_only=True):
@@ -38,7 +44,10 @@ class Target(Frozen, frozen=True, kw_only=True):
 def cycle(targets: Targets, report: Report, *, mac: Mac) -> None:
     """One failure does not keep another workspace from its Inbox. The look's moment is the
     kernel's clock, and the weekly digest reads it in the machine's local time; the Mac `mac`
-    is read once for the pass, at the first workspace that needs it (`away_read.py`)."""
+    is read once for the pass, at the first workspace that needs it (`away_read.py`).
+
+    Last, the first error of a look that is not `EXPECTED` goes up unchanged, after it was its
+    workspace's line: the server's loop (`board/turns.py`, `kept_up`) logs its traceback."""
     try:
         listed = targets()
     except (Fault, Refusal, OSError) as error:
@@ -47,16 +56,31 @@ def cycle(targets: Targets, report: Report, *, mac: Mac) -> None:
     report("*", None)
     now = clock.now()
     away = Away(mac=mac, now=now)
+    unexpected: list[Exception] = []
     for target in listed:
-        problem = problem_of(target, now, away)
-        report(target.name or target.where.checkout.name, problem)
+        report(
+            target.name or target.where.checkout.name,
+            problem_of(target, now, away, unexpected),
+        )
+    if unexpected:
+        raise unexpected[0]
 
 
-def problem_of(target: Target, now: Moment, away: Away) -> str | None:
-    """The look's problem at one workspace, or None when it had none."""
+def problem_of(
+    target: Target, now: Moment, away: Away, unexpected: list[Exception]
+) -> str | None:
+    """The look's problem at one workspace, or None when it had none. Any failure of the look
+    is that workspace's problem line, so that the next workspace is still looked at, as the
+    duties' runner keeps each duty's failure apart (`board/duties/seams.py`, `attempt`); one
+    that is not `EXPECTED` goes into `unexpected` too, for `cycle` to raise."""
     local = week.Local(host=target.host, at=now.astimezone())
     try:
         saved = workspace.tick(target.where, now, target.url, local=local, away=away)
-    except (Fault, Refusal, OSError) as error:
-        return str(error)
+    except Exception as error:
+        # At debug level, which the server's log does not show: an error that is not
+        # `EXPECTED` reaches that log through `cycle`, as `seams.traced` does for a duty's.
+        LOGGER.debug("One workspace's look at the Inbox failed", exc_info=True)
+        if not isinstance(error, EXPECTED):
+            unexpected.append(error)
+        return seams.said_of(error)
     return saved.problem

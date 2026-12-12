@@ -66,7 +66,8 @@ class Chip(Input, frozen=True, kw_only=True):
 class Row(Input, frozen=True, kw_only=True):
     """One line of a card's list (a read of the criteria, a check, a review, an event): its
     stable id, its look and icon, its head in bold and the text after it, the lines under it,
-    its hover, and the time at its right."""
+    its hover, the time at its right, and, on the row of the criteria's approval, who approved
+    them (its `data-approved`, which the browser's checks read)."""
 
     id: Plain
     look: Look
@@ -76,6 +77,7 @@ class Row(Input, frozen=True, kw_only=True):
     subs: tuple[Inline, ...] = ()
     title: Plain | None = None
     time: Plain | None = None
+    approved: Plain | None = None
 
 
 class Document(Input, frozen=True, kw_only=True):

@@ -371,6 +371,8 @@ export default class extends Controller {
         : `lem serve does not answer since ${since}: the page tries again every ${POLL_MS / 1000}s`
     }
     for (const each of ['ok', 'you', 'bad']) this.element.classList.toggle(each, look === each)
+    // the same state as an attribute, which the browser's checks read; `opening` while a stream opens
+    this.element.dataset.state = look || 'opening'
     if (this.element.textContent !== text) this.element.textContent = text
     this.element.title = title
     this.element.ariaExpanded = String(unfolded)

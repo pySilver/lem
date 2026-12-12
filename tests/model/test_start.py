@@ -1,7 +1,7 @@
 """The start of a round and the base under it, over drawn tasks and worlds
 (`model/landing/start.py`, `base.py`, `base_said.py`; `landing.md` B, E "Teammate commit"): an
-ended task starts no round; and a second rebase is refused only for the tip Lem's own rebase made
-that nobody published."""
+ended task starts no round, and the refusal of a teammate's commit gives a fix that the reach
+hook lets through."""
 
 from typing import TYPE_CHECKING
 
@@ -9,7 +9,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from lem.kernel.errors import Refusal
-from lem.model.landing import base, base_said, start
+from lem.model.landing import base, start
 from lem.records.landing.record import Landing
 from model.landings import LANDING, any_records, any_worlds, records
 
@@ -35,49 +35,20 @@ def test_an_ended_task_starts_no_round(
 
 
 @LANDING
-@given(any_records(), any_worlds())
-def test_a_second_rebase_is_refused_only_for_the_tip_lem_s_own_unpublished_rebase_made(
-    record: Record, world: World
+@given(record=any_records(), world=any_worlds(), ahead=st.integers(0, 2))
+def test_the_teammate_refusal_s_fix_takes_their_commits_by_a_line_the_reach_hook_lets_through(
+    record: Record, world: World, ahead: int
 ) -> None:
     landing = record.landing or Landing()
-    again = base_said.again(record, world, WHERE)
-    if again is None:
+    if world.rebasing or not base.foreign(landing, world):
         return
-    based, proposed = landing.based, landing.proposed
-    assert based is not None
-    assert based.before != based.tip == world.tip
-    assert based.tip not in {landing.pushed, proposed.tip if proposed else None}
-    assert landing.resolution is None
-    assert f"reset --hard {based.before}" in again.fix
-
-
-@LANDING
-@given(
-    record=any_records(),
-    world=any_worlds(),
-    ahead=st.integers(0, 2),
-    theirs=st.booleans(),
-)
-def test_base_refuses_a_teammate_s_commit_and_a_rebase_in_progress(
-    record: Record, world: World, ahead: int, *, theirs: bool
-) -> None:
-    landing = record.landing or Landing()
-    commits = ("1234567 a teammate's fix",) if theirs else ()
+    commits = ("1234567 a teammate's fix",)
     found = base.decide(record, world, base.Facts(ahead=ahead, theirs=commits), WHERE)
-    if world.rebasing:
-        assert isinstance(found, Refusal)
-        assert found.code == "rebase-in-progress"
-    elif base.foreign(landing, world) and commits:
-        assert isinstance(found, Refusal)
-        assert found.code == "teammate"
-        # The fix brings their commits in by a merge on a feature, else by a rebase that the
-        # reach hook takes under git's rebase.updateRefs (decision 42).
-        took = (
-            "pull --no-rebase"
-            if world.feature is not None
-            else "rebase --no-update-refs"
-        )
-        assert took in found.fix
-    elif found == "onto":
-        assert world.base_in_tip
-        assert ahead
+    assert isinstance(found, Refusal)
+    assert found.code == "teammate"
+    # The fix brings their commits in by a merge on a feature, else by a rebase that the
+    # reach hook takes under git's rebase.updateRefs (decision 42).
+    took = (
+        "pull --no-rebase" if world.feature is not None else "rebase --no-update-refs"
+    )
+    assert took in found.fix

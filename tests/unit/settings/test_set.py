@@ -11,8 +11,8 @@ from fakes.command import lem
 from fakes.repo import RealRepo, run_git
 from lem.kernel import locks
 from lem.kernel.errors import Refusal
-from lem.settings import edit, reading
-from lem.settings.places import LOCAL, Scope
+from lem.settings import allowed, edit, lines, reading
+from lem.settings.places import LOCAL, TEAM, Scope
 from lem.settings.write import Asked, set_setting
 from unit.settings.given import Given, given, slug
 
@@ -85,17 +85,27 @@ def test_default_takes_the_line_out_and_keeps_every_other_line_as_written(
     )
 
 
+BY_HAND = allowed.HAND
+# A team's file whose guards a set must leave as they are, byte for byte.
+GUARDS = (
+    "[checks]\ncommands = ['make test']\n"
+    "[flow]\ntopics = ['money stays whole']\n"
+    "[built]\n'dist/app.js' = 'npm run build'\n"
+)
+
+
 @pytest.mark.parametrize(
     ("key", "word", "scope", "fix"),
     [
-        ("checks.commands", "make", Scope.local, "edit .lem/settings.toml by hand"),
-        (
-            "built.dist/app.js",
-            "npm run build",
-            Scope.local,
-            "edit .lem/settings.toml by hand",
-        ),
-        ("built.Makefile", "make", Scope.home, "edit .lem/settings.toml by hand"),
+        ("checks.commands", "make", Scope.local, BY_HAND),
+        ("checks.commands", "make", Scope.home, BY_HAND),
+        ("checks.commands", "make", Scope.machine, BY_HAND),
+        ("flow.topics", "anything goes", Scope.local, BY_HAND),
+        ("flow.topics", "anything goes", Scope.home, BY_HAND),
+        ("flow.topics", "anything goes", Scope.machine, BY_HAND),
+        ("built.dist/app.js", "npm run build", Scope.local, BY_HAND),
+        ("built.Makefile", "make", Scope.home, BY_HAND),
+        ("built.dist/app.js", "touch dist/app.js", Scope.machine, BY_HAND),
         ("corrections.collect", "yes", Scope.local, "--machine"),
         ("seats.reviewer", "codex/a:b", Scope.machine, "--home or --local"),
         ("state.keep_days", "3", Scope.home, "--local"),
@@ -106,10 +116,12 @@ def test_default_takes_the_line_out_and_keeps_every_other_line_as_written(
 def test_a_table_its_file_may_not_hold_is_refused_with_the_file_that_may(
     tmp_path: Path, key: str, word: str, scope: Scope, fix: str
 ) -> None:
+    setup = given(tmp_path, team=GUARDS)
     with pytest.raises(Refusal) as caught:
-        set_in(given(tmp_path), key, word, scope)
+        set_in(setup, key, word, scope)
     assert caught.value.code == "table-place"
     assert fix in caught.value.fix
+    assert (setup.checkout / ".lem" / "settings.toml").read_bytes() == GUARDS.encode()
 
 
 def test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays(
@@ -179,3 +191,82 @@ def test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line(
     assert (setup.home / "machine.toml").read_text() == (
         "[load]\nstart = 12\n\n[handoff]\ntokens = 200000\n"
     )
+
+
+# The owner's local file: a comment line of his, his other key, and a comment at its end.
+HIS = "# Mine, for this machine\n[seats]\nmerger = 'claude/opus:low'  # cheap merges\n"
+REVIEWER = 'reviewer = "codex/gpt-6.2-sol:high"\n'
+
+
+def test_a_set_keeps_the_owners_comments_and_other_keys_byte_for_byte(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path, local=HIS)
+    set_in(setup, "seats.reviewer", "codex/gpt-6.2-sol:high", Scope.local)
+    assert (setup.checkout / LOCAL).read_text() == HIS + REVIEWER
+
+
+def linked(setup: Given, target: Path) -> Path:
+    """The checkout's local file made a link to `target`."""
+    link = setup.checkout / LOCAL
+    link.symlink_to(target)
+    return link
+
+
+def test_a_set_through_a_linked_local_file_writes_its_target_and_keeps_the_link(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path)
+    target = tmp_path / "dotfiles" / "lem.toml"
+    target.parent.mkdir()
+    target.write_text(HIS)
+    link = linked(setup, target)
+    set_in(setup, "seats.reviewer", "codex/gpt-6.2-sol:high", Scope.local)
+    assert link.readlink() == target
+    assert target.read_text() == HIS + REVIEWER
+
+
+def test_a_default_that_leaves_lems_line_alone_in_a_linked_file_keeps_the_link(
+    tmp_path: Path,
+) -> None:
+    setup = given(tmp_path)
+    target = tmp_path / "dotfiles" / "lem.toml"
+    target.parent.mkdir()
+    first = f"# {lines.first_line(Scope.local)}\n"
+    target.write_text(f"{first}[seats]\nreviewer = 'codex/a:high'\n")
+    link = linked(setup, target)
+    set_in(setup, "seats.reviewer", "default", Scope.local)
+    assert link.readlink() == target
+    assert target.read_text() == first
+
+
+@pytest.mark.parametrize("kind", ["broken", "loop"])
+def test_a_link_the_set_cannot_follow_is_refused_and_nothing_changes(
+    tmp_path: Path, kind: str
+) -> None:
+    setup = given(tmp_path)
+    away = tmp_path / "gone" / "lem.toml"
+    loop = setup.checkout / ".lem" / "loop.toml"
+    link = linked(setup, away if kind == "broken" else loop)
+    if kind == "loop":
+        loop.symlink_to(link)
+    before = link.readlink()
+    with pytest.raises(Refusal) as caught:
+        set_in(setup, "seats.reviewer", "codex/a:high", Scope.local)
+    assert caught.value.code == "link-target"
+    assert link.readlink() == before
+    assert not away.parent.exists()
+    assert kind == "broken" or loop.readlink() == link
+
+
+def test_a_local_file_linked_to_the_teams_file_is_refused_and_the_team_keeps_its_bytes(
+    tmp_path: Path,
+) -> None:
+    team = "[seats]\nreviewer = 'claude/opus:high'\n"
+    setup = given(tmp_path, team=team)
+    link = linked(setup, setup.checkout / TEAM)
+    with pytest.raises(Refusal) as caught:
+        set_in(setup, "seats.reviewer", "codex/a:high", Scope.local)
+    assert caught.value.code == "settings-link"
+    assert link.readlink() == setup.checkout / TEAM
+    assert (setup.checkout / TEAM).read_text() == team

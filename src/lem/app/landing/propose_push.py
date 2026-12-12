@@ -12,6 +12,7 @@ first write of the step, which comes before every merge.
 from functools import partial
 from typing import TYPE_CHECKING
 
+from lem.app import branch_writes
 from lem.app.landing import changes, push_said
 from lem.kernel.errors import Refusal
 from lem.model.landing import autonomous
@@ -42,9 +43,11 @@ def checked_tip(context: Context) -> str:
 
 def sent(context: Context, last: str | None) -> str:
     """Push the checked tip to the task's branch with the lease of Lem's last push, when the
-    branch is at it; give the commit git sent."""
+    branch is at it and the settings read now do not protect it (`app/branch_writes.py`);
+    give the commit git sent."""
     world, slug = context.world, context.record.task.slug
     tip = checked_tip(context)
+    branch_writes.check(context.workspace.checkout, world.branch, "pushes")
     made = context.ports.git.push(context.worktree, world.branch, last, commit=tip)
     if not isinstance(made, str):
         raise push_said.refused(world.branch, slug, made)

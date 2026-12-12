@@ -4,17 +4,24 @@ task in it, its `criteria.md`, its worktree and its plan, all in the case's own 
 from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
+from msgspec.structs import replace
+
 from fakes.records import record
 from fakes.repo import run_git
+from lem.kernel.errors import Refusal
+from lem.records.decisions import Breaker, Taken
 from lem.records.holds import OwnerHold
 from lem.store import places, tasks
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from lem.records.record import Record
 
 SLUG = "gift-note"
+# What `outcome` gives for a call that was not refused.
+TAKEN = "taken"
 # A moment before any the clock gives a case, so that what a case writes now comes after it.
 EARLY = datetime(2026, 1, 1, 9, 0, tzinfo=UTC)
 WAITS = OwnerHold(on="criteria", line="the criteria wait for the owner", since=EARLY)
@@ -68,9 +75,23 @@ def read(checkout: Path, slug: str = SLUG) -> Record:
     return tasks.read(checkout / places.STATE, slug)
 
 
+def outcome(call: Callable[[], object]) -> str:
+    """The code of the refusal of `call`, or `TAKEN` when it was not refused."""
+    try:
+        call()
+    except Refusal as refusal:
+        return refusal.code
+    return TAKEN
+
+
+def sheet_path(checkout: Path, slug: str = SLUG) -> Path:
+    """The path of the task's `criteria.md`."""
+    return places.task_folder(checkout / places.STATE, slug) / "criteria.md"
+
+
 def sheet(checkout: Path, text: str, slug: str = SLUG) -> Path:
     """The task's `criteria.md`, written."""
-    path = places.task_folder(checkout / places.STATE, slug) / "criteria.md"
+    path = sheet_path(checkout, slug)
     path.write_text(text, encoding="utf-8")
     return path
 
@@ -89,3 +110,30 @@ def plan(checkout: Path, text: str, slug: str = SLUG, day: str = "2026-11-25") -
     path = folders / f"{day}-{slug}.md"
     path.write_text(text, encoding="utf-8")
     return path
+
+
+# The owner's help on breaker 1, which makes a change of a criterion his.
+HELP = 2
+
+
+def helped(before: Record) -> Record:
+    """The record with breaker 1, on the criteria, and the owner's help on it, decision 2."""
+    stopped = Breaker(
+        id=1,
+        at=EARLY,
+        cause="criteria",
+        what="The empty cell",
+        document="breaker-1.md",
+        handoff="handoff.md",
+    )
+    help_of_his = Taken(
+        id=HELP,
+        at=EARLY,
+        what="The empty cell",
+        chose="change the criteria",
+        why="his words",
+        by="owner",
+        breaker=1,
+    )
+    decided = (*before.task.decisions, stopped, help_of_his)
+    return replace(before, task=replace(before.task, decisions=decided))

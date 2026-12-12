@@ -17,7 +17,6 @@ from lem.model.landing import (
     review,
 )
 from lem.model.landing.propose_facts import small
-from lem.records.decisions import CriterionChanged, Decision, Taken
 from lem.records.landing.record import Landing
 from model.landings import LANDING, any_records, any_worlds
 from unit.landing.proposals import changed
@@ -25,7 +24,6 @@ from unit.landing.worlds import PREPARED, task, world
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
-    from lem.records.landing.review import Reviewed
     from lem.records.record import Record
 
 PLAIN = world()
@@ -96,36 +94,3 @@ def test_a_criterion_changed_with_no_decision_behind_it_is_a_reason_in_its_own_w
     assert "criterion 1 changed during the build: the login takes a code." in (
         green.reasons(record, ())
     )
-
-
-OTHER_WORDS = "in other words"
-
-
-def reworded_decision(decision: Decision) -> Decision:
-    """`decision` with other words for what was asked, what was chosen and why."""
-    if isinstance(decision, Taken):
-        return replace(decision, what=OTHER_WORDS, chose=OTHER_WORDS, why=OTHER_WORDS)
-    if isinstance(decision, CriterionChanged):
-        return replace(decision, why=f"{OTHER_WORDS}.")
-    return decision
-
-
-def reworded_review(review: Reviewed) -> Reviewed:
-    """`review` with other words for each lowered bar's reason and its sentence on it."""
-    lowered = tuple(
-        replace(one, reason=OTHER_WORDS if one.reason else None, why=OTHER_WORDS)
-        for one in review.lowered
-    )
-    return replace(review, lowered=lowered)
-
-
-def reworded(record: Record) -> Record:
-    """`record` with other words in every reason it gives: each decision's, each lowered
-    bar's reason and the review's word on it."""
-    decisions = tuple(map(reworded_decision, record.task.decisions))
-    made = replace(record, task=replace(record.task, decisions=decisions))
-    landing = made.landing
-    if landing is None:
-        return made
-    reviews = tuple(map(reworded_review, landing.reviews))
-    return replace(made, landing=replace(landing, reviews=reviews))

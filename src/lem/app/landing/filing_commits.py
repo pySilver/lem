@@ -8,12 +8,15 @@ and its own command to run again (`MUST`, `app/landing/stop_merge.py`)."""
 import shlex
 from typing import TYPE_CHECKING
 
+from lem.app.landing.backlog import FOLDER
 from lem.kernel import files
 from lem.kernel.errors import Refusal
 from lem.ports.git_facts import GitRefused
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
+    from pathlib import Path
+
     from lem.app.landing.frame import Context
     from lem.model.landing.filing_place import Write
     from lem.records.base import Sha
@@ -61,8 +64,27 @@ def hook_refused(
     )
 
 
+def inside(worktree: Path) -> None:
+    """Refuse a backlog folder that leads out of the worktree, a committed link to a folder
+    outside it, where an item would land outside the repository and git refuse its add. The
+    folder is checked once: each path written is the folder and one plain name
+    (`item_names.names_for`)."""
+    folder = (worktree / FOLDER).resolve()
+    if not folder.is_relative_to(worktree.resolve()):
+        raise Refusal(
+            "backlog-path",
+            f"the backlog folder {FOLDER} of the worktree {worktree} leads to {folder}, "
+            "outside the worktree, so an item written there would be outside the repository",
+            f"the owner makes {FOLDER} a folder of the repository, not a link out of it, and "
+            "runs the command again",
+        )
+
+
 def wrote(context: Context, writes: tuple[Write, ...]) -> tuple[str, ...]:
-    """Write each item into the worktree; the paths written."""
+    """Write each item into the worktree, once its backlog folder is checked to be inside it;
+    the paths written."""
+    if writes:
+        inside(context.worktree)
     for pending in writes:
         path = context.worktree / pending.path
         path.parent.mkdir(parents=True, exist_ok=True)

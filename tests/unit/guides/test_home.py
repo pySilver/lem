@@ -29,16 +29,6 @@ def home(site: Path) -> str:
     return (site / "index.html").read_text(encoding="utf-8")
 
 
-def article(site: Path) -> str:
-    """The visible words of the docs' first page, with no tag."""
-    text = home(site).split('<article class="md-content__inner md-typeset">', 1)[1]
-    text = text.split("</article>", 1)[0]
-    text = re.sub(r"<(script|style|svg)\b.*?</\1>", " ", text, flags=re.DOTALL)
-    text = re.sub(r'<a class="headerlink"[^>]*>.*?</a>', "", text)
-    text = re.sub(r"</?(?:a|code|b|strong|em|span)\b[^>]*>", "", text)
-    return " ".join(unescape(re.sub(r"<[^>]+>", " ", text)).split())
-
-
 def visible(page: str) -> str:
     """The visible words of a page's body, with no tag, script or style."""
     text = page.split("<body", 1)[1]

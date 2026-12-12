@@ -1,4 +1,5 @@
-"""The installed `plannotator` for the contract cases of the Plannotator port.
+"""The installed `plannotator` for the journeys that run the Plannotator port on the real
+program (`tests/journeys/test_real_inbox_and_terminal.py`).
 
 A case runs the program found on the PATH of the run, at 0.29.17 or a newer release, or it fails
 with the line that installs it, on every machine (the plan's decision 5: Shadow CI installs it

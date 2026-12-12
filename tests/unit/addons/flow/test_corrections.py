@@ -7,24 +7,24 @@ bytes tests/hooks/test_corrections.py checks), and Jev is a stand-in transport o
 
 import ast
 import json
+import sys
 from datetime import UTC, datetime
 from pathlib import Path
-from typing import TYPE_CHECKING
 
 import httpx
+import msgspec
 import pytest
 
 from fakes.command import lem
 from lem.adapters import judge_jev_ask
-from lem.addons.corrections import queue, worker
+from lem.adapters import judge_jev_wire as wire
+from lem.addons.corrections import question, queue, worker
 from lem.hooks import handoff
+from lem.hooks import main as hook_main
 from lem.kernel import folders
 from lem.kernel.errors import Refusal
+from lem.records.corrections import Correction
 from unit.task.spaces import refusal, workspace
-
-if TYPE_CHECKING:
-    from lem.records.corrections import Correction
-
 
 NOW = datetime(2026, 11, 25, 10, 0, tzinfo=UTC)
 PROMPT = "never push without asking"
@@ -77,6 +77,71 @@ def waiting(state: Path, prompt: str = PROMPT, session: str = "c1") -> Path:
 def queued(state: Path, *entries: Correction) -> None:
     for one in entries:
         queue.appended(state / queue.QUEUE, one)
+
+
+@pytest.mark.parametrize(("size", "asked"), [(32_000, True), (32_001, False)])
+def test_a_request_of_32000_bytes_goes_to_jev_and_one_byte_more_is_queued_unjudged(
+    tmp_path: Path, *, size: int, asked: bool
+) -> None:
+    state = workspace(tmp_path / "repo").state
+    short = wire.size_of(question.request_of("m", handoff.NO_PREVIOUS, PROMPT))
+    words = PROMPT + "x" * (size - short)
+    assert wire.size_of(question.request_of("m", handoff.NO_PREVIOUS, words)) == size
+    jev = Jev(0.9)
+    worker.worked(waiting(state, words), home(tmp_path / "config"), NOW, jev.asker())
+    assert len(jev.sent) == int(asked)
+    (one,) = queue.lines(state / queue.QUEUE, Correction)
+    assert one.p_lesson == (0.9 if asked else None)
+
+
+def test_the_request_to_jev_is_the_agreed_body_and_nothing_more(tmp_path: Path) -> None:
+    state = workspace(tmp_path / "repo").state
+    owner = "Run the checks before you push."
+    previous = "I pushed the branch to origin."
+    path = waiting(state)
+    correction = Correction(
+        at=NOW, session="c7", cwd=str(state.parents[1]), owner=owner, previous=previous
+    )
+    path.write_bytes(msgspec.json.encode(correction))
+    jev = Jev(0.9)
+    transport = httpx.MockTransport(jev)
+    asker = judge_jev_ask.Asker(
+        key="a-key", url="https://jev", model="jev-model-7", transport=transport
+    )
+    worker.worked(path, home(tmp_path / "config"), NOW, asker)
+    lesson = {
+        "instructions": question.ASKED,
+        "criteria": {"true": question.LESSON, "false": question.NO_LESSON},
+        "type": "noul",
+    }
+    assert jev.sent == [
+        {
+            "model": "jev-model-7",
+            "state": {"the agent's last message": previous, "the owner's reply": owner},
+            "questions": {"lesson": lesson},
+        }
+    ]
+
+
+def test_a_time_out_of_jev_is_one_line_of_the_log_and_queues_nothing(
+    tmp_path: Path,
+) -> None:
+    state = workspace(tmp_path / "repo").state
+
+    def timed_out(request: httpx.Request) -> httpx.Response:
+        raise httpx.ReadTimeout("no reply in time", request=request)
+
+    transport = httpx.MockTransport(timed_out)
+    asker = judge_jev_ask.Asker(
+        key="a-key", url="https://jev", model="m", transport=transport
+    )
+    done = worker.worked(waiting(state), home(tmp_path / "config"), NOW, asker)
+    assert (done.queued, done.p_lesson) == (False, None)
+    lines = [json.loads(line) for line in (state / queue.LOG).read_text().splitlines()]
+    errors = [line["error"] for line in lines if "error" in line]
+    assert len(errors) == 1
+    assert errors[0].rpartition(": ")[2] == judge_jev_ask.NO_ANSWER.why
+    assert not (state / queue.QUEUE).exists()
 
 
 def test_with_no_yes_of_the_machine_nothing_is_sent_and_the_words_leave_no_file(
@@ -143,6 +208,31 @@ def test_the_worker_checks_the_origin_worktree_before_it_sends(
     assert not path.exists()
 
 
+def test_the_worker_sends_nothing_for_a_worktree_of_another_repository(
+    tmp_path: Path,
+) -> None:
+    where = workspace(tmp_path / "repo")
+    other = tmp_path / "other"
+    gitdir = other / ".git" / "worktrees" / "theirs"
+    gitdir.mkdir(parents=True)
+    (gitdir / "commondir").write_text("../..\n")
+    (other / ".lem").mkdir()
+    (other / ".lem" / "settings.toml").write_text("")
+    theirs = tmp_path / "theirs"
+    (theirs / ".lem").mkdir(parents=True)
+    (theirs / ".lem" / "settings.toml").write_text("")
+    (theirs / ".git").write_text(f"gitdir: {gitdir}\n")
+    path = waiting(where.state)
+    path.write_bytes(handoff.correction("c1", str(theirs), PROMPT, ""))
+
+    jev = Jev(0.99)
+    done = worker.worked(path, home(tmp_path / "config"), NOW, jev.asker())
+    assert done.queued is False
+    assert jev.sent == []
+    assert not (where.state / queue.QUEUE).exists()
+    assert not path.exists()
+
+
 @pytest.mark.parametrize("redirected", [False, True])
 def test_the_worker_refuses_waiting_files_outside_the_workspace_queue(
     tmp_path: Path, *, redirected: bool
@@ -163,27 +253,72 @@ def test_the_worker_refuses_waiting_files_outside_the_workspace_queue(
     assert not jev.sent
 
 
-def imported(path: Path) -> set[str]:
-    """The modules a file imports."""
+def test_a_link_in_the_waiting_folder_is_refused_and_its_target_kept(
+    tmp_path: Path,
+) -> None:
+    state = workspace(tmp_path / "repo").state
+    notes = tmp_path / "notes.txt"
+    notes.write_bytes(b"the owner's own notes\n")
+    (state / queue.WAITING).mkdir()
+    link = state / queue.WAITING / "1-1.json"
+    link.symlink_to(notes)
+    jev = Jev(0.9)
+    with pytest.raises(Refusal) as caught:
+        worker.worked(link, home(tmp_path / "config"), NOW, jev.asker())
+    assert caught.value.code == "not-waiting"
+    assert link.is_symlink()
+    assert notes.read_bytes() == b"the owner's own notes\n"
+    assert jev.sent == []
+
+
+def imported(path: Path) -> tuple[set[str], set[str]]:
+    """The modules a file imports by an import line, and those it imports by a call of
+    `import_module` whose argument is a text."""
     tree = ast.parse(path.read_text())
     names: set[str] = set()
+    by_name: set[str] = set()
     for node in ast.walk(tree):
         if isinstance(node, ast.Import):
             names.update(alias.name for alias in node.names)
         elif isinstance(node, ast.ImportFrom) and node.module:
             names.add(node.module)
-    return names
+        elif isinstance(node, ast.Call):
+            by_name.update(named_module(node))
+    return names, by_name
+
+
+def named_module(call: ast.Call) -> set[str]:
+    """The module a call of `import_module` names by a text; none for any other call."""
+    called = call.func
+    name = called.attr if isinstance(called, ast.Attribute) else ""
+    if isinstance(called, ast.Name):
+        name = called.id
+    first = call.args[0] if call.args else None
+    if name != "import_module" or not isinstance(first, ast.Constant):
+        return set()
+    return {first.value} if isinstance(first.value, str) else set()
+
+
+def in_hooks(name: str) -> bool:
+    """Whether the module `name` is `lem.hooks` or one of its modules."""
+    return name == "lem.hooks" or name.startswith("lem.hooks.")
 
 
 def test_the_hooks_reach_no_writer_of_lems_home(tmp_path: Path) -> None:
-    lems = {
-        name
-        for path in HOOKS.glob("*.py")
-        for name in imported(path)
-        if name.split(".")[0] == "lem"
-    }
-    assert lems <= {"lem.hooks"} | {
-        name for name in lems if name.startswith("lem.hooks.")
-    }
+    walked = [imported(path) for path in HOOKS.glob("*.py")]
+    names = {name for lines, _ in walked for name in lines}
+    lems = {name for name in names if name.split(".")[0] == "lem"}
+    assert all(in_hooks(name) for name in lems)
     assert not any(name.startswith(("lem.settings", "lem.store")) for name in lems)
+    # the standard library and `lem.hooks` alone: no package outside them
+    outside = {
+        name
+        for name in names
+        if name.split(".")[0] not in sys.stdlib_module_names and not in_hooks(name)
+    }
+    assert outside == set()
+    # a module imported by name, a selector's too, is one of `lem.hooks`
+    by_name = {name for _, called in walked for name in called}
+    by_name |= {module for _, module in hook_main.SELECTORS}
+    assert {name for name in by_name if not in_hooks(name)} == set()
     assert tmp_path.is_dir()

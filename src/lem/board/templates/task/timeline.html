@@ -5,7 +5,7 @@ data-head="{{ head }}"{% if sub %} data-sub="{{ sub }}"{% endif %} data-from="{{
 {%- endmacro %}
 {{ went(tab.went, native) }}
 {% if tab.time %}{% set time = tab.time %}
-<section class="card a-{{ time.look }}" id="tl-card"><header class="card-head"><h2>Where the time went</h2>
+<section class="card a-{{ time.look }}" id="tl-card" data-time-card><header class="card-head"><h2>Where the time went</h2>
 <div class="legend"><span class="whole">{{ time.whole }}</span>{% for track in time.tracks %}{% if track.held %}<span title="{{ track.held_title }}"><i style="background:{{ track.fill }}"></i>{{ track.label }} {{ track.held }}</span>{% endif %}{% endfor %}{% if time.over %}<span class="over">{{ time.over }}</span>{% endif %}</div>
 </header>
 <div class="tt" id="tt" style="--tt-hours:{{ time.hours }}" data-controller="tip" data-action="pointermove->tip#move pointerleave->tip#hide click->tip#move">

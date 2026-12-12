@@ -1,0 +1,398 @@
+"""The table test `inbox` of the merged list: the owner's reply, the wakes it makes, and a send
+whose receipt is lost, the rows C173, C174 and C175 of the area "11 Questions and sessions"
+(`docs/plans/2026-12-10-suite-questions-and-sessions.md`, task 2).
+
+A question reaches his Inbox by two paths, the task's ask (`app/asks/send.py`) and the server's
+own entries (`addons/inbox/delivery.py`), so C173 and C174 have a row on each (decision 4 of the
+plan): a row on one path alone leaves the other free to send twice or to wake twice. The fake
+Plannotator counts each call of its `send` (`FakePlannotator.sends`), and the server's Inbox is
+`httpx.MockTransport` behind `tests/fakes/inbox.py`, whose handler here counts its calls. The
+wakes reach the fake terminal of a task's session (`unit.sessions.terminal`), which keeps each
+line told and each session opened.
+"""
+
+import json
+import math
+from contextlib import contextmanager
+from dataclasses import dataclass
+from datetime import timedelta
+from functools import partial
+from typing import TYPE_CHECKING
+
+import httpx
+import pytest
+
+from fakes import inbox as inbox_wire
+from fakes import sessions as on_record
+from fakes.plannotator import FakePlannotator
+from fakes.records import MOMENT
+from lem.addons.inbox import asks as server_asks
+from lem.addons.inbox import client, replies, rules, store
+from lem.addons.inbox.delivery import Delivery
+from lem.addons.inbox.live import claude_of
+from lem.addons.inbox.messages import Door, Payload, Sent
+from lem.addons.inbox.records import Entry, Record, Wait
+from lem.addons.inbox.records import Look as InboxLook
+from lem.app.asks import put, recorded, show
+from lem.app.sessions import opening, waking
+from lem.kernel.errors import Refusal
+from lem.model.owner.looks import Look, Session
+from lem.records.sessions import SessionLine
+from lem.store import guard, tasks
+from unit.asks import world
+from unit.sessions.terminal import LookingTerminal, with_caller
+from unit.sessions.world import here_of, made
+
+if TYPE_CHECKING:
+    from collections.abc import Callable, Generator
+    from datetime import datetime
+    from pathlib import Path
+
+    from lem.app.sessions.here import Here
+    from lem.ports.plannotator_inbox import Message
+    from lem.ports.plannotator_inbox import Sent as InboxSent
+
+EXPORT = world.SLUG
+OTHER = "gift-note"
+LATER = MOMENT + timedelta(minutes=5)
+OPEN = Door(running=True, url="http://127.0.0.1:19080")
+# The Claude Code ids of the session that asked the server's question, of the task's newest
+# live session, and of the other task's session.
+ASKED = "c-asked"
+LIVE = "c-live"
+ELSEWHERE = "c-other"
+# A live session of each task, as the Inbox's look gives it.
+LIVING = Session(live=True, since=MOMENT)
+
+type Handler = Callable[[httpx.Request], httpx.Response]
+type Row = Callable[[Path], None]
+
+
+def answered(result: dict[str, object]) -> httpx.Response:
+    """The Inbox's JSON-RPC answer with the tool's structured `result`."""
+    reply = {"jsonrpc": "2.0", "id": 1, "result": {"structuredContent": result}}
+    return httpx.Response(200, json=reply)
+
+
+@contextmanager
+def server_inbox(where: Path, handler: Handler) -> Generator[client.Inbox]:
+    """The server's call of the owner's Inbox, each call of it to `handler`."""
+    transport = httpx.MockTransport(inbox_wire.answering(handler))
+    with httpx.Client(transport=transport) as http:
+        yield client.Inbox(opened=OPEN, cwd=where, http=http, until=math.inf)
+
+
+def no_prepare(wait: Wait) -> Entry:
+    """A look that has no new wait prepares no message."""
+    pytest.fail(f"the look prepared a message for {wait.key}")
+
+
+def line_put(checkout: Path, slug: str, inbox: FakePlannotator) -> None:
+    """`lem ask put SLUG` of the session `world.SESSION` with one line's question, which goes
+    to the task's Inbox thread."""
+    path = world.ask_file(checkout.parent / "session" / slug, world.LINE_ASK)
+    asked = recorded.Asked(path=path, claude=world.SESSION)
+    assert isinstance(put.put(checkout, slug, asked, inbox), put.Put)
+
+
+@dataclass
+class LosingPlannotator(FakePlannotator):
+    """The fake Inbox, whose first `send` posts the message and then loses its receipt."""
+
+    lost: int = 1
+
+    def send(self, message: Message) -> InboxSent:
+        sent = super().send(message)
+        if len(self.sends) <= self.lost:
+            raise Refusal(
+                "plannotator-inbox-call",
+                "plannotator inbox call send_message gave no receipt",
+                "read Plannotator's words",
+            )
+        return sent
+
+
+def lost_receipt_of_an_ask(tmp_path: Path) -> None:
+    """C173, the task's ask: the Inbox took the message and its receipt was lost. The ask stays
+    on record with its stored text and its key and no receipt; the next `lem ask show` sends it
+    again with the same key and the same payload, the Inbox holds one message, and the ask has
+    that message's receipt."""
+    checkout = world.workspace(tmp_path / "shop")
+    world.inbox_task(checkout)
+    fake = LosingPlannotator(session=world.SESSION)
+    path = world.ask_file(tmp_path / "session", world.LINE_ASK)
+    with pytest.raises(Refusal):
+        put.put(checkout, EXPORT, recorded.Asked(path=path, claude=world.SESSION), fake)
+    ask = world.ask_of(checkout)
+    assert ask.receipt is None
+    assert ask.idempotency_key == f"lem-{EXPORT}-{ask.id}"
+    assert (world.folder_of(checkout) / ask.path).is_file()
+    world.show_asks(checkout, fake)
+    assert len(fake.sends) == 2
+    assert fake.sends[0] == fake.sends[1]
+    assert fake.sends[1].idempotency_key == ask.idempotency_key
+    assert len(fake.messages) == 1
+    receipt = world.ask_of(checkout).receipt
+    assert receipt is not None
+    assert receipt.message_id == fake.messages[0][0].message_id
+
+
+def lost_receipt_of_an_entry(tmp_path: Path) -> None:
+    """C173, the server's own entry: its first send gets no answer. The entry keeps its payload
+    and its key, and the next run of the delivery retries it with one more call of the same key
+    and payload, prepares no second message, and keeps the receipt."""
+    state = tmp_path / "state"
+    guard.writable(state)
+    calls: list[dict[str, object]] = []
+    prepared: list[str] = []
+    wait = Wait(
+        key=f"breaker:{EXPORT}",
+        task=EXPORT,
+        kind="breaker",
+        since=MOMENT,
+        asks=True,
+        session=ASKED,
+    )
+    payload = Payload(
+        body="Help, park or drop?",
+        idempotency_key=f"lem-{EXPORT}-breaker",
+        thread=EXPORT,
+    )
+
+    def prepare(given: Wait) -> Entry:
+        prepared.append(given.key)
+        return Entry(wait=given, key=payload.idempotency_key, payload=payload)
+
+    def request(sent: httpx.Request) -> httpx.Response:
+        call = json.loads(sent.content)["params"]
+        assert call["name"] == "send_message"
+        calls.append(call["arguments"])
+        if len(calls) == 1:
+            message = "the Inbox took the message, and its answer was lost"
+            raise httpx.ReadTimeout(message)
+        return answered({"message_id": "msg_1", "url": "/thread/1"})
+
+    look = InboxLook(now=MOMENT + rules.HOLD, door=OPEN, waits=(wait,))
+    with server_inbox(tmp_path, request) as service:
+        delivery = partial(
+            Delivery,
+            state=state,
+            now=look.now,
+            service=service,
+            wake=lambda task: pytest.fail(f"the send woke {task}"),
+            prepare=prepare,
+        )
+        failed = delivery(saved=Record()).run(look, {})
+        assert failed.problem is not None
+        kept = store.read(state).entries
+        assert [(one.key, one.payload, one.sent) for one in kept] == [
+            (payload.idempotency_key, payload, None)
+        ]
+        done = delivery(saved=store.read(state)).run(look, {})
+    assert len(calls) == 2
+    assert calls[0] == calls[1]
+    assert calls[1]["idempotency_key"] == payload.idempotency_key
+    assert prepared == [wait.key]
+    assert [(one.payload, one.sent) for one in done.entries] == [
+        (None, Sent(message_id="msg_1", url="/thread/1"))
+    ]
+    assert done.problem is None
+
+
+def server_look(here: Here, inbox: FakePlannotator, live: dict[str, str]) -> None:
+    """One look of the server at the tasks' asks: each task read again, and its session live;
+    the wake is the server's (`replies.wake`), `lem: SLUG inbox`."""
+    state = here.where.state
+
+    def nowhere(sent: httpx.Request) -> httpx.Response:
+        pytest.fail(f"the look called the server's Inbox: {sent.content!r}")
+
+    looks = tuple(
+        Look(record=tasks.read(state, slug), session=LIVING) for slug in (EXPORT, OTHER)
+    )
+    with server_inbox(here.where.checkout, nowhere) as service:
+        delivery = Delivery(
+            state=state,
+            now=LATER,
+            service=service,
+            wake=partial(replies.wake, here, LATER),
+            prepare=no_prepare,
+            saved=Record(),
+        )
+        server_asks.acted(delivery, port=inbox, looks=looks, live=live)
+    assert delivery.problems == []
+
+
+def reply_wakes_the_asks_task(tmp_path: Path) -> None:
+    """C174, the task's ask: two tasks, each with an Inbox question a session that is gone
+    sent; the first has two live sessions and the owner's reply in its thread. Two looks of the
+    server tell one line, `lem: SLUG inbox`, to that task's newest session."""
+    terminal = with_caller()
+    here = here_of(tmp_path / "shop", terminal)
+    checkout = here.where.checkout
+    fake = FakePlannotator(session=world.SESSION)
+    for slug in (EXPORT, OTHER):
+        world.inbox_task(checkout, slug)
+        line_put(checkout, slug, fake)
+    first = opening.open_session(here, EXPORT, "new", None, MOMENT).session
+    opening.open_session(here, OTHER, "new", None, MOMENT)
+    newest = opening.open_session(here, EXPORT, "owner", first, LATER).session
+    receipt = world.ask_of(checkout, EXPORT).receipt
+    assert receipt is not None
+    fake.owner_reply(receipt.thread_id, "B")
+    live = {EXPORT: LIVE, OTHER: ELSEWHERE}
+    server_look(here, fake, live)
+    server_look(here, fake, live)
+    assert terminal.told == [(newest, f"lem: {EXPORT} inbox")]
+
+
+def opened_with_claude(here: Here, slug: str, claude: str, replacing: str) -> str:
+    """A new session of the task beside `replacing`, at LATER, and the hook's record of its
+    Claude Code id `claude`: the session's id."""
+    made_now = opening.open_session(here, slug, "owner", replacing, LATER)
+    started(here, slug, claude, made_now.session, LATER)
+    return made_now.session
+
+
+def started(here: Here, slug: str, claude: str, pane: str, at: datetime) -> None:
+    """The `session-start` hook's record of the Claude Code session `claude` in `pane`."""
+    line = SessionLine(
+        at=at, source="startup", claude=claude, transcript="t", pane=pane, task=slug
+    )
+    on_record.append(here.folder(slug), line)
+
+
+def reply_to_an_entry(
+    tmp_path: Path, newest_claude: str
+) -> tuple[list[str], list[tuple[str, str]], str]:
+    """C174, the server's own entry: two tasks, each with a live session, and a sent question
+    of the first that went as the Claude Code session `ASKED`; its newest live session's hook
+    record names `newest_claude`, and the thread holds one reply of the owner after the
+    question. Two runs of the delivery: the threads it read, the lines told, and the newest
+    session."""
+    terminal = with_caller()
+    here = here_of(tmp_path / "shop", terminal)
+    for slug in (EXPORT, OTHER):
+        made(here, slug, status="building", lead="builder")
+    first = opening.open_session(here, EXPORT, "new", None, MOMENT).session
+    started(here, EXPORT, ASKED, first, MOMENT)
+    other = opening.open_session(here, OTHER, "new", None, MOMENT).session
+    started(here, OTHER, ELSEWHERE, other, MOMENT)
+    newest = opened_with_claude(here, EXPORT, newest_claude, first)
+    state = here.where.state
+    looks = [
+        Look(record=tasks.read(state, slug), session=LIVING) for slug in (EXPORT, OTHER)
+    ]
+    live = {
+        look.record.task.slug: found
+        for look in looks
+        if (found := claude_of(here, look)) is not None
+    }
+    assert live == {EXPORT: newest_claude, OTHER: ELSEWHERE}
+    wait = Wait(
+        key=f"breaker:{EXPORT}",
+        task=EXPORT,
+        kind="breaker",
+        since=MOMENT,
+        asks=True,
+        session=ASKED,
+    )
+    entry = Entry(wait=wait, key="k", sent=Sent(message_id="msg_1", url="/thread/1"))
+    reads: list[str] = []
+
+    def request(sent: httpx.Request) -> httpx.Response:
+        call = json.loads(sent.content)["params"]
+        assert call["name"] == "read_thread"
+        reads.append(call["arguments"]["message_id"])
+        messages = [
+            {"id": "msg_1", "author": {"kind": "agent"}},
+            {"id": "reply", "author": {"kind": "person"}},
+        ]
+        return answered({"thread": {"messages": messages}})
+
+    look = InboxLook(now=LATER, door=OPEN, waits=(wait,))
+    with server_inbox(here.where.checkout, request) as service:
+        saved = Record(entries=(entry,))
+        for _ in range(2):
+            delivery = Delivery(
+                state=state,
+                now=LATER,
+                service=service,
+                wake=partial(replies.wake, here, LATER),
+                prepare=no_prepare,
+                saved=saved,
+            )
+            saved = delivery.run(look, live)
+            assert saved.problem is None
+    return reads, terminal.told, newest
+
+
+def reply_wakes_the_entrys_task(tmp_path: Path) -> None:
+    """C174, the server's own entry: the newest session is another Claude Code session than the
+    one the question went as, so the reply wakes it, once in two runs."""
+    reads, told, newest = reply_to_an_entry(tmp_path, LIVE)
+    assert told == [(newest, f"lem: {EXPORT} inbox")]
+    assert set(reads) == {"msg_1"}
+
+
+def reply_to_the_asking_session_wakes_nothing(tmp_path: Path) -> None:
+    """C174, the server's own entry: the newest session is the Claude Code session the question
+    went as (its hook record names `ASKED`), which Plannotator brings the reply to; no thread is
+    read and nothing is told."""
+    reads, told, _ = reply_to_an_entry(tmp_path, ASKED)
+    assert (reads, told) == ([], [])
+
+
+def no_session(tmp_path: Path) -> tuple[Here, LookingTerminal, FakePlannotator, str]:
+    """C175's task: an Inbox question of export-notes and the owner's reply to it, with no
+    session of the task: its workspace, its terminal, the fake Inbox and the reply's id."""
+    terminal = with_caller()
+    here = here_of(tmp_path / "shop", terminal)
+    checkout = here.where.checkout
+    fake = FakePlannotator(session=world.SESSION)
+    world.inbox_task(checkout)
+    line_put(checkout, EXPORT, fake)
+    receipt = world.ask_of(checkout).receipt
+    assert receipt is not None
+    reply = fake.owner_reply(receipt.thread_id, "Yes")
+    return here, terminal, fake, reply
+
+
+def ordinary_wake_opens_a_session(tmp_path: Path) -> None:
+    """C175: an ordinary wake (`status`) of a task with no live session opens one."""
+    here, terminal, _, _ = no_session(tmp_path)
+    woken = waking.wake(here, EXPORT, "status", None, LATER)
+    assert (woken.opened, woken.woke) == (True, False)
+    assert [one.name for one in terminal.openings] == [EXPORT]
+
+
+def inbox_wake_opens_none(tmp_path: Path) -> None:
+    """C175: an Inbox wake of the same task opens no session, and leaves the owner's reply
+    unread by Lem for the next session: no session took or was woken for it, and the next
+    session's `lem ask show` lists it."""
+    here, terminal, fake, reply = no_session(tmp_path)
+    woken = waking.wake(here, EXPORT, "inbox", None, LATER)
+    assert (woken.opened, woken.woke, woken.session) == (False, False, None)
+    assert (terminal.openings, terminal.told) == ([], [])
+    ask = world.ask_of(here.where.checkout)
+    assert (ask.woken, ask.handled) == ((), ())
+    shown = show.show(here.where.checkout, EXPORT, fake, None)
+    assert [one.id for one in shown.replies] == [reply]
+
+
+ROWS: tuple[tuple[str, Row], ...] = (
+    ("C173-ask", lost_receipt_of_an_ask),
+    ("C173-entry", lost_receipt_of_an_entry),
+    ("C174-ask", reply_wakes_the_asks_task),
+    ("C174-entry", reply_wakes_the_entrys_task),
+    ("C174-entry-asking-session", reply_to_the_asking_session_wakes_nothing),
+    ("C175-status", ordinary_wake_opens_a_session),
+    ("C175-inbox", inbox_wake_opens_none),
+)
+
+
+@pytest.mark.parametrize(
+    "row", [row for _, row in ROWS], ids=[name for name, _ in ROWS]
+)
+def test_inbox(row: Row, tmp_path: Path) -> None:
+    row(tmp_path)
