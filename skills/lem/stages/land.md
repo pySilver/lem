@@ -419,7 +419,8 @@ turns true, say its `say` once.
    what was expected. When it ends,
    `lem land merge-review SLUG --file "ANSWER" --tip TIP --base BASE --dispatch N`, TIP, BASE and N
    being the `tip`, the `base` and the `dispatch` of that brief, writes the reply down as
-   `merge-review.md`, word for word, and prints the read (`verdict`, `base_call`, `why` and `gap`)
+   `merge-review.md`, word for word but for `## Check your read`, which goes on the owner's
+   explainer page of TIP alone when the read calls him, and prints the read (`verdict`, `base_call`, `why` and `gap`)
    and `next`. The read covers BASE and no later base; a later base keeps it only for a merge that
    is the owner's or for a gap, as the gap's bullet in `stages/land-again.md` and the owner's wait
    in `stages/land-owner.md` say. The answer of a brief of an earlier tip is refused: a new proposal
