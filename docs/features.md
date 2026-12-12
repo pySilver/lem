@@ -17,8 +17,9 @@ request, or say "in parts".
 
 1. The criteria page starts with the proposal, for example "This is large: three parts, each its
    own pull request into one branch."
-2. The page shows one group for each part, in the order of the build. A last group, "The whole
-   feature", holds the criteria that only the joined parts meet, when there are such criteria.
+2. The page shows one group for each part, in the order in which the parts get their turn. A last
+   group, "The whole feature", holds the criteria that only the joined parts meet, when there are
+   such criteria.
 3. Your yes approves the criteria and the parts. Lem starts the parts, and you type no command.
 4. To keep the work as one pull request, write the note "One pull request" with your yes. Lem
    makes one task with no parts, and no lead splits it later. The pull request shows your
@@ -28,20 +29,45 @@ When you ask Lem to stop after the plan, you read one plan of the whole feature.
 starts the parts.
 
 ```markdown
-### save-endpoint: the server saves an item and returns it
+### save-endpoint: the server saves an item (independent)
 
 1. A saved item comes back from the server: item 17 saved by Ania is in her list.
 
-### android-saved-list: the Android app lists the saved items (independent)
+### ios-save-button: the iOS app saves the item it shows (after save-endpoint)
 
-2. The Android app lists her saved items: item 17 is in the list after a refresh.
+2. The iOS app saves the item on its screen: a tap on Save adds item 17 to her list.
+
+### android-saved-list: the Android app lists the saved items (after save-endpoint)
+
+3. The Android app lists her saved items: item 17 is in the list after a refresh.
 
 ### The whole feature
 
-3. An item saved on the server shows on the Android app: item 17 shows there.
+4. An item saved on the iOS app shows on the Android app: item 17 shows on both.
 ```
 
-Each part waits for the part before it. A part with `(independent)` starts at once.
+Lem writes a mark at the end of each heading. The mark tells what the part waits for:
+
+- `(independent)`: the part waits for no part, and starts at the split.
+- `(after save-endpoint)`: the part waits for save-endpoint only, and starts when save-endpoint
+  lands in `feature/<name>`. A part that needs two parts names the two, as
+  `(after save-endpoint, ios-save-button)`, and waits for both.
+
+A part waits only for the parts that its mark names. When several parts are ready, Lem gives them
+their turns in the order of their headings. In the example, save-endpoint starts at the split.
+When it lands, ios-save-button gets its turn first, then android-saved-list. Neither part waits
+for the other.
+
+A mark names only parts whose headings are above its own. Before Lem makes a branch or a task, it
+refuses a mark that names a part below, a part that is not in the feature, or the part itself. The
+refusal gives the heading, the name and the fix. The ask of a part is the words of its heading
+without the mark.
+
+An order that you give in your words, such as "the Android list after the iOS button", becomes a
+mark: `(after ios-save-button)` in the heading of that part.
+
+A heading with no mark is in criteria that you approved before Lem wrote marks. It waits for the
+heading directly above it, and the first heading waits for no part.
 
 ## What Lem does
 
@@ -57,7 +83,7 @@ A feature of three parts has four merges: one for each part into `feature/<name>
 
 When a plan needs more than seven tasks after your yes, the lead splits the task into parts. It
 asks you nothing and changes no word of your criteria. The pull request of the feature lists the
-split and its reason. When two parts cannot hold your criteria, for example one criterion that
+split, the mark of each part and the reason. When two parts cannot hold your criteria, for example one criterion that
 needs eleven tasks, the task stays one pull request, and its first lines tell why.
 
 To add a part, type `/lem new part of <name>:` and what the part does. It is a new task with its
