@@ -132,6 +132,15 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
    (51 functions). Criteria 1 to 5 and 8. The tester's run 2. Files: those folders,
    `record/levels.tsv`. Before any other line of its browser files, it picks the survivor of each
    main screen, as decision 3 says.
+   - `tests/release/test_package.py` (C167) is red on the clean branch by inspection: its
+     `COMMANDS` names `lem.__main__:main` and `lem.hooks.main:main`, and `[project.scripts]` of
+     `pyproject.toml` names `lem.launch:lem` and `lem.launch:hook` (the plan talk, question 4).
+     The tester runs it alone first (`lem fence -- '.venv/bin/python -I -B -m pytest -q
+     tests/release/test_package.py'`). When it is red for that reason, the tester sets `COMMANDS`
+     to the two lines of `[project.scripts]` in a commit of its own, a cheap defect of the suite
+     by the bar of rule 6, runs it green, and only then reads it by the chart; its record line
+     names that commit. A red for another reason is filed as an item, and the case's line is
+     `kept: red on the clean branch, ITEM`, read by no break.
 5. **The shared helpers, the deliberate breaks and the branch's counts.** Criteria 1, 6, 7, 9 and
    11. The tester's run 2. Files: the helper modules that `shared.tsv` names, `tests/fakes/**`,
    `tests/fixtures/**`, a test of `887ac9dae` put back by criterion 7, `breaks.md`, `measures.md`.
@@ -176,6 +185,10 @@ details file in the task directory, which the merge agent reads (`pr_standard.bl
   whole file. A guard never goes as a duplicate.
 - A test that reads a record of the release before stays, whatever it asserts.
 - Each level keeps at least one case.
+- A case is read by a break only when it passes on the clean branch: a failure on clean code
+  proves no break. A suite case red on the clean branch is a defect of the suite, fixed in a
+  commit of its own when the fix is in the test and cheap (rule 6 of the builder's standing
+  rules), else filed as an item with the case kept as task 4's C167 line says.
 - A helper inside the task's folders goes when no kept test and no test of `before.tsv` uses it. A
   module that `shared.tsv` names is task 5's.
 - A comment under `src/` that names a removed test goes into the tester's report with its file and
