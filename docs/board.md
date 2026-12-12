@@ -30,8 +30,11 @@ also records a merge on GitHub while a task runs a new round. After a merge, it 
 worktree and the branch of a task with no ticket that is not in a [feature](features.md). The task
 must also be free of a block and of a question to you. The session of each other task does this
 cleanup. The server does not remove a worktree with
-changes that are not committed, or one in use. The task then waits for you in "Waits for you",
-with the reason and the path of the worktree. The server tries again by itself every few minutes,
+changes that are not committed, or one in use. It also does not remove a
+[probe](settings.md#other-files-of-lem) of the task in which a program runs, or one that git does
+not remove. The task then waits for you in "Waits for you", with the reason and the path of the
+worktree. For a probe, the reason names the probe and what keeps it: each program in it, by its
+process ID and its name, or the words of git. The server tries again by itself every few minutes,
 and the row goes when the cleanup ends. A step of an open pull request, or of a cleanup, can be
 due while the task's session does no work. After 45 minutes, the task waits for you with
 the name of the step. This needs a live session whose work Lem can read. The task gets this row

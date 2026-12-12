@@ -53,8 +53,11 @@ the session. On a Mac that runs main, a merge stops no session
 1. It waits until its agents and its test runs stop.
 2. It commits the work that is complete.
 3. It writes `handoff.md` in the task directory.
-4. It runs `lem session next <task> --update`.
-5. It starts the close of its own session in the background, and stops.
+4. If it made a [probe](settings.md#other-files-of-lem), it runs `lem probe remove <task>`. If
+   the command stops, the agent stops what keeps the probe and runs the command again. If the
+   probe still stays, the agent tells you in one line what keeps it, and stops.
+5. It runs `lem session next <task> --update`.
+6. It starts the close of its own session in the background, and stops.
 
 Lem then opens a new session for the same phase of the task. The new session loads the new
 plugin. It reads the task record and `handoff.md`, and it continues from the step that the
@@ -74,7 +77,8 @@ When that session has the instructions of the release before, it does the same s
 opens a new session for the task. When the task has a newer session, the old session only closes.
 
 `lem session next --update` stops while a step of the landing holds the task, for example a check
-run. It also stops when the new session would load a plugin of a different release than the app.
+run. It also stops while a probe of the task stays. Then the agent runs `lem probe remove <task>`
+itself, and runs step 5 again. It also stops when the new session would load a plugin of a different release than the app.
 Then update the part that is behind, as the message tells you. It also stops while a session on
 your Mac [waits for the plan limit](board.md#the-plan-limit). The old session then stays. When its
 task builds or lands, the server sends it `lem: <task> status` after 45 minutes with no work, and
