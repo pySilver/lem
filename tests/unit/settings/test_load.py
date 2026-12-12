@@ -46,7 +46,7 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert found.settings.seats.brainstorm == "claude/fable:high"
     assert found.settings.seats.experts == (
         "claude/fable:high",
-        "codex/gpt-6.2-astra:high",
+        "codex/gpt-6.3-astra:high",
     )
     assert found.settings.load.start == 40
     assert found.settings.corrections.collect is False

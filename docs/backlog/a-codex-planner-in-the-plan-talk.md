@@ -44,7 +44,7 @@ The work:
 6. One plan talk with a Codex defender on a scratch repository, before the file is committed.
 
 A pair of one family argues less. With Codex on the machine, `/lem init` writes the reviewer
-`codex/gpt-6.2-sol:high`, so a Codex planner is worth having only with a `claude` reviewer.
+`codex/gpt-6.3-astra:high`, so a Codex planner is worth having only with a `claude` reviewer.
 
 Options:
 
