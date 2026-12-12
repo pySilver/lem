@@ -169,9 +169,10 @@ one timed full run times 1.5, a guess; the release level has none.
 
 The loop: the unit level of the files a change touches after each edit; at its end, the levels of
 the folders it touches for a builder of a lead's plan, and for the fast track's builder only the
-case files it changed or added, those of the direct callers of the code it changed and the gates,
+test files it changed or added, those of the direct callers of the code it changed and the gates,
 never a whole folder (on PR 203, the 11 journey cases of a one-line change, not the 252 of the
-folder); `--level landing` once before `main` moves, which the landing's check runs; `--level full` once on `main` before a release ("A release"), one at a time on a machine
+folder); `--level landing` once before `main` moves, which the landing's check runs;
+`--level full` once on `main` before a release ("A release"), one at a time on a machine
 (the entry takes `/tmp/lem-full-run.lock`). Use the counts of the last full run as the baseline.
 The suite is the one the owner's word of 2026-12-08 asked for ("Delete now, write after"): the
 gates, the guard tests that `docs/rulings/history.md` names with the files they need, the model
