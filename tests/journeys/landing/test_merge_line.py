@@ -9,10 +9,13 @@ test's origin. The clock runs two seconds ahead from the second approval on, so 
 approvals never fall in one second of a record's moment, where the slug decides the order.
 """
 
+import os
 from dataclasses import replace
 from datetime import timedelta
+from pathlib import Path
 from typing import TYPE_CHECKING
 
+from fakes.owner_turns import SAID, Session
 from fakes.repo import run_git
 from journeys.test_skeleton import (
     JOURNEY,
@@ -27,8 +30,6 @@ from journeys.test_skeleton import (
 from lem.kernel import clock
 
 if TYPE_CHECKING:
-    from pathlib import Path
-
     import pytest
 
     from journeys.test_skeleton import Envelope
@@ -65,6 +66,22 @@ def merge(capsys: pytest.CaptureFixture[str], task: World, *more: str) -> Envelo
     return lem(capsys, task.checkout, "land", "merge", task.slug, *words)
 
 
+def his_merge(
+    capsys: pytest.CaptureFixture[str], task: World, monkeypatch: pytest.MonkeyPatch
+) -> Envelope:
+    """`merge` on the owner's own word, with its proof: the sentence he typed a second after
+    now in the session of `task`, given as `--typed` (`fakes.owner_turns`), and that session's
+    environment for this call only."""
+    talk = Session(
+        config=Path(os.environ["CLAUDE_CONFIG_DIR"]), cwd=task.checkout, task=task.slug
+    )
+    talk.typed(clock.now() + timedelta(seconds=1), SAID)
+    with monkeypatch.context() as scoped:
+        for name, value in talk.environ().items():
+            scoped.setenv(name, value)
+        return merge(capsys, task, "--typed", SAID)
+
+
 def rechecked(capsys: pytest.CaptureFixture[str], task: World, base: str) -> None:
     """The task's round on the moved base, from the step after `start` to its merge on his
     standing approval, and the merge's bookkeeping."""
@@ -98,14 +115,14 @@ def test_two_approved_tasks_on_a_moved_base_merge_one_at_a_time_in_the_order_of_
     moved = first.repo.outside_commit("main", {"order.md": b"a teammate's base\n"})
     # his word on each, first then second, refused for the moved base and kept as his approval
     for task in (first, second):
-        refused = merge(capsys, task)
+        refused = his_merge(capsys, task, monkeypatch)
         assert refused["refusal"]["code"] == "base", refused
         assert task.record()["landing"]["standing"]["tip"] == tip(task)
         ahead = timedelta(seconds=2)
     assert (due(capsys, first), due(capsys, second)) == ("start", "wait")
     assert lem(capsys, first.checkout, "land", "start", FIRST)["ok"]
     # while the first's run holds the front, his own word on the second merges nothing
-    behind = merge(capsys, second)
+    behind = his_merge(capsys, second, monkeypatch)
     assert behind["refusal"]["code"] == "front", behind
     assert FIRST in behind["refusal"]["why"], behind
     assert second.record()["landing"].get("intent") is None

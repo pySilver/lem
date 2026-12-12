@@ -77,9 +77,7 @@ def acted(shop: Shop, asked: Asked) -> object:
     context = frame.Context(
         ports=ports, workspace=shop.space, record=record, world=world
     )
-    return merge_app.act(
-        context, asked=asked, say=lambda line: None, hear=heard
-    )
+    return merge_app.act(context, asked=asked, say=lambda line: None, hear=heard)
 
 
 def his_word(shop: Shop, checked: str) -> Asked:
