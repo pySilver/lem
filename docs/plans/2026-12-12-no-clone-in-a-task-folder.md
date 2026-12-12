@@ -119,8 +119,17 @@ flowchart TD
      with task 1's refusal, and the cleanup stays due, as for any refusal of the clean; nothing is
      removed after it. The board's server takes the same path (`clean_server.py` calls `act`), so a
      landed task's probe goes with the server's cleanup too.
+   - The code of the probe's refusal joins `KEPT` in `src/lem/app/landing/clean_server.py`, with
+     its comment: a probe that a process holds at the server's cleanup waits for a person, like a
+     worktree in use. So it goes on the record (`Landing.unclean`), and "Waits for you" shows it
+     with the probe, its processes by pid and program, and the fix, at once; without it the
+     refusal is only tried again and reaches the server's log alone, while `conflict.cleaned`
+     wakes no session as long as the cleanup is due (question 6 of the talk). This is a layer over
+     the decision that the cleanup removes the probes, which rests on criterion 4; it is the
+     place the server already gives every cleanup refusal that waits for a person.
    - Files: `src/lem/app/sessions/hand_checks.py`, `src/lem/app/sessions/handing.py`,
-     `src/lem/cli/version_guard.py`, `src/lem/app/landing/clean.py`.
+     `src/lem/cli/version_guard.py`, `src/lem/app/landing/clean.py`,
+     `src/lem/app/landing/clean_server.py`.
 3. **The standing texts** (criterion 6). No code; its proof is a real task. It runs beside task 1:
    the two touch no common file.
    - `skills/lem/prompts/session.md`, beside its paragraph on the task directory: a session or an
