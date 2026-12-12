@@ -9,14 +9,20 @@ Status: planned. Base: `main` at bb79ec641, the merge of pySilver/lem#357.
 Size: full, because the change has five defects in four modules, a proof that #357 left out, and a page of the docs, and three careful topics.
 
 1. A Codex builder's patch that puts spaces or a tab before the name of the file it changes is still refused when that file is in my main checkout, and still goes through when the file is in the task's own worktree.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py` `tests/unit/hooks/reach_world.py`
 2. When either of Lem's two Codex hooks (the one that runs when a session starts, or the one that checks each write) is off or not trusted in Codex's `/hooks`, Lem refuses to open a Codex task session, names the hook that is off and the step in `/hooks` that turns it on, and opens the session once both are on.
    1. In Codex's `/hooks`, the owner turned Lem's PreToolUse hook off, or never trusted it.
    2. `lem session open` for a task whose session seat is Codex refuses, and names the step in `/hooks` that turns the hook on.
    3. With both hooks trusted and on, the same command opens the session.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_codex_harness.py` in `tests/unit/sessions/test_codex_harness.py`
 3. When the merge agent runs on Claude Code, nothing it runs in its shell can change a file in the task's worktree or in the repository's git data, so a command like `git branch -f fix/report-dates HEAD~1` fails and the branch stays on its commit.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/sessions/test_seat_run.py tests/unit/sessions/test_build_roles.py` in `tests/unit/sessions/test_seat_run.py` `tests/unit/sessions/test_build_roles.py` `tests/fakes/repo.py`
 4. On a Mac with Claude Code older than 2.1.98 and a project that uses Claude Code for every job, `lem doctor` says Claude Code is too old and gives the command to update it, with no "missing" message and no hint about Codex; a Mac with no Claude Code at all still gets the hint that it can run every job on Codex.
+   - no test: the words of lem doctor, no topic
 5. When I answer "Yes" in the Inbox to a question from a task that Codex runs, my reply counts as my approval just as it does for Claude Code, and a message from the agent in the same thread never counts as my approval.
+   - no test: caught by test_criterion_9_his_reply_to_the_tasks_ask_in_the_inbox_proves_his_decision in `tests/unit/owner/test_owner_word_decisions_proof.py`, run with `.venv/bin/python -I -B tests --level unit tests/unit/owner/test_owner_word_decisions_proof.py`
 6. The install page says what a Mac needs: the Plannotator plugin of Claude Code and the `StopFailure` hook are needed only where a seat runs on Claude Code, and on a Mac with every seat on Codex `lem doctor` does not fail for them.
+   - no test: the words of the install page and of two harness files, no topic; a harness file's test is a real task (AGENTS.md, "Checks"), and the writer looked at the page on the built site at 375, 390 and 430 px, a tablet's width and a desktop's
 
 ## Tasks
 
