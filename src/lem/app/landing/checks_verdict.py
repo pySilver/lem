@@ -11,7 +11,11 @@ nothing, so that the run after it is the run of `main`. Its check of the criteri
 task's record, and the judgment after the commands takes it by its inputs
 (`checks_judge.criteria_run`): with the same inputs as fresh as it was, with another base,
 setup, serial list or plan by a run of its own. A refusal raised in the preflight, such as
-another check of the task's criteria that holds their lock, means no preflight.
+another check of the task's criteria that holds their lock, means no preflight; but a git of
+its run that failed (`checks_red_run.GitFailed`) has held the task for the owner's step
+(`checks_criteria.red`), and ends the run refused before the first command (the owner's O11a).
+With no preflight, the same failure met by the judgment after the commands ends the run refused,
+as any refusal of the run does, with the task held by the same step.
 """
 
 import contextlib
@@ -24,6 +28,7 @@ from lem.app.landing import (
     checks_git,
     checks_judge,
     checks_output,
+    checks_red_run,
     checks_run,
     checks_tree,
     frame,
@@ -168,13 +173,16 @@ class Judgment(Evidence):
         check of the criteria that did not pass, else None with nothing kept. A refusal raised
         in it (another check holds the criteria's lock, a precondition, criteria changed during
         the gate) leaves the run to its commands and to the judgment after them, which meets it
-        where `main` did; a stop ends the run."""
+        where `main` did; a git of its run that failed, which held the task for the owner's
+        step, and a stop end the run."""
         with contextlib.ExitStack() as leaving:
             leaving.callback(setattr, self, "found", None)
             try:
                 refused = self.criteria(
                     checks_judge.criteria_run(self.context, self.began)
                 )
+            except checks_red_run.GitFailed as failure:
+                return self.refused(failure, failure.why)
             except Refusal:
                 self.early = None
                 return None

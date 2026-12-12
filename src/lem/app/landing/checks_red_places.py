@@ -14,7 +14,7 @@ import shutil
 from contextlib import contextmanager
 from typing import TYPE_CHECKING
 
-from lem.app.landing import checks_git
+from lem.app.landing import checks_git, checks_red_run
 from lem.app.tasks import where
 from lem.kernel import errors, locks
 from lem.model.landing import checks_ended
@@ -95,14 +95,15 @@ def cleaned(
 @contextmanager
 def kept(checkout: Path, found: tuple[Path, Path], slug: str) -> Generator[None]:
     """Remove both worktrees however the run ends. A worktree that stays is said whatever else
-    went wrong: the first failure does not hide it. A stop passes on as a stop."""
+    went wrong: the first failure does not hide it, and keeps its mark (`checks_red_run.remade`).
+    A stop passes on as a stop."""
     stuck: list[str] = []
     try:
         with cleaned(checkout, found, stuck):
             yield
     except errors.Refusal as failure:
         left = JOIN.join(stuck) or REMOVED
-        raise errors.Refusal(CODE, f"{failure.why}; {left}", failure.fix) from None
+        raise checks_red_run.remade(failure, f"{failure.why}; {left}") from None
     if stuck:
         again = f"lem criteria red {slug} runs the check again"
         raise errors.Refusal(CODE, JOIN.join(stuck), again)

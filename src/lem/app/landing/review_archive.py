@@ -1,16 +1,28 @@
-"""Move the previous landing's review files aside before an attempt can start again."""
+"""Move the previous landing's review files aside before an attempt can start again.
 
+A move that fails is the owner's to put right: the start holds the task for his step
+(`model/landing/waits_for.py`), with the task's status kept, and refuses as before; his go on
+clears the hold, and the start over is still pending, so the next start moves the files again.
+"""
+
+from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.landing import review_files
 from lem.kernel.errors import Refusal
+from lem.model.landing import waits_for
 from lem.model.task.ending import START_OVER
 from lem.records.journal.task import StateNoted
 
 if TYPE_CHECKING:
     from pathlib import Path
 
+    from lem.app.landing import frame
     from lem.records.record import Record
+
+CODE = "review-archive"
+# The owner's step for a reviews folder Lem cannot move (criterion 4).
+STEP = "put the reviews folder right, then say go on"
 
 
 def pending(record: Record) -> bool:
@@ -83,19 +95,34 @@ def archive(reviews: Path, slug: str) -> None:
     folder.rename(completed(folder))
 
 
-def before_start(record: Record, folder: Path) -> None:
-    """Finish the archive under the step lock before the start changes the task's status."""
+def before_start(context: frame.Context) -> None:
+    """Finish the archive under the step lock before the start changes the task's status; a
+    move that fails holds the task for the owner's step, then refuses."""
+    record = context.record
     if not pending(record):
         return
     slug = record.task.slug
     try:
-        archive(folder / "reviews", slug)
+        archive(context.folder / "reviews", slug)
     except OSError as error:
-        raise Refusal(
-            "review-archive",
-            f"the previous landing's reviews could not move into their archive: {error}",
-            f"the owner puts the reviews folder right, then runs lem land start {slug} again",
-        ) from error
+        why = (
+            f"the previous landing's reviews could not move into their archive: {error}"
+        )
+        raise held(context, why) from error
+
+
+def held(context: frame.Context, why: str) -> Refusal:
+    """Hold the task for the owner's step on its reviews folder, and give the refusal of the
+    start: its `why`, and the hold's fix, which names his go on; the fix of before for a task
+    that another hold keeps already."""
+    change = partial(waits_for.stepped, why=why, fix=STEP, now=context.world.now)
+    written = context.write(context.record, change)
+    hold = waits_for.step_of(written.task)
+    if hold is None:
+        slug = written.task.slug
+        fix = f"the owner puts the reviews folder right, then runs lem land start {slug} again"
+        return Refusal(CODE, why, fix)
+    return Refusal(CODE, why, hold.fix)
 
 
 def boundary(entry: object) -> bool:

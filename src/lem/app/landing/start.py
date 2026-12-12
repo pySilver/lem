@@ -44,7 +44,7 @@ def act(
                 record, partial(begin.blocked, refusal=started, now=world.now)
             )
         raise start_said.waits(started, record.task.slug, link)
-    review_archive.before_start(record, context.folder)
+    review_archive.before_start(context)
     context.write(record, partial(begin.begun, started=started, world=world))
     return started
 
