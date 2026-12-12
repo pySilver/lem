@@ -231,6 +231,13 @@ logged in `lem decisions list new-test-only-for-a-missed-break`:
     found no break. Not green by the ladder's end rule.
 12. **A change that only deletes lines** (design choice 4, log 7, the gate: cheap): decision 4 as
     it stands, no run on the put-back lines.
+13. **No replay at a feature's end** (design choice 6, log 13, unsettled): task 2 as it stands.
+    No level settled it: the personas chose B on a condition that breaks criterion 4 and
+    direction O4a, and the experts split (Astra B, Fable C), so the level-1 pick, the kept
+    decision, stands by the ladder. Every level after it rejected A, and both experts read it as
+    against direction O6a ("a later part ... never to a pass"). Not green: the owner reads it at
+    the pull request. Fable's C has a gap of its own: the end's own commits and a sync's remerge
+    are no part's review, and can move a part's code too.
 14. **Which texts carry the break's one line** (design choice 7, log 10, the gate: cheap): the
     tester's brief, `small.md` step 3 and `landing-findings.md` step 1, as task 2 stands.
 15. **NAME's file unchanged** (design choice 9, log 8, the gate: cheap): decision 4 as it stands.
