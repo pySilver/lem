@@ -99,10 +99,15 @@ flowchart TD
      change of phase, `--same`, `--update`), with the code `probe`, the names of the probes, and
      the fix `lem probe remove SLUG`. The check sits with the other checks of `hand_on` in
      `src/lem/app/sessions/handing.py`, after `hand_checks.at_work`, in
-     `src/lem/app/sessions/hand_checks.py`; it also holds in `unread_handed`. The refusal comes
-     after the record's move, as every check of `next` does: the session that moved the record is
-     still live, runs the fix, and runs `next` again (`prompts/session.md`, "A change of phase",
-     step 4).
+     `src/lem/app/sessions/hand_checks.py`; it also holds in `unread_handed`. It is the net, not
+     the place of the removal: the removal is step 1 of "A change of phase" (task 3), before the
+     record's move, so a probe that cannot go stops the session while the record still gives its
+     phase (criterion 5.4). The refusal of `next` comes after the move, as every check of `next`
+     does, and catches a session that skipped step 1: that session is still live, runs the fix,
+     and runs `next` again (step 4). A session that dies between the move and `next` leaves its
+     probe to the cleanup of the next bullet: the fresh session of the next phase is not told of
+     it, and `lem land clean` removes it or puts its refusal on the record (question 5 of the
+     talk).
    - The version guard lets `lem probe remove` answer in a session whose plugin is of another
      release (`answers` in `src/lem/cli/version_guard.py`: the head `["probe", "remove"]`), and the
      steps of its refusal (`STEPS`) say, before the run of `lem session next SLUG --update`: "Run
@@ -127,8 +132,9 @@ flowchart TD
      started, each scratch file is gone, and `lem probe remove SLUG` removes the probes; when it
      refuses, the session stops what it names and runs it again, and when the probe still stays,
      it marks itself as waiting (`mark-waiting`) and says in one line what holds it, and its phase
-     does not end. "A change of phase", step 4, names the refusal of `next` with the code `probe`
-     among the refusals whose fix the session runs.
+     does not end. "A change of phase", step 1 ("Wait for your own background work"), gains the
+     probes: they are removed there, before step 2 moves the record. Step 4 names the refusal of
+     `next` with the code `probe` among the refusals whose fix the session runs.
    - `skills/lem/prompts/investigator.md`: its two sentences stay word for word ("Leave no scratch
      file, process or container behind.", and the question's "any scratch you make (a script, a
      copy, a process) is gone before you report"); the copy is a probe of `lem probe add`, removed
@@ -158,8 +164,11 @@ obstacles (`cards.md`) are answered here; the owner's Yes kept the criteria as w
 answer keeps them.
 
 - **Obstacle 1, the refusal after the move and after an update**: `next` refuses in each form, and
-  the version guard lets `lem probe remove` answer. Rests on: criterion 4 needs the refusal; after
-  the record's move the session is still live and can run the fix; after an update, only the old
+  the version guard lets `lem probe remove` answer. The removal itself is step 1 of "A change of
+  phase", before the record's move, and the refusal is the net behind it (question 5 of the talk).
+  Rests on: criterion 4 needs the refusal; criterion 5.4 needs the phase to stay while a probe
+  stays, which only a removal before the move gives; after the record's move a session that skipped
+  step 1 is still live and can run the fix; after an update, only the old
   session knows what its probe holds, and without the guard's exception its probe would come to the
   owner, which criterion 5 forbids.
 - **Obstacle 2, a running server and a forced removal**: a look for processes before the removal,
