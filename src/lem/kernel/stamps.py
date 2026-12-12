@@ -6,7 +6,6 @@ write (`files.write_whole`) writes at a link's target and replaces the file by a
 gives it a new inode, so the stamp of the link itself would not move.
 """
 
-import contextlib
 import hashlib
 from typing import TYPE_CHECKING
 
@@ -22,11 +21,14 @@ type Stamp = tuple[str, int, int, int]
 
 def stamped(path: Path) -> Stamp | None:
     """A file's name, inode, size and change time, through a link. A link whose target is gone
-    or cannot be reached is stamped as the link; a path that is not there stamps as nothing."""
-    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
+    or cannot be reached is stamped as the link; a path that is not there stamps as nothing.
+    The watch stamps every watched file each second, so this reads the file once, with no
+    more work around the read than it needs."""
+    try:
         facts = followed(path)
-        return (str(path), facts.st_ino, facts.st_size, facts.st_mtime_ns)
-    return None
+    except FileNotFoundError, NotADirectoryError:
+        return None
+    return (str(path), facts.st_ino, facts.st_size, facts.st_mtime_ns)
 
 
 def followed(path: Path) -> os.stat_result:

@@ -35,8 +35,10 @@ if TYPE_CHECKING:
 # guess inside the 5 s of its criteria (docs/plans/2026-11-29-board-card-opens-at-once.md).
 REFRESH_SECONDS = 2.0
 
+# The tips a task's branch facts were read at: its own, the base's, and the base's name.
+type At = tuple[str | None, str | None, str]
 # A task's branch facts and the tips they were read at.
-type Facts = tuple[str, branch.Branched]
+type Facts = tuple[At, branch.Branched]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -158,7 +160,7 @@ class Tick:
     ) -> Facts:
         """One task's branch facts at its tip, as kept while its tip and the base's stay."""
         tip = tips.get(record.task.branch or "")
-        key = repr((tip, tips.get(place.base), place.base))
+        key = (tip, tips.get(place.base), place.base)
         kept = known.get(record.task.slug)
         if kept is not None and kept[0] == key:
             return kept
