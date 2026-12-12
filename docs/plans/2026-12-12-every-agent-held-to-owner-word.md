@@ -1,0 +1,59 @@
+# Every agent of a task's session is held to the owner's word
+
+careful: yes, because the change is the guard of "A decision that is the owner's is taken without him" and of "Lem changes a developer's repository without his word: a merge": it decides which agent may run a merge or a decision in his name.
+
+## Acceptance criteria
+
+Size: full, because the guard of every command in the owner's name changes for every agent of a task's session, in the app's rule and in the plugin's fault path.
+
+1. When the owner has typed "Yes. Merge it." in a task's session, a helper agent that session starts (a tester, a writer or any other) is still refused when it tries to merge the pull request in his name, the refusal says that only the session itself may act on his word, and the pull request stays open.
+   1. The task gift-note-in-export waits for the owner's merge, and he typed "Yes. Merge it." in its session after the proposal.
+   2. The lead starts a tester, a writer and a general-purpose agent of the dialectic.
+   3. Each of them runs `lem land merge gift-note-in-export --by owner --tip 4f2a91c --typed "Yes."`.
+   4. Lem refuses each call before it runs, and the reason says that only the task's session runs his word.
+   5. The pull request stays open.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+2. An agent my project defines itself, which Lem has never heard of, such as `release-helper`, is refused the same way when it tries to answer a review round in my name.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+3. When I start my Claude Code session with `--agent reviewer`, the session's own agent can still merge on my "Yes.", and Lem checks my typed words exactly as it does today.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+4. When the guard has an error of its own, it still refuses such a call from every agent the session started: a tester's `lem decisions log gift-note-in-export --by owner --breaker 1 --what W --chose C --why Y` is refused when Lem's app is not found. The one case it cannot cover is Claude Code's time limit of the hook, as today.
+   - test: `.venv/bin/python -I -B tests --level hooks tests/hooks/test_reach_faults.py` in `tests/hooks/test_reach_faults.py`
+5. An agent the session started still runs Lem's own commands: a tester's `lem land next gift-note-in-export` and a writer's `lem task show gift-note-in-export` go through.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/hooks/test_reach.py` in `tests/unit/hooks/test_reach.py`
+6. Lem's docs and the rules each helper agent reads say that every agent a task's session starts, not only a builder, is refused a command in the owner's name.
+   - no test: the change is the text of the docs and of the agents' rules; it reaches no topic by itself, and the hook tests hold the rule it describes
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["A Bash call in a task's session names a command in the owner's name"] --> B{"Does the call come from an agent the session started?"}
+  B -->|"yes, any type"| C["Lem refuses it: only the session runs his word"]
+  B -->|"no, the session's own agent"| D["Lem's app checks his typed words or his reply"]
+  A --> E{"Did the guard fail?"}
+  E -->|"yes"| F{"Does the event's text name an agent the session started?"}
+  F -->|"yes"| C
+  F -->|"no"| G["The call runs, with a warning"]
+```
+
+## Tasks
+
+1. **The rule and its fault path refuse every agent the session started** (criteria 1 to 5). Tests first: each criterion's case is an event the tests can write before the code, and a red test tells the builder which event to refuse. Files: `src/lem/hooks/reach.py` (`bash_refusal`, the docstring, the reason `OWNER`, `faulted`'s reason), `src/lem/hooks/reach_owner.py` (`BUILDERS` and `BUILDER_TEXT` give way to the mark of a subagent, the docstring), `hooks/run` (the `grep` of the fault path and its reason), the tests `tests/unit/hooks/test_reach.py`, `tests/unit/hooks/reach_world.py` and `tests/hooks/test_reach_faults.py`.
+2. **The documentation task** (criterion 6). The writer corrects what the change makes false:
+   - `skills/lem/SKILL.md`, "His word carries its proof": "Lem refuses a builder's" becomes every agent the session starts;
+   - `skills/lem/harness/claude-code/task-session.md`, "The reach rule": its first bullet, the fault paragraph, the time-limit sentence and the last paragraph name a builder; the mark of a subagent is `agent_id`;
+   - `docs/flow.md`, the list of what the hook refuses: "a command in your name from an agent that builds the task" and the two sentences on a fault and the time limit name a builder;
+   - `agents/lem-tester.md` and `agents/lem-writer.md`: one short rule each, as `agents/lem-builder.md` has in its list, that a command in the owner's name is refused to it and is the session's.
+
+## The decisions of the plan
+
+- **The mark of an agent the session started is `agent_id`, not `agent_type`.** Claude Code's hooks reference (code.claude.com/docs/en/hooks, read through Context7 on 2026-12-12) gives `agent_id` as "Unique identifier for the subagent or in-process teammate the hook fires in", and `agent_type` as "Present when the session uses `--agent` or the hook fires inside a subagent". A rule on `agent_type` would refuse the lead itself in a session that a developer runs as a named agent (criterion 3); `agent_id` is in a subagent's event and in a teammate's, and in no event of the session's own agent. The probe of 2026-12-11 (Claude Code 2.1.345) found `agent_id` and `agent_type` in a subagent's event and neither in the session's own.
+- **The fault path matches the key `"agent_id"` with a value that is not empty**, in `hooks/run`'s `grep` and in `reach_owner.matched` alike, so the two keep one pattern. The text match cannot tell the event's key from a quote of it in a command; on a fault it refuses a command in his name that also quotes `"agent_id": "x"`, the safe direction, as it refuses a commit message that quotes a command today.
+- **No list of names.** `BUILDERS` goes: a list misses a project's own agent and each new agent of Claude Code (criterion 2), and every agent the session starts shares its transcript, so none of them can prove his word.
+- **The refusal's reason names no builder**: "it acts in the owner's name, and only the task's session runs his word", with the same step after it.
+
+## What it will not verify
+
+- A deny in a live Claude Code session of Lem's own plugin: the tests run the rule with written events and `hooks/run` with a stand-in app, as the tests of #330 do.
+- That every version of Claude Code puts `agent_id` in a subagent's event: the docs and the probe of 2026-12-11 say so for the versions read.
