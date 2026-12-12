@@ -3,10 +3,10 @@ process before each Bash and edit tool's call (`PreToolUse`, matcher
 `Bash|Edit|Write|MultiEdit|NotebookEdit`).
 
 It holds only a task's session (`LEM_TASK`; `hooks/run` starts no app without it) and every agent
-of it, the lead and its builders alike. Claude Code marks a subagent with the event's `agent_id`,
-never `agent_type`, which `claude --agent NAME` gives the session's own agent too (its hooks
-reference, read 2026-12-12; a probe of 2026-12-11 with Claude Code 2.1.345 found `agent_id` in a
-subagent's event, and none in the session's own). In this order:
+of it, the lead and every agent it starts alike. Claude Code marks a subagent with the event's
+`agent_id`; `agent_type` is no such mark, since `claude --agent NAME` gives it to the session's own
+agent too (its hooks reference, read 2026-12-12; a probe of 2026-12-11 with Claude Code 2.1.345
+found `agent_id` in a subagent's event, and none in the session's own). In this order:
 
 1. A command in the owner's name from an agent the session started, of any type, is refused
    (`reach_owner`): only the session's own agent runs his word.
