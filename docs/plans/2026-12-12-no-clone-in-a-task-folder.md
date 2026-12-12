@@ -248,3 +248,106 @@ answer keeps them.
   a46b792c1) is not run on this machine; the tests use a throwaway repository.
 - Whether the process look finds a server that changed its working folder after its start: such a
   server is not found, git removes the probe, and the server runs on in a deleted folder.
+
+## Plan talk
+
+Who argued the plan:
+
+- the reviewer: Codex, `gpt-6.3-astra` at `high` (its pane's status line), the seat
+  `codex/gpt-6.3-astra:high` from `.lem/settings.toml`; another family than the defender;
+- the defender: Claude Code, Opus 5.5 at `high` (its pane's status line).
+
+Six turns: the reviewer's list, the defender's answers, the reviewer's answers, the defender's
+last answers, the reviewer's last answers, and `nothing further`. The bound of these rules is
+4 × 11 + 2 = 46 turns. The turns are in `talk-turns.md` of the task directory. The reviewer's list
+is numbered 2 to 12: it gave no question 1.
+
+The list, as the reviewer gave it:
+
+2. **`git worktree prune` acts on the whole repository** (task 1, removal). Settled: the removal
+   runs no prune, and `git worktree remove` drops the probe's own entry
+   (`src/lem/adapters/git_cli_worktrees.py`, its docstring). Repaired in 7629f60a1. Settled by the
+   two, not checked by the review.
+3. **A process's command line can hold a token** (task 1, the refusal's words). Settled: the
+   refusal names each process by its pid and its program, never its arguments
+   (`said_of` in `src/lem/board/duties/seams.py`; `SKILL.md`, "No secret goes into a file").
+   Repaired in 157519666. Settled by the two, not checked by the review.
+4. **A fix of the whole task removes another builder's probe** (task 1, obstacle 4). Settled:
+   each fix of a `lem probe` refusal names its probe by `--probe NAME`; the refusal of `next`
+   keeps criterion 4's fix. Repaired in 54196fe92 and 426aa0d0c. Settled by the two, not checked
+   by the review.
+5. **The record moves before the hand-over** (task 2, obstacle 1). Design choice. The plan
+   repaired it in 2a2f23e02 (at the cause: the decision of obstacle 1 now puts the removal in
+   step 1 of "A change of phase", before the move, and the refusal of `next` is the net). The
+   reviewer: `stages/build.md` (line 264) and `stages/start.md` (steps 3 and 4) still move the
+   record first, and `prompts/session.md` says the phase ends when the record gives the next
+   one (`phase_of` gives `land` at `ready` while `next` refuses). The defender: criterion 4 puts
+   the end of a phase at `lem session next`, which refuses while a probe stands, whatever order
+   the stages give. Goes to `stages/plan.md`, step 5.
+6. **The server's cleanup wakes no session for a probe it cannot remove** (task 2, the cleanup).
+   Design choice. The plan repaired it in 58086551c: the probe's refusal joins `KEPT`, so it is the
+   task's row of "Waits for you" (layer over the decision "the cleanup removes the probes", which
+   rests on criterion 4). The reviewer: criterion 5 says "at once in the session", and
+   `stages/land.md`, step 9, leaves the live session asleep until the cleanup succeeds; the session
+   could stop its own server, the server's retry cannot; what the owner sees is the personas'. The
+   defender: step 9 gives each refused server cleanup this route already, a worktree in use too,
+   and criterion 5's case is the session's own removal. Goes to `stages/plan.md`, step 5.
+7. **A probe made after the cleanup's sweep** (task 1, the add). Design choice. The plan repaired
+   it in 1c037c717: `lem probe add` refuses a task that ended, with no lock (layer over the stored
+   result of `clean_done.stored`). The reviewer: a drop during the add's fetch in
+   `bases.on_origin` (a feature part with no worktree) closes the session that made the probe
+   (`stages/correct.md`, "drop"), and the plan names only a merge as the race. The defender: the
+   input is not realistic (an unmeasured estimate), and `lem probe remove` reads no record, so
+   the probe stays removable. Goes to `stages/plan.md`, step 5.
+8. **The guard's exception lets a replaced pane remove the new pane's probe** (task 2, the
+   version guard). Design choice. The defender refuted first (an old pane of the same release runs
+   any command with no GONE check); the reviewer held (the comparison is the old plugin with and
+   without the exception); the plan repaired it in 8d2a2d7a1 (at the cause: the exception holds
+   only while `guarded.seen` gives no `carried_by` and no `done`). The reviewer: `guarded.seen`
+   returns None on an `OSError`, and then the replaced pane passes. Goes to `stages/plan.md`,
+   step 5.
+9. **An old session with an unread record cannot remove a builder's probe** (task 2, the update).
+   Settled: `lem probe remove` reads no record, and step 4 of `STEPS` runs the fix of the code
+   `probe` itself; a builder is the session's subagent, so the `STEPS` sentence on a refused
+   removal names the session (`harness/claude-code.md`, spawn-builder). Repaired in ed484852e.
+   Settled by the two, not checked by the review.
+10. **A project's own builder never reads the probe rule** (task 3, obstacle 4). Design choice.
+    The plan repaired it in 091d7ffbf (at the cause: one line in the brief of `stages/build.md`,
+    step 2). The reviewer: the fast track's brief (`stages/new.md`, "The fast track", step 2, with
+    `prompts/small.md`) and the brief of a builder that repairs a failed check (`stages/land.md`)
+    do not take that brief. The defender gave no refutation. The two positions: the build brief
+    alone, against a line in each of the three briefs. Goes to `stages/plan.md`, step 5.
+11. **`lem uninstall` removes an open task's probe** (task 4). Settled: `removed_trees` keeps a
+    folder whose name up to its first dot is an open task's slug (`src/lem/store/places.py`,
+    `SLUG`, holds no dot). Repaired in ac93dc1dc. Settled by the two, not checked by the review.
+12. **`tests/unit/cli/tree.json` fails after the new noun** (task 1). Settled: the data file is
+    the tester's, in run 2 (`agents/lem-builder.md`, rule 3; `stages/build.md`, step 4). Repaired
+    in 232c35de6. Settled by the two, not checked by the review.
+
+Mechanisms a repair added:
+
+- the refusal of a probe held at the server's cleanup joins `KEPT` (question 6): a layer over the
+  decision "the cleanup removes the probes", cited to criterion 4; the reviewer held it;
+- `lem probe add` refuses a task that ended (question 7): a layer over the stored result of
+  `clean_done.stored`, cited to existing code; the reviewer held it;
+- the guard's exception reads `guarded.seen` first (question 8): at the cause, a change of the
+  decision of obstacle 1; the reviewer held it.
+
+Raised, not argued: none. Refused as unpriced: none; the lock against the cleanup in question 7
+was priced and left out.
+
+What changed in the plan:
+
+- task 1: no prune (2); pid and program only (3); fixes by `--probe NAME` (4); `add` refuses an
+  ended task (7); `src/lem/cli/uninstall/repos.py` keeps an open task's probe (11); `tree.json` is
+  the tester's (12);
+- task 2: the refusal of `next` is the net behind step 1, and a dead pane leaves its probe to the
+  cleanup (5); the code of the probe joins `KEPT` in `clean_server.py` (6); the guard's exception
+  only in the pane that carries the task, `src/lem/__main__.py` added (8); `STEPS` runs the probe's
+  fix, and `lem probe remove` reads no record (9);
+- task 3: the removal is step 1 of "A change of phase" (5); "An update" lists `lem probe remove`
+  (9); one line in the brief of `stages/build.md`, step 2 (10);
+- the decisions of obstacles 1 and 4 (5, 8, 10).
+
+Agreement carries no authority: the review before the pull request reads each settled position as
+a claim.
