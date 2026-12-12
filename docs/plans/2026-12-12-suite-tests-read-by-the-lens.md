@@ -55,7 +55,8 @@ flowchart TD
 The question "Does another kept test fail on each such break" reads every break of a topic that
 the reader can name for the case, not the first one it finds (the plan talk, question 7): a case
 goes as `the same break as TEST` only when each of its breaks makes another kept test fail, and
-its line names each break with the test that catches it. A case that alone catches one of its
+its line names each break with the test that catches it, in the form `removed: the same break as
+TEST (BREAK); TEST (BREAK)` that task 1's check takes (the ladder's gate). A case that alone catches one of its
 breaks stays, with that break in its line. So of the two C077 rows of
 `tests/unit/store/test_store.py`, a stale revision in `src/lem/store/tasks.py::update` fails both,
 and a read moved outside the task lock fails only
@@ -101,7 +102,11 @@ The record is one folder in git beside this plan, `docs/plans/2026-12-12-suite-t
   line has no form of the chart, when a `the same break as TEST` names a test that is neither kept
   in the record nor a test of `before.tsv` still on the branch, when a kept test is not in the
   branch's `tests/`, or when a removed one still is. It reads only the ids of `inventory.tsv` on the
-  branch: a test that a later merge adds to `main` is no concern of the read.
+  branch: a test that a later merge adds to `main` is no concern of the read. Beside the lens's
+  forms it takes two (the ladder's gate on the plan talk's questions 4 and 7):
+  `removed: red on the clean branch, CAUSE`; and, in the place of the lens's one-id `SAME_BREAK`,
+  `removed: the same break as TEST (BREAK)`, with one `; TEST (BREAK)` more for each further break
+  of the case, each TEST checked as the lens's form checks its one id.
 - `shared.tsv`: each module under `tests/` that the suite added or changed and that a test of
   `inventory.tsv` imports, with the names it imports and the files outside the suite that import it
   too.
@@ -157,8 +162,8 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
      tests/release/test_package.py'`). When it is red for that reason, the tester sets `COMMANDS`
      to the two lines of `[project.scripts]` in a commit of its own, a cheap defect of the suite
      by the bar of rule 6, runs it green, and only then reads it by the chart; its record line
-     names that commit. A red for another reason is filed as an item, and the case's line is
-     `kept: red on the clean branch, ITEM`, read by no break.
+     names that commit. A red for another reason takes the rule "A case red on the clean branch"
+     of "What each read task holds to".
 5. **The shared helpers, the deliberate breaks and the branch's counts.** Criteria 1, 6, 7, 9 and
    11. The tester's run 2. Files: the helper modules that `shared.tsv` names, `tests/fakes/**`,
    `tests/fixtures/**`, a test of `887ac9dae` put back by criterion 7, `breaks.md`, `measures.md`.
@@ -222,9 +227,18 @@ details file in the task directory, which the merge agent reads (`pr_standard.bl
 - A test that reads a record of the release before stays, whatever it asserts.
 - Each level keeps at least one case.
 - A case is read by a break only when it passes on the clean branch: a failure on clean code
-  proves no break. A suite case red on the clean branch is a defect of the suite, fixed in a
-  commit of its own when the fix is in the test and cheap (rule 6 of the builder's standing
-  rules), else filed as an item with the case kept as task 4's C167 line says.
+  proves no break. A case red on the clean branch takes the owner's ruling "A check of Lem's
+  repository that fails is never run again in order to pass: its cause is found and fixed, or the
+  case is deleted with the reason written where it was" (`docs/rulings/rulings.md`, "The plan, the
+  build and the tests"; the ladder's gate on the plan talk's question 4):
+  1. A red that names a fault of the machine (a tool missing, such as `uv` for
+     `tests/release/test_package.py::built`) is put right on the machine, and the case runs again;
+     that run is no rerun by the ruling's own limit.
+  2. A red that stays is a defect of the suite: its cause is found and fixed in a commit of its own
+     (task 4's C167 line is one), and the case is then read by the chart like any other.
+  3. A cause the tester does not fix: the case is deleted, with the reason as a comment at its
+     place and in the commit that deletes it, and its record line is `removed: red on the clean
+     branch, CAUSE`, a form that task 1's `check_record.py` takes. No case stays kept while red.
 - A helper inside the task's folders goes when no kept test and no test of `before.tsv` uses it. A
   module that `shared.tsv` names is task 5's.
 - A comment under `src/` that names a removed test goes into the tester's report with its file and
