@@ -1,8 +1,9 @@
-"""The rows of a program on PATH: found or not, with its version and its Homebrew name; cronn
-and whether its status answers; and the Python of Lem's app. The GitHub CLI's row is
-`gh_rows.py`.
+"""The rows of a program on PATH: found or not, with its version and its Homebrew name; revmux
+and whether its release sends its progress bar; cronn and whether its status answers; and the
+Python of Lem's app. The GitHub CLI's row is `gh_rows.py`.
 """
 
+import re
 import sys
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -18,6 +19,8 @@ if TYPE_CHECKING:
 # The oldest Python Lem's app runs on.
 OLDEST = (3, 14)
 CRONN_PORT = "CRONN_PORT="
+# The release in what `revmux --version` prints: `revmux v0.5.0-2496893-20261211T200604`.
+REVMUX_VERSION = re.compile(r"\bv?(\d+)\.(\d+)\.(\d+)")
 
 
 def version_of(look: Look, path: Path, probe: tuple[str, ...]) -> str | None:
@@ -44,6 +47,32 @@ def tool_row(look: Look, tool: tool_words.Tool) -> Row:
         formula=tool.formula,
         cask=tool.cask,
         recipe=tool.recipe,
+    )
+
+
+def revmux_release(said: str | None) -> tuple[int, int, int] | None:
+    """The release `revmux --version` names in `said`, or None when it names none."""
+    found = REVMUX_VERSION.search(said or "")
+    if found is None:
+        return None
+    major, minor, patch = found.groups()
+    return int(major), int(minor), int(patch)
+
+
+def revmux_row(look: Look) -> Row:
+    """revmux, failed when its release is older than the first that sends its progress bar to
+    the task's row; a version line that names no release keeps the row as it is, since the
+    check cannot tell it old."""
+    row = tool_row(look, tool_words.REVMUX)
+    release = revmux_release(row.detail) if row.found else None
+    if release is None or release >= tool_words.REVMUX_OLDEST:
+        return row
+    detail = (
+        f"{row.detail}: older than {tool_words.REVMUX_OLDEST_TEXT}, the first revmux that "
+        "sends its progress bar to the task's row"
+    )
+    return msgspec.structs.replace(
+        row, found=False, detail=detail, without_it=tool_words.REVMUX_TOO_OLD
     )
 
 
