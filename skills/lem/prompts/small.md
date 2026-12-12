@@ -38,13 +38,14 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    rule 2 says; a test on the base that fails on the break makes the line `- no test: caught by
    NAME in `FILE`, run with `COMMAND``, with the patch kept in `TASK_DIR/breaks/`, and no test,
    and with no catch the new test is a commit of its own after the change's, once step 4's whole
-   check passed on it again. The checks run the whole suite one time before the pull
-   request, and that is the proof; you do not run it.
+   check passed on it again. The landing runs the checks the project's settings name, one time
+   before the pull request, and what those leave out, the project's later runs catch: that is
+   the proof, and you do not run it.
 4. **Check what you changed**, after your last edit, and nothing more: the test files you changed
    or added, the test files of the direct callers of the code you changed, and the formatter,
-   linter and type checker the project's `AGENTS.md` names. Run no whole test folder or level,
-   also where the project's `AGENTS.md` asks a change for one: the landing's checks run those
-   before the pull request. Run each test command as `lem fence -- COMMAND`
+   linter and type checker the project's `AGENTS.md` names. Run no whole test folder or level:
+   the project's checks before the pull request, or its later runs, run those, as step 3 says.
+   Run each test command as `lem fence -- COMMAND`
    from the first run: it takes a place of the machine's count of test runs, and Lem's hook
    denies a test command without it. A test that the settings' `checks.serial` lists
    (`lem --repo WORKTREE settings show`), or that belongs to such a suite, two tasks cannot run at
