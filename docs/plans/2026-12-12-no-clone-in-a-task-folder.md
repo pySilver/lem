@@ -90,8 +90,9 @@ flowchart TD
      (`src/lem/adapters/git_cli_worktrees.py`, its docstring), against criterion 3. A probe
      git does not remove (a locked one, an error) is refused with its name and git's words; no
      `shutil.rmtree`, no second `--force`. Every other probe is still tried, and the refusal names
-     each probe that stays, each with its own fix by `--probe NAME`: no fix that a refusal prints
-     names the whole task. The result names each probe removed. No probe at all is no refusal:
+     each probe that stays, each with its own fix by `--probe NAME`: no fix that a refusal of `lem probe` prints
+     names the whole task. (The refusal of `lem session next` keeps the fix of criterion 4, `lem
+     probe remove SLUG`: by step 1 of "A change of phase" no builder of the session runs.) The result names each probe removed. No probe at all is no refusal:
      the result says none stood.
    - Nothing else changes for a probe: `lem criteria red` globs `SLUG.red-*` only
      (`checks_red_places.py`), `Here.worktree` and the board read `.lem/worktrees/SLUG` by its
