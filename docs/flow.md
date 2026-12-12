@@ -34,9 +34,11 @@ a rename, a version bump.
    same three answers in its line. An autonomous task asks nothing: it takes the fast track and
    not careful as decisions of Lem's. The pull request says each answer, and who gave it.
 3. One builder makes the change. It writes a test only when the change can affect a
-   [topic](#careful), or break a compatibility rule that your `AGENTS.md` names. Otherwise, the
-   criterion tells why it has no test. Before its first edit and its report, it finds the other
-   open tasks on the same files, and its report names them.
+   [topic](#careful), or break a compatibility rule that your `AGENTS.md` names, and only when
+   no test on the old code fails without the change, as the tester does on the
+   [standard track](#the-standard-track). Otherwise, the criterion tells why it has no test.
+   Before its first edit and its report, it finds the other open tasks on the same files, and its
+   report names them.
 4. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
 
 When the request does not fit, the builder stops, and the standard track starts.
@@ -76,8 +78,12 @@ When the request does not fit, the builder stops, and the standard track starts.
 2. **Acceptance criteria.** Each is a rule in plain words with one real example. A criterion gets
    a test only when its change can affect a [topic](#careful), or a compatibility rule that your
    `AGENTS.md` names. An example of such a rule: an older release still reads what
-   a new release writes. Each other criterion has the line `- no test:` with its reason, for
-   example `- no test: a layout of the board, no topic`. The review then proves it.
+   a new release writes. Before the tester writes that test after the code, it removes the lines
+   of the change in a temporary copy of the branch, and runs the tests there. When a test that
+   is already on the old code fails, the criterion gets no new test. Its line is then
+   `- no test: caught by NAME`, and Lem keeps the removal as a patch file. Each other criterion
+   has the line `- no test:` with its reason, for example
+   `- no test: a layout of the board, no topic`. The review then proves it.
 3. **The personas read them**, as each person that the change affects. When each criterion
    names only you, the personas do not read them, and Lem asks you nothing about it. Before your page
    of the criteria, the session says so in one line, and you can ask for the read.
@@ -178,7 +184,10 @@ the old code. The reviewer reads what the test printed on the old code and on th
 says if the test ran on the branch, and if it failed on the old code because the change is
 absent. For a criterion with no test, the reviewer reads the change against your topics and your
 compatibility rule, not only the words of the reason. Then it writes the evidence that it read:
-the pictures before and after the change, a run that it made, or the lines of code. The reviewer also finds each place where your tests got less
+the pictures before and after the change, a run that it made, or the lines of code. For the line
+`- no test: caught by NAME`, the reviewer applies the patch file in its own temporary copy of the
+branch and runs NAME. NAME must pass on the branch and fail on the patch.
+The reviewer also finds each place where your tests got less
 strict, in any language, and says if its reason holds. The review is as large as the change: one read on the fast track,
 more reviewers for a larger change. A reviewer marks each finding as a must-fix, a should (worth a fix) or a nit
 (a small point). A builder fixes the must-fix findings. A landing usually allows two review rounds. Then Lem opens
@@ -208,6 +217,8 @@ In the first round, each other finding is a must-fix only when one of these is t
 - a test got less strict, and its reason does not hold;
 - the test of a criterion does not prove its criterion;
 - a criterion has no test, but its change can affect a topic or your compatibility rule;
+- a criterion has the line `- no test: caught by NAME`, but NAME does not fail on the patch. The
+  criterion then gets a new test;
 - a criterion about what a person sees has no test and no pictures, and no `No picture:` line
   tells why;
 - the evidence of a criterion with no test shows that the change does not do what the criterion

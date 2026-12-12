@@ -190,10 +190,14 @@ names the replacement on its line, or `tests/unit/guides/test_rulings.py` fails.
 
 A change gets a test only for a break worth catching: a criterion whose change reaches a topic of
 `flow.topics` in `.lem/settings.toml`, or Lem's compatibility rule, the two-release rule of "Rules
-for a change here" (an older release still reads what a new one writes). Each other criterion says
-`- no test: REASON`; rule 2 of "The rules of a test" in `agents/lem-tester.md` holds the rule. A
-change to a stage file has no test: its test is a real task, so say in the commit which task
-showed the need.
+for a change here" (an older release still reads what a new one writes). Such a criterion gets a
+new test only for a break that no test on the base catches: the agent that writes its test first
+breaks its code in a throwaway copy of the branch. When a test on the base fails there, the
+criterion gets no new test, keeps the break as a patch, and says `- no test: caught by NAME in
+`FILE`, run with `COMMAND``; the review replays that patch, and a NAME that does not fail on it is
+a must-fix. Each other criterion says `- no test: REASON`; rule 2 of "The rules of a test" in
+`agents/lem-tester.md` holds the rule. A change to a stage file has no test: its test is a real
+task, so say in the commit which task showed the need.
 
 To run a clone of Lem in one session, load its folder as the plugin
 (Claude Code 2.1.325, 2026-11-17: the session listed every `lem:` skill and `lem:lem-builder`):
