@@ -1,0 +1,66 @@
+"""The line `lem: SLUG early` that the checks' step of a fast task tells its session before it
+waits at the gate, so that the early read and the draft of the page start while the checks run
+(`model/landing/early.py`).
+
+The line goes to the pane of the newest session that carries the task (`sessions/log.py:carrier`),
+the pane its agent runs in now (`seen.side_of`), through the terminal port itself, as a wake does
+after its look (`sessions/waking.py:sent`), but with no look at agterm's list, no session opened
+and no wake act on record: a wake's why is a closed set that the release before reads. A refusal
+of agterm, or a task with no session on record, ends nothing: it is one line in `lem.log`, the run
+goes on, and that run has no early work, so the review reads the whole change after the checks.
+The log's module is loaded on that path only, as `store/count.py` loads it.
+"""
+
+import importlib
+import os
+import sys
+from typing import TYPE_CHECKING
+
+from lem.app.sessions import log, seen
+from lem.kernel import folders
+from lem.kernel.errors import Refusal
+from lem.model.landing import early
+from lem.ports.faults import Unanswered
+
+if TYPE_CHECKING:
+    from lem.app.landing import frame
+
+
+def told_early(context: frame.Context) -> None:
+    """Tell the session of a fast task the line of its early work; a refusal of agterm, or no
+    session on record, is one line in `lem.log`."""
+    if early.track(context.record) is not None:
+        return
+    slug = context.record.task.slug
+    line = early.line(slug)
+    try:
+        sent(context, line)
+    except (Unanswered, Refusal) as refused:
+        noted(
+            f"lem land checks {slug}: `{line}` reached no session, so this run has no "
+            f"early work: {refused}"
+        )
+
+
+def sent(context: frame.Context, line: str) -> None:
+    """Tell `line` to the pane of the newest session that carries the task; refused when none
+    is on record."""
+    slug = context.record.task.slug
+    newest = log.carrier(log.read(context.folder))
+    if newest is None:
+        raise Refusal(
+            "no-session",
+            f"no session of {slug} is on record",
+            "the review reads the whole change after the checks",
+        )
+    terminal = context.ports.terminal
+    terminal.tell(newest.session, line, seen.side_of(terminal, newest))
+
+
+def noted(said: str) -> None:
+    """One line in `lem.log` of Lem's home folder, else on standard error."""
+    logs = importlib.import_module("lem.kernel.logs")
+    try:
+        logs.noted(folders.home_for_writing(os.environ), said)
+    except OSError, Refusal:
+        sys.stderr.write(f"{said}\n")

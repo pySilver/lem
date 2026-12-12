@@ -25,6 +25,10 @@ EXPLAINER_JOB = "the explainer page"
 # span `builder`, so that a record that holds them keeps the span names the release before reads.
 TESTS_JOB = "the tests"
 DOCS_JOB = "the docs"
+# The two agents of a fast task's early work, which start while its checks run (`lem land early`,
+# `app/landing/early.py`): the early read of the change and the draft of the page.
+EARLY_READ_JOB = "the early read"
+EARLY_PAGE_JOB = "the early page"
 # The jobs of the span `builder`, beside a task of the plan (the span `task`) and the fast
 # track's one builder (the span `small`): the tester's and the writer's runs, and a builder's jobs.
 BUILDER_JOBS = (
@@ -36,6 +40,8 @@ BUILDER_JOBS = (
     "the removal of the task's item",
     GAP_JOB,
     EXPLAINER_JOB,
+    EARLY_READ_JOB,
+    EARLY_PAGE_JOB,
 )
 JOBS = ", ".join(BUILDER_JOBS)
 LEADS = ("builder", "session")

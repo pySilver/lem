@@ -28,9 +28,8 @@ class Waited(Frozen, frozen=True, kw_only=True):
 
 
 def noted(state: Path, slug: str, entry: CheckWait) -> None:
-    """Write one wait into the task's journal."""
-    record = tasks.read(state, slug)
-    tasks.update(state, slug, partial(changes.noted, entry=entry), record.revision)
+    """Write one wait into the task's journal, over the record as it is now (`tasks.applied`)."""
+    tasks.applied(state, slug, partial(changes.noted, entry=entry))
 
 
 def wait_of(

@@ -4,9 +4,11 @@ write").
 `update` holds the record lock over its read, the check of the revision the caller read, the
 pure change, and the write, and over nothing else: an effect never runs under it. A stale
 revision is refused, so that of two writers that read the same record the second learns of the
-first instead of writing over it. A change that gives an ended task another status is refused
-here too, whichever command made it: an ended task stays ended, also for a command that never
-asked the table of statuses (`model/task/table.py`).
+first instead of writing over it. `applied` holds the lock over the read, the change and the
+write, for a writer whose change reads the record it is given: a write of another process since
+that writer's last read is kept beside its own. A change that gives an ended task another status
+is refused here too, whichever command made it: an ended task stays ended, also for a command
+that never asked the table of statuses (`model/task/table.py`).
 """
 
 from collections.abc import Callable
@@ -104,6 +106,19 @@ def update(state: Path, slug: str, change: Change, expect: int) -> Record:
                 "came first",
                 "read the task again, and decide on what it says now",
             )
+        return update_held(folder, record, change)
+
+
+def applied(state: Path, slug: str, change: Change) -> Record:
+    """Apply `change` to the record as it is now, read and written in one hold of the record
+    lock, with the write guards of `update`: for a writer whose change reads the record it is
+    given, so that a write of another process since its last read is kept beside its own and
+    is no `stale` refusal (the checks' step, while the session marks its agents' spans)."""
+    folder = places.task_folder(state, slug)
+    guard.writable(state)
+    with locks.held(folder / LOCK):
+        record = read(state, slug)
+        writable(record, release.running())
         return update_held(folder, record, change)
 
 

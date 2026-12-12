@@ -1,8 +1,10 @@
 """One landing step: under the task's step lock, the record and the world read fresh, the step
 refused unless it is the due one, its effects, and the due step after it (`landing.md` C and G).
 
-A step's act writes its evidence through `store.tasks.update` with the revision it read, never
-across an effect. A task that does not exist is refused before any lock or look.
+A step's act writes its evidence through `store.tasks.update` with the revision it read, or,
+in the checks' step, which the session's span marks meet while it runs, through
+`store.tasks.applied` over the record as it is now; never across an effect. A task that does
+not exist is refused before any lock or look.
 """
 
 from contextlib import contextmanager
