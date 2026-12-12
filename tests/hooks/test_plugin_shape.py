@@ -37,7 +37,7 @@ def test_codex_registers_each_supported_hook_once() -> None:
         ("SessionStart", "startup|resume|clear|compact|fork", "session-start", 5),
         ("SessionStart", "startup|resume", "serve", 5),
         ("UserPromptSubmit", None, "corrections", 10),
-        ("PreToolUse", "^Bash$", "reach", 5),
+        ("PreToolUse", "^(Bash|apply_patch)$", "reach", 5),
     )
     assert set(actual) == {
         (
