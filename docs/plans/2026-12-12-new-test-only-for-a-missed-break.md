@@ -133,6 +133,14 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    no parser and no board view changes: `lem criteria record` takes any reason. Rests on
    `src/lem/records/red.py:35` (a criterion with no test keeps its reason as text) and
    `src/lem/app/landing/pr_criteria.py:150`, which prints the reason as it is.
+   The run of NAME is the owner's pick ("the review applies it and runs NAME", `directions.md`),
+   so the line is no instruction the review takes from the plan: COMMAND only says how. It is
+   written relative to the repository's root, as the command of a `- test:` line, which the check
+   of the criteria runs through a shell from the root of each of its worktrees
+   (`src/lem/app/landing/checks_red_run.py`, `Run.test`), and it names no absolute path. The
+   review runs it from its copy's root; a COMMAND with an absolute path, or one that reaches out
+   of the copy (another worktree's interpreter), shows no catch, so the line does not stand and
+   is the must-fix of criterion 4 (plan talk, question 10).
 2. **The patch**: `TASK_DIR/breaks/criterion-N.patch`, the `git diff` of the break in the copy
    against the tip the tester saw. The review reads it by its criterion's number.
 3. **The copy**: a `git worktree add --detach` of the tip into the task directory, set up by the
