@@ -50,7 +50,6 @@ if TYPE_CHECKING:
 
 GIFT = "gift-note"
 EXPORT = "export-notes"
-RECEIPT = "receipt-pdf"
 # The tasks of the stories of criteria 2, 3 and 6.
 TASK_A = "task-a"
 TASK_B = "task-b"
@@ -104,13 +103,9 @@ class Machine:
     load: float = LOAD
     gates: list[checks_gate.Gate] = field(default_factory=list)
 
-    def settings(self, text: str | None) -> None:
-        """This machine's `machine.toml`, or no file at all."""
-        path = self.home / "machine.toml"
-        if text is None:
-            path.unlink(missing_ok=True)
-        else:
-            path.write_text(text)
+    def settings(self, text: str) -> None:
+        """This machine's `machine.toml`."""
+        (self.home / "machine.toml").write_text(text)
 
     def hold(self, *, test: bool, number: int) -> None:
         """Hold place `number` of one kind, as a run of another process does; its file names
