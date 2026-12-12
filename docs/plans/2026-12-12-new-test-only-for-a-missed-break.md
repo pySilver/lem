@@ -125,7 +125,11 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
    track has no break, and its uncommitted diff stays as step 5 says. The one-line copy of task 1
    goes into step 3 of `small.md`, which names when the break runs (plan talk, question 3).
 4. **The break** deletes the lines the criterion's change adds or changes, and keeps the code
-   loadable. A failure that is no assertion about the criterion's behavior (an import, a name or a
+   loadable: where the deletion would leave a block with no statement (a sole `return`), the
+   break puts the language's empty statement there (`pass`). A change that only deletes lines
+   (a filter taken off) has no line to delete: its break puts the deleted lines back, and since
+   each unchanged test on the base passed with those lines, none can catch it. So such a
+   criterion gets a new test, as today, with no run on the break (plan talk, question 4). A failure that is no assertion about the criterion's behavior (an import, a name or a
    syntax error, a fixture, a setup step) is no catch: rule 1's bar. NAME is a test on the base
    whose lines the branch does not change (Astra's obstacle at `agents/lem-tester.md:93-96`).
    A catch is a test that passes in the copy at the tip before the break and fails after it: the
