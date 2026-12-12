@@ -83,8 +83,17 @@ def test_the_panel_of_a_codex_leads_task_reads_on_its_sessions_family(
     day = datetime.now().astimezone().date()
     panel = lem("--repo", str(repo.checkout), "cast", "run-dir", "one-task")
     assert panel.code == 0
+    first_dir = str(repo.checkout / ".lem/state/panels" / f"{day}-one-task")
     assert panel.result() == {
-        "dir": str(repo.checkout / ".lem/state/panels" / f"{day}-one-task"),
+        "dir": first_dir,
+        "family": "codex",
+        "seat": "codex/gpt-6.2-sol:high",
+    }
+    # A second read of the day, after a criterion changed, names the task by its own slug too.
+    again = lem("--repo", str(repo.checkout), "cast", "run-dir", "one-task")
+    assert again.code == 0
+    assert again.result() == {
+        "dir": f"{first_dir}-2",
         "family": "codex",
         "seat": "codex/gpt-6.2-sol:high",
     }

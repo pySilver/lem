@@ -85,7 +85,8 @@ they are, what they want, what they notice, what they never see.
 
 The panel's files live in one directory, `PANEL_DIR`: the folder `lem cast run-dir SLUG` makes and
 prints in `result.dir`, `panels/<YYYY-MM-DD>-<slug>/` in Lem's state folder (`.lem/state/` of the
-main checkout), which git never shows.
+main checkout), which git never shows, and `<YYYY-MM-DD>-<slug>-2/` and on for a further panel of
+the task that day.
 
 ### 1. Evidence first
 

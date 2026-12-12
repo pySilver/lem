@@ -64,21 +64,25 @@ def occupied(target: Path) -> bool:
 
 
 def run_dir(folder: Path, slug: str) -> str:
-    """Make the dated directory in the main checkout's untracked state."""
+    """Make the dated directory in the main checkout's untracked state: `DAY-SLUG`, and
+    `DAY-SLUG-2`, `DAY-SLUG-3` and on for each further panel of the task that day, so that a
+    second read names the task by its own slug and `family` reads that task's session."""
     state = checkout_of(folder) / STATE
     task_folder(state, slug)
     writable(state)
     day = datetime.now().astimezone().date()
-    target = state / "panels" / f"{day}-{slug}"
-    try:
-        target.mkdir(parents=True)
-    except FileExistsError as error:
-        raise Refusal(
-            "panel-exists",
-            f"the owner's panel folder {target} exists",
-            "add a suffix to the slug",
-        ) from error
-    return str(target)
+    panels = state / "panels"
+    panels.mkdir(parents=True, exist_ok=True)
+    target = panels / f"{day}-{slug}"
+    count = 1
+    while True:
+        try:
+            target.mkdir()
+        except FileExistsError:
+            count += 1
+            target = panels / f"{day}-{slug}-{count}"
+        else:
+            return str(target)
 
 
 def family(folder: Path, slug: str) -> tuple[str, str | None]:
