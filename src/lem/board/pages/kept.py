@@ -10,8 +10,8 @@ for the pull requests a missed look starves (`missed.py`). The rest is read agai
 inputs moved: the records whose `task.json` moved when a stamp moved; the settings when an
 input of their load moved, by the keeper the Inbox look and the merge duty share
 (`settings/views_kept.py`), with this tick's read of the tips; a task's branch facts when its
-tip or the base's tip moved; the terminal's sessions and the merge bases once in
-`REFRESH_SECONDS`.
+tip or its merge base with the base moved, which one `git merge-base` reads when the base's tip
+moved; the terminal's sessions and the merge bases once in `REFRESH_SECONDS`.
 """
 
 from dataclasses import dataclass, field
@@ -37,15 +37,29 @@ REFRESH_SECONDS = 2.0
 
 # The tips a task's branch facts were read at: its own, the base's, and the base's name.
 type At = tuple[str | None, str | None, str]
-# A task's branch facts and the tips they were read at.
-type Facts = tuple[At, branch.Branched]
+
+
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Facts:
+    """A task's branch facts (`found`), the tips they were read at (`at`), and the merge base
+    of its tip with the base (`since`, None when it has none or the tip is not there): the
+    facts are a function of the tip and the merge base alone (`branch.at_base`)."""
+
+    at: At
+    since: str | None
+    found: branch.Branched
+
+    def holds(self, tip: str, since: str | None) -> bool:
+        """Whether these facts were read at the tip `tip` and the merge base `since`."""
+        return self.at[0] == tip and self.since == since
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Kept:
     """One workspace's board: its snapshot, every local branch's tip, each task's branch facts
-    with the tips they were read at, the digest of the watched files with the acts' results,
-    the version, when the live facts were read, and why the branches did not read."""
+    with the tips and the merge base they were read at, the digest of the watched files with
+    the acts' results, the version, when the live facts were read, and why the branches did
+    not read."""
 
     found: snapshot.Snapshot
     tips: Mapping[str, str]
@@ -64,8 +78,16 @@ class Kept:
     def others(self, slug: str | None) -> dict[str, branch.Branched]:
         """The branch facts of every task but `slug`, whose request reads its own tip."""
         return {
-            name: facts for name, (_, facts) in self.branches.items() if name != slug
+            name: facts.found for name, facts in self.branches.items() if name != slug
         }
+
+    def at_tip(self, slug: str, tip: str) -> branch.Branched | None:
+        """The branch facts of the task `slug` as kept, when they were read at the commit
+        `tip`; none otherwise. The kept merge base is the one of the base this board read."""
+        facts = self.branches.get(slug)
+        if facts is None or facts.at[0] != tip:
+            return None
+        return facts.found
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -142,7 +164,7 @@ class Tick:
     def branches(
         self, found: snapshot.Snapshot, tips: Mapping[str, str]
     ) -> dict[str, Facts]:
-        """Each task's branch facts, read again only for a task whose tips moved."""
+        """Each task's branch facts, read again only for a task whose tip or merge base moved."""
         place = place_of(found)
         known = self.before.branches if self.before else {}
         named = (record for record in found.read.readable if record.task.branch)
@@ -160,12 +182,26 @@ class Tick:
     ) -> Facts:
         """One task's branch facts at its tip, as kept while its tip and the base's stay."""
         tip = tips.get(record.task.branch or "")
-        key = (tip, tips.get(place.base), place.base)
+        at = (tip, tips.get(place.base), place.base)
         kept = known.get(record.task.slug)
-        if kept is not None and kept[0] == key:
+        if kept is not None and kept.at == at:
             return kept
-        git, checkout = self.here.ports.git, self.here.where.checkout
-        return key, branch.at_tip(git, checkout, tip, place)
+        return moved(self.here, at, place, kept)
+
+
+def moved(here: Here, at: At, place: world.Place, kept: Facts | None) -> Facts:
+    """A task's branch facts after its tip or the base's moved, read at `at`: none for a tip
+    git did not find; as kept while its tip and its merge base stay, so that a commit on the
+    base reads one `git merge-base` for each task; else read again."""
+    tip = at[0]
+    if tip is None:
+        return Facts(at=at, since=None, found=branch.Branched())
+    git, checkout = here.ports.git, here.where.checkout
+    since = git.merge_base(checkout, place.base, tip)
+    if kept is not None and kept.holds(tip, since):
+        return Facts(at=at, since=since, found=kept.found)
+    found = branch.at_base(git, checkout, tip, since, place)
+    return Facts(at=at, since=since, found=found)
 
 
 def base_of(before: Kept | None) -> str | None:

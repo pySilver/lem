@@ -46,7 +46,16 @@ def at_tip(git: Branches, checkout: Path, tip: str | None, place: Place) -> Bran
     git did not find."""
     if tip is None:
         return Branched()
-    since = git.merge_base(checkout, place.base, tip)
+    return at_base(git, checkout, tip, git.merge_base(checkout, place.base, tip), place)
+
+
+def at_base(
+    git: Branches, checkout: Path, tip: str, since: str | None, place: Place
+) -> Branched:
+    """The branch's facts at the commit `tip`, whose merge base with the base is `since`
+    (None when it has none). Both are commits, which never change, so the facts of one pair
+    in one backlog folder are the facts of every later read of that pair, whatever the
+    base's tip is then."""
     return Branched(
         head=head_of(git, checkout, tip, since),
         filed=filed_of(git, checkout, tip, since, place),
