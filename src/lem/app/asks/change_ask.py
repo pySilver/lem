@@ -8,9 +8,11 @@ one; then one write of the record holds the change and the ask, so a session tha
 both or neither. A change that the criteria as they stand refuse is refused before the file is
 stored. The ask's place has its own rule (`model/asks/place.py`): the task's session when the
 owner typed his help there, else the task's thread in his Inbox (`change_put.py` sends it). An
-ask that is a page carries the explainer the session names, whose line its stored file holds
-under its title (`explained.py`), and it is refused without one before its file is stored
-(`model/asks/explaining.py`): its place is his help's, which no word read in the write moves.
+ask that is a page, the change of a criterion with a chart on record or whose texts draw
+(`model/asks/change_ask.py`), asks his approval: it carries the explainer the session names,
+whose line its stored file holds under its title (`explained.py`), and it is refused without one
+before its file is stored (`model/asks/explaining.py`): its place is his help's, which no word
+read in the write moves.
 """
 
 from functools import partial
@@ -45,10 +47,10 @@ def placed_ask(
     there (`model/asks/explaining.py`)."""
     ask, text = change_ask.drafted(record, asked, clock.now())
     ask = explained.on(ask, named)
-    folder = places.task_folder(state, record.task.slug)
-    found = explained.found(folder, ask.explainer)
+    slug = record.task.slug
+    found = explained.found(places.task_folder(state, slug), ask.explainer)
     where = place.hold_place_of(talk=typed)
-    return explaining.placed_in(ask, record.task.slug, where, found=found), text
+    return explaining.placed_in(ask, slug, where, found=found, approval=True), text
 
 
 def stored_ask(

@@ -1,17 +1,18 @@
-"""The text of the owner's merge page as a person sees it, and whether it holds a decision's line
+"""The text of the owner's merge page as a person sees it, and whether it holds a line Lem gives it
 (`docs/plans/2026-12-09-second-look-opens-with-what-changed.md`, criterion 2 and decision 17).
 
-`lem land explainer --made` keeps no page whose drafts leave out a decision taken for the owner
-(`app/landing/explainer_held.py`). It reads both drafts: the Markdown as it is, and the page as
-a person sees it, the HTML read by the standard library's parser with its tags dropped and its
-entities read. No text counts of a `script`, a `style` or a `textarea` (the Markdown version
-that `model/task/explainer_fold.py` folds into the page lives in a closed `textarea`), nor of an
-element with the `hidden` attribute, which no control of the page shows; text in a closed
-`<details>` fold counts, as he opens it with a click. Each text has its runs of white space made
-one space, and its backticks dropped, since the page shows a name of code in its own font and
-not between backticks, before it is searched for each decision's line, without the list mark
-`- ` that the pull request's Markdown puts before it, and the times it holds that line are
-counted, since two decisions can have one line.
+`lem land explainer --made` keeps no page whose drafts leave out the verdict, a line of its
+reasons, the checks line or a decision taken for the owner (`app/landing/explainer_held.py`). It
+reads both drafts: the Markdown as it is, and the page as a person sees it, the HTML read by the
+standard library's parser with its tags dropped and its entities read. No text counts of a
+`script`, a `style` or a `textarea` (the Markdown version that `model/task/explainer_fold.py`
+folds into the page lives in a closed `textarea`), nor of an element with the `hidden`
+attribute, which no control of the page shows; text in a closed `<details>` fold counts, as he
+opens it with a click. Each text has its runs of white space made one space, and its backticks
+dropped, since the page shows a name of code in its own font and not between backticks, before
+it is searched for each held line, without the list mark `- ` that the pull request's Markdown
+puts before it, and the times it holds that line are counted, since two decisions can have one
+line.
 """
 
 import re

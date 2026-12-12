@@ -1,18 +1,20 @@
 """The explainer page an ask carries (task 2 of
-`docs/plans/2026-12-07-explainer-at-each-approval.md`, criteria 1, 2 and 8).
+`docs/plans/2026-12-07-explainer-at-each-approval.md`, criteria 1, 2 and 8; task 1 of
+`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`, criteria 1, 2, 3 and 13).
 
-A page that reaches the owner, in the task's session or in his Inbox, carries the explainer page
-the task's session made for it and kept with `lem task explainer`: the ask names the page's file
-(`Ask.explainer`), its stored question holds one line under its title with the board's link and
-the page's absolute path, and an ask of the Inbox attaches the page. The check is made in the
-write that decides the ask's place (`placed.py`; for the ask of a change of a criterion, whose
-place his help decides, before its file is stored, `app/asks/change_ask.py`): a page placed in
-the session or the Inbox with no explainer is refused, and so is any ask that names a page whose
-file is not there. A task that runs without the owner puts no ordinary ask, and its
-refusal comes before this check (`place.placed`). A line, one bare yes or no or one question for
-his words, needs no explainer. Lem's question after his No on
-a change carries the explainer of the change's ask, with its line and its attachment
-(`change_follow.py`): it is written in the write of his answer, where no session makes a page.
+An explainer is asked only of an approval: the criteria's ask (`placed.criteria_kept`) and the
+ask of a change of a criterion that is a page (`app/asks/change_ask.py`, checked before its file
+is stored, in the place his help decides) are refused when they name none. A question page, such
+as the interview's, the brainstorm's ways, a choice after an investigation or a question after
+his yes, goes with no explainer, or with the one it names (`placed.placed`); so does Lem's
+question after his No on a change (`change_follow.py`). When the owner asks for one, the session
+makes it, keeps it with `lem task explainer`, and puts the ask again with it.
+
+An ask that names an explainer names the page's file (`Ask.explainer`), its stored question holds
+one line under its title with the board's link and the page's absolute path, and an ask of the
+Inbox attaches the page. Every write refuses an ask that names a page whose file is not there. A
+task that runs without the owner puts no ordinary ask, and its refusal comes before this check
+(`place.placed`). A line, one bare yes or no or one question for his words, needs no explainer.
 
 The link is chosen before that write, from the place the task stands in then (decision 19 of the
 plan): the board's local address for the criteria's page over the session at the Mac, its
@@ -47,12 +49,12 @@ FIX = (
 )
 
 
-def refused(ask: Ask, slug: str, *, found: bool) -> Refusal | None:
-    """The refusal of `ask` of the task `slug` in a place that reaches the owner: a page with no
-    explainer, or an explainer whose file is not in the task's folder (`found` False); None
-    when it may go."""
+def refused(ask: Ask, slug: str, *, found: bool, approval: bool) -> Refusal | None:
+    """The refusal of `ask` of the task `slug` in a place that reaches the owner: a page that
+    asks his approval (`approval`) with no explainer, or an explainer whose file is not in the
+    task's folder (`found` False); None when it may go."""
     name = ask.explainer
-    if name is None and ask.kind == "page":
+    if name is None and approval and ask.kind == "page":
         why = f"the ask {ask.id} of {slug} is a page for the owner, and it names no explainer page"
         return Refusal(CODE, why, FIX.format(slug))
     if name is not None and not found:
@@ -64,9 +66,10 @@ def refused(ask: Ask, slug: str, *, found: bool) -> Refusal | None:
     return None
 
 
-def checked(ask: Ask, slug: str, *, found: bool) -> None:
-    """Refuse `ask` of the task `slug` when it may not reach the owner as it is (`refused`)."""
-    refusal = refused(ask, slug, found=found)
+def checked(ask: Ask, slug: str, *, found: bool, approval: bool) -> None:
+    """Refuse `ask` of the task `slug` when it may not reach the owner as it is (`refused`);
+    `approval` whether it asks his approval, which needs its explainer."""
+    refusal = refused(ask, slug, found=found, approval=approval)
     if refusal is not None:
         raise refusal
 
@@ -79,11 +82,14 @@ def attached(ask: Ask) -> tuple[str, ...]:
     return (explainers.relative(ask.explainer),)
 
 
-def placed_in(ask: Ask, slug: str, where: HoldPlace, *, found: bool) -> Ask:
+def placed_in(
+    ask: Ask, slug: str, where: HoldPlace, *, found: bool, approval: bool
+) -> Ask:
     """`ask` of the task `slug` in `where`, the session or the Inbox, which reach the owner,
     with its explainer attached in the Inbox; refused when it may not reach him as it is
-    (`refused`, `found` whether the file of the explainer it names is there)."""
-    checked(ask, slug, found=found)
+    (`refused`, `found` whether the file of the explainer it names is there, `approval`
+    whether it asks his approval)."""
+    checked(ask, slug, found=found, approval=approval)
     files = attached(ask) if where == place.IN_INBOX else ()
     return replace(ask, place=where, attachments=files)
 

@@ -14,6 +14,7 @@ settings, which the project's file does not say (`Proposal.own_land`); each buil
 at a rebase, with the command that ran; and where its checks ran when that is not origin's base
 now or came after his approval (`model/landing/runs_said.py`)."""
 
+from itertools import filterfalse
 from typing import TYPE_CHECKING
 
 from lem.app.landing import pr_events, pr_feature, pr_rebuilt, pr_sync
@@ -38,15 +39,26 @@ OWN_MERGES = (
 )
 
 
+def ordered(reasons: tuple[str, ...]) -> tuple[str, ...]:
+    """`reasons` in the order the verdict tells them: the owner's choice to merge with the
+    must-fix filed at the stop after review rounds that keep leaving one first
+    (`stop_merged.CHOSE`), each other in its own order. The owner's merge page tells them in
+    the same order (`explainer_given.verdict_lines`)."""
+    return (*filter(chose, reasons), *filterfalse(chose, reasons))
+
+
+def chose(why: str) -> bool:
+    """Whether the reason `why` is the owner's choice to merge with the must-fix filed."""
+    return why.startswith(stop_merged.CHOSE)
+
+
 def verdict(proposal: Proposal) -> Block:
-    """Green, or not green with each reason first; the owner's choice to merge with the
-    must-fix filed at the stop after review rounds that keep leaving one is the first reason
-    (`stop_merged.CHOSE`)."""
+    """Green, or not green with each reason, in the order of `ordered`."""
     reasons = proposal.proposed.reasons
     if not reasons:
         return Block(lines=(GREEN,))
-    ordered = sorted(reasons, key=lambda why: not why.startswith(stop_merged.CHOSE))
-    return Block(lines=("**Not green.**", "", *(f"- {why}" for why in ordered)))
+    shown = (f"- {why}" for why in ordered(reasons))
+    return Block(lines=("**Not green.**", "", *shown))
 
 
 def started(record: Record) -> tuple[Block, ...]:

@@ -11,18 +11,18 @@ option that Lem could take, so nobody words his criterion for him. An ask of the
 with the next `lem ask show`, or with the look of Lem's board server while the task has no live
 session (`kept.unsent`).
 
-A criterion with a picture, a table or a chart makes the question a page, as it made the change's
-ask one, which came with its explainer (`explaining.py`). The question is written in the write of
-his answer, where no session makes a page, so it carries the explainer of the change's ask, the
-line of it under its title and, in the Inbox, the same attachment (`explained`).
+A criterion with a picture, a table or a chart makes the question a page. It is a question page,
+which needs no explainer, so it carries none, no explainer's line and no attachment, also when the
+change's ask came with one (decision 7 of
+`docs/plans/2026-12-12-explainers-for-criteria-and-merge-only.md`); an ask of this kind that a
+release before put on record keeps what it carries.
 """
 
-import re
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-from lem.model.asks import explaining, kind, made, reading
+from lem.model.asks import kind, made, reading
 from lem.model.asks.change_ask import flat
 
 if TYPE_CHECKING:
@@ -34,8 +34,6 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 ADDED = "added"
-# The explainer's line of a stored question (`explaining.line_of`).
-LINE = re.compile(rf"^{re.escape(explaining.PREFIX)} .*$", re.MULTILINE)
 # A question as Lem drafts it: the ask, and its Markdown.
 type Drafted = tuple[Ask, str]
 
@@ -71,13 +69,3 @@ def drafted(record: Record, backed: Backed, now: datetime) -> Drafted:
     number = len(task.asks) + 1
     ask = made.made(task.slug, number, parsed, kind.kind_of(parsed), now)
     return replace(ask, change=backed[0].id), text
-
-
-def explained(follow: Drafted, before: Ask, source: str) -> Drafted:
-    """The question `follow` and its Markdown, with the explainer of the change's ask `before`,
-    whose stored question is `source`, and that explainer's line under its title."""
-    ask, text = follow
-    line = LINE.search(source)
-    if line is not None:
-        text = explaining.under_title(text, line.group())
-    return replace(ask, explainer=before.explainer), text

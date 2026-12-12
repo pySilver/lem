@@ -1,7 +1,7 @@
-"""`lem task explainer`: the explainer page of an approval, placed in the task's folder as
-`explainer/KIND-N.html` with its Markdown version inside (`model/task/explainers.py`), and the
-board's addresses of it (`model/task/explainer_address.py`); and the Markdown version of a page
-of the task read back out of it, for an agent (`--read`).
+"""`lem task explainer`: the explainer page of an approval, or of a page the owner asked one for,
+placed in the task's folder as `explainer/KIND-N.html` with its Markdown version inside
+(`model/task/explainers.py`), and the board's addresses of it (`model/task/explainer_address.py`);
+and the Markdown version of a page of the task read back out of it, for an agent (`--read`).
 
 The page takes the next free number of its kind by a write that takes a free name only
 (`kernel/files.write_new`), so two pages made at once never take one name, and a reader finds the

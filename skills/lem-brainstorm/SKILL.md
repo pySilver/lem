@@ -45,9 +45,9 @@ the talk: go on from where it ends. Then read the code, wider than the request's
 Read until you can say how the relevant parts work today and what a change would touch. Never ask
 him what the project or those two files answer, and never reopen what he decided.
 
-You are read-only. Change no file but your record, and in a task the ask of the ways and its
-explainer in the task directory; run no command that writes but those of that ask and of the
-decision that ends the brainstorm (section 5). He waits for
+You are read-only. Change no file but your record, and in a task the ask of the ways in the task
+directory, and its explainer when he asks for one; run no command that writes but those of that
+ask and of the decision that ends the brainstorm (section 5). He waits for
 your first message, so send it within a few minutes and say what you did not read (no run of this
 skill is measured yet, 2026-12-08).
 
@@ -117,8 +117,9 @@ or three; four is a guess for Lem, 2026-12-08):
 
 The ways go out together and alone. By hand they are one message of their own. In a task they are
 one page, put and shown from your own session with `ask-owner` (its part in the harness file of
-your agent, `harness/` in the `lem` skill's directory, the explainer too), so it goes to the task's
-thread in his Inbox, which shows over your session, where he talks with you:
+your agent, `harness/` in the `lem` skill's directory), with no explainer until he asks for one,
+so it goes to the task's thread in his Inbox, which shows over your session, where he talks with
+you:
 
 - the ways, from the cheapest to the largest, each with its story and its three lines, are the
   ask's own text above its one question block;

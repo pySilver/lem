@@ -13,10 +13,11 @@ When `--decision` is the owner's help on a breaker, the same write records Lem's
 Yes or No on the change: `Before: WAS. After: NOW. Yes or No?`. With `--typed`, his help was typed
 in the task's session, and the ask waits there, with the line `say` gives; else it goes to the
 task's thread in his Inbox, which must run, also while the task runs without him. His Yes
-keeps the change; his No records it back in the write of his answer. When the criterion's text
-holds a picture, a table or a chart, the ask is a page, and `--explainer NAME` names the
-explainer page the session made for it and kept with `lem task explainer`; without one the
-command is refused (`explainer-missing`) and writes nothing.
+keeps the change; his No records it back in the write of his answer. When the approval keeps a
+chart under the criterion, or its text before or after holds a picture, a table or a chart, the
+ask is a page that shows them under its question, and `--explainer NAME` names the explainer page
+the session made for it and kept with `lem task explainer`; without one the command is refused
+(`explainer-missing`) and writes nothing.
 """
 
 import os
@@ -146,8 +147,8 @@ COMMAND = click.Command(
             ["--explainer"],
             help=(
                 "with --decision the owner's help on a breaker: the explainer page that lem "
-                "task explainer kept for his Yes or No, when the criterion's text holds a "
-                "picture, a table or a chart"
+                "task explainer kept for his Yes or No, when the criterion has a chart on "
+                "record or its text holds a picture, a table or a chart"
             ),
         ),
     ],

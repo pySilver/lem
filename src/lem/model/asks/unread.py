@@ -18,7 +18,9 @@ so: answered before, with the answer on record and where it came from, or withdr
 answer; its line names his words also when he picked none, since no option of them is taken, and
 the session runs it as it is. Any other fault (a line of no answer's form, an option the question
 does not have, two picks of a question that takes one, a pick on a question in words) is the
-session's to say.
+session's to say. His words that ask for an explainer of the page are neither an answer nor such a
+fault on a page of questions: its read and the read of an Inbox reply take them first, as a
+request for an explainer (`explain_asked.py`).
 """
 
 from typing import TYPE_CHECKING

@@ -6,11 +6,11 @@ It names the builder with its inputs, none of which needs a pull request (`expla
 the tip (the worktree's HEAD) and the base its checks ran on, the round's review or the line that
 the review gave no usable answer, the criteria, the report, the notes, the owner's last look with
 the `git range-diff` command from it or the line that says why it cannot be shown
-(`explainer_since.py`), the file of the lines Lem gives the page, which it writes then (each
-criterion with what proves it, each decision taken for the owner with `branch.one_lab` as the
-settings give it, and what keeps the request from green, `explainer_given.py`), and the drafts to
-write; or why no page is owed (the page and the picture of that tip are made in this round).
-With the skill not where Claude Code reads it, no builder can make the page: it names the
+(`explainer_since.py`), the file of the lines Lem gives the page, which it writes then (the
+verdict, the checks, each criterion with what proves it, each decision with `branch.one_lab` as
+the settings give it, and what keeps the request from green, `explainer_given.py`), and the
+drafts to write; or why no page is owed (the page and the picture of that tip are made in this
+round). With the skill not where Claude Code reads it, no builder can make the page: it names the
 `--missing` end, which holds the task blocked at once (`explainer_end.py`).
 """
 
