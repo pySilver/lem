@@ -36,7 +36,7 @@ Today the server has five loops (`board/life.py`, `turns_of`), and no period cha
 | The watch of the boards (`board/pages/observations.py`) | 1 s, its live facts every 2 s | the stamps of the watched files and one `git for-each-ref`; every `task.json` again when any stamp moved; every 2 s two `agtermctl tree` calls, the signs of each live session and the merge bases |
 | The Inbox look (`addons/inbox/schedule.py`) | 10 s | two `ioreg` runs, only in a pass where a workspace has a talk whose question could move (`addons/inbox/away_read.py` `Away.presence`, read at its first need), and the signs of the live sessions |
 | The look at its install (`board/handover.py`) | 5 s | a few files |
-| The stream of each open tab (`board/stream.py`) | 0.5 s | the stamps of the open task's files and one `git` for its tip |
+| The stream of each open tab (`board/stream.py`) | 0.5 s | the stamps of the files and folders the open panel reads, and its branch's tip from the tips the watch keeps |
 
 The cost that grows fastest is the signs read. `signs.own_transcripts` calls `harness.transcripts(slug)`, which reads every task's `sessions.jsonl` and the first prompt of every transcript they name, to keep the ones of one task (`adapters/harness_claude.py`). The watch does that for each live session every 2 s, and the guard for each guarded task every 20 s. So its work is tasks times sessions: today 221 files and 1,140 lines for each of 18 sessions; at the load, about 450 files for each of 36 sessions, four times today. `transcripts_by_task` already gives the same answer for every task in one pass.
 
@@ -76,6 +76,12 @@ The hour before was saturated, so each builder from task 4 on measured a 10-minu
 Task 5's first hour, on ebc33712f, read 484.2 s with its 40 timed cases; a settings commit on the local `main` took up to 7.5 s to show, and one large card's panel up to 0.45 s to open (decision 22):
 
 9. **A move of the base, and the panel** (criteria 1, 3, 4). When the base's tip moves, the watch reads one merge base for each task and reads a task's branch facts again only where its tip or its merge base moved, since those facts read nothing else of the base (`kept.py`); an opened task's panel takes the facts the board kept at the tip its stamp read. A move of the base: 564 git calls in 4.5 s before, 40 in 0.37 s after (probe `base_move_probe.py`).
+
+Task 5's second hour, on c522a6c2d, read 374.8 s with its 40 timed cases, and criteria 3 and 4 held (decision 23); the owner chose what an open panel watches (decision 24):
+
+10. **The watch's own cost** (criterion 1). A local `git` read and `agtermctl` start by `posix_spawn`, with no copy of the server's process; a `git` call that writes or reaches a remote starts with every descriptor closed (decision 25); a transcript's subagents folder and the folder `tasks/` are listed again only when their stamps move. Window with no case: 64.1 s before, 46.9 s after in 600 s.
+11. **The open panel watches what it shows** (criteria 1, 3, 4). An open panel stamps the files it reads and the folders whose names it lists, from the one list its draw reads, not every file of the task's folder; its tip comes from the tips the watch keeps; the Artifacts count takes no order. A poll of the largest panel: 43.3 ms before, 2.8 ms after (probe `poll_profile.py`).
+12. **A click draws what it shows** (criterion 4). A click's request draws the panel and the parts its fragment shows, not the board's frame and columns, and reads the owed rows once.
 
 ## Plan talk
 
