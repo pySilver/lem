@@ -47,10 +47,19 @@ flowchart TD
   E -->|"yes"| K4["kept: the one case of level NAME"]
   E -->|"no"| F{"Does a break that harms a topic make it fail?"}
   F -->|"no"| R1["removed: WHAT IT CHECKS, no topic"]
-  F -->|"yes"| G{"Does another kept test fail on that same break, the tests from before the suite too?"}
+  F -->|"yes"| G{"Does another kept test fail on each such break, the tests from before the suite too?"}
   G -->|"yes"| R2["removed: the same break as TEST"]
   G -->|"no"| K5["kept: topic N, WHAT"]
 ```
+
+The question "Does another kept test fail on each such break" reads every break of a topic that
+the reader can name for the case, not the first one it finds (the plan talk, question 7): a case
+goes as `the same break as TEST` only when each of its breaks makes another kept test fail, and
+its line names each break with the test that catches it. A case that alone catches one of its
+breaks stays, with that break in its line. So of the two C077 rows of
+`tests/unit/store/test_store.py`, a stale revision in `src/lem/store/tasks.py::update` fails both,
+and a read moved outside the task lock fails only
+`row_c077_the_read_the_change_and_the_write_hold_the_task_lock`: that row stays for the lock.
 
 A test is kept for a topic when its reader can name one change of the code under `src/` (or of an
 agent's text under `skills/` or `agents/`, or of `.claude-plugin/plugin.json`,
