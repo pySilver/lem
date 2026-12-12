@@ -94,7 +94,7 @@ At step 5, show each group under its heading. The personas read the whole set on
 
 At step 6, the criteria's ask shows each group under its heading, as `criteria.md` has them. Say
 in the conversation before it, by their marks, the parts that start at once and the parts that
-wait, each with the part it waits for, and that his note "One pull request" builds them as one.
+wait, each with the parts it waits for, and that his note "One pull request" builds them as one.
 His yes approves the criteria and the split together:
 
 - **His yes**, on the page or typed here (in his Inbox when the criteria went there): step 7, and then "The split", in the place of

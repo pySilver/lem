@@ -86,7 +86,8 @@ def merged(kept: Mark | None, mark: Mark) -> Mark:
 
 def pair_marks(shown: note.Shown) -> tuple[Mark, ...]:
     """The mark of each changed or added criterion and of each heading the change moved, in
-    the order of their numbers: a criterion both mark keeps its pair's mark."""
+    the order of their numbers: a criterion that both mark keeps its pair's mark, with the
+    heading's line under it too (`merged`)."""
     paired = filter(None, map(mark_of, shown.pairs))
     found = {mark.number: mark for mark in paired}
     for mark in heading_marks(shown):
