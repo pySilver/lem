@@ -10,20 +10,35 @@ Size: full, because the change reaches the polish pass's end, the frozen check, 
    1. Task codex-can-drive-a-task starts its polish pass at 8c47499dc, after main's 5a5637d4d came in with the rebase.
    2. The criterion test in tests/unit/sessions/test_default_seats.py is red at 8c47499dc and red at the tip.
    3. lem land polish --done says that the base broke the test of that criterion, and names no commit of the pass to take out.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_named.py` in `tests/unit/landing/test_base_broke_named.py`, `tests/unit/landing/broke.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base_broken.py::test_criterion_1_a_test_the_base_broke_before_the_pass_is_named_at_done` in `tests/journeys/landing/test_base_broken.py`
 2. A criterion test that is green at the pass's start and red at its end is still the pass's fault, as today: lem land polish --done refuses the pass and says to take out the commit of the pass that broke it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_pass.py` in `tests/unit/landing/test_base_broke_pass.py`, `tests/unit/landing/broke.py`
 3. The landing's repair builder may change a criterion test that Lem named as broken by the base, and the landing goes on with no hand edit of the task's record.
    1. Lem names the test of criterion 2 of codex-can-drive-a-task as broken by the base.
    2. The repair builder changes the fixture to git init in place of mkdir .git.
    3. lem land polish --done does not refuse that change as frozen, and the landing reaches its checks.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_repair.py` in `tests/unit/landing/test_base_broke_repair.py`, `tests/unit/landing/broke.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base_broken.py::test_criterion_3_the_repair_of_the_named_test_passes_done_and_the_checks` in `tests/journeys/landing/test_base_broken.py`
 4. A change of a criterion test that Lem did not name as broken by the base is still refused as frozen, as today: a pass that edits the green test of criterion 1 is refused.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_frozen.py` in `tests/unit/landing/test_base_broke_frozen.py`, `tests/unit/landing/broke.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base_broken.py::test_criterion_4_a_pass_that_edits_a_test_lem_did_not_name_is_frozen` in `tests/journeys/landing/test_base_broken.py`
 5. A repaired criterion test must still prove its criterion: it passes on the branch and fails on the base. A repair after which the test passes on the base too leaves the check red, as any criterion test that does not prove its criterion.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_proof.py` in `tests/unit/landing/test_base_broke_proof.py`, `tests/unit/landing/broke.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base_broken.py::test_criterion_5_a_repair_after_which_the_test_passes_on_the_base_stays_red` in `tests/journeys/landing/test_base_broken.py`
 6. A repair may change a file that is not on the criterion's test line, and the request stays green: a repair that moves the fixture into tests/unit/sessions/conftest.py adds that file to the criterion's test line, and the pull request lists it.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_added.py` in `tests/unit/landing/test_base_broke_added.py`, `tests/unit/landing/broke.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base_broken.py::test_criterion_6_a_repair_that_adds_a_file_to_the_test_line_passes_on_record` in `tests/journeys/landing/test_base_broken.py`
 7. A criterion test that a base move breaks after the polish pass ended takes the same repair.
    1. The polish pass of a task ends with each criterion test green.
    2. During the checks, the base moves, and the rebase brings a commit that breaks the test of criterion 2.
    3. Lem names that test as broken by the base, and the repair builder repairs it as in criterion 3.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_checks.py` in `tests/unit/landing/test_base_broke_checks.py`, `tests/unit/landing/broke.py`
+   - test: `.venv/bin/python -I -B tests --level journeys tests/journeys/landing/test_base_broken.py::test_criterion_7_a_base_that_moves_after_the_pass_is_named_in_the_checks` in `tests/journeys/landing/test_base_broken.py`
 8. The pull request of a task with such a repair is green and lists each repaired criterion test: the criterion, the base commit that broke it, and the test's diff, so that the merge agent reads the repair against its criterion.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_pull.py` in `tests/unit/landing/test_base_broke_pull.py`, `tests/unit/landing/broke.py`
 9. A landing that started on the release before this one goes on with the new release: its record of the polish pass reads, and its next lem land polish --done works by the rules above.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/landing/test_base_broke_release.py` in `tests/unit/landing/test_base_broke_release.py`, `tests/unit/landing/broke.py`, `tests/unit/landing/releases.py`
 
 ## How it works
 
