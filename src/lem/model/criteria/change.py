@@ -4,7 +4,11 @@
 His change is never his yes: his No comes first, typed in the task's session or on the board, and
 the first answer counts. The change keeps the text he answered and asks his yes again under a new
 question, also when it changes only the load part; a No whose note changes no criterion (a
-direction, a question) asks again of the same text. A new text takes back a skip of the
+direction, a question) asks again of the same text. A change that moves only a part's heading
+or its mark is a change too: the owner's order of parts in his words becomes a heading's mark
+`(after SLUG)`, which reaches his yes only as a change
+(`docs/plans/2026-12-12-split-names-what-each-part-needs.md`, criterion 8); `headings` gives
+each heading that moved, for the change's page. A new text takes back a skip of the
 personas' read (`skip.taken_back`), so its read runs unless the session skips it again; a No with
 no new text keeps it. Once the standard track has an approval, a
 criterion changes through its record instead (`lem decisions criterion`).
@@ -24,10 +28,15 @@ if TYPE_CHECKING:
 
     from lem.model.criteria.read import Sheet
     from lem.records.approvals import Size
-    from lem.records.criteria import Change
+    from lem.records.criteria import Change, Pair
+    from lem.records.criterion import Criterion
     from lem.records.task import Task
 
 FIRST = "answered-first"
+# The headings of a text of criteria, each by its key (`key_of`).
+type Headings = dict[str, str]
+# The heading of a criterion under none, as the change's page names it.
+UNHEADED = "no heading"
 TAKE = "take that answer, and say in one line which answer was taken and from where"
 
 
@@ -95,6 +104,50 @@ def no_first(task: Task) -> None:
         raise first(said)
 
 
+def regrouped(before: Sheet, after: Sheet) -> bool:
+    """Whether a criterion of one number is under another heading on the two sides
+    (`Criterion.part`)."""
+    parts = {one.number: one.part for one in before.criteria}
+    moved = (one for one in after.criteria if one.number in parts)
+    return any(parts[one.number] != one.part for one in moved)
+
+
+def same(before: Sheet, after: Sheet, found: tuple[Pair, ...]) -> bool:
+    """Whether the two sides hold the same criteria (no pair `found`), under the same
+    headings, and the same load."""
+    if found or regrouped(before, after):
+        return False
+    return before.load.text == after.load.text
+
+
+def key_of(heading: str) -> str:
+    """What pairs a heading with itself on the two sides of a change: a part's slug, the
+    words before the first colon, else the whole heading."""
+    return heading.split(":", 1)[0].strip()
+
+
+def by_key(criteria: tuple[Criterion, ...]) -> Headings:
+    """Each heading the criteria are under, by its key (`key_of`), in their order."""
+    named = (one.part for one in criteria if one.part is not None)
+    return {key_of(heading): heading for heading in named}
+
+
+def pair_of(olds: Headings, news: Headings, key: str) -> tuple[str, str]:
+    """The heading of `key` before and after a change, `UNHEADED` on a side that lacks it."""
+    return olds.get(key, UNHEADED), news.get(key, UNHEADED)
+
+
+def headings(
+    before: tuple[Criterion, ...], after: tuple[Criterion, ...]
+) -> tuple[tuple[str, str], ...]:
+    """Each heading a change moved, before and after, in the order of the headings after it:
+    a heading of one part whose words or mark changed, a heading only the text after has (none
+    before it), and one only the text before has (none after it)."""
+    olds, news = by_key(before), by_key(after)
+    pairs_of = (pair_of(olds, news, key) for key in news | olds)
+    return tuple(pair for pair in pairs_of if pair[0] != pair[1])
+
+
 def changed(
     task: Task, *, sides: tuple[Sheet, Sheet], change: Change, shown: str
 ) -> Task:
@@ -120,10 +173,11 @@ def changed(
             "in his words",
         )
     found = pairs.pairs(before.criteria, after.criteria)
-    if not found and before.load.text == after.load.text:
+    if same(before, after, found):
         raise Refusal(
             "unchanged",
-            "the file has the same criteria and load as the ones the owner answered",
+            "the file has the same criteria, under the same headings, and load as the ones "
+            "the owner answered",
             "write each criterion his note changes in your words, with a concrete example; "
             f"a note that changes no criterion asks again: lem criteria change {task.slug} "
             "--unchanged",
