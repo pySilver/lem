@@ -325,9 +325,10 @@ stopped task's row, opened a fresh session beside this one after it stopped, and
 with here after that ran to its end beside the fresh session; now this session closes, or, opened
 because `here`, lets the task go and stays his.
 
-Never act on the line. Read the files (`lem task show SLUG`, `lem waiting --task SLUG`) and act
-on what they say: a task that `landed` takes step 9 of `SKILL_DIR/stages/land.md`, whose cleanup
-the board's server may have run already, worktree and branch (`lem land next SLUG` says `done`):
+Never act on the line. Read the files (`lem task show SLUG`, `lem waiting --task SLUG`; for a
+`refused` wake in a landing, the one call below) and act on what they say: a task that `landed`
+takes step 9 of `SKILL_DIR/stages/land.md`, whose cleanup the board's server may have run
+already, worktree and branch (`lem land next SLUG` says `done`):
 `cd` to the main checkout first, and take only this session's own part; a task the wake finds
 `dropped` (its pull request was closed on GitHub, and `lem land merged SLUG` wrote the drop) or
 `answered` takes, in this order:
@@ -344,19 +345,32 @@ the board's server may have run already, worktree and branch (`lem land next SLU
 4. one line to the owner that says the task ended, names each item `lem land clean` listed, as
    its `say` gives them, and, for a ticket, says where the ticket stays, then "The end".
 
-A pull request that `conflict` marks takes `SKILL_DIR/stages/conflict.md`; a merge that `refused`
-marks (`merge_refused` in `lem waiting --task SLUG`) takes the refusals of its step 8: the merge
-agent's merge that GitHub or Lem's rules refused, or the owner's that Lem refused because the base
-moved (`kind: base`), after which the task rebases and runs the checks while his approval stands,
-at the front of the merge line (`SKILL_DIR/stages/land-owner.md`, step 8). On a `refused` wake with
-no refusal on record, run `lem land next SLUG` and take the step it names as steps 7 and 8 of
-`SKILL_DIR/stages/land.md` say for that step. If it says the approval stands and the checks need a
-new base, take the landing from `start`; if it names `merge-review`, the base moved since the merge
-agent's read, and you start its read of the base as it is now (step 7); if it names
-`lem land merge SLUG --by merger`, a read of that base is on record already and the merge is the
-board's server's: run no merge, say in one line that the server merges it, and wait for the
-wake-up; if it names a wait behind the task at the front, wait for the next wake. A red run takes
-the repair builder of `SKILL_DIR/stages/land-repair.md`. A `queued` task whose wait ended goes on
+A pull request that `conflict` marks takes `SKILL_DIR/stages/conflict.md`. A `refused` wake of a
+task in its landing is read with one call, `lem land next SLUG --record`, in place of
+`lem task show SLUG` and `lem waiting --task SLUG`: it reads the task's record alone, with no fetch.
+The server sends that wake only for a step of yours that can run, but the wake may reach you after
+the step started (in one landing, the recheck started 23 seconds after the server sent its wake and
+about 44 seconds before the session read it: a review of Lem's own task sessions, 2026-12-12).
+When its `job` names work in progress (a builder, any step that holds the task's step lock, a merge
+agent), say no line to the owner and end your turn: that work's end, or the server, wakes you
+again. When it names none, take the due step it names; when it says that the base moved since the
+base its step was read on, run `lem land next SLUG`, which names the step on the base as it is
+now, and take that one. A red end of the checks that holds the
+task, with no job, is no work in progress but a step of yours: its repair, by the repair builder of
+`SKILL_DIR/stages/land-repair.md`. A merge refused on record (`merge_refused` in
+`lem waiting --task SLUG`, read only then) takes the refusals of step 8 of
+`SKILL_DIR/stages/land.md`: the merge agent's merge that GitHub or Lem's rules refused, or the
+owner's that Lem refused because the base moved (`kind: base`), after which the task rebases and
+runs the checks while his approval stands, at the front of the merge line
+(`SKILL_DIR/stages/land-owner.md`, step 8). With no refusal on record, take the step it names as
+steps 7 and 8 of `SKILL_DIR/stages/land.md` say for that step. If it says the approval stands and
+the checks need a new base, take the landing from `start`; if it names `merge-review`, the base
+moved since the merge agent's read, and you start its read of the base as it is now (step 7); if
+it names `lem land merge SLUG --by merger`, a read of that base is on record already and the merge
+is the board's server's: run no merge, say in one line that the server merges it, and wait for the
+wake-up; if it names a wait behind the task at the front, wait for the next wake.
+
+A `queued` task whose wait ended goes on
 where it stopped, as "A queued task" above says. `owner` follows his word: his "start SLUG now"
 (`SKILL_DIR/stages/start.md`, "His word to build"). An approval of the criteria that counts (step 6
 of `SKILL_DIR/stages/interview.md` says which) goes on as its step 7 ends, to the start of the
@@ -383,6 +397,13 @@ this one, and you wait as before. `early` says that a run of the checks of a tas
 track began: run `lem land early SLUG`, which reads the files itself, and take its `next` as "The
 early work" of step 4 of `SKILL_DIR/stages/land.md` says; its refusal is no failure, and you say
 nothing of it. A line that the files do not bear out changes nothing.
+
+**Where a landing stands.** When the owner asks where a task in its landing stands ("where is
+SLUG?"), run `lem land next SLUG --record` and answer from it alone, in plain words: the task's
+state, whether anything blocks it, what comes next and who takes it (this session, the board's
+server or the owner), and how long ago the server last looked; its `say` is that answer. Run no
+`lem land next SLUG` without the option, which fetches origin, no git and no call to GitHub for it,
+and start no check.
 
 **His No on record.** His No to the criteria of the standard track, typed in a session, is on
 record before a word of the new text (`SKILL_DIR/stages/interview.md`, step 6, its first part).

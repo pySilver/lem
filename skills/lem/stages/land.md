@@ -108,8 +108,11 @@ the owner added the commands (`lem land start SLUG`, step 1); an `open` task's n
 (`lem land start SLUG`, or `--conflicting` by `stages/conflict.md`); and a feature or a part of
 one, whose steps you run one by one, the checks with `run-in-background`, with what the stage of a
 feature adds. The command stops at each of them and names it in its `why`. While the checks run,
-run `lem land checks SLUG --status` at each of your turns, and when its `overdue` turns true, say
-its `say` once.
+wait: the end of the command you started in the background wakes you, and the board's server
+wakes you for a step of yours that can run (`prompts/session.md`, "A wake-up"). Set no timer and
+take no look of your own between the two. When the owner asks where the task stands, answer from
+`lem land next SLUG --record`: during a run, its answer says when the run takes longer than the
+last run that passed.
 
 1. **`start`.** The task's landing starts and its status becomes `landing`, which is written when
    the checks will run and never before a stop. It needs a clean worktree: with changes nobody
@@ -154,7 +157,7 @@ its `say` once.
      repository on the machine; the machine's load decides no start.
      While a serial command waits for the lock, the run lends its place to the next landing,
      and takes the lock and a place back before the line. The board shows each wait in the task's
-     card, and `--status` gives it as `waits`: say nothing of it.
+     card: say nothing of it.
    - In its place and before the suite, the preflight checks each criterion's tests, as the
      second bullet after this one says, only to refuse; its refusal ends the run before the
      suite.
@@ -474,9 +477,10 @@ its `say` once.
      server when none runs. While another task holds the front of the merge line, that merge is
      refused `front` and keeps nothing (`stages/land-owner.md`): it waits for the front. When the
      front's merge moves the base, the read covers the tip on the new base no more, unless the new
-     base has the same tree; once the base is at rest (no task holds the front, and no merge call
-     of any task is open), the server wakes you with `lem: SLUG refused`, once for that base and
-     with no refusal on record. Run `lem land next SLUG`: `merge-review` is this step again on the
+     base has the same tree; once the base is at rest for this task (no other task holds the front,
+     the server runs no merge, and no merge call of another task is open), and no turn of yours
+     runs, the server wakes you with `lem: SLUG refused`, once for that tip and base and with no
+     refusal on record. Run `lem land next SLUG`: `merge-review` is this step again on the
      new base, and a merge it names is the server's, as above.
    - It is a wait, with a why that the owner merges it: read `stages/land-owner.md` now and
      follow it.

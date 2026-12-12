@@ -54,9 +54,11 @@ the task merges or leaves the line; a merge outside Lem moves the base again, an
 more, still at the front. An approved task behind the front starts no run of its own:
 `lem land next SLUG` names a wait with the holder's name. When the holder merges or falls out of the
 front, the next approval holds it at once, and the server wakes that task's session for its run with
-`lem: SLUG refused`, once for each base, also when that session answered the wake of its refusal
-before. A task with no approval of the owner never holds the front, and merges while no task holds
-it.
+`lem: SLUG refused`, also when that session answered the wake of its refusal before. It sends that
+wake once for a tip and a base, and only while no recheck and no gap repair of that tip runs and no
+turn of the session runs: a recheck that runs gets no wake for it, and a second look at the same
+tip and base sends nothing. A task with no approval of the owner never holds the front, and merges
+while no task holds it.
 
 When GitHub shows only an open pull request, the step refuses `intent` and asks the owner to check
 it on GitHub. Only his word after that check sends a new call. For a squash, run
@@ -84,7 +86,9 @@ for his word in his Inbox. Omit `--message` when `branch.history` is `keep`.
   agent's, not a wake-up line. When Lem refuses his merge because the base moved (one you ran on his
   word, or his answer in his Inbox), the refusal is kept as well (`by: owner`, `kind: base`) and his
   merge stands (`standing` of the task's landing): the server wakes you with `lem: SLUG refused`
-  when the task holds the front of the merge line. Take `start`, `base` and `checks` on the new base
+  when the task holds the front of the merge line, once for that tip and base, as "The front of the
+  merge line" says. A wake that reaches you after your recheck started is one read
+  (`prompts/session.md`, "A wake-up"). Take `start`, `base` and `checks` on the new base
   as `lem land next SLUG` names them; while it names a wait behind another task at the front, wait.
   A red run of that recheck keeps a refusal of its tip, which takes the task out of the front at
   once; it leaves the approval on record and takes the repair builder of `stages/land-repair.md`. A
