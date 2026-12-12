@@ -14,11 +14,14 @@ The policy comes from the settings files a hook can see, lowest first, each tabl
 before: `/etc/codex/config.toml`, the user's `config.toml` in `CODEX_HOME` (else `~/.codex`),
 each `.codex/config.toml` from the project's root (the nearest folder at or above the session's
 that holds `.git`) down to the session's folder, and `/etc/codex/managed_config.toml`. A
-project's files are read without Codex's trust check: Codex gates a project's settings and its
-hooks on the same trust, so where the project's settings turn Lem's plugin on, this hook runs
-only where they count. The shell is the user's login shell when it is zsh, bash or sh, else zsh,
-then bash, as Codex picks it on a Mac (bash first elsewhere); `-lc`, or `-c` where
-`allow_login_shell = false`.
+project's file counts only where the owner trusts it, as Codex decides it (`decision_for_dir` in
+`codex-rs/config/src/loader/mod.rs`, rust-v0.176.1, read through ctx7 on 2026-12-12): the
+`projects` table of the other files names the file's folder, else the project's root, else the
+main checkout of its repository, and the first of them it names decides; only `trust_level =
+"trusted"` counts. Lem's plugin is the user's, so its hook runs in any folder, also in a clone
+the owner never trusted, whose settings must start no shell with their variables. The shell is
+the user's login shell when it is zsh, bash or sh, else zsh, then bash, as Codex picks it on a
+Mac (bash first elsewhere); `-lc`, or `-c` where `allow_login_shell = false`.
 
 The PATH is unknown, and the answer None, when a policy holds more than `set`, `inherit = "all"`
 and `ignore_default_excludes` (a filter may drop the PATH), when the settings name a profile or
@@ -87,11 +90,35 @@ def layers(environ: Mapping[str, str], cwd: str) -> list[Table]:
     managed = table(f"{SYSTEM}/managed_config.toml")
     if any(key in found for found in (*outer, managed) for key in UNREAD):
         raise ValueError("the settings name a profile or project markers")
+    projects = merged((*outer, managed)).get("projects", {})
+    return [*outer, *project_layers(cwd, projects, user), managed]
+
+
+def project_layers(cwd: str, projects: object, user: str) -> list[Table]:
+    """The tables of each project file from the project's root down to `cwd` that the owner
+    trusts by `projects`, but the user's own file `user` where a folder holds it."""
     own = os.path.realpath(user)
-    inner = [
-        table(path) for path in project_files(cwd) if os.path.realpath(path) != own
+    root = root_of(cwd) or cwd
+    return [
+        table(path)
+        for folder, path in project_files(cwd, root)
+        if os.path.realpath(path) != own and trusted(projects, folder, root)
     ]
-    return [*outer, *inner, managed]
+
+
+def trusted(projects: object, folder: str, root: str) -> bool:
+    """Whether the owner trusts the project settings in `folder`: the first entry of
+    `projects` that names `folder`, then the project's root `root`, then the main checkout of
+    its repository, each by its real path and then as written, decides; with none, it is not
+    trusted."""
+    if not isinstance(projects, dict):
+        return False
+    places = [folder, root, where.checkout_of(root) or root]
+    keys = [key for place in places for key in (os.path.realpath(place), place)]
+    entries = [projects.get(key) for key in keys]
+    decided = [entry for entry in entries if isinstance(entry, dict)]
+    levels = [entry["trust_level"] for entry in decided if "trust_level" in entry]
+    return bool(levels) and levels[0] == "trusted"
 
 
 def login_flag(settings: Table) -> str:
@@ -118,14 +145,14 @@ def table(path: str) -> Table:
     return tomllib.loads(body.decode())
 
 
-def project_files(cwd: str) -> list[str]:
-    """Each `.codex/config.toml` from the project's root down to `cwd`: the root is the nearest
-    folder at or above `cwd` that holds `.git`, else `cwd` alone."""
-    root = root_of(cwd) or cwd
+def project_files(cwd: str, root: str) -> list[tuple[str, str]]:
+    """Each folder from the project's root `root` down to `cwd`, with its
+    `.codex/config.toml`: the root is the nearest folder at or above `cwd` that holds `.git`,
+    else `cwd` alone."""
     folders = [cwd]
     while folders[-1] not in {root, "/"}:
         folders.append(where.parent(folders[-1]))
-    return [f"{folder}/{PROJECT}" for folder in reversed(folders)]
+    return [(folder, f"{folder}/{PROJECT}") for folder in reversed(folders)]
 
 
 def root_of(cwd: str) -> str | None:
