@@ -6,7 +6,7 @@ files by an AST walk and imports none: a function or method at the top of a modu
 (a class inside a class too), sync or async, whose name starts with `test_`. A base suite whose
 methods run through subclasses in other modules (`tests/contract/suites/git.py` on the base) is
 listed once, by its own class. `inventory.tsv` beside this file is its output on the task's base,
-788fb5050, read from a copy of the base's `tests/` tree: `list FOLDER` reads `FOLDER/tests` in
+21a8bf27f, read from a copy of the base's `tests/` tree: `list FOLDER` reads `FOLDER/tests` in
 the place of the checkout's.
 
 `shared` prints, as tab-separated lines under a header, each file of `tests/` that another
@@ -26,7 +26,7 @@ root of `tests/`) are shared by definition, so `shared` lists no import of them;
 is a folder of no plan task, and shows as `-`.
 
 Run from the checkout's root: `.venv/bin/python -I -B PATH/inventory.py list [FOLDER]` (or
-`shared`). For the base, `git archive 788fb5050 tests | tar -x -C FOLDER` makes the copy.
+`shared`). For the base, `git archive 21a8bf27f tests | tar -x -C FOLDER` makes the copy.
 """
 
 import ast

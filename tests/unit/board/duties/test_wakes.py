@@ -1,10 +1,9 @@
-"""The wakes the board server owes a task's session for a conflict and for the end of its
-landing, on the fake terminal."""
+"""The wakes the board server owes a task's session for a conflict, for the end of its landing,
+and once after a newer Lem lifted its hold of a release, on the fake terminal."""
 
 from datetime import timedelta
 from typing import TYPE_CHECKING
 
-import pytest
 from msgspec.structs import replace
 
 from fakes.records import MOMENT
@@ -22,6 +21,8 @@ from unit.sessions.world import SLUG, here_of, made
 
 if TYPE_CHECKING:
     from pathlib import Path
+
+    import pytest
 
     from lem.app.sessions.here import Here
 

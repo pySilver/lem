@@ -10,11 +10,11 @@ Size: full, because the cut reads 1,667 test functions in 22 folders and decides
    1. `tests/unit/board/duties/test_wakes.py::test_an_end_wake_uses_the_order_of_the_end_and_session_open` guards no topic.
    2. Its line says "removed: a wake order of the board, no topic".
    3. `tests/release/test_version.py::test_the_marketplace_clones_the_release_tag_over_https` has the line "kept: topic 12, the plugin does not load".
-   - no test: the cut adds no test; `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/check_record.py` reads each of the 1,892 functions of `inventory.tsv`, the list of the base 788fb5050, in one line of `record/*.tsv`, in a form of this criterion, checks each kept test on the branch and each removed one gone, and names each test of the branch that `inventory.tsv` does not hold: "the record holds 1892 tests: 647 kept, 1245 removed". Cases 1 and 2 are the line of `test_an_end_wake_uses_the_order_of_the_end_and_session_open` in `record/unit-board-guides.tsv`; case 3 is the line of `test_the_marketplace_clones_the_release_tag_over_https` in `record/levels.tsv`
+   - no test: the cut adds no test; `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/check_record.py` reads each of the 1,897 functions of `inventory.tsv`, the list of the base 21a8bf27f, in one line of `record/*.tsv`, in a form of this criterion, checks each kept test on the branch and each removed one gone, and names each test of the branch that `inventory.tsv` does not hold: "the record holds 1897 tests: 651 kept, 1246 removed". Cases 1 and 2 are the line of `test_an_end_wake_uses_the_order_of_the_end_and_session_open` in `record/unit-board-guides.tsv`; case 3 is the line of `test_the_marketplace_clones_the_release_tag_over_https` in `record/levels.tsv`
 2. A guard that `docs/rulings/history.md` names stays, or goes only with its replacement named on its line in the same commit: `tests/unit/settings/test_load.py::test_with_no_file_every_value_is_lems_default` stays, and `tests/unit/guides/test_rulings.py` passes on the branch.
    - no test: a guard that stays is a line of the record; `record/unit-settings-addons.tsv` keeps `test_with_no_file_every_value_is_lems_default` as "kept: guard of history.md", no guard goes, and `tests/unit/guides/test_rulings.py` passes in the unit level on the branch
 3. A test that reads a record of the release before stays, by the two-release rule: a test that reads a `task.json` written in the form of Lem 0.4.27 and finds each old key is kept with the reason "two-release rule".
-   - no test: a test that stays is a line of the record; 74 lines say "kept: two-release rule"; their words name the form of 0.4.27, the release before at 2c698fcc4, of 0.4.28, the release before 0.4.29 at 20d124433, of 0.4.29, the release before 0.4.30 at 1d26d3571, or of 0.4.30, the release of the base 788fb5050: its records with no key of the owner's word, its journal waits and its `machine.toml` with `load.start`
+   - no test: a test that stays is a line of the record; 75 lines say "kept: two-release rule"; their words name the form of 0.4.27, the release before at 2c698fcc4, of 0.4.28, the release before 0.4.29 at 20d124433, of 0.4.29, the release before 0.4.30 at 1d26d3571, or of 0.4.30, the release of the base 21a8bf27f: its records with no key of the owner's word, its journal waits and its `machine.toml` with `load.start`
 4. Each main screen of the board keeps one browser case, whatever the lens says: a second case of the same screen goes by the lens like any other test.
    - no test: the browser level keeps 3 cases, `kept: main screen NAME` in `record/levels.tsv`, for the 7 screens a case of the base reached; the done view, the Checks tab and the Criteria tab had no case on the base, and `breaks.md` names them as not guarded
 5. Each test level keeps at least one case, because a level with no case fails: the release level keeps its 2 tests.
@@ -29,9 +29,9 @@ Size: full, because the cut reads 1,667 test functions in 22 folders and decides
 8. A topic for which no deliberate break makes a remaining test fail is a defect of the cut: the lead puts back a test of that topic before the landing. A topic that had no test before the cut is named in the pull request as not guarded, with no new test.
    - no test: `breaks.md`, its second and third parts: each part no kept test catches, run on the base clean first (decision 14); the one base test that caught a break came back (decision 22), and the rest are named as not guarded
 9. Each removed test carries its lens reason under `## The bar` of the plan, so the review reads why it went; the pull request may be not green for these deletions, by the owner's word of 2026-12-11.
-   - no test: `## The bar` of this plan has a line for each of the 179 files with a removed test and each of the 100 files deleted under `tests/`, 232 lines, which a script compared to the record and to the diff from 788fb5050: 0 missing
+   - no test: `## The bar` of this plan has a line for each of the 179 files with a removed test and each of the 100 files deleted under `tests/`, 232 lines, which a script compared to the record and to the diff from 21a8bf27f: 0 missing
 10. The pull request gives, for the base and the branch, the count of `def test_*` functions, the count of collected cases of each level, and the time of each level, each with the command that gave it, measured the same way on both, at a load below the load gate: the base has 1,667 functions.
-   - no test: `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/measures.md`, the first two bases and the branch, by the same commands: 1,667 functions and 2,602 cases in 551.63 s on the first base 2c698fcc4, 1,813 functions and 2,787 cases in 849.09 s on the base 20d124433, 626 functions and 923 cases in 296.94 s on the branch at 139fd938e; the base it merges onto, 788fb5050, has 1,892 functions, with no run of its levels, and the branch's tip after the rebase onto it and the fixes of review 2 holds 647 (decisions 28 to 33)
+   - no test: `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/measures.md`, the first two bases and the branch, by the same commands: 1,667 functions and 2,602 cases in 551.63 s on the first base 2c698fcc4, 1,813 functions and 2,787 cases in 849.09 s on the base 20d124433, 626 functions and 923 cases in 296.94 s on the branch at 139fd938e; the base it merges onto, 21a8bf27f, has 1,897 functions, with no run of its levels, and the branch's tip after the fixes of review 2 and the rebase onto it holds 651 (decisions 28 to 33, and the rebase onto 21a8bf27f)
 11. The branch adds a backlog item for the later read of `feature/new-suite-from-the-merged-list` by the same lens, to start after the suite's last part lands.
    - no test: the item is a file, `docs/backlog/the-tests-of-the-new-suite-read-by-the-lens-of-a-break-worth-catching.md`, which the branch's diff shows
 12. The landing level, `.venv/bin/python -I -B tests --level landing`, is green on the branch, the gates over `tests/` too: a helper module that only removed tests used goes with them, and one that a kept test imports stays.
@@ -40,7 +40,7 @@ Size: full, because the cut reads 1,667 test functions in 22 folders and decides
 
 ## How it works
 
-Each test function on `main` at 788fb5050, the task's base, gets one line of the record, in this
+Each test function on `main` at 21a8bf27f, the task's base, gets one line of the record, in this
 order of questions.
 The first answer that fits is its line.
 
@@ -75,15 +75,15 @@ The record is one folder in git beside this plan,
 
 - `inventory.py` lists each `def test_*` of a `tests/` folder by an AST walk, as
   `PATH::NAME` or `PATH::CLASS::NAME`, one line each.
-- `inventory.tsv` is its output on the base, 788fb5050, 1,892 lines: the 1,667 functions of
+- `inventory.tsv` is its output on the base, 21a8bf27f, 1,897 lines: the 1,667 functions of
   2c698fcc4, where the cut began; the 152 that 20d124433 added or renamed after it, less the 6
   old names (decision 26 of `lem decisions list`); the 19 that 1d26d3571 added or renamed
   after 20d124433, less the 4 old names (decision 28); the 33 that 297610555 added after
   1d26d3571 (decision 29); the 7 that d213bc014 added after 297610555 (decision 30); the 8
   that 86534c506 added or moved after d213bc014, less the 8 of
   `tests/unit/landing/test_spacing.py`, which it deleted (decision 31); the 5 that
-  2d18132a2 added after 86534c506 (decision 32); and the 19 that 0f438e729 and 788fb5050
-  added after 2d18132a2 (decision 33).
+  2d18132a2 added after 86534c506 (decision 32); the 19 that 0f438e729 and 788fb5050
+  added after 2d18132a2 (decision 33); and the 5 that 21a8bf27f added after 788fb5050.
 - `record/AREA.tsv` holds the lines of one plan task: the test, a tab, and its line
   (`kept: topic 12, the plugin does not load`, `removed: a wake order of the board, no topic`).
 - `check_record.py` fails when a line of `inventory.tsv` has no line or two in `record/`, when a
@@ -588,7 +588,7 @@ the report's lines after task 7 (11).
 - `tests/unit/board/acts/__init__.py`: the package of the folder of the board's acts, which holds no case (`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`)
 - `tests/unit/board/acts/acts.py`: a helper module that no test imported on the base (`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`)
 - `tests/unit/board/acts/conftest.py`: the fixtures of the board's acts, which only the helper acts.py, dead on the base, read (`docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`)
-- `tests/unit/board/duties/test_wakes.py`: 27 of its 30 tests go by the lens; 27 guard no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`
+- `tests/unit/board/duties/test_wakes.py`: 27 of its 31 tests go by the lens; 27 guard no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`
 - `tests/unit/board/pages/test_machine_silent.py`: the whole file: 8 of its 8 tests go by the lens; 8 guard no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`
 - `tests/unit/board/pages/test_queued_count.py`: the whole file: 5 of its 5 tests go by the lens; 5 guard no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`
 - `tests/unit/board/pages/test_queued_row_forms.py`: 1 of its 4 tests go by the lens; 1 guards no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/unit-board-guides.tsv`
@@ -663,7 +663,7 @@ the report's lines after task 7 (11).
 - `tests/unit/cli/test_uninstall_owner_files.py`: 7 of its 14 tests go by the lens; 7 guard no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
 - `tests/unit/criteria/test_persona_votes.py`: 1 of its 2 tests go by the lens; 1 guards no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
 - `tests/unit/kernel/test_whole_write_links.py`: 3 of its 5 tests go by the lens; 3 catch the same break as a kept test; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
-- `tests/unit/landing/test_body_size.py`: 5 of its 6 tests go by the lens; 4 guard no topic, no ruling and no record of the release before, 1 catches the same break as a kept test; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
+- `tests/unit/landing/test_body_size.py`: 6 of its 7 tests go by the lens; 5 guard no topic, no ruling and no record of the release before, 1 catches the same break as a kept test; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
 - `tests/unit/landing/test_explainer_held.py`: the whole file: 1 of its 1 tests go by the lens; 1 guards no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
 - `tests/unit/landing/test_failed_proof_run.py`: 1 of its 4 tests go by the lens; 1 guards no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
 - `tests/unit/landing/test_front_wait.py`: 3 of its 4 tests go by the lens; 3 guard no topic, no ruling and no record of the release before; each test's reason is its line in `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/record/added-on-the-base.tsv`
