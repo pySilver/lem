@@ -68,8 +68,10 @@ flowchart TD
    - `lem probe remove SLUG [--probe NAME]`: each `SLUG.probe-N` of the task, or the one named
      (a name that is no probe of this task is refused). For each probe: first a look, with psutil
      (already a dependency), for processes whose working folder or executable is inside the probe;
-     one or more refuses for that probe, with its name, each process's pid and command line, and
-     the fix "stop each process the way it was started, then run lem probe remove SLUG again";
+     one or more refuses for that probe, with its name, each process's pid and the name of its
+     program (psutil's `name()`), never its arguments: a test server can take a token as an
+     argument, and the refusal's words reach the server's log and the record (`said_of` in
+     `src/lem/board/duties/seams.py`; `SKILL.md`, "No secret goes into a file"); and the fix "stop each process the way it was started, then run lem probe remove SLUG again";
      nothing of that probe is removed. With none, `git worktree remove --force PATH` (one force:
      what is in a probe is scratch by the rule of criterion 6), which removes git's entry of that
      worktree with it. No `git worktree prune`: it acts on every worktree of the repository, and
