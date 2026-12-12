@@ -12,8 +12,10 @@ page stands only when each of these holds, and the first that does not is the ca
 - `files`: git's `diff_stat` of the old tip from the base its checks ran on is that of the tip now
   from the base the checks ran on now, since the page's fold of the files is read from that diff,
   and an exact tree does not show a commit of the change that the base took whole;
-- `review`: no review answered after the page was made, since the newest answered review is a
-  builder's input that the lines do not hold;
+- `review`: no review attempt came after the page was made, answered or silent, since the newest
+  attempt is a builder's input that the lines do not hold: `app/landing/explainer_inputs.owed`
+  gives the builder that attempt's review when it answered, and the line that no review gave a
+  usable answer when it was silent;
 - `no-lines`: Lem kept the lines the old page was made from: the copy `explainer/OLDTIP/lines.md`
   that `lem land explainer --made` writes, trusted only when its first line (`first_line`) names
   the page record's tip and round; for a page of Lem 0.4.31, which keeps no copy, the drafts'
@@ -147,9 +149,9 @@ def same_diff(before: Diff | None, now: Diff | None) -> bool:
 
 
 def reviewed(facts: Facts, page: Page) -> Fresh | None:
-    """`review` when a review answered after the page was made."""
-    answered = (found.at for found in facts.reviews if found.answered)
-    after = any(moment > page.at for moment in answered)
+    """`review` when a review attempt came after the page was made, answered or not, since a
+    builder now gets the newest attempt whatever its answer (`explainer_inputs.owed`)."""
+    after = any(found.at > page.at for found in facts.reviews)
     return Fresh(cause="review") if after else None
 
 
