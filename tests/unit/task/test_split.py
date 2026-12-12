@@ -78,11 +78,9 @@ PLAN = "docs/plans/2026-12-09-board-search.md"
 HIS_BUILD = "his build first"
 
 
-def approved(where: Workspace, text: str) -> None:
-    """The feature's criteria `text`, read by the personas and approved by the owner."""
-    path = where.checkout / "approved.md"
-    path.write_text(text, encoding="utf-8")
-    sheet = sheet_of(text, path.name)
+def personas_read(checkout: Path, slug: str, text: str) -> None:
+    """The personas' read of the criteria `text` of the task `slug`, with nobody confused."""
+    sheet = sheet_of(text, "criteria.md")
     found = reads.Found(
         asked=2,
         answered=2,
@@ -91,7 +89,14 @@ def approved(where: Workspace, text: str) -> None:
         flagged=0,
         digest=digest.of_texts(sheet.size, sheet.criteria),
     )
-    persona.noted(where.checkout, FEATURE, ("done", "lem"), found)
+    persona.noted(checkout, slug, ("done", "lem"), found)
+
+
+def approved(where: Workspace, text: str) -> None:
+    """The feature's criteria `text`, read by the personas and approved by the owner."""
+    path = where.checkout / "approved.md"
+    path.write_text(text, encoding="utf-8")
+    personas_read(where.checkout, FEATURE, text)
     approve.approved(where.checkout, FEATURE, approve.Asked(by="owner", path=path))
 
 
