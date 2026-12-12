@@ -2,7 +2,7 @@
 the newer, and the team's file in a commit.
 
 A hook starts no git on its common path: the load fence reads the team's file only on a machine
-that counts its test runs or at a high load, for a Bash call of a task's agent. Then one read
+that counts its test runs, for a Bash call of a task's agent. Then one read
 runs, in this order:
 
 - one `git for-each-ref` gives the checked-out branch, origin's default branch and every tip,
