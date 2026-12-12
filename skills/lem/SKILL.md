@@ -17,7 +17,7 @@ and no question open, whatever its type (a fix of one rule, a typo, a rename, a 
 of a document). One builder makes it and judges what it saw outside it by the bar of rule 6 of
 the builder's standing rules (`agents/lem-builder.md`, or a project's own): it fixes a cheap
 defect in a commit of its own and files each other one as an item, `worth: no` when it is under
-the bar. The machine checks and one read review it, and it has no polish pass. Every other request
+the bar. The machine checks and one read review it. It has no polish pass. Every other request
 takes the standard track, and the flow asks for his attention at three touches: the shape, an
 interview while a scout reads the code around his ask, which ends with the criteria that the
 personas read and agents grill against the code before he does and that he approves, so that they
@@ -57,23 +57,20 @@ green with its reason.
 
 **A task's session** is an agterm session of its own, named for the task, which `lem session open`
 starts (`open-task-session`) with no focus: the owner stays where he is, and the session never
-takes the focus, also when it has a question only he can answer (`prompts/session.md`). It carries
-the task from its build to its merge, and from its shape too, unless the owner answers `here` to
-the one line of `/lem new` (`stages/new.md`, "Open the task"): then the shape runs in the session
-he typed it in, which is the task's session until the shape ends and which Lem neither renames nor
-closes. No session holds two tasks. Its phases are the shape (the request read, an investigation,
-the interview and the criteria, with the owner), the build (the lead, its builders, the tester and
-the writer), and the landing (the checks, the review, the pull request, the merge agent, the
-cleanup).
-A fresh agent takes over at each change of phase: the one that leaves writes `handoff.md` and runs
-`lem session next`, which opens the next session and closes the old one once the owner left it, but
-never the owner's own session of a `here` shape. A live session that meets Lem's version guard
-after an update hands its task over the same way inside its phase, with
-`lem session next SLUG --update`, once its builders and checks ended; the guard's refusal gives the
-steps (`prompts/session.md`, "An update"). The fast track is one session from the request to the
-merge, or after a `here` shape one session from the owner's answer to its line to the merge, since
-a fresh session starts at about 84,000 tokens (a second opinion's median of 10 sessions,
-2026-11-20).
+takes the focus, also when it has a question only he can answer (`prompts/session.md`). It carries the task from its build to its merge, and from its shape too, unless the
+owner answers `here` to the one line of `/lem new` (`stages/new.md`, "Open the task"): then the
+shape runs in the session he typed it in, which is the task's session until the shape ends and
+which Lem neither renames nor closes. No session holds two tasks. Its phases are the
+shape (the request read, an investigation, the interview and the criteria, with the owner), the
+build (the lead, its builders, the tester and the writer), and the landing (the checks, the review, the pull request, the
+merge agent, the cleanup). A fresh agent takes over at each change of phase: the one that leaves
+writes `handoff.md` and runs `lem session next`, which opens the next session and closes the old
+one once the owner left it, but never the owner's own session of a `here` shape. A live session that meets Lem's version guard after an update hands
+its task over the same way inside its phase, with `lem session next SLUG --update`, once its
+builders and checks ended; the guard's refusal gives the steps (`prompts/session.md`, "An
+update"). The fast track is one session from the request to the merge, or after a `here` shape
+one session from the owner's answer to its line to the merge, since a
+fresh session starts at about 84,000 tokens (a second opinion's median of 10 sessions, 2026-11-20).
 
 **A task's lead** is that session's agent in the build: it writes the plan, starts one fresh builder
 for each task of it, also for a plan of one task, reads their reports and writes no code. A task on
