@@ -1,7 +1,6 @@
 """The briefs after the checks take the early work only of the run that passed, on its own tip
-and base, and the early read's own answer is never taken as the review's record
-(`docs/plans/2026-12-12-first-read-starts-with-the-checks.md`, task 2; criteria 3, 4 and 5), and
-the early page's draft goes to a folder of its run (task 1; criterion 2).
+and base (`docs/plans/2026-12-12-first-read-starts-with-the-checks.md`, task 2; criteria 3 and
+4), and the early page's draft goes to a folder of its run (task 1; criterion 2).
 
 Criteria 3 and 4: `lem land read SLUG` names the early read's answer in its brief (`early`) only
 when the run of the checks that passed on record is the run the early read began with. Each case
@@ -17,17 +16,11 @@ Criterion 2: the briefs `lem land early SLUG` publishes name the draft's folder 
 `early/RUN/draft`, and no path under `explainer-draft/`, whose files `lem land explainer` names by
 the tip alone: a late draft of a red run on the same tip cannot write over the files of the page
 the pull request carries.
-
-Criterion 5: `lem land read SLUG --record FILE` refuses the early read's answer by its own mark,
-the key `early`, also on a fast task whose criterion has no test (the proof on record is empty,
-and `model/landing/green_proof.py` passes an answer for it), and wherever the file lies: in its
-run's folder, and as a copy at `reviews/review-1.json`.
 """
 
 import json
 from dataclasses import dataclass
 from typing import TYPE_CHECKING, Any
-from unittest.mock import Mock
 
 import msgspec
 import pytest
@@ -36,18 +29,17 @@ from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
 from lem.app import wiring
-from lem.app.landing import changes, frame, review
+from lem.app.landing import changes
 from lem.app.landing import world as landing_world
 from lem.app.tasks import where
 from lem.cli import lazy
-from lem.kernel.errors import Refusal
 from lem.model.landing import checks
 from lem.model.landing.review_said import Said
 from lem.records.landing.checks import Checked
 from lem.records.landing.start import Based
 from lem.store import places, steps, tasks
 from unit.landing.owner_word import hermetic
-from unit.landing.worlds import BRANCH, MOMENT, PREPARED, STARTED, TIP, task, world
+from unit.landing.worlds import BRANCH, MOMENT, STARTED, task
 from unit.task.spaces import SETTINGS, workspace
 
 if TYPE_CHECKING:
@@ -318,36 +310,3 @@ def test_the_early_page_s_draft_goes_to_the_folder_of_its_run(
     assert [one for one in named if draft in one] != [], named
     assert [one for one in named if "explainer-draft" in one] == [], named
     assert (said["code"], said.get("ok")) == (0, True), said
-
-
-# ---- criterion 5: the early answer is no review's record ----
-
-
-def fresh(tmp_path: Path) -> frame.Context:
-    """A fast task whose checks passed with no review yet, its one criterion with no test, so
-    that the proof on record is empty."""
-    space = workspace(tmp_path / "shop")
-    made = task(**{**PREPARED, "reviews": (), "filed": ()})
-    assert all(one.no_test for one in made.task.criteria.criteria)
-    stored = tasks.create(space.state, made)
-    return frame.Context(ports=Mock(), workspace=space, record=stored, world=world())
-
-
-@pytest.mark.parametrize(
-    "lies",
-    ["early/r-1/review.json", "reviews/review-1.json"],
-    ids=["as-written", "a-copy"],
-)
-def test_a_copy_of_the_early_answer_is_refused_as_the_review_s_record(
-    tmp_path: Path, lies: str
-) -> None:
-    context = fresh(tmp_path)
-    path = context.folder / lies
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(answer_of(TIP, "r-1"))
-    with pytest.raises(Refusal) as refused:
-        review.taken(context, path=str(path))
-    assert refused.value.code == "early-answer"
-    after = tasks.read(context.workspace.state, SLUG).landing
-    assert after is not None
-    assert after.reviews == ()

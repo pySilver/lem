@@ -1,6 +1,5 @@
 """The early read of the fast track starts with the checks, and the checks' own writes stay whole
-while it runs (`docs/plans/2026-12-12-first-read-starts-with-the-checks.md`, task 1; criteria 1
-and 6).
+while it runs (`docs/plans/2026-12-12-first-read-starts-with-the-checks.md`, task 1; criterion 1).
 
 Criterion 1: once the refusals before the gate passed, the checks' step of a fast task tells the
 pane of the newest session that carries the task the line `lem: SLUG early`, before it waits at
@@ -8,10 +7,10 @@ the gate, and a refusal of agterm there ends nothing: the run goes on to its end
 The step runs as `lem land checks` runs it (`checks_step.act`), with the gate, the take and the
 judgment of the commands replaced, and the run's begin and end written into the task's record.
 
-Criterion 6: the session writes the record while the checks run (the early agents' spans), so a
-write of another process that comes after a write of the checks read the record and before it
-writes it is kept beside the checks' write, and the checks' write is no `stale` refusal that ends
-the run. Each case puts the session's write just before the checks' write takes the task's lock
+Criterion 1, its run to the end: the session writes the record while the checks run (the early
+agents' spans, which step 5 shows on the board), so a write of another process that comes after
+a write of the checks read the record and before it writes it is kept beside the checks' write,
+and the checks' write is no `stale` refusal that ends the run. Each case puts the session's write just before the checks' write takes the task's lock
 (`locks.held` of `task.lock`), at each write of the checks' step that today reads the revision
 before that lock: the run's begin (`checks_ready.written`), a wait at the gate
 (`checks_waits.noted`), the criteria's run (`checks_criteria.red`) and its hold
@@ -173,7 +172,7 @@ def test_the_checks_of_a_fast_task_tell_its_session_to_read_early_and_run_to_the
     assert ends == ["red"]
 
 
-# ---- criterion 6: a write of the session between the checks' read and their write ----
+# ---- criterion 1: a write of the session between the checks' read and their write ----
 
 
 @contextlib.contextmanager
