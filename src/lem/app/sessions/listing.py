@@ -26,9 +26,10 @@ newest turn is the plan limit, with the next try that the board's server sets at
 
 `wake_unread` says whether the line `lem: SLUG limit` of a try of that wait still waits in the
 mailbox of the pane the session's open names (`limit_unread`), in whichever window of this Mac the
-session runs: the board's server sends no second line then, so the board names the session in
-place of a next try that sends nothing. It is read only for a session that waits, after `waits` is
-known, and is false for every other one and for a session in no window.
+session runs: the board's server sends no second line then, so the card says "wake unread" and
+the header names the session, in place of a next try that sends nothing. It is read only for a
+session that waits, after `waits` is known, and is false for every other one and for a session in
+no window.
 """
 
 import functools

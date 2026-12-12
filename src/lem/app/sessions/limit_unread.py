@@ -1,6 +1,7 @@
 """Whether the wake line of the plan limit, `lem: SLUG limit`, still waits unread in the mailbox
 of a session that waits for the limit (`Listed.wake_unread` of `lem session list`), so that the
-board's chip names the session in place of a next try that sends nothing (`marks.limit`).
+card's chip says "wake unread" (`marks.next_step`) and the header's chip names the session
+(`marks.limit`), in place of a next try that sends nothing.
 
 It reads only for a session that waits for the plan limit and has a `tried` act after the 429 it
 waits with. The board's server sends no second line while the line of an earlier try still waits
