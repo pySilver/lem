@@ -6,11 +6,11 @@ branch, by the same commands.
 
 Its first base, 2c698fcc4, is the one criterion 10 names ("the base has 1,667 functions"); the
 branch was rebased onto 20d124433 (Lem 0.4.29), which holds 1,813 functions, then onto 1d26d3571,
-297610555, d213bc014 (Lem 0.4.30), 86534c506, 2d18132a2, 788fb5050 and 21a8bf27f, and last
-onto b9f2ebcc8, the base it merges onto, which holds 1,904 functions and which the record reads
-(criterion 1). The first two are measured by the same commands, and so is the branch
-(decision 27); of b9f2ebcc8 only the functions are counted, with no run of its levels
-(decisions 28 to 35).
+297610555, d213bc014 (Lem 0.4.30), 86534c506, 2d18132a2, 788fb5050, 21a8bf27f and b9f2ebcc8,
+and last onto 66cc3a848, the base it merges onto, which holds 1,905 functions and which the
+record reads (criterion 1). The first two are measured by the same commands, and so is the
+branch (decision 27); of 66cc3a848 only the functions are counted, with no run of its levels
+(decisions 28 to 36).
 
 ## The commands
 
@@ -84,13 +84,13 @@ of functions read that clone's `tests/` with `inventory.py list FOLDER`; it is t
 All nine levels: 2,787 collected cases and 849.09 s of `real`, the sums of the table. Without
 `release`: 2,785 cases.
 
-## The base the branch merges onto, b9f2ebcc8
+## The base the branch merges onto, 66cc3a848
 
 Counted on 2026-12-12 with `inventory.py list FOLDER` on a copy of its `tests/` (`git archive
-b9f2ebcc8 tests`); it is the count of `inventory.tsv`. Its levels did not run (decisions 31 to
-35).
+66cc3a848 tests`); it is the count of `inventory.tsv`. Its levels did not run (decisions 31 to
+36).
 
-**Test functions: 1,904.**
+**Test functions: 1,905.**
 
 ## The branch
 
@@ -118,8 +118,9 @@ All nine levels: 923 collected cases and 296.94 s of `real`, the sums of the tab
 
 After this measure the branch was rebased onto 86534c506 (decision 31), then onto 2d18132a2
 (decision 32), then onto 788fb5050 (decision 33), then onto 21a8bf27f (decision 34), and last
-onto b9f2ebcc8 (decision 35), with no new run of its levels, and review 2 brought back 3 tests:
-its tip holds 653 functions, the 653 lines `kept` of the record.
+onto b9f2ebcc8 (decision 35), and last onto 66cc3a848 (decision 36), with no new run of its
+levels, and review 2 brought back 3 tests: its tip holds 654 functions, the 654 lines `kept` of
+the record.
 
 The fence starts a run when the load of the last minute is below the gate of 40, and each level of
 the branch started so (13.41 to 35.42). Other tasks of the machine ran their own tests, and the
@@ -141,6 +142,6 @@ branch's times are slower for it by an amount these runs do not tell. The bases 
 | release | 2 | 2 | 2 | 0.74 | 0.69 | 0.66 |
 | all nine | 2,602 | 2,787 | 923 | 551.63 | 849.09 | 296.94 |
 
-Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,904 on b9f2ebcc8, 626 on the branch at
-139fd938e, 653 on its tip after the fixes of review 2 and the rebases onto 21a8bf27f and
-b9f2ebcc8.
+Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,905 on 66cc3a848, 626 on the branch at
+139fd938e, 654 on its tip after the fixes of review 2 and the rebases onto 21a8bf27f, b9f2ebcc8
+and 66cc3a848.
