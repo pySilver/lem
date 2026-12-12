@@ -77,7 +77,8 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
    break first, in one place that every writer of a test reads (the tester, the landing's builder
    after a must-fix, the investigator; direction O5a): the copy, the break, the tests it runs, the
    `caught by` line, the patch, what counts as a catch, and the exceptions (a task "tests first",
-   a fix's test of its bug, a criterion whose proof is a real task). The tester's runs and its
+   a fix's test of its bug, a criterion whose proof is a real task, a criterion whose `caught by`
+   line a review did not hold, decision 8). The tester's runs and its
    report take the break's lines; the copy is the one place outside the worktree it writes.
    `skills/lem/prompts/small.md`, step 3, gets its one-line copy for the change that stays on the
    fast track (one that reaches the compatibility rule, direction O1a). `skills/lem/stages/build.md`
@@ -91,8 +92,11 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
    is judged (directions O4a and O6a). The must-fix names the criterion and NAME, and no writer.
    The record keeps its form: the verdict is the review's line for that criterion in `review-N.md`,
    as for any `- no test` line. `skills/lem/prompts/feature-review.md`, step 4, replays a part's
-   `caught by` line at the feature's tip. Serves criterion 4. Files:
-   `skills/lem/prompts/review.md`, `skills/lem/prompts/feature-review.md`.
+   `caught by` line at the feature's tip. `skills/lem/prompts/landing-findings.md`, step 1: the
+   fix of a must-fix on a `caught by` line is a new test whose `- test:` line takes that line's
+   place, and the patch file goes (decision 8). Serves criterion 4. Files:
+   `skills/lem/prompts/review.md`, `skills/lem/prompts/feature-review.md`,
+   `skills/lem/prompts/landing-findings.md`.
    Tests after: the same reason as task 1.
 3. **The documents** (the writer). `docs/rulings/rulings.md`: the bullet "A test only for a break
    worth catching" says the narrower rule, in its own place, by "A ruling that changes a part of
@@ -145,9 +149,14 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
 7. **A fix's test of its bug needs no break**: the base has the bug and its tests pass with it, so
    no test on the base catches the break of the fix. Rule 10 of "The rules of a test" stays as it is.
 8. **The must-fix names no writer** (direction O5a): the landing's builder that fixes must-fixes
-   writes the test (`skills/lem/prompts/landing-findings.md`, step 1), by rule 2, and so takes the
-   break first. Criterion 4's case names the tester as today's writer of a criterion's test; the
-   rule reaches the agent that runs then.
+   writes the test (`skills/lem/prompts/landing-findings.md`, step 1). Criterion 4's case names the
+   tester as today's writer of a criterion's test; the rule reaches the agent that runs then.
+   The fix of a must-fix on a `caught by` line is a new test, with no second break: the approved
+   criteria's chart says "A must-fix: the criterion gets a new test". Its `- test:` line takes the
+   place of the `caught by` line, never stands beside it (`src/lem/model/criteria/read.py`,
+   `refused`: "names a test and says that it has none"), and the patch file goes. Rule 2's break
+   names this case as an exception, and `landing-findings.md`, step 1, says the line is replaced
+   (task 2) (plan talk, question 5).
 9. **Left out, unpriced: a guard for a base that deletes NAME after the review.** The failure: a
    criterion lands with no test of its own on the base. The input: a clean rebase over a merge that
    deleted NAME, which carries the review over (`src/lem/model/landing/review_cover.py:33`). Is it
