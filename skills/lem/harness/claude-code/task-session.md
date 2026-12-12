@@ -108,8 +108,10 @@ a merge: the summary took the handoff's form, and the state came back after it (
 
 ## The load fence
 
-The plugin's third hook of a task's session is `PreToolUse` with the matcher `Bash`, `lem-hook
-load-fence` through `hooks/run`: each test run of a task's agent goes through `lem fence`, which
+The plugin's third hook of a task's session is `PreToolUse` with the matcher
+`Bash|Edit|Write|MultiEdit|NotebookEdit`, `lem-hook reach` through `hooks/run`, one process that
+runs the reach rule ("The reach rule", below) and then, for a Bash call that rule lets through,
+the load fence: each test run of a task's agent goes through `lem fence`, which
 takes a place of the machine's count of test runs, `[load] slots` of `~/.config/lem/machine.toml`
 (2 when the file names none; 0 is no count); the landings have a count of their own of the same
 number, so a test run does not wait for a landing at the gate. It acts only with `LEM_TASK`,
@@ -128,8 +130,8 @@ reaches the agent as the call's result: one line, the agent's own with `lem fenc
 each test part, so `cd DIR && TEST | tail -5` comes back as `cd DIR && lem fence -- TEST | tail
 -5`, and `timeout 900 TEST` as `lem fence -- timeout 900 TEST`. With `slots = 0` the hook denies
 a test run only while the load average of the last minute is at or above `[load] start` (40 when
-the file names none; 0 is no fence). With no list, any other line or any failure, it prints
-nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
+the file names none; 0 is no fence). With no list, any other line or any failure of the fence,
+it holds nothing, and the command runs. A test behind `bash -c`, a script or a command the list does not
 name goes past the hook; each take of a place counts such runs in `places.log` (`outside`).
 Each Bash call of a task's agent pays the hook's read of the team's file, usually two runs of git
 that start together, `for-each-ref` and `cat-file --batch`. These cases start more, each after
@@ -170,6 +172,55 @@ more line: the test did not run. So a fence started with a shell's `&` in a fore
 when that call's shell exits, and says so. Not run yet: a deny in a live Claude Code session (the
 hooks level runs `hooks/run` with an event and a stand-in load), and a stop by Claude Code's own
 tool.
+
+## The reach rule
+
+The same hook holds what an agent of a task's session reaches, the session's own agent and every
+builder alike; Claude Code names a subagent's type in the event's `agent_type` (`lem:lem-builder`
+for the plugin's builder; a probe of 2026-12-11 with Claude Code 2.1.345 found `PLUGIN:NAME` in a
+subagent's event and no `agent_type` in the session's own). The worktree is
+`MAIN/.lem/worktrees/$LEM_TASK`, with `MAIN` from `CLAUDE_PROJECT_DIR`, else from the event's
+`cwd`. The hook denies, with a reason that names the act and the step to take in its place:
+
+- a builder's command in the owner's name, first and also when the rest of the rule fails:
+  `lem land answer` and `lem ask took` in any form, `lem criteria approve` with no `--small`,
+  `--read` or `--alone`, and `lem land merge`, `lem decisions log` and `lem criteria change` with
+  `--by owner`, `--typed` or `--reply`, wherever a word that names `lem` stands in the command
+  (`.venv/bin/lem`, `uv run lem`, `python -m lem`) and past Lem's `--repo PATH` before the noun;
+- a `git push`, a `gh pr merge` (`gh -R OWNER/NAME pr merge` too) and a `gh api` call that writes (a `POST`, `PUT`, `PATCH` or
+  `DELETE`, a field that makes `gh` send a `POST`, or a GraphQL `mutation`), and any `git stash`,
+  in every folder;
+- an Edit, Write, MultiEdit or NotebookEdit of a file of the main checkout or of another worktree,
+  and of `task.json`, a `.jsonl` or a `.lock` file in the task directory; a file outside the
+  repository goes through;
+- a git command that changes a repository in the main checkout, in another worktree, or in a
+  place it cannot tell (`git -C "$WT"`); one in a folder of no checkout of the repository goes
+  through, and the place of a bare git command is the event's `cwd`;
+- a change of a branch that is not the task's, of a tag or of a worktree, wherever it runs, and a
+  `fetch` whose refspec writes a local ref; a plain `fetch` goes through; a `switch` to another
+  branch and a `checkout` of one count as a change of it, since the next commit moves it, and a
+  `checkout` of files or of a commit, or with `--detach`, goes through;
+- a rebase with `--update-refs` or `-c rebase.updateRefs=true`; and, when `git config --type=bool
+  --get rebase.updateRefs` in the command's place says true, a `git rebase` with no
+  `--no-update-refs` and a `git pull` with no `--no-rebase`, whose fix is `git fetch origin` then
+  `git rebase --no-update-refs origin/BRANCH`;
+- a line it cannot split (a quote that does not close) that names `git`, `gh` or `lem`.
+
+It reads the code of `sh -c`, `bash -c`, `zsh -c`, `eval` and of a double-quoted word that holds
+shell code (`git commit -m "$(cat <<'EOF' ...)"`) as a line of its own, in the folder its command
+starts in, and reads past the shell's own words before a command (`if`, `then`, `do`, `!`, `{`). A file that a shell
+command writes (`sed -i`, `cat >`) is not checked.
+
+A fault of the guard (no app found, an exit that is not 0, an answer that is not one JSON object,
+an exception of the rule, or a plugin and an app of two versions) is answered by a plain text
+match of the event: a builder's call that names a command in the owner's name is denied, a `git
+commit -m` that quotes one too, with `git commit -F FILE` as the fix, and every other call goes
+through with a warning, `systemMessage` for the person and `additionalContext` for the agent.
+When Claude Code stops the hook at its time limit of 5 s (`timeout` in `hooks/hooks.json`), the
+call goes through with no warning: that is the one case where a builder's command in the owner's
+name is not refused. A `git rebase` or `git pull` line adds one `git config` run of 2 s at most.
+Not run yet: the hook in a live session of Lem's own plugin, and a deny in every permission
+mode.
 
 ## A wake-up
 
@@ -220,3 +271,11 @@ a record with a `tool_result` and one with `isSidechain` (a subagent's) are no t
 turn is the text blocks of the `assistant` records between two prompts. A transcript in which no
 prompt has an origin is refused, since the owner's turns cannot then be told from the rest.
 Untested: whether `CLAUDE_CODE_SESSION_ID` follows a `/clear`.
+
+The proof of his word, `--typed SENTENCE` on a command in his name, reads the same turns of the
+same transcript, but for Lem's launch line and brief, and for a turn that opens with the output of
+a `!` shell line or of a local command. So a sentence he typed in another session, or wrote on a
+page or in a reply, is not there. A subagent's shell carries its session's
+`CLAUDE_CODE_SESSION_ID` (a probe on 2026-12-11 printed the parent's id in a subagent), so the
+transcript cannot tell a builder from its session, and "The reach rule" refuses a builder's command
+in the owner's name.

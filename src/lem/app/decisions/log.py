@@ -1,6 +1,12 @@
 """`lem decisions log`: a decision, written with the number the record gives it
-(`decisions.cmd_log` on `main`)."""
+(`decisions.cmd_log` on `main`).
 
+A decision in the owner's name takes the proof of his word, checked in the write on the record as
+it is (`owner_word.py`; `docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task
+3, criterion 7), and keeps it (`Taken.proof`).
+"""
+
+from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING
@@ -8,7 +14,7 @@ from typing import TYPE_CHECKING
 from msgspec.structs import replace
 
 from lem.app.criteria import texts, where
-from lem.app.decisions import experts
+from lem.app.decisions import experts, owner_word
 from lem.app.decisions.writing import Change, committed
 from lem.kernel import clock
 from lem.model.decisions import chart, log
@@ -19,8 +25,22 @@ if TYPE_CHECKING:
     from lem.records.record import Record
 
 
-def taking(asked: log.Logged, record: Record) -> tuple[Change, Taken]:
-    """The decision `asked` for the record as it is."""
+@dataclass(frozen=True, kw_only=True, slots=True)
+class Given:
+    """What the call gives beside the decision: the file of its chart, and for a decision in
+    the owner's name the check of the proof of his word it carries."""
+
+    chart: str | None = None
+    hear: owner_word.Hear | None = None
+
+
+def taking(
+    asked: log.Logged, hear: owner_word.Hear | None, record: Record
+) -> tuple[Change, Taken]:
+    """The decision `asked` for the record as it is; in the owner's name, with his word as
+    `hear` checks it (`owner_word.heard`)."""
+    if hear is not None:
+        asked = owner_word.heard(asked, record, hear)
     now = clock.now()
     taken = log.taken_of(asked, len(record.task.decisions) + 1, now)
     return partial(log.logged, asked=asked, now=now), taken
@@ -36,11 +56,11 @@ def charted(path: str | None) -> str | None:
 
 
 def logged(
-    ports: Ports, folder: Path, slug: str, asked: log.Logged, chart_file: str | None
+    ports: Ports, folder: Path, slug: str, asked: log.Logged, given: Given
 ) -> Taken:
-    """`lem decisions log SLUG ...`: the decision, its chart read from `chart_file`, and for
-    `--by experts` the experts that answer here."""
-    return saved(ports, folder, slug, asked, chart_file)[0]
+    """`lem decisions log SLUG ...`: the decision, its chart read from the file `given` names,
+    and for `--by experts` the experts that answer here."""
+    return saved(ports, folder, slug, asked, given)[0]
 
 
 def acting(folder: Path, slug: str) -> where.Here:
@@ -50,13 +70,16 @@ def acting(folder: Path, slug: str) -> where.Here:
 
 
 def saved(
-    ports: Ports, folder: Path, slug: str, asked: log.Logged, chart_file: str | None
+    ports: Ports, folder: Path, slug: str, asked: log.Logged, given: Given
 ) -> tuple[Taken, Record]:
-    """The decision as `logged` writes it, with the record as it was saved."""
+    """The decision as `logged` writes it, with the record as it was saved; in the owner's
+    name, refused unless the proof of his word holds (`owner_word.heard`)."""
     here = where.acting_of(folder, slug)
-    asked = replace(asked, chart=charted(chart_file))
+    asked = replace(asked, chart=charted(given.chart))
     if asked.by == "experts":
-        found = experts.here(ports.harness, here.workspace.checkout)
-        asked = replace(asked, advisers=found)
-    record, taken = committed(here.workspace.state, slug, partial(taking, asked))
+        asked = replace(
+            asked, advisers=experts.here(ports.harness, here.workspace.checkout)
+        )
+    making = partial(taking, asked, given.hear)
+    record, taken = committed(here.workspace.state, slug, making)
     return taken, record

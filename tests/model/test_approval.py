@@ -31,7 +31,7 @@ from lem.model.owner.looks import Look, MergeBasis
 from lem.records.landing.checks import Outcome
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Named
-from model.landings import LANDING, any_records, any_worlds, opened_landings
+from model.landings import LANDING, WORD, any_records, any_worlds, opened_landings
 from unit.landing.proposals import picked
 from unit.landing.worlds import CHECKED, MOMENT, REVIEWED
 
@@ -62,7 +62,7 @@ def approved(record: Record, world: World) -> Record:
     """`record` with a proposal made with the look `world`, and his approval of it."""
     landing = record.landing or Landing()
     made = propose.made(record, world, ())
-    granted = merge_approval.granted(made, "board", MOMENT, review_seen=None)
+    granted = merge_approval.granted(made, ("board", WORD), MOMENT, review_seen=None)
     return replace(
         record, landing=replace(landing, proposed=made, standing=granted, refused=None)
     )

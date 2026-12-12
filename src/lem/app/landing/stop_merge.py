@@ -30,6 +30,7 @@ from lem.store import tasks
 if TYPE_CHECKING:
     from lem.app.wiring import Ports
     from lem.records.base import Moment
+    from lem.records.owner_word import OwnerWord
     from lem.records.record import Record
     from lem.store.places import Workspace
 
@@ -39,15 +40,17 @@ REFUSED = (
 )
 
 
-def pushed(context: frame.Context, number: int) -> Record:
+def pushed(context: frame.Context, number: int, proof: OwnerWord) -> Record:
     """File, commit and push the items of round `number`'s must-fix, then keep the owner's
-    answer with the tip it pushed."""
+    answer with the tip it pushed and the proof of his word (`proof`)."""
     context = stop_files.committed(context, number)
     world = context.world
     record = propose_push.pushed(context, push=world.remote != world.tip)
     # the tip of the branch after the commit of the items, which `pushed` sent
     tip = world.tip or ""
-    change = partial(stop_answer.merged, number=number, now=world.now, tip=tip)
+    change = partial(
+        stop_answer.merged, number=number, now=world.now, tip=tip, proof=proof
+    )
     return context.write(record, change)
 
 
@@ -62,20 +65,26 @@ def held_again(context: frame.Context, number: int, refusal: Refusal) -> Refusal
     return Refusal(
         refusal.code,
         REFUSED.format(slug, number, refusal.why),
-        f"{refusal.fix}; then the owner answers: {answers}",
+        f"{refusal.fix}; then the owner answers: {answers}; {stop_files.WORD}",
     )
 
 
 def answered(
-    space: Workspace, record: Record, number: int, given: Ports | None, now: Moment
+    space: Workspace,
+    record: Record,
+    number: int,
+    given: Ports | None,
+    heard: tuple[Moment, OwnerWord],
 ) -> Record:
     """Take the owner's "merge with the findings filed" to the stop of round `number`, for the
-    task of `record`, which the caller read under the task's step lock; `given` are the ports
-    a test holds. The record with his answer, or the refusal of the step that failed."""
+    task of `record`, which the caller read under the task's step lock, at the moment `heard`
+    names, with the proof of his word that it names, which the caller checked; `given` are the
+    ports a test holds. The record with his answer, or the refusal of the step that failed."""
+    now, proof = heard
     ports = given or frame.bound(space)
     world = gather(ports, space, record, now, fetch=True)
     context = frame.Context(ports=ports, workspace=space, record=record, world=world)
     try:
-        return pushed(context, number)
+        return pushed(context, number, proof)
     except Refusal as refusal:
         raise held_again(context, number, refusal) from refusal

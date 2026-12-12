@@ -11,6 +11,7 @@ import json
 from typing import TYPE_CHECKING, Any, cast
 
 from fakes.repo import run_git
+from journeys.landing.test_review_stop import he_typed
 from journeys.test_skeleton import (
     JOURNEY,
     REVIEW,
@@ -426,6 +427,9 @@ def test_the_owner_s_careful_word_during_the_landing_asks_for_the_full_set(
         "careful until its merge",
         "--why",
         "the README is what a customer reads",
+        # his word for it, typed in the task's session (criterion 9 of
+        # docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md)
+        *he_typed(world, monkeypatch, "Keep it careful until its merge."),
     )
     assert correction(capsys, world)["ok"] is True
     assert world.record()["task"]["owner_careful"]

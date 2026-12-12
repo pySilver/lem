@@ -6,13 +6,16 @@
                      folder for the session's commands, the version line, the other `lem`
     precompact       PreCompact: the form of a task's compaction summary
     stop             Stop, async: the waiting mark of an open page
-    load-fence       PreToolUse (Bash): a test run of a task's agent held at a high load
+    reach            PreToolUse (Bash and the edit tools): what an agent of a task's session
+                     may reach, and the load fence of its test runs, in one process
 
 `hooks/run` starts it with the hook's event on stdin, and passes its output on only when it
-exited 0: a hook that fails says nothing and never fails the session. A selector's module is
+exited 0: a hook that fails never fails the session, and says nothing but for `reach`, whose
+fault `hooks/run` answers with its own text match and warning. A selector's module is
 imported only when it runs. When the plugin Claude Code loaded (`CLAUDE_PLUGIN_ROOT`) and this app
-are two versions, every selector but `session-start` does nothing and says nothing, and
-`session-start` says the one line that names the half behind.
+are two versions, every selector but `session-start` and `reach` does nothing and says nothing,
+`session-start` says the one line that names the half behind, and `reach` answers as it answers a
+fault of its own guard.
 """
 
 import importlib
@@ -32,7 +35,7 @@ SELECTORS = (
     ("session-start", "lem.hooks.session"),
     ("precompact", "lem.hooks.precompact"),
     ("stop", "lem.hooks.stop"),
-    ("load-fence", "lem.hooks.load_fence"),
+    ("reach", "lem.hooks.reach"),
 )
 # Every failure a hook's work can raise, written out: an `Exception` caught whole is refused by
 # the gates, and `contextlib.suppress` costs an import that every hook would pay.
@@ -48,6 +51,9 @@ FAILURES = (
 )
 # The one selector that runs, and says so, when the plugin and the app are two versions.
 SAYS_BEHIND = "session-start"
+# The selectors that run when the plugin and the app are two versions: `session-start`, and
+# `reach`, which answers every call it holds (`hooks/reach.py`).
+RUN_BEHIND = frozenset((SAYS_BEHIND, "reach"))
 
 
 def run(selector: str, environ: Mapping[str, str]) -> str:
@@ -60,7 +66,7 @@ def run(selector: str, environ: Mapping[str, str]) -> str:
         return ""
     plugin = environ.get("CLAUDE_PLUGIN_ROOT", "")
     behind = versions.behind(plugin, app) if plugin else None
-    if behind and selector != SAYS_BEHIND:
+    if behind and selector not in RUN_BEHIND:
         return ""
     return importlib.import_module(module).answer(environ, behind)
 

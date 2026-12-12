@@ -30,15 +30,20 @@ MODE = 0o644
 def event() -> Event:
     """The hook's event from stdin: its first whole JSON object, or an empty one for anything
     else."""
+    return parsed(received()) or {}
+
+
+def received() -> bytes:
+    """The bytes on stdin up to the first whole JSON, or all that came within `WAIT` seconds:
+    the reach hook keeps them, to read again as text when its own rule fails."""
     deadline = time.monotonic() + WAIT
     descriptor = sys.stdin.fileno()
-    received = b""
+    found = b""
     while chunk := next_chunk(descriptor, deadline):
-        received += chunk
-        found = parsed(received)
-        if found is not None:
+        found += chunk
+        if parsed(found) is not None:
             return found
-    return {}
+    return found
 
 
 def next_chunk(descriptor: int, deadline: float) -> bytes:

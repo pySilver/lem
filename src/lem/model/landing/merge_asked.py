@@ -2,8 +2,12 @@
 "GitHub refuses", "Owner merge refused for the base"; `main:land.expected_refusal`, `cmd_merge`,
 `merge_locked`).
 
-The owner's word is for the tip he saw: another tip merges nothing. His standing merge goes
-only while it stands. After GitHub refused a tip nobody merges it again unasked: only his word
+The owner's word is for the tip he saw: another tip merges nothing, and it goes only with its
+proof, which Lem checked under the merge lock (`proof`;
+`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 2): every call in his
+name but `--standing` takes it, and the server carries out only an approval on record
+(`--standing`), so `--via server` in his name with no `--standing` is refused. His standing merge
+goes only while it stands. After GitHub refused a tip nobody merges it again unasked: only his word
 does. A squash takes the subject of the builder's report, and a merge that keeps the branch's
 commits takes none.
 """
@@ -18,6 +22,7 @@ from lem.model.landing.world import Merger
 from lem.records.base import Frozen
 from lem.records.landing.merge import Via
 from lem.records.landing.record import Landing
+from lem.records.owner_word import OwnerWord
 
 if TYPE_CHECKING:
     from lem.model.landing.world import World
@@ -29,9 +34,11 @@ OWNER: Merger = "owner"
 
 class Asked(Frozen, frozen=True, kw_only=True):
     """A merge asked for: who, through what, the whole commit the caller saw, whether it is
-    the owner's standing merge, the subject of the one commit of a squash, and the moment of
+    the owner's standing merge, the subject of the one commit of a squash, the moment of
     the merge call on record whose outcome the owner checked on GitHub (`checked`): his word
-    for a new call over it, a word the first call cannot carry."""
+    for a new call over it, a word the first call cannot carry; and the proof of his own word,
+    as Lem checked it under the merge lock (`proof`; None before the check, and for the merge
+    agent's merge and his standing merge carried out)."""
 
     by: Merger
     via: Via
@@ -39,6 +46,38 @@ class Asked(Frozen, frozen=True, kw_only=True):
     standing: bool = False
     subject: str | None = None
     checked: str | None = None
+    proof: OwnerWord | None = None
+
+
+def server_refusal(slug: str, asked: Asked) -> Refusal | None:
+    """Why the server may not merge in the owner's name as asked: it carries out only his
+    approval on record (`--standing`), never a word of his of its own."""
+    if asked.by != OWNER or asked.standing or asked.via != "server":
+        return None
+    return Refusal(
+        "owner-word-server",
+        f"--via server with --by owner carries out only an approval of the owner's on record, "
+        f"and this merge of {slug} has no --standing: nothing was merged",
+        "the board's server passes --standing for an approval that stands; the owner's own "
+        "word runs from a session with --typed SENTENCE or --reply ID",
+    )
+
+
+def word_refusal(slug: str, asked: Asked) -> Refusal | None:
+    """Why the owner's own word may not merge as asked: the server's call in his name with no
+    approval on record, or no proof of his word that Lem checked."""
+    server = server_refusal(slug, asked)
+    if server is not None or asked.by != OWNER or asked.standing:
+        return server
+    if asked.proof is not None:
+        return None
+    return Refusal(
+        "owner-word-missing",
+        f"the merge of {slug} in the owner's name gives no proof of his word that Lem "
+        "checked: nothing was merged",
+        "give one whole sentence the owner typed with --typed SENTENCE, or the id of his "
+        "reply with --reply ID; with neither, ask the owner and wait for his answer",
+    )
 
 
 def tip_why(record: Record, asked: Asked, world: World) -> str | None:
@@ -127,7 +166,8 @@ def message_refusal(world: World, asked: Asked) -> Refusal | None:
 def refusal(record: Record, world: World, asked: Asked) -> Refusal | None:
     """The first reason the merge may not go as asked."""
     return (
-        tip_refusal(record, asked, world)
+        word_refusal(record.task.slug, asked)
+        or tip_refusal(record, asked, world)
         or github_refusal(record, asked)
         or message_refusal(world, asked)
     )

@@ -5,7 +5,8 @@ that page's own list of keys (`model/asks/page_read.py`). A page records what it
 (`docs/plans/2026-12-04-ask-answers-never-lost.md`, decision 6): when each fault is a fault of
 his words, the page's end and its answers are written in one write, with what they owe, each
 question with his words stays open, and its fault comes back as `unread` with the line of
-`lem ask took --typed` that takes them. Any other fault leaves the whole page unread: its end is
+`lem ask took --typed --from-page` that takes them, his words kept on the question as the proof
+of his word (`Question.page_words`). Any other fault leaves the whole page unread: its end is
 written as `unread`, and the command is refused with what Lem could not read.
 
 Each heading is read against the question as the page showed it: the ask's stored file, which
@@ -30,7 +31,7 @@ if TYPE_CHECKING:
 
     from lem.app.asks.took_out import PageEnd
     from lem.model.asks.answering import Applied
-    from lem.records.ask_steps import Ended
+    from lem.records.ask_steps import Ended, PageAnswer
 
 UNREAD = "ask-unread"
 TOLD = (
@@ -48,6 +49,15 @@ def ended(where: Where, asked: PageEnd, how: Ended) -> None:
     taking.wrote(state, slug, asked.ask, step)
 
 
+def criteria_ended(where: Where, asked: PageEnd, said: PageAnswer) -> None:
+    """Write the end of the criteria's page `asked` names as answered, with the answer `said`
+    it ended with: the record of his pick and his note that the proof of his word reads
+    (`app/owner/word_page.py`)."""
+    state, slug = where
+    step = partial(page_end.criteria_ending, asked.page, said, clock.now())
+    taking.wrote(state, slug, asked.ask, step)
+
+
 def refused(where: Where, asked: PageEnd, read: page_read.PageRead) -> Refusal:
     """The page's end written as `unread`, and the refusal that says what Lem could not
     read."""
@@ -62,9 +72,12 @@ def refused(where: Where, asked: PageEnd, read: page_read.PageRead) -> Refusal:
 
 
 def answered(read: page_read.PageRead, page: int) -> taking.Step:
-    """The step that writes the page's end and its answers."""
-    came = ("page", clock.now(), page)
-    return partial(page_end.answered_on, read.picks, came)
+    """The step that writes the page's end and its answers, with his words it left for the
+    session kept on their questions (`Question.page_words`)."""
+    now = clock.now()
+    came = ("page", now, page)
+    step = partial(page_end.answered_on, read.picks, came)
+    return partial(page_end.words_kept, read.worded, now, step)
 
 
 def took_of(slug: str, done: Applied, read: page_read.PageRead, page: int) -> Took:
@@ -77,7 +90,7 @@ def took_of(slug: str, done: Applied, read: page_read.PageRead, page: int) -> To
         before=done.before,
         waiting=page_end.waiting(done.ask),
         notes=notes_of(read.notes, page=page),
-        unread=tuple(one.told(slug, ask) for one in read.worded),
+        unread=tuple(one.told(slug, ask, paged=True) for one in read.worded),
     )
 
 

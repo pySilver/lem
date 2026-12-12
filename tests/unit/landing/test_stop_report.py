@@ -5,6 +5,7 @@ from typing import TYPE_CHECKING
 import pytest
 from msgspec.structs import replace
 
+from fakes.owner_turns import heard
 from lem.app.landing import review_answer, stop_answer
 from lem.records.landing.record import Landing
 from lem.store import places, tasks
@@ -50,7 +51,7 @@ def test_repair_names_the_stopped_rounds_report(tmp_path: Path, found: str) -> N
     report = report_in(folder / found)
     tasks.create(where.state, record)
 
-    answer = stop_answer.run(where.checkout, slug, 3, "repair")
+    answer = stop_answer.run(where.checkout, slug, (3, "repair"), hear=heard)
 
     assert answer.following is not None
     assert answer.following.paths == (str(report),)
@@ -72,7 +73,7 @@ def test_repair_explains_when_it_cannot_identify_the_report(
         report_in(folder / "reviews" / "landing-2")
     tasks.create(where.state, record)
 
-    answer = stop_answer.run(where.checkout, slug, 3, "repair")
+    answer = stop_answer.run(where.checkout, slug, (3, "repair"), hear=heard)
 
     assert answer.following is not None
     assert answer.following.paths == ()

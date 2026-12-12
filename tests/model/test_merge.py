@@ -108,7 +108,13 @@ def test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word(
     elif asked.standing:
         assert merge_approval.stands(record).standing is not None
     else:
+        # his word for this tip, and its proof, checked under the merge lock: every `--by
+        # owner` call but `--standing` takes the proof, and `--via server` with no `--standing`
+        # is refused (task 2 of
+        # docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md, criterion 1)
         assert asked.tip == proposed.tip
+        assert asked.via != "server", asked
+        assert getattr(asked, "proof", None) is not None, asked
     refused = landing.refused
     if refused is not None and refused.source == "github":
         assert refused.tip != proposed.tip or (asked.by, asked.standing) == (

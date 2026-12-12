@@ -7,6 +7,7 @@ from msgspec.structs import replace
 
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
+from fakes.owner_turns import heard
 from fakes.ports import fake_ports
 from lem.app.landing import frame, merge
 from lem.kernel import clock
@@ -69,7 +70,7 @@ def test_an_explicit_retry_before_the_stop_answer_keeps_the_old_intent(
 ) -> None:
     look = context(tmp_path, legacy(), SEEN)
     with pytest.raises(Refusal) as error:
-        merge.locked(look, RETRY)
+        merge.locked(look, RETRY, hear=heard)
     assert error.value.code == "review-stop"
     assert tasks.read(look.workspace.state, look.record.task.slug) == look.record
 
@@ -86,7 +87,7 @@ def test_a_new_call_without_an_intent_also_needs_the_stop_answer() -> None:
 def test_a_confirmed_merge_can_still_replace_the_intent(tmp_path: Path) -> None:
     look = context(tmp_path, legacy(), DONE)
     assert phases.due(look.record, look.world).step == "merged"
-    found = merge.locked(look, RETRY)
+    found = merge.locked(look, RETRY, hear=heard)
     assert isinstance(found, Merged)
     assert (found.by, found.via) == (INTENT.by, INTENT.via)
     saved = tasks.read(look.workspace.state, look.record.task.slug)
@@ -106,7 +107,7 @@ def test_a_retry_after_the_stop_answer_clears_the_intent_for_a_new_proposal(
     look = context(tmp_path, record, SEEN)
     assert phases.due(look.record, look.world).step == "merge"
     with pytest.raises(Refusal) as error:
-        merge.locked(look, RETRY)
+        merge.locked(look, RETRY, hear=heard)
     assert error.value.code == "review-answer"
     saved = tasks.read(look.workspace.state, look.record.task.slug)
     assert saved.landing is not None

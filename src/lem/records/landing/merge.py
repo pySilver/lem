@@ -9,6 +9,7 @@ what the forge shows before any new call: replaced by `Merged`, `MergeAccepted` 
 from typing import Literal
 
 from lem.records.base import Frozen, Moment, Sha
+from lem.records.owner_word import OwnerWord
 
 type Merger = Literal["owner", "merger"]
 # Where a merge was asked for; `github` is a merge someone made on GitHub, which Lem saw.
@@ -30,19 +31,25 @@ class Refused(Frozen, frozen=True, kw_only=True):
 
 
 class MergeIntent(Frozen, frozen=True, kw_only=True):
-    """A merge call about to go to the forge, written under the merge lock before the call."""
+    """A merge call about to go to the forge, written under the merge lock before the call.
+    `proof` is the owner's word it goes on, as Lem checked it: from the call in his name, or
+    from his approval on record that it carries out (`Standing.proof`); None for the merge
+    agent's, and for an approval granted before Lem kept his words. A key the release before
+    reads past."""
 
     tip: Sha
     by: Merger
     via: Via
     at: Moment
     queue_before: str | None = None
+    proof: OwnerWord | None = None
 
 
 class MergeAccepted(Frozen, frozen=True, kw_only=True):
     """The forge took the call and the pull request is not merged yet; `queued` is the forge's
     own word for the wait (a merge queue, an automatic merge); who asked for the merge and
-    through what, from the intent it replaces."""
+    through what, and the owner's word it went on (`proof`, a key the release before reads
+    past), from the intent it replaces."""
 
     tip: Sha
     at: Moment
@@ -50,13 +57,16 @@ class MergeAccepted(Frozen, frozen=True, kw_only=True):
     by: Merger | None = None
     via: Via | None = None
     queue_before: str | None = None
+    proof: OwnerWord | None = None
 
 
 class Merged(Frozen, frozen=True, kw_only=True):
     """The merge: who and how, the merge commit, the forge's head at the merge and the parent
     on the base, the destination the forge reports, what the checks and the read covered of
-    the base, what they did not, the base checkout left behind, and whether the pull request's
-    text was updated."""
+    the base, what they did not, the base checkout left behind, whether the pull request's
+    text was updated, and the owner's word it went on, from the call that named its head
+    (`proof`, a key the release before reads past; None for the merge agent's merge, a merge
+    on GitHub, and one before Lem kept his words)."""
 
     by: Merger
     via: Via
@@ -71,6 +81,7 @@ class Merged(Frozen, frozen=True, kw_only=True):
     left_behind: str | None = None
     text_updated: bool = True
     at: Moment
+    proof: OwnerWord | None = None
 
 
 class Cleaned(Frozen, frozen=True, kw_only=True):

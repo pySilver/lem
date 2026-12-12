@@ -39,7 +39,10 @@ directory; whether you stop after the plan is the task's record (`stages/plan.md
 4. **Work only in the worktree, by its path.** This session stands in the main checkout, and the
    worktree is your brief's path: each file you edit is under it, and each `git` of the task is
    `git -C WORKTREE`. Commit on the task's branch. Never edit the main checkout (the task
-   directory in its state folder aside), and never push, merge, land or change another branch.
+   directory in its state folder aside, but Lem's own records there, `task.json`, a `.jsonl` or a
+   `.lock` file, which only `lem` writes), and never push, merge, land or change another branch.
+   Lem refuses each of these in a task's session, and a `git stash` too; its reason names the step
+   to take in its place.
 5. **You never ask the owner.** A decision in doubt, in the plan or in the build, climbs the
    ladder (`stages/ladder.md`), whose pick you take at once and log; he reads it at the pull
    request. Say each decision you log in one line in this session, and wait
@@ -49,8 +52,10 @@ directory; whether you stop after the plan is the task's record (`stages/plan.md
    document (`breaker-N.md`) and his decision first, and build what he decided. When the owner
    writes to you here, do what he
    says, and log it: `lem decisions log SLUG --by owner --what "WHAT IT WAS ABOUT"
-   --chose "WHAT HE SAID TO DO" --why "HIS WORDS, AS HE TYPED THEM"`, with `--breaker N` when it
-   settles a breaker.
+   --chose "WHAT HE SAID TO DO" --why "HIS WORDS, AS HE TYPED THEM" --typed "SENTENCE"`, with
+   `--breaker N` when it settles a breaker. `SENTENCE` is one whole sentence of his message here,
+   as he typed it, the proof of his word; with `--breaker N` he typed it after the breaker
+   stopped the task. Only you run it: Lem refuses a builder's command in his name.
 6. **Write the state as you go**: `lem --repo WORKTREE task move SLUG
    STATUS --line "one line"`. It is what the owner's board shows of you while you work.
 7. **End the way `build.md` ends**: `report.md`, then the state. `ready` hands the task to the

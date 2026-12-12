@@ -77,6 +77,8 @@ you  yes
   is **careful**, and it gets the full review.
 - A step that nobody can undo stops the task, and waits for you.
 - Lem never pushes over a commit that it did not push.
+- No agent of a task pushes or merges on GitHub. Lem merges in your name only on your own words
+  ([What the agents of a task can do](flow.md#what-the-agents-of-a-task-can-do)).
 
 Each pull request says green or not green. An autonomous task's pull request gives its merge
 notice first. [The pull request](pull-request.md) lists the reasons for "not green".

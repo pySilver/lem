@@ -6,7 +6,10 @@ decision had, `--vote` each persona's answer, one for each model family, and `--
 level that ran answered. `owner` is a word of the owner's: his help on a breaker (`--breaker N`,
 which settles it, with his own words in `--words`), or a word nobody asked for; `lem` one that
 Lem took before the task had a lead, or one the session took in a task that runs without the
-owner. A decision of the experts keeps each expert's answer with
+owner. A decision in the owner's name keeps the proof of his word the command checked (`proof`,
+`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3), which the pull
+request's list of decisions shows beside the option. A decision of the experts keeps each
+expert's answer with
 its model family, as the experts' record of `--experts FOLDER` holds them: when every answer
 picked one option, it is the option taken.
 """
@@ -21,6 +24,7 @@ from lem.model.decisions.words import spaced
 from lem.records.base import Frozen
 from lem.records.decisions import Answered, Level, Story, Taken
 from lem.records.holds import BreakerHold, Parked
+from lem.records.owner_word import OwnerWord
 
 if TYPE_CHECKING:
     from datetime import datetime
@@ -34,7 +38,8 @@ LEVEL = "NAME=ANSWER, one for each level that ran"
 
 class Logged(Frozen, frozen=True, kw_only=True):
     """A decision as the command gives it, its chart read and checked, and for `--by experts`
-    the experts that answer on this machine and each answer of the experts' record."""
+    the experts that answer on this machine and each answer of the experts' record; for a
+    decision in the owner's name, the proof of his word the command checked."""
 
     what: str
     chose: str
@@ -53,6 +58,7 @@ class Logged(Frozen, frozen=True, kw_only=True):
     advisers: tuple[str, ...] = ()
     answered: tuple[Answered, ...] = ()
     brief: str | None = None
+    proof: OwnerWord | None = None
 
 
 def text(words: str | None, flag: str) -> str | None:
@@ -120,6 +126,7 @@ def taken_of(asked: Logged, number: int, now: datetime) -> Taken:
         story=story_of(asked),
         answered=asked.answered,
         brief=asked.brief,
+        proof=asked.proof,
     )
 
 

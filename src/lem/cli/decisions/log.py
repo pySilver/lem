@@ -19,22 +19,42 @@ the folder of this task's question that `lem experts brief --task SLUG` printed:
 takes its question and options from that record, and keeps each answer with the model family of
 the agent that gave it; `--what` and `--option` may be left out then, and given they must be the
 record's.
+
+`--by owner` takes the proof of his word (`cli/owner_word.py`;
+`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, task 3, criterion 7):
+`--typed SENTENCE`, one whole sentence of a message he typed in this session, or `--reply ID`,
+his reply whose pick is `--chose`: with `--breaker`, on Lem's question of the breaker in the
+Inbox, given after the breaker stopped the task; with no `--breaker`, on the message of an ask of
+the task in its Inbox thread, given after the Inbox took that ask (`app/owner/asked_reply.py`).
+A sentence he typed with no `--breaker` counts at any time in the session. Lem does not read
+whether his sentence means `--chose`: the decision keeps his whole message beside it, and the
+pull request's list of decisions shows both.
 """
 
-from typing import Literal
+import os
+from typing import TYPE_CHECKING, Literal
 
 import click
 import msgspec
 
 from lem.addons.experts import answers
+from lem.addons.inbox import asked_for
+from lem.app.asks import inbox
 from lem.app.decisions import log as logging
 from lem.app.decisions import said_after
 from lem.app.landing.frame import bound
-from lem.cli import place
+from lem.app.owner import asked_reply
+from lem.cli import owner_word, place
 from lem.cli.words import choice
 from lem.kernel.envelope import Envelope
 from lem.model.decisions import experts
 from lem.model.decisions.log import Logged
+from lem.store import places
+
+if TYPE_CHECKING:
+    from pathlib import Path
+
+    from lem.cli.checks import Given
 
 type By = Literal["lead", "gate", "personas", "dialectic", "experts", "owner", "lem"]
 
@@ -60,6 +80,8 @@ class Call(msgspec.Struct, frozen=True, kw_only=True, forbid_unknown_fields=True
     breaker: int | None = None
     words: str | None = None
     experts: str | None = None
+    typed: str | None = None
+    reply: str | None = None
 
 
 def briefed_of(call: Call) -> experts.Briefed:
@@ -98,6 +120,45 @@ def logged_of(call: Call) -> Logged:
     )
 
 
+def given_of(call: Call, folder: Path) -> logging.Given:
+    """The chart's file, and for `--by owner` the check of the proof of his word the call
+    carries; with `--reply` and `--breaker`, against Lem's question of the breaker; with
+    `--reply` and no `--breaker`, against the ask of the task whose message in his Inbox the
+    reply answers, since the Inbox took that ask (`app/owner/asked_reply.py`)."""
+    if call.by != "owner":
+        return logging.Given(chart=call.chart)
+    proof = (call.typed, call.reply)
+    if call.reply is None:
+        return logging.Given(
+            chart=call.chart, hear=owner_word.hear(folder, proof, None)
+        )
+    if call.breaker is not None:
+        put = asked_for.breaker_put(places.workspace(folder).state, call.slug)
+        return logging.Given(chart=call.chart, hear=owner_word.hear(folder, proof, put))
+    return logging.Given(chart=call.chart, hear=replied(call, folder, call.reply))
+
+
+def replied(call: Call, folder: Path, reply: str) -> owner_word.Hear:
+    """The check of his reply `reply` on a decision on no breaker: against the ask of the task
+    whose message in his Inbox the reply answers, since the Inbox took it; a `--typed` beside
+    it is refused as a second proof."""
+    replies = inbox.bound(folder, os.environ)
+    found = asked_reply.replied_of(folder, call.slug, reply, call.chose, replies)
+    hear = owner_word.hear(folder, (call.typed, reply), found.put)
+    return owner_word.since(hear, found.act.since)
+
+
+def fitted(given: Given) -> Given:
+    """Refuse `--typed` or `--reply` on a decision that is not the owner's."""
+    proved = [flag for flag in owner_word.PROOFS if given.get(flag) is not None]
+    if proved and given["by"] != "owner":
+        raise click.UsageError(
+            "--typed and --reply prove the owner's word: they go with --by owner",
+            click.get_current_context(),
+        )
+    return given
+
+
 def run(call: Call) -> Envelope:
     """Write the decision, with the number the record gives it, and the line for the owner
     that a word of his asks for (`marks.said`), with why the pull request's text waits when a
@@ -106,7 +167,9 @@ def run(call: Call) -> Envelope:
     folder = place.folder()
     ports = bound(logging.acting(folder, call.slug).workspace)
     asked = logged_of(call)
-    taken, saved = logging.saved(ports, folder, call.slug, asked, call.chart)
+    taken, saved = logging.saved(
+        ports, folder, call.slug, asked, given_of(call, folder)
+    )
     return Envelope(
         ok=True,
         outcome=msgspec.Raw(msgspec.json.encode(taken)),
@@ -170,7 +233,9 @@ COMMAND = click.Command(
             ["--experts"],
             help="with --by experts: this task's question to the experts, its folder",
         ),
+        owner_word.typed_option(),
+        owner_word.reply_option(),
     ],
-    callback=lambda **given: run(msgspec.convert(given, Call)),
+    callback=lambda **given: run(msgspec.convert(fitted(given), Call)),
     help="Log one decision taken without the owner.",
 )

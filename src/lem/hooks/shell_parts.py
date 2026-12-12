@@ -17,7 +17,9 @@ here-documents of its own, so a `"` inside it does not close the outer quote, an
 would close it there and read data as commands: `git commit -m "$(cat <<'EOF' ...)"` with a `"`
 in its body. A line with a double-quoted word that holds `$(` or a backquote has no parts, so the
 fence offers nothing for it, and a test run inside such a word, as `out="$(TEST)"`, starts as
-before the fence.
+before the fence. The reach hook reads the same line with `read`: such a word is one word of its
+command, and the code inside it is a line of its own, so `git commit -m "$(cat <<'EOF' ...)"`
+is still a `git commit` in its folder.
 
 It knows no keyword, group or other syntax of the shell: `if`, `{` and `!` stay words of their
 part.
@@ -33,6 +35,8 @@ if TYPE_CHECKING:
 # A word: where it starts in the line, and its text, whose quotes `unquoted` takes away.
 type Word = tuple[int, str]
 type Part = list[Word]
+# A simple command, with the shell code inside each of its double-quoted words that holds some.
+type Coded = tuple[Part, list[str]]
 
 # One token of the line, by the first group that matches at its place: a backslash before a new
 # line, the start of a here-document with its word (`end`), the text of a word, a cut, a comment,
@@ -55,24 +59,59 @@ WORDS = frozenset(("word", "hash", "here"))
 DASHED = "<<-"
 # Shell code inside a double-quoted word, which this scanner does not follow.
 QUOTED_CODE = re.compile(r'^".*(?:\$\(|`)', re.DOTALL)
+# The start of a command's output inside a word.
+OPENED = "$("
 
 
 def parts(line: str) -> list[Part]:
     """The simple commands of `line`, each with at least one word; none when a double-quoted
     word holds shell code; ValueError for a word whose quote does not close."""
-    found: list[Part] = [[]]
+    found = read(line)
+    if any(codes for _, codes in found):
+        return []
+    return [part for part, _ in found]
+
+
+def read(line: str) -> list[Coded]:
+    """The simple commands of `line`, each with at least one word, and with the shell code
+    inside each of its double-quoted words that holds some, each a line of its own: the reach
+    hook reads such a word as one word of its command (`git commit -m "$(cat <<'EOF' ...)"`) and
+    its code by the same rule, in the folder its command runs in; ValueError for a word whose
+    quote does not close."""
+    found: list[Coded] = [([], [])]
     joined = False
     for match in tokens(line):
         kind = match.lastgroup
         if kind == "word" and QUOTED_CODE.match(match.group()):
-            return []
+            found[-1][1].append(code_of(match.group()))
         if kind == "cut":
-            found.append([])
+            found.append(([], []))
         elif kind in WORDS:
-            grown(found[-1], match, joined=joined)
+            grown(found[-1][0], match, joined=joined)
         if kind != "join":
             joined = kind in WORDS
-    return [unquoted(part) for part in found if part]
+    return kept(found)
+
+
+def kept(found: list[Coded]) -> list[Coded]:
+    """The commands of `found` that have a word, each word unquoted."""
+    return [(unquoted(part), codes) for part, codes in found if part]
+
+
+def code_of(word: str) -> str:
+    """The shell code inside the double-quoted word `word`: from its first `$(` to its last
+    `)`, or each text between two backquotes, a line each."""
+    inner = word[1:].removesuffix('"')
+    start = inner.find(OPENED)
+    if start < 0:
+        return "\n".join(inner.split("`")[1::2])
+    return closed(inner[start + len(OPENED) :])
+
+
+def closed(code: str) -> str:
+    """`code` up to its last `)`, which closes the `$(` before it; all of it with none."""
+    head, end, _ = code.rpartition(")")
+    return head if end else code
 
 
 def tokens(line: str) -> Iterator[re.Match[str]]:

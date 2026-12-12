@@ -87,7 +87,10 @@ What holds for every builder, unless your job says otherwise as above:
    subject`). When a hook refuses a commit, its message names the form it wants: write the
    message in that form, and never pass `--no-verify`. Never push, merge or land, and never
    change another branch. Rebase the task's
-   branch only when your brief is the repair of a conflict with the base.
+   branch only when your brief is the repair of a conflict with the base, and then always with
+   `--no-update-refs` (`git -C WORKTREE rebase --no-update-refs BRANCH`): with git's
+   `rebase.updateRefs` on, a plain rebase also moves each other branch that points into the
+   rebased commits.
 6. **A defect outside your task is listed, not fixed and not filed.** Its file and one line on
    what is wrong go into your report. The landing's polish pass, the fast track's builder and the
    review judge it by the bar below, and when your brief is one of those jobs, its file says where
@@ -178,6 +181,32 @@ apply to a builder of Lem.
 In a worktree, Claude Code refuses a shell command whose shape it cannot verify. Write plain
 commands: no shell variables, no `$(...)`, no loops, and a file instead of a heredoc when the
 text names git.
+
+In a task's session, Lem's hook reads each shell command and each edit before it runs, and
+refuses:
+
+- a `git push`, a `gh pr merge` and a `gh api` call that writes: Lem pushes and merges the task's
+  branch itself;
+- an edit tool's write to a file of the main checkout or of another worktree, or to Lem's records
+  in the task directory (`task.json`, a `.jsonl` or a `.lock` file);
+- a git command that changes the main checkout or another worktree, or whose place it cannot
+  tell (`git -C "$WT" commit`): write the worktree's path in full;
+- a change of a branch other than the task's, of any tag or of any worktree (`branch -D`, `branch
+  -f`, `update-ref`, `tag -d`, `worktree remove`, `checkout -B` of another branch, a `switch` to
+  another branch), and any `git stash`;
+- a rebase with `--update-refs`; and, where git's `rebase.updateRefs` is on, a rebase with no
+  `--no-update-refs`, and a `git pull` that rebases, whose safe form is `git fetch origin` then
+  `git rebase --no-update-refs origin/BRANCH`;
+- a line it cannot split, such as a quote that does not close, that names `git`, `gh` or `lem`;
+- any command in the owner's name (`lem land merge --by owner`, `lem land answer`, `lem decisions
+  log --by owner`, his yes or No to the criteria, `lem ask took`), also with his words as proof:
+  only the task's session runs his word. When a step of yours needs one, say so in your report.
+
+Its reason says what to do in place of the act: do that, and never write the same act in another
+form to get past it. A file that a shell command writes (`sed -i`, `cat >`) is not checked, and
+rule 1 holds for it all the same. When the hook itself fails, it still refuses each call whose text
+names a command in the owner's name, a `git commit -m` that quotes one too (use `git commit -F
+FILE`), and lets every other call through with a warning that the guard did not run.
 
 A number in your report is a command's output. A sentence about the code is one you read in the
 code.

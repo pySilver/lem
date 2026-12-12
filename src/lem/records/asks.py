@@ -19,7 +19,7 @@ readable, and no new card is written; `questions` still hold the owner's answer 
 
 from typing import Literal, get_args
 
-from lem.records.ask_steps import Due, HeldWithdrawal, Page
+from lem.records.ask_steps import Due, HeldWithdrawal, Page, PageWords
 from lem.records.base import Frozen, Moment, TaskPath
 
 # A page opens at the Mac; a line is one line in the terminal with the thread's link.
@@ -60,7 +60,9 @@ class Question(Frozen, frozen=True, kw_only=True):
     `went_alone` when the task's "go alone", or the owner's "busy", of Lem 0.4.26 withdrew it,
     for the pick Lem took in his place, which nothing writes now; and the moment Lem
     withdrew it (`withdrawn`, none for a question a record of Lem 0.4.24 withdrew), which ends
-    its wait in the weekly digest's count (`addons/inbox/waited.py`)."""
+    its wait in the weekly digest's count (`addons/inbox/waited.py`); and his own words for it
+    on a page of Lem's that Lem could not take as an answer by itself (`page_words`, a key a
+    record of the release before does not have, and reads as None)."""
 
     number: int
     block: Block
@@ -75,6 +77,7 @@ class Question(Frozen, frozen=True, kw_only=True):
     # drop it.
     went_alone: bool = False
     withdrawn: Moment | None = None
+    page_words: PageWords | None = None
 
 
 class Sender(Frozen, frozen=True, kw_only=True):

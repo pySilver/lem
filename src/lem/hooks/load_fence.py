@@ -1,28 +1,29 @@
-"""The `load-fence` hook: a test run of a task's agent goes through `lem fence`, which counts it.
+"""The load fence: a test run of a task's agent goes through `lem fence`, which counts it.
 
-Claude Code runs it before each Bash call (`PreToolUse`, matcher `Bash`), in a task's session and
-in its subagents alike. It holds a call only in a task's session (`LEM_TASK`; `hooks/run` starts
-no Python without it), and only when a part of the command starts with an entry of `[checks]
-tests` (`test_runs`) of the team's file that counts for the main checkout, never the task's
-branch (`team_file`). On a machine that counts the places of its test runs (`[load] slots`
-of Lem's home `machine.toml`, 2 when it names none, the gate's `LOAD_SLOTS`), it holds such a
-call at any load, since the count holds only while each test run takes a place. With `slots = 0`
-it holds one only while the load average of the last minute, rounded as the load gate rounds it
-(`checks_gate.load_now`), is at or above `[load] start` (40 when it names none, the gate's
-`LOAD_START`; 0 is no fence). With neither, a call reads no event, no team's file and no git.
+The `reach` hook runs it in its own process before each Bash call that its rule lets through
+(`PreToolUse`), in a task's session and in its subagents alike. It holds a call only in a task's
+session (`LEM_TASK`; `hooks/run` starts no Python without it), and only when a part of the
+command starts with an entry of `[checks] tests` (`test_runs`) of the team's file that counts for
+the main checkout, never the task's branch (`team_file`). On a machine that counts the places of
+its test runs (`[load] slots` of Lem's home `machine.toml`, 2 when it names none, the gate's
+`LOAD_SLOTS`), it holds such a call at any load, since the count holds only while each test run
+takes a place. With `slots = 0` it holds one only while the load average of the last minute,
+rounded as the load gate rounds it (`checks_gate.load_now`), is at or above `[load] start` (40
+when it names none, the gate's `LOAD_START`; 0 is no fence). With neither, a call reads no team's
+file and no git.
 
 With either, each Bash call of a task's agent in a repository that uses Lem reads the team's file
 with git, by the rules of `lem settings show` (`team_file`), in the runs that `git_files` lists,
 two at the least, which take at most `git_files.GIT_WAIT` together. A read that git cannot
 answer, or that Lem refuses (origin names no default branch while another branch holds the
-file), raises, and the hook takes it as no fence: the call runs, and the next `lem` command
+file), raises, and the reach hook takes it as no fence: the call runs, and the next `lem` command
 that reads the team's settings refuses with the fault, so the hook never holds the command that
 repairs it.
 
-A held call does not start: the hook prints Claude Code's deny, and its reason reaches the agent
-as the call's result: one line, its own with `lem fence -- ` before each test part, which waits
-for a place of the test runs in the gate's line, behind no landing. In every other case, and on
-any failure, it prints nothing, and the command runs.
+A held call does not start: the reach hook prints Claude Code's deny, and its reason reaches the
+agent as the call's result: one line, its own with `lem fence -- ` before each test part, which
+waits for a place of the test runs in the gate's line, behind no landing. In every other case it
+says nothing, and on any failure the reach hook takes it as nothing: the command runs.
 """
 
 import os
@@ -39,16 +40,17 @@ LOAD_START = 40.0
 LOAD_SLOTS = 2
 
 
-def answer(environ: Mapping[str, str], behind: str | None) -> str:
-    """Claude Code's deny of a test run of a task's agent on a machine that counts its places
-    or at a high load, with the line that waits; nothing for any other call."""
+def held(found: raw.Event, environ: Mapping[str, str]) -> str:
+    """Claude Code's deny of the call of the event `found` when it is a test run of a task's
+    agent on a machine that counts its places or at a high load, with the line that waits;
+    nothing for any other call."""
     if where.slug_of(environ) is None:
         return ""
     start, slots = levels_of(environ)
     load = load_now()
     if slots <= 0 and (start <= 0 or load < start):
         return ""
-    offer = offer_of(raw.event(), environ)
+    offer = offer_of(found, environ)
     return denied(load, start, slots, offer) if offer else ""
 
 

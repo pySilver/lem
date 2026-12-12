@@ -8,6 +8,12 @@ edit sends the body alone, so that a title the owner gave on the forge since Lem
 (`main:land.noted`), and the text confirmed is the body the forge gives back, with the owner's
 own words in it, once it holds every line the edit was for. A failed edit, or a body given back
 without a line, leaves the step due, and the step that needs the line tries again.
+
+The merge call edits the text at once after the forge merged (`merged_shown`), so that the line
+of who gave the merge its word is on the merged pull request when the call ends
+(`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`, criteria 2, 5 and 10); a
+failed edit there leaves the text waiting on record, and `lem land merged`, which comes next,
+tries it again.
 """
 
 from functools import partial
@@ -17,8 +23,11 @@ from msgspec.structs import replace
 
 from lem.app.landing import changes, merge_notes, merge_picks, pr_size
 from lem.kernel import files
+from lem.kernel.errors import Refusal
 from lem.ports.faults import Unanswered
+from lem.records.landing.merge import Merged
 from lem.records.landing.record import Landing
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from lem.app.landing.frame import Context
@@ -136,3 +145,19 @@ def observed(context: Context, record: Record, body: str) -> Record:
         return record
     files.publish(context.folder / named, body.encode())
     return context.write(record, partial(confirmed, text=named))
+
+
+def merged_shown(context: Context, outcome: object) -> object:
+    """After the forge's merge (`outcome`), the pull request's text with the lines the merge
+    wants (`edited`), the line of who gave it its word among them; an edit GitHub refused
+    leaves the text waiting on record, for `lem land merged` to try again. Any other outcome
+    as it is."""
+    if not isinstance(outcome, Merged):
+        return outcome
+    record = tasks.read(context.workspace.state, context.record.task.slug)
+    try:
+        edited(context, record)
+    except Refusal as refusal:
+        if refusal.code != merge_notes.EDIT:
+            raise
+    return outcome

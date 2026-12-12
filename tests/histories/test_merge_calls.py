@@ -10,6 +10,7 @@ from lem.kernel import clock
 from lem.model.landing import merge, reconcile_queue
 from lem.model.landing.merge_asked import Asked
 from lem.model.landing.queue_evidence import Event
+from unit.landing.merges import WORD
 from unit.landing.worlds import OTHER, SEEN, TIP
 
 BY_MERGER = Asked(by="merger", via="server", subject=TITLE)
@@ -67,7 +68,7 @@ def test_a_merge_github_refused_is_kept_for_its_tip_and_only_the_owner_s_word_me
     assert found.why.startswith("GitHub refused the merge of this tip")
     again = story.refused(merge.decide(story.record, story.world, BY_MERGER, "e" * 40))
     assert again.code == "github"
-    owner = Asked(by="owner", via="board", tip=TIP, subject=TITLE)
+    owner = Asked(by="owner", via="board", tip=TIP, subject=TITLE, proof=WORD)
     story.merge(owner)
     assert merge_calls(story) == [f"merge squash {TIP}", f"merge squash {TIP}"]
 
@@ -95,7 +96,7 @@ def test_a_stop_with_only_an_open_request_visible_keeps_the_intent_and_asks_the_
 
 def test_a_stale_tap_of_the_owner_merges_nothing() -> None:
     story = opened()
-    tap = Asked(by="owner", via="board", tip=OTHER, subject=TITLE)
+    tap = Asked(by="owner", via="board", tip=OTHER, subject=TITLE, proof=WORD)
     refused = story.refused(merge.decide(story.record, story.world, tap, "e" * 40))
     assert refused.code == "tip"
     assert refused.why == (

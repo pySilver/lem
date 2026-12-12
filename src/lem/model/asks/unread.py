@@ -9,7 +9,11 @@ with `lem ask took --typed`. The fault names the line of that command, with the 
 question as `ASK/N` and the Inbox reply that carried them, so the session needs nothing more to
 take them; two questions of one prompt are then two keys. The line names his words under
 `Other:`, escaped for the shell, and `LABEL` for his words with no pick on a question that waits,
-where the session types the option they name. The fault of a question that no longer waits says
+where the session types the option they name. The line takes the proof of his word that fits
+where his words were (`docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md`,
+task 3; decision 42): `--reply` for an Inbox reply, and `--from-page` for a page of Lem's,
+whose words Lem kept on the question (`Question.page_words`), since they are in no turn of the
+session's transcript. The fault of a question that no longer waits says
 so: answered before, with the answer on record and where it came from, or withdrawn, with no
 answer; its line names his words also when he picked none, since no option of them is taken, and
 the session runs it as it is. Any other fault (a line of no answer's form, an option the question
@@ -39,12 +43,14 @@ OPEN = "open"
 class Unread(Frozen, frozen=True, kw_only=True):
     """An answer Lem could not read for one question: the question's number in the ask, why,
     what the session types for it when it is a fault of his words (his own words, or `LABEL`;
-    None for any other fault), and the Inbox reply that carried it."""
+    None for any other fault), the Inbox reply that carried it, and his own words as he wrote
+    them, for a fault of his words."""
 
     number: int
     why: str
     typed: str | None = None
     reply: str | None = None
+    words: str | None = None
 
     def taken(self, question: Question) -> bool:
         """Whether a take read the reply that carried this answer for `question`: the session
@@ -52,18 +58,23 @@ class Unread(Frozen, frozen=True, kw_only=True):
         thread does not give them again."""
         return late.read_before(question, self.reply)
 
-    def told(self, slug: str | None = None, ask: str | None = None) -> str:
+    def told(
+        self, slug: str | None = None, ask: str | None = None, *, paged: bool = False
+    ) -> str:
         """The fault as the session reads it; for his words, with the line of `lem ask took`
-        that takes them, which names the task, the question `ASK/N` and the reply when `slug`
-        and `ask` are given."""
+        that takes them, which names the task, the question `ASK/N` and the proof of his word
+        when `slug` and `ask` are given: the reply, or with `paged` the page of Lem's they
+        were on."""
         if self.typed is None:
             return self.why
         line = TYPED
         if slug is not None and ask is not None:
-            reply = f" --reply {self.reply}" if self.reply else ""
+            proof = " --from-page" if paged else ""
+            if self.reply:
+                proof = f" --reply {self.reply}"
             question = f"--question {ask}/{self.number}"
             typed = quoted(self.typed)
-            line = f'lem ask took {slug} --typed "{typed}" {question}{reply}'
+            line = f'lem ask took {slug} --typed "{typed}" {question}{proof}'
         return f"{self.why}; the session reads them and takes them with {line}"
 
 
@@ -106,14 +117,17 @@ def unread_of(
     """What of `said` Lem cannot read as an answer to `question`, which the Inbox reply `reply`
     carried; None when it reads."""
     typed: str | None = None
+    words: str | None = None
     if said.faults:
         found = "; ".join(said.faults)
     elif said.other is None:
         found = picked.words_fault(question, said)
         typed = typed_of(question, said)
+        words = said.text if typed else None
     else:
         found = f"his own words, which name no option: {said.other!r}"
         typed = said.other
+        words = said.other
     if found is None:
         return None
     return Unread(
@@ -121,6 +135,7 @@ def unread_of(
         why=why_of(question, found),
         typed=typed,
         reply=reply,
+        words=words,
     )
 
 

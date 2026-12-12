@@ -5,6 +5,7 @@ a proposal is not green (`ReasonKey`)."""
 from typing import Literal
 
 from lem.records.base import Frozen, Moment, Sha, TaskPath
+from lem.records.owner_word import OwnerWord
 
 
 class OwnerMerge(Frozen, frozen=True, kw_only=True):
@@ -146,7 +147,10 @@ class Standing(Frozen, frozen=True, kw_only=True):
     number of his "who merges the task" decisions on record that his stop answer saw
     (`StopAnswer.review_count`), so that a word of his after it holds the approval also in the
     same second (`merge_approval_keys.heard`): a key Lem 0.4.27 reads past, and None in an
-    approval of any other act, which `review_seen` judges."""
+    approval of any other act, which `review_seen` judges. `proof` is the owner's word that
+    granted it, as Lem checked it (`merge_approval.granted`), which the server's merge of it
+    carries into its intent: a key the release before reads past, and None in an approval
+    granted before Lem kept his words."""
 
     tip: Sha
     reasons_digest: str
@@ -155,3 +159,4 @@ class Standing(Frozen, frozen=True, kw_only=True):
     reason_keys: tuple[ReasonKey, ...] | None = None
     review_seen: Moment | None = None
     review_count: int | None = None
+    proof: OwnerWord | None = None

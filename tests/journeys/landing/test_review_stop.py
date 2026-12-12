@@ -13,11 +13,14 @@ cases (`tests/unit/landing/test_review_stop.py`, `tests/unit/landing/test_stop_a
 `tests/unit/landing/test_stop_merge.py`)."""
 
 import json
+import os
+from datetime import timedelta
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 import pytest
 
+from fakes.owner_turns import Session
 from fakes.repo import run_git
 from journeys.agent import ok, refused
 from journeys.board import Board
@@ -31,6 +34,7 @@ from journeys.test_skeleton import (
     under,
     upto,
 )
+from lem.kernel import clock
 
 if TYPE_CHECKING:
     from journeys.test_skeleton import Envelope, World
@@ -45,6 +49,20 @@ ROUND_4 = (
     "the review stopped the task at round 4, after 4 rounds in a row with a must-fix: "
     "11, 9, 2, 1"
 )
+
+
+def he_typed(
+    world: World, monkeypatch: pytest.MonkeyPatch, words: str
+) -> tuple[str, str]:
+    """The owner's `words`, typed in the task's session a second after now, which the answer
+    gives as the proof of his word (`--typed`;
+    docs/plans/2026-12-11-owner-word-and-builder-reach-held-in-code.md, criterion 6)."""
+    config = Path(os.environ["CLAUDE_CONFIG_DIR"])
+    talk = Session(config=config, cwd=world.checkout, task=SLUG)
+    talk.typed(clock.now() + timedelta(seconds=1), words)
+    for name, value in talk.environ().items():
+        monkeypatch.setenv(name, value)
+    return ("--typed", words)
 
 
 def reviewed(
@@ -146,7 +164,7 @@ def test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over(
     # criterion 6: his repair once more gives one fix and one more round, whose must-fix
     # stops the task again with the run one round longer
     answer = ("land", "answer", SLUG, "--round", "3", "repair")
-    repaired = ok(capsys, world, *answer)
+    repaired = ok(capsys, world, *answer, *he_typed(world, monkeypatch, "repair"))
     assert repaired["say"].startswith("The owner answered repair once more at round 3")
     assert "hold" not in world.record()["task"]
     still_due(capsys, world)
@@ -156,7 +174,8 @@ def test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over(
     assert (again["kind"], again["why"]) == ("blocked", ROUND_4)
     assert due(capsys, world)["step"] == "wait"
     # a late answer to round 3 answers nothing
-    assert refused(capsys, world, *answer)["code"] == "stale"
+    late = he_typed(world, monkeypatch, "repair")
+    assert refused(capsys, world, *answer, *late)["code"] == "stale"
     assert world.record()["task"]["hold"] == again
 
 
@@ -185,7 +204,10 @@ def test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_ite
 ) -> None:
     world = made(tmp_path, monkeypatch)
     stopped_at_round_3(capsys, world)
-    answered = ok(capsys, world, "land", "answer", SLUG, "--round", "3", "merge")
+    words = he_typed(world, monkeypatch, "merge with the findings filed")
+    answered = ok(
+        capsys, world, "land", "answer", SLUG, "--round", "3", "merge", *words
+    )
     assert answered["say"].startswith(
         "The owner answered merge with the findings filed at round 3: its 2 must-fix are "
         "backlog items on "
