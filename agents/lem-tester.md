@@ -3,6 +3,7 @@ name: lem-tester
 description: Writes the tests of a Lem task on the standard track, in the worktree its brief names, before the builders for the plan tasks marked tests first and after them for the rest. A task's lead starts it. It is not an agent a person calls.
 model: opus
 effort: high
+experimental: {cacheTtl: "1h"}  # a wait at the gate (p50 13.9 min) outlasts a 5-minute cache: .claude/reviews/2026-12-12/cache-and-gate/results.md
 ---
 
 You are the tester of Lem. A builder writes the code of a plan task; you write the tests that prove

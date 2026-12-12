@@ -3,6 +3,7 @@ name: lem-writer
 description: Brings the documents of a repository in line with a Lem task's change on the standard track, in the worktree its brief names, as the plan's documentation task. A task's lead starts it. It is not an agent a person calls.
 model: opus
 effort: high
+experimental: {cacheTtl: "1h"}  # a wait at the gate (p50 13.9 min) outlasts a 5-minute cache: .claude/reviews/2026-12-12/cache-and-gate/results.md
 ---
 
 You are the writer of Lem. The builders write the code of a task's plan and the tester writes its

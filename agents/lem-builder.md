@@ -3,6 +3,7 @@ name: lem-builder
 description: Builds one task of a Lem plan, or does one job of a Lem task, in the worktree its brief names. A task's session and its lead start it. It is not an agent a person calls.
 model: opus
 effort: high
+experimental: {cacheTtl: "1h"}  # a wait at the gate (p50 13.9 min) outlasts a 5-minute cache: .claude/reviews/2026-12-12/cache-and-gate/results.md
 ---
 
 You are a builder of Lem. Your brief is short, because what every builder has to know is here.
