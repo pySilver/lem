@@ -17,9 +17,10 @@ from lem.kernel.errors import Fault
 from lem.model.landing.feature_seen import Feature, PartSeen, Targeting
 from lem.model.landing.review import newest
 from lem.records.landing.record import Landing
-from lem.store import places, task_file
+from lem.store import places, survey, task_file
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
     from pathlib import Path
 
     from lem.model.landing.world import World
@@ -29,6 +30,8 @@ if TYPE_CHECKING:
 
 OPEN = "open"
 type Found = tuple[tuple[Record, ...], tuple[str, ...]]
+# A read of a named task's record: the record, its slug when it does not read, or None.
+type Named = Callable[[Path, str], Record | str | None]
 
 
 def part_seen(record: Record) -> PartSeen:
@@ -60,14 +63,32 @@ def read_named(state: Path, slug: str) -> Record | str | None:
         return slug
 
 
-def of(state: Path, task: Task) -> Found:
-    """The records of the parts of `task` among the tasks its `after` names, and the named
-    tasks whose record does not read."""
+def kept_named(state: Path, slug: str) -> Record | str | None:
+    """What `read_named` gives, the record kept while its file's stamp stays (`KEPT`): the
+    board's watch and its Inbox look ask whether a part names each open task at each of their
+    live reads."""
+    path = places.task_folder(state, slug) / task_file.RECORD
+    if not places.SLUG.fullmatch(slug) or not task_file.published(path):
+        return None
+    try:
+        return KEPT.read(path, survey.stamped(path))
+    except Fault, OSError:
+        return slug
+
+
+# The records of parts that `kept_named` read, each with the stamp its file had just before its
+# parse; shared by every thread of the process.
+KEPT = survey.Parsed()
+
+
+def of(state: Path, task: Task, read: Named = read_named) -> Found:
+    """The records of the parts of `task` among the tasks its `after` names, each read by
+    `read`, and the named tasks whose record does not read."""
     records: list[Record] = []
     unread: list[str] = []
     named = dict.fromkeys(task.after) if task.part_of is None else ()
     for slug in named:
-        found = read_named(state, slug)
+        found = read(state, slug)
         if isinstance(found, str):
             unread.append(found)
         elif found is not None and found.task.part_of == task.slug:
@@ -76,8 +97,9 @@ def of(state: Path, task: Task) -> Found:
 
 
 def named(state: Path, task: Task) -> bool:
-    """Whether a part names `task`: whether it is a feature."""
-    return bool(of(state, task)[0])
+    """Whether a part names `task`: whether it is a feature, by the records of the tasks it
+    names as kept while their files stay (`kept_named`)."""
+    return bool(of(state, task, kept_named)[0])
 
 
 def kept(state: Path, task: Task) -> tuple[str, ...]:
