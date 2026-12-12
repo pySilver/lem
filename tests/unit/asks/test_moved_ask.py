@@ -30,6 +30,9 @@ if TYPE_CHECKING:
     from lem.ports.plannotator_inbox import Sent
 
 FORM = "Which export form, A or B?"
+# The second question of a talk's page; tests/unit/owner/test_owner_word_decisions_proof.py
+# imports it.
+CELL = "Keep the empty cell? (y/n)"
 PICKED_A = Annotated(
     feedback=world.feedback(world.answer(1, FORM, "Answer: A (your recommendation)"))
 )
