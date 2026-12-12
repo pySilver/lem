@@ -45,6 +45,17 @@ Size: full, because the guard reaches one of the project's topics, a decision th
    `skills/lem/SKILL.md`, `src/lem/cli/decisions/log.py`. Its test is criterion 1's one test
    (task 1): no test of its own (rule 2 of "The rules of a test": one test for a criterion).
 
+3. The documentation: the texts that say a reply in the Inbox proves only his pick say that, on
+   no breaker, a whole sentence of his note on the answer proves the decision too (task 2). In
+   `skills/lem/SKILL.md`, "His word carries its proof": the `--reply ID` line ("the id of his reply
+   in the task's Inbox thread that picks the act's option") and the paragraph "With `--reply`, a
+   decision's `--chose` is the option he picked ... on no breaker, the ask of the task whose message
+   his reply answers". In `skills/lem/stages/interview.md`, line 146: "since a reply proves only his
+   pick", for a decision on no breaker (careful, build, stop after the plan). A breaker's act, a
+   merge, `lem land answer` and `lem ask took` keep their picks alone, and the texts that say so
+   stay. Other open tasks change other lines of `skills/lem/SKILL.md` (codex-can-drive-a-task line
+   376; shape-here-or-new-session lines 3, 33, 65-66, 71, 74, 205).
+
 ## Plan talk
 
 Who argued the plan:
@@ -118,7 +129,7 @@ on the note's proof is new, and "What it will not verify" names the page's path.
   alone. A note is his own words on the very question Lem sent, as strong as a pick; the
   criteria's No already takes a note as its proof (`word_reply.criteria_note`).
   The act of that command carries a mark of its own, never its kind (question 2 of the talk).
-- No page of the docs is made false: `docs/features.md` step 4 says "no lead splits it later", which the guard now holds in code. The one text task 2 makes false, the proof's sentence of `skills/lem/SKILL.md`, task 2 changes itself. No documentation task.
+- No page of the docs is made false: `docs/features.md` step 4 says "no lead splits it later", which the guard now holds in code. The texts task 2 makes false, the proof's sentences of `skills/lem/SKILL.md` and one line of `skills/lem/stages/interview.md`, are the writer's, in task 3 (a builder commits no page of the documents, rule 14 of its standing rules; task 2's builder listed them).
 
 ## Decisions in doubt
 
