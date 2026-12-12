@@ -78,11 +78,11 @@ opens a new session for the task. When the task has a newer session, the old ses
 
 `lem session next --update` stops while a step of the landing holds the task, for example a check
 run. It also stops while a probe of the task stays. Then the agent runs `lem probe remove <task>`
-itself, and runs step 5 again. It also stops when the new session would load a plugin of a different release than the app.
-Then update the part that is behind, as the message tells you. It also stops while a session on
-your Mac [waits for the plan limit](board.md#the-plan-limit). The old session then stays. When its
-task builds or lands, the server sends it `lem: <task> status` after 45 minutes with no work, and
-the session tries the steps again.
+itself, and runs step 5 again. It also stops when the new session would load a plugin of a
+different release than the app. Then update the part that is behind, as the message tells you.
+It also stops while a session on your Mac [waits for the plan limit](board.md#the-plan-limit). The
+old session then stays. When its task builds or lands, the server sends it `lem: <task> status`
+after 45 minutes with no work, and the session tries the steps again.
 
 A task that [waits for a release of Lem](when-lem-needs-you.md#three-points) continues when the
 newer release runs. The board server sends its session the message `lem: <task> lifted`, or opens
@@ -153,7 +153,8 @@ lem uninstall
     - Run `brew uninstall pySilver/tap/lem`.
 
 An open task stops `lem uninstall`. Merge or drop each open task first. With `--force`, Lem
-continues and keeps the worktree, the branch and the `.lem/state/` of each open task.
+continues and keeps the worktree, the [probes](settings.md#other-files-of-lem), the branch and
+the `.lem/state/` of each open task.
 
 `lem uninstall --yes` asks no question and keeps `.lem/state/` and `.lem/worktrees/`. Without a
 terminal, `lem uninstall` stops if you do not add `--yes`.
