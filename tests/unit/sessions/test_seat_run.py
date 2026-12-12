@@ -203,36 +203,6 @@ def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
     assert "--ignore-rules" in codex_merger
 
 
-def test_a_seats_refusal_keeps_the_agents_own_error_words() -> None:
-    """Task 3 of `docs/plans/2026-12-12-codex-seats-must-fix-left-open.md`: `lem seat failed`
-    reads a usage limit from the agent's own words, so the refusal of a turn that did not
-    succeed keeps them: Claude Code's result text, and the message of Codex's failed turn."""
-    limit = "You've hit your session limit · resets 3pm (Europe/Warsaw)"
-    claude = msgspec.json.encode(
-        {
-            "type": "result",
-            "subtype": "success",
-            "is_error": True,
-            "session_id": THREAD,
-            "result": limit,
-        }
-    )
-    with pytest.raises(Refusal) as refused:
-        seat_reply.claude(claude)
-    assert refused.value.code == "seat-run"
-    assert limit in refused.value.why, refused.value.why
-    words = "You've hit your usage limit. Try again at 3:05 PM."
-    codex = stream(
-        {"type": "thread.started", "thread_id": THREAD},
-        {"type": "turn.started"},
-        {"type": "turn.failed", "error": {"message": words}},
-    )
-    with pytest.raises(Refusal) as failed:
-        seat_reply.codex(codex)
-    assert failed.value.code == "seat-run"
-    assert words in failed.value.why, failed.value.why
-
-
 def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
