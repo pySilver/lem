@@ -169,12 +169,18 @@ flowchart TD
      its name (`lem probe remove SLUG --probe NAME`) before it reports, with the same rule on
      processes, containers and scratch files. `agents/lem-tester.md` and `agents/lem-writer.md`:
      the same rule, one sentence each, where each says where it works.
+   - `skills/lem/stages/build.md`, step 2: one line in the list of what a builder's brief names,
+     "a second copy of the repository only through `lem probe add SLUG`, removed by its name with
+     `lem probe remove SLUG --probe NAME` before the report, with each process, container and
+     scratch file of it", which the tester's and the writer's briefs take with the lines of step 2.
+     A project's own builder (`harness/claude-code.md`, "spawn-builder") reads the brief and not
+     Lem's agent file (question 10 of the talk).
    - `skills/lem/prompts/small.md` and `skills/lem/prompts/scout.md`, when either tells its agent
      where scratch or a copy goes; else no change.
    - Each text keeps its voice and stays inside its soft word limit in
      `tests/unit/texts/word_limits.toml` (twice its line at most).
    - Files: `skills/lem/prompts/session.md`, `skills/lem/prompts/investigator.md`,
-     `agents/lem-builder.md`, `agents/lem-tester.md`, `agents/lem-writer.md`, and maybe
+     `skills/lem/stages/build.md`, `agents/lem-builder.md`, `agents/lem-tester.md`, `agents/lem-writer.md`, and maybe
      `skills/lem/prompts/small.md` and `skills/lem/prompts/scout.md`.
 4. **Documentation**: `docs/settings.md`, line 367, says that `.lem/worktrees/` holds "the
    worktrees of the tasks"; it also holds a task's probes, `SLUG.probe-N`, which `lem probe
@@ -208,8 +214,11 @@ answer keeps them.
   and that a probe opens no task. Rests on: a clone (Lem's read on the card) changes an approved
   criterion, which his Yes did not take.
 - **Obstacle 4, two builders**: `lem probe remove SLUG` removes every probe (criterion 3), and
-  `--probe NAME` removes one; a builder removes only its own, by name. No line in every brief: the
-  refusal of `next` is the net for a project's own builder, which never reads Lem's rules.
+  `--probe NAME` removes one; a builder removes only its own, by name. One line in the brief of
+  `stages/build.md`, step 2, which the tester's and the writer's briefs copy: a project's own
+  builder replaces `agents/lem-builder.md` and never reads its rule 1, and the refusal of `next`
+  finds only a probe, never a clone in the task folder (question 10 of the talk). The brief is
+  Lem's text that every builder reads, Lem's or a project's.
 - **Obstacle 5, the setup**: `lem probe add` runs `checks.setup` (Lem's read on the card), its log
   as `probe-N-setup.log`. Rests on: the probe of 2026-12-11 ran the landing level, which needs the
   setup, and a probe never writes over the task's own `setup.log`.
