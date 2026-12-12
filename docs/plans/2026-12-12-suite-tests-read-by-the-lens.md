@@ -108,8 +108,11 @@ The record is one folder in git beside this plan, `docs/plans/2026-12-12-suite-t
   `removed: the same break as TEST (BREAK)`, with one `; TEST (BREAK)` more for each further break
   of the case, each TEST checked as the lens's form checks its one id.
 - `shared.tsv`: each module under `tests/` that the suite added or changed and that a test of
-  `inventory.tsv` imports, with the names it imports and the files outside the suite that import it
-  too.
+  `inventory.tsv` imports, made by `shared.py` beside it from the two copies of `tests/`: its
+  columns are `module`, `change` (added or changed), `names` (what the suite's tests import),
+  `by the suite` and `by others` (the modules that hold a test of `before.tsv` and import it). It
+  reads imports only: a data file read by its path (`tests/unit/store/records/before-*.json`) or
+  a `conftest.py` fixture is not in it.
 - `measures.md`: the counts of criterion 11, base and branch.
 - `breaks.md`: each deliberate break of criterion 6, and the parts of criterion 7.
 
@@ -143,7 +146,7 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
      list above names; it passes the gates (ruff and pyrefly hold every Python file of the
      checkout). With no record yet, it names the 191 missing lines and exits 1.
    - `measures.md`, base half, at `887ac9dae`: the count of `def test_*` (826), and each level's
-     collected count, `.venv/bin/python -I -B -m pytest --collect-only -q` on that level's
+     collected count, `env -u PYTEST_ADDOPTS .venv/bin/python -I -B -m pytest --collect-only -q -p no:cacheprovider` on that level's
      folders as `tests/levels.py` names them, through `lem fence --`.
 2. **The read of `tests/unit/landing/`, `tests/unit/criteria/` and `tests/unit/asks/`** (69
    functions). Criteria 1 to 5 and 8. The tester's run 2. Files: those folders,
