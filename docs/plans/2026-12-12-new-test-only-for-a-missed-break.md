@@ -91,8 +91,14 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
    its own throwaway copy at the tip, the patch applied, NAME run, and the line judged as `printed`
    is judged (directions O4a and O6a). The must-fix names the criterion and NAME, and no writer.
    The record keeps its form: the verdict is the review's line for that criterion in `review-N.md`,
-   as for any `- no test` line. `skills/lem/prompts/feature-review.md`, step 4, replays a part's
-   `caught by` line at the feature's tip. `skills/lem/prompts/landing-findings.md`, step 1: the
+   as for any `- no test` line. At a feature's end there is no replay: a part's `caught by` line
+   was replayed by that part's review, against the part's base `feature/NAME` and with the part's
+   own numbers and patch (`src/lem/model/task/part_carry.py`, `numbered`), and step 4 of
+   `skills/lem/prompts/feature-review.md` already takes that review as the evidence of a part's
+   `- no test` line. A NAME of an earlier part is on `feature/NAME` and reaches the base in the
+   same merge; a later part that changes or deletes it lowers the bar, which that part's review
+   judges (rule 7). `feature-review.md`, step 4, gets one sentence that says so (plan talk,
+   question 6). `skills/lem/prompts/landing-findings.md`, step 1: the
    fix of a must-fix on a `caught by` line is a new test whose `- test:` line takes that line's
    place, and the patch file goes (decision 8). Serves criterion 4. Files:
    `skills/lem/prompts/review.md`, `skills/lem/prompts/feature-review.md`,
@@ -143,7 +149,7 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
 5. **Which tests run on the break**: the tests of the changed files and of their direct callers,
    as every builder runs them (`agents/lem-builder.md`, rule 4), named in the report (direction
    O2a). A break that those tests miss gets a new test, as today; the whole suite is not run.
-6. **A patch that no longer applies** (a repair, a rebase, a later part of a feature): the review
+6. **A patch that no longer applies** (a repair, a rebase): the review
    breaks the criterion's lines again at the tip in its own copy and runs NAME on that break,
    never a pass and never a must-fix for the patch alone (direction O6a).
 7. **A fix's test of its bug needs no break**: the base has the bug and its tests pass with it, so
