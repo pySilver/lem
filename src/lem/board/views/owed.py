@@ -2,7 +2,7 @@
 `model/owner/waiting.py` from the world's look at each task, and the same rows by task.
 
 The sidebar, the title, the phone's icon, Waits for you and a task's header all read these
-rows, so that each place says the same.
+rows, so that each place says the same. A page reads them once (`World.waiting`).
 """
 
 from typing import TYPE_CHECKING
@@ -30,7 +30,12 @@ def look_of(seen: Seen, conflicts: frozenset[str]) -> Look:
 
 
 def rows(world: World) -> Rows:
-    """Every row of what waits for the owner, in the list's order."""
+    """Every row of what waits for the owner, in the list's order, as the world read them."""
+    return world.waiting
+
+
+def counted(world: World) -> Rows:
+    """Every row of what waits for the owner, in the list's order, read from the world."""
     conflicts = world.forge.conflicts
     looks = tuple(look_of(seen, conflicts) for seen in world.tasks)
     return waiting.rows(looks, now=world.clock.now)
@@ -43,7 +48,7 @@ def stacks(world: World) -> tuple[Rows, ...]:
 
 def of_task(world: World, slug: str) -> tuple[Row, ...]:
     """The rows of one task, in the list's order."""
-    return mine(rows(world), slug)
+    return mine(world.waiting, slug)
 
 
 def mine(found: Rows, slug: str) -> Rows:

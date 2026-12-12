@@ -40,7 +40,7 @@ def inputs(
     kept = retention(found.found.settings.state.keep_days)
     if framed(request):
         return pages.task_frame(drawn, note, kept)
-    return whole(request, drawn, note, kept)
+    return whole(request, joined.with_addons(request, drawn), note, kept)
 
 
 def index(request: Request) -> Workspaces:
@@ -57,9 +57,10 @@ def index(request: Request) -> Workspaces:
 def whole(
     request: Request, drawn: World, note: Note | None, kept: opened.Retention
 ) -> Page:
-    """A whole page: its view, its panel and its switcher."""
+    """A whole page, its view, its panel and its switcher drawn from the one world `drawn`,
+    so that what waits for the owner is read once for it (`World.waiting`)."""
     return pages.page(
-        joined.with_addons(request, drawn),
+        drawn,
         wanted(parse_qs(str(request.query_params))),
         note,
         kept,

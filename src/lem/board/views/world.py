@@ -7,11 +7,12 @@ and a test builds it from the records it holds.
 """
 
 from dataclasses import dataclass, field
+from functools import cached_property
 from typing import TYPE_CHECKING
 
 from lem.app.owner import merge_look
 from lem.app.sessions.acts import Act
-from lem.board.views import facts
+from lem.board.views import facts, owed
 from lem.model.owner.looks import Look, MergeBasis, Session, Stop
 from lem.records import base, record
 
@@ -20,6 +21,7 @@ if TYPE_CHECKING:
 
     from lem.board.inputs.layout import Viewer
     from lem.board.views import backlog_read, inbox_read
+    from lem.model.owner.looks import Rows
 
 
 class Seen(base.Frozen, frozen=True, kw_only=True):
@@ -88,14 +90,17 @@ class Forge:
     failure: str | None = None
 
 
-@dataclass(frozen=True, kw_only=True, slots=True)
+@dataclass(frozen=True, kw_only=True)
 class World:
     """One workspace at the minute of a page: who asks, the clock, the version of the state
     folder, the place, each task, whether the terminal could say which sessions live (None when
     it could, else why not), the backlog's read, the Inbox's record, the
     look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
     does not read (`unread`), the failed queue starts by task, and whether the tasks are
-    examples."""
+    examples.
+
+    It has no slots, so that what waits for the owner is read once for it (`waiting`) and a
+    `replace` of it reads that again."""
 
     viewer: Viewer
     clock: Clock
@@ -111,3 +116,8 @@ class World:
     queue_failures: dict[str, str] = field(default_factory=dict)
     running: frozenset[str] = frozenset()
     demo: bool = False
+
+    @cached_property
+    def waiting(self) -> Rows:
+        """What waits for the owner, read once for the world (`owed.counted`)."""
+        return owed.counted(self)
