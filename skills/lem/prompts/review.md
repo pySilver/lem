@@ -349,8 +349,8 @@ followed.
      its `test` (the test's or the case's name), and for a case under two criteria its `check`,
      the first line of that criterion's check in the case; beside the should that names it.
 
-Before you reply, `git status --short` in the worktree is empty: remove what your own commands
-left untracked, such as a cache that a
+Before you reply, `git status --short` in the worktree is empty: a test or an input you ran
+there leaves no file, so remove what your own commands left untracked, such as a cache that a
 compiler or a test runner wrote (a `__pycache__`, a `coverage/` folder). The copy of step 7 is
 gone too.
 
