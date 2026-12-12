@@ -2,9 +2,10 @@
 refused unless it is the due one, its effects, and the due step after it (`landing.md` C and G).
 
 A step's act writes its evidence through `store.tasks.update` with the revision it read, or,
-in the checks' step, which the session's span marks meet while it runs, through
-`store.tasks.applied` over the record as it is now; never across an effect. A task that does
-not exist is refused before any lock or look.
+in the checks' step and at the end of the polish pass (`checks_ready.written`,
+`checks_criteria.red`), through `store.tasks.applied` over the record as it is now, which keeps
+a span the session marks while the checks run; never across an effect. A task that does not
+exist is refused before any lock or look.
 """
 
 from contextlib import contextmanager
