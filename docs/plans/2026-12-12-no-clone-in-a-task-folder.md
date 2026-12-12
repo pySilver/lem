@@ -65,11 +65,16 @@ flowchart TD
      `src/lem/model/landing/invariants.py`), with `--at` too: its cleanup ran or comes next, and
      `lem land clean` gives its stored result on a later call without a sweep (`clean_done.stored`
      in `clean.run`), so a probe made then would have nobody to remove it (question 7 of the
-     talk). The add takes no lock against the cleanup: a probe the cleanup misses needs the
-     record's move to `landed` (`lem land merged`) and the whole cleanup to fall between the
-     add's read of the status and its `git worktree add`, a window of one git call (an
-     unmeasured estimate), while the server's cleanup reads origin and the forge in a thread of its
-     own (`src/lem/board/duties/clean.py`). The name is `SLUG.probe-N` beside the task's worktree, N one more than the
+     talk). The add takes no lock against the cleanup, and reads the task a second time right
+     after its `git worktree add`, before the setup: when the task ended meanwhile, it removes
+     its own folder (the removal of the next bullet, by its name) and refuses, saying that the
+     task ended; a removal that fails is named in that refusal with git's words, never left
+     silent (decision 15, the ladder's dialectic on question 7). Every end of a task is on its
+     record before the cleanup's sweep (`merge_step.allowed` and `phases.settled` admit `clean`
+     only for `landed`, `answered` or `dropped`), so the second read sees each end whose sweep
+     could have missed the folder, whatever the add's fetch takes (`bases.on_origin` fetches for
+     a feature's part with no worktree). A probe stays only when the add's process stops between
+     its two steps. The name is `SLUG.probe-N` beside the task's worktree, N one more than the
      highest `SLUG.probe-N` that stands (a slug holds no dot, so no task can have the name, the
      same reason as `SLUG.red-*` in `src/lem/app/landing/checks_red_places.py`). `git worktree add
      --detach PATH COMMIT`: no branch is made. COMMIT is `--at`, else the HEAD of the task's
@@ -371,4 +376,4 @@ no-clone-in-a-task-folder`:
   refuses, fail closed; written into task 2 (decision 13);
 - question 10: the gate, `checkable` by criterion 6: B, the line in each of the three briefs;
   written into task 3 (decision 14);
-- question 7: the gate, `held`; it goes on to the personas.
+- question 7: the gate, `held`; the personas, developer and teammate on Opus, both for D, none for the kept A; the dialectic, no break confirmed: D, a second read of the task right after `git worktree add`; written into task 1 (decision 15). A pick of the dialectic makes the pull request not green.
