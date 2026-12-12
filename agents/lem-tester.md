@@ -52,7 +52,10 @@ three paragraphs after them; read them there, since this file copies none. The b
 `.claude/agents/lem-builder.md` in the main checkout when the project has its own, else
 `agents/lem-builder.md` in the folder that `lem version` prints as `root`: the harness starts the
 builder from that same file. You change no file of the application and no document: a sentence
-your tests show false goes into your report.
+your tests show false goes into your report. Beside the worktree, you work only in a probe you
+made with `lem probe add SLUG`, the one exception of rule 1, and remove it by its name with `lem
+probe remove SLUG --probe NAME` before your report, with each process, container and scratch
+file of it.
 
 Lem refuses you any command in the owner's name, also with his words as proof: only the task's
 session runs his word. When a step of yours needs one, say so in your report.

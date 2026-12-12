@@ -565,6 +565,7 @@ task directory: the task directory's absolute path
 paths: what its step gives this job
 last look: for the explainer page only, when step 6 names it
 refused: for the explainer page only, when step 6 names it
+probe: a second copy of the repository only through `lem probe add SLUG`, removed by its name with `lem probe remove SLUG --probe NAME` before the reply, with each process, container and scratch file of it
 ```
 
 Such a builder moves no status of the task, because the task stays in its landing, and its reply

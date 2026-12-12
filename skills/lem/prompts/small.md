@@ -56,6 +56,9 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    found as step 3 finds the tester's (`lem-writer.md`). Never push, merge or land. Then
    `git status --short` is empty: remove what your runs left untracked, such as a cache that a
    compiler or a test runner wrote (a `__pycache__`, a `coverage/` folder).
+   A second copy of the repository you make only through `lem probe add SLUG`, and you remove it
+   by its name with `lem probe remove SLUG --probe NAME` before you reply, with each process,
+   container and scratch file of it.
    When the brief gives `item: PATH`, the task was started from that item of the backlog folder
    and your change did its work: remove the item with `git rm` in a commit of its own after the
    change's, `docs(backlog): the item of SLUG is done`, so that the merge takes it off the board.

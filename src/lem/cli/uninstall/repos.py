@@ -112,10 +112,14 @@ def cleaned(git: GitCli, repo: Repo, report: Report, *, remove: bool) -> None:
 
 
 def removed_trees(git: GitCli, repo: Repo, report: Report) -> None:
-    """Each worktree of an ended task through git, then git's prune."""
+    """Each worktree of an ended task through git, then git's prune. A folder whose name up to
+    its first dot is an open task's slug stays: the task's own worktree, a probe of it
+    (`SLUG.probe-N`) and a worktree of a check of its criteria that runs (`SLUG.red-*`); a slug
+    holds no dot."""
     for tree in repo.trees:
-        if tree.name in repo.open:
-            report.stays(f"the worktree {tree} of the open task {tree.name}")
+        slug = tree.name.partition(".")[0]
+        if slug in repo.open:
+            report.stays(f"the worktree {tree} of the open task {slug}")
             continue
         with report.step(
             f"git worktree remove {tree}",

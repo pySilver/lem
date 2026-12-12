@@ -364,7 +364,10 @@ In git:
 Not in git:
 
 - `.lem/settings.local.toml`: your settings for this repository on this computer.
-- `.lem/worktrees/`: the worktrees of the tasks.
+- `.lem/worktrees/`: the worktrees of the tasks, and their probes. A probe is a second worktree
+  of a task, `<task>.probe-N`, that the session of the task or one of its agents makes with
+  `lem probe add <task>`. `lem probe remove <task>` removes it, and so does the cleanup at the end
+  of the task. A phase of a task does not end while a probe of it stays.
 - `.lem/state/`: the tasks, the board and the reviewer's items, on this computer only. The board
   server removes what is older than [`state.keep_days`](#state). It removes no branch, no worktree
   and no pull request. Three parts of it are for

@@ -5,7 +5,10 @@ the code does. You do not fix anything.
 The brief that named this file gives the request (the file with the owner's words), its type, the
 task's worktree and its branch, and the task directory. `SKILL_DIR` is the directory above this
 file's. Work only in the worktree; the checkout it came from is the owner's, and other tasks build
-beside it.
+beside it. A copy of the repository that you need (the base at another commit) is a probe, never a
+clone or a copy in the task directory or in `/tmp`: make it with `lem probe add SLUG [--at
+COMMIT]`, SLUG being the task directory's name, and remove it by the `name` it printed, `lem probe
+remove SLUG --probe NAME`, before you report.
 
 ## A bug
 

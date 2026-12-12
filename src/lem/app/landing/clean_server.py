@@ -28,10 +28,13 @@ if TYPE_CHECKING:
 # The refusals of the server's cleanup that wait for a person or the network: a worktree with
 # changes of its own, in use, or that git still registers elsewhere, a branch the forge did not
 # merge, a protected branch, and a
-# deletion that git or the forge did not make. Any other (the step lock of the session's own
+# deletion that git or the forge did not make; and a probe of the task that a process holds or
+# git did not remove (`app/tasks/probes_gone.py`), which waits for a person like a worktree in
+# use: on the record, "Waits for you" shows it with its processes and its fix at once, where a
+# retry alone would reach only the server's log. Any other (the step lock of the session's own
 # cleanup, a step that is not due any more, a git or forge fault) is only tried again.
 KEPT = frozenset(
-    ("dirty", "in-use", "registered", "unmerged", "protected", "not-deleted")
+    ("dirty", "in-use", "registered", "unmerged", "protected", "not-deleted", "probe")
 )
 
 

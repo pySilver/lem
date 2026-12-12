@@ -83,6 +83,9 @@ topic.
      change. The owner: "what worked for us is to run only subset of tests during plan execution,
      not the whole suite that takes ages. whole test suite run at the very late stage"
      (2026-11-17);
+   - a second copy of the repository only through `lem probe add SLUG`, `SLUG` written out, and
+     removed by its name with `lem probe remove SLUG --probe NAME` before the report, with each
+     process, container and scratch file of it;
    - when the settings' `checks.serial` names commands (`lem settings show`), those commands, and the
      line that runs a test of such a suite: `lem --repo WORKTREE
      serial -- COMMAND`, with `SKILL_DIR` and `WORKTREE` written out. Two tasks cannot run such a

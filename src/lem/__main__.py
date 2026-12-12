@@ -70,7 +70,9 @@ def refusal(argv: list[str], environ: Mapping[str, str]) -> Envelope | None:
     slug = where.slug_of(environ)
     then = versions.RESTART if slug is None else GOES_ON
     line = versions.behind(plugin, str(paths.root()), then)
-    if line is None:
+    if line is None or version_guard.carries(
+        words_of(argv), start_of(argv), slug, environ
+    ):
         return None
     fix = RESTART_FIX
     if slug is not None:
