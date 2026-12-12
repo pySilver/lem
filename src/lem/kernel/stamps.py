@@ -22,7 +22,7 @@ type Stamp = tuple[str, int, int, int]
 
 
 def stamped(path: Path) -> Stamp | None:
-    """A file's name, inode, size and change time, through a link. A link whose target is gone
+    """A file's name, inode, size and modification time, through a link. A link whose target is gone
     or cannot be reached is stamped as the link; a path that is not there stamps as nothing.
     The watch stamps every watched file each second, so this reads the file once, with no
     more work around the read than it needs."""

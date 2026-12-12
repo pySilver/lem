@@ -14,8 +14,8 @@ its moment and the model its words name) null, `shell`, `signs`, `api_error` (an
 ended its newest turn, the limit's or another) and `interrupted` (an interrupt ended it) false.
 The terminal is asked only when a task has a session on record. The transcripts of every task
 are read once in a list, at the first session that carries its task (`Look`), from the harness's
-map, which reads again only the files whose stamps moved; each session's ends and processes are
-read at its own entry.
+map, which reads again only the files whose stamps moved; each session's processes are read at
+its own entry, and the ends of its transcripts again when their stamps moved.
 
 `waits` is since when the session waits for the plan limit, and `next_try` the next try of that
 wait, null when it does not wait. The record of the wait (`store/plan_limit.py`) decides it for a

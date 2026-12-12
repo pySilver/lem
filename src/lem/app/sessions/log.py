@@ -130,7 +130,7 @@ KEPT = Kept()
 
 
 def kept(folder: Path) -> tuple[Act, ...]:
-    """What `read` gives, kept while the stamp of the file (inode, size, change time) stays:
+    """What `read` gives, kept while the stamp of the file (inode, size, modification time) stays:
     a writer appends, which moves its size and time. The stamp is read before the file, so a
     write between the two moves it again, and the next call reads the file."""
     return KEPT.read(folder)

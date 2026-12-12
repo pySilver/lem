@@ -64,7 +64,8 @@ def facts_of(
     look: Look | None = None,
 ) -> Facts:
     """The facts of the session that carries the task: it lives with an agent in the pane its
-    open names, and its signs, each transcript's end and process read now. The terminal and
+    open names, and its signs, each transcript's process read now and its end again when its
+    stamp moved. The terminal and
     the transcripts of every task come from `look`, the read of the guard's tick, or are read
     now with none."""
     slug = record.task.slug

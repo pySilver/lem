@@ -15,7 +15,7 @@ of every process on the machine to find them, which took 35 ms of CPU for each c
 processes on the owner's Mac (2026-12-12, task lighter-board-server), and a list of 36 sessions
 makes 36 calls. Elsewhere psutil's `children` stays.
 
-A process file is read again only when its stamp moved (inode, size, change time): a list of
+A process file is read again only when its stamp moved (inode, size, modification time): a list of
 36 sessions reads the process files of the folder once for each of its transcripts, and a
 file that did not change gives the pid and the session it gave. The folder is listed again only
 when its own stamp moved, as a file made, removed or renamed in it moves it; each file is

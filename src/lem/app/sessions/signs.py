@@ -10,7 +10,8 @@ The newest sign is the newest of all transcripts. The turn and shell come from t
 whose process the harness could read, and the turn's end, its limit, its API error and its
 interrupt from the same transcript as the turn.
 A list of every task's session reads the transcripts of every task once for its pass and gives
-each task its own (`listing`); each transcript's end and process are read at each session's read.
+each task its own (`listing`); each transcript's process is read at each session's read, and its
+end again whenever its stamp moved (`claude_tail`).
 With no process that reads, the guard reads the task's record alone.
 """
 
@@ -65,8 +66,8 @@ def read_signs(
     here: Here, slug: str, session: str, counted: Counted | None = None
 ) -> Read:
     """The signs of the agterm session `session` of the task, among `counted` when it is given
-    (`own_transcripts`); not read when none of its transcripts reads. Each transcript's end
-    and process are read now."""
+    (`own_transcripts`); not read when none of its transcripts reads. Each transcript's
+    process is read now, and its end again when its stamp moved."""
     harness = here.ports.harness
     found = own_transcripts(here, slug, session, counted)
     pairs = tuple((one, harness.signs(one)) for one in found)

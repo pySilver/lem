@@ -15,9 +15,9 @@ names none, so that a fork logged under another task counts for the task its fir
 names (`claude_transcript`). A task that ended keeps its `sessions.jsonl`, so its forks still
 count. `transcripts_by_task` gives that rule's answer for every task at once, and `transcripts`
 one task's, both from the workspace's map in this process, which reads again only the files whose
-stamps moved (`claude_task_map`). The signs of one transcript read its end, its subagents and its
-process, fresh at each read (`claude_signs`); the tokens read every reply once
-(`claude_tokens`).
+stamps moved (`claude_task_map`). The signs of one transcript read its process fresh at each read,
+and its end and its subagents' ends again whenever their stamps moved (`claude_signs`,
+`claude_tail`); the tokens read every reply once (`claude_tokens`).
 """
 
 import shutil

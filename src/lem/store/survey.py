@@ -24,7 +24,7 @@ if TYPE_CHECKING:
 
     from lem.records.record import Record
 
-# A file's inode, size and change time: a whole write (`files.write_whole`) moves the inode,
+# A file's inode, size and modification time: a whole write (`files.write_whole`) moves the inode,
 # and any other write moves the time.
 type Stamp = tuple[int, int, int]
 # A folder's inode, modification time and change time.

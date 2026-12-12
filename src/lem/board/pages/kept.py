@@ -56,7 +56,8 @@ class Facts:
 
 @dataclass(frozen=True, kw_only=True, slots=True)
 class Kept:
-    """One workspace's board: its snapshot, every local branch's tip, each task's branch facts
+    """One workspace's board: its snapshot, every local branch's tip with origin's copies of the
+    branches the settings read (`snapshot.tips_of`), each task's branch facts
     with the tips and the merge base they were read at, the digest of the watched files with
     the acts' results, the version, when the live facts were read, and why the branches did
     not read."""
