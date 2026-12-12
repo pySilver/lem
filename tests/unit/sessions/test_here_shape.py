@@ -3,23 +3,31 @@
 
 While the shape runs, Lem's wake goes to the pane his shape runs in, the hooks of that pane find
 the task and those of his other pane do not; when he closes his session, the task has no session
-and the board's click opens one (criterion 5). The here open is on record as the raw lines `lem
-session open SLUG --why here` writes (`here_world.shaped`).
+and the board's click opens one (criterion 5). The board server's wait for the plan limit wakes
+that pane too, and never his session once the shape let it go. The here open is on record as the
+raw lines `lem session open SLUG --why here` writes (`here_world.shaped`).
 """
 
+from datetime import timedelta
 from typing import TYPE_CHECKING
 
 import pytest
 
-from lem.app.sessions import listing, log, waking
+from fakes.records import MOMENT
+from lem.app.sessions import acts, limit_step, listing, log, waking
 from lem.board.acts import going
+from lem.model.owner import limit_record
+from lem.ports.harness import Limit, Signs, Transcript
+from unit.sessions.harness import SigningHarness
 from unit.sessions.here_world import (
     CLAUDE,
     GONE,
     SHELL,
     SLUG,
+    TALK,
     WOKEN,
     Panes,
+    framed,
     hook_task,
     shaped,
     workspace,
@@ -31,6 +39,10 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.ports.terminal import Side
+
+# The 429 his Claude Code met in his session, and the transcript of that session.
+LIMITED = MOMENT + timedelta(minutes=30)
+TRANSCRIPT = "/claude/projects/-work/talk-1.jsonl"
 
 
 @pytest.mark.parametrize(
@@ -65,3 +77,56 @@ def test_a_here_shape_takes_wakes_and_hooks_in_its_own_pane_and_a_closed_one_reo
     assert newest is not None
     assert (newest.why, newest.phase) == ("dead", "shape")
     assert not log.same(newest.session, CALLER.id)
+
+
+@pytest.mark.parametrize(
+    ("panes", "closed", "sent"),
+    [
+        (
+            Panes(shape="right", other=SHELL),
+            None,
+            [(CALLER.id, f"lem: {SLUG} limit", "right")],
+        ),
+        (Panes(shape="left", other=SHELL), "ended", []),
+    ],
+    ids=["a-shape-in-the-right-pane", "his-own-work-after-the-shape-let-it-go"],
+)
+def test_the_plan_limit_wait_wakes_a_here_shape_in_its_pane_and_never_a_session_it_let_go(
+    tmp_path: Path, panes: Panes, closed: str | None, sent: list[tuple[str, str, Side]]
+) -> None:
+    """The board server's wait for the plan limit sends its line to the pane a here shape runs
+    in, with a `tried` act in the task's acts (criterion 5); once the shape let his session go
+    (a close of it, why `closed`, on record), his own work there that meets the limit gets no
+    line and leaves no act of the task."""
+    harness = SigningHarness(
+        by_task={SLUG: (Transcript(path=TRANSCRIPT, claude=TALK),)},
+        signs_of={
+            TRANSCRIPT: Signs(
+                sign=LIMITED, turn="ended", ended=LIMITED, limit=Limit(at=LIMITED)
+            )
+        },
+    )
+    here = workspace(tmp_path, panes, harness)
+    made(here, SLUG, status="shaping")
+    shaped(here, SLUG, panes.shape)
+    folder = here.folder(SLUG)
+    if closed is not None:
+        close = {"kind": "close", "at": WOKEN, "session": CALLER.id, "why": closed}
+        framed(folder / "session-acts.jsonl", close)
+    assert here.home is not None
+    said: list[str] = []
+    limit_step.stepped(
+        limit_step.Ground(
+            home=here.home,
+            heres=(here,),
+            kept=frozenset(),
+            claude=tmp_path / "claude",
+            now=LIMITED + limit_record.EVERY,
+            say=said.append,
+        )
+    )
+    terminal = here.ports.terminal
+    assert isinstance(terminal, LookingTerminal)
+    assert terminal.sent == sent
+    tried = [act for act in log.read(folder) if isinstance(act, acts.Tried)]
+    assert len(tried) == len(sent)

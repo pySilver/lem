@@ -6,22 +6,23 @@ It reads the record (`store/plan_limit.py`), looks at the panes of every workspa
 (`limit_look`), reads the newest reply of a waiting model in any transcript of the Mac after the
 newest try or else the newest 429 (`claude_projects.newest_reply`), takes the rule's panes
 (`model/owner/limit_tries.py`), and writes the record before any line. Each line then goes the
-way of every wake of Lem, as mail to the session's left pane (`Terminal.tell`): it types nothing,
-selects nothing and reads no screen. Just before each line it looks at the pane once more (still
-its task's newest session, still at its 429), writes the act `tried` of the task's session acts
-and the pane's try into the record, and only then sends; so a send agterm refuses is still a try
-on record, whose next try comes after the wait's time, and the server's log keeps agterm's words.
-A pane whose line of an earlier try still waits in its mailbox gets no second line, and its try
-stays on record. A line of a try that worked takes its pane off the record once it went out, so
-in a burst a pane whose send fails costs only itself. A record that lists no pane is written only
-when the one before listed one.
+way of every wake of Lem, as mail to the pane of the session that its open names (`Terminal.tell`,
+`seen.side_of`: the left one unless it is the owner's own session of a here shape): it types
+nothing, selects nothing and reads no screen. Just before each line it looks at the pane once more
+(still the session that carries its task, still at its 429), writes the act `tried` of the task's
+session acts and the pane's try into the record, and only then sends; so a send agterm refuses is
+still a try on record, whose next try comes after the wait's time, and the server's log keeps
+agterm's words. A pane whose line of an earlier try still waits in its mailbox gets no second
+line, and its try stays on record. A line of a try that worked takes its pane off the record once
+it went out, so in a burst a pane whose send fails costs only itself. A record that lists no pane
+is written only when the one before listed one.
 """
 
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
 from lem.adapters import claude_projects
-from lem.app.sessions import limit_look, log
+from lem.app.sessions import limit_look, log, seen
 from lem.app.sessions.acts import Tried
 from lem.kernel.errors import Fault, Refusal
 from lem.model.owner import limit_record, limit_tries
@@ -33,6 +34,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.app.sessions.here import Here
+    from lem.ports.terminal import Side
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -94,8 +96,8 @@ def sent(
     space = sight.spaces.get(pane.checkout)
     if space is None or not space.still(pane):
         ground.say(
-            f"{pane.task}: no line, as the session {pane.session} is no longer its "
-            "newest or no longer at the plan limit"
+            f"{pane.task}: no line, as the session {pane.session} no longer carries it "
+            "or is no longer at the plan limit"
         )
         return wait
     folder = space.here.folder(pane.task)
@@ -119,12 +121,14 @@ def tried_act(pane: plan_limit.Waiting, now: datetime) -> Tried:
 
 
 def delivered(ground: Ground, here: Here, pane: plan_limit.Waiting) -> bool:
-    """Send the pane its line, unless the line of an earlier try still waits in its mailbox;
-    whether it went out. agterm's refusal is a line of the server's log."""
+    """Send the pane its line, in the pane of its session that its open names, unless the line
+    of an earlier try still waits in that pane's mailbox; whether it went out. agterm's refusal
+    is a line of the server's log."""
     line = limit_record.line_of(pane)
     terminal = here.ports.terminal
+    side = side_of(here, pane)
     try:
-        waits = terminal.waiting(pane.session, line)
+        waits = terminal.waiting(pane.session, line, side)
     except (Fault, Refusal) as error:
         return refused(ground, pane, line, error)
     if waits:
@@ -134,11 +138,18 @@ def delivered(ground: Ground, here: Here, pane: plan_limit.Waiting) -> bool:
         )
         return False
     try:
-        terminal.tell(pane.session, line)
+        terminal.tell(pane.session, line, side)
     except (Fault, Refusal) as error:
         return refused(ground, pane, line, error)
     ground.say(f"{pane.task}: the session {pane.session} got `{line}`")
     return True
+
+
+def side_of(here: Here, pane: plan_limit.Waiting) -> Side:
+    """The pane of the session of `pane` that its task's agent runs in now (`seen.side_of`):
+    the left one unless it is the owner's own session of a here shape."""
+    carrier = log.carrier(log.read(here.folder(pane.task)))
+    return seen.side_of(here.ports.terminal, carrier)
 
 
 def refused(

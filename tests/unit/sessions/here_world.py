@@ -24,6 +24,7 @@ if TYPE_CHECKING:
     from collections.abc import Mapping
     from pathlib import Path
 
+    from fakes.harness import FakeHarness
     from lem.app.sessions.here import Here
     from lem.ports.terminal import Foreground, Side
 
@@ -43,10 +44,11 @@ class Panes(NamedTuple):
     other: Foreground
 
 
-def workspace(tmp_path: Path, panes: Panes) -> Here:
+def workspace(tmp_path: Path, panes: Panes, harness: FakeHarness | None = None) -> Here:
     """A checkout whose command runs in the owner's own session, `S-MINE`, with Claude Code in
     the pane of the shape and `panes.other` in the other one, beside another session of his in
-    the same workspace of agterm; Lem's home is `config/lem`."""
+    the same workspace of agterm, and the transcripts of `harness`; Lem's home is
+    `config/lem`."""
     beside = Pane(id="S-NOTES", name="notes", workspace=CALLER.workspace)
     terminal = LookingTerminal(panes={CALLER.id: CALLER, beside.id: beside})
     left, right = (
@@ -54,7 +56,7 @@ def workspace(tmp_path: Path, panes: Panes) -> Here:
     )
     terminal.grounds[CALLER.id] = left
     terminal.splits[CALLER.id] = right
-    here = here_of(tmp_path / "checkout", terminal)
+    here = here_of(tmp_path / "checkout", terminal, harness)
     return replace(here, home=tmp_path / "config" / "lem")
 
 

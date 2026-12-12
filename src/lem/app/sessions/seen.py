@@ -14,6 +14,7 @@ from lem.kernel.errors import Refusal
 from lem.ports.terminal import LEFT, Pane, Unreadable
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
     from datetime import datetime
 
     from lem.app.sessions.acts import Open
@@ -90,6 +91,19 @@ def side_of(terminal: Terminal, opened: Open | None) -> Side:
         return opened.pane
     found = terminal.slot(opened.session, opened.pane_id)
     return opened.pane if found is None else found
+
+
+def program_of(
+    terminal: Terminal, grounds: Mapping[str, Foreground], opened: Open
+) -> Foreground:
+    """The program in the pane of the session `opened` that its task's agent runs in now
+    (`side_of`): its main pane's from `grounds`, the main panes' programs by session id in
+    capitals; its split pane's from the terminal, in the command's window."""
+    key = opened.session.upper()
+    side = side_of(terminal, opened)
+    if side == LEFT:
+        return grounds.get(key)
+    return grounds_of(terminal, side).get(key)
 
 
 def listed(here: Here) -> dict[str, Pane]:
