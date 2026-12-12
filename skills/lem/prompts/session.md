@@ -17,6 +17,18 @@ removed with a worktree. Its `task.json` is the task's one record, written whole
 `lem`. A file that a later step needs (the inputs of a measurement, a probe's output, a
 benchmark's kit) goes in the task directory too, never in `/tmp` or a session's scratch folder,
 which may be gone when a later task needs it.
+A second copy of the repository (the base at another commit, a measurement beside the task's own
+work) is a probe, never a clone or a copy in the task directory or in `/tmp`: a clone in a
+landing's task directory held the board's task panel on "Loading" for 6 to 22 s, and its removal
+went to the owner (0888170ed, 2026-12-12). `lem probe add SLUG [--at COMMIT]` makes it, a worktree
+beside the task's under `.lem/worktrees/`, and prints its `path` and `name`. A `lem` command run in
+a probe acts on this checkout's state, as in the task's worktree, so a probe opens no task. The
+outputs a later step needs go in the task directory, as above, and the probe leaves nothing
+behind: before your phase ends, stop each process or container it started the way it was
+started, remove each scratch file, and run `lem probe remove SLUG`. When it refuses, stop what it
+names and run it again; when the probe still stays, mark this session as waiting for the owner
+(`mark-waiting`), say in one line what holds it, and your phase does not end. An agent of yours
+that made a probe removes its own, by its name, before it replies.
 
 ## First: is this the task's newest session?
 
@@ -169,8 +181,11 @@ comes), `ready` (the landing comes). Hand it on, in this order:
 
 1. **Wait for your own background work.** No builder and no check of yours runs any more: no script
    sees a subagent, so only you know. `lem session next` refuses only while a step of the task
-   holds its step lock (a run of the checks), and a span you leave open goes over to the next
-   session: say in `handoff.md` that its builder ended, with its commit.
+   holds its step lock (a run of the checks) or a probe of the task stands, and a span you leave
+   open goes over to the next session: say in `handoff.md` that its builder ended, with its
+   commit. When this session or one of its agents made a probe, remove the probes now, before
+   step 2 moves the record, as the paragraph on the task directory says: a probe that stays keeps
+   this session in its phase, waiting for the owner.
 2. **The record** that ends your phase: `lem task move SLUG STATUS --line "WHY"`.
 3. **`handoff.md`** in the task directory, whole, in the form of `SKILL_DIR/templates/handoff.md`:
    the line `task: SLUG · from PHASE · written: TIME`, PHASE being the phase that ends by the
@@ -184,8 +199,9 @@ comes), `ready` (the landing comes). Hand it on, in this order:
    and run it again, and start no close before it printed `ok`: until then no session takes the
    task on, and `lem session close` refuses a handoff's close (a close started beside a refused
    `next` left a task with no session for 40 minutes, go-alone-and-the-count-of-waits,
-   2026-12-05). When that fix is a step of the owner's, mark this session as waiting for him
-   (`mark-waiting`), say it in one line, and run `next` again only after his step.
+   2026-12-05). A refusal with the code `probe` is yours to fix, as step 1 says: run `lem probe
+   remove SLUG`. When that fix is a step of the owner's, or the probe stays, mark this session as
+   waiting for him (`mark-waiting`), say it in one line, and run `next` again only after his step.
 5. Once `next` printed `ok`, say its `say` in one line, start its `close` with
    `run-in-background`, and stop. The close waits until the owner has left this session.
 
@@ -197,11 +213,12 @@ loaded Lem's plugin of another release than the app's: it happens to a live sess
 update of Lem. The task goes on in a fresh session of the same phase, which loads the new plugin.
 The refusal's fix gives the steps in full, with the task's phase and this session's own close,
 because the stage files this session read are the old plugin's: wait for your builders and test
-runs, commit what is finished, write `handoff.md` with a line for each open span, run `lem session
-next SLUG --update`, start the close with `run-in-background`, and stop. In the landing, its next
-step is `lem land next SLUG`. Until then, only the commands of that hand-over answer: `lem session
-next SLUG --update`, the close of this session by its own id (`lem session close SLUG --session
-YOUR_ID`), `lem session handoff` and `lem task show`. A builder that meets the refusal ends its work
+runs, commit what is finished, write `handoff.md` with a line for each open span, run `lem probe
+remove SLUG` when this session made a probe, run `lem session next SLUG --update`, start the close
+with `run-in-background`, and stop. In the landing, its next step is `lem land next SLUG`. Until
+then, only the commands of that hand-over answer: `lem session next SLUG --update`, the close of
+this session by its own id (`lem session close SLUG --session YOUR_ID`), `lem session handoff`,
+`lem task show` and `lem probe remove SLUG`. A builder that meets the refusal ends its work
 and says so in its reply; the hand-over is the session's. After the hand-over, the refusal says
 that this session handed the task over, and it does nothing more but close itself. On a Mac that
 runs Lem's own build of `main`, no command refuses with `version`: each `lem` command runs the
