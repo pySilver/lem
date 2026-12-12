@@ -86,7 +86,7 @@ and copies no topic.
      process, container and scratch file of it;
    - when the settings' `checks.serial` names commands (`lem settings show`), those commands, and
      the line that runs a test of such a suite: `lem --repo WORKTREE serial -- COMMAND`, with
-     `SKILL_DIR` and `WORKTREE` written out. Two tasks cannot run such a test at the same time
+     `WORKTREE` written out. Two tasks cannot run such a test at the same time
      (fixed ports, one database, a browser), and several builders may run at one moment, so it
      runs under that one lock and never bare: "e2e is a bit of different beast as it may have
      troubles to execute when multiple worktrees wants them" (the owner, the same day).
