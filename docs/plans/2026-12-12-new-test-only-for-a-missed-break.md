@@ -118,6 +118,12 @@ must-fixes writes the new test, and takes the break first itself, by the same ru
    installed from the worktree (Lem's own editable `.venv`) would run the worktree's code, not the
    copy's, with no setup in the copy. The landing's check of the criteria makes its worktrees the
    same way (`src/lem/app/landing/checks_red_run.py:235`, `checks.setup` in each).
+   The copy holds the committed tip only. So on the fast track the break comes after the change's
+   commit (`prompts/small.md`, step 6) and before the criterion's line (step 8), and a new test,
+   when no test catches the break, is a commit of its own after the change's. Step 5, the check
+   that the fast track still fits, comes before the commit, so a change that leaves the fast
+   track has no break, and its uncommitted diff stays as step 5 says. The one-line copy of task 1
+   goes into step 3 of `small.md`, which names when the break runs (plan talk, question 3).
 4. **The break** deletes the lines the criterion's change adds or changes, and keeps the code
    loadable. A failure that is no assertion about the criterion's behavior (an import, a name or a
    syntax error, a fixture, a setup step) is no catch: rule 1's bar. NAME is a test on the base
