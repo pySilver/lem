@@ -30,7 +30,7 @@ Size: full, because the read decides, for each of the 194 test functions that th
 
 ## How it works
 
-Each of the 194 functions gets one line of the record, by these questions in this order. The first
+Each of the 191 functions gets one line of the record, by these questions in this order. The first
 answer that fits is its line. It is the chart of
 `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching.md`, the lens the owner named, with one
 change: a kept test of the last question may be one that was on `main` before the suite.
@@ -62,10 +62,20 @@ checkout maps each row to its topics, and a test is read against its row's topic
 
 The record is one folder in git beside this plan, `docs/plans/2026-12-12-suite-tests-read-by-the-lens/`:
 
-- `inventory.tsv`: the 194 functions that `887ac9dae` added, as
+- `inventory.tsv`: the 191 functions that `887ac9dae` added, as
   `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/inventory.py list` writes an id
   (`PATH::NAME` or `PATH::CLASS::NAME`): the lines of its list of `887ac9dae` that its list of
   `887ac9dae^` does not hold. A function that the suite renamed is a new name, and the list reads it.
+  The difference is a set difference in Python: 700 ids at `887ac9dae^`, 826 at `887ac9dae`, 635
+  in both, 191 added and 65 removed (the plan talk, question 2). Criterion 1, its case and the
+  `Size:` line say 194: that count came from `comm` over the two lists, which `inventory.py`
+  sorts in Python's order and `comm` reads in the locale's, so three ids in both lists counted as
+  new (`tests/unit/guides/test_rulings_held.py::test_release_last_tag_and_another_persons_review_left_the_core_for_the_add_on_list`,
+  `tests/unit/guides/test_rulings_held.py::test_the_command_keeps_the_name_lem`,
+  `tests/unit/landing/test_start_conflict.py::test_the_conflict_wake_waits_for_the_review_stop_even_before_a_hold`).
+  The rule of criterion 1, one line for each test the suite added, holds for the 191; the record,
+  `measures.md` and the pull request say 191, with this paragraph as why the criterion says 194.
+  No script of the task uses `comm`.
 - `before.tsv`: the list of `887ac9dae^`, 700 functions, the tests this task does not read.
 - `record/AREA.tsv`: the lines of one plan task, the test, a tab, and its line, in the forms of
   `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/check_record.py`.
@@ -108,15 +118,15 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
      copy of `tests/` of each commit (`git archive COMMIT tests`), never on the worktree.
    - `check_record.py` takes the form check of the lens's script and the changes the "record"
      list above names; it passes the gates (ruff and pyrefly hold every Python file of the
-     checkout). With no record yet, it names the 194 missing lines and exits 1.
+     checkout). With no record yet, it names the 191 missing lines and exits 1.
    - `measures.md`, base half, at `887ac9dae`: the count of `def test_*` (826), and each level's
      collected count, `.venv/bin/python -I -B -m pytest --collect-only -q` on that level's
      folders as `tests/levels.py` names them, through `lem fence --`.
-2. **The read of `tests/unit/landing/`, `tests/unit/criteria/` and `tests/unit/asks/`** (70
+2. **The read of `tests/unit/landing/`, `tests/unit/criteria/` and `tests/unit/asks/`** (69
    functions). Criteria 1 to 5 and 8. The tester's run 2. Files: those folders,
    `record/unit-landing-criteria-asks.tsv`.
 3. **The read of the other folders of `tests/unit/`**: `settings/`, `task/`, `board/`, `cli/`,
-   `store/`, `sessions/`, `addons/`, `guides/` (73 functions). Criteria 1 to 5 and 8. The tester's
+   `store/`, `sessions/`, `addons/`, `guides/` (71 functions). Criteria 1 to 5 and 8. The tester's
    run 2. Files: those folders, `record/unit-other.tsv`.
 4. **The read of the levels `contract`, `hooks`, `journeys`, `browser`, `release` and `model`**
    (51 functions). Criteria 1 to 5 and 8. The tester's run 2. Files: those folders,
