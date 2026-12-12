@@ -14,8 +14,8 @@ look the builder was given, which his Inbox merge question names in its first li
 (`addons/inbox/second_look.py`), and why the page of the tip proposed before did not stand after
 a clean rebase (`Page.fresh`), as the rule asked again before any write says
 (`explainer_stands.py`). The command reads what keeps the request from green
-(`explainer_open.py`) once, and only when it names the builder or copies a page that stands, for
-the lines Lem gives a page, and when `--made` checks drafts and asks the rule again.
+(`explainer_open.py`) once, and only when a page is owed, for the lines Lem gives a page, and
+when `--made` checks drafts and asks the rule again.
 The first `--missing` leaves the row due, and the session starts the builder once more; a second
 `--missing` for the same tip and round since the last block, or one while the skill is not where
 Claude Code reads it, holds the task blocked with the builder's why

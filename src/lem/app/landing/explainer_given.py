@@ -17,8 +17,10 @@ criteria 1 and 2), in the order the page tells them
   (`his_lines`), each with who took it;
 - what keeps the pull request from green: the reasons `propose` puts first (`explainer_open.py`).
 
-`lem land explainer` writes the file when it names the builder (`explainer_round.py`), so it says
-the record of that moment. `lem land explainer --made` reads the record again and keeps no page
+`lem land explainer` writes the file whenever a page is owed, before it asks whether the page of
+the tip proposed before stands and before it names a builder (`explainer_round.py`), so it says
+the record of that moment; `--made`, and the copy of a page that stands, keep it beside the page
+(`explainer_kept.py`). `lem land explainer --made` reads the record again and keeps no page
 whose drafts leave out the verdict line, a line of a reason, the checks line or the line of a
 decision taken for the owner (`explainer_held.py`).
 """
