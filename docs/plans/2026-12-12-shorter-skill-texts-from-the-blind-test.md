@@ -80,7 +80,7 @@ What changed in the plan: "How it works" (the check, its accounting, the rebase 
 
 ## The bar
 
-- tests/unit/texts/word_limits.toml: `total` goes up from 115,260 to the sum of the lines, which raises the ceiling of the sum that `tests/words.py` checks. The owner approved criterion 6 as written in his Inbox on 2026-12-12, after its explainer said that this sentence raises `total`; no line of a text goes up (the plan talk, question 6). Task 6 writes the new `total` into this line before its commit.
+- tests/unit/texts/word_limits.toml: `total` goes up from 115,260 to 125,144, the sum of the lines, which raises the ceiling of the sum that `tests/words.py` checks. The owner approved criterion 6 as written in his Inbox on 2026-12-12, after its explainer said that this sentence raises `total`; no line of a text goes up (the plan talk, question 6). Task 6 writes the new `total` into this line before its commit.
 
 ## Not verified
 
