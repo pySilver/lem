@@ -131,7 +131,6 @@ def replied(task: Task, reply: str, chose: str, replies: Replies) -> Asked:
         since=messages[receipt.message_id].created_at,
         what=f"the owner's answer to the ask {ask.id} of {task.slug}",
         pick=chose,
-        note_proves=True,
     )
     return Asked(act=act, put=put_of(receipt))
 
