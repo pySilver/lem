@@ -67,19 +67,18 @@ def serial_of(
     slug: str,
     edge: Literal["wait", "end"],
     now: float,
-    levels: tuple[float, float],
+    load: float,
     run: str | None,
 ) -> CheckWait:
     """The wait of the running checks for the serial lock (`edge` "wait"), or its end, tied to
-    the run; with the load and the start number now and the reason "load", which the release
-    before reads."""
-    load, start = levels
+    the run; with the load now, the start number 0 that no gate reads, and the reason "load",
+    which the release before reads."""
     said = checks_said.SERIAL[edge]
     return CheckWait(
         at=datetime.fromtimestamp(now, UTC).replace(microsecond=0),
         reason="load",
         load=load,
-        start_below=start,
+        start_below=0,
         say=f"{slug}: {said}",
         run=run,
         serial=edge,
