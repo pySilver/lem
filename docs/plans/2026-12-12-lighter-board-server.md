@@ -73,6 +73,10 @@ The hour before was saturated, so each builder from task 4 on measured a 10-minu
 7. **One look a tick** (criteria 1, 5, 6). The guard and the conflict duty read one look at agterm, and the guard one map, for each tick (decision 20); the settings of the local views are kept while every input of their load stays (`settings/views_kept.py`); a transcript's tail is kept by its stamp; the watch keeps its tips while the ref files stay. Window: 118.9 s to 69.0 s.
 8. **The rows no rule holds** (criterion 1). The kept survey lists `tasks/` again only when its stamp moves; a session list reads the state folder's guard once; the merge bases read the parts by stamp; the Inbox look judges its rows once a pass. Window: 69.0 s to 56.2 s.
 
+Task 5's first hour, on ebc33712f, read 484.2 s with its 40 timed cases; a settings commit on the local `main` took up to 7.5 s to show, and one large card's panel up to 0.45 s to open (decision 22):
+
+9. **A move of the base, and the panel** (criteria 1, 3, 4). When the base's tip moves, the watch reads one merge base for each task and reads a task's branch facts again only where its tip or its merge base moved, since those facts read nothing else of the base (`kept.py`); an opened task's panel takes the facts the board kept at the tip its stamp read. A move of the base: 564 git calls in 4.5 s before, 40 in 0.37 s after (probe `base_move_probe.py`).
+
 ## Plan talk
 
 Who argued the plan, 2026-12-12: the reviewer, Codex `gpt-6.3-astra` at effort high (seat `codex/gpt-6.3-astra:high` of `.lem/settings.toml` on `origin/main`; its pane's status line showed "GPT 6.3 Astra high"), the one reviewer that sat; the defender, Claude Code, Opus 5.5 at effort high (its pane's status line). Two model families. The turns are in `talk-turns.md` in the task directory: 7 messages, 11 questions, no question 1 (both paragraphs of the say-back agreed with the criteria and the code).
