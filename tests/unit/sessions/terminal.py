@@ -40,7 +40,9 @@ class LookingTerminal(FakeTerminal):
         grounds = self.grounds if side == "left" else self.splits
         return {key: grounds.get(key, ()) for key in self.panes}
 
-    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
+    def waiting(
+        self, session: str, line: str, side: Side = "left", seen: Pane | None = None
+    ) -> bool:
         self.known(session)
         return (session, line, side) in self.sent and line not in self.taken
 

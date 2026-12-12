@@ -17,7 +17,9 @@ makes 36 calls. Elsewhere psutil's `children` stays.
 
 A process file is read again only when its stamp moved (inode, size, change time): a list of
 36 sessions reads the process files of the folder once for each of its transcripts, and a
-file that did not change gives the pid and the session it gave. The table is read at each read.
+file that did not change gives the pid and the session it gave. The folder is listed again only
+when its own stamp moved, as a file made, removed or renamed in it moves it; each file is
+stamped at each read. The table is read at each read.
 """
 
 import contextlib
@@ -34,12 +36,14 @@ import psutil
 from lem.store.survey import Stamp, stamped
 
 if TYPE_CHECKING:
-    from collections.abc import Callable, Iterable
+    from collections.abc import Callable
     from pathlib import Path
 
 # How many child pids the first buffer of a list holds; a list that fills it is read again with
 # a larger one.
 FIRST = 64
+# The process files of a folder, in order, with the folder's stamp they were listed at.
+type Listed = tuple[Stamp | None, tuple[Path, ...]]
 
 
 class Table(Protocol):
@@ -145,36 +149,48 @@ def pids_of(transcript: Path, claude: str) -> frozenset[int]:
     """The pids that the process files of the transcript's folder give the session `claude`;
     a file that does not read names none."""
     folder = folder_of(transcript)
-    files: Iterable[Path] = (
-        sorted((folder / "sessions").glob("*.json")) if folder else ()
-    )
-    found = FILES.read(tuple(files))
+    found = FILES.read(folder / "sessions") if folder else ()
     return frozenset(each.pid for each in found if each and each.session == claude)
 
 
 @dataclass
 class Files:
     """Each process file as it was last read, by its path, with the stamp it had before that
-    read, for every thread of the process."""
+    read, and the process files of each folder, with the folder's stamp they were listed at,
+    for every thread of the process."""
 
     held: dict[Path, tuple[Stamp, ProcessFile | None]] = field(default_factory=dict)
+    listed: dict[Path, Listed] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
-    def read(self, paths: tuple[Path, ...]) -> tuple[ProcessFile | None, ...]:
-        """The process files at `paths`, each read again when its stamp moved; the files
-        kept of their folders that are gone are forgotten."""
-        found = tuple(map(self.one, paths))
-        named = set(paths)
-        folders = {path.parent for path in paths}
+    def read(self, folder: Path) -> tuple[ProcessFile | None, ...]:
+        """The process files of `folder`, each read again when its stamp moved."""
+        return tuple(map(self.one, self.paths(folder)))
+
+    def paths(self, folder: Path) -> tuple[Path, ...]:
+        """The process files of `folder`, in order, listed again when the folder's stamp
+        moved (a file made, removed or renamed in it moves it); the files kept of it that are
+        gone are forgotten then. The stamp is read before the list, so a file made between the
+        two moves it again."""
+        stamp = stamped(folder)
         with self.lock:
-            gone = [
-                path
-                for path in self.held
-                if path.parent in folders and path not in named
-            ]
-            for path in gone:
-                self.held.pop(path)
-        return found
+            kept = self.listed.get(folder)
+        if kept is not None and kept[0] == stamp:
+            return kept[1]
+        paths = () if stamp is None else listed_in(folder)
+        with self.lock:
+            self.listed[folder] = (stamp, paths)
+            self.forget(folder, set(paths))
+        return paths
+
+    def forget(self, folder: Path, named: set[Path]) -> None:
+        """Forget the files kept of `folder` that are not among `named`; the caller holds
+        the lock."""
+        gone = [
+            path for path in self.held if path.parent == folder and path not in named
+        ]
+        for path in gone:
+            self.held.pop(path)
 
     def one(self, path: Path) -> ProcessFile | None:
         """The process file at `path`, kept while its stamp stays."""
@@ -192,6 +208,11 @@ class Files:
 
 
 FILES = Files()
+
+
+def listed_in(folder: Path) -> tuple[Path, ...]:
+    """The process files of `folder`, in order."""
+    return tuple(sorted(folder.glob("*.json")))
 
 
 def children(table: Table, pids: frozenset[int]) -> tuple[str, ...] | None:

@@ -9,6 +9,7 @@ dead agent leaves one. The cronn skill's job script ends in `exec ... "$JOB_AGEN
 "$JOB_PROMPT"`, so a job's prompt is the last word of its agent's command.
 """
 
+import functools
 import re
 import shlex
 from pathlib import PurePath
@@ -46,8 +47,15 @@ def command_agent(text: str) -> bool:
     return first is not None and PurePath(first).name in AGENTS
 
 
+# How many programs' answers `agent_runs` keeps: a guess over 36 live sessions, each read twice
+# a list (task lighter-board-server, 2026-12-12).
+KEPT_ANSWERS = 256
+
+
+@functools.lru_cache(maxsize=KEPT_ANSWERS)
 def agent_runs(ground: Foreground) -> bool | None:
-    """Whether the program in the main pane is an agent; None while the pane is not drawn."""
+    """Whether the program in the main pane is an agent; None while the pane is not drawn. The
+    answer depends on the words alone, so each is kept for the same words."""
     if ground is None:
         return None
     pairs = zip(("", *ground), ground, strict=False)

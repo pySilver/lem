@@ -46,12 +46,11 @@ if TYPE_CHECKING:
     from collections.abc import Callable
     from datetime import datetime
 
-    from lem.app.sessions.acts import Open
+    from lem.app.sessions.acts import Act, Open
     from lem.app.sessions.here import Here
     from lem.ports.harness import Transcript
     from lem.records.record import Record
 
-type Opened = tuple[Record, Open]
 type Counted = Callable[[], dict[str, tuple[Transcript, ...]]]
 
 
@@ -93,6 +92,21 @@ class Look:
     counted: Counted
 
 
+@dataclass(frozen=True, slots=True)
+class Opened:
+    """A task a session carries: its record, that session, and its acts as one read gave them,
+    which its entry reads again no more."""
+
+    record: Record
+    opened: Open
+    acts: tuple[Act, ...]
+
+    @property
+    def slug(self) -> str:
+        """The task's name."""
+        return self.record.task.slug
+
+
 def look_of(here: Here) -> Look:
     """The terminal's sessions now, and the transcripts of every task, read when an entry
     first asks for them."""
@@ -110,7 +124,7 @@ def list_sessions(
     if not opened:
         return ()
     look = look_of(here)
-    entries = (entry(here, look, *pair, now) for pair in opened)
+    entries = (entry(here, look, one, now) for one in opened)
     return waited(here, tuple(entries))
 
 
@@ -152,55 +166,55 @@ def waits_of(listed: Listed, checkout: str, wait: plan_limit.Wait) -> Listed:
 def task_session(here: Here, slug: str, now: datetime) -> tuple[Listed]:
     """The entry of the task `slug` alone, the same row `list_sessions` gives it, read for that
     task only; refused when no task has that name, or when no session carries it."""
-    record = tasks.read(here.where.state, slug)
-    opened = newest(here, record)
+    opened = found_of(here, tasks.read(here.where.state, slug))
     if opened is None:
         raise Refusal(
             "no-session",
             f"the task {slug} has no session that Lem opened",
             f"lem session open {slug} opens the task's session",
         )
-    listed = entry(here, look_of(here), record, opened, now)
+    listed = entry(here, look_of(here), opened, now)
     return (waits_of(listed, str(here.where.checkout), wait_of(here)),)
 
 
 def opened_tasks(here: Here, records: tuple[Record, ...]) -> list[Opened]:
     """Each task a session carries, with that session."""
-    pairs = ((one, newest(here, one)) for one in records)
-    return [(record, found) for record, found in pairs if found]
+    found = (found_of(here, one) for one in records)
+    return [one for one in found if one is not None]
 
 
-def newest(here: Here, record: Record) -> Open | None:
-    """The session that carries the task of `record`: its newest open, but not the owner's
-    own session once its here shape let it go; from its acts as kept while their file stays
-    (`log.kept`)."""
-    return log.carrier(log.kept(here.folder(record.task.slug)))
+def found_of(here: Here, record: Record) -> Opened | None:
+    """The task of `record` with the session that carries it: its newest open, but not the
+    owner's own session once its here shape let it go; from its acts as kept while their file
+    stays (`log.kept`). None when no session carries it."""
+    acts = log.kept(here.folder(record.task.slug))
+    opened = log.carrier(acts)
+    return None if opened is None else Opened(record=record, opened=opened, acts=acts)
 
 
-def entry(
-    here: Here, look: Look, record: Record, opened: Open, now: datetime
-) -> Listed:
-    """The entry of the task of `record`, whose newest session is `opened`."""
-    slug = record.task.slug
-    shown = look.shown
-    pane = shown.pane(opened.session)
-    read = read_now(here, look, slug, opened, now)
-    heard = unheard_of(here, slug, opened.session, read, now) if pane else None
+def entry(here: Here, look: Look, found: Opened, now: datetime) -> Listed:
+    """The entry of the task `found`, from its acts as `found` read them."""
+    opened = found.opened
+    pane = look.shown.pane(opened.session)
+    read = read_now(here, look, found.slug, opened, now)
+    heard = unheard_of(here, found.slug, pane, read, now) if pane else None
     return Listed(
-        task=slug,
+        task=found.slug,
         session=opened.session,
         name=pane.name if pane else opened.name,
-        phase=here.phase_or_none(record.task),
+        phase=here.phase_or_none(found.record.task),
         opened_in=opened.phase,
         why=opened.why,
         since=opened.at,
         workspace=opened.workspace,
         live=pane is not None,
-        agent=agents.agent_runs(shown.ground(opened.session, shown.side(opened)))
+        agent=agents.agent_runs(
+            look.shown.ground(opened.session, look.shown.side(opened))
+        )
         if pane
         else False,
         selected=bool(pane and pane.selected),
-        closed=closed_why(here, slug, opened.session),
+        closed=closed_in(found.acts, opened.session),
         unanswered=heard is not None,
         unheard=heard,
         **msgspec.structs.asdict(read),
@@ -217,8 +231,9 @@ def read_now(
     return signs.read_signs(here, slug, opened.session, counted)
 
 
-def closed_why(here: Here, slug: str, session: str) -> str | None:
-    """Why Lem closed the session `session`, or None while it did not."""
-    acts = log.of_session(log.kept(here.folder(slug)), session)
-    closes = [act.why for act in acts if isinstance(act, Close)]
+def closed_in(acts: tuple[Act, ...], session: str) -> str | None:
+    """Why Lem closed the session `session`, by the task's acts `acts`, or None while it did
+    not."""
+    named = log.of_session(acts, session)
+    closes = [act.why for act in named if isinstance(act, Close)]
     return closes[0] if closes else None

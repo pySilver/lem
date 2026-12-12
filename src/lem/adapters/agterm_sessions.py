@@ -158,12 +158,29 @@ class AgtermLooks(AgtermSessions):
         node = next(found, None)
         return None if node is None else node.slot(pane)
 
-    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
+    def waiting(
+        self, session: str, line: str, side: Side = "left", seen: Pane | None = None
+    ) -> bool:
         """Whether `line` still waits in the mailbox of the session's pane `side`, in any
-        window: `msg read`, which removes nothing."""
-        node = self.anywhere(session)
-        pane = f"{node.id}:{node.surface(side)}"
+        window: `msg read`, which removes nothing. `seen` is the session as a read of the
+        tree just gave it, whose left pane needs no `tree` again; with none, one that names
+        no left pane, or the pane on the right, the session is found in any window."""
+        pane = target_of(seen, side) or surface_of(self, session, side)
         printed = said(
             self.environ, "msg", "read", "--as", pane, "--json", window=False
         )
         return line in printed
+
+
+def surface_of(looks: AgtermLooks, session: str, side: Side) -> str:
+    """The pane `side` of the session, `ID:PANE`, found in any window by `looks`."""
+    node = looks.anywhere(session)
+    return f"{node.id}:{node.surface(side)}"
+
+
+def target_of(seen: Pane | None, side: Side) -> str | None:
+    """The left pane of a session as a read of the tree gave it, `ID:PANE`; None when the read
+    named no left pane, and for the pane on the right."""
+    if seen is None or seen.left is None or side != "left":
+        return None
+    return f"{seen.id}:{seen.left}"

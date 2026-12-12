@@ -99,9 +99,11 @@ class FakeTerminal:
         self.told.append((session, line))
         self.sent.append((session, line, side))
 
-    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
+    def waiting(
+        self, session: str, line: str, side: Side = "left", seen: Pane | None = None
+    ) -> bool:
         """Whether the line still waits in the mailbox of the session's pane `side`, in any
-        window."""
+        window; `seen`, the session as a list gave it, changes nothing here."""
         if session not in self.elsewhere:
             self.known(session)
         told = (session, line)

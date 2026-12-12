@@ -12,8 +12,9 @@ the restart or the stop.
 
 from typing import TYPE_CHECKING, Literal
 
-from lem.app.sessions import log, seen
+from lem.app.sessions import log
 from lem.app.sessions.acts import Wake
+from lem.app.sessions.seen import side_of
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -21,6 +22,7 @@ if TYPE_CHECKING:
 
     from lem.app.sessions.here import Here
     from lem.app.sessions.signs import Read
+    from lem.ports.terminal import Pane
 
 # After how long a wake that no turn followed is unanswered: 10 minutes, a guess
 # (`session.UNANSWERED_AFTER` on `main`).
@@ -35,12 +37,14 @@ class Unheard(Frozen, frozen=True, kw_only=True):
 
 
 def unheard_of(
-    here: Here, slug: str, session: str, signs: Read, now: datetime
+    here: Here, slug: str, seen: Pane, signs: Read, now: datetime
 ) -> Unheard | None:
     """How the newest wake of the session went unanswered, or None; None while its newest turn
     is the plan limit, since a wake waits with the session until the limit ends. The plan
     limit's own line, `lem: SLUG limit`, is no wake: its act is `tried`, which `newest_wake`
-    does not read."""
+    does not read. `seen` is the session as the list's read of the terminal gave it, so that
+    the read of its mailbox reads no tree again."""
+    session = seen.id
     if signs.limit is not None:
         return None
     wake = newest_wake(here, slug, session)
@@ -49,9 +53,9 @@ def unheard_of(
     if (now - wake.at).total_seconds() < UNANSWERED_AFTER:
         return None
     line = f"lem: {slug} {wake.why}"
-    opened = log.open_of(log.read(here.folder(slug)), session)
-    side = seen.side_of(here.ports.terminal, opened)
-    if here.ports.terminal.waiting(session, line, side):
+    opened = log.open_of(log.kept(here.folder(slug)), session)
+    side = side_of(here.ports.terminal, opened)
+    if here.ports.terminal.waiting(session, line, side, seen=seen):
         return Unheard(why=wake.why, line="waits")
     return taken(wake, signs)
 
