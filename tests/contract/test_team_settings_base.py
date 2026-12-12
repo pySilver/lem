@@ -14,6 +14,10 @@ local one when it has commits of its own, and origin's in a clone of the branch 
 default of origin, where another branch holds the team's file, `lem settings show` refuses as
 `settings-base` with the command that records the default; and a branch that deletes the file
 still reads the file of `main`.
+
+The board reads the same file (`docs/plans/2026-12-12-lighter-board-server.md`, criterion 3,
+decision 9): a settings commit that reaches only origin's copy of the base, by a fetch, with no
+local branch moved, is in the settings of the board server's next kept tick.
 """
 
 from typing import TYPE_CHECKING
@@ -21,10 +25,17 @@ from typing import TYPE_CHECKING
 import pytest
 
 from fakes.command import lem
+from fakes.forge import LocalForge
+from fakes.harness import FakeHarness
+from fakes.outside import FakeJudge, FakeTracker
 from fakes.repo import RealRepo, git_env, run_git, write
+from fakes.terminal import FakeTerminal
 from lem.adapters.git_cli import GitCli
+from lem.app import wiring
 from lem.app.landing import branch_checks, checks_step
+from lem.app.sessions.here import Here
 from lem.app.tasks import where
+from lem.board.pages import kept
 from lem.kernel.errors import Refusal
 from lem.model.landing.world import Rules
 from unit.landing.worlds import MOMENT, world
@@ -255,3 +266,39 @@ def test_a_checked_out_branch_that_deletes_the_file_still_reads_mains(
 ) -> None:
     repo = deleted(tmp_path, topics(TOPIC))
     assert topics_read(repo.checkout) == [TOPIC]
+
+
+def board_of(repo: RealRepo, home: Path) -> Here:
+    """The board server's workspace of `repo`'s main checkout, whose team's file is the one
+    `main` holds: real git, and fakes of the ports the board's tick reads nothing from here."""
+    space = workspace(repo.checkout, topics(TOPIC))
+    ports = wiring.Ports(
+        git=GitCli(environ=git_env()),
+        forge=LocalForge(remote=repo),
+        terminal=FakeTerminal(),
+        harness=FakeHarness(),
+        tracker=FakeTracker(),
+        judge=FakeJudge(),
+    )
+    return Here(where=space, ports=ports, home=home)
+
+
+def test_criterion_3_the_boards_next_kept_tick_reads_a_settings_commit_a_fetch_brought(
+    tmp_path: Path,
+) -> None:
+    repo = RealRepo.init(tmp_path / "repo", {TEAM: topics(TOPIC).encode()})
+    run_git(repo.checkout, "remote", "set-head", "origin", "--auto")
+    home = tmp_path / "home"
+    here = board_of(repo, home)
+    first = kept.Tick(
+        before=None, here=here, home=home, environ=git_env(), now=0.0
+    ).kept("")
+    assert first.found.settings.flow.topics == (TOPIC,)
+    local = run_git(repo.checkout, "rev-parse", "refs/heads/main")
+    repo.outside_commit("main", {TEAM: topics(NEWER).encode()})
+    run_git(repo.checkout, "fetch", "--quiet", "origin")
+    assert run_git(repo.checkout, "rev-parse", "refs/heads/main") == local
+    after = kept.Tick(
+        before=first, here=here, home=home, environ=git_env(), now=1.0
+    ).kept("")
+    assert after.found.settings.flow.topics == (NEWER,)
