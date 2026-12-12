@@ -239,8 +239,9 @@ answer keeps them.
   and that a probe opens no task. Rests on: a clone (Lem's read on the card) changes an approved
   criterion, which his Yes did not take.
 - **Obstacle 4, two builders**: `lem probe remove SLUG` removes every probe (criterion 3), and
-  `--probe NAME` removes one; a builder removes only its own, by name. One line in the brief of
-  `stages/build.md`, step 2, which the tester's and the writer's briefs copy: a project's own
+  `--probe NAME` removes one; a builder removes only its own, by name. One line in each brief that
+  starts a builder: `stages/build.md`, step 2, which the tester's and the writer's briefs copy,
+  `prompts/small.md`, and the landing builders' brief of `stages/land.md` (decision 14): a project's own
   builder replaces `agents/lem-builder.md` and never reads its rule 1, and the refusal of `next`
   finds only a probe, never a clone in the task folder (question 10 of the talk). The brief is
   Lem's text that every builder reads, Lem's or a project's.
