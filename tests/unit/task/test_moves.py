@@ -62,6 +62,7 @@ COPIES = (
     "lem.board.views.criteria.tested",
     "lem.board.views.criteria.unread",
     "lem.board.views.rule",
+    "lem.hooks.here",
     "lem.model.decisions.book",
     "lem.model.landing.invariants",
     "lem.model.owner.need",
