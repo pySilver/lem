@@ -1,12 +1,19 @@
 """The parts of a feature, from the headings of its criteria (`lem task split`;
-`docs/plans/2026-11-27-a-feature-in-parts.md`, "The order of the parts").
+`docs/plans/2026-11-27-a-feature-in-parts.md`, "The order of the parts";
+`docs/plans/2026-12-12-split-names-what-each-part-needs.md`).
 
-Each heading but `### The whole feature` is one part, `SLUG: WORDS`: the part's slug, then its
-ask, the words of the owner's page. A heading that ends in `(independent)` waits for nothing;
-every other part waits for the part before it, in the order of the headings. A split has one
-part at the least. The group of the whole feature is there only when a criterion needs the
-parts joined: its criteria are the feature's own, which its end proves; a feature whose every
-criterion belongs to a part has none (`docs/plans/2026-12-09-lem-proposes-the-split.md`).
+Each heading but `### The whole feature` is one part, `SLUG: WORDS`, then a mark or none: the
+part's slug, then its ask, the words of the owner's page without the mark. The mark says what the
+part waits for. `(after SLUG)`, with one slug or more separated by commas, waits for those parts
+only, each of which must have its heading above (so no two parts wait for each other, and the
+order of the headings stays the order in which waiting parts get their turn); a name that is
+the part itself, a part below it or no part of the split is refused before any branch or record.
+`(independent)` waits for nothing. A heading with no mark waits for the heading directly above
+it, marked or not, and the first waits for none: the meaning of the criteria the owner approved
+before the marks. A split has one part at the least. The group of the whole feature is there
+only when a criterion needs the parts joined: its criteria are the feature's own, which its end
+proves; a feature whose every criterion belongs to a part has none
+(`docs/plans/2026-12-09-lem-proposes-the-split.md`).
 """
 
 import re
@@ -20,31 +27,37 @@ from lem.store.places import SLUG
 
 CODE = "split"
 HEADING = re.compile(
-    rf"^(?P<slug>{SLUG.pattern}):\s+(?P<ask>\S.*?)(?P<independent>\s+(?i:\(independent\)))?$"
+    rf"^(?P<slug>{SLUG.pattern}):\s+(?P<ask>\S.*?)"
+    r"(?:\s+(?P<independent>(?i:\(independent\)))|\s+\((?i:after)\s+(?P<after>[^()]*)\))?$"
 )
 FORM = (
-    "each part's heading is ### SLUG: WHAT IT DOES, with (independent) at its end for a "
-    "part that waits for none before it, and ### The whole feature, when there is one, "
-    "holds what only the whole feature meets"
+    "each part's heading is ### SLUG: WHAT IT DOES, then (after SLUG) for a part that waits "
+    "for the parts it names, each with its heading above, separated by commas, or "
+    "(independent) for a part that waits for none; a heading with neither waits for the "
+    "heading above it. ### The whole feature, when there is one, holds what only the whole "
+    "feature meets"
 )
 
 
 class Part(Frozen, frozen=True, kw_only=True):
     """One part: its slug and ask from its heading, the heading as the criteria keep it,
-    whether it is marked independent, the part it waits for (none for the first and for one
-    marked independent), and its criteria as the feature's criteria hold them."""
+    whether it is marked independent, whether its mark names the parts it waits for
+    (`marked`), the parts it waits for (none for the first and for one marked independent),
+    and its criteria as the feature's criteria hold them."""
 
     slug: str
     ask: str
     heading: str
     independent: bool = False
+    marked: bool = False
     after: tuple[str, ...] = ()
     criteria: tuple[Criterion, ...] = ()
 
 
 def headed(heading: str, feature: str) -> Part:
-    """The part a heading names, with no criteria yet; a heading of another form, and a part
-    that takes the feature's own slug, are refused."""
+    """The part a heading names, with no criteria yet, and the names of its `(after ...)`
+    mark as its `after`, not checked yet; a heading of another form, and a part that takes
+    the feature's own slug, are refused."""
     found = HEADING.match(heading)
     if found is None:
         raise Refusal(CODE, f"the heading {heading!r} names no part", FORM)
@@ -55,8 +68,23 @@ def headed(heading: str, feature: str) -> Part:
             f"the heading {heading!r} names the feature {feature} itself",
             "a part takes a slug of its own",
         )
-    independent = found["independent"] is not None
-    return Part(slug=slug, ask=found["ask"], heading=heading, independent=independent)
+    named = found["after"]
+    return Part(
+        slug=slug,
+        ask=found["ask"],
+        heading=heading,
+        independent=found["independent"] is not None,
+        marked=named is not None,
+        after=names_of(named),
+    )
+
+
+def names_of(named: str | None) -> tuple[str, ...]:
+    """The names of an `(after ...)` mark, separated by commas, each once in its order."""
+    if named is None:
+        return ()
+    names = (name.strip() for name in named.split(","))
+    return tuple(dict.fromkeys(names))
 
 
 def grouped(criteria: tuple[Criterion, ...]) -> dict[str, list[Criterion]]:
@@ -68,13 +96,44 @@ def grouped(criteria: tuple[Criterion, ...]) -> dict[str, list[Criterion]]:
     return groups
 
 
-def ordered(parts: list[Part]) -> tuple[Part, ...]:
-    """The parts, each waiting for the one before it unless it waits for none."""
-    befores = [None, *(before.slug for before in parts[:-1])]
-    return tuple(
-        part if part.independent or before is None else replace(part, after=(before,))
-        for part, before in zip(parts, befores, strict=True)
+def unplaced(part: Part, name: str, slugs: list[str]) -> Refusal:
+    """The refusal of a name in a part's mark that is no part above its heading: the part
+    itself, a part below it, or no part of the split."""
+    if name == part.slug:
+        what = "the part itself"
+    elif name in slugs:
+        what = "a part whose heading comes below it"
+    else:
+        what = "no part of this split"
+    return Refusal(
+        CODE,
+        f"the heading {part.heading!r} names {name!r} in its (after ...) mark, and "
+        f"{name!r} is {what}",
+        "a part's (after ...) names only parts whose headings come above its own: name "
+        "those, or end the heading in (independent); a changed heading takes the owner's "
+        "yes to the criteria again",
     )
+
+
+def waits(part: Part, slugs: list[str]) -> Part:
+    """The part with the parts it waits for, among the slugs of the split `slugs`: those its
+    mark names, none when it is independent or first with no mark, else the one before it;
+    refused when its mark names no part above it."""
+    above = slugs[: slugs.index(part.slug)]
+    if part.marked:
+        wrong = next((name for name in part.after if name not in above), None)
+        if wrong is not None:
+            raise unplaced(part, wrong, slugs)
+        return part
+    if part.independent or not above:
+        return part
+    return replace(part, after=(above[-1],))
+
+
+def ordered(parts: list[Part]) -> tuple[Part, ...]:
+    """The parts, each waiting for the parts its heading says (`waits`)."""
+    slugs = [part.slug for part in parts]
+    return tuple(waits(part, slugs) for part in parts)
 
 
 def twice(parts: list[Part]) -> None:
@@ -92,7 +151,8 @@ def twice(parts: list[Part]) -> None:
 
 def parts_of(feature: str, criteria: tuple[Criterion, ...]) -> tuple[Part, ...]:
     """The parts of the feature's criteria, in the order of their headings; criteria with no
-    part's heading, and two parts of one slug, are refused."""
+    part's heading, two parts of one slug, and a mark that names no part above its heading,
+    are refused."""
     groups = grouped(criteria)
     if not groups:
         raise Refusal(CODE, f"the criteria of {feature} have no part's heading", FORM)
