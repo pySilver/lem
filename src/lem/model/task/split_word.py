@@ -13,6 +13,7 @@ before it runs `lem task split` (`stages/feature.md`, "The lead's split").
 
 from typing import TYPE_CHECKING
 
+from lem.model.owner.sentences import folded
 from lem.records.decisions import Taken
 
 if TYPE_CHECKING:
@@ -20,16 +21,12 @@ if TYPE_CHECKING:
     from lem.records.task import Task
 
 # The `--what` of a decision on the split (`stages/plan.md`, `stages/feature.md`), and the
-# `--chose` that keeps the task one pull request, each compared with case and the spaces at
-# either end left out, so that "The split" and "One pull request" count too.
+# `--chose` that keeps the task one pull request, each compared as the proof of his word compares
+# a sentence (`sentences.folded`: case, the spaces between words and the end mark left out), so
+# that "The split" and "One pull request." count too, as the proof accepts them.
 THE_SPLIT = "the split"
 ONE_PULL_REQUEST = "one pull request"
 OWNER = "owner"
-
-
-def plain(text: str) -> str:
-    """`text` as the matching reads it: case and the spaces at either end left out."""
-    return text.strip().casefold()
 
 
 def on_split(task: Task) -> tuple[Taken, ...]:
@@ -37,7 +34,7 @@ def on_split(task: Task) -> tuple[Taken, ...]:
     return tuple(
         one
         for one in task.decisions
-        if isinstance(one, Taken) and plain(one.what) == THE_SPLIT
+        if isinstance(one, Taken) and folded(one.what) == THE_SPLIT
     )
 
 
@@ -64,6 +61,6 @@ def kept_whole(task: Task) -> Taken | None:
     """The owner's decision that keeps the task one pull request, when his newest word on the
     split chose so; else None."""
     found = owner_word(task)
-    if found is None or plain(found.chose) != ONE_PULL_REQUEST:
+    if found is None or folded(found.chose) != ONE_PULL_REQUEST:
         return None
     return found

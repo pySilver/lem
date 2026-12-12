@@ -14,6 +14,7 @@ import re
 from datetime import UTC, datetime, timedelta
 from typing import TYPE_CHECKING
 
+import pytest
 from msgspec.structs import replace
 
 from lem.app.tasks import ports
@@ -39,8 +40,6 @@ from unit.task.test_split import (
 if TYPE_CHECKING:
     from pathlib import Path
 
-    import pytest
-
     from lem.records.record import Record
 
 ONE = "one pull request"
@@ -55,11 +54,17 @@ def named(why: str, number: int) -> bool:
     return re.search(rf"\b{number}\b", why) is not None and ONE in why.casefold()
 
 
-# Criterion 1: his Inbox Yes with the note "One pull request", then the lead's split
+# Criterion 1: his Inbox Yes with the note "One pull request", then the lead's split. The
+# session logs his choice as the label or as the whole sentence of his note, end mark and all
+# (`stages/interview.md`); the proof takes both, and so must the split's guard.
 
 
+@pytest.mark.parametrize("chose", [ONE, "One pull request."])
 def test_criterion_1_his_inbox_yes_with_one_pull_request_refuses_the_leads_split(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    chose: str,
 ) -> None:
     slug = world.SLUG
     made = shaped(tmp_path, monkeypatch)
@@ -79,7 +84,7 @@ def test_criterion_1_his_inbox_yes_with_one_pull_request_refuses_the_leads_split
     )
     his = (
         *("decisions", "log", slug, "--by", "owner", "--what", THE_SPLIT),
-        *("--chose", ONE, "--why", "One pull request", "--reply", reply),
+        *("--chose", chose, "--why", "One pull request", "--reply", reply),
     )
     said = made.run(capsys, *his)
     assert said["ok"] is True, said
