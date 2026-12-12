@@ -111,7 +111,7 @@ def eligible_rows(present: Rows, seen: dict[str, Look]) -> Rows:
 def kept(record: Record) -> bool:
     """Whether the block of `record` keeps its row in place of the note of a session the
     task lacks: the review's stop, or a hold that waits for a release of Lem or for the
-    owner's step, whose note then says that no session runs (`note.held`)."""
+    owner's step, whose note then says that no session runs (`note.lacks`)."""
     held = waits_for.held(record.task) is not None
     return held or review_hold.current(record) is not None
 
