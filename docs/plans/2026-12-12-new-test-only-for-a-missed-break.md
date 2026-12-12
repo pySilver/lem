@@ -1,0 +1,147 @@
+# A new test only for a break that no test on the base catches
+
+careful: yes, because the owner called it careful (2026-12-12T02:27:45Z), and the change reaches
+the topic "A criterion's test is taken as its proof when it is not": a `caught by` line stands in
+for a new test as a criterion's proof.
+
+## Acceptance criteria
+
+Size: full, because the tester's rules, the fast track's rules, the review and a ruling change, and a no-test line becomes a criterion's proof.
+
+1. Before it writes a test for a criterion that reaches a topic, the tester breaks the code of that criterion in a throwaway copy of the branch and runs the tests there; the task's worktree stays as the builders left it.
+   1. Criterion 2 of a task changes the rule "a criterion the build changed makes the request not green".
+   2. The tester deletes the changed lines in a throwaway copy of the branch and runs the tests in the copy.
+   3. `git status` in the task's worktree shows no change of the tester's.
+2. When a test that is on the base fails on the break, the criterion gets no new test: it says `- no test: caught by NAME`, and the tester keeps the break as a patch file in the task directory.
+   1. The test `test_a_criterion_the_build_changed_is_not_green_with_its_reason` in `tests/unit/landing/test_green.py`, on `main` before the task, fails on the break of criterion 2.
+   2. Criterion 2 says `- no test: caught by test_a_criterion_the_build_changed_is_not_green_with_its_reason`, and the patch of the break is kept.
+   3. The task adds no test for criterion 2.
+3. When no test fails on the break, the tester writes a new test for the criterion, as today.
+4. The review applies each kept patch to a throwaway copy of the branch and runs NAME. The line stands as the criterion's proof only when NAME is on the base and fails on the break; else it is a must-fix.
+   1. The review applies the patch of criterion 2 and runs that test.
+   2. The test passes on the break.
+   3. The review writes a must-fix: criterion 2 has no proof, and the tester writes a new test for it.
+5. A plan task marked tests first keeps a new test for each criterion that reaches a topic, as today: the tester writes it before any code of the task exists, so it breaks nothing.
+6. The fast track's builder takes the same break first, through its own rules (`prompts/small.md`): a small fix that reaches a topic and whose break a test on the base catches says `- no test: caught by NAME` and adds no test.
+7. The owner's ruling "A test only for a break worth catching" in `docs/rulings/rulings.md` says the narrower rule: a new test only for a break that no test on the base catches.
+
+## How it works
+
+The tester takes one more step before each test that rule 2 of "The rules of a test" gives. The
+review replays the step.
+
+```mermaid
+flowchart TD
+  A["A criterion reaches a topic"] --> T{"Marked tests first?"}
+  T -->|"yes"| N["A new test, as today"]
+  T -->|"no"| B["The tester breaks its code in a throwaway copy"]
+  B --> C{"Does a test on the base fail?"}
+  C -->|"yes"| D["The criterion says no test: caught by NAME, and the patch is kept"]
+  C -->|"no"| N
+  D --> R{"The review replays the patch: is NAME on the base, and does it fail?"}
+  R -->|"yes"| P["The line stands as the proof"]
+  R -->|"no"| M["A must-fix: the criterion gets a new test"]
+```
+
+**Today**
+
+1. A task's criterion 2 changes the rule "a criterion the build changed makes the request not green".
+2. The change reaches the topic "A pull request says green when it should not".
+3. The tester writes a new test for criterion 2, though
+   `test_a_criterion_the_build_changed_is_not_green_with_its_reason` on `main` already guards that code.
+
+**After**
+
+1. The tester makes a throwaway copy of the branch in the task directory:
+   `git -C WORKTREE worktree add --detach TASK_DIR/break-copy HEAD`, then each command of
+   `checks.setup`.
+2. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
+   still loads.
+3. It runs the tests of the changed files and of their direct callers there, through `lem fence`.
+4. `test_a_criterion_the_build_changed_is_not_green_with_its_reason` fails on an assertion about
+   the green verdict. The branch changes no line of that test.
+5. Criterion 2's line is `- no test: caught by test_a_criterion_the_build_changed_is_not_green_with_its_reason in `tests/unit/landing/test_green.py`, run with `COMMAND``.
+6. The break is kept as `TASK_DIR/breaks/criterion-2.patch`, and the copy is removed.
+7. The review makes its own copy at the tip, applies the patch, runs COMMAND and reads what it
+   printed. The test fails on that assertion: the line stands.
+
+**One failure.** The test passes on the replayed break, or fails only on an import error. The
+review writes a must-fix that names criterion 2 and the test. The landing's builder that fixes
+must-fixes writes the new test, and takes the break first itself, by the same rule 2.
+
+## Tasks
+
+1. **The test writers' rule.** Rule 2 of "The rules of a test" in `agents/lem-tester.md` gains the
+   break first, in one place that every writer of a test reads (the tester, the landing's builder
+   after a must-fix, the investigator; direction O5a): the copy, the break, the tests it runs, the
+   `caught by` line, the patch, what counts as a catch, and the exceptions (a task "tests first",
+   a fix's test of its bug, a criterion whose proof is a real task). The tester's runs and its
+   report take the break's lines; the copy is the one place outside the worktree it writes.
+   `skills/lem/prompts/small.md`, step 3, gets its one-line copy for the change that stays on the
+   fast track (one that reaches the compatibility rule, direction O1a). `skills/lem/stages/build.md`
+   gets the narrower rule in the tester brief's one line, and the copy's path in that brief
+   (direction O3a). Serves criteria 1, 2, 3, 5 and 6. Files: `agents/lem-tester.md`,
+   `skills/lem/prompts/small.md`, `skills/lem/stages/build.md`.
+   Tests after: the change is text for agents, whose test is a real task (`AGENTS.md`, "Checks"),
+   and the tester's run gives each criterion its line.
+2. **The review's replay.** Step 7 of `skills/lem/prompts/review.md` replays each `caught by` line:
+   its own throwaway copy at the tip, the patch applied, NAME run, and the line judged as `printed`
+   is judged (directions O4a and O6a). The must-fix names the criterion and NAME, and no writer.
+   The record keeps its form: the verdict is the review's line for that criterion in `review-N.md`,
+   as for any `- no test` line. `skills/lem/prompts/feature-review.md`, step 4, replays a part's
+   `caught by` line at the feature's tip. Serves criterion 4. Files:
+   `skills/lem/prompts/review.md`, `skills/lem/prompts/feature-review.md`.
+   Tests after: the same reason as task 1.
+3. **The documents** (the writer). `docs/rulings/rulings.md`: the bullet "A test only for a break
+   worth catching" says the narrower rule, in its own place, by "A ruling that changes a part of
+   another changes that bullet's words" (`AGENTS.md`). `AGENTS.md`, "Checks": the paragraph that
+   starts "A change gets a test only for a break worth catching" says it too. `docs/flow.md`, the
+   lines on `- no test:` (about lines 75 to 80, and the review's list at about lines 175 to 215):
+   the tester's break and the review's replay. `src/lem/cli/criteria/show.py`: the help text of
+   `lem criteria show`, its sentence "A criterion gets a test only when ...". Serves criterion 7.
+
+## Decisions of the plan
+
+1. **The line's form**: `- no test: caught by NAME in `FILE`, run with `COMMAND``. It keeps the
+   words "caught by NAME" of criterion 2, names the file and the test (direction O4a), and gives
+   the review the command it runs. The claim is the reason of a `- no test:` line, so no record,
+   no parser and no board view changes: `lem criteria record` takes any reason. Rests on
+   `src/lem/records/red.py:35` (a criterion with no test keeps its reason as text) and
+   `src/lem/app/landing/pr_criteria.py:150`, which prints the reason as it is.
+2. **The patch**: `TASK_DIR/breaks/criterion-N.patch`, the `git diff` of the break in the copy
+   against the tip the tester saw. The review reads it by its criterion's number.
+3. **The copy**: a `git worktree add --detach` of the tip into the task directory, set up by the
+   commands of `checks.setup` from `lem --repo WORKTREE settings show`, and removed with
+   `git worktree remove --force` after the runs. The setup matters: a project whose package is
+   installed from the worktree (Lem's own editable `.venv`) would run the worktree's code, not the
+   copy's, with no setup in the copy. The landing's check of the criteria makes its worktrees the
+   same way (`src/lem/app/landing/checks_red_run.py:235`, `checks.setup` in each).
+4. **The break** deletes the lines the criterion's change adds or changes, and keeps the code
+   loadable. A failure that is no assertion about the criterion's behavior (an import, a name or a
+   syntax error, a fixture, a setup step) is no catch: rule 1's bar. NAME is a test on the base
+   whose lines the branch does not change (Astra's obstacle at `agents/lem-tester.md:93-96`).
+5. **Which tests run on the break**: the tests of the changed files and of their direct callers,
+   as every builder runs them (`agents/lem-builder.md`, rule 4), named in the report (direction
+   O2a). A break that those tests miss gets a new test, as today; the whole suite is not run.
+6. **A patch that no longer applies** (a repair, a rebase, a later part of a feature): the review
+   breaks the criterion's lines again at the tip in its own copy and runs NAME on that break,
+   never a pass and never a must-fix for the patch alone (direction O6a).
+7. **A fix's test of its bug needs no break**: the base has the bug and its tests pass with it, so
+   no test on the base catches the break of the fix. Rule 10 of "The rules of a test" stays as it is.
+8. **The must-fix names no writer** (direction O5a): the landing's builder that fixes must-fixes
+   writes the test (`skills/lem/prompts/landing-findings.md`, step 1), by rule 2, and so takes the
+   break first. Criterion 4's case names the tester as today's writer of a criterion's test; the
+   rule reaches the agent that runs then.
+9. **Left out, unpriced: a guard for a base that deletes NAME after the review.** The failure: a
+   criterion lands with no test of its own on the base. The input: a clean rebase over a merge that
+   deleted NAME, which carries the review over (`src/lem/model/landing/review_cover.py:33`). Is it
+   realistic: rare, since it needs two tasks in flight and the other one deleting exactly NAME.
+   What breaks with no guard: the criterion's behavior has no test on the base, the state of every
+   test a cut deletes on purpose, whose own review judges that deletion as a lowered bar.
+
+## Not verified
+
+- The rule on a real task: Lem's task sessions run the released plugin, so the first task built
+  under it comes after a release. The measurement of `task.md` ("Done when", its last bullet)
+  waits for that task.
+- The time a copy's setup takes on another project than Lem.
