@@ -61,6 +61,15 @@ breaks stays, with that break in its line. So of the two C077 rows of
 and a read moved outside the task lock fails only
 `row_c077_the_read_the_change_and_the_write_hold_the_task_lock`: that row stays for the lock.
 
+Another test counts for that question only when it runs where the case runs (the plan talk,
+question 9). The release level runs alone, at step 2 of "A release" in `AGENTS.md`, after the
+version edit, and no landing or full run runs it (`tests/levels.py`). So for a case of
+`tests/release/`, only another case of `tests/release/` counts:
+`tests/release/test_version.py::test_before_names_the_previous_release_after_the_version_edit`
+runs the same row as `tests/unit/store/test_release_before.py::test_release_before`, and only
+the release case runs after the version edit, so it does not go as the same break as the unit
+case.
+
 A test is kept for a topic when its reader can name one change of the code under `src/` (or of an
 agent's text under `skills/` or `agents/`, or of `.claude-plugin/plugin.json`,
 `.claude-plugin/marketplace.json` or `hooks/hooks.json` for topic 12) that harms that topic as its
