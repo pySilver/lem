@@ -69,7 +69,8 @@ flowchart TD
 
 **One failure.** The test passes on the replayed break, or fails only on an import error. The
 review writes a must-fix that names criterion 2 and the test. The landing's builder that fixes
-must-fixes writes the new test, and takes the break first itself, by the same rule 2.
+must-fixes writes the new test with no second break, and its `- test:` line takes the place of the
+`caught by` line (decision 8).
 
 ## Tasks
 
