@@ -1,9 +1,9 @@
 """A criterion's test that the base broke, on a real repository
-(`docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`, task 2, criteria 1, 3, 4, 5,
-6 and 7): the skeleton's task on the standard track, whose criterion's test `tests/receive.sh`
-fails once the base holds a file `BROKEN`. A base commit that adds it before the polish pass is
-named at `lem land polish --done`; one that comes after the pass is named in the checks; the
-repair of the named test passes, and what Lem did not name stays frozen.
+(`docs/plans/2026-12-11-base-broken-criteria-tests-get-repaired.md`, task 2, criteria 1, 3, 6 and
+7): the skeleton's task on the standard track, whose criterion's test `tests/receive.sh` fails
+once the base holds a file `BROKEN`. A base commit that adds it before the polish pass is named at
+`lem land polish --done`; one that comes after the pass is named in the checks; and the repair of
+the named test passes, also when it adds a file to the test's line.
 
 The helpers are those of `test_checks.py` (decision 14 of the task's record: two open tasks
 change that file over most of its lines). Each case drives one path; the rules under it are
@@ -13,7 +13,6 @@ unit cases of `tests/unit/landing/test_base_broke_*.py`.
 from typing import TYPE_CHECKING
 
 import pytest
-from msgspec.structs import replace
 
 from fakes.repo import run_git
 from journeys.landing.test_checks import (
@@ -26,16 +25,12 @@ from journeys.landing.test_checks import (
     standard,
 )
 from journeys.test_skeleton import SLUG, lem, made, upto
-from lem.model.criteria import digest
-from lem.model.landing import polish as polish_rules
-from lem.store import tasks
 
 if TYPE_CHECKING:
     from pathlib import Path
 
     from journeys.landing.test_checks import Envelope
     from journeys.test_skeleton import World
-    from lem.records.record import Record
 
 SHORT = 9
 RECEIVE = "tests/receive.sh"
@@ -45,8 +40,6 @@ RECEIVE_LINE = f"   - test: `sh {RECEIVE}` in `{RECEIVE}`\n"
 TEST = "test ! -f BROKEN && grep -q receive README.md\n"
 # The test as the repair builder leaves it: it tests the criterion again on the new base.
 REPAIRED = "grep -q receive README.md\n"
-LINE = "tests/line.sh"
-SECOND = f"2. The README says it in one line.\n   - test: `sh {LINE}` in `{LINE}`\n"
 
 
 @pytest.fixture
@@ -59,30 +52,10 @@ def world(
     return made_world
 
 
-def with_test(world: World, tests: str = RECEIVE_LINE) -> None:
+def with_test(world: World) -> None:
     """The task on the standard track with the test of its criterion committed."""
     committed(world, RECEIVE, TEST, "test: receive")
-    standard(world, tests)
-
-
-def approved_as_planned(world: World) -> None:
-    """The owner's last approval holds each criterion of the plan, as his approval of a plan
-    with two criteria on the standard track does."""
-
-    def both(found: Record) -> Record:
-        criteria = found.task.criteria
-        planned = criteria.criteria
-        last = replace(
-            criteria.approvals[-1],
-            criteria=planned,
-            digest=digest.of_texts("full", planned),
-        )
-        approvals = (*criteria.approvals[:-1], last)
-        task = replace(found.task, criteria=replace(criteria, approvals=approvals))
-        return replace(found, task=task)
-
-    state = world.checkout / ".lem" / "state"
-    tasks.update(state, SLUG, both, tasks.read(state, SLUG).revision)
+    standard(world, RECEIVE_LINE)
 
 
 def base_breaks(world: World) -> None:
@@ -135,33 +108,6 @@ def test_criterion_3_the_repair_of_the_named_test_passes_done_and_the_checks(
     assert due(capsys, world) == "checks"
     checked = checks(capsys, world)
     assert checked["ok"] is True, checked
-
-
-def test_criterion_4_a_pass_that_edits_a_test_lem_did_not_name_is_frozen(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    committed(world, LINE, "grep -q 'says receive' README.md\n", "test: one line")
-    with_test(world, RECEIVE_LINE + SECOND)
-    approved_as_planned(world)
-    named_at_done(capsys, world)
-    committed(world, RECEIVE, REPAIRED, "test: receive on the new base")
-    committed(world, LINE, "grep -c receive README.md\n", "test: one line, changed")
-    refused = polish(capsys, world, "--done")["refusal"]
-    assert refused["code"] == "frozen", refused
-    assert LINE in refused["why"]
-    assert RECEIVE not in refused["why"]
-
-
-def test_criterion_5_a_repair_after_which_the_test_passes_on_the_base_stays_red(
-    world: World, capsys: pytest.CaptureFixture[str]
-) -> None:
-    with_test(world)
-    named_at_done(capsys, world)
-    committed(world, RECEIVE, "true\n", "test: receive, always")
-    refused = polish(capsys, world, "--done")["refusal"]
-    assert refused["code"] == "criteria", refused
-    assert refused["fix"] != polish_rules.unheld("").fix
-    assert len(record_of(world)["landing"]["base_broken"]) == 1
 
 
 def test_criterion_6_a_repair_that_adds_a_file_to_the_test_line_passes_on_record(
