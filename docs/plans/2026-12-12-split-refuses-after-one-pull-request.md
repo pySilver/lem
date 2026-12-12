@@ -11,9 +11,11 @@ Size: full, because the guard reaches one of the project's topics, a decision th
    2. The owner approves them with the note "One pull request", and Lem logs it as his decision 3 on "the split", "one pull request".
    3. Later a lead logs its own decision 7 on "the split", "two parts: search-box, saved-filters", and runs `lem task split board-search --file criteria-split.md`.
    4. The command exits 1 with the code `split`, says that the owner chose one pull request in decision 3, and makes no part, no branch `feature/board-search` and no change of the task's record.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_split_after_one_pull_request.py::test_criterion_1_his_inbox_yes_with_one_pull_request_refuses_the_leads_split` in `tests/unit/task/test_split_after_one_pull_request.py` `tests/unit/task/test_split.py`
 2. Only my newest answer about splitting counts: a "one pull request" choice made by Lem or its agents blocks nothing, and if I say "One pull request" and later tell Lem to split the work into named parts, the split goes ahead.
    1. A lead logs decision 4 on "the split", "one pull request", and board-search has no decision of the owner on the split: `lem task split board-search` runs.
    2. The owner says "One pull request" (decision 3), and later answers "split it in two" (decision 9, "two parts: search-box, saved-filters"): `lem task split board-search` runs.
+   - test: `.venv/bin/python -I -B tests --level unit tests/unit/task/test_split_after_one_pull_request.py::test_criterion_2_his_newest_word_by_its_moment_refuses_the_split` in `tests/unit/task/test_split_after_one_pull_request.py` `tests/unit/task/test_split.py`
 
 ## Tasks
 
