@@ -1,0 +1,69 @@
+# The fast track's first read starts with the checks
+
+careful: yes, because the change moves the review's read of a fast-track change into the time the checks run, and a read that a red check or a moved branch made false could make a pull request say green when it should not, or let a change land that the checks or the review did not pass.
+
+## Acceptance criteria
+
+Size: full, because the fast track's landing gets a new command, the two briefs after the checks change, and three stage texts and one guide follow.
+
+1. On the fast track, an agent that did not build the change starts reading it when the checks of its tip start, and once those checks pass, the review only judges each test of the criteria against what that run printed.
+   1. Task fix-footer-typo is on the fast track, and its builder moved it to ready at tip a1b2c3.
+   2. The landing starts. The checks of a1b2c3 on base 7d8e9f wait for a place, then run for 3 minutes.
+   3. While they wait or run, the early read reads the diff of a1b2c3 against 7d8e9f, decides how much review the change needs, replays each criterion's line that says another test catches its break, and writes its findings.
+   4. The checks pass. The review reads what each test of the criteria printed in that run, takes the early read's findings, and writes the review's record.
+   5. The board's activity shows that the early read began before the checks ended.
+2. On the fast track, a builder drafts the pull request's page while the checks run, and the page says green or not green only from Lem's lines written after the review.
+   1. While the checks of a1b2c3 run, a builder drafts the page's story of the change, its list of files and its pictures.
+   2. After the review, a builder finishes the page from that draft with the verdict, the checks, each criterion with its proof, each decision and what is open, as Lem's lines give them.
+   3. The page says "Green." only when Lem's lines say green; no line of the draft stands in for a line of the verdict or the checks.
+3. When a check fails, the fix starts at once with no wait for the early read or the draft, and nothing those two produced reaches a pull request, also when the checks of the same commit run again and pass.
+   1. The checks of a1b2c3 fail because the machine lacks a tool.
+   2. The owner installs the tool, and the checks of a1b2c3 run again and pass.
+   3. The second run brings its own early read and draft. The review and the page take those, never the ones of the failed run.
+4. An early read and a draft count only for the commit and the base of the run of the checks they began with: when either moved, they are dropped.
+   1. The early read and the draft are made for a1b2c3 on base 7d8e9f.
+   2. A repair moves the tip to d4e5f6, and the checks of d4e5f6 run with their own early read and draft.
+   3. The review and the page of d4e5f6 take only those of d4e5f6; nothing made for a1b2c3 reaches its pull request.
+5. The early read's own answer is never taken as a review's record: `lem land read SLUG --record` refuses it, also for a task whose criterion has no test, so each pull request rests on a review written after its checks passed.
+6. Every guard of the landing stays as it is: the review's record cannot be written before the checks pass, a repair still gets a new review, and the merge agent reads each proposed pull request, as today. The early read takes no step of the landing and holds none of its locks.
+7. On the standard track nothing changes: Lem refuses the early read for its task in one line that names the track and says that nothing is wrong, and the landing runs the polish pass, then the checks, then the review, as today.
+
+## How it works
+
+The fast track's landing after this change, from the builder's ready to the merge agent's read.
+
+```mermaid
+flowchart TD
+  A["The builder moves the task to ready"] --> B["The landing starts, takes the base, and the checks of the tip begin"]
+  B --> C["An early read reads the diff of the tip"]
+  B --> D["A builder drafts the page"]
+  B --> E{"Did the checks pass?"}
+  E -->|"no"| F["The repair starts at once, and the early work counts for nothing"]
+  E -->|"yes"| G{"Is the early read of this run of the checks?"}
+  G -->|"yes"| H["The review judges the proof and takes the early read"]
+  G -->|"no"| I["The review reads the whole change, as today"]
+  H --> J["A builder finishes the page from the draft"]
+  I --> J
+  J --> K["The pull request, then the merge agent's fresh read"]
+```
+
+## Tasks
+
+1. **The early read's command, `lem land early SLUG`** (criteria 1, 2, 6, 7). Tests first: each rule takes facts and gives a refusal or a brief, so a red test tells the builder what to make. The command waits until the run of the checks of the worktree's tip has begun (the checks' step holds the task's lock, at the gate or past it), then publishes two briefs in the task directory, each naming that run of the checks (its start), the tip and the base it runs on: the early read's (the inputs of the review's brief, `src/lem/app/landing/review_brief.py`, with no proof, and the path of the early read's answer) and the early page's (the request, the criteria, the report, the range, and the path of the draft under `explainer-draft/`). Its `next` starts both agents. It takes no step lock, writes no landing step, and uses up no attempt of the review. It refuses a task on the standard track in one line that names the track and says that nothing is wrong, a run of the checks that ended before it began (the end's outcome in its why), and a landing whose due step is past the checks. It marks the start of each early agent in a span form that the release before reads (the two-release rule). Files: a new module beside `src/lem/app/landing/review.py`, its rules in `src/lem/model/landing/`, the command line in the landing's Click group, and `src/lem/model/task/span_forms.py` only when a span needs a new job.
+2. **The briefs after the checks take the early work only for its own tip and base** (criteria 3, 4, 5). Tests first: the rule that voids an early read is a function of the record and the world. `lem land read` publishes `early` in its brief: the path of the early read's answer when it names the run of the checks that passed on record, with its tip and base, else null; a red run, a run stopped or refused, and a run again on the same tip each void the early work of the run before. `lem land explainer` names the early draft in the builder's paths by the same rule, else none. `lem land read SLUG --record` refuses the early read's answer itself (its form or its path marks it as early), also when the proof on record is empty: `src/lem/model/landing/green_proof.py` passes an answer for an empty proof, so that check alone does not hold criterion 5. Files: `src/lem/app/landing/review_brief.py`, `src/lem/app/landing/explainer_inputs.py` or the module that writes the builder's paths, and their models.
+3. **The stage texts of the fast track's landing** (criteria 1 to 7). No test: a stage text's test is a real task. `skills/lem/stages/land.md`: on the fast track, start `lem land early SLUG` in the background beside `lem land run SLUG`, start both agents on its end, wait for the early read's reply before `lem land read` when the checks passed, and on a red end take the repair at once with no wait. `skills/lem/prompts/review.md`: the early read (steps 1 to 6, the bar of step 7 and the replay of each `- no test: caught by` line, no proof, no record, its answer file) and the read that takes it (check its run, tip and range against the brief, take its careful call, route, findings, bar and replays, judge each test of the proof from the run's output, write the record). `skills/lem/prompts/landing-explainer.md`: the draft and the page finished from it.
+4. **Documentation**: `docs/flow.md`, "The fast track", step 4, says that the checks run, then an agent reads the change; after this change the read starts with the checks. The writer corrects that step and any other sentence of `docs/` that the change makes false.
+
+## Decisions
+
+- The early read and the read after the checks are two agents that meet through a file of the task directory, not one agent that waits: a file survives a session's hand-over and a compaction, and the harness contract has no capability to continue an agent. It costs one short agent more than today's one read; the read after the checks reads no diff when the early read counts.
+- `lem land early` waits for the checks of the tip to begin, so that the tip and the base it reads are the ones the checks run on: the `base` step's rebase comes before. The early work belongs to that one run of the checks: a red, stopped or refused run voids it, also when the same tip runs again (an owner's repair of the machine, `skills/lem/stages/land-repair.md`), since the run again brings its own.
+- The early read does the replay of each `- no test: caught by` line (`skills/lem/prompts/review.md`, step 7): it needs no output of the checks, and it is a run of its own that would otherwise wait after them.
+- `lem land read --record` refuses the early answer by its own mark, not by the proof's check, which passes any answer when the proof on record is empty (the experts' pick C, decision 3).
+- The early work is the fast track's only: the ask names the fast track, and the standard track's polish pass changes the tip after the first checks.
+- No new key in the task's record: the briefs carry the early work, and the spans show its time. A span that needs a new job keeps a form the release before reads.
+
+## What it will not verify
+
+- The time a real fast task saves: Astra's 15.1 to 9.2 minutes is an unmeasured estimate, and the first fast tasks after the merge measure it.
+- That an agent follows the new stage texts: the first fast task after the merge shows it.
