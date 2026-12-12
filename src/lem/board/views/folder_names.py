@@ -6,8 +6,9 @@ The panel shows which files the folder holds: their count on the tab Artifacts, 
 of them, and each link to a file the folder holds. A file made, removed or renamed in a folder
 moves that folder's modification time, and a folder made again is a new inode, so the stamps of
 the folders prove the names unchanged: a folder is listed again only when its stamp moved, and
-the walk reads no file's own facts. The files whose text or facts the panel reads are stamped
-one by one (`previews.wanted_of`).
+the walk reads no file's own facts. A folder that does not list is kept by nothing, and listed
+again at the next walk. The files whose text or facts the panel reads are stamped one by one
+(`previews.wanted_of`).
 
 The walk takes the paths `folder.py` takes for a task's documents: none in a folder below the
 task's that holds `.git`, a copy of a repository an agent cloned there; no link to a folder
@@ -32,7 +33,8 @@ if TYPE_CHECKING:
 @dataclass(frozen=True, slots=True)
 class Room:
     """One folder as it was listed: its stamp, read before the list (None when it is not
-    there), the names of its files and of its folders, and whether it holds `.git`."""
+    there or does not list), the names of its files and of its folders, and whether it holds
+    `.git`."""
 
     stamp: Stamp | None
     files: tuple[str, ...] = ()
@@ -43,7 +45,7 @@ class Room:
 @dataclass(frozen=True, slots=True)
 class Walked:
     """The paths of a task folder's files, in order, and the stamp of each folder of the
-    walk (None for one that was not there)."""
+    walk (None for one that was not there or did not list)."""
 
     files: tuple[str, ...]
     stamps: tuple[Stamp | None, ...]
@@ -115,11 +117,12 @@ def kept_room(path: Path, kept: Room | None) -> Room:
 def listed(path: Path, stamp: Stamp) -> Room:
     """The folder `path` listed in one `os.scandir`, which tells a folder from a file with no
     `stat` but for a link: a link to a regular file is a file, and a link to a folder, a
-    broken link or an entry that does not read is left out, as `folder.room` leaves it out."""
+    broken link or an entry that does not read is left out, as `folder.room` leaves it out. A
+    folder that does not list is a room with no stamp, which the next walk lists again."""
     try:
         entries = list(os.scandir(path))
     except OSError:
-        return Room(stamp=stamp)
+        return Room(stamp=None)
     files: list[str] = []
     rooms: list[str] = []
     for entry in entries:

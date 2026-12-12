@@ -4,12 +4,13 @@ The watch stamps them every second: 1,669 files with 454 task folders (the measu
 task lighter-board-server, 2026-12-12). So the names of each folder those files are found in
 (`tasks/`, the two backlog folders) are kept from one read to the next while the folder's own
 stamp stays: an entry made, removed or renamed in a folder moves the folder's modification
-time, and a folder made again is a new inode. The names, and the paths made of them, are read
-again only then; every file is stamped at every read.
+time, a folder made again is a new inode, and a change of its mode moves its change time. The
+names, and the paths made of them, are read again only then; every file is stamped at every
+read. A folder that does not list is kept by nothing and listed again at the next read, so that
+one failed listing of `tasks/` costs one read and not every change until the folder moves.
 """
 
 import re
-import stat
 import threading
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
@@ -18,6 +19,7 @@ import msgspec
 
 from lem.kernel.stamps import digest
 from lem.settings.views_kept import files_of
+from lem.store.survey import FolderStamp, folder_stamp
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterable
@@ -82,10 +84,9 @@ def notes(folder: Path, names: Iterable[str]) -> tuple[Path, ...]:
     return tuple(folder / name for name in names if name.endswith(NOTES))
 
 
-type FolderStamp = tuple[int, int] | None
 type Made = Callable[[Path, Iterable[str]], tuple[Path, ...]]
 # The watched paths of a folder with the folder's stamp they were made at.
-type Listed = tuple[FolderStamp, tuple[Path, ...]]
+type Listed = tuple[FolderStamp | None, tuple[Path, ...]]
 
 
 @dataclass
@@ -98,14 +99,18 @@ class Listings:
 
     def paths(self, folder: Path, made: Made) -> tuple[Path, ...]:
         """The paths `made` gives for the entries of `folder`, listed again when the
-        folder's stamp moved; none for a folder that is not there. The stamp is read before
-        the list, so an entry made between the two moves it again."""
+        folder's stamp moved; none for a folder that is not there, or that does not list, and
+        then kept by nothing. The stamp is read before the list, so an entry made between the
+        two moves it again."""
         stamp = folder_stamp(folder)
         with self.lock:
             kept = self.held.get(folder)
         if kept is not None and kept[0] == stamp:
             return kept[1]
-        listed = () if stamp is None else made(folder, entries(folder))
+        names = () if stamp is None else entries(folder)
+        if names is None:
+            return ()
+        listed = made(folder, names)
         with self.lock:
             self.held[folder] = (stamp, listed)
         return listed
@@ -114,23 +119,12 @@ class Listings:
 LISTINGS = Listings()
 
 
-def folder_stamp(folder: Path) -> FolderStamp:
-    """A folder's inode and modification time, through a link; None when it is no folder."""
-    try:
-        facts = folder.stat()
-    except OSError:
-        return None
-    if not stat.S_ISDIR(facts.st_mode):
-        return None
-    return facts.st_ino, facts.st_mtime_ns
-
-
-def entries(folder: Path) -> tuple[str, ...]:
-    """The names of the entries of `folder`, in order; none when it cannot be listed."""
+def entries(folder: Path) -> tuple[str, ...] | None:
+    """The names of the entries of `folder`, in order; None when it cannot be listed."""
     try:
         return tuple(sorted(entry.name for entry in folder.iterdir()))
     except OSError:
-        return ()
+        return None
 
 
 def task_files(state: Path, slug: str | None) -> Iterable[Path]:
