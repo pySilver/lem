@@ -6,10 +6,11 @@ connection that asked who serves. A server of another install that this one does
 (the release before this one always) is left as it is with every file of the home folder, and
 the outcome says which install serves. A server whose install an update replaced
 (`replaced.stale`) is replaced whatever its release. A server that refuses its stop while a merge
-of it runs (`halt.WAITS`) is left as it is, and a line in `serve.log` says so: it hands its board
-over by itself once its merges end (`handover.py`). `LEM_SERVE=off` makes `ensure` start
-nothing, end nothing and write nothing: a test sets it, and a test that starts a server on
-purpose leaves it out for that one call.
+of it runs (`halt.WAITS`) is left as it is, and a line in `serve.log` says so: once its merges
+end, it hands its board over by itself when an update replaced its install or the switch no longer
+names it (`handover.py`), and else the next `lem serve ensure` replaces it. `LEM_SERVE=off`
+makes `ensure` start nothing, end nothing and write nothing: a test sets it, and a test that
+starts a server on purpose leaves it out for that one call.
 """
 
 from typing import TYPE_CHECKING
