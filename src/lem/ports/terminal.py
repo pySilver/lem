@@ -16,20 +16,30 @@ if TYPE_CHECKING:
 
 
 class Pane(Frozen, frozen=True, kw_only=True):
-    """A session of the terminal: its id, name, folder, workspace, and whether it is the one
-    the owner looks at, None when the terminal gave no mark for it."""
+    """A session of the terminal: its id, name, folder, workspace, whether it is the one
+    the owner looks at, None when the terminal gave no mark for it, and the id of its left pane,
+    which a line reaches (None when the read did not give it)."""
 
     id: str
     name: str
     cwd: str | None = None
     workspace: str | None = None
     selected: bool | None = False
+    left: str | None = None
 
 
 class Unreadable(Frozen, frozen=True, kw_only=True):
     """The list of sessions could not be read, and why."""
 
     why: str
+
+
+class Listing(Frozen, frozen=True, kw_only=True):
+    """The sessions and the program in each one's main pane by its id, from one read of the
+    terminal, so that the two say the same moment."""
+
+    panes: tuple[Pane, ...]
+    grounds: dict[str, Foreground]
 
 
 class Opening(Frozen, frozen=True, kw_only=True):
@@ -58,13 +68,16 @@ LEFT: Side = "left"
 class TerminalSessions(Protocol):
     """The sessions: list, open, close, a line to a pane of one (the left pane unless named) and
     whether it still waits there unread (both find the session in any window of this Mac's own
-    sessions), its mark, its name."""
+    sessions; the second takes the session as a read of the terminal just gave it, `seen`, to
+    look it up no more), its mark, its name."""
 
     def sessions(self) -> tuple[Pane, ...] | Unreadable: ...
     def open(self, opening: Opening) -> str: ...
     def close(self, session: str, *, when_unselected: bool) -> None: ...
     def tell(self, session: str, line: str, side: Side = LEFT) -> None: ...
-    def waiting(self, session: str, line: str, side: Side = LEFT) -> bool: ...
+    def waiting(
+        self, session: str, line: str, side: Side = LEFT, seen: Pane | None = None
+    ) -> bool: ...
     def mark(self, session: str, status: Mark) -> None: ...
     def rename(self, session: str, name: str) -> None: ...
 
@@ -86,4 +99,7 @@ class TerminalScreens(TerminalPages, Protocol):
 
 
 class Terminal(TerminalSessions, TerminalScreens, Protocol):
-    """The whole port."""
+    """The whole port, and the one read that gives the sessions and their programs together
+    (`listing`), for a look that needs both."""
+
+    def listing(self) -> Listing | Unreadable: ...

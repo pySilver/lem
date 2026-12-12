@@ -27,7 +27,7 @@ from lem.app.owner import forge_open
 from lem.board.duties import forge_look
 from lem.kernel.errors import Refusal
 from lem.model.landing import waits_for
-from lem.store import survey, tasks
+from lem.store import tasks
 
 if TYPE_CHECKING:
     from lem.board.duties.context import Duty
@@ -68,7 +68,7 @@ def tried(duty: Duty, slug: str) -> None:
 def waiting_of(duty: Duty) -> set[str]:
     """The tasks whose pull request is on record, in a landing that did not end, with a newer
     text that waits and no hold of a release."""
-    records = survey.records(duty.state).readable
+    records = duty.records().readable
     return {
         record.task.slug
         for record in records

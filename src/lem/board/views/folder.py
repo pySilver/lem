@@ -5,7 +5,9 @@ design's part 3, "Prose and artifacts"): its markdown, its logs, its records and
 
 A folder is listed in one walk of `os.scandir`, which tells a folder from a file with no `stat`,
 and each file is stated once: `is_file()` and then `stat()` on each path made 7,548 `stat` calls
-for 3,275 files (the owner's board of 50 tasks, measured 2026-12-01).
+for 3,275 files (the owner's board of 50 tasks, measured 2026-12-01). The panel of the task a
+page opens takes the names alone, from `folder_names.py`, and the size and time of a file only
+where it shows them (`previews.py`); `listed` gives every file with its facts.
 
 A folder in it that holds `.git` is a copy of a repository that an agent cloned into the task's
 folder, and no document of the task: the walk leaves it out. One such clone held 27,178 of a

@@ -56,11 +56,13 @@ def looked(
     return looked_with(here, now, read, bases, demo=demo)
 
 
-def current(here: Here, now: datetime) -> Looked:
+def current(here: Here, now: datetime, read: survey.Survey | None = None) -> Looked:
     """The look at the workspace of `here` now, for a reader that has not read the settings:
     who merges is read once, as the board's server reads it, and only when a task is open
-    (`merge_look.bases_of`)."""
-    read = survey.records(here.where.state)
+    (`merge_look.bases_of`). The records are `read`, a survey the caller made now, else read
+    here."""
+    if read is None:
+        read = survey.records(here.where.state)
     bases = merge_look.bases_of(here, read.readable)
     return looked_with(here, now, read, bases)
 

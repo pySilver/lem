@@ -39,13 +39,18 @@ def title_in(head: bytes) -> str | None:
     return words or None
 
 
-def titles_of(seen: Seen, viewer: Viewer, where: Path) -> Titles:
-    """The title of each explainer page of the task's folder `where`, by its path, for the
-    Overview and the Artifacts page, which list them; a page with none, or one that does not
-    read, is left out."""
+def pages_of(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
+    """The path of each explainer page of the task's folder, in its order, for the Overview
+    and the Artifacts page, which list them with their titles and times; none for any other
+    page."""
     if not listed(viewer):
         return ()
-    pages = (path for path in seen.files if explainers.name_of(path))
+    return tuple(path for path in seen.files if explainers.name_of(path))
+
+
+def titles_at(where: Path, pages: tuple[str, ...]) -> Titles:
+    """The title of each explainer page `pages` of the task's folder `where`, by its path; a
+    page with none, or one that does not read, is left out."""
     found = ((path, title_at(where, path)) for path in pages)
     return tuple((path, title) for path, title in found if title)
 

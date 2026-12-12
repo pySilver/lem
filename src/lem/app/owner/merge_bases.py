@@ -3,6 +3,8 @@ feature, which the owner merges), read from the task itself and the tasks it nam
 their status (`app/tasks/parts.py`); and the task that holds the front of the merge line, read
 from the records given (`model/landing/merge_front.py`)."""
 
+import operator
+import threading
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
@@ -15,11 +17,16 @@ from lem.model.landing import (
 from lem.model.owner.looks import MergeBasis
 
 if TYPE_CHECKING:
+    from collections.abc import Mapping
+
     from lem.app.sessions.here import Here
+    from lem.records.base import Slug
     from lem.records.record import Record
     from lem.settings.team import Branch
 
 type Head = tuple[str | None, str | None]
+# A list of records the front was judged of, and the front it gave.
+type Judged = tuple[tuple[Record, ...], Slug | None]
 
 
 @dataclass(frozen=True, kw_only=True, slots=True)
@@ -57,9 +64,12 @@ def gathered(
     records: tuple[Record, ...],
     *,
     own_land: bool = False,
+    fetched: Mapping[str, str] | None = None,
 ) -> Bases:
     """Read each needed destination once for merge reviews and standing approvals, with the
-    branch settings and `own_land` of `settings.load.Loaded`."""
+    branch settings and `own_land` of `settings.load.Loaded`; `fetched`, origin's copy of a
+    branch by its name as a read of this moment gave it, saves the read of that branch."""
+    known = fetched or {}
     if branch is None:
         return Bases()
     refs = {
@@ -76,9 +86,9 @@ def gathered(
     return Bases(
         settings=branch,
         own_land=own_land,
-        refs={ref: read_base(here, ref) for ref in refs if ref},
+        refs={ref: read_base(here, ref, known.get(ref)) for ref in refs if ref},
         features=frozenset(features),
-        front=merge_front.front(records),
+        front=FRONTS.of(records),
     )
 
 
@@ -92,8 +102,68 @@ def needs_base(record: Record) -> bool:
     )
 
 
-def read_base(here: Here, ref: str) -> Head:
-    """Origin's last fetched commit and its tree."""
+def read_base(here: Here, ref: str, known: str | None = None) -> Head:
+    """Origin's last fetched commit, read now unless `known` gives it, and its tree, read once
+    for each commit."""
     checkout, git = here.where.checkout, here.ports.git
-    head = git.remote_head(checkout, ref)
-    return head, git.tree(checkout, head) if head else None
+    head = known or git.remote_head(checkout, ref)
+    if head is None:
+        return None, None
+    return head, TREES.of(here, head)
+
+
+@dataclass
+class Trees:
+    """The tree of each commit read so far in this process: a commit names its tree for good,
+    so a tree read once for a commit is the tree of every later read of that commit."""
+
+    known: dict[str, str] = field(default_factory=dict)
+
+    def of(self, here: Here, commit: str) -> str:
+        """The tree of `commit`, read at its first need."""
+        tree = self.known.get(commit)
+        if tree is None:
+            tree = here.ports.git.tree(here.where.checkout, commit)
+            self.known[commit] = tree
+        return tree
+
+
+TREES = Trees()
+
+
+@dataclass
+class Fronts:
+    """The front of the merge line (`merge_front.front`) of the last records each loop judged,
+    kept while every record is the same object: a record is frozen, and the board's reads of
+    the records keep each one while its file's stamp stays (`survey.Parsed`), so the same
+    objects are the same records, and the front is a function of the records alone. The
+    tuples are held, so no object of them is made again under the same identity."""
+
+    judged: list[Judged] = field(default_factory=list)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def of(self, records: tuple[Record, ...]) -> Slug | None:
+        """The front of `records`, judged again unless these records were judged."""
+        with self.lock:
+            judged = tuple(self.judged)
+        for held, front in judged:
+            if same(held, records):
+                return front
+        found = merge_front.front(records)
+        with self.lock:
+            older = self.judged[1 - FRONTS_KEPT :]
+            self.judged = [*older, (records, found)]
+        return found
+
+
+def same(kept: tuple[Record, ...], records: tuple[Record, ...]) -> bool:
+    """Whether `records` are the very objects of `kept`, in the same order."""
+    return len(kept) == len(records) and all(
+        map(operator.is_, kept, records, strict=True)
+    )
+
+
+# How many judged lists the front keeps: one for each loop that reads it (the watch, the Inbox
+# look, the merge duty), and one more, a guess.
+FRONTS_KEPT = 4
+FRONTS = Fronts()

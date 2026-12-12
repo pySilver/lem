@@ -21,9 +21,9 @@ from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
-# The module, not its `Load`: a criterion's test laid over a base whose port has no `Load` still
-# imports this fake, and fails on what the base does.
-from lem.ports import terminal_pages
+# The modules, not their `Load` and `Listing`: a criterion's test laid over a base whose port has
+# neither still imports this fake, and fails on what the base does.
+from lem.ports import terminal, terminal_pages
 from lem.ports.faults import Unanswered
 from lem.ports.terminal import Foreground, Mark, Opening, Pane, ShowMode, Unreadable
 
@@ -99,9 +99,11 @@ class FakeTerminal:
         self.told.append((session, line))
         self.sent.append((session, line, side))
 
-    def waiting(self, session: str, line: str, side: Side = "left") -> bool:
+    def waiting(
+        self, session: str, line: str, side: Side = "left", seen: Pane | None = None
+    ) -> bool:
         """Whether the line still waits in the mailbox of the session's pane `side`, in any
-        window."""
+        window; `seen`, the session as a list gave it, changes nothing here."""
         if session not in self.elsewhere:
             self.known(session)
         told = (session, line)
@@ -128,6 +130,14 @@ class FakeTerminal:
         if side == "right":
             return {session: self.splits.get(session, ()) for session in self.panes}
         return {session: self.grounds.get(session) for session in self.panes}
+
+    def listing(self) -> terminal.Listing | Unreadable:
+        """The sessions and their programs as `sessions` and `foregrounds` give them, so a
+        test that sets either sets this read too."""
+        panes = self.sessions()
+        if isinstance(panes, Unreadable):
+            return panes
+        return terminal.Listing(panes=panes, grounds=dict(self.foregrounds()))
 
     def everywhere(self) -> dict[str, Foreground] | Unreadable:
         if self.unreadable is not None:

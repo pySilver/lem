@@ -1,39 +1,42 @@
-"""The files whose stamps a board's stream reads, the settings' inputs among them."""
+"""The files whose stamps a board's stream reads, the settings' inputs among them.
 
-import contextlib
-import hashlib
+The watch stamps them every second: 1,669 files with 454 task folders (the measuring world of
+task lighter-board-server, 2026-12-12). So the names of each folder those files are found in
+(`tasks/`, the two backlog folders) are kept from one read to the next while the folder's own
+stamp stays: an entry made, removed or renamed in a folder moves the folder's modification
+time, a folder made again is a new inode, and a change of its mode moves its change time. The
+names, and the paths made of them, are read again only then; every file is stamped at every
+read. A folder that does not list is kept by nothing and listed again at the next read, so that
+one failed listing of `tasks/` costs one read and not every change until the folder moves.
+"""
+
 import re
+import threading
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import msgspec
 
-from lem.settings import places
+from lem.kernel.stamps import digest
+from lem.settings.views_kept import files_of
+from lem.store.survey import FolderStamp, folder_stamp
 
 if TYPE_CHECKING:
-    from collections.abc import Iterable
+    from collections.abc import Callable, Iterable
     from pathlib import Path
 
 
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-RECORDS = "tasks/*/task.json"
-DIGITS = 16
-SHARED = (
-    "demo",
-    "forge.json",
-    "inbox.json",
-    "backlog/*.md",
-    "tasks/*/sessions.jsonl",
-    "tasks/*/session-acts.jsonl",
-)
+# The files of the state folder, then each task folder's, that the board's version reads.
+SHARED = ("demo", "forge.json", "inbox.json")
+TASK_FILES = ("task.json", "sessions.jsonl", "session-acts.jsonl")
+TASKS = "tasks"
+BACKLOG = "backlog"
+NOTES = ".md"
 # The list of workspaces.
 HOME = ("workspaces.json",)
-# The files git keeps that name the branch the main checkout is on and origin's default branch,
-# which say whose copy of the team's settings counts (`settings/base.py`).
-GIT_HEADS = ("HEAD", "refs/remotes/origin/HEAD")
 # The entry that makes a folder in a task's folder a copy of a repository, which no stamp reads.
 CHECKOUT = ".git"
-
-type Stamp = tuple[str, int, int, int]
 
 
 class ViewStamp(msgspec.Struct, frozen=True):
@@ -55,38 +58,80 @@ class ViewStamp(msgspec.Struct, frozen=True):
         return ViewStamp(version=version, watched=self.watched)
 
 
-def stamped(path: Path) -> Stamp | None:
-    """A file's name, inode, size and change time."""
-    with contextlib.suppress(FileNotFoundError, NotADirectoryError):
-        facts = path.lstat()
-        return (str(path), facts.st_ino, facts.st_size, facts.st_mtime_ns)
-    return None
-
-
 def files(state: Path, home: Path) -> Iterable[Path]:
-    """The files shared by the pages of this workspace."""
-    yield from state.glob(RECORDS)
-    for pattern in SHARED:
-        yield from state.glob(pattern)
+    """The files shared by the pages of this workspace: each task folder's `task.json`,
+    `sessions.jsonl` and `session-acts.jsonl`, the state folder's shared files and backlog
+    notes, the list of workspaces, the settings' inputs and the repository's backlog notes.
+    A path whose file is not there stamps as nothing."""
+    yield from LISTINGS.paths(state / TASKS, task_paths)
+    for name in SHARED:
+        yield state / name
+    yield from LISTINGS.paths(state / BACKLOG, notes)
     for name in HOME:
         yield home / name
-    yield from settings_files(state.parent.parent, home)
-    yield from (state.parent.parent / "docs" / "backlog").glob("*.md")
+    yield from files_of(state.parent.parent, home)
+    yield from LISTINGS.paths(state.parent.parent / "docs" / BACKLOG, notes)
 
 
-def settings_files(checkout: Path, home: Path) -> Iterable[Path]:
-    """The files the settings' load reads (`settings/base.py`, `settings/reading.py`): the
-    branch the main checkout is on, origin's default branch, and the four settings files."""
-    for name in GIT_HEADS:
-        yield checkout / ".git" / name
-    yield checkout / places.TEAM
-    yield checkout / places.LOCAL
-    yield places.path_of(places.Scope.home, home)
-    yield places.path_of(places.Scope.machine, home)
+def task_paths(folder: Path, names: Iterable[str]) -> tuple[Path, ...]:
+    """The watched files of each task folder of the folder `tasks/`, whose entries are
+    `names`."""
+    return tuple(folder / name / one for name in names for one in TASK_FILES)
+
+
+def notes(folder: Path, names: Iterable[str]) -> tuple[Path, ...]:
+    """The notes of a backlog folder whose entries are `names`."""
+    return tuple(folder / name for name in names if name.endswith(NOTES))
+
+
+type Made = Callable[[Path, Iterable[str]], tuple[Path, ...]]
+# The watched paths of a folder with the folder's stamp they were made at.
+type Listed = tuple[FolderStamp | None, tuple[Path, ...]]
+
+
+@dataclass
+class Listings:
+    """The watched paths of each folder, made from its entries, with the folder's stamp they
+    were listed at, by the folder's path, for every thread of the process."""
+
+    held: dict[Path, Listed] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def paths(self, folder: Path, made: Made) -> tuple[Path, ...]:
+        """The paths `made` gives for the entries of `folder`, listed again when the
+        folder's stamp moved; none for a folder that is not there, or that does not list, and
+        then kept by nothing. The stamp is read before the list, so an entry made between the
+        two moves it again."""
+        stamp = folder_stamp(folder)
+        with self.lock:
+            kept = self.held.get(folder)
+        if kept is not None and kept[0] == stamp:
+            return kept[1]
+        names = () if stamp is None else entries(folder)
+        if names is None:
+            return ()
+        listed = made(folder, names)
+        with self.lock:
+            self.held[folder] = (stamp, listed)
+        return listed
+
+
+LISTINGS = Listings()
+
+
+def entries(folder: Path) -> tuple[str, ...] | None:
+    """The names of the entries of `folder`, in order; None when it cannot be listed."""
+    try:
+        return tuple(sorted(entry.name for entry in folder.iterdir()))
+    except OSError:
+        return None
 
 
 def task_files(state: Path, slug: str | None) -> Iterable[Path]:
-    """The additional files watched when a task is open."""
+    """Every path of the folder of the open task `slug`: its stamp in an app with no kept
+    boards (`look`), and for a request that names no panel of it (`pages/stamps.py`
+    `opened`); a panel's own stamp takes only what it reads (`views/previews.py`
+    `watched`)."""
     if slug and SLUG.fullmatch(slug):
         task = state / "tasks" / slug
         if not task.is_symlink():
@@ -102,13 +147,6 @@ def documents(folder: Path) -> Iterable[Path]:
             rooms.clear()
             continue
         yield from (top / name for name in (*rooms, *names))
-
-
-def digest(paths: Iterable[Path], revision: str = "") -> str:
-    """A version of the files and the results of the owner's acts."""
-    found = sorted(filter(None, map(stamped, paths)))
-    shown = repr((found, revision))
-    return hashlib.sha256(shown.encode()).hexdigest()[:DIGITS]
 
 
 def look(

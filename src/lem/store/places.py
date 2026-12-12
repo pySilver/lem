@@ -22,6 +22,8 @@ from lem.store import guard
 
 STATE = Path(".lem") / "state"
 SLUG = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
+# The folder of the state folder that holds a folder for each task.
+TASKS = "tasks"
 
 
 def state_of(checkout: Path) -> Path:
@@ -40,7 +42,7 @@ def task_folder(state: Path, slug: str) -> Path:
             f"{slug!r} is no task's name",
             "name a task by lower-case words and digits joined by hyphens: fix-the-login",
         )
-    return state / "tasks" / slug
+    return state / TASKS / slug
 
 
 def locks_folder(state: Path) -> Path:

@@ -1,6 +1,11 @@
 """The guard's look at a task now: its timeline, and the facts of the session that carries it
 (`log.carrier`), in the pane its open names, as the terminal and the harness give them
-(`session.guard_look` on `main`)."""
+(`session.guard_look` on `main`).
+
+The guard's tick reads the terminal and the transcripts of every task once, and judges each task
+it watches from that read; nothing of it is kept for the next tick. The step it picks looks again
+in the task's lock, with a read of its own (`guard_steps.stepped`), so the tick's read only picks
+which steps to try."""
 
 from typing import TYPE_CHECKING
 
@@ -18,6 +23,7 @@ if TYPE_CHECKING:
     from lem.app.sessions.acts import Act
     from lem.app.sessions.guard_rule import Kind
     from lem.app.sessions.here import Here
+    from lem.app.sessions.listing import Look
     from lem.records.record import Record
 
 
@@ -35,31 +41,42 @@ class Looked(Frozen, frozen=True, kw_only=True):
     pane: Side = "left"
 
 
-def looked(here: Here, slug: str, now: datetime) -> Looked:
-    """The guard's look at the task `slug` now."""
+def looked(here: Here, slug: str, now: datetime, look: Look | None = None) -> Looked:
+    """The guard's look at the task `slug` now: its record and its acts read now, and the
+    terminal and the transcripts of every task as the guard's tick read them once (`look`),
+    or read now with none, as the step in the task's lock reads them (`guard_steps`)."""
     record = tasks.read(here.where.state, slug)
     acts = log.read(here.folder(slug))
     newest = log.carrier(acts)
     return Looked(
         line=timeline(record, acts),
-        facts=facts_of(here, record, newest, now),
+        facts=facts_of(here, record, newest, now, look),
         session=newest.session if newest else None,
         pane=seen.side_of(here.ports.terminal, newest),
     )
 
 
-def facts_of(here: Here, record: Record, newest: Open | None, now: datetime) -> Facts:
+def facts_of(
+    here: Here,
+    record: Record,
+    newest: Open | None,
+    now: datetime,
+    look: Look | None = None,
+) -> Facts:
     """The facts of the session that carries the task: it lives with an agent in the pane its
-    open names, and its signs."""
-    task = record.task
-    guarded = watched(task)
-    shown = seen.look(here)
+    open names, and its signs, each transcript's process read now and its end again when its
+    stamp moved. The terminal and
+    the transcripts of every task come from `look`, the read of the guard's tick, or are read
+    now with none."""
+    slug = record.task.slug
+    guarded = watched(record.task)
+    shown = seen.look(here) if look is None else look.shown
     pane = shown.carries(newest, now)
     if newest is None or pane is None:
         return Facts(guarded=guarded, alive=False)
     if not agents.agent_runs(shown.ground(pane.id, shown.side(newest))):
         return Facts(guarded=guarded, alive=False)
-    read = signs.read_signs(here, task.slug, pane.id)
+    read = signs.read_signs(here, slug, pane.id, counted_of(look, slug))
     return Facts(
         guarded=guarded,
         alive=True,
@@ -68,6 +85,14 @@ def facts_of(here: Here, record: Record, newest: Open | None, now: datetime) -> 
         sign=read.sign,
         limit=read.limit is not None,
     )
+
+
+def counted_of(look: Look | None, slug: str) -> signs.Counted | None:
+    """The transcripts of the task `slug` as the tick's read `look` gave them; None with no
+    such read, for the harness to read them now."""
+    if look is None:
+        return None
+    return look.counted().get(slug, ())
 
 
 def timeline(record: Record, acts: tuple[Act, ...]) -> Timeline:

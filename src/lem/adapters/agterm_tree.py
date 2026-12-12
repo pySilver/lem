@@ -70,6 +70,7 @@ class Node(msgspec.Struct, frozen=True, kw_only=True):
             cwd=self.cwd,
             workspace=self.workspace,
             selected=self.active,
+            left=self.surface(LEFT),
         )
 
     def ground(self, side: Side = "left") -> Foreground:

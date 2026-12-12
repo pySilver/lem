@@ -1,5 +1,8 @@
 """How the `git` adapter runs git: one process for each call, in the folder named, with nothing
-on its standard input and the environment of the call (`Place.environ`).
+on its standard input and the environment of the call (`Place.environ`). A call that only reads
+the local repository starts by `posix_spawn` (`hooks/spawn.py`); every other call, and every call
+whose words `git_cli_reads.reads` does not know, starts with each descriptor of the process closed
+in the child (`forked`), so that a long fetch or push holds no other call's pipe.
 
 A call that git answers with an exit code the caller reads goes through `tried`; one that must
 succeed goes through `said`, and a failure there raises `Unanswered` with git's own words.
@@ -9,10 +12,12 @@ import subprocess
 from dataclasses import dataclass
 from typing import TYPE_CHECKING
 
+from lem.adapters import git_cli_reads
+from lem.hooks import spawn
 from lem.ports.faults import Unanswered
 
 if TYPE_CHECKING:
-    from collections.abc import Mapping
+    from collections.abc import Mapping, Sequence
     from pathlib import Path
 
 # The longest a git call may take before it counts as no answer, in seconds: a fetch of a
@@ -33,18 +38,7 @@ class Shell:
 
     def tried(self, where: Path, *args: str) -> subprocess.CompletedProcess[str]:
         """`git -C WHERE ARGS`, whatever its exit code."""
-        try:
-            return subprocess.run(
-                [GIT, "-C", str(where), *args],
-                capture_output=True,
-                text=True,
-                env=own(self.environ),
-                stdin=subprocess.DEVNULL,
-                timeout=TIMEOUT,
-                check=False,
-            )
-        except (OSError, subprocess.TimeoutExpired) as error:
-            raise Unanswered(GIT, str(error)) from error
+        return self.started(where, args, text=True)
 
     def said(self, where: Path, *args: str) -> str:
         """The output of `git -C WHERE ARGS`, without its last line end; a failure is
@@ -71,14 +65,19 @@ class Shell:
     def raw(self, where: Path, *args: str) -> subprocess.CompletedProcess[bytes]:
         """`git -C WHERE ARGS` with its output as git wrote it, whatever its exit code: for a
         read in which a path may hold a byte that is not UTF-8."""
+        return self.started(where, args, text=False)
+
+    def started(
+        self, where: Path, args: tuple[str, ...], *, text: bool
+    ) -> subprocess.CompletedProcess:
+        """`git -C WHERE ARGS` run to its end, by `posix_spawn` for a read
+        (`git_cli_reads.reads`), else forked; `Unanswered` when it does not start or end in
+        time."""
+        words = (GIT, "-C", str(where), *args)
+        start = spawn.run if git_cli_reads.reads(args) else forked
         try:
-            return subprocess.run(
-                [GIT, "-C", str(where), *args],
-                capture_output=True,
-                env=own(self.environ),
-                stdin=subprocess.DEVNULL,
-                timeout=TIMEOUT,
-                check=False,
+            return start(
+                words, environ=own(self.environ), given=None, text=text, timeout=TIMEOUT
             )
         except (OSError, subprocess.TimeoutExpired) as error:
             raise Unanswered(GIT, str(error)) from error
@@ -90,6 +89,28 @@ class Shell:
             said = ran.stderr.decode(errors="replace").strip()
             raise Unanswered(GIT, said or f"git exited {ran.returncode}")
         return ran.stdout
+
+
+def forked(
+    words: Sequence[str],
+    *,
+    environ: Mapping[str, str],
+    given: str | bytes | None,
+    text: bool,
+    timeout: float,
+) -> subprocess.CompletedProcess:
+    """Run `words` as `spawn.run` does, but by `subprocess`'s own start, which closes every
+    descriptor of the process in the child: for a call that writes or reaches a remote."""
+    return subprocess.run(
+        list(words),
+        input=given,
+        capture_output=True,
+        text=text,
+        env=dict(environ),
+        stdin=subprocess.DEVNULL if given is None else None,
+        timeout=timeout,
+        check=False,
+    )
 
 
 def own(environ: Mapping[str, str]) -> dict[str, str]:

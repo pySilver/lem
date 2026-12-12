@@ -1,5 +1,7 @@
 """A workspace read once for a page (`board_model.Reader` on `main`): every task's record and what
-lies beside it, the Inbox's record, and the mark of example tasks.
+lies beside it, the Inbox's record, and the mark of example tasks. The task frame alone, which a
+click on a card asks for, reads what lies beside the record of the task it opens alone, and no
+backlog (`alone`): its panel reads no other task's acts, session or branch.
 
 This module reads the workspace through the store, the backlog (as the board server keeps it,
 `backlog/kept.py`), the Inbox and the git port. `previews.py` reads what the requested page uses
@@ -35,8 +37,16 @@ WORKTREES = ".lem/worktrees"
 UNKNOWN = "the task sessions are not known: the server has not asked the terminal yet"
 
 
-def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world.World:
-    """The workspace of the main checkout `checkout` as the views read it."""
+def gather(
+    checkout: Path,
+    ask: Ask,
+    read: survey.Survey | None = None,
+    *,
+    alone: bool = False,
+) -> world.World:
+    """The workspace of the main checkout `checkout` as the views read it. `alone` reads it
+    for the task frame alone: the facts beside the record of the task the viewer opens, and of
+    every other task its record alone, with no backlog (`World.whole`)."""
     state = checkout / places.STATE
     demo = (state / DEMO).is_file()
     records, unread = records_of(state, read)
@@ -46,17 +56,27 @@ def gather(checkout: Path, ask: Ask, read: survey.Survey | None = None) -> world
         version=ask.version,
         place=ask.place,
         tasks=tuple(
-            seen_of(checkout, record, ask, branch_of(checkout, record, ask), demo=demo)
-            for record in records
+            task_of(checkout, record, ask, demo=demo, alone=alone) for record in records
         ),
         unknown=None if demo or ask.listed is not None else UNKNOWN,
-        backlog=shelves.shelved(checkout, ask),
+        backlog=None if alone else shelves.shelved(checkout, ask),
         inbox=inbox_read.read(state),
         forge=looked.forge_of(state, records),
         demo=demo,
         problems=unread,
         unread=unread,
+        whole=not alone,
     )
+
+
+def task_of(
+    checkout: Path, record: Record, ask: Ask, *, demo: bool, alone: bool
+) -> world.Seen:
+    """One task as the world holds it: whole, or its record alone when the world is read for
+    the frame of another task."""
+    if alone and record.task.slug != ask.viewer.task:
+        return world.Seen(record=record)
+    return seen_of(checkout, record, ask, branch_of(checkout, record, ask), demo=demo)
 
 
 def records_of(
@@ -74,7 +94,7 @@ def seen_of(
     """One task, what lies beside its record, and its branch's facts `branched`."""
     worktree = checkout / WORKTREES / record.task.slug
     where = places.task_folder(checkout / places.STATE, record.task.slug)
-    acts = log.read(where)
+    acts = log.kept(where)
     session = sessions.of(record, acts, ask.listed, demo=demo)
     return previews.read(
         world.Seen(

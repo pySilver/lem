@@ -3,7 +3,8 @@ its ports bound to their adapters, the terminal's session it runs in, Lem's home
 envelope it prints."""
 
 import os
-from dataclasses import dataclass
+import threading
+from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -39,8 +40,8 @@ class Here:
 
     def worktree(self, slug: str) -> Path | None:
         """The task's worktree, when it is there."""
-        path = self.where.checkout / WORKTREES / slug
-        return path if (path / ".git").exists() else None
+        path, entry = PLACES.of(self.where.checkout, slug)
+        return path if entry.exists() else None
 
     def phase(self, task: Task) -> Phase:
         """The phase of the task's session now; refused for a task that gets none."""
@@ -49,6 +50,32 @@ class Here:
     def phase_or_none(self, task: Task) -> Phase | None:
         """The phase of the task's session now; None for a task that gets none."""
         return phase_or_none(task, worktree=self.worktree(task.slug) is not None)
+
+
+@dataclass(frozen=True, slots=True)
+class Places:
+    """Each task's worktree and its `.git` entry, by the main checkout and the task's name,
+    made at their first need and kept: a list of every task's session asks for each task's
+    worktree at each run of the board server's watch. Whether the worktree is there is asked
+    of the disk at each call."""
+
+    made: dict[tuple[Path, str], tuple[Path, Path]] = field(default_factory=dict)
+    lock: threading.Lock = field(default_factory=threading.Lock)
+
+    def of(self, checkout: Path, slug: str) -> tuple[Path, Path]:
+        """The worktree of the task `slug` under `checkout`, and its `.git` entry."""
+        key = (checkout, slug)
+        with self.lock:
+            found = self.made.get(key)
+        if found is None:
+            path = checkout / WORKTREES / slug
+            found = (path, path / ".git")
+            with self.lock:
+                self.made[key] = found
+        return found
+
+
+PLACES = Places()
 
 
 def bound(folder: Path) -> Here:

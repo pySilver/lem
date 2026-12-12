@@ -30,6 +30,7 @@ its place.
 import os
 import re
 import tomllib
+from contextvars import ContextVar
 from typing import TYPE_CHECKING
 
 from lem.adapters.git_cli import GitCli
@@ -60,6 +61,13 @@ UNNAMED = "origin's default branch"
 # The name of the base's committed file: BASE@COMMIT:.lem/settings.toml, with `origin/` before
 # the base for origin's copy.
 READ_FROM = re.compile(rf"(\S+)@[0-9a-f]*:{re.escape(OWN)}")
+# One answer of git to whether the working team's file of a checkout is a committed text: the
+# checkout, the text and the answer (`edited`).
+type Heard = tuple[Path, bytes, bool]
+# The answers `edited` gave in this thread while a keeper of the loaded settings listens
+# (`views_kept.py`): each rests on git's conversion of the file, its attributes and its config,
+# which no stamp or ref shows, so the keeper asks it again before it keeps a load.
+HEARD: ContextVar[list[Heard] | None] = ContextVar("heard", default=None)
 
 
 def symbolic(path: Path, prefix: str) -> str | None:
@@ -187,9 +195,13 @@ def edited(checkout: Path, working: bytes | None, chosen: Copy, git: GitFacts) -
     if working is None or committed is None:
         return working is not committed
     try:
-        return not git.unchanged(checkout, OWN, committed)
+        same = git.unchanged(checkout, OWN, committed)
     except Unanswered as failed:
         raise unread(chosen.branch, failed.said) from failed
+    heard = HEARD.get()
+    if heard is not None:
+        heard.append((checkout, committed, same))
+    return not same
 
 
 def on_base(checkout: Path, git: GitFacts | None, copy: str) -> bool:

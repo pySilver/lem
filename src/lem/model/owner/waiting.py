@@ -44,10 +44,13 @@ ORDER = MappingProxyType(
 )
 
 
-def rows(looks: Looks, *, now: Moment) -> Rows:
-    """Every row of what waits for the owner, in the list's order."""
-    tasks = {look.record.task.slug: look.record.task for look in looks}
-    each = (rows_of(look, tasks, now=now) for look in looks)
+def rows(looks: Looks, *, now: Moment, tasks: Mapping[str, Task] | None = None) -> Rows:
+    """Every row of what waits for the owner, in the list's order. `tasks` is every task by its
+    slug when `looks` holds only some of them: a task's rows read the other tasks' records
+    beside its look (`need.session_rows`, `held.after_rows`), so each task's rows are those
+    that a look at every task gives it."""
+    every = tasks or {look.record.task.slug: look.record.task for look in looks}
+    each = (rows_of(look, every, now=now) for look in looks)
     return tuple(sorted(chain.from_iterable(each), key=order_of))
 
 

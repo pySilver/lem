@@ -28,7 +28,6 @@ from lem.app.owner import forge, merge_look
 from lem.board.duties import forge_look, merge_order, merge_run, merge_wakes
 from lem.model.landing import merge_approval, merge_front, mergeread
 from lem.records.holds import Parked, ReleaseHold
-from lem.store import tasks
 
 if TYPE_CHECKING:
     from collections.abc import Collection
@@ -60,7 +59,7 @@ def tried(duty: Duty, line: merge_wakes.Line) -> tuple[Record, ...]:
 def looked(duty: Duty) -> merge_wakes.Line:
     """The open tasks, the task that holds the front of the merge line, read from every
     task's record (`merge_front.front`), the forge's last look, and each task's base."""
-    every = tasks.every(duty.state)
+    every = duty.every()
     opened = tuple(record for record in every if record.task.status == "open")
     return merge_wakes.Line(
         opened=opened,

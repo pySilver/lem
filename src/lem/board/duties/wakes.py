@@ -11,7 +11,7 @@ no retry's wait.
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import log, waking
+from lem.app.sessions import log, seen, waking
 from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.terminal import Unreadable
@@ -35,13 +35,33 @@ def known(duty: Duty) -> bool:
     why, and no duty that reads the sessions acts."""
     panes = duty.here.ports.terminal.sessions()
     if isinstance(panes, Unreadable):
-        why = f"agterm's sessions could not be read: {panes.why}"
-        duty.kept.problems[SESSIONS] = (
-            f"the board's look at the task sessions failed: {why}"
-        )
-        return False
+        return unknown(duty, panes.why)
     duty.kept.problems.pop(SESSIONS, None)
     return True
+
+
+def shown(duty: Duty) -> seen.Seen | None:
+    """The terminal's sessions and their programs now, from one read, for a duty that judges
+    every task of its tick from it (the guard): None while the terminal cannot say, with the
+    board's problem that `known` shows. The read is the duty's own, for this tick alone, so
+    that a failed read in one duty costs no other duty its act."""
+    try:
+        found = seen.look(duty.here)
+    except seen.Unlisted as unlisted:
+        unknown(duty, unlisted.said)
+        return None
+    duty.kept.problems.pop(SESSIONS, None)
+    return found
+
+
+def unknown(duty: Duty, said: str) -> bool:
+    """Show on the board that agterm's sessions could not be read, in its words `said`; no
+    duty that reads the sessions acts on them."""
+    why = f"agterm's sessions could not be read: {said}"
+    duty.kept.problems[SESSIONS] = (
+        f"the board's look at the task sessions failed: {why}"
+    )
+    return False
 
 
 def since(
@@ -100,8 +120,11 @@ def for_base(duty: Duty, slug: str, aim: waking.Aim) -> bool:
 
 
 def after_end(duty: Duty, slug: str) -> bool:
-    """Whether a session got the wake for this task's one end or opened after it."""
-    reached = log.read(duty.here.folder(slug))
+    """Whether a session got the wake for this task's one end or opened after it, by its acts
+    as kept while their file stays (`log.kept`): a wake appends to the file, which moves its
+    stamp, so a wake on record since the last read is read. The conflict duty asks it of every
+    ended task at each tick."""
+    reached = log.kept(duty.here.folder(slug))
     session_acts = (act for act in reached if isinstance(act, Open | Wake))
     return any(act.after_end for act in session_acts)
 

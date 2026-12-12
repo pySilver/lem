@@ -2,7 +2,7 @@
 deleted or moved, the lines it changed in one of them and its whole diff, the commits of a
 branch that a base holds already by their patch, what a merge commit changed beside git's own
 merge of its parents, and the commits of a tip after an earlier one; and the tip of every local
-branch, which the board server's watch reads in one call each tick.
+branch in one call.
 
 The names are filesystem paths, ready for another call that names a file.
 """

@@ -8,6 +8,7 @@ import jinja2
 from starlette.responses import HTMLResponse, RedirectResponse, Response
 
 from lem.board.inputs.names import task_href
+from lem.board.inputs.page import TaskFrame
 from lem.board.inputs.switcher import Workspaces
 from lem.board.pages import printing
 
@@ -47,15 +48,11 @@ def section(name: str, board: msgspec.Struct, rendered: str = "") -> str:
     )
 
 
-def page(
-    board: Page | Workspaces, *, fragment: bool = False, rendered: str = ""
-) -> Response:
-    """A workspace page, its Turbo frame, or the workspace index."""
+def page(board: Page | TaskFrame | Workspaces, *, rendered: str = "") -> Response:
+    """A workspace page, its task frame alone, or the workspace index."""
     if isinstance(board, Workspaces):
         return workspaces(board)
-    name = (
-        "fragment.html" if fragment and not board.frame.viewer.native else "page.html"
-    )
+    name = "fragment.html" if isinstance(board, TaskFrame) else "page.html"
     status = HTTPStatus.OK
     if board.panel and board.panel.missing and not board.panel.missing.found:
         status = HTTPStatus.NOT_FOUND

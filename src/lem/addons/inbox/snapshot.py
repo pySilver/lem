@@ -5,7 +5,6 @@ from typing import TYPE_CHECKING
 from lem.addons.inbox import door, held, old, source
 from lem.addons.inbox.live import live_of
 from lem.addons.inbox.records import Look
-from lem.model.owner import waiting
 from lem.records.base import Frozen
 
 if TYPE_CHECKING:
@@ -42,7 +41,7 @@ def look_of(
     session read (`read`)."""
     candidates = map(source.wait_of, facts)
     waits = tuple(wait for wait in candidates if wait is not None)
-    present = waiting.rows(seen.looks, now=now)
+    present = source.rows_of(seen, now)
     return Look(
         now=now,
         door=door.status(),

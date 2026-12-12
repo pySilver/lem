@@ -1,5 +1,6 @@
 """Find an Inbox the owner already started, through its status command."""
 
+import os
 import shutil
 import subprocess
 
@@ -7,6 +8,7 @@ import httpx
 import msgspec
 
 from lem.addons.inbox.messages import Door
+from lem.hooks import spawn
 
 # The time limit of one call to the Inbox (its status command, or one HTTP call), and the time
 # one workspace's look may take before it leaves its other calls to the next look: one look of
@@ -17,16 +19,18 @@ LOOPBACK = frozenset(("127.0.0.1", "::1"))
 
 
 def status() -> Door:
-    """Check the local status, with no command that can start the Inbox."""
+    """Check the local status, with no command that can start the Inbox, started by
+    `posix_spawn` (`hooks/spawn.py`)."""
     program = shutil.which("plannotator")
     if not program:
         return Door(why="not installed")
     try:
-        ran = subprocess.run(
-            [program, "inbox", "status", "--json"],
-            capture_output=True,
+        ran = spawn.run(
+            (program, "inbox", "status", "--json"),
+            environ=os.environ,
+            given=None,
+            text=False,
             timeout=SECONDS,
-            check=False,
         )
     except (OSError, subprocess.TimeoutExpired) as error:
         return Door(why="failed", said=str(error))

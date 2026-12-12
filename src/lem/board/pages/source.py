@@ -14,7 +14,7 @@ from lem.board.pages import fallback, place, render, stamps, task_tab
 if TYPE_CHECKING:
     from starlette.requests import Request
 
-    from lem.board.inputs.page import Page
+    from lem.board.inputs.page import Page, TaskFrame
     from lem.board.inputs.switcher import Workspaces
     from lem.store.places import Workspace
 
@@ -24,8 +24,9 @@ class Source(Protocol):
 
     def __call__(
         self, request: Request, space: Workspace | None, version: str
-    ) -> Page | Workspaces:
-        """Read the request's view and return the typed inputs."""
+    ) -> Page | TaskFrame | Workspaces:
+        """Read the request's view and return the typed inputs: the task frame alone for a
+        request of it (`provider.framed`)."""
 
 
 def provided(request: Request) -> Source | None:
@@ -61,16 +62,12 @@ def resolved(request: Request, provider: Source | None) -> Response:
         )
     stamp = stamps.shown(request, space.state, space) if space else None
     board = drawn(request, provider, space, stamp.version if stamp else "")
-    return render.page(
-        board,
-        fragment=request.headers.get("turbo-frame") == "task",
-        rendered=stamp.rendered if stamp else "",
-    )
+    return render.page(board, rendered=stamp.rendered if stamp else "")
 
 
 def drawn(
     request: Request, provider: Source, space: Workspace | None, version: str
-) -> Page | Workspaces:
+) -> Page | TaskFrame | Workspaces:
     """The typed view of the request's route at `version`, an unknown tab as the Overview's
     404; a page's stream draws its tab's address through it too (`address.py`)."""
     board = provider(request, space, version)

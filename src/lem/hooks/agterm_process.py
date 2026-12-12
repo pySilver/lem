@@ -1,10 +1,12 @@
 """The standard-library transport for the Stop hook and the agterm adapter."""
 
-import subprocess
 from pathlib import Path
 from typing import TYPE_CHECKING
 
+from lem.hooks import spawn
+
 if TYPE_CHECKING:
+    import subprocess
     from collections.abc import Mapping
 
 TOOL = "agtermctl"
@@ -28,17 +30,16 @@ def run(
     stdin: str | None,
     timeout: float | None,
 ) -> subprocess.CompletedProcess[str]:
-    """Call agtermctl with the socket and window of this environment."""
+    """Call agtermctl with the socket and window of this environment, `stdin` on its standard
+    input (nothing with none), started by `posix_spawn` (`spawn.py`)."""
     sockets = flagged("--socket", environ, SOCKETS)
     windows = flagged("--window", environ, WINDOWS) if window else ()
-    return subprocess.run(
-        [TOOL, *words, *sockets, *windows],
-        env=dict(environ),
-        input=stdin,
-        capture_output=True,
+    return spawn.run(
+        (TOOL, *words, *sockets, *windows),
+        environ=environ,
+        given=stdin,
         text=True,
         timeout=timeout,
-        check=False,
     )
 
 

@@ -1,5 +1,6 @@
 """A page of a workspace whole: its frame (the head, the bars, the sidebar, the search, the
-keys) and the one view and panel the address shows."""
+keys) and the one view and panel the address shows; and the task frame alone, which a click on a
+card asks for (`Turbo-Frame: task`)."""
 
 from lem.board.inputs.activity import Activity
 from lem.board.inputs.backlog import Backlog
@@ -26,6 +27,16 @@ class Frame(Input, frozen=True, kw_only=True):
     search: Search
     keys: Keys | None = None
     demo: bool = False
+
+
+class TaskFrame(Input, frozen=True, kw_only=True):
+    """What the task frame shows (`fragment.html`): who asks, the result of an act above the
+    panel, and the panel of the task the address opens. A click's request draws this alone, and
+    a whole page draws it inside the page (`Page.framed`), so that both show the same parts."""
+
+    viewer: Viewer
+    note: Note | None = None
+    panel: Panel | None = None
 
 
 class Page(Input, frozen=True, kw_only=True):
@@ -58,3 +69,8 @@ class Page(Input, frozen=True, kw_only=True):
         field = "older" if view == "done" else view
         if getattr(self, field) is None:
             raise ValueError("the workspace page body must match its view")
+
+    @property
+    def framed(self) -> TaskFrame:
+        """The task frame of the page, as a click's request draws it alone."""
+        return TaskFrame(viewer=self.frame.viewer, note=self.note, panel=self.panel)
