@@ -32,17 +32,19 @@ class NotGreen(Tagged, tag="not-green", frozen=True, kw_only=True):
 
 
 class CheckWait(Tagged, tag="check-wait", frozen=True, kw_only=True):
-    """The checks wait: for the load to fall under `start_below`, for a place of the machine,
-    behind another run at a place in the line, with that run's repository when it is not this
-    one, why it goes first, the repositories whose state did not read, and the line for the
-    owner (`land.wait_for_load` on `main`), or for its turn to start, a minute after the landing
-    of `after` started, with the whole seconds until the next start (`starts_in`, which the
-    release before passes over; a wait the release before wrote names no seconds, and `test` a
-    test run of that task). Written on each change of reason or place. The machine's `places`
-    are written when it counts them; a wait for a place writes the `held` ones too, and keeps
-    the release before's `reason` "load", which that release reads.
-    A wait of the running checks for the serial lock, while their place is lent, is `serial`
-    "wait", and its end `serial` "end" (`checks_lend.py`), each with the reason "load" too."""
+    """The checks wait: for a place of the machine, or behind another run at a place in the
+    line, with that run's repository when it is not this one, why it goes first, the
+    repositories whose state did not read, and the line for the owner (`land.wait_for_load` on
+    `main`). Written on each change of reason or place. The machine's `places` are written when
+    it counts them; a wait for a place writes the `held` ones too, and keeps the reason "load",
+    with the load at the look and `start_below` 0, which the release before reads as a wait for
+    a free place. A wait of the running checks for the serial lock, while their place is lent,
+    is `serial` "wait", and its end `serial` "end" (`checks_lend.py`), each in the same form.
+    Lem 0.4.30 and older also wrote a wait for the load to fall under `start_below` (the reason
+    "load" with no `held`), and a landing's wait for its turn to start, a minute after the
+    landing of `after` started, with the whole seconds until the next start (the reason "after",
+    `starts_in`); this release reads and shows both and writes neither (`test` marks a test run
+    of a wait of that time). The load decides no start."""
 
     at: Moment
     reason: Literal["load", "behind", "after"]

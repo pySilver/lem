@@ -1,6 +1,7 @@
 """Who hears of a run's wait at the load gate (`checks_gate.py`): the task's journal, for a
-landing's checks, which the owner and the board read; or one line on standard error, for a test
-run that `lem fence` holds, which its agent reads in the command's output.
+landing's checks, which the owner and the board read; or one line on standard error, for a run
+that `lem fence`, `lem serial`, `lem criteria red` or `lem land polish` holds, which its agent
+reads in the command's output.
 
 The gate tells a wait when why it waits or its place in the line changes, and after five minutes
 of the same (`told_as`); a teller only says it.
@@ -57,8 +58,8 @@ class Spoken:
 
 
 def told_as(wait: checks_said.Wait) -> tuple[object, ...]:
-    """What makes a wait another one: why it waits (a place, how many are held, the turn after
-    the landing that started last), the first in the line and why; not the seconds left of a
-    turn, which change at each look."""
+    """What makes a wait another one: why it waits (a place and how many are held, or the turn
+    behind the first in the line, and why it goes first), and the repositories that did not
+    read; not the load, which changes at each look and decides nothing."""
     first = (wait.behind, wait.behind_repo, wait.why)
-    return (wait.held, wait.after, *first, wait.unread)
+    return (wait.held, *first, wait.unread)

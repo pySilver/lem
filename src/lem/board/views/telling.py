@@ -118,9 +118,9 @@ def wait_mark(entry: Entry) -> bool:
 
 
 def checks_wait(wait: CheckWait) -> str:
-    """The words of a wait of the checks: for the tests that run one at a time, for a place,
-    behind another run, for its turn to start a minute after the last landing started, or for
-    the load."""
+    """The words of a wait of the checks: for the tests that run one at a time, for a place, or
+    behind another run; or, for a wait the release before wrote, for its turn to start a minute
+    after the last landing started, or for the load, which no wait of this release names."""
     if wait.serial == "wait":
         return "Its checks wait for the tests that run one at a time"
     if wait.held is not None:

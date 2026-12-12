@@ -41,7 +41,7 @@ COMMAND = click.Command(
     ],
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
-        "Run one test command in a place of the test runs, once one is free, the load is below "
-        "the start number and no test run waits before it."
+        "Run one test command in a place of the test runs, once one is free and no test run "
+        "waits before it."
     ),
 )

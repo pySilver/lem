@@ -94,8 +94,8 @@ you", and the server tries again until it can); after that cleanup it wakes a li
 task for its own part. It also wakes a task's session for a pull request that became conflicting.
 It gives a queued task its turn when the tasks it waits for landed or were answered, or in an
 autonomous task were dropped. It opens or wakes the queued task's session only when no checks or
-test runs Lem started, of any repository, wait on this machine for a place, for the load or for
-the gap between landing starts, and no task session waits for the plan limit (below). It shows a task whose session is gone as "no session" for the owner.
+test runs Lem started, of any repository, wait on this machine for a place or for their turn,
+and no task session waits for the plan limit (below). It shows a task whose session is gone as "no session" for the owner.
 It guards a task in
 `building`, `ready` or `landing` whose live session shows no sign of work (no turn, no subagent, no
 shell command, no event of the task): after 45 minutes it sends that session `lem: SLUG status`, 10

@@ -26,8 +26,9 @@ if TYPE_CHECKING:
     from lem.cli.doctor.row import Part
 
 MACHINE_PARTS: tuple[Part, ...] = (
-    ("load gate", OPTIONAL, machine_rows.load_row),
+    (machine_rows.NAME, OPTIONAL, machine_rows.places_row),
     (old_settings.PARKED, OPTIONAL, old_settings.parked_rows),
+    (old_settings.START, OPTIONAL, old_settings.start_rows),
     (old_settings.IGNORED, OPTIONAL, old_settings.explainer_rows),
     ("board server", OPTIONAL, board_rows.server_row),
     ("installed Lem", OPTIONAL, installed_rows),

@@ -5,7 +5,7 @@ The plugin's hook holds a test run of a task's agent and offers the agent the sa
 `lem fence -- ` before the test (`hooks/load_fence.py`). The run joins the line as a test run
 (`checks_gate.Gate` with `test`), behind the test runs that wait before it and no landing, and
 tells its wait on standard error (`checks_tellers.Spoken`). First of the test runs in the line,
-with a place of the test runs free and the load below the number, it takes the place, runs the
+with a place of the test runs free, it takes the place, runs the
 command in a group of its own with every descriptor its shell passed and the place's
 (`checks_group.exited` with `keep_fds`), and frees the place when the command ends; its exit is
 the command's. Past its time limit of 30 minutes (`checks_group.LIMIT`) the run stops the

@@ -7,15 +7,21 @@ under the hold of `load.lock`, holds the file `lent/N.lock` in the folder of tha
 for its wait, with the lend in it. A line of `places.log` says the lend (`act` "free", `lend`
 "lend"), and a landing's journal says the wait (`serial` "wait"), which the board says as a wait
 for the tests that run one at a time. The wait looks every `LOOK` seconds under the same hold.
-When it can return, it takes the lock with a try and ends its lend at that one moment, with no
-look at the load, which it passed at its start (`act` "take", `lend` "return"; the journal's
-`serial` "end"). With no place to lend, the wait blocks on the lock, as before.
+When the count admits its return (`checks_lent.Count.admits`), it takes the lock with a try and
+ends its lend at that one moment (`act` "take", `lend` "return"; the journal's `serial` "end").
+With no place to lend, the wait blocks on the lock, as before.
 
-The lend's `flock` goes with its process, so a stop or a kill of the wait ends the lend, and the
-holder's place counts as held again, also while another run holds the file it took: the machine
-counts one place over its count until a run ends, and no run starts meanwhile. The count may go
-over for that time, never under, and no level goes unrun. A stop writes the return's line on its
-way out; a kill writes none, and the next line counts the places held at its moment.
+The lend's `flock` goes with its process, so a stop or a kill of the wait ends the lend with no
+take-back that waits, and the holder's place counts as held again, also while another run holds
+the file it took: the machine counts one place over its count until a run ends, and no run
+starts meanwhile, since a take counts again under the hold of `load.lock` (`checks_place.taken`).
+Every stop that Lem makes reaches the holder first and ends the command's whole group with it
+(`checks_group.py`: `lem land checks --stop`, the fence's time limit, a term of the agent's
+shell), so the holder frees its place within the stop's grace, and the count is one over only for
+those seconds; a kill of the waiting process alone, from outside Lem, keeps it one over until
+the holder's command ends. The count may go over for that time, never under, and no level goes
+unrun. A stop writes the return's line on its way out; a kill writes none, and the next line
+counts the places held at its moment.
 """
 
 import contextlib
@@ -55,7 +61,7 @@ class Lend:
         stream.truncate()
         stream.write(msgspec.json.encode(self.lent).decode())
         stream.flush()
-        slots = checks_gate.levels_of(self.home)[1]
+        slots = checks_gate.slots_of(self.home)
         line = checks_place.Logged(
             at=clock.of_seconds(self.lender.gauges.clock()),
             act="free",
@@ -76,7 +82,7 @@ class Lend:
         """One look under the hold of `load.lock`: when the count admits the return, try to
         take the serial lock and end the lend at that one moment; whether it did."""
         with locks.held(self.home / checks_gate.LOCK):
-            slots = checks_gate.levels_of(self.home)[1]
+            slots = checks_gate.slots_of(self.home)
             if not checks_lent.counted(self.folder, slots).admits(self.lent):
                 return False
             if not locks.taken(serial):
@@ -89,7 +95,7 @@ class Lend:
         `load.lock`."""
         if self.held is not None:
             with locks.held(self.home / checks_gate.LOCK):
-                self.returned(checks_gate.levels_of(self.home)[1])
+                self.returned(checks_gate.slots_of(self.home))
 
     def returned(self, slots: int) -> None:
         """Give the place back to its holder, and write the log's line of the return, under the
@@ -163,9 +169,8 @@ def told(lend: Lend, edge: Literal["wait", "end"]) -> None:
     lender = lend.lender
     if lender.state is None:
         return
-    levels = (lender.gauges.load(), checks_gate.levels_of(lend.home)[0])
     entry = checks_waits.serial_of(
-        lender.task, edge, lender.gauges.clock(), levels, lender.run
+        lender.task, edge, lender.gauges.clock(), lender.gauges.load(), lender.run
     )
     checks_waits.noted(lender.state, lender.task, entry)
 

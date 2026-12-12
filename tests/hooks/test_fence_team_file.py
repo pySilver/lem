@@ -14,6 +14,10 @@ With no default of origin and the main checkout on `main`, the hook reads `main`
 the app does: a lost blob of `main`'s file holds no call, and the app refuses the same
 repository; `main`'s own file that reads holds a test run, and another branch at `main`'s
 commit that holds the file holds none.
+
+On a machine that counts no places (`slots = 0`), the hook holds no call at any load, also where
+its `machine.toml` still names a `[load] start` below that load
+(`docs/plans/2026-12-12-fewer-test-runs-at-once.md`, criterion 5).
 """
 
 import json
@@ -42,13 +46,14 @@ OWN = '[branch]\nbase = "fix/x"\n\n[flow]\ntopics = []\n\n[checks]\ntests = ["ls
 LISTING = "ls -la"
 
 
-def loaded(folder: Path) -> Path:
+def loaded(folder: Path, load: float = 0.4) -> Path:
     """A `lem-hook` in `folder` that runs this checkout's hooks on a machine whose load average
-    of the last minute is low: the fence holds a call for the count of its places alone."""
+    of the last minute is `load`, low unless a case names one: the fence holds a call for the
+    count of its places alone."""
     folder.mkdir(parents=True, exist_ok=True)
     hook = folder / "lem-hook"
     code = (
-        "import os; os.getloadavg = lambda: (0.4, 0.0, 0.0); "
+        f"import os; os.getloadavg = lambda: ({load}, 0.0, 0.0); "
         "from lem.hooks import main; main.main()"
     )
     hook.write_text(f"#!/bin/sh\nexec '{sys.executable}' -I -B -c '{code}' \"$@\"\n")
@@ -88,17 +93,24 @@ def bash(folder: Path, command: str) -> bytes:
     return json.dumps(event).encode()
 
 
-def fenced(tmp_path: Path, folder: Path, command: str) -> bytes:
+def fenced(
+    tmp_path: Path,
+    folder: Path,
+    command: str,
+    machine: str = "[load]\nslots = 1\n",
+    load: float = 0.4,
+) -> bytes:
     """What the hook prints for `command` in `folder`, from a session of the task
-    `fix-the-login`, on a machine of one place for its test runs."""
+    `fix-the-login`, on a machine of one place for its test runs unless a case names its
+    `machine.toml` and its load."""
     home = tmp_path / "config" / "lem"
     home.mkdir(parents=True, exist_ok=True)
     (home / folders.MARKER).write_bytes(folders.FORM)
-    (home / "machine.toml").write_text("[load]\nslots = 1\n")
+    (home / "machine.toml").write_text(machine)
     ran = hooked(
         "reach",
         bash(folder, command),
-        LEM_HOOK_BIN=str(loaded(tmp_path / "bin")),
+        LEM_HOOK_BIN=str(loaded(tmp_path / "bin", load)),
         XDG_CONFIG_HOME=str(tmp_path / "config"),
     )
     assert (ran.returncode, ran.stderr) == (0, b"")
@@ -177,3 +189,14 @@ def test_a_branch_at_the_checked_out_commit_that_holds_the_file_holds_no_call(
     repo = repository(tmp_path / "repo", LISTED)
     run_git(repo.checkout, "branch", "scratch", "main")
     assert json.loads(fenced(tmp_path, repo.checkout, RUN)) == {}
+
+
+def test_a_machine_that_counts_no_places_holds_no_call_at_a_load_above_its_old_start(
+    tmp_path: Path,
+) -> None:
+    # Criterion 5 of docs/plans/2026-12-12-fewer-test-runs-at-once.md: a `machine.toml` that
+    # still says `[load] start = 40` changes no start, and with `slots = 0` the hook holds no
+    # test run at a load of 55.
+    repo = repository(tmp_path / "repo", LISTED)
+    machine = "[load]\nstart = 40\nslots = 0\n"
+    assert json.loads(fenced(tmp_path, repo.checkout, RUN, machine, 55.0)) == {}

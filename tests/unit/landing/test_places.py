@@ -10,8 +10,8 @@ runs that hold none.
 
 The runs are real `lem fence` and `lem serial` processes in a throwaway repository and a home of
 their own, through a runner that looks every fifth of a second, not every 15 seconds, and writes
-each look of a run into the file `TASK.looks` of the repository; the start number is far above
-any load, so that no case depends on the machine's own load. A case waits for the events of the
+each look of a run into the file `TASK.looks` of the repository; a run starts by its place and
+its turn, never by the machine's load. A case waits for the events of the
 runs: a test that marks its start, a look that a run writes, a run's exit. On a loaded Mac, three
 runs did not start two tests in the 60 seconds a case once gave them (a landing of 2026-12-08, in
 a trial where the load was 40 or more in 11% of the minutes). So a case fails at once, with the
@@ -304,10 +304,10 @@ def test_a_test_run_is_behind_no_landing_that_waits_longer_for_its_place(
     )
     try:
         landings = checks_place.room(machine.home, 1, test=False)
-        held = checks_wanted.seen(line, waits[0], (3.0, 100000.0), landings).look
+        held = checks_wanted.seen(line, waits[0], landings).look
         assert (held.reason, held.held) == ("place", 1)
         tests = checks_place.room(machine.home, 1, test=True)
-        assert checks_wanted.seen(line, waits[1], (3.0, 100000.0), tests).look.go
+        assert checks_wanted.seen(line, waits[1], tests).look.go
     finally:
         holder.close()
         for own in waits:

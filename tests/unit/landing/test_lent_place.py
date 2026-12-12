@@ -250,9 +250,13 @@ def test_a_landing_that_waits_for_the_browser_lends_its_place_and_takes_one_back
     ]
     assert machine.log()[0]["pid"] == PID_B
     journal = [one for one in machine.record().journal if isinstance(one, CheckWait)]
-    assert [(one.serial, one.run, one.reason) for one in journal] == [
-        ("wait", RUN, "load"),
-        ("end", RUN, "load"),
+    # Criterion 6 of docs/plans/2026-12-12-fewer-test-runs-at-once.md: the reason "load" and the
+    # start number 0, which the release before reads as no load gate.
+    assert [
+        (one.serial, one.run, one.reason, one.load, one.start_below) for one in journal
+    ] == [
+        ("wait", RUN, "load", LOAD, 0),
+        ("end", RUN, "load", LOAD, 0),
     ]
     wait, end = journal
     assert (
@@ -479,9 +483,8 @@ def test_the_mark_holds_the_landing_while_its_commands_run_and_goes_after(
 def test_the_card_the_feed_and_the_status_say_the_wait_for_the_browser_tests_and_its_end() -> (
     None
 ):
-    levels = (LOAD, 40.0)
-    wait = checks_waits.serial_of(LANDING_B, "wait", SINCE, levels, RUN)
-    end = checks_waits.serial_of(LANDING_B, "end", SINCE + 60, levels, RUN)
+    wait = checks_waits.serial_of(LANDING_B, "wait", SINCE, LOAD, RUN)
+    end = checks_waits.serial_of(LANDING_B, "end", SINCE + 60, LOAD, RUN)
     landing = record(LANDING_B, status="landing")
     waiting = msgspec.structs.replace(landing, journal=(wait,))
     ended = msgspec.structs.replace(landing, journal=(wait, end))

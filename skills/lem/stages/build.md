@@ -216,7 +216,8 @@ owner reads.
   tester) gets its line from you by the same rule, and that line is always `- no test: REASON`,
   since you write no test. Commit that, and run
   `lem criteria record SLUG` and then `lem
-  criteria red SLUG`. The second one runs each criterion's tests in a worktree
+  criteria red SLUG`. The second one may first wait for a place of the test runs, as `lem fence`
+  does, so run it with `run-in-background`. It runs each criterion's tests in a worktree
   of its own, on the branch and on the base commit with the files of every test line laid over it;
   the task's worktree has to be clean and is not touched. A test that fails there on the branch,
   that passes on the base commit too, or that does not start on the base commit does not hold its

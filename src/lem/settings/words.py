@@ -1,6 +1,7 @@
 """What `lem settings set` writes for the words it is given: `default` takes the line out, a
 seat of the experts is one or two whole seats joined by a comma, a yes or a no is true or false,
-`none` of the load gate is 0, a number is a number, and every other word is itself.
+`none` of `load.slots` or `load.start` is 0, a number is a number, and every other word is
+itself.
 
 The file then says whether the value is of the key's form: a word is only turned into the value
 its key takes, never checked here.
@@ -22,8 +23,8 @@ YES_NO = (
     ("false", False),
     ("off", False),
 )
-# A word that one key takes for a number: the load gate's `none` takes the gate away, and the
-# places' `none` the count.
+# A word that one key takes for a number: the places' `none` takes the count away, and
+# `load.start`'s writes the 0 that a key Lem no longer reads still takes.
 NUMBER_WORDS = (("load.start", "none", 0), ("load.slots", "none", 0))
 
 

@@ -4,7 +4,7 @@
 
 Every `lem` runs in this process through the tree (`lem.cli.lazy.main`), with the skeleton's
 ports, but where a stop needs a process of its own: then a runner script binds the same ports
-in a child, and the test ends it in a `finally`. The machine has no load gate, so that
+in a child, and the test ends it in a `finally`. The machine has 2 places of each kind, so that
 no case waits at the gate it does not test (`tests/journeys/conftest.py`).
 """
 
@@ -55,6 +55,7 @@ from lem.board.views.timeline.shapes import Held
 from lem.cli import lazy
 from lem.kernel import clock, folders, locks
 from lem.model.criteria import digest, read
+from lem.model.landing import checks_said
 from lem.records.criterion import CriterionTest
 from lem.records.journal.landing import CheckEnd
 from lem.records.work import Plan
@@ -76,10 +77,11 @@ TESTS = Path(__file__).resolve().parents[2]
 REACH = 60.0
 
 
-def machine(start: str) -> None:
-    """This machine's start number of the load gate, in the test's own home."""
+def machine(slots: int) -> Path:
+    """This machine's count of places of each kind, in the test's own home, which it gives."""
     home = folders.home_for_writing(os.environ)
-    (home / "machine.toml").write_text(f"[load]\nstart = {start}\n")
+    (home / "machine.toml").write_text(f"[load]\nslots = {slots}\n")
+    return home
 
 
 def settings(world: World, commands: str, serial: str = "[]") -> None:
@@ -93,8 +95,8 @@ def settings(world: World, commands: str, serial: str = "[]") -> None:
 def world(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> World:
-    """The skeleton's task, up to the step `checks`, on a machine with no load gate
-    (`tests/journeys/conftest.py`); a case that tests the gate sets its own number."""
+    """The skeleton's task, up to the step `checks`, on a machine with 2 places of each kind
+    (`tests/journeys/conftest.py`); a case that tests the gate sets its own count."""
     made_world = made(tmp_path, monkeypatch)
     upto(capsys, made_world, "checks")
     return made_world
@@ -504,22 +506,27 @@ def reached(look: object, what: str) -> None:
 def test_status_names_a_run_that_waits_and_a_stop_there_ends_it_before_its_first_command(
     world: World, capsys: pytest.CaptureFixture[str], child: Children
 ) -> None:
-    machine("0.001")
-    proc = running(world, child)
+    # The one landings' place is held by a run of no process of this case, so the checks wait
+    # for a place (docs/plans/2026-12-12-fewer-test-runs-at-once.md, task 1).
+    places_folder = machine(1) / checks_place.FOLDER
+    places_folder.mkdir(exist_ok=True)
+    with locks.held(places_folder / f"1{checks_place.LOCK}"):
+        proc = running(world, child)
 
-    def waits() -> bool:
-        found = checks(capsys, world, "--status")["result"]
-        return bool(found["running"] and found.get("waits"))
+        def waits() -> bool:
+            found = checks(capsys, world, "--status")["result"]
+            return bool(found["running"] and found.get("waits"))
 
-    reached(waits, "the gate")
-    status = checks(capsys, world, "--status")["result"]
-    assert status["waits"]["say"] == (
-        f"{SLUG}: the checks wait for the load: {status['waits']['wait']['load']:g}, they "
-        "start below 0.001"
-    )
-    stopped = checks(capsys, world, "--stop")["result"]
+        reached(waits, "the gate")
+        status = checks(capsys, world, "--status")["result"]
+        wait = status["waits"]["wait"]
+        assert (wait["held"], wait["places"]) == (1, 1), status
+        assert status["waits"]["say"] == (
+            f"{SLUG}: the checks wait for a place: 1 of 1 are held; they start {checks_said.FREE}"
+        )
+        stopped = checks(capsys, world, "--stop")["result"]
+        out, _ = proc.communicate(timeout=REACH)
     assert (stopped["stopped"], stopped["pid"]) == (True, proc.pid)
-    out, _ = proc.communicate(timeout=REACH)
     assert proc.returncode == 1
     assert "stopped before their first command" in out
     assert stopped["ended"]["result"] == "stopped"
@@ -608,6 +615,8 @@ def test_serial_passes_the_exit_status_through_runs_one_line_in_the_shell_and_re
 def test_two_runs_at_one_moment_take_turns_and_the_second_says_who_holds_the_lock(
     world: World, child: Children
 ) -> None:
+    # Two places of the test runs, so that the second run reaches the serial lock.
+    machine(2)
     ready = world.folder / "serial-ready"
     release = world.folder / "serial-release"
     finished = world.folder / "serial-finished"

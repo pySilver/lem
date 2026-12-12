@@ -5,8 +5,8 @@ The land phase of a task's own session, and the end of the fast track's. It take
 merge, or the owner's, to a clean end and the close of the session. Nothing reaches the base branch
 without the machine checks and a review by an agent that did not build it. Each task lands in its
 own session, so any number land at the same time, and none waits for another's landing. Three rules
-join them: the checks start only while the machine's load is under the number the developer set
-for this machine (step 4), Lem's own merge calls go one at a time, and the run of the checks of an
+join them: the checks start only in a free place of the machine's count of landings, at their
+turn (step 4), Lem's own merge calls go one at a time, and the run of the checks of an
 approved task on a moved base holds the front of the merge line (`stages/land-owner.md`). This
 session reads no diff and lands no other task.
 
@@ -141,15 +141,14 @@ turns true, say its `say` once.
      goes into the record, with that command's line on the board's Activity, and the whole run uses
      it: a repair builder's new test line needs no `lem criteria record` by anyone. A file that
      matches the record writes nothing. A criterion whose words are not the approved ones with each
-     recorded change is refused (`criteria-differ`), on either track, before the load gate and any
+     recorded change is refused (`criteria-differ`), on either track, before the gate and any
      command, and the record keeps what it had; so are the other refusals of that read (`track`, a
      criteria file that is not there). The refusal is the run's end, and the recheck of an approved
      task counts a `criteria-differ` as a red run (`stages/land-owner.md`).
    - Before the first command, the gate: the run waits for a place of the machine's count of
-     landings (`load.slots`, Lem's 2; the agents' test runs have a count of their own) while its
-     load average is under `load.start` (Lem's 40), in one line of every repository on the
-     machine. If `load.start` is above zero, the gate waits at least 60 seconds after the last
-     landing started (a guess from the one-minute load average, 2026-12-08, not a measurement).
+     landings (`load.slots`, Lem's 1, the owner's pick for a Mac of 10 cores, 2026-12-12; the
+     agents' test runs have a count of their own) and for its turn, in one line of every
+     repository on the machine; the machine's load decides no start.
      While a serial command waits for the lock, the run lends its place to the next landing,
      and takes the lock and a place back before the line. The board shows each wait in the task's
      card, and `--status` gives it as `waits`: say nothing of it.
