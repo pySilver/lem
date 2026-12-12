@@ -13,7 +13,9 @@ head it accepted, of a request still open; else it removes the request and says 
 does. `merge_calls` counts every merge call, as trial R5 does, `edits` names the pull request
 of each edit, and `labels` holds each label made on the repository. The comments of each pull
 request's conversation are `notes`, with the picture each one attached in `pictures`, and a post
-that fails is `fail_comments`; each comment it posts is by `login`, the account it runs as.
+that fails is `fail_comments`; each comment it posts is by `login`, the account it runs as. An edit
+of a comment sets its text and keeps the picture it holds, as GitHub keeps an uploaded picture
+whose part of the text the edit gives back; `comment_edits` names each comment edited.
 """
 
 from dataclasses import dataclass, field
@@ -87,6 +89,7 @@ class LocalForge:
     pictures: dict[int, tuple[str, str]] = field(default_factory=dict)
     comment_ids: int = 0
     fail_comments: bool = False
+    comment_edits: list[int] = field(default_factory=list)
     labels: dict[str, Label] = field(default_factory=dict)
     edits: list[int] = field(default_factory=list)
 
@@ -239,6 +242,15 @@ class LocalForge:
             Comment(id=self.comment_ids, body=body, author=self.login)
         )
         self.pictures[self.comment_ids] = (str(picture), alt)
+
+    def edit_comment(self, comment_id: int, body: str) -> None:
+        for kept in self.notes.values():
+            for at, found in enumerate(kept):
+                if found.id == comment_id:
+                    kept[at] = replace(found, body=body)
+                    self.comment_edits.append(comment_id)
+                    return
+        raise Unanswered("gh", f"HTTP 404: no comment {comment_id}")
 
     def delete_comment(self, comment_id: int) -> None:
         for kept in self.notes.values():
