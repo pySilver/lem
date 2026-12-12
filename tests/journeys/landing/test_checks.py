@@ -621,6 +621,18 @@ def test_a_run_cut_off_after_its_first_command_leaves_no_old_pass_in_force(
     assert due(capsys, world) == "checks"
 
 
+def test_the_serial_commands_stop_at_their_first_failure(
+    world: World, capsys: pytest.CaptureFixture[str]
+) -> None:
+    marker = world.folder / "late"
+    settings(world, '["true"]', f'["false", "touch {marker}"]')
+    refused = checks(capsys, world)["refusal"]
+    assert refused["code"] == "red"
+    assert not marker.exists()
+    outcomes = record_of(world)["landing"]["checked"]["outcomes"]
+    assert [one["command"] for one in outcomes] == ["true", "false"]
+
+
 def test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_command(
     world: World, capsys: pytest.CaptureFixture[str]
 ) -> None:

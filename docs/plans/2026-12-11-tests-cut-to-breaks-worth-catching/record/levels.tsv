@@ -205,7 +205,7 @@ tests/journeys/landing/test_checks.py::test_the_checks_remove_what_their_command
 tests/journeys/landing/test_checks.py::test_the_checks_run_each_serial_command_after_the_commands_under_the_one_lock	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_checks.py::test_the_owners_drop_stops_the_running_checks_then_drops_the_task	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_checks.py::test_the_polish_pass_keeps_its_start_and_its_run_which_the_checks_take	kept: guard of history.md
-tests/journeys/landing/test_checks.py::test_the_serial_commands_stop_at_their_first_failure	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_the_serial_commands_stop_at_their_first_failure	kept: topic 7, a serial command that fails makes the checks red, and no command after it runs (review 2, must-fix 1)
 tests/journeys/landing/test_checks.py::test_two_runs_at_one_moment_take_turns_and_the_second_says_who_holds_the_lock	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_checks.py::test_two_runs_of_the_checks_in_one_process_wait_on_no_clock_and_no_other_test	removed: a detail of the checks' run, lock or line, no topic
 tests/journeys/landing/test_fast_track.py::test_a_test_line_that_names_a_changed_source_file_is_kept_at_its_record	removed: a detail of the fast track's run, no topic
