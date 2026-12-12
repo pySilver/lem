@@ -100,8 +100,15 @@ flowchart TD
      `merge_world.base_checkout` never takes a detached worktree for the base checkout. The builder
      checks that no other reader of `.lem/worktrees/` takes a probe for a task (one search, with
      three spellings), and says the result in its report.
+   - One reader does: `removed_trees` in `src/lem/cli/uninstall/repos.py` keeps a folder of
+     `.lem/worktrees/` only when its whole name is an open task's slug, so `lem uninstall` with
+     `all` removes `export-notes.probe-1` of the open task export-notes, against its own preview
+     ("The open task export-notes keeps its worktree", `preview.repository`) (question 11 of the
+     talk). It keeps a folder whose name up to its first dot is an open task's slug: a probe, and
+     a `SLUG.red-*` of a check that runs, the same way.
    - Files: `src/lem/cli/nouns.py`, `src/lem/cli/probe/` (new), `src/lem/app/tasks/probes.py`
-     (new, or two modules where wemake's limits ask for it), `src/lem/app/tasks/setup.py`.
+     (new, or two modules where wemake's limits ask for it), `src/lem/app/tasks/setup.py`,
+     `src/lem/cli/uninstall/repos.py`.
 2. **The hand-over and the cleanup** (criterion 4). Tests after: they follow the shape of task 1's
    module. After task 1.
    - `lem session next SLUG` refuses while a probe of the task stands, in each of its forms (a
