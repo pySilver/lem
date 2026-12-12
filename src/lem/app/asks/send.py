@@ -4,7 +4,7 @@
 The ask and its idempotency key are on record before the send; the send is its stored text in
 its thread with that key, so a second send of the same ask, by this session, a later one or Lem's
 server, returns the first message (`plannotator inbox --help`, `idempotency_key`; the same holds
-when the two senders differ, `tests/contract/test_plannotator.py`); the receipt is written after
+when the two senders differ); the receipt is written after
 it, with the sender and each question's key in the message, onto the ask as the record holds it
 then. A receipt of a send the Inbox returned from before (`replayed`) leaves one already on
 record as it is: that one names the sender of the message. The receipt keeps when the ask reached

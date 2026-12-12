@@ -1,14 +1,13 @@
 """How a landing ends without a merge, and the cleanup of each end (`landing.md` B and E,
 "Closed on GitHub", "Clean, dropped or answered", "Clean, dirty", "Drop during a step"; H 6): a
 request closed on the forge drops the task; a dropped or answered task's worktree goes, its
-branch only when a base holds its tip; no step but the cleanup is due after the end."""
+branch stays when no base holds its tip; no step but the cleanup is due after the end."""
 
 import pytest
 from msgspec.structs import replace
 
 from histories.story import Story, opened
 from lem.model.landing import clean, invariants, start
-from lem.model.landing.merge_asked import Asked
 from unit.landing.worlds import SEEN, TIP
 
 ENDS_AFTER = ("merge-review", "merge", "start", "base", "checks", "read", "propose")
@@ -74,28 +73,3 @@ def test_a_task_that_ended_before_its_request_loses_only_its_worktree(
     assert sweep.branch_left is not None
     assert held in sweep.branch_left
     assert story.due().step == "done"
-
-
-def test_a_dropped_task_whose_branch_a_base_holds_loses_its_branch_too() -> None:
-    story = Story()
-    story.start()
-    story.moved("dropped")
-    sweep = story.clean(clean.Facts(in_local_base=True))
-    assert (sweep.worktree, sweep.branch, sweep.branch_left) == (True, True, None)
-
-
-def test_after_the_merge_only_the_bookkeeping_and_the_cleanup_run() -> None:
-    story = opened()
-    story.merge(Asked(by="merger", via="server", subject="docs: the login works"))
-    story.forge_merged()
-    story.reconcile()
-    story.merged()
-    for step in ENDS_AFTER:
-        refused = invariants.ended("fix-the-login", "landed", step)
-        assert refused is not None
-        assert refused.why == (
-            "fix-the-login is landed: it ended, and only its cleanup runs now"
-        )
-    for step in invariants.AFTER_END:
-        assert invariants.ended("fix-the-login", "landed", step) is None
-    assert story.due().step == "clean"

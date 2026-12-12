@@ -1,7 +1,6 @@
 """`lem settings set` on a settings file that is a link into the owner's dotfiles: the setting
 goes into the file the link points at, every other line of it stays as it was, and the link
-stays, also when the last setting goes; a link into a folder that is not there is refused, and
-a home that holds only the owner's files is this Lem's home."""
+stays, also when the last setting goes; a link into a folder that is not there is refused."""
 
 import tomllib
 from typing import TYPE_CHECKING
@@ -9,12 +8,9 @@ from typing import TYPE_CHECKING
 import pytest
 
 from lem.app.init.setup import ignored
-from lem.cli.doctor.old_forms import old_forms_row
 from lem.kernel import folders
 from lem.kernel.errors import Refusal
-from lem.settings import places
 from lem.settings.places import LOCAL, Scope
-from unit.settings.doctor.stage import Stage
 from unit.settings.given import given
 from unit.settings.test_set import set_in
 
@@ -103,35 +99,6 @@ def test_the_last_setting_taken_back_keeps_the_link_and_lems_line_in_the_target(
     assert target.read_text().startswith("# Your own settings for Lem")
 
 
-def test_the_last_setting_taken_back_keeps_the_owners_comment_in_the_target(
-    tmp_path: Path,
-) -> None:
-    setup = given(tmp_path)
-    folders.home_marked(setup.home)
-    own = f"# the owner's own note\n[seats]\nreviewer = '{REVIEWER}'\n"
-    link, target = linked(setup, Scope.local, own)
-    set_in(setup, "seats.reviewer", "default", Scope.local)
-    assert link.is_symlink()
-    assert target.read_text() == "# the owner's own note\n"
-
-
-def test_a_plain_file_left_with_only_lems_line_still_goes(tmp_path: Path) -> None:
-    setup = given(tmp_path)
-    set_in(setup, "seats.reviewer", REVIEWER, Scope.home)
-    set_in(setup, "seats.reviewer", "default", Scope.home)
-    assert not (setup.home / "settings.toml").exists()
-
-
-def test_a_home_that_holds_only_the_link_takes_the_setting_through_it(
-    tmp_path: Path,
-) -> None:
-    setup = given(tmp_path)
-    link, target = linked(setup, Scope.home, OWNERS)
-    set_in(setup, "seats.reviewer", REVIEWER, Scope.home)
-    assert link.is_symlink()
-    assert target.read_text() == f'{OWNERS}reviewer = "{REVIEWER}"\n'
-
-
 def test_a_link_into_a_folder_that_is_not_cloned_is_refused_with_the_folder_to_make(
     tmp_path: Path,
 ) -> None:
@@ -150,20 +117,6 @@ def test_a_link_into_a_folder_that_is_not_cloned_is_refused_with_the_folder_to_m
     assert link.is_symlink()
     assert link.readlink() == target
     assert not (tmp_path / "dotfiles").exists()
-
-
-def test_the_doctor_calls_a_home_that_holds_only_the_owners_links_no_folder_of_lem_0_3(
-    tmp_path: Path,
-) -> None:
-    stage = Stage(tmp_path)
-    dotfiles = tmp_path / "dotfiles"
-    dotfiles.mkdir()
-    stage.lem_home.mkdir(parents=True, exist_ok=True)
-    for name in ("settings.toml", "machine.toml"):
-        (dotfiles / name).write_text("# the owner's own\n")
-        (stage.lem_home / name).symlink_to(dotfiles / name)
-    row = old_forms_row(stage.look())
-    assert row.found is True, row.detail
 
 
 def test_init_adds_its_lines_to_the_file_the_ignore_link_points_at_once(
@@ -203,7 +156,3 @@ def test_init_refuses_an_ignore_link_out_of_the_checkout_and_writes_nowhere(
     assert link.is_symlink()
     assert outside.read_text() == "*.bak\n"
     assert sorted(one.name for one in lem.iterdir()) == [".gitignore"]
-
-
-def test_the_kernels_names_of_the_owners_files_are_the_settings_own() -> None:
-    assert {places.HOME, places.MACHINE} == folders.OWNERS

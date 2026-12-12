@@ -3,10 +3,8 @@ the file changes, every other line and comment kept, and the value then in force
 `from`; nothing writes the team's file."""
 
 import threading
-import tomllib
 from typing import TYPE_CHECKING
 
-import msgspec
 import pytest
 
 from fakes.command import lem
@@ -24,7 +22,6 @@ if TYPE_CHECKING:
     from lem.settings.answer import Set
 
 HOME = "~/config/lem/settings.toml"
-MACHINE = "~/config/lem/machine.toml"
 
 
 def set_in(setup: Given, key: str, word: str, scope: Scope) -> Set:
@@ -44,16 +41,6 @@ def test_set_local_writes_a_whole_seat_and_says_where_it_comes_from(
     assert said.in_force == "codex/gpt-6.2-sol:high"
     assert said.source == ".lem/settings.local.toml"
     assert 'reviewer = "codex/gpt-6.2-sol:high"' in (setup.checkout / LOCAL).read_text()
-
-
-def test_set_home_under_a_nearer_file_says_the_nearer_one_comes_first(
-    tmp_path: Path,
-) -> None:
-    setup = given(tmp_path, team="[seats]\nmerger = 'codex:high'\n")
-    said = set_in(setup, "seats.merger", "claude:low", Scope.home)
-    assert said.source == ".lem/settings.toml"
-    assert said.said.endswith(f"which comes before {HOME}")
-    assert (setup.home / "settings.toml").read_text().count("merger") == 1
 
 
 @pytest.mark.parametrize(
@@ -98,74 +85,6 @@ def test_default_takes_the_line_out_and_keeps_every_other_line_as_written(
     )
 
 
-def test_a_file_left_with_nothing_but_lems_line_goes(tmp_path: Path) -> None:
-    setup = given(tmp_path)
-    set_in(setup, "seats.reviewer", "codex/a:high", Scope.local)
-    assert (setup.checkout / LOCAL).read_text().startswith("# This machine's own")
-    set_in(setup, "seats.reviewer", "default", Scope.local)
-    assert not (setup.checkout / LOCAL).exists()
-
-
-def test_the_experts_are_written_as_a_list_and_false_turns_the_fallback_off(
-    tmp_path: Path,
-) -> None:
-    setup = given(tmp_path)
-    experts = set_in(
-        setup, "seats.experts", "claude/fable:high, codex/x:high", Scope.home
-    )
-    assert experts.in_force == ("claude/fable:high", "codex/x:high")
-    assert experts.line == 'experts = ["claude/fable:high","codex/x:high"]'
-    fallback = set_in(setup, "seats.fallback", "false", Scope.home)
-    assert fallback.in_force is False
-
-
-@pytest.mark.parametrize(
-    ("key", "word", "written"),
-    [
-        ("load.start", "none", 0),
-        ("load.start", "12.5", 12.5),
-        ("load.slots", "none", 0),
-        ("load.slots", "1", 1),
-        ("corrections.collect", "yes", True),
-        ("corrections.collect", "no", False),
-        ("serve.port", "5101", 5101),
-        ("serve.tailscale", "on", True),
-        ("peers.studio", "4537", 4537),
-    ],
-    ids=slug,
-)
-def test_set_machine_writes_the_machines_numbers_and_switches(
-    tmp_path: Path, key: str, word: str, written: object
-) -> None:
-    said = set_in(given(tmp_path), key, word, Scope.machine)
-    assert said.in_force == written
-    assert said.source == MACHINE
-
-
-class LoadBefore(msgspec.Struct, kw_only=True, forbid_unknown_fields=True):
-    """`[load]` as the release before (0.4.5) reads it: `start` alone, an unknown key refused."""
-
-    start: float = 40.0
-
-
-def test_a_start_set_now_writes_no_places_so_the_release_before_reads_the_file(
-    tmp_path: Path,
-) -> None:
-    setup = given(tmp_path)
-    set_in(setup, "load.start", "30", Scope.machine)
-    body = tomllib.loads((setup.home / "machine.toml").read_text())
-    assert body == {"load": {"start": 30}}
-    assert msgspec.convert(body["load"], LoadBefore) == LoadBefore(start=30)
-
-
-def test_default_gives_the_machines_number_back_to_lem(tmp_path: Path) -> None:
-    setup = given(tmp_path, machine="[handoff]\ntokens = 200000\n[load]\nstart = 9\n")
-    said = set_in(setup, "handoff.tokens", "default", Scope.machine)
-    assert said.in_force == 600_000
-    assert said.source == "Lem's default"
-    assert (setup.home / "machine.toml").read_text() == "[load]\nstart = 9\n"
-
-
 @pytest.mark.parametrize(
     ("key", "word", "scope", "fix"),
     [
@@ -204,54 +123,6 @@ def test_a_wrong_value_already_in_the_file_is_refused_and_the_file_stays(
     ).read_text() == "# mine\n[corrections]\ncollect = 'yes'\n"
 
 
-@pytest.mark.parametrize(
-    "machine",
-    [
-        "serve.port = 4536\n",
-        "[serve]\nport = 4536 # the board\n",
-        "serve = { port = 4536 }\n",
-        "[serve]\n'port' = 4536\n",
-    ],
-    ids=("dotted", "commented", "inline", "quoted"),
-)
-def test_a_table_in_another_form_keeps_its_form_and_the_new_key(
-    tmp_path: Path, machine: str
-) -> None:
-    setup = given(tmp_path, machine=machine)
-    set_in(setup, "serve.tailscale", "yes", Scope.machine)
-    text = (setup.home / "machine.toml").read_text()
-    assert "4536" in text
-    assert "tailscale" in text
-    found = set_in(setup, "serve.tailscale_port", "4600", Scope.machine)
-    assert found.in_force == 4600
-
-
-def test_two_writers_at_once_each_keep_the_others_line(tmp_path: Path) -> None:
-    setup = given(tmp_path)
-    where = reading.Where(checkout=None, home=setup.home, environ=setup.environ)
-    path = setup.home / "machine.toml"
-    setup.home.mkdir(parents=True, exist_ok=True)
-    edits = [
-        edit.Edit(
-            scope=Scope.machine,
-            path=path,
-            lock=setup.home / "machine.lock",
-            table="peers",
-            key=f"host{number}",
-            given=4000 + number,
-        )
-        for number in range(8)
-    ]
-    threads = [
-        threading.Thread(target=edit.applied, args=(one, where)) for one in edits
-    ]
-    for thread in threads:
-        thread.start()
-    for thread in threads:
-        thread.join()
-    assert path.read_text().count("host") == 8
-
-
 def test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file(
     tmp_path: Path,
 ) -> None:
@@ -277,26 +148,11 @@ def test_set_local_from_a_tasks_worktree_writes_the_main_checkouts_file(
     assert shown["seats"]["reviewer"]["agent"] == "codex"
 
 
-def test_a_set_the_repositorys_settings_refuse_writes_nothing(tmp_path: Path) -> None:
-    before = b"# the owner's\n[seats]\nmerger = 'codex'\n"
-    setup = given(tmp_path, team="[branch]\nbse = 'main'\n")
-    (setup.checkout / LOCAL).write_bytes(before)
-    with pytest.raises(Refusal) as caught:
-        set_in(setup, "seats.reviewer", "codex/a:high", Scope.local)
-    assert "did you mean base?" in caught.value.fix
-    assert (setup.checkout / LOCAL).read_bytes() == before
-
-
 def test_a_reset_keeps_the_owners_comment_on_the_tables_header(tmp_path: Path) -> None:
     text = "[seats] # keep this note\nreviewer = 'codex/a:high'\n"
     setup = given(tmp_path, local=text)
     set_in(setup, "seats.reviewer", "default", Scope.local)
     assert "# keep this note" in (setup.checkout / LOCAL).read_text()
-
-
-def test_set_writes_the_status_map_of_the_question_page(tmp_path: Path) -> None:
-    said = set_in(given(tmp_path), "ask.status", '{asking = ["blocked"]}', Scope.home)
-    assert said.in_force == {"asking": ("blocked",)}
 
 
 def test_a_second_writer_waits_for_the_lock_and_keeps_the_first_ones_line(

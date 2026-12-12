@@ -1,0 +1,338 @@
+tests/browser/test_explainers.py::test_criterion_7_a_row_opens_its_page_over_the_window_and_copy_path_works_with_no_clipboard	removed: an explainer page over the board, no topic
+tests/browser/test_kept.py::test_each_mark_in_a_hue_keeps_its_contrast_of_today_in_light_and_dark	removed: the acts and the contrast of the board's look, no topic
+tests/browser/test_kept.py::test_every_act_and_way_in_works_at_each_width_in_light_and_dark	removed: the acts and the contrast of the board's look, no topic
+tests/browser/test_pictures.py::test_a_picture_opens_over_the_board_in_each_of_the_four_places_and_no_tab_opens	kept: main screen artifacts tab, through the screens task panel overview and artifacts tab (its Files)
+tests/browser/test_pictures.py::test_a_picture_whose_gallery_is_read_does_not_open_over_the_tab_shown_after_it	removed: a picture's overlay over the board, no topic
+tests/browser/test_pictures.py::test_an_open_picture_stays_open_while_the_board_redraws_the_panel_and_refreshes	removed: a picture's overlay over the board, no topic
+tests/browser/test_pictures.py::test_back_while_a_picture_fades_in_leaves_no_picture_that_takes_the_keys	removed: a picture's overlay over the board, no topic
+tests/browser/test_pictures.py::test_cmd_k_as_soon_as_the_files_tab_shows_opens_the_search_on_a_busy_computer	removed: a picture's overlay over the board, no topic
+tests/browser/test_pictures.py::test_escape_and_the_close_control_close_the_picture_and_leave_the_board_where_it_was	removed: a picture's overlay over the board, no topic
+tests/browser/test_pictures.py::test_escape_while_the_gallery_is_read_gives_the_keys_back_to_the_board_at_once	removed: a picture's overlay over the board, no topic
+tests/browser/test_pictures.py::test_on_a_phone_a_double_tap_zooms_the_picture_in_and_out_and_a_swipe_down_closes_it	removed: a picture's overlay over the board, no topic
+tests/browser/test_pictures.py::test_the_arrows_go_through_the_pictures_of_the_card_in_their_order_and_one_alone_has_none	removed: a picture's overlay over the board, no topic
+tests/browser/test_room.py::test_each_thing_the_owner_taps_on_the_phone_keeps_today_s_size	kept: main screen board with its columns, through the screens board with its columns, waits view, backlog view, activity view and task panel overview
+tests/browser/test_room.py::test_the_long_list_shows_as_many_cards_and_items_whole_as_today_and_cuts_no_text	removed: a size or a count of the board's look, measured against a picture of today, no topic
+tests/browser/test_room.py::test_the_pictures_of_a_restyle_show_each_view_at_both_widths_in_light_and_dark	removed: a size or a count of the board's look, measured against a picture of today, no topic
+tests/browser/test_workspaces.py::test_criterion_4_each_name_and_path_takes_whole_lines_with_a_machine_down	kept: main screen workspaces index, through the screen workspaces index
+tests/contract/suites/forge.py::ForgeContract::test_a_branch_copy_is_deleted_only_at_the_commit_named	kept: topic 2, a branch on origin is deleted only at the commit named (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list)
+tests/contract/suites/forge.py::ForgeContract::test_a_comment_goes_with_its_picture_is_listed_with_its_author_and_goes_by_its_id	removed: a detail of the forge's answers (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/forge.py::ForgeContract::test_a_label_given_at_the_open_or_an_edit_is_reported_and_none_is_removed	removed: a detail of the forge's answers (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/forge.py::ForgeContract::test_a_merge_at_the_head_merges_and_reports_the_head_and_destination	removed: a detail of the forge's answers (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/forge.py::ForgeContract::test_a_merge_with_a_head_that_moved_is_refused_and_merges_nothing	kept: topic 7, a merge whose head moved is refused (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list)
+tests/contract/suites/forge.py::ForgeContract::test_a_pull_requests_head_follows_its_branch	removed: a detail of the forge's answers (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/forge.py::ForgeContract::test_an_opened_pull_request_is_found_by_its_branch_with_its_head	removed: a detail of the forge's answers (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/forge.py::ForgeContract::test_its_title_changes_and_a_second_one_for_the_branch_is_refused	removed: a detail of the forge's answers (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/forge.py::ForgeContract::test_the_open_pull_requests_into_a_branch_are_each_one_with_that_base	removed: a detail of the forge's answers (run by TestForgeGh in tests/contract/test_forge_gh.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/git.py::GitContract::test_a_branch_and_origins_branch_read_by_their_full_refs	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_branch_is_added_with_no_worktree_once	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_branch_is_deleted_only_at_the_commit_named	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_branch_moves_back_only_from_the_commit_named_and_with_nothing_unsaved	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_clean_of_tracked_files_only_reads_past_an_untracked_file	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_clean_rebase_gives_the_tree_merge_tree_named	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_commit_a_hook_refuses_is_gits_refusal_in_its_words	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_commit_moves_the_tip_and_its_file_reads_back	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_commit_names_its_author_and_a_teammates_names_the_teammate	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_conflicting_merge_waits_for_a_builder_and_its_resolution_is_the_remerge	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_conflicting_rebase_stops_and_its_abort_restores_the_tip	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_go_on_stops_again_on_the_files_of_a_later_commit	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_listed_commit_carries_when_it_was_committed	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_merge_git_refuses_leaves_the_worktree_as_it_was	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_merge_makes_a_merge_commit_of_the_branch_and_the_ref	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_push_carries_a_lease_on_the_commit_lem_pushed_last	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_push_sends_the_commit_named_and_not_a_later_one_of_the_branch	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_rebase_drops_a_merge_commit_and_the_edit_only_it_made	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_reset_preserves_a_commit_made_after_its_tip_check	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_stopped_rebase_goes_on_once_its_files_are_staged	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_a_worktree_deleted_by_hand_stays_registered_and_one_git_removed_does_not	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_an_abort_keeps_an_untracked_file_and_a_go_on_needs_a_rebase	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_an_existing_worktree_path_is_a_fault	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_an_update_push_sends_the_checked_commit_under_the_existing_lease	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_every_local_branch_and_its_tip_come_in_one_read	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_fetch_brings_what_someone_else_pushed	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_history_facts_name_the_range_the_ancestry_and_the_size	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_path_facts_name_the_files_that_git_can_read	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_reset_keeps_ignored_data_beside_a_restored_file	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_reset_refuses_to_replace_an_untracked_file	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_reset_refuses_to_replace_ignored_data	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_the_base_checkout_follows_only_by_a_fast_forward	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_the_branch_a_checkout_is_on_and_origins_address	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_the_commits_a_base_holds_already_by_their_patch_are_left_out	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_the_commits_after_a_red_tip_leave_out_its_own_rebased_and_the_bases	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_the_lines_of_a_path_are_the_older_sides_with_the_line_git_names	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_the_paths_a_range_changed_with_no_rename_folded	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/git.py::GitContract::test_the_paths_a_range_deleted_or_moved_each_move_with_where_it_went	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/outside.py::HarnessContract::test_a_task_with_no_session_has_no_transcript_and_no_tokens	removed: a task with no session has no transcript (run by TestClaudeHarness), no topic
+tests/contract/suites/outside.py::JudgeContract::test_a_score_is_a_likelihood_or_jev_was_not_asked	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/outside.py::TrackerContract::test_a_ticket_reads_by_its_id_and_a_step_gives_its_receipt	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/outside.py::TrackerContract::test_a_ticket_that_is_not_there_is_a_fault	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::InboxContract::test_a_message_to_a_task_s_thread_gives_its_ids_and_names_the_thread	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::InboxContract::test_a_reply_names_its_thread_and_the_message_it_answers	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::NoInboxContract::test_a_call_when_no_inbox_runs_is_a_refusal_that_names_the_inbox	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::PagesContract::test_a_page_the_owner_closes_is_read_as_dismissed	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::PagesContract::test_a_page_the_owner_has_not_answered_has_no_end	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::PagesContract::test_the_owner_s_approve_is_read_as_approved	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::PagesContract::test_the_owner_s_note_is_read_as_annotated_with_his_note	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/plannotator.py::SessionInboxContract::test_a_message_from_a_shell_that_names_a_session_is_filed_under_that_session	removed: where the Inbox files a message (run by InstalledInbox in tests/journeys/test_real_inbox_and_terminal.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/plannotator.py::SessionInboxContract::test_a_second_send_with_the_same_key_returns_the_first_message	removed: one message for two sends with one key (run by InstalledInbox in tests/journeys/test_real_inbox_and_terminal.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/plannotator.py::SessionInboxContract::test_each_question_block_gets_its_key_and_supersedes_withdraws_one	removed: the keys of a question's blocks (run by InstalledInbox in tests/journeys/test_real_inbox_and_terminal.py on feature/new-suite-from-the-merged-list), no topic
+tests/contract/suites/terminal.py::TerminalContract::test_a_close_when_unselected_keeps_the_session_he_looks_at	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/terminal.py::TerminalContract::test_a_companion_of_a_session_that_is_gone_is_a_fault	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/terminal.py::TerminalContract::test_a_line_or_a_mark_to_a_gone_session_is_a_fault	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/terminal.py::TerminalContract::test_a_line_told_waits_in_the_sessions_mailbox	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/terminal.py::TerminalContract::test_a_renamed_session_is_listed_by_its_new_name	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/terminal.py::TerminalContract::test_an_opened_session_is_listed_and_never_selected	removed: a base suite method no subclass runs, no topic
+tests/contract/suites/terminal.py::TerminalContract::test_each_session_has_its_main_panes_program_and_no_caller_here	removed: a base suite method no subclass runs, no topic
+tests/contract/test_harness.py::test_a_bash_command_of_the_session_is_a_shell	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_fork_logged_under_a_task_that_ended_counts_for_the_open_task_its_first_prompt_names	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_fork_logged_under_another_task_counts_for_the_task_its_first_prompt_names_once	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_fork_of_another_task_logged_under_the_task_gives_no_sign_of_the_task	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_hooks_process_and_caffeinate_are_no_shell	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_newer_subagent_gives_the_sign_and_never_the_turn	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_path_whose_name_holds_a_line_separator_still_names_the_transcript	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_process_file_whose_pid_is_gone_gives_no_signs	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_process_table_that_could_not_be_read_gives_no_signs	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_record_with_no_process_file_gives_no_signs	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_shell_of_another_claude_is_not_this_sessions	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_transcript_alone_gives_its_newest_turn	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_transcript_counts_for_the_task_its_first_prompt_names	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_transcript_that_is_gone_gives_no_sign_and_no_turn	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_transcript_that_is_gone_is_counted_as_missing	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_transcript_that_is_gone_is_missing_for_its_lines_task_only	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_a_transcript_whose_first_prompt_names_no_task_counts_for_its_lines_task	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_claude_is_available_when_it_is_on_the_path	removed: Claude Code on the path, no topic
+tests/contract/test_harness.py::test_each_reply_counts_once_with_its_subagents	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_no_turn_when_the_signs_do_not_read_or_no_record_decides	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_the_first_prompt_is_the_first_user_record_that_is_not_meta	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_the_first_prompt_names_a_task_only_when_it_is_a_launch_line_whole	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_the_first_prompt_reads_past_a_bad_time_and_takes_text_blocks_only	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_the_launch_line_has_no_plugin_dir_where_the_project_loads_the_installed_plugin	kept: topic 12, a session adds the plugin's folder only where no install loads it
+tests/contract/test_harness.py::test_the_launch_line_holds_no_compaction_word_whatever_the_machine_says	kept: topic 6, Lem sets no number for a session's compaction: the agent compacts it at its own number
+tests/contract/test_harness.py::test_the_launch_line_names_the_task_the_seat_the_plugin_and_the_brief	removed: the words of the launch line, no topic
+tests/contract/test_harness.py::test_the_machines_process_table_gives_the_children_of_a_live_process	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_harness.py::test_the_plugin_folder_is_given_only_where_the_project_loads_no_installed_plugin	kept: topic 12, a session gets the plugin's folder where no install of this project loads Lem: another project's install, a link, settings that turn it off, a managed disable, an unreadable list of installs
+tests/contract/test_harness.py::test_the_release_a_session_loads_is_the_installed_plugins_else_the_plugin_dirs	removed: the release a session loads, no topic
+tests/contract/test_harness.py::test_the_transcript_its_subagents_and_its_process_file	removed: Claude Code's transcripts, signs and turns as the harness reads them, no topic
+tests/contract/test_stop_merge_push.py::test_criterion_8_a_push_origin_refuses_merges_nothing_and_the_hold_says_gits_words	kept: topic 7, a push origin refuses merges nothing
+tests/contract/test_stop_merge_push.py::test_merge_after_a_commit_hook_refusal_only_accepts_the_items_it_wrote	removed: his Merge after a commit hook's refusal, no topic
+tests/contract/test_stop_merge_push.py::test_merge_refuses_an_unreviewed_commit_before_it_writes_or_pushes	kept: topic 7, his Merge at the stop refuses an unreviewed commit
+tests/contract/test_stop_merge_push.py::test_merge_refuses_rewritten_content_at_a_recorded_item_path	kept: topic 7, his Merge at the stop refuses rewritten content at an item's path
+tests/contract/test_stop_merge_push.py::test_repair_after_a_commit_hook_refusal_keeps_the_manually_committed_items	removed: the repair after a refused push, no topic
+tests/contract/test_stop_merge_push.py::test_repair_after_a_refused_push_keeps_an_existing_backlog_item	removed: the repair after a refused push, no topic
+tests/contract/test_stop_merge_push.py::test_repair_after_a_refused_push_still_needs_the_fix_after_no_code_change	removed: the repair after a refused push, no topic
+tests/gates.py::test_eslint_holds_the_javascript_to_its_style	kept: guard of history.md
+tests/gates.py::test_import_linter_holds_the_layers	kept: guard of history.md
+tests/gates.py::test_pyrefly_finds_the_types_hold	kept: guard of history.md
+tests/gates.py::test_ruff_check_finds_no_rule_broken	kept: guard of history.md
+tests/gates.py::test_ruff_format_gives_every_python_file_the_one_format	kept: guard of history.md
+tests/gates.py::test_shellcheck_holds_the_hooks_launcher	kept: guard of history.md
+tests/gates.py::test_uv_lock_holds_what_pyproject_asks	kept: guard of history.md
+tests/gates.py::test_wemake_holds_src_lem_to_its_limits	kept: guard of history.md
+tests/histories/test_cutoffs.py::test_a_merge_call_cut_off_before_its_record_is_reconciled_and_never_called_twice	kept: topic 2, a merge call cut off is never called twice
+tests/histories/test_cutoffs.py::test_a_proposal_cut_off_after_its_push_and_request_adopts_both_and_pushes_nothing_again	kept: topic 2, a proposal cut off pushes nothing again
+tests/histories/test_cutoffs.py::test_a_rebase_cut_off_before_its_record_is_found_on_the_base_and_recorded	kept: topic 5, a rebase cut off before its record is found and recorded
+tests/histories/test_cutoffs.py::test_a_step_whose_effect_is_its_record_alone_is_due_again	removed: a step due again after a cut, no topic
+tests/histories/test_cutoffs.py::test_the_bookkeeping_and_the_cleanup_cut_off_are_due_again	removed: the bookkeeping due again after a cut, no topic
+tests/histories/test_endings.py::test_a_dropped_task_whose_branch_a_base_holds_loses_its_branch_too	removed: a dropped task's branch a base holds goes, no topic
+tests/histories/test_endings.py::test_a_request_closed_on_the_forge_drops_the_task_and_its_cleanup_keeps_his_commits	kept: topic 2, a cleanup keeps his commits after a request closed on the forge
+tests/histories/test_endings.py::test_a_task_that_ended_before_its_request_loses_only_its_worktree	kept: topic 2, a task that ended before its request loses only its worktree
+tests/histories/test_endings.py::test_after_the_merge_only_the_bookkeeping_and_the_cleanup_run	removed: the steps after the merge, no topic
+tests/histories/test_merge_calls.py::test_a_merge_github_refused_is_kept_for_its_tip_and_only_the_owner_s_word_merges	kept: topic 2, a tip GitHub refused merges only on his word
+tests/histories/test_merge_calls.py::test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge	kept: topic 5, a merge the forge queued stays open until it merges
+tests/histories/test_merge_calls.py::test_a_stale_tap_of_the_owner_merges_nothing	kept: topic 9, a stale tap of his merges nothing
+tests/histories/test_merge_calls.py::test_a_stop_with_only_an_open_request_visible_keeps_the_intent_and_asks_the_owner	kept: topic 2, a stop with the request open keeps the intent and asks him
+tests/histories/test_merge_calls.py::test_two_unusable_answers_call_the_owner_and_no_third_read_is_due	removed: no third read after two unusable answers, no topic
+tests/histories/test_merge_calls.py::test_two_unusable_answers_on_a_moved_base_are_another_round	removed: another round after two unusable answers, no topic
+tests/histories/test_moved.py::test_a_base_that_moved_again_after_the_safe_read_is_read_again	kept: topic 7, a base that moved again after the safe read is read again
+tests/histories/test_moved.py::test_a_merge_on_a_base_nothing_covered_lands_with_the_line_that_says_so	kept: topic 6, A merge that is the owner's stays his when origin's base moves: his row and his Inbox question stay, and no fresh read of the merge agent runs for it (a merge on a base nothing covered lands with the line that says so)
+tests/histories/test_moved.py::test_a_new_round_with_a_review_in_the_same_second_as_the_rebase_reads_again	removed: a review in the same second as a rebase, no topic
+tests/histories/test_moved.py::test_a_safe_read_of_the_moved_base_lets_the_merge_go_on_it_with_its_line	removed: a safe read lets the merge go on, no topic
+tests/histories/test_moved.py::test_another_round_runs_the_round_again_and_edits_the_request_on_record	removed: another round edits the request, no topic
+tests/histories/test_owner_merge.py::test_a_new_round_whose_rebase_showed_no_carry_ends_his_merge	kept: topic 7, a rebase with no carry ends his merge
+tests/histories/test_owner_merge.py::test_a_refusal_of_the_merge_agent_or_the_server_keeps_no_standing_merge	kept: topic 7, a refused merge keeps no standing merge
+tests/histories/test_owner_merge.py::test_his_merge_ends_when_the_reasons_it_is_not_green_change	kept: topic 7, his merge ends when its reasons change
+tests/histories/test_owner_merge.py::test_his_word_refused_for_the_base_stands_and_the_server_requires_new_checks	kept: topic 7, after a refusal for the base the server requires new checks
+tests/histories/test_owner_merge.py::test_red_checks_do_not_change_what_an_answered_conflict_review_can_carry	removed: what a conflict review carries over red checks, no topic
+tests/histories/test_plain.py::test_a_fast_task_lands_from_ready_through_each_step_to_its_end	removed: the plain path of a fast task, no topic
+tests/histories/test_plain.py::test_a_notes_line_that_names_a_finding_with_no_bar_call_stops_the_proposal_once	removed: a notes line with no bar call, no topic
+tests/histories/test_plain.py::test_propose_holds_only_while_the_forge_has_the_tip_as_lem_pushed_it	kept: topic 2, a proposal holds only while the forge has the tip Lem pushed
+tests/histories/test_run_counts.py::test_a_green_run_on_a_base_that_moved_during_it_opens_the_pull_request	removed: a green run on a moved base opens the request, no topic
+tests/histories/test_run_counts.py::test_a_green_run_whose_base_moved_with_a_conflict_runs_again_on_the_new_base	kept: topic 1, a run whose base moved with a conflict runs again
+tests/hooks/test_corrections.py::test_a_claim_folder_that_is_a_file_does_not_lose_the_message	removed: a claim folder that is a file, no topic
+tests/hooks/test_corrections.py::test_a_claim_older_than_its_time_gives_way	kept: topic 11, an old claim gives way
+tests/hooks/test_corrections.py::test_a_hook_registered_twice_judges_each_message_once	kept: guard of history.md
+tests/hooks/test_corrections.py::test_a_linked_folder_of_the_queue_takes_no_words_of_the_owner	kept: topic 3, a linked queue folder takes no words of his
+tests/hooks/test_corrections.py::test_a_machine_file_main_would_refuse_says_no	kept: topic 3, only a valid collect = true in machine.toml says yes
+tests/hooks/test_corrections.py::test_a_message_is_handed_to_the_worker_as_one_correction	removed: the baseline hand-off of one message, no topic
+tests/hooks/test_corrections.py::test_a_worker_that_cannot_start_leaves_no_words_and_no_claim	kept: topic 3, a worker that cannot start leaves no words
+tests/hooks/test_corrections.py::test_an_empty_state_folder_is_marked_and_takes_the_message	removed: an empty state folder is marked, no topic
+tests/hooks/test_corrections.py::test_claims_distinguish_the_session_and_prompt_and_skip_an_unknown_session	kept: topic 11, a message is claimed once for its session and prompt
+tests/hooks/test_corrections.py::test_nothing_is_handed_on_without_the_machines_yes_or_where_lem_0_3_keeps_its_files	kept: topic 3, nothing is handed on without the machine's yes
+tests/hooks/test_corrections.py::test_the_hook_requires_a_team_file_in_the_worktree_where_the_owner_typed	kept: topic 3, nothing is handed on outside a repository of Lem
+tests/hooks/test_corrections.py::test_the_hook_uses_the_event_checkout_when_its_own_folder_is_gone	removed: the checkout the hook uses, no topic
+tests/hooks/test_corrections.py::test_the_repositorys_team_and_local_yes_do_not_start_the_hook_worker	kept: topic 3, a repository's yes starts no worker
+tests/hooks/test_corrections.py::test_three_hook_calls_for_one_message_hand_it_on_once	removed: three copies of the hook hand one message on once, with his words, no topic
+tests/hooks/test_corrections.py::test_with_no_command_of_the_app_nothing_is_claimed_or_written	kept: topic 11, with no app the hook claims and writes nothing
+tests/hooks/test_manifest.py::test_a_relative_lem_hook_bin_is_never_run	kept: topic 12, a relative LEM_HOOK_BIN is never run
+tests/hooks/test_manifest.py::test_the_manifest_registers_each_selector_on_its_event_matcher_and_flags	kept: guard of history.md
+tests/hooks/test_manifest.py::test_the_output_is_passed_on_only_when_the_app_exited_0	kept: topic 11, the hook passes output only after the app exited 0
+tests/hooks/test_manifest.py::test_with_no_app_every_selector_says_nothing_and_exits_0	kept: topic 11, with no app every selector says nothing and exits 0
+tests/journeys/landing/test_checks.py::test_a_command_that_changes_the_tree_it_judges_is_refused	kept: topic 1, a command that changes the tree it judges earns no pass
+tests/journeys/landing/test_checks.py::test_a_criterion_that_changed_while_the_checks_waited_takes_no_proof_of_the_old_one	kept: topic 8, a criterion changed while the checks waited takes no old proof
+tests/journeys/landing/test_checks.py::test_a_criterion_with_no_test_and_no_reason_is_refused_before_the_first_command	kept: topic 8, a criterion with no test and no reason is refused
+tests/journeys/landing/test_checks.py::test_a_fast_track_change_that_lowers_the_bar_passes_the_checks_on_its_track	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_file_untracked_before_the_checks_is_not_removed_and_start_refuses_it	kept: topic 4, a file of his untracked before the checks is not removed
+tests/journeys/landing/test_checks.py::test_a_green_run_whose_base_moved_with_a_conflict_during_it_says_the_rebase	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_hand_rebase_that_removes_the_start_is_still_refused_as_rewritten	removed: a hand rebase keeps the polish pass's start, no topic
+tests/journeys/landing/test_checks.py::test_a_pass_after_which_the_criteria_do_not_hold_is_refused	kept: topic 1, a pass after which the criteria do not hold is refused
+tests/journeys/landing/test_checks.py::test_a_pass_that_changed_the_plan_or_rewrote_the_branch_is_refused	kept: topic 1, a pass over a changed plan or a rewritten branch is refused
+tests/journeys/landing/test_checks.py::test_a_pass_that_started_before_the_base_moved_is_recorded_after_base	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_red_command_leaves_the_serial_commands_out	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_red_line_after_the_totals_reaches_the_record_the_refusal_status_and_the_lines	kept: topic 1, a red line of a command's output fails the checks
+tests/journeys/landing/test_checks.py::test_a_run_cut_off_after_its_first_command_leaves_no_old_pass_in_force	kept: topic 1, a run cut off leaves no old pass in force
+tests/journeys/landing/test_checks.py::test_a_run_of_the_criteria_on_the_same_inputs_is_taken_with_no_fresh_worktree	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_serial_command_that_waits_for_the_lock_lends_the_landings_place_until_it_runs	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_stale_lock_file_of_a_dead_process_does_not_block	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_stop_during_the_criteria_tests_keeps_the_run_stopped	kept: topic 8, a stop during the criteria tests earns no proof
+tests/journeys/landing/test_checks.py::test_a_stop_ends_the_command_that_runs_with_what_it_started_and_keeps_the_run_stopped	kept: topic 1, a stopped run of the checks earns no pass
+tests/journeys/landing/test_checks.py::test_a_stopped_serial_run_ends_its_command_and_exits_as_the_signal_says	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_a_test_line_that_names_a_file_the_branch_deleted_is_refused_before_the_gate	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_checks_on_a_tip_that_lost_the_pass_give_the_pass_back	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_serial_passes_the_exit_status_through_runs_one_line_in_the_shell_and_refuses_none	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_serial_with_no_command_is_a_wrong_call_and_its_command_reads_its_input	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_status_names_a_run_that_waits_and_a_stop_there_ends_it_before_its_first_command	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_the_check_end_says_if_the_criteria_tests_came_from_an_earlier_run	kept: topic 8, a criteria test of an earlier run is named as such
+tests/journeys/landing/test_checks.py::test_the_checks_remove_what_their_commands_leave	kept: guard of history.md
+tests/journeys/landing/test_checks.py::test_the_checks_run_each_serial_command_after_the_commands_under_the_one_lock	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_the_owners_drop_stops_the_running_checks_then_drops_the_task	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_the_polish_pass_keeps_its_start_and_its_run_which_the_checks_take	kept: guard of history.md
+tests/journeys/landing/test_checks.py::test_the_serial_commands_stop_at_their_first_failure	kept: topic 7, a serial command that fails makes the checks red, and no command after it runs (review 2, must-fix 1)
+tests/journeys/landing/test_checks.py::test_two_runs_at_one_moment_take_turns_and_the_second_says_who_holds_the_lock	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_checks.py::test_two_runs_of_the_checks_in_one_process_wait_on_no_clock_and_no_other_test	removed: a detail of the checks' run, lock or line, no topic
+tests/journeys/landing/test_fast_track.py::test_a_test_line_that_names_a_changed_source_file_is_kept_at_its_record	removed: a detail of the fast track's run, no topic
+tests/journeys/landing/test_fast_track.py::test_checks_say_how_the_run_ended_in_the_command_that_ran_them	removed: a detail of the fast track's run, no topic
+tests/journeys/landing/test_fast_track.py::test_the_fast_track_checks_its_criterion_once_and_lands	kept: guard of history.md
+tests/journeys/landing/test_review.py::test_a_commit_hook_that_refuses_the_items_is_named_and_the_next_run_finds_them	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_a_cut_after_the_items_commit_finds_them_again_and_commits_nothing_twice	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_a_report_of_a_landing_before_does_not_count_again_at_the_same_tip	kept: topic 1, a review of an earlier landing does not count again
+tests/journeys/landing/test_review.py::test_a_resolution_after_a_clean_review_gets_one_read_with_its_range_diff	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_a_resolution_after_a_must_fix_is_reviewed_whole	kept: topic 7, a resolution after a must-fix is reviewed whole
+tests/journeys/landing/test_review.py::test_a_review_nobody_answered_is_started_once_more_then_the_request_goes_on	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_a_review_record_sent_twice_keeps_one_round	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_a_review_that_calls_the_fast_track_careful_gets_the_full_set_and_a_person_s_merge	kept: topic 7, a fast change the review calls careful gets the full set and his merge
+tests/journeys/landing/test_review.py::test_a_same_whose_open_item_left_the_base_is_filed_again	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_a_team_that_sends_no_finding_to_jev_asks_jev_nothing	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_a_tip_that_two_silent_reads_left_unread_is_not_green_and_no_agent_merges_it	kept: topic 1, a tip two silent reads left is not green and no agent merges it
+tests/journeys/landing/test_review.py::test_a_worktree_with_a_change_nobody_committed_takes_no_filing	kept: topic 4, the filing commits no change nobody committed
+tests/journeys/landing/test_review.py::test_again_runs_when_propose_names_it_for_an_open_item_the_owner_set_to_worth_no	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_alike_names_the_items_jev_reads_as_the_same_and_with_jev_not_asked_lists_every_item	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_alike_reads_the_task_s_worktree_and_takes_its_words_one_line_each	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_an_edit_of_lem_s_own_settings_gets_the_full_set_whatever_the_shape_says	kept: guard of history.md
+tests/journeys/landing/test_review.py::test_an_edit_of_the_settings_file_s_mode_alone_gets_the_full_set	kept: topic 1, a change of the settings file's mode alone is careful
+tests/journeys/landing/test_review.py::test_an_item_the_owner_set_to_worth_no_keeps_his_no_in_the_record	kept: topic 9, his worth: no on an item stays on the record
+tests/journeys/landing/test_review.py::test_defects_over_and_under_the_bar_are_items_in_one_commit_and_the_request_lands	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_file_asks_jev_before_its_one_commit_and_the_review_still_covers_the_tip	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_filing_keeps_dispositions_and_leaves_checks_due_after_a_code_commit	kept: topic 1, a code commit after the checks makes them due again
+tests/journeys/landing/test_review.py::test_jev_and_the_topics_are_the_base_branch_s_when_the_main_checkout_is_on_another	kept: topic 10, the topics are the base branch's when the main checkout is on another
+tests/journeys/landing/test_review.py::test_jev_checks_the_contents_of_an_item_and_requires_its_reason_on_retry	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_jev_names_an_item_and_file_writes_nothing_until_same_or_new	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_new_files_the_defect_as_its_own_item_and_leaves_the_one_jev_named	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_the_brief_names_the_record_s_command_next_and_says_what_the_file_holds	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_the_owner_s_careful_word_during_the_landing_asks_for_the_full_set	kept: topic 7, his careful word during the landing asks for the full set
+tests/journeys/landing/test_review.py::test_the_read_asks_jev_about_a_builder_s_item_before_the_review_reads_the_tip	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_the_review_is_told_of_each_file_the_change_deleted_or_moved	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_the_review_sees_the_builders_item_and_files_a_different_defect_at_its_place	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review.py::test_with_no_defect_outside_the_change_file_is_not_due_and_next_names_propose	removed: a detail of the review's brief, its items or Jev's read, no topic
+tests/journeys/landing/test_review_stop.py::test_criterion_1_the_third_round_in_a_row_stops_the_task_after_a_start_over	removed: the review's stop through the commands and the board, no topic
+tests/journeys/landing/test_review_stop.py::test_criterion_7_merge_with_the_findings_filed_lands_each_must_fix_as_an_item_on_main	kept: topic 6, The third review round in a row that leaves a must-fix, across the landing's start-overs (the form is the session's), stops the task until the owner answers: repair once more, merge with the findings filed, or drop (his merge with the findings filed lands each must-fix as an item)
+tests/journeys/test_peers.py::test_a_direct_page_explains_a_peer_table_that_does_not_read	kept: guard of history.md
+tests/journeys/test_peers.py::test_a_forwarded_page_omits_the_local_peer_tables_last_error	kept: guard of history.md
+tests/journeys/test_peers.py::test_join_survives_no_answer_and_the_entry_retains_a_peers_last_rows	kept: guard of history.md
+tests/journeys/test_peers.py::test_peer_pages_assets_union_and_loop_guard	kept: guard of history.md
+tests/journeys/test_peers.py::test_relay_closes_a_silent_peer_stream_at_disconnect	kept: guard of history.md
+tests/journeys/test_server.py::test_a_command_starts_the_server_detached_when_none_lives_and_off_starts_none	kept: topic 12, LEM_SERVE=off starts no server
+tests/journeys/test_server.py::test_a_moved_port_and_an_opened_door_replace_the_server_and_one_serves_the_machine	removed: a detail of the board's server and door, no topic
+tests/journeys/test_server.py::test_an_invalid_unrelated_setting_refuses_the_door_change_before_any_stop	removed: a detail of the board's server and door, no topic
+tests/journeys/test_server.py::test_lem_board_gives_a_tasks_address_and_marks_example_tasks_for_good	kept: guard of history.md
+tests/journeys/test_server.py::test_the_door_lets_the_owner_in_publishes_its_entry_and_closes_with_it	removed: a detail of the board's server and door, no topic
+tests/journeys/test_server.py::test_the_list_of_workspaces_changes_by_hand_and_lists_its_counts	removed: a detail of the board's server and door, no topic
+tests/journeys/test_server_slice.py::test_a_home_of_lem_0_3_with_nothing_serving_is_refused_and_kept_as_it_is	kept: topic 4, a home of another Lem is refused and kept as it is
+tests/journeys/test_server_slice.py::test_a_server_of_the_release_before_keeps_its_port_and_every_file_of_its_home	kept: two-release rule, a record in the form the release before writes
+tests/journeys/test_server_slice.py::test_serve_ensure_keeps_one_server_and_another_install_replaces_it_only_when_higher	kept: topic 6, A newer install replaces Lem's server, and on a Mac with a switch the install the switch names replaces it, once the server's merges end, with no note of its own (with no switch only a higher install replaces it, and one server stays)
+tests/journeys/test_server_slice.py::test_serve_restart_starts_a_new_server_at_the_same_address_and_one_where_none_runs	removed: a detail of the server's commands, no topic
+tests/journeys/test_server_slice.py::test_serve_run_serves_the_kanban_and_its_stream_and_stops_clean	removed: a detail of the server's commands, no topic
+tests/journeys/test_server_slice.py::test_the_owners_ports_are_refused_before_anything_runs	removed: a detail of the server's commands, no topic
+tests/journeys/test_skeleton.py::test_a_careful_small_task_is_not_green_and_the_merge_agent_does_not_merge_it	kept: topic 7, a careful small task is not green and the agent does not merge it
+tests/journeys/test_skeleton.py::test_a_cut_after_an_effect_is_due_again_and_does_nothing_twice	kept: topic 2, a cut after an effect does nothing twice
+tests/journeys/test_skeleton.py::test_a_cut_after_the_checks_ran_runs_them_again_and_lands	removed: the checks run again after a cut, no topic
+tests/journeys/test_skeleton.py::test_a_cut_after_the_intent_and_before_the_call_waits_for_the_owner	kept: topic 2, a cut between the intent and the call waits for him
+tests/journeys/test_skeleton.py::test_a_cut_after_the_pull_requests_edit_adopts_it_and_edits_it_no_more	removed: a request's edit adopted after a cut, no topic
+tests/journeys/test_skeleton.py::test_a_fast_track_task_lands_and_each_step_is_the_due_one	removed: the plain path of a fast task, no topic
+tests/journeys/test_skeleton.py::test_a_lost_reply_after_the_merge_is_reconciled_and_lands_with_one_call	kept: topic 2, a lost reply after the merge gives no second merge call
+tests/journeys/test_skeleton.py::test_a_lost_reply_before_the_call_keeps_the_intent_and_calls_no_more	kept: topic 2, a lost reply with the request open keeps the intent and calls no more
+tests/journeys/test_skeleton.py::test_a_protected_base_takes_no_merge_and_the_forge_gets_no_call	kept: topic 2, a protected base takes no merge
+tests/journeys/test_skeleton.py::test_a_step_lock_of_a_process_that_died_is_free_and_of_one_alive_is_held	removed: the step lock of a dead process, no topic
+tests/journeys/test_skeleton.py::test_a_workspace_with_the_state_of_lem_0_3_is_refused_before_any_act	kept: topic 5, a state of another Lem is refused before any act
+tests/journeys/test_skeleton.py::test_githubs_refusal_is_kept_in_its_words_and_waits_for_the_owner	kept: topic 2, GitHub's refusal of a merge waits for him
+tests/journeys/test_skeleton.py::test_the_installed_lem_opens_and_reads_a_scratch_task	kept: topic 12, the installed app opens and reads a task
+tests/journeys/test_skeleton.py::test_the_squash_takes_the_reports_subject_and_names_the_task	removed: the squash's subject, no topic
+tests/model/test_approval.py::test_a_changed_fact_holds_his_approval_where_the_digest_of_main_ended_it	kept: topic 7, a changed fact holds his approval
+tests/model/test_approval.py::test_a_changed_wording_of_any_reason_never_changes_whether_it_stands	removed: the wording of a reason and his approval, no topic
+tests/model/test_approval.py::test_a_new_reason_holds_it_and_its_going_lets_it_stand_again	kept: topic 7, a new reason holds his approval
+tests/model/test_approval.py::test_an_approval_with_no_keys_stands_as_on_main	removed: an approval of an older form with no keys, no topic
+tests/model/test_approval.py::test_his_approval_of_the_proposal_on_record_stands_for_it	removed: his approval stands for its proposal, no topic
+tests/model/test_approval.py::test_other_criteria_hold_it_with_the_same_reasons	kept: topic 7, other criteria hold his approval
+tests/model/test_approval.py::test_the_merge_duty_the_line_and_the_owners_wait_follow_the_rule	kept: topic 7, the merge duty follows the rule of his approval
+tests/model/test_approval.py::test_with_his_word_that_he_reviews_it_no_reader_gives_the_merge_to_the_agent	kept: topic 7, his word that he reviews it keeps the merge his
+tests/model/test_carry.py::test_a_careful_request_carries_no_read_over_a_resolved_conflict	kept: topic 7, a careful request carries no read over a resolution
+tests/model/test_carry.py::test_a_carried_read_is_the_real_verdict_on_the_tip_and_base_now	kept: topic 7, a carried read is a real verdict on the tip and base now
+tests/model/test_carry.py::test_a_must_fix_of_the_review_before_a_resolution_carries_no_read	kept: topic 7, a must-fix before a resolution carries no read
+tests/model/test_carry.py::test_a_must_fix_the_newest_review_left_outlives_any_carry	kept: topic 1, a must-fix outlives any carry
+tests/model/test_carry.py::test_a_read_with_no_real_verdict_never_carries	kept: topic 7, a read with no real verdict never carries
+tests/model/test_carry.py::test_a_review_covers_its_own_tip_or_the_tip_a_shown_rebase_made_of_it	kept: topic 1, a review covers only its tip or a shown rebase of it
+tests/model/test_carry.py::test_a_safe_read_covers_a_moved_base_only_while_its_tree_is_the_read_one	kept: topic 7, a safe read covers a moved base only for the tree it read
+tests/model/test_carry.py::test_a_standing_merge_never_stands_over_a_change_nobody_showed_carried	kept: topic 7, a standing merge never stands over a change nobody showed carried
+tests/model/test_carry.py::test_with_no_proposal_nothing_carries_and_two_silent_reads_of_a_resolution_go_on	removed: two silent reads of a resolution go on, no topic
+tests/model/test_clean.py::test_a_branch_goes_only_when_its_commits_are_landed_or_held_by_a_base	kept: topic 2, a branch goes only when a base holds its commits
+tests/model/test_clean.py::test_a_landed_task_with_no_merge_on_record_removes_nothing	kept: topic 2, a task with no merge on record removes nothing
+tests/model/test_clean.py::test_nothing_goes_from_a_protected_branch_or_a_worktree_with_changes	kept: topic 2, nothing goes from a protected branch or a worktree with changes
+tests/model/test_due.py::test_a_step_cut_off_after_its_effect_is_due_again_or_a_later_one_is	removed: the step due after a cut, no topic
+tests/model/test_due.py::test_a_task_not_ready_to_land_only_gets_a_step_for_the_review_stop	removed: the review stop's step of a task not ready, no topic
+tests/model/test_due.py::test_an_ended_task_goes_only_to_the_merge_bookkeeping_and_its_cleanup	kept: topic 5, an ended task gets no step but the bookkeeping and the cleanup
+tests/model/test_due.py::test_in_preparing_every_row_before_the_due_one_holds	kept: topic 1, no step is due before every row before it holds
+tests/model/test_due.py::test_the_due_step_is_total_the_same_each_time_and_of_the_known_set	removed: the due step is total, no topic
+tests/model/test_due.py::test_what_the_record_alone_decides_is_the_same_in_every_world	removed: what the record alone decides, no topic
+tests/model/test_green.py::test_a_change_the_owner_s_help_on_a_breaker_made_is_his_and_no_reason	removed: his help on a breaker gives no reason, no topic
+tests/model/test_green.py::test_a_changed_wording_of_any_reason_changes_no_key	removed: the wording of a reason and its key, no topic
+tests/model/test_green.py::test_a_criterion_changed_with_no_decision_behind_it_is_a_reason_in_its_own_words	kept: topic 1, a criterion changed with no decision behind it is not green
+tests/model/test_green.py::test_a_proposal_is_green_exactly_when_green_gives_no_reason	kept: topic 1, a proposal is green exactly when green gives no reason
+tests/model/test_green.py::test_each_cause_of_not_green_gives_its_reason	kept: topic 1, each cause of not green gives its reason
+tests/model/test_green.py::test_the_merge_reads_again_green_s_own_reasons_and_the_proposal_s_fast_lines	kept: topic 7, the merge reads green's reasons again
+tests/model/test_merge.py::test_a_merge_goes_only_onto_a_base_the_checks_or_a_safe_read_covered	kept: topic 7, a merge goes only onto a base the checks or a safe read covered
+tests/model/test_merge.py::test_a_merge_goes_only_through_the_open_request_at_the_proposed_tip_lem_pushed	kept: topic 2, a merge goes only through the request at the tip Lem pushed
+tests/model/test_merge.py::test_a_merge_goes_only_with_the_merger_s_authority_or_the_owner_s_word	kept: topic 7, a merge goes only with the merger's authority or his word
+tests/model/test_merge.py::test_a_push_is_due_only_for_a_tip_a_passed_run_of_the_checks_covers	kept: topic 7, a push is due only for a tip a passed run covers
+tests/model/test_merge.py::test_approval_of_changed_criteria_refuses_an_otherwise_valid_agent_merge	kept: topic 9, changed criteria refuse the agent's merge
+tests/model/test_merge.py::test_the_merge_agent_is_due_to_merge_only_with_its_own_authority	kept: topic 7, the merge agent merges only with its own authority
+tests/model/test_reads.py::test_a_reply_is_recorded_with_a_verdict_exactly_when_it_can_be	kept: topic 7, a merge agent's reply is a verdict only when it can be
+tests/model/test_reads.py::test_two_unusable_answers_for_one_tip_and_base_settle_it_and_no_third_read_is_due	removed: no third read after two unusable answers, no topic
+tests/model/test_reconcile.py::test_a_request_the_forge_took_or_ended_is_written_down_before_a_new_call	kept: topic 2, what the forge took is written down before a new call
+tests/model/test_reconcile.py::test_an_intent_is_replaced_only_by_what_the_forge_shows	kept: topic 2, an intent is replaced only by what the forge shows
+tests/model/test_reconcile.py::test_an_intent_on_record_is_reconciled_before_any_other_step	kept: topic 2, an intent on record is reconciled before any other step
+tests/model/test_start.py::test_a_marked_record_with_no_landing_gets_one	removed: a landing for a marked record, no topic
+tests/model/test_start.py::test_a_second_rebase_is_refused_only_for_the_tip_lem_s_own_unpublished_rebase_made	kept: topic 2, a second rebase only over Lem's own unpublished rebase
+tests/model/test_start.py::test_a_start_begins_the_next_round_of_an_open_task_and_goes_on_with_any_other	removed: the next round of an open task, no topic
+tests/model/test_start.py::test_an_ended_task_starts_no_round	kept: topic 5, an ended task starts no round
+tests/model/test_start.py::test_base_refuses_a_teammate_s_commit_and_a_rebase_in_progress	kept: topic 2, a rebase never takes a teammate's commit or one in progress
+tests/model/test_start.py::test_the_mark_of_a_rebase_is_undone_whole	removed: the undo of a rebase's mark, no topic
+tests/model/test_words.py::test_a_line_goes_into_the_pull_request_s_text_once	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_a_notes_entry_is_asked_of_jev_only_when_it_calls_itself_under_the_bar	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_a_task_is_on_the_fast_track_by_its_criteria_s_size_else_its_shape	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_an_item_s_names_never_repeat_and_start_with_its_title	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_jev_reads_each_item_called_not_worth_it_and_each_notes_line_called_under	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_jev_stops_a_proposal_only_for_a_finding_it_reads_over_the_bar_and_names_each	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_same_and_new_name_only_a_defect_that_waits_for_an_item	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_the_bar_has_a_condition_only_in_a_rule_6_that_says_one	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_the_careful_line_of_a_settings_edit_says_what_the_edit_did	removed: the words of the landing's texts, no topic
+tests/model/test_words.py::test_why_a_landed_branch_stays_names_one_cause	removed: the words of the landing's texts, no topic
+tests/release/test_version.py::test_the_marketplace_clones_the_release_tag_over_https	kept: topic 12, the plugin does not load
+tests/release/test_version.py::test_the_package_and_the_running_release_are_the_plugins_version	kept: topic 12, the plugin and the app say one version

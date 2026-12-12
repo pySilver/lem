@@ -3,13 +3,11 @@ form, and every value in force from the nearest file that holds it, with its `fr
 
 from typing import TYPE_CHECKING
 
-import msgspec
 import pytest
 
 from fakes.repo import RealRepo, run_git
 from lem.kernel.errors import Refusal
-from lem.settings import described, load
-from lem.settings.team import Team
+from lem.settings import load
 from unit.settings.given import given, slug
 
 if TYPE_CHECKING:
@@ -54,17 +52,6 @@ def test_with_no_file_every_value_is_lems_default(tmp_path: Path) -> None:
     assert found.settings.tracker is None
     assert found.settings.built == {}
     assert set(found.sources.values()) == {DEFAULT}
-
-
-def test_the_teams_file_holds_24_keys() -> None:
-    tables = [field.name for field in msgspec.structs.fields(Team)]
-    assert sum(len(described.keys_of(Team, table)) for table in tables) == 24
-
-
-def test_the_teams_file_holds_the_built_files_a_table_with_no_fixed_keys() -> None:
-    tables = [field.name for field in msgspec.structs.fields(Team)]
-    assert "built" in tables
-    assert described.keys_of(Team, "built") == ()
 
 
 @pytest.mark.parametrize(
@@ -126,15 +113,6 @@ def test_a_file_that_still_names_branch_careful_is_refused_as_any_unknown_key(
     )
 
 
-def test_a_file_that_is_not_utf8_is_refused_by_name(tmp_path: Path) -> None:
-    setup = given(tmp_path)
-    (setup.checkout / LOCAL).write_bytes(b"[naps]\non = false # \xff\n")
-    with pytest.raises(Refusal) as caught:
-        setup.loaded()
-    assert "is not UTF-8" in caught.value.why
-    assert LOCAL in caught.value.why
-
-
 @pytest.mark.parametrize(
     ("team", "fix"),
     [
@@ -169,34 +147,6 @@ def test_a_wrong_value_is_refused_with_what_its_key_takes(
     assert TEAM in found.why
 
 
-WRONG_BUILT = {
-    "absolute": "'/tmp/app.js' = 'make'",
-    "up": "'../app.js' = 'make'",
-    "up-inside": "'dist/../app.js' = 'make'",
-    "here": "'./app.js' = 'make'",
-    "folder": "'dist/' = 'make'",
-    "empty-part": "'dist//app.js' = 'make'",
-    "blank-command": "'dist/app.js' = ' '",
-    "list-command": "'dist/app.js' = ['make']",
-}
-
-
-@pytest.mark.parametrize("line", WRONG_BUILT.values(), ids=WRONG_BUILT.keys())
-def test_a_wrong_built_line_is_refused_with_what_the_table_takes(
-    tmp_path: Path, line: str
-) -> None:
-    found = refused(tmp_path, team=f"[built]\n{line}\n")
-    assert found.code == "settings"
-    assert found.fix.startswith("built.PATH: a file relative to the root")
-    assert TEAM in found.why
-
-
-def test_built_as_a_list_is_refused_with_what_the_table_takes(tmp_path: Path) -> None:
-    found = refused(tmp_path, team="built = ['dist/app.js']\n")
-    assert found.code == "settings"
-    assert found.fix.startswith("built.PATH")
-
-
 @pytest.mark.parametrize(
     ("team", "said"),
     [
@@ -218,13 +168,6 @@ def test_a_value_its_type_takes_and_a_rule_does_not_is_refused(
 ) -> None:
     found = refused(tmp_path, team=team)
     assert said in found.why
-
-
-def test_the_rulings_file_may_not_be_a_folder(tmp_path: Path) -> None:
-    setup = given(tmp_path, team="[paths]\nrulings = 'docs/rulings.md'\n")
-    (setup.checkout / "docs" / "rulings.md").mkdir(parents=True)
-    with pytest.raises(Refusal, match="no markdown file"):
-        setup.loaded()
 
 
 @pytest.mark.parametrize(
@@ -251,55 +194,6 @@ def test_a_seat_that_does_not_read_by_its_rule_is_refused(
     found = refused(tmp_path, team=f"[seats]\n{line}\n")
     assert said in found.why
     assert "agent/model:effort" in found.fix
-
-
-@pytest.mark.parametrize(
-    ("line", "fix"),
-    [
-        (
-            "experts = ['claude/a:b', 'codex/c:d', 'claude/e:f']",
-            "one or two whole seats",
-        ),
-        ("experts = []", "one or two whole seats"),
-        ("fallback = true", "or false"),
-        ("reviewer = { agent = 'codex' }", "a whole seat"),
-    ],
-    ids=slug,
-)
-def test_a_seat_of_another_form_is_refused_with_the_seat_form(
-    tmp_path: Path, line: str, fix: str
-) -> None:
-    found = refused(tmp_path, team=f"[seats]\n{line}\n")
-    assert fix in found.fix
-
-
-def test_the_merger_and_the_session_may_leave_out_a_part_and_the_fallback_may_be_off(
-    tmp_path: Path,
-) -> None:
-    team = "[seats]\nmerger = 'codex'\nsession = 'claude:high'\nfallback = false\n"
-    found = given(tmp_path, team=team).loaded()
-    assert found.settings.seats.merger == "codex"
-    assert found.settings.seats.fallback is False
-
-
-@pytest.mark.parametrize("place", ["local", "team", "home"])
-def test_a_brainstorm_seat_of_another_agent_is_refused_in_each_file(
-    tmp_path: Path, place: str
-) -> None:
-    files = {place: "[seats]\nbrainstorm = 'codex/gpt-6.2-astra:high'\n"}
-    found = refused(tmp_path, **files)
-    assert found.code == "settings"
-    assert "seats.brainstorm = 'codex/gpt-6.2-astra:high'" in found.why
-    assert "it must be claude: the brainstorm runs in Claude Code only" in found.why
-
-
-def test_a_wrong_seat_in_a_farther_file_is_refused_too(tmp_path: Path) -> None:
-    found = refused(
-        tmp_path,
-        team="[seats]\nreviewer = 'codex/gpt-6.2-sol:high'\n",
-        home="[seats]\nreviewer = 'codex'\n",
-    )
-    assert HOME in found.why
 
 
 def test_each_seat_comes_from_the_nearest_file_that_names_it(tmp_path: Path) -> None:
@@ -338,58 +232,6 @@ def test_the_local_files_days_win_lower_or_higher(
     assert found.sources["state.keep_days"] == LOCAL
 
 
-def test_the_local_file_may_say_no_to_the_naps_and_nothing_else(tmp_path: Path) -> None:
-    found = given(
-        tmp_path, team="[naps]\non = true\n", local="[naps]\non = false\n"
-    ).loaded()
-    assert found.settings.naps.on is False
-    assert found.sources["naps.on"] == LOCAL
-    with pytest.raises(Refusal, match=r"naps\.on"):
-        given(tmp_path / "yes", local="[naps]\non = true\n").loaded()
-
-
-def test_the_team_names_the_naps_jev_and_the_tracker(tmp_path: Path) -> None:
-    team = "[naps]\non = true\n[jev]\nfindings = false\n[tracker]\nkind = 'github'\n"
-    found = given(tmp_path, team=team).loaded()
-    assert found.settings.naps.on is True
-    assert found.settings.jev.findings is False
-    assert found.settings.tracker is not None
-    assert found.settings.tracker.kind == "github"
-    assert found.sources["jev.findings"] == TEAM
-    assert found.sources["tracker.kind"] == TEAM
-
-
-def test_the_team_names_the_starts_of_its_test_commands(tmp_path: Path) -> None:
-    assert given(tmp_path / "none").loaded().settings.checks.tests == ()
-    team = "[checks]\ntests = ['.venv/bin/python -I -B tests', 'npm test']\n"
-    found = given(tmp_path / "two", team=team).loaded()
-    assert found.settings.checks.tests == (".venv/bin/python -I -B tests", "npm test")
-    assert found.sources["checks.tests"] == TEAM
-
-
-BOARD_APP = "skills/lem/assets/vendor/board-app.js"
-BOARD_BUILD = (
-    "npm --prefix tools/board-kit ci &&\n"
-    "npm --prefix tools/board-kit run build -- --keep-icons\n"
-)
-
-
-def test_the_team_names_each_built_file_and_its_command(tmp_path: Path) -> None:
-    quotes = "'" * 3
-    team = (
-        f"[built]\n'{BOARD_APP}' = {quotes}\n{BOARD_BUILD}{quotes}\n"
-        "'dist/app.js.map' = 'npm run build'\n"
-    )
-    found = given(tmp_path, team=team).loaded()
-    assert found.settings.built == {
-        BOARD_APP: BOARD_BUILD,
-        "dist/app.js.map": "npm run build",
-    }
-    assert found.sources["built.dist/app.js.map"] == TEAM
-    team_built = load.team_of(given(tmp_path / "team", team=team).checkout).built
-    assert team_built == found.settings.built
-
-
 def test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team(
     tmp_path: Path,
 ) -> None:
@@ -406,46 +248,6 @@ def test_a_tasks_branch_that_adds_a_built_file_adds_none_to_the_team(
     run_git(repo.checkout, "worktree", "remove", "--force", str(worktree))
     run_git(repo.checkout, "checkout", "--quiet", "task")
     assert load.team_of(repo.checkout).built == {"dist/app.js": "npm run build"}
-
-
-@pytest.mark.parametrize(
-    ("machine", "said"),
-    [
-        ("[load]\nstart = -1\n", "load.start"),
-        ("[corrections]\ncollect = 'yes'\n", "corrections.collect"),
-        ("[serve]\nport = 70000\n", "serve.port"),
-        ("[peers]\nMac = 4537\n", "peers"),
-        ("[load]\nstrat = 3\n", "did you mean start?"),
-    ],
-    ids=slug,
-)
-def test_a_wrong_value_of_the_machines_file_is_refused_with_its_fix(
-    tmp_path: Path, machine: str, said: str
-) -> None:
-    found = refused(tmp_path, machine=machine)
-    assert said in f"{found.why} {found.fix}"
-    assert MACHINE in found.why
-
-
-def test_the_machines_values_hold_with_their_source(tmp_path: Path) -> None:
-    machine = (
-        "[load]\nstart = 0\nslots = 3\n[corrections]\ncollect = true\n"
-        "[peers]\nstudio = 4537\n"
-    )
-    found = given(tmp_path, machine=machine).loaded()
-    assert found.settings.load.start == 0
-    assert (found.settings.load.slots, found.sources["load.slots"]) == (3, MACHINE)
-    assert found.settings.corrections.collect is True
-    assert found.settings.peers == {"studio": 4537}
-    assert found.sources["corrections.collect"] == MACHINE
-    assert found.sources["peers.studio"] == MACHINE
-
-
-def test_outside_a_repository_only_the_home_files_are_read(tmp_path: Path) -> None:
-    setup = given(tmp_path, home="[ask]\nstyle = 'bold'\n")
-    found = load.settings_of(None, setup.environ)
-    assert found.settings.ask.style == "bold"
-    assert found.sources["ask.style"] == HOME
 
 
 def test_team_of_reads_the_teams_file_and_base_of_names_the_base(
@@ -537,17 +339,6 @@ def test_a_base_named_with_no_file_of_its_own_is_refused(tmp_path: Path) -> None
     assert "gone" in caught.value.why
 
 
-def test_a_wrong_line_on_the_base_says_where_its_fix_counts(tmp_path: Path) -> None:
-    main = b"[branch]\nbase = 'main'\nland = 'robot'\n"
-    repo = RealRepo.init(tmp_path / "repo", {".lem/settings.toml": main})
-    run_git(repo.checkout, "checkout", "--quiet", "-b", "topic")
-    (repo.checkout / TEAM).write_text("[branch]\nbase = 'main'\n")
-    environ = {"HOME": str(tmp_path), "XDG_CONFIG_HOME": str(tmp_path / "config")}
-    with pytest.raises(Refusal) as caught:
-        load.settings_of(repo.checkout, environ)
-    assert "a fix counts once it is committed on main" in caught.value.fix
-
-
 SEAT_LINES = (
     ("reviewer", "codex/r-{0}:high"),
     ("planner", "claude/p-{0}:high"),
@@ -577,16 +368,3 @@ def test_each_seat_from_each_of_the_four_places(
         place, name = PLACES[skipped]
         assert getattr(found.settings.seats, seat) == line.format(place)
         assert found.sources[f"seats.{seat}"] == name
-
-
-def test_a_branch_keeps_its_commits_and_its_owner_merges_when_the_file_says_so(
-    tmp_path: Path,
-) -> None:
-    found = given(
-        tmp_path, team="[branch]\nhistory = 'keep'\nland = 'owner'\n"
-    ).loaded()
-    assert (found.settings.branch.history, found.settings.branch.land) == (
-        "keep",
-        "owner",
-    )
-    assert found.sources["branch.history"] == TEAM

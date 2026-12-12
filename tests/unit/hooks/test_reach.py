@@ -7,9 +7,9 @@ Each refused call is Claude Code's deny with a reason the agent reads; each othe
 through. The cases of git's `rebase.updateRefs` are on real git
 (`tests/contract/test_update_refs.py`); a fault of the guard is `tests/hooks/test_reach_faults.py`.
 
-Criteria 1 to 4 of `docs/plans/2026-12-12-every-agent-held-to-owner-word.md` hold every agent
-the session starts to the owner's word, whatever its type, and no agent of the session's own,
-whatever its name: the mark of an agent the session started is the event's `agent_id`.
+Criteria 1, 2 and 4 of `docs/plans/2026-12-12-every-agent-held-to-owner-word.md` hold every
+agent the session starts to the owner's word, whatever its type: the mark of an agent the
+session started is the event's `agent_id`.
 """
 
 import json
@@ -270,20 +270,6 @@ def test_criterion_2_an_agent_lem_never_heard_of_is_refused_too(
         shown = answered(monkeypatch, made, bash(answer, cwd, PROJECTS_OWN))
         assert decision(shown) == "deny", (cwd, shown)
         assert reason(shown) == reach.OWNER, (cwd, shown)
-
-
-def test_criterion_3_the_sessions_own_agent_under_any_name_runs_his_word(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    made = session(tmp_path, monkeypatch)
-    merge = f'lem land merge {SLUG} --by owner --tip 4f2a91c --typed "Yes."'
-    # `claude --agent NAME`: the event has the name in `agent_type` and no `agent_id`.
-    for name in ("reviewer", "lem-builder"):
-        found = bash(merge, made.main, name, started=False)
-        shown = answered(monkeypatch, made, found)
-        assert decision(shown) != "deny", (name, shown)
-        # When the guard fails, its text match takes no agent of the session's own either.
-        assert not reach_owner.matched(json.dumps(found)), name
 
 
 def test_criterion_4_the_text_match_of_a_fault_takes_every_helper(

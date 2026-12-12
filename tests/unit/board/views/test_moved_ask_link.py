@@ -1,8 +1,7 @@
 """The board links the thread of a moved ask (criterion 4 of
 `docs/plans/2026-12-10-away-from-the-mac-moves-the-talk.md`, task 5): after the Inbox took the
 moved ask of a talk, the task's panel, its row of what waits and the board's address of its
-thread go to that thread, though the server's delivery entries hold no ask; while the moved ask
-has no receipt, its questions are still in the session, and nothing links."""
+thread go to that thread, though the server's delivery entries hold no ask."""
 
 import dataclasses
 from typing import TYPE_CHECKING
@@ -92,15 +91,3 @@ def test_criterion_4_the_panel_links_the_thread_of_the_moved_ask(
     assert row.inbox is not None
     assert row.inbox.href == link
     assert thread_why.linked(shown, asks.SLUG) == link
-
-
-def test_a_moved_ask_the_inbox_has_not_taken_links_nothing(
-    checkout: Path, fake: FakePlannotator
-) -> None:
-    frozen = moving.frozen(where(checkout), clock.now())
-    assert frozen is not None
-    assert frozen.receipt is None
-    shown = board_of(checkout)
-    rows = owed.of_task(shown, asks.SLUG)
-    assert inbox.inbox_of(shown, asks.SLUG, rows) is None
-    assert not fake.messages

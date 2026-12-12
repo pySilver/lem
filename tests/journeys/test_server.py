@@ -1,32 +1,23 @@
 """The board server as processes of their own, in the case's own home folder of Lem, on free
-ports that are never the owner's, with a stand-in for the `tailscale` CLI: the door opens and
-closes with its entry, a moved port and a door that changes replace the server, a command's look
-starts one, `lem board` gives a task's address and marks example tasks, and the list of
-workspaces changes by hand.
+ports that are never the owner's, with a stand-in for the `tailscale` CLI: a command's look
+starts one, and `lem board` gives a task's address and marks example tasks.
 
-Each case holds the servers it starts: the foreground one by its `Popen`, a detached one by the
-supervisor of `test_server_slice.py`, which signals a process only while its pid, start time and
-command line still match.
+Each case holds the servers it starts by the supervisor of `test_server_slice.py`, which signals
+a process only while its pid, start time and command line still match.
 """
 
 import json
-import signal
-import subprocess
 import time
-from pathlib import Path
 from typing import TYPE_CHECKING, Any, cast
 
-import httpx
 import pytest
 
-from fakes.command import LEM, lem
+from fakes.command import lem
 from fakes.records import record
 from journeys.test_server_slice import (
-    WAIT,
     Supervisor,
     facts_of,
     lem_home,
-    listening,
     refusal_code,
     serving,
     workspace_at,
@@ -37,6 +28,7 @@ from unit.board.service import tailscale_stand_in as stand_in
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Iterator
+    from pathlib import Path
 
     from fakes.command import Ran
 
@@ -78,107 +70,6 @@ def result(ran: Ran) -> dict[str, Any]:
     found = ran.result()
     assert isinstance(found, dict), ran
     return cast("dict[str, Any]", found)
-
-
-def test_the_door_lets_the_owner_in_publishes_its_entry_and_closes_with_it(
-    tmp_path: Path, env: dict[str, str], free_port: Callable[[], int]
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    port, door = free_port(), free_port()
-    machine(env, port, door)
-    command = [LEM, "--repo", str(repo), "serve", "run"]
-    with subprocess.Popen(
-        command, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True
-    ) as proc:
-        try:
-            facts = facts_of(port)
-            assert facts["door"] == door
-            assert facts["tailnet"] == f"https://{stand_in.NAME}:{door}/"
-            assert facts["host"] == stand_in.NAME.split(".")[0]
-            own = {
-                "Host": f"{stand_in.NAME}:{door}",
-                "Tailscale-User-Login": stand_in.LOGIN,
-            }
-            through = httpx.get(f"http://127.0.0.1:{door}/api/workspaces", headers=own)
-            assert through.status_code == 200
-            stranger = {**own, "Tailscale-User-Login": "peer@example.com"}
-            assert (
-                httpx.get(
-                    f"http://127.0.0.1:{door}/api/workspaces", headers=stranger
-                ).status_code
-                == 403
-            )
-            stop = httpx.post(f"http://127.0.0.1:{door}/api/server/stop", headers=own)
-            assert stop.status_code == 405
-            calls = stand_in.calls(Path(env["LEM_TAILSCALE"]))
-            assert f"serve --bg --https={door} http://127.0.0.1:{door}" in calls
-            proc.send_signal(signal.SIGTERM)
-            proc.communicate(timeout=WAIT)
-        finally:
-            if proc.poll() is None:
-                proc.terminate()
-                proc.wait(WAIT)
-    assert proc.returncode == 0
-    assert not listening(door)
-    closed = result(lem("serve", "door", "off", cwd=repo, env=env))
-    assert closed["door"] == "off"
-    assert closed["removed"] is True
-    assert "tailscale = false" in (lem_home(env) / "machine.toml").read_text()
-    assert f"serve --https={door} off" in stand_in.calls(Path(env["LEM_TAILSCALE"]))
-
-
-def test_a_moved_port_and_an_opened_door_replace_the_server_and_one_serves_the_machine(
-    tmp_path: Path,
-    env: dict[str, str],
-    supervisor: Supervisor,
-    free_port: Callable[[], int],
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    first, second, door = free_port(), free_port(), free_port()
-    supervisor.ports.extend((first, second))
-    machine(env, first)
-    started = result(lem("serve", "ensure", cwd=repo, env=serving(env)))
-    assert started["started"] is True
-    machine(env, second, door, opened=False)
-    moved = result(lem("serve", "ensure", cwd=repo, env=serving(env)))
-    assert moved["started"] is True
-    assert moved["pid"] != started["pid"]
-    assert not listening(first)
-    [one] = supervisor.running()
-    assert one.pid == moved["pid"]
-    opened = result(lem("serve", "door", "on", cwd=repo, env=serving(env)))
-    assert opened["door"] == "on"
-    assert opened["server"]["started"] is True
-    assert opened["server"]["pid"] != moved["pid"]
-    assert facts_of(second)["door"] is not None
-    assert [one.pid for one in supervisor.running()] == [opened["server"]["pid"]]
-
-
-def test_an_invalid_unrelated_setting_refuses_the_door_change_before_any_stop(
-    tmp_path: Path,
-    env: dict[str, str],
-    supervisor: Supervisor,
-    free_port: Callable[[], int],
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    port, door = free_port(), free_port()
-    supervisor.ports.append(port)
-    machine(env, port, door)
-    started = result(lem("serve", "ensure", cwd=repo, env=serving(env)))
-    settings = lem_home(env) / "machine.toml"
-    invalid = settings.read_text() + '\n[load]\nstart = "fast"\n'
-    settings.write_text(invalid)
-    cli = Path(env["LEM_TAILSCALE"])
-    before = stand_in.calls(cli)
-
-    refused = lem("serve", "door", "off", cwd=repo, env=serving(env))
-
-    assert refused.code == 1
-    assert "load.start" in refused.stdout
-    assert settings.read_text() == invalid
-    assert stand_in.calls(cli) == before
-    kept = facts_of(port)
-    assert (kept["pid"], kept["door"]) == (started["pid"], door)
 
 
 def test_a_command_starts_the_server_detached_when_none_lives_and_off_starts_none(
@@ -236,20 +127,3 @@ def test_lem_board_gives_a_tasks_address_and_marks_example_tasks_for_good(
     again = lem("board", "--no-open", cwd=demo, env=serving(env))
     assert (places.state_of(demo) / "demo").is_file()
     assert again.code == 1
-
-
-def test_the_list_of_workspaces_changes_by_hand_and_lists_its_counts(
-    tmp_path: Path, env: dict[str, str]
-) -> None:
-    repo = workspace_at(tmp_path / "repo")
-    tasks.create(places.state_of(repo), record("fix-the-login", status="building"))
-    added = result(lem("serve", "add", str(repo), cwd=tmp_path, env=env))
-    assert added["workspaces"] == [str(repo.resolve())]
-    [row] = cast(
-        "list[dict[str, Any]]", lem("serve", "list", cwd=tmp_path, env=env).result()
-    )
-    assert (row["name"], row["building"]) == ("repo", 1)
-    gone = result(lem("serve", "remove", str(repo), cwd=tmp_path, env=env))
-    assert gone["workspaces"] == []
-    refused = lem("serve", "remove", str(repo), cwd=tmp_path, env=env)
-    assert refusal_code(refused) == "not-listed"

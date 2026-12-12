@@ -90,14 +90,10 @@ def session(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Session:
     return made
 
 
-def bash(
-    command: str, cwd: Path, agent: str | None = None, *, started: bool = True
-) -> dict[str, Any]:
+def bash(command: str, cwd: Path, agent: str | None = None) -> dict[str, Any]:
     """The `PreToolUse` event of a Bash call in the folder `cwd`, by the subagent `agent`
-    (None for the session's own agent, whose event names none); with `started` False, by the
-    session's own agent run under the name `agent` (`claude --agent NAME`)."""
-    given: dict[str, object] = {"command": command, "description": "a call"}
-    return event("Bash", given, cwd, agent, started=started)
+    (None for the session's own agent, whose event names none)."""
+    return event("Bash", {"command": command, "description": "a call"}, cwd, agent)
 
 
 def edit(
@@ -118,18 +114,10 @@ def edit(
 
 
 def event(
-    tool: str,
-    given: dict[str, object],
-    cwd: Path,
-    agent: str | None,
-    *,
-    started: bool = True,
+    tool: str, given: dict[str, object], cwd: Path, agent: str | None
 ) -> dict[str, Any]:
     """One `PreToolUse` event, in the fields Claude Code gives a hook (its hooks reference,
-    read 2026-12-11), with `agent_id` and `agent_type` for a subagent's call. With `started`
-    False, `agent` is the name the session's own agent runs under: its event has the
-    `agent_type` and no `agent_id` (the hooks reference, read through Context7 on
-    2026-12-12)."""
+    read 2026-12-11), with `agent_id` and `agent_type` for a subagent's call."""
     found: dict[str, Any] = {
         "session_id": "5f0c1e9a-7b2d-4c3e-9a1f-0d2b3c4e5f60",
         "transcript_path": "/claude/projects/-repo/5f0c1e9a.jsonl",
@@ -141,9 +129,7 @@ def event(
         "tool_use_id": "toolu_01",
     }
     if agent is not None:
-        found["agent_type"] = agent
-        if started:
-            found["agent_id"] = "a1b2c3"
+        found.update(agent_id="a1b2c3", agent_type=agent)
     return found
 
 

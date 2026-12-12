@@ -2,15 +2,15 @@
 (`docs/plans/2026-12-07-review-rounds-stop-after-three.md`, task 3; criteria 4 and 5).
 
 The message opens with "Repair, Merge or Drop?" and its three choices, each with what happens
-next; then one line of why the task stopped, which names the round, the run's counts and each open
-must-fix of the newest round with its place in the code. No choice is recommended, and an
+next; then one line of why the task stopped, which names the round, and the run's counts. A round
+of the release before names its count of must-fix and its report. No choice is recommended, and an
 autonomous task gets the same question and no pick. The case is the task
 of PR 242: rounds with 11 and 9 must-fix, a start-over, and round 3 with 2, whose two must-fix are
 those of its review (`reviews/landing-2/review-1.md` of decision-pages-put-the-decision-first).
 """
 
 from datetime import timedelta
-from typing import TYPE_CHECKING, get_args
+from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
@@ -20,11 +20,11 @@ from fakes import records
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.addons.inbox import body, payload, prepare, source, stops
+from lem.addons.inbox import payload, prepare, source
 from lem.app.landing import review_answer
 from lem.app.sessions.here import Here
 from lem.model.owner import waiting
-from lem.model.owner.looks import Look, Row, Session
+from lem.model.owner.looks import Look, Session
 from lem.records.holds import Blocked
 from lem.records.landing.record import Landing
 from lem.records.landing.review import Counts, Finding, Reviewed
@@ -74,13 +74,6 @@ WHY = (
     "builder or review round runs before the owner answers."
 )
 COUNTS = "3 rounds in a row: 11, 9, 2"
-OPEN = (
-    "The open must-fix of round 3:\n\n"
-    "- `src/lem/model/landing/green.py:changed` — an open change ask does not stop a green "
-    "pull request\n"
-    "- `src/lem/app/asks/change_ask.py:stored_ask` — the change ask and the question after "
-    "his No resolve pictures from the wrong folder"
-)
 BOARD = f"[Open the task on the board]({LINK})"
 # The commit round 3 reviewed and the line of its diff, which a message the server prepares
 # with no diff in the task's folder names as missing.
@@ -145,13 +138,6 @@ def stopped(
     return replace(made, landing=Landing(archived=archived, reviews=reviews))
 
 
-def held(record: Record) -> Blocked:
-    """The stop's hold on the task."""
-    hold = record.task.hold
-    assert isinstance(hold, Blocked)
-    return hold
-
-
 def facts_of(record: Record) -> source.RowFacts:
     """The row of the task's stop, as the list of waits gives it, beside its live session."""
     look = Look(record=record, session=Session(live=True, since=MOMENT))
@@ -170,24 +156,6 @@ def sent(found: source.RowFacts) -> str:
     assert entry.payload is not None
     assert entry.payload.thread == SLUG
     return entry.payload.body
-
-
-def test_criterion_5_pr_242_puts_the_decision_first_then_why_the_counts_and_each_must_fix() -> (
-    None
-):
-    said = sent(facts_of(stopped()))
-    assert said == f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n{OPEN}\n\n{BOARD}"
-
-
-def test_criterion_5_each_choice_gives_back_the_answer_word_of_lem_land_answer() -> (
-    None
-):
-    from lem.records.landing.record import StopWord
-
-    asked = body.question(facts_of(stopped()))
-    choices = [line for line in asked.splitlines() if line.startswith("- [ ] ")]
-    labels = [line.removeprefix("- [ ] ").split(" — ")[0] for line in choices]
-    assert [label.lower() for label in labels] == list(get_args(StopWord.__value__))
 
 
 @pytest.mark.parametrize("with_report", [True, False])
@@ -228,55 +196,6 @@ def test_criterion_5_a_round_of_the_release_before_reports_its_count_and_file(
     assert said.startswith(f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n")
 
 
-def test_criterion_5_a_round_of_an_earlier_landing_names_the_file_in_its_archive(
-    tmp_path: Path,
-) -> None:
-    # A landing that wrote a brief and no answer also occupies an archive folder.
-    where = workspace(tmp_path)
-    git = ModelGit(checkout=where.checkout)
-    called = Here(where=where, ports=fake_ports(git, LocalForge(remote=git)))
-    folder = called.folder(SLUG)
-    earlier = folder / "reviews" / "landing-2"
-    earlier.mkdir(parents=True)
-    (earlier / "read-1-other.json").write_bytes(b"{}")
-    body = b'{"attempt":1,"must_fix":2}'
-    cite = review_answer.published(folder, body)
-    target = folder / "reviews" / "landing-3"
-    target.mkdir()
-    (target / "review-1.json").write_bytes(body)
-    (target / "review-1.md").write_text("The open must-fix.\n")
-    round_three = replace(attempt(1, 2, 3), review=cite)
-    archived = (attempt(1, 11, 1), attempt(2, 9, 2), round_three)
-    found = facts_of(stopped(archived=archived, reviews=()))
-    wait = source.wait_of(found)
-    assert wait is not None
-
-    entry = prepare.prepare(called, None, (found,), wait)
-
-    assert entry.payload is not None
-    assert (
-        "Find them in reviews/landing-3/review-1.md of the task's folder."
-        in entry.payload.body
-    )
-
-
-def test_criterion_5_a_hold_written_again_with_a_refusal_shows_its_words_under_why() -> (
-    None
-):
-    record = stopped()
-    hold = held(record)
-    refused = (
-        f"{hold.why}; the push of the items was refused: ! [rejected] (stale info)"
-    )
-    task = replace(record.task, hold=replace(hold, why=refused, since=at(5)))
-    said = sent(facts_of(replace(record, task=task)))
-    assert said.startswith(
-        f"{QUESTION}\n\n{WHY}\n\nThe review stopped the task at round 3,"
-    )
-    assert "the push of the items was refused: ! [rejected] (stale info)\n\n" in said
-    assert said.endswith(f"{COUNTS}\n\n{OPEN}\n\n{BOARD}")
-
-
 @pytest.mark.parametrize(
     "autonomous", [True, False], ids=["autonomous", "legacy-alone"]
 )
@@ -292,23 +211,3 @@ def test_criterion_4_no_choice_is_recommended_or_picked_without_the_owner(
     assert record.landing is not None
     assert record.landing.answers == ()
     assert record.task.asks == ()
-
-
-def test_criterion_4_the_stop_of_another_kind_of_block_keeps_the_words_of_a_block() -> (
-    None
-):
-    record = stopped()
-    task = replace(record.task, hold=replace(held(record), why="The export is blocked"))
-    found = facts_of(replace(record, task=task))
-    said = sent(found)
-    assert said.startswith(":::question-text\nWhat should the session of")
-    assert "Repair" not in said
-    assert stops.kind_of(found) == "blocked"
-
-
-def test_a_row_that_is_not_blocked_is_never_the_stop() -> None:
-    found = facts_of(stopped())
-    held = replace(
-        found, row=Row(kind="held", key=f"held:{SLUG}", task=SLUG, since=at(3))
-    )
-    assert stops.kind_of(held) == "held"

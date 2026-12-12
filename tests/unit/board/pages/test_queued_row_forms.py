@@ -12,7 +12,6 @@ from lem.addons.peers import rows
 from lem.board.pages import spaces
 from lem.records.workspace import Row
 
-MINI = "silvers-mac-mini"
 # A row of lem-scratch as Lem 0.4.27 on the Mac mini sends it: no queued count.
 OLD_JSON = (
     b'[{"name":"lem-scratch","path":"/Users/silver/lem-scratch","host":"silvers-mac-mini",'
@@ -84,9 +83,3 @@ def test_criterion_8_the_spaces_header_carries_the_queued_count_beside_the_old_k
     assert (read.waits, read.building, read.checks, read.running) == (16, 7, 0, 7)
     (back,) = rows.from_header(header)
     assert back.queued == 2
-
-
-def test_a_machine_that_does_not_answer_keeps_no_queued_count() -> None:
-    grayed = rows.gray(THIS, answered=THIS.answered, said="no answer in time")
-    assert grayed.queued is None
-    assert grayed.building is None

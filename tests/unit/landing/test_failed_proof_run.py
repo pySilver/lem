@@ -79,11 +79,6 @@ def test_a_failed_run_on_the_checked_tip_makes_the_checks_due_and_names_criterio
     assert failed == Due(step="checks", why=f"criterion 2: `sh tests/line.sh` {FAILS}")
 
 
-def test_a_failed_run_of_another_tip_leaves_the_checks_of_this_one() -> None:
-    other = with_run(PREPARED, run(ok=False, tip="a" * 40))
-    assert checks.holds(other, world()) == Held(why="the checks passed on this tip")
-
-
 def test_an_open_pull_request_gets_a_new_round_when_a_run_fails_on_its_tip() -> None:
     held = phases.due(with_run(OPENED, run(ok=True)), world())
     assert held.step != "start"

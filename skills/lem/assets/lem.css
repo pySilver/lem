@@ -22,7 +22,7 @@
    The parts: the header, one button (.btn), one card (.card), one tab bar (.tabs, .tab) and one
    chip (.chip), in two palettes of Lem's own, or in the colors of agterm's theme on a page agterm
    opens. The six actor colors only as small marks (a dot, a bar, a border, an icon), never as a
-   surface. tests/unit/board/pages/test_scale.py holds the scale. */
+   surface. */
 
 /* ---- tokens ---- */
 

@@ -154,7 +154,8 @@ the comment of `[checks]` in `.lem/settings.toml` say what each level runs, what
 and what a run counts. A landing runs the six fast levels, then the task's own case files of
 journeys and browser, those its diff changes or adds. It stops at the first failed level.
 Journeys and browser run whole in the full level each night on `main` and before a release.
-A level that reaches its 30-minute time limit fails. The test entry does not enforce that limit.
+A level that an agent runs through `lem fence` or `lem serial` fails when it reaches 30 minutes:
+the run stops it (`fence_run.limit_of`). The test entry and the landing's own checks set no limit.
 Each level's line ends with its time against its budget (`in 41 s, budget 60 s`, and `over its
 budget` past it), and the last line of a full run or a landing names each level over its budget:
 a warning that fails nothing. The budgets are `BUDGETS` in `tests/levels.py`, each level's time in

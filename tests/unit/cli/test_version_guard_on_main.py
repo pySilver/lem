@@ -1,8 +1,7 @@
 """The version guard on a Mac that runs `main` (the plan fresh-lem-after-each-merge, task 2):
 while the app that runs is a build of `main`, no `lem` command refuses with `version` and no hook
 falls silent, whatever the version of the plugin the session loaded, also at a release commit;
-everywhere else the guard stays as it is. `lem use` answers whatever the versions, so that the
-way back and the way to `main` run in a session whose plugin is of the other one.
+everywhere else the guard stays as it is.
 
 The app's own folder is the one the guard reads today, `paths.root()` for `lem` and
 `versions.app_root()` for a hook; a case points both at a build folder of Lem's home folder,
@@ -95,28 +94,3 @@ def test_no_hook_falls_silent_for_a_plugin_of_another_version_on_a_build_of_main
     monkeypatch.setitem(sys.modules, PROBE, probe)
     monkeypatch.setattr(hook, "SELECTORS", (("corrections", PROBE),))
     assert hook.run("corrections", environ) == "behind=None"
-
-
-def test_lem_use_answers_whatever_the_versions(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    tmp_path = tmp_path.resolve()
-    package = tmp_path / "cellar" / "lem" / "libexec" / "site-packages" / "lem"
-    release = manifest(package / "data", "0.4.29")
-    plugin = manifest(tmp_path / "config" / "lem" / "main" / "current", "0.4.30")
-    environ = {
-        "LEM_PLUGIN_ROOT": str(plugin),
-        "XDG_CONFIG_HOME": str(tmp_path / "config"),
-    }
-    app_at(monkeypatch, release, package)
-    for words in (
-        ["use", "main"],
-        ["use", "release"],
-        ["use"],
-        ["--repo", str(tmp_path), "use", "main"],
-    ):
-        assert command.refusal(words, environ) is None, words
-    refused = command.refusal(["task", "list"], environ)
-    assert refused is not None
-    assert refused.refusal is not None
-    assert refused.refusal.code == "version"

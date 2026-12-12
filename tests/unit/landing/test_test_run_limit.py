@@ -1,9 +1,8 @@
 """The time limit of a test run that an agent starts (the plan
-`2026-12-10-hung-test-run-frees-its-place`, criteria 1 to 5): past it, `lem fence` and `lem
-serial` stop the command and every process of its group, say so on standard error, exit with
-124 and free their place, so the run that waits in the line takes it and the board's read of the
-line finds no run that waits; a run under Lem's own checks, or inside a run that holds a place,
-has no limit of its own.
+`2026-12-10-hung-test-run-frees-its-place`, criteria 1, 3 and 4): past it, `lem fence` and `lem
+serial` stop the command and every process of its group, exit with 124 and free their place, so
+the next test run starts, and `lem serial` says so on standard error; a run under Lem's own
+checks has no limit of its own.
 
 The runs are real `lem` processes on the machine of `test_places.py` (`machines.py`), whose
 runner also sets the limit of each run from its environment (`LIMIT_KEY`, a few seconds for a
@@ -21,15 +20,12 @@ import psutil
 import pytest
 
 from lem.app.landing import (
-    checks_gate,
     checks_group,
     checks_lender,
     checks_output,
-    checks_queue,
-    checks_tellers,
 )
 from unit.landing import machines
-from unit.landing.machines import REACH, TEST, Machine
+from unit.landing.machines import REACH, Machine
 
 if TYPE_CHECKING:
     from collections.abc import Iterator
@@ -71,13 +67,6 @@ WORKER = (
     "os.rename(sys.argv[1] + '.tmp', sys.argv[1])\n"
     "while True:\n"
     "    time.sleep(1)\n"
-)
-# The words of criteria 2 and 3, with the limit of 30 minutes.
-FENCE_SAYS = (
-    "lem fence: the test ran past its time limit of 30 minutes, so Lem stopped it"
-)
-SERIAL_SAYS = (
-    "lem serial: the test ran past its time limit of 30 minutes, so Lem stopped it"
 )
 
 
@@ -130,14 +119,6 @@ def said(machine: Machine, key: str) -> tuple[int, list[str]]:
     return run.returncode, errors.decode().splitlines()
 
 
-def line_waits(machine: Machine) -> bool | None:
-    """The read of the board's queue duty: whether a run waits in the machine's line."""
-    home = machine.home
-    return checks_queue.waits(
-        home / checks_gate.LINE, home / checks_gate.LOCK, checks_queue.Patience()
-    )
-
-
 def test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place(
     machine: Machine,
 ) -> None:
@@ -171,56 +152,6 @@ def test_a_run_past_its_limit_stops_with_every_process_and_frees_its_place(
     assert machine.runs["three"].wait() == 0
 
 
-def test_a_fence_past_its_limit_stops_the_worker_of_a_serial_inside_it(
-    machine: Machine,
-) -> None:
-    # Criterion 1, with a `lem serial` nested in the fence: the serial holds its worker, which
-    # ignores a term, in a session of its own, so only a stop that waits for the fence's whole
-    # group lets the serial end that session before the kill.
-    worker = machine.repo.parent / "worker.py"
-    worker.write_text(WORKER)
-    pid = machine.repo / "one.worker"
-    clock = machine.repo / "clock"
-    serial = machine.lem(
-        "serial", "--", sys.executable, "-I", "-B", str(worker), str(pid)
-    )
-    machine.start("one", *machine.lem("fence", "--", *serial), extra=short(clock))
-    machine.reached(pid.exists, "the nested serial's worker")
-    clock.touch()
-    code, _ = said(machine, "one")
-    assert code == checks_group.LIMITED
-    assert gone(int(pid.read_text()))
-    assert machine.held() == 0
-
-
-def test_a_fence_past_its_limit_says_so_and_exits_with_124(machine: Machine) -> None:
-    # Criterion 2.
-    assert checks_group.limit_line("lem fence", checks_group.LIMIT) == FENCE_SAYS
-    mark = str(machine.repo / "one")
-    machine.start(
-        "one", *machine.lem("fence", "--", "sh", "-c", TEST, mark), extra=short()
-    )
-    code, lines = said(machine, "one")
-    assert code == checks_group.LIMITED
-    assert lines[-1] == checks_group.limit_line("lem fence", SHORT)
-    assert lines[-1].endswith("time limit of 2 seconds, so Lem stopped it")
-    assert machine.held() == 0
-
-
-def test_a_serial_past_its_limit_says_so_with_its_name_and_exits_with_124(
-    machine: Machine,
-) -> None:
-    # Criterion 3: a `lem serial` that the agent starts alone.
-    assert checks_group.limit_line("lem serial", checks_group.LIMIT) == SERIAL_SAYS
-    mark = str(machine.repo / "one")
-    words = machine.lem("serial", "--", "sh", "-c", TEST, mark)
-    machine.start("one", *words, extra=short())
-    code, lines = said(machine, "one")
-    assert code == checks_group.LIMITED
-    assert lines[-1] == checks_group.limit_line("lem serial", SHORT)
-    assert machine.held() == 0
-
-
 def test_a_landings_serial_step_runs_past_the_limit_with_no_places(
     machine: Machine, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -241,63 +172,3 @@ def test_a_landings_serial_step_runs_past_the_limit_with_no_places(
     agent_code, agent_lines = said(machine, "agent")
     assert agent_code == checks_group.LIMITED
     assert agent_lines[-1] == checks_group.limit_line("lem serial", SHORT)
-
-
-def test_a_fence_inside_a_held_place_runs_past_the_limit(machine: Machine) -> None:
-    # Criterion 4, inside a run that holds a place: this process holds a landing's place, so a
-    # `lem fence` it starts takes no place and no limit of its own; a fence it started before it
-    # held the place has the limit.
-    (machine.home / "machine.toml").write_text("[load]\nstart = 100000\nslots = 1\n")
-    mark = machine.repo / "agent"
-    agents = f'touch "{mark}.started"; {PAST}'
-    machine.start("agent", *machine.lem("fence", "--", agents), extra=short())
-    machine.reached(lambda: machine.started("agent"), "the agent's fence's start")
-    gate = checks_gate.Gate(
-        slug="gift-note", repo=machine.repo, teller=checks_tellers.Spoken()
-    )
-    try:
-        gate.passed()
-        assert gate.place is not None
-        machine.start("inner", *machine.lem("fence", "--", PAST), extra=short())
-        inner_code, inner_lines = said(machine, "inner")
-    finally:
-        gate.freed()
-    assert inner_code == 7
-    assert not [line for line in inner_lines if "time limit" in line], inner_lines
-    agent_code, agent_lines = said(machine, "agent")
-    assert agent_code == checks_group.LIMITED
-    assert agent_lines[-1] == checks_group.limit_line("lem fence", SHORT)
-
-
-def test_a_queued_task_waits_behind_hung_runs_no_longer_than_their_limit(
-    machine: Machine,
-) -> None:
-    # Criterion 5: two hung runs of task A hold both places; a run of task B waits in the line,
-    # so the board's read finds a run that waits; at A's limit both stop, B takes a place and
-    # leaves the line.
-    clock = machine.repo / "clock"
-    for key in ("a1", "a2"):
-        mark = str(machine.repo / key)
-        words = machine.lem("fence", "--", "sh", "-c", TEST, mark)
-        machine.start("task-a", *words, key=key, extra=short(clock))
-    machine.reached(
-        lambda: machine.started("a1") and machine.started("a2"), "A's two starts"
-    )
-    assert machine.held() == 2
-    b_mark = str(machine.repo / "b")
-    machine.start(
-        "task-b", *machine.lem("fence", "--", "sh", "-c", TEST, b_mark), key="b"
-    )
-    machine.reached(lambda: "wait" in machine.looks("task-b"), "B's wait in the line")
-    assert line_waits(machine) is True
-    clock.touch()
-    codes = [said(machine, key)[0] for key in ("a1", "a2")]
-    assert codes == [checks_group.LIMITED] * 2
-    machine.reached(lambda: machine.started("b"), "B's start")
-    assert line_waits(machine) is False
-    acts = [(line.act, line.task) for line in machine.log()]
-    frees = [at for at, act in enumerate(acts) if act == ("free", "task-a")]
-    assert len(frees) == 2
-    assert acts.index(("take", "task-b")) > frees[0]
-    machine.stop("b")
-    assert machine.runs["b"].wait() == 0

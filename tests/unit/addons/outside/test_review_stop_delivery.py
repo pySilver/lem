@@ -1,4 +1,5 @@
-"""The review stop keeps its Inbox question and reply across the task's sessions."""
+"""The review stop after an update: an open task shows the way to restore it, and the block note
+the release before saved becomes its Inbox question."""
 
 import json
 from dataclasses import dataclass, field
@@ -15,7 +16,7 @@ from fakes.git import ModelGit
 from fakes.inbox import answering
 from fakes.mac import FakeMac
 from fakes.ports import fake_ports
-from lem.addons.inbox import prepare, replies, snapshot, source, store
+from lem.addons.inbox import replies, snapshot, source, store
 from lem.addons.inbox import workspace as inbox_workspace
 from lem.addons.inbox.away_read import Away
 from lem.addons.inbox.messages import Door
@@ -29,12 +30,7 @@ from lem.model.owner.looks import Look, MergeBasis, Session, Stop
 from lem.ports.mac import Presence
 from lem.records.record import Record as TaskRecord
 from unit.addons.outside.test_review_stop_message import (
-    CHANGE,
-    COUNTS,
-    OPEN,
-    QUESTION,
     SLUG,
-    WHY,
     at,
     attempt,
     stopped,
@@ -75,29 +71,6 @@ def observed(platform: str) -> Look:
     )
     guard = Stop(at=at(4)) if platform == "guard-stopped" else None
     return Look(record=stopped(), session=session, stop=guard)
-
-
-@pytest.mark.parametrize(
-    "platform", ["never-opened", "gone", "guard-stopped", "opening", "deaf"]
-)
-def test_a_review_stop_asks_in_the_inbox_without_a_live_session_id(
-    platform: str, tmp_path: Path
-) -> None:
-    called = here_of(tmp_path)
-    seen = Looked(looks=(observed(platform),), forge=forge.Look())
-
-    (found,) = source.facts(seen, {}, at(10), called.folder)
-    assert found.row.kind == "blocked"
-    wait = source.wait_of(found)
-    assert wait is not None
-    assert wait.session is None
-    assert wait.asks
-    entry = prepare.prepare(called, BOARD, (found,), wait)
-    assert entry.payload is not None
-    assert entry.payload.body == (
-        f"{QUESTION}\n\n{WHY}\n\n{COUNTS}\n\n{OPEN}\n\n{CHANGE}\n\n"
-        f"[Open the task on the board]({BOARD}/tasks/{SLUG})"
-    )
 
 
 @pytest.mark.parametrize("must_fix", [2, 0], ids=["stop", "merge"])
@@ -203,71 +176,6 @@ def deliver(
         httpx.MockTransport(answering(inbox.handle)),
         away=Away(mac=FakeMac(said=IN_USE), now=at(10)),
     )
-
-
-@pytest.mark.parametrize("original", [None, "first"])
-def test_the_original_question_carries_an_answer_after_a_new_session_arrives(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, original: str | None
-) -> None:
-    monkeypatch.setattr(snapshot.door, "status", lambda: DOOR)
-    called = here_of(tmp_path)
-    inbox = Served()
-    gone = observed("gone")
-    live = observed("live")
-    initial = deliver(called, inbox, live if original else gone, original, monkeypatch)
-    assert initial.problem is None
-    assert len(inbox.sent) == 1
-    assert str(inbox.sent[0]["body"]).startswith(QUESTION)
-    assert inbox.sent[0].get("agent_session") == original
-
-    deliver(called, inbox, gone, None, monkeypatch)
-    # The first look of the new session still sees no reply. The old question must stay open.
-    deliver(called, inbox, live, "next", monkeypatch)
-    assert len(inbox.sent) == 1
-    assert inbox.woke == []
-
-    inbox.answered = True
-    heard = deliver(called, inbox, live, "next", monkeypatch)
-    deliver(called, inbox, live, "next", monkeypatch)
-    assert inbox.woke == [SLUG]
-    assert len(inbox.sent) == 1
-    assert heard.entries[0].woke == (REPLY_ID,)
-    assert heard.entries[0].sent == initial.entries[0].sent
-
-    record = replace(gone.record, task=replace(gone.record.task, hold=None))
-    done = replace(gone, record=record, session=None)
-    deliver(called, inbox, done, None, monkeypatch)
-    assert len(inbox.sent) == 2
-    assert inbox.sent[1]["supersedes"] == [QUESTION_ID]
-
-
-def test_a_stop_that_ends_after_a_lost_receipt_withdraws_its_question(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
-) -> None:
-    monkeypatch.setattr(snapshot.door, "status", lambda: DOOR)
-    called = here_of(tmp_path)
-    inbox = Served(lost_receipt=True)
-    gone = observed("gone")
-    pending = deliver(called, inbox, gone, None, monkeypatch)
-    (entry,) = pending.entries
-    assert entry.payload is not None
-    assert entry.sent is None
-    assert pending.problem is not None and "ReadTimeout" in pending.problem
-    assert str(inbox.sent[0]["body"]).startswith(QUESTION)
-
-    record = replace(gone.record, task=replace(gone.record.task, hold=None))
-    done = replace(gone, record=record, session=None)
-    monkeypatch.setattr(snapshot.door, "status", Door)
-    closed = deliver(called, inbox, done, None, monkeypatch)
-    assert closed.entries == (entry,)
-
-    monkeypatch.setattr(snapshot.door, "status", lambda: DOOR)
-    retired = deliver(called, inbox, done, None, monkeypatch)
-    assert retired.entries == ()
-    assert retired.problem is None
-    sent, retry, withdraw = inbox.sent
-    assert retry == sent
-    assert withdraw["supersedes"] == [QUESTION_ID]
 
 
 def test_a_saved_block_note_from_the_release_before_becomes_the_review_question(

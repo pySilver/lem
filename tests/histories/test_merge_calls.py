@@ -1,8 +1,7 @@
-"""The merge agent's answers and the merge call, told against the model (`landing.md` E, "Two
-unusable answers", "No answer", "Stop or lost reply around the merge call", "Forge took the call,
-not merged yet", "GitHub refuses", "Stale tap"): two answers that cannot be recorded settle the
-read, with no third; an intent on record is replaced by the merge, the queue or GitHub's
-refusal, and stays, with the owner asked, while only an open request is visible."""
+"""The merge call, told against the model (`landing.md` E, "Stop or lost reply around the merge
+call", "Forge took the call, not merged yet", "GitHub refuses", "Stale tap"): an intent on record
+is replaced by the merge, the queue or GitHub's refusal, and stays, with the owner asked, while
+only an open request is visible."""
 
 from msgspec.structs import replace
 
@@ -20,39 +19,6 @@ BY_MERGER = Asked(by="merger", via="server", subject=TITLE)
 def merge_calls(story: Story) -> list[str]:
     """The merge calls that went to the forge."""
     return [call for call in story.calls if call.startswith("merge ")]
-
-
-def test_two_unusable_answers_call_the_owner_and_no_third_read_is_due() -> None:
-    story = opened(read=False)
-    assert story.due().step == "merge-review"
-    story.merge_review(None)
-    first = story.landing.reads[-1]
-    assert (first.attempts, first.why, first.no_answer) == (
-        1,
-        "it ended with no answer",
-        True,
-    )
-    assert story.due().step == "merge-review"
-    story.merge_review("Looks fine to me.\nVerdict: merge.")
-    second = story.landing.reads[-1]
-    assert second.attempts == 2
-    assert second.why == (
-        "the merge agent twice gave no verdict on its first line; its last answer puts "
-        "another line above its verdict, `Verdict: merge.`"
-    )
-    found = story.due()
-    assert (found.step, found.by) == ("merge", "owner")
-    assert found.why == f"the owner merges it: {merge.CALLS}"
-
-
-def test_two_unusable_answers_on_a_moved_base_are_another_round() -> None:
-    story = opened(read=False)
-    story.base_moved()
-    story.merge_review("Verdict: merge.")
-    story.merge_review(None)
-    last = story.landing.reads[-1]
-    assert (last.base_call, last.attempts) == ("another round", 2)
-    assert story.due().step == "start"
 
 
 def test_a_merge_the_forge_took_and_holds_in_its_queue_is_followed_to_its_merge() -> (

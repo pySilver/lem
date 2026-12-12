@@ -4,8 +4,7 @@ write of the round that stops the task keeps every reason the pull request is no
 his answer "merge with the findings filed" keeps the key of each and the number of his "who
 merges the task" decisions, and the grant at the proposal takes the listed reasons beside the
 must-fix, so that an autonomous task merges on his one answer, a reason that came after it asks
-him again, and his own later word that he reviews the task holds the merge, also in the second
-of Lem's own mark."""
+him again, and his own later word that he reviews the task holds the merge."""
 
 from typing import TYPE_CHECKING
 
@@ -14,25 +13,18 @@ from msgspec.structs import replace
 from fakes.git import ModelGit
 from lem.app.tasks import where as places_of_tasks
 from lem.model.landing import (
-    careful,
     merge_approval,
     merge_approval_keys,
     propose,
-    propose_careful,
-    review_stop,
     stop_grant,
     stop_list,
 )
-from lem.model.landing import stop_answer as answer_rule
-from lem.model.landing.propose_facts import Facts, Settings
-from lem.model.task import merge_mark
 from lem.records.landing.record import Landing
 from lem.store import tasks
 from unit.landing.notes_in_order import (
     DECIDED,
     LATER,
     MUST_FIX,
-    NO_EDITS,
     ORDER,
     UNAPPROVED,
     alone,
@@ -52,7 +44,7 @@ from unit.landing.test_stop_merge import (
     ports_of,
     stopped,
 )
-from unit.landing.worlds import BRANCH, world
+from unit.landing.worlds import BRANCH
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -79,38 +71,6 @@ def test_criterion_1_the_write_of_the_round_that_stops_keeps_every_reason_with_i
         ("decision", "3"),
     ]
     assert [one.text for one in listed.reasons] == [MUST_FIX, UNAPPROVED, DECIDED]
-
-
-def test_a_later_write_of_the_round_s_hold_keeps_the_first_list() -> None:
-    record = stopped_alone()
-    first = (record.landing or Landing()).stop_lists
-    later = replace(
-        record, task=replace(record.task, hold=None, decisions=(ORDER, LATER))
-    )
-    held = review_stop.blocked(later, at(20))
-    assert held.task.hold is not None
-    assert (held.landing or Landing()).stop_lists == first
-    again = answer_rule.held_again(held, "the push was refused", at(21))
-    assert (again.landing or Landing()).stop_lists == first
-    assert (
-        stop_list.kept(later, world(now=at(22)), NO_EDITS).landing or Landing()
-    ).stop_lists == first
-
-
-def test_decision_7_the_list_gives_the_fast_reason_of_a_settings_edit_the_proposal_s_key() -> (
-    None
-):
-    facts = Facts(
-        changed=(careful.SETTINGS_FILE,),
-        settings=Settings(before="[flow]\n", after='[flow]\ntopics = ["money"]\n'),
-    )
-    record = stopped(TIP)
-    now = world(tip=TIP)
-    listed = stop_list.made(record, now, propose_careful.edited(facts))
-    made = propose.made(record, now, propose_careful.why(record, facts))
-    fast = [one.key for one in listed if one.key.kind == "fast"]
-    assert fast
-    assert fast == [key for key in made.reason_keys or () if key.kind == "fast"]
 
 
 # ---- criterion 1: one answer merges an autonomous task ----
@@ -178,19 +138,6 @@ def test_an_answer_with_no_list_approves_the_must_fix_only() -> None:
 
 
 # ---- his own word holds the merge ----
-
-
-def test_his_word_logged_in_the_second_of_lem_s_mark_holds_his_approval() -> None:
-    record = merge_mark.autonomous(stopped_alone(), ANSWERED)
-    record = answered(record, ANSWERED)
-    now = after_items()
-    proposal = merge_read(opened(record, now), "merge")
-    assert merge_approval.stands(proposal, now).standing is not None
-
-    heard = his_word(proposal, ANSWERED)
-    assert heard.task.owner_review == record.task.owner_review == ANSWERED
-    assert merge_approval_keys.heard(heard) == merge_approval_keys.REVIEWS
-    assert merge_approval.stands(heard, now).standing is None
 
 
 def test_with_the_owner_his_answer_merges_and_his_later_word_holds_it() -> None:
