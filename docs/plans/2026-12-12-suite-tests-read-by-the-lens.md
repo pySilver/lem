@@ -146,17 +146,24 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
    `tests/fixtures/**`, a test of `887ac9dae` put back by criterion 7, `breaks.md`, `measures.md`.
    - A helper that the suite added and that no kept test imports goes; a module that a test of
      `before.tsv` imports, or that `tests/__main__.py` or `tests/levels.py` imports, stays.
-   - The breaks: one for each part of a topic that a kept suite test guards (topic 1 has four
-     parts: a failed check, a must-fix, a changed criterion, a lowered bar), and one for the
-     two-release rule; each a change of one place under `src/` (or of the plugin's file for topic
-     12) that harms that part, the kept suite tests of that topic run on it, the test that failed
-     and the last line of its run written down, and the change reverted. Criterion 6's case is one
-     of them.
-   - A part that a suite test guarded before the read and that no kept test fails on: the same
-     break runs on the suite's tests at `887ac9dae` in a probe of that commit (`lem probe add`),
-     clean first and then with the break. Only a test that passes clean and fails with the break
-     counts; it comes back, its line becomes `kept`, and the break runs again on the branch. No
-     such test: `breaks.md` names the part as not guarded, with that run as its proof.
+   - The parts to break come from the read before it, not from the kept set (the plan talk,
+     question 5): each part of a topic in the lens task's
+     `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching/breaks.md`, in its two tables and
+     its list of parts not guarded (topic 1 has four parts: a failed check, a must-fix, a changed
+     criterion, a lowered bar), each part that a line of this task's record names, kept or
+     `removed: the same break as TEST`, and the two-release rule. So a part whose last suite case
+     went, and a part the lens found not guarded that a suite case may now guard (a write over
+     another that came first, `src/lem/store/tasks.py::update`), each get a break.
+   - The breaks: one for each of those parts, each a change of one place under `src/` (or of the
+     plugin's file for topic 12) that harms that part, the kept suite tests of that topic run on
+     it, the test that failed and the last line of its run written down, and the change reverted.
+     Criterion 6's case is one of them.
+   - A part that no kept test fails on: the same break runs on the suite's tests at `887ac9dae` in
+     a probe of that commit (`lem probe add`), clean first and then with the break. Only a test
+     that passes clean and fails with the break counts; it comes back, its line becomes `kept`,
+     and the break runs again on the branch. No such test: `breaks.md` names the part as not
+     guarded, with that run as its proof; a part the suite never guarded is so listed as
+     unprotected (criterion 7).
    - Last, each level's folder collects with no error (`--collect-only` through `lem fence --`),
      journeys and browser too, `check_record.py` passes, and the branch half of `measures.md` is
      written by the method of task 1.
