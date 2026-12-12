@@ -57,6 +57,10 @@ it the command runs again.
   as below. A `criteria` refusal whose why says that a git of the run failed is no builder's: the
   run put the hold of the owner's step on the task, and its fix names his step and his go on
   ("A hold for the owner" of `stages/land.md`);
+- a refusal `base-broke`, from `lem land polish SLUG --done` or from the checks: the repair builder
+  below, with the named tests, their criteria and the base commit as its paths; then
+  `lem land next SLUG` names the step again. The count of two builders and `--repair-limit` below
+  hold for it as for a failed check, also when it came from `--done`;
 - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change, "stop
   the checks") says what comes next;
 - a refusal `contract-moved`: the criteria changed while the checks ran, and nothing needs a
