@@ -12,9 +12,11 @@ program, a pane's overlay, shown or hidden), since `overlay hide` hides every ov
 and would hide one of the owner's, and agterm itself opens a session's overlay beside a hidden
 pane's; and when another Mac presents the session, where the overlay would open. The open's
 answer decides the outcome: an exit other than 0 started nothing (`OpenRefused`, agterm's words);
-no answer in `TIMEOUT`, or an answer Lem cannot read, may have started it (`OpenUnanswered`). A
-hide that failed is `Opened` with agterm's words in `shown`, unless the tree shows no overlay in
-sight: a program that ended at once leaves none, and agterm then says `no overlay`.
+no answer in `TIMEOUT`, or an answer Lem cannot read, may have started it (`OpenUnanswered`).
+Both are hidden at once: the session showed no overlay before the open, so the hide reaches only
+the program's. A hide that failed puts agterm's words in the outcome's `shown`, unless the tree
+shows no overlay in sight: a program that ended at once, or an open that started nothing, leaves
+none, and agterm then says `no overlay`.
 """
 
 import shlex
@@ -91,9 +93,9 @@ class AgtermPrograms(AgtermPages):
         if node.presenters is not None and node.presenters.presenter:
             return OpenRefused(why=ELSEWHERE)
         opened = self.open_program(node.id, program, cwd)
-        if not isinstance(opened, Opened):
+        if isinstance(opened, OpenRefused):
             return opened
-        return self.hidden(node.id)
+        return msgspec.structs.replace(opened, shown=self.hidden(node.id))
 
     def open_program(self, target: str, program: tuple[str, ...], cwd: str) -> Open:
         """The open of `program` in the overlay of the session `target`, with no focus taken."""
@@ -114,14 +116,14 @@ class AgtermPrograms(AgtermPages):
             return OpenUnanswered(why=f"overlay open gave no answer in {TIMEOUT} s")
         return opened_by(ran)
 
-    def hidden(self, target: str) -> Opened:
+    def hidden(self, target: str) -> str | None:
         """Hide the overlay of the session `target`; agterm's words when it may stay in
-        sight."""
+        sight, else None."""
         try:
             said(self.environ, SESSION, OVERLAY, "hide", TARGET, target)
         except Unanswered as unanswered:
-            return Opened(shown=self.shown(target, unanswered.said))
-        return Opened()
+            return self.shown(target, unanswered.said)
+        return None
 
     def shown(self, target: str, told: str) -> str | None:
         """agterm's words `told` on a hide that failed, None when the tree shows the overlay

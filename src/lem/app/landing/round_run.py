@@ -130,8 +130,7 @@ def overlay(
 ) -> Ended:
     """The overlay's way: the runner's claim, the environment sent, and the round's end."""
     run_file = run_of(called.output, attempt.name)
-    shown = opened.shown if isinstance(opened, Opened) else None
-    way = Way(ran="overlay", shown=shown)
+    way = Way(ran="overlay", shown=opened.shown)
     if not round_wait.started(run_file):
         told = "" if isinstance(opened, Opened) else f": {opened.why}"
         return concluded(called, End(failed=f"{NOT_STARTED}{told}"), way)
