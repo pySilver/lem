@@ -126,3 +126,7 @@ What changed in the plan, by task: task 1 took the chart lookup (3), the page ru
 
 - The look of an explainer a session makes (the criteria's story, its charts): the first real task after the merge shows it; no test reads a page's prose.
 - That the owner asks for an explainer when he wants one: his word (2026-12-11) is the source.
+
+## The bar
+
+- tests/unit/asks/test_explainer_asks.py::test_criterion_1_a_page_with_no_explainer_is_stopped_and_nothing_stays: criterion 1 makes it false, since the interview's page with no explainer now goes to the owner (`test_criterion_1_a_question_page_with_no_explainer_goes_to_the_owner`); its rule that an approval's page with no explainer is stopped and leaves nothing moved to `test_the_criteria_page_with_no_explainer_is_stopped_and_nothing_stays`, which checks the refusal's code and no longer the words of its `why`.
