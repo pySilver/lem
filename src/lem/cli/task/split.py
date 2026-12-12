@@ -3,7 +3,9 @@
     lem task split NAME --file CRITERIA
 
 The file is the feature's approved criteria, word for word, with a `### SLUG: WORDS` heading for
-each part and `### The whole feature`. `feature/NAME` is cut from origin's base and pushed, and
+each part, and `### The whole feature` when a criterion needs the parts joined. Over criteria the
+owner approved with no headings, the file gives them, and from the first run on the feature's
+record holds them. `feature/NAME` is cut from origin's base and pushed, and
 each part is a task of its own that waits for the part before it, unless its heading ends in
 `(independent)`; NAME waits for all of them (`app/tasks/split.py`). A split run again makes only
 what is missing.
@@ -38,8 +40,8 @@ COMMAND = click.Command(
             ["--file", "path"],
             required=True,
             help=(
-                "the feature's criteria the owner approved, with a heading for each part "
-                "and one for the whole feature"
+                "the feature's criteria the owner approved, word for word, with a heading "
+                "for each part"
             ),
         ),
     ],

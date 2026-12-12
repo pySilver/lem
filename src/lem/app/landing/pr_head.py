@@ -1,7 +1,10 @@
 """The head of the pull request's text, on either track, in the order the owner reads it
 (`main:land.head_lines`): for a task that ran without him from its start (`way.from_start`: the key
 `--auto` or a night opened it), the line `autonomous.LINE` first; green, or not green with each
-reason, the owner's choice to merge with the must-fix filed first; the document of each pick by
+reason, the owner's choice to merge with the must-fix filed first; for a part of a feature, the
+feature's branch it merges into, its place and the other parts with their status, and for a plan
+of more than seven tasks with no parts, why it stays one pull request (`pr_feature.py`;
+`docs/plans/2026-12-09-lem-proposes-the-split.md`, task 2); the document of each pick by
 time, folded (`pr_events.py`); for a task that went alone in
 its middle on Lem 0.4.26, the time it first ran without him; why it is careful, which makes no one
 merge it by itself; that the owner reviews it before the merge (`Task.owner_review`), because it
@@ -13,7 +16,7 @@ now or came after his approval (`model/landing/runs_said.py`)."""
 
 from typing import TYPE_CHECKING
 
-from lem.app.landing import pr_events, pr_rebuilt, pr_sync
+from lem.app.landing import pr_events, pr_feature, pr_rebuilt, pr_sync
 from lem.app.landing.pr_inputs import Block, block
 from lem.model.landing import autonomous, green, runs_said, stop_merged
 from lem.model.landing.green_words import reason
@@ -50,6 +53,14 @@ def started(record: Record) -> tuple[Block, ...]:
     """The first block of a task that ran without the owner from its start, the key `--auto`'s
     or a night's (`way.from_start`), else none."""
     return block(None, (autonomous.LINE,) if way.from_start(record.task) else ())
+
+
+def placed(record: Record, facts: Facts) -> tuple[Block, ...]:
+    """The lines under the verdict that place the task among a feature's parts: a part's
+    feature and its other parts, read at the proposal (`Facts.part`), or why a plan of more
+    than seven tasks stays one pull request (`pr_feature.not_split`)."""
+    said = pr_feature.not_split(record.task, has_parts=bool(facts.parts))
+    return block(None, tuple(filter(None, (facts.part, said))))
 
 
 def alone(record: Record) -> tuple[str, ...]:
@@ -108,7 +119,12 @@ def blocks(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...
     synced = pr_sync.summary(record, proposal.proposed)
     account = (pr_sync.sentence(synced),) if synced else ()
     opening = started(record)
-    head = (*opening, verdict(proposal), *pr_events.blocks(facts))
+    head = (
+        *opening,
+        verdict(proposal),
+        *placed(record, facts),
+        *pr_events.blocks(facts),
+    )
     return (
         *head,
         *without,

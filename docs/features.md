@@ -5,18 +5,27 @@ is a task with its own checks, review and small pull request into that branch. T
 nothing until the end, when one pull request brings the whole feature as one squashed commit. No
 release flag hides a part.
 
-Lem never splits a task by itself. When a plan needs more than seven tasks, the report tells you
-to ask the rest separately, for example as a feature.
+Lem proposes the parts when your request is large. You do not have to ask for them.
 
 ## Start a feature
 
-Type `/lem new as a feature:` and your request, or say "in parts" in the request.
+Type your request as for any task. Lem reads its size from the code. A request is large when it has
+two or more outcomes, and each outcome is one pull request that a reviewer reads in one sitting.
+Lem then writes the criteria in one group for each part: in the interview, or by the lead for a
+complete request such as a ticket. To ask for parts yourself, type `/lem new as a feature:` and your
+request, or say "in parts".
 
-1. The interview is the same as for any task.
-2. The criteria page shows one group for each part, in the order of the build, and a last group for
-   the whole feature.
-3. Your yes approves the criteria and the parts. The answer "One pull request" makes one task with
-   no parts.
+1. The criteria page starts with the proposal, for example "This is large: three parts, each its
+   own pull request into one branch."
+2. The page shows one group for each part, in the order of the build. A last group, "The whole
+   feature", holds the criteria that only the joined parts meet, when there are such criteria.
+3. Your yes approves the criteria and the parts. Lem starts the parts, and you type no command.
+4. To keep the work as one pull request, write the note "One pull request" with your yes. Lem
+   makes one task with no parts, and no lead splits it later. The pull request shows your
+   decision.
+
+When you ask Lem to stop after the plan, you read one plan of the whole feature. Your Build then
+starts the parts.
 
 ```markdown
 ### save-endpoint: the server saves an item and returns it
@@ -39,8 +48,17 @@ Each part waits for the part before it. A part with `(independent)` starts at on
 1. Lem cuts `feature/<name>` from the base and pushes it.
 2. Lem opens one task for each part, with the criteria of its group and no second yes.
 3. Each part goes to a pull request into `feature/<name>`. The merge agent merges it, or calls you.
+   In an autonomous feature, you merge each part.
 4. After each merge to the base, Lem merges the base into `feature/<name>` and runs the checks.
    This is a merge commit, never a rebase.
+
+A feature of three parts has four merges: one for each part into `feature/<name>`, and one of
+`feature/<name>` into the base. Only you merge `feature/<name>` into the base.
+
+When a plan needs more than seven tasks after your yes, the lead splits the task into parts. It
+asks you nothing and changes no word of your criteria. The pull request of the feature lists the
+split and its reason. When two parts cannot hold your criteria, for example one criterion that
+needs eleven tasks, the task stays one pull request, and its first lines tell why.
 
 To add a part, type `/lem new part of <name>:` and what the part does. It is a new task with its
 own criteria for your yes.

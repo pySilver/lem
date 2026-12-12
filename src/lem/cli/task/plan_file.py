@@ -3,7 +3,8 @@
     lem task plan-file SLUG [--date DAY]
 
 The name comes from `[paths] plan_file` of the team's file (`YYYY-MM-DD-<slug>.md` unless it
-says otherwise), in `[paths] plans`; `found` is the plan the task has now.
+says otherwise), in `[paths] plans`, with `<slug>--end` for the end of a feature in parts;
+`found` is the plan the task has now.
 """
 
 import click

@@ -27,7 +27,7 @@ from lem.model.asks import (
     reading,
 )
 from lem.model.criteria import digest, inbox_fences
-from lem.model.criteria.read import sheet_of
+from lem.model.criteria.read import Sheet, sheet_of
 from lem.model.criteria.unblocked import unblocked
 from lem.records.asks import Kind
 from lem.records.base import Frozen
@@ -56,11 +56,11 @@ def drafted(
     the session's cards `cards` after them."""
     text = texts.text_of(raw, here.sheet)
     inbox_fences.checked(text, str(here.sheet))
-    kind = criteria_text.kind_of(sheet_of(text, COPY).size)
-    marks = criteria_pairs.marks_of(record.task, text)
-    shown = criteria_marks.marked(text, marks)
+    sheet = sheet_of(text, COPY)
+    kind = criteria_text.kind_of(sheet.size)
+    shown = criteria_marks.marked(text, criteria_pairs.marks_of(record.task, text))
     markdown = criteria_page.text_of(
-        here.slug, shown, page_of(here, record, kind, cards)
+        here.slug, shown, page_of(here, record, kind, (cards, sheet))
     )
     checked(here, markdown)
     return Drafted(
@@ -72,13 +72,19 @@ def drafted(
 
 
 def page_of(
-    here: Here, record: Record, kind: Kind, cards: criteria_cards.Cards | None
+    here: Here,
+    record: Record,
+    kind: Kind,
+    given: tuple[criteria_cards.Cards | None, Sheet],
 ) -> criteria_page.Page | None:
-    """The parts beside the criteria of a page; for a line, which takes no card and no fold
-    (criterion 11 of the plan), only the line of `criteria_above.why_of` inside its question,
-    or None for a request of his own: refused when the session gave cards for one."""
+    """The parts beside the criteria of a page, from the session's cards and the sheet of the
+    criteria `given`; for a line, which takes no card and no fold (criterion 11 of the plan),
+    only the line of `criteria_above.why_of` inside its question, or None for a request of his
+    own: refused when the session gave cards for one."""
+    cards, sheet = given
     if kind == "page":
-        return criteria_folds.page_of(here, record.task, cards, mode.not_his(record))
+        not_his = mode.not_his(record)
+        return criteria_folds.page_of(here, record.task, cards, not_his, sheet.criteria)
     if cards is not None:
         raise Refusal(
             criteria_cards.CODE,

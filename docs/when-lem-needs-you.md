@@ -207,11 +207,18 @@ comes their [explainer page](#the-explainer-page). Then come the criteria, with 
 explainer page under their title, and the decision first:
 
 1. The question, with Yes and No, and how Lem reads a note. After your No, your note is there too.
-   When the request is not yours, a line tells why, also on the fast track.
-2. One line about the read of the [test readers](#the-words-of-the-pages).
+   When the request is not yours, a line tells why, also on the fast track. When the criteria
+   come in groups, the question starts with the proposal of the
+   [parts](features.md#start-a-feature).
+2. One line about the read of the [test readers](#the-words-of-the-pages). Under it, one line of
+   the code check: "Code check: Reachable as written", or each obstacle that stops a criterion,
+   with its place in the code. When no code check read this text, the line tells why.
 3. The full text of `criteria.md`. A changed criterion shows "(changed)" and its text before.
-4. One card for each flagged criterion and for each obstacle of the code check.
-5. Closed folds: your directions, what the test readers said, and what the code check found.
+4. "Left out / taken as given": what the task leaves out, and each decision that Lem made without a
+   question, each with its reason. When there is nothing, the page has no list.
+5. One card for each flagged criterion and for each obstacle that stops a criterion.
+6. Closed folds: your directions, what the test readers said, and what the code check found. The
+   last fold has each obstacle, also one that stops no criterion.
 
 <img src="assets/screens/criteria-page.png" alt="The criteria page: the question, five criteria, two cards and three closed folds" width="430" height="1757">
 

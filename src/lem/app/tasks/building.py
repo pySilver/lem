@@ -19,7 +19,6 @@ if TYPE_CHECKING:
     from lem.store.places import Workspace
 
 PLANNED = "planned"
-BUILD = "the owner's build of the plan"
 
 
 class Waiting(Frozen, frozen=True, kw_only=True):
@@ -100,7 +99,7 @@ def started(workspace: Workspace, slug: str) -> Built:
     tasks.update(
         workspace.state,
         slug,
-        lambda one: build_word.built(one, line=BUILD, now=now),
+        lambda one: build_word.built(one, line=build_word.LINE, now=now),
         record.revision,
     )
     plan = record.task.plan

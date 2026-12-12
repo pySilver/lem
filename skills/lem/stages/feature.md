@@ -1,9 +1,10 @@
 # A feature in parts
 
 Read when a stage names this file: an ask that says "as a feature" or "in parts", an ask `part of
-NAME: ...`, a task that `lem task show SLUG` gives `parts` or `part_of` (its `session.md` has the
-line `feature:`), the wake `lem: NAME sync`, and the landing of a feature or of a part. No other
-task reads it. A feature carries no key of its own: `parts` is the tasks its `after` names whose
+NAME: ...`, criteria that an interview or a lead writes in groups for parts, a lead's plan that
+needs more than seven tasks, a task that `lem task show SLUG` gives `parts` or `part_of` (its
+`session.md` has the line `feature:`), the wake `lem: NAME sync`, and the landing of a feature or
+of a part. No other task reads it. A feature carries no key of its own: `parts` is the tasks its `after` names whose
 `part_of` names it.
 
 A feature is one task, NAME, whose work goes in parts. Its branch is `feature/NAME`, cut from the
@@ -15,24 +16,32 @@ commit, which the owner approves. To throw it away before the end, he drops NAME
 branch; after the end, he reverts one commit. That is his direction of 2026-11-25
 (`docs/rulings/rulings.md`, "The review, the pull request and the merge").
 
-Lem never proposes parts. A task the owner did not ask as a feature stays one task, however large:
-a plan of more than seven tasks is two asks (`stages/plan.md`, step 1), its report says so, and he
-may then ask the rest as a feature. A feature has no fast track: `lem task split` refuses criteria
-of `Size: small`.
+Lem proposes the parts; the owner does not have to ask for them. His direction of 2026-12-07:
+"its NOT MY JOB how to handle the development. It's for Lem to properly split". An ask is large
+when it holds two or more outcomes, each one pull request a reviewer reads in one sitting (a
+guess, not a measurement). Its criteria then come in a group for each part, and the page of his
+criteria opens with Lem's proposal, which Lem writes from the headings: "This is large: three
+parts, each its own pull request into one branch". His yes runs the parts as a feature, with no
+command of his; his note "One pull request" keeps one task. The headings come from the
+interview's read of the size (`stages/interview.md`, step 4), from the lead that writes the
+criteria of a complete request (`stages/plan.md`, step 1), or from his words "as a feature" or
+"in parts". A plan that needs more than seven tasks after his yes becomes parts that its lead
+makes ("The lead's split"). A feature has no fast track: `lem task split` refuses criteria of
+`Size: small`.
 
 ## The ask
 
-`/lem new as a feature: <ask>`, or an ask that says "in parts". "Open the task" of `stages/new.md`
-as for any ask. A ticket goes with the feature, never with a part: `lem task open` refuses
+`/lem new as a feature: <ask>`, an ask that says "in parts", or any ask that the interview reads
+as large. "Open the task" of `stages/new.md` as for any ask. A ticket goes with the feature, never with a part: `lem task open` refuses
 `--ticket` with `--part-of`. The feature takes the standard track with an interview, from a ticket too: the
 read of step 8 of "The request" with `--track full --then interview --wait interview`, then
 `stages/interview.md`, with the steps below in their places.
 
 ## The criteria in groups
 
-At step 4 of the interview, write the criteria in one group for each part, in the order the parts
-are built, and one group for what only the whole feature meets. The numbers run on across the
-groups:
+At step 4 of the interview, or as the lead of a complete request writes them, write the criteria
+in one group for each part, in the order the parts are built, and one group for what only the
+whole feature meets, when a criterion does. The numbers run on across the groups:
 
 ```
 ## Acceptance criteria
@@ -60,7 +69,8 @@ Size: full, because the server and both apps save an item, in three parts.
   free: no task has it. The words are the part's ask.
 - Each part waits for the part before it. A heading that ends in `(independent)` waits for none
   and starts at once.
-- `### The whole feature` holds at least one criterion. The tester of the end writes its tests ("The end").
+- `### The whole feature` holds what only the joined parts meet, and is left out when each
+  criterion belongs to a part. The tester of the end writes its tests ("The end").
 - A part is one pull request a reviewer reads in one sitting (a guess, not a measurement). A part
   that holds two outcomes is two parts.
 
@@ -72,11 +82,16 @@ his note "One pull request" builds them as one. His yes approves the criteria an
 together:
 
 - **His yes**, on the page or typed here (in his Inbox when the criteria went there): step 7, and then "The split", in the place of
-  `stages/start.md`.
+  `stages/start.md`. A task whose record holds `plan_only` (his "plan only") is the one
+  exception: `stages/start.md` as for any task, and its lead writes one plan of the whole that
+  names the parts, which his Build splits (`stages/plan.md`, step 3).
 - **"One pull request"**, his note with his Approve or Yes: his yes to the criteria and his no to
-  the parts, a direction that changes no criterion. His yes is recorded as step 7 says; split
-  nothing, and go on to `stages/start.md` as for any task. The headings stay, and change nothing
-  for a task with no parts.
+  the parts, a direction that changes no criterion. Write it into `directions.md` in his words,
+  and log it as his, `lem decisions log NAME --by owner --what "the split" --chose "one pull
+  request" --why "HIS NOTE"`: the pull request says that he kept the work whole, and no lead
+  splits the task after it, however many tasks its plan needs. His yes is recorded as step 7
+  says; split nothing, and go on to `stages/start.md` as for any task. The headings stay, and
+  change nothing for a task with no parts.
 - **His No whose note asks for one pull request** changes no criterion: record his No, then `lem
   criteria change NAME --unchanged`, then the criteria's ask again, where his yes with that note
   is "One pull request".
@@ -89,10 +104,15 @@ lem task split NAME --file TASK_DIR/criteria.md
 
 The file is the text he approved, word for word, with its headings. The command cuts
 `feature/NAME` from origin's base, pushes it, makes the feature's worktree and one task for each
-part, with the part's criteria, the personas' read and his approval copied. NAME is then `queued`
-after every part, with its lead next. A refusal names its fix: do it, and run the split again. A
-split that was cut off makes only what is missing when it runs again. A `said` in the result is
-the line of an origin that did not answer: say it.
+part, with the part's criteria, the personas' read and his approval copied, and the feature's
+`directions.md`, `scout.md` and `investigation.md` when it has them. It keeps the file as NAME's
+`criteria.md`. NAME is then `queued` after every part, with its lead next. A refusal names its
+fix: do it, and run the split again. A worktree of NAME on another branch (a lead's or an
+investigation's `TYPE/NAME`) is refused with the git commands that put it on `feature/NAME`, cut
+from origin's base, and, for a plan on record, that take the plan's commits there: run them, and
+the split again. While `plan_only` stands, the split refuses `his build first: lem task build
+NAME, then the split`. A split that was cut off makes only what is missing when it runs again. A
+`said` in the result is the line of an origin that did not answer: say it.
 
 1. Write `branch:` and `worktree:` of NAME's `brief.md` again, with `branch` and `worktree` of the
    result: the lead of the end works there.
@@ -102,6 +122,29 @@ the line of an origin that did not answer: say it.
 4. Say in one line the parts, which start now and which wait. Then write `handoff.md`, and close
    this session as step 7 of "The request" says: `lem session close NAME --why handoff --when-unselected` with
    `run-in-background`.
+
+## The lead's split
+
+A lead whose plan needs more than seven tasks after his yes splits the task itself, with no new
+question to him, when the split can run: two or more parts can hold his approved criteria, the
+task is no part, and his "One pull request" is not on record (`lem decisions list NAME`,
+`directions.md`). When it cannot, the plan stays whole (`stages/plan.md`, step 2). It splits
+before any commit of a plan; a task that stops at its plan (`plan_only`) splits at his Build of
+its plan of the whole, and not before (`stages/plan.md`, step 3).
+
+1. Write the split's file, `TASK_DIR/criteria-split.md`: his approval (`lem criteria approved
+   NAME`), each criterion's number, sentence and case word for word, with a heading of "The
+   criteria in groups" over each group. The split refuses a file that changes a word, and names
+   that criterion: write the groups again with his exact words.
+2. Log the split with its reason, which the feature's pull request lists: `lem decisions log
+   NAME --by lead --what "the split" --chose "two parts: PART-A, PART-B" --why "WHY"`, the why
+   with the count of tasks ("the plan needs eleven tasks; criteria 1 to 4 and 5 to 9 are two
+   outcomes").
+3. Remove the plan file you began, when you committed none: each part's lead writes its own.
+   Then `lem task split NAME --file TASK_DIR/criteria-split.md`, and its fix when it refuses
+   your worktree's branch. End your span, `lem task span NAME lead end`.
+4. "The split", from its step 1. Its line says too that you split the task, and why, in a few
+   words.
 
 ## A part's session
 
@@ -115,6 +158,10 @@ feature's (`lem criteria approved PART`). It runs no read, no interview and no p
    origin: tell the owner its `why` in one line, and stop.
 3. Say one line: the part, its branch, and that its pull request goes into `feature/NAME`.
 4. You are its lead (`stages/start.md`, step 4, the standard track from a complete request).
+   After a fix's split, the investigator's failing test stays on NAME's old branch `TYPE/NAME`,
+   out of `feature/NAME`, where it would make each part's checks red. The part whose criteria
+   the test proves cherry-picks its commit, which its copy of `investigation.md` names, as its
+   first commit; the other parts leave it.
 
 From there the part is a task as any other: its build, its landing into `feature/NAME`, and its
 merge by the merge agent or by the owner as step 7 of `stages/land.md` says. After its merge, the
@@ -179,8 +226,16 @@ answered. Behind a dropped part NAME waits for his word, as step 7 of "The reque
 NAME's session decides that part as the same step says: its read again keeps the parts, and the
 dropped part holds NAME no more.
 
-- The plan's criteria are his approval, with the headings and the numbers it has. Under a part's
-  criterion goes the test line of that part's plan, which `feature/NAME` holds.
+- The plan's criteria are his approval with the headings and the numbers of `criteria.md` in
+  NAME's task directory, the file the split took: after a lead's split his approval has no
+  headings. Under a part's criterion goes the test line of that part's plan, which
+  `feature/NAME` holds.
+- A fix's failing test that no single part's criteria prove (a flow that only the joined parts
+  pass) is the end's: cherry-pick it from `TYPE/NAME` onto `feature/NAME` as the end's first
+  commit.
+- The end's plan is its own, at the path `lem task plan-file NAME` gives (`NAME--end` in its
+  name), and `lem task planned NAME` records it. A plan of the whole that `feature/NAME` holds
+  after a split at his Build is the parts' map: build none of its tasks again.
 - One task, "tests first": the tester's run 1 writes the tests of the whole-feature criteria, and
   then one builder builds what they show is missing, code only (`stages/build.md`). `feature/NAME`
   holds every part already, so the tester's brief says that a test may pass on the branch: each

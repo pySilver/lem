@@ -1,8 +1,9 @@
 """A criteria section read up to one line: its first line is its Size line, then the numbered
 criteria, each with what is under it (`criteria.parse` on `main`).
 
-The criteria of a feature go under `### ` headings, one for each of its parts and one for the
-whole feature (`headings.py`); each criterion keeps its part's heading.
+The criteria of a feature go under `### ` headings, one for each of its parts and, when a
+criterion needs the parts joined, one for the whole feature (`headings.py`); each criterion keeps
+its part's heading.
 """
 
 import re

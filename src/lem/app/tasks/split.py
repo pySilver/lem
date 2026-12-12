@@ -3,20 +3,26 @@ approved (`docs/plans/2026-11-27-a-feature-in-parts.md`, step 36b).
 
 The file must be the feature's newest approval word for word, read by the personas or with the
 read skipped (`model/task/part_criteria.py`); its headings give the parts
-(`model/task/parts.py`). Once no other task holds a part's slug, `feature/NAME` is cut from
-origin's base in the feature's worktree and pushed (`split_branch.py`). Under the workspace's
-claim lock, the checks run again on the records as they are then, and the feature is written
-`queued` after every part first, then each part's record: a run cut off between them leaves the
-feature waiting for a task with no record, which holds it `queued` (`model/task/behind.py`), and
-the split run again makes only the parts that are missing. The parts that are `shaping` start
-now, each in a session of its own; the others wait for the part before them.
+(`model/task/parts.py`), also over an approval with none, the lead's split of a flat approval
+(`docs/plans/2026-12-09-lem-proposes-the-split.md`). A feature is split before its build, or
+at the owner's build of a plan of the whole (`model/task/split_when.py`). Once no other task
+holds a part's slug, `feature/NAME` is cut from origin's base in the feature's worktree, with
+that plan on it, and pushed (`split_branch.py`). Under the workspace's claim lock, the checks
+run again on the records as they are then, and the feature is written `queued` after every
+part first, with the headings on its own criteria, then each part's record: a run cut off
+between them leaves the feature waiting for a task with no record, which holds it `queued`
+(`model/task/behind.py`), and the split run again makes only the parts that are missing. Last,
+the owner's directions, the scout's report and the investigation of the feature go into each
+part's folder that lacks them (`split_files.py`), also on a run again, and the split's file
+stays in the feature's folder as its `criteria.md`. The parts that are `shaping` start now,
+each in a session of its own; the others wait for the part before them.
 """
 
 from functools import partial
 from typing import TYPE_CHECKING
 
 from lem.app.criteria import texts
-from lem.app.tasks import release, split_branch, split_shown
+from lem.app.tasks import release, split_branch, split_files, split_shown
 from lem.kernel import clock, locks
 from lem.model.task import part_carry, part_criteria, part_record, parts, split_records
 from lem.records.base import Frozen
@@ -45,12 +51,13 @@ class Split(Frozen, frozen=True, kw_only=True):
 
 
 def feature_written(
-    where: places.Workspace, record: Record, slugs: tuple[str, ...], now: Moment
+    where: places.Workspace, record: Record, found: tuple[parts.Part, ...], now: Moment
 ) -> Record:
-    """The feature queued after the parts `slugs`, unless a split before queued it so."""
-    if split_records.done(record.task, slugs):
+    """The feature queued after the parts `found`, with their headings on its criteria,
+    unless a split before queued it so."""
+    if split_records.done(record.task, tuple(part.slug for part in found)):
         return record
-    change = partial(split_records.queued, slugs=slugs, now=now)
+    change = partial(split_records.queued, found=found, now=now)
     return tasks.update(where.state, record.task.slug, change, record.revision)
 
 
@@ -79,10 +86,10 @@ def written(
         record = tasks.read(where.state, slug)
         found = split_records.planned(record, sheet, tasks.every(where.state))
         left = split_records.missing(tasks.every(where.state), found, record.task)
-        slugs = tuple(part.slug for part in found)
         now = clock.now()
-        record = feature_written(where, record, slugs, now)
+        record = feature_written(where, record, found, now)
         parts_written(where, record, sheet, left, now)
+        split_files.copied(where, slug, found)
     return found, frozenset(part.slug for part in left)
 
 
@@ -101,6 +108,7 @@ def split(folder: Path, slug: str, path: Path) -> Split:
     checked(where, slug, sheet)
     branch = split_branch.branched(where, slug)
     made = split_shown.shown(where, *written(where, slug, sheet))
+    split_files.stays(where, slug, path)
     return Split(
         feature=slug,
         branch=branch.branch,

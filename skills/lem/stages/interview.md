@@ -270,8 +270,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    where every later agent reads it (`load` in `lem criteria approved SLUG`). Keep the file as
    `criteria.md` in the task directory (over the fast track's one criterion, when the task came
    from there; its approval keeps that text), and for each criterion the facts of the report that
-   shaped it, which step 6 tells him. When his ask says "as
-   a feature" or "in parts", the criteria go in a group for each part as `stages/feature.md` says.
+   shaped it, which step 6 tells him. Read the size from the scout's facts, by the bar of
+   `stages/feature.md`: when the ask holds two or more outcomes, each one pull request a reviewer
+   reads in one sitting, or his ask says "as a feature" or "in parts", the criteria go in a group
+   for each part as that file says. He need not ask for it: the groups are Lem's proposal, and
+   his criteria page opens with it. Your read that the ask is large is a decision of the shape
+   that Lem took without a question (step 6, "Left out / taken as given").
 5. **Show them in the conversation, and start the personas' read in the same moment**, after
    the grilling's start: `lem criteria grill SLUG start` (the grilling, below) is the first
    command once `criteria.md` is written, before the read's start and before a skip, so that its
@@ -375,19 +379,36 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
      criteria's ask, which Lem writes itself; its page takes your explainer first (`--kind
      criteria`). While the task runs with him it is one page over
      this session, and nothing goes to his Inbox until he is away from the Mac. Lem writes it
-     decision first: the question, Yes or No; the read's line in plain words, or the skip's
-     line; `criteria.md` whole, his changes marked in place; your cards; then closed folds of
-     the directions, `criteria-read.md` and the grilling. Your part is the cards file, `--cards
-     FILE`, which the ask needs for each criterion the read flagged or split and each obstacle
-     of a grilling of this text:
-     - `### Criterion N: DOUBT`: the case, the doubt in one line, two rewrites with what each
-       costs, coded `3a` and `3b`, how to take one (No, with its code in his note), and
-       `Lem's read:` with your pick. Take a persona's rewrite that keeps the rule first, `lem
-       criteria rewrite SLUG --number N --was TEXT --now TEXT --by PERSONA`; reword nothing
-       else: what changes it is his;
-     - `### Obstacle K: PLACE`, K from 1: "the code check, before your yes", where and why it
-       can stop the work, two ways round with their cost, coded `O1a` and `O1b`, and
-       `Lem's read:`;
+     decision first: the question, Yes or No, with Lem's proposal of the parts on top when the
+     criteria have part headings; the read's line in plain words, or the skip's line, and the
+     code check's line under it; `criteria.md` whole, his changes marked in place; "Left out /
+     taken as given"; your cards; then closed folds of the directions, `criteria-read.md` and
+     the grilling. Your part is the cards file, `--cards FILE`:
+     - the code check's one line, when a grilling read this text, from its answers (his ruling
+       of 2026-12-08: "I just need to know if my criterias are realistic and reachable").
+       `Code check: Reachable as written` when no obstacle stops a criterion; else each
+       obstacle that stops one, by its place and the criterion, as
+       `Code check: One obstacle stops criterion 3: board/rows.py`, or as
+       `Code check: Two obstacles stop criteria 2 and 3: board/rows.py (criterion 2); board/rows.py (criterion 3)`.
+       Which obstacle stops a criterion is your judgment. When no grilling read this text (none
+       ran, the criteria changed after it, or each reader failed), Lem writes
+       `Code check: none of this text (WHY)` itself, and refuses a line or an obstacle card of
+       yours;
+     - `### Criterion N: DOUBT`, for each criterion the read flagged or split: the case, the
+       doubt in one line, two rewrites with what each costs, coded `3a` and `3b`, how to take
+       one (No, with its code in his note), and `Lem's read:` with your pick. Take a persona's
+       rewrite that keeps the rule first, `lem criteria rewrite SLUG --number N --was TEXT
+       --now TEXT --by PERSONA`; reword nothing else: what changes it is his;
+     - `### Obstacle K: PLACE stops criterion N`, K from 1, one for each pair the line names and
+       for no other: "the code check, before your yes", where and why it stops the work, two
+       ways round with their cost, coded `O1a` and `O1b`, and `Lem's read:`. Two obstacles at
+       one place that stop two criteria are two cards. An obstacle that stops no criterion has
+       no card: the closed fold "What the code check found" keeps every obstacle;
+     - `## Left out / taken as given`: one item to a line, each with its reason in a few words
+       ("A coordinator agent: his ruling of 2026-12-05"), from the out-of-scope lines of
+       `task.md` and each decision of the shape that Lem took without a question, your read of
+       the size when it proposes parts ("What counts as large: Lem's judgment from the code it
+       read, since no plan exists yet"). With neither, leave the section out;
      - before the cards, when `start` printed no agent, its line `said`, and the scout's facts
        where a criterion needs them.
      A card has 80 words at most, the other text 150 (unmeasured estimates, 2026-12-06);
@@ -421,8 +442,11 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    criterion or of the set is never his yes, wherever he gives it; it changes the criteria and
    asks again. A note that takes a way round (`O1b`) is his No and a direction (first and third
    parts): write it
-   into `directions.md` with the obstacle's place ("Obstacle 1, board/rows.py: way b"), then
-   `--unchanged`; the lead reads it there. `3b` changes criterion 3 (second and third parts).
+   into `directions.md` with the obstacle's place ("Obstacle 1, board/rows.py stops criterion 3:
+   way b"), then `--unchanged`; the lead reads it there. `3b` changes criterion 3 (second and
+   third parts). His note "One pull request" on criteria with part headings, with his Approve or
+   Yes, is his yes and a direction: write it into `directions.md`, log it as `stages/feature.md`
+   says (`lem decisions log SLUG --by owner --what "the split" ...`), and no part is made.
    **His note on the attached file.** A note he puts on a line of the copy of `criteria.md` that
    the Inbox's question of the criteria attaches is his note on the criteria, read by the same rule; its words,
    with the line of `criteria.md` it names, are HIS NOTE below. His "also cover empty rows" on
@@ -504,9 +528,13 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    agent reads, and a new load takes his yes again to a new file.
    Start no lead span before approval. The landing reads the typed interview and lead spans.
    Then the start of the build, `stages/start.md`: it may queue the task, and otherwise
-   it writes the lead's state and hands the task to a fresh lead. Criteria that a lead put to him
-   (a complete request) start nothing here: after his yes that lead builds on, as `stages/plan.md`
-   says. A stop between the approval and
+   it writes the lead's state and hands the task to a fresh lead. Criteria approved with part
+   headings and no "One pull request" of his go to "The split" of `stages/feature.md` in its
+   place; in a task whose record holds `plan_only` they take `stages/start.md` all the same, and
+   its lead plans the whole, which his Build splits (`stages/plan.md`, step 3). Criteria that a
+   lead put to him
+   (a complete request) start nothing here: after his yes that lead builds on, or splits, as
+   `stages/plan.md` says. A stop between the approval and
    the hand-over loses nothing: the session opened after it reads the record. The landing refuses a task on the standard track
    whose criteria nobody read and whose read was not skipped (step 5), one whose read found a
    doubt with no yes of his after it, and one that had an interview and whose criteria carry no
@@ -564,7 +592,12 @@ Criteria that wait for his yes with no interview (a lead's, of a complete reques
    pick.
 5. `lem criteria approve SLUG --file FILE --alone` with the criteria as the ladder left them, and
    the end of step 7. Nothing refuses it because he wrote the request himself, said No to the
-   criteria or changed them before.
+   criteria or changed them before. Criteria in groups for parts take Lem's proposal with this
+   approval: log it as a decision of Lem's, `lem decisions log SLUG --by lem --what "the split"
+   --chose "three parts: PART-A, PART-B, PART-C" --why "WHY"`, which the feature's pull request
+   lists, then "The split" of `stages/feature.md`. Each part's pull request into `feature/SLUG`
+   waits for his merge as any task without him does, and only he merges `feature/SLUG` into the
+   base.
 
 The read's answers go into the pull request, which is not green for it: "approved while the task
 ran without the owner". An autonomous task is his to merge.

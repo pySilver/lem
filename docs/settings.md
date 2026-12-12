@@ -132,7 +132,7 @@ Paths are relative to the root of the repository.
 | Setting | Default | Use |
 | --- | --- | --- |
 | `paths.plans` | `"docs/plans"` | the folder of the plans |
-| `paths.plan_file` | `"YYYY-MM-DD-<slug>.md"` | the name of a plan file |
+| `paths.plan_file` | `"YYYY-MM-DD-<slug>.md"` | the name of a plan file. The plan of the end of a [feature in parts](features.md) puts `<slug>--end` in the place of `<slug>` |
 | `paths.rulings` | `"docs/rulings.md"` | the file of your rulings: `- **The rule in one sentence.** (YYYY-MM-DD)` under the `##` heading of its group |
 
 ### `[branch]`

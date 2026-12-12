@@ -1,10 +1,11 @@
 """The criteria a part takes from its feature (`docs/plans/2026-11-27-a-feature-in-parts.md`,
 "The criteria of a part").
 
-A part's criteria are its heading's, numbered from 1, with the feature's approval and the
-personas' read copied onto it with the part's own mark, as a resume carries a dropped task's
-criteria in one record (`model/task/resumes.py breaker_task`). So the landing of a part finds a
-read on record (`model/landing/propose_criteria.py unread`) of the criteria it holds
+A part's criteria are the approval's own records of its heading's criteria, numbered from 1,
+with the feature's approval and the personas' read copied onto it with the part's own mark, as
+a resume carries a dropped task's criteria in one record (`model/task/resumes.py
+breaker_task`). So the landing of a part finds a read on record
+(`model/landing/propose_criteria.py unread`) of the criteria it holds
 (`app/landing/pr_unread.py`), and needs no second read and no second yes. A read of other texts
 than the approved ones keeps its own mark, so a part shows the change that read missed, as its
 feature would. The skip of the read goes with his approval in the same way.
@@ -78,9 +79,12 @@ def carried(
     return skipped(feature, made)
 
 
-def marks(feature: str, approval: Approval) -> dict[str, str]:
-    """The mark each part of the approved criteria takes at the split, by the part's slug."""
-    found = parts.parts_of(feature, approval.criteria)
+def marks(
+    feature: str, approval: Approval, criteria: tuple[Criterion, ...]
+) -> dict[str, str]:
+    """The mark each part takes at the split of the approved criteria, which `criteria` hold
+    under their headings, by the part's slug."""
+    found = parts.parts_of(feature, criteria)
     return {
         part.slug: digest.of_texts(approval.size, numbered(part.criteria))
         for part in found

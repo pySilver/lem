@@ -4,8 +4,9 @@
 Each heading but `### The whole feature` is one part, `SLUG: WORDS`: the part's slug, then its
 ask, the words of the owner's page. A heading that ends in `(independent)` waits for nothing;
 every other part waits for the part before it, in the order of the headings. A split has one
-part at the least, and the group of the whole feature has a criterion too: its criteria are
-the feature's own, which its end proves.
+part at the least. The group of the whole feature is there only when a criterion needs the
+parts joined: its criteria are the feature's own, which its end proves; a feature whose every
+criterion belongs to a part has none (`docs/plans/2026-12-09-lem-proposes-the-split.md`).
 """
 
 import re
@@ -23,8 +24,8 @@ HEADING = re.compile(
 )
 FORM = (
     "each part's heading is ### SLUG: WHAT IT DOES, with (independent) at its end for a "
-    "part that waits for none before it, and ### The whole feature holds what only the "
-    "whole feature meets"
+    "part that waits for none before it, and ### The whole feature, when there is one, "
+    "holds what only the whole feature meets"
 )
 
 
@@ -91,17 +92,10 @@ def twice(parts: list[Part]) -> None:
 
 def parts_of(feature: str, criteria: tuple[Criterion, ...]) -> tuple[Part, ...]:
     """The parts of the feature's criteria, in the order of their headings; criteria with no
-    part's heading, two parts of one slug, and no criterion of the whole feature are
-    refused."""
+    part's heading, and two parts of one slug, are refused."""
     groups = grouped(criteria)
     if not groups:
         raise Refusal(CODE, f"the criteria of {feature} have no part's heading", FORM)
-    if all(criterion.part is not None for criterion in criteria):
-        raise Refusal(
-            CODE,
-            f"the criteria of {feature} have no criterion under ### The whole feature",
-            "the whole feature has a criterion of its own, which its end proves",
-        )
     parts = [
         replace(headed(heading, feature), criteria=tuple(found))
         for heading, found in groups.items()

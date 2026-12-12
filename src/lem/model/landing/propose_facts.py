@@ -48,8 +48,9 @@ class Facts(Frozen, frozen=True, kw_only=True):
     owner approved, proposed before, onto origin's base as it is now is the tree of the tip
     now, which holds that base (`approved_onto`, `carry.proposed_carries`), False where it was
     not asked; and the name inside the task's `explainer/` folder of each explainer page the
-    text names (`explainers`, `app/landing/pr_explainers.py`). The items under the bar carry
-    their text and any reason."""
+    text names (`explainers`, `app/landing/pr_explainers.py`); and for a part of a feature, the
+    line that names the feature, the part's place and the other parts (`part`,
+    `app/landing/pr_feature.py`). The items under the bar carry their text and any reason."""
 
     changed: tuple[str, ...] = ()
     settings: Settings = Settings()
@@ -65,6 +66,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     events: tuple[tuple[int, str], ...] = ()
     approved_onto: bool = False
     explainers: tuple[str, ...] = ()
+    part: str = ""
 
 
 def small(record: Record) -> bool:
