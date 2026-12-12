@@ -1,5 +1,5 @@
 ---
-worth: no
+worth: later
 where: agents/lem-builder.md
 added: 2026-12-12
 ---
@@ -14,4 +14,7 @@ the report not written (the task directory's `reports/02-replay.md`). The lead t
 `agents/lem-builder.md` already takes a refused report file into the builder's reply; a data file
 of the plan that the harness reads as a report gets the same refusal.
 
-Decided against: the lead made the file with the builder's script in one step, and nothing was lost.
+It is over the bar: the builder stopped before its last step, so a file the plan asks for was not
+written, and the task needed the lead's step and a second request to the builder. Rule 9 names no
+path for a data file of the plan, so the next builder whose plan asks for such a file meets the
+same stop.
