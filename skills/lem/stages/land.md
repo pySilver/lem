@@ -10,8 +10,8 @@ turn (step 4), Lem's own merge calls go one at a time, and the run of the checks
 approved task on a moved base holds the front of the merge line (`stages/land-owner.md`). This
 session reads no diff and lands no other task.
 
-A task on the fast track lands by six steps and no more: `start`, `base`, `checks`, the review at
-its floor, which is one read, `propose`, and the merge agent's read. Its criterion's check runs
+A task on the fast track lands by seven steps and no more: `start`, `base`, `checks`, the review at
+its floor, which is one read, `explainer`, `propose`, and the merge agent's read. Its criterion's check runs
 once, in the checks. Its pull request is short: green or not green, the acceptance criterion, the
 checks, the read, and at its end what was seen outside the change: the items filed, the cheap
 defects fixed on the way, and the others seen and not filed (those an open item holds, and a
