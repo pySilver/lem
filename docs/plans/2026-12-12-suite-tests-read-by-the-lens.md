@@ -320,15 +320,26 @@ The list, as the reviewer gave it:
    "a red for another reason" would file a machine fault (no `uv`) as a defect of the suite, which
    "A release" in `AGENTS.md` keeps apart. A design choice: the plan's repaired rule against a line
    within the chart's forms with its protection and a machine fault put right on the machine.
-   `stages/plan.md`, step 5, takes it.
+   The ladder's gate decided it by the owner's ruling "A check of Lem's repository that fails is
+   never run again in order to pass: its cause is found and fixed, or the case is deleted with the
+   reason written where it was" (decision 9, `--by gate`): a fault of the machine is put right and
+   the case runs again, a cause is fixed, else the case is deleted with its reason and the line
+   `removed: red on the clean branch, CAUSE` (70fe7ed2a).
 5. **How does task 5 find a part whose last suite case went, or one the suite never caught?**
    Repaired in 3ea67d1a2: the parts to break are those of the lens task's `breaks.md`, those the
    record names, and the two-release rule. It held (an older test that fails skips the probe, so
    a part the new suite never caught is not told apart); the refutation (criterion 7 lists only an
    unprotected part, and an older test protects it) did not close it. A design choice: whether
    criterion 7's list reports the parts the new suite never caught, or only the parts no test on
-   the branch catches; in either case the older test guards the branch. `stages/plan.md`, step 5,
-   takes it.
+   the branch catches; in either case the older test guards the branch. No level of the ladder
+   settled it (decision 11, `--by lead --unsettled`, which makes the pull request not green): the
+   gate held it, the personas split (developer A, teammate C), the dialectic confirmed one break of
+   A (criterion 7's second clause read alone) against the fact that the rewrite kept the lead's
+   rule "a part that no test of `887ac9dae` catches", and the experts split (Fable A, GPT 6.3 Astra
+   B). The plan stands as it is: the list names only the parts no remaining test catches, and a
+   part an older test alone catches is in the table of breaks with that test. The first brief of
+   the experts lacked the rewrite's fact; its one answer (Astra, B) was not recorded, and both
+   experts answered a second brief that holds both facts.
 6. **Which tests decide whether a case comes back?** Repaired in 607918228: each break runs every
    test that remains, the older ones too (the lens task's fast-level line), and a probe row comes
    back as a row. Closed at the cause. Settled by the two, not checked by the review.
@@ -336,7 +347,10 @@ The list, as the reviewer gave it:
    G reads each break the reader can name for the case, and the C077 lock row stays. It held, and
    no refutation: a line that names each break with its catcher fails `SAME_BREAK` of the lens's
    `check_record.py`, one id with no words, which task 1 takes. A design choice: the repaired rule
-   against a record form that carries it. `stages/plan.md`, step 5, takes it.
+   against a record form that carries it. The ladder's gate settled it as checkable (decision 10,
+   `--by gate`): criterion 5 excludes reading the first break alone, and `check_record.py`'s
+   `SAME_BREAK.fullmatch` excludes the line without a new form; task 1's check takes
+   `removed: the same break as TEST (BREAK); TEST (BREAK)` (70fe7ed2a).
 8. **Which break serves topic 4's skill name?** Repaired in 7a832f985: a break may change one
    place under `src/`, `skills/`, `agents/`, `.claude-plugin/` or `hooks/`, reverted and checked
    clean. Closed at the cause. Settled by the two, not checked by the review.
