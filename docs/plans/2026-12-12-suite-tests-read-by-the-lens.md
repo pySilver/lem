@@ -163,10 +163,15 @@ break of task 5 is reverted before any commit. Each criterion's line in this pla
      `removed: the same break as TEST`, and the two-release rule. So a part whose last suite case
      went, and a part the lens found not guarded that a suite case may now guard (a write over
      another that came first, `src/lem/store/tasks.py::update`), each get a break.
-   - The breaks: one for each of those parts, each a change of one place under `src/` (or of the
-     plugin's file for topic 12) that harms that part, every test that remains on the branch run
+   - The breaks: one for each of those parts, each a change of one place of the places "How it
+     works" admits, under `src/`, an agent's text under `skills/` or `agents/`, or a file of the
+     plugin under `.claude-plugin/` or `hooks/` (topic 4's skill that takes another command's
+     name is `name: panel` in `skills/lem-panel/SKILL.md`, as the lens task's `breaks.md` made it,
+     which `tests/unit/guides/test_plugin_shape.py::test_each_skill_and_agent_carries_lems_name_and_the_plugin_brings_nothing_else`
+     reads; the plan talk, question 8), that harms that part, every test that remains on the branch run
      on it, the test that failed and the last line of its run written down, and the change
-     reverted. Criterion 6's case is one of them. The run is the lens task's line, the five fast
+     reverted with `git checkout -- FILE`, after which `git diff --quiet HEAD -- src skills agents
+     .claude-plugin hooks` is clean. Criterion 6's case is one of them. The run is the lens task's line, the five fast
      levels whole (`lem fence -- 'env -u PYTEST_ADDOPTS .venv/bin/python -I -B -m pytest -q -p
      no:cacheprovider -rfE --no-header tests/unit tests/model tests/histories tests/contract
      tests/hooks'`), with the files of `tests/release` or of a kept journey added when the break
