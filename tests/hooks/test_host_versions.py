@@ -30,14 +30,19 @@ def test_a_stale_codex_manifest_stops_hooks_and_names_the_codex_repair(
         "LEM_PLUGIN_ROOT": str(plugin),
     }
     said = main.run("session-start", env)
-    assert "codex plugin add lem@lem" in said
+    # Codex installs from the marketplace at the tag it was added with, so the update takes
+    # the marketplace again at the app's tag, as the doctor's row of the plugin says.
+    update = "codex plugin marketplace remove lem && codex plugin marketplace add"
+    assert update in said
+    assert "--ref v2.0 && codex plugin add lem@lem" in said
     assert "claude plugin update" not in said
     for selector, _ in main.SELECTORS:
         if selector not in main.RUN_BEHIND:
             assert main.run(selector, env) == ""
     refusal = entry.refusal(["waiting"], env)
     assert refusal and refusal.refusal and refusal.refusal.code == "version"
-    assert "codex plugin add lem@lem" in refusal.refusal.why
+    assert update in refusal.refusal.why
+    assert "--ref v2.0" in refusal.refusal.why
 
 
 def test_each_repair_and_handoff_command_answers_with_a_version_mismatch(

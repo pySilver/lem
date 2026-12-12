@@ -14,7 +14,6 @@ MANIFEST = ".claude-plugin/plugin.json"
 # The update command of each half, for the line that names the one that is behind.
 APP_UPDATE = "brew upgrade pySilver/tap/lem"
 PLUGIN_UPDATE = "claude plugin update lem@lem"
-CODEX_UPDATE = "codex plugin add lem@lem"
 CODEX_MANIFEST = ".codex-plugin/plugin.json"
 # What a manifest that does not read is called, and the fix of each half when its manifest is
 # damaged (`hooks.version_line` on `main`): that half is installed again.
@@ -25,6 +24,22 @@ AGAIN = (
 )
 # What follows the owner's update in the line, unless the caller names what does.
 RESTART = "starts the session again"
+
+
+def codex_install(release: str) -> str:
+    """The line that installs Lem's plugin of `release` in Codex: its marketplace at the tag
+    of that release, then the plugin from it."""
+    return (
+        f"codex plugin marketplace add pySilver/lem --ref v{release} && "
+        "codex plugin add lem@lem"
+    )
+
+
+def codex_update(release: str) -> str:
+    """The line that brings Lem's plugin in Codex to `release`. Codex installs a plugin from
+    its marketplace at the tag that marketplace was added with (`--ref`), so the marketplace
+    goes and comes back at the new tag before the plugin is installed again."""
+    return f"codex plugin marketplace remove lem && {codex_install(release)}"
 
 
 def app_root() -> str | None:
@@ -75,7 +90,7 @@ def behind(
     if theirs == mine:
         return None
     both = (theirs, mine)
-    update = CODEX_UPDATE if agent == "codex" else PLUGIN_UPDATE
+    update = codex_update(mine) if agent == "codex" else PLUGIN_UPDATE
     return damaged(theirs, mine, then) or ordered(plugin, app, both, then, update)
 
 

@@ -52,14 +52,6 @@ class Plugins(msgspec.Struct, frozen=True, kw_only=True):
     installed: tuple[Listed, ...] = ()
 
 
-def install(release: str) -> str:
-    """The line that installs Lem's plugin of `release` in Codex."""
-    return (
-        f"codex plugin marketplace add pySilver/lem --ref v{release} && "
-        f"codex plugin add {PLUGIN}"
-    )
-
-
 def events() -> tuple[str, ...]:
     """The events of the plugin's hooks, as `hooks/codex.json` of this app names them."""
     path = paths.root() / "hooks" / "codex.json"
@@ -108,7 +100,7 @@ def plugin_row(look: Look, need: Need) -> Row:
             "a Codex lead starts with no Lem: the owner installs the plugin with the line of "
             "this row"
         ),
-        line=install(release),
+        line=versions.codex_install(release),
     )
     if look.which(PROGRAM) is None:
         return msgspec.structs.replace(row, detail=NO_CODEX, line=None)
@@ -120,7 +112,7 @@ def plugin_row(look: Look, need: Need) -> Row:
         return msgspec.structs.replace(
             row,
             detail=f"{said}, and this Lem is {release}",
-            line=f"codex plugin marketplace remove lem && {install(release)}",
+            line=versions.codex_update(release),
         )
     if not found.enabled:
         return msgspec.structs.replace(
@@ -169,7 +161,7 @@ def hook_row(look: Look, need: Need, event: str) -> Row:
                 f"the owner installs Lem's plugin with the line of this row, then trusts "
                 f"Lem's {event} hook in Codex's /hooks view"
             ),
-            line=install(versions.version_of(str(paths.root()))),
+            line=versions.codex_install(versions.version_of(str(paths.root()))),
         )
     states = [state(hook) for hook in hooks]
     return msgspec.structs.replace(

@@ -71,7 +71,7 @@ def loads_this_release(here: Here, slug: str) -> None:
     mine = versions.version_of(str(root))
     if theirs != mine:
         plugin = (
-            versions.CODEX_UPDATE
+            versions.codex_update(mine)
             if agent == "codex"
             else f"{versions.PLUGIN_UPDATE} --scope project"
         )
