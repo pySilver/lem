@@ -13,7 +13,8 @@ part of a feature names the feature, the branch `feature/NAME` that it merges in
 part with its status. If the plan has more than seven tasks and Lem did not split it, a line there
 says why. Then come the results in five lines or fewer, the path of each explainer page of the task
 from the root of the repository, and the line `Issue: #42` of a task from a
-[GitHub issue](tickets.md). Last come two closed folds, with one line
+[GitHub issue](tickets.md). Then comes the part "Criterion tests the base broke", only when the base
+broke a test (see below). Last come two closed folds, with one line
 for each decision. The fold "Decided without a person" holds each decision that you did not make,
 with who made it, what it picked and why. In an autonomous task, it holds each choice that Lem made
 without you. The fold "Decided with the owner" holds your answers: careful or not, the track of the
@@ -22,7 +23,8 @@ of a brainstorm with each way that you refused. A decision that is taken for you
 request opens gets its line in its fold at once.
 
 The pull request holds no other text. The details of the pull request hold all the text: your
-request, the acceptance criteria with their tests or the reason for no test, the checks (your test
+request, each criterion test that the base broke with its diff, the acceptance criteria with their
+tests or the reason for no test, the checks (your test
 commands), each decision with its story, and the notes of the build. The checks also list each
 obstacle that agents found in the criteria before your yes. Lem keeps the details in the folder of
 the task as `pr-details-ROUND-DIGEST.md`, and the [merge agent](merge.md#the-merge-review) reads
@@ -45,6 +47,18 @@ If the base moved after the checks, the pull request names the base commit of th
 your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It
 names each failed run, with the commands that failed and the commits after it.
 
+A new commit of the base can make the test of a criterion fail. When a criterion's test fails at
+the end of the polish pass, Lem runs it again at the commit where the pass started. When the
+checks find it red after Lem rebased the branch past the polish pass, Lem runs it again at the
+last commit of the pass. A test that fails there too is a test that the base broke. A builder of
+the landing repairs only that test, and it must still pass on the branch and fail on the old code.
+
+When a part of the test moves into a new file, the builder adds that file to the test line of the
+criterion. The part "Criterion tests the base broke" gives each such test with its criterion, its
+command and the base commit. It also gives each file of the test, with the lines added and removed.
+The details give the diff of these files from the base, and the merge agent reads the repair
+against its criterion.
+
 A pull request is not green when one of these is true:
 
 - your tests got less strict, and the review did not agree with the reason of the builder or the
@@ -57,6 +71,8 @@ A pull request is not green when one of these is true:
 - the review did not say that a criterion's test ran on the branch and failed on the old code
   because the change is absent. For example, the test stopped before it ran, because a
   helper file was not there. Or the test was skipped on the branch;
+- the base broke a criterion's test, and its command is no longer on the test line of its
+  criterion;
 - a criterion changed during the build. You can clear this reason if you approve the revised
   criteria. Lem also omits this reason for a change you make through a breaker, after you answer
   Yes or No to that change;
