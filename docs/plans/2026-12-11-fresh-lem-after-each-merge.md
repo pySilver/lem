@@ -21,7 +21,6 @@ Size: full, because the merge step, the app's start, the board's server, the plu
    3. The next `lem` command of that session runs.
    4. At the change of phase, the landing's session loads the plugin of `def5678`.
    - test: `.venv/bin/python -I -B tests --level unit tests/unit/cli/test_version_guard_on_main.py::test_no_lem_command_refuses_with_version_while_the_app_is_a_build_of_main tests/unit/cli/test_version_guard_on_main.py::test_no_hook_falls_silent_for_a_plugin_of_another_version_on_a_build_of_main` in `tests/unit/cli/test_version_guard_on_main.py`
-   - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_harness.py::test_on_a_mac_that_runs_main_each_new_session_loads_the_build_current_names_now` in `tests/contract/test_harness.py`
 5. The main checkout reaches no session: only Lem's own checkout of `main` moves, and no session loads the main checkout's branch or its uncommitted work. Example: the main checkout stands on `fix/x` with an uncommitted edit of `skills/lem/SKILL.md`; after the merge `abc1234`, a new session reads `SKILL.md` of `abc1234`.
    - test: `.venv/bin/python -I -B tests --level contract tests/contract/test_main_build.py::test_a_merge_of_lem_moves_only_its_own_clone_and_the_main_checkout_reaches_no_session` in `tests/contract/test_main_build.py`
 6. One `lem` command takes this Mac to the Homebrew release, and back to `main`, and it works when Lem of `main` faults at its start.
