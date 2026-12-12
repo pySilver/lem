@@ -80,7 +80,11 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    `caught by` line, the patch, what counts as a catch, and the exceptions (a task "tests first",
    a fix's test of its bug, a criterion whose proof is a real task, a criterion whose `caught by`
    line a review did not hold, decision 8). The tester's runs and its
-   report take the break's lines; the copy is the one place outside the worktree it writes.
+   report take the break's lines. The rule names the two writes outside the worktree, the copy
+   (`TASK_DIR/break-copy`) and the patch (`TASK_DIR/breaks/criterion-N.patch`), as the one
+   exception to "Work only in the worktree" (rule 1 of `agents/lem-builder.md`, and the line of
+   `skills/lem/prompts/landing.md`) for every writer that takes the break, since each reads the
+   rule there; the copy goes after the runs (plan talk, question 8).
    `skills/lem/prompts/small.md`, step 3, gets its one-line copy for the change that stays on the
    fast track (one that reaches the compatibility rule, direction O1a). `skills/lem/stages/build.md`
    gets the narrower rule in the tester brief's one line, and the copy's path in that brief
@@ -90,7 +94,9 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    and the tester's run gives each criterion its line.
 2. **The review's replay.** Step 7 of `skills/lem/prompts/review.md` replays each `caught by` line:
    its own throwaway copy at the tip, the patch applied, NAME run, and the line judged as `printed`
-   is judged (directions O4a and O6a). The must-fix names the criterion and NAME, and no writer.
+   is judged (directions O4a and O6a). The first line of `review.md`, "You change nothing", names
+   its one exception: the replay's copy, `TASK_DIR/review-copy`, made and removed in the same step
+   (plan talk, question 8). The must-fix names the criterion and NAME, and no writer.
    The record keeps its form: the verdict is the review's line for that criterion in `review-N.md`,
    as for any `- no test` line. At a feature's end there is no replay: a part's `caught by` line
    was replayed by that part's review, against the part's base `feature/NAME` and with the part's
