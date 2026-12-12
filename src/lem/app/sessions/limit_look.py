@@ -166,11 +166,15 @@ def spaced(here: Here, grounds: Grounds, now: datetime) -> Space:
 
 
 def carriers(here: Here) -> Iterator[tuple[str, Open]]:
-    """Each task's session that carries it now (`log.carrier`), with the task's slug."""
-    for path in task_file.paths(here.where.state):
-        carrier = log.carrier(log.read(path.parent))
+    """Each task's session that carries it now (`log.carrier`), with the task's slug, from its
+    acts as kept while their file stays (`log.kept_all`); the look once more before a line
+    reads them anew (`Space.still`)."""
+    state = here.where.state
+    slugs = [path.parent.name for path in task_file.paths(state)]
+    for slug, acts in zip(slugs, log.kept_all(state, slugs), strict=True):
+        carrier = log.carrier(acts)
         if carrier is not None:
-            yield path.parent.name, carrier
+            yield slug, carrier
 
 
 def carries(terminal: Terminal, grounds: Grounds, opened: Open, now: datetime) -> bool:

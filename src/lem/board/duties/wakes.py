@@ -120,8 +120,11 @@ def for_base(duty: Duty, slug: str, aim: waking.Aim) -> bool:
 
 
 def after_end(duty: Duty, slug: str) -> bool:
-    """Whether a session got the wake for this task's one end or opened after it."""
-    reached = log.read(duty.here.folder(slug))
+    """Whether a session got the wake for this task's one end or opened after it, by its acts
+    as kept while their file stays (`log.kept`): a wake appends to the file, which moves its
+    stamp, so a wake on record since the last read is read. The conflict duty asks it of every
+    ended task at each tick."""
+    reached = log.kept(duty.here.folder(slug))
     session_acts = (act for act in reached if isinstance(act, Open | Wake))
     return any(act.after_end for act in session_acts)
 

@@ -172,7 +172,8 @@ def waits_of(listed: Listed, checkout: str, wait: plan_limit.Wait) -> Listed:
 def task_session(here: Here, slug: str, now: datetime) -> tuple[Listed]:
     """The entry of the task `slug` alone, the same row `list_sessions` gives it, read for that
     task only; refused when no task has that name, or when no session carries it."""
-    opened = found_of(here, tasks.read(here.where.state, slug))
+    record = tasks.read(here.where.state, slug)
+    opened = opened_of(record, log.kept(here.folder(slug)))
     if opened is None:
         raise Refusal(
             "no-session",
@@ -184,16 +185,18 @@ def task_session(here: Here, slug: str, now: datetime) -> tuple[Listed]:
 
 
 def opened_tasks(here: Here, records: tuple[Record, ...]) -> list[Opened]:
-    """Each task a session carries, with that session."""
-    found = (found_of(here, one) for one in records)
+    """Each task a session carries, with that session, from its acts as kept while their file
+    stays (`log.kept_all`, which reads the state folder's guard once for the list)."""
+    each = log.kept_all(here.where.state, (one.task.slug for one in records))
+    pairs = zip(records, each, strict=True)
+    found = (opened_of(record, acts) for record, acts in pairs)
     return [one for one in found if one is not None]
 
 
-def found_of(here: Here, record: Record) -> Opened | None:
-    """The task of `record` with the session that carries it: its newest open, but not the
-    owner's own session once its here shape let it go; from its acts as kept while their file
-    stays (`log.kept`). None when no session carries it."""
-    acts = log.kept(here.folder(record.task.slug))
+def opened_of(record: Record, acts: tuple[Act, ...]) -> Opened | None:
+    """The task of `record` with the session that carries it, by its acts `acts`: its newest
+    open, but not the owner's own session once its here shape let it go; None when no session
+    carries it."""
     opened = log.carrier(acts)
     return None if opened is None else Opened(record=record, opened=opened, acts=acts)
 
