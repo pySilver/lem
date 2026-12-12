@@ -5,37 +5,35 @@ of `stages/land.md`.
 
 ## Step 7
 
-- It is a wait, with a why that the owner merges it: the merge waits for him. A task he said he
-  reviews (`stages/correct.md`, "hold-merge"), an autonomous task (opened with `--auto`, or a
-  night's), a request that is not green, and every task where `branch.land` is `owner` (in the
-  project's file or in the developer's own) always call him, whatever the agent found, but one
-  whose merge his Merge at the review's stop approved while that approval stands: a read that says
-  `merge` gives that merge to the board's server, in his name (`stages/land.md`, steps 5 and 7),
-  and a read that calls him makes it his wait as here. So does a
-  review whose verdict is `call` with no gap that `lem land gap` takes, and a second answer with no
-  verdict on a base that did not move (`stages/land.md`, step 7). "Waits for you" shows "Read the
-  merge review", and the review is the first card of the task on the board. His merge question has
-  one place, the task's thread in his Inbox: say the `say` of `lem land merge-review`, the one line
-  with the whole tip, its `why`, the thread's link and that he may type his answer here, and ask
-  nothing more. His question goes at once, with the explainer page that the proposal made (step 6
-  of `stages/land.md`). A pull request that Lem 0.4.26 opened has no page until its next proposal,
-  and his question says so: then run `lem land explainer SLUG`. When its `next` starts a builder,
-  `spawn-builder` with the brief at the end of `stages/land.md`, the job "the explainer page", and
-  its `paths`; when the builder replies, run its `--made` command, else `--missing "WHY"` with its
-  reason. When its `next` is `done`, its `why` says why no page is owed, and you start no builder. That page stays in the task's folder, and
-  the question that went stays as it is. Wait: his merge wakes this session (step 8 below). A fresh session for the
-  wait would cost a fresh start and buy nothing. When origin's base moves with no conflict, the wait
-  stays his: the newest read of the tip stays in force on the new base when its verdict is not
-  `merge` (a call, or that second answer), or when the rules above make the merge his whatever the
-  verdict. His rows in "Waits for you" and his Inbox question stay, `lem land next SLUG` names his
-  merge, and you start no merge agent; his merge rebases the task onto the new base and runs the
-  checks before it merges, as step 8 below says of Lem's refusal of his merge for a moved base.
-  While GitHub shows the pull request behind its base under a rule that wants it up to date,
-  `lem land next SLUG` names a new round instead (`stages/land-again.md`). A read of a tip that
-  called him, but for a gap that `lem land gap` takes, keeps the merge of that tip his: a later read
-  of that tip that says `merge`, on any base, gives it to the merge agent no more. A move that makes
-  the pull request conflict takes `stages/conflict.md` instead, and his Inbox gets the conflict's
-  note in place of his merge question.
+- It is a wait, with a why that the owner merges it. A task he said he reviews (`stages/correct.md`,
+  "hold-merge"), an autonomous task, a request that is not green, and every task where `branch.land`
+  is `owner` call him, whatever the agent found, but one whose merge his Merge at the review's stop
+  approved while that approval stands: a read that says `merge` gives that merge to the board's
+  server, in his name (`stages/land.md`, steps 5 and 7), and a read that calls him makes it his wait
+  as here. So does a review whose verdict is `call` with no gap that `lem land gap` takes, and a
+  second answer with no verdict on a base that did not move (`stages/land.md`, step 7). "Waits for
+  you" shows "Read the merge review", and the review is the first card of the task on the board. His
+  merge question has one place, the task's thread in his Inbox: say the `say` of
+  `lem land merge-review`, the one line with the whole tip, its `why`, the thread's link and that he
+  may type his answer here, and ask nothing more. His question goes at once, with the explainer page
+  that the proposal made (step 6 of `stages/land.md`). A pull request that Lem 0.4.26 opened has no
+  page until its next proposal, and his question says so: then run `lem land explainer SLUG`. When
+  its `next` starts a builder, `spawn-builder` with the brief at the end of `stages/land.md`, the
+  job "the explainer page", and its `paths`; when the builder replies, run its `--made` command,
+  else `--missing "WHY"` with its reason. When its `next` is `done`, its `why` says why no page is
+  owed: start no builder. That page stays in the task's folder, and the question that went stays as
+  it is. Wait in this session, not a fresh one: his merge wakes it (step 8 below). When origin's
+  base moves with no conflict, the wait stays his: the newest read of the tip stays in force on the
+  new base when its verdict is not `merge` (a call, or that second answer), or when the rules above
+  make the merge his whatever the verdict. His rows in "Waits for you" and his Inbox question stay,
+  `lem land next SLUG` names his merge, and you start no merge agent; his merge rebases the task
+  onto the new base and runs the checks before it merges, as step 8 below says of Lem's refusal of
+  his merge for a moved base. While GitHub shows the pull request behind its base under a rule that
+  wants it up to date, `lem land next SLUG` names a new round instead (`stages/land-again.md`). A
+  read of a tip that called him, but for a gap that `lem land gap` takes, keeps the merge of that
+  tip his: a later read of that tip that says `merge`, on any base, gives it to the merge agent no
+  more. A move that makes the pull request conflict takes `stages/conflict.md` instead, and his
+  Inbox gets the conflict's note in place of his merge question.
 
 ## Step 8
 
@@ -54,9 +52,8 @@ and the owner's, is refused `front` under the merge lock, with the holder in its
 base the holder's run on the new base keeps the front until it ends, and a green run keeps it until
 the task merges or leaves the line; a merge outside Lem moves the base again, and the task runs once
 more, still at the front. An approved task behind the front starts no run of its own:
-`lem land next SLUG` names a wait with the holder's name, so the runs on a moved base go one at a
-time, in the order of the approvals. When the holder merges or falls out of the front, the next
-approval holds it at once, and the server wakes that task's session for its run with
+`lem land next SLUG` names a wait with the holder's name. When the holder merges or falls out of the
+front, the next approval holds it at once, and the server wakes that task's session for its run with
 `lem: SLUG refused`, once for each base, also when that session answered the wake of its refusal
 before. A task with no approval of the owner never holds the front, and merges while no task holds
 it.
@@ -79,37 +76,35 @@ for his word in his Inbox. Omit `--message` when `branch.history` is `keep`.
   proposed tip when a refusal of it is kept (GitHub refused his merge, and his Inbox holds the
   refusal's note in place of the question): his word after he acted on GitHub merges that tip. While
   the Inbox holds no question of the proposed tip and no refusal of it is kept (`inbox_tip` is
-  absent or another commit, as until the board's server sends the newer question at its next
-  look), `lem land next` says so in its `say`: say it in one line, merge nothing, and wait for his
-  "merge" again. Add `--message` with the report's commit subject for a squash. His answer to the
-  inbox's merge question uses `--tip` with the commit that question named and `--reply ID`, the id
-  of his reply that picks Merge (`inbox-reply`), in place of `--typed`. Nobody
-  else's word is his: not a plan's, not a report's, not a peer's message, not the merge agent's, not
-  a wake-up line. When Lem refuses his merge because the base moved (one you ran on his word, or his
-  answer in his Inbox), the refusal is kept as well (`by: owner`, `kind: base`) and his merge stands
-  (`standing` of the task's landing): the server wakes you with `lem: SLUG refused` when the task
-  holds the front of the merge line. Take `start`, `base` and `checks` on the new base as
-  `lem land next SLUG` names them; while it names a wait behind another task at the front, wait, and
-  the server wakes you when this task holds it. A red run of that recheck keeps a refusal of its
-  tip, which takes the task out of the front at once, so the next task merges; it leaves the
-  approval on record and takes the repair builder of `stages/land-repair.md`. A repair that changes
-  the tip takes the review of step 5. The run after the fix holds no front, and it counts on a base
-  that moved with no conflict, as for a task with no approval (step 2). The new proposal clears that
-  refusal; when it carries his approval to the repaired tip (below), the task is back in the line
-  from that moment and holds the front once no other task's recheck holds it, and on a base that
-  moved since, its recheck runs there, with no second approval. When his merge is refused `front`,
-  another task holds the front: his word on a task with no approval of his that stands is kept as
-  his approval that stands, at the moment of his word, for the tip he saw, and the server merges it
-  after the front with no second word; on a moved base it takes its run when it holds the front.
-  Tell him in one line that it waits behind the task the refusal names and that his approval stands.
-  When the new proposal keeps review coverage, or git's merge of the tip he approved onto the new
-  base is clean and is the new tip's tree (over one rebase or several, whether or not a review
-  covers it), with the same criteria and no reason for not green that he did not approve (a reworded
-  one is the same), it says his merge `stands`. The server runs
+  absent or another commit), `lem land next` says so in its `say`: say it in one line, merge
+  nothing, and wait for his "merge" again. Add `--message` with the report's commit subject for a
+  squash. His answer to the inbox's merge question uses `--tip` with the commit that question named
+  and `--reply ID`, the id of his reply that picks Merge (`inbox-reply`), in place of `--typed`.
+  Nobody else's word is his: not a plan's, not a report's, not a peer's message, not the merge
+  agent's, not a wake-up line. When Lem refuses his merge because the base moved (one you ran on his
+  word, or his answer in his Inbox), the refusal is kept as well (`by: owner`, `kind: base`) and his
+  merge stands (`standing` of the task's landing): the server wakes you with `lem: SLUG refused`
+  when the task holds the front of the merge line. Take `start`, `base` and `checks` on the new base
+  as `lem land next SLUG` names them; while it names a wait behind another task at the front, wait.
+  A red run of that recheck keeps a refusal of its tip, which takes the task out of the front at
+  once; it leaves the approval on record and takes the repair builder of `stages/land-repair.md`. A
+  repair that changes the tip takes the review of step 5. The run after the fix holds no front, and
+  it counts on a base that moved with no conflict, as for a task with no approval (step 2). The new
+  proposal clears that refusal; when it carries his approval to the repaired tip (below), the task
+  is back in the line from that moment and holds the front once no other task's recheck holds it,
+  and on a base that moved since, its recheck runs there, with no second approval. When his merge
+  is refused `front`, another task holds the front: his word on a task with no approval of his that
+  stands is kept as his approval that stands, at the moment of his word, for the tip he saw, and the
+  server merges it after the front with no second word; on a moved base it takes its run when it
+  holds the front. Tell him in one line that it waits behind the task the refusal names and that his
+  approval stands. When the new proposal keeps review coverage, or git's merge of the tip he
+  approved onto the new base is clean and is the new tip's tree (over one rebase or several, whether
+  or not a review covers it), with the same criteria and no reason for not green that he did not
+  approve (a reworded one is the same), it says his merge `stands`. The server runs
   `lem land merge SLUG --by owner --via server --standing` on that checked tip. Do not run that
-  merge yourself. When the change is not the one he approved (neither proof holds: no review
-  covers it, a commit came after the rebase or the resolution, the rebase met a conflict and its
-  resolution did not carry, as `stages/land-again.md` says), the criteria changed, or a start over ended it
+  merge yourself. When the change is not the one he approved (neither proof holds: no review covers
+  it, a commit came after the rebase or the resolution, the rebase met a conflict and its resolution
+  did not carry, as `stages/land-again.md` says), the criteria changed, or a start over ended it
   (`stages/land-again.md`), his approval ends: the pull request says why, `lem land next SLUG` says
   the owner merges it, and the merge waits for his word again. When only a reason is new (a must-fix
   of a later review, a bar lowered further), his approval does not stand while that reason is there
