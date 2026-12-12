@@ -1,6 +1,8 @@
 """The answer of `lem land next SLUG --record` in plain words, its `say`: the task's state,
-whether anything blocks it, what comes next and who takes it, the base it was read on, how long
-ago the board's server last looked, and whether anything is needed from the owner.
+whether anything blocks it (a hold, the forge's conflict, an end of the checks that holds it), the
+refusal of its merge on record, what comes next and who takes it, the base it was read on, how
+long ago the board's server last looked, and whether anything is needed from the owner. What holds
+the landing, and whether the owner's word is needed, is `record_held.py`.
 
 For example: "export-notes waits to merge, and nothing blocks it; its session starts a new round:
 it rebases the branch and runs the checks again, on base `d4e5f6a`, the newest base on record; Lem
@@ -9,6 +11,8 @@ looked 2 minutes ago (20:41 UTC); nothing is needed from the owner."
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
+
+from lem.model.landing import fixed, record_held
 
 if TYPE_CHECKING:
     from lem.model.landing.on_record import Known
@@ -56,7 +60,6 @@ SOURCES = MappingProxyType(
 WHO = MappingProxyType(
     {"session": "its session", "server": "the board's server", "owner": "the owner"}
 )
-SHORT = 7
 MINUTE = 60
 HOUR = 3600
 
@@ -65,6 +68,7 @@ def said(found: Standing) -> str:
     """The answer in plain words, one sentence."""
     parts = (
         state(found),
+        record_held.refusal(found),
         following(found),
         overdue(found),
         looked(found.looked),
@@ -88,15 +92,20 @@ def state(found: Standing) -> str:
 
 
 def blocked(found: Standing) -> str:
-    """What blocks the task: its hold, or the end of the checks that holds it with no job at
-    work."""
+    """What blocks the task: its hold, the forge's conflict, or the end of the checks that holds
+    it with no job at work."""
     if found.hold_line is not None:
         line = found.hold_line.rstrip(".")
         return f"its hold blocks it: {line}"
+    if found.conflict:
+        proposed = record_held.short(found.tip)
+        return f"GitHub calls its pull request conflicting at `{proposed}`"
     end = found.end
     if end is None or found.job is not None:
         return "nothing blocks it"
-    tip = short(end.tip)
+    tip = record_held.short(end.tip)
+    if end.outcome == fixed.STOP:
+        return f"the owner stopped the checks on {tip}, which holds it"
     return f"the last run of the checks on {tip} ended {end.outcome}, which holds it"
 
 
@@ -106,8 +115,9 @@ def following(found: Standing) -> str:
     if found.job is not None:
         work = f"{working(found.job)}{newest(found)}"
         return f"{work}: its end or the board's server wakes its session"
-    if found.end is not None and found.actor == "session":
-        return "its session repairs the change"
+    held = record_held.held(found)
+    if held is not None:
+        return held
     if found.actor is None:
         return f"nothing is due from anyone now: {found.why}"
     who, step = WHO[found.actor], does(found.step)
@@ -136,7 +146,7 @@ def based(found: Standing) -> str:
     known, moved = found.base, found.moved
     if known is None:
         return "" if moved is None else f", on base {named(moved)}"
-    base = short(known.base)
+    base = record_held.short(known.base)
     if moved is None:
         return f", on base `{base}`, the newest base on record"
     return (
@@ -150,13 +160,13 @@ def newest(found: Standing) -> str:
     known = found.moved or found.base
     if known is None:
         return ""
-    return f", on base `{short(known.base)}`, the newest base on record"
+    return f", on base `{record_held.short(known.base)}`, the newest base on record"
 
 
 def named(known: Known) -> str:
     """A base commit and the record that names it."""
     source = SOURCES[known.source]
-    return f"`{short(known.base)}`, which {source} names"
+    return f"`{record_held.short(known.base)}`, which {source} names"
 
 
 def looked(look: Looked) -> str:
@@ -188,15 +198,10 @@ def plural(count: int, unit: str) -> str:
 
 
 def needed(found: Standing) -> str:
-    """Whether anything is needed from the owner: his answer to his hold, or his step."""
+    """Whether anything is needed from the owner: his answer to his hold, or his word."""
+    if not found.owner:
+        return "nothing is needed from the owner"
     if found.hold == "owner":
         return "the owner's answer is needed"
-    if found.job is None and found.actor == "owner":
-        maybe = "is" if found.moved is None else "may be"
-        return f"the owner's word {maybe} needed"
-    return "nothing is needed from the owner"
-
-
-def short(commit: str | None) -> str:
-    """The commit's first characters, or `?` when none is on record."""
-    return "?" if commit is None else commit[:SHORT]
+    maybe = "may be" if found.hold is None and found.moved is not None else "is"
+    return f"the owner's word {maybe} needed"

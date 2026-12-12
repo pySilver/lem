@@ -4,9 +4,11 @@ with no fetch, no git and no call to the forge.
 
 It names the task's status and hold, the due step and who takes it, the base it was read on and a
 newer base a later record names, the job of the task at work (`job`), the end of the checks that
-holds the task, the run of the checks that takes longer than the last passed run, and the server's
-last look. `job` is the one fact a wake that reaches the session after its step started needs:
-with a job at work, the session says nothing and ends its turn.
+holds the task, whether the forge's last look calls its pull request conflicting, the refusal of
+its merge on record, whether a word of the owner's is needed, the run of the checks that takes
+longer than the last passed run, and the server's last look. `job` is the one fact a wake that
+reaches the session after its step started needs: with a job at work, the session says nothing and
+ends its turn.
 """
 
 from typing import Literal
@@ -14,6 +16,7 @@ from typing import Literal
 from lem.model.landing.on_record import Known
 from lem.model.landing.world import Actor, Builder, Rest, Verb
 from lem.records.base import Frozen, Moment, Sha
+from lem.records.landing.merge import Refused
 
 type JobKind = Literal["builder", "checks", "step", "merger"]
 
@@ -56,15 +59,19 @@ class Standing(Frozen, frozen=True, kw_only=True):
     record's row of a landing that prepares (`record_step`) that the world may name otherwise;
     the base the step was read on (`base`) and a newer base a later record names (`moved`); the
     newest tip on record; the job at work; the end of the checks that holds the task; whether the
-    run of the checks takes longer than the last passed run, and its line; the server's last
-    look. `job`, `end` and `overdue` are printed also when they are none, so that the session reads
-    each one."""
+    forge's last look calls the open pull request conflicting at the proposed tip (`conflict`);
+    the refusal of the merge of the proposed tip on record (`refused`); whether the hold waits
+    for the owner's word (`hold_owner`), and whether a word of his is needed now (`owner`: that
+    hold, his stop of the checks, or a step of his with no job at work); whether the run of the
+    checks takes longer than the last passed run, and its line; the server's last look. `job`,
+    `end` and `overdue` are printed also when they are none, so that the session reads each one."""
 
     task: str
     status: str
     phase: str | None = None
     hold: str | None = None
     hold_line: str | None = None
+    hold_owner: bool = False
     step: Verb | Rest | Builder
     why: str
     actor: Actor | None = None
@@ -74,6 +81,9 @@ class Standing(Frozen, frozen=True, kw_only=True):
     tip: Sha | None = None
     job: Job | None
     end: End | None
+    conflict: bool = False
+    refused: Refused | None = None
+    owner: bool = False
     overdue: bool
     overdue_say: str | None = None
     looked: Looked = Looked()

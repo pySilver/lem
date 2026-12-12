@@ -10,7 +10,10 @@ newest base on record whose tree the record keeps (`on_record.basis`), never fro
 that prepares has its step from the record's rows (`record_step.py`). The job at work is a builder
 span that is open, any step that holds the step lock, or a merge agent that has not answered
 (`model/landing/jobs.py`, the rule the server's wake reads too): a wake that reaches the session
-after its step started costs one read. The session takes the step its `next` names, and `lem land
+after its step started costs one read. The last look also says whether the forge calls the open
+pull request conflicting at the proposed tip (`forge.conflicts`, which the server's conflict duty
+reads), and the record keeps the refusal of the merge of that tip; which hold waits for the owner's
+word is `model/landing/record_held.py`. The session takes the step its `next` names, and `lem land
 next SLUG` reads the world when the record cannot name the step on the base as it is now.
 """
 
@@ -35,6 +38,7 @@ from lem.model.landing import (
     record_step,
     taker,
 )
+from lem.model.landing.record_held import kind_of, owned, owners, refusal_of
 from lem.model.landing.record_status import End, Job, Looked, Standing
 from lem.model.landing.world import Due
 from lem.model.owner import due
@@ -45,7 +49,6 @@ from lem.store import places, survey
 if TYPE_CHECKING:
     from pathlib import Path
 
-    from lem.records.holds import Hold
     from lem.records.record import Record
 
 type Bases = tuple[on_record.Known | None, on_record.Known | None]
@@ -54,6 +57,11 @@ REPAIRS = (
     "the end of the checks on record holds the task: its repair is the session's step"
 )
 LOOKS = "it reads the world and names the step on the base as it is now"
+STOPS = "the owner stopped the checks on this tip: the landing waits for his next word"
+CONFLICTS = (
+    "GitHub calls the pull request conflicting at the proposed tip: the session brings it "
+    "onto the base by the steps of `stages/conflict.md`"
+)
 # No tip on record is joined to another by the items `file` committed: only git shows it.
 UNJOINED: frozenset[str] = frozenset()
 
@@ -71,28 +79,33 @@ def status_now(folder: Path, slug: str) -> Envelope:
 
 def standing(folder: Path, state: Path, record: Record) -> Standing:
     """Where the task's landing stands, read from the record and the files beside it."""
-    task = record.task
     bases = based(state, record)
-    watch = checks_watch.status(folder, task.slug)
+    watch = checks_watch.status(folder, record.task.slug)
     step, from_rows = stepped(state, record, bases[0])
-    return Standing(
-        task=task.slug,
-        status=task.status,
-        phase=None if record.landing is None else record.landing.phase,
-        hold=kind_of(task.hold),
-        hold_line=hold_line(task.hold),
-        step=step.step,
-        why=step.why,
-        actor=step.actor,
-        record_step=from_rows,
-        base=bases[0],
-        moved=bases[1],
-        tip=on_record.tip(record),
-        job=job_of(record, watch, bases),
-        end=end_of(record),
-        overdue=watch.overdue,
-        overdue_say=watch.say,
-        looked=looked_of(state, task.slug),
+    look = forge.read(state)
+    return owned(
+        Standing(
+            task=record.task.slug,
+            status=record.task.status,
+            phase=None if record.landing is None else record.landing.phase,
+            hold=kind_of(record.task.hold),
+            hold_line=hold_line(record.task.hold),
+            hold_owner=owners(record.task.hold),
+            step=step.step,
+            why=step.why,
+            actor=step.actor,
+            record_step=from_rows,
+            base=bases[0],
+            moved=bases[1],
+            tip=on_record.tip(record),
+            job=job_of(record, watch, bases),
+            end=end_of(record),
+            conflict=record.task.status == "open" and forge.conflicts(look, record),
+            refused=refusal_of(record),
+            overdue=watch.overdue,
+            overdue_say=watch.say,
+            looked=looked_of(look, record.task.slug),
+        )
     )
 
 
@@ -178,10 +191,10 @@ def end_of(record: Record) -> End | None:
     return End(outcome=outcome, say=end.say, tip=end.tip, at=at)
 
 
-def looked_of(state: Path, slug: str) -> Looked:
-    """The board server's last look that saw the task's pull request; else the workspace's
-    last look, which makes no claim about this pull request; or why the file did not read."""
-    look = forge.read(state)
+def looked_of(look: forge.Look, slug: str) -> Looked:
+    """The board server's last look `look` that saw the task's pull request; else the
+    workspace's last look, which makes no claim about this pull request; or why the file did
+    not read."""
     if look.said is not None:
         return Looked(said=look.said)
     pull = forge_open.looks_of(look).get(slug)
@@ -192,24 +205,20 @@ def looked_of(state: Path, slug: str) -> Looked:
     return Looked(at=at, seconds=seconds, of="workspace" if pull is None else "pull")
 
 
-def kind_of(hold: Hold | None) -> str | None:
-    """The kind of the task's hold, as its record names it."""
-    if hold is None:
-        return None
-    return str(hold.__struct_config__.tag)
-
-
 def then(found: Standing) -> Next:
-    """What comes next for the session: a wait while a job works, the repair of an end of the
-    checks that holds the task, `lem land next SLUG` where the record cannot name the step on
-    the base as it is now (a newer base on record, a row of a landing that prepares, a merge of
-    its own), a wait while the step is not its own, else the due step's command."""
+    """What comes next for the session: a wait while a job works, the conflict's steps while the
+    forge calls the pull request conflicting, a wait for the owner's word after his stop of the
+    checks, the repair of another end of the checks that holds the task, `lem land next SLUG`
+    where the record cannot name the step on the base as it is now (a newer base on record, a
+    row of a landing that prepares, a merge of its own), a wait while the step is not its own,
+    else the due step's command."""
     slug = found.task
     look = f"lem land next {slug}"
     if found.job is not None:
         return Next(act="wait", why=WORKS)
-    if found.end is not None and found.actor == taker.SESSION:
-        return Next(act="run", command=look, why=REPAIRS)
+    held = held_next(found)
+    if held is not None:
+        return held
     own = found.actor == taker.SESSION
     if found.moved is not None or (
         own and (found.record_step or found.step == "merge")
@@ -219,3 +228,19 @@ def then(found: Standing) -> Next:
         return Next(act="wait", why=found.why)
     shown = Due(step=found.step, why=found.why, actor=found.actor)
     return following.following(slug, shown)
+
+
+def held_next(found: Standing) -> Next | None:
+    """What comes next for the session while the forge's conflict or an end of the checks holds
+    the task: the conflict's steps, a wait for the owner's word after his stop of the checks, or
+    the repair of another end; None while neither holds it."""
+    slug = found.task
+    if found.conflict and found.hold is None:
+        start = f"lem land start {slug} --conflicting"
+        return Next(act="run", command=start, why=CONFLICTS)
+    end = found.end
+    if end is not None and end.outcome == fixed.STOP:
+        return Next(act="wait", why=STOPS)
+    if end is not None and found.actor == taker.SESSION:
+        return Next(act="run", command=f"lem land next {slug}", why=REPAIRS)
+    return None
