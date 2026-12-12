@@ -79,8 +79,9 @@ Code 2.1.248): a test run under `lem fence` often waits longer than that at the 
 cache misses of builders, testers and writers came after such a wait, whose median was 13.9
 minutes (lem, 2026-11-27 to 2026-12-12). A developer's own `subagentPromptCacheTtl` or
 `CLAUDE_CODE_SUBAGENT_PROMPT_CACHE_TTL` still wins over the key (that page; the variable set to
-`5m` won in Claude Code 2.1.346, 2026-12-12). There is no fallback to another agent type: when the session lists neither name, Lem's plugin is not
-installed here; say so, name `lem doctor`, and stop.
+`5m` won in Claude Code 2.1.346, 2026-12-12). There is no fallback to another agent type: when
+the session lists neither name, Lem's plugin is not installed here; say so, name `lem doctor`,
+and stop.
 
 The plugin `lem` brings the agent, and Claude Code puts the plugin's name before it,
 `lem:lem-builder`; the plain name then answers "Agent type 'lem-builder' not found" (Claude
