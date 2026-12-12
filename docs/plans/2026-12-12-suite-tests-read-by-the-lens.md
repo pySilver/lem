@@ -271,3 +271,72 @@ details file in the task directory, which the merge agent reads (`pr_standard.bl
 - The tests on `main` before the suite: the lens task read them, and this task reads none of them.
 - Two suite tests of two areas that catch the same break: the tester reads one area at a time.
 - The time of each level, by decision 5.
+
+## Plan talk
+
+Who argued the plan: the reviewer, Codex, GPT 6.3 Astra at high effort as its pane's status line
+showed (the seat `codex/gpt-6.3-astra:high` of `.lem/settings.toml`), sat alone, with no stand-in;
+the defender, Claude Code, Opus 5.5 at high effort as its pane's status line showed. Two model
+families. Six turns, with the turns in `talk-turns.md` of the task directory. Both paragraphs of
+the reviewer's say-back agreed with the criteria and the worktree's code, so there is no question 1.
+
+The list, as the reviewer gave it:
+
+2. **Which ids make the inventory?** The suite added 191 functions, not 194: a set difference of
+   the two lists gives 635 in both and 65 removed; 194 came from `comm`, which reads the
+   Python-sorted lists in the locale's order. Repaired in 2e583ef61 (the counts, the three ids,
+   and why criterion 1 still says 194 with its rule kept). Closed at the cause. Settled, with the
+   cite of the reviewer's run of `inventory.py::tests_of` on both archives; settled by the two,
+   not checked by the review.
+3. **How does the evidence reach the pull request on GitHub?** `pr_text.framed` takes only `##
+   Decisions` of the notes, `## The tests` goes only to the details file, and `propose.act` sends
+   `texts[0]` alone. Repaired in 13b08f00d: the record folder is in the pull request's files, and
+   a notes line under `## Decisions` gives the folder and the totals. It held once (a recorded
+   decision is not copied there, `skills/lem/stages/land.md` step 6; a plain path is no link);
+   the refutation: the folder's path and the totals are not in the decision record, which land.md
+   line 318 admits, and `pr_notes.no_media` keeps a Markdown link that is not into `media/`.
+   Closed at the cause, with the reviewer's note that criterion 1 needs that line to be a
+   Markdown link, since a plain path stays plain text on GitHub. Settled by the two, not checked
+   by the review.
+4. **What happens to a suite case red on the clean branch?** `tests/release/test_package.py`
+   (C167) asserts `lem.__main__:main` where `[project.scripts]` names `lem.launch:lem`. Repaired
+   in 9b7963398 (fix `COMMANDS` by rule 6, else file and keep the case as `kept: red on the clean
+   branch, ITEM`). It held, and no refutation: that line is no form of the chart that task 1's
+   check takes from the lens's `check_record.py`, it names no protection as criterion 1 asks, and
+   "a red for another reason" would file a machine fault (no `uv`) as a defect of the suite, which
+   "A release" in `AGENTS.md` keeps apart. A design choice: the plan's repaired rule against a line
+   within the chart's forms with its protection and a machine fault put right on the machine.
+   `stages/plan.md`, step 5, takes it.
+5. **How does task 5 find a part whose last suite case went, or one the suite never caught?**
+   Repaired in 3ea67d1a2: the parts to break are those of the lens task's `breaks.md`, those the
+   record names, and the two-release rule. It held (an older test that fails skips the probe, so
+   a part the new suite never caught is not told apart); the refutation (criterion 7 lists only an
+   unprotected part, and an older test protects it) did not close it. A design choice: whether
+   criterion 7's list reports the parts the new suite never caught, or only the parts no test on
+   the branch catches; in either case the older test guards the branch. `stages/plan.md`, step 5,
+   takes it.
+6. **Which tests decide whether a case comes back?** Repaired in 607918228: each break runs every
+   test that remains, the older ones too (the lens task's fast-level line), and a probe row comes
+   back as a row. Closed at the cause. Settled by the two, not checked by the review.
+7. **How does the chart tell a partial overlap from a duplicate?** Repaired in 8452d02a3: question
+   G reads each break the reader can name for the case, and the C077 lock row stays. It held, and
+   no refutation: a line that names each break with its catcher fails `SAME_BREAK` of the lens's
+   `check_record.py`, one id with no words, which task 1 takes. A design choice: the repaired rule
+   against a record form that carries it. `stages/plan.md`, step 5, takes it.
+8. **Which break serves topic 4's skill name?** Repaired in 7a832f985: a break may change one
+   place under `src/`, `skills/`, `agents/`, `.claude-plugin/` or `hooks/`, reverted and checked
+   clean. Closed at the cause. Settled by the two, not checked by the review.
+9. **How does the release case of C087 stay?** Repaired in 159e1425c: another test counts for
+   question G only when it runs where the case runs, so a release case is a duplicate only of
+   another release case. Closed at the cause. Settled by the two, not checked by the review.
+
+Each mechanism a repair added sits on a decision of the plan, and the reviewer called each at the
+cause, none a layer: the run of every remaining test on a break (question 6) and the rule that a
+case is read by a break only when it passes clean (question 4) change the plan's task 5 and its
+rules, not a layer over them. Raised after the first turn: none. Refused as unpriced: none.
+Decisions named by two questions: task 1's record forms (questions 4 and 7), task 5's breaks
+(questions 5 and 6), and the chart's question G (questions 7 and 9).
+
+What changed in the plan, by question and task: question 2, "How it works" and tasks 1 to 3 (the
+counts); question 3, the paragraph after task 5; question 4, task 4 and "What each read task holds
+to"; questions 5, 6 and 8, task 5; questions 7 and 9, "How it works" (question G of the chart).
