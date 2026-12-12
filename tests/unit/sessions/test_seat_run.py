@@ -6,6 +6,7 @@ from typing import TYPE_CHECKING
 import msgspec
 import pytest
 
+from fakes.repo import RealRepo, run_git
 from lem.adapters import seat_command, seat_process, seat_profile, seat_reply
 from lem.cli.seat import run as seat_cli
 from lem.hooks import corrections
@@ -171,8 +172,16 @@ def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
     """A merge agent that `lem seat run SLUG merger` starts runs `lem version`, `git diff` and
     `lem decisions list` (`merge_brief.FOLLOW`, `prompts/merge.md`), so it gets the shell, held
     by Claude Code's sandbox from writing its working directory, and no edit tool (review 1,
-    must-fix 8)."""
-    tree = tmp_path / "tree"
+    must-fix 8).
+
+    Criterion 3 of `docs/plans/2026-12-12-codex-seats-must-fix-left-open.md`: Claude Code's
+    sandbox writes the shared git folder of a linked worktree (`seat_command.claude_reach`), so
+    the merger's sandbox also denies the worktree's own git folder and the common git folder,
+    where `git branch -f fix/report-dates HEAD~1` would move the task's branch; a Codex merger
+    keeps Codex's read-only sandbox."""
+    repo = RealRepo.init(tmp_path.resolve() / "repo", {"report.py": b"dates\n"})
+    tree = tmp_path.resolve() / "tree"
+    run_git(repo.checkout, "worktree", "add", "-b", "fix/report-dates", str(tree))
     call = seat_cli.Call(slug="one", role="merger", brief="brief.md")
     access = seat_cli.access_of(call, tree, tmp_path / "task")
     merger = seat_command.claude(Seat(agent="claude"), access)
@@ -182,8 +191,46 @@ def test_a_claude_merger_has_a_shell_in_a_sandbox_that_writes_nothing(
     assert sandbox["enabled"] is True
     assert sandbox["autoAllowBashIfSandboxed"] is True
     assert sandbox["allowUnsandboxedCommands"] is False
-    assert sandbox["filesystem"]["denyWrite"] == [str(tree)]
+    denied = set(sandbox["filesystem"]["denyWrite"])
+    assert denied >= {
+        str(tree),
+        str(repo.checkout / ".git" / "worktrees" / "tree"),
+        str(repo.checkout / ".git"),
+    }, denied
     assert "excludedCommands" not in sandbox
+    codex_merger = seat_command.codex(CODEX, access, ())
+    assert codex_merger[codex_merger.index("--sandbox") + 1] == "read-only"
+    assert "--ignore-rules" in codex_merger
+
+
+def test_a_seats_refusal_keeps_the_agents_own_error_words() -> None:
+    """Task 3 of `docs/plans/2026-12-12-codex-seats-must-fix-left-open.md`: `lem seat failed`
+    reads a usage limit from the agent's own words, so the refusal of a turn that did not
+    succeed keeps them: Claude Code's result text, and the message of Codex's failed turn."""
+    limit = "You've hit your session limit · resets 3pm (Europe/Warsaw)"
+    claude = msgspec.json.encode(
+        {
+            "type": "result",
+            "subtype": "success",
+            "is_error": True,
+            "session_id": THREAD,
+            "result": limit,
+        }
+    )
+    with pytest.raises(Refusal) as refused:
+        seat_reply.claude(claude)
+    assert refused.value.code == "seat-run"
+    assert limit in refused.value.why, refused.value.why
+    words = "You've hit your usage limit. Try again at 3:05 PM."
+    codex = stream(
+        {"type": "thread.started", "thread_id": THREAD},
+        {"type": "turn.started"},
+        {"type": "turn.failed", "error": {"message": words}},
+    )
+    with pytest.raises(Refusal) as failed:
+        seat_reply.codex(codex)
+    assert failed.value.code == "seat-run"
+    assert words in failed.value.why, failed.value.why
 
 
 def test_a_claude_workers_brief_is_never_taken_for_the_owners_words(
