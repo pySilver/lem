@@ -103,6 +103,7 @@ class Evidence:
             own_checks=world.rules.own_checks,
             outcome=outcome,
             round=self.ran_in,
+            run=self.context.run,
             at=self.began,
         )
         self.found = replace(found, outcome=outcome, **fields)

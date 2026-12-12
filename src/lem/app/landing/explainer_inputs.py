@@ -3,13 +3,18 @@
 owner's last look reads too, `explainer_since.py`), the round's review or the line that the review
 gave no usable answer (`model/landing/review.py`), the criteria (the plan in the worktree, or
 `criteria.md` of the fast track), the report and the notes of the pull request, which the session
-writes before the page (`stages/land.md`, step 6), each where its file is."""
+writes before the page (`stages/land.md`, step 6), each where its file is; and on the fast track
+the early page's draft of the run of the checks that passed on the tip (`early_draft`,
+`model/landing/early_taken.py`), named only when its builder wrote `done` with that run id last:
+a draft still in progress, or of another run, is not named, nothing waits for it, and the builder
+writes the page whole."""
 
 from pathlib import Path
 from typing import TYPE_CHECKING
 
 from msgspec.structs import replace
 
+from lem.model.landing import early, early_taken
 from lem.records.base import Frozen
 from lem.records.landing.record import Landing
 from lem.records.record import Record
@@ -57,6 +62,20 @@ def checked_base(record: Record) -> str | None:
     return checked.base if checked else None
 
 
+def early_draft(given: Given, tip: str | None) -> str | None:
+    """The folder of the early page's draft of the run of the checks that passed on `tip`, when
+    its builder wrote `done` with that run id; None for any other draft and for none."""
+    run = early_taken.run_of((given.record.landing or Landing()).checked, tip)
+    if run is None:
+        return None
+    done = given.folder / early.DONE.format(run)
+    try:
+        finished = done.read_text(encoding="utf-8").strip() == run
+    except OSError:
+        return None
+    return str(given.folder / early.DRAFT.format(run)) if finished else None
+
+
 def owed(given: Given, said: Owed) -> Owed:
     """`said` with the builder's inputs of the landing of `given`."""
     landing = given.record.landing or Landing()
@@ -72,4 +91,5 @@ def owed(given: Given, said: Owed) -> Owed:
         criteria=criteria_of(given),
         report=present(given.folder / REPORT),
         notes=present(given.folder / NOTES),
+        early=early_draft(given, said.tip),
     )

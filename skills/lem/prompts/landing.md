@@ -22,4 +22,5 @@ another job's file only where yours sends you to it:
 - the repair of a failed check: `landing-check.md`;
 - the fix of a review's findings: `landing-findings.md`;
 - the close of a gap: `landing-gap.md`;
-- the explainer page: `landing-explainer.md`.
+- the explainer page: `landing-explainer.md`;
+- the early page: `landing-explainer.md`, its part "The early page".

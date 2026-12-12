@@ -24,9 +24,9 @@ if TYPE_CHECKING:
 
 
 def written(context: frame.Context, change: tasks.Change) -> Record:
-    """Write `change` over the task's record as it is now."""
-    state, slug = context.workspace.state, context.record.task.slug
-    return tasks.update(state, slug, change, tasks.read(state, slug).revision)
+    """Write `change` over the task's record as it is now, read and written in one hold of its
+    lock (`tasks.applied`)."""
+    return tasks.applied(context.workspace.state, context.record.task.slug, change)
 
 
 def decided(context: frame.Context) -> None:

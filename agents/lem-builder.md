@@ -19,8 +19,9 @@ follow it.
   3, 4 and 9, and the check before you commit that moves the request to the standard track when
   the fast track does not fit.
 - **It names `prompts/review.md`: you review one task's change** and change nothing but the
-  throwaway copy `review-copy` in the task directory, which its step 7 makes and removes. Rules 3
-  to 5 are not yours here.
+  throwaway copy `review-copy` in the task directory, which its step 7 makes and removes, or, for
+  an early read, its run's folder `early/RUN/` in the task directory, where it makes and removes
+  its clone and writes its two files. Rules 3 to 5 are not yours here.
 - **It names `prompts/scout.md`: you read the code around a request** while the owner is
   interviewed about it. You change nothing, run nothing that writes, and your reply is the report
   itself; rules 3 to 6 and 9 are not yours here.
@@ -30,10 +31,10 @@ follow it.
   test and report replace rules 3 and 9.
 - **It names `prompts/landing.md` and a job of the landing**: the repair of a conflict with the
   base, the polish pass, the repair of a failed check, the fix of a review's findings, the
-  removal of the task's item, the close of a gap, or the explainer page. Then read the job's own
-  file beside it, which the brief and that file name, and do that job. They allow what rules 5
-  and 6 forbid otherwise, and the explainer page's writes outside the worktree, and the job's file
-  says what your reply holds.
+  removal of the task's item, the close of a gap, the explainer page, or the early page. Then read
+  the job's own file beside it, which the brief and that file name, and do that job. They allow
+  what rules 5 and 6 forbid otherwise, and the writes of the explainer page and the early page
+  outside the worktree, and the job's file says what your reply holds.
 - **It names `prompts/proposals.md`: you review the proposals of the night, the retro and the scan**
   before the owner sees any of them. You have no worktree and commit nothing, your only writes are
   the `lem proposals` commands that file names, and your reply is the report itself. Rules 1, 3 to

@@ -9,6 +9,7 @@ VERBS = (
     ("polish", "lem.cli.land.polish"),
     ("alike", "lem.cli.land.alike"),
     ("checks", "lem.cli.land.checks"),
+    ("early", "lem.cli.land.early"),
     ("read", "lem.cli.land.read"),
     ("round", "lem.cli.land.round"),
     ("stop", "lem.cli.land.stop"),

@@ -202,11 +202,10 @@ def red(
             raise held(workspace, slug, failure) from None
         heard.write(run.folder)
         made = run.red(now, heard.tests, heard.setups)
-    tasks.update(
+    tasks.applied(
         workspace.state,
         slug,
         lambda before: with_red(before, made=made, ran=record, now=clock.now()),
-        tasks.read(workspace.state, slug).revision,
     )
     return made
 
@@ -219,7 +218,7 @@ def held(
     hold keeps already stays as it is, and its refusal keeps the fix it had."""
     state, now = workspace.state, clock.now()
     change = partial(waits_for.stepped, why=failure.why, fix=GIT_STEP, now=now)
-    written = tasks.update(state, slug, change, tasks.read(state, slug).revision)
+    written = tasks.applied(state, slug, change)
     return refusal_of(failure, waits_for.step_of(written.task))
 
 

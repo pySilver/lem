@@ -13,6 +13,14 @@ line that says what changed cannot be shown. A brief of a pull request that Lem 
 lines and no last look: take its criteria, its decisions and what is open from the merge agent's
 review it names. That page has no verdict, no checks and no Today and After.
 
+On the fast track, the brief's paths may name the early page's draft, `early/RUN/draft/` in the
+task directory, made while the checks of the run that passed ran ("The early page", below). Start
+from its page and its Markdown version: keep its Today and After, its files and its flowchart
+where the diff to the tip bears them out, and write each other part from the brief, as step 1
+says. Take no verdict, no checks line, no proof of a criterion and no decision from the draft:
+Lem's lines give those, word for word. Write to the paths of the brief, never into the draft's
+folder.
+
 The page is for an owner who reads no code: the review and the merge agent read the code for him.
 It shows no code, but in its last fold.
 
@@ -69,3 +77,28 @@ It shows no code, but in its last fold.
 
 Your reply: the paths written, or the sentence that says why there are none; the output of
 `git status --short` in the worktree, which is empty.
+
+## The early page
+
+The job "the early page" drafts the page on the fast track while a run of the checks runs. Its
+brief's path is the early page's brief, `early/RUN/page-DIGEST.json` in the task directory: the
+run's id (`run`), its tip and base, the request, the criteria, the report, the `range`, the
+draft's folder (`draft`) and the file `done`. No review, no notes and no lines of Lem's exist yet,
+and a builder finishes the page from the draft after the review, as above.
+
+1. Load the skill as step 1 says, and read the request, the criteria and the diff of `range` in
+   the worktree.
+2. Write the page and its Markdown version into `draft` and nowhere else, never under
+   `explainer-draft/`: Today and After, and the files, as step 1 gives them, with a flowchart and
+   a screenshot of the product from the task's `media/` (or the line `No picture: REASON`) only
+   where step 1 asks for them. Each other part of step 1 is its heading with nothing under it: the
+   draft holds no verdict, no checks line, no proof of a criterion, no decision and nothing of what
+   is open, since only Lem's lines after the review give those. Take no picture of the page (step
+   3): it shows the verdict.
+3. Last, write `done` with the run's id and nothing else: Lem names the draft to the builder of
+   the page only when `done` holds the id of the run that passed. A run that ended red leaves your
+   draft unread, and nothing waits for it.
+
+Commit nothing and change no file of the worktree. Your reply: the paths written and the run's id,
+or the sentence that says why there are none; the output of `git status --short` in the worktree,
+which is empty.
