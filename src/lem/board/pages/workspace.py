@@ -30,12 +30,16 @@ def for_page(request: Request, space: Workspace) -> Kept:
     return found
 
 
-def read(request: Request, board: Kept, version: str) -> world.World:
-    """Draw the workspace from the kept board; only the opened task's branch is read now."""
+def read(
+    request: Request, board: Kept, version: str, *, alone: bool = False
+) -> world.World:
+    """Draw the workspace from the kept board; only the opened task's branch is read now.
+    `alone` reads the facts beside the records of the opened task alone, for its task frame
+    (`gather.gather`)."""
     found = board.found
     space = found.here.where
     wanted = asking(request, board, version)
-    drawn = gather.gather(space.checkout, wanted, found.read)
+    drawn = gather.gather(space.checkout, wanted, found.read, alone=alone)
     problems = (board.problem,) if board.problem else ()
     return replace(
         drawn,

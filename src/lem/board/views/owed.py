@@ -2,7 +2,9 @@
 `model/owner/waiting.py` from the world's look at each task, and the same rows by task.
 
 The sidebar, the title, the phone's icon, Waits for you and a task's header all read these
-rows, so that each place says the same. A page reads them once (`World.waiting`).
+rows, so that each place says the same. A page reads them once (`World.waiting`). A world for the
+task frame alone holds the rows of its opened task alone, and refuses every other read of them,
+so that no part shows rows of tasks whose facts it did not read.
 """
 
 from typing import TYPE_CHECKING
@@ -31,14 +33,24 @@ def look_of(seen: Seen, conflicts: frozenset[str]) -> Look:
 
 def rows(world: World) -> Rows:
     """Every row of what waits for the owner, in the list's order, as the world read them."""
+    if not world.whole:
+        raise ValueError("a world of one task's frame holds no other task's rows")
     return world.waiting
 
 
 def counted(world: World) -> Rows:
-    """Every row of what waits for the owner, in the list's order, read from the world."""
+    """The rows of each task the world holds whole, in the list's order: every task's, or the
+    opened task's alone, each as a look at every task gives it."""
     conflicts = world.forge.conflicts
-    looks = tuple(look_of(seen, conflicts) for seen in world.tasks)
-    return waiting.rows(looks, now=world.clock.now)
+    tasks = {seen.record.task.slug: seen.record.task for seen in world.tasks}
+    held = (seen for seen in world.tasks if whole_in(world, seen.record.task.slug))
+    looks = tuple(look_of(seen, conflicts) for seen in held)
+    return waiting.rows(looks, now=world.clock.now, tasks=tasks)
+
+
+def whole_in(world: World, slug: str) -> bool:
+    """Whether the world holds the facts of task `slug` beside its record."""
+    return world.whole or slug == world.viewer.task
 
 
 def stacks(world: World) -> tuple[Rows, ...]:
@@ -48,6 +60,8 @@ def stacks(world: World) -> tuple[Rows, ...]:
 
 def of_task(world: World, slug: str) -> tuple[Row, ...]:
     """The rows of one task, in the list's order."""
+    if not whole_in(world, slug):
+        raise ValueError(f"a world of one task's frame holds no rows of {slug}")
     return mine(world.waiting, slug)
 
 

@@ -96,11 +96,13 @@ class World:
     folder, the place, each task, whether the terminal could say which sessions live (None when
     it could, else why not), the backlog's read, the Inbox's record, the
     look at the forge, what is wrong (`problems`) and which of its lines say that a task's file
-    does not read (`unread`), the failed queue starts by task, and whether the tasks are
-    examples.
+    does not read (`unread`), the failed queue starts by task, whether the tasks are
+    examples, and whether it holds every task whole (`whole`).
 
-    It has no slots, so that what waits for the owner is read once for it (`waiting`) and a
-    `replace` of it reads that again."""
+    A world for the task frame alone (`gather.gather`, `alone`) is not whole: it holds the
+    facts beside the record of the task its viewer opens (`viewer.task`) alone, every other
+    task as its record, and no backlog. It has no slots, so that what waits for the owner is
+    read once for it (`waiting`) and a `replace` of it reads that again."""
 
     viewer: Viewer
     clock: Clock
@@ -116,6 +118,7 @@ class World:
     queue_failures: dict[str, str] = field(default_factory=dict)
     running: frozenset[str] = frozenset()
     demo: bool = False
+    whole: bool = True
 
     @cached_property
     def waiting(self) -> Rows:

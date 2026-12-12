@@ -2,8 +2,9 @@
 
 A whole page draws its view, its panel and its switcher; a request of the task frame
 (`Turbo-Frame: task`, a click on a card) draws the task frame alone (`TaskFrame`, what
-`fragment.html` shows): no frame of the board, no view and no switcher, so it asks no peer and
-counts no workspace.
+`fragment.html` shows): no frame of the board, no view, no switcher, and a world that holds the
+facts of the opened task alone (`gather.gather`, `alone`), so it asks no peer, counts no
+workspace and reads no other task's acts.
 """
 
 from typing import TYPE_CHECKING
@@ -35,10 +36,11 @@ def inputs(
     if space is None:
         return index(request)
     found = workspace.for_page(request, space)
-    drawn = workspace.read(request, found, version)
+    alone = framed(request)
+    drawn = workspace.read(request, found, version, alone=alone)
     note = live.note_of(space.checkout, drawn.viewer.task)
     kept = retention(found.found.settings.state.keep_days)
-    if framed(request):
+    if alone:
         return pages.task_frame(drawn, note, kept)
     return whole(request, joined.with_addons(request, drawn), note, kept)
 
