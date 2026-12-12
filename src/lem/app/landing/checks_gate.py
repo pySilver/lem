@@ -66,7 +66,8 @@ def load_now() -> float:
 @dataclasses.dataclass(frozen=True, kw_only=True, slots=True)
 class Gauges:
     """What the gate reads of the machine: its load average, which a wait records, the clock in
-    seconds of the epoch, and one step of the pause between two looks. A test gives its own."""
+    seconds of the epoch, and a pause: one step of the gate's pause between two looks, or the
+    whole `LOOK` between two looks of a lend's wait (`checks_lend.py`). A test gives its own."""
 
     load: Callable[[], float] = load_now
     clock: Callable[[], float] = time.time
