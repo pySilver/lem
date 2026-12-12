@@ -35,7 +35,10 @@ criterion's test that Lem named as broken by the base, below.
   tests its criterion again on the new base: keep every expectation of the change, and change
   what the base made wrong (a fixture, a setup, a path). When a part must move into another file,
   add that file to the test line of that criterion in the plan, and change nothing else of the
-  plan. Change no test that Lem did not name. Your reply gives the diff of each named test.
+  plan. Change no test that Lem did not name. Your reply gives the diff of each named test. A
+  `criteria` or a `frozen` of `lem land polish SLUG --done` after a repair of a named test is a
+  part of this same job: the named test no longer fails on the base, or a repair changed a file
+  that Lem did not open. Repair the named tests again, by the rules of this bullet.
 - *A criterion's words* that are not the approved ones (`criteria-differ`). Put each back, word for
   word, to the text that `lem --repo WORKTREE decisions changes SLUG` gives, in the plan or in
   `criteria.md`, and change no other line. A criterion that must say something else is the

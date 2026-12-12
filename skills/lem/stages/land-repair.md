@@ -60,7 +60,9 @@ it the command runs again.
 - a refusal `base-broke`, from `lem land polish SLUG --done` or from the checks: the repair builder
   below, with the named tests, their criteria and the base commit as its paths; then
   `lem land next SLUG` names the step again. The count of two builders and `--repair-limit` below
-  hold for it as for a failed check, also when it came from `--done`;
+  hold for it as for a failed check, also when it came from `--done`. A `criteria` or a `frozen`
+  of the `--done` after its repair comes back to it, with that refusal's `why` and `fix`, and
+  counts as its next builder;
 - a refusal `stopped`: nothing, since the word that stopped them (a drop, a track change, "stop
   the checks") says what comes next;
 - a refusal `contract-moved`: the criteria changed while the checks ran, and nothing needs a
