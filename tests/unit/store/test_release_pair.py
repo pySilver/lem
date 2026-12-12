@@ -6,17 +6,18 @@ types of `BEFORE` (C085), so that `BEFORE` reads what this release writes (AGENT
 of the form of a record takes two releases").
 
 The three files of `records/` are `BEFORE`'s, made with the types and the code of its tag, never
-with this release's, and each names the release it was made at:
+with this release's, and each names the release it was made at. A release that moves `BEFORE`
+takes the three again with `.venv/bin/python -I -B tests/unit/store/move_before.py RELEASE`,
+which runs the code of the tag `vRELEASE` in a child Python (its docstring says how):
 
 - `before-rich.json` and `before-leaving.json` are records that `store/tasks.py:encode` of the tag
-  wrote. The rich one fills every key of the record types, one journal entry of each kind; the
-  other holds the keys of the features that leave now. When a release moves `BEFORE`, take each
-  again: decode it with `records/record.py:Record` of the new tag and set `release` and `went_on`
-  to `BEFORE`, to model a task begun and carried on in the same release. Write it with that
-  tag's `encode`.
-- `before-shape.json` is `release_shape.py:shape` of the tag's `Record`, one key path on a line:
-  extract the tag's `src` (`git archive vBEFORE src`), put it and this folder first on
-  `sys.path`, and write `{"release": BEFORE, "shape": ...}`.
+  wrote. The rich one holds every key path it held when it was made, one journal entry of each
+  kind, and no value for a key that a later tag added: the command decodes it with
+  `records/record.py:Record` of the new tag and writes it with that tag's `encode`, which adds
+  nothing. The other holds the keys of the features that leave now. The command sets `release`
+  and `went_on` of each to `BEFORE`, to model a task begun and carried on in the same release.
+- `before-shape.json` is `release_shape.py:shape` of the tag's `Record`, one key path on a line,
+  as `{"release": BEFORE, "shape": ...}`.
 
 A tag or a literal value that this release reads and `BEFORE` does not passes C085 only through
 `READ_NOW`, with the line of the change that reads it: `BEFORE`'s reader refuses a tag or a value
