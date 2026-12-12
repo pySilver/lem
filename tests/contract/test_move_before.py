@@ -6,9 +6,11 @@ stops, names the tag and the fetch, and changes no file (criterion 3).
 
 The repository holds this checkout's `tests/unit/store` and a tag whose `src` is this checkout's
 `src` with two marks of its own: a `Record` with one key more, `MARK`, and an `encode` that ends
-its record with one blank line more. A command that took the shape or the records from this
-checkout's `lem`, the one its pytest caller has imported, would make C084, X024 and C085 of
-`test_release_pair.py` compare a release with itself; here it writes no mark."""
+its record with one blank line more. A commit after the tag takes the marks out again, so HEAD
+and the working tree hold this checkout's `src`. A command that took the shape or the records
+from this checkout's `lem`, the one its pytest caller has imported, from the repository's own
+`src`, or from HEAD, would make C084, X024 and C085 of `test_release_pair.py` compare a release
+with itself; here it writes no mark."""
 
 import json
 import re
@@ -75,15 +77,20 @@ def tagged(folder: Path) -> Path:
     shutil.copytree(
         ROOT / STORE, repo / STORE, ignore=shutil.ignore_patterns("__pycache__")
     )
-    for path, mark in (
-        ("src/lem/records/record.py", TAG_RECORD),
-        ("src/lem/store/tasks.py", TAG_ENCODE),
-    ):
-        with (repo / path).open("a", encoding="utf-8") as module:
-            module.write(mark)
+    marked = (
+        (repo / "src/lem/records/record.py", TAG_RECORD),
+        (repo / "src/lem/store/tasks.py", TAG_ENCODE),
+    )
+    unmarked = {module: module.read_bytes() for module, _ in marked}
+    for module, mark in marked:
+        with module.open("a", encoding="utf-8") as text:
+            text.write(mark)
     run_git(repo, "add", "--all")
     run_git(repo, "commit", "--quiet", "--message", "the tag's code")
     run_git(repo, "tag", f"v{RELEASE}")
+    for module, body in unmarked.items():
+        module.write_bytes(body)
+    run_git(repo, "commit", "--quiet", "--all", "--message", "the code after the tag")
     return repo
 
 
