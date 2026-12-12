@@ -4,12 +4,12 @@ Criterion 10 of `docs/plans/2026-12-11-tests-cut-to-breaks-worth-catching.md`: t
 `def test_*` functions, and the collected cases and the time of each level, for the base and the
 branch, by the same commands.
 
-The task has had three bases. Its first, 2c698fcc4, is the one criterion 10 names ("the base has
-1,667 functions"); the branch was rebased onto 20d124433 (Lem 0.4.29), which holds 1,813
-functions, and then onto 1d26d3571 (Lem 0.4.30), the base it merges onto, which holds 1,828
+Its first base, 2c698fcc4, is the one criterion 10 names ("the base has 1,667 functions"); the
+branch was rebased onto 20d124433 (Lem 0.4.29), which holds 1,813 functions, then onto 1d26d3571
+and 297610555, and last onto d213bc014 (Lem 0.4.30), the base it merges onto, which holds 1,868
 functions and which the record reads (criterion 1). The first two are measured by the same
-commands, and so is the branch (decision 27); of 1d26d3571 only the functions are counted, with
-no run of its levels (decision 28).
+commands, and so is the branch (decision 27); of d213bc014 only the functions are counted, with
+no run of its levels (decisions 28 to 30).
 
 ## The commands
 
@@ -83,56 +83,55 @@ of functions read that clone's `tests/` with `inventory.py list FOLDER`; it is t
 All nine levels: 2,787 collected cases and 849.09 s of `real`, the sums of the table. Without
 `release`: 2,785 cases.
 
-## The base the branch merges onto, 1d26d3571
+## The base the branch merges onto, d213bc014
 
 Counted on 2026-12-12 with `inventory.py list FOLDER` on a copy of its `tests/` (`git archive
-1d26d3571 tests`); it is the count of `inventory.tsv`. Its levels did not run (decision 28).
+d213bc014 tests`); it is the count of `inventory.tsv`. Its levels did not run (decision 30).
 
-**Test functions: 1,828.**
+**Test functions: 1,868.**
 
 ## The branch
 
-Measured on 2026-12-12, the first level started after 02:39 UTC and the last done by 02:51 UTC,
-in the task's worktree at 23a2588ba, after `uv sync --locked` gave its `.venv` the Lem 0.4.30 of
+Measured on 2026-12-12, the first level started after 05:01 UTC and the last done by 05:09 UTC,
+in the task's worktree at 139fd938e, after `uv sync --locked` gave its `.venv` the Lem 0.4.30 of
 the checkout. The commits after it change only `measures.md` and the plan's criteria lines, which
 no level reads as a test.
 
-**Test functions: 589**, the 589 lines `kept` of the record.
+**Test functions: 626**, the 626 lines `kept` of the record.
 
 | Level | Load at start (1, 5, 15 min) | Collected | Passed | Skipped | Failed | `real` (s) | Result |
 |---|---|---:|---:|---:|---:|---:|---|
-| gates | 34.15 31.04 33.30 | 8 | 8 | 0 | 0 | 26.05 | passed |
-| unit | 33.77 31.56 33.40 | 676 | 676 | 0 | 0 | 34.95 | passed |
-| model | 35.16 35.38 34.80 | 35 | 35 | 0 | 0 | 14.79 | passed |
-| histories | 32.69 34.60 34.53 | 18 | 18 | 0 | 0 | 1.95 | passed |
-| contract | 32.69 34.60 34.53 | 18 | 18 | 0 | 0 | 18.04 | passed |
-| journeys | 32.20 34.38 34.45 | 78 | 78 | 0 | 0 | 220.51 | passed |
-| hooks | 38.74 40.82 37.37 | 17 | 17 | 0 | 0 | 8.67 | passed |
-| browser | 25.07 37.00 36.13 | 7 | 7 | 0 | 0 | 16.79 | passed |
-| release | 15.25 31.95 34.29 | 2 | 2 | 0 | 0 | 0.89 | passed |
+| gates | 20.05 21.91 23.47 | 8 | 8 | 0 | 0 | 16.10 | passed |
+| unit | 32.45 25.39 24.69 | 735 | 735 | 0 | 0 | 32.84 | passed |
+| model | 35.42 28.11 25.79 | 35 | 35 | 0 | 0 | 12.85 | passed |
+| histories | 32.69 27.88 25.74 | 18 | 18 | 0 | 0 | 0.92 | passed |
+| contract | 32.69 27.88 25.74 | 20 | 20 | 0 | 0 | 19.83 | passed |
+| journeys | 24.10 26.26 25.22 | 79 | 79 | 0 | 0 | 183.53 | passed |
+| hooks | 25.63 26.89 25.62 | 19 | 19 | 0 | 0 | 14.23 | passed |
+| browser | 17.87 24.91 24.95 | 7 | 7 | 0 | 0 | 15.98 | passed |
+| release | 13.41 23.01 24.25 | 2 | 2 | 0 | 0 | 0.66 | passed |
 
-All nine levels: 859 collected cases and 342.64 s of `real`, the sums of the table. Without
-`release`: 857 cases.
+All nine levels: 923 collected cases and 296.94 s of `real`, the sums of the table. Without
+`release`: 921 cases.
 
 The fence starts a run when the load of the last minute is below the gate of 40, and each level of
-the branch started so (15.25 to 38.74); the average of 5 minutes was 40.82 at the start of hooks.
-Other tasks of the machine ran their own tests, and the branch's times are slower for it by an
-amount these runs do not tell. The bases ran at 6.49 to 36.76. The counts do not depend on the
-load.
+the branch started so (13.41 to 35.42). Other tasks of the machine ran their own tests, and the
+branch's times are slower for it by an amount these runs do not tell. The bases ran at 6.49 to
+36.76. The counts do not depend on the load.
 
 ## Bases and branch
 
 | Level | Cases, 2c698fcc4 | Cases, 20d124433 | Cases, branch | `real` (s), 2c698fcc4 | `real` (s), 20d124433 | `real` (s), branch |
 |---|---:|---:|---:|---:|---:|---:|
-| gates | 8 | 8 | 8 | 33.70 | 30.46 | 26.05 |
-| unit | 2,271 | 2,430 | 676 | 94.46 | 161.07 | 34.95 |
-| model | 59 | 59 | 35 | 17.45 | 23.83 | 14.79 |
-| histories | 34 | 34 | 18 | 1.89 | 2.32 | 1.95 |
-| contract | 45 | 64 | 18 | 21.58 | 42.27 | 18.04 |
-| journeys | 134 | 134 | 78 | 300.92 | 500.82 | 220.51 |
-| hooks | 19 | 26 | 17 | 10.63 | 12.78 | 8.67 |
-| browser | 30 | 30 | 7 | 70.26 | 74.85 | 16.79 |
-| release | 2 | 2 | 2 | 0.74 | 0.69 | 0.89 |
-| all nine | 2,602 | 2,787 | 859 | 551.63 | 849.09 | 342.64 |
+| gates | 8 | 8 | 8 | 33.70 | 30.46 | 16.10 |
+| unit | 2,271 | 2,430 | 735 | 94.46 | 161.07 | 32.84 |
+| model | 59 | 59 | 35 | 17.45 | 23.83 | 12.85 |
+| histories | 34 | 34 | 18 | 1.89 | 2.32 | 0.92 |
+| contract | 45 | 64 | 20 | 21.58 | 42.27 | 19.83 |
+| journeys | 134 | 134 | 79 | 300.92 | 500.82 | 183.53 |
+| hooks | 19 | 26 | 19 | 10.63 | 12.78 | 14.23 |
+| browser | 30 | 30 | 7 | 70.26 | 74.85 | 15.98 |
+| release | 2 | 2 | 2 | 0.74 | 0.69 | 0.66 |
+| all nine | 2,602 | 2,787 | 923 | 551.63 | 849.09 | 296.94 |
 
-Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,828 on 1d26d3571, 589 on the branch.
+Test functions: 1,667 on 2c698fcc4, 1,813 on 20d124433, 1,868 on d213bc014, 626 on the branch.
