@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 from lem.adapters import claude_transcript
 from lem.ports.harness import Transcript
 from lem.store import guard, places, sessions
-from lem.store.survey import FolderStamp, folder_stamp
+from lem.store.survey import FolderStamp, folder_stamp, stamped
 
 if TYPE_CHECKING:
     from collections.abc import Iterable, Mapping
@@ -46,15 +46,6 @@ type FileKept = tuple[Path, Stamp, Lines]
 type NameKept = tuple[Path, Stamp, str | None]
 # The names of the task folders with the stamp of their folder `tasks/`.
 type Listing = tuple[FolderStamp, list[str]]
-
-
-def stamp_of(path: Path) -> Stamp:
-    """The stamp of the file at `path` now; None when it is not there or does not read."""
-    try:
-        found = path.stat()
-    except OSError:
-        return None
-    return found.st_ino, found.st_size, found.st_mtime_ns
 
 
 def task_names(state: Path, kept: Listing | None) -> Listing | None:
@@ -82,14 +73,14 @@ def file_now(state: Path, slug: str, before: Mapping[str, FileKept]) -> FileKept
     if kept is None:
         return file_read(state / "tasks" / slug / sessions.SESSIONS)
     path = kept[0]
-    if stamp_of(path) == kept[1]:
+    if stamped(path) == kept[1]:
         return kept
     return file_read(path)
 
 
 def file_read(path: Path) -> FileKept:
     """The `sessions.jsonl` at `path` with its stamp, stamped before it is read."""
-    stamp = stamp_of(path)
+    stamp = stamped(path)
     return path, stamp, sessions.read(path.parent)
 
 
@@ -99,7 +90,7 @@ def name_now(transcript: str, kept: NameKept | None) -> NameKept:
     if kept is None:
         return name_read(Path(transcript))
     path = kept[0]
-    if stamp_of(path) == kept[1]:
+    if stamped(path) == kept[1]:
         return kept
     return name_read(path)
 
@@ -107,7 +98,7 @@ def name_now(transcript: str, kept: NameKept | None) -> NameKept:
 def name_read(path: Path) -> NameKept:
     """The transcript at `path`, its stamp and the task its first prompt names, stamped before
     it is read."""
-    stamp = stamp_of(path)
+    stamp = stamped(path)
     return path, stamp, claude_transcript.task_named(path)
 
 

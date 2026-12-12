@@ -19,6 +19,7 @@ from dataclasses import dataclass, field
 from typing import TYPE_CHECKING, NamedTuple
 
 from lem.adapters import claude_transcript, claude_turns
+from lem.store.survey import Stamp, stamped
 
 if TYPE_CHECKING:
     from collections.abc import Callable, Generator, Iterable, Iterator
@@ -32,8 +33,6 @@ BLOCK = 65536
 # The most files whose answers are kept; past it they are all read again: the measuring world of
 # task lighter-board-server holds 36 live sessions with their subagents (2026-12-12), a guess.
 LIMIT = 4096
-
-type FileStamp = tuple[int, int, int]
 
 
 class Newest(NamedTuple):
@@ -96,13 +95,13 @@ class Kept[Answer]:
     bytes, so the same answer. At `LIMIT` files the whole is dropped and read again."""
 
     read: Callable[[Path], Answer]
-    held: dict[Path, tuple[FileStamp, Answer]] = field(default_factory=dict)
+    held: dict[Path, tuple[Stamp, Answer]] = field(default_factory=dict)
     lock: threading.Lock = field(default_factory=threading.Lock)
 
     def of(self, path: Path) -> Answer:
         """What `read` gives for the file at `path` now: kept while its stamp stays, else
         read again; a file with no stamp is read, and kept by nothing."""
-        stamp = stamp_of(path)
+        stamp = stamped(path)
         with self.lock:
             kept = self.held.get(path)
         if stamp is not None and kept is not None and kept[0] == stamp:
@@ -115,16 +114,6 @@ class Kept[Answer]:
                 self.held.clear()
             self.held[path] = (stamp, found)
         return found
-
-
-def stamp_of(path: Path) -> FileStamp | None:
-    """The inode, size and modification time of the file at `path`; None when it does not
-    read."""
-    try:
-        facts = path.stat()
-    except OSError:
-        return None
-    return facts.st_ino, facts.st_size, facts.st_mtime_ns
 
 
 def file_sign(path: Path) -> datetime | None:
