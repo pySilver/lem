@@ -59,13 +59,14 @@ flowchart TD
    `lem fence` (or `lem serial` for a test of `checks.serial`, decision 5), and they pass there.
 3. In the copy it deletes the lines that criterion 2's change adds or changes, so that the code
    still loads, and runs the same tests again.
-4. `test_a_criterion_the_build_changed_is_not_green_with_its_reason` fails on an assertion about
-   the green verdict. The branch changes no line of that test.
+4. `test_a_criterion_the_build_changed_is_not_green_with_its_reason` fails on the green verdict:
+   `[reason] = green.reasons(...)` gets no reason and raises `ValueError`, a check of the count of
+   what the function under test returned. The branch changes no line of that test's file.
 5. Criterion 2's line is `- no test: caught by test_a_criterion_the_build_changed_is_not_green_with_its_reason in `tests/unit/landing/test_green.py`, run with `COMMAND``.
 6. The break is kept as `TASK_DIR/breaks/criterion-2.patch`, and the copy is removed.
 7. The review makes its own copy at the tip and runs COMMAND there: it passes. It applies the
-   patch, runs COMMAND again and reads what it printed. The test fails on that assertion: the line
-   stands.
+   patch, runs COMMAND again and reads what it printed. The test fails on that unpack of the
+   verdict: the line stands.
 
 **One failure.** The test passes on the replayed break, or fails only on an import error. The
 review writes a must-fix that names criterion 2 and the test. The landing's builder that fixes
@@ -160,8 +161,12 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    break puts the language's empty statement there (`pass`). A change that only deletes lines
    (a filter taken off) has no line to delete: its break puts the deleted lines back, and since
    each unchanged test on the base passed with those lines, none can catch it. So such a
-   criterion gets a new test, as today, with no run on the break (plan talk, question 4). A failure that is no assertion about the criterion's behavior (an import, a name or a
-   syntax error, a fixture, a setup step) is no catch: rule 1's bar. NAME is a test on the base
+   criterion gets a new test, as today, with no run on the break (plan talk, question 4).
+   A catch is a failure on what the criterion's code returned or did: an assertion on it, or an
+   unpack or a comparison of that result that fails (`[reason] = ...` with no reason), as rule 1
+   says a test of what the base has "fails on a wrong result". A failure of anything else (an
+   import, a name or a syntax error, a fixture, a setup step) is no catch: rule 1's bar (plan
+   talk, question 12). NAME is a test on the base
    whose file the branch does not change at all (`git diff --quiet BASE TIP -- FILE`; Astra's
    obstacle at `agents/lem-tester.md:93-96`). A row added to a table of cases in that file is a
    new case of the branch's, not a test on the base, though the function's body stays the same;
