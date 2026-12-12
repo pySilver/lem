@@ -17,7 +17,15 @@ from lem.adapters.agterm_group_forms import Windows
 from lem.adapters.agterm_reply import decoded
 from lem.adapters.agterm_tree import Node, nodes_of
 from lem.ports.faults import Unanswered
-from lem.ports.terminal import Foreground, Listing, Mark, Pane, Side, Unreadable
+from lem.ports.terminal import (
+    LEFT,
+    Foreground,
+    Listing,
+    Mark,
+    Pane,
+    Side,
+    Unreadable,
+)
 
 if TYPE_CHECKING:
     from collections.abc import Mapping
@@ -38,7 +46,7 @@ GLYPHS = (
 
 
 class AgtermSessions:
-    """The sessions: list, close, its mark, its name."""
+    """The sessions: list, the list with their programs, close."""
 
     def __init__(self, environ: Mapping[str, str]) -> None:
         """Keep the environment the command started with: its PATH, socket and window."""
@@ -84,6 +92,10 @@ class AgtermSessions:
             return
         said(self.environ, SESSION, "close", TARGET, node.id, "--undoable")
 
+
+class AgtermMarks(AgtermSessions):
+    """A session's mark and its name in agterm's sidebar."""
+
     def mark(self, session: str, status: Mark) -> None:
         """Set the session's glyph in agterm's sidebar."""
         target = self.node(session).id
@@ -96,12 +108,12 @@ class AgtermSessions:
         said(self.environ, SESSION, "rename", name, TARGET, target)
 
 
-class AgtermLooks(AgtermSessions):
+class AgtermLooks(AgtermMarks):
     """What the tree says of each session beside the port's list: the program in a pane of it
     (the main one unless named), the pane that holds a stable token now, a line to a pane of it
     and a line still in a pane's mailbox, found in any window."""
 
-    def foregrounds(self, side: Side = "left") -> dict[str, Foreground]:
+    def foregrounds(self, side: Side = LEFT) -> dict[str, Foreground]:
         """Each session's foreground: the words of the program in its pane `side`, empty for
         a shell that holds it, None while agterm has not drawn the pane."""
         return {node.id: node.ground(side) for node in self.nodes()}
@@ -143,7 +155,7 @@ class AgtermLooks(AgtermSessions):
             raise Unanswered(TOOL, f"no session {session} in any window")
         return known
 
-    def tell(self, session: str, line: str, side: Side = "left") -> None:
+    def tell(self, session: str, line: str, side: Side = LEFT) -> None:
         """Send `line` to the session's pane `side`, in any window, as mail that waits for its
         turn's end."""
         target = self.anywhere(session).id
@@ -159,7 +171,7 @@ class AgtermLooks(AgtermSessions):
         return None if node is None else node.slot(pane)
 
     def waiting(
-        self, session: str, line: str, side: Side = "left", seen: Pane | None = None
+        self, session: str, line: str, side: Side = LEFT, seen: Pane | None = None
     ) -> bool:
         """Whether `line` still waits in the mailbox of the session's pane `side`, in any
         window: `msg read`, which removes nothing. `seen` is the session as a read of the
@@ -181,6 +193,6 @@ def surface_of(looks: AgtermLooks, session: str, side: Side) -> str:
 def target_of(seen: Pane | None, side: Side) -> str | None:
     """The left pane of a session as a read of the tree gave it, `ID:PANE`; None when the read
     named no left pane, and for the pane on the right."""
-    if seen is None or seen.left is None or side != "left":
+    if seen is None or seen.left is None or side != LEFT:
         return None
     return f"{seen.id}:{seen.left}"

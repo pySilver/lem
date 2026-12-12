@@ -148,6 +148,8 @@ def look(here: Here) -> Seen:
     found = terminal.listing()
     if isinstance(found, Unreadable):
         raise Unlisted(found.why)
-    panes = {pane.id.upper(): pane for pane in found.panes}
-    grounds = {key.upper(): words for key, words in found.grounds.items()}
-    return Seen(panes=panes, grounds=grounds, terminal=terminal)
+    return Seen(
+        panes={pane.id.upper(): pane for pane in found.panes},
+        grounds={key.upper(): words for key, words in found.grounds.items()},
+        terminal=terminal,
+    )
