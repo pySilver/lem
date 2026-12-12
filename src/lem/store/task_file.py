@@ -23,6 +23,12 @@ RECORD = "task.json"
 def paths(state: Path) -> list[Path]:
     """The record path of each task folder that holds a task, published or damaged; refused
     when Lem cannot list the tasks folder, which is no empty workspace."""
+    return list(filter(published, candidates(state)))
+
+
+def candidates(state: Path) -> list[Path]:
+    """The record path of each task folder, whether it holds a task or not (`published`
+    says); refused when Lem cannot list the tasks folder, which is no empty workspace."""
     guard.readable(state)
     folder = state / "tasks"
     try:
@@ -36,8 +42,7 @@ def paths(state: Path) -> list[Path]:
             f"Lem needs every task record for this step. It cannot list {folder}: {why}.",
             f"The owner restores read access to {folder} and tries again.",
         ) from error
-    records = (one / RECORD for one in folders if places.SLUG.fullmatch(one.name))
-    return list(filter(published, records))
+    return [one / RECORD for one in folders if places.SLUG.fullmatch(one.name)]
 
 
 def published(path: Path) -> bool:
