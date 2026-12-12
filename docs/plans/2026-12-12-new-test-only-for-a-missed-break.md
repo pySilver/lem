@@ -154,7 +154,11 @@ must-fixes writes the new test with no second break, and its `- test:` line take
    each unchanged test on the base passed with those lines, none can catch it. So such a
    criterion gets a new test, as today, with no run on the break (plan talk, question 4). A failure that is no assertion about the criterion's behavior (an import, a name or a
    syntax error, a fixture, a setup step) is no catch: rule 1's bar. NAME is a test on the base
-   whose lines the branch does not change (Astra's obstacle at `agents/lem-tester.md:93-96`).
+   whose file the branch does not change at all (`git diff --quiet BASE TIP -- FILE`; Astra's
+   obstacle at `agents/lem-tester.md:93-96`). A row added to a table of cases in that file is a
+   new case of the branch's, not a test on the base, though the function's body stays the same;
+   a test whose file the branch changes is never NAME, and its criterion gets a new test, as
+   today (plan talk, question 9).
    A catch is a test that passes in the copy at the tip before the break and fails after it: the
    tester runs the tests of decision 5 in the copy once before the break, and the review runs NAME
    in its copy once before it applies the patch. A test that fails at the tip already (a journey
