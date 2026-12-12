@@ -98,6 +98,23 @@ def reach_of(tree: Path, task: Path, environ: Mapping[str, str]) -> Reach:
     )
 
 
+def git_folders(tree: Path, environ: Mapping[str, str]) -> tuple[str, str]:
+    """The worktree's own git folder and the common git folder of `tree`, each absolute and
+    resolved, as `reach_of` reads them: what a reader's shell in `tree` may not write, since
+    Claude Code's sandbox writes the common git folder of a linked worktree
+    (`seat_command.claude_reach`)."""
+    said = Shell(environ=environ).said(
+        tree, "rev-parse", "--path-format=absolute", "--git-dir", "--git-common-dir"
+    )
+    git_dir, common = map(resolved, said.splitlines())
+    return git_dir, common
+
+
+def resolved(folder: str) -> str:
+    """A folder git named, absolute and resolved."""
+    return str(Path(folder).resolve())
+
+
 def prepared(reach: Reach) -> Reach:
     """Make the folders of the branch's ref and of its reflog, which a packed ref lacks, so that
     the worker's commit can write them."""

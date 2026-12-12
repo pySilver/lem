@@ -11,10 +11,11 @@ builder's rules and reads, in the main checkout, before the task has a worktree;
 reviewer and a merge agent only read, the merge agent with a shell for its read-only commands.
 The agent runs once, with no terminal, and its last text is the reply
 (`adapters/seat_process.py`), which goes into the report file `--report` names, inside the
-task's folder, when the agent ended without writing that file.
+task's folder, unless the agent wrote that file in its run.
 """
 
 import os
+from functools import partial
 from pathlib import Path
 from typing import TYPE_CHECKING, Literal
 
@@ -30,6 +31,8 @@ from lem.kernel import paths
 from lem.kernel.errors import Refusal
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.ports.harness import Seat
 
 type Role = Literal[
@@ -130,19 +133,41 @@ def where_of(bound: here.Here, call: Call) -> Path:
 
 def access_of(call: Call, tree: Path, task: Path) -> Access:
     """A worker's reach in the task's worktree, with the folders of its branch's ref made; a
-    merge agent's shell in the worktree, which it reads and does not write; another reader's
-    none."""
+    merge agent's shell in the worktree, which it reads and does not write, nor the worktree's
+    git folders; another reader's none."""
     if call.role == "merger":
-        return Access(shell=str(tree))
+        return Access(
+            shell=str(tree.resolve()), git=seat_profile.git_folders(tree, os.environ)
+        )
     if call.role not in WORKERS:
         return Access()
     reach = seat_profile.reach_of(tree, task, os.environ)
     return Access(reach=seat_profile.prepared(reach))
 
 
-def reported(report: Path | None, reply: seat_reply.Reply) -> seat_reply.Reply:
-    """Write the reply into the report file when the agent left it empty or wrote none."""
-    if report is not None and not (report.is_file() and report.stat().st_size):
+type State = tuple[int, int, bytes] | None
+
+
+def state_of(report: Path | None) -> State:
+    """The report file's time, size and words, or None when there is none: what tells a report
+    the agent wrote in its run from one that a run before left."""
+    if report is None or not report.is_file():
+        return None
+    found = report.stat()
+    return found.st_mtime_ns, found.st_size, report.read_bytes()
+
+
+def reported(
+    report: Path | None, start: Callable[[], seat_reply.Reply]
+) -> seat_reply.Reply:
+    """Run the agent with `start`, and write its reply into the report file unless the agent
+    wrote that file in this run: the restart of a refused reply on the same report records the
+    fresh reply, not the one before."""
+    before = state_of(report)
+    reply = start()
+    after = state_of(report)
+    written = after is not None and after != before and after[1]
+    if report is not None and not written:
         report.parent.mkdir(parents=True, exist_ok=True)
         report.write_text(reply.text, encoding="utf-8")
     return reply
@@ -166,7 +191,8 @@ def run(call: Call) -> seat_reply.Reply:
     seat, own = seat_of(bound, call, tree)
     return reported(
         report_file(call.report, task),
-        seat_process.run(
+        partial(
+            seat_process.run,
             seat,
             tree,
             prompt_of(call, task, tree, own),
@@ -187,6 +213,6 @@ COMMAND = click.Command(
     callback=lambda **given: run(msgspec.convert(given, Call)),
     help=(
         "Run the configured seat in the task's worktree; the reply goes into the report file "
-        "when the agent wrote none."
+        "unless the agent wrote it in its run."
     ),
 )
