@@ -40,18 +40,33 @@ class Newest(NamedTuple):
 
 
 def tail_lines(path: Path, block: int = BLOCK) -> Generator[bytes]:
-    """The lines of the file from its end to its start, read `block` bytes at a time."""
+    """The lines of the file from its end to its start, read `block` bytes at a time; each
+    line is cut from its block only when it is reached, since a reader stops at the first
+    record that answers, near the end."""
     with path.open("rb") as stream:
         end = stream.seek(0, 2)
         rest = b""
         while end > 0:
             start = max(0, end - block)
             stream.seek(start)
-            lines = (stream.read(end - start) + rest).split(b"\n")
+            chunk = stream.read(end - start) + rest
             end = start
             # The first piece may be the end of a line that starts in the block before.
-            rest = lines.pop(0) if start else b""
-            yield from reversed(lines)
+            rest = yield from backwards(chunk)
+            if not start:
+                yield rest
+
+
+def backwards(chunk: bytes) -> Generator[bytes, None, bytes]:
+    """The lines of `chunk` after its first line break, from its end; its first piece, which
+    holds no line break."""
+    stop = len(chunk)
+    cut = chunk.rfind(b"\n", 0, stop)
+    while cut >= 0:
+        yield chunk[cut + 1 : stop]
+        stop = cut
+        cut = chunk.rfind(b"\n", 0, stop)
+    return chunk[:stop]
 
 
 @contextmanager
