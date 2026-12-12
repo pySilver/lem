@@ -74,7 +74,7 @@ def approved(record: Record, world: World) -> Record:
     landing = record.landing
     assert landing is not None
     made = propose.made(record, world, ())
-    granted = merge_approval.granted(made, "board", MOMENT, review_seen=None)
+    granted = merge_approval.granted(made, ("board", None), MOMENT, review_seen=None)
     return replace(
         record, landing=replace(landing, proposed=made, standing=granted, refused=None)
     )

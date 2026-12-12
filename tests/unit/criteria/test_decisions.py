@@ -82,7 +82,9 @@ def ports_of(checkout: Path) -> Ports:
 
 def deciding(checkout: Path, asked: Logged) -> Callable[[], object]:
     """`lem decisions log SLUG` of the decision `asked`, with no chart."""
-    return partial(log.logged, ports_of(checkout), checkout, world.SLUG, asked, None)
+    return partial(
+        log.logged, ports_of(checkout), checkout, world.SLUG, asked, log.Given()
+    )
 
 
 def tripping(checkout: Path) -> Callable[[], object]:
@@ -137,7 +139,7 @@ def waiting(checkout: Path) -> tuple[int, ...]:
 def kept_under_its_number(checkout: Path) -> tuple[object, ...]:
     """C103: a breaker after a decision keeps its document under its own number, and puts one
     hold on the task."""
-    log.logged(ports_of(checkout), checkout, world.SLUG, LEAD, None)
+    log.logged(ports_of(checkout), checkout, world.SLUG, LEAD, log.Given())
     made = tripped(checkout)
     folder = places.task_folder(checkout / places.STATE, world.SLUG)
     kept = (folder / made.document).read_text(encoding="utf-8")
@@ -211,7 +213,7 @@ def his_help(checkout: Path) -> tuple[object, ...]:
     """C104: his help ends the hold and the wait."""
     made = tripped(checkout)
     helped = log.logged(
-        ports_of(checkout), checkout, world.SLUG, help_of(made.id), None
+        ports_of(checkout), checkout, world.SLUG, help_of(made.id), log.Given()
     )
     hold = world.read(checkout).task.hold
     return helped.breaker, hold, waiting(checkout)
@@ -312,7 +314,9 @@ def brief_used_twice(checkout: Path) -> tuple[object, ...]:
         Answered(family="claude", pick=REDIS),
         Answered(family="codex", pick=REDIS),
     )
-    log.logged(ports_of(checkout), checkout, world.SLUG, experts(REDIS, agree), None)
+    log.logged(
+        ports_of(checkout), checkout, world.SLUG, experts(REDIS, agree), log.Given()
+    )
     again = deciding(checkout, replace(experts(REDIS, agree), what="Which cache?"))
     return outcome(again), numbers(checkout)
 
@@ -376,7 +380,9 @@ def test_two_decisions_written_at_one_moment_get_two_numbers_and_both_stay(
     given: dict[str, int] = {}
 
     def write(name: str) -> None:
-        made = log.logged(ports_of(checkout), checkout, world.SLUG, asked[name], None)
+        made = log.logged(
+            ports_of(checkout), checkout, world.SLUG, asked[name], log.Given()
+        )
         given[name] = made.id
 
     threads = [

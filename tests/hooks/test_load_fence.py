@@ -1,7 +1,8 @@
-"""The `load-fence` hook, called in this process: a test run of a task's agent is held, with the line
+"""The load fence of the `reach` hook, called in this process: a test run of a task's agent is held, with the line
 that runs it through `lem fence -- `, on a machine that counts the places of its test runs or at a
 load at or above `[load] start`; any other call, and any call on a machine file that does not read
-or whose `load`, `start` or `slots` is of a kind the app refuses, runs as it is. The line it offers puts `lem fence -- ` before each test run of the agent's line.
+or whose `load`, `start` or `slots` is of a kind the app refuses, runs as it is: the reach hook
+prints `{}` for it. The line it offers puts `lem fence -- ` before each test run of the agent's line.
 """
 
 import json
@@ -58,15 +59,14 @@ def machine(folder: Path, text: str) -> dict[str, str]:
     return {"XDG_CONFIG_HOME": str(folder), "LEM_TASK": SLUG}
 
 
-def bash(monkeypatch: pytest.MonkeyPatch, cwd: Path, command: str = TEST) -> None:
+def bash(cwd: Path, command: str = TEST) -> raw.Event:
     """The hook's event: Claude Code's `PreToolUse` of the Bash call `command` in `cwd`."""
-    event = {
+    return {
         "hook_event_name": "PreToolUse",
         "tool_name": "Bash",
         "tool_input": {"command": command},
         "cwd": str(cwd),
     }
-    monkeypatch.setattr(raw, "event", lambda: event)
 
 
 def reason_of(said: str) -> str:
@@ -77,16 +77,14 @@ def reason_of(said: str) -> str:
 
 
 def test_a_test_run_of_a_tasks_agent_is_held_on_a_machine_that_counts_its_places(
-    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    tmp_path: Path,
 ) -> None:
     repo = checkout(tmp_path / "repo")
     environ = machine(tmp_path / "config", "[load]\nslots = 1\n")
-    bash(monkeypatch, repo)
-    assert OFFERED in reason_of(load_fence.answer(environ, None))
+    assert OFFERED in reason_of(load_fence.held(bash(repo), environ))
     task_less = {key: value for key, value in environ.items() if key != "LEM_TASK"}
-    assert load_fence.answer(task_less, None) == ""
-    bash(monkeypatch, repo, "ls -la")
-    assert load_fence.answer(environ, None) == ""
+    assert load_fence.held(bash(repo), task_less) == ""
+    assert load_fence.held(bash(repo, "ls -la"), environ) == ""
 
 
 @pytest.mark.parametrize(
@@ -106,13 +104,14 @@ def test_a_machine_file_the_app_refuses_holds_no_call(
     for name, value in machine(tmp_path / "config", text).items():
         monkeypatch.setenv(name, value)
     monkeypatch.delenv("CLAUDE_PLUGIN_ROOT", raising=False)
-    bash(monkeypatch, repo)
-    monkeypatch.setattr(sys, "argv", ["lem-hook", "load-fence"])
+    received = json.dumps(bash(repo)).encode()
+    monkeypatch.setattr(raw, "received", lambda: received)
+    monkeypatch.setattr(sys, "argv", ["lem-hook", "reach"])
     monkeypatch.setattr(os, "_exit", exited)
     with pytest.raises(Exited) as stopped:
         main.main()
     assert stopped.value.code == 0
-    assert capsys.readouterr().out == ""
+    assert json.loads(capsys.readouterr().out) == {}
 
 
 @pytest.mark.parametrize(
@@ -135,9 +134,8 @@ def test_on_a_machine_that_counts_no_places_the_load_holds_a_test_run(
     repo = checkout(tmp_path / "repo")
     text = f"[load]\nslots = 0\nstart = {start}\n"
     environ = machine(tmp_path / "config", text)
-    bash(monkeypatch, repo)
     monkeypatch.setattr(load_fence, "load_now", lambda: load)
-    said = load_fence.answer(environ, None)
+    said = load_fence.held(bash(repo), environ)
     if not held:
         assert said == ""
         return
