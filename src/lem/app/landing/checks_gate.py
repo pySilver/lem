@@ -128,12 +128,14 @@ class Gate:
     def looked(self, home: Path) -> checks_line.Look:
         """One look under the hold of `load.lock`, with the count in force at that moment,
         where a start takes its place; a take that finds the count full makes it a wait for a
-        place. A wait notes the signs of its kind under the same hold, is told, and is paused
-        until the next look (`paused`). With no count the run starts at once."""
+        place. The signs of its kind are noted under the same hold before the look reads the
+        line and the places, so that each run and holder the look counts is in the note; a wait
+        is told and paused until the next look (`paused`). No count: the run starts at once."""
         with locks.held(home / LOCK):
             slots = slots_of(home)
             if not slots:
                 return checks_line.Look(go=True)
+            signs = noted(self, home)
             found = seen(self, home, slots)
             if found.look.go:
                 self.place = started(self, home, slots)
@@ -141,8 +143,7 @@ class Gate:
                     found = found.full(
                         checks_place.held_of(home, slots, test=self.test)
                     )
-            signs = None if found.look.go else noted(self, home)
-        if signs is None:
+        if found.look.go:
             found.admitted()
         else:
             self.tell(found.wait(self.gauges.load(), slots), found.position)
@@ -180,8 +181,9 @@ class Gate:
 
 
 def noted(gate: Gate, home: Path) -> checks_signs.Signs:
-    """The signs of the kind of the run of `gate`, noted at the end of its look under the hold
-    of `load.lock`, so that a free between the look and the pause is not missed."""
+    """The signs of the kind of the run of `gate`, noted under the hold of `load.lock` before
+    its look reads the line and the places: a run that leaves the line, or a holder that ends,
+    during the look or between the look and the pause then changes a sign of the note."""
     return checks_signs.noted(home, home / LINE, test=gate.test)
 
 

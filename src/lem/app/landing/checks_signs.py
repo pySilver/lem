@@ -2,10 +2,10 @@
 which a run that waits at the gate reads in the pause between two looks (`checks_gate.py`), so
 that it looks again at once rather than at the end of the pause.
 
-A run notes the signs of its kind at the end of its look, under the same hold of `load.lock`,
-so that a free between the look and the pause is not missed (`noted`); then, after each step of
-the pause, it reads whether one changed since (`Signs.changed`). A sign of a kind (the test
-runs', or the landings') is one of these:
+A run notes the signs of its kind under the same hold of `load.lock` as its look, before the
+look reads the line and the places, so that a free during the look or between the look and the
+pause is not missed (`noted`); then, after each step of the pause, it reads whether one changed
+since (`Signs.changed`). A sign of a kind (the test runs', or the landings') is one of these:
 
 - a new line of `places.log` of that kind (a take, a free, a lend or its return), or a log that
   got shorter;
@@ -194,8 +194,8 @@ def holders(home: Path, *, test: bool) -> tuple[psutil.Process, ...]:
 
 def noted(home: Path, line: Path, *, test: bool) -> Signs:
     """The signs of the kind `test` (the test runs', or the landings') now, of the home `home`
-    and its line `line`, at the end of a look under the hold of `load.lock`; read with no lock
-    of their own."""
+    and its line `line`, before a look reads the line and the places under the hold of
+    `load.lock`; read with no lock of their own."""
     log = home / checks_place.LOG
     return Signs(
         log=log,

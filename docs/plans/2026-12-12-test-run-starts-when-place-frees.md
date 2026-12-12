@@ -36,16 +36,14 @@ Today a run that waits sleeps 15 seconds (`checks_gate.LOOK`) after each look. A
 
 ```mermaid
 flowchart TD
-  A["A run looks under the lock and must wait"] --> B["It notes the signs of its kind"]
-  B --> C["It sleeps a quarter second"]
+  A["A run notes the signs of its kind under the lock"] --> G{"In the same hold, first of its kind, and a place free?"}
+  G -->|"yes"| H["It takes the place and starts"]
+  G -->|"no"| C["It sleeps a quarter second"]
   C --> D{"A sign changed?"}
-  D -->|"yes"| E["It looks again at once"]
+  D -->|"yes"| A
   D -->|"no"| F{"15 seconds since the look?"}
   F -->|"no"| C
-  F -->|"yes"| E
-  E --> G{"First of its kind, and a place free?"}
-  G -->|"yes"| H["It takes the place and starts"]
-  G -->|"no"| B
+  F -->|"yes"| A
 ```
 
 Today and after, for criterion 1:
@@ -69,7 +67,7 @@ The line held 1 to 18 waiting runs. When a place frees, every waiting run of tha
 
 - The wake is a short pause that reads signs, bounded by today's 15 seconds, and no new path between processes (no pipe, no signal, no file watch). It catches a kill and the end of a 0.4.30 run, which run no code of this release; it adds no file to Lem's home, so the release before counts the places as it does; and its bound keeps criterion 6 when a sign is missed.
 - The step is 0.25 s, a guess: it leaves 0.75 s of the one second for the look and for the other runs' looks before it.
-- The signs are read under the same hold of `load.lock` as the look, at its end, so a free that comes between the look and the pause is not missed.
+- The signs are read under the same hold of `load.lock` as the look, before the look reads the line and the places, so a free that comes during the look or between the look and the pause is not missed (review 1, must-fix 1).
 - A holder whose process is a zombie counts as gone, as `fence_run.ended` reads a process.
 - A test run's look reads no task records; a landing's look reads them as today.
 - The wait of a run that lends its place for the serial lock (`checks_lend.waited`, a look each 15 s) stays out: it is no wait at the gate, as decision 5 says of `fixed_look.py`.
