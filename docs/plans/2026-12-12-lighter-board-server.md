@@ -83,6 +83,8 @@ Task 5's second hour, on c522a6c2d, read 374.8 s with its 40 timed cases, and cr
 11. **The open panel watches what it shows** (criteria 1, 3, 4). An open panel stamps the files it reads and the folders whose names it lists, from the one list its draw reads, not every file of the task's folder; its tip comes from the tips the watch keeps; the Artifacts count takes no order. A poll of the largest panel: 43.3 ms before, 2.8 ms after (probe `poll_profile.py`).
 12. **A click draws what it shows** (criterion 4). A click's request draws the panel and the parts its fragment shows, not the board's frame and columns, and reads the owed rows once.
 
+Task 5's third hour, on 23272e4ed, read 359.6 s with its 40 timed cases (0.100 cores), and criteria 2 to 4 held: the largest commit case 1.983 s, the largest click 0.101 s (decision 27).
+
 ## Plan talk
 
 Who argued the plan, 2026-12-12: the reviewer, Codex `gpt-6.3-astra` at effort high (seat `codex/gpt-6.3-astra:high` of `.lem/settings.toml` on `origin/main`; its pane's status line showed "GPT 6.3 Astra high"), the one reviewer that sat; the defender, Claude Code, Opus 5.5 at effort high (its pane's status line). Two model families. The turns are in `talk-turns.md` in the task directory: 7 messages, 11 questions, no question 1 (both paragraphs of the say-back agreed with the criteria and the code).
