@@ -87,6 +87,9 @@ flowchart TD
    and a change with nothing to ask get none. His approval of 2026-12-07 was of the page's decision
    line, with no words of his own, so the bullet quotes nothing of his. Days: 2026-12-07,
    2026-12-08. Look at the changed docs page on the built site at the widths `AGENTS.md` names.
+   `skills/lem/stages/land.md`, step 7 (line 406), says `lem land merge-review` writes the reply
+   down as `merge-review.md` "word for word": add that the section `## Check your read` goes to
+   the page alone (task 1's report).
 
 ## Decisions of the plan
 
