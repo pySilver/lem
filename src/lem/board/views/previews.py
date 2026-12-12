@@ -35,6 +35,8 @@ if TYPE_CHECKING:
     from lem.kernel.stamps import Stamp
     from lem.records.record import Record
 
+# The task's files on the map of the tab Artifacts.
+type Entries = tuple[Entry, ...]
 # The entry that makes a folder a git worktree, whose plan the page reads.
 CHECKOUT = ".git"
 
@@ -42,11 +44,13 @@ CHECKOUT = ".git"
 class Wanted(msgspec.Struct, frozen=True, kw_only=True):
     """What a page reads of the files of the task it opens, by their paths in its folder: the
     bodies it shows (`texts`), the explainer pages whose title and facts it shows (`pages`),
-    and the file whose size and time it shows (`stated`)."""
+    the file whose size and time it shows (`stated`), and whether it shows the text of the
+    plan in the task's worktree (`plan`)."""
 
     texts: tuple[str, ...] = ()
     pages: tuple[str, ...] = ()
     stated: tuple[str, ...] = ()
+    plan: bool = False
 
     @property
     def read(self) -> tuple[str, ...]:
@@ -63,10 +67,8 @@ def read(seen: Seen, viewer: Viewer, where: Path, worktree: Path) -> Seen:
     seen = listed(seen, where, worktree)
     wanted = wanted_of(seen, viewer)
     plan = seen.plan_file
-    if plan is not None and viewer.tab == "artifacts":
-        entry = picked(seen, viewer.path)
-        if entry is not None and entry.first:
-            plan = replace(plan, text=folder.text_of(worktree, plan.stat.path))
+    if plan is not None and wanted.plan:
+        plan = replace(plan, text=folder.text_of(worktree, plan.stat.path))
     return replace(
         seen,
         stats=stats_of(where, wanted),
@@ -112,14 +114,36 @@ def listed(seen: Seen, where: Path, worktree: Path) -> Seen:
 def wanted_of(seen: Seen, viewer: Viewer) -> Wanted:
     """What the page of `viewer` reads of the files of the task `seen` (its record, the names
     of its folder's files and its plan): the bodies it shows, the explainer pages it lists,
-    and the file the tab Artifacts shows with its size and time."""
-    entry = picked(seen, viewer.path) if viewer.tab == "artifacts" else None
+    and the file the tab Artifacts shows with its size and time, or the plan's text. The map
+    of the task's files is placed once, and only for a view of the tab Artifacts that needs
+    it (`mapped`)."""
+    entries = mapped(seen, viewer)
+    entry = picked(entries, viewer.path)
     shown = entry.path if entry is not None and not entry.first else None
     return Wanted(
-        texts=shown_texts(names_of(seen, viewer)),
+        texts=shown_texts(names_of(seen, viewer, entries)),
         pages=explainer_titles.pages_of(seen, viewer),
         stated=(shown,) if shown else (),
+        plan=entry is not None and entry.first,
     )
+
+
+def mapped(seen: Seen, viewer: Viewer) -> Entries:
+    """The task's files on the map (`listing.entries_of`) when the page of `viewer` reads
+    them: a view of the tab Artifacts that names a file, or that places the pictures of
+    `media/`; none for any other page."""
+    if viewer.path is None and not placed(seen, viewer):
+        return ()
+    return listing.entries_of(seen) if reads.reads_of(viewer) else ()
+
+
+def placed(seen: Seen, viewer: Viewer) -> bool:
+    """Whether the page of `viewer` places the pictures of the task's `media/` on its map,
+    which reads the documents that name them (`reads.py`)."""
+    shown = reads.reads_of(viewer)
+    if shown is None or not shown.pictures:
+        return False
+    return any(name.startswith(spots.MEDIA_FOLDER) for name in seen.files)
 
 
 def stats_of(where: Path, wanted: Wanted) -> tuple[Stat, ...]:
@@ -140,8 +164,9 @@ def shown_texts(names: tuple[str, ...]) -> tuple[str, ...]:
     )
 
 
-def names_of(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
-    """The task folder's files this page uses, in their folder's order."""
+def names_of(seen: Seen, viewer: Viewer, entries: Entries) -> tuple[str, ...]:
+    """The task folder's files this page uses, in their folder's order; `entries` is the map
+    of the task's files when the page reads it (`mapped`)."""
     task = seen.record.task
     names: set[str] = set()
     if viewer.tab == "criteria" and waits.hold_of(task) is not None:
@@ -149,7 +174,7 @@ def names_of(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
     if viewer.tab == "overview":
         names.update(overview(seen))
     if viewer.tab == "artifacts":
-        names.update(artifacts(seen, viewer))
+        names.update(artifacts(seen, viewer, entries))
     return tuple(name for name in seen.files if name in names)
 
 
@@ -169,27 +194,23 @@ def overview(seen: Seen) -> tuple[str, ...]:
     return tuple(names)
 
 
-def picked(seen: Seen, path: str | None) -> Entry | None:
-    """The file the address of the Artifacts tab names, when it is one of the task's: the tab
-    with no file named shows the task's page or the list, and no file."""
+def picked(entries: Entries, path: str | None) -> Entry | None:
+    """The file the address of the Artifacts tab names, when it is one of the task's entries
+    on the map: the tab with no file named shows the task's page or the list, and no file."""
     if path is None:
         return None
-    entries = listing.entries_of(seen)
     return next((one for one in entries if one.path == path), None)
 
 
-def artifacts(seen: Seen, viewer: Viewer) -> tuple[str, ...]:
+def artifacts(seen: Seen, viewer: Viewer, entries: Entries) -> tuple[str, ...]:
     """The file the tab shows, and what its view reads beside it (`reads.py`): the page's
     documents, or the documents needed to place media in the map of the list and of a named
-    file."""
-    selected = picked(seen, viewer.path)
+    file, of the map `entries`."""
+    selected = picked(entries, viewer.path)
     names = [selected.path] if selected is not None and not selected.first else []
     shown = reads.reads_of(viewer)
     if shown is not None and shown.documents:
         names.extend(reads.documents_of(seen.record.task))
-    placed = shown is not None and shown.pictures
-    if placed and any(name.startswith(spots.MEDIA_FOLDER) for name in seen.files):
-        names.extend(
-            entry.path for entry in listing.entries_of(seen) if pictures.read(entry)
-        )
+    if placed(seen, viewer):
+        names.extend(entry.path for entry in entries if pictures.read(entry))
     return tuple(names)
