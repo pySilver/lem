@@ -301,8 +301,10 @@ def test_only_a_refused_overlay_runs_the_round_as_before_and_never_twice(
     capsys: pytest.CaptureFixture[str],
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    # A runner that never claims its attempt is waited for 1 s here, not 30.
-    monkeypatch.setattr(round_wait, "START", 1.0)
+    # A runner that never starts is waited for 1 s here, not 30. A runner that starts keeps the
+    # command's own limit: under the unit level's workers its claim can take more than 1 s.
+    if not answer.starts:
+        monkeypatch.setattr(round_wait, "START", 1.0)
     overlay = bind(answer.open, starts=answer.starts)
     said = called(capsys, files)
     result = said["result"]
