@@ -25,7 +25,9 @@ record's.
 `--typed SENTENCE`, one whole sentence of a message he typed in this session, or `--reply ID`,
 his reply whose pick is `--chose`: with `--breaker`, on Lem's question of the breaker in the
 Inbox, given after the breaker stopped the task; with no `--breaker`, on the message of an ask of
-the task in its Inbox thread, given after the Inbox took that ask (`app/owner/asked_reply.py`).
+the task in its Inbox thread, given after the Inbox took that ask (`app/owner/asked_reply.py`),
+where a whole sentence of the note on his answer proves `--chose` too (his Yes to the criteria
+with the note "One pull request" proves `--chose "one pull request"`).
 A sentence he typed with no `--breaker` counts at any time in the session. Lem does not read
 whether his sentence means `--chose`: the decision keeps his whole message beside it, and the
 pull request's list of decisions shows both.

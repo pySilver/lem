@@ -9,10 +9,12 @@ sent his answer on (state `sent`, `sent_reply_id` equal to it), as `word_reply.p
 The act's moment is that ask's receipt, the moment his Inbox took it, as the Inbox's own record
 of the ask's message gives it (`created_at`), the clock his reply's moment is read by too. The
 question Lem sent is its message, with no key, so that his pick on any block of it that the
-reply sent can be the decision's `--chose`. When the reply sent answers on the messages of two
-asks, the ask is the one whose answers pick `--chose`. The reply proves nothing when no ask of
-the task reached his Inbox, when it answers no ask's message (a reply to Lem's merge question,
-or one in another task's thread), or when two asks it answers both pick `--chose`.
+reply sent can be the decision's `--chose`. A whole sentence of the note on his answer counts as
+a pick here, as it proves the decision (`word_reply.note_of`, `Act.note_proves`). When the reply
+sent answers on the messages of two asks, the ask is the one whose answers pick `--chose`. The
+reply proves nothing when no ask of the task reached his Inbox, when it answers no ask's message
+(a reply to Lem's merge question, or one in another task's thread), or when two asks it answers
+both pick `--chose`.
 """
 
 from typing import TYPE_CHECKING
@@ -51,10 +53,12 @@ def put_of(receipt: Receipt) -> Put:
 def picks(
     receipt: Receipt, message: ThreadMessage | None, reply: str
 ) -> tuple[str, ...]:
-    """What the reply `reply` picks or says on the blocks of the ask's message `message`; none
-    when it sent no answer there."""
+    """What the reply `reply` picks or says on the blocks of the ask's message `message`, with
+    the whole sentences of the note on each answer, which prove a decision on no breaker as a
+    pick does (`Act.note_proves`); none when it sent no answer there."""
     answers = word_reply.answers(put_of(receipt), message, reply)
-    return tuple(pick for answer in answers for pick in word_reply.picks_of(answer))
+    picked = tuple(pick for answer in answers for pick in word_reply.picks_of(answer))
+    return (*picked, *word_reply.note_of(answers, proves=True))
 
 
 def refused(task: Task, reply: str, why: str) -> Refusal:
@@ -127,6 +131,7 @@ def replied(task: Task, reply: str, chose: str, replies: Replies) -> Asked:
         since=messages[receipt.message_id].created_at,
         what=f"the owner's answer to the ask {ask.id} of {task.slug}",
         pick=chose,
+        note_proves=True,
     )
     return Asked(act=act, put=put_of(receipt))
 
