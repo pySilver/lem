@@ -11,7 +11,7 @@ no retry's wait.
 
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import log, waking
+from lem.app.sessions import log, seen, waking
 from lem.app.sessions.acts import Close, Open, Wake
 from lem.kernel.errors import Fault, Refusal
 from lem.ports.terminal import Unreadable
@@ -35,13 +35,33 @@ def known(duty: Duty) -> bool:
     why, and no duty that reads the sessions acts."""
     panes = duty.here.ports.terminal.sessions()
     if isinstance(panes, Unreadable):
-        why = f"agterm's sessions could not be read: {panes.why}"
-        duty.kept.problems[SESSIONS] = (
-            f"the board's look at the task sessions failed: {why}"
-        )
-        return False
+        return unknown(duty, panes.why)
     duty.kept.problems.pop(SESSIONS, None)
     return True
+
+
+def shown(duty: Duty) -> seen.Seen | None:
+    """The terminal's sessions and their programs now, from one read, for a duty that judges
+    every task of its tick from it (the guard): None while the terminal cannot say, with the
+    board's problem that `known` shows. The read is the duty's own, for this tick alone, so
+    that a failed read in one duty costs no other duty its act."""
+    try:
+        found = seen.look(duty.here)
+    except seen.Unlisted as unlisted:
+        unknown(duty, unlisted.said)
+        return None
+    duty.kept.problems.pop(SESSIONS, None)
+    return found
+
+
+def unknown(duty: Duty, said: str) -> bool:
+    """Show on the board that agterm's sessions could not be read, in its words `said`; no
+    duty that reads the sessions acts on them."""
+    why = f"agterm's sessions could not be read: {said}"
+    duty.kept.problems[SESSIONS] = (
+        f"the board's look at the task sessions failed: {why}"
+    )
+    return False
 
 
 def since(

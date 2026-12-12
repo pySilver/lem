@@ -21,29 +21,36 @@ front of the merge line (`model/landing/merge_front.py`), and gets it once it ho
 conflict round runs the checks on the new base, and that run waits its turn.
 """
 
+import functools
 from typing import TYPE_CHECKING
 
 from lem.app.landing import clean_taken, merged
 from lem.app.owner import forge
-from lem.app.sessions import waking
+from lem.app.sessions import seen, waking
 from lem.board.duties import forge_look, wakes
 from lem.model.landing import merge_approval, merge_front
 from lem.store.retention.fold import last_state_of, past_of
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.board.duties.context import Duty
     from lem.records.base import Slug
     from lem.records.record import Record
 
 
 def tick(duty: Duty) -> None:
-    """Wake each task whose pull request owes its session a wake."""
+    """Wake each task whose pull request owes its session a wake. The terminal is read once
+    for the tick, at the first task whose cleanup the server took and whose wake is not on
+    record, and that read serves every such task of the tick; a wake reads it again at its
+    send (`waking.sent`)."""
     look = forge_look.current(duty)
     records, _ = duty.records()
     holder = merge_front.front(records)
+    shown = functools.cache(functools.partial(seen.look, duty.here))
     for record in records:
         if ended(record):
-            cleaned(duty, record)
+            cleaned(duty, record, shown)
         elif watched(record, holder) and not conflicted(duty, record, look):
             refused(duty, record)
 
@@ -68,12 +75,13 @@ def ended(record: Record) -> bool:
     return status == "dropped" and line.startswith(merged.CLOSED)
 
 
-def cleaned(duty: Duty, record: Record) -> None:
+def cleaned(duty: Duty, record: Record, shown: Callable[[], seen.Seen]) -> None:
     """Wake the ended task once while its worktree stays, so that its session cleans up; a
     task whose cleanup the server takes, only after that cleanup and only in a session that
     still lives, for its own part, and none while the cleanup is due. Its acts are read before
-    the look at the terminal, so a task whose wake is on record costs no look, and once more
-    after it, so a wake that lands during the look (an Inbox reply's) still stops this one."""
+    the look at the terminal (`shown`, the tick's one read), so a task whose wake is on record
+    costs no look, and once more after it, so a wake that lands during the look (an Inbox
+    reply's) still stops this one."""
     slug = record.task.slug
     if clean_taken.due(duty.state, record):
         return
@@ -82,7 +90,7 @@ def cleaned(duty: Duty, record: Record) -> None:
     if ended and clean_taken.takes(duty.state, record):
         if wakes.after_end(duty, slug):
             return
-        if not waking.carried(duty.here, slug, duty.now):
+        if not waking.carried(duty.here, slug, duty.now, shown()):
             return
     elif duty.here.worktree(slug) is None:
         return

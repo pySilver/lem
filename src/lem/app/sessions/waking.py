@@ -72,10 +72,11 @@ class Aim(Frozen, frozen=True, kw_only=True):
         return msgspec.structs.replace(self, since=moment)
 
 
-def carried(here: Here, slug: str, now: datetime) -> bool:
-    """Whether a live session carries the task now."""
+def carried(here: Here, slug: str, now: datetime, shown: seen.Seen) -> bool:
+    """Whether a live session carries the task now, by its acts read now and the terminal as
+    the read `shown` gave it."""
     newest = log.carrier(log.read(here.folder(slug)))
-    pane = seen.look(here).carries(newest, now)
+    pane = shown.carries(newest, now)
     return newest is not None and pane is not None
 
 

@@ -7,7 +7,9 @@ no sign of work (by the task's own work when the session's signs do not read), a
 10 minutes after it when the signs read, else the stop, once, which the owner's "Waits for you"
 shows; and the turn the session took after a message sent while its signs did not read. The
 step names the session it is for, and looks once more in the task's lock before it acts
-(`guard_steps.stepped`): one that acts on nothing says why, and the next tick asks again. While
+(`guard_steps.stepped`): one that acts on nothing says why, and the next tick asks again.
+The tick reads agterm's tree and the transcripts of every task once and judges each task from
+that read; a task that turns due after it waits for the next tick. While
 the record of the wait for the plan limit lists a pane, no fresh session of any task opens: the
 restart stays due, and the first look after the wait takes it (`limit_hold.holds`). A session
 whose own newest turn is the plan limit gets no step at all (`guard_due.due`).
@@ -16,7 +18,7 @@ whose own newest turn is the plan limit gets no step at all (`guard_due.due`).
 from types import MappingProxyType
 from typing import TYPE_CHECKING
 
-from lem.app.sessions import guard_look, guard_steps, limit_hold
+from lem.app.sessions import guard_look, guard_steps, limit_hold, listing
 from lem.app.sessions.guard_due import due
 from lem.app.sessions.guard_rule import GUARDED
 from lem.board.duties import wakes
@@ -39,19 +41,31 @@ WORDS = MappingProxyType(
 
 def tick(duty: Duty) -> None:
     """Take the step due for each task the guard watches."""
+    slugs = watched_slugs(duty)
+    if not slugs:
+        return
+    shown = wakes.shown(duty)
+    if shown is None:
+        return
+    look = listing.look_from(duty.here, shown)
+    for slug in slugs:
+        guarded(duty, slug, look)
+
+
+def watched_slugs(duty: Duty) -> list[str]:
+    """The tasks the guard watches now, but those on hold."""
     records, _ = duty.records()
     watched = [one.task.slug for one in records if one.task.status in GUARDED]
     held = {one.task.slug for one in records if one.task.hold is not None}
-    slugs = [slug for slug in watched if slug not in held]
-    if slugs and wakes.known(duty):
-        for slug in slugs:
-            guarded(duty, slug)
+    return [slug for slug in watched if slug not in held]
 
 
-def guarded(duty: Duty, slug: str) -> None:
+def guarded(duty: Duty, slug: str, look: listing.Look) -> None:
     """Take the step due for the task now, for its newest session, unless that step failed
-    within the retry's wait, or it is a restart while the wait for the plan limit holds."""
-    looked = guard_look.looked(duty.here, slug, duty.now)
+    within the retry's wait, or it is a restart while the wait for the plan limit holds. The
+    terminal and the transcripts come from the tick's one read `look`; the step reads its
+    own again in the task's lock."""
+    looked = guard_look.looked(duty.here, slug, duty.now, look)
     found = due(looked.line, looked.facts, duty.now)
     if found is None or looked.session is None:
         return

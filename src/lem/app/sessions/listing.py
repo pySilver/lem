@@ -110,8 +110,14 @@ class Opened:
 def look_of(here: Here) -> Look:
     """The terminal's sessions now, and the transcripts of every task, read when an entry
     first asks for them."""
+    return look_from(here, seen.look(here))
+
+
+def look_from(here: Here, shown: seen.Seen) -> Look:
+    """The terminal's sessions as the read `shown` gave them, and the transcripts of every
+    task, read when an entry first asks for them."""
     counted = functools.cache(here.ports.harness.transcripts_by_task)
-    return Look(shown=seen.look(here), counted=counted)
+    return Look(shown=shown, counted=counted)
 
 
 def list_sessions(
