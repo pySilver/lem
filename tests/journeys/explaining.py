@@ -2,7 +2,9 @@
 names it, its three drafts written where the command says (a page, its Markdown version and a
 small PNG picture of it), each with the lines Lem gives the page copied in, as `--made` keeps no
 page that leaves out a decision taken for the owner (`app/landing/explainer_held.py`), and the
-words of the `--made` command that keeps them (`app/landing/explainer_round.py`)."""
+words of the `--made` command that keeps them (`app/landing/explainer_round.py`); or, after a
+clean rebase, the page of the tip proposed before that stands, which the command copied with no
+builder and no `--made` (`app/landing/explainer_stands.py`)."""
 
 import html
 import io
@@ -28,11 +30,14 @@ def png() -> bytes:
     return kept.getvalue()
 
 
-def drafted(envelope: dict[str, Any]) -> tuple[str, ...]:
+def drafted(envelope: dict[str, Any]) -> tuple[str, ...] | None:
     """Write the drafts that `envelope`, the output of `lem land explainer SLUG`, names, and
-    give the words of its `--made` command after the slug."""
-    assert envelope["next"]["do"] == "spawn", envelope
+    give the words of its `--made` command after the slug; None when it names no builder, as
+    the page of the tip proposed before stands, which it names (`stood`)."""
     found = envelope["result"]
+    if envelope["next"]["do"] != "spawn":
+        assert found.get("stood"), envelope
+        return None
     given = found.get("lines")
     lines = Path(given).read_text(encoding="utf-8") if given else ""
     page = PAGE.replace("</main>", f"<pre>{html.escape(lines)}</pre></main>")
@@ -47,9 +52,11 @@ def drafted(envelope: dict[str, Any]) -> tuple[str, ...]:
 
 def explained(run: Callable[..., dict[str, Any]], slug: str) -> dict[str, Any]:
     """The step `explainer` of the task `slug` whole, with `run` running `lem ARGV`: the
-    builder `lem land explainer` names writes its drafts, and the `--made` command keeps them."""
+    builder `lem land explainer` names writes its drafts, and the `--made` command keeps them;
+    or the page that stands, which the first command copied."""
     told = run("land", "explainer", slug)
-    return run("land", "explainer", slug, *drafted(told))
+    words = drafted(told)
+    return told if words is None else run("land", "explainer", slug, *words)
 
 
 def before_proposal(run: Callable[..., dict[str, Any]], slug: str) -> None:

@@ -1,11 +1,13 @@
 """What `lem land explainer` says while the landing prepares (`explainer_round.py`,
 `explainer_end.py`): the builder of the proposal's page and picture with the commands that write
-its end, the end that blocks when no builder can make the page, and what comes after an end on
-record: the proposal, the builder once more after a first give-up, or the block."""
+its end, the end that blocks when no builder can make the page, the page of the tip proposed
+before that stands for the tip with no builder, and what comes after an end on record: the
+proposal, the builder once more after a first give-up, or the block."""
 
 from typing import TYPE_CHECKING
 
 import msgspec
+from msgspec.structs import replace
 
 from lem.app.landing.explainer_said import JOB, Owed, quoted
 from lem.kernel.envelope import Envelope, Next
@@ -86,6 +88,29 @@ def round_builder(said: Owed) -> Next:
     )
 
 
+def stood_line(old: str, tip: str | None, opening: str = "the") -> str:
+    """Why no builder makes the page of `tip`: the page and the picture of `old` stand for it;
+    its first word `opening`, so that the owner's line opens with a capital."""
+    return (
+        f"{opening} page and the picture made for {old} stand for {tip}: git merges {old} onto the "
+        "base now with no conflict into exactly the files of the tip, and what the page tells "
+        "is the same, so Lem copied them under the tip with no builder"
+    )
+
+
+def stood_envelope(said: Owed, old: str) -> Envelope:
+    """The page of the tip proposed before `old`, copied under the tip of `said` with no
+    builder, said for the owner, and the proposal next."""
+    why = stood_line(old, said.tip)
+    found = replace(said, owed=False, why=why, stood=old)
+    return Envelope(
+        ok=True,
+        outcome=msgspec.Raw(msgspec.json.encode(found)),
+        say=f"{stood_line(old, said.tip, 'The')}.",
+        following=proposal_next(said.task, why),
+    )
+
+
 def unbuilt(said: Owed, why: str) -> Next:
     """The end with no builder of a page that no builder can make (the skill is not
     installed), which holds the task blocked at once."""
@@ -93,6 +118,15 @@ def unbuilt(said: Owed, why: str) -> Next:
         act="run",
         command=f'{pinned_of(said)} --missing "{why}"',
         why=f"no builder can make the page: {why}; this holds the task blocked with that line",
+    )
+
+
+def proposal_next(slug: str, why: str) -> Next:
+    """The proposal of the task `slug`, next, after `why`."""
+    return Next(
+        act="run",
+        command=f"lem land next {slug}",
+        why=f"{why}: the proposal comes next",
     )
 
 
@@ -104,11 +138,7 @@ def after(slug: str, page: Page, record: Record) -> Next:
         why = f"{slug} is blocked: {hold.why}. Fix: {hold.fix}."
         return Next(act="wait", why=why)
     if page.made:
-        return Next(
-            act="run",
-            command=f"lem land next {slug}",
-            why="the page and its picture are kept: the proposal comes next",
-        )
+        return proposal_next(slug, "the page and its picture are kept")
     return Next(
         act="run",
         command=f"lem land explainer {slug}",

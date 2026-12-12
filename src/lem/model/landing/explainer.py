@@ -22,6 +22,9 @@ FOLDER = "explainer"
 PAGE = "explainer.html"
 PICTURE = "explainer.png"
 RECORD = "explainer.json"
+# The lines and the notes the page was made from, kept beside it (`app/landing/explainer_kept.py`).
+LINES = "lines.md"
+NOTES = "notes.md"
 NOT_INSTALLED = (
     "the skill plannotator-visual-explainer is not installed for Claude Code; "
     "run lem doctor"

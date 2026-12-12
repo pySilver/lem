@@ -125,11 +125,18 @@ def api_path(words: list[str]) -> str:
 
 def commented(forge: LocalForge, words: list[str]) -> object:
     """What gh prints for the comments of a pull request's conversation: the list, page by
-    page as `--slurp` gives it, or nothing for a delete."""
+    page as `--slurp` gives it, nothing for a delete, or the comment for an edit
+    (`--method PATCH` with `-F body=@-`, its text on standard input)."""
     path = api_path(words)
-    if "--method" in words and option(words, "--method") == "DELETE":
+    method = option(words, "--method")
+    if method == "DELETE":
         forge.delete_comment(int(path.rsplit("/", 1)[-1]))
         return ""
+    if method == "PATCH":
+        comment_id = int(path.rsplit("/", 1)[-1])
+        assert option(words, "-F") == "body=@-"
+        forge.edit_comment(comment_id, sys.stdin.read())
+        return {"id": comment_id}
     number = int(path.split("/issues/", 1)[1].split("/", 1)[0])
     return [
         [

@@ -9,8 +9,10 @@ description set again, and an update removes no label. `at_call` runs once, afte
 merge needs and right before the request that merges, so that what it records (the count of the
 merge line) stands for a request that went. A ref is deleted by its full name, only
 at the commit named. A comment of a pull request's conversation goes with one picture attached,
-and is listed with its author and deleted by its id, beside the login of the account the forge
-runs as: the picture of the pull request's explainer page (`app/landing/propose_picture.py`).
+and is listed with its author, its text edited and deleted by its id, beside the login of the
+account the forge runs as: the picture of the pull request's explainer page
+(`app/landing/propose_picture.py`). An edit sets the comment's whole text, which holds the
+uploaded picture too, so its caller gives back the picture's part as it read it.
 """
 
 from typing import TYPE_CHECKING, Protocol
@@ -70,13 +72,15 @@ class ForgeRefs(Protocol):
     lease; every open pull request whose base is a branch, each one or a fault, never a page of
     them; and the comments of a pull request's conversation: each one, in the order the forge
     gives them, a new one with its text and one picture whose alternative text is `alt`, the
-    delete of one by its id, and the login of the account the forge runs as (`signed_in`), the
-    author of each comment Lem posts."""
+    edit of one's whole text by its id, which posts no new comment, the delete of one by its
+    id, and the login of the account the forge runs as (`signed_in`), the author of each
+    comment Lem posts."""
 
     def delete_ref(self, name: str, expect: Sha) -> bool: ...
     def pulls_into(self, branch: str) -> tuple[Pull, ...]: ...
     def comments(self, number: int) -> tuple[Comment, ...]: ...
     def comment(self, number: int, body: str, picture: Path, alt: str) -> None: ...
+    def edit_comment(self, comment_id: int, body: str) -> None: ...
     def delete_comment(self, comment_id: int) -> None: ...
     def signed_in(self) -> str: ...
 

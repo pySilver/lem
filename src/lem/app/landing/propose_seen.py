@@ -4,9 +4,10 @@ the base, Lem's settings as it changes them, the items it adds to the backlog, w
 paths `propose` asks about the tip holds (`in_tip`), the items other open tasks' branches add,
 each keyed `SLUG:PATH` (`elsewhere`, read now, at the proposal), which a notes line and a finding
 held by such an item rely on, where the checks ran (`runs_seen.py`), the explainer pages of
-the task's folder that the text names (`pr_explainers.py`), for a part of a feature the line
-that names the feature and its other parts (`pr_feature.py`), and the diff of each file of a
-criterion's test the base broke from the base the request lands on (`pr_repaired.py`)."""
+the task's folder that the text names (`pr_explainers.py`) with the page record of the tip's
+merge page (`pr_page.py`), for a part of a feature the line that names the feature and its other
+parts (`pr_feature.py`), and the diff of each file of a criterion's test the base broke from the
+base the request lands on (`pr_repaired.py`)."""
 
 from operator import attrgetter
 from pathlib import Path
@@ -16,6 +17,7 @@ from msgspec.structs import replace
 
 from lem.app.landing import (
     backlog_elsewhere,
+    explainer_files,
     jev_items,
     pr_explainers,
     pr_feature,
@@ -92,6 +94,9 @@ def gathered(context: Context, notes: str) -> Facts:
         heads_elsewhere=tuple(one.head() for one in found),
         runs=runs_seen.gathered(context),
         explainers=pr_explainers.names(context.folder, commits[1]),
+        merge_page=explainer_files.page_of(
+            context.folder, commits[1], context.world.now
+        ),
         part=pr_feature.part_line(
             context.workspace.state, context.record.task, context.world.rules.base
         ),

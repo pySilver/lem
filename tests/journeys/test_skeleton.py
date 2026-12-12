@@ -418,9 +418,13 @@ def review(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
 
 def explained(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:
     """The builder of the explainer page writes its drafts where `lem land explainer` names
-    them, and the session keeps them with the `--made` command it names."""
+    them, and the session keeps them with the `--made` command it names; or, after a clean
+    rebase, the page of the tip proposed before stands, which the first command copied."""
     told = lem(capsys, world.checkout, "land", "explainer", world.slug)
-    return lem(capsys, world.checkout, "land", "explainer", world.slug, *drafted(told))
+    words = drafted(told)
+    if words is None:
+        return told
+    return lem(capsys, world.checkout, "land", "explainer", world.slug, *words)
 
 
 def proposal(capsys: pytest.CaptureFixture[str], world: World) -> Envelope:

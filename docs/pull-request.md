@@ -11,7 +11,10 @@ label `autonomous`. In it, the line "Autonomous: it ran without the owner from i
 is the owner's." comes before green or not green. Under green or not green, the pull request of a
 part of a feature names the feature, the branch `feature/NAME` that it merges into, and each other
 part with its status. If the plan has more than seven tasks and Lem did not split it, a line there
-says why. Then come the results in five lines or fewer, the path of each explainer page of the task
+says why. After a clean rebase, the last line of this part is "The explainer page stands.",
+with the commit that the page was made for, or "The explainer page is new.", with the reason (see
+below). Then come the results in five lines or fewer. Their checks line names the commit that the
+checks ran on, and each check when all passed. Then come the path of each explainer page of the task
 from the root of the repository, and the line `Issue: #42` of a task from a
 [GitHub issue](tickets.md). Then comes the part "Criterion tests the base broke", only when the base
 broke a test (see below). Last come two closed folds, with one line
@@ -38,10 +41,27 @@ it.
 
 Before the pull request opens, a builder makes its
 [explainer page](when-lem-needs-you.md#the-explainer-page) and one picture of that page. Lem does
-not open or update the pull request without both. One comment of the pull request shows the picture. Each
-time Lem proposes the pull request again, a comment with a new picture replaces the old comment.
-In a public
-repository, everybody can see the picture.
+not open or update the pull request without both. One comment of the pull request shows the
+picture. In a public repository, everybody can see the picture.
+
+When Lem proposes the pull request again for a new commit, a builder usually makes a new page and a
+new picture, and a comment with the new picture replaces the old comment. After a clean rebase onto
+a new base, the page and the picture of the commit before stay for the new commit when all of
+these are true:
+
+- git merges the commit before onto the new base with no conflict, into exactly the files of the
+  new commit, and the diff of the change from its base has the same files and line counts;
+- no review of the change ran after the page;
+- the page tells the same: the verdict, the checks line, each criterion with its proof, each
+  decision, what keeps the pull request from green and the notes of the build are the same;
+- you got no merge question with a page of an earlier commit. A page after your last look starts
+  with what changed since then.
+
+Then no builder starts. Lem copies the page and the picture for the new commit, and the pull
+request says "The explainer page stands.". Lem edits the picture comment, and posts no new comment.
+The comment then says that the picture was made for the first commit, and that it holds for the new
+commit. When one of these is false after a clean rebase, a builder makes a new page, and the line
+"The explainer page is new." gives the reason.
 
 If the base moved after the checks, the pull request names the base commit of the checks. After
 your approval, it says when Lem rebased the branch onto a new base and ran the checks again. It

@@ -3,8 +3,10 @@
 criterion 5; `docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`, task 1).
 
 The body is a short frame (`body`): the decision, green or each reason it is not and what the
-owner does; then the results in at most five lines; then the paths of the task's explainer pages;
-then the line of the issue of a task from one; then a few lines for each criterion's test the
+owner does, and, after a clean rebase, whether the merge page stood or why a new one came
+(`pr_page.py`, through `pr_results.decision_end`); then the results in at most five lines, the
+first naming the tip the checks ran on; then the paths of the task's explainer pages; then the
+line of the issue of a task from one; then a few lines for each criterion's test the
 base broke and the landing repaired (`pr_repaired.py`); then, in two closed folds, each decision
 taken without a person and each one the owner took, one line each with who took it and why, with
 no story (`pr_folds.py`). The details (`details`) are the whole text the merge agent reads: the
@@ -70,10 +72,11 @@ def tracked(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ..
 
 
 def head(record: Record, proposal: Proposal, facts: Facts) -> tuple[Block, ...]:
-    """The decision: the head's blocks, and what the owner does."""
+    """The decision: the head's blocks, what the owner does, and the line on the merge page
+    after a clean rebase."""
     return (
         *pr_head.blocks(record, proposal, facts),
-        pr_results.owner_does(proposal),
+        *pr_results.decision_end(proposal, facts.merge_page),
     )
 
 

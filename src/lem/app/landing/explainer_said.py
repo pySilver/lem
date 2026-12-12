@@ -32,7 +32,9 @@ class Owed(Frozen, frozen=True, kw_only=True):
     and the owner's last look the page opens with (`since`, None on a first look:
     `model/landing/last_look.py`); the folder of the early page's draft of the run of the checks
     that passed on the tip, which the builder finishes the page from (`early`, a proposal's
-    only, `explainer_inputs.early_draft`); and the pull request."""
+    only, `explainer_inputs.early_draft`); the pull request; and, for a page that stands through
+    a clean rebase, the tip proposed before whose page and picture Lem copied under this tip with
+    no builder (`stood`, `explainer_kept.copied`)."""
 
     task: str
     tip: str | None = None
@@ -53,6 +55,7 @@ class Owed(Frozen, frozen=True, kw_only=True):
     notes: str | None = None
     lines: str | None = None
     early: str | None = None
+    stood: str | None = None
 
 
 def quoted(path: str | None) -> str:

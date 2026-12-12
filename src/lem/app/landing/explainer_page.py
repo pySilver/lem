@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     from pathlib import Path
 
     from lem.kernel.envelope import Envelope
+    from lem.model.landing.page_stands import Fresh
     from lem.model.owner.looks import Look
     from lem.records.base import Moment
 
@@ -46,18 +47,26 @@ class Ended(Frozen, frozen=True, kw_only=True):
     why: str | None = None
 
     def record(
-        self, at: Moment, landing_round: int | None, since: str | None = None
+        self,
+        at: Moment,
+        landing_round: int | None,
+        since: str | None = None,
+        fresh: Fresh | None = None,
     ) -> Page:
         """The end on record, written `at` in the landing's round `landing_round`, with the
-        owner's last look the page opens with (`since`, the name of its folder), which a page
-        not made never has."""
+        owner's last look the page opens with (`since`, the name of its folder) and why the page
+        proposed before did not stand after a clean rebase (`fresh`), which a page not made never
+        has."""
+        made = self.drafts is not None
         return Page(
             tip=self.tip,
-            made=self.drafts is not None,
+            made=made,
             why=self.why,
             at=at,
             round=landing_round,
-            since=None if self.drafts is None else since,
+            since=since if made else None,
+            fresh=fresh.cause if made and fresh else None,
+            fresh_part=fresh.part if made and fresh else None,
         )
 
 

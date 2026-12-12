@@ -7,6 +7,7 @@ from typing import TYPE_CHECKING
 from lem.model.landing.items import BacklogItem
 from lem.model.landing.propose_runs import Runs
 from lem.records.base import Frozen
+from lem.records.landing.explainer import Page
 
 if TYPE_CHECKING:
     from lem.records.record import Record
@@ -59,9 +60,11 @@ class Facts(Frozen, frozen=True, kw_only=True):
     not asked; and the name inside the task's `explainer/` folder of each explainer page the
     text names (`explainers`, `app/landing/pr_explainers.py`); for a part of a feature, the
     line that names the feature, the part's place and the other parts (`part`,
-    `app/landing/pr_feature.py`); and each file of a criterion's test that the base broke, with
-    its diff from the base the request lands on (`repaired`, `app/landing/pr_repaired.py`). The
-    items under the bar carry their text and any reason."""
+    `app/landing/pr_feature.py`); each file of a criterion's test that the base broke, with
+    its diff from the base the request lands on (`repaired`, `app/landing/pr_repaired.py`); and
+    the page record of the merge page of the tip (`merge_page`, None while none is there), whose
+    keys say whether the page stood through a clean rebase or why a new one came
+    (`app/landing/pr_page.py`). The items under the bar carry their text and any reason."""
 
     changed: tuple[str, ...] = ()
     settings: Settings = Settings()
@@ -79,6 +82,7 @@ class Facts(Frozen, frozen=True, kw_only=True):
     explainers: tuple[str, ...] = ()
     part: str = ""
     repaired: tuple[FileDiff, ...] = ()
+    merge_page: Page | None = None
 
 
 def small(record: Record) -> bool:

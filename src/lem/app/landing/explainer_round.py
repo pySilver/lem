@@ -10,8 +10,13 @@ the `git range-diff` command from it or the line that says why it cannot be show
 verdict, the checks, each criterion with what proves it, each decision with `branch.one_lab` as
 the settings give it, and what keeps the request from green, `explainer_given.py`), and the
 drafts to write; or why no page is owed (the page and the picture of that tip are made in this
-round). With the skill not where Claude Code reads it, no builder can make the page: it names the
-`--missing` end, which holds the task blocked at once (`explainer_end.py`).
+round). Before it names the builder, and after it writes the lines, it asks whether the page and
+the picture of the tip proposed before stand for the tip now, after a clean rebase
+(`explainer_stands.py`, `model/landing/page_stands.py`): when they do, it copies them under the
+tip as a page made in the landing's round, names no builder and says for which tip the page was
+made (`explainer_kept.py`, `explainer_told.stood_envelope`). With the skill not where Claude Code
+reads it and no page that stands, no builder can make the page: it names the `--missing` end,
+which holds the task blocked at once (`explainer_end.py`).
 """
 
 from pathlib import Path
@@ -27,17 +32,26 @@ from lem.app.landing import (
     explainer_since,
     explainer_told,
 )
+from lem.app.landing.explainer_kept import copied
 from lem.app.landing.frame import bound
 from lem.app.tasks import where
 from lem.kernel import clock
 from lem.model.decisions.experts import OneLab
-from lem.model.landing import explainer, last_look
+from lem.model.landing import explainer, last_look, page_stands
 from lem.records.base import Frozen, Moment
 from lem.records.record import Record
 from lem.store import places
 
 if TYPE_CHECKING:
+    from collections.abc import Callable
+
     from lem.kernel.envelope import Envelope
+    from lem.records.landing.explainer import Page
+
+# What says whether the page of the tip proposed before stands, given what reads the lines Lem
+# gives a page builder now: the page record of that tip, or why none stands
+# (`explainer_stands.asked`).
+type Stands = Callable[[Callable[[], str]], Page | page_stands.Fresh]
 
 
 class Seen(Frozen, frozen=True, kw_only=True):
@@ -130,17 +144,30 @@ def told(seen: Seen) -> explainer_said.Owed:
     )
 
 
-def owed_envelope(seen: Seen, not_green: explainer_given.Open = green_now) -> Envelope:
+def unasked(_lines: Callable[[], str]) -> Page | page_stands.Fresh:
+    """No page of a tip proposed before is asked about: none stands."""
+    return page_stands.Fresh(cause="no-page")
+
+
+def owed_envelope(
+    seen: Seen,
+    not_green: explainer_given.Open = green_now,
+    stands: Stands = unasked,
+) -> Envelope:
     """The page owed and its builder, with the file of the lines Lem gives it written, what
-    keeps the request from green read by `not_green` then only (`explainer_open.py`); the end
-    that blocks when no builder can make it; or why none is owed."""
+    keeps the request from green read by `not_green` then only (`explainer_open.py`); the page
+    of the tip proposed before copied under the tip, with no builder, when `stands` says it
+    stands; the end that blocks when no builder can make it; or why none is owed."""
     said = told(seen)
+    tip = said.tip
+    if said.owed and said.lines is not None and tip is not None:
+        lines = explainer_given.text_of(seen.record, seen.one_lab, not_green())
+        explainer_given.written(Path(said.lines), lines)
+        old = stands(lambda: lines)
+        if not isinstance(old, page_stands.Fresh):
+            copied(seen.folder, old, tip, landing_round(seen), seen.now)
+            return explainer_told.stood_envelope(said, old.tip)
     if not seen.skill:
         unbuilt = explainer_told.unbuilt(said, explainer.NOT_INSTALLED)
         return explainer_said.owed_envelope(said, unbuilt)
-    if said.owed and said.lines is not None:
-        explainer_given.written(
-            Path(said.lines),
-            explainer_given.text_of(seen.record, seen.one_lab, not_green()),
-        )
     return explainer_said.owed_envelope(said, explainer_told.round_builder(said))
