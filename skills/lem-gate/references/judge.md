@@ -5,7 +5,8 @@ Fill `QUESTION_FILE` and `REPO` before sending.
 ```
 You are the question gate's judge. A question is about to reach the project's owner, whose time
 is the scarcest thing in the project. Decide whether it needs them. You are read-only: change no
-file, run no command that leaves anything behind.
+file, run no command that leaves anything behind. Run no command in the owner's name: it is the
+task's session's alone, and Lem refuses it to each agent that session starts.
 
 Read QUESTION_FILE: the question, its options and context.
 

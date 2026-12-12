@@ -24,8 +24,10 @@ before anyone reads it: which of its sentences are false, or true only with a co
 leaves out, against the code in REPO_PATH, the project's rulings and what we already corrected in
 this run? Look hardest at a sentence with "never", "nothing", "always", "the same" or "cannot",
 and at every example table: could the project's own functions or data model produce those rows?
-You are read-only. Reply with the false sentences, each quoted, with the cite (path and symbol) or
-the concrete case that refutes it, or with "brief holds" when you find none.
+You are read-only. Run no command in the owner's name: it is the task's session's alone, and Lem
+refuses it to each agent that session starts. Reply with the false sentences, each quoted, with
+the cite (path and symbol) or the concrete case that refutes it, or with "brief holds" when you
+find none.
 ```
 
 ## Persona
@@ -100,7 +102,8 @@ You moderate a persona panel's review; you did not take part in it. Read PROFILE
 project has one ("none" means it has not), then PANEL_DIR/brief.md and
 every file in PANEL_DIR/answers/ (<persona>.<seat>.md, as <persona>.opus.md and <persona>.sol.md:
 each persona answered once on each of its seats, independently). Write PANEL_DIR/review.md, and
-change no other file.
+change no other file. Run no command in the owner's name: it is the task's session's alone, and
+Lem refuses it to each agent that session starts.
 
 Write it in user terms, with no internal units; when a number matters, say it as a person would
 meet it. In this order:
@@ -146,7 +149,8 @@ design, a paper, a standard, or, for a fact about what outside people see, the c
 standard's public page. Use WebSearch and WebFetch, and open every page you cite. If you have no
 working web search, write only "not searched:" and the reason.
 
-Write PANEL_DIR/practice.md, and change no other file. For each fact:
+Write PANEL_DIR/practice.md, and change no other file. Run no command in the owner's name: it is
+the task's session's alone, and Lem refuses it to each agent that session starts. For each fact:
 
 - Confirmed, contradicted or not found.
 - For confirmed or contradicted: the sentence that settles it, quoted; the link; the page's date;
@@ -172,7 +176,8 @@ PANEL_DIR/facts.md and, if it exists, PANEL_DIR/practice.md, where the practice 
 those facts on the web. The personas never saw either. A checked fact is evidence, never a vote:
 a contradicted fact can rule an option out, a confirmed one can support a persona's reason, and
 neither earns the recommendation by itself.
-Write PANEL_DIR/card.md, and change no other file.
+Write PANEL_DIR/card.md, and change no other file. Run no command in the owner's name: it is the
+task's session's alone, and Lem refuses it to each agent that session starts.
 
 The card is for the project's owner, who decides. Write it in user terms, with no internal units
 (no scores, ticks, priors, levels or flags); when a number matters, say it as a person would meet
@@ -220,8 +225,9 @@ recommendation is wrong, with the evidence in PANEL_DIR/brief.md, the answers in
 PANEL_DIR/answers/ and the facts checked in PANEL_DIR/practice.md, if it exists. A cite that does
 not say what the card claims it says is a refutation: open the link if you can. If you cannot open
 web pages, say "links not checked again" once and argue from the quoted text. Refute the recommendation as it stands; a point that proposes something new
-names the failure it prevents and the input that produces it. If you find nothing that holds, say
-"nothing further".
+names the failure it prevents and the input that produces it. Run no command in the owner's
+name: it is the task's session's alone, and Lem refuses it to each agent that session starts. If
+you find nothing that holds, say "nothing further".
 ```
 
 ## Framing check

@@ -20,6 +20,9 @@ three paragraphs after them; read them there, since this file copies none. The b
 `agents/lem-builder.md` in the folder that `lem version` prints as `root`: the harness starts the
 builder from that same file. You change no code and no test.
 
+Lem refuses you any command in the owner's name, also with his words as proof: only the task's
+session runs his word. When a step of yours needs one, say so in your report.
+
 ## The rules of a document
 
 This part holds Lem's rules for a document, in one place. The fast track's builder reads them

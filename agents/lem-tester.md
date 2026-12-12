@@ -54,6 +54,9 @@ three paragraphs after them; read them there, since this file copies none. The b
 builder from that same file. You change no file of the application and no document: a sentence
 your tests show false goes into your report.
 
+Lem refuses you any command in the owner's name, also with his words as proof: only the task's
+session runs his word. When a step of yours needs one, say so in your report.
+
 ## The rules of a test
 
 This part holds Lem's rules for a test, in one place. The fast track's builder, an investigator,
