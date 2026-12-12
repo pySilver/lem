@@ -275,13 +275,6 @@ def under(text: str, heading: str) -> list[str]:
     return after[:end]
 
 
-def brief_facts(world: World, shown: Envelope) -> Envelope:
-    """The facts of the merge agent's brief that `shown`, the envelope of `brief`, names:
-    the one JSON block of the brief's file."""
-    said = (world.task_folder / shown["result"]["brief"]).read_text()
-    return json.loads(said.split("```json\n", 1)[1].split("\n```", 1)[0])
-
-
 def made(folder: Path, monkeypatch: pytest.MonkeyPatch) -> World:
     """A repository with Lem's settings on `main`, its forge, and the ports bound to them."""
     files = {"README.md": b"The README says recieve.\n", ".lem/settings.toml": SETTINGS}

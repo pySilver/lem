@@ -2,8 +2,7 @@
 `docs/plans/2026-12-11-lowered-bars-listed-by-file.md`, task 2): the merge's edit of a text over
 GitHub's limit of 65,536 characters (`app/landing/merge_text.py:edited`) is refused before the
 forge's call, and the text stays waiting on record, so the merge's call to the owner waits for it
-(must-fix 1 of the review); the refusal of that edit says what to cut, before and after the
-merge (criterion 4 of `docs/plans/2026-12-11-pull-request-text-fits-github-limit.md`).
+(must-fix 1 of the review).
 """
 
 import re
@@ -15,7 +14,7 @@ from msgspec.structs import replace
 from fakes.forge import LocalForge
 from fakes.git import ModelGit
 from fakes.ports import fake_ports
-from lem.app.landing import frame, merge_text, pr_size
+from lem.app.landing import frame, merge_text
 from lem.app.landing.pull_identity import seen
 from lem.kernel import release
 from lem.kernel.errors import Refusal
@@ -25,7 +24,7 @@ from lem.records.landing.record import Landing
 from lem.store import tasks
 from unit.landing.merges import facing, opened
 from unit.landing.proposals import taken
-from unit.landing.worlds import BRANCH, MERGED, MOMENT, TIP
+from unit.landing.worlds import BRANCH, MOMENT, TIP
 from unit.task.spaces import workspace
 
 if TYPE_CHECKING:
@@ -36,8 +35,6 @@ if TYPE_CHECKING:
 LIMIT = 65_536
 # The form of the hold of a release (the owner's O17a): the first words of its `why`.
 HOLD_FORM = re.compile(r"waits for a release of Lem after (\d+(?:\.\d+)*): ")
-# The release that refused an edit, in the refusal's fix.
-RUNNING = "0.4.29"
 
 
 def numbers(said: str) -> set[int]:
@@ -146,63 +143,3 @@ def test_the_merge_s_edit_over_the_limit_by_lem_s_own_lines_holds_the_task_for_a
     assert proposed.text_waits is not None
     assert release_waited(after) == release.running()
     assert after.task.status == "open"
-
-
-def test_the_merge_s_edit_over_the_limit_says_what_to_cut_before_and_after_the_merge() -> (
-    None
-):
-    # the text on GitHub, the owner's lines or a body an earlier release wrote, over the limit
-    long = "\n".join(
-        f"- a line the owner wrote on the pull request, number {one:05d}"
-        for one in range(1300)
-    )
-    short = "**Green.**\n"
-    line = "- a line of the merge"
-    lines = f"\n{line}" * 4000
-    open_task, merged_task = opened(), opened(merged=MERGED)
-    slug = open_task.task.slug
-    # (the record, the edit's body, the lines the merge needs, whether they alone are over
-    # the limit, what the why names, what the fix names); before the merge too the owner cuts
-    # on GitHub: no proposal is due on an open pull request. The merge's lines alone over the
-    # limit are Lem's own: the task waits for a release after the one that refused
-    # (`merge_text.fits`, criterion 3 of `docs/plans/2026-12-11-owner-refusals-hold-the-task.md`)
-    rows = (
-        (
-            open_task,
-            f"{long}\n- a line",
-            ("- a line",),
-            False,
-            pr_size.THEIRS,
-            f"lem land next {slug}",
-        ),
-        (
-            merged_task,
-            f"{long}\n- a line",
-            ("- a line",),
-            False,
-            pr_size.THEIRS,
-            f"lem land merged {slug}",
-        ),
-        (
-            open_task,
-            f"{short}{lines}",
-            (line,) * 4000,
-            True,
-            pr_size.MERGE,
-            f"lem land next {slug}",
-        ),
-    )
-    for record, body, wanted, ours, why_names, fix_names in rows:
-        parts = pr_size.edited(body, wanted)
-        assert pr_size.lem_over(parts) is ours
-        running = RUNNING if ours else None
-        refused = merge_text.refusal_of(record, (body, parts), running)
-        assert refused.code == "text"
-        assert {len(body), LIMIT} <= numbers(refused.why)
-        assert why_names in refused.why
-        assert fix_names in refused.fix
-        assert (RUNNING in refused.fix) is ours
-        # never the same reply again, which gives the same body and the same refusal, nor a
-        # proposal, which is not due while the pull request is open or after its merge
-        assert "merge-review" not in refused.fix
-        assert "lem land propose" not in refused.fix

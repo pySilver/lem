@@ -143,7 +143,6 @@ tests/unit/guides/test_rulings.py::test_the_names_docs_free_hour_cites_are_headi
 tests/unit/guides/test_rulings.py::test_the_night_here_writes_proposals_and_the_scheduled_retro_takes_no_free_hour	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
 tests/unit/guides/test_rulings.py::test_the_plan_has_a_row_for_each_file_the_list_took_the_place_of	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
 tests/unit/guides/test_rulings.py::test_the_rulings_folder_holds_the_list_and_the_history_only	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
-tests/unit/guides/test_rulings.py::test_the_rulings_say_the_scan_is_the_one_read_across_repositories_and_files_what_comes_back	kept: topic 6, the cases of tests/unit/guides/test_rulings.py (decision 1)
 tests/unit/guides/test_rulings_held.py::test_a_shipped_skills_name_follows_lem_as_agents_md_says	removed: the words of a page of the docs, the README or AGENTS.md, no topic
 tests/unit/guides/test_rulings_held.py::test_claude_code_and_agterm_first_and_codex_for_reviews	kept: topic 6, Claude Code and agterm first, and Codex for reviews
 tests/unit/guides/test_rulings_held.py::test_lem_is_an_app_and_its_plugin_installed_in_two_steps	removed: the words of a page of the docs, the README or AGENTS.md, no topic

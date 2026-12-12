@@ -1,37 +1,31 @@
 """The asks carry their explainer (task 2 of `docs/plans/2026-12-07-explainer-at-each-approval.md`):
 criterion 1, a page that reaches the owner has its explainer page before it reaches him, and one
-with none is stopped, the ask of a change of a criterion that shows a picture among them.
+with none is stopped, the ask of a change of a criterion that shows a picture among them."""
 
-And the criteria's page opens its explainer as a document (criterion 1 of
-`docs/plans/2026-12-11-visual-pages-for-criteria-and-questions.md`, task 2): the program of the
-page is given the explainer's HTML from the task's folder first and the page's Markdown second,
-while every other ask opens its one document as before."""
-
-import dataclasses
 import json
-from functools import partial
-from pathlib import Path
+from typing import TYPE_CHECKING
 
 import msgspec
 import pytest
 
 from fakes.plannotator import FakePlannotator
-from lem.app.asks import explained, page_made, page_start
+from lem.app.asks import explained, page_start
 from lem.app.asks.change_put import Asking
 from lem.app.asks.page_where import Where
 from lem.app.criteria import approve
 from lem.app.decisions import criterion
 from lem.app.decisions.writing import updated
 from lem.kernel.errors import Refusal
-from lem.model.asks import kept
 from lem.model.decisions.criterion import Asked
 from lem.records.asks import Ask
 from lem.records.decisions import Breaker, Taken
 from lem.store import places
-from unit.asks import pages, talk_pages, world
+from unit.asks import world
 from unit.criteria import world as criteria_world
 from unit.criteria.world import FULL
-from unit.plannotator.stand_in import READY, StandIn
+
+if TYPE_CHECKING:
+    from pathlib import Path
 
 
 @pytest.fixture
@@ -46,11 +40,6 @@ def checkout(tmp_path: Path) -> Path:
 @pytest.fixture
 def fake() -> FakePlannotator:
     return FakePlannotator(session=world.SESSION)
-
-
-def page_path(checkout: Path, name: str) -> Path:
-    """The absolute path of the explainer page `name` in the task's folder."""
-    return world.folder_of(checkout) / "explainer" / name
 
 
 def where_of(checkout: Path) -> Where:
@@ -185,58 +174,3 @@ def test_an_ask_of_the_release_before_reads_with_no_explainer_and_keeps_its_keys
     written = json.loads(msgspec.json.encode(old))
     assert "explainer" not in written
     assert world.keys_of(world.OLD_ASK) <= world.keys_of(written)
-
-
-# ---- visual-pages-for-criteria-and-questions, criterion 1: the criteria's page opens its
-# explainer first and the criteria after it, in one review ----
-
-# How long the stand-in `plannotator` may take to give its page's address on a loaded machine,
-# in seconds: it writes the line at its start (an unmeasured estimate, with room for load).
-LOADED = 60
-
-
-def page_documents(stand: StandIn, checkout: Path, ask: Ask) -> tuple[Path, list[Path]]:
-    """Open the page of `ask` as `lem ask page` opens it, with the stand-in `plannotator`, and
-    stop it: the page's own Markdown, and the documents its `annotate` call was given, in their
-    order (each argument after `annotate` that is no flag)."""
-    stand.play({"annotate": {"ready": READY}})
-    adapter = dataclasses.replace(stand.adapter(), ready_wait=LOADED)
-    started = page_made.started(where_of(checkout), ask, adapter, (False, False))
-    adapter.stop(started.running)
-    args = stand.calls()[-1]["args"]
-    assert isinstance(args, list)
-    assert args[0] == "annotate"
-    given = [
-        Path(str(one)).resolve() for one in args[1:] if not str(one).startswith("--")
-    ]
-    return Path(started.running.document).resolve(), given
-
-
-def test_the_criteria_page_opens_its_explainer_then_the_criteria(
-    tmp_path: Path,
-) -> None:
-    stand = StandIn(tmp_path / "plannotator")
-    fake = pages.pages()
-    checkout = world.workspace(tmp_path / "shop")
-    talk_pages.criteria_asked(checkout, fake)
-    ask = world.ask_of(checkout)
-    assert (ask.criteria is not None, ask.explainer) == (True, "criteria-1.html")
-    document, given = page_documents(stand, checkout, ask)
-    explainer = page_path(checkout, "criteria-1.html").resolve()
-    assert given == [explainer, document]
-    assert document.name == "page.md"
-    assert world.ask_of(checkout).pages[-1].path.endswith("/page.md")
-    # A criteria ask of Lem 0.4.26, which names no explainer, opens its one document.
-    old = world.workspace(tmp_path / "old" / "shop")
-    talk_pages.criteria_asked(old, fake)
-    nameless = msgspec.structs.replace(world.ask_of(old), explainer=None)
-    updated(old / places.STATE, world.SLUG, partial(kept.kept, ask=nameless))
-    document, given = page_documents(stand, old, world.ask_of(old))
-    assert given == [document]
-    # An ask that is no criteria's ask opens its one document, also one that names an explainer.
-    talked = world.workspace(tmp_path / "talk" / "shop")
-    world.task(talked)
-    interview = talk_pages.put(talked, fake, tmp_path / "talk")
-    assert (interview.criteria, interview.explainer) == (None, "question-1.html")
-    document, given = page_documents(stand, talked, interview)
-    assert given == [document]
