@@ -68,7 +68,9 @@ def kept_hold(hold: Hold | None, seats: frozenset[str]) -> Hold | None:
     return None if isinstance(hold, Blocked) and hold.seat in seats else hold
 
 
-def ending(stand_in: StandIn, *, seats: frozenset[str], now: datetime) -> StandIn:
+def ending[Stood: StandIn](
+    stand_in: Stood, *, seats: frozenset[str], now: datetime
+) -> Stood:
     """A stand-in of those seats that still holds, ended at `now`; any other as it is."""
     holds = stand_in.seat in seats and stand_in.again is None
     return replace(stand_in, again=now) if holds else stand_in

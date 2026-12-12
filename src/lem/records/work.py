@@ -103,3 +103,10 @@ class StandIn(Frozen, frozen=True, kw_only=True):
     at: Moment
     again: Moment | None = None
     failed_too: FailedToo | None = None
+
+
+class FirstStandIn(StandIn, frozen=True, kw_only=True):
+    """A stand-in of `Task.stand_ins`: its seat is only one of the first three, the one type of
+    the release before, which refuses a record whose seat there is another."""
+
+    seat: Literal["reviewer", "planner", "merger"]

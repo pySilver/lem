@@ -25,7 +25,7 @@ from lem.adapters import builder_definition
 from lem.app.sessions import seat_lines, seating
 from lem.kernel.errors import Refusal
 from lem.records.journal.task import StateNoted
-from lem.records.work import WORKER_SEATS
+from lem.records.work import WORKER_SEATS, FirstStandIn
 from lem.settings.places import DEFAULT
 from lem.settings.seats import joined, rule
 from lem.store import tasks
@@ -164,5 +164,6 @@ def with_failure(record: Record, *, failure: StandIn) -> Record:
     if failure.seat in WORKER_SEATS:
         changed = replace(task, worker_stand_ins=(*task.worker_stand_ins, failure))
     else:
-        changed = replace(task, stand_ins=(*task.stand_ins, failure))
+        first = msgspec.convert(failure, FirstStandIn, from_attributes=True)
+        changed = replace(task, stand_ins=(*task.stand_ins, first))
     return replace(record, task=changed, journal=(*record.journal, entry))
