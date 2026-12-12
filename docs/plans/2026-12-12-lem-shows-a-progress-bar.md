@@ -1,0 +1,90 @@
+# A review round shows revmux's progress bar on the task's row
+
+careful: yes, because the change reaches the topic "A pull request says green when it should not: a check failed, a review found a must-fix": the new command decides whether a review round found something, found nothing or failed, and a round it misreads as "no findings" gives a green pull request with no review (the obstacle O4 of `cards.md`; the owner's "not careful" came before the pick of this way, `handoff.md`).
+
+## Acceptance criteria
+
+Size: full, because a review round moves from a background command into an overlay of the task's session, and the way Lem reads the round's end changes with it.
+
+1. While a review round of a task runs, the task's row in agterm's sidebar shows revmux's own progress bar: the round `01-initial` of the task `gift-note` pulses at its start, then shows 16%, then 50%, as its agents end.
+2. Once a round ended, the task's row shows no bar of it: after `01-initial` of `gift-note` ends, the row of `gift-note` shows its mark and no bar.
+3. The round runs in an overlay of the task's own session that stays hidden and takes no focus, and the owner can open it while the round runs and read revmux's log lines as they come: he opens the overlay of `gift-note` during `01-initial` and reads its lines, and he never sees it open by itself.
+4. A round's result reads the same as before this change, whatever revmux says:
+   1. revmux ends `01-initial` of `gift-note` with findings: the review reads them from the output file, as before, and the row shows `completed`.
+   2. revmux ends `02-fix` with no findings: the review goes on, as before.
+   3. revmux fails, or is not found: the review sees a failed round, as before, and the row shows `blocked`.
+5. A round comes back to its review whatever its length: a round of `gift-note` that runs 25 minutes ends with its result read, and no time limit of the agent that started it stops it.
+6. When agterm does not open the overlay, the round runs as before this change, in the background with no bar, and its review file says why in one line: the owner has a page open over the session `gift-note`, so `01-initial` runs with no bar, and `review-1.md` says "the row showed no bar: agterm did not open the round's overlay" with agterm's words.
+
+## How it works
+
+```mermaid
+flowchart TD
+  A["A review round of the task starts"] --> B{"agterm opens a hidden overlay on the task's session?"}
+  B -->|"yes"| C["revmux runs in the overlay, and its bar shows on the row"]
+  B -->|"no"| D["revmux runs in the background as before, with no bar"]
+  D --> E["The review file says why no bar showed"]
+  C --> F["The round ends, and the bar goes"]
+  E --> G["The review reads the round's result as before"]
+  F --> G
+```
+
+The round's end, as the new command reads it in the overlay's way:
+
+```mermaid
+flowchart TD
+  A["The round runs in the hidden overlay"] --> B{"The exit file is there?"}
+  B -->|"yes, revmux said 0 or 1"| C["The round ran: the review reads the output file"]
+  B -->|"yes, revmux said another exit"| D["A failed round"]
+  B -->|"not yet"| E{"The overlay still runs?"}
+  E -->|"yes"| A
+  E -->|"no"| D
+```
+
+One run, with the names of the criteria:
+
+1. The landing of `gift-note` comes to its review. The review agent routes a round, `01-initial`, profile `focused`.
+2. It runs, in the background, `agst lem land round gift-note --run 01-initial --output OUTPUT --log LOG -- --task gift-note --run 01-initial --profile focused --workdir WORKTREE --tasks-dir TASK_DIR/reviews --no-tui` (the `agst` only when `agst` is on the `PATH`, as today).
+3. `lem land round` reads agterm's tree: the session `gift-note` shows no overlay and no other Mac presents it.
+4. It opens an overlay on the session that runs a small shell line: revmux with the arguments after `--`, its standard output into `OUTPUT`, its standard error into `LOG` and onto the overlay's screen, and its exit status into `OUTPUT.exit` once it ends. It hides the overlay at once.
+5. revmux has a terminal now, so its bar goes to the row: it pulses, then 16%, then 50%.
+6. The owner opens the overlay (`agtermctl session overlay show`, or agterm's own key) and reads revmux's log lines.
+7. revmux exits 1 (findings). The shell line writes `1` into `OUTPUT.exit`, and the overlay closes with its program; the bar goes.
+8. `lem land round` reads `1` and exits 0 with its result `{"ran": "overlay", "exit": 1, "failed": false}`. `agst` marks the row `completed`. The review reads `OUTPUT` as today.
+
+One failure: in step 3 the session shows the owner's page, or agterm refuses the open. `lem land round` runs revmux itself, as today's line, with no terminal and no bar, and its result names `no_bar`: "the row showed no bar: agterm did not open the round's overlay: AGTERM'S WORDS". The review agent copies that line into `review-N.md`.
+
+## How it holds the load
+
+Each task runs one round at a time (`prompts/review.md`, step 4), so each task's session holds at most one round's overlay. The command looks at one file and, while that file is not there, one call of `agtermctl` every 5 seconds (a guess), for its own session only. Several tasks in their landings each have their own overlay and their own command; nothing grows with the count of tasks beyond one such look for each.
+
+## Tasks
+
+1. **The terminal port runs a program in a hidden overlay** (criteria 1, 3, 6). Tests after: the shape of agterm's answers, which the builder probes first, decides what a test can stand in for.
+   - First a probe, on this Mac's agterm 0.46.1, in a throwaway session as `probe-bar.md` of the task directory did, written to `probe-overlay.md` in the task directory: what `agtermctl session overlay open COMMAND --target ID` prints and exits with, what it says when the session already shows a page in its overlay, what `agtermctl session overlay result --target ID` prints while the program runs, after it exited and after `overlay close`, and which keys of `agtermctl tree --json` show a session's terminal overlay (shown and hidden). Close every session and overlay the probe opened.
+   - A port of the terminal (beside `TerminalPages` in `src/lem/ports/terminal_pages.py`, or a protocol of its own under `src/lem/ports/`, as the layers of `pyproject.toml` allow) with two acts: open a program hidden in a session's overlay, which gives the overlay's open or agterm's words when it does not open; and whether the session's overlay program still runs. Its adapter on agterm, beside `src/lem/adapters/agterm_pages.py`, through `src/lem/adapters/agterm_ctl.py`: `session overlay open COMMAND --cwd CWD --target ID` with no `--follow` and no `--block`, then `session overlay hide --target ID`. Before the open it refuses with words of its own when the session shows any overlay (a page, a program, a pane's overlay: agterm's `overlay hide` acts on all of them, the grilling's first obstacle) or when another Mac presents it (`AgtermPages.presented`, the obstacle O5a). `src/lem/adapters/terminal_agterm.py` wires it.
+2. **`lem land round` runs one review round, in the overlay or as before** (criteria 1 to 6). Tests after: the overlay's answers come from task 1's port, which the tests stand in for.
+   - A new verb of `lem land` (`src/lem/cli/land/verbs.py`, a leaf `src/lem/cli/land/round.py`, its work in `src/lem/app/landing/`): `lem land round SLUG --run RUN --output OUTPUT --log LOG -- REVMUX_ARGS...`. It runs in the folder it starts in (the main checkout, as the round does today) and targets the session in `AGTERM_SESSION_ID` of its environment, the task's session (`scout.md`, part 2).
+   - It finds `revmux` on its own `PATH` first. Not found: a failed round with exit 127, with no overlay and no run (criterion 4, case 3).
+   - The overlay's way: the program is `/bin/sh -c LINE` with revmux's absolute path and the arguments, where LINE sends revmux's standard output into `OUTPUT`, its standard error into `LOG` and onto the overlay's terminal (`tee`), and revmux's own exit status into `OUTPUT.exit`, written whole at once (a temporary file, then a rename), after revmux ends. The command removes an old `OUTPUT.exit` before the open. It then waits: every 5 seconds (a guess) it looks for `OUTPUT.exit`, and while that file is not there, whether the overlay's program still runs (task 1). The overlay gone with no `OUTPUT.exit` is a failed round, never a round with no findings (the obstacle O4a); the exit that agterm reports for the overlay never stands in for the file.
+   - The way as before, when task 1's open gives agterm's words or its own refusal: the command runs revmux itself, with its standard output into `OUTPUT` and its standard error into `LOG`, waits for it, and takes its exit. Its result carries `no_bar`, the line `the row showed no bar: agterm did not open the round's overlay: WORDS` (criterion 6).
+   - The end, either way: revmux's exit 0 or 1 is a round that ran (revmux exits 1 when a round reports findings, `review-tool.md`): the command exits 0 with its result `ran` (`overlay` or `background`), `exit`, `failed: false`, `no_bar` when it is set, and the paths of `OUTPUT` and `LOG`. Any other exit, 127, and an overlay gone with no exit file, are a failed round: a refusal with the code `round-failed`, exit 1, whose `why` names the exit (or "the overlay closed before revmux wrote its exit") and the last lines of `LOG`. So `agst` around it marks the row `completed` or `blocked` as today's line does (criterion 4).
+   - The command has no time limit of its own and runs until revmux ends: the review agent starts it in the background (criterion 5).
+   - Its `--help` and each string it prints for a person say "the owner".
+3. **`lem doctor` asks for revmux 0.5.0 or later** (criterion 1, the obstacle O3a). `src/lem/cli/doctor/tool_words.py` and `src/lem/cli/doctor/tools.py`: the row of revmux reads the version that `revmux --version` prints (`revmux v0.5.0-2496893-20261211T200604` on this Mac, 2026-12-12) and is not found with a fix that names the update (`brew upgrade --cask revmux` by its cask name) when it is older than 0.5.0, the first release that sends the bar (umputun/revmux#72). Tests after.
+4. **The review agent runs its round through `lem land round`** (criteria 1 to 6). `skills/lem/harness/claude-code/review-tool.md`: the round's line becomes `agst lem land round SLUG --run RUN --output OUTPUT --log LOG -- --task SLUG --run RUN --profile PROFILE --workdir WORKTREE --tasks-dir TASK_DIR/reviews --no-tui`, run with `run-in-background` as today, and the plain `lem land round ...` with no `agst` when `agst` is not on the `PATH`, with today's line in `review-N.md` for it. The part says what the command does (the hidden overlay, revmux's bar on the row, the log lines when the owner opens it, the exit file), how its result reads (exit 0 with `exit` 0 or 1 is a round that ran, and the findings are in `OUTPUT`; exit 1 with `round-failed` is a failed round), and that a result with `no_bar` puts that line, word for word, into `review-N.md`. It keeps the 92-of-92 measurement of background rounds and the reason a round never runs in the foreground. The `revmux` exit rule (`|| test $? -eq 1`) leaves the line: the command holds it. `skills/lem/harness/claude-code.md` (`run-in-background`) names `lem land round` among the background commands. `skills/lem/stages/init.md` (lines 235 to 242, the permission rules of onboarding, the obstacle O7): a rule for the overlay's calls is not needed, since `Bash(lem *)` covers the command; the builder changes that text only where it names the round's old line. Tests: none; a text for agents.
+5. **The documents** (no criterion). The writer's task. `docs/install.md`: revmux 0.5.0 or later, and why (the bar on the task's row). Any page of `docs/` that says how a review round runs or what the task's row shows during the landing, which the writer's search finds. The pages of `docs/` that change are looked at on the built site at the widths `AGENTS.md` names.
+
+## The decisions of the plan
+
+- **The command reads the target session from `AGTERM_SESSION_ID`**, not from Lem's record of the task's sessions. It rests on the scout's read of the review agent's shell (`scout.md`, part 2) and on `agst`, which marks the same session the same way.
+- **The exit file is the round's end, and agterm's word on the overlay is only whether it still runs.** It rests on the obstacle O4a, which the owner kept with his Approve.
+- **The command refuses the overlay when the session shows any overlay at all**, not only a page: agterm's `overlay hide` hides every overlay of a session (`agtermctl session overlay hide --help`, agterm 0.46.1), so a round would hide a page or a pane's overlay of the owner.
+- **A failed round is a refusal of the command (exit 1)**, so that `agst` marks it `blocked` as today's `|| test $? -eq 1` does.
+- **The look every 5 seconds is a guess**; a round runs for minutes (the longest of 92, 25.3 minutes, `review-tool.md`).
+
+## What it will not verify
+
+- The drawn bar in the sidebar: the checks read agterm's tree (`progress` with `pane: overlay`, `probe-bar.md`), not the pixels. The review takes the tree's read in one live round as the proof of criteria 1 to 3.
+- The overlay's flash at its open on a session that is on screen (the obstacle O1a): the owner took it.
+- revmux's own bar: its percent (16%, 50%) is revmux's, which this change only lets through.
