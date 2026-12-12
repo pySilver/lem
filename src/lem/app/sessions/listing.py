@@ -23,6 +23,11 @@ session it lists: the 429 its pane entered the wait with, which a try that meets
 does not move, also while the turn of a try runs. A session it does not list yet waits when its
 newest turn is the plan limit, with the next try that the board's server sets at its next look
 (`waits_of`).
+
+`wake_unread` says whether the line `lem: SLUG limit` of a try of that wait still waits in the
+mailbox of the pane the session's open names (`limit_unread`): the board's server sends no second
+line then, so the board names the session in place of a next try that sends nothing. It is read
+only for a session that waits, after `waits` is known, and is false for every other one.
 """
 
 import functools
@@ -32,7 +37,7 @@ from typing import TYPE_CHECKING
 import msgspec
 
 from lem.app import task_reads
-from lem.app.sessions import agents, log, seen, signs
+from lem.app.sessions import agents, limit_unread, log, seen, signs
 from lem.app.sessions.acts import Close
 from lem.app.sessions.phase import Phase
 from lem.app.sessions.unheard import Unheard, unheard_of
@@ -81,6 +86,7 @@ class Listed(Frozen, frozen=True, kw_only=True, omit_defaults=False):
     interrupted: bool = False
     waits: Moment | None = None
     next_try: Moment | None = None
+    wake_unread: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -130,15 +136,21 @@ def list_sessions(
     if not opened:
         return ()
     look = look_of(here)
-    entries = (entry(here, look, one, now) for one in opened)
-    return waited(here, tuple(entries))
-
-
-def waited(here: Here, entries: tuple[Listed, ...]) -> tuple[Listed, ...]:
-    """`entries` with since when each session waits for the plan limit and the next try."""
     wait = wait_of(here)
-    checkout = str(here.where.checkout)
-    return tuple(waits_of(one, checkout, wait) for one in entries)
+    return tuple(waited(here, look, one, now, wait) for one in opened)
+
+
+def waited(
+    here: Here, look: Look, found: Opened, now: datetime, wait: plan_limit.Wait
+) -> Listed:
+    """The entry of the task `found` (`entry`), with since when its session waits for the
+    plan limit and the next try by the record of the wait `wait` (`waits_of`), and whether the
+    wake line of that wait waits unread in its mailbox (`limit_unread.unread`)."""
+    listed = entry(here, look, found, now)
+    waiting = waits_of(listed, str(here.where.checkout), wait)
+    shown = look.shown
+    unread = limit_unread.unread(here, shown, found.opened, found.acts, waiting)
+    return msgspec.structs.replace(waiting, wake_unread=unread)
 
 
 def wait_of(here: Here) -> plan_limit.Wait:
@@ -180,8 +192,7 @@ def task_session(here: Here, slug: str, now: datetime) -> tuple[Listed]:
             f"the task {slug} has no session that Lem opened",
             f"lem session open {slug} opens the task's session",
         )
-    listed = entry(here, look_of(here), opened, now)
-    return (waits_of(listed, str(here.where.checkout), wait_of(here)),)
+    return (waited(here, look_of(here), opened, now, wait_of(here)),)
 
 
 def opened_tasks(here: Here, records: tuple[Record, ...]) -> list[Opened]:

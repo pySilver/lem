@@ -3,7 +3,9 @@ a session it lacks or that stopped, a session that waits for the plan limit, red
 that left a must-fix before any proposal, and green or not green.
 
 The wait for the plan limit is Lem's, not the owner's: its chip says it in the board's clock time
-with the look of Lem's acts, never `bad`, and no row of Waits for you stands beside it."""
+with the look of Lem's acts, never `bad`, and no row of Waits for you stands beside it. While the
+wake line of the wait waits unread in the session's mailbox, the chip names the session in place
+of the next try, which sends no line then, and its hover says to look at that session in agterm."""
 
 from types import MappingProxyType
 from typing import TYPE_CHECKING
@@ -68,6 +70,11 @@ LIMIT = (
     f"{EVERY_MINUTES} minutes, or as soon as a model replies again, Lem sends a waiting pane "
     "one wake line as mail; until a try works, Lem opens no session by itself"
 )
+# What the hover adds while the wake line waits unread in the session's mailbox.
+UNREAD = (
+    "The wake line waits unread in the mailbox of the session {name}, and Lem sends it no "
+    "second one: look at that session in agterm"
+)
 
 
 def session(rows: tuple[Row, ...]) -> Chip | None:
@@ -81,17 +88,29 @@ def session(rows: tuple[Row, ...]) -> Chip | None:
 
 def limit(session: Session | None, at: Clock) -> Chip | None:
     """The wait of the task's session for the plan limit: since when, and the next try, in the
-    board's clock time at `at`; None when it does not wait. The hover repeats the words, which
-    a narrow card cuts, before what the wait is."""
+    board's clock time at `at`, or in place of the next try the session whose mailbox holds the
+    wake line unread; None when it does not wait. The hover repeats the words, which a narrow
+    card cuts, before what the wait is."""
     if session is None or session.waits is None:
         return None
     since = clock.stamp(session.waits, at.now, at.zone)
     label = f"waits for the plan limit since {since}"
-    if session.next_try is not None:
+    hover = LIMIT
+    if session.wake_unread_in is not None:
+        label = f"{label}, wake unread in session {session.wake_unread_in}"
+        hover = unread_hover(session.wake_unread_in)
+    elif session.next_try is not None:
         tried = clock.stamp(session.next_try, at.now, at.zone)
         label = f"{label}, next try {tried}"
-    title = f"{label}\n{LIMIT}"
+    title = f"{label}\n{hover}"
     return Chip(label=label, icon="clock", look="lem", title=title)
+
+
+def unread_hover(name: str) -> str:
+    """The hover of the wait while its wake line waits unread in the mailbox of the session
+    `name`: what the wait is, then where the line waits."""
+    unread = UNREAD.format(name=name)
+    return f"{LIMIT}\n{unread}"
 
 
 def need_of(rows: tuple[Row, ...]) -> str | None:

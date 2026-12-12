@@ -32,7 +32,8 @@ class Session(Frozen, frozen=True, kw_only=True):
     as `lem session list` reads them (whether they read, its newest sign, a shell command that
     runs, and the moment its newest turn ended, None while it runs or when not known); and,
     while it waits for the plan limit, since when (the 429 its pane entered the wait with) and
-    the next try of the wait, both None when it does not wait."""
+    the next try of the wait, both None when it does not wait, and the session's name while the
+    wake line of that wait waits unread in its mailbox (`wake_unread_in`), else None."""
 
     live: bool
     since: Moment
@@ -44,6 +45,7 @@ class Session(Frozen, frozen=True, kw_only=True):
     ended: Moment | None = None
     waits: Moment | None = None
     next_try: Moment | None = None
+    wake_unread_in: str | None = None
 
 
 class Stop(Frozen, frozen=True, kw_only=True):
