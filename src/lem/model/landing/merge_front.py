@@ -111,9 +111,12 @@ def front(records: Iterable[Record]) -> Slug | None:
 
 def approved(record: Record) -> Moment | None:
     """The moment of the owner's approval of a task that may hold the front; None for any
-    other task."""
+    other task. Whether the task may hold the front is asked first: it is cheap, and it is
+    false for every task that left the line, whose approval need not be judged."""
+    if not holds(record):
+        return None
     standing = merge_approval.stands(record).standing
-    return standing.at if standing is not None and holds(record) else None
+    return standing.at if standing is not None else None
 
 
 def resumes(record: Record, world: World) -> Due | None:
