@@ -48,7 +48,15 @@ a rename, a version bump.
    [standard track](#the-standard-track). Otherwise, the criterion tells why it has no test.
    Before its first edit and its report, it finds the other open tasks on the same files, and its
    report names them.
-4. The checks run, an agent that did not build the change reads it, and Lem opens the pull request.
+4. The checks run. When they start, an agent that did not build the change starts to read it,
+   and a builder starts a draft of the [explainer page](when-lem-needs-you.md#the-explainer-page)
+   of the pull request. When the checks pass, the review takes that read and only examines what
+   each test of the criterion printed. Then a builder makes the page from the draft, and Lem opens
+   the pull request. The page takes green or not green from Lem after the review, never from the
+   draft. When a check fails, the fix starts at once, with no wait for the read or the draft. A
+   read and a draft count only for the run of the checks that they started with, on its commit and
+   its base: Lem does not use them after a failed check, also when the same commit runs again, or
+   after a move of the branch.
 
 When the request does not fit, the builder stops, and the standard track starts.
 
