@@ -40,8 +40,11 @@ screenshot" in `SKILL_DIR/prompts/writing.md`.
    and with no catch the new test is a commit of its own after the change's, once step 4's whole
    check passed on it again. The checks run the whole suite one time before the pull
    request, and that is the proof; you do not run it.
-4. **Check** the tests of your files and of their direct callers, and the formatter, linter and
-   type checker the project's `AGENTS.md` names. Run each test command as `lem fence -- COMMAND`
+4. **Check what you changed**, after your last edit, and nothing more: the test files you changed
+   or added, the test files of the direct callers of the code you changed, and the formatter,
+   linter and type checker the project's `AGENTS.md` names. Run no whole test folder or level,
+   also where the project's `AGENTS.md` asks a change for one: the landing's checks run those
+   before the pull request. Run each test command as `lem fence -- COMMAND`
    from the first run: it takes a place of the machine's count of test runs, and Lem's hook
    denies a test command without it. A test that the settings' `checks.serial` lists
    (`lem --repo WORKTREE settings show`), or that belongs to such a suite, two tasks cannot run at
