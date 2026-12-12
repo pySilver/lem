@@ -1,6 +1,7 @@
 """The Codex program as a seat, its skills, and its connection to Plannotator. Lem's plugin in
 Codex is `codex_plugin.py`."""
 
+import shlex
 from typing import TYPE_CHECKING
 
 import msgspec
@@ -16,6 +17,11 @@ if TYPE_CHECKING:
 
 # The line that installs Codex, by its cask.
 INSTALL = f"{brew.CASKS} codex"
+# The name of the Inbox's MCP server in Codex, and the line that registers it, as
+# `plannotator inbox --help` gives it for Codex (0.29.29, read 2026-12-12), with the program
+# that the row finds first on the PATH.
+INBOX_SERVER = "plannotator-inbox"
+CONNECT = "codex mcp add {server} -- {program} inbox mcp"
 
 
 def program(look: Look, need: Need = REQUIRED) -> Row:
@@ -34,21 +40,25 @@ def program(look: Look, need: Need = REQUIRED) -> Row:
 
 
 def inbox(look: Look, *, running: bool) -> Row:
-    """Only contact an Inbox that already runs. Ask for its tools, with no message."""
+    """Only contact an Inbox that already runs. Ask for its tools, with no message. A Codex
+    that lacks them gets the line that connects the Inbox to it; an Inbox that does not run is
+    the Inbox's own row, whose line opens it."""
     detail = "the Plannotator Inbox does not run"
     linked = False
+    lacking = False
     if running:
         try:
             linked = codex_inventory.inbox(look.folder, look.environ)
         except Refusal as refused:
             detail = refused.why
         else:
+            lacking = not linked
             detail = (
                 "send_message and read_thread available"
                 if linked
                 else "missing Inbox tools"
             )
-    return Row(
+    row = Row(
         name="Plannotator Inbox for Codex",
         need=REQUIRED,
         found=linked,
@@ -56,6 +66,19 @@ def inbox(look: Look, *, running: bool) -> Row:
         used_for="ask a question and read the owner's reply through this Codex connection",
         without_it="the owner connects Plannotator Inbox to Codex and starts a fresh session",
         guide="https://plannotator.ai/inbox/",
+    )
+    if not lacking:
+        return row
+    program = (
+        look.which(plannotator_words.PROGRAM.name) or plannotator_words.PROGRAM.name
+    )
+    return msgspec.structs.replace(
+        row,
+        without_it=(
+            "the owner connects Plannotator Inbox to Codex with the line of this row and "
+            "starts a fresh session"
+        ),
+        line=CONNECT.format(server=INBOX_SERVER, program=shlex.quote(str(program))),
     )
 
 

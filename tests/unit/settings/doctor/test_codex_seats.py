@@ -66,12 +66,16 @@ def events() -> tuple[str, ...]:
 
 
 def codex_on(stage: Stage, plugins: Sequence[Mapping[str, object]]) -> Path:
-    """A stand-in `codex` that prints its release, and `plugins` for `plugin list --json`,
+    """A stand-in `codex` that prints its release, `plugins` for `plugin list --json`, and
+    an empty list for each question to its app-server (no skill, no tool of an MCP server),
     with the shell's own `printf`, since the stage's PATH holds no other program."""
     listed = json.dumps({"installed": plugins})
     path = stage.bin / "codex"
     path.write_text(
-        '#!/bin/sh\nif [ "$1" = plugin ]; then\n'
+        '#!/bin/sh\nif [ "$1" = app-server ]; then\n'
+        "  read -r first\n  printf '%s\\n' '{\"id\": 1, \"result\": {}}'\n"
+        '  read -r second\n  printf \'%s\\n\' \'{"id": 2, "result": {"data": []}}\'\n'
+        '  exit 0\nfi\nif [ "$1" = plugin ]; then\n'
         f"  printf '%s\\n' '{listed}'\n  exit 0\nfi\necho 'codex-cli 0.176.0'\n",
         encoding="utf-8",
     )
@@ -148,6 +152,7 @@ def test_each_part_a_codex_lead_lacks_is_a_row_whose_line_gets_it_and_lem_writes
     stage = Stage(tmp_path)
     stage.tool("agtermctl")
     stage.tool("mailbox-chat.py")
+    stage.plannotator()
     codex_on(stage, [])
     codex_home = stage.home / ".codex"
     codex_home.mkdir()
@@ -169,8 +174,10 @@ def test_each_part_a_codex_lead_lacks_is_a_row_whose_line_gets_it_and_lem_writes
         "Codex mailbox: send rule",
         "Codex mailbox: agterm's message hook",
     }
-    assert {*plugin_rows, *copied, "Codex mailbox: SessionStart hook"} <= lacking.keys()
-    assert all(lacking[name] for name in lacking.keys() & {*plugin_rows, *copied})
+    inbox = "Plannotator Inbox for Codex"
+    lined = {*plugin_rows, *copied, inbox}
+    assert {*lined, "Codex mailbox: SessionStart hook"} <= lacking.keys()
+    assert all(lacking[name] for name in lined)
     shell = {**look.environ, "PATH": f"{stage.bin}:/bin:/usr/bin"}
     for name in copied:
         subprocess.run(["/bin/sh", "-c", lacking[name]], check=True, env=shell)
