@@ -6,8 +6,8 @@ At `lem land polish --done` the commit is the pass's start (`Polished.before`), 
 is `polish.judged`'s. In the checks it is the pass's end (`base_broken.reference`), only after a
 rebase or a builder's resolution of a conflict that moved the branch onto a new base after the
 pass, or after a pass with no commit; when that commit is the tip itself, the run at the tip is
-the run at it, and no second run is made. Only a test that is there at that commit runs again (`held`). The run again writes nothing
-of the criteria's record (`checks_criteria.again`).
+the run at it, and no second run is made. Only a test that is there at that commit runs again
+(`held`). The run again writes nothing of the criteria's record (`checks_criteria.again`).
 """
 
 from functools import partial
