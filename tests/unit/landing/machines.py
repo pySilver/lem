@@ -50,8 +50,14 @@ LOOKED = (
 # The runner's last line, which runs the real `lem` with the patches before it.
 EXIT = "sys.exit(lazy.main(sys.argv[1:]))\n"
 RUNNER = LOOKED + EXIT
-# A test that says it started, then runs until the case lets it end.
-TEST = 'touch "$0.started"; while [ ! -e "$0.stop" ]; do sleep 0.05; done'
+# A test that says it started, then runs until the case lets it end, or until its folder is gone:
+# a loop whose parent died lost the cleanup of `made`, and once pytest removes the case's folder
+# its stop file can never appear (pid 53163 ran a day under launchd, task no-leaked-test-loop,
+# 2026-12-12).
+TEST = (
+    'touch "$0.started"; '
+    'while [ ! -e "$0.stop" ] && [ -d "${0%/*}" ]; do sleep 0.05; done'
+)
 
 
 @dataclass
@@ -160,8 +166,8 @@ def made(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, runner_text: str = RUNNER
 ) -> Generator[Machine]:
     """A machine with two places of each kind and a start number far above any load, whose
-    runner is `runner_text`; each run the case started is killed, with what it started, at the
-    end."""
+    runner is `runner_text`; at the end, the test of each run the case started is let end, and
+    the run is killed with what it started."""
     config = tmp_path / "config"
     environ = {**os.environ, "XDG_CONFIG_HOME": str(config)}
     monkeypatch.setenv("XDG_CONFIG_HOME", str(config))
@@ -176,6 +182,10 @@ def made(
     try:
         yield machine
     finally:
+        # The stop file of every run's key first, so that a loop the kill below cannot reach
+        # (its run gone before it) still ends.
+        for name in machine.runs:
+            machine.stop(name)
         for run in machine.runs.values():
             with contextlib.suppress(psutil.NoSuchProcess):
                 for child in psutil.Process(run.pid).children(recursive=True):
@@ -184,5 +194,3 @@ def made(
             run.wait()
             if run.stderr is not None:
                 run.stderr.close()
-        for name in ("one", "two", "three"):
-            machine.stop(name)
